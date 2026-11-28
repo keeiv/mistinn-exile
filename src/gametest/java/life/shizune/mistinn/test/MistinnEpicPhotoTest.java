@@ -69,12 +69,12 @@ public final class MistinnEpicPhotoTest implements FabricClientGameTest {
 					build(context, world, id);
 				}
 			}
-			look(context, world, new BlockPos(0, 190, 170), new BlockPos(0, 80, 0), "capital-air");
+			look(context, world, new BlockPos(0, 210, 70), new BlockPos(0, 80, -20), "capital-air");
 			look(context, world, ground(context, world, 0, 60, 3), new BlockPos(0, 110, 0), "capital-avenue");
 			look(context, world, ground(context, world, 0, 132, 6), ground(context, world, 0, 108, 6), "capital-gate");
 			look(context, world, ground(context, world, 40, 66, 3), ground(context, world, 40, 52, 2), "capital-tea");
-			look(context, world, ground(context, world, 62, 16, 3), ground(context, world, 62, 0, 5), "capital-library");
-			look(context, world, ground(context, world, 0, -40, 3), ground(context, world, 0, -62, 6), "capital-palace");
+			look(context, world, ground(context, world, 24, 0, 4), ground(context, world, 62, 0, 8), "capital-library");
+			look(context, world, ground(context, world, 4, -22, 5), ground(context, world, 0, -62, 12), "capital-palace");
 			look(context, world, ground(context, world, -62, 24, 4), ground(context, world, -62, 0, 2), "capital-market");
 
 			for (UdasruPlaces.GreatBell bell : UdasruPlaces.GreatBell.values()) {
