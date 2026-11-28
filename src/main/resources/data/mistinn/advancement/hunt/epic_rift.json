@@ -1,0 +1,26 @@
+{
+	"parent": "mistinn:hunt/epic_bells",
+	"criteria": {
+		"earned": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"announce_to_chat": true,
+		"description": {
+			"translate": "achievement.mistinn.epic_rift.desc"
+		},
+		"icon": {
+			"id": "minecraft:shield"
+		},
+		"title": {
+			"translate": "achievement.mistinn.epic_rift"
+		},
+		"frame": "challenge"
+	},
+	"requirements": [
+		[
+			"earned"
+		]
+	]
+}

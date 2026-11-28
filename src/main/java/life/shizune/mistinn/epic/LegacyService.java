@@ -3,6 +3,8 @@ package life.shizune.mistinn.epic;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.story.WorldMode;
@@ -39,8 +41,10 @@ public final class LegacyService {
 		PayloadTypeRegistry.serverboundPlay().register(ClaimPayload.TYPE, ClaimPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ClaimedPayload.TYPE, ClaimedPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SealPayload.TYPE, SealPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(DeedsPayload.TYPE, DeedsPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ClaimPayload.TYPE, (payload, context) -> claim(context.player(), payload.index(), payload.stack()));
 		ServerPlayNetworking.registerGlobalReceiver(SealPayload.TYPE, (payload, context) -> seal(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(DeedsPayload.TYPE, (payload, context) -> deeds(context.player(), payload.deeds()));
 	}
 
 	/** Whether a hunter may seal their pack here: the epic, written. */
@@ -73,10 +77,37 @@ public final class LegacyService {
 				pack.add(held.copyWithCount(1));
 			}
 		}
-		ServerPlayNetworking.send(player, new SealedPayload(pack));
+		// and what they earned in the epic, to be theirs wherever the pack is opened
+		List<String> deeds = new ArrayList<>();
+		for (Achievement achievement : Achievement.EPIC) {
+			if (AchievementService.has(player, achievement)) {
+				deeds.add(achievement.id);
+			}
+		}
+		ServerPlayNetworking.send(player, new SealedPayload(pack, deeds));
 		player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
 		player.sendSystemMessage(Component.translatable("epic.mistinn.legacy.sealed", pack.size()).withStyle(ChatFormatting.GOLD));
-		Mistinn.LOGGER.info("Epic pack sealed: {} pieces", pack.size());
+		Mistinn.LOGGER.info("Epic pack sealed: {} pieces, {} deeds", pack.size(), deeds.size());
+	}
+
+	/**
+	 * The epic's achievements in a hunter's pack, told by their game as they come into a world: recorded where the pack's
+	 * gear may be taken out (the same worlds), so the epic's tab goes with its gear. Only the epic's own, and no salt.
+	 */
+	private static void deeds(final ServerPlayer player, final List<String> deeds) {
+		if (!claimable(player)) {
+			return;
+		}
+		int carried = 0;
+		for (String id : deeds) {
+			if (AchievementService.carried(player, id)) {
+				carried++;
+			}
+		}
+		if (carried > 0) {
+			player.sendSystemMessage(Component.translatable("epic.mistinn.legacy.deeds", carried).withStyle(ChatFormatting.GOLD));
+			Mistinn.LOGGER.info("Epic deeds carried in: {}", carried);
+		}
 	}
 
 	/** Whether a piece may travel in the pack: the mod's own gear and arms, or a bow. */
@@ -121,10 +152,11 @@ public final class LegacyService {
 	}
 
 	/** Server to client: the sealed pack, for the hunter's own game to keep. */
-	public record SealedPayload(List<ItemStack> pack) implements CustomPacketPayload {
+	public record SealedPayload(List<ItemStack> pack, List<String> deeds) implements CustomPacketPayload {
 		public static final Type<SealedPayload> TYPE = new Type<>(Mistinn.id("epic_pack_sealed"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, SealedPayload> CODEC = ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(32))
-			.map(SealedPayload::new, SealedPayload::pack);
+		public static final StreamCodec<RegistryFriendlyByteBuf, SealedPayload> CODEC = StreamCodec.composite(
+			ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(32)), SealedPayload::pack, ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(64)),
+			SealedPayload::deeds, SealedPayload::new);
 
 		@Override
 		public Type<SealedPayload> type() {
@@ -140,6 +172,18 @@ public final class LegacyService {
 
 		@Override
 		public Type<SealPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client to server: the epic's achievements my pack carries, as I come into a world. */
+	public record DeedsPayload(List<String> deeds) implements CustomPacketPayload {
+		public static final Type<DeedsPayload> TYPE = new Type<>(Mistinn.id("epic_pack_deeds"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DeedsPayload> CODEC = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(64))
+			.<RegistryFriendlyByteBuf>cast().map(DeedsPayload::new, DeedsPayload::deeds);
+
+		@Override
+		public Type<DeedsPayload> type() {
 			return TYPE;
 		}
 	}

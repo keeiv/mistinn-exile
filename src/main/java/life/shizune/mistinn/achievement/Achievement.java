@@ -89,7 +89,34 @@ public enum Achievement {
 	/** 量天鏡: out of an expedition with Shi-da's sky lens. */
 	SKY_LENS("sky_lens", 500),
 	/** 遺物: a ground's relic shown to an elder. */
-	RELIC_SHOWN("relic_shown", 300);
+	RELIC_SHOWN("relic_shown", 300),
+	// 史詩成篇: the epic's own tab. They travel in the epic's pack to another world, as its gear does.
+	/** 篇首: woken in Udasru, the epic begun. */
+	EPIC_WAKE("epic_wake", 300),
+	/** 大地應聲: the first tower's bell rung. */
+	EPIC_FIRST_TOWER("epic_first_tower", 300),
+	/** 八方鐘鳴: all eight towers' bells rung. */
+	EPIC_ALL_TOWERS("epic_all_towers", 1500),
+	/** 遍歷山河: every named region of Udasru walked into. */
+	EPIC_REGIONS("epic_regions", 1000),
+	/** 大地的饋贈: a quarry the land sent brought down. */
+	EPIC_HUNT("epic_hunt", 400),
+	/** 四獸伏地: the four beasts that keep the great bells, all fallen. */
+	EPIC_BEASTS("epic_beasts", 2000),
+	/** 四鐘齊鳴: the four great bells rung. */
+	EPIC_BELLS("epic_bells", 1500),
+	/** 鐘都不陷: the rift over the capital held. */
+	EPIC_RIFT("epic_rift", 1000),
+	/** 潮退之日: the capital's great bell rung, the tide gone out. */
+	EPIC_TIDE("epic_tide", 1000),
+	/** 未寄之信: all twelve unsent letters read. */
+	EPIC_LETTERS("epic_letters", 1200),
+	/** 史詩成篇: the last page given its title. */
+	EPIC_WRITTEN("epic_written", 5000);
+
+	/** The epic's own, in the order its tab lists them. */
+	public static final java.util.List<Achievement> EPIC = java.util.List.of(EPIC_WAKE, EPIC_FIRST_TOWER, EPIC_ALL_TOWERS, EPIC_REGIONS, EPIC_HUNT,
+		EPIC_BEASTS, EPIC_BELLS, EPIC_RIFT, EPIC_TIDE, EPIC_LETTERS, EPIC_WRITTEN);
 
 	public final String id;
 	public final int reward;

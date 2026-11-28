@@ -211,6 +211,15 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 				check(player.getRespawnConfig() != null && player.getRespawnConfig().respawnData().pos().distSqr(new BlockPos(FIRST.x, player.getRespawnConfig()
 					.respawnData().pos().getY(), FIRST.z)) < 12 * 12, "still waking at the rung tower");
 			});
+			// the tower's bell, rung by hand, earned the epic's achievement for it (and its salt; the fall must take none of
+			// what is held now)
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.EPIC_FIRST_TOWER),
+					"the first tower's bell earns its achievement");
+				life.shizune.mistinn.salt.SaltService.set(player, 500);
+			});
 			fall(context, world);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);

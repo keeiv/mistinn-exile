@@ -1,0 +1,26 @@
+{
+	"parent": "mistinn:hunt/epic_beasts",
+	"criteria": {
+		"earned": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"announce_to_chat": true,
+		"description": {
+			"translate": "achievement.mistinn.epic_bells.desc"
+		},
+		"icon": {
+			"id": "minecraft:bell"
+		},
+		"title": {
+			"translate": "achievement.mistinn.epic_bells"
+		},
+		"frame": "goal"
+	},
+	"requirements": [
+		[
+			"earned"
+		]
+	]
+}

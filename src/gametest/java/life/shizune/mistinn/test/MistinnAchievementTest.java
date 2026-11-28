@@ -99,9 +99,10 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			check(AchievementService.has(player, AchievementService.ROOT.getPath().substring("hunt/".length())), "every hunter has the tab's root from the start");
-			// the tabs: four in a world that is not the tillers' way; that one only for a hunter who has walked it
+			// the tabs: four in a world that is not the tillers' way nor the epic; those two only for a hunter who has walked
+			// the way, or whose pack carries the epic's achievements
 			for (net.minecraft.resources.Identifier root : AchievementService.ROOTS) {
-				boolean want = !root.equals(AchievementService.PATH_TAB);
+				boolean want = !root.equals(AchievementService.PATH_TAB) && !root.equals(AchievementService.EPIC_TAB);
 				check(AchievementService.has(player, root.getPath().substring("hunt/".length())) == want, root + (want ? " is a tab from the start" : " is not a tab here"));
 			}
 			player.setAttached(MistinnAttachments.ACHIEVEMENTS, some);
@@ -478,6 +479,8 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 	}
 
 	private static void guidePage(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		// the epic's own are earned only in Udasru (see MistinnEpicTest); here they are given, to be counted with the rest
+		world.getServer().runOnServer(s -> Achievement.EPIC.forEach(each -> AchievementService.grant(player(s), each)));
 		int server = world.getServer().computeOnServer(s -> AchievementService.earned(player(s)));
 		context.waitTicks(5);
 		int client = context.computeOnClient(mc -> AchievementService.earned(mc.player));
