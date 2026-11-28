@@ -31,6 +31,12 @@ public final class EpicMusic {
 	private static final Set<String> ENDING = Set.of("epic_name", "epic_home");
 	/** How near a roused great beast, or the Helm, brings their music. */
 	private static final double HUNT_RANGE = 56.0;
+	/** How near an unhurt great beast must come to start the hunt's music (once begun, it holds to {@link #HUNT_RANGE}). */
+	private static final double HUNT_WAKES = 28.0;
+	/** How far past the walls the capital's music holds once begun, so a hunter on the line does not hear it come and go. */
+	private static final double CAPITAL_HOLDS = 24.0;
+	/** What the land played last (the field, the capital or the hunt), for the holds above. */
+	private static @Nullable Music last;
 
 	private EpicMusic() {
 	}
@@ -69,12 +75,19 @@ public final class EpicMusic {
 				return HELM;
 			}
 		}
+		last = land(mc, player, near);
+		return last;
+	}
+
+	/** Out in the land: the hunt with a great beast roused near, the capital within its walls, else the field. */
+	private static Music land(final Minecraft mc, final LocalPlayer player, final net.minecraft.world.phys.AABB near) {
 		for (LivingEntity beast : mc.level.getEntitiesOfClass(LivingEntity.class, near, e -> e instanceof Keeper || e instanceof CrystalElder || quarry(e))) {
-			if (beast.isAlive() && (beast.getHealth() < beast.getMaxHealth() || beast.distanceTo(player) < 28.0)) {
+			if (beast.isAlive() && (last == HUNT || beast.getHealth() < beast.getMaxHealth() || beast.distanceTo(player) < HUNT_WAKES)) {
 				return HUNT;
 			}
 		}
-		if (Math.hypot(player.getX() - UdasruPlaces.CAPITAL.getX(), player.getZ() - UdasruPlaces.CAPITAL.getZ()) < UdasruPlaces.CAPITAL_RADIUS) {
+		double fromHeart = Math.hypot(player.getX() - UdasruPlaces.CAPITAL.getX(), player.getZ() - UdasruPlaces.CAPITAL.getZ());
+		if (fromHeart < UdasruPlaces.CAPITAL_RADIUS || last == CAPITAL && fromHeart < UdasruPlaces.CAPITAL_RADIUS + CAPITAL_HOLDS) {
 			return CAPITAL;
 		}
 		return FIELD;

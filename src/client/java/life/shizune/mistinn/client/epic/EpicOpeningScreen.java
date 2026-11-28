@@ -49,6 +49,8 @@ public class EpicOpeningScreen extends Screen {
 	public void tick() {
 		if (!this.sounded && this.minecraft != null) {
 			this.sounded = true;
+			// the heart alone: the menu's music falls away under it
+			life.shizune.mistinn.client.music.MistinnMusic.fadeOutCurrent();
 			this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(MistinnSounds.EPIC_HEARTBEAT, 1.0F, 1.0F));
 		}
 		if (this.seconds() >= LENGTH) {

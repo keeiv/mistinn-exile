@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
+import life.shizune.mistinn.epic.EpicGoals;
 import life.shizune.mistinn.epic.EpicState;
 import life.shizune.mistinn.epic.EpicStep;
 import life.shizune.mistinn.epic.EpicTravel;
@@ -12,6 +13,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -20,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Udasru on the hunter's map. Under what they have seen lies the land's own parchment map, shown only round the bell
  * towers they have rung (as a tower's bell is heard, its country is drawn); over it the towers (gold once rung, a click
- * carries the hunter to one) and the four great bells. Once the epic is written the parchment is the one with
+ * carries the hunter to one), the four great bells, and in yellow the places the objective names. Once the epic is written the parchment is the one with
  * 「禁區」 struck out.
  */
 public final class EpicMap {
@@ -32,6 +34,9 @@ public final class EpicMap {
 	/** The parchment is shown in cells this many blocks across. */
 	private static final int CELL = 64;
 	private static final int PICK = 7;
+	/** How far in from the screen's sides, and from its top and bottom, a far place's dot is pinned. */
+	private static final int EDGE_SIDE = 14;
+	private static final int EDGE_TOP = 28;
 
 	private EpicMap() {
 	}
@@ -98,6 +103,61 @@ public final class EpicMap {
 				drawBell(g, (int) at[0], (int) at[1], rung ? 0xFFF2D080 : 0xFF7A7468, 2);
 			}
 		}
+		// over everything, the places the objective names: yellow dots with a slow ring, so the way is plain at a glance
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) {
+			return;
+		}
+		// by the clock, not the game's ticks: the map may pause the game
+		float beat = (System.currentTimeMillis() % 1500L) / 1500.0F;
+		for (BlockPos goal : EpicGoals.of(state, mc.player.getX(), mc.player.getZ())) {
+			int[] at = goalAt(map, goal);
+			int x = at[0];
+			int y = at[1];
+			int ring = 4 + Math.round(beat * 5);
+			int alpha = Math.round((1.0F - beat) * 200) << 24;
+			g.fill(x - ring, y - ring, x + ring + 1, y - ring + 1, alpha | 0xF2D24A);
+			g.fill(x - ring, y + ring, x + ring + 1, y + ring + 1, alpha | 0xF2D24A);
+			g.fill(x - ring, y - ring, x - ring + 1, y + ring + 1, alpha | 0xF2D24A);
+			g.fill(x + ring, y - ring, x + ring + 1, y + ring + 1, alpha | 0xF2D24A);
+			life.shizune.mistinn.client.map.MinimapHud.drawWay(g, x, y);
+		}
+	}
+
+	/**
+	 * Where a place the objective names is drawn: where it lies, or, when that is off the screen, at the screen's edge on
+	 * the line to it (clear of the title above and the line below), so the way is shown however the map is zoomed.
+	 */
+	private static int[] goalAt(final ExploredMapScreen map, final BlockPos goal) {
+		double[] at = map.toScreen(goal.getX() + 0.5, goal.getZ() + 0.5);
+		double cx = map.width / 2.0;
+		double cy = map.height / 2.0;
+		double halfW = map.width / 2.0 - EDGE_SIDE;
+		double halfH = map.height / 2.0 - EDGE_TOP;
+		double dx = at[0] - cx;
+		double dy = at[1] - cy;
+		double k = Math.max(Math.abs(dx) / halfW, Math.abs(dy) / halfH);
+		if (k > 1.0) {
+			dx /= k;
+			dy /= k;
+		}
+		return new int[] {(int) Math.round(cx + dx), (int) Math.round(cy + dy)};
+	}
+
+	/** The place the objective names under the pointer, if any. */
+	private static @Nullable BlockPos goalUnder(final ExploredMapScreen map, final double mx, final double my) {
+		EpicState state = state();
+		Minecraft mc = Minecraft.getInstance();
+		if (state == null || mc.player == null) {
+			return null;
+		}
+		for (BlockPos goal : EpicGoals.of(state, mc.player.getX(), mc.player.getZ())) {
+			int[] at = goalAt(map, goal);
+			if (Math.abs(mx - at[0]) <= PICK && Math.abs(my - at[1]) <= PICK) {
+				return goal;
+			}
+		}
+		return null;
 	}
 
 	private static void drawBell(final GuiGraphicsExtractor g, final int x, final int y, final int colour, final int size) {
@@ -136,6 +196,16 @@ public final class EpicMap {
 
 	/** What a tower under the pointer says, or null. */
 	public static @Nullable List<Component> tooltip(final ExploredMapScreen map, final double mx, final double my) {
+		BlockPos goal = goalUnder(map, mx, my);
+		EpicState state = state();
+		Minecraft mc = Minecraft.getInstance();
+		if (goal != null && state != null && mc.player != null) {
+			List<Component> lines = new ArrayList<>();
+			lines.add(Component.translatable("epic.mistinn.map.goal", Component.translatable(state.at().key())).withStyle(s -> s.withColor(EpicHud.WAY)));
+			lines.add(Component.translatable("epic.mistinn.hud.way", Component.translatable("epic.mistinn.hunt.dir."
+				+ EpicGoals.direction(goal, mc.player.getX(), mc.player.getZ())), (int) Math.round(EpicGoals.distance(goal, mc.player.getX(), mc.player.getZ()))));
+			return lines;
+		}
 		UdasruPlaces.Tower tower = towerUnder(map, mx, my);
 		if (tower == null) {
 			return null;

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Motion;
-import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.story.StoryScript;
 import life.shizune.mistinn.story.StoryStep;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -67,7 +66,6 @@ public class WorldMapScreen extends Screen {
 	private double pressY;
 	private boolean pressedOnMap;
 	private boolean dragged;
-	private @Nullable SimpleSoundInstance music;
 
 	public WorldMapScreen(final Screen parent) {
 		super(Component.translatable("worldmap.mistinn.title"));
@@ -76,20 +74,9 @@ public class WorldMapScreen extends Screen {
 
 	@Override
 	protected void init() {
-		if (this.music == null || !this.minecraft.getSoundManager().isActive(this.music)) {
-			this.music = SimpleSoundInstance.forMusic(MistinnSounds.MUSIC_SHORE);
-			this.minecraft.getSoundManager().play(this.music);
-		}
+		life.shizune.mistinn.client.music.MenuMusic.ring();
 		this.target = this.clampScroll(this.target);
 		this.scroll = this.clampScroll(this.scroll);
-	}
-
-	@Override
-	public void removed() {
-		super.removed();
-		if (this.music != null) {
-			this.minecraft.getSoundManager().stop(this.music);
-		}
 	}
 
 	@Override
