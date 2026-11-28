@@ -98,8 +98,10 @@ public final class AchievementService {
 	public static final Identifier SURVIVAL_TAB = Mistinn.id(TAB + "tab_survival");
 	public static final Identifier AFAR_TAB = Mistinn.id(TAB + "tab_afar");
 	public static final Identifier PATH_TAB = Mistinn.id(TAB + "tab_path");
+	/** The epic's tab: for a world of the epic, or a hunter who carries what they earned there. */
+	public static final Identifier EPIC_TAB = Mistinn.id(TAB + "tab_epic");
 	/** Every tab's root. */
-	public static final List<Identifier> ROOTS = List.of(ROOT, SHORE_TAB, SURVIVAL_TAB, AFAR_TAB, PATH_TAB);
+	public static final List<Identifier> ROOTS = List.of(ROOT, SHORE_TAB, SURVIVAL_TAB, AFAR_TAB, PATH_TAB, EPIC_TAB);
 	/** What is on the tillers' way's tab: a hunter who holds any of these keeps the tab in any world. */
 	private static final List<Achievement> PATH_ONES = List.of(Achievement.SEA_SEEN, Achievement.XIRANG, Achievement.THE_LAND, Achievement.TWELVE_SLAIN,
 		Achievement.THIRTEEN_SLAIN);
@@ -231,9 +233,11 @@ public final class AchievementService {
 	public static void joined(final ServerPlayer player) {
 		boolean way = life.shizune.mistinn.story.WorldMode.of(player.level().getServer()) == life.shizune.mistinn.story.WorldMode.PATH
 			|| PATH_ONES.stream().anyMatch(each -> has(player, each));
+		boolean epic = life.shizune.mistinn.story.WorldMode.of(player.level().getServer()) == life.shizune.mistinn.story.WorldMode.EPIC
+			|| Achievement.EPIC.stream().anyMatch(each -> has(player, each));
 		for (Identifier id : ROOTS) {
 			AdvancementHolder root = holder(player, id);
-			if (root == null || id.equals(PATH_TAB) && !way) {
+			if (root == null || id.equals(PATH_TAB) && !way || id.equals(EPIC_TAB) && !epic) {
 				continue;
 			}
 			for (String criterion : List.copyOf(root.value().criteria().keySet())) {
@@ -248,6 +252,25 @@ public final class AchievementService {
 			player.removeAttached(MistinnAttachments.ACHIEVEMENTS);
 		}
 		ApostleService.consider(player);
+	}
+
+	/**
+	 * An achievement of the epic brought from another world in the hunter's pack: recorded here, its tab with it, without
+	 * paying its salt again (the pack may be opened in many worlds). Returns true the first time; anything not the epic's
+	 * own is refused.
+	 */
+	public static boolean carried(final ServerPlayer player, final String id) {
+		Achievement achievement = Achievement.byId(id);
+		if (achievement == null || !Achievement.EPIC.contains(achievement)) {
+			return false;
+		}
+		AdvancementHolder root = holder(player, EPIC_TAB);
+		if (root != null) {
+			for (String criterion : List.copyOf(root.value().criteria().keySet())) {
+				player.getAdvancements().award(root, criterion);
+			}
+		}
+		return grant(player, id, false);
 	}
 
 	/** What is watched for rather than told: once a second, each hunter's gear, for a whole set worn. */

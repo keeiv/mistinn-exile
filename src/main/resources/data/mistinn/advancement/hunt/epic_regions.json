@@ -1,0 +1,26 @@
+{
+	"parent": "mistinn:hunt/epic_first_tower",
+	"criteria": {
+		"earned": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"announce_to_chat": true,
+		"description": {
+			"translate": "achievement.mistinn.epic_regions.desc"
+		},
+		"icon": {
+			"id": "minecraft:compass"
+		},
+		"title": {
+			"translate": "achievement.mistinn.epic_regions"
+		},
+		"frame": "goal"
+	},
+	"requirements": [
+		[
+			"earned"
+		]
+	]
+}

@@ -271,6 +271,7 @@ public final class EpicHunts {
 				rest(hunter, level.getGameTime());
 				ServerPlayer paid = killer != null ? killer : hunter;
 				SaltService.add(paid, SALT);
+				life.shizune.mistinn.achievement.AchievementService.grant(paid, life.shizune.mistinn.achievement.Achievement.EPIC_HUNT);
 				paid.sendSystemMessage(Component.translatable("epic.mistinn.hunt.done", quarry.getDisplayName(), SALT).withStyle(ChatFormatting.GOLD));
 				level.playSound(null, quarry.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 2.0F, 1.2F);
 			}

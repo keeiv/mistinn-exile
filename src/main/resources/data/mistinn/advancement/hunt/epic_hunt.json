@@ -1,0 +1,25 @@
+{
+	"parent": "mistinn:hunt/epic_first_tower",
+	"criteria": {
+		"earned": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"announce_to_chat": true,
+		"description": {
+			"translate": "achievement.mistinn.epic_hunt.desc"
+		},
+		"icon": {
+			"id": "minecraft:bow"
+		},
+		"title": {
+			"translate": "achievement.mistinn.epic_hunt"
+		}
+	},
+	"requirements": [
+		[
+			"earned"
+		]
+	]
+}

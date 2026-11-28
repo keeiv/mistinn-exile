@@ -112,6 +112,8 @@ public final class MistinnEpicHuntTest implements FabricClientGameTest {
 				}
 				check(!mob.isAlive(), "the quarry is down");
 				check(SaltService.get(player) >= EpicHunts.SALT, "and pays its salt: " + SaltService.get(player));
+				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.EPIC_HUNT),
+					"and earns the land's gift");
 				EpicHunts.Hunt hunt = player.getAttachedOrElse(EpicHunts.HUNT, EpicHunts.Hunt.NONE);
 				check(hunt.quarry().isEmpty() && hunt.next() > server.overworld().getGameTime(), "the hunt is over, the land rests: " + hunt);
 				EpicHunts.look(server);
