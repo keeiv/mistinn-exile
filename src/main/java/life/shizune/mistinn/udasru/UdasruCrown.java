@@ -100,16 +100,24 @@ public final class UdasruCrown {
 			int steps = Math.max(0, z - (CHAIN - Math.abs(rise)));
 			int walk = 1 + Integer.signum(rise) * steps;
 			b.clear(-3, walk + 1, z, 3, walk + 4, z);
+			// across the shallows it lies on the sea floor; where it climbs to the rock it hangs, held up every few links
+			boolean hangs = walk != 1;
 			for (int x = -2; x <= 2; x++) {
-				b.footing(x, walk, z, Blocks.RAW_IRON_BLOCK, 40);
+				if (!hangs || Math.abs(x) == 2 && z % 6 == 0) {
+					b.footing(x, walk, z, Blocks.RAW_IRON_BLOCK, 60);
+				}
 				if (walk != last) {
 					// a step: up toward the rock, or down to it
-					b.stairs(x, walk, z, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), walk > last ? Direction.SOUTH : Direction.NORTH, false);
+					b.stairs(x, walk, z, Blocks.CUT_COPPER_STAIRS.waxed().exposed(), walk > last ? Direction.SOUTH : Direction.NORTH, false);
 				} else {
 					b.set(x, walk, z, Math.abs(x) == 2 ? Blocks.DYED_TERRACOTTA.brown() : rust(b));
 				}
 			}
-			if (z % 7 == 0 && walk == last) {
+			if (hangs) {
+				// a rail each side where it hangs over the drop
+				b.set(-2, walk + 1, z, Blocks.IRON_BARS);
+				b.set(2, walk + 1, z, Blocks.IRON_BARS);
+			} else if (z % 7 == 0 && walk == last) {
 				b.set(-2, walk + 1, z, Blocks.IRON_BARS);
 				b.set(2, walk + 1, z, Blocks.IRON_BARS);
 			}
