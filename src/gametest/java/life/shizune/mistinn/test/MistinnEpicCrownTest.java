@@ -35,6 +35,7 @@ public final class MistinnEpicCrownTest implements FabricClientGameTest {
 		}
 		WorldMode.choose(WorldMode.EPIC);
 		Hardship.choose(Hardship.HUNTER);
+		int[] floorY = new int[1];
 		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setWorldType(
 			new WorldCreationUiState.WorldTypeEntry(s.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(Udasru.PRESET))))
 			.create()) {
@@ -50,10 +51,60 @@ public final class MistinnEpicCrownTest implements FabricClientGameTest {
 				check(start != null, "the chain can be stood on at the shore");
 				BlockPos reached = walk(level, start, floor);
 				check(reached != null, "from the shore the chain walks up onto the crown's deck (floor at " + floor + ")");
+				// the hunter steps onto the deck where the walk came up
+				var player = server.getPlayerList().getPlayers().getFirst();
+				player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 2400, 3));
+				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 2400, 2));
+				player.teleportTo(level, reached.getX() + 0.5, reached.getY(), reached.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
+				floorY[0] = floor;
+			});
+			// the Helm stands up as the hunter comes onto the deck (cards put away: they pause the world)
+			boolean[] risen = new boolean[1];
+			for (int i = 0; i < 30 && !risen[0]; i++) {
+				closeScreens(context);
+				context.waitTicks(10);
+				risen[0] = world.getServer().computeOnServer(server -> EpicService.state(server).has(EpicState.HELM_RISEN));
+			}
+			check(risen[0], "the Helm stands up as the hunter comes onto the deck");
+			for (int i = 0; i < 12; i++) {
+				closeScreens(context);
+				context.waitTicks(10);
+			}
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				var helms = level.getEntitiesOfClass(life.shizune.mistinn.path.RustApostle.class,
+					new net.minecraft.world.phys.AABB(UdasruPlaces.ANCHOR_CROWN).inflate(30.0, 200.0, 30.0), a -> a.isAlive() && a.helm());
+				check(helms.size() == 1, "one Helm: " + helms.size());
+				var helm = helms.getFirst();
+				check(level.noCollision(helm), "it stands free, at " + helm.blockPosition());
+				check(helm.getY() >= floorY[0], "and still on the crown after a while of fighting, at " + helm.blockPosition());
+				var player = server.getPlayerList().getPlayers().getFirst();
+				float before = helm.getHealth();
+				for (int i = 0; i < 20 && helm.getHealth() >= before; i++) {
+					helm.damageCooldownTime = 0;
+					player.resetAttackStrengthTicker();
+					player.attack(helm);
+				}
+				check(helm.getHealth() < before, "a blow lands on the Helm: " + before + " to " + helm.getHealth());
 			});
 		}
 		WorldMode.choose(null);
 		Hardship.choose(null);
+	}
+
+	/** Puts away whatever card is up (a card pauses a single-player world) until none is left. */
+	private static void closeScreens(final ClientGameTestContext context) {
+		for (int quiet = 0; quiet < 5;) {
+			boolean clear = context.computeOnClient(mc -> {
+				if (mc.gui.screen() != null) {
+					mc.gui.screen().onClose();
+				}
+				return mc.gui.screen() == null && life.shizune.mistinn.client.story.StoryClient.idle();
+			});
+			quiet = clear ? quiet + 1 : 0;
+			context.waitTicks(1);
+		}
 	}
 
 	/** Where a hunter stands in this column, the highest such place over the chain or deck. */
