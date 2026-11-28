@@ -105,6 +105,20 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 			context.waitTicks(100);
 			world.getServer().runCommand("time set noon");
 			world.getServer().runCommand("weather clear");
+			// a fall before any tower is rung: the Hunter's rule keeps everything, and 3412 wakes at the inn
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				EpicService.heard(player, StaffRole.INNKEEPER, "wake");
+				go(player, -200, 1440);
+				life.shizune.mistinn.salt.SaltService.set(player, 500);
+			});
+			fall(context, world);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				BlockPos inn = server.overworld().getAttached(EpicService.INN);
+				check(player.blockPosition().distSqr(inn) < 24 * 24, "before any tower, 3412 wakes at the inn: " + player.blockPosition() + " by " + inn);
+				kept(server, player, "a fall before any tower");
+			});
 			// out of the inn and the fog (the road's own steps), up to the first tower's belfry
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
@@ -192,9 +206,24 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 				check(UdasruSites.built(server).containsAll(builtBefore), "nothing built forgotten");
 				check(player.getRespawnConfig() != null && player.getRespawnConfig().respawnData().pos().distSqr(new BlockPos(FIRST.x, player.getRespawnConfig()
 					.respawnData().pos().getY(), FIRST.z)) < 12 * 12, "still waking at the rung tower");
+			});
+			fall(context, world);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(Math.abs(player.getX() - FIRST.x) < 4 && Math.abs(player.getZ() - (FIRST.z + 6)) < 4, "a fall wakes 3412 at the rung tower's door: "
+					+ player.blockPosition());
+				kept(server, player, "a fall after the tower");
+				// into the capital, on foot as far as the road can tell
+				go(player, 0, 40);
+			});
+			context.waitTicks(30);
+			check(world.getServer().computeOnServer(server -> EpicService.state(server).at()) == EpicStep.CHRONICLER, "in the capital, the Chronicler waits");
+			talk(context, world, "capital_library", StaffRole.CHRONICLER, EpicStep.REGENT);
+			talk(context, world, "capital_palace", StaffRole.REGENT, EpicStep.BELLS);
+			world.getServer().runOnServer(server -> {
 				// to the last page: the Chronicler asks for the name
-				server.overworld().setAttached(EpicService.STATE, state.at(EpicStep.NAME));
-				ServerPlayNetworking.send(player, new EpicService.AskNamePayload(true));
+				server.overworld().setAttached(EpicService.STATE, EpicService.state(server).at(EpicStep.NAME));
+				ServerPlayNetworking.send(player(server), new EpicService.AskNamePayload(true));
 			});
 			context.waitFor(mc -> {
 				if (mc.gui.screen() instanceof StoryCardScreen card) {
@@ -237,6 +266,106 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 			Legacy.override = null;
 			Legacy.reread();
 		});
+	}
+
+	/** 3412 falls (a heavy blow, again and again), the scene plays, and "return to the mission" is picked with the mouse. */
+	private static void fall(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		closeScreens(context);
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			for (int i = 0; i < 40 && player.isAlive(); i++) {
+				player.damageCooldownTime = 0;
+				player.hurtServer(server.overworld(), player.damageSources().generic(), 200.0F);
+			}
+			check(!player.isAlive(), "3412 falls");
+		});
+		context.waitFor(mc -> mc.gui.screen() instanceof life.shizune.mistinn.client.death.MissionEndScreen, 600);
+		// its choices answer only once the scene has played
+		context.waitTicks(130);
+		double[] at = context.computeOnClient(mc -> {
+			double[] gui = ((life.shizune.mistinn.client.death.MissionEndScreen) mc.gui.screen()).choiceCentre(0);
+			double scale = (double) mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth();
+			return new double[] {gui[0] * scale, gui[1] * scale};
+		});
+		context.getInput().setCursorPos(at[0], at[1]);
+		context.waitTicks(2);
+		context.getInput().pressMouse(LEFT);
+		context.waitFor(mc -> mc.player != null && mc.player.isAlive() && !(mc.gui.screen() instanceof life.shizune.mistinn.client.death.MissionEndScreen), 600);
+		context.waitTicks(20);
+	}
+
+	/** After a fall: no stone left, nothing taken: the salt, every worn piece, the pack's contents and the six arms. */
+	private static void kept(final MinecraftServer server, final ServerPlayer player, final String when) {
+		check(life.shizune.mistinn.salt.SaltService.get(player) == 500, when + ": the salt kept: " + life.shizune.mistinn.salt.SaltService.get(player));
+		check(!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()
+			&& !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).isEmpty(),
+			when + ": still dressed head to foot");
+		var grid = life.shizune.mistinn.grid.GridService.get(player);
+		check(!grid.mask().isEmpty() && !grid.rig().isEmpty() && !grid.backpack().isEmpty(), when + ": mask, rig and pack still worn");
+		int carried = 0;
+		for (var area : life.shizune.mistinn.grid.GridService.ORDER) {
+			carried += grid.items(area).size();
+		}
+		check(carried > 0, when + ": the pack's contents kept");
+		int weapons = 0;
+		for (int i = 0; i < 9; i++) {
+			if (life.shizune.mistinn.weapon.WeaponStyle.of(player.getInventory().getItem(i)) != null) {
+				weapons++;
+			}
+		}
+		check(weapons == 6, when + ": the six arms in hand: " + weapons);
+		boolean stone = false;
+		var mark = player.getAttached(life.shizune.mistinn.registry.MistinnAttachments.DEATH_MARK);
+		if (mark != null) {
+			stone = server.overworld().getBlockState(mark.pos().pos()).is(life.shizune.mistinn.registry.MistinnBlocks.GRAVESTONE);
+		}
+		check(!stone, when + ": no gravestone left behind");
+	}
+
+	/** Walks up to someone of this post, right-clicks them, and clicks through what they say until the road moves on. */
+	private static void talk(final ClientGameTestContext context, final TestSingleplayerContext world, final String site, final StaffRole role, final EpicStep next) {
+		BlockPos[] eye = new BlockPos[1];
+		world.getServer().runOnServer(server -> {
+			build(server, site);
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			UdasruSites.Site where = UdasruSites.sites().get(site);
+			net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(where.minX(), level.getMinY(), where.minZ(), where.maxX() + 1, level.getMaxY(),
+				where.maxZ() + 1);
+			List<life.shizune.mistinn.station.StationHand> found = level.getEntitiesOfClass(life.shizune.mistinn.station.StationHand.class, box, h -> h.role() == role);
+			check(!found.isEmpty(), "someone keeps the " + role + "'s post at " + site);
+			life.shizune.mistinn.station.StationHand hand = found.getFirst();
+			// standing still to be spoken to (only so the test's aim holds)
+			hand.setNoAi(true);
+			net.minecraft.world.phys.Vec3 front = hand.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, hand.getYRot()).scale(2.2));
+			player.teleportTo(level, front.x, hand.getY(), front.z, Set.of(), 0.0F, 0.0F, true);
+			eye[0] = BlockPos.containing(hand.getEyePosition());
+		});
+		// put any card away (it would pause the world) and let the place reach the hunter's own game
+		for (int i = 0; i < 60 && context.computeOnClient(mc -> mc.level.getBlockState(eye[0].below(2)).isAir()); i++) {
+			context.runOnClient(mc -> {
+				if (mc.gui.screen() != null) {
+					mc.gui.screen().onClose();
+				}
+			});
+			context.waitTicks(5);
+		}
+		closeScreens(context);
+		context.waitTicks(10);
+		context.getInput().lookAt(eye[0]);
+		context.waitTicks(2);
+		String aim = context.computeOnClient(mc -> String.valueOf(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult e ? e.getEntity() : mc.hitResult.getType()));
+		context.getInput().pressMouse(RIGHT);
+		context.waitFor(mc -> mc.gui.screen() instanceof life.shizune.mistinn.client.station.StationTalkScreen, 100);
+		// a click anywhere finishes a line, the next goes on
+		double[] middle = context.computeOnClient(mc -> new double[] {mc.getWindow().getScreenWidth() / 2.0, mc.getWindow().getScreenHeight() / 4.0});
+		context.getInput().setCursorPos(middle[0], middle[1]);
+		for (int i = 0; i < 40 && world.getServer().computeOnServer(server -> EpicService.state(server).at()) != next; i++) {
+			context.getInput().pressMouse(LEFT);
+			context.waitTicks(3);
+		}
+		check(world.getServer().computeOnServer(server -> EpicService.state(server).at()) == next, role + " heard out by hand (aimed at " + aim + "): the road at " + next);
+		closeScreens(context);
 	}
 
 	/** Clicks the button on the screen showing this text, with the mouse, where it is drawn. */

@@ -255,8 +255,13 @@ public final class UdasruBuild {
 		b.door(0, 1, hz, s.door(), Direction.SOUTH, false);
 		b.facing(1, 3, hz + 1, Blocks.WALL_TORCH, Direction.SOUTH);
 
-		// the roof: a ridge along x, stairs climbing from the long walls, gables filled with the wall
+		// the roof: a ridge along x, stairs climbing from the long walls, gables filled with the wall; the long walls rise
+		// one course more, up under the roof's second row (the first is the eaves, outside them)
 		int y = wallTop + 1;
+		for (int x = -hx; x <= hx; x++) {
+			b.set(x, y, -hz, s.wall());
+			b.set(x, y, hz, s.wall());
+		}
 		for (int i = 0; i <= hz + 1; i++) {
 			int zn = -hz - 1 + i;
 			int zs = hz + 1 - i;
@@ -485,6 +490,11 @@ public final class UdasruBuild {
 		b.door(1, 1, hz, Blocks.DARK_OAK_DOOR, Direction.SOUTH, false);
 		b.door(-1, 1, hz, Blocks.DARK_OAK_DOOR, Direction.SOUTH, false);
 		int y = height + 1;
+		// the long walls rise a course more, up under the roof's second row
+		for (int x = -hx; x <= hx; x++) {
+			b.set(x, y, -hz, STONE);
+			b.set(x, y, hz, STONE);
+		}
 		for (int i = 0; i <= hz + 1; i++) {
 			int zn = -hz - 1 + i;
 			int zs = hz + 1 - i;

@@ -82,6 +82,11 @@ public final class ResidueService {
 	}
 
 	public static void onDeath(final ServerPlayer player) {
+		// the Hunter's rule (the epic's): a fall costs nothing, no salt turns to residue and no stone rises
+		if (Hardship.hunter(player)) {
+			CARRIED.remove(player.getUUID());
+			return;
+		}
 		ServerLevel level = player.level();
 		java.util.List<Kept> items = java.util.List.copyOf(CARRIED.getOrDefault(player.getUUID(), java.util.List.of()));
 		CARRIED.remove(player.getUUID());
