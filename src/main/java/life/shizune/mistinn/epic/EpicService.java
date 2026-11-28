@@ -219,6 +219,7 @@ public final class EpicService {
 			if (inn != null) {
 				BlockPos in = inn.offset(life.shizune.mistinn.udasru.UdasruInn.BED).above();
 				player.teleportTo(server.overworld(), in.getX() + 0.5, in.getY(), in.getZ() + 0.5, java.util.Set.of(), 180.0F, 0.0F, true);
+				horse(server.overworld(), player, inn.offset(life.shizune.mistinn.udasru.UdasruInn.DOOR));
 			}
 			if (state(server).at() == EpicStep.WAKE) {
 				ServerPlayNetworking.send(player, new StoryService.CardPayload(EpicScript.WAKE.id()));
@@ -226,6 +227,35 @@ public final class EpicService {
 			}
 		}
 		life.shizune.mistinn.achievement.ApostleService.consider(player);
+	}
+
+	/** The inn's old horse, tied by the door for the hunter it woke: tame to them, saddled, sound in wind and leg. The land is wide. */
+	private static void horse(final ServerLevel level, final ServerPlayer player, final BlockPos door) {
+		var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, EntitySpawnReason.EVENT);
+		if (horse == null) {
+			return;
+		}
+		int x = door.getX() + 4;
+		int z = door.getZ() + 2;
+		horse.snapTo(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 90.0F, 0.0F);
+		horse.tameWithName(player);
+		horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));
+		horse.setCustomName(Component.translatable("epic.mistinn.horse"));
+		horse.setPersistenceRequired();
+		var speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed != null) {
+			speed.setBaseValue(0.3);
+		}
+		var jump = horse.getAttribute(Attributes.JUMP_STRENGTH);
+		if (jump != null) {
+			jump.setBaseValue(0.85);
+		}
+		var health = horse.getAttribute(Attributes.MAX_HEALTH);
+		if (health != null) {
+			health.setBaseValue(30.0);
+			horse.setHealth(30.0F);
+		}
+		level.addFreshEntity(horse);
 	}
 
 	// ── The road ──────────────────────────────────────────────────
