@@ -204,8 +204,11 @@ public final class UdasruLandmarks {
 
 		// the belfry: open arches on every side, the great bell under the beam
 		b.fill(-6, BELFRY, -6, 6, BELFRY, 6, STONE);
-		int[] top = ring[(UPPER - 2) % ring.length];
-		b.set(top[0], BELFRY, top[1], Blocks.AIR);
+		// the stairwell's mouth over the last three steps: room for a head on each as the stair comes up through the floor
+		for (int back = 2; back <= 4; back++) {
+			int[] under = ring[(UPPER - back) % ring.length];
+			b.set(under[0], BELFRY, under[1], Blocks.AIR);
+		}
 		for (int[] c : new int[][] {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}, {-6, -2}, {-6, 2}, {6, -2}, {6, 2}, {-2, -6}, {2, -6}, {-2, 6}, {2, 6}}) {
 			for (int y = BELFRY + 1; y <= BELFRY + 9; y++) {
 				b.set(c[0], y, c[1], y % 4 == 0 ? BRONZE : STONE);
