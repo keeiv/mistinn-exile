@@ -100,6 +100,7 @@ public final class EpicService {
 		EpicScript.register();
 		EpicTravel.register();
 		LegacyService.register();
+		EpicHunts.register();
 		// after the world mode is settled (WorldMode registers its own SERVER_STARTED first)
 		ServerLifecycleEvents.SERVER_STARTED.register(EpicService::setup);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HAND.clear());
