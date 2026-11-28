@@ -17,11 +17,16 @@ public abstract class KeeperMusicMixin {
 	@Inject(method = "getSituationalMusic", at = @At("HEAD"), cancellable = true)
 	private void mistinn$keeperFight(final CallbackInfoReturnable<Music> cir) {
 		// the opening is silent: no title music under the studio's marks
-		if (life.shizune.mistinn.client.title.IntroScreen.showing()) {
+		// and the epic's opening is the heart alone in the dark: whatever played falls away (see EpicOpeningScreen)
+		if (life.shizune.mistinn.client.title.IntroScreen.showing()
+			|| net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof life.shizune.mistinn.client.epic.EpicOpeningScreen) {
 			cir.setReturnValue(null);
 			return;
 		}
 		Music fight = life.shizune.mistinn.client.title.ContentWarningScreen.music();
+		if (fight == null) {
+			fight = life.shizune.mistinn.client.music.MenuMusic.current();
+		}
 		if (fight == null) {
 			fight = life.shizune.mistinn.client.story.StoryCardScreen.music();
 		}

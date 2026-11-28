@@ -88,6 +88,15 @@ public final class MinimapHud implements HudElement {
 			drawGoal(g, at[0], at[1]);
 		}
 
+		// the epic's objective: a yellow dot at each place it names, pinned to the edge when it is far
+		life.shizune.mistinn.epic.EpicState epic = life.shizune.mistinn.client.epic.EpicClient.state(minecraft);
+		if (epic != null && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+			for (net.minecraft.core.BlockPos goal : life.shizune.mistinn.epic.EpicGoals.of(epic, px, pz)) {
+				int[] at = place(goal.getX() + 0.5 - originX, goal.getZ() + 0.5 - originZ, scale, cx, cy, size);
+				drawWay(g, at[0], at[1]);
+			}
+		}
+
 		DeathMark mark = player.getAttached(MistinnAttachments.DEATH_MARK);
 		Font font = minecraft.font;
 		int textY = y + size + 6;
@@ -224,6 +233,14 @@ public final class MinimapHud implements HudElement {
 			g.fill(x - (2 - i), y - i, x + (2 - i) + 1, y - i + 1, 0xFFE0A050);
 			g.fill(x - (2 - i), y + i, x + (2 - i) + 1, y + i + 1, 0xFFE0A050);
 		}
+	}
+
+	/** The epic's objective: a round yellow dot with a dark rim. */
+	public static void drawWay(final GuiGraphicsExtractor g, final int x, final int y) {
+		g.fill(x - 3, y - 2, x + 4, y + 3, 0xFF1A140C);
+		g.fill(x - 2, y - 3, x + 3, y + 4, 0xFF1A140C);
+		g.fill(x - 2, y - 1, x + 3, y + 2, life.shizune.mistinn.client.epic.EpicHud.WAY);
+		g.fill(x - 1, y - 2, x + 2, y + 3, life.shizune.mistinn.client.epic.EpicHud.WAY);
 	}
 
 	/** The residue marker: a small salt-white X with a rust rim. */

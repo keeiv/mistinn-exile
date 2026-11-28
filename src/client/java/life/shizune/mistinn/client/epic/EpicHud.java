@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.epic;
 
+import life.shizune.mistinn.epic.EpicGoals;
 import life.shizune.mistinn.epic.EpicState;
 import life.shizune.mistinn.epic.EpicStep;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -8,10 +9,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The epic's panel at the top left: the part, what the epic asks now and a hint, and under them the bell towers rung
- * and the great bells (with their beasts) of the land.
+ * and the great bells (with their beasts) of the land. Under the objective, in yellow, which way and how far the place it
+ * names lies: the same yellow as its marks on the map and the minimap.
  */
 public class EpicHud implements HudElement {
 	private static final int MARGIN = 6;
@@ -21,6 +24,8 @@ public class EpicHud implements HudElement {
 	private static final int HINT = 0xFF9A948A;
 	private static final int TALLY = 0xFFD8B070;
 	private static final int EDGE = 0xFF2E4A7A;
+	/** The way to what the objective names: the same yellow as its marks on the maps. */
+	public static final int WAY = 0xFFF2D24A;
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
@@ -39,8 +44,12 @@ public class EpicHud implements HudElement {
 		Component hint = Component.translatable(step.key() + ".hint");
 		Component tally = Component.translatable("epic.mistinn.hud.tally", Integer.bitCount(state.towers()), 8, state.bellsRung(), 4);
 		var hintRows = font.split(hint, WIDTH);
+		Component way = way(mc, state);
 		int width = Math.max(Math.max(font.width(part), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(tally))) + 14;
-		int height = 42 + hintRows.size() * 10;
+		if (way != null) {
+			width = Math.max(width, font.width(way) + 14);
+		}
+		int height = 42 + hintRows.size() * 10 + (way != null ? 12 : 0);
 		int x = MARGIN;
 		int y = MARGIN;
 		g.fill(x, y, x + width, y + height, 0x90080A0E);
@@ -50,11 +59,34 @@ public class EpicHud implements HudElement {
 		ty += 12;
 		g.text(font, objective, x + 7, ty, OBJECTIVE, true);
 		ty += 12;
+		if (way != null) {
+			g.text(font, way, x + 7, ty, WAY, true);
+			ty += 12;
+		}
 		for (var row : hintRows) {
 			g.text(font, row, x + 7, ty, HINT, false);
 			ty += 10;
 		}
 		ty += 2;
 		g.text(font, tally, x + 7, ty, TALLY, false);
+	}
+
+	/** Which way and how far the nearest place the objective names is (and how many more), or null if it names none. */
+	private static @Nullable Component way(final Minecraft mc, final EpicState state) {
+		if (mc.player == null || mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
+			return null;
+		}
+		var goals = EpicGoals.of(state, mc.player.getX(), mc.player.getZ());
+		if (goals.isEmpty()) {
+			return null;
+		}
+		var nearest = goals.getFirst();
+		int distance = (int) Math.round(EpicGoals.distance(nearest, mc.player.getX(), mc.player.getZ()));
+		Component dir = Component.translatable("epic.mistinn.hunt.dir." + EpicGoals.direction(nearest, mc.player.getX(), mc.player.getZ()));
+		if (distance < 12) {
+			return Component.translatable("epic.mistinn.hud.way_here");
+		}
+		return goals.size() > 1 ? Component.translatable("epic.mistinn.hud.way_more", dir, distance, goals.size() - 1)
+			: Component.translatable("epic.mistinn.hud.way", dir, distance);
 	}
 }
