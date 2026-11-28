@@ -3,7 +3,6 @@ package life.shizune.mistinn.client.title;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommonButtons;
@@ -19,13 +18,11 @@ import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The title screen of 霧宿：追放: a dead lighthouse on a misty shore at dusk. The art is layered
@@ -48,7 +45,6 @@ public class MistinnTitleScreen extends TitleScreen {
 	private final List<MenuButton> menu = new ArrayList<>();
 	/** One line for this visit, so resizing or going back from options does not reroll it. */
 	private final Component splash = Component.translatable("title.mistinn.splash." + (RandomSource.create().nextInt(SPLASH_COUNT) + 1));
-	private @Nullable SimpleSoundInstance shoreBell;
 	private int mouseX;
 	private int mouseY;
 	/** How far the wordmark and the menu move up so the menu's last entry stays clear of the icons below it. */
@@ -76,10 +72,8 @@ public class MistinnTitleScreen extends TitleScreen {
 	@Override
 	protected void init() {
 		// again after coming back from another screen, which stopped it
-		if (this.shoreBell == null || !this.minecraft.getSoundManager().isActive(this.shoreBell)) {
-			this.shoreBell = SimpleSoundInstance.forMusic(MistinnSounds.MUSIC_SHORE);
-			this.minecraft.getSoundManager().play(this.shoreBell);
-		}
+		// the shore's bell, rung between the menu's pieces rather than over them
+		life.shizune.mistinn.client.music.MenuMusic.ring();
 		this.menu.clear();
 		int x = Math.max(24, this.width / 14);
 		int w = 150;
@@ -111,14 +105,6 @@ public class MistinnTitleScreen extends TitleScreen {
 		int creditsWidth = this.font.width(credits);
 		this.addRenderableWidget(new PlainTextButton(this.width - creditsWidth - 4, this.height - 10, creditsWidth, 10, credits,
 			b -> this.minecraft.gui.setScreen(new CreditsAndAttributionScreen(this)), this.font));
-	}
-
-	@Override
-	public void removed() {
-		super.removed();
-		if (this.shoreBell != null) {
-			this.minecraft.getSoundManager().stop(this.shoreBell);
-		}
 	}
 
 	private MenuButton add(final MenuButton button) {

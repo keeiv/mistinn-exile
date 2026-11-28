@@ -780,7 +780,7 @@
   "epic.mistinn.step.wake": "Go down to the innkeeper",
   "epic.mistinn.step.wake.hint": "Morning at the Mist Inn. Your body feels as if it is not only yours again.",
   "epic.mistinn.step.fog_wall": "Go north, through the fog wall",
-  "epic.mistinn.step.fog_wall.hint": "For the first time, the fog has thinned. Keep north until you can see the sky.",
+  "epic.mistinn.step.fog_wall.hint": "For the first time, the fog has thinned. Keep north until you can see the sky. The yellow dot on the minimap and the map (M) is where to go.",
   "epic.mistinn.step.first_tower": "Climb the bell tower on the anchor hills and ring it",
   "epic.mistinn.step.first_tower.hint": "On the hills north of the fog wall stands a bell tower. Climb to the top and ring its bell.",
   "epic.mistinn.step.capital": "Go to the Bell Capital",
@@ -790,7 +790,7 @@
   "epic.mistinn.step.regent": "Go up to the palace and hear the Regent",
   "epic.mistinn.step.regent.hint": "The palace is in the north of the city.",
   "epic.mistinn.step.bells": "Hunt the four great beasts and ring the four great bells",
-  "epic.mistinn.step.bells.hint": "The Sunken Bell in the salt lake, the Snuffer in the woods' lighthouse, the Rust Wheel in the forge yard, the crystal elder on the crown peak. Bring each down, then ring the great bell it kept. In any order.",
+  "epic.mistinn.step.bells.hint": "The Sunken Bell in the salt lake, the Snuffer in the woods' lighthouse, the Rust Wheel in the forge yard, the crystal elder on the crown peak. Bring each down, then ring the great bell it kept. In any order. The yellow dots on the map are the great bells not yet rung.",
   "epic.mistinn.step.defend": "Hold the capital: a rift has torn open",
   "epic.mistinn.step.defend.hint": "The sky east of the capital has torn. Go back and close it.",
   "epic.mistinn.step.great_bell": "Ring the Bell Capital's great bell",
@@ -3254,5 +3254,9 @@
   "achievement.mistinn.epic_letters.desc": "Twelve letters written and never sent, each one read at last. The words never spoken had been waiting for you all along.",
   "achievement.mistinn.epic_written": "An Epic Written",
   "achievement.mistinn.epic_written.desc": "The Helm is silent, and only the wind is left over the Anchor Crown. You wrote the last page's title with your own hand. The epic has a name now.",
-  "epic.mistinn.legacy.deeds": "%s of the epic's achievements in your pack are now kept in this world."
+  "epic.mistinn.legacy.deeds": "%s of the epic's achievements in your pack are now kept in this world.",
+  "epic.mistinn.hud.way": "● %s, %s blocks",
+  "epic.mistinn.hud.way_more": "● %s, %s blocks (%s more)",
+  "epic.mistinn.hud.way_here": "● Right around here",
+  "epic.mistinn.map.goal": "Objective: %s"
 }

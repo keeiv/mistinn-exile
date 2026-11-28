@@ -780,7 +780,7 @@
   "epic.mistinn.step.wake": "下樓找老闆娘",
   "epic.mistinn.step.wake.hint": "早晨的霧宿。身體好像又不是自己的了。",
   "epic.mistinn.step.fog_wall": "往北，穿過霧牆",
-  "epic.mistinn.step.fog_wall.hint": "霧第一次變薄了。一直往北走，走到看得見天空的地方。",
+  "epic.mistinn.step.fog_wall.hint": "霧第一次變薄了。一直往北走，走到看得見天空的地方。小地圖和地圖（M）上的黃點就是要去的地方。",
   "epic.mistinn.step.first_tower": "登上錨丘的鐘樓，敲響它",
   "epic.mistinn.step.first_tower.hint": "霧牆北邊的丘陵上有一座鐘樓。爬到頂上，敲鐘。",
   "epic.mistinn.step.capital": "前往鐘都",
@@ -790,7 +790,7 @@
   "epic.mistinn.step.regent": "進王宮聽攝政說話",
   "epic.mistinn.step.regent.hint": "王宮在城的北邊。",
   "epic.mistinn.step.bells": "獵下四頭大獸，敲響四口大鐘",
-  "epic.mistinn.step.bells.hint": "鹽湖的沉鐘、林中燈塔的熄燈人、大鏽輪場的鏽輪、晶冠峰的晶冠古龍。打倒牠，再敲響牠守著的大鐘。順序隨你。",
+  "epic.mistinn.step.bells.hint": "鹽湖的沉鐘、林中燈塔的熄燈人、大鏽輪場的鏽輪、晶冠峰的晶冠古龍。打倒牠，再敲響牠守著的大鐘。順序隨你。地圖上的黃點是還沒敲響的大鐘。",
   "epic.mistinn.step.defend": "回去守住鐘都：空裂開了",
   "epic.mistinn.step.defend.hint": "鐘都東邊的天空裂開了。回去，把它關上。",
   "epic.mistinn.step.great_bell": "敲響鐘都的大鐘",
@@ -3254,5 +3254,9 @@
   "achievement.mistinn.epic_letters.desc": "十二封寫了又沒寄出的信，終於每一封都有人讀過。那些沒說出口的話，原來一直在等你。",
   "achievement.mistinn.epic_written": "史詩成篇",
   "achievement.mistinn.epic_written.desc": "舵已沉默，錨冠之上只剩風聲。最後一頁的標題由你親手寫下。這部史詩，從此有了名字。",
-  "epic.mistinn.legacy.deeds": "行囊裡的 %s 個史詩成就，已記在這個存檔。"
+  "epic.mistinn.legacy.deeds": "行囊裡的 %s 個史詩成就，已記在這個存檔。",
+  "epic.mistinn.hud.way": "● 往%s，%s 格",
+  "epic.mistinn.hud.way_more": "● 往%s，%s 格（還有 %s 處）",
+  "epic.mistinn.hud.way_here": "● 就在這附近",
+  "epic.mistinn.map.goal": "目標：%s"
 }

@@ -29,8 +29,12 @@ import org.jspecify.annotations.Nullable;
  * at the end, asked once the cards before it have been read.
  */
 public final class EpicClient {
+	/** How long (ticks) an unwritten title waits with nothing on the screen before it is asked for again. */
+	private static final int ASK_AGAIN = 100;
 	/** Whether the Chronicler's question waits to be asked. */
 	private static boolean askName;
+	/** Ticks the unwritten title has waited with nothing on the screen; at {@link #ASK_AGAIN} it is asked for again. */
+	private static int nameWait;
 
 	private EpicClient() {
 	}
@@ -64,9 +68,20 @@ public final class EpicClient {
 			return;
 		}
 		EpicState state = state(mc);
-		if (askName && state != null && mc.gui.screen() == null && life.shizune.mistinn.client.story.StoryClient.idle()) {
+		boolean free = mc.gui.screen() == null && life.shizune.mistinn.client.story.StoryClient.idle();
+		if (askName && state != null && free) {
 			askName = false;
+			nameWait = 0;
 			mc.gui.setScreen(new EpicNameScreen());
+		}
+		// a world opened again while the title is still unwritten: the Chronicler asks again, after a breath
+		if (state != null && state.at() == life.shizune.mistinn.epic.EpicStep.NAME && free) {
+			if (++nameWait >= ASK_AGAIN) {
+				nameWait = 0;
+				mc.gui.setScreen(new EpicNameScreen());
+			}
+		} else {
+			nameWait = 0;
 		}
 	}
 
