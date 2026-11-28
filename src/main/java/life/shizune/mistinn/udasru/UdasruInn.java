@@ -93,8 +93,9 @@ public final class UdasruInn {
 					b.stairs(x, 10 + i, zs, stairs, Direction.NORTH, false);
 				}
 			}
+			// the gables, up to and under each step of the roof (one short of it left a stair of holes to the sky)
 			if (i > 0) {
-				for (int z = zn + 1; z < zs; z++) {
+				for (int z = zn; z <= zs; z++) {
 					b.set(-HX, 9 + i, z, WALL);
 					b.set(HX, 9 + i, z, WALL);
 				}

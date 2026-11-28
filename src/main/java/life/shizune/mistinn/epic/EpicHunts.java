@@ -1,0 +1,261 @@
+package life.shizune.mistinn.epic;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.udasru.UdasruMap;
+import life.shizune.mistinn.udasru.UdasruPlaces;
+import life.shizune.mistinn.udasru.UdasruRegion;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.Heightmap;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * 大地的獵物: out in Udasru's wild country a great creature now and then comes looking, as the big game of a hunting
+ * land does. One at a time for each hunter, a long way from the capital, the towns, the inn, the fog shore and the four
+ * beasts' grounds; never while the capital is held, the anchor's crown is open or the Helm stands. Each is one of the
+ * land's own creatures grown large, an elite with two titles and its own name and bar, and it pays well in salt. What a
+ * hunter is hunting is kept with them, so a save opened again does not send a second.
+ */
+public final class EpicHunts {
+	/** How often the land looks for a hunter to send something after. */
+	public static final int EVERY = 200;
+	/** How long a hunt waits for its hunter before the creature wanders off. */
+	public static final int LASTS = 12_000;
+	/** Between one hunt and the next. */
+	public static final int REST = 6_000;
+	public static final int REST_SPREAD = 3_000;
+	/** Where a creature comes from: this far from its hunter. */
+	public static final int NEAR = 48;
+	public static final int FAR = 76;
+	/** What one pays. */
+	public static final int SALT = 400;
+	public static final String TAG = "mistinn.epic_hunt";
+
+	/** The hunt a hunter is on (or none), and when the next may come. */
+	public record Hunt(Optional<UUID> quarry, long until, long next) {
+		public static final Hunt NONE = new Hunt(Optional.empty(), 0L, 0L);
+		public static final Codec<Hunt> CODEC = RecordCodecBuilder.create(i -> i.group(
+			UUIDUtil.CODEC.optionalFieldOf("quarry").forGetter(Hunt::quarry),
+			Codec.LONG.fieldOf("until").forGetter(Hunt::until),
+			Codec.LONG.fieldOf("next").forGetter(Hunt::next)).apply(i, Hunt::new));
+	}
+
+	public static final AttachmentType<Hunt> HUNT = AttachmentRegistry.<Hunt>builder()
+		.persistent(Hunt.CODEC)
+		.copyOnDeath()
+		.buildAndRegister(Mistinn.id("epic_hunt"));
+
+	/** A kind of quarry: who it is, how large, what it wears on its head (so the sun spares it). */
+	private record Kind(String id, EntityType<? extends Mob> type, double scale, @Nullable ItemStack helmet) {
+	}
+
+	private EpicHunts() {
+	}
+
+	public static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % EVERY == 37 && EpicService.active(server)) {
+				look(server);
+			}
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity.entityTags().contains(TAG) && entity.level() instanceof ServerLevel level) {
+				downed(level, entity, source.getEntity() instanceof ServerPlayer killer ? killer : null);
+			}
+		});
+	}
+
+	/** Which of the land's creatures a region sends (none for the sea, the shore, the capital, the rivers and the highland). */
+	private static @Nullable Kind kind(final UdasruRegion region) {
+		return switch (region) {
+			case BELL_PLAINS, ANCHOR_HILLS -> new Kind("plains", EntityTypes.ZOMBIE, 1.8, new ItemStack(Items.IRON_HELMET));
+			case SALT_FLATS, SALT_MARSH, BELL_BAY -> new Kind("salt", EntityTypes.HUSK, 1.9, null);
+			case OLD_WOODS -> new Kind("woods", EntityTypes.SKELETON, 1.7, new ItemStack(Items.LEATHER_HELMET));
+			case FROST_RIDGE -> new Kind("frost", EntityTypes.STRAY, 1.7, new ItemStack(Items.CHAINMAIL_HELMET));
+			case RUST_WASTES -> new Kind("rust", EntityTypes.WITHER_SKELETON, 1.4, null);
+			default -> null;
+		};
+	}
+
+	/** Whether this spot is wild country a hunt may come to: far from every place people live or a beast keeps. */
+	public static boolean wild(final BlockPos at) {
+		UdasruRegion region = UdasruRegion.byId(UdasruMap.get().region(at.getX(), at.getZ()));
+		if (region == null || kind(region) == null || at.getZ() > UdasruPlaces.FOG_WALL_Z - 60) {
+			return false;
+		}
+		if (away(at, UdasruPlaces.CAPITAL, UdasruPlaces.CAPITAL_RADIUS + 70) && away(at, UdasruPlaces.MIST_INN, 220)) {
+			for (BlockPos town : List.of(UdasruPlaces.SALT_TOWN, UdasruPlaces.BELL_PORT, UdasruPlaces.WOODS_VILLAGE, UdasruPlaces.FROST_GATE,
+				UdasruPlaces.FORGE_TOWN)) {
+				if (!away(at, town, 110)) {
+					return false;
+				}
+			}
+			for (UdasruPlaces.GreatBell bell : UdasruPlaces.GreatBell.values()) {
+				if (Math.hypot(at.getX() - bell.x, at.getZ() - bell.z) < 240) {
+					return false;
+				}
+			}
+			for (UdasruPlaces.Tower tower : UdasruPlaces.Tower.values()) {
+				if (Math.hypot(at.getX() - tower.x, at.getZ() - tower.z) < 50) {
+					return false;
+				}
+			}
+			return true;
+		}
+		return false;
+	}
+
+	private static boolean away(final BlockPos at, final BlockPos place, final double distance) {
+		return Math.hypot(at.getX() - place.getX(), at.getZ() - place.getZ()) >= distance;
+	}
+
+	/** Whether the road lets a hunt come now: once the first tower has rung, and not while the capital, crown or Helm calls. */
+	public static boolean season(final EpicState state) {
+		EpicStep at = state.at();
+		return state.towers() != 0 && at != EpicStep.DEFEND && at != EpicStep.CROWN && at != EpicStep.HELM && at != EpicStep.NAME;
+	}
+
+	/** The land looks at each hunter: a hunt ended is closed, and one who has rested in the wild is sent something. */
+	public static void look(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		long now = level.getGameTime();
+		boolean open = season(EpicService.state(server));
+		for (ServerPlayer hunter : level.players()) {
+			if (!hunter.isAlive() || hunter.isSpectator()) {
+				continue;
+			}
+			Hunt hunt = hunter.getAttachedOrElse(HUNT, Hunt.NONE);
+			if (hunt.quarry().isPresent()) {
+				Entity quarry = level.getEntity(hunt.quarry().get());
+				if (now >= hunt.until()) {
+					// it wandered off
+					if (quarry != null) {
+						quarry.discard();
+					}
+					rest(hunter, now);
+				} else if (quarry != null && !quarry.isAlive()) {
+					rest(hunter, now);
+				}
+				continue;
+			}
+			if (open && now >= hunt.next() && wild(hunter.blockPosition())) {
+				send(level, hunter, now);
+			}
+		}
+	}
+
+	private static void rest(final ServerPlayer hunter, final long now) {
+		hunter.setAttached(HUNT, new Hunt(Optional.empty(), 0L, now + REST + hunter.getRandom().nextInt(REST_SPREAD)));
+	}
+
+	/** Sends a creature after the hunter from somewhere out of sight in the wild round them; nothing if there is no such place. */
+	private static void send(final ServerLevel level, final ServerPlayer hunter, final long now) {
+		RandomSource random = hunter.getRandom();
+		for (int tries = 0; tries < 12; tries++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			int distance = Mth.nextInt(random, NEAR, FAR);
+			int x = Mth.floor(hunter.getX() + Math.cos(angle) * distance);
+			int z = Mth.floor(hunter.getZ() + Math.sin(angle) * distance);
+			if (!level.hasChunkAt(new BlockPos(x, 0, z))) {
+				continue;
+			}
+			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+			if (!wild(ground) || !level.getFluidState(ground).isEmpty() || !level.getFluidState(ground.below()).isEmpty()) {
+				continue;
+			}
+			Kind kind = kind(UdasruRegion.byId(UdasruMap.get().region(x, z)));
+			Mob mob = kind.type().create(level, EntitySpawnReason.EVENT);
+			if (mob == null) {
+				return;
+			}
+			mob.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+			grow(mob, kind, random);
+			level.addFreshEntityWithPassengers(mob);
+			hunter.setAttached(HUNT, new Hunt(Optional.of(mob.getUUID()), now + LASTS, 0L));
+			level.playSound(null, mob.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 5.0F, 0.7F);
+			hunter.sendSystemMessage(Component.translatable("epic.mistinn.hunt.sighted", mob.getDisplayName(),
+				Component.translatable("epic.mistinn.hunt.dir." + direction(ground.getX() - hunter.getX(), ground.getZ() - hunter.getZ())), distance)
+				.withStyle(ChatFormatting.GOLD));
+			Mistinn.LOGGER.info("Epic hunt: {} sent after {} at {}", kind.id(), hunter.getPlainTextName(), ground);
+			return;
+		}
+	}
+
+	/** Grows a creature into quarry: large, long-lived, an elite of two titles, with the land's name for it. */
+	private static void grow(final Mob mob, final Kind kind, final RandomSource random) {
+		mob.addTag(TAG);
+		mob.setPersistenceRequired();
+		if (kind.helmet() != null) {
+			mob.setItemSlot(EquipmentSlot.HEAD, kind.helmet().copy());
+			mob.setDropChance(EquipmentSlot.HEAD, 0.0F);
+		}
+		var scale = mob.getAttribute(Attributes.SCALE);
+		if (scale != null) {
+			scale.setBaseValue(kind.scale());
+		}
+		var health = mob.getAttribute(Attributes.MAX_HEALTH);
+		if (health != null) {
+			health.addPermanentModifier(new AttributeModifier(Mistinn.id("epic_hunt_life"), 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		}
+		var follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
+		if (follow != null) {
+			follow.setBaseValue(Math.max(follow.getBaseValue(), 64.0));
+		}
+		EliteService.make(mob, EliteService.pick(mob, random, 2));
+		mob.setCustomName(Component.translatable("epic.mistinn.hunt.name", Component.translatable("epic.mistinn.hunt.kind." + kind.id()))
+			.withStyle(ChatFormatting.GOLD));
+		mob.setCustomNameVisible(true);
+		mob.setHealth(mob.getMaxHealth());
+	}
+
+	/** A quarry down: whoever it was sent after is paid, and rests before the next. */
+	private static void downed(final ServerLevel level, final Entity quarry, final @Nullable ServerPlayer killer) {
+		for (ServerPlayer hunter : level.getServer().getPlayerList().getPlayers()) {
+			Hunt hunt = hunter.getAttachedOrElse(HUNT, Hunt.NONE);
+			if (hunt.quarry().isPresent() && hunt.quarry().get().equals(quarry.getUUID())) {
+				rest(hunter, level.getGameTime());
+				ServerPlayer paid = killer != null ? killer : hunter;
+				SaltService.add(paid, SALT);
+				paid.sendSystemMessage(Component.translatable("epic.mistinn.hunt.done", quarry.getDisplayName(), SALT).withStyle(ChatFormatting.GOLD));
+				level.playSound(null, quarry.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 2.0F, 1.2F);
+			}
+		}
+	}
+
+	/** One of eight directions, as the hunter would say it: n, ne, e, se, s, sw, w, nw. */
+	static String direction(final double dx, final double dz) {
+		double angle = Math.toDegrees(Math.atan2(dx, -dz));
+		int sector = Math.floorMod((int) Math.round(angle / 45.0), 8);
+		return new String[] {"n", "ne", "e", "se", "s", "sw", "w", "nw"}[sector];
+	}
+}

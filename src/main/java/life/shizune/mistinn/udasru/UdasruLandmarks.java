@@ -353,7 +353,7 @@ public final class UdasruLandmarks {
 				}
 			}
 			if (i > 0) {
-				for (int z = zn + 1; z < zs; z++) {
+				for (int z = zn; z <= zs; z++) {
 					b.set(-8, 18 + i, z, PLASTER);
 					b.set(8, 18 + i, z, PLASTER);
 				}
@@ -470,7 +470,7 @@ public final class UdasruLandmarks {
 				}
 			}
 			if (i > 0) {
-				for (int z = zn + 1; z < zs; z++) {
+				for (int z = zn; z <= zs; z++) {
 					b.set(-hx, 11 + i, z, PLASTER);
 					b.set(hx, 11 + i, z, PLASTER);
 				}

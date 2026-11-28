@@ -69,7 +69,7 @@ public final class EpicMusic {
 				return HELM;
 			}
 		}
-		for (LivingEntity beast : mc.level.getEntitiesOfClass(LivingEntity.class, near, e -> e instanceof Keeper || e instanceof CrystalElder)) {
+		for (LivingEntity beast : mc.level.getEntitiesOfClass(LivingEntity.class, near, e -> e instanceof Keeper || e instanceof CrystalElder || quarry(e))) {
 			if (beast.isAlive() && (beast.getHealth() < beast.getMaxHealth() || beast.distanceTo(player) < 28.0)) {
 				return HUNT;
 			}
@@ -78,5 +78,11 @@ public final class EpicMusic {
 			return CAPITAL;
 		}
 		return FIELD;
+	}
+
+	/** A great creature the land sent after a hunter: its name says so. */
+	private static boolean quarry(final LivingEntity entity) {
+		return entity.getCustomName() != null && entity.getCustomName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name
+			&& "epic.mistinn.hunt.name".equals(name.getKey());
 	}
 }
