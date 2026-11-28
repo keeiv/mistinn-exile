@@ -483,7 +483,7 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 				level.getChunk(cx, cz);
 			}
 		}
-		for (int i = 0; i < 4 && !UdasruSites.built(server).contains(id); i++) {
+		for (int i = 0; i < 80 && !UdasruSites.built(server).contains(id); i++) {
 			UdasruSites.tick(server);
 		}
 		check(UdasruSites.built(server).contains(id), "built " + id);

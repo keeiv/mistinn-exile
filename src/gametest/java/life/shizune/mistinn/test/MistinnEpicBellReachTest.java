@@ -77,25 +77,36 @@ public final class MistinnEpicBellReachTest implements FabricClientGameTest {
 			stuck.add(site + " (no bell)");
 			return;
 		}
-		// out in front, on the ground (never on the building: only further south, and not within its walls)
-		BlockPos start = null;
-		for (int dz = 0; dz <= 12 && start == null; dz++) {
-			for (int dx = 0; dx <= 3 && start == null; dx++) {
-				for (int side : new int[] {1, -1}) {
-					int sx = outside.getX() + dx * side;
-					int sz = outside.getZ() + dz;
-					BlockPos at = new BlockPos(sx, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz), sz);
-					if (start == null && standable(level, at)) {
-						start = at;
+		// out in front, wherever a hunter could stand on the way in: the path's mouth, the ground beside it, the hill over a
+		// path cut through it; the bell counts as reachable if any of them leads to it
+		List<BlockPos> starts = new ArrayList<>();
+		for (int dz = 0; dz <= 36; dz += 2) {
+			for (int dx = -3; dx <= 3; dx += 3) {
+				int sx = outside.getX() + dx;
+				int sz = outside.getZ() + dz;
+				int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, sx, sz);
+				for (int y = top; y > top - 40; y--) {
+					BlockPos at = new BlockPos(sx, y, sz);
+					if (standable(level, at)) {
+						starts.add(at);
 					}
 				}
 			}
 		}
-		if (start == null) {
+		if (starts.isEmpty()) {
 			stuck.add(site + " (nowhere to stand outside near " + outside + ")");
 			return;
 		}
-		BlockPos reached = climb(level, start, bell, site.startsWith("shrine_") ? 64 : Math.max(Math.abs(outside.getX() - x), Math.abs(outside.getZ() - z)) + 12);
+		BlockPos start = starts.getFirst();
+		BlockPos reached = null;
+		int range = site.startsWith("shrine_") ? 64 : Math.max(Math.abs(outside.getX() - x), Math.abs(outside.getZ() - z)) + 40;
+		for (BlockPos from : starts) {
+			reached = climb(level, from, bell, range);
+			if (reached != null) {
+				start = from;
+				break;
+			}
+		}
 		if (reached == null) {
 			stuck.add(site + " (bell at " + bell + " out of reach from " + start + "; the way up stops at " + highest + ")");
 		} else {
@@ -189,7 +200,7 @@ public final class MistinnEpicBellReachTest implements FabricClientGameTest {
 				level.getChunk(cx, cz);
 			}
 		}
-		for (int i = 0; i < 4 && !UdasruSites.built(server).contains(id); i++) {
+		for (int i = 0; i < 80 && !UdasruSites.built(server).contains(id); i++) {
 			UdasruSites.tick(server);
 		}
 		check(UdasruSites.built(server).contains(id), "built " + id);

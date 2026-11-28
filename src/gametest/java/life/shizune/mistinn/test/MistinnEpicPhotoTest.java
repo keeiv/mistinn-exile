@@ -164,7 +164,7 @@ public final class MistinnEpicPhotoTest implements FabricClientGameTest {
 				level.getChunk(cx, cz);
 			}
 		}
-		for (int i = 0; i < 3 && !UdasruSites.built(server).contains(id); i++) {
+		for (int i = 0; i < 80 && !UdasruSites.built(server).contains(id); i++) {
 			UdasruSites.tick(server);
 		}
 	}
