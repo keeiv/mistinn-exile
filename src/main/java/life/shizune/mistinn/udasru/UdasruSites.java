@@ -115,6 +115,9 @@ public final class UdasruSites {
 	private static final int[][] RESERVED = {{-22, -22, 22, 22}, {-18, -76, 18, -48}, {46, -14, 78, 14}, {-80, -16, -42, 16}, {32, 44, 48, 60},
 		{-50, 42, -30, 62}};
 
+	/** How far apart the capital's house plots are; its lanes run halfway between. */
+	private static final int LOT = 14;
+
 	private static void capital() {
 		int cell = 32;
 		List<String> cells = new ArrayList<>();
@@ -151,13 +154,14 @@ public final class UdasruSites {
 		site("capital_market", -62, 0, 18, CAPITAL_Y, UdasruCapital::market, near(-62, 0, 18, cell));
 		site("capital_tea", 40, 52, 8, CAPITAL_Y, UdasruBuild::teaHouse, near(40, 52, 8, cell));
 		site("capital_stelae", -40, 52, 10, CAPITAL_Y, UdasruBuild::stelae, near(-40, 52, 10, cell));
-		// houses on the lawns between, on plots sixteen blocks apart
+		// houses between the avenues, on plots fourteen blocks apart with a lane down each side (a house and its margin
+		// are at most eleven wide, so neighbours never clear into each other)
 		RandomSource random = RandomSource.create(0x55444153L);
 		int n = 0;
-		for (int x = -88; x <= 88; x += 16) {
-			for (int z = -88; z <= 88; z += 16) {
-				int hx = x + random.nextInt(5) - 2;
-				int hz = z + random.nextInt(5) - 2;
+		for (int x = -LOT * 6; x <= LOT * 6; x += LOT) {
+			for (int z = -LOT * 6; z <= LOT * 6; z += LOT) {
+				int hx = x + random.nextInt(3) - 1;
+				int hz = z + random.nextInt(3) - 1;
 				double r = Math.hypot(hx, hz);
 				if (r < 28 || r > WALL - 14 || Math.abs(hx) < 11 || Math.abs(hz) < 11 || Math.abs(r - 60) < 6 || reserved(hx, hz)) {
 					continue;
@@ -215,6 +219,8 @@ public final class UdasruSites {
 	}
 
 	/** A cell of the capital: level ground paved where the roads run, lawn elsewhere, nothing standing above. */
+	private static final net.minecraft.world.level.block.Block[] FLOWERS = {Blocks.CORNFLOWER, Blocks.OXEYE_DAISY, Blocks.POPPY, Blocks.AZURE_BLUET};
+
 	private static void pave(final Builder b, final int cell) {
 		BlockPos origin = b.at(0, 0, 0);
 		for (int dx = 0; dx < cell; dx++) {
@@ -228,9 +234,20 @@ public final class UdasruSites {
 				b.fill(dx, 1, dz, dx, 16, dz, Blocks.AIR);
 				b.footing(dx, dz, Blocks.DIRT, 16);
 				boolean road = Math.abs(x) <= 3 || Math.abs(z) <= 3 || r <= 20 || Math.abs(r - 60) <= 2 || r > WALL - 6;
+				// the lanes between the house rows, trodden earth
+				boolean lane = !road && r > 24 && r < WALL - 8 && (Math.floorMod(x, LOT) == LOT / 2 || Math.floorMod(z, LOT) == LOT / 2);
 				b.set(dx, 0, dz, road ? ((x * 3 + z * 5 & 7) == 0 ? Blocks.POLISHED_ANDESITE : life.shizune.mistinn.registry.MistinnBlocks.UDASRU_STONE_BRICKS)
-					: Blocks.GRASS_BLOCK);
+					: lane ? Blocks.DIRT_PATH : Blocks.GRASS_BLOCK);
 				b.set(dx, -1, dz, Blocks.DIRT);
+				// the yards: a flower here and there, and now and then a little tree
+				int seed = Math.floorMod(x * 73 + z * 151 + x * z, 97);
+				if (!road && !lane && r > 24) {
+					if (seed < 4) {
+						b.set(dx, 1, dz, FLOWERS[seed]);
+					} else if (seed == 50 && Math.floorMod(x + z, 5) == 0) {
+						b.set(dx, 1, dz, Blocks.FLOWERING_AZALEA);
+					}
+				}
 				// lamp posts along the avenues
 				if ((Math.abs(x) == 5 && z % 12 == 0 || Math.abs(z) == 5 && x % 12 == 0) && r > 22 && r < WALL - 8) {
 					b.set(dx, 1, dz, Blocks.SPRUCE_FENCE);
