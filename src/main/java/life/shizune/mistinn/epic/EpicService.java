@@ -319,6 +319,10 @@ public final class EpicService {
 			set(server, held.at(held.bellsRung() >= 4 ? EpicStep.GREAT_BELL : EpicStep.BELLS));
 			playAll(server, EpicScript.RIFT_HELD);
 		}
+		// a tide gone out before the chain was built (an older save): it is built now
+		if (state(server).has(EpicState.BRIDGE) && !UdasruSites.built(server).contains("chain")) {
+			UdasruSites.force(server, "chain");
+		}
 		// the beasts stand bigger in the epic
 		for (UdasruPlaces.GreatBell bell : UdasruPlaces.GreatBell.values()) {
 			grow(level, bell);
@@ -391,6 +395,8 @@ public final class EpicService {
 		if (Math.hypot(at.getX() - UdasruPlaces.CAPITAL.getX(), at.getZ() - UdasruPlaces.CAPITAL.getZ()) <= 7 && at.getY() > UdasruSites.CAPITAL_Y + 30) {
 			if (state.at() == EpicStep.GREAT_BELL && !state.has(EpicState.GREAT_BELL)) {
 				set(server, state.with(EpicState.GREAT_BELL, true).with(EpicState.BRIDGE, true));
+				// the tide goes out now: the crown and its chain stand bare, however far the hunter is from them
+				UdasruSites.force(server, "chain");
 				for (ServerPlayer everyone : server.getPlayerList().getPlayers()) {
 					everyone.level().playSound(null, everyone.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 2.0F, 0.5F);
 				}
