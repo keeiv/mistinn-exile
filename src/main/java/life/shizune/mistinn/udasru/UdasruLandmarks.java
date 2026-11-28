@@ -450,7 +450,11 @@ public final class UdasruLandmarks {
 		b.door(-1, 1, hz, Blocks.DARK_OAK_DOOR, Direction.SOUTH, false);
 		b.door(1, 1, hz, Blocks.DARK_OAK_DOOR, Direction.SOUTH, false);
 		b.door(0, 1, hz, Blocks.DARK_OAK_DOOR, Direction.SOUTH, false);
-		// the roof and its lantern
+		// the roof and its lantern; the long walls rise a course more, up under the roof's second row
+		for (int x = -hx; x <= hx; x++) {
+			b.set(x, 12, -hz, PLASTER);
+			b.set(x, 12, hz, PLASTER);
+		}
 		for (int i = 0; i <= hz + 1; i++) {
 			int zn = -hz - 1 + i;
 			int zs = hz + 1 - i;

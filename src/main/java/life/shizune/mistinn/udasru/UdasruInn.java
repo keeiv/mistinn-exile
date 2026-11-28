@@ -71,6 +71,11 @@ public final class UdasruInn {
 		b.door(0, 1, HZ, Blocks.SPRUCE_DOOR, Direction.SOUTH, false);
 		b.door(-1, 1, HZ, Blocks.SPRUCE_DOOR, Direction.SOUTH, false);
 
+		// one more course along the long walls: the roof's second row sits a block above their top, and the eaves outside
+		for (int x = -HX; x <= HX; x++) {
+			b.set(x, 10, -HZ, WALL);
+			b.set(x, 10, HZ, WALL);
+		}
 		// the roof: pitched east to west, patched with copper
 		for (int i = 0; i <= HZ + 1; i++) {
 			int zn = -HZ - 1 + i;
