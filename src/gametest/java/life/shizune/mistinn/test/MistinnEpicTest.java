@@ -148,6 +148,10 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 			"mask and pack worn");
 		check(life.shizune.mistinn.skill.SkillService.get(player).unlocked().size() == life.shizune.mistinn.skill.SkillTree.NODES.size(), "every skill learned");
 		check(life.shizune.mistinn.achievement.ApostleService.is(player), "and they are the anchor's apostle");
+		var horses = level.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.Horse.class, new net.minecraft.world.phys.AABB(inn).inflate(24.0),
+			h -> h.isTamed() && !h.getItemBySlot(EquipmentSlot.SADDLE).isEmpty() && h.getOwnerReference() != null
+				&& player.getUUID().equals(h.getOwnerReference().getUUID()));
+		check(horses.size() == 1, "the inn's old horse waits by the door, tame to 3412 and saddled: " + horses.size());
 		long people = level.getEntitiesOfClass(life.shizune.mistinn.station.StationHand.class, new net.minecraft.world.phys.AABB(inn).inflate(20)).size();
 		check(people >= 6, "the inn's people are home: " + people);
 	}
