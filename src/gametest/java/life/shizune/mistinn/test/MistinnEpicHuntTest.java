@@ -121,6 +121,32 @@ public final class MistinnEpicHuntTest implements FabricClientGameTest {
 				go(player, new BlockPos(0, 0, 40));
 				EpicHunts.look(server);
 				check(player.getAttachedOrElse(EpicHunts.HUNT, EpicHunts.Hunt.NONE).quarry().isEmpty(), "nothing comes into the capital");
+				// a hunt left behind: sent, then walked away from
+				go(player, wild[0]);
+				for (int i = 0; i < 6 && player.getAttachedOrElse(EpicHunts.HUNT, EpicHunts.Hunt.NONE).quarry().isEmpty(); i++) {
+					EpicHunts.look(server);
+				}
+				quarry[0] = player.getAttachedOrElse(EpicHunts.HUNT, EpicHunts.Hunt.NONE).quarry().orElse(null);
+				check(quarry[0] != null, "another is sent");
+				go(player, new BlockPos(0, 0, 40));
+			});
+			// far away long enough for its ground to unload
+			context.waitTicks(400);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				boolean away = server.overworld().getEntity(quarry[0]) == null;
+				life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn epic hunt] the quarry {} when its time ran out", away ? "lay out of reach" : "was still loaded");
+				EpicHunts.Hunt hunt = player.getAttachedOrElse(EpicHunts.HUNT, EpicHunts.Hunt.NONE);
+				player.setAttached(EpicHunts.HUNT, new EpicHunts.Hunt(hunt.quarry(), server.overworld().getGameTime() - 1, 0L));
+				EpicHunts.look(server);
+				check(player.getAttachedOrElse(EpicHunts.HUNT, EpicHunts.Hunt.NONE).quarry().isEmpty(), "its time ran out and the hunt is over");
+				go(player, wild[0]);
+			});
+			context.waitTicks(80);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(server.overworld().getEntity(quarry[0]) == null && quarries(server, player).stream().noneMatch(m -> m.getUUID().equals(quarry[0])),
+					"back in its country, the abandoned quarry is gone, not left behind");
 			});
 		}
 		WorldMode.choose(null);
