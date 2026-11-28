@@ -56,6 +56,37 @@ public final class UdasruBuild {
 	public static final int SHAFT = 26;
 
 	/**
+	 * A way in from the land: a path three wide running south from {@code from} at the building's own level, then a stair a
+	 * block a step up or down to wherever the ground lies (cut through a rise if need be), so a door on a slope or a shrine
+	 * on a crag can be walked to. Stops where it meets the ground, at most forty blocks out.
+	 */
+	public static void approach(final Builder b, final int from) {
+		int floor = b.at(0, 0, 0).getY();
+		int level = 0;
+		int last = 0;
+		for (int k = from; k <= from + 40; k++) {
+			BlockPos column = b.at(0, 0, k);
+			int ground = b.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) - 1 - floor;
+			if (k >= from + 3) {
+				if (ground == level) {
+					break;
+				}
+				level += Integer.signum(ground - level);
+			}
+			for (int x = -1; x <= 1; x++) {
+				b.footing(x, level, k, STONE, 40);
+				if (level != last) {
+					b.stairs(x, level, k, STONE_STAIRS, level > last ? Direction.SOUTH : Direction.NORTH, false);
+				} else {
+					b.set(x, level, k, STONE);
+				}
+				b.clear(x, level + 1, k, x, level + 3, k);
+			}
+			last = level;
+		}
+	}
+
+	/**
 	 * A bell tower: a square shaft of limestone banded with bronze every seven courses, a ladder up its north wall, an open
 	 * belfry under a tiled pyramid with the bell hanging from its beam, and its keeper at the door. Returns the bell.
 	 */
@@ -88,6 +119,7 @@ public final class UdasruBuild {
 		b.facing(1, 3, 5, Blocks.WALL_TORCH, Direction.SOUTH);
 		b.facing(-1, 3, 5, Blocks.WALL_TORCH, Direction.SOUTH);
 		b.stairs(0, 0, 5, STONE_STAIRS, Direction.NORTH, false);
+		approach(b, 6);
 
 		// the belfry floor, open round the ladder's hole
 		int deck = SHAFT + 1;
@@ -192,6 +224,7 @@ public final class UdasruBuild {
 			b.stairs(x, 0, 6, STONE_STAIRS, Direction.NORTH, false);
 			b.footing(x, 0, 6, STONE, 30);
 		}
+		approach(b, 7);
 		b.settle();
 		return ring;
 	}
