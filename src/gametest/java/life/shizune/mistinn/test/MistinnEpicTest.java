@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
@@ -77,11 +78,20 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 					}
 				}
 				check(seal, "the pack seal given at the end, into the pack as anything picked up");
+				// the epic's achievements, read off the tale as it stands
+				EpicService.look(server);
+				for (life.shizune.mistinn.achievement.Achievement deed : List.of(life.shizune.mistinn.achievement.Achievement.EPIC_WAKE,
+					life.shizune.mistinn.achievement.Achievement.EPIC_FIRST_TOWER, life.shizune.mistinn.achievement.Achievement.EPIC_TIDE,
+					life.shizune.mistinn.achievement.Achievement.EPIC_WRITTEN)) {
+					check(life.shizune.mistinn.achievement.AchievementService.has(player, deed), "the epic's achievement earned: " + deed.id);
+				}
 				life.shizune.mistinn.epic.LegacyService.seal(player);
 			});
 			context.waitTicks(10);
 			int sealed = context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.pack().size());
 			check(sealed >= 14, "the pack holds what 3412 wore and carried: " + sealed);
+			List<String> deeds = context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.readDeeds());
+			check(deeds.contains("epic_written") && deeds.contains("epic_wake"), "and the epic's achievements with it: " + deeds);
 		}
 		// another world: free exploration, where the guide offers the pack back (read afresh on joining, as a player's is)
 		WorldMode.choose(WorldMode.FREE);
@@ -89,6 +99,14 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			int before = context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.pack().size());
 			check(before >= 14, "in another world the pack is still there: " + before);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.EPIC_WRITTEN)
+					&& life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.EPIC_WAKE),
+					"the epic's achievements came with the pack into this world");
+				var root = server.getAdvancements().get(life.shizune.mistinn.achievement.AchievementService.EPIC_TAB);
+				check(root != null && player.getAdvancements().getOrStartProgress(root).isDone(), "and the epic's tab with them");
+			});
 			net.minecraft.world.item.ItemStack first = context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.pack().getFirst().copy());
 			check(first.isEnchanted(), "the piece read in the new world keeps its enchantments: " + first);
 			// two quick clicks ask for it once

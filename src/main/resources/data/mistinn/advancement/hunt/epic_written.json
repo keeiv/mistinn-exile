@@ -1,0 +1,26 @@
+{
+	"parent": "mistinn:hunt/epic_tide",
+	"criteria": {
+		"earned": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"announce_to_chat": true,
+		"description": {
+			"translate": "achievement.mistinn.epic_written.desc"
+		},
+		"icon": {
+			"id": "minecraft:written_book"
+		},
+		"title": {
+			"translate": "achievement.mistinn.epic_written"
+		},
+		"frame": "challenge"
+	},
+	"requirements": [
+		[
+			"earned"
+		]
+	]
+}

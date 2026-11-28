@@ -32,6 +32,8 @@ public final class Legacy {
 	/** The test hook: where the pack is kept instead (null: the game's folder). */
 	public static @Nullable Path override;
 	private static List<ItemStack> pack = List.of();
+	/** The epic's achievements the pack carries, by id. */
+	private static List<String> deeds = List.of();
 	private static boolean read;
 	/** What the last answer said, to show on the pack's screen. */
 	private static @Nullable Component notice;
@@ -43,10 +45,18 @@ public final class Legacy {
 
 	public static void register() {
 		// the pack's pieces are read against a world's registries, so each world reads them afresh
-		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> reread());
+		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+			reread();
+			// what was earned in the epic goes with the pack: the server records it where the pack's gear may be taken out
+			List<String> carried = readDeeds();
+			if (!carried.isEmpty() && ClientPlayNetworking.canSend(LegacyService.DeedsPayload.TYPE)) {
+				sender.sendPacket(new LegacyService.DeedsPayload(carried));
+			}
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reread());
 		ClientPlayNetworking.registerGlobalReceiver(LegacyService.SealedPayload.TYPE, (payload, context) -> {
 			pack = List.copyOf(payload.pack());
+			deeds = List.copyOf(payload.deeds());
 			read = true;
 			save();
 			notice = Component.translatable("epic.mistinn.legacy.sealed", pack.size());
@@ -108,6 +118,7 @@ public final class Legacy {
 				ItemStack.CODEC.parse(ops, entry).result().ifPresent(found::add);
 			}
 			pack = List.copyOf(found);
+			deeds = readDeeds(root);
 		} catch (IOException error) {
 			Mistinn.LOGGER.warn("Could not read the epic's pack", error);
 		}
@@ -125,12 +136,39 @@ public final class Legacy {
 		}
 		CompoundTag root = new CompoundTag();
 		root.put("pack", list);
+		ListTag carried = new ListTag();
+		for (String id : deeds) {
+			carried.add(net.minecraft.nbt.StringTag.valueOf(id));
+		}
+		root.put("deeds", carried);
 		try {
 			Files.createDirectories(file().getParent());
 			NbtIo.writeCompressed(root, file());
 		} catch (IOException error) {
 			Mistinn.LOGGER.warn("Could not keep the epic's pack", error);
 		}
+	}
+
+	/** The epic's achievements the kept pack carries, read from the file (no world's registries needed for these). */
+	public static List<String> readDeeds() {
+		Path path = file();
+		if (!Files.exists(path)) {
+			return List.of();
+		}
+		try {
+			return readDeeds(NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap()));
+		} catch (IOException error) {
+			Mistinn.LOGGER.warn("Could not read the epic's pack", error);
+			return List.of();
+		}
+	}
+
+	private static List<String> readDeeds(final CompoundTag root) {
+		List<String> found = new ArrayList<>();
+		for (Tag entry : root.getListOrEmpty("deeds")) {
+			entry.asString().ifPresent(found::add);
+		}
+		return List.copyOf(found);
 	}
 
 	/** Asks for a piece of the pack, by its place in it. */
@@ -147,5 +185,6 @@ public final class Legacy {
 		read = false;
 		pending = false;
 		pack = List.of();
+		deeds = List.of();
 	}
 }

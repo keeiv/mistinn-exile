@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -326,6 +328,46 @@ public final class EpicService {
 		// the beasts stand bigger in the epic
 		for (UdasruPlaces.GreatBell bell : UdasruPlaces.GreatBell.values()) {
 			grow(level, bell);
+		}
+		deeds(server);
+	}
+
+	/**
+	 * The epic's achievements, read off how far the tale has come: every hunter in it shares what the land has seen done
+	 * (one who joins late gets them as they arrive); the regions walked are each hunter's own, the quarry its hunter's
+	 * (see {@link EpicHunts}).
+	 */
+	private static void deeds(final MinecraftServer server) {
+		EpicState state = state(server);
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			AchievementService.grant(player, Achievement.EPIC_WAKE);
+			if (state.towers() != 0) {
+				AchievementService.grant(player, Achievement.EPIC_FIRST_TOWER);
+			}
+			if (Integer.bitCount(state.towers()) >= UdasruPlaces.Tower.values().length) {
+				AchievementService.grant(player, Achievement.EPIC_ALL_TOWERS);
+			}
+			if (Integer.bitCount(state.beasts()) >= UdasruPlaces.GreatBell.values().length) {
+				AchievementService.grant(player, Achievement.EPIC_BEASTS);
+			}
+			if (state.bellsRung() >= UdasruPlaces.GreatBell.values().length) {
+				AchievementService.grant(player, Achievement.EPIC_BELLS);
+			}
+			if (state.has(EpicState.RIFTED)) {
+				AchievementService.grant(player, Achievement.EPIC_RIFT);
+			}
+			if (state.has(EpicState.GREAT_BELL)) {
+				AchievementService.grant(player, Achievement.EPIC_TIDE);
+			}
+			if (Integer.bitCount(state.letters()) >= UnsentLetterItem.LETTERS) {
+				AchievementService.grant(player, Achievement.EPIC_LETTERS);
+			}
+			if (state.at() == EpicStep.ENDED) {
+				AchievementService.grant(player, Achievement.EPIC_WRITTEN);
+			}
+			if (EpicRegions.walkedAll(player)) {
+				AchievementService.grant(player, Achievement.EPIC_REGIONS);
+			}
 		}
 	}
 

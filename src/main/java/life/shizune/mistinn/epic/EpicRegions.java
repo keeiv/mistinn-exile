@@ -70,6 +70,17 @@ public final class EpicRegions {
 		}
 	}
 
+	/** Whether this hunter has walked into every named region of Udasru. */
+	public static boolean walkedAll(final ServerPlayer player) {
+		int seen = player.getAttachedOrElse(SEEN, 0);
+		for (UdasruRegion region : NAMED) {
+			if ((seen & 1 << region.ordinal()) == 0) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** A tower rung: its name across the screen, and what its bell did. */
 	public static void towerRung(final ServerPlayer player, final String tower) {
 		show(player, Component.translatable("epic.mistinn.map.tower", Component.translatable("epic.mistinn.tower." + tower)).withStyle(ChatFormatting.GOLD),
