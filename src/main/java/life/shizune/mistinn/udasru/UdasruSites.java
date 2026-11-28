@@ -313,7 +313,12 @@ public final class UdasruSites {
 		ServerLevel level = server.overworld();
 		Set<String> built = built(server);
 		boolean changed = false;
+		long start = System.nanoTime();
 		for (Site site : sites().values()) {
+			// a few at a time: a hunter coming up to the capital sees it rise house by house, not the game stop for it
+			if (System.nanoTime() - start > BUDGET) {
+				break;
+			}
 			if (built.contains(site.id()) || !built.containsAll(site.after()) || site.when() != null && !site.when().test(server) || !ready(level, site)) {
 				continue;
 			}
@@ -327,6 +332,36 @@ public final class UdasruSites {
 		if (changed) {
 			level.setAttached(BUILT, List.copyOf(built));
 		}
+	}
+
+	/** How long one look may spend building, in nanoseconds; what is left waits for the next. */
+	private static final long BUDGET = 25_000_000L;
+
+	/**
+	 * Builds a site now, wherever the hunters are, its ground loaded for it and what must stand first built first: for the
+	 * places the road sends a hunter to from afar (the crown and its chain, bared as the tide goes out a long way off).
+	 */
+	public static void force(final MinecraftServer server, final String id) {
+		Site site = sites().get(id);
+		if (site == null || built(server).contains(id)) {
+			return;
+		}
+		for (String before : site.after()) {
+			force(server, before);
+		}
+		ServerLevel level = server.overworld();
+		for (int cx = (site.minX() >> 4) - 1; cx <= (site.maxX() >> 4) + 1; cx++) {
+			for (int cz = (site.minZ() >> 4) - 1; cz <= (site.maxZ() >> 4) + 1; cz++) {
+				level.getChunk(cx, cz);
+			}
+		}
+		Set<String> built = built(server);
+		RandomSource random = RandomSource.create(level.getSeed() ^ site.id().hashCode());
+		int y = site.y() == GROUND ? level.getHeight(Heightmap.Types.OCEAN_FLOOR, site.x(), site.z()) - 1 : site.y();
+		site.build().accept(new Builder(level, new BlockPos(site.x(), y, site.z()), random));
+		built.add(site.id());
+		level.setAttached(BUILT, List.copyOf(built));
+		Mistinn.LOGGER.info("Udasru: built {} at {}, {}, {} (called for)", site.id(), site.x(), y, site.z());
 	}
 
 	/** Whether every chunk under a site, and one chunk round it, is loaded and finished. */
