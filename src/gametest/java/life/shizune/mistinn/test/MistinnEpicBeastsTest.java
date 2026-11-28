@@ -51,6 +51,7 @@ public final class MistinnEpicBeastsTest implements FabricClientGameTest {
 			fight(context, world, UdasruPlaces.GreatBell.SALT, MistinnEntities.SUNKEN_BELL);
 			fight(context, world, UdasruPlaces.GreatBell.WOODS, MistinnEntities.SNUFFER);
 			fight(context, world, UdasruPlaces.GreatBell.RUST, MistinnEntities.RUST_WHEEL);
+			elder(context, world);
 		}
 		WorldMode.choose(null);
 		Hardship.choose(null);
@@ -118,6 +119,52 @@ public final class MistinnEpicBeastsTest implements FabricClientGameTest {
 			player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 			beast.discard();
 		});
+	}
+
+	/** The crystal elder is not built into its ground: it comes to its nest on the crown peak when a hunter draws near. */
+	private static void elder(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		UdasruPlaces.GreatBell bell = UdasruPlaces.GreatBell.CRYSTAL;
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+			ServerLevel level = server.overworld();
+			for (int cx = (bell.x >> 4) - 4; cx <= (bell.x >> 4) + 4; cx++) {
+				for (int cz = (bell.z >> 4) - 4; cz <= (bell.z >> 4) + 4; cz++) {
+					level.getChunk(cx, cz);
+				}
+			}
+			player.teleportTo(level, bell.x + 30.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bell.x + 30, bell.z) + 1,
+				bell.z + 0.5, Set.of(), 0.0F, 0.0F, true);
+		});
+		boolean[] come = new boolean[1];
+		for (int i = 0; i < 40 && !come[0]; i++) {
+			closeScreens(context);
+			context.waitTicks(10);
+			come[0] = world.getServer().computeOnServer(server -> !server.overworld().getEntitiesOfClass(life.shizune.mistinn.terra.CrystalElder.class,
+				new net.minecraft.world.phys.AABB(new BlockPos(bell.x, 100, bell.z)).inflate(300.0, 200.0, 300.0), e -> e.isAlive()).isEmpty());
+		}
+		check(come[0], "crystal: a hunter near the crown peak, and the elder comes to its nest");
+		context.waitTicks(40);
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			var elder = level.getEntitiesOfClass(life.shizune.mistinn.terra.CrystalElder.class,
+				new net.minecraft.world.phys.AABB(new BlockPos(bell.x, 100, bell.z)).inflate(300.0, 200.0, 300.0), e -> e.isAlive()).getFirst();
+			check(elder.entityTags().contains("mistinn.epic_grown") && Math.abs(elder.getAttributeValue(Attributes.SCALE) - EpicService.beastScale(bell)) < 0.01,
+				"crystal: grown to the epic's size: " + elder.getAttributeValue(Attributes.SCALE));
+			check(level.noCollision(elder), "crystal: flying free, at " + elder.blockPosition());
+			ServerPlayer player = player(server);
+			float before = elder.getHealth();
+			for (int i = 0; i < 20 && elder.getHealth() >= before; i++) {
+				elder.damageCooldownTime = 0;
+				player.resetAttackStrengthTicker();
+				player.attack(elder);
+			}
+			check(elder.getHealth() < before, "crystal: a blow lands: " + before + " to " + elder.getHealth());
+			// brought down near its bell, it counts for the bell
+			elder.kill(level);
+		});
+		context.waitTicks(20);
+		world.getServer().runOnServer(server -> check((EpicService.state(server).beasts() & bell.bit()) != 0, "crystal: the elder down counts for its great bell"));
 	}
 
 	/** Puts away whatever card is up (a card pauses a single-player world) until none is left. */
