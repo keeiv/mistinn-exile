@@ -383,6 +383,14 @@ public final class EpicService {
 		};
 	}
 
+	/**
+	 * How much larger a beast stands in the epic: as large as its ground holds. The Sunken Bell keeps its size, for it
+	 * stands under the great bell's lip as it always has (and fights by it); the others grow.
+	 */
+	public static double beastScale(final UdasruPlaces.GreatBell bell) {
+		return bell == UdasruPlaces.GreatBell.SALT ? 1.0 : BEAST_SCALE;
+	}
+
 	/** Makes the beasts near a great bell's ground the epic's size, once each. */
 	private static void grow(final ServerLevel level, final UdasruPlaces.GreatBell bell) {
 		if (!level.isLoaded(new BlockPos(bell.x, 64, bell.z))) {
@@ -393,7 +401,7 @@ public final class EpicService {
 			living.addTag("mistinn.epic_grown");
 			var scale = living.getAttribute(Attributes.SCALE);
 			if (scale != null) {
-				scale.setBaseValue(BEAST_SCALE);
+				scale.setBaseValue(beastScale(bell));
 			}
 			var health = living.getAttribute(Attributes.MAX_HEALTH);
 			if (health != null) {

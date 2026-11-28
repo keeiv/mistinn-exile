@@ -1,0 +1,136 @@
+package life.shizune.mistinn.test;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Set;
+import life.shizune.mistinn.epic.EpicService;
+import life.shizune.mistinn.epic.EpicState;
+import life.shizune.mistinn.epic.EpicStep;
+import life.shizune.mistinn.hardship.Hardship;
+import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.udasru.Udasru;
+import life.shizune.mistinn.udasru.UdasruPlaces;
+import life.shizune.mistinn.udasru.UdasruSites;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * The way to the last fight: once the tide is out, a hunter walks from the shore along the chain and up onto the crown's
+ * deck, every step on ground, no higher than a jump, with room for their head and no water. The finale is not reached by
+ * a test's teleport alone.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class MistinnEpicCrownTest implements FabricClientGameTest {
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		if (TestFilter.skip(getClass())) {
+			return;
+		}
+		WorldMode.choose(WorldMode.EPIC);
+		Hardship.choose(Hardship.HUNTER);
+		try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> s.setWorldType(
+			new WorldCreationUiState.WorldTypeEntry(s.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(Udasru.PRESET))))
+			.create()) {
+			context.waitTicks(100);
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				level.setAttached(EpicService.STATE, EpicState.FRESH.withTower(1).at(EpicStep.CROWN).with(EpicState.BRIDGE, true));
+				build(server, "chain");
+				int floor = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, UdasruPlaces.ANCHOR_CROWN.getX() + 3, UdasruPlaces.ANCHOR_CROWN.getZ() + 3) - 1;
+				life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn epic crown] the deck's floor at y {}, the chain's walk at y {}", floor, 64);
+				// from the shore, along the chain, onto the deck
+				BlockPos start = stand(level, new BlockPos(UdasruPlaces.CHAIN_SHORE.getX(), 0, UdasruPlaces.CHAIN_SHORE.getZ() + 1));
+				check(start != null, "the chain can be stood on at the shore");
+				BlockPos reached = walk(level, start, floor);
+				check(reached != null, "from the shore the chain walks up onto the crown's deck (floor at " + floor + ")");
+			});
+		}
+		WorldMode.choose(null);
+		Hardship.choose(null);
+	}
+
+	/** Where a hunter stands in this column, the highest such place over the chain or deck. */
+	private static BlockPos stand(final ServerLevel level, final BlockPos column) {
+		for (int y = 120; y > 30; y--) {
+			BlockPos at = new BlockPos(column.getX(), y, column.getZ());
+			if (standable(level, at)) {
+				return at;
+			}
+		}
+		return null;
+	}
+
+	/** Ground under the feet, nothing solid and no water at the feet or the head. */
+	private static boolean standable(final ServerLevel level, final BlockPos feet) {
+		BlockPos below = feet.below();
+		return !level.getBlockState(below).getCollisionShape(level, below).isEmpty() && clear(level, feet) && clear(level, feet.above());
+	}
+
+	private static boolean clear(final ServerLevel level, final BlockPos at) {
+		return level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getFluidState(at).isEmpty();
+	}
+
+	/** A walk over standable places: a step to a side, up at most one, down at most three. Returns where it reached the deck. */
+	private static BlockPos walk(final ServerLevel level, final BlockPos start, final int floor) {
+		BlockPos crown = UdasruPlaces.ANCHOR_CROWN;
+		ArrayDeque<BlockPos> open = new ArrayDeque<>();
+		Set<BlockPos> seen = new HashSet<>();
+		open.add(start);
+		seen.add(start);
+		while (!open.isEmpty()) {
+			BlockPos at = open.poll();
+			if (Math.abs(at.getX() - crown.getX()) <= 6 && Math.abs(at.getZ() - crown.getZ()) <= 6 && at.getY() == floor + 1) {
+				return at;
+			}
+			for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+				for (int dy = 1; dy >= -3; dy--) {
+					BlockPos next = at.offset(d[0], dy, d[1]);
+					if (Math.abs(next.getX() - crown.getX()) > 12 || next.getZ() < UdasruPlaces.CHAIN_SHORE.getZ() - 2 || next.getZ() > crown.getZ() + 10) {
+						continue;
+					}
+					if (dy == 1 && !clear(level, at.above(2))) {
+						continue;
+					}
+					if (standable(level, next)) {
+						if (seen.add(next)) {
+							open.add(next);
+						}
+						break;
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	private static void build(final MinecraftServer server, final String id) {
+		UdasruSites.Site site = UdasruSites.sites().get(id);
+		ServerLevel level = server.overworld();
+		for (String before : site.after()) {
+			build(server, before);
+		}
+		for (int cx = (site.minX() >> 4) - 1; cx <= (site.maxX() >> 4) + 1; cx++) {
+			for (int cz = (site.minZ() >> 4) - 1; cz <= (site.maxZ() >> 4) + 1; cz++) {
+				level.getChunk(cx, cz);
+			}
+		}
+		for (int i = 0; i < 4 && !UdasruSites.built(server).contains(id); i++) {
+			UdasruSites.tick(server);
+		}
+		check(UdasruSites.built(server).contains(id), "built " + id);
+	}
+
+	private static void check(final boolean ok, final String what) {
+		if (!ok) {
+			throw new AssertionError(what);
+		}
+		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn epic crown] ok: {}", what);
+	}
+}
