@@ -101,6 +101,7 @@ public final class EpicService {
 		EpicTravel.register();
 		LegacyService.register();
 		EpicHunts.register();
+		EpicRegions.register();
 		// after the world mode is settled (WorldMode registers its own SERVER_STARTED first)
 		ServerLifecycleEvents.SERVER_STARTED.register(EpicService::setup);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HAND.clear());
@@ -325,6 +326,7 @@ public final class EpicService {
 					new BlockPos(tower.x, at.getY() - UdasruBuild.SHAFT - 5, tower.z + 6)), 0.0F, 0.0F), true), false);
 				if (!state.rungTower(tower.bit())) {
 					set(server, state.withTower(tower.bit()));
+					EpicRegions.towerRung(player, tower.id);
 					level.playSound(null, at, SoundEvents.BELL_RESONATE, SoundSource.BLOCKS, 3.0F, 1.0F);
 					if (state.at() == EpicStep.FIRST_TOWER || state.towers() == 0) {
 						play(player, EpicScript.FIRST_TOWER);

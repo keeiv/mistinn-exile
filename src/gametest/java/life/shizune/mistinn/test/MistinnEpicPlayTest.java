@@ -184,6 +184,10 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 			context.getInput().pressMouse(RIGHT);
 			context.waitTicks(10);
 			world.getServer().runOnServer(server -> check(EpicService.state(server).letters() == 1, "the letter read by using it: " + EpicService.state(server)));
+			// out of the fog, the anchor hills told by name, once
+			context.waitTicks(25);
+			world.getServer().runOnServer(server -> check((player(server).getAttachedOrElse(life.shizune.mistinn.epic.EpicRegions.SEEN, 0)
+				& 1 << life.shizune.mistinn.udasru.UdasruRegion.ANCHOR_HILLS.ordinal()) != 0, "the anchor hills shown by name as 3412 came into them"));
 		}
 
 		// the save opened again, half way along the road
@@ -220,6 +224,38 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 			check(world.getServer().computeOnServer(server -> EpicService.state(server).at()) == EpicStep.CHRONICLER, "in the capital, the Chronicler waits");
 			talk(context, world, "capital_library", StaffRole.CHRONICLER, EpicStep.REGENT);
 			talk(context, world, "capital_palace", StaffRole.REGENT, EpicStep.BELLS);
+			// from the palace, the map: M, zoomed all the way out, dragged until the first tower shows, and clicked
+			closeScreens(context);
+			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.m"));
+			context.waitForScreen(life.shizune.mistinn.client.worldmap.ExploredMapScreen.class);
+			double scale = context.computeOnClient(mc -> (double) mc.getWindow().getScreenWidth() / mc.getWindow().getGuiScaledWidth());
+			double[] middle = context.computeOnClient(mc -> new double[] {mc.getWindow().getScreenWidth() / 2.0, mc.getWindow().getScreenHeight() / 2.0});
+			context.getInput().setCursorPos(middle[0], middle[1]);
+			for (int i = 0; i < 6; i++) {
+				context.getInput().scroll(-1.0);
+				context.waitTicks(1);
+			}
+			context.getInput().holdMouse(LEFT);
+			for (int i = 0; i < 10; i++) {
+				context.getInput().moveCursor(0.0, -9.0 * scale);
+				context.waitTicks(1);
+			}
+			context.getInput().releaseMouse(LEFT);
+			context.waitTicks(2);
+			double[] tower = context.computeOnClient(mc -> {
+				double[] gui = ((life.shizune.mistinn.client.worldmap.ExploredMapScreen) mc.gui.screen()).toScreen(FIRST.x + 0.5, FIRST.z + 0.5);
+				check(gui[0] > 4 && gui[1] > 4 && gui[0] < mc.gui.screen().width - 4 && gui[1] < mc.gui.screen().height - 4, "the rung tower shows on the map: " + gui[0] + "," + gui[1]);
+				return new double[] {gui[0] * scale, gui[1] * scale};
+			});
+			context.getInput().setCursorPos(tower[0], tower[1]);
+			context.waitTicks(2);
+			context.getInput().pressMouse(LEFT);
+			context.waitTicks(40);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(Math.abs(player.getX() - FIRST.x) < 4 && Math.abs(player.getZ() - FIRST.z) < 12, "a click on the map, and the bell carries 3412 to the tower: "
+					+ player.blockPosition());
+			});
 			world.getServer().runOnServer(server -> {
 				// to the last page: the Chronicler asks for the name
 				server.overworld().setAttached(EpicService.STATE, EpicService.state(server).at(EpicStep.NAME));
