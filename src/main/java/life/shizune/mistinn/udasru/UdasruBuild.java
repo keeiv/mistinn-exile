@@ -277,7 +277,7 @@ public final class UdasruBuild {
 				}
 			}
 			if (i > 0) {
-				for (int z = zn + 1; z < zs; z++) {
+				for (int z = zn; z <= zs; z++) {
 					b.set(-hx, y + i - 1, z, s.wall());
 					b.set(hx, y + i - 1, z, s.wall());
 				}
@@ -510,7 +510,7 @@ public final class UdasruBuild {
 				}
 			}
 			if (i > 0) {
-				for (int z = zn + 1; z < zs; z++) {
+				for (int z = zn; z <= zs; z++) {
 					b.set(-hx, y + i - 1, z, STONE);
 					b.set(hx, y + i - 1, z, STONE);
 				}

@@ -56,6 +56,36 @@ public final class MistinnEpicPhotoTest implements FabricClientGameTest {
 			look(context, world, inn.offset(16, 9, 18), inn.above(4), "inn");
 			look(context, world, inn.offset(3, 6, 2), inn.offset(-5, 6, -3), "inn-upstairs");
 			look(context, world, inn.offset(0, 2, 0), inn.offset(-6, 2, 0), "inn-hall");
+			// Xiaoling up close, to see she reads as herself
+			BlockPos[] xiao = world.getServer().computeOnServer(server -> {
+				var hands = server.overworld().getEntitiesOfClass(life.shizune.mistinn.station.StationHand.class, new net.minecraft.world.phys.AABB(inn).inflate(40.0),
+					h -> h.role() == life.shizune.mistinn.station.StaffRole.XIAOLING);
+				if (hands.isEmpty()) {
+					return null;
+				}
+				var hand = hands.getFirst();
+				hand.setNoAi(true);
+				// turned to face south, the camera before her
+				hand.setYRot(0.0F);
+				hand.setYHeadRot(0.0F);
+				hand.setYBodyRot(0.0F);
+				net.minecraft.world.phys.Vec3 front = hand.position().add(0.0, 0.0, 2.4);
+				return new BlockPos[] {BlockPos.containing(front.x, hand.getY() - 0.6, front.z), BlockPos.containing(hand.getEyePosition())};
+			});
+			if (xiao != null) {
+				look(context, world, xiao[0], xiao[1], "xiaoling");
+			}
+			// 3412 from the front as the first morning finds them: helmet and mask, no face
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(server.overworld(), inn.getX() + 0.5, inn.getY() + 1, inn.getZ() + 2.5, Set.of(), 180.0F, 0.0F, true);
+			});
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			context.waitTicks(20);
+			context.runOnClient(mc -> mc.gui.setScreen(null));
+			context.waitTicks(3);
+			context.takeScreenshot(TestScreenshotOptions.of("apostle-face").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("epic_photos")));
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
 			UdasruPlaces.Tower tower = UdasruPlaces.Tower.ANCHOR_HILLS;
 			build(context, world, "tower_" + tower.id);
