@@ -14,6 +14,7 @@ import life.shizune.mistinn.udasru.UdasruRegion;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -93,6 +94,28 @@ public final class EpicHunts {
 				downed(level, entity, source.getEntity() instanceof ServerPlayer killer ? killer : null);
 			}
 		});
+		// a quarry whose hunt ended while it lay out of reach is gone when it comes back into the world
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity.entityTags().contains(TAG) && !hunted(level.getServer(), entity.getUUID())) {
+				entity.discard();
+			}
+		});
+	}
+
+	/** Whether any hunter is still on this creature's trail (one not here keeps theirs until they come back). */
+	static boolean hunted(final MinecraftServer server, final UUID quarry) {
+		if (server.getPlayerList().getPlayers().isEmpty()) {
+			// the world is still opening: nobody to ask yet
+			return true;
+		}
+		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
+			Hunt hunt = hunter.getAttachedOrElse(HUNT, Hunt.NONE);
+			if (hunt.quarry().isPresent() && hunt.quarry().get().equals(quarry)) {
+				return true;
+			}
+		}
+		// in a single-player world the one hunter is here; on a shared one an absent hunter's quarry waits for them
+		return !server.isSingleplayer();
 	}
 
 	/** Which of the land's creatures a region sends (none for the sea, the shore, the capital, the rivers and the highland). */
@@ -200,9 +223,11 @@ public final class EpicHunts {
 			}
 			mob.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			grow(mob, kind, random);
-			level.addFreshEntityWithPassengers(mob);
+			// the hunter is on its trail before it comes into the world, or the world would take it for one left behind
 			hunter.setAttached(HUNT, new Hunt(Optional.of(mob.getUUID()), now + LASTS, 0L));
-			level.playSound(null, mob.blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 5.0F, 0.7F);
+			level.addFreshEntityWithPassengers(mob);
+			// a far bell, not a roar: the land tells of it, it does not leap out
+			level.playSound(null, hunter.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 0.8F, 0.6F);
 			hunter.sendSystemMessage(Component.translatable("epic.mistinn.hunt.sighted", mob.getDisplayName(),
 				Component.translatable("epic.mistinn.hunt.dir." + direction(ground.getX() - hunter.getX(), ground.getZ() - hunter.getZ())), distance)
 				.withStyle(ChatFormatting.GOLD));

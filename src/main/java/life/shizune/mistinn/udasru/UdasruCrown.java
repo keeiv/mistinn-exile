@@ -1,9 +1,12 @@
 package life.shizune.mistinn.udasru;
 
 import life.shizune.mistinn.world.Builder;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * 錨冠: the head of the great anchor out of the southern sea. Its shank stands from the rock, seven blocks thick and
@@ -48,7 +51,8 @@ public final class UdasruCrown {
 			for (int z = -7; z <= 7; z++) {
 				b.set(x, DECK + 1, z, (x + z & 3) == 0 ? Blocks.IRON_BLOCK : rust(b));
 				if (Math.abs(x) == 7 || Math.abs(z) == 7) {
-					if (!(z == 7 && Math.abs(x) <= 1)) {
+					// open where the chain comes up (north) and over the south stair
+					if (!(Math.abs(z) == 7 && Math.abs(x) <= 2)) {
 						b.set(x, DECK + 2, z, Blocks.IRON_BARS);
 					}
 				}
@@ -60,11 +64,11 @@ public final class UdasruCrown {
 			}
 			b.set(c[0], DECK + 6, c[1], Blocks.LANTERN);
 		}
-		// the ring, standing over the deck's north edge
+		// the ring, standing over the deck's north edge: an arch the chain's walkers pass under, its foot clear of their heads
 		for (int a = 0; a < 64; a++) {
 			double angle = a * Math.PI * 2.0 / 64.0;
 			int x = (int) Math.round(Math.cos(angle) * 7.0);
-			int y = (int) Math.round(Math.sin(angle) * 7.0) + DECK + 10;
+			int y = (int) Math.round(Math.sin(angle) * 7.0) + DECK + 11;
 			if (y > DECK + 1) {
 				b.set(x, y, -6, rust(b));
 				b.set(x, y, -5, rust(b));
@@ -85,17 +89,31 @@ public final class UdasruCrown {
 	 * each link's rim a little raised. Origin on the shore where it comes up, running south (+z).
 	 */
 	public static void chain(final Builder b) {
-		int walk = 1;
+		// the deck's floor, as built on the rock (its height goes with the sea floor there): the chain's last links climb or
+		// fall to it a block a link, so the walk runs on to the deck through the ring
+		BlockPos crown = UdasruPlaces.ANCHOR_CROWN;
+		int floor = b.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, crown.getX() + 3, crown.getZ() + 3) - 1;
+		int end = floor - b.at(0, 0, 0).getY();
+		int rise = Mth.clamp(end - 1, -CHAIN, CHAIN);
+		int last = 1;
 		for (int z = 0; z <= CHAIN; z++) {
+			int steps = Math.max(0, z - (CHAIN - Math.abs(rise)));
+			int walk = 1 + Integer.signum(rise) * steps;
 			b.clear(-3, walk + 1, z, 3, walk + 4, z);
 			for (int x = -2; x <= 2; x++) {
 				b.footing(x, walk, z, Blocks.RAW_IRON_BLOCK, 40);
-				b.set(x, walk, z, Math.abs(x) == 2 ? Blocks.DYED_TERRACOTTA.brown() : rust(b));
+				if (walk != last) {
+					// a step: up toward the rock, or down to it
+					b.stairs(x, walk, z, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), walk > last ? Direction.SOUTH : Direction.NORTH, false);
+				} else {
+					b.set(x, walk, z, Math.abs(x) == 2 ? Blocks.DYED_TERRACOTTA.brown() : rust(b));
+				}
 			}
-			if (z % 7 == 0) {
+			if (z % 7 == 0 && walk == last) {
 				b.set(-2, walk + 1, z, Blocks.IRON_BARS);
 				b.set(2, walk + 1, z, Blocks.IRON_BARS);
 			}
+			last = walk;
 		}
 		b.settle();
 	}
