@@ -278,7 +278,7 @@ public final class UdasruSites {
 		site(id + "_square", at.getX(), at.getZ(), 9, GROUND, b -> {
 			UdasruBuild.square(b, style, 8);
 			if (letter >= 0) {
-				UdasruBuild.letter(b, -5, 1, 5, letter);
+				UdasruBuild.letter(b, -4, 1, 5, letter);
 			}
 			UdasruBuild.person(b, folk, 3, 1, 4, 0.0F, 8);
 			UdasruBuild.person(b, StaffRole.TOWNSWOMAN, -4, 1, -3, 90.0F, 8);
