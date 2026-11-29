@@ -122,6 +122,7 @@ public class MistinnClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("flash_blind"), new life.shizune.mistinn.client.gear.FlashBlindClient());
 		// the goggles' dark rim, under everything else on the screen
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("night_vision"), new life.shizune.mistinn.client.gear.NightVisionClient());
+		HudElementRegistry.addLast(Mistinn.id("night_vision_readout"), life.shizune.mistinn.client.gear.NightVisionClient::readout);
 		// a boss's bar is read off the screen: not while flash-blind
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, bar -> (g, deltaTracker) -> {
 			if (life.shizune.mistinn.client.gear.FlashBlindClient.sees()) {
