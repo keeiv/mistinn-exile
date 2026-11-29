@@ -71,7 +71,8 @@ public final class SupplyService {
 		new Offer("bell_lure", () -> MistinnItems.BELL_LURE, 1, 100),
 		new Offer("armor_repair_kit", () -> MistinnItems.ARMOR_REPAIR_KITS.getFirst(), 1, 300),
 		new Offer("helmet_repair_kit", () -> MistinnItems.HELMET_REPAIR_KITS.getFirst(), 1, 250),
-		new Offer("night_vision", () -> MistinnItems.NIGHT_VISION, 1, 150));
+		new Offer("night_vision", () -> MistinnItems.NIGHT_VISION, 1, 150),
+		new Offer("mouth_plate", () -> MistinnItems.MOUTH_PLATE, 1, 200));
 
 	/** How long an order takes, at the least and the most. */
 	public static final int DELAY_MIN = 600;

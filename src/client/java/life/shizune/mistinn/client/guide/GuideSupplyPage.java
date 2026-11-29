@@ -22,9 +22,9 @@ import org.jspecify.annotations.Nullable;
  * and ordered with the second, like a skill.
  */
 final class GuideSupplyPage {
-	private static final int PER_PAGE = 6;
-	private static final int ROW = 21;
-	private static final int RIGHT_ROW = 21;
+	private static final int PER_PAGE = 7;
+	private static final int ROW = 19;
+	private static final int RIGHT_ROW = 18;
 
 	private static @Nullable String armed;
 	private static @Nullable Component notice;
@@ -36,7 +36,7 @@ final class GuideSupplyPage {
 
 	/** Top-left of an offer's row, relative to the spread. */
 	private static int[] rowAt(final int index) {
-		// the right-hand page holds six, a little closer, above the order's status
+		// seven to a page; the right-hand page's are a little closer, to end above the order's status
 		return index < PER_PAGE ? new int[] {20, 46 + index * ROW} : new int[] {172, 12 + (index - PER_PAGE) * RIGHT_ROW};
 	}
 
@@ -53,7 +53,7 @@ final class GuideSupplyPage {
 	static boolean clicked(final int left, final int top, final double mx, final double my) {
 		for (int i = 0; i < SupplyService.OFFERS.size(); i++) {
 			int[] at = rowAt(i);
-			if (HunterGuideScreen.inside(mx, my, left + at[0] - 2, top + at[1], 132, ROW - 2)) {
+			if (HunterGuideScreen.inside(mx, my, left + at[0] - 2, top + at[1], 132, RIGHT_ROW - 1)) {
 				String id = SupplyService.OFFERS.get(i).id();
 				if (id.equals(armed)) {
 					// the second click orders it
@@ -137,8 +137,8 @@ final class GuideSupplyPage {
 	private static void row(final GuiGraphicsExtractor g, final Font font, final SupplyService.Offer offer, final int rx, final int ry,
 		final int salt, final boolean pending, final int mouseX, final int mouseY) {
 		boolean chosen = offer.id().equals(armed);
-		if (chosen || HunterGuideScreen.inside(mouseX, mouseY, rx - 2, ry, 132, ROW - 2)) {
-			g.fill(rx - 2, ry, rx + 130, ry + ROW - 2, chosen ? 0x30A0382A : 0x18000000);
+		if (chosen || HunterGuideScreen.inside(mouseX, mouseY, rx - 2, ry, 132, RIGHT_ROW - 1)) {
+			g.fill(rx - 2, ry, rx + 130, ry + RIGHT_ROW - 1, chosen ? 0x30A0382A : 0x18000000);
 		}
 		ItemStack stack = offer.stack();
 		g.item(stack, rx, ry + 3);
