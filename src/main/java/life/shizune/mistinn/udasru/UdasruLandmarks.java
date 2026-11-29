@@ -40,6 +40,43 @@ public final class UdasruLandmarks {
 
 	// ── shared pieces ─────────────────────────────────────────────
 
+	/**
+	 * Takes the plants out of a column first, each from its foot (tall grass from its lower half, so the top goes with it
+	 * and nothing is left to drop): whatever is built or cleared there afterwards knocks no seeds loose.
+	 */
+	static void unplant(final Builder b, final int x, final int y0, final int y1, final int z) {
+		for (int y = y0; y <= y1; y++) {
+			net.minecraft.world.level.block.state.BlockState plant = b.get(x, y, z);
+			if (plant.getBlock() instanceof net.minecraft.world.level.block.VegetationBlock) {
+				// a tall plant reaching in from below goes from its foot, the half that would fall as seeds
+				if (y == y0 && plant.hasProperty(net.minecraft.world.level.block.DoublePlantBlock.HALF)
+					&& plant.getValue(net.minecraft.world.level.block.DoublePlantBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) {
+					b.set(x, y - 1, z, Blocks.AIR);
+				}
+				b.set(x, y, z, Blocks.AIR);
+			}
+		}
+	}
+
+	/**
+	 * Empties a box from the top down. Cleared from the bottom up, whatever stands in it (grass and flowers on a rise, a
+	 * lantern on a lamp post the paving put there) loses what holds it up before it goes itself, and falls as an item.
+	 */
+	static void clearDown(final Builder b, final int x0, final int y0, final int z0, final int x1, final int y1, final int z1) {
+		for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
+			for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
+				unplant(b, x, Math.min(y0, y1) - 2, Math.max(y0, y1), z);
+			}
+		}
+		for (int y = Math.max(y0, y1); y >= Math.min(y0, y1); y--) {
+			for (int z = Math.min(z0, z1); z <= Math.max(z0, z1); z++) {
+				for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
+					b.set(x, y, z, Blocks.AIR);
+				}
+			}
+		}
+	}
+
 	/** A square ring of stairs at height y, half-width h, every stair facing outward (an eave or a terrace's edge). */
 	private static void stairRing(final Builder b, final int y, final int h, final Block stairs, final boolean top) {
 		for (int a = -h; a <= h; a++) {
@@ -81,8 +118,10 @@ public final class UdasruLandmarks {
 		Direction left = out.getClockWise();
 		b.stairs(cx - ax, y + tall - 1, cz - az, STAIRS, ax == 1 ? Direction.EAST : Direction.SOUTH, true);
 		b.stairs(cx + ax, y + tall - 1, cz + az, STAIRS, ax == 1 ? Direction.WEST : Direction.NORTH, true);
-		b.set(cx + ax * 2, y + tall, cz + az * 2, BRONZE);
-		b.set(cx - ax * 2, y + tall, cz - az * 2, BRONZE);
+		b.set(cx + ax * 2, y + tall, cz + az * 2, STONE);
+		b.set(cx - ax * 2, y + tall, cz - az * 2, STONE);
+		b.set(cx + ax, y + tall, cz + az, STONE);
+		b.set(cx - ax, y + tall, cz - az, STONE);
 		b.set(cx, y + tall, cz, BRONZE);
 		left.getAxis();
 	}
@@ -103,7 +142,7 @@ public final class UdasruLandmarks {
 
 	/** The capital's great bell tower. Returns the small bell that rings the great one. */
 	public static BlockPos greatTower(final Builder b) {
-		b.clear(-12, 1, -12, 12, EAVES + 24, 13);
+		clearDown(b, -12, 1, -12, 12, EAVES + 24, 13);
 		// two terraces round it, their edges stepped, lanterns at the corners
 		for (int x = -11; x <= 11; x++) {
 			for (int z = -11; z <= 11; z++) {
@@ -119,7 +158,8 @@ public final class UdasruLandmarks {
 		}
 		// the shaft, half six, with buttresses at its corners stepping in as they rise
 		for (int y = 2; y <= GALLERY; y++) {
-			Block course = y % 9 == 0 ? BRONZE : STONE;
+			// a grey course every ninth, not a band of bronze: the bronze is kept for the bell and its belfry
+			Block course = y % 9 == 0 ? Blocks.POLISHED_ANDESITE : STONE;
 			for (int i = -6; i <= 6; i++) {
 				b.set(i, y, -6, course);
 				b.set(i, y, 6, course);
@@ -136,6 +176,15 @@ public final class UdasruLandmarks {
 				if (reach > 6 && (y == 11 || y == 21)) {
 					b.stairs(c[0] * reach, y + 1, c[1] * reach, STAIRS, c[0] > 0 ? Direction.WEST : Direction.EAST, false);
 				}
+			}
+		}
+		// and over each grey course a drip ledge between the buttresses, so the shaft reads in storeys
+		for (int y = 9; y <= GALLERY - 3; y += 9) {
+			for (int i = -5; i <= 5; i++) {
+				b.stairs(i, y, -7, STAIRS, Direction.SOUTH, true);
+				b.stairs(i, y, 7, STAIRS, Direction.NORTH, true);
+				b.stairs(-7, y, i, STAIRS, Direction.EAST, true);
+				b.stairs(7, y, i, STAIRS, Direction.WEST, true);
 			}
 		}
 		for (Direction face : new Direction[] {Direction.NORTH, Direction.EAST, Direction.WEST}) {
@@ -162,9 +211,6 @@ public final class UdasruLandmarks {
 			b.stairs(at[0], y, at[1], STAIRS, Direction.getApproximateNearest(next[0] - at[0], 0, next[1] - at[1]), false);
 			b.set(at[0], y - 1, at[1], STONE);
 			b.clear(at[0], y + 1, at[1], at[0], y + 3, at[1]);
-		}
-		for (int y = 6; y <= UPPER; y += 8) {
-			b.hanging(0, y, 0, Blocks.LANTERN);
 		}
 
 		// the gallery: a railed walk round the shaft
@@ -201,6 +247,15 @@ public final class UdasruLandmarks {
 			b.set(at[0], y - 1, at[1], STONE);
 		}
 		b.clear(-1, GALLERY + 2, 5, 1, GALLERY + 4, 5);
+		// lanterns for the climb, each hung under a step of the stair (in the open middle of the shaft nothing held them up)
+		for (int y = 8; y <= UPPER; y += 6) {
+			int[] at = ring[(y - 2) % ring.length];
+			b.hanging(at[0], y - 2, at[1], Blocks.LANTERN);
+		}
+		// and four under the gallery's floor, at its corners
+		for (int[] c : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
+			b.hanging(c[0], GALLERY, c[1], Blocks.LANTERN);
+		}
 
 		// the belfry: open arches on every side, the great bell under the beam
 		b.fill(-6, BELFRY, -6, 6, BELFRY, 6, STONE);
@@ -240,8 +295,9 @@ public final class UdasruLandmarks {
 		}
 		b.set(0, BELFRY + 2, 0, Blocks.IRON_CHAIN);
 		BlockPos ringing = bell(b, 0, BELFRY + 1, 4, BellAttachType.FLOOR);
-		b.hanging(-4, BELFRY + 9, -4, Blocks.LANTERN);
-		b.hanging(4, BELFRY + 9, 4, Blocks.LANTERN);
+		// the belfry's lanterns hang from the bell's beam
+		b.hanging(-4, BELFRY + 8, 0, Blocks.LANTERN);
+		b.hanging(4, BELFRY + 8, 0, Blocks.LANTERN);
 
 		// the roof: a flared eave, then a steep spire of tiles
 		stairRing(b, EAVES, 8, TILE_STAIRS, false);
@@ -274,7 +330,7 @@ public final class UdasruLandmarks {
 
 	/** The palace: a platform, a colonnaded hall under a two-tiered roof, four corner towers, the Regent inside. */
 	public static void palace(final Builder b) {
-		b.clear(-19, 1, -15, 19, 32, 17);
+		clearDown(b, -19, 1, -15, 19, 32, 17);
 		for (int x = -18; x <= 18; x++) {
 			for (int z = -14; z <= 16; z++) {
 				b.footing(x, z, STONE, 30);
@@ -333,15 +389,16 @@ public final class UdasruLandmarks {
 		}
 		for (int y = 15; y <= 18; y++) {
 			for (int x = -8; x <= 8; x++) {
-				b.set(x, y, -4, y == 18 ? BRONZE : x % 3 == 0 ? STONE : Blocks.GLASS_PANE);
-				b.set(x, y, 4, y == 18 ? BRONZE : x % 3 == 0 ? STONE : Blocks.GLASS_PANE);
+				b.set(x, y, -4, y == 18 || x % 3 == 0 ? STONE : Blocks.GLASS_PANE);
+				b.set(x, y, 4, y == 18 || x % 3 == 0 ? STONE : Blocks.GLASS_PANE);
 			}
 			for (int z = -4; z <= 4; z++) {
 				b.set(-8, y, z, STONE);
 				b.set(8, y, z, STONE);
 			}
 		}
-		for (int i = 0; i <= 5; i++) {
+		// up to the ridge course itself (stopping one short left a slit to the sky along the top)
+		for (int i = 0; i <= 6; i++) {
 			int zn = -6 + i;
 			int zs = 6 - i;
 			if (zn > zs) {
@@ -362,15 +419,31 @@ public final class UdasruLandmarks {
 				}
 			}
 		}
-		b.set(-10, 25, 0, BRONZE);
-		b.set(10, 25, 0, BRONZE);
+		b.set(-10, 26, 0, BRONZE);
+		b.set(10, 26, 0, BRONZE);
+		// the hall's ceiling opens into the clerestory: a light well over the nave, its edge carried on four pillars a side
+		b.fill(-7, 11, -3, 7, 14, 3, Blocks.AIR);
+		for (int x = -7; x <= 7; x += 14) {
+			for (int z = -3; z <= 3; z += 6) {
+				for (int y = 2; y <= 10; y++) {
+					b.set(x, y, z, y == 2 || y == 10 ? STONE : MistinnBlocks.UDASRU_STONE_BRICK_WALL);
+				}
+			}
+		}
+		for (int x = -3; x <= 3; x += 6) {
+			for (int z = -3; z <= 3; z += 6) {
+				for (int y = 2; y <= 10; y++) {
+					b.set(x, y, z, y == 2 || y == 10 ? STONE : MistinnBlocks.UDASRU_STONE_BRICK_WALL);
+				}
+			}
+		}
 		// the corner towers
 		for (int[] c : new int[][] {{-15, -11}, {15, -11}, {-15, 11}, {15, 11}}) {
 			for (int x = -2; x <= 2; x++) {
 				for (int z = -2; z <= 2; z++) {
 					for (int y = 1; y <= 14; y++) {
 						boolean wall = Math.abs(x) == 2 || Math.abs(z) == 2;
-						b.set(c[0] + x, y, c[1] + z, wall ? (y % 5 == 0 ? BRONZE : STONE) : Blocks.AIR);
+						b.set(c[0] + x, y, c[1] + z, wall ? (y % 5 == 0 ? Blocks.POLISHED_ANDESITE : STONE) : Blocks.AIR);
 					}
 				}
 			}
@@ -389,7 +462,14 @@ public final class UdasruLandmarks {
 		}
 		for (int x = -hx + 2; x <= hx - 2; x += 5) {
 			b.facing(x, 7, -hz + 1, Blocks.WALL_BANNER.blue(), Direction.SOUTH);
-			b.hanging(x, 9, 0, Blocks.LANTERN);
+			b.hanging(x, 10, -5, Blocks.LANTERN);
+			b.hanging(x, 10, 5, Blocks.LANTERN);
+		}
+		for (int x = -5; x <= 5; x += 5) {
+			for (int y = 14; y <= 24; y++) {
+				b.axis(x, y, 0, Blocks.IRON_CHAIN, Direction.Axis.Y);
+			}
+			b.hanging(x, 13, 0, Blocks.LANTERN);
 		}
 		b.facing(0, 8, hz + 1, Blocks.WALL_BANNER.blue(), Direction.SOUTH);
 		b.settle();
@@ -404,7 +484,7 @@ public final class UdasruLandmarks {
 	public static void library(final Builder b) {
 		int hx = 12;
 		int hz = 8;
-		b.clear(-hx - 3, 1, -hz - 2, hx + 3, 30, hz + 7);
+		clearDown(b, -hx - 3, 1, -hz - 2, hx + 3, 30, hz + 7);
 		for (int x = -hx - 2; x <= hx + 2; x++) {
 			for (int z = -hz - 1; z <= hz + 6; z++) {
 				b.footing(x, z, STONE, 30);
@@ -488,6 +568,8 @@ public final class UdasruLandmarks {
 				}
 			}
 		}
+		// the ridge lantern stands on a post (it stood on the air inside the cupola)
+		lantern.set(0, 1, 0, MistinnBlocks.UDASRU_STONE_BRICK_WALL);
 		lantern.set(0, 2, 0, Blocks.LANTERN);
 		steepRoof(lantern, 5, 3, 2);
 		// inside: shelves, reading tables, the Chronicler's desk
@@ -505,7 +587,23 @@ public final class UdasruLandmarks {
 		b.fill(-1, 1, -6, 1, 1, -6, Blocks.DARK_OAK_PLANKS);
 		b.candles(-1, 2, -6, Blocks.DYED_CANDLE.white(), 3, true);
 		b.set(1, 2, -6, Blocks.FLOWER_POT);
-		for (int x = -hx + 3; x <= hx - 3; x += 5) {
+		// reading tables down the aisles between the shelves, a bench each side
+		for (int x = -6; x <= 6; x += 12) {
+			for (int z : new int[] {-5, 5}) {
+				if (x == 6 && z == 5) {
+					// where the townswoman reads, standing
+					continue;
+				}
+				b.slab(x, 1, z, Blocks.SPRUCE_SLAB, true);
+				b.facing(x - 1, 1, z, Blocks.SPRUCE_STAIRS, Direction.EAST);
+				b.facing(x + 1, 1, z, Blocks.SPRUCE_STAIRS, Direction.WEST);
+			}
+		}
+		// lanterns on chains from the ridge, over the aisles (hung at the walls' height they had nothing above them)
+		for (int x = -9; x <= 9; x += 6) {
+			for (int y = 11; y <= 12 + hz; y++) {
+				b.axis(x, y, 0, Blocks.IRON_CHAIN, Direction.Axis.Y);
+			}
 			b.hanging(x, 10, 0, Blocks.LANTERN);
 		}
 		b.settle();

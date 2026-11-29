@@ -34,7 +34,7 @@ public final class UdasruArenas {
 	public static void saltTemple(final Builder b) {
 		int deck = BellTower.DECK;
 		double reach = BellTower.DECK_RADIUS;
-		b.clear(-11, 1, -11, 11, deck + 14, 13);
+		UdasruLandmarks.clearDown(b, -11, 1, -11, 11, deck + 14, 13);
 		// the piers and the island they stand on
 		for (int x = -10; x <= 10; x++) {
 			for (int z = -10; z <= 10; z++) {
@@ -91,14 +91,13 @@ public final class UdasruArenas {
 			b.set(x, deck - 2, z, MistinnBlocks.UDASRU_STONE_BRICK_SLAB.defaultBlockState()
 				.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.SLAB_TYPE, net.minecraft.world.level.block.state.properties.SlabType.TOP));
 		}
-		// a ladder up the core, coming out on the deck
-		for (int y = 1; y <= deck; y++) {
-			b.facing(0, y, 2, Blocks.LADDER, Direction.NORTH);
-		}
+		// a ladder up the core's far wall, coming out on the deck (on the near wall its foot hung on the door, and fell)
 		b.clear(0, 1, 3, 0, 2, 3);
 		b.door(0, 1, 3, Blocks.DARK_OAK_DOOR, Direction.SOUTH, false);
-		b.set(0, deck, 2, Blocks.AIR);
-		b.facing(0, deck, 2, Blocks.LADDER, Direction.NORTH);
+		b.set(0, deck, -2, Blocks.AIR);
+		for (int y = 1; y <= deck; y++) {
+			b.facing(0, y, -2, Blocks.LADDER, Direction.SOUTH);
+		}
 		// eight columns and the ring beam
 		for (int k = 0; k < 8; k++) {
 			double a = k * Math.PI / 4.0;
@@ -136,8 +135,8 @@ public final class UdasruArenas {
 		}
 		b.set(0, lip + 1, 0, Blocks.IRON_CHAIN);
 		for (int k = 0; k < 4; k++) {
-			double a = Math.PI / 4.0 + k * Math.PI / 2.0;
-			b.hanging((int) Math.round(Math.cos(a) * 5), deck + 8, (int) Math.round(Math.sin(a) * 5), Blocks.LANTERN);
+			// from the timber beam (between the columns they hung from nothing)
+			b.hanging(((k & 1) == 0 ? 1 : -1) * (k < 2 ? 5 : 3), deck + 9, 0, Blocks.LANTERN);
 		}
 		b.settle();
 		b.spawn(MistinnEntities.SUNKEN_BELL, 0, deck + 1, 0, 270.0F);
@@ -152,7 +151,7 @@ public final class UdasruArenas {
 	 */
 	public static void woodsLighthouse(final Builder b) {
 		int room = Structures.LAMP_ROOM;
-		b.clear(-9, 1, -9, 9, room + 12, 9);
+		UdasruLandmarks.clearDown(b, -9, 1, -9, 9, room + 12, 9);
 		for (int x = -7; x <= 7; x++) {
 			for (int z = -7; z <= 7; z++) {
 				if (Math.abs(x) + Math.abs(z) > 10) {
@@ -232,7 +231,7 @@ public final class UdasruArenas {
 	 */
 	public static void forgeYard(final Builder b) {
 		int yard = SaltWorks.YARD;
-		b.clear(-yard - 3, 1, -yard - 3, yard + 3, 12, yard + 3);
+		UdasruLandmarks.clearDown(b, -yard - 3, 1, -yard - 3, yard + 3, 12, yard + 3);
 		for (int x = -yard - 2; x <= yard + 2; x++) {
 			for (int z = -yard - 2; z <= yard + 2; z++) {
 				b.footing(x, z, MistinnBlocks.RUST_SOIL, 20);
@@ -276,7 +275,7 @@ public final class UdasruArenas {
 
 	/** A ring of crystal-bound stone on the crown peak's summit, where the elder comes down to its nest. */
 	public static void crownAltar(final Builder b) {
-		b.clear(-8, 1, -8, 8, 6, 8);
+		UdasruLandmarks.clearDown(b, -8, 1, -8, 8, 6, 8);
 		for (int x = -8; x <= 8; x++) {
 			for (int z = -8; z <= 8; z++) {
 				double r = Math.hypot(x, z);

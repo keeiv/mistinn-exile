@@ -77,7 +77,12 @@ public final class ResearchShip {
 	public static final int STERN = -11;
 	public static final int BOW = 12;
 	private static final int ROOM = 6;
-	private static final int FLAGS = Block.UPDATE_CLIENTS;
+	/**
+	 * Placed like {@link life.shizune.mistinn.world.Builder} places: no shape updates to the neighbours and drops off, so
+	 * the shore grass, the lanterns and the ladders the ship is built round never pop off as items. Rails and panes are
+	 * joined once at the end instead.
+	 */
+	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 	private static final double WATCHED = 64.0;
 
 	/** A lake's ship: its highland, the middle of its waterline, which way it lies, and whether it came at all. */
