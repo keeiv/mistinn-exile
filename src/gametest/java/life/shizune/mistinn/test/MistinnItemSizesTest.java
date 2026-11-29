@@ -65,14 +65,14 @@ public final class MistinnItemSizesTest implements FabricClientGameTest {
 				GridInventory old = GridService.get(player).with(Area.POCKETS, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.OAK_BOAT))))
 					.with(Area.SAFE, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.STONE, 12))));
 				GridService.set(player, old);
-				int moved = GridService.tidy(player);
+				int moved = GridService.refit(player);
 				GridInventory now = GridService.get(player);
 				check(moved == 1, "one thing no longer fits where it lay: " + moved);
 				check(now.items(Area.POCKETS).isEmpty(), "the boat is out of the pocket");
 				check(player.getInventory().contains(new ItemStack(Items.OAK_BOAT)) || now.items(Area.BACKPACK).stream().anyMatch(p -> p.stack().is(Items.OAK_BOAT))
 					|| now.items(Area.RIG).stream().anyMatch(p -> p.stack().is(Items.OAK_BOAT)), "and kept, not lost");
 				check(now.items(Area.SAFE).size() == 1 && now.items(Area.SAFE).getFirst().stack().is(Items.STONE), "what still fits stays where it was");
-				check(GridService.tidy(player) == 0, "and a second look finds nothing to move");
+				check(GridService.refit(player) == 0, "and a second look finds nothing to move");
 			});
 		}
 	}
