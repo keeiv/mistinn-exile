@@ -190,8 +190,8 @@ cd mistinn-exile
 
 CI 在每個 PR 上會實際把遊戲開起來兩次（`.github/workflows/boot.yml`），兩項都要通過：
 
-- **Server boot**：開一台裝了模組的專用伺服器（沒有任何客戶端），跑 `MistinnServerBootTest`。共用程式碼碰到只有客戶端才有的類別時，就是在這裡失敗。本機跑法：`.uild.ps1 runGameTest`。
-- **Client boot**：在沒有螢幕也沒有顯示卡的機器上開遊戲（SDL 把視窗開在螢幕外，Mesa 用軟體繪圖），跑短短的 `MistinnSmokeTest`：開得起來、建得出世界、看得到生出的怪物。本機跑法：`.uild.ps1 runClientGameTest -PonlyTest=MistinnSmokeTest`。
+- **Server boot**：開一台裝了模組的專用伺服器（沒有任何客戶端），跑 `MistinnServerBootTest`。共用程式碼碰到只有客戶端才有的類別時，就是在這裡失敗。本機跑法：`.\build.ps1 runGameTest`。
+- **Client boot**：在沒有螢幕也沒有顯示卡的機器上開遊戲（SDL 把視窗開在螢幕外，Mesa 用軟體繪圖），跑短短的 `MistinnSmokeTest`：開得起來、建得出世界、看得到生出的怪物。本機跑法：`.\build.ps1 runClientGameTest -PonlyTest=MistinnSmokeTest`。
 
 失敗時，日誌、崩潰報告與截圖會附在那次執行的 Artifacts 裡。
 
