@@ -13,114 +13,186 @@
 	<property name="fileExtensions" value="java"/>
 
 	<!-- ── Files ── -->
-	<module name="NewlineAtEndOfFile"/>
+	<module name="NewlineAtEndOfFile">
+		<message key="noNewlineAtEOF" value="The file does not end with a newline. Every other file here manages it."/>
+	</module>
 	<module name="LineLength">
+		<message key="maxLineLen" value="This line is {1,number,integer} characters long; the limit is {0,number,integer}. Break it somewhere that reads well."/>
 		<property name="max" value="200"/>
 		<property name="ignorePattern" value="^(package|import) .*|^\t*(//|\*) .*https?://.*"/>
 	</module>
 	<module name="RegexpSingleline">
 		<property name="format" value="\s+$"/>
-		<property name="message" value="Trailing whitespace."/>
+		<property name="message" value="Trailing whitespace at the end of this line. Nobody can see it, and it is still here."/>
 	</module>
 	<module name="RegexpSingleline">
 		<property name="format" value="^\t* (?!\*( |/|$))"/>
-		<property name="message" value="Indent with tabs, not spaces."/>
+		<property name="message" value="This line is indented with spaces. The project indents with tabs and has not changed its mind."/>
 	</module>
 	<module name="RegexpMultiline">
 		<property name="format" value="(\r?\n)(\r?\n)(\r?\n)"/>
-		<property name="message" value="No more than one blank line in a row."/>
+		<property name="message" value="Two blank lines in a row here. One was already plenty."/>
 	</module>
 	<module name="RegexpMultiline">
 		<property name="format" value="\{(\r?\n)(\r?\n)"/>
-		<property name="message" value="No blank line after an opening brace."/>
+		<property name="message" value="A blank line right after an opening brace. The block can start without catching its breath."/>
 	</module>
 	<module name="RegexpMultiline">
 		<property name="format" value="(\r?\n)(\r?\n)\t*\}"/>
-		<property name="message" value="No blank line before a closing brace."/>
+		<property name="message" value="A blank line right before a closing brace. The block was already over."/>
 	</module>
 
 	<!-- ── Comments ── -->
 	<module name="RegexpSingleline">
 		<property name="format" value="(^|[^:/&quot;])//[^ /\n]"/>
-		<property name="message" value="A line comment has a space after its slashes."/>
+		<property name="message" value="A line comment with no space after its slashes. Give it one: // like this."/>
 	</module>
 	<module name="RegexpSingleline">
 		<property name="format" value="//\s*(TODO|FIXME|XXX|HACK)\b"/>
 		<property name="ignoreCase" value="true"/>
-		<property name="message" value="Do the work or open an issue: no to-do left in a comment."/>
+		<property name="message" value="A TODO, FIXME, XXX or HACK left in a comment. Comments like this tend to outlive their authors. Do it now, or open an issue where someone will actually see it."/>
 	</module>
 	<module name="RegexpSingleline">
 		<property name="format" value="^\t*/\*[^*]"/>
-		<property name="message" value="A block comment is a Javadoc (/**) or a run of line comments."/>
+		<property name="message" value="A /* block comment. Here a comment is a Javadoc (/**) or a run of // lines, nothing in between."/>
 	</module>
 
 	<module name="TreeWalker">
 		<!-- ── Comments ── -->
 		<module name="MissingJavadocType">
+			<message key="javadoc.missing" value="This type has no Javadoc. Say in a sentence what it is; the next reader will not guess correctly."/>
 			<property name="scope" value="package"/>
 			<property name="skipAnnotations" value=""/>
 		</module>
 		<module name="JavadocStyle">
+			<message key="javadoc.noPeriod" value="The Javadoc''s first sentence does not end with a full stop or a colon. It is a sentence; let it end like one."/>
+			<message key="javadoc.empty" value="An empty Javadoc. Write what the thing is, or take the Javadoc away."/>
 			<property name="checkFirstSentence" value="true"/>
 			<property name="checkEmptyJavadoc" value="true"/>
 			<property name="checkHtml" value="false"/>
 			<property name="endOfSentenceFormat" value="([.?!:。][ \t\n\r\f&lt;])|([.?!:。]$)"/>
 		</module>
-		<module name="InvalidJavadocPosition"/>
-		<module name="JavadocMissingLeadingAsterisk"/>
-		<module name="JavadocMissingWhitespaceAfterAsterisk"/>
-		<module name="NonEmptyAtclauseDescription"/>
+		<module name="InvalidJavadocPosition">
+			<message key="invalid.position" value="This Javadoc is attached to nothing. Move it onto what it describes, or make it a // comment."/>
+		</module>
+		<module name="JavadocMissingLeadingAsterisk">
+			<message key="javadoc.missing.asterisk" value="A Javadoc line without its leading *. Every line of a Javadoc starts with one."/>
+		</module>
+		<module name="JavadocMissingWhitespaceAfterAsterisk">
+			<message key="javadoc.missing.whitespace" value="No space after the * in this Javadoc line."/>
+		</module>
+		<module name="NonEmptyAtclauseDescription">
+			<message key="non.empty.atclause" value="An @-clause with nothing after it. Describe it, or remove it."/>
+		</module>
 		<module name="AtclauseOrder"/>
-		<module name="CommentsIndentation"/>
+		<module name="CommentsIndentation">
+			<message key="comments.indentation.single" value="This comment is indented to {1}, but the code under it (line {0}) is at {2}. Line them up."/>
+			<message key="comments.indentation.block" value="This comment is indented to {1}, but the code under it (line {0}) is at {2}. Line them up."/>
+		</module>
 
 		<!-- ── Imports ── -->
-		<module name="AvoidStarImport"/>
-		<module name="UnusedImports"/>
-		<module name="RedundantImport"/>
+		<module name="AvoidStarImport">
+			<message key="import.avoidStar" value="Star import: {0}. Name the classes this file actually uses."/>
+		</module>
+		<module name="UnusedImports">
+			<message key="import.unused" value="Unused import: {0}. Imported, then never used."/>
+		</module>
+		<module name="RedundantImport">
+			<message key="import.lang" value="Redundant import: {0}. java.lang is always there."/>
+			<message key="import.same" value="Redundant import: {0}. It is in this same package already."/>
+			<message key="import.duplicate" value="The import on line {0} appears twice: {1}. Once is enough."/>
+		</module>
 		<module name="IllegalImport"/>
 
 		<!-- ── Names ── -->
 		<module name="PackageName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
 			<property name="format" value="^[a-z]+(\.[a-z][a-z0-9]*)*$"/>
 		</module>
-		<module name="TypeName"/>
+		<module name="TypeName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
 		<module name="MethodName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
 			<!-- a mixin's injected method carries the mod's name: mistinn$swing -->
 			<property name="format" value="^(mistinn\$)?[a-z][a-zA-Z0-9]*$"/>
 		</module>
-		<module name="ConstantName"/>
+		<module name="ConstantName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
 		<module name="MemberName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
 			<!-- this$0: a mixin shadowing an inner class's link to its outer one has no choice of name -->
 			<property name="format" value="^(mistinn\$)?[a-z][a-zA-Z0-9]*$|^this\$0$"/>
 		</module>
 		<module name="StaticVariableName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
 			<property name="format" value="^(mistinn\$)?[a-z][a-zA-Z0-9]*$"/>
 		</module>
-		<module name="ParameterName"/>
-		<module name="LambdaParameterName"/>
-		<module name="LocalVariableName"/>
-		<module name="LocalFinalVariableName"/>
-		<module name="PatternVariableName"/>
-		<module name="RecordComponentName"/>
+		<module name="ParameterName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
+		<module name="LambdaParameterName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
+		<module name="LocalVariableName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
+		<module name="LocalFinalVariableName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
+		<module name="PatternVariableName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
+		<module name="RecordComponentName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
+		</module>
 		<module name="ClassTypeParameterName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
 			<property name="format" value="^[A-Z][A-Za-z0-9]*$"/>
 		</module>
 		<module name="MethodTypeParameterName">
+			<message key="name.invalidPattern" value="Name ''{0}'' does not match {1}. Java has naming conventions, and this name has not met them."/>
 			<property name="format" value="^[A-Z][A-Za-z0-9]*$"/>
 		</module>
 
 		<!-- ── Layout ── -->
-		<module name="NeedBraces"/>
-		<module name="LeftCurly"/>
-		<module name="RightCurly"/>
-		<module name="EmptyStatement"/>
-		<module name="OneStatementPerLine"/>
-		<module name="MultipleVariableDeclarations"/>
-		<module name="ArrayTypeStyle"/>
-		<module name="UpperEll"/>
-		<module name="ModifierOrder"/>
-		<module name="RedundantModifier"/>
+		<module name="NeedBraces">
+			<message key="needBraces" value="''{0}'' without braces. Every block gets '{}' here, even the one-line ones that are sure never to grow."/>
+		</module>
+		<module name="LeftCurly">
+			<message key="line.previous" value="''{0}'' at column {1} goes at the end of the line before, not on a line of its own."/>
+		</module>
+		<module name="RightCurly">
+			<message key="line.same" value="''{0}'' at column {1} goes on the same line as what follows it."/>
+			<message key="line.alone" value="''{0}'' at column {1} goes on a line of its own."/>
+		</module>
+		<module name="EmptyStatement">
+			<message key="empty.statement" value="An empty statement: a stray ; doing nothing."/>
+		</module>
+		<module name="OneStatementPerLine">
+			<message key="multiple.statements.line" value="Two statements on one line. Lines are free; use another."/>
+		</module>
+		<module name="MultipleVariableDeclarations">
+			<message key="multiple.variable.declarations.comma" value="Several variables declared in one statement. One each."/>
+			<message key="multiple.variable.declarations" value="Several variables declared on one line. One each."/>
+		</module>
+		<module name="ArrayTypeStyle">
+			<message key="array.type.style" value="Array brackets after the name. Here they go on the type: String[] args."/>
+		</module>
+		<module name="UpperEll">
+			<message key="upperEll" value="A long literal ending in a lower-case l, which looks like a 1. Use L."/>
+		</module>
+		<module name="ModifierOrder">
+			<message key="mod.order" value="''{0}'' is out of order. Modifiers go in the order the Java specification lists them."/>
+			<message key="annotation.order" value="''{0}'' comes after a modifier; annotations go before the other modifiers."/>
+		</module>
+		<module name="RedundantModifier">
+			<message key="redundantModifier" value="Redundant ''{0}'' modifier. It already was."/>
+		</module>
 		<module name="WhitespaceAround">
+			<message key="ws.notFollowed" value="''{0}'' needs a space after it."/>
+			<message key="ws.notPreceded" value="''{0}'' needs a space before it."/>
 			<property name="allowEmptyConstructors" value="true"/>
 			<property name="allowEmptyMethods" value="true"/>
 			<property name="allowEmptyTypes" value="true"/>
@@ -128,9 +200,14 @@
 			<property name="allowEmptyLoops" value="true"/>
 			<property name="allowEmptyCatches" value="true"/>
 		</module>
-		<module name="WhitespaceAfter"/>
-		<module name="NoWhitespaceBefore"/>
+		<module name="WhitespaceAfter">
+			<message key="ws.notFollowed" value="''{0}'' needs a space after it."/>
+		</module>
+		<module name="NoWhitespaceBefore">
+			<message key="ws.preceded" value="''{0}'' has a space before it that it does not need."/>
+		</module>
 		<module name="NoWhitespaceAfter">
+			<message key="ws.followed" value="''{0}'' has a space after it that it does not need."/>
 			<property name="tokens" value="AT, INC, DEC, UNARY_MINUS, UNARY_PLUS, BNOT, LNOT, DOT, ARRAY_DECLARATOR, INDEX_OP"/>
 		</module>
 		<module name="GenericWhitespace"/>
@@ -138,6 +215,7 @@
 		<module name="ParenPad"/>
 		<module name="TypecastParenPad"/>
 		<module name="OperatorWrap">
+			<message key="line.new" value="''{0}'' ends this line. A wrapped expression puts its operator at the start of the next line, where it can be seen."/>
 			<property name="option" value="nl"/>
 		</module>
 		<module name="SeparatorWrap">
@@ -149,31 +227,71 @@
 			<property name="option" value="eol"/>
 		</module>
 		<module name="EmptyLineSeparator">
+			<message key="empty.line.separator" value="''{0}'' needs a blank line before it."/>
+			<message key="empty.line.separator.multiple.lines" value="''{0}'' has more than one blank line before it. One is enough."/>
+			<message key="empty.line.separator.multiple.lines.after" value="''{0}'' has more than one blank line after it. One is enough."/>
+			<message key="empty.line.separator.multiple.lines.inside" value="More than one blank line after this line. One is enough."/>
 			<property name="allowNoEmptyLineBetweenFields" value="true"/>
 			<property name="allowMultipleEmptyLines" value="false"/>
 			<property name="tokens" value="IMPORT, STATIC_IMPORT, CLASS_DEF, INTERFACE_DEF, ENUM_DEF, STATIC_INIT, INSTANCE_INIT, METHOD_DEF, CTOR_DEF, RECORD_DEF, COMPACT_CTOR_DEF"/>
 		</module>
-		<module name="AnnotationLocation"/>
+		<module name="AnnotationLocation">
+			<message key="annotation.location.alone" value="Annotation ''{0}'' shares its line. It goes on a line of its own, above."/>
+		</module>
 
 		<!-- ── Code ── -->
 		<module name="FinalParameters">
+			<message key="final.parameter" value="Parameter {0} is not final. Parameters here are final; reassigning one was never part of the plan."/>
 			<property name="tokens" value="METHOD_DEF, CTOR_DEF"/>
 		</module>
-		<module name="FinalClass"/>
-		<module name="HideUtilityClassConstructor"/>
-		<module name="EqualsHashCode"/>
-		<module name="SimplifyBooleanExpression"/>
-		<module name="SimplifyBooleanReturn"/>
-		<module name="StringLiteralEquality"/>
-		<module name="DefaultComesLast"/>
-		<module name="FallThrough"/>
-		<module name="ModifiedControlVariable"/>
-		<module name="NoFinalizer"/>
-		<module name="OneTopLevelClass"/>
-		<module name="OuterTypeFilename"/>
-		<module name="UnnecessarySemicolonAfterTypeMemberDeclaration"/>
-		<module name="UnnecessarySemicolonInEnumeration"/>
-		<module name="UnnecessarySemicolonInTryWithResources"/>
-		<module name="UnusedLocalVariable"/>
+		<module name="FinalClass">
+			<message key="final.class" value="Class {0} has only private constructors, so nothing can extend it anyway. Mark it final and make it official."/>
+		</module>
+		<module name="HideUtilityClassConstructor">
+			<message key="hide.utility.class" value="A class of static members with a constructor anyone may call. Add a private one; nobody needs an instance."/>
+		</module>
+		<module name="EqualsHashCode">
+			<message key="equals.noHashCode" value="equals() without hashCode(). They come as a pair, or hash maps quietly start losing things."/>
+		</module>
+		<module name="SimplifyBooleanExpression">
+			<message key="simplify.expression" value="This expression compares against true or false. It can just be itself."/>
+		</module>
+		<module name="SimplifyBooleanReturn">
+			<message key="simplify.boolReturn" value="This if only returns true or false. Return the condition itself."/>
+		</module>
+		<module name="StringLiteralEquality">
+			<message key="string.literal.equality" value="A string compared with ''{0}''. That asks whether they are the same object, not the same text: use equals()."/>
+		</module>
+		<module name="DefaultComesLast">
+			<message key="default.comes.last" value="default is not the last label in this switch. It goes last."/>
+		</module>
+		<module name="FallThrough">
+			<message key="fall.through" value="This case falls through into the next. On purpose, say so in a comment; by accident, it is a bug."/>
+		</module>
+		<module name="ModifiedControlVariable">
+			<message key="modified.control.variable" value="Loop variable ''{0}'' is changed inside the loop. The loop was counting on it."/>
+		</module>
+		<module name="NoFinalizer">
+			<message key="avoid.finalizer.method" value="A finalize() method. The JVM stopped promising to call it long ago."/>
+		</module>
+		<module name="OneTopLevelClass">
+			<message key="one.top.level.class" value="Top-level class {0} shares a file with another. Each gets its own file."/>
+		</module>
+		<module name="OuterTypeFilename">
+			<message key="type.file.mismatch" value="The outer type and the file have different names. One of them was renamed and the other was not told."/>
+		</module>
+		<module name="UnnecessarySemicolonAfterTypeMemberDeclaration">
+			<message key="unnecessary.semicolon" value="An unnecessary semicolon. It does nothing but stand there."/>
+		</module>
+		<module name="UnnecessarySemicolonInEnumeration">
+			<message key="unnecessary.semicolon" value="An unnecessary semicolon. It does nothing but stand there."/>
+		</module>
+		<module name="UnnecessarySemicolonInTryWithResources">
+			<message key="unnecessary.semicolon" value="An unnecessary semicolon. It does nothing but stand there."/>
+		</module>
+		<module name="UnusedLocalVariable">
+			<message key="unused.local.var" value="Local variable ''{0}'' is declared and never used. It can go."/>
+			<message key="unused.named.local.var" value="Local variable ''{0}'' is declared and never used. It can go."/>
+		</module>
 	</module>
 </module>

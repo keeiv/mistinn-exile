@@ -25,7 +25,7 @@ jobs:
         run: |
           version="$(grep -E '^version=' gradle.properties | cut -d= -f2)"
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match version $version in gradle.properties"
+            echo "::error::Tag $GITHUB_REF_NAME, but gradle.properties says version=$version. One of them is wrong, and the release will not guess which: bump the version through a pull request, or push the tag v$version."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
