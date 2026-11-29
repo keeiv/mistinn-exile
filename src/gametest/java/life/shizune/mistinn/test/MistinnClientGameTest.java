@@ -563,7 +563,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				check(GridService.get(player).mask().is(MistinnItems.MASKS.get(4)), "the mask is worn");
-				check(BodyGear.faceArmor(player) == 3.0F, "a tier IV mask gives the face 3 armour");
+				check(BodyGear.faceArmor(player, false) == 3.0F && BodyGear.faceArmor(player, true) == 3.0F, "a tier IV mask gives the face 3 armour");
 				check(player.containerMenu.getCarried().isEmpty(), "nothing left on the cursor");
 			});
 

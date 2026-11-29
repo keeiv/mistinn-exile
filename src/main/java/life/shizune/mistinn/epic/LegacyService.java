@@ -66,7 +66,7 @@ public final class LegacyService {
 			}
 		}
 		GridInventory grid = GridService.get(player);
-		for (ItemStack worn : new ItemStack[] {grid.mask(), grid.rig(), grid.backpack()}) {
+		for (ItemStack worn : new ItemStack[] {grid.mask(), grid.mouth(), grid.rig(), grid.backpack()}) {
 			if (!worn.isEmpty()) {
 				pack.add(worn.copyWithCount(1));
 			}
@@ -120,7 +120,7 @@ public final class LegacyService {
 		}
 		var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		return id.getNamespace().equals(Mistinn.MOD_ID) && (life.shizune.mistinn.weapon.WeaponStyle.of(stack) != null
-			|| GridInventory.maskOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.backpackOf(stack) != null
+			|| GridInventory.wornOnFace(stack) || GridInventory.rigOf(stack) != null || GridInventory.backpackOf(stack) != null
 			|| stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null);
 	}
 

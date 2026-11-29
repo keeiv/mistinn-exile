@@ -160,15 +160,30 @@ public final class BodyService {
 
 	// ── Where a hit lands ─────────────────────────────────────────
 
-	/** A hit on one part (with the face as a zone of the head), on both legs, or on the whole body. */
-	public record Hit(@Nullable BodyPart part, boolean face, boolean legs, boolean whole) {
+	/**
+	 * A hit on one part (with the face as a zone of the head, in two halves: {@code lower} is the mouth and the jaw), on
+	 * both legs, or on the whole body.
+	 */
+	public record Hit(@Nullable BodyPart part, boolean face, boolean lower, boolean legs, boolean whole) {
 		public static Hit on(final BodyPart part, final boolean face) {
-			return new Hit(part, face, false, false);
+			return new Hit(part, face, false, false, false);
 		}
 
-		public static final Hit LEGS = new Hit(null, false, true, false);
-		public static final Hit WHOLE = new Hit(null, false, false, true);
+		/** The face: its upper half (the eyes and the brow) or its lower half (the mouth and the jaw). */
+		public static Hit face(final boolean lower) {
+			return new Hit(BodyPart.HEAD, true, lower, false, false);
+		}
+
+		public static final Hit LEGS = new Hit(null, false, false, true, false);
+		public static final Hit WHOLE = new Hit(null, false, false, false, true);
 	}
+
+	/**
+	 * Where the lower face ends, as a share of the body's height. A blow that lands on the head (from 0.8 up) is spread
+	 * over the head's eight rows of pixels to the crown (1.0); the mouth and the jaw are the bottom two rows. Blows
+	 * aimed a little below an attacker's eyes land there about one face hit in four.
+	 */
+	public static final double LOWER_FACE = 0.85;
 
 	/** Hits aimed by an attacker that knows where it strikes; used once, by the next hit on that hunter. */
 	private static final java.util.Map<java.util.UUID, Hit> AIMED = new java.util.HashMap<>();
@@ -236,7 +251,7 @@ public final class BodyService {
 		}
 		boolean right = Math.abs(side) < 0.15 ? random.nextBoolean() : side > 0.0;
 		if (heightShare >= 0.8) {
-			return Hit.on(BodyPart.HEAD, front > 0.4);
+			return front > 0.4 ? Hit.face(heightShare < LOWER_FACE) : Hit.on(BodyPart.HEAD, false);
 		}
 		if (heightShare >= 0.45) {
 			double armChance = 0.25 + 0.35 * Math.abs(side);
@@ -276,8 +291,8 @@ public final class BodyService {
 				toughness += attribute(player.getItemBySlot(slot), slot, Attributes.ARMOR_TOUGHNESS);
 			}
 			if (hit.face()) {
-				armor += BodyGear.faceArmor(player);
-				BodyGear.wearMask(player, damage);
+				armor += BodyGear.faceArmor(player, hit.lower());
+				BodyGear.wearMask(player, damage, hit.lower());
 			}
 			if (slots.length > 0) {
 				life.shizune.mistinn.skill.Masteries.wear(player, source, damage, slots);

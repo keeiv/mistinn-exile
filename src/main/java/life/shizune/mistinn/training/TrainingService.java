@@ -465,7 +465,7 @@ public final class TrainingService {
 			stock(player, chest, 6, mask);
 			stock(player, chest, 8, MistinnItems.SPLINT);
 		}
-		if (grid.backpack().isEmpty() || grid.rig().isEmpty() || grid.mask().isEmpty()
+		if (grid.backpack().isEmpty() || grid.rig().isEmpty() || grid.mask().isEmpty() && grid.mouth().isEmpty()
 			|| player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
 			return;
 		}
@@ -493,7 +493,7 @@ public final class TrainingService {
 			}
 		}
 		GridInventory grid = GridService.get(player);
-		if (grid.backpack().is(item) || grid.rig().is(item) || grid.mask().is(item)) {
+		if (grid.backpack().is(item) || grid.rig().is(item) || grid.mask().is(item) || grid.mouth().is(item)) {
 			return true;
 		}
 		for (Area area : Area.values()) {

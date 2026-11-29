@@ -88,7 +88,7 @@ public final class MistinnNightVisionTest implements FabricClientGameTest {
 				player.containerMenu.setCarried(goggles);
 				GridService.maskSlot(player);
 				check(NightVision.is(GridService.get(player).mask()) && player.containerMenu.getCarried().isEmpty(), "they go where a mask goes");
-				check(BodyGear.faceArmor(player) == NightVision.ARMOR, "and guard the face a little: " + BodyGear.faceArmor(player));
+				check(BodyGear.faceArmor(player, false) == NightVision.ARMOR, "and guard the face a little: " + BodyGear.faceArmor(player, false));
 				check(!NightVision.on(player), "they are put on switched off");
 			});
 			context.waitTicks(10);
@@ -144,7 +144,7 @@ public final class MistinnNightVisionTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				check(GridService.get(player).mask().getDamageValue() == 0, "flicking them on wore nothing");
-				BodyGear.wearMask(player, 8.0F);
+				BodyGear.wearMask(player, 8.0F, false);
 				check(GridService.get(player).mask().getDamageValue() == 2, "a blow to the face wears them: " + GridService.get(player).mask().getDamageValue());
 				player.damageCooldownTime = 0;
 				player.hurtServer((ServerLevel) player.level(), player.damageSources().fall(), 2.0F);
@@ -171,7 +171,7 @@ public final class MistinnNightVisionTest implements FabricClientGameTest {
 				// the detector's wear is its charge: a blow to the face does not spend it
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.DETECTOR));
 				GridService.maskSlot(player);
-				BodyGear.wearMask(player, 8.0F);
+				BodyGear.wearMask(player, 8.0F, false);
 				check(GridService.get(player).mask().getDamageValue() == 0, "a blow to the face spends none of a detector's charge");
 			});
 			context.waitTicks(10);
