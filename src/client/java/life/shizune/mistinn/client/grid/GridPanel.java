@@ -373,10 +373,13 @@ public final class GridPanel {
 				hover = new Hover(box.area(), box.section(), cx, cy, GridLogic.itemAt(inv.items(box.area()), box.section(), cx, cy));
 			}
 		}
+		// flash-blind, things are drawn as the hands know them
+		life.shizune.mistinn.client.gear.FlashBlindClient.packShown();
 		for (Area area : Area.values()) {
 			for (Placed placed : inv.items(area)) {
 				Box box = boxFor(l, area, placed.section());
-				if (box != null) {
+				if (box != null && !life.shizune.mistinn.client.gear.FlashBlindClient.drawFelt(g, font, placed, box.x() + placed.x() * CELL,
+					box.y() + placed.y() * CELL)) {
 					drawPlaced(g, font, placed, box.x() + placed.x() * CELL, box.y() + placed.y() * CELL);
 				}
 			}
@@ -392,7 +395,12 @@ public final class GridPanel {
 				int py = box.y() + placed.y() * CELL;
 				g.fill(px, py, px + placed.width() * CELL, py + placed.height() * CELL, 0x40FFFFFF);
 			}
-			g.setTooltipForNextFrame(font, placed.stack(), mouseX, mouseY);
+			Component felt = life.shizune.mistinn.client.gear.FlashBlindClient.tooltip(placed.stack());
+			if (felt != null) {
+				g.setTooltipForNextFrame(font, felt, mouseX, mouseY);
+			} else {
+				g.setTooltipForNextFrame(font, placed.stack(), mouseX, mouseY);
+			}
 		} else if (overSocket != null && carried.isEmpty() && !overSocket.socket().worn(inv).isEmpty()) {
 			g.setTooltipForNextFrame(font, overSocket.socket().worn(inv), mouseX, mouseY);
 		}
@@ -742,6 +750,11 @@ public final class GridPanel {
 	}
 
 	public static void grab(final int slotIndex) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null && slotIndex >= 0 && slotIndex < mc.player.containerMenu.slots.size()) {
+			// what the hand took from the hotbar it knows
+			life.shizune.mistinn.client.gear.FlashBlindClient.handled(mc.player.containerMenu.slots.get(slotIndex).getItem());
+		}
 		send(GridActionPayload.GRAB, Area.POCKETS, slotIndex, 0, 0);
 	}
 
@@ -750,6 +763,14 @@ public final class GridPanel {
 	}
 
 	private static void send(final int action, final Area area, final int a, final int b, final int c, final int d) {
+		// flash-blind, what has not been felt and told is not laid hands on; what is carried is known
+		if (life.shizune.mistinn.client.gear.FlashBlindClient.blocks(action, area, a, b, c)) {
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null && (action == GridActionPayload.PLACE || action == GridActionPayload.ONE)) {
+			life.shizune.mistinn.client.gear.FlashBlindClient.handled(mc.player.containerMenu.getCarried());
+		}
 		ClientPlayNetworking.send(new GridActionPayload(action, area.ordinal(), a, b, c, d, rotated));
 	}
 }

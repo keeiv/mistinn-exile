@@ -44,9 +44,14 @@ public final class BodyGear {
 		if (piece.isEmpty() || damage <= 0.0F || life.shizune.mistinn.gear.Detector.is(piece)) {
 			return;
 		}
+		boolean goggles = life.shizune.mistinn.gear.NightVision.is(piece);
 		piece.hurtAndBreak((int) Math.max(1.0F, damage / 4.0F), player.level(), player, item -> {
 		});
 		ItemStack left = piece.isEmpty() ? ItemStack.EMPTY : piece;
 		GridService.set(player, own ? inv.withMouth(left) : inv.withMask(left));
+		// night-vision goggles worn through on the face burst there, and take the hunter's sight a while
+		if (goggles && left.isEmpty()) {
+			life.shizune.mistinn.gear.FlashBlind.burst(player);
+		}
 	}
 }

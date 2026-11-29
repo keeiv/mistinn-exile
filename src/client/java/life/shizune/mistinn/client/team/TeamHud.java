@@ -37,6 +37,10 @@ public final class TeamHud implements HudElement {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
+		// read off the screen, so gone while flash-blind
+		if (!life.shizune.mistinn.client.gear.FlashBlindClient.sees()) {
+			return;
+		}
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		List<TeamPayload.Member> members = TeamClient.members();

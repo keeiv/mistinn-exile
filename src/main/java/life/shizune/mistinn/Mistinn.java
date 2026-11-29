@@ -54,6 +54,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.terra.TerraFauna.register();
 		life.shizune.mistinn.gear.Detector.register();
 		life.shizune.mistinn.gear.NightVision.register();
+		life.shizune.mistinn.gear.FlashBlind.register();
 		life.shizune.mistinn.weapon.SkeletonAmmo.register();
 		life.shizune.mistinn.weapon.ElementArrow.register();
 		// the mist pine's signs keep their words as any sign does
