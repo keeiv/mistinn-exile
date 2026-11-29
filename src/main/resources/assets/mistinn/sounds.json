@@ -699,6 +699,18 @@
     ],
     "subtitle": "subtitles.mistinn.gear.night_vision.off"
   },
+  "gear.night_vision.stalk": {
+    "sounds": [
+      "mistinn:gear/night_vision_stalk"
+    ],
+    "subtitle": "subtitles.mistinn.gear.night_vision.stalk"
+  },
+  "gear.night_vision.stalk_end": {
+    "sounds": [
+      "mistinn:gear/night_vision_stalk_end"
+    ],
+    "subtitle": "subtitles.mistinn.gear.night_vision.stalk_end"
+  },
   "player.roll": {
     "sounds": [
       "mistinn:player/roll_1",

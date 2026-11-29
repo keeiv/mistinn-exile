@@ -144,6 +144,7 @@ public class MistinnClient implements ClientModInitializer {
 		LevelExtractionEvents.END_EXTRACTION.register(TrainingGuide::extract);
 		LevelExtractionEvents.END_EXTRACTION.register(SwordQi::extract);
 		LevelRenderEvents.COLLECT_SUBMITS.register(TrainingGuide::submit);
+		LevelRenderEvents.COLLECT_SUBMITS.register(life.shizune.mistinn.client.gear.NightVisionClient::submit);
 		LevelRenderEvents.COLLECT_SUBMITS.register(SwordQi::submit);
 		LevelExtractionEvents.END_EXTRACTION.register(life.shizune.mistinn.client.rift.RiftSky::extract);
 		LevelRenderEvents.COLLECT_SUBMITS.register(life.shizune.mistinn.client.rift.RiftSky::submit);
