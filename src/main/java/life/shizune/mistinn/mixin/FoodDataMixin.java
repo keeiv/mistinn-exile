@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * A full stomach no longer heals hunters quickly; body parts recover slowly on their own instead.
+ * A full stomach no longer heals hunters quickly (nor is it charged for it); body parts recover slowly on their own instead.
  * A stomach ruined by damp food ({@link HungerCap}) holds no more than its cap.
  */
 @Mixin(FoodData.class)
@@ -30,6 +30,17 @@ public abstract class FoodDataMixin {
 
 	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V"))
 	private boolean mistinn$noFoodRegen(final ServerPlayer player, final float amount) {
+		return !BodyService.applies(player);
+	}
+
+	/**
+	 * Nor does it charge for the healing it no longer does. Vanilla health is the body's share, so a wounded hunter is
+	 * always "hurt" to the stomach: it went on taking six points of exhaustion every half second for a heal that never
+	 * came, and a hunter with a scratch watched their food drain away.
+	 */
+	@WrapWithCondition(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/food/FoodData;addExhaustion(F)V"))
+	private boolean mistinn$noRegenCost(final FoodData food, final float amount,
+		@com.llamalad7.mixinextras.sugar.Local(argsOnly = true) final ServerPlayer player) {
 		return !BodyService.applies(player);
 	}
 
