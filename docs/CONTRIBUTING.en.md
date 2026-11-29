@@ -186,6 +186,8 @@ There is deliberately no `.clang-format`: it does not know this project's Java r
 
 The client game test opens a real game window, plays weapon swings, resting and respawning at a bell, death and residue, the grid inventory and tiers, and saves screenshots to `build/run/clientGameTest/screenshots`. Every check must pass; when you change what is on screen, look at the screenshots. New features add observable checks (which cell an item landed in, what survived death), not only screenshots.
 
+On every pull request CI starts the game twice for real (`.github/workflows/boot.yml`), and both must pass. **Server boot** starts a dedicated server with the mod on it and no client anywhere, and runs `MistinnServerBootTest`; shared code that reaches for a client-only class fails here (locally: `.uild.ps1 runGameTest`). **Client boot** starts the game on a machine with no screen and no graphics card (SDL opens the window off screen, Mesa draws in software), and runs the short `MistinnSmokeTest`: the game opens, a world is made, a creature in it is seen (locally: `.uild.ps1 runClientGameTest -PonlyTest=MistinnSmokeTest`). On a failure, the logs, crash reports and screenshots are attached to that run's artifacts.
+
 Playing with friends is normally tested over a direct connection: the room test logs guests in from this computer and checks the invite and the room key. To test it through the real relay as well (needs the internet), add `-PliveRelay`; the test then installs e4mc and logs guests in from outside through the relay:
 
 ```powershell
@@ -204,7 +206,7 @@ Photo mode adds Sodium and Iris and shoots each scene at 1920×1080 on the highe
 
 ## Checks
 
-Run `.\build.ps1 build` before committing. CI runs `./gradlew build` on Linux with JDK 25; the client game test needs a display and runs locally for now.
+Run `.\build.ps1 build` before committing. CI runs `./gradlew build` on Linux with JDK 25, and starts the server and the game once each (see Tests); the full client game test suite is long and runs locally.
 
 Every pull request also has three checks that must pass:
 
@@ -233,7 +235,7 @@ Commit only files related to the change. Never commit `build/`, `run/`, `.gradle
 
 ## Releases
 
-Pushing a tag `vX.Y.Z` builds that commit and publishes the mod's JAR as a GitHub Release, with the changes since the last one. Set `version` in `gradle.properties` to the version being released and merge that to `main` through a PR; run the full client game test locally (CI has no display, and the release does not run it); then tag `main` and push the tag. The tag must match `version`, or the release fails.
+Pushing a tag `vX.Y.Z` builds that commit and publishes the mod's JAR as a GitHub Release, with the changes since the last one. Before publishing, the same commit goes through the name check, the build and both boot tests again, and the JAR must carry the tag's version inside; if anything fails, nothing is published, and the launcher never picks up a broken release. Set `version` in `gradle.properties` to the version being released and merge that to `main` through a PR; run the full client game test locally (the release runs only the short boot tests); then tag `main` and push the tag. The tag must match `version`, or the release fails.
 
 After a release, the [launcher](https://github.com/keeiv/mistinn-launcher) brings out a build with the new mod embedded within the hour. With a `LAUNCHER_DISPATCH_TOKEN` secret in this repository (a token that may run the launcher repository's workflows), it is told the moment the release is out.
 

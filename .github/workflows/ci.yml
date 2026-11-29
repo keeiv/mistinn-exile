@@ -30,3 +30,7 @@ jobs:
         with:
           name: mistinn-jar
           path: build/libs/*.jar
+
+  boot:
+    name: Boot
+    uses: ./.github/workflows/boot.yml
