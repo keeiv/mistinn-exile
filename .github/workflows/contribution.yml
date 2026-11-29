@@ -34,8 +34,8 @@ jobs:
             const files = await github.paginate(github.rest.pulls.listFiles, { ...target, per_page: 100 });
             if (pr.changed_files > files.length) {
               // the list stops short of the change: nothing can be said to carry no art, so a person looks
-              core.setFailed(`This pull request changes ${pr.changed_files} files, more than can be listed (${files.length}); `
-                + 'the team reviews it by hand.');
+              core.setFailed(`This pull request changes ${pr.changed_files} files; only ${files.length} of them can be listed, `
+                + 'so nobody can say it carries no art. A person will read all of it instead, by hand.');
               return;
             }
             const art = files.map(f => f.filename).filter(name =>
@@ -60,9 +60,10 @@ jobs:
               core.info(`Art approved by ${approval.user.login} at ${pr.head.sha.slice(0, 7)}:\n${art.join('\n')}`);
               return;
             }
-            core.setFailed('This pull request carries art, which the developers and the core team review by hand before it can '
-              + 'be merged: a team member approves the pull request at its latest commit (pushing again needs a new approval). '
-              + `If the art is not approved, it is taken out and the code alone is merged. The art:\n${art.join('\n')}`);
+            core.setFailed(`This pull request carries art (${art.length} file${art.length === 1 ? '' : 's'}, listed below), and no team `
+              + `member has approved it at the latest commit (${pr.head.sha.slice(0, 7)}). Art is looked at by a person before it is `
+              + 'merged; a push after an approval needs approving again. Art that is not approved is taken out, and the code goes in '
+              + `without it. The art:\n${art.join('\n')}`);
 
   ai:
     name: AI disclosure
@@ -80,9 +81,14 @@ jobs:
             const body = pr.body || '';
             const used = /-\s*\[[xX]\]\s*(有使用 AI|Used AI)/.test(body);
             const none = /-\s*\[[xX]\]\s*(沒有使用 AI|No AI)/.test(body);
-            if (used === none) {
-              core.setFailed('Tick exactly one box under "AI 輔助 / AI assistance" in the pull request description: '
-                + 'whether AI helped write this change or not.');
+            if (used && none) {
+              core.setFailed('Both boxes are ticked under "AI 輔助 / AI assistance" in the pull request description: AI helped, '
+                + 'and AI did not. Untick the one that is not true.');
+              return;
+            }
+            if (!used && !none) {
+              core.setFailed('No box is ticked under "AI 輔助 / AI assistance" in the pull request description (or the section '
+                + 'is gone from it). Tick one: "有使用 AI / Used AI" or "沒有使用 AI / No AI". Leaving both empty is not a third option.');
               return;
             }
             core.info(used ? 'AI assistance declared' : 'No AI declared');
@@ -120,8 +126,10 @@ jobs:
               }
             }
             if (wrong.length > 0) {
-              core.setFailed('Every co-author line must name a person, by their GitHub noreply address '
-                + '(ID+login@users.noreply.github.com). AI tools are never co-authors. Fix these commits:\n' + wrong.join('\n'));
+              core.setFailed(`${wrong.length} co-author line${wrong.length === 1 ? '' : 's'} below name${wrong.length === 1 ? 's' : ''} `
+                + 'no person. A co-author is a person with a GitHub account, named by their noreply address '
+                + '(ID+login@users.noreply.github.com). However much a tool helped, it does not sign commits. '
+                + 'Reword these commits:\n' + wrong.join('\n'));
               return;
             }
             core.info('Co-authors are all people');
