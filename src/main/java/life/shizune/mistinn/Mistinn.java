@@ -155,6 +155,8 @@ public class Mistinn implements ModInitializer {
 			GridService.showWorn(player, GridService.get(player));
 			// no bag in a bag: an old save's are taken out
 			GridService.unnest(player);
+			// a jaw piece from before the face had two halves goes to the mouth's place
+			GridService.settleFace(player);
 			// part penalties are transient attribute modifiers: put them back on every join
 			BodyService.applyPenalties(player, BodyService.get(player));
 			if (life.shizune.mistinn.hardship.Hardship.rustAnchor(player)) {

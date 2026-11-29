@@ -16,17 +16,18 @@ import org.jspecify.annotations.Nullable;
  * What a hunter carries outside the hotbar: pockets, the safe box, and the equipped backpack
  * (whose contents are stored inside the backpack item, so they travel with it). Immutable: every
  * change makes a new value, which is what the attachment sync expects. The safe box is square:
- * {@code safeSize} cells a side, 2 normally and 3 in a Rust Anchor world.
+ * {@code safeSize} cells a side, 2 normally and 3 in a Rust Anchor world. The face is worn in two places:
+ * {@code mask} over the upper half (or a whole-face mask over all of it) and {@code mouth} over the lower half.
  */
-public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack backpack, ItemStack rig, ItemStack mask, int safeSize) {
+public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack backpack, ItemStack rig, ItemStack mask, ItemStack mouth, int safeSize) {
 	public static final GridShape POCKET_SHAPE = GridShape.repeat(4, 1, 1);
 	/** Cells a side of the safe box in a normal world. */
 	public static final int SAFE_SIZE = 2;
 	/** Cells a side of the safe box in a Rust Anchor world. */
 	public static final int RUST_ANCHOR_SAFE_SIZE = 3;
-	public static final GridInventory EMPTY = new GridInventory(List.of(), List.of(), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, SAFE_SIZE);
+	public static final GridInventory EMPTY = new GridInventory(List.of(), List.of(), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, SAFE_SIZE);
 
-	/** Every field is optional, so saves from before the rig and mask existed still load. */
+	/** Every field is optional, so saves from before the rig, the mask and the mouth's place existed still load. */
 	public static final Codec<GridInventory> CODEC = RecordCodecBuilder.create(
 		i -> i.group(
 				Placed.LIST_CODEC.optionalFieldOf("pockets", List.of()).forGetter(GridInventory::pockets),
@@ -34,6 +35,7 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 				ItemStack.OPTIONAL_CODEC.optionalFieldOf("backpack", ItemStack.EMPTY).forGetter(GridInventory::backpack),
 				ItemStack.OPTIONAL_CODEC.optionalFieldOf("rig", ItemStack.EMPTY).forGetter(GridInventory::rig),
 				ItemStack.OPTIONAL_CODEC.optionalFieldOf("mask", ItemStack.EMPTY).forGetter(GridInventory::mask),
+				ItemStack.OPTIONAL_CODEC.optionalFieldOf("mouth", ItemStack.EMPTY).forGetter(GridInventory::mouth),
 				Codec.INT.optionalFieldOf("safe_size", SAFE_SIZE).forGetter(GridInventory::safeSize)
 			)
 			.apply(i, GridInventory::new)
@@ -44,6 +46,7 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 		ItemStack.OPTIONAL_STREAM_CODEC, GridInventory::backpack,
 		ItemStack.OPTIONAL_STREAM_CODEC, GridInventory::rig,
 		ItemStack.OPTIONAL_STREAM_CODEC, GridInventory::mask,
+		ItemStack.OPTIONAL_STREAM_CODEC, GridInventory::mouth,
 		ByteBufCodecs.VAR_INT, GridInventory::safeSize,
 		GridInventory::new
 	);
@@ -63,9 +66,29 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 		return index < 0 ? null : Gear.MASKS.get(index);
 	}
 
-	/** Whether this goes in the mask's place: a mask, the detector or the night-vision goggles. */
+	/** Which half of the face this is worn over: a mask's own; goggles over the eyes; the mouth plate over the mouth. */
+	public static Gear.@Nullable Face faceOf(final ItemStack stack) {
+		Gear.Mask mask = maskOf(stack);
+		if (mask != null) {
+			return mask.face();
+		}
+		if (life.shizune.mistinn.gear.Detector.is(stack) || life.shizune.mistinn.gear.NightVision.is(stack)) {
+			return Gear.Face.UPPER;
+		}
+		return life.shizune.mistinn.gear.MouthPlate.is(stack) ? Gear.Face.LOWER : null;
+	}
+
+	/** Whether this is worn on the face at all. */
 	public static boolean wornOnFace(final ItemStack stack) {
-		return maskOf(stack) != null || life.shizune.mistinn.gear.Detector.is(stack) || life.shizune.mistinn.gear.NightVision.is(stack);
+		return faceOf(stack) != null;
+	}
+
+	/** What guards this half of the face: the lower half's own piece, or a whole-face mask in the upper half's place. */
+	public ItemStack guarding(final boolean lower) {
+		if (!lower) {
+			return this.mask;
+		}
+		return !this.mouth.isEmpty() || faceOf(this.mask) != Gear.Face.FULL ? this.mouth : this.mask;
 	}
 
 	public GridShape shape(final Area area) {
@@ -95,8 +118,8 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 	public GridInventory with(final Area area, final List<Placed> items) {
 		List<Placed> copy = List.copyOf(items);
 		return switch (area) {
-			case POCKETS -> new GridInventory(copy, this.safe, this.backpack, this.rig, this.mask, this.safeSize);
-			case SAFE -> new GridInventory(this.pockets, copy, this.backpack, this.rig, this.mask, this.safeSize);
+			case POCKETS -> new GridInventory(copy, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize);
+			case SAFE -> new GridInventory(this.pockets, copy, this.backpack, this.rig, this.mask, this.mouth, this.safeSize);
 			case BACKPACK -> this.backpack.isEmpty() ? this : this.withBackpack(holding(this.backpack, copy));
 			case RIG -> this.rig.isEmpty() ? this : this.withRig(holding(this.rig, copy));
 		};
@@ -109,24 +132,28 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 	}
 
 	public GridInventory withBackpack(final ItemStack pack) {
-		return new GridInventory(this.pockets, this.safe, pack, this.rig, this.mask, this.safeSize);
+		return new GridInventory(this.pockets, this.safe, pack, this.rig, this.mask, this.mouth, this.safeSize);
 	}
 
 	public GridInventory withRig(final ItemStack rig) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, rig, this.mask, this.safeSize);
+		return new GridInventory(this.pockets, this.safe, this.backpack, rig, this.mask, this.mouth, this.safeSize);
 	}
 
 	/** Everything carried gone but the safe box, as death leaves it. */
 	public GridInventory onlySafe() {
-		return new GridInventory(List.of(), this.safe, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, this.safeSize);
+		return new GridInventory(List.of(), this.safe, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, this.safeSize);
 	}
 
 	/** A safe box with {@code size} cells a side; what it holds stays where it is. */
 	public GridInventory withSafeSize(final int size) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, size);
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, size);
 	}
 
 	public GridInventory withMask(final ItemStack mask) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, mask, this.safeSize);
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, mask, this.mouth, this.safeSize);
+	}
+
+	public GridInventory withMouth(final ItemStack mouth) {
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, mouth, this.safeSize);
 	}
 }

@@ -34,6 +34,8 @@ public abstract class AvatarRollMixin {
 		state.setData(life.shizune.mistinn.client.gear.DetectorClient.KEY, life.shizune.mistinn.client.gear.DetectorClient.reach(entity.getId()));
 		int mask = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_MASK, -1);
 		state.setData(life.shizune.mistinn.client.gear.MaskLayer.KEY, mask >= 0 ? mask : null);
+		int mouth = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_MOUTH, -1);
+		state.setData(life.shizune.mistinn.client.gear.MaskLayer.MOUTH_KEY, mouth >= 0 ? mouth : null);
 		int pack = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_BACKPACK, -1);
 		state.setData(life.shizune.mistinn.client.gear.GearLayer.BACKPACK, pack >= 0 ? pack : null);
 		int rig = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_RIG, -1);
@@ -41,6 +43,7 @@ public abstract class AvatarRollMixin {
 		// the thirteenth wears the best of everything, and none of it shows: only the twelve, stitched
 		if (entity instanceof net.minecraft.world.entity.player.Player wearer && life.shizune.mistinn.path.Thirteenth.stitched(wearer)) {
 			state.setData(life.shizune.mistinn.client.gear.MaskLayer.KEY, null);
+			state.setData(life.shizune.mistinn.client.gear.MaskLayer.MOUTH_KEY, null);
 			state.setData(life.shizune.mistinn.client.gear.GearLayer.BACKPACK, null);
 			state.setData(life.shizune.mistinn.client.gear.GearLayer.RIG, null);
 			state.headEquipment = net.minecraft.world.item.ItemStack.EMPTY;
@@ -103,6 +106,7 @@ public abstract class AvatarRollMixin {
 			state.heldOnHead.clear();
 			state.wornHeadType = null;
 			state.setData(life.shizune.mistinn.client.gear.MaskLayer.KEY, null);
+			state.setData(life.shizune.mistinn.client.gear.MaskLayer.MOUTH_KEY, null);
 			// a map held up is drawn by the game's own hands in front of the eye: those arms are left off the body
 			OwnBody.Hands up = OwnBody.handsUp(net.minecraft.client.Minecraft.getInstance().player, partialTicks);
 			state.setData(OwnBody.HANDS_UP, up);

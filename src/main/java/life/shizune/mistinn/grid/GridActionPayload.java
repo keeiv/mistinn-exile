@@ -24,6 +24,8 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 	public static final int GRAB = 5;
 	public static final int RIG_SLOT = 6;
 	public static final int MASK_SLOT = 7;
+	/** The lower face's place (the mask's is the upper face's). */
+	public static final int MOUTH_SLOT = 13;
 	/** A number key or the offhand key over a cell. */
 	public static final int SWAP = 8;
 	/** Right-click on an item with nothing carried: half of it. */
@@ -69,6 +71,7 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 				case GRAB -> GridService.grabSlot(player, payload.a());
 				case RIG_SLOT -> GridService.rigSlot(player);
 				case MASK_SLOT -> GridService.maskSlot(player);
+				case MOUTH_SLOT -> GridService.mouthSlot(player);
 				case SWAP -> GridService.swap(player, area, payload.a(), payload.b(), payload.c(), payload.d(), payload.rotated());
 				case HALF -> GridService.half(player, area, payload.a());
 				case ONE -> GridService.placeOne(player, area, payload.a(), payload.b(), payload.c(), payload.rotated());

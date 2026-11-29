@@ -51,6 +51,7 @@ public final class Tiers {
 		FIXED.put(MistinnItems.GATE_CASSETTE, Tier.V);
 		// cheap to make, and still tier VI: the only such piece
 		FIXED.put(MistinnItems.NIGHT_VISION, Tier.VI);
+		FIXED.put(MistinnItems.MOUTH_PLATE, Tier.III);
 		MistinnItems.WEAPONS.values().forEach(byMaterial -> byMaterial.forEach((material, item) -> FIXED.put(item, material.tier)));
 		// every line's helmets, body armour, packs and rigs, each at its own tier
 		for (int i = 0; i < MistinnItems.HELMETS.size(); i++) {

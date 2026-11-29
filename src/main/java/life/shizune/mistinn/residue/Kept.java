@@ -13,6 +13,7 @@ public record Kept(String where, int index, ItemStack stack) {
 	public static final String SLOT = "slot";
 	public static final String POCKET = "pocket";
 	public static final String MASK = "mask";
+	public static final String MOUTH = "mouth";
 	public static final String RIG = "rig";
 	public static final String BACKPACK = "backpack";
 

@@ -164,6 +164,8 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.gear.MaskLayer::goggles);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.NIGHT_VISION,
 			life.shizune.mistinn.client.gear.MaskLayer::nightVision);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.MOUTH_PLATE,
+			life.shizune.mistinn.client.gear.MaskLayer::mouthPlate);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.LAYER, life.shizune.mistinn.client.gear.GearLayer::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.RIG_LAYER,
 			life.shizune.mistinn.client.gear.GearLayer::rigDefinition);

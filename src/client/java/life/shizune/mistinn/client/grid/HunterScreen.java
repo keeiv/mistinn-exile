@@ -55,7 +55,8 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 	private static final int OFFHAND = 45;
 
 	private final Map<Slot, int[]> original = new HashMap<>();
-	private boolean showMask;
+	/** What the head slot shows: 0 the helmet, 1 the upper face, 2 the lower face; a right click turns it on. */
+	private int headView;
 	private GridPanel.Layout gridLayout = new GridPanel.Layout(List.of(), List.of(), List.of(), false);
 	private int rigTitleY;
 	private int packTitleY;
@@ -102,7 +103,7 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		move(this.menu.slots.get(CHEST), 31, 17);
 		move(this.menu.slots.get(LEGS), 9, 39);
 		move(this.menu.slots.get(FEET), 31, 39);
-		if (this.showMask) {
+		if (this.headView != 0) {
 			move(this.menu.slots.get(HEAD), AWAY, AWAY);
 		}
 		move(this.menu.slots.get(OFFHAND), 97, 39);
@@ -193,8 +194,8 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		List<GridPanel.SocketBox> sockets = new ArrayList<>();
 		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.RIG, x + 57, y + 17, GridPanel.CELL));
 		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.BACKPACK, x + 79, y + 17, GridPanel.CELL));
-		if (this.showMask) {
-			sockets.add(new GridPanel.SocketBox(GridPanel.Socket.MASK, x + 9, y + 17, GridPanel.CELL));
+		if (this.headView != 0) {
+			sockets.add(new GridPanel.SocketBox(this.headView == 1 ? GridPanel.Socket.MASK : GridPanel.Socket.MOUTH, x + 9, y + 17, GridPanel.CELL));
 		}
 		return new GridPanel.Layout(List.copyOf(boxes), List.copyOf(sockets), List.of(
 			new int[] {x, y, x + LEFT_W, y + this.panelHeight},
@@ -259,7 +260,11 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		int x = this.leftPos;
 		int y = this.topPos;
 		g.text(this.font, Component.translatable("gui.mistinn.gear"), x + 6, y + 5, GridPanel.LABEL, false);
-		Component head = Component.translatable(this.showMask ? "gui.mistinn.mask_slot" : "gui.mistinn.helmet_slot");
+		Component head = Component.translatable(switch (this.headView) {
+			case 1 -> "gui.mistinn.mask_slot";
+			case 2 -> "gui.mistinn.mouth_slot";
+			default -> "gui.mistinn.helmet_slot";
+		});
 		g.text(this.font, head.copy().append(" ").append(Component.translatable("gui.mistinn.head_toggle")), x + 6, y + 59, GridPanel.LABEL_DIM, false);
 		g.text(this.font, Component.translatable("gui.mistinn.rig_short"), x + 55, y + 5, GridPanel.LABEL, false);
 		g.text(this.font, Component.translatable("gui.mistinn.backpack_short"), x + 77, y + 5, GridPanel.LABEL, false);
@@ -336,11 +341,11 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-		// right-click the head slot to switch between helmet and mask
+		// right-click the head slot to turn it through the helmet, the upper face and the lower face
 		double hx = event.x() - this.leftPos - 9;
 		double hy = event.y() - this.topPos - 17;
 		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && hx >= 0 && hy >= 0 && hx < 16 && hy < 16 && this.menu.getCarried().isEmpty()) {
-			this.showMask = !this.showMask;
+			this.headView = (this.headView + 1) % 3;
 			this.placeSlots();
 			return true;
 		}
@@ -353,8 +358,13 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		return super.hasClickedOutside(mx, my, xo, yo) && !this.gridLayout.inside(mx, my);
 	}
 
-	/** For the client game test. */
+	/** For the client game test: whether the head slot shows a half of the face (not the helmet). */
 	public boolean showsMask() {
-		return this.showMask;
+		return this.headView != 0;
+	}
+
+	/** For the client game test: whether it shows the lower face. */
+	public boolean showsMouth() {
+		return this.headView == 2;
 	}
 }

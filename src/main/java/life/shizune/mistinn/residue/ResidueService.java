@@ -71,6 +71,9 @@ public final class ResidueService {
 		if (!grid.mask().isEmpty()) {
 			kept.add(new Kept(Kept.MASK, 0, worn.apply(grid.mask().copy())));
 		}
+		if (!grid.mouth().isEmpty()) {
+			kept.add(new Kept(Kept.MOUTH, 0, worn.apply(grid.mouth().copy())));
+		}
 		if (!grid.rig().isEmpty()) {
 			kept.add(new Kept(Kept.RIG, 0, worn.apply(grid.rig().copy())));
 		}
@@ -228,9 +231,16 @@ public final class ResidueService {
 			GridInventory grid = GridService.get(player);
 			boolean placed = switch (kept.where()) {
 				case Kept.MASK -> {
-					boolean free = grid.mask().isEmpty();
+					boolean free = grid.mask().isEmpty() && GridService.fitsFace(grid, stack, false);
 					if (free) {
 						GridService.set(player, grid.withMask(stack));
+					}
+					yield free;
+				}
+				case Kept.MOUTH -> {
+					boolean free = grid.mouth().isEmpty() && GridService.fitsFace(grid, stack, true);
+					if (free) {
+						GridService.set(player, grid.withMouth(stack));
 					}
 					yield free;
 				}
