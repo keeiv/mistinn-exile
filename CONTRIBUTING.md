@@ -223,6 +223,25 @@ CI 在 Linux 上以 JDK 25 執行 `./gradlew build`。客戶端遊戲測試需�
 .\build.ps1 checkstyleMain checkstyleClient checkstyleGametest
 ```
 
+### 名稱與檔案的定型
+
+CI 的第一步是名稱檢查（`config/names/check_names.py`），規則固定如下，不符就失敗：
+
+- **檔案一致**：資源路徑只用小寫英文、數字、`_`、`-`、`.`；中文與英文語系檔的 key 一模一樣；每個物品都有物品模型，模型用到的貼圖都存在；每個物品、方塊、生物在兩種語言都有名字；`sounds.json` 寫到的音效檔都存在，每個音效檔都有被 `sounds.json` 用到、也都登記在 `CREDITS.md`。
+- **鎖定清單**（`config/names/locked.json`）：存檔與玩家依賴的 id，以及玩家認得的名字，一律不能改。包括物品、方塊、生物、音效事件、附加資料（attachment）與資料檔（配方、戰利品、進度、世界生成）的 id、模組的類別名稱，以及兩種語言裡物品、方塊、生物、地點、章節、模式、技能、成就的名稱。鎖定的 id 不能消失或改名，鎖定的名稱文字不能變；新增的也要加進清單。
+
+新增東西，或確定要改一個鎖定的名字時，執行下面的指令，再把 `locked.json` 跟著變更一起提交。PR 的差異會清楚列出改了或刪了什麼，審查時一眼就看得到：
+
+```powershell
+python config/names/check_names.py --update
+```
+
+只跑名稱檢查：
+
+```powershell
+python config/names/check_names.py
+```
+
 ## 提交與 Pull Request
 
 提交訊息與 PR 標題使用 Conventional Commits 前綴，搭配簡潔的繁體中文描述：
