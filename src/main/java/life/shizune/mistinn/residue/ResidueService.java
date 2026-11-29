@@ -50,7 +50,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * (殘香) held by a gravestone where they fell, and the spot is marked on their map. Everything
  * else they carried (worn gear, hotbar, pockets, chest rig and backpack, and whatever was in hand
  * on the cursor or in a crafting grid; the safe box stays on them) goes into the same stone rather
- * than onto the ground. Using the stone gives it all back, to the living only. Falling again first
+ * than onto the ground (in an expedition's ground the salt is spared: it stays on the hunter, and only the gear is
+ * left to the ground's sweep). Using the stone gives it all back, to the living only. Falling again first
  * leaves the old residue to fade: only the newest stone can be opened, and an old one crumbles,
  * its salt lost and its things spilled where it stood.
  *
@@ -219,7 +220,10 @@ public final class ResidueService {
 		ServerLevel level = player.level();
 		List<Kept> items = List.copyOf(CARRIED.getOrDefault(player.getUUID(), List.of()));
 		CARRIED.remove(player.getUUID());
-		int carried = SaltService.get(player);
+		// in an expedition's ground the gear is lost with the ground, but the salt stays with the hunter, so a fall there
+		// does not leave them with nothing to try again with
+		boolean ground = life.shizune.mistinn.expedition.Grounds.is(level);
+		int carried = ground ? 0 : SaltService.get(player);
 		// a Rust Anchor world keeps only part of it
 		int salt = Hardship.rustAnchorAfield(player) ? RustAnchorDeath.saltKept(carried) : carried;
 		int serial = player.getAttachedOrElse(MistinnAttachments.RESIDUE_SERIAL, 0) + 1;
@@ -227,7 +231,9 @@ public final class ResidueService {
 
 		player.setAttached(MistinnAttachments.RESIDUE_SERIAL, serial);
 		player.setAttached(MistinnAttachments.DEATH_MARK, new DeathMark(GlobalPos.of(level.dimension(), pos), serial, salt));
-		SaltService.set(player, 0);
+		if (!ground) {
+			SaltService.set(player, 0);
+		}
 		// the stone rises once the body has turned to smoke, at the end of the death scene
 		PENDING.add(new Stone(level, pos, player.getStringUUID(), player.getPlainTextName(), salt, serial, items, STONE_DELAY));
 		save(level.getServer());
