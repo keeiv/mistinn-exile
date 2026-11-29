@@ -118,8 +118,16 @@ public class MistinnClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Mistinn.id("markers"), new life.shizune.mistinn.client.team.MarkerClient());
 		HudElementRegistry.addLast(Mistinn.id("pings"), new life.shizune.mistinn.client.team.PingClient());
 		HudElementRegistry.addLast(Mistinn.id("detector"), new life.shizune.mistinn.client.gear.DetectorClient());
+		// flash-blind: the black and the white edges, under everything else on the screen (the hotbar, health, chat on top)
+		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("flash_blind"), new life.shizune.mistinn.client.gear.FlashBlindClient());
 		// the goggles' dark rim, under everything else on the screen
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("night_vision"), new life.shizune.mistinn.client.gear.NightVisionClient());
+		// a boss's bar is read off the screen: not while flash-blind
+		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, bar -> (g, deltaTracker) -> {
+			if (life.shizune.mistinn.client.gear.FlashBlindClient.sees()) {
+				bar.extractRenderState(g, deltaTracker);
+			}
+		});
 		life.shizune.mistinn.client.gear.DetectorClient.register();
 		HudElementRegistry.addLast(Mistinn.id("thoughts"), new life.shizune.mistinn.client.path.Thoughts());
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.path.Thoughts::tick);
@@ -312,6 +320,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.move.RollClient.tick(minecraft, roll);
 			life.shizune.mistinn.client.gear.DetectorClient.tick(minecraft);
 			life.shizune.mistinn.client.gear.NightVisionClient.tick(minecraft);
+			life.shizune.mistinn.client.gear.FlashBlindClient.tick(minecraft);
 			life.shizune.mistinn.client.combat.ParryClient.tick(minecraft, parry);
 			life.shizune.mistinn.client.medical.TreatmentClient.tick(minecraft);
 			life.shizune.mistinn.client.medical.TreatmentSounds.tick(minecraft);

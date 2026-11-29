@@ -140,6 +140,16 @@ if (project.hasProperty("epicPhotos")) {
 	}
 }
 
+// Flash-blind reel (-PblindReel): the night-vision goggles bursting on a hunter's face and the two minutes of
+// flash-blindness after (shortened), frame by frame, for a video; writes blindreel/.
+if (project.hasProperty("blindReel")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.blindreel=true"
+		}
+	}
+}
+
 // Boss reel (-PbossReel): a minute of the Snuffer against a hunter played by key presses, frame by frame, for
 // the gameplay video (best with -PphotoMode for the shaders).
 if (project.hasProperty("bossReel")) {
