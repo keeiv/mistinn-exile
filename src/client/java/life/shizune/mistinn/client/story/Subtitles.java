@@ -15,7 +15,22 @@ public final class Subtitles {
 	private static final int NARRATION = 0xFFB8B0A0;
 	private static final int MAX_WIDTH = 300;
 
+	/** The line last wrapped, the width it was wrapped to, and its rows: wrapped again only when either changes. */
+	private static String wrappedText = "";
+	private static int wrappedWidth = -1;
+	private static java.util.List<FormattedCharSequence> wrappedRows = java.util.List.of();
+
 	private Subtitles() {
+	}
+
+	/** The line's rows at a width, kept from the last frame while the line and the width stay the same. */
+	private static java.util.List<FormattedCharSequence> wrapped(final Font font, final String full, final int width) {
+		if (width != wrappedWidth || !full.equals(wrappedText)) {
+			wrappedRows = font.split(Component.literal(full), width);
+			wrappedText = full;
+			wrappedWidth = width;
+		}
+		return wrappedRows;
 	}
 
 	/**
@@ -33,7 +48,7 @@ public final class Subtitles {
 		String full = life.shizune.mistinn.client.ledger.Haunting.text(line.key()).getString();
 		int shown = Mth.clamp((int) (StoryClient.lineSeconds(partial) * StoryClient.TYPE_SPEED), 0, full.length());
 		boolean narration = StoryScript.NARRATION.equals(line.speaker());
-		var wrapped = font.split(Component.literal(full), Math.min(MAX_WIDTH, width - 40));
+		var wrapped = wrapped(font, full, Math.min(MAX_WIDTH, width - 40));
 		int lines = wrapped.size();
 		int top = centreY - (lines * 10 + (narration ? 0 : 12)) / 2;
 		if (panel) {
