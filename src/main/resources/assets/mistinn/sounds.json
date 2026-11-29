@@ -717,6 +717,13 @@
     ],
     "subtitle": "subtitles.mistinn.gear.night_vision.burst"
   },
+  "gear.night_vision.crackle": {
+    "sounds": [
+      "mistinn:gear/night_vision_crackle_1",
+      "mistinn:gear/night_vision_crackle_2"
+    ],
+    "subtitle": "subtitles.mistinn.gear.night_vision.crackle"
+  },
   "gear.flash_ringing": {
     "sounds": [
       "mistinn:gear/flash_ringing"

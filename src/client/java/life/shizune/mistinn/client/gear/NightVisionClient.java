@@ -42,8 +42,6 @@ public final class NightVisionClient implements HudElement {
 	/** A creature drawn white this frame. */
 	public static final RenderStateDataKey<Boolean> WHITE = RenderStateDataKey.create(() -> "mistinn:night_vision_white");
 	private static final Identifier VIGNETTE = Mistinn.id("textures/misc/night_vision_vignette.png");
-	/** How far off a creature is still drawn white, in blocks. */
-	private static final double RANGE = 96.0;
 	/** Ticks the tube takes to come up, and to go down. */
 	private static final float UP = 14.0F;
 	private static final float DOWN = 5.0F;
@@ -72,6 +70,7 @@ public final class NightVisionClient implements HudElement {
 	public static void tick(final Minecraft mc) {
 		previous = level;
 		level = switchedOn(mc) ? Math.min(1.0F, level + 1.0F / UP) : Math.max(0.0F, level - 1.0F / DOWN);
+		NightVisionLens.tick(mc, level >= 0.5F);
 		if (level >= 0.5F && mc.level != null && mc.player != null) {
 			if (mc.level.getGameTime() % SCAN_EVERY == 0L || FLAMES.isEmpty() && mc.level.getGameTime() % 2L == 0L) {
 				scan(mc);
@@ -116,6 +115,9 @@ public final class NightVisionClient implements HudElement {
 			float k = Mth.lerp(p, 1.0F, SKY);
 			fog.color.set(fog.color.x * k, fog.color.y * k, fog.color.z * k, fog.color.w);
 		}
+		if (p > 0.0F) {
+			NightVisionLens.fog(fog, p, partial);
+		}
 	}
 
 	// ── Creatures, white ──────────────────────────────────────────
@@ -124,7 +126,7 @@ public final class NightVisionClient implements HudElement {
 	public static boolean whitens(final LivingEntity entity) {
 		Minecraft mc = Minecraft.getInstance();
 		return level >= 0.5F && entity instanceof Enemy && !entity.isInvisible() && mc.player != null && entity != mc.player
-			&& entity.distanceToSqr(mc.player) < RANGE * RANGE;
+			&& entity.distanceToSqr(mc.player) < NightVisionLens.reach() * NightVisionLens.reach();
 	}
 
 	// ── Flames, white ─────────────────────────────────────────────
@@ -185,7 +187,7 @@ public final class NightVisionClient implements HudElement {
 								if (at.distManhattan(centre) > REACH * 3) {
 									continue;
 								}
-								FLAMES.add(new Flame(at.immutable(), shape(state, world, at)));
+								FLAMES.add(new Flame(at.immutable(), NightVisionFlames.core(state, world, at)));
 								if (FLAMES.size() >= MOST_FLAMES) {
 									return;
 								}
@@ -197,22 +199,12 @@ public final class NightVisionClient implements HudElement {
 		}
 	}
 
-	/** The boxes a flame is drawn as: its own shape, or a flame's size where it has next to none (a fire). */
-	private static java.util.List<net.minecraft.world.phys.AABB> shape(final net.minecraft.world.level.block.state.BlockState state,
-		final net.minecraft.client.multiplayer.ClientLevel world, final net.minecraft.core.BlockPos pos) {
-		net.minecraft.world.phys.shapes.VoxelShape shape = state.getShape(world, pos);
-		if (shape.isEmpty() || shape.bounds().getYsize() < 0.2) {
-			return java.util.List.of(new net.minecraft.world.phys.AABB(0.15, 0.0, 0.15, 0.85, 0.8, 0.85));
-		}
-		return shape.toAabbs();
-	}
-
 	/** How many flames show white now (for tests). */
 	public static int flames() {
 		return FLAMES.size();
 	}
 
-	/** Each frame: the flames in reach drawn as white shapes, a hair larger than the blocks so they sit in front. */
+	/** Each frame: the flames in reach drawn white where they burn (see {@link NightVisionFlames}), set out in front. */
 	public static void submit(final net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext context) {
 		if (FLAMES.isEmpty() || level < 0.5F) {
 			return;
@@ -228,7 +220,7 @@ public final class NightVisionClient implements HudElement {
 					continue;
 				}
 				for (net.minecraft.world.phys.AABB box : flame.boxes()) {
-					cube(pose, buffer, box.inflate(0.02).move(dx, dy, dz));
+					cube(pose, buffer, box.move(dx, dy, dz));
 				}
 			}
 		});
@@ -255,8 +247,20 @@ public final class NightVisionClient implements HudElement {
 	 * is clear, added to what lies behind, neither lit nor shaded), so it is white through and through.
 	 */
 	public static RenderType whiteType(final Identifier texture) {
-		return RenderTypes.eyes(white(texture));
+		return WHITE_TYPES.apply(white(texture));
 	}
+
+	/**
+	 * The way glowing eyes are drawn, but one that can carry an outline: a creature on the move is ringed in crimson
+	 * (see {@link NightVisionLens#ringed}).
+	 */
+	private static final java.util.function.Function<Identifier, RenderType> WHITE_TYPES = net.minecraft.util.Util.memoize(
+		texture -> RenderType.create("mistinn_night_vision_white", net.minecraft.client.renderer.rendertype.RenderSetup.builder(RenderPipelines.EYES)
+			.setOitPipelines(RenderPipelines.OIT_EYES)
+			.withTexture("Sampler0", texture)
+			.setOutline(net.minecraft.client.renderer.rendertype.RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+			.sortOnUpload()
+			.createRenderSetup()));
 
 	private static Identifier white(final Identifier texture) {
 		Identifier known = WHITES.get(texture);
@@ -320,9 +324,25 @@ public final class NightVisionClient implements HudElement {
 		}
 		int alpha = Math.round(255 * p);
 		g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0.0F, 0.0F, g.guiWidth(), g.guiHeight(), 256, 256, 256, 256, alpha << 24 | 0xFFFFFF);
+		NightVisionLens.faults(g, mc, p);
 		if (stalking(mc)) {
 			stalkView(g, mc, partial);
 		}
+	}
+
+	/**
+	 * The lens's readout and the marks round the crosshair, drawn as their own element over everything else on the view
+	 * (the game's own dark rim would dim them otherwise).
+	 */
+	public static void readout(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
+		Minecraft mc = Minecraft.getInstance();
+		float partial = deltaTracker.getGameTimeDeltaPartialTick(true);
+		float p = level(partial);
+		if (p <= 0.0F || mc.player == null || !mc.options.getCameraType().isFirstPerson() || !FlashBlindClient.sees()
+			|| mc.getDebugOverlay().showDebugScreen()) {
+			return;
+		}
+		NightVisionLens.readout(g, mc, partial, p);
 	}
 
 	/** Ice blue, for the stalking mode's marks. */
@@ -356,13 +376,14 @@ public final class NightVisionClient implements HudElement {
 		if (until == null) {
 			return;
 		}
-		float left = Math.max(0.0F, (until - mc.level.getGameTime() - partial) / NightVision.STALK_TIME);
+		int span = mc.player.getAttachedOrElse(NightVision.STALK_SPAN, NightVision.STALK_TIME);
+		float left = Mth.clamp((until - mc.level.getGameTime() - partial) / span, 0.0F, 1.0F);
 		int barW = 120;
 		int bx = (w - barW) / 2;
 		g.fill(bx - 1, 7, bx + barW + 1, 11, 0x80000000);
 		g.fill(bx, 8, bx + Math.round(barW * left), 10, 0xF0000000 | ICE);
 		net.minecraft.network.chat.Component label = net.minecraft.network.chat.Component.translatable("hud.mistinn.stalk",
-			(int) Math.ceil(left * NightVision.STALK_TIME / 20.0F));
+			(int) Math.ceil(left * span / 20.0F));
 		g.text(mc.font, label, (w - mc.font.width(label)) / 2, 14, 0xF0000000 | ICE, true);
 	}
 

@@ -137,6 +137,13 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `gear/equip/plate_3.ogg` | `kenney_impact:impactMetal_light_003`; `kenney_impact:impactPlate_heavy_002`; `kenney_rpg:beltHandle1`; `kenney_rpg:metalLatch` | CC0 1.0 sources |
 | `gear/equip/rig_1.ogg` | `kenney_impact:impactMetal_light_003`; `kenney_rpg:clothBelt`; `kenney_rpg:metalLatch`; `synth:hook-and-loop tearing` | CC0 1.0 sources + project synthesis |
 | `gear/equip/rig_2.ogg` | `kenney_impact:impactMetal_light_004`; `kenney_rpg:clothBelt`; `kenney_rpg:metalLatch`; `synth:hook-and-loop tearing` | CC0 1.0 sources + project synthesis |
+| `gear/night_vision_on.ogg` | `synth:a small switch click, an image tube's whine rising and settling, a faint hiss` | project synthesis |
+| `gear/night_vision_off.ogg` | `synth:a small switch click, the tube's whine falling away` | project synthesis |
+| `gear/night_vision_stalk.ogg` | `synth:a low soft thump, the tube's whine pushed high, a breath of air` | project synthesis |
+| `gear/night_vision_stalk_end.ogg` | `synth:the high whine sagging down, a soft click` | project synthesis |
+| `gear/night_vision_burst.ogg` | `synth:an electric pop, a spray of crackle, small glass pings` | project synthesis |
+| `gear/night_vision_crackle_1.ogg`, `gear/night_vision_crackle_2.ogg` | `synth:a faint mains buzz with rough overtones and a few electric ticks` | project synthesis |
+| `gear/flash_ringing.ogg` | `synth:a thin soft ringing in the ears, fading` | project synthesis |
 | `step/grass_1.ogg` | `kenney_impact:footstep_grass_000`; `synth:soft heel thump` | CC0 1.0 sources + project synthesis |
 | `step/grass_2.ogg` | `kenney_impact:footstep_grass_001`; `synth:soft heel thump` | CC0 1.0 sources + project synthesis |
 | `step/grass_3.ogg` | `kenney_impact:footstep_grass_002`; `synth:soft heel thump` | CC0 1.0 sources + project synthesis |

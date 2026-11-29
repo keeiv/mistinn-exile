@@ -47,7 +47,8 @@ import net.minecraft.world.phys.AABB;
  * hunter moves quicker and makes no sound underfoot, and no creature takes notice of them, not even close by, until
  * one is struck (and then it fights back). Every blow the hunter deals a creature lands twice as hard, and every blow a
  * creature deals them. The hunter is not hidden: they are there to be seen, only no creature thinks to look. It costs
- * the goggles {@link #STALK_COST} of their wear, and the tube needs {@link #STALK_REST} to cool after.
+ * the goggles {@link #STALK_COST} of their wear, and the tube needs {@link #STALK_REST} to cool after. A failing tube
+ * (see {@link Wear}) holds the mode {@link #FAILING_CUT} ticks less.
  */
 public final class NightVision {
 	/** What the worn mask is told as while the goggles are worn and off, and while they are on (the lenses lit). */
@@ -62,6 +63,8 @@ public final class NightVision {
 	public static final int STALK_TIME = 300;
 	public static final int STALK_REST = 1200;
 	public static final int STALK_COST = 10;
+	/** What a failing tube takes off the stalking mode. */
+	public static final int FAILING_CUT = 60;
 	/** How much quicker the hunter moves while stalking, and how much harder blows land both ways. */
 	public static final double STALK_SPEED = 0.3;
 	public static final float STALK_DAMAGE = 2.0F;
@@ -81,6 +84,10 @@ public final class NightVision {
 	public static final AttachmentType<Long> STALKING = AttachmentRegistry.<Long>builder()
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())
 		.buildAndRegister(Mistinn.id("night_vision_stalking"));
+	/** How long this hunter's stalking mode was given (ticks), for the time left shown in their view. Not saved. */
+	public static final AttachmentType<Integer> STALK_SPAN = AttachmentRegistry.<Integer>builder()
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
+		.buildAndRegister(Mistinn.id("night_vision_stalk_span"));
 	/** When the tube may be pushed again (game time). */
 	public static final AttachmentType<Long> STALK_READY = AttachmentRegistry.<Long>builder()
 		.persistent(Codec.LONG)
@@ -99,6 +106,7 @@ public final class NightVision {
 	public static void register() {
 		java.util.Objects.requireNonNull(ON);
 		java.util.Objects.requireNonNull(FLICKED);
+		java.util.Objects.requireNonNull(STALK_SPAN);
 		PayloadTypeRegistry.serverboundPlay().register(StalkPayload.TYPE, StalkPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(StalkPayload.TYPE, (payload, context) -> stalk(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(NightVision::tick);
@@ -106,6 +114,49 @@ public final class NightVision {
 
 	public static boolean is(final ItemStack stack) {
 		return stack.is(MistinnItems.NIGHT_VISION);
+	}
+
+	/**
+	 * How worn the tube is, by the wear the goggles have left. Each step keeps the faults of those before it: past three
+	 * quarters the view is sound; then faint snow comes now and then; under half the scan lines break and the view
+	 * flickers; under a quarter the range finder is gone; under a tenth the picture will not hold, the tube crackles and
+	 * the stalking mode runs {@link #FAILING_CUT} ticks short.
+	 */
+	public enum Wear {
+		SOUND, SNOW, SCANLINES, NO_RANGE, FAILING;
+
+		/** Whether this wear has all the faults of {@code other}. */
+		public boolean atLeast(final Wear other) {
+			return this.ordinal() >= other.ordinal();
+		}
+	}
+
+	/** What wear the tube is at, for these goggles (read as they are, before a push into the stalking mode). */
+	public static Wear wear(final ItemStack goggles) {
+		int max = goggles.getMaxDamage();
+		if (max <= 0) {
+			return Wear.SOUND;
+		}
+		return wear((max - goggles.getDamageValue()) / (float) max);
+	}
+
+	/** What wear the tube is at, with this share of the wear left (1 new, 0 spent). */
+	public static Wear wear(final float left) {
+		if (left >= 0.75F) {
+			return Wear.SOUND;
+		}
+		if (left >= 0.5F) {
+			return Wear.SNOW;
+		}
+		if (left >= 0.25F) {
+			return Wear.SCANLINES;
+		}
+		return left >= 0.10F ? Wear.NO_RANGE : Wear.FAILING;
+	}
+
+	/** How long the stalking mode lasts with these goggles: a failing tube gives out sooner. */
+	public static int stalkTime(final ItemStack goggles) {
+		return wear(goggles) == Wear.FAILING ? STALK_TIME - FAILING_CUT : STALK_TIME;
 	}
 
 	/** Whether this hunter wears them, switched on. */
@@ -157,6 +208,7 @@ public final class NightVision {
 			return false;
 		}
 		ItemStack goggles = inv.mask().copy();
+		int time = stalkTime(goggles);
 		if (goggles.getMaxDamage() - goggles.getDamageValue() <= STALK_COST) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.night_vision.stalk_worn").withStyle(ChatFormatting.GRAY));
 			return false;
@@ -164,8 +216,9 @@ public final class NightVision {
 		goggles.hurtAndBreak(STALK_COST, player.level(), player, item -> {
 		});
 		GridService.set(player, inv.withMask(goggles));
-		player.setAttached(STALKING, now + STALK_TIME);
-		player.setAttached(STALK_READY, now + STALK_TIME + STALK_REST);
+		player.setAttached(STALK_SPAN, time);
+		player.setAttached(STALKING, now + time);
+		player.setAttached(STALK_READY, now + time + STALK_REST);
 		STALKERS.add(player.getUUID());
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null && !speed.hasModifier(STALK_SPEED_ID)) {
@@ -189,6 +242,7 @@ public final class NightVision {
 		STALKERS.remove(player.getUUID());
 		boolean was = player.hasAttached(STALKING);
 		player.removeAttached(STALKING);
+		player.removeAttached(STALK_SPAN);
 		AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.removeModifier(STALK_SPEED_ID);

@@ -182,6 +182,7 @@ public final class MistinnSounds {
 	public static final SoundEvent NIGHT_VISION_STALK_END = register("gear.night_vision.stalk_end");
 	/** The goggles bursting on the face, and the ringing left in the ears after. */
 	public static final SoundEvent NIGHT_VISION_BURST = register("gear.night_vision.burst");
+	public static final SoundEvent NIGHT_VISION_CRACKLE = register("gear.night_vision.crackle");
 	public static final SoundEvent FLASH_RINGING = register("gear.flash_ringing");
 	public static final Holder<SoundEvent> EQUIP_HELMET = registerHolder("gear.equip.helmet");
 	// rolls and dives
