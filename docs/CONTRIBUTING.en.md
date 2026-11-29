@@ -205,6 +205,15 @@ An outside pull request linked to no issue is labelled `no-linked-issue` and loo
 
 `build` also runs the code and comment style check (Checkstyle; the rules are in `config/checkstyle/checkstyle.xml`), and any one broken rule fails it: tabs for indentation, braces on every block, one statement a line, at most 200 columns; `final` parameters, no unused imports or locals; a Javadoc on every type whose first sentence ends in a full stop or a colon, a space after `//`, and no TODO left in a comment. To run only the style check: `.\build.ps1 checkstyleMain checkstyleClient checkstyleGametest`.
 
+### Fixed names and files
+
+CI's first step is the name check (`config/names/check_names.py`), and any one broken rule fails it:
+
+- **Consistent files**: resource paths use only lower-case letters, digits, `_`, `-` and `.`; the Chinese and English language files hold exactly the same keys; every item has its item model and every texture a model names exists; every item, block and creature has a name in both languages; every sound file `sounds.json` names exists, and every sound file is named in a `sounds.json` and credited in `CREDITS.md`.
+- **The lock** (`config/names/locked.json`): the ids saves and players depend on, and the names players know, do not change. That is the ids of items, blocks, creatures, sound events, attachments and data files (recipes, loot tables, advancements, world generation), the mod's class names, and in both languages the names of items, blocks, creatures, places, chapters, modes, skills and achievements. A locked id may not disappear or be renamed, a locked name's text may not change, and anything new must be added.
+
+To add something new, or when a rename is truly meant, run `python config/names/check_names.py --update` and commit `locked.json` with the change; the pull request's diff then shows exactly what was renamed or removed. To run only the name check: `python config/names/check_names.py`.
+
 ## Commits and pull requests
 
 Commit messages and PR titles use Conventional Commits prefixes with a short Traditional Chinese summary: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`. A PR follows the template: the problem and the new behaviour, the related issue, AI assistance, art, and how it was verified (tests run, screenshots checked). Save-format changes explain compatibility and migration.
