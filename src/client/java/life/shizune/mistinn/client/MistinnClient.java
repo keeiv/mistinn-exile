@@ -118,6 +118,8 @@ public class MistinnClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Mistinn.id("markers"), new life.shizune.mistinn.client.team.MarkerClient());
 		HudElementRegistry.addLast(Mistinn.id("pings"), new life.shizune.mistinn.client.team.PingClient());
 		HudElementRegistry.addLast(Mistinn.id("detector"), new life.shizune.mistinn.client.gear.DetectorClient());
+		// the goggles' dark rim, under everything else on the screen
+		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("night_vision"), new life.shizune.mistinn.client.gear.NightVisionClient());
 		life.shizune.mistinn.client.gear.DetectorClient.register();
 		HudElementRegistry.addLast(Mistinn.id("thoughts"), new life.shizune.mistinn.client.path.Thoughts());
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.path.Thoughts::tick);
@@ -158,6 +160,10 @@ public class MistinnClient implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, Mistinn.id("stamina"), new life.shizune.mistinn.client.body.StaminaHud());
 		// the mask over every player's face, the backpack on the back and the rig on the chest
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.LAYER, life.shizune.mistinn.client.gear.MaskLayer::definition);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.GOGGLES,
+			life.shizune.mistinn.client.gear.MaskLayer::goggles);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.NIGHT_VISION,
+			life.shizune.mistinn.client.gear.MaskLayer::nightVision);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.LAYER, life.shizune.mistinn.client.gear.GearLayer::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.RIG_LAYER,
 			life.shizune.mistinn.client.gear.GearLayer::rigDefinition);
@@ -284,9 +290,10 @@ public class MistinnClient implements ClientModInitializer {
 					.withStyle(net.minecraft.ChatFormatting.GRAY));
 				lines.add(net.minecraft.network.chat.Component.translatable("gui.mistinn.relic.hint").withStyle(net.minecraft.ChatFormatting.AQUA));
 			}
-			if (life.shizune.mistinn.gear.Detector.is(stack)) {
-				lines.add(net.minecraft.network.chat.Component.translatable("item.mistinn.detector.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
-				lines.add(net.minecraft.network.chat.Component.translatable("item.mistinn.detector.usage").withStyle(net.minecraft.ChatFormatting.AQUA));
+			// what it is (how it is used is already told with every item's usage line)
+			if (life.shizune.mistinn.gear.Detector.is(stack) || life.shizune.mistinn.gear.NightVision.is(stack)) {
+				lines.add(net.minecraft.network.chat.Component.translatable("item.mistinn." + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()
+					+ ".desc").withStyle(net.minecraft.ChatFormatting.GRAY));
 			}
 			if (life.shizune.mistinn.expedition.Salvage.is(stack)) {
 				lines.add(net.minecraft.network.chat.Component.translatable("item.mistinn." + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath() + ".desc")
@@ -300,6 +307,8 @@ public class MistinnClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.path.ThirteenthClient::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			life.shizune.mistinn.client.move.RollClient.tick(minecraft, roll);
+			life.shizune.mistinn.client.gear.DetectorClient.tick(minecraft);
+			life.shizune.mistinn.client.gear.NightVisionClient.tick(minecraft);
 			life.shizune.mistinn.client.combat.ParryClient.tick(minecraft, parry);
 			life.shizune.mistinn.client.medical.TreatmentClient.tick(minecraft);
 			life.shizune.mistinn.client.medical.TreatmentSounds.tick(minecraft);

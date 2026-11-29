@@ -38,6 +38,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class Detector {
 	/** How many times it can be touched before it is spent. */
 	public static final int USES = 5;
+	/**
+	 * What the worn mask is told as, to everyone who can see the hunter, while a detector is worn in its place (a mask's
+	 * tier is 0 to 6): the goggles are drawn on the head.
+	 */
+	public static final int WORN = 64;
 	/** How long between two touches, and how long the ores stay shown, in ticks. */
 	public static final int COOLDOWN = 6000;
 	public static final int SHOWN = 4800;
@@ -67,7 +72,14 @@ public final class Detector {
 		PayloadTypeRegistry.serverboundPlay().register(TouchPayload.TYPE, TouchPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OresPayload.TYPE, OresPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ReachPayload.TYPE, ReachPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(TouchPayload.TYPE, (payload, context) -> touch(context.player()));
+		// the same touch flicks the night-vision goggles when they are what is worn
+		ServerPlayNetworking.registerGlobalReceiver(TouchPayload.TYPE, (payload, context) -> {
+			if (NightVision.is(GridService.get(context.player()).mask())) {
+				NightVision.flick(context.player());
+			} else {
+				touch(context.player());
+			}
+		});
 	}
 
 	public static boolean is(final ItemStack stack) {

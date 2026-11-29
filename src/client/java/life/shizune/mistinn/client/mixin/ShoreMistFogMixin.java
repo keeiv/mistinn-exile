@@ -11,7 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The shore mist thickens whatever fog the world was going to be drawn with, before it is sent to the screen. */
+/**
+ * The shore mist thickens whatever fog the world was going to be drawn with, before it is sent to the screen (and the
+ * night-vision goggles darken it).
+ */
 @Mixin(FogRenderer.class)
 public abstract class ShoreMistFogMixin {
 	@Inject(method = "setupFog", at = @At("RETURN"))
@@ -21,5 +24,6 @@ public abstract class ShoreMistFogMixin {
 		life.shizune.mistinn.client.naval.NavalClient.fog(cir.getReturnValue(), deltaTracker.getGameTimeDeltaPartialTick(false));
 		life.shizune.mistinn.client.tide.TideClient.fog(cir.getReturnValue());
 		life.shizune.mistinn.client.terra.SquallClient.fog(cir.getReturnValue());
+		life.shizune.mistinn.client.gear.NightVisionClient.fog(cir.getReturnValue(), deltaTracker.getGameTimeDeltaPartialTick(false));
 	}
 }

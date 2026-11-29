@@ -91,6 +91,19 @@ public final class MistinnDetectorTest implements FabricClientGameTest {
 			context.takeScreenshot(TestScreenshotOptions.of("detector-reach").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("detector")));
 			context.waitTicks(25);
 			context.takeScreenshot(TestScreenshotOptions.of("detector").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("detector")));
+			// seen from outside it is night-vision goggles on the head: over the eyes, the nose and mouth bare
+			check(context.computeOnClient(mc -> mc.player.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_MASK, -1)) == Detector.WORN,
+				"everyone is told the hunter wears it");
+			context.runOnClient(mc -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+				mc.player.setXRot(0.0F);
+			});
+			context.waitTicks(5);
+			context.takeScreenshot(TestScreenshotOptions.of("goggles-front").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("detector")));
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(5);
+			context.takeScreenshot(TestScreenshotOptions.of("goggles-back").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("detector")));
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				ItemStack worn = GridService.get(player).mask();

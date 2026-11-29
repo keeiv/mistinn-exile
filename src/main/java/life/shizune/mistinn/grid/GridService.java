@@ -51,7 +51,14 @@ public final class GridService {
 	 * the grid only to its owner.
 	 */
 	public static void showWorn(final ServerPlayer player, final GridInventory inventory) {
-		show(player, MistinnAttachments.WORN_MASK, MistinnItems.MASKS.indexOf(inventory.mask().getItem()));
+		int mask = MistinnItems.MASKS.indexOf(inventory.mask().getItem());
+		// goggles in the mask's place are seen as what they are (the night-vision goggles are switched off as soon as they
+		// are not worn there)
+		int goggles = life.shizune.mistinn.gear.NightVision.worn(player, inventory.mask());
+		if (mask < 0) {
+			mask = life.shizune.mistinn.gear.Detector.is(inventory.mask()) ? life.shizune.mistinn.gear.Detector.WORN : goggles;
+		}
+		show(player, MistinnAttachments.WORN_MASK, mask);
 		show(player, MistinnAttachments.WORN_BACKPACK, MistinnItems.BACKPACKS.indexOf(inventory.backpack().getItem()));
 		show(player, MistinnAttachments.WORN_RIG, MistinnItems.RIGS.indexOf(inventory.rig().getItem()));
 	}
@@ -303,7 +310,7 @@ public final class GridService {
 	public static void maskSlot(final ServerPlayer player) {
 		AbstractContainerMenu menu = player.containerMenu;
 		ItemStack carried = menu.getCarried();
-		if (!carried.isEmpty() && GridInventory.maskOf(carried) == null && !life.shizune.mistinn.gear.Detector.is(carried)) {
+		if (!carried.isEmpty() && !GridInventory.wornOnFace(carried)) {
 			cue(player, MistinnSounds.GRID_REJECT);
 			return;
 		}
@@ -718,7 +725,7 @@ public final class GridService {
 		} else if (GridInventory.rigOf(stack) != null && inv.rig().isEmpty()) {
 			set(player, inv.withRig(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_RIG);
-		} else if ((GridInventory.maskOf(stack) != null || life.shizune.mistinn.gear.Detector.is(stack)) && inv.mask().isEmpty()) {
+		} else if (GridInventory.wornOnFace(stack) && inv.mask().isEmpty()) {
 			set(player, inv.withMask(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_MASK);
 		} else {

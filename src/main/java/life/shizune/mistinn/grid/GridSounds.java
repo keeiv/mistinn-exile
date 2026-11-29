@@ -72,7 +72,7 @@ public final class GridSounds {
 			|| stack.is(Items.HONEY_BOTTLE) || stack.is(Items.EXPERIENCE_BOTTLE) || stack.is(Items.GLASS) || stack.is(Items.GLASS_PANE)) {
 			return Material.GLASS;
 		}
-		if (GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.maskOf(stack) != null
+		if (GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.wornOnFace(stack)
 			|| stack.is(ItemTags.WOOL) || stack.is(ItemTags.WOOL_CARPETS) || stack.is(Items.LEATHER) || stack.is(Items.STRING)) {
 			return Material.CLOTH;
 		}
