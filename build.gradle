@@ -52,12 +52,13 @@ loom {
 }
 
 // Client game tests: a real client plays the core loop and saves screenshots
-// (run with: build.ps1 runClientGameTest). No dedicated-server tests, so no EULA is accepted here.
+// (run with: build.ps1 runClientGameTest). Server game tests (runGameTest) start a dedicated server
+// with the mod on it and run MistinnServerBootTest; the test run accepts the EULA for its own folder.
 fabricApi {
 	configureTests {
 		createSourceSet = true
 		modId = "mistinn-test"
-		enableGameTests = false
+		enableGameTests = true
 		enableClientGameTests = true
 		// photo mode keeps the run folder: the shader pack lives there
 		clearRunDirectory = !photoMode
