@@ -18,11 +18,15 @@ import net.minecraft.world.level.block.DoorBlock;
 
 /**
  * How many cells an item takes in a grid, as {width, height} lying upright. Small things (gems,
- * ingots, food) take one cell, long things (sticks, tools, weapons) a column, and blocks such as
- * ores a 2x2 square. Specific items are listed; everything else follows the rules in {@link #of}.
+ * ingots, food) take one cell, long things (sticks, tools, weapons) a column, and a block as much
+ * of a 2x2 square as its shape fills: a whole block the square, a slab half of it, a post or a
+ * pane a column of two, a lantern or a carpet a cell. Specific items are listed; everything else
+ * follows the rules in {@link #of}.
  */
 public final class ItemSizes {
 	private static final Map<Item, int[]> OVERRIDES = new IdentityHashMap<>();
+	/** Each block's size, worked out from its shape once. */
+	private static final Map<Block, int[]> BLOCKS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	static {
 		put(1, 1, Items.DIAMOND, Items.EMERALD, Items.LAPIS_LAZULI, Items.AMETHYST_SHARD, Items.QUARTZ,
@@ -33,6 +37,9 @@ public final class ItemSizes {
 		put(1, 4, Items.TRIDENT);
 		put(2, 2, Items.CROSSBOW, Items.SHIELD, Items.CAKE, Items.MACE);
 		put(2, 3, Items.ELYTRA);
+		// shears are small for a tool; an armour stand is as tall as a hunter
+		put(1, 2, Items.SHEARS, Items.BRUSH);
+		put(1, 3, Items.ARMOR_STAND);
 
 		put(1, 1, MistinnItems.SALT);
 		put(1, 2, MistinnItems.LAMP_OIL);
@@ -79,7 +86,11 @@ public final class ItemSizes {
 			Gear.ChestRig rig = Gear.RIGS.get(i);
 			put(rig.itemWidth(), rig.itemHeight(), MistinnItems.RIGS.get(i));
 		}
-		MistinnItems.MASKS.forEach(item -> put(2, 2, item));
+		// a mask over the whole face is a square; one over half of it, half that (as the goggles and the plate)
+		for (int i = 0; i < Gear.MASKS.size(); i++) {
+			boolean whole = Gear.MASKS.get(i).face() == Gear.Face.FULL;
+			put(2, whole ? 2 : 1, MistinnItems.MASKS.get(i));
+		}
 		put(2, 1, MistinnItems.NIGHT_VISION, MistinnItems.MOUTH_PLATE);
 		for (int i = 0; i < life.shizune.mistinn.expedition.Salvage.KINDS.size(); i++) {
 			life.shizune.mistinn.expedition.Salvage.Kind kind = life.shizune.mistinn.expedition.Salvage.KINDS.get(i);
@@ -108,14 +119,30 @@ public final class ItemSizes {
 		if (fixed != null) {
 			return fixed;
 		}
+		Item item = stack.getItem();
+		// a block is as big as its shape (a head, a carpet and a pumpkin go by their shape, not as worn things)
+		if (item instanceof BlockItem blockItem) {
+			return BLOCKS.computeIfAbsent(blockItem.getBlock(), ItemSizes::block);
+		}
+		if (item instanceof net.minecraft.world.item.BoatItem) {
+			return new int[] {2, 3};
+		}
+		if (item instanceof net.minecraft.world.item.MinecartItem) {
+			return new int[] {2, 2};
+		}
 		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
 		if (equippable != null) {
 			EquipmentSlot slot = equippable.slot();
-			if (slot == EquipmentSlot.CHEST) {
+			// leggings as long as the station's own
+			if (slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS) {
 				return new int[] {2, 3};
 			}
-			if (slot == EquipmentSlot.HEAD || slot == EquipmentSlot.LEGS || slot == EquipmentSlot.FEET) {
+			// a helmet, boots, a horse's or a wolf's armour
+			if (slot == EquipmentSlot.HEAD || slot == EquipmentSlot.FEET || slot == EquipmentSlot.BODY) {
 				return new int[] {2, 2};
+			}
+			if (slot == EquipmentSlot.SADDLE) {
+				return new int[] {2, 1};
 			}
 		}
 		if (stack.has(DataComponents.KINETIC_WEAPON)) {
@@ -124,17 +151,54 @@ public final class ItemSizes {
 		if (stack.has(DataComponents.WEAPON) || stack.has(DataComponents.TOOL)) {
 			return new int[] {1, 3};
 		}
-		if (stack.getItem() instanceof BlockItem blockItem) {
-			Block block = blockItem.getBlock();
-			if (block instanceof DoorBlock) {
-				return new int[] {1, 2};
-			}
-			// things you can walk through (torches, flowers, rails) are small; solid blocks are not
-			if (block.defaultBlockState().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) {
-				return new int[] {1, 1};
-			}
+		return new int[] {1, 1};
+	}
+
+	/**
+	 * A block's size from its shape, as a share of a whole block: from six tenths of one (a whole block, stairs, a
+	 * chest) the 2x2 square; from three tenths (a slab, a campfire) half of it; anything thinner a column of two when it
+	 * stands tall (a fence post, a wall, a pane, a ladder, a gate), half the square when it lies flat and board-thick (a
+	 * trapdoor), and one cell otherwise (a carpet, a lantern, a candle, a head). What can be walked through (a torch, a
+	 * flower, a rail) is one cell, but for a banner (a column of two); a door a column of two, a bed the square.
+	 */
+	private static int[] block(final Block block) {
+		if (block instanceof DoorBlock || block instanceof net.minecraft.world.level.block.BannerBlock
+			|| block instanceof net.minecraft.world.level.block.WallBannerBlock) {
+			return new int[] {1, 2};
+		}
+		if (block instanceof net.minecraft.world.level.block.BedBlock) {
 			return new int[] {2, 2};
 		}
-		return new int[] {1, 1};
+		try {
+			net.minecraft.world.level.block.state.BlockState state = block.defaultBlockState();
+			if (state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) {
+				return new int[] {1, 1};
+			}
+			net.minecraft.world.phys.shapes.VoxelShape shape = state.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
+			if (shape.isEmpty()) {
+				return new int[] {2, 2};
+			}
+			double volume = 0.0;
+			for (net.minecraft.world.phys.AABB box : shape.toAabbs()) {
+				volume += box.getXsize() * box.getYsize() * box.getZsize();
+			}
+			net.minecraft.world.phys.AABB bounds = shape.bounds();
+			if (volume >= 0.6) {
+				return new int[] {2, 2};
+			}
+			if (volume >= 0.3) {
+				return new int[] {2, 1};
+			}
+			if (bounds.getYsize() >= 0.75) {
+				return new int[] {1, 2};
+			}
+			if (bounds.getXsize() * bounds.getZsize() >= 0.5 && bounds.getYsize() >= 0.15) {
+				return new int[] {2, 1};
+			}
+			return new int[] {1, 1};
+		} catch (RuntimeException unusual) {
+			// a block whose shape needs a real world round it: as a whole block
+			return new int[] {2, 2};
+		}
 	}
 }

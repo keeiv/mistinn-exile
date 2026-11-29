@@ -374,6 +374,7 @@
   "tooltip.mistinn.worn_on.lower": "Worn over the lower face",
   "tooltip.mistinn.worn_on.full": "Covers the whole face",
   "message.mistinn.face.mouth_first": "Take off what is worn over the lower face before a whole-face mask goes on.",
+  "message.mistinn.grid.refit": "How many cells things take has been worked out anew: %s no longer fit where they lay and moved elsewhere (the grid, the hotbar, or at your feet).",
   "message.mistinn.face.full_mask": "A whole-face mask already covers the lower face.",
   "tooltip.mistinn.set.light": "Whole set (light helmet, armour and pack of one tier): noise -15% more, stamina recovery +10% more",
   "tooltip.mistinn.set.heavy": "Whole set (heavy helmet, armour, rig and pack of one tier): wounds and broken bones -25%",
