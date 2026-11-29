@@ -3258,5 +3258,9 @@
   "epic.mistinn.hud.way": "● 往%s，%s 格",
   "epic.mistinn.hud.way_more": "● 往%s，%s 格（還有 %s 處）",
   "epic.mistinn.hud.way_here": "● 就在這附近",
-  "epic.mistinn.map.goal": "目標：%s"
+  "epic.mistinn.map.goal": "目標：%s",
+  "hud.mistinn.team.way": "%s %s 公尺",
+  "hud.mistinn.team.elsewhere": "不在這個世界",
+  "hud.mistinn.team.down": "倒地 · 剩 %s 秒",
+  "epic.mistinn.joined_late": "你來晚了。其他追獵者已經走到這裡：你在離他們最近、已經敲響的鐘樓前醒來。"
 }

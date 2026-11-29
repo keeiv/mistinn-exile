@@ -3258,5 +3258,9 @@
   "epic.mistinn.hud.way": "● %s, %s blocks",
   "epic.mistinn.hud.way_more": "● %s, %s blocks (%s more)",
   "epic.mistinn.hud.way_here": "● Right around here",
-  "epic.mistinn.map.goal": "Objective: %s"
+  "epic.mistinn.map.goal": "Objective: %s",
+  "hud.mistinn.team.way": "%s %s m",
+  "hud.mistinn.team.elsewhere": "in another world",
+  "hud.mistinn.team.down": "Down · %s s left",
+  "epic.mistinn.joined_late": "You come late. The other hunters have come this far: you wake before the rung tower nearest them."
 }

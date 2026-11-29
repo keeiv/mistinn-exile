@@ -144,8 +144,11 @@ public final class TeamService {
 			if (other == viewer || other.isSpectator()) {
 				continue;
 			}
+			DownService.Down down = DownService.get(other);
+			float health = other.getMaxHealth() > 0.0F ? Math.max(0.0F, Math.min(1.0F, other.getHealth() / other.getMaxHealth())) : 0.0F;
 			members.add(new TeamPayload.Member(other.getUUID(), other.getScoreboardName(), colour(other),
-				other.level().dimension().identifier(), other.getX(), other.getZ(), other.getYRot(), DownService.isDown(other)));
+				other.level().dimension().identifier(), other.getX(), other.getZ(), other.getYRot(), down != null, health,
+				down != null ? Math.max(0, down.left() / 20) : 0));
 		}
 		return members;
 	}

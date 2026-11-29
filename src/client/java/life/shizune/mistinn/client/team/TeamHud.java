@@ -1,0 +1,88 @@
+package life.shizune.mistinn.client.team;
+
+import java.util.List;
+import life.shizune.mistinn.client.map.MinimapHud;
+import life.shizune.mistinn.client.map.MinimapTexture;
+import life.shizune.mistinn.team.TeamPayload;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+/**
+ * The other hunters at a glance, under the minimap: each one's colour and name, how much health they have left, and which
+ * way and how far they are from where this hunter is looking. One who is down shows it in red, with the seconds they have
+ * left before they bleed out, so the nearest can go to them; one in another world says so.
+ */
+public final class TeamHud implements HudElement {
+	private static final int MARGIN = 6;
+	private static final int WIDTH = 124;
+	private static final int ROW = 16;
+	private static final int BAR = 52;
+	/** Under the minimap and the two lines below it (salt, and the residue's way when there is one). */
+	private static final int BELOW_MAP = 34;
+	private static final int BACK = 0x900D0F12;
+	private static final int NAME = 0xFFE9E6EA;
+	private static final int DIM = 0xFF9A948A;
+	private static final int DOWN = 0xFFE0503A;
+	private static final int HEALTH = 0xFFD8483C;
+	private static final int HEALTH_LOW = 0xFFFF6A3C;
+	private static final int BAR_BACK = 0xFF2A2024;
+	/** The eight ways another hunter can lie, turning with this hunter's view: ahead, ahead right, right, ... */
+	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
+
+	@Override
+	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
+		Minecraft mc = Minecraft.getInstance();
+		LocalPlayer player = mc.player;
+		List<TeamPayload.Member> members = TeamClient.members();
+		if (player == null || members.isEmpty() || mc.getDebugOverlay().showDebugScreen()) {
+			return;
+		}
+		Font font = mc.font;
+		int x = g.guiWidth() - WIDTH - MARGIN;
+		int y = MinimapHud.showing(mc) ? MARGIN + MinimapTexture.SIZE + BELOW_MAP : MARGIN;
+		g.fill(x - 3, y - 3, x + WIDTH + 3, y + members.size() * ROW, BACK);
+		for (TeamPayload.Member member : members) {
+			row(g, font, player, member, x, y);
+			y += ROW;
+		}
+	}
+
+	private static void row(final GuiGraphicsExtractor g, final Font font, final LocalPlayer player, final TeamPayload.Member member, final int x,
+		final int y) {
+		boolean blink = (player.tickCount / 8) % 2 == 0;
+		int colour = 0xFF000000 | member.colour();
+		g.fill(x, y + 1, x + 6, y + 7, 0xFF101010);
+		g.fill(x + 1, y + 2, x + 5, y + 6, colour);
+		String name = font.plainSubstrByWidth(member.name(), 58);
+		g.text(font, name, x + 9, y, member.downed() ? (blink ? DOWN : NAME) : NAME, true);
+		// where they are, from here
+		Component where;
+		if (!member.dimension().equals(player.level().dimension().identifier())) {
+			where = Component.translatable("hud.mistinn.team.elsewhere");
+		} else {
+			double dx = member.x() - player.getX();
+			double dz = member.z() - player.getZ();
+			int distance = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+			float bearing = (float) Math.toDegrees(Math.atan2(-dx, dz));
+			int way = Math.floorMod(Math.round(Mth.wrapDegrees(bearing - player.getYRot()) / 45.0F), 8);
+			where = Component.translatable("hud.mistinn.team.way", ARROWS[way], distance);
+		}
+		g.text(font, where, x + WIDTH - font.width(where), y, DIM, true);
+		// how they are
+		int barY = y + 10;
+		if (member.downed()) {
+			Component down = Component.translatable("hud.mistinn.team.down", member.bleed());
+			g.text(font, down, x + 9, barY - 1, DOWN, true);
+			return;
+		}
+		float health = Mth.clamp(member.health(), 0.0F, 1.0F);
+		g.fill(x + 9, barY, x + 9 + BAR, barY + 3, BAR_BACK);
+		g.fill(x + 9, barY, x + 9 + Math.round(BAR * health), barY + 3, health < 0.3F && blink ? HEALTH_LOW : HEALTH);
+	}
+}

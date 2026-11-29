@@ -21,11 +21,15 @@ public final class MinimapTexture {
 	public static final int SIZE = 64;
 	public static final Identifier ID = Mistinn.id("minimap");
 	private static final int UNKNOWN = 0xFF15181C;
+	/** How many asks in a row a still map is left as it is before it is drawn again. */
+	private static final int REDRAW_STILL = 8;
 
 	private static DynamicTexture texture;
 	private static int centreX;
 	private static int centreZ;
 	private static int drawnScale;
+	private static int unchanged;
+	private static ClientLevel drawnIn;
 
 	private MinimapTexture() {
 	}
@@ -60,6 +64,14 @@ public final class MinimapTexture {
 		if (pixels == null) {
 			return;
 		}
+		// standing still, at the same scale in the same world: drawn again only now and then (for what changed round
+		// the hunter), not each time it is asked
+		boolean same = player.getBlockX() == centreX && player.getBlockZ() == centreZ && scale == drawnScale && level == drawnIn;
+		if (same && ++unchanged < REDRAW_STILL) {
+			return;
+		}
+		unchanged = 0;
+		drawnIn = level;
 		centreX = player.getBlockX();
 		centreZ = player.getBlockZ();
 		drawnScale = scale;

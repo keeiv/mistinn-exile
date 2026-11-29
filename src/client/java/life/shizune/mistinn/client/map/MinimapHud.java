@@ -33,12 +33,14 @@ public final class MinimapHud implements HudElement {
 	private static final int BELL_EDGE = 0xFF7A6326;
 	/** Created on first draw: item stacks cannot exist before the registries are bound. */
 	private ItemStack saltIcon;
+	private int saltShown;
+	private String saltText;
 
 	/**
 	 * Whether the minimap is drawn now: always in a world, with a screen open or a head destroyed too;
 	 * only the debug screen, which fills that corner with its text, covers it.
 	 */
-	private static boolean showing(final Minecraft minecraft) {
+	public static boolean showing(final Minecraft minecraft) {
 		return minecraft.player != null && !minecraft.getDebugOverlay().showDebugScreen() && MinimapTexture.ready();
 	}
 
@@ -156,7 +158,12 @@ public final class MinimapHud implements HudElement {
 		drawPlayer(g, cx + (float) ((px - originX) / scale), cy + (float) ((pz - originZ) / scale), player.getYRot(partial));
 
 		int salt = player.getAttachedOrElse(MistinnAttachments.SALT, 0);
-		String amount = String.format("%,d", salt);
+		// formatted again only when it changes: the format was most of what this panel cost each frame
+		if (salt != this.saltShown || this.saltText == null) {
+			this.saltShown = salt;
+			this.saltText = String.format("%,d", salt);
+		}
+		String amount = this.saltText;
 		if (this.saltIcon == null) {
 			this.saltIcon = new ItemStack(MistinnItems.SALT);
 		}
