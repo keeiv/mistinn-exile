@@ -128,53 +128,53 @@ def consistency():
     for path in RES.rglob("*"):
         rel = str(path.relative_to(RES)).replace("\\", "/")
         if path.is_file() and not re.fullmatch(r"[a-z0-9_./-]+", rel) and not rel.endswith("fabric.mod.json"):
-            problems.append(f"resource path not lower case: {rel}")
+            problems.append(f"{rel}: capital letters or spaces in a resource path. The game reads lower case only, and will not say so nicely.")
     lang = langs()
     for a, b in ((LANGS[0], LANGS[1]), (LANGS[1], LANGS[0])):
         for key in sorted(set(lang[a]) - set(lang[b])):
-            problems.append(f"{key} is in {a} but not in {b}")
+            problems.append(f"{key}: in {a}.json, missing from {b}.json. Half the players would read the key instead of the text.")
     items = sorted(p.stem for p in (MOD / "items").glob("*.json"))
     for item in items:
         definition = read_json(MOD / f"items/{item}.json")
         for model in re.findall(r"\"model\":\s*\"mistinn:([a-z0-9_/]+)\"", json.dumps(definition)):
             if not (MOD / f"models/{model}.json").exists():
-                problems.append(f"item {item} names a missing model {model}")
+                problems.append(f"item {item}: its definition names the model {model}, which does not exist. It would show as the purple-and-black cube.")
         for code in LANGS:
             if f"item.mistinn.{item}" not in lang[code] and f"block.mistinn.{item}" not in lang[code]:
-                problems.append(f"item {item} has no {code} name")
+                problems.append(f"item {item}: no name in {code}.json. Players would read item.mistinn.{item} instead.")
     for model in (MOD / "models").rglob("*.json"):
         for texture in re.findall(r"\"mistinn:([a-z0-9_/]+)\"", json.dumps(read_json(model).get("textures", {}))):
             if not (MOD / f"textures/{texture}.png").exists():
-                problems.append(f"model {model.relative_to(MOD)} names a missing texture {texture}")
+                problems.append(f"{model.relative_to(MOD).as_posix()}: names the texture {texture}, which does not exist. Purple and black it is.")
     for block in sorted(p.stem for p in (MOD / "blockstates").glob("*.json")):
         # a wall sign is named after its sign, as the game does
         shown = block.replace("_wall_", "_") if "_wall_" in block and block.endswith("sign") else block
         for code in LANGS:
             if f"block.mistinn.{shown}" not in lang[code]:
-                problems.append(f"block {block} has no {code} name")
+                problems.append(f"block {block}: no name in {code}.json. Players would read block.mistinn.{shown} instead.")
     refs = sound_refs()
     files = sorted(str(p.relative_to(MOD / "sounds")).replace("\\", "/") for p in (MOD / "sounds").rglob("*.ogg"))
     for ref in sorted(refs - set(files)):
-        problems.append(f"sounds.json names a missing file sounds/{ref}")
+        problems.append(f"sounds/{ref}: named in a sounds.json, but the file is not there. The game would play silence and log a warning nobody reads.")
     for file in sorted(set(files) - refs):
-        problems.append(f"sounds/{file} is not named in any sounds.json")
+        problems.append(f"sounds/{file}: in the repository, named by no sounds.json. Either it plays somewhere, or it is only weight.")
     for file in credited(files):
-        problems.append(f"sounds/{file} is not credited in CREDITS.md")
+        problems.append(f"sounds/{file}: not in CREDITS.md. Every sound here says where it came from; this one is keeping it to itself.")
     in_code = set(registered("MistinnSounds.java", r"register(?:Holder)?\(\s*\"([a-z0-9_.]+)\""))
     # (sounds.json also holds events registered elsewhere: the vanilla creatures' windups, the executions)
     in_json = set(read_json(MOD / "sounds.json"))
     for event in sorted(in_code - in_json):
-        problems.append(f"sound event {event} is registered but not in sounds.json")
+        problems.append(f"sound event {event}: registered in MistinnSounds, missing from sounds.json. It would play nothing, very reliably.")
     for entity in registered("MistinnEntities.java", r"register\(\s*\"([a-z0-9_]+)\""):
         for code in LANGS:
             if f"entity.mistinn.{entity}" not in lang[code]:
-                problems.append(f"entity {entity} has no {code} name")
+                problems.append(f"entity {entity}: no name in {code}.json. Death messages would say entity.mistinn.{entity}.")
     return problems
 
 
 def locked(now):
     if not LOCK.exists():
-        return ["config/names/locked.json is missing: run with --update"]
+        return ["config/names/locked.json is missing. Without it there is nothing to hold the names to: run with --update."]
     lock = read_json(LOCK)
     problems = []
     for kind, values in lock.items():
@@ -183,16 +183,18 @@ def locked(now):
                 have = now["names"].get(code, {})
                 for key, text in keys.items():
                     if key not in have:
-                        problems.append(f"locked name {key} ({code}) was removed")
+                        problems.append(f"locked name {key} ({code}): removed. Players know this name; it does not get to quietly disappear.")
                     elif have[key] != text:
-                        problems.append(f"locked name {key} ({code}) changed: {text!r} -> {have[key]!r}")
+                        problems.append(f"locked name {key} ({code}): changed from {text!r} to {have[key]!r}. Players already know it by the first one.")
                 for key in sorted(set(have) - set(keys)):
-                    problems.append(f"new name {key} ({code}) is not in the lock")
+                    problems.append(f"new name {key} ({code}): not in the lock yet. Run --update and commit locked.json with it.")
             continue
         gone = sorted(set(values) - set(now.get(kind, [])))
         new = sorted(set(now.get(kind, [])) - set(values))
-        problems += [f"locked {kind[:-1] if kind.endswith('s') else kind} {v} was removed or renamed" for v in gone]
-        problems += [f"new {kind[:-1] if kind.endswith('s') else kind} {v} is not in the lock" for v in new]
+        what = kind[:-1].replace("_", " ") if kind.endswith("s") else kind
+        problems += [f"locked {what} {v}: removed or renamed. Saves and players were counting on it. If that is truly meant, "
+                     "run --update and let the diff say so." for v in gone]
+        problems += [f"new {what} {v}: not in the lock yet. Run --update and commit locked.json with it." for v in new]
     return problems
 
 
@@ -206,8 +208,8 @@ def main():
     for problem in problems:
         print(problem)
     if problems:
-        print(f"\n{len(problems)} problem(s). New ids and names, or a rename that is meant: "
-              "python config/names/check_names.py --update, and commit locked.json.")
+        print(f"\n{len(problems)} problem{'' if len(problems) == 1 else 's'}, each with its place above. For new ids and names, "
+              "or a rename you truly mean: python config/names/check_names.py --update, then commit locked.json with the change.")
         sys.exit(1)
     print("names: ok")
 
