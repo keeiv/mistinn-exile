@@ -177,6 +177,9 @@ public final class MistinnSounds {
 	/** The night-vision goggles' switch: on, the tube whining up; off, winding down. */
 	public static final SoundEvent NIGHT_VISION_ON = register("gear.night_vision.on");
 	public static final SoundEvent NIGHT_VISION_OFF = register("gear.night_vision.off");
+	/** Held into the stalking mode: a thump and the tube pushed high; and the mode letting go. */
+	public static final SoundEvent NIGHT_VISION_STALK = register("gear.night_vision.stalk");
+	public static final SoundEvent NIGHT_VISION_STALK_END = register("gear.night_vision.stalk_end");
 	public static final Holder<SoundEvent> EQUIP_HELMET = registerHolder("gear.equip.helmet");
 	// rolls and dives
 	public static final SoundEvent ROLL = register("player.roll");
