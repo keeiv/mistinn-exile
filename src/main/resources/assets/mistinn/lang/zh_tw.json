@@ -374,6 +374,7 @@
   "tooltip.mistinn.worn_on.lower": "戴在下半臉",
   "tooltip.mistinn.worn_on.full": "蓋住整張臉",
   "message.mistinn.face.mouth_first": "整張臉的面罩要先拿下下半臉戴的東西才戴得上。",
+  "message.mistinn.grid.refit": "物品佔的格子重新算過了：有 %s 樣東西放不下原來的位置，換到了別處（格子、快捷欄，或腳邊）。",
   "message.mistinn.face.full_mask": "整張臉的面罩已經蓋住下半臉了。",
   "tooltip.mistinn.set.light": "整套（同品級的輕盔、輕甲、輕包）：噪音再 -15%、體力回復再 +10%",
   "tooltip.mistinn.set.heavy": "整套（同品級的重盔、重甲、重型胸掛、重包）：流血與骨折的機率 -25%",

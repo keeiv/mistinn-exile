@@ -381,14 +381,15 @@ public final class GridService {
 	}
 
 	/**
-	 * Re-lays the backpack and rig when an item no longer fits where it lies (a layout changed
-	 * between versions). Items with no place left go to pockets or the hotbar, else the ground.
+	 * Re-lays every compartment when an item no longer fits where it lies (a layout or an item's size changed between
+	 * versions): it moves to a free place in the same compartment, or else into the grid anywhere, the hotbar, or at
+	 * last the ground. Returns how many had to leave their compartment.
 	 */
-	public static void tidy(final ServerPlayer player) {
+	public static int tidy(final ServerPlayer player) {
 		GridInventory inv = get(player);
 		List<ItemStack> loose = new ArrayList<>();
 		boolean changed = false;
-		for (Area area : new Area[] {Area.BACKPACK, Area.RIG}) {
+		for (Area area : Area.values()) {
 			GridLogic.Repacked repacked = GridLogic.repack(inv.shape(area), inv.items(area));
 			if (repacked.changed()) {
 				inv = inv.with(area, repacked.kept());
@@ -397,7 +398,7 @@ public final class GridService {
 			}
 		}
 		if (!changed) {
-			return;
+			return 0;
 		}
 		set(player, inv);
 		for (ItemStack stack : loose) {
@@ -407,6 +408,10 @@ public final class GridService {
 			}
 		}
 		player.containerMenu.broadcastChanges();
+		if (!loose.isEmpty()) {
+			player.sendSystemMessage(Component.translatable("message.mistinn.grid.refit", loose.size()));
+		}
+		return loose.size();
 	}
 
 	/** Throws an item from the grid onto the ground: one of it, or the whole stack. */
