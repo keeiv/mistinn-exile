@@ -88,12 +88,17 @@ public final class TierText {
 				lines.add(at++, Component.translatable("tooltip.mistinn.speed", Math.max(1, Math.round(rig.speedPenalty() * 100))).withColor(0xFFC54242));
 			}
 		}
-		// what guards the face: a heavy helmet's visor, a mask, the night-vision goggles
-		Gear.Mask mask = GridInventory.maskOf(stack);
-		int face = life.shizune.mistinn.gear.GearBurden.face(stack) + (mask != null ? mask.armor() : 0)
-			+ (life.shizune.mistinn.gear.NightVision.is(stack) ? life.shizune.mistinn.gear.NightVision.ARMOR : 0);
-		if (face > 0) {
-			lines.add(at++, Component.translatable("tooltip.mistinn.face_armor", face).withColor(GOOD));
+		// what guards the face: a heavy helmet's visor (all of it), and a piece worn over one half of it or the whole
+		int visor = life.shizune.mistinn.gear.GearBurden.face(stack);
+		if (visor > 0) {
+			lines.add(at++, Component.translatable("tooltip.mistinn.face_armor", visor).withColor(GOOD));
+		}
+		Gear.Face face = GridInventory.faceOf(stack);
+		int own = life.shizune.mistinn.body.BodyGear.armorOf(stack);
+		if (face != null && own > 0) {
+			lines.add(at++, Component.translatable("tooltip.mistinn.face_armor." + face.id, own).withColor(GOOD));
+		} else if (face != null) {
+			lines.add(at++, Component.translatable("tooltip.mistinn.worn_on." + face.id).withColor(0xFF9AA0A6));
 		}
 		Gear.Burden burden = life.shizune.mistinn.gear.GearBurden.of(stack);
 		if (burden.noise() != 0.0F) {

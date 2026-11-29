@@ -62,8 +62,23 @@ public final class Gear {
 	public record ChestRig(Tier tier, Line line, GridShape shape, int itemWidth, int itemHeight, double speedPenalty, Burden burden) {
 	}
 
-	/** 面罩: worn under the helmet, the only protection the face has. */
-	public record Mask(Tier tier, int durability, int armor) {
+	/**
+	 * Which half of the face a piece guards: the upper (the eyes and the brow), the lower (the mouth and the jaw), or the
+	 * whole face. A whole-face piece is worn in the upper half's place and leaves no room in the lower one.
+	 */
+	public enum Face {
+		UPPER, LOWER, FULL;
+
+		public final String id = this.name().toLowerCase(java.util.Locale.ROOT);
+
+		/** Whether it guards this half ({@code lower}: the mouth and the jaw). */
+		public boolean guards(final boolean lower) {
+			return this == FULL || (this == LOWER) == lower;
+		}
+	}
+
+	/** 面罩: worn under the helmet over one half of the face or all of it; nothing else guards the face. */
+	public record Mask(Tier tier, Face face, int durability, int armor) {
 	}
 
 	/** Leggings and boots both cover the legs. {@code speedPenalty} as for body armour. */
@@ -166,14 +181,18 @@ public final class Gear {
 		new ChestRig(Tier.VI, Line.HEAVY, GridShape.of(2, 3, 2, 3, 2, 3, 2, 2, 1, 3, 1, 3, 1, 3, 1, 3), 3, 3, 0.02, new Burden(0.05F, -0.03F, 0.0F))
 	);
 
+	/**
+	 * The face wrap and the jaw guard keep to the mouth, the dockworker's guard to the eyes; the rest cover the whole
+	 * face. A half piece guards a little harder for what it leaves bare.
+	 */
 	public static final List<Mask> MASKS = List.of(
-		new Mask(Tier.N, 50, 1),
-		new Mask(Tier.I, 90, 1),
-		new Mask(Tier.II, 140, 2),
-		new Mask(Tier.III, 200, 2),
-		new Mask(Tier.IV, 270, 3),
-		new Mask(Tier.V, 360, 3),
-		new Mask(Tier.VI, 480, 4)
+		new Mask(Tier.N, Face.LOWER, 50, 2),
+		new Mask(Tier.I, Face.UPPER, 90, 2),
+		new Mask(Tier.II, Face.FULL, 140, 2),
+		new Mask(Tier.III, Face.LOWER, 200, 3),
+		new Mask(Tier.IV, Face.FULL, 270, 3),
+		new Mask(Tier.V, Face.FULL, 360, 3),
+		new Mask(Tier.VI, Face.FULL, 480, 4)
 	);
 
 	/** N to V only: there are no tier VI leggings. */

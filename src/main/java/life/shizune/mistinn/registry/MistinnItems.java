@@ -147,6 +147,9 @@ public final class MistinnItems {
 	/** 夜視儀: worn where a mask is, flicked on and off by touch; cheap, and the only cheap piece of tier VI. */
 	public static final Item NIGHT_VISION = register("night_vision", Item::new,
 		new Item.Properties().durability(life.shizune.mistinn.gear.NightVision.DURABILITY));
+	/** 口部插甲: a steel plate over the mouth and the jaw, worn in the lower half's place. */
+	public static final Item MOUTH_PLATE = register("mouth_plate", Item::new,
+		new Item.Properties().durability(life.shizune.mistinn.gear.MouthPlate.DURABILITY).repairable(REPAIRS_GEAR));
 	public static final Item MIST_PINE_STAIRS = block("mist_pine_stairs", MistinnBlocks.MIST_PINE_STAIRS, new Item.Properties());
 	public static final Item MIST_PINE_SLAB = block("mist_pine_slab", MistinnBlocks.MIST_PINE_SLAB, new Item.Properties());
 	/** Udasru's building blocks. */

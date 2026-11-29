@@ -93,7 +93,7 @@ public final class MistinnGearLinesTest implements FabricClientGameTest {
 				AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
 				check(Math.abs(weight(speed) + 0.07) < 1.0E-6, "the coffin and the heavy rig weigh 7% between them: " + weight(speed));
 				check(GridService.get(player).shape(life.shizune.mistinn.grid.Area.BACKPACK).cells() == 56, "the coffin holds 56");
-				check(BodyGear.faceArmor(player) == 1.0F, "the visor guards the face with no mask: " + BodyGear.faceArmor(player));
+				check(BodyGear.faceArmor(player, false) == 1.0F, "the visor guards the face with no mask: " + BodyGear.faceArmor(player, false));
 				check(GearBurden.set(player) == Gear.Line.HEAVY && GearBurden.wounds(player) == 0.75F, "the whole heavy set turns a quarter of the wounds");
 				wear(player, "helmet_light_6", "armor_light_6", "backpack_light_6", null);
 			});
@@ -108,7 +108,7 @@ public final class MistinnGearLinesTest implements FabricClientGameTest {
 				check(Math.abs(GearBurden.noise(player) - 0.65F) < EPSILON, "the light set is a third quieter: " + GearBurden.noise(player));
 				check(Math.abs(GearBurden.stamina(player) - 1.25F) < EPSILON, "and stamina comes back a quarter faster: " + GearBurden.stamina(player));
 				check(weight(speed) == 0.0, "and weighs nothing: " + weight(speed));
-				check(BodyGear.faceArmor(player) == 0.0F, "an open helm leaves the face to the mask");
+				check(BodyGear.faceArmor(player, false) == 0.0F, "an open helm leaves the face to the mask");
 				// a heavy helmet over light armour is no set at all
 				player.setItemSlot(EquipmentSlot.HEAD, item("helmet_heavy_6").getDefaultInstance());
 				check(GearBurden.set(player) == null, "a mixed set is no set");

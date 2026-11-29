@@ -69,7 +69,7 @@ public final class MistinnBagsTest implements FabricClientGameTest {
 		worn.set(MistinnComponents.BACKPACK_CONTENTS, List.of(new Placed(0, 0, 0, false, new ItemStack(MistinnItems.RIGS.get(1))),
 			new Placed(0, 2, 0, false, new ItemStack(Items.BREAD))));
 		GridInventory old = new GridInventory(List.of(new Placed(0, 0, 0, false, new ItemStack(MistinnItems.BACKPACKS.get(1)))),
-			List.of(new Placed(0, 0, 0, false, new ItemStack(MistinnItems.RIGS.get(2)))), worn, ItemStack.EMPTY, ItemStack.EMPTY, GridInventory.SAFE_SIZE);
+			List.of(new Placed(0, 0, 0, false, new ItemStack(MistinnItems.RIGS.get(2)))), worn, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, GridInventory.SAFE_SIZE);
 		GridService.set(player, old);
 		check(GridService.unnest(player) == 3, "three bags kept inside the grid are taken out");
 		GridInventory now = GridService.get(player);

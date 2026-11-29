@@ -93,6 +93,11 @@ public final class MistinnAttachments {
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
 		.buildAndRegister(Mistinn.id("worn_mask"));
 
+	/** What is worn over the lower face (-1 for nothing; a mask's tier, or the mouth plate), sent to everyone. */
+	public static final AttachmentType<Integer> WORN_MOUTH = AttachmentRegistry.<Integer>builder()
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+		.buildAndRegister(Mistinn.id("worn_mouth"));
+
 	/** Tier index of the worn backpack (-1 for none), sent to everyone so it can be drawn on the back. */
 	public static final AttachmentType<Integer> WORN_BACKPACK = AttachmentRegistry.<Integer>builder()
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())

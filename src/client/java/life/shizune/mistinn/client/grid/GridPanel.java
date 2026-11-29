@@ -92,11 +92,14 @@ public final class GridPanel {
 		TO_SLOT
 	}
 
-	/** The worn containers and the mask, each in a one-cell socket. */
+	/** The worn containers and the two halves of the face, each in a one-cell socket. */
 	public enum Socket {
 		BACKPACK(GridActionPayload.BACKPACK),
 		RIG(GridActionPayload.RIG_SLOT),
-		MASK(GridActionPayload.MASK_SLOT);
+		/** The upper face (or a whole-face mask). */
+		MASK(GridActionPayload.MASK_SLOT),
+		/** The lower face. */
+		MOUTH(GridActionPayload.MOUTH_SLOT);
 
 		final int action;
 
@@ -109,6 +112,7 @@ public final class GridPanel {
 				case BACKPACK -> inv.backpack();
 				case RIG -> inv.rig();
 				case MASK -> inv.mask();
+				case MOUTH -> inv.mouth();
 			};
 		}
 	}
@@ -345,6 +349,11 @@ public final class GridPanel {
 			if (!worn.isEmpty()) {
 				int inset = (socket.size() - CELL) / 2;
 				g.item(worn, socket.x() + inset, socket.y() + inset);
+			} else if (socket.socket() == Socket.MOUTH && GridInventory.faceOf(inv.mask()) == life.shizune.mistinn.gear.Gear.Face.FULL) {
+				// a whole-face mask covers the lower face too: shown there, dimmed
+				int inset = (socket.size() - CELL) / 2;
+				g.item(inv.mask(), socket.x() + inset, socket.y() + inset);
+				g.fill(socket.x(), socket.y(), socket.x() + socket.size(), socket.y() + socket.size(), 0xA0201C18);
 			}
 			if (socket.contains(mouseX, mouseY)) {
 				overSocket = socket;

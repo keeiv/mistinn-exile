@@ -59,6 +59,8 @@ public final class GridService {
 			mask = life.shizune.mistinn.gear.Detector.is(inventory.mask()) ? life.shizune.mistinn.gear.Detector.WORN : goggles;
 		}
 		show(player, MistinnAttachments.WORN_MASK, mask);
+		int mouth = MistinnItems.MASKS.indexOf(inventory.mouth().getItem());
+		show(player, MistinnAttachments.WORN_MOUTH, mouth < 0 && life.shizune.mistinn.gear.MouthPlate.is(inventory.mouth()) ? life.shizune.mistinn.gear.MouthPlate.WORN : mouth);
 		show(player, MistinnAttachments.WORN_BACKPACK, MistinnItems.BACKPACKS.indexOf(inventory.backpack().getItem()));
 		show(player, MistinnAttachments.WORN_RIG, MistinnItems.RIGS.indexOf(inventory.rig().getItem()));
 	}
@@ -306,23 +308,65 @@ public final class GridService {
 		unnest(player);
 	}
 
-	/** Clicking the mask slot: put on the mask on the cursor, or take the worn one off. */
+	/** Clicking the upper face's place: put on what is carried there, or take the worn one off. */
 	public static void maskSlot(final ServerPlayer player) {
+		faceSlot(player, false);
+	}
+
+	/** Clicking the lower face's place (the mouth and the jaw). */
+	public static void mouthSlot(final ServerPlayer player) {
+		faceSlot(player, true);
+	}
+
+	/**
+	 * Clicking one half of the face: put on what the cursor carries if it is worn over that half, or take off what is
+	 * worn there. A whole-face mask goes in the upper half's place, and only while the lower half is bare.
+	 */
+	private static void faceSlot(final ServerPlayer player, final boolean lower) {
 		AbstractContainerMenu menu = player.containerMenu;
 		ItemStack carried = menu.getCarried();
-		if (!carried.isEmpty() && !GridInventory.wornOnFace(carried)) {
+		GridInventory inv = get(player);
+		if (!carried.isEmpty() && !fitsFace(inv, carried, lower)) {
 			cue(player, MistinnSounds.GRID_REJECT);
+			Gear.Face face = GridInventory.faceOf(carried);
+			if (face == Gear.Face.FULL && !lower) {
+				player.sendOverlayMessage(Component.translatable("message.mistinn.face.mouth_first"));
+			} else if (face == Gear.Face.LOWER && GridInventory.faceOf(inv.mask()) == Gear.Face.FULL) {
+				player.sendOverlayMessage(Component.translatable("message.mistinn.face.full_mask"));
+			}
 			return;
 		}
-		GridInventory inv = get(player);
-		ItemStack worn = inv.mask();
+		ItemStack worn = lower ? inv.mouth() : inv.mask();
 		if (carried.isEmpty() && worn.isEmpty()) {
 			return;
 		}
-		set(player, inv.withMask(carried.copy()));
+		set(player, lower ? inv.withMouth(carried.copy()) : inv.withMask(carried.copy()));
 		menu.setCarried(worn.copy());
 		menu.broadcastChanges();
 		gear(player, MistinnSounds.EQUIP_MASK);
+	}
+
+	/** Whether this can be worn over that half of the face, given what the other half wears. */
+	public static boolean fitsFace(final GridInventory inv, final ItemStack stack, final boolean lower) {
+		Gear.Face face = GridInventory.faceOf(stack);
+		if (face == null) {
+			return false;
+		}
+		if (lower) {
+			return face == Gear.Face.LOWER && GridInventory.faceOf(inv.mask()) != Gear.Face.FULL;
+		}
+		return face == Gear.Face.UPPER || face == Gear.Face.FULL && inv.mouth().isEmpty();
+	}
+
+	/**
+	 * A piece for the lower half left in the upper half's place (by a save from before the face had two halves) moves
+	 * down to the mouth's place, when that is free.
+	 */
+	public static void settleFace(final ServerPlayer player) {
+		GridInventory inv = get(player);
+		if (GridInventory.faceOf(inv.mask()) == Gear.Face.LOWER && inv.mouth().isEmpty()) {
+			set(player, inv.withMask(ItemStack.EMPTY).withMouth(inv.mask()));
+		}
 	}
 
 	/** An inventory sound for the owner alone: rummaging in one's own pack is not heard across the room. */
@@ -725,8 +769,11 @@ public final class GridService {
 		} else if (GridInventory.rigOf(stack) != null && inv.rig().isEmpty()) {
 			set(player, inv.withRig(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_RIG);
-		} else if (GridInventory.wornOnFace(stack) && inv.mask().isEmpty()) {
+		} else if (inv.mask().isEmpty() && fitsFace(inv, stack, false)) {
 			set(player, inv.withMask(stack.copyWithCount(1)));
+			gear(player, MistinnSounds.EQUIP_MASK);
+		} else if (inv.mouth().isEmpty() && fitsFace(inv, stack, true)) {
+			set(player, inv.withMouth(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_MASK);
 		} else {
 			return false;
@@ -785,7 +832,7 @@ public final class GridService {
 		for (Placed placed : inv.pockets()) {
 			Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), placed.stack().copy());
 		}
-		for (ItemStack worn : new ItemStack[] {inv.backpack(), inv.rig(), inv.mask()}) {
+		for (ItemStack worn : new ItemStack[] {inv.backpack(), inv.rig(), inv.mask(), inv.mouth()}) {
 			if (!worn.isEmpty()) {
 				Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), worn.copy());
 			}

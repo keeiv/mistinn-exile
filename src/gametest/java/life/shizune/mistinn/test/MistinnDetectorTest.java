@@ -70,7 +70,7 @@ public final class MistinnDetectorTest implements FabricClientGameTest {
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.DETECTOR));
 				GridService.maskSlot(player);
 				check(Detector.worn(player) && player.containerMenu.getCarried().isEmpty(), "it goes where a mask goes");
-				check(life.shizune.mistinn.body.BodyGear.faceArmor(player) == 0.0F, "and gives the face no armour");
+				check(life.shizune.mistinn.body.BodyGear.faceArmor(player, false) == 0.0F, "and gives the face no armour");
 				Detector.OresPayload found = Detector.scan(level, player.blockPosition());
 				check(found.positions().contains(p.offset(1, 1, 6).asLong()) && found.kinds().get(found.positions().indexOf(p.offset(1, 1, 6).asLong()))
 					== Detector.Ore.DIAMOND.ordinal(), "it finds a diamond through the stone, and knows it for one");
