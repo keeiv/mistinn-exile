@@ -30,7 +30,7 @@ public final class UdasruCrown {
 
 	/** Raises the shank, the deck and the ring; origin on the rock at the shank's middle. */
 	public static void build(final Builder b) {
-		b.clear(-9, 1, -9, 9, DECK + 22, 9);
+		UdasruLandmarks.clearDown(b, -9, 1, -9, 9, DECK + 22, 9);
 		for (int x = -3; x <= 3; x++) {
 			for (int z = -3; z <= 3; z++) {
 				b.footing(x, z, Blocks.RAW_IRON_BLOCK, 40);
@@ -99,7 +99,7 @@ public final class UdasruCrown {
 		for (int z = 0; z <= CHAIN; z++) {
 			int steps = Math.max(0, z - (CHAIN - Math.abs(rise)));
 			int walk = 1 + Integer.signum(rise) * steps;
-			b.clear(-3, walk + 1, z, 3, walk + 4, z);
+			UdasruLandmarks.clearDown(b, -3, walk + 1, z, 3, walk + 4, z);
 			// across the shallows it lies on the sea floor; where it climbs to the rock it hangs, held up every few links
 			boolean hangs = walk != 1;
 			for (int x = -2; x <= 2; x++) {
