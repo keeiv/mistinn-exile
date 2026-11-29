@@ -23,9 +23,13 @@ public final class NavalClient {
 	private static final float HAZE = 150.0F;
 	/** The haze's grey. */
 	private static final float[] MIST = {0.62F, 0.66F, 0.70F};
+	/** How many ticks between looks round for pirates and ships. */
+	private static final int LOOK_EVERY = 5;
 
 	private static boolean fighting;
 	private static float haze;
+
+	private static int looked;
 
 	private NavalClient() {
 	}
@@ -36,9 +40,13 @@ public final class NavalClient {
 			haze = 0.0F;
 			return;
 		}
-		fighting = NavalIntro.current() != null
-			|| !mc.level.getEntitiesOfClass(Pirate.class, mc.player.getBoundingBox().inflate(NEAR), Pirate::isAlive).isEmpty()
-			|| !mc.level.getEntitiesOfClass(SailingShip.class, mc.player.getBoundingBox().inflate(NEAR * 2.0)).isEmpty();
+		// the wide look for pirates and ships a few times a second, not every tick (the haze still eases every tick)
+		if (++looked >= LOOK_EVERY || NavalIntro.current() != null) {
+			looked = 0;
+			fighting = NavalIntro.current() != null
+				|| !mc.level.getEntitiesOfClass(Pirate.class, mc.player.getBoundingBox().inflate(NEAR), Pirate::isAlive).isEmpty()
+				|| !mc.level.getEntitiesOfClass(SailingShip.class, mc.player.getBoundingBox().inflate(NEAR * 2.0)).isEmpty();
+		}
 		haze += Mth.clamp((fighting ? 1.0F : 0.0F) - haze, -0.01F, 0.01F);
 	}
 
