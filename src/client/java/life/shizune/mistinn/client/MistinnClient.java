@@ -123,6 +123,8 @@ public class MistinnClient implements ClientModInitializer {
 		// the goggles' dark rim, under everything else on the screen
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("night_vision"), new life.shizune.mistinn.client.gear.NightVisionClient());
 		HudElementRegistry.addLast(Mistinn.id("night_vision_readout"), life.shizune.mistinn.client.gear.NightVisionClient::readout);
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.gear.Flashbang.FlashPayload.TYPE,
+			(payload, context) -> life.shizune.mistinn.client.gear.FlashbangClient.flash(context.client(), payload));
 		// a boss's bar is read off the screen: not while flash-blind
 		HudElementRegistry.replaceElement(VanillaHudElements.BOSS_BAR, bar -> (g, deltaTracker) -> {
 			if (life.shizune.mistinn.client.gear.FlashBlindClient.sees()) {
@@ -168,6 +170,8 @@ public class MistinnClient implements ClientModInitializer {
 		// hunters see their body parts where the hearts were
 		HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, BodyHud::new);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, Mistinn.id("stamina"), new life.shizune.mistinn.client.body.StaminaHud());
+		// the flash whitens everything on the view, so it goes over every other element
+		HudElementRegistry.addLast(Mistinn.id("flashbang"), new life.shizune.mistinn.client.gear.FlashbangClient());
 		// the mask over every player's face, the backpack on the back and the rig on the chest
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.LAYER, life.shizune.mistinn.client.gear.MaskLayer::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.GOGGLES,

@@ -60,6 +60,7 @@ public final class MistinnItems {
 	/** 鹽彈, 信號焰, 響鈴誘餌: thrown, they burst, burn or ring where they come down ({@link life.shizune.mistinn.tool.ThrowService}). */
 	public static final Item SALT_BOMB = register("salt_bomb", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(8));
 	public static final Item FLARE = register("flare", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(8));
+	public static final Item FLASHBANG = register("flashbang", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(8));
 	public static final Item BELL_LURE = register("bell_lure", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(4));
 	public static final Item RUST_GOD_SALT = register("rust_god_salt", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
 
