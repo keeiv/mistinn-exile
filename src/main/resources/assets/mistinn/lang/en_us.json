@@ -2838,6 +2838,8 @@
   "item.mistinn.grass_redstone_soil.lore.1": "Right-click it ripe with an empty hand for two or three redstone; dug without silk touch it becomes dirt redstone soil.",
   "hud.mistinn.marker.distance": "%s  %s m",
   "hud.mistinn.marker.unnamed": "Beacon",
+  "entity.mistinn.sailing_ship": "Sailing Ship",
+  "entity.mistinn.thrown_tool": "Thrown Tool",
   "entity.mistinn.pirate": "Pirate",
   "entity.mistinn.cannon_shot": "Round Shot",
   "item.mistinn.flintlock": "Flintlock",

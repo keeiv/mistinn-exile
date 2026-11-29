@@ -2838,6 +2838,8 @@
   "item.mistinn.grass_redstone_soil.lore.1": "熟了空手右鍵收成二到三個紅石；沒有絲綢之觸挖掉會變成泥紅石息壤。",
   "hud.mistinn.marker.distance": "%s　%s 格",
   "hud.mistinn.marker.unnamed": "信標",
+  "entity.mistinn.sailing_ship": "帆船",
+  "entity.mistinn.thrown_tool": "投擲道具",
   "entity.mistinn.pirate": "海盜",
   "entity.mistinn.cannon_shot": "炮彈",
   "item.mistinn.flintlock": "火槍",
