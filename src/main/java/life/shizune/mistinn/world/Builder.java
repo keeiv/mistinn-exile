@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
@@ -40,7 +41,13 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * block's facing turn with it, so one plan stands in four orientations.
  */
 public final class Builder {
-	private static final int FLAGS = Block.UPDATE_CLIENTS;
+	/**
+	 * Every block goes in without the shape updates a placement sends its neighbours, and with drops off. Left on, setting
+	 * a block (or clearing one) next to a grass tuft, a flower, a crop or a lantern asked it whether it still had its
+	 * support, and every one that did not popped off as an item: seeds all round a new building, lanterns from a build
+	 * only partway done. Fences, walls, panes and stairs are joined once at the end by {@link #settle} instead.
+	 */
+	private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
 	/** How far {@link #surface} looks down through plants and leaves for the ground. */
 	private static final int SURFACE_SEARCH = 24;
 
@@ -131,9 +138,21 @@ public final class Builder {
 		BlockState turned = state.rotate(this.rotation);
 		BlockPos pos = this.at(x, y, z);
 		this.level.setBlock(pos, turned, FLAGS);
+		this.sweepLoose(pos.above());
 		Block block = turned.getBlock();
 		if (block instanceof CrossCollisionBlock || block instanceof WallBlock || block instanceof StairBlock) {
 			this.joints.add(pos);
+		}
+	}
+
+	/**
+	 * Takes away a plant standing at {@code pos} that has just lost its ground (a tuft of grass on what is now stone, the
+	 * top half of a tall plant whose bottom half is gone), quietly, so it neither hangs in the air nor drops.
+	 */
+	private void sweepLoose(final BlockPos pos) {
+		BlockState state = this.level.getBlockState(pos);
+		if (state.getBlock() instanceof VegetationBlock && !state.canSurvive(this.level, pos)) {
+			this.level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
 		}
 	}
 
@@ -177,6 +196,7 @@ public final class Builder {
 				return;
 			}
 			this.level.setBlock(pos, block.defaultBlockState(), FLAGS);
+			this.sweepLoose(pos.above());
 		}
 	}
 
@@ -335,11 +355,14 @@ public final class Builder {
 	 * set down by hand. World generation does not do this by itself.
 	 */
 	public void settle() {
-		for (BlockPos pos : this.joints) {
-			BlockState state = this.level.getBlockState(pos);
-			BlockState joined = Block.updateFromNeighbourShapes(state, this.level, pos);
-			if (joined != state && !joined.isAir()) {
-				this.level.setBlock(pos, joined, FLAGS);
+		// twice: a wall's post depends on the walls beside and above it, which the first pass may not have reached yet
+		for (int pass = 0; pass < 2; pass++) {
+			for (BlockPos pos : this.joints) {
+				BlockState state = this.level.getBlockState(pos);
+				BlockState joined = Block.updateFromNeighbourShapes(state, this.level, pos);
+				if (joined != state && !joined.isAir()) {
+					this.level.setBlock(pos, joined, FLAGS);
+				}
 			}
 		}
 		this.joints.clear();
