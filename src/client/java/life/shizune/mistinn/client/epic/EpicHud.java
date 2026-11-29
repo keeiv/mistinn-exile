@@ -26,6 +26,8 @@ public class EpicHud implements HudElement {
 	private static final int EDGE = 0xFF2E4A7A;
 	/** The way to what the objective names: the same yellow as its marks on the maps. */
 	public static final int WAY = 0xFFF2D24A;
+	/** The panel as last laid out. */
+	private static @Nullable Layout laidOut;
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
@@ -38,14 +40,13 @@ public class EpicHud implements HudElement {
 			return;
 		}
 		Font font = mc.font;
-		EpicStep step = state.at();
-		Component part = Component.literal("◆ ").append(Component.translatable("epic.mistinn.part." + step.part));
-		Component objective = Component.translatable(step.key());
-		Component hint = Component.translatable(step.key() + ".hint");
-		Component tally = Component.translatable("epic.mistinn.hud.tally", Integer.bitCount(state.towers()), 8, state.bellsRung(), 4);
-		var hintRows = font.split(hint, WIDTH);
+		Layout layout = layout(font, state, mc.options.languageCode);
+		Component part = layout.part();
+		Component objective = layout.objective();
+		Component tally = layout.tally();
+		var hintRows = layout.hintRows();
 		Component way = way(mc, state);
-		int width = Math.max(Math.max(font.width(part), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(tally))) + 14;
+		int width = layout.width();
 		if (way != null) {
 			width = Math.max(width, font.width(way) + 14);
 		}
@@ -71,6 +72,24 @@ public class EpicHud implements HudElement {
 		g.text(font, tally, x + 7, ty, TALLY, false);
 	}
 
+	/** The panel's text for the tale as it stands, laid out again only when the step, the tally or the language changes. */
+	private static Layout layout(final Font font, final EpicState state, final String language) {
+		EpicStep step = state.at();
+		int towers = Integer.bitCount(state.towers());
+		int bells = state.bellsRung();
+		Layout last = laidOut;
+		if (last != null && last.step() == step && last.towers() == towers && last.bells() == bells && last.language().equals(language)) {
+			return last;
+		}
+		Component part = Component.literal("◆ ").append(Component.translatable("epic.mistinn.part." + step.part));
+		Component objective = Component.translatable(step.key());
+		Component hint = Component.translatable(step.key() + ".hint");
+		Component tally = Component.translatable("epic.mistinn.hud.tally", towers, 8, bells, 4);
+		int width = Math.max(Math.max(font.width(part), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(tally))) + 14;
+		laidOut = new Layout(step, towers, bells, language, part, objective, tally, font.split(hint, WIDTH), width);
+		return laidOut;
+	}
+
 	/** Which way and how far the nearest place the objective names is (and how many more), or null if it names none. */
 	private static @Nullable Component way(final Minecraft mc, final EpicState state) {
 		if (mc.player == null || mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
@@ -88,5 +107,10 @@ public class EpicHud implements HudElement {
 		}
 		return goals.size() > 1 ? Component.translatable("epic.mistinn.hud.way_more", dir, distance, goals.size() - 1)
 			: Component.translatable("epic.mistinn.hud.way", dir, distance);
+	}
+
+	/** What the panel shows for one step of the tale, laid out once (measuring text every frame was most of its cost). */
+	private record Layout(EpicStep step, int towers, int bells, String language, Component part, Component objective, Component tally,
+		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows, int width) {
 	}
 }

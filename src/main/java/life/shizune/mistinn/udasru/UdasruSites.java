@@ -231,7 +231,12 @@ public final class UdasruSites {
 				if (r > WALL + 8) {
 					continue;
 				}
-				b.fill(dx, 1, dz, dx, 16, dz, Blocks.AIR);
+				// clear only up to what stands there (a tree, a bush, a hill's shoulder): most of the land is open already, and
+				// sixteen blocks of air set over every column was most of the time a cell took to pave
+				int standing = Math.min(16, b.level().getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1 - origin.getY());
+				if (standing >= 1) {
+					b.fill(dx, 1, dz, dx, standing, dz, Blocks.AIR);
+				}
 				b.footing(dx, dz, Blocks.DIRT, 16);
 				boolean road = Math.abs(x) <= 3 || Math.abs(z) <= 3 || r <= 20 || Math.abs(r - 60) <= 2 || r > WALL - 6;
 				// the lanes between the house rows, trodden earth

@@ -91,6 +91,15 @@ if (project.hasProperty("introClip")) {
 	}
 }
 
+// Profiling (-Pjfr=<file.jfr>): the client game test is recorded with Java Flight Recorder, to see where the time goes.
+if (project.hasProperty("jfr")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-XX:StartFlightRecording=filename=${project.jfr},settings=profile,dumponexit=true"
+		}
+	}
+}
+
 // The game tests run hidden and silent (see the test mod's mixins); -Pvisible shows the window, -Ploud keeps the sound.
 for (flag in ["visible", "loud"]) {
 	if (project.hasProperty(flag)) {

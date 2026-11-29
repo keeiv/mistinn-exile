@@ -293,7 +293,10 @@ public final class UdasruLandmarks {
 				}
 			}
 		}
-		b.set(0, BELFRY + 2, 0, Blocks.IRON_CHAIN);
+		// the clapper's chain, from the crown down through the hollow of the bell
+		for (int y = BELFRY + 2; y <= BELFRY + 4; y++) {
+			b.set(0, y, 0, Blocks.IRON_CHAIN);
+		}
 		BlockPos ringing = bell(b, 0, BELFRY + 1, 4, BellAttachType.FLOOR);
 		// the belfry's lanterns hang from the bell's beam
 		b.hanging(-4, BELFRY + 8, 0, Blocks.LANTERN);
@@ -572,6 +575,8 @@ public final class UdasruLandmarks {
 		lantern.set(0, 1, 0, MistinnBlocks.UDASRU_STONE_BRICK_WALL);
 		lantern.set(0, 2, 0, Blocks.LANTERN);
 		steepRoof(lantern, 5, 3, 2);
+		// the lantern room's panes join into whole windows (this builder's own pieces are joined by itself)
+		lantern.settle();
 		// inside: shelves, reading tables, the Chronicler's desk
 		for (int x = -hx + 2; x <= hx - 2; x++) {
 			if (Math.abs(x) <= 1) {
