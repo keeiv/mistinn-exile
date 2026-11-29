@@ -14,6 +14,7 @@ import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 
 /**
  * How Udasru builds: pale limestone and indigo tiles, white plaster between dark beams, bronze where a bell hangs. Each
@@ -87,8 +88,10 @@ public final class UdasruBuild {
 	}
 
 	/**
-	 * A bell tower: a square shaft of limestone banded with bronze every seven courses, a ladder up its north wall, an open
-	 * belfry under a tiled pyramid with the bell hanging from its beam, and its keeper at the door. Returns the bell.
+	 * A bell tower: a square shaft of limestone banded with bronze every seven courses, its corners picked out in andesite,
+	 * on a stepped skirt; tall glazed windows with stone sills, a ladder up its north wall with a lantern on a ledge at each
+	 * band, an open belfry of timber arches under a tiled pyramid with the bell hanging from its beam, and its keeper at the
+	 * door. Returns the bell.
 	 */
 	public static BlockPos tower(final Builder b) {
 		b.clear(-5, 1, -5, 5, SHAFT + 16, 6);
@@ -98,28 +101,59 @@ public final class UdasruBuild {
 				b.set(x, 0, z, STONE);
 			}
 		}
+		// a stepped skirt round the foot, open at the door
+		for (int i = -5; i <= 5; i++) {
+			skirt(b, i, -5, Direction.SOUTH);
+			skirt(b, i, 5, Direction.NORTH);
+			skirt(b, -5, i, Direction.EAST);
+			skirt(b, 5, i, Direction.WEST);
+		}
 		for (int y = 1; y <= SHAFT; y++) {
-			Block course = y % 7 == 0 ? BRONZE : STONE;
 			for (int i = -4; i <= 4; i++) {
-				b.set(i, y, -4, course);
-				b.set(i, y, 4, course);
-				b.set(-4, y, i, course);
-				b.set(4, y, i, course);
-			}
-			if (y % 6 == 3) {
-				// slits to see out by
-				b.set(0, y, 4, Blocks.AIR);
-				b.set(4, y, 0, Blocks.AIR);
-				b.set(-4, y, 0, Blocks.AIR);
+				shaft(b, i, y, -4);
+				shaft(b, i, y, 4);
+				shaft(b, -4, y, i);
+				shaft(b, 4, y, i);
 			}
 			b.facing(0, y, -3, Blocks.LADDER, Direction.SOUTH);
 		}
-		b.clear(0, 1, 4, 0, 2, 4);
+		// tall windows between the bronze bands, glazed, each on a stone sill (the door's hood stands in for the lowest)
+		for (int y0 = 3; y0 <= 24; y0 += 7) {
+			for (int y = y0; y <= y0 + 1; y++) {
+				b.set(0, y, 4, Blocks.GLASS_PANE);
+				b.set(4, y, 0, Blocks.GLASS_PANE);
+				b.set(-4, y, 0, Blocks.GLASS_PANE);
+				b.set(-2, y, -4, Blocks.GLASS_PANE);
+				b.set(2, y, -4, Blocks.GLASS_PANE);
+			}
+			if (y0 > 3) {
+				b.stairs(0, y0 - 1, 5, STONE_STAIRS, Direction.NORTH, true);
+			}
+			b.stairs(5, y0 - 1, 0, STONE_STAIRS, Direction.WEST, true);
+			b.stairs(-5, y0 - 1, 0, STONE_STAIRS, Direction.EAST, true);
+			b.stairs(-2, y0 - 1, -5, STONE_STAIRS, Direction.SOUTH, true);
+			b.stairs(2, y0 - 1, -5, STONE_STAIRS, Direction.SOUTH, true);
+		}
+		// the door under a tiled hood, a lantern on a post either side
+		b.set(0, 3, 4, STONE);
 		b.door(0, 1, 4, Blocks.DARK_OAK_DOOR, Direction.NORTH, false);
-		b.facing(1, 3, 5, Blocks.WALL_TORCH, Direction.SOUTH);
-		b.facing(-1, 3, 5, Blocks.WALL_TORCH, Direction.SOUTH);
+		for (int x = -1; x <= 1; x++) {
+			b.slab(x, 4, 5, TILE_SLAB, false);
+		}
 		b.stairs(0, 0, 5, STONE_STAIRS, Direction.NORTH, false);
+		for (int x = -2; x <= 2; x += 4) {
+			b.footing(x, 1, 6, STONE, 24);
+			b.set(x, 1, 6, STONE_WALL);
+			b.set(x, 2, 6, Blocks.LANTERN);
+		}
 		approach(b, 6);
+		// inside: a lantern on a ledge at each band
+		for (int y = 6; y <= 20; y += 7) {
+			b.slab(3, y, 3, STONE_SLAB, true);
+			b.set(3, y + 1, 3, Blocks.LANTERN);
+			b.slab(-3, y, 3, STONE_SLAB, true);
+			b.set(-3, y + 1, 3, Blocks.LANTERN);
+		}
 
 		// the belfry floor, open round the ladder's hole
 		int deck = SHAFT + 1;
@@ -137,20 +171,59 @@ public final class UdasruBuild {
 			b.set(-4, deck + 1, i, STONE_WALL);
 			b.set(4, deck + 1, i, STONE_WALL);
 		}
-		b.set(0, deck + 1, -4, Blocks.AIR);
-		for (int x = -4; x <= 4; x++) {
+		// arches: stairs hung under the lintel beside each post, slabs between
+		for (int i = -3; i <= 3; i++) {
+			arch(b, i, deck, -4, Direction.Axis.X, i);
+			arch(b, i, deck, 4, Direction.Axis.X, i);
+			arch(b, -4, deck, i, Direction.Axis.Z, i);
+			arch(b, 4, deck, i, Direction.Axis.Z, i);
+		}
+		for (int x = -3; x <= 3; x++) {
 			b.axis(x, deck + 6, 0, TIMBER, Direction.Axis.X);
 		}
 		BlockPos bell = bell(b, 0, deck + 5, 0, BellAttachType.CEILING);
-		b.hanging(2, deck + 5, 2, Blocks.LANTERN);
-		b.hanging(-2, deck + 5, -2, Blocks.LANTERN);
+		// the belfry's lanterns hang from the bell beam, so they always have something to hang from
+		b.hanging(3, deck + 5, 0, Blocks.LANTERN);
+		b.hanging(-3, deck + 5, 0, Blocks.LANTERN);
 
 		// the roof: a pyramid of tiles, and a bronze spire
 		roofPyramid(b, deck + 7, 5);
 		b.set(0, deck + 12, 0, BRONZE);
-		b.set(0, deck + 13, 0, Blocks.LIGHTNING_ROD.waxed().unaffected());
+		b.set(0, deck + 13, 0, BRONZE);
+		b.set(0, deck + 14, 0, Blocks.LIGHTNING_ROD.waxed().unaffected());
 		b.settle();
 		return bell;
+	}
+
+	/** One block of the tower's skirt: a stair stepping down from the shaft, a block at the corners, none before the door. */
+	private static void skirt(final Builder b, final int x, final int z, final Direction facing) {
+		if (z == 5 && Math.abs(x) <= 1) {
+			return;
+		}
+		b.footing(x, z, STONE, 24);
+		b.set(x, 0, z, STONE);
+		if (Math.abs(x) == 5 && Math.abs(z) == 5) {
+			b.set(x, 1, z, STONE);
+		} else {
+			b.stairs(x, 1, z, STONE_STAIRS, facing, false);
+		}
+	}
+
+	/** One block of the tower's shaft: bronze every seventh course, andesite on the corners every other, limestone else. */
+	private static void shaft(final Builder b, final int x, final int y, final int z) {
+		boolean corner = Math.abs(x) == 4 && Math.abs(z) == 4;
+		b.set(x, y, z, y % 7 == 0 ? BRONZE : corner && y % 2 == 0 ? Blocks.POLISHED_ANDESITE : STONE);
+	}
+
+	/** One bay of a belfry side: under its beam, a hung stair beside a post or a hung slab between. */
+	private static void arch(final Builder b, final int x, final int deck, final int z, final Direction.Axis along, final int i) {
+		if (Math.abs(i) == 3) {
+			Direction f = along == Direction.Axis.X ? (i < 0 ? Direction.WEST : Direction.EAST) : (i < 0 ? Direction.NORTH : Direction.SOUTH);
+			b.stairs(x, deck + 5, z, STONE_STAIRS, f, true);
+		} else {
+			b.slab(x, deck + 5, z, STONE_SLAB, true);
+		}
+		b.axis(x, deck + 6, z, TIMBER, along);
 	}
 
 	/** A pyramid of tile stairs from a square of half-width {@code half}, rising a course at a time. */
@@ -183,24 +256,39 @@ public final class UdasruBuild {
 	// ── The great bells' shrines ──────────────────────────────────
 
 	/**
-	 * A great bell's shrine: a limestone platform under a timber frame from whose beam a great bronze bell hangs, five
-	 * blocks across at its lip, and before it the small bell that rings it. Returns the small bell.
+	 * A great bell's shrine: a limestone platform edged in andesite, with an andesite walk to the bell, under a timber gate
+	 * of two posts on stone bases, two beams and a tiled cap, from which a great bronze bell hangs, five blocks across at its
+	 * lip; before it the small bell that rings it on an offering ledge with candles, and a stone lantern at each corner.
+	 * Returns the small bell.
 	 */
 	public static BlockPos shrine(final Builder b) {
 		b.clear(-6, 1, -6, 6, 12, 6);
 		for (int x = -5; x <= 5; x++) {
 			for (int z = -5; z <= 5; z++) {
 				b.footing(x, z, STONE, 30);
-				b.set(x, 0, z, (x + z & 1) == 0 ? STONE : Blocks.POLISHED_ANDESITE);
+				boolean walk = Math.abs(x) == 5 || Math.abs(z) == 5 || Math.abs(x) <= 1 && z >= 1 && z <= 4;
+				b.set(x, 0, z, walk ? Blocks.POLISHED_ANDESITE : STONE);
 			}
 		}
-		for (int y = 1; y <= 8; y++) {
-			b.axis(-4, y, 0, TIMBER, Direction.Axis.Y);
-			b.axis(4, y, 0, TIMBER, Direction.Axis.Y);
+		// posts on stone bases, the tie beam and a tiled cap, like a gate
+		for (int x = -4; x <= 4; x += 8) {
+			b.set(x, 1, 0, STONE);
+			for (int y = 2; y <= 8; y++) {
+				b.axis(x, y, 0, TIMBER, Direction.Axis.Y);
+			}
 		}
-		for (int x = -4; x <= 4; x++) {
+		for (int x = -5; x <= 5; x++) {
 			b.axis(x, 9, 0, TIMBER, Direction.Axis.X);
 		}
+		for (int x = -6; x <= 6; x++) {
+			if (Math.abs(x) == 6) {
+				b.stairs(x, 10, 0, TILE_STAIRS, x > 0 ? Direction.EAST : Direction.WEST, true);
+			} else {
+				b.slab(x, 10, 0, TILE_SLAB, false);
+			}
+		}
+		b.set(0, 10, 0, TILES);
+		// the great bell
 		b.set(0, 8, 0, BRONZE);
 		b.fill(-1, 6, -1, 1, 7, 1, BRONZE);
 		for (int y = 4; y <= 5; y++) {
@@ -214,15 +302,28 @@ public final class UdasruBuild {
 		}
 		b.set(0, 3, 0, Blocks.IRON_CHAIN);
 		b.set(0, 2, 0, BRONZE);
+		// the small bell on its post, an offering ledge either side with a candle
 		b.set(0, 1, 4, STONE_WALL);
 		BlockPos ring = bell(b, 0, 2, 4, BellAttachType.FLOOR);
-		b.set(-5, 1, 5, Blocks.LANTERN);
-		b.set(5, 1, 5, Blocks.LANTERN);
-		b.set(-5, 1, -5, Blocks.LANTERN);
-		b.set(5, 1, -5, Blocks.LANTERN);
+		for (int x = -1; x <= 1; x += 2) {
+			b.slab(x, 1, 4, STONE_SLAB, true);
+			candle(b, x, 2, 4);
+		}
+		// stone lanterns at the corners
+		for (int x = -5; x <= 5; x += 10) {
+			for (int z = -5; z <= 5; z += 10) {
+				b.set(x, 1, z, STONE_WALL);
+				b.set(x, 2, z, Blocks.LANTERN);
+			}
+		}
 		for (int x = -2; x <= 2; x++) {
-			b.stairs(x, 0, 6, STONE_STAIRS, Direction.NORTH, false);
 			b.footing(x, 0, 6, STONE, 30);
+			b.stairs(x, 0, 6, STONE_STAIRS, Direction.NORTH, false);
+		}
+		for (int x = -3; x <= 3; x += 6) {
+			b.footing(x, 0, 6, STONE, 30);
+			b.set(x, 0, 6, STONE);
+			b.set(x, 1, 6, STONE_WALL);
 		}
 		approach(b, 7);
 		b.settle();
@@ -232,30 +333,87 @@ public final class UdasruBuild {
 	// ── Houses and towns ──────────────────────────────────────────
 
 	/**
-	 * A house: a timber frame filled with the style's walls on a plank floor, a door to the south, windows, a pitched roof
-	 * along its length, and inside a bed, a table, a chest and a light. {@code hx} and {@code hz} are its half-sizes to
-	 * the outside of its walls; {@code floors} is one or two.
+	 * A house: a timber frame filled with the style's walls on a stone plinth and a plank floor, a door to the south up a
+	 * stone step, windows two high on sills, a pitched roof along its length with a chimney through its north slope, and
+	 * inside a bed, a table and chairs, a chest, a shelf and a light (upstairs the bedroom, up a ladder, in a house of two
+	 * floors). {@code hx} and {@code hz} are its half-sizes to the outside of its walls; {@code floors} is one or two.
 	 */
 	public static void house(final Builder b, final Style s, final int hx, final int hz, final int floors) {
+		houseShell(b, s, hx, hz, floors);
+		// downstairs: a table and two chairs in the south-east corner, a shelf with a pot in the south-west, a runner from
+		// the door
+		b.set(hx - 1, 1, hz - 1, Blocks.SPRUCE_FENCE);
+		b.set(hx - 1, 2, hz - 1, Blocks.SPRUCE_PRESSURE_PLATE);
+		b.stairs(hx - 2, 1, hz - 1, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
+		b.stairs(hx - 1, 1, hz - 2, Blocks.SPRUCE_STAIRS, Direction.NORTH, false);
+		b.set(-hx + 1, 1, hz - 1, Blocks.BOOKSHELF);
+		b.set(-hx + 1, 2, hz - 1, Blocks.POTTED_BLUE_ORCHID);
+		for (int z = -hz + 2; z <= hz - 1; z++) {
+			b.set(0, 1, z, Blocks.CARPET.blue());
+		}
+		if (floors == 1) {
+			// the bed along the north wall (its head against it), a barrel with a candle beside it, the chest in the
+			// north-east corner (clear of where a ladder would be), a crafting table
+			b.bed(-hx + 1, 1, -hz + 1, Blocks.BED.lightBlue(), Direction.NORTH);
+			b.set(-hx + 2, 1, -hz + 1, Blocks.BARREL);
+			candle(b, -hx + 2, 2, -hz + 1);
+			b.container(hx - 1, 1, -hz + 1, Blocks.CHEST, Direction.WEST, "chests/udasru_house");
+			b.set(hx - 2, 1, -hz + 1, Blocks.CRAFTING_TABLE);
+		} else {
+			// downstairs the kitchen along the north wall, leaving the ladder's corner free; upstairs the bedroom
+			b.facing(-hx + 1, 1, -hz + 1, Blocks.SMOKER, Direction.SOUTH);
+			b.set(-hx + 2, 1, -hz + 1, Blocks.BARREL);
+			b.container(hx - 2, 1, -hz + 1, Blocks.CHEST, Direction.SOUTH, "chests/udasru_house");
+			b.set(hx - 3, 1, -hz + 1, Blocks.CRAFTING_TABLE);
+			b.hanging(0, 3, 0, Blocks.LANTERN);
+			int u = 5;
+			b.bed(-hx + 1, u, -hz + 1, Blocks.BED.lightBlue(), Direction.NORTH);
+			b.set(-hx + 2, u, -hz + 1, Blocks.BARREL);
+			candle(b, -hx + 2, u + 1, -hz + 1);
+			b.facing(hx - 1, u, hz - 1, Blocks.CHEST, Direction.WEST);
+			b.set(-hx + 1, u, hz - 1, Blocks.BOOKSHELF);
+			b.set(-hx + 1, u + 1, hz - 1, Blocks.POTTED_BLUE_ORCHID);
+			for (int x = -1; x <= 1; x++) {
+				b.set(x, u, 0, Blocks.CARPET.blue());
+			}
+		}
+		b.settle();
+	}
+
+	/**
+	 * A house's walls, floors, roof and chimney, its door and its lights, without the things inside: {@link #house} and
+	 * {@link #teaHouse} furnish it each their own way.
+	 */
+	private static void houseShell(final Builder b, final Style s, final int hx, final int hz, final int floors) {
 		int wallTop = floors * 4;
+		Block foot = s.ground() == Blocks.PACKED_ICE ? STONE : Blocks.COBBLESTONE;
 		b.clear(-hx - 1, 1, -hz - 1, hx + 1, wallTop + hz + 4, hz + 2);
 		for (int x = -hx; x <= hx; x++) {
 			for (int z = -hz; z <= hz; z++) {
-				b.footing(x, z, s.ground() == Blocks.PACKED_ICE ? STONE : Blocks.COBBLESTONE, 24);
+				b.footing(x, z, foot, 24);
 				b.set(x, 0, z, s.floor());
 			}
 		}
+		// a stone step up to the door
+		for (int x = -1; x <= 1; x++) {
+			b.footing(x, hz + 1, foot, 24);
+			b.stairs(x, 0, hz + 1, STONE_STAIRS, Direction.NORTH, false);
+		}
+		// the walls on a course of stone, the frame's posts at the corners, either side of the door and mid north wall
 		for (int y = 1; y <= wallTop; y++) {
+			Block wall = y == 1 ? STONE : s.wall();
 			for (int x = -hx; x <= hx; x++) {
-				b.set(x, y, -hz, s.wall());
-				b.set(x, y, hz, s.wall());
+				b.set(x, y, -hz, wall);
+				b.set(x, y, hz, wall);
 			}
 			for (int z = -hz; z <= hz; z++) {
-				b.set(-hx, y, z, s.wall());
-				b.set(hx, y, z, s.wall());
+				b.set(-hx, y, z, wall);
+				b.set(hx, y, z, wall);
 			}
-			for (int[] c : new int[][] {{-hx, -hz}, {hx, -hz}, {-hx, hz}, {hx, hz}}) {
-				b.axis(c[0], y, c[1], s.frame(), Direction.Axis.Y);
+			if (y > 1) {
+				for (int[] c : new int[][] {{-hx, -hz}, {hx, -hz}, {-hx, hz}, {hx, hz}, {-1, hz}, {1, hz}, {0, -hz}}) {
+					b.axis(c[0], y, c[1], s.frame(), Direction.Axis.Y);
+				}
 			}
 		}
 		for (int f = 1; f <= floors; f++) {
@@ -264,32 +422,51 @@ public final class UdasruBuild {
 				b.axis(x, top, -hz, s.frame(), Direction.Axis.X);
 				b.axis(x, top, hz, s.frame(), Direction.Axis.X);
 			}
-			for (int z = -hz; z <= hz; z++) {
+			for (int z = -hz + 1; z <= hz - 1; z++) {
 				b.axis(-hx, top, z, s.frame(), Direction.Axis.Z);
 				b.axis(hx, top, z, s.frame(), Direction.Axis.Z);
 			}
+			for (int[] c : new int[][] {{-hx, -hz}, {hx, -hz}, {-hx, hz}, {hx, hz}}) {
+				b.axis(c[0], top, c[1], s.frame(), Direction.Axis.Y);
+			}
+			// windows two high, a sill outside under each
+			int base = top - 4;
+			for (int wy = base + 2; wy <= base + 3; wy++) {
+				for (int x = -2; x <= 2; x += 4) {
+					b.set(x, wy, -hz, Blocks.GLASS_PANE);
+					b.set(x, wy, hz, Blocks.GLASS_PANE);
+				}
+				b.set(-hx, wy, 0, Blocks.GLASS_PANE);
+				b.set(hx, wy, 0, Blocks.GLASS_PANE);
+			}
+			for (int x = -2; x <= 2; x += 4) {
+				sill(b, x, base + 1, -hz - 1, Direction.NORTH);
+				sill(b, x, base + 1, hz + 1, Direction.SOUTH);
+			}
+			sill(b, -hx - 1, base + 1, 0, Direction.WEST);
+			sill(b, hx + 1, base + 1, 0, Direction.EAST);
 			if (f < floors) {
 				b.fill(-hx + 1, top, -hz + 1, hx - 1, top, hz - 1, s.floor());
 				b.set(hx - 1, top, -hz + 1, Blocks.AIR);
-				for (int y = top - 3; y <= top; y++) {
+				for (int y = top - 3; y <= top + 1; y++) {
 					b.facing(hx - 1, y, -hz + 1, Blocks.LADDER, Direction.WEST);
 				}
 			}
-			// windows, one each side a floor
-			int wy = top - 2;
-			b.set(0, wy, -hz, Blocks.GLASS_PANE);
-			b.set(-hx, wy, 0, Blocks.GLASS_PANE);
-			b.set(hx, wy, 0, Blocks.GLASS_PANE);
-			if (hx >= 4) {
-				b.set(-hx + 2, wy, hz, Blocks.GLASS_PANE);
-				b.set(hx - 2, wy, hz, Blocks.GLASS_PANE);
+		}
+		// the ceiling under the roof, with a beam along it for the light to hang from
+		for (int x = -hx + 1; x <= hx - 1; x++) {
+			for (int z = -hz + 1; z <= hz - 1; z++) {
+				if (z == 0) {
+					b.axis(x, wallTop, z, s.frame(), Direction.Axis.X);
+				} else {
+					b.set(x, wallTop, z, s.floor());
+				}
 			}
 		}
 		b.door(0, 1, hz, s.door(), Direction.SOUTH, false);
-		b.facing(1, 3, hz + 1, Blocks.WALL_TORCH, Direction.SOUTH);
 
-		// the roof: a ridge along x, stairs climbing from the long walls, gables filled with the wall; the long walls rise
-		// one course more, up under the roof's second row (the first is the eaves, outside them)
+		// the roof: a ridge along x, stairs climbing from the long walls, gables filled with the wall under a beam and a
+		// king post; the long walls rise one course more, up under the roof's second row (the first is the eaves)
 		int y = wallTop + 1;
 		for (int x = -hx; x <= hx; x++) {
 			b.set(x, y, -hz, s.wall());
@@ -311,31 +488,102 @@ public final class UdasruBuild {
 			}
 			if (i > 0) {
 				for (int z = zn; z <= zs; z++) {
-					b.set(-hx, y + i - 1, z, s.wall());
-					b.set(hx, y + i - 1, z, s.wall());
+					for (int x = -hx; x <= hx; x += 2 * hx) {
+						if (i == 1) {
+							b.axis(x, y + i - 1, z, s.frame(), Direction.Axis.Z);
+						} else if (z == 0) {
+							b.axis(x, y + i - 1, z, s.frame(), Direction.Axis.Y);
+						} else {
+							b.set(x, y + i - 1, z, s.wall());
+						}
+					}
 				}
 			}
 		}
-
-		// inside: a bed, a table, a chest and a light
-		b.bed(-hx + 1, 1, -hz + 2, Blocks.BED.lightBlue(), Direction.NORTH);
-		b.set(hx - 1, 1, hz - 1, Blocks.SPRUCE_FENCE);
-		b.set(hx - 1, 2, hz - 1, Blocks.SPRUCE_PRESSURE_PLATE);
-		b.container(hx - 1, 1, -hz + 1, Blocks.CHEST, Direction.WEST, "chests/udasru_house");
-		b.set(-hx + 1, 1, hz - 1, Blocks.BARREL);
+		// the chimney, up through the north slope and capped
+		int roof = y + 2;
+		for (int c = wallTop + 1; c <= roof + 1; c++) {
+			b.set(-2, c, -hz + 1, STONE);
+		}
+		b.slab(-2, roof + 2, -hz + 1, STONE_SLAB, false);
+		// lanterns by the door, hung from the eaves (one floor) or a little hood (two floors)
+		if (floors == 1) {
+			b.hanging(-1, wallTop, hz + 1, Blocks.LANTERN);
+			b.hanging(1, wallTop, hz + 1, Blocks.LANTERN);
+		} else {
+			for (int x = -1; x <= 1; x++) {
+				b.slab(x, 4, hz + 1, s.roofSlab(), false);
+			}
+			b.hanging(-1, 3, hz + 1, Blocks.LANTERN);
+			b.hanging(1, 3, hz + 1, Blocks.LANTERN);
+		}
+		// the light inside, hung from the ceiling's beam
 		b.hanging(0, wallTop - 1, 0, Blocks.LANTERN);
-		b.settle();
 	}
 
-	/** A town's square: paving round a well, and a small bell on a post to greet by. */
+	/** A window's sill: a trapdoor shut against the top of the block under the window, outside the wall. */
+	static void sill(final Builder b, final int x, final int y, final int z, final Direction facing) {
+		b.set(x, y, z, Blocks.SPRUCE_TRAPDOOR.defaultBlockState()
+			.setValue(BlockStateProperties.HORIZONTAL_FACING, facing)
+			.setValue(BlockStateProperties.HALF, Half.TOP));
+	}
+
+	/** A single white candle, lit. */
+	static void candle(final Builder b, final int x, final int y, final int z) {
+		b.candles(x, y, z, Blocks.DYED_CANDLE.white(), 1, true);
+	}
+
+	/**
+	 * A town's square: paving with an andesite ring and cross round a well under a little gabled roof, its bucket on a
+	 * chain; benches facing the well, a flower bed in each corner between low stone posts, a lamp post in three corners and
+	 * the small bell to greet by in the fourth. Laid out for a {@code half} of seven or more (a smaller one is taken as
+	 * seven, as the benches and the lamps would meet the well).
+	 */
 	public static void square(final Builder b, final Style s, final int half) {
-		b.clear(-half, 1, -half, half, 6, half);
-		for (int x = -half; x <= half; x++) {
-			for (int z = -half; z <= half; z++) {
+		int h = Math.max(7, half);
+		Block paving = s.ground() == MistinnBlocks.SALT_CRUST ? Blocks.SMOOTH_SANDSTONE : STONE;
+		b.clear(-h, 1, -h, h, 8, h);
+		for (int x = -h; x <= h; x++) {
+			for (int z = -h; z <= h; z++) {
 				b.footing(x, z, Blocks.COBBLESTONE, 16);
-				b.set(x, 0, z, (x * 7 + z * 3 & 3) == 0 ? Blocks.POLISHED_ANDESITE : s.ground() == MistinnBlocks.SALT_CRUST ? Blocks.SMOOTH_SANDSTONE : STONE);
+				int r = Math.max(Math.abs(x), Math.abs(z));
+				b.set(x, 0, z, r == 3 || r > 3 && (x == 0 || z == 0) ? Blocks.POLISHED_ANDESITE : paving);
 			}
 		}
+		// flower beds in the four corners, each between two low posts
+		Block[] flowers = {Blocks.POPPY, Blocks.CORNFLOWER, Blocks.WHITE_TULIP, Blocks.LILY_OF_THE_VALLEY};
+		for (int sx = -1; sx <= 1; sx += 2) {
+			for (int sz = -1; sz <= 1; sz += 2) {
+				for (int dx = 0; dx <= 1; dx++) {
+					for (int dz = 0; dz <= 1; dz++) {
+						int x = sx * (h - 1 - dx);
+						int z = sz * (h - 1 - dz);
+						b.set(x, 0, z, Blocks.GRASS_BLOCK);
+						b.set(x, 1, z, flowers[dx * 2 + dz]);
+					}
+				}
+				b.set(sx * (h - 1), 1, sz * (h - 3), STONE_WALL);
+				b.set(sx * (h - 3), 1, sz * (h - 1), STONE_WALL);
+			}
+		}
+		// a lamp post in three corners, the small bell on its post in the fourth
+		for (int[] c : new int[][] {{-h + 3, -h + 3}, {h - 3, -h + 3}, {-h + 3, h - 3}}) {
+			for (int y = 1; y <= 3; y++) {
+				b.set(c[0], y, c[1], Blocks.SPRUCE_FENCE);
+			}
+			b.set(c[0], 4, c[1], Blocks.LANTERN);
+		}
+		b.axis(h - 3, 1, h - 3, s.frame(), Direction.Axis.Y);
+		b.axis(h - 3, 2, h - 3, s.frame(), Direction.Axis.Y);
+		bell(b, h - 3, 3, h - 3, BellAttachType.FLOOR);
+		// benches facing the well, a gap in each row where the cross runs
+		for (int k = -1; k <= 1; k += 2) {
+			b.stairs(k, 1, -5, Blocks.SPRUCE_STAIRS, Direction.NORTH, false);
+			b.stairs(k, 1, 5, Blocks.SPRUCE_STAIRS, Direction.SOUTH, false);
+			b.stairs(-5, 1, k, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
+			b.stairs(5, 1, k, Blocks.SPRUCE_STAIRS, Direction.EAST, false);
+		}
+		// the well under a gabled roof
 		for (int x = -2; x <= 2; x++) {
 			for (int z = -2; z <= 2; z++) {
 				boolean rim = Math.abs(x) == 2 || Math.abs(z) == 2;
@@ -347,18 +595,27 @@ public final class UdasruBuild {
 		}
 		b.fill(-1, -3, -1, 1, -1, 1, Blocks.WATER);
 		for (int[] c : new int[][] {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) {
-			b.axis(c[0], 2, c[1], s.frame(), Direction.Axis.Y);
-			b.axis(c[0], 3, c[1], s.frame(), Direction.Axis.Y);
+			for (int y = 1; y <= 3; y++) {
+				b.axis(c[0], y, c[1], s.frame(), Direction.Axis.Y);
+			}
 		}
-		for (int x = -2; x <= 2; x++) {
-			b.slab(x, 4, -2, s.roofSlab(), false);
-			b.slab(x, 4, 2, s.roofSlab(), false);
+		for (int x = -3; x <= 3; x++) {
+			for (int i = 0; i <= 2; i++) {
+				b.stairs(x, 4 + i, -3 + i, s.roofStairs(), Direction.SOUTH, false);
+				b.stairs(x, 4 + i, 3 - i, s.roofStairs(), Direction.NORTH, false);
+			}
+			b.slab(x, 7, 0, s.roofSlab(), false);
 		}
-		b.fill(-1, 4, -1, 1, 4, 1, s.roofSlab() == TILE_SLAB ? TILES : s.roof());
-		b.set(half - 2, 1, half - 2, s.frame());
-		b.set(half - 2, 2, half - 2, s.frame());
-		bell(b, half - 2, 3, half - 2, BellAttachType.FLOOR);
-		b.set(-half + 2, 1, half - 2, Blocks.LANTERN);
+		for (int z = -2; z <= 2; z++) {
+			b.axis(-2, 4, z, s.frame(), Direction.Axis.Z);
+			b.axis(2, 4, z, s.frame(), Direction.Axis.Z);
+		}
+		for (int x = -1; x <= 1; x++) {
+			b.axis(x, 4, 0, s.frame(), Direction.Axis.X);
+		}
+		// the bucket: a barrel on a chain from the ridge beam
+		b.set(0, 3, 0, Blocks.IRON_CHAIN);
+		b.set(0, 2, 0, Blocks.BARREL);
 		b.settle();
 	}
 
@@ -595,61 +852,181 @@ public final class UdasruBuild {
 		person(b, StaffRole.CAPITAL_GUARD, -3, 1, 8, 0.0F, 2);
 	}
 
-	/** 森茶館: a small tea house, its name on a sign, and a little mark by the door for those who look. */
+	/**
+	 * 森茶館: a small tea house on a house's shell, with a counter and its kettle along the north wall, shelves of tea, two
+	 * low tables, a plank deck with railings before the door where two more sit, its name on a sign, and a little mark by
+	 * the door for those who look.
+	 */
 	public static void teaHouse(final Builder b) {
-		house(b, Style.CAPITAL, 4, 3, 1);
-		b.set(-2, 1, 0, Blocks.SPRUCE_FENCE);
-		b.set(-2, 2, 0, Blocks.SPRUCE_PRESSURE_PLATE);
-		b.set(2, 1, 0, Blocks.SPRUCE_FENCE);
-		b.set(2, 2, 0, Blocks.FLOWER_POT);
+		houseShell(b, Style.CAPITAL, 4, 3, 1);
+		// the counter along the north wall, the kettle in its middle, a pot and a candle on it
+		b.slab(-1, 1, -2, Blocks.SPRUCE_SLAB, true);
+		b.slab(1, 1, -2, Blocks.SPRUCE_SLAB, true);
 		b.set(0, 1, -2, Blocks.CAULDRON);
-		b.facing(-1, 1, 1, Blocks.SPRUCE_STAIRS, Direction.EAST);
-		b.facing(1, 1, 1, Blocks.SPRUCE_STAIRS, Direction.WEST);
-		b.sign(-1, 3, 4, Blocks.SPRUCE_WALL_SIGN, Direction.SOUTH, text("sign.mistinn.udasru.tea.0", "sign.mistinn.udasru.tea.1", "sign.mistinn.udasru.tea.2", ""));
-		b.sign(3, 2, 4, Blocks.SPRUCE_WALL_SIGN, Direction.SOUTH, text("", "sign.mistinn.udasru.tea_mark", "", ""));
+		b.set(-1, 2, -2, Blocks.FLOWER_POT);
+		candle(b, 1, 2, -2);
+		// the tea: barrels to the west, a shelf and a barrel to the east, a fern on the shelf
+		b.set(-3, 1, -2, Blocks.BARREL);
+		b.set(-3, 2, -2, Blocks.BARREL);
+		b.set(-2, 1, -2, Blocks.BARREL);
+		b.set(3, 1, -2, Blocks.BOOKSHELF);
+		b.set(2, 1, -2, Blocks.BARREL);
+		b.set(3, 2, -2, Blocks.POTTED_FERN);
+		// two low tables, a seat either side of each, and a runner from the door to the counter
+		for (int tx = -2; tx <= 2; tx += 4) {
+			b.set(tx, 1, 1, Blocks.SPRUCE_FENCE);
+			b.set(tx, 2, 1, Blocks.SPRUCE_PRESSURE_PLATE);
+			b.stairs(tx - 1, 1, 1, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
+			b.stairs(tx + 1, 1, 1, Blocks.SPRUCE_STAIRS, Direction.EAST, false);
+		}
+		for (int z = -1; z <= 2; z++) {
+			b.set(0, 1, z, Blocks.CARPET.cyan());
+		}
+		// outside: a plank deck before the door with railings, and the steps down from it
+		for (int x = -4; x <= 4; x++) {
+			for (int z = 4; z <= 5; z++) {
+				if (z == 4 && Math.abs(x) <= 1) {
+					continue;
+				}
+				b.footing(x, z, Blocks.COBBLESTONE, 24);
+				b.set(x, 0, z, Blocks.SPRUCE_PLANKS);
+			}
+		}
+		for (int x = -4; x <= 4; x++) {
+			if (Math.abs(x) > 1) {
+				b.set(x, 1, 5, Blocks.SPRUCE_FENCE);
+			}
+		}
+		for (int z = 4; z <= 5; z++) {
+			b.set(-4, 1, z, Blocks.SPRUCE_FENCE);
+			b.set(4, 1, z, Blocks.SPRUCE_FENCE);
+		}
+		for (int x = -1; x <= 1; x++) {
+			b.footing(x, 6, Blocks.COBBLESTONE, 24);
+			b.stairs(x, 0, 6, STONE_STAIRS, Direction.NORTH, false);
+		}
+		for (int x = -1; x <= 1; x++) {
+			b.set(x, 0, 4, Blocks.SPRUCE_PLANKS);
+		}
+		// a seat and a little table either side of the door
+		b.stairs(-3, 1, 4, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
+		b.set(-2, 1, 4, Blocks.SPRUCE_FENCE);
+		b.set(-2, 2, 4, Blocks.SPRUCE_PRESSURE_PLATE);
+		b.stairs(3, 1, 4, Blocks.SPRUCE_STAIRS, Direction.EAST, false);
+		b.set(2, 1, 4, Blocks.SPRUCE_FENCE);
+		b.set(2, 2, 4, Blocks.POTTED_BLUE_ORCHID);
+		b.sign(-3, 3, 4, Blocks.SPRUCE_WALL_SIGN, Direction.SOUTH, text("sign.mistinn.udasru.tea.0", "sign.mistinn.udasru.tea.1", "sign.mistinn.udasru.tea.2", ""));
+		b.sign(3, 3, 4, Blocks.SPRUCE_WALL_SIGN, Direction.SOUTH, text("", "sign.mistinn.udasru.tea_mark", "", ""));
+		b.settle();
 		person(b, StaffRole.TOWNSWOMAN, 0, 1, 0, 180.0F, 2);
 	}
 
-	/** 未歸者之碑: a garden of stelae, each with numbers of hunters who never went home and the names they took here. */
+	/**
+	 * 未歸者之碑: a walled garden of stelae, each with numbers of hunters who never went home and the names they took here, a
+	 * flower either side of each, round a stone lantern on a ring of gravel; gravel paths cross it, and it opens to the
+	 * south.
+	 */
 	public static void stelae(final Builder b) {
 		b.clear(-8, 1, -8, 8, 6, 8);
 		for (int x = -8; x <= 8; x++) {
 			for (int z = -8; z <= 8; z++) {
 				b.footing(x, z, Blocks.DIRT, 12);
-				b.set(x, 0, z, (Math.abs(x) <= 1 || Math.abs(z) <= 1) ? Blocks.GRAVEL : Blocks.GRASS_BLOCK);
+				b.set(x, 0, z, stelaeGravel(x, z) ? Blocks.GRAVEL : Blocks.GRASS_BLOCK);
 			}
 		}
+		// a low stone wall round it, open to the south between two lanterns
+		for (int i = -8; i <= 8; i++) {
+			for (int[] at : new int[][] {{i, -8}, {i, 8}, {-8, i}, {8, i}}) {
+				if (at[1] == 8 && Math.abs(at[0]) <= 1) {
+					continue;
+				}
+				b.set(at[0], 0, at[1], STONE);
+				b.set(at[0], 1, at[1], STONE_WALL);
+			}
+		}
+		b.set(-2, 2, 8, Blocks.LANTERN);
+		b.set(2, 2, 8, Blocks.LANTERN);
+		Block[] flowers = {Blocks.WHITE_TULIP, Blocks.LILY_OF_THE_VALLEY, Blocks.POPPY, Blocks.CORNFLOWER};
 		int n = 0;
 		for (int[] at : new int[][] {{-5, -5}, {0, -6}, {5, -5}, {-6, 0}, {6, 0}, {-5, 5}, {5, 5}}) {
-			b.set(at[0], 1, at[1], STONE);
-			b.set(at[0], 2, at[1], STONE);
-			b.set(at[0], 3, at[1], STONE_SLAB);
-			Direction face = Direction.getApproximateNearest(-at[0], 0, -at[1]);
-			b.sign(at[0] + face.getStepX(), 2, at[1] + face.getStepZ(), Blocks.SPRUCE_WALL_SIGN, face,
+			int x = at[0];
+			int z = at[1];
+			// each faces the middle: along the nearer axis, the corner ones north or south
+			Direction face = Math.abs(x) == Math.abs(z) ? (z < 0 ? Direction.SOUTH : Direction.NORTH)
+				: Math.abs(x) > Math.abs(z) ? (x < 0 ? Direction.EAST : Direction.WEST) : (z < 0 ? Direction.SOUTH : Direction.NORTH);
+			b.set(x, 0, z, STONE);
+			b.set(x, 1, z, STONE);
+			b.set(x, 2, z, STONE);
+			b.slab(x, 3, z, STONE_SLAB, false);
+			b.sign(x + face.getStepX(), 2, z + face.getStepZ(), Blocks.SPRUCE_WALL_SIGN, face,
 				text("sign.mistinn.udasru.stele." + n + ".0", "sign.mistinn.udasru.stele." + n + ".1", "sign.mistinn.udasru.stele." + n + ".2", ""));
-			b.set(at[0] - face.getStepX(), 1, at[1] - face.getStepZ(), Blocks.POPPY);
+			// a flower either side of the stone, where there is grass for it
+			for (int side = -1; side <= 1; side += 2) {
+				int fx = face.getAxis() == Direction.Axis.Z ? x + side : x;
+				int fz = face.getAxis() == Direction.Axis.Z ? z : z + side;
+				if (!stelaeGravel(fx, fz)) {
+					b.set(fx, 1, fz, flowers[Math.floorMod(n + side, flowers.length)]);
+				}
+			}
 			n++;
 		}
-		b.set(0, 1, 0, Blocks.LANTERN);
+		// the middle: a stone lantern; a flowering azalea in each corner
+		b.set(0, 1, 0, STONE_WALL);
+		b.set(0, 2, 0, Blocks.LANTERN);
+		for (int x = -7; x <= 7; x += 14) {
+			for (int z = -7; z <= 7; z += 14) {
+				b.set(x, 1, z, Blocks.FLOWERING_AZALEA);
+			}
+		}
 		b.settle();
 	}
 
-	/** A market stall: a counter under a striped awning. */
+	/** Whether the stelae's garden is gravel here: the paths crossing it and the ring round its middle. */
+	private static boolean stelaeGravel(final int x, final int z) {
+		int r = Math.max(Math.abs(x), Math.abs(z));
+		return r == 3 || (Math.abs(x) <= 1 || Math.abs(z) <= 1) && r <= 7;
+	}
+
+	/**
+	 * A market stall: posts under an awning of striped cloth sloping to the front, a counter with a fern and a candle at the
+	 * front, barrels and a chest at the back, and a lantern hung over the counter.
+	 */
 	public static void stall(final Builder b, final Block cloth) {
-		b.clear(-2, 1, -2, 2, 4, 2);
+		b.clear(-2, 1, -2, 2, 5, 2);
 		for (int x = -2; x <= 2; x++) {
-			b.set(x, 1, -1, Blocks.SPRUCE_SLAB);
 			for (int z = -2; z <= 2; z++) {
 				b.footing(x, z, STONE, 8);
-				b.set(x, 4, z, (x & 1) == 0 ? cloth : Blocks.WOOL.white());
+				b.set(x, 0, z, STONE);
 			}
 		}
+		// posts, taller at the back for the awning's slope
 		for (int[] c : new int[][] {{-2, -2}, {2, -2}, {-2, 2}, {2, 2}}) {
-			b.set(c[0], 1, c[1], Blocks.SPRUCE_FENCE);
-			b.set(c[0], 2, c[1], Blocks.SPRUCE_FENCE);
-			b.set(c[0], 3, c[1], Blocks.SPRUCE_FENCE);
+			int top = c[1] < 0 ? 4 : 3;
+			for (int y = 1; y <= top; y++) {
+				b.set(c[0], y, c[1], Blocks.SPRUCE_FENCE);
+			}
 		}
-		b.set(0, 2, -1, Blocks.BARREL);
+		for (int x = -2; x <= 2; x++) {
+			Block stripe = (x & 1) == 0 ? cloth : Blocks.WOOL.white();
+			b.set(x, 5, -2, stripe);
+			b.set(x, 5, -1, stripe);
+			b.set(x, 4, 0, stripe);
+			b.set(x, 4, 1, stripe);
+			b.slab(x, 4, 2, Blocks.SPRUCE_SLAB, false);
+		}
+		// the counter at the front
+		for (int x = -1; x <= 1; x++) {
+			b.slab(x, 1, 1, Blocks.SPRUCE_SLAB, true);
+		}
+		b.set(-1, 2, 1, Blocks.POTTED_FERN);
+		candle(b, 1, 2, 1);
+		// the stock at the back
+		b.set(-1, 1, -2, Blocks.BARREL);
+		b.set(0, 1, -2, Blocks.BARREL);
+		b.facing(1, 1, -2, Blocks.CHEST, Direction.SOUTH);
+		b.set(-1, 2, -2, Blocks.BARREL);
+		b.set(1, 2, -2, Blocks.FLOWER_POT);
+		b.hanging(0, 3, 1, Blocks.LANTERN);
 		b.settle();
 	}
 
