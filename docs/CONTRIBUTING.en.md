@@ -227,6 +227,16 @@ CI's first step is the name check (`config/names/check_names.py`), and any one b
 
 To add something new, or when a rename is truly meant, run `python config/names/check_names.py --update` and commit `locked.json` with the change; the pull request's diff then shows exactly what was renamed or removed. To run only the name check: `python config/names/check_names.py`.
 
+### About the check messages
+
+The tone of CI's messages may be hard for some people to accept.
+
+This is the project's style, and it is not going away because someone dislikes it. Every message names the file, the line, what is wrong and how to fix it; the jab is always aimed at the line of code, never at whoever wrote it. The maintainers get the very same words.
+
+**If you cannot stand this tone, please do not contribute to this project.** That is not said in anger; we simply will not blur the messages to keep everyone comfortable.
+
+**If you truly love this project, and a message is wrong, unclear, or crosses the line from the code to the person, open an issue and tell us.** Include the message and your reasons; if they hold, we change it.
+
 ## Commits and pull requests
 
 Commit messages and PR titles use Conventional Commits prefixes with a short Traditional Chinese summary: `feat:`, `fix:`, `docs:`, `style:`, `refactor:`, `test:`, `chore:`. A PR follows the template: the problem and the new behaviour, the related issue, AI assistance, art, and how it was verified (tests run, screenshots checked). Save-format changes explain compatibility and migration.
