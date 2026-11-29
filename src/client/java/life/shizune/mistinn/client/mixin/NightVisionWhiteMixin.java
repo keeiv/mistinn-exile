@@ -15,7 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Through the night-vision goggles a creature in sight is drawn white: its body in its texture's white twin, unlit, and
- * none of its layers (armour, what it holds, its glowing eyes) over it. One behind a wall stays hidden by the wall.
+ * none of its layers (armour, what it holds, its glowing eyes) over it. One behind a wall stays hidden by the wall. One on
+ * the move is ringed in crimson as well.
  */
 @Mixin(LivingEntityRenderer.class)
 public abstract class NightVisionWhiteMixin<T extends LivingEntity, S extends LivingEntityRenderState> {
@@ -24,7 +25,12 @@ public abstract class NightVisionWhiteMixin<T extends LivingEntity, S extends Li
 
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void mistinn$white(final T entity, final S state, final float partialTicks, final CallbackInfo ci) {
-		state.setData(NightVisionClient.WHITE, NightVisionClient.whitens(entity));
+		boolean white = NightVisionClient.whitens(entity);
+		state.setData(NightVisionClient.WHITE, white);
+		// one on the move, in plain sight, is ringed in crimson (a real glow, a flare's, keeps its own colour)
+		if (white && state.outlineColor == 0 && life.shizune.mistinn.client.gear.NightVisionLens.ringed(entity)) {
+			state.outlineColor = 0xFF000000 | life.shizune.mistinn.client.gear.NightVisionLens.CRIMSON;
+		}
 	}
 
 	@Inject(method = "getRenderType", at = @At("HEAD"), cancellable = true)
