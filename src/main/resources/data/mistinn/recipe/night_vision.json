@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:blue_stained_glass_pane",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "SIS",
+    "GRG"
+  ],
+  "result": {
+    "id": "mistinn:night_vision"
+  }
+}
