@@ -120,7 +120,18 @@ cd mistinn-exile
 .\build.ps1 build
 ```
 
-原始碼放在 OneDrive 或含中文的路徑時使用 `build.ps1`；其他路徑可以直接使用 `./gradlew build`。
+原始碼放在 OneDrive 或含中文的路徑時使用 `build.ps1`；其他路徑可以直接使用 `./gradlew build`。名稱檢查需要 Python 3（`build` 會一併執行它）。
+
+### 編輯器設定
+
+倉庫已附上編輯器設定，拉下來打開就照規範寫，不用自己調：
+
+- `.editorconfig`：Tab 或空白、縮排寬度、一行上限、檔尾換行、去掉行尾空白。IntelliJ IDEA 內建支援，並從同一份檔案讀取 Java 的 import、大括號與換行規則；VS Code 裝 EditorConfig 擴充套件。
+- `.vscode/`：打開資料夾時會建議安裝 Java、Checkstyle 與 EditorConfig 擴充套件；Checkstyle 直接讀 CI 用的 `config/checkstyle/checkstyle.xml`，寫的當下就標出 CI 會擋的地方。Java 的自動格式化是關掉的，以免它照自己的預設把 Tab 換成空白。
+- IntelliJ IDEA 可以裝 CheckStyle-IDEA 外掛，指向同一份 `config/checkstyle/checkstyle.xml`。
+- `.gitattributes`：文字檔在倉庫裡一律存成 LF，取出時依各自的系統轉換；圖片、聲音與模型不會被當成文字處理。
+
+`.clang-format` 刻意沒有提供：它不懂這裡的 Java 規則（例如一行 200 欄、換行時運算子放在下一行開頭），格式化後反而會被 Checkstyle 擋下。
 
 ## 程式碼與素材
 

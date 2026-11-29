@@ -1,26 +1,26 @@
 {
-	"parent": "mistinn:hunt/tab_shore",
-	"criteria": {
-		"earned": {
-			"trigger": "minecraft:impossible"
-		}
-	},
-	"display": {
-		"announce_to_chat": false,
-		"description": {
-			"translate": "achievement.mistinn.snuffer.desc"
-		},
-		"icon": {
-			"id": "mistinn:snuffer_hook"
-		},
-		"title": {
-			"translate": "achievement.mistinn.snuffer"
-		},
-		"frame": "challenge"
-	},
-	"requirements": [
-		[
-			"earned"
-		]
-	]
+  "parent": "mistinn:hunt/tab_shore",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.snuffer.desc"
+    },
+    "icon": {
+      "id": "mistinn:snuffer_hook"
+    },
+    "title": {
+      "translate": "achievement.mistinn.snuffer"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
 }

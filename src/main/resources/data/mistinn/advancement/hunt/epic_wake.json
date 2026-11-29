@@ -1,25 +1,25 @@
 {
-	"parent": "mistinn:hunt/tab_epic",
-	"criteria": {
-		"earned": {
-			"trigger": "minecraft:impossible"
-		}
-	},
-	"display": {
-		"announce_to_chat": true,
-		"description": {
-			"translate": "achievement.mistinn.epic_wake.desc"
-		},
-		"icon": {
-			"id": "minecraft:lantern"
-		},
-		"title": {
-			"translate": "achievement.mistinn.epic_wake"
-		}
-	},
-	"requirements": [
-		[
-			"earned"
-		]
-	]
+  "parent": "mistinn:hunt/tab_epic",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.epic_wake.desc"
+    },
+    "icon": {
+      "id": "minecraft:lantern"
+    },
+    "title": {
+      "translate": "achievement.mistinn.epic_wake"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
 }

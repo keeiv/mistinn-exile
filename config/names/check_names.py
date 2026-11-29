@@ -3,6 +3,7 @@
 Two kinds of check, run by CI on every pull request:
 
 1. Consistency (always true of the repository as it is):
+   - text files keep .editorconfig: a newline at the end, no trailing spaces, JSON indented with spaces;
    - resource paths are lower case: letters, digits, '_', '-', '.', '/' only;
    - zh_tw and en_us hold the same keys;
    - every item has its item model, and every texture a model names exists;
@@ -123,8 +124,50 @@ def current():
     }
 
 
-def consistency():
+TEXT = re.compile(r"\.(java|json|mcmeta|gradle|xml|ya?ml|py|ps1|properties|toml|md|txt|cfg|snbt)$|(^|/)(gradlew|\.gitignore|\.gitattributes|\.editorconfig)$")
+
+
+def tracked():
+    """The repository's files as git sees them (or every file under it, outside git)."""
+    import subprocess
+    try:
+        out = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        return [line for line in out.splitlines() if line]
+    except (OSError, subprocess.CalledProcessError):
+        return [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file() and ".git" not in p.parts]
+
+
+def layout():
+    """What .editorconfig asks of every text file, so CI and the editor agree: a newline at the end, no trailing
+    spaces (Markdown aside), and JSON indented with spaces (the mod's and the mixins' descriptors, and the baked
+    animation clips, aside). Java's layout is Checkstyle's to judge."""
     problems = []
+    for name in tracked():
+        if not TEXT.search(name) or name.endswith(".java") or "/assets/mistinn/anim/" in name:
+            continue
+        path = ROOT / name
+        if not path.exists():
+            continue
+        text = path.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+        if text and not text.endswith("\n"):
+            problems.append(f"{name}: no newline at the end of the file. Every other file here manages it.")
+        lines = text.split("\n")
+        if not name.endswith(".md"):
+            for number, line in enumerate(lines, 1):
+                if line != line.rstrip(" \t"):
+                    problems.append(f"{name}:{number}: trailing whitespace. Nobody can see it, and it is still here.")
+                    break
+        if re.search(r"\.(json|mcmeta)$", name) and not re.search(r"(^|/)(fabric\.mod|[\w.-]*mixins)\.json$", name):
+            for number, line in enumerate(lines, 1):
+                if line.startswith("\t"):
+                    problems.append(f"{name}:{number}: indented with a tab. JSON here is indented with two spaces; "
+                                    "the editor would have done it, had it been asked (.editorconfig).")
+                    break
+    return problems
+
+
+def consistency():
+    problems = layout()
     for path in RES.rglob("*"):
         rel = str(path.relative_to(RES)).replace("\\", "/")
         if path.is_file() and not re.fullmatch(r"[a-z0-9_./-]+", rel) and not rel.endswith("fabric.mod.json"):

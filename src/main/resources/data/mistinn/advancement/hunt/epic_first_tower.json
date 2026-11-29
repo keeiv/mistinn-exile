@@ -1,25 +1,25 @@
 {
-	"parent": "mistinn:hunt/epic_wake",
-	"criteria": {
-		"earned": {
-			"trigger": "minecraft:impossible"
-		}
-	},
-	"display": {
-		"announce_to_chat": true,
-		"description": {
-			"translate": "achievement.mistinn.epic_first_tower.desc"
-		},
-		"icon": {
-			"id": "minecraft:bell"
-		},
-		"title": {
-			"translate": "achievement.mistinn.epic_first_tower"
-		}
-	},
-	"requirements": [
-		[
-			"earned"
-		]
-	]
+  "parent": "mistinn:hunt/epic_wake",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.epic_first_tower.desc"
+    },
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "achievement.mistinn.epic_first_tower"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
 }

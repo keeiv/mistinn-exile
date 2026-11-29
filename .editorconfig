@@ -1,0 +1,99 @@
+# Mistinn: Exile editor settings: open the repository in any editor that reads EditorConfig (IntelliJ IDEA, VS Code
+# with the EditorConfig extension, Eclipse with its plugin) and new code comes out the way CI checks it.
+# The rules themselves are in config/checkstyle/checkstyle.xml; this file only keeps an editor from fighting them.
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Java: tabs, at most 200 columns, braces on every block, operators at the start of a wrapped line, final parameters,
+# one import per class (no star imports), at most one blank line in a row.
+[*.java]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+max_line_length = 200
+ij_continuation_indent_size = 4
+ij_java_use_single_class_imports = true
+ij_java_class_count_to_use_import_on_demand = 999
+ij_java_names_count_to_use_import_on_demand = 999
+ij_java_imports_layout = *, |, javax.**, java.**, |, $*
+ij_java_generate_final_parameters = true
+ij_java_generate_final_locals = false
+ij_java_if_brace_force = always
+ij_java_for_brace_force = always
+ij_java_while_brace_force = always
+ij_java_do_while_brace_force = always
+ij_java_binary_operation_sign_on_next_line = true
+ij_java_ternary_operation_signs_on_next_line = true
+ij_java_method_call_chain_wrap = off
+ij_java_wrap_long_lines = false
+ij_java_keep_blank_lines_in_code = 1
+ij_java_keep_blank_lines_in_declarations = 1
+ij_java_keep_blank_lines_before_right_brace = 0
+ij_java_blank_lines_after_class_header = 0
+ij_java_blank_lines_around_method = 1
+ij_java_space_after_type_cast = true
+ij_java_keep_simple_blocks_in_one_line = false
+ij_java_keep_simple_methods_in_one_line = false
+ij_java_keep_simple_lambdas_in_one_line = true
+ij_java_keep_simple_classes_in_one_line = true
+ij_java_line_comment_add_space = true
+ij_java_line_comment_at_first_column = false
+ij_java_block_comment_at_first_column = false
+ij_java_doc_add_blank_line_after_description = true
+
+[{*.gradle,*.xml}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+# JSON: two spaces, as the game's own data and the language files are written; the mod's and the mixins' own
+# descriptors use tabs.
+[*.{json,mcmeta}]
+indent_style = space
+indent_size = 2
+
+[{fabric.mod.json,*.mixins.json}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_style = space
+indent_size = 4
+max_line_length = 140
+
+[*.ps1]
+indent_style = space
+indent_size = 4
+
+# Markdown: a line ending in two spaces is a line break there, so leave trailing spaces alone.
+[*.md]
+trim_trailing_whitespace = false
+
+[gradlew]
+end_of_line = lf
+
+[*.bat]
+end_of_line = crlf
+
+# The baked animation clips are written by tools, never by hand: whatever they hold stays as it is.
+[src/main/resources/assets/mistinn/anim/**]
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+
+# Pictures, sounds and archives are not text.
+[*.{png,jpg,jpeg,gif,ogg,wav,jar,gz,nbt,bbmodel}]
+charset = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
