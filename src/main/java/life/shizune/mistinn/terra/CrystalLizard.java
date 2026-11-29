@@ -75,6 +75,14 @@ public class CrystalLizard extends Monster {
 
 	/** How many keep together. */
 	public static final int PACK = 3;
+	/**
+	 * How far one pack keeps from another, how far round a place packs are counted, and how many roam there at most.
+	 * Nothing else of the vein waste hunts by day or night, so without these the stone filled up to the game's whole
+	 * share of creatures.
+	 */
+	public static final double APART = 48.0;
+	public static final double ROAM = 128.0;
+	public static final int PACKS = 2;
 	/** How near a hunter comes to a still lizard before it springs. */
 	public static final double WAKE = 7.0;
 	/** How much more every piece of armour wears from one bite. */
@@ -337,14 +345,21 @@ public class CrystalLizard extends Monster {
 
 	// ── Spawning ──────────────────────────────────────────────────
 
-	/** Where they may come of themselves: on the ground, day or night (they have no blood to fear the sun), and not where the stone is already crowded. */
+	/**
+	 * Where they may come of themselves: on the ground, day or night (they have no blood to fear the sun), now and then,
+	 * one pack to a stretch of stone ({@link #APART}) and no more than {@link #PACKS} packs round any one place.
+	 */
 	public static boolean checkSpawnRules(final EntityType<CrystalLizard> type, final ServerLevelAccessor level, final EntitySpawnReason reason, final BlockPos pos,
 		final RandomSource random) {
 		if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
 			return true;
 		}
-		BlockState under = level.getBlockState(pos.below());
-		return under.isSolid() && level.getEntitiesOfClass(CrystalLizard.class, new AABB(pos).inflate(40.0)).size() < PACK * 3 && random.nextInt(2) == 0;
+		if (random.nextInt(4) != 0 || !level.getBlockState(pos.below()).isSolid()) {
+			return false;
+		}
+		// the members of one pack come one after another, so a pack is let finish; the next keeps its distance
+		return level.getEntitiesOfClass(CrystalLizard.class, new AABB(pos).inflate(APART)).size() < PACK
+			&& level.getEntitiesOfClass(CrystalLizard.class, new AABB(pos).inflate(ROAM)).size() < PACK * PACKS;
 	}
 
 	// ── The voice ─────────────────────────────────────────────────

@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The crystal lizards: left alone they lie still like an outcrop; a hunter a fair way off does not
  * wake them, one who comes close wakes the whole pack; a bite wears every piece of armour; poison
- * does nothing to them; they come of themselves on open ground, though not where it is crowded;
+ * does nothing to them; they come of themselves on open ground, though not beside another pack, nor where two already roam;
  * and they shatter into crystal grit.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -139,16 +139,23 @@ public final class MistinnCrystalLizardTest implements FabricClientGameTest {
 					any = CrystalLizard.checkSpawnRules(MistinnEntities.CRYSTAL_LIZARD, level, EntitySpawnReason.NATURAL, open, level.getRandom());
 				}
 				check(any, "they may come of themselves on open ground, by day");
+				// one pack already keeps this stretch of stone: not here, nor anywhere within its reach
 				BlockPos crowded = pack.get(0).blockPosition();
-				for (int i = 0; i < 7; i++) {
-					CrystalLizard extra = MistinnEntities.CRYSTAL_LIZARD.spawn(level, crowded.offset(i - 3, 0, 4), EntitySpawnReason.COMMAND);
-					extra.setNoAi(true);
-				}
 				boolean crowd = false;
 				for (int i = 0; i < 40; i++) {
-					crowd |= CrystalLizard.checkSpawnRules(MistinnEntities.CRYSTAL_LIZARD, level, EntitySpawnReason.NATURAL, crowded, level.getRandom());
+					crowd |= CrystalLizard.checkSpawnRules(MistinnEntities.CRYSTAL_LIZARD, level, EntitySpawnReason.NATURAL, crowded.offset(30, 0, 0), level.getRandom());
 				}
-				check(!crowd, "but not where nine already keep the stone");
+				check(!crowd, "but not within " + CrystalLizard.APART + " blocks of another pack");
+				// a second pack further off: and then no third anywhere round
+				BlockPos second = crowded.offset(70, 0, 0);
+				for (int i = 0; i < CrystalLizard.PACK; i++) {
+					MistinnEntities.CRYSTAL_LIZARD.spawn(level, second.offset(i, 0, 0), EntitySpawnReason.COMMAND).setNoAi(true);
+				}
+				boolean third = false;
+				for (int i = 0; i < 40; i++) {
+					third |= CrystalLizard.checkSpawnRules(MistinnEntities.CRYSTAL_LIZARD, level, EntitySpawnReason.NATURAL, crowded.offset(35, 0, 60), level.getRandom());
+				}
+				check(!third, "nor a third where two packs already roam");
 			});
 
 			// they shatter into crystal grit
