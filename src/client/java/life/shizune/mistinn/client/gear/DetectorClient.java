@@ -36,8 +36,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The detector in the hunter's view. An empty right hand, used on nothing that answers to it (the open air, or a block
- * that does nothing when used), touches it (or flicks the night-vision goggles worn in its place): the server is asked,
- * once for each press of the button. What it finds is outlined, each ore in its kind's colour,
+ * that does nothing when used), touches it: the server is asked, once for each press of the button. The night-vision
+ * goggles in its place are flicked when the button is let go quickly, and pushed into their stalking mode when it is held
+ * for {@link #STALK_HOLD} ticks. What it finds is outlined, each ore in its kind's colour,
  * through stone, until the time is up or the ore is dug. And the hand that touched it comes up to the head, seen from
  * inside and out.
  */
@@ -58,6 +59,12 @@ public final class DetectorClient implements HudElement {
 	private static long asked = Long.MIN_VALUE / 2;
 	/** Whether the use button has been let go since the last touch: holding it down touches only once. */
 	private static boolean released = true;
+	/** How long the button is held on the night-vision goggles to push them into the stalking mode, in ticks. */
+	public static final int STALK_HOLD = 16;
+	/** When the hold on the goggles began (game time); negative while there is none. */
+	private static long holding = -1L;
+	/** For the client game test: the use button counts as held down. */
+	private static boolean testHeld;
 
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Detector.OresPayload.TYPE, (payload, context) -> found(payload));
@@ -86,14 +93,48 @@ public final class DetectorClient implements HudElement {
 		}
 		released = false;
 		asked = System.nanoTime();
+		if (life.shizune.mistinn.gear.NightVision.is(worn)) {
+			// the goggles wait to see whether the press is a flick or a hold
+			holding = mc.level.getGameTime();
+			return;
+		}
 		ClientPlayNetworking.send(new Detector.TouchPayload());
 	}
 
-	/** Each tick: once the use button is up again, the next press may touch. */
+	/**
+	 * Each tick: a hold on the goggles let go early flicks them, one kept up long enough pushes them into the stalking
+	 * mode; once the use button is up again, the next press may touch.
+	 */
 	public static void tick(final Minecraft mc) {
-		if (!mc.options.keyUse.isDown()) {
+		boolean down = mc.options.keyUse.isDown() || testHeld;
+		if (holding >= 0L && mc.level != null) {
+			long held = mc.level.getGameTime() - holding;
+			if (!down) {
+				holding = -1L;
+				ClientPlayNetworking.send(new Detector.TouchPayload());
+			} else if (held >= STALK_HOLD) {
+				holding = -1L;
+				ClientPlayNetworking.send(new life.shizune.mistinn.gear.NightVision.StalkPayload());
+			}
+		}
+		if (!down) {
 			released = true;
 		}
+	}
+
+	/** How far a hold on the goggles has come: 0 none (or only just begun), 1 at the stalking mode. */
+	public static float charge(final float partial) {
+		Minecraft mc = Minecraft.getInstance();
+		if (holding < 0L || mc.level == null) {
+			return 0.0F;
+		}
+		float held = mc.level.getGameTime() - holding + partial;
+		return held < 3.0F ? 0.0F : Math.min(1.0F, held / STALK_HOLD);
+	}
+
+	/** For the client game test: hold the use button down, or let it go. */
+	public static void holdForTest(final boolean held) {
+		testHeld = held;
 	}
 
 	/** Whether a block does something when used with an empty hand (a door, a chest, a lever...). */

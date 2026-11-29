@@ -311,6 +311,10 @@ public final class BodyService {
 		}
 		// the world's hardship: softer blows when easy, harder ones at Rust Anchor
 		damage *= Hardship.of(player).damageTaken;
+		// a creature's blow lands twice as hard on a hunter in the night-vision goggles' stalking mode
+		if (source.getEntity() instanceof net.minecraft.world.entity.monster.Enemy && life.shizune.mistinn.gear.NightVision.stalking(player)) {
+			damage *= life.shizune.mistinn.gear.NightVision.STALK_DAMAGE;
+		}
 		// and a little softer for the Rust Anchor's apostle
 		damage *= life.shizune.mistinn.achievement.ApostleService.taken(player);
 		// and softer for one hardened by many fights

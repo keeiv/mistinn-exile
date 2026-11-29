@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
  * and ordered with the second, like a skill.
  */
 final class GuideSupplyPage {
-	private static final int PER_PAGE = 5;
-	private static final int ROW = 24;
+	private static final int PER_PAGE = 6;
+	private static final int ROW = 21;
 	private static final int RIGHT_ROW = 21;
 
 	private static @Nullable String armed;

@@ -97,6 +97,10 @@ public final class NoiseService {
 		if (!BodyService.applies(hunter) || hunter.isSpectator() || hunter.isDeadOrDying() || life.shizune.mistinn.team.DownService.isDown(hunter)) {
 			return;
 		}
+		// in the night-vision goggles' stalking mode the hunter's own movements make no sound (treatment and bells still do)
+		if (noise.muffled && life.shizune.mistinn.gear.NightVision.stalking(hunter)) {
+			return;
+		}
 		long now = hunter.level().getGameTime();
 		long[] last = LAST.computeIfAbsent(hunter.getUUID(), id -> new long[Noise.values().length]);
 		if (now - last[noise.ordinal()] < REPEAT && last[noise.ordinal()] != 0L) {
