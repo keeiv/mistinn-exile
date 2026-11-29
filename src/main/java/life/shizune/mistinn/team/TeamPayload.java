@@ -14,8 +14,12 @@ import net.minecraft.resources.Identifier;
 public record TeamPayload(List<Member> members) implements CustomPacketPayload {
 	public static final Type<TeamPayload> TYPE = new Type<>(Mistinn.id("team"));
 
-	/** One other hunter: who, their colour, and where they stand and face. */
-	public record Member(UUID id, String name, int colour, Identifier dimension, double x, double z, float yaw, boolean downed) {
+	/**
+	 * One other hunter: who, their colour, where they stand and face, how much of their health is left (0 to 1), and, when
+	 * they are down, how many seconds they have before they bleed out.
+	 */
+	public record Member(UUID id, String name, int colour, Identifier dimension, double x, double z, float yaw, boolean downed, float health,
+		int bleed) {
 		public static final StreamCodec<ByteBuf, Member> CODEC = StreamCodec.composite(
 			UUIDUtil.STREAM_CODEC, Member::id,
 			ByteBufCodecs.stringUtf8(16), Member::name,
@@ -25,6 +29,8 @@ public record TeamPayload(List<Member> members) implements CustomPacketPayload {
 			ByteBufCodecs.DOUBLE, Member::z,
 			ByteBufCodecs.FLOAT, Member::yaw,
 			ByteBufCodecs.BOOL, Member::downed,
+			ByteBufCodecs.FLOAT, Member::health,
+			ByteBufCodecs.VAR_INT, Member::bleed,
 			Member::new);
 	}
 

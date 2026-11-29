@@ -85,6 +85,8 @@ public final class EpicService {
 	private static final double HELM_RISES = 16.0;
 	/** Ticks after arriving before 3412 notices the hand on them. */
 	private static final int HAND_AFTER = 80;
+	/** How far south of a tower's middle a late hunter stands: on its path, a few steps before the door. */
+	private static final int JOIN_BEFORE_DOOR = 9;
 	/** How much bigger the great beasts stand in the epic, and how much more they take to bring down. */
 	public static final double BEAST_SCALE = 1.6;
 	public static final double BEAST_HEALTH = 2.0;
@@ -209,6 +211,11 @@ public final class EpicService {
 
 	// ── A hunter arrives ──────────────────────────────────────────
 
+	/** Test hook: a hunter arrives in the epic's world, as joining it does. */
+	public static void arrive(final ServerPlayer player) {
+		joined(player);
+	}
+
 	private static void joined(final ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		if (!active(server)) {
@@ -218,7 +225,15 @@ public final class EpicService {
 			player.setAttached(DRESSED, true);
 			EpicKit.give(player);
 			BlockPos inn = server.overworld().getAttached(INN);
-			if (inn != null) {
+			BlockPos joining = joiningAt(server, player);
+			if (joining != null) {
+				// the tale is well under way: the late hunter comes to the others, by a rung tower, and wakes there after a fall
+				player.teleportTo(server.overworld(), joining.getX() + 0.5, joining.getY(), joining.getZ() + 0.5, java.util.Set.of(), 180.0F, 0.0F, true);
+				player.setRespawnPosition(new ServerPlayer.RespawnConfig(new LevelData.RespawnData(GlobalPos.of(Level.OVERWORLD, joining), 180.0F, 0.0F), true),
+					false);
+				horse(server.overworld(), player, joining);
+				player.sendSystemMessage(Component.translatable("epic.mistinn.joined_late").withStyle(ChatFormatting.GOLD));
+			} else if (inn != null) {
 				BlockPos in = inn.offset(life.shizune.mistinn.udasru.UdasruInn.BED).above();
 				player.teleportTo(server.overworld(), in.getX() + 0.5, in.getY(), in.getZ() + 0.5, java.util.Set.of(), 180.0F, 0.0F, true);
 				horse(server.overworld(), player, inn.offset(life.shizune.mistinn.udasru.UdasruInn.DOOR));
@@ -229,6 +244,48 @@ public final class EpicService {
 			}
 		}
 		life.shizune.mistinn.achievement.ApostleService.consider(player);
+	}
+
+	/**
+	 * Where a hunter who joins once the tale is under way (past the fog wall) comes in: before the door of the rung tower
+	 * nearest the hunters already playing, on the path that leads up to it. Null while the tale is still at the inn and
+	 * the fog wall (a late hunter starts there too), or when no tower has rung.
+	 */
+	private static @Nullable BlockPos joiningAt(final MinecraftServer server, final ServerPlayer joining) {
+		EpicState state = state(server);
+		if (state.at().ordinal() <= EpicStep.FOG_WALL.ordinal() || state.towers() == 0) {
+			return null;
+		}
+		ServerLevel level = server.overworld();
+		double sx = 0.0;
+		double sz = 0.0;
+		int count = 0;
+		for (ServerPlayer other : level.players()) {
+			if (other != joining && other.getAttachedOrElse(DRESSED, false)) {
+				sx += other.getX();
+				sz += other.getZ();
+				count++;
+			}
+		}
+		UdasruPlaces.Tower best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (UdasruPlaces.Tower tower : UdasruPlaces.Tower.values()) {
+			if (!state.rungTower(tower.bit())) {
+				continue;
+			}
+			double distance = count == 0 ? 0.0 : Math.hypot(tower.x - sx / count, tower.z - sz / count);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				best = tower;
+			}
+		}
+		if (best == null) {
+			return null;
+		}
+		int x = best.x;
+		int z = best.z + JOIN_BEFORE_DOOR;
+		level.getChunk(x >> 4, z >> 4);
+		return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 	}
 
 	/** The inn's old horse, tied by the door for the hunter it woke: tame to them, saddled, sound in wind and leg. The land is wide. */

@@ -303,7 +303,8 @@ public final class UdasruBuild {
 		b.set(0, 3, 0, Blocks.IRON_CHAIN);
 		b.set(0, 2, 0, BRONZE);
 		// the small bell on its post, an offering ledge either side with a candle
-		b.set(0, 1, 4, STONE_WALL);
+		// a whole block under it: a bell stands only on a full top, and one on a wall post falls at the first knock
+		b.set(0, 1, 4, Blocks.POLISHED_ANDESITE);
 		BlockPos ring = bell(b, 0, 2, 4, BellAttachType.FLOOR);
 		for (int x = -1; x <= 1; x += 2) {
 			b.slab(x, 1, 4, STONE_SLAB, true);

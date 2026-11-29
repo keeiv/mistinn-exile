@@ -124,6 +124,8 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.client.anim.Tremors.register();
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.path.InnerVoice::tick);
 		HudElementRegistry.addLast(Mistinn.id("minimap"), new MinimapHud());
+		HudElementRegistry.addLast(Mistinn.id("team"), new life.shizune.mistinn.client.team.TeamHud());
+		HudElementRegistry.addLast(Mistinn.id("hurt_direction"), new life.shizune.mistinn.client.combat.HurtDirection());
 		// the quick-use wheel round the crosshair while its key is held
 		HudElementRegistry.addLast(Mistinn.id("quick_wheel"), new life.shizune.mistinn.client.grid.QuickWheel());
 		HudElementRegistry.addLast(Mistinn.id("story"), new life.shizune.mistinn.client.story.StoryHud());
