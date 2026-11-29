@@ -290,6 +290,18 @@ if (project.hasProperty("reefProbe")) {
 }
 
 // Code and comment style (config/checkstyle/checkstyle.xml): every rule is an error, and `build` runs it.
+// The name and layout check (config/names/check_names.py) runs with `build` and `check` too, so a local build fails
+// where CI would, before anything is pushed.
+tasks.register("checkNames", Exec) {
+	group = "verification"
+	description = "Checks names, ids and file layout against config/names/locked.json and .editorconfig."
+	workingDir = projectDir
+	commandLine(System.getProperty("os.name").toLowerCase().contains("windows") ? "python" : "python3", "config/names/check_names.py")
+}
+tasks.named("check") {
+	dependsOn "checkNames"
+}
+
 checkstyle {
 	toolVersion = "10.26.1"
 	configFile = file("config/checkstyle/checkstyle.xml")

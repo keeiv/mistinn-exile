@@ -1,26 +1,26 @@
 {
-	"parent": "mistinn:hunt/epic_wake",
-	"criteria": {
-		"earned": {
-			"trigger": "minecraft:impossible"
-		}
-	},
-	"display": {
-		"announce_to_chat": true,
-		"description": {
-			"translate": "achievement.mistinn.epic_letters.desc"
-		},
-		"icon": {
-			"id": "minecraft:writable_book"
-		},
-		"title": {
-			"translate": "achievement.mistinn.epic_letters"
-		},
-		"frame": "goal"
-	},
-	"requirements": [
-		[
-			"earned"
-		]
-	]
+  "parent": "mistinn:hunt/epic_wake",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.epic_letters.desc"
+    },
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "achievement.mistinn.epic_letters"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
 }

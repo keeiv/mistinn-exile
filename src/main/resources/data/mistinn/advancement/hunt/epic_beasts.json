@@ -1,26 +1,26 @@
 {
-	"parent": "mistinn:hunt/epic_first_tower",
-	"criteria": {
-		"earned": {
-			"trigger": "minecraft:impossible"
-		}
-	},
-	"display": {
-		"announce_to_chat": true,
-		"description": {
-			"translate": "achievement.mistinn.epic_beasts.desc"
-		},
-		"icon": {
-			"id": "minecraft:netherite_sword"
-		},
-		"title": {
-			"translate": "achievement.mistinn.epic_beasts"
-		},
-		"frame": "challenge"
-	},
-	"requirements": [
-		[
-			"earned"
-		]
-	]
+  "parent": "mistinn:hunt/epic_first_tower",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.epic_beasts.desc"
+    },
+    "icon": {
+      "id": "minecraft:netherite_sword"
+    },
+    "title": {
+      "translate": "achievement.mistinn.epic_beasts"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
 }

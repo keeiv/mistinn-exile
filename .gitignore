@@ -16,10 +16,12 @@ classes/
 *.ipr
 *.iws
 
-# vscode
+# vscode (the shared settings and extension list are kept: they set the editor up for the checks)
 
 .settings/
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 bin/
 .classpath
 .project

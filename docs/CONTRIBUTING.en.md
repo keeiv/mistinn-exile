@@ -120,7 +120,18 @@ cd mistinn-exile
 .\build.ps1 build
 ```
 
-Use `build.ps1` from OneDrive or non-ASCII paths; elsewhere `./gradlew build` works.
+Use `build.ps1` from OneDrive or non-ASCII paths; elsewhere `./gradlew build` works. The name check needs Python 3 (`build` runs it too).
+
+### Editor settings
+
+The repository carries its editor settings, so a fresh clone writes to the rules without any setup:
+
+- `.editorconfig`: tabs or spaces, indent width, line limit, a final newline, no trailing whitespace. IntelliJ IDEA reads it natively, including the Java import, brace and wrapping rules; VS Code needs the EditorConfig extension.
+- `.vscode/`: opening the folder suggests the Java, Checkstyle and EditorConfig extensions; Checkstyle reads the same `config/checkstyle/checkstyle.xml` CI uses and marks what CI would reject as you type. Java auto-formatting is off, so it cannot swap tabs for spaces by its own defaults.
+- In IntelliJ IDEA, the CheckStyle-IDEA plugin can point at the same `config/checkstyle/checkstyle.xml`.
+- `.gitattributes`: text is stored with LF and checked out the way each system likes; pictures, sounds and models are never treated as text.
+
+There is deliberately no `.clang-format`: it does not know this project's Java rules (200 columns, operators at the start of a wrapped line), and what it formats Checkstyle then rejects.
 
 ## Code and assets
 
