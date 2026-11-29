@@ -149,6 +149,11 @@ public final class QuickWheel implements HudElement {
 			g.fill(x - 11, y - 11, x + 11, y + 11, chosen ? 0xE0E9C46A : 0xB0101014);
 			g.fill(x - 10, y - 10, x + 10, y + 10, chosen ? 0xF0262018 : 0xC01A1C20);
 			ItemStack stack = entries.get(i).stack();
+			if (!life.shizune.mistinn.client.gear.FlashBlindClient.told(stack)) {
+				// flash-blind and not yet felt for: what the hand finds there is not known
+				g.text(font, "?", x - font.width("?") / 2, y - 4, 0xFF8E887E, false);
+				continue;
+			}
 			g.item(stack, x - 8, y - 8);
 			g.itemDecorations(font, stack, x - 8, y - 8);
 		}

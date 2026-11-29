@@ -26,6 +26,10 @@ public final class RescueHud implements HudElement {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
+		// read off the screen, so gone while flash-blind
+		if (!life.shizune.mistinn.client.gear.FlashBlindClient.sees()) {
+			return;
+		}
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null || mc.getDebugOverlay().showDebugScreen()) {
 			return;

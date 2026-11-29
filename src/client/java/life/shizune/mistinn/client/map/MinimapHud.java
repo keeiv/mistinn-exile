@@ -51,6 +51,10 @@ public final class MinimapHud implements HudElement {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
+		// read off the screen, so gone while flash-blind
+		if (!life.shizune.mistinn.client.gear.FlashBlindClient.sees()) {
+			return;
+		}
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (!showing(minecraft)) {
