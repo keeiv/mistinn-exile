@@ -44,6 +44,7 @@ public final class Tiers {
 		FIXED.put(MistinnItems.RUST_GOD_SALT, Tier.VI);
 		FIXED.put(MistinnItems.SALT_BOMB, Tier.I);
 		FIXED.put(MistinnItems.FLARE, Tier.II);
+		FIXED.put(MistinnItems.FLASHBANG, Tier.II);
 		FIXED.put(MistinnItems.BELL_LURE, Tier.II);
 		for (int i = 0; i < life.shizune.mistinn.expedition.Salvage.KINDS.size(); i++) {
 			FIXED.put(MistinnItems.SALVAGE.get(i), life.shizune.mistinn.expedition.Salvage.KINDS.get(i).tier());

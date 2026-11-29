@@ -144,6 +144,7 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `gear/night_vision_burst.ogg` | `synth:an electric pop, a spray of crackle, small glass pings` | project synthesis |
 | `gear/night_vision_crackle_1.ogg`, `gear/night_vision_crackle_2.ogg` | `synth:a faint mains buzz with rough overtones and a few electric ticks` | project synthesis |
 | `gear/flash_ringing.ogg` | `synth:a thin soft ringing in the ears, fading` | project synthesis |
+| `gear/flashbang_bang_1.ogg`, `gear/flashbang_bang_2.ogg` | `synth:a sharp crack, a short low boom and a bright metallic ring trailing off` | project synthesis |
 | `step/grass_1.ogg` | `kenney_impact:footstep_grass_000`; `synth:soft heel thump` | CC0 1.0 sources + project synthesis |
 | `step/grass_2.ogg` | `kenney_impact:footstep_grass_001`; `synth:soft heel thump` | CC0 1.0 sources + project synthesis |
 | `step/grass_3.ogg` | `kenney_impact:footstep_grass_002`; `synth:soft heel thump` | CC0 1.0 sources + project synthesis |

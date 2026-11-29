@@ -11,7 +11,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/** A salt bomb, a flare or a bell lure: used, it is thrown where the hunter looks, a second before the next. */
+/** A salt bomb, a flare, a bell lure or a flashbang: used, it is thrown where the hunter looks, a second before the next. */
 public class ThrowableToolItem extends Item {
 	/** Ticks before the next can be thrown. */
 	public static final int COOLDOWN = 20;
