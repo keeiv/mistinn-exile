@@ -22,7 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Left where a hunter fell. Its salt has turned into a wisp of residue (殘香) that rises from
- * the stone. Use the stone to recover what it holds.
+ * the stone. Use the stone to recover what it holds. Nothing walks into it, and nothing but its owner (or the
+ * expedition's sweep) takes it away: not the Wither, not the dragon.
  */
 public class GravestoneBlock extends BaseEntityBlock {
 	private static final VoxelShape SHAPE = Shapes.or(Block.box(2, 0, 3, 14, 2, 13), Block.box(4, 2, 6, 12, 13, 10));
@@ -33,7 +34,8 @@ public class GravestoneBlock extends BaseEntityBlock {
 
 	@Override
 	protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
-		if (player instanceof ServerPlayer hunter) {
+		// only the living: a hunter on the death screen cannot reach out of it
+		if (player instanceof ServerPlayer hunter && hunter.isAlive()) {
 			ResidueService.open(hunter, pos);
 		}
 		return InteractionResult.SUCCESS;
@@ -42,6 +44,12 @@ public class GravestoneBlock extends BaseEntityBlock {
 	@Override
 	protected VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
 		return SHAPE;
+	}
+
+	/** Nothing to walk into: a stone never blocks a doorway or a corridor, whoever fell there. */
+	@Override
+	protected VoxelShape getCollisionShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context) {
+		return Shapes.empty();
 	}
 
 	@Override
