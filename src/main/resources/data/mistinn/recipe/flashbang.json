@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_nugget",
+    "G": "minecraft:glowstone_dust",
+    "D": "minecraft:gunpowder",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    " I ",
+    "GDG",
+    " P "
+  ],
+  "result": {
+    "id": "mistinn:flashbang",
+    "count": 2
+  }
+}

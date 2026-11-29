@@ -35,7 +35,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * 投擲道具 as they land: a salt bomb bursts and rocks every creature near it back on its heels; a
  * flare burns for half a minute, lighting the ground and showing every creature within reach
- * through the fog; a bell lure rings where it fell and draws the creatures with nothing to chase.
+ * through the fog; a bell lure rings where it fell and draws the creatures with nothing to chase; a flashbang goes off
+ * in a white flash ({@link life.shizune.mistinn.gear.Flashbang}).
  */
 public final class ThrowService {
 	/** How far a salt bomb's burst reaches, and what it takes from each. */
@@ -55,11 +56,14 @@ public final class ThrowService {
 
 	/** What was thrown. */
 	public enum Kind {
-		SALT_BOMB, FLARE, BELL_LURE;
+		SALT_BOMB, FLARE, BELL_LURE, FLASHBANG;
 
 		public static Kind of(final ItemStack stack) {
 			if (stack.is(MistinnItems.FLARE)) {
 				return FLARE;
+			}
+			if (stack.is(MistinnItems.FLASHBANG)) {
+				return FLASHBANG;
 			}
 			return stack.is(MistinnItems.BELL_LURE) ? BELL_LURE : SALT_BOMB;
 		}
@@ -96,6 +100,7 @@ public final class ThrowService {
 		switch (kind) {
 			case SALT_BOMB -> burst(level, at, thrown, thrower);
 			case FLARE -> flare(level, air);
+			case FLASHBANG -> life.shizune.mistinn.gear.Flashbang.burst(level, at, thrown, thrower);
 			case BELL_LURE -> {
 				LINGERING.add(new Lingering(level.dimension(), air, false, level.getGameTime() + LURE_TICKS, true));
 				ring(level, air);

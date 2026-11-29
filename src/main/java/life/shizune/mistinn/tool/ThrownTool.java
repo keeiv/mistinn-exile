@@ -13,7 +13,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/** A salt bomb, a flare or a bell lure in flight; what it does where it comes down is {@link ThrowService}'s. */
+/** A salt bomb, a flare, a bell lure or a flashbang in flight; what it does where it comes down is {@link ThrowService}'s. */
 public class ThrownTool extends ThrowableItemProjectile {
 	public ThrownTool(final EntityType<? extends ThrownTool> type, final Level level) {
 		super(type, level);
