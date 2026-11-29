@@ -48,6 +48,10 @@ public class MistShadeRenderer extends AbstractZombieRenderer<Zombie, ZombieRend
 
 	@Override
 	protected RenderType getRenderType(final ZombieRenderState state, final boolean bodyVisible, final boolean translucent, final boolean glowing) {
+		// through the night-vision goggles it shows white like any other creature (still as faint as it is)
+		if (Boolean.TRUE.equals(state.getData(life.shizune.mistinn.client.gear.NightVisionClient.WHITE))) {
+			return super.getRenderType(state, bodyVisible, translucent, glowing);
+		}
 		return RenderTypes.entityTranslucent(TEXTURE);
 	}
 

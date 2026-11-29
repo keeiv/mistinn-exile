@@ -63,6 +63,11 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 		return index < 0 ? null : Gear.MASKS.get(index);
 	}
 
+	/** Whether this goes in the mask's place: a mask, the detector or the night-vision goggles. */
+	public static boolean wornOnFace(final ItemStack stack) {
+		return maskOf(stack) != null || life.shizune.mistinn.gear.Detector.is(stack) || life.shizune.mistinn.gear.NightVision.is(stack);
+	}
+
 	public GridShape shape(final Area area) {
 		return switch (area) {
 			case POCKETS -> POCKET_SHAPE;

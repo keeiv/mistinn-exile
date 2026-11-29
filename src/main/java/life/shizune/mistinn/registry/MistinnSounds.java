@@ -174,6 +174,9 @@ public final class MistinnSounds {
 	public static final SoundEvent EQUIP_RIG = register("gear.equip.rig");
 	/** A mask strapped on, a breath through its filter; a hard helmet knocked on and buckled. */
 	public static final SoundEvent EQUIP_MASK = register("gear.equip.mask");
+	/** The night-vision goggles' switch: on, the tube whining up; off, winding down. */
+	public static final SoundEvent NIGHT_VISION_ON = register("gear.night_vision.on");
+	public static final SoundEvent NIGHT_VISION_OFF = register("gear.night_vision.off");
 	public static final Holder<SoundEvent> EQUIP_HELMET = registerHolder("gear.equip.helmet");
 	// rolls and dives
 	public static final SoundEvent ROLL = register("player.roll");

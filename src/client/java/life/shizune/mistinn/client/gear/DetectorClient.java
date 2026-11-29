@@ -36,7 +36,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The detector in the hunter's view. An empty right hand, used on nothing that answers to it (the open air, or a block
- * that does nothing when used), touches it: the server is asked. What it finds is outlined, each ore in its kind's colour,
+ * that does nothing when used), touches it (or flicks the night-vision goggles worn in its place): the server is asked,
+ * once for each press of the button. What it finds is outlined, each ore in its kind's colour,
  * through stone, until the time is up or the ore is dug. And the hand that touched it comes up to the head, seen from
  * inside and out.
  */
@@ -55,6 +56,8 @@ public final class DetectorClient implements HudElement {
 	private static long until;
 	private static final Map<Integer, Long> REACHES = new HashMap<>();
 	private static long asked = Long.MIN_VALUE / 2;
+	/** Whether the use button has been let go since the last touch: holding it down touches only once. */
+	private static boolean released = true;
 
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(Detector.OresPayload.TYPE, (payload, context) -> found(payload));
@@ -67,7 +70,8 @@ public final class DetectorClient implements HudElement {
 		if (mc.player == null || mc.level == null || !mc.player.getMainHandItem().isEmpty()) {
 			return;
 		}
-		if (!Detector.is(life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask())) {
+		net.minecraft.world.item.ItemStack worn = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask();
+		if (!Detector.is(worn) && !life.shizune.mistinn.gear.NightVision.is(worn)) {
 			return;
 		}
 		HitResult hit = mc.hitResult;
@@ -77,11 +81,19 @@ public final class DetectorClient implements HudElement {
 		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK && answers(mc.level.getBlockState(block.getBlockPos()))) {
 			return;
 		}
-		if (System.nanoTime() - asked < 1_000_000_000L) {
+		if (!released || System.nanoTime() - asked < 400_000_000L) {
 			return;
 		}
+		released = false;
 		asked = System.nanoTime();
 		ClientPlayNetworking.send(new Detector.TouchPayload());
+	}
+
+	/** Each tick: once the use button is up again, the next press may touch. */
+	public static void tick(final Minecraft mc) {
+		if (!mc.options.keyUse.isDown()) {
+			released = true;
+		}
 	}
 
 	/** Whether a block does something when used with an empty hand (a door, a chest, a lever...). */

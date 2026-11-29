@@ -144,6 +144,9 @@ public final class MistinnItems {
 	/** 探測儀: worn where a mask is, it shows the ores about the hunter a while (five touches, one each five minutes). */
 	public static final Item DETECTOR = register("detector", Item::new, new Item.Properties().durability(life.shizune.mistinn.gear.Detector.USES)
 		.rarity(net.minecraft.world.item.Rarity.RARE));
+	/** 夜視儀: worn where a mask is, flicked on and off by touch; cheap, and the only cheap piece of tier VI. */
+	public static final Item NIGHT_VISION = register("night_vision", Item::new,
+		new Item.Properties().durability(life.shizune.mistinn.gear.NightVision.DURABILITY));
 	public static final Item MIST_PINE_STAIRS = block("mist_pine_stairs", MistinnBlocks.MIST_PINE_STAIRS, new Item.Properties());
 	public static final Item MIST_PINE_SLAB = block("mist_pine_slab", MistinnBlocks.MIST_PINE_SLAB, new Item.Properties());
 	/** Udasru's building blocks. */

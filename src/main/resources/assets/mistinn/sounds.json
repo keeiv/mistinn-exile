@@ -687,6 +687,18 @@
     ],
     "subtitle": "subtitles.mistinn.gear.equip.rig"
   },
+  "gear.night_vision.on": {
+    "sounds": [
+      "mistinn:gear/night_vision_on"
+    ],
+    "subtitle": "subtitles.mistinn.gear.night_vision.on"
+  },
+  "gear.night_vision.off": {
+    "sounds": [
+      "mistinn:gear/night_vision_off"
+    ],
+    "subtitle": "subtitles.mistinn.gear.night_vision.off"
+  },
   "player.roll": {
     "sounds": [
       "mistinn:player/roll_1",
