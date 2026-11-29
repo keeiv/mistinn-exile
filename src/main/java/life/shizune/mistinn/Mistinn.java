@@ -159,7 +159,7 @@ public class Mistinn implements ModInitializer {
 			// a jaw piece from before the face had two halves goes to the mouth's place
 			GridService.settleFace(player);
 			// what grew in size since the save was made finds a place it fits
-			GridService.tidy(player);
+			GridService.refit(player);
 			// part penalties are transient attribute modifiers: put them back on every join
 			BodyService.applyPenalties(player, BodyService.get(player));
 			if (life.shizune.mistinn.hardship.Hardship.rustAnchor(player)) {

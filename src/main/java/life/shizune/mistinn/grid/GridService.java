@@ -381,15 +381,32 @@ public final class GridService {
 	}
 
 	/**
-	 * Re-lays every compartment when an item no longer fits where it lies (a layout or an item's size changed between
-	 * versions): it moves to a free place in the same compartment, or else into the grid anywhere, the hotbar, or at
-	 * last the ground. Returns how many had to leave their compartment.
+	 * Re-lays the backpack and the rig when an item no longer fits where it lies (their layout changed between versions);
+	 * run every second. What has no place left goes to the grid anywhere, the hotbar, or at last the ground.
 	 */
-	public static int tidy(final ServerPlayer player) {
+	public static void tidy(final ServerPlayer player) {
+		tidy(player, new Area[] {Area.BACKPACK, Area.RIG});
+	}
+
+	/**
+	 * Re-lays every compartment, the pockets and the safe box too, when an item no longer fits where it lies (an item's
+	 * size changed between versions); run once as the hunter comes into the world, and the hunter is told how many
+	 * things moved. (The pockets and the safe box are left alone the rest of the time: a thing put there on purpose
+	 * stays.) Returns how many had to leave their compartment.
+	 */
+	public static int refit(final ServerPlayer player) {
+		int moved = tidy(player, Area.values());
+		if (moved > 0) {
+			player.sendSystemMessage(Component.translatable("message.mistinn.grid.refit", moved));
+		}
+		return moved;
+	}
+
+	private static int tidy(final ServerPlayer player, final Area[] areas) {
 		GridInventory inv = get(player);
 		List<ItemStack> loose = new ArrayList<>();
 		boolean changed = false;
-		for (Area area : Area.values()) {
+		for (Area area : areas) {
 			GridLogic.Repacked repacked = GridLogic.repack(inv.shape(area), inv.items(area));
 			if (repacked.changed()) {
 				inv = inv.with(area, repacked.kept());
@@ -408,9 +425,6 @@ public final class GridService {
 			}
 		}
 		player.containerMenu.broadcastChanges();
-		if (!loose.isEmpty()) {
-			player.sendSystemMessage(Component.translatable("message.mistinn.grid.refit", loose.size()));
-		}
 		return loose.size();
 	}
 
