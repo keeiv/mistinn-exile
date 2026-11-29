@@ -1,9 +1,27 @@
 #
 # https://help.github.com/articles/dealing-with-line-endings/
 #
+# Text is stored with LF line endings and checked out the way the computer likes; the checks read either.
+* text=auto
+
 # Linux start script should use lf
 /gradlew        text eol=lf
 
 # These are Windows script files and should use crlf
 *.bat           text eol=crlf
 
+# Pictures, sounds, models and archives are never touched as text.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.ogg           binary
+*.wav           binary
+*.jar           binary
+*.gz            binary
+*.nbt           binary
+*.bbmodel       binary
+
+# The baked animation clips and the lock are written by tools: diffs of them are read, never merged by hand.
+src/main/resources/assets/mistinn/anim/**/*.json    linguist-generated=true
+config/names/locked.json                            linguist-generated=true

@@ -1,26 +1,26 @@
 {
-	"parent": "mistinn:hunt/epic_bells",
-	"criteria": {
-		"earned": {
-			"trigger": "minecraft:impossible"
-		}
-	},
-	"display": {
-		"announce_to_chat": true,
-		"description": {
-			"translate": "achievement.mistinn.epic_tide.desc"
-		},
-		"icon": {
-			"id": "minecraft:heart_of_the_sea"
-		},
-		"title": {
-			"translate": "achievement.mistinn.epic_tide"
-		},
-		"frame": "goal"
-	},
-	"requirements": [
-		[
-			"earned"
-		]
-	]
+  "parent": "mistinn:hunt/epic_bells",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.epic_tide.desc"
+    },
+    "icon": {
+      "id": "minecraft:heart_of_the_sea"
+    },
+    "title": {
+      "translate": "achievement.mistinn.epic_tide"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
 }
