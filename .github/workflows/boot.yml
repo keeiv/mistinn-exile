@@ -1,0 +1,68 @@
+name: Boot
+
+# The game actually started, both ways: a dedicated server with the mod on it (no client anywhere), and the client on
+# a machine with no screen and no graphics card (SDL off screen, Mesa drawing in software). Each runs one short test
+# and stops. Called by CI on every pull request and by Release before anything is published.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Server boot
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+      - name: Start a dedicated server and run the boot test
+        run: ./gradlew runGameTest --no-daemon
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: server-boot-logs
+          path: |
+            build/run/gameTest/logs/
+            build/run/gameTest/crash-reports/
+          if-no-files-found: ignore
+
+  client:
+    name: Client boot
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+      - name: Software rendering
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libgl1-mesa-dri libegl1 libegl-mesa0
+      - name: Start the client and play a moment of a world
+        # no screen and no graphics card: SDL opens its window off screen, and Mesa draws it in software through EGL;
+        # no sound card: OpenAL plays to nothing. A game that cannot start does not always exit, so the step is capped.
+        timeout-minutes: 12
+        env:
+          SDL_VIDEO_DRIVER: offscreen
+          EGL_PLATFORM: surfaceless
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          ALSOFT_DRIVERS: "null"
+        run: ./gradlew runClientGameTest -PonlyTest=MistinnSmokeTest --no-daemon
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: client-boot
+          path: |
+            build/run/clientGameTest/smoke/
+            build/run/clientGameTest/logs/
+            build/run/clientGameTest/crash-reports/
+          if-no-files-found: ignore

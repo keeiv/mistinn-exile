@@ -188,6 +188,13 @@ cd mistinn-exile
 
 新功能請在測試裡加上可觀察的檢查（例如物品放進了哪一格、死亡後保留了什麼），而不是只截圖。
 
+CI 在每個 PR 上會實際把遊戲開起來兩次（`.github/workflows/boot.yml`），兩項都要通過：
+
+- **Server boot**：開一台裝了模組的專用伺服器（沒有任何客戶端），跑 `MistinnServerBootTest`。共用程式碼碰到只有客戶端才有的類別時，就是在這裡失敗。本機跑法：`.uild.ps1 runGameTest`。
+- **Client boot**：在沒有螢幕也沒有顯示卡的機器上開遊戲（SDL 把視窗開在螢幕外，Mesa 用軟體繪圖），跑短短的 `MistinnSmokeTest`：開得起來、建得出世界、看得到生出的怪物。本機跑法：`.uild.ps1 runClientGameTest -PonlyTest=MistinnSmokeTest`。
+
+失敗時，日誌、崩潰報告與截圖會附在那次執行的 Artifacts 裡。
+
 好友連機平常用直連測：房間測試會從本機以訪客身分登入，檢查邀請碼與房間鑰匙。要連同真正的中繼站一起測（需要網路），加上 `-PliveRelay`，測試會裝上 e4mc，讓訪客從外面經過中繼站登入：
 
 ```powershell
@@ -212,7 +219,7 @@ README 與官網的照片用拍攝模式在遊戲裡擺好再拍：
 .\build.ps1 build
 ```
 
-CI 在 Linux 上以 JDK 25 執行 `./gradlew build`。客戶端遊戲測試需要顯示裝置，目前在本機執行。
+CI 在 Linux 上以 JDK 25 執行 `./gradlew build`，另外再實際開一次伺服器和遊戲（見上一節）。完整的客戶端遊戲測試很長，仍在本機執行。
 
 每個 PR 另外還有三項必過的檢查：
 
@@ -271,10 +278,10 @@ PR 說明照模板填寫：問題與變更後的行為、相關 Issue、AI 輔�
 
 ## 發布
 
-推送 `vX.Y.Z` 的 tag 會自動建置該提交，並把模組 JAR 發布成 GitHub Release，附上自上一版以來的變更清單。
+推送 `vX.Y.Z` 的 tag 會自動建置該提交，並把模組 JAR 發布成 GitHub Release，附上自上一版以來的變更清單。發布前會在同一個提交上重跑名稱檢查、建置、伺服器與客戶端開機測試，並確認 JAR 內寫的版本與 tag 一致；任何一項沒過就不發布，啟動器也就不會抓到壞掉的版本。
 
 1. 把 `gradle.properties` 的 `version` 改成要發布的版本，經 PR 合併進 `main`。
-2. 在本機跑完整的客戶端遊戲測試（CI 沒有顯示裝置，發布流程不會跑它）。
+2. 在本機跑完整的客戶端遊戲測試（發布流程只跑短的開機測試，不跑整套）。
 3. 在 `main` 上打 tag 並推送，tag 必須與 `version` 相符，否則發布會失敗：
 
 ```powershell
