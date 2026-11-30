@@ -25,7 +25,7 @@ public final class MistinnGuidePagesTest implements FabricClientGameTest {
 			return;
 		}
 		context.runOnClient(mc -> {
-			for (String code : List.of("zh_tw", "en_us")) {
+			for (String code : Languages.codes(mc)) {
 				ClientLanguage language = ClientLanguage.loadFrom(mc.getResourceManager(), List.of(code), false);
 				for (int page = 1; page <= MistinnItems.GUIDE_PAGES; page++) {
 					String key = "item.mistinn.hunter_guide.page." + page;
