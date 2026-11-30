@@ -540,6 +540,12 @@ public final class Expedition {
 		if (!BUILDS.isEmpty()) {
 			build(server, now);
 		}
+		for (Map.Entry<ResourceKey<Level>, Layout> entry : LAYOUTS.entrySet()) {
+			ServerLevel level = server.getLevel(entry.getKey());
+			if (level != null && !level.players().isEmpty() && !BUILDS.containsKey(entry.getKey())) {
+				entry.getValue().tick(level, now);
+			}
+		}
 		if (server.getTickCount() % 5 == 0) {
 			for (ResourceKey<Level> key : Grounds.ALL) {
 				ServerLevel level = server.getLevel(key);

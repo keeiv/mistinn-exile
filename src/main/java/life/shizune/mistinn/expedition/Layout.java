@@ -38,6 +38,10 @@ public interface Layout {
 	/** What comes for the hunters waiting at an exit: one wave, the {@code wave}th since they began to wait. */
 	void wave(ServerLevel level, Exit exit, int wave, RandomSource random);
 
+	/** Every tick while a built ground has hunters in it: whatever the ground itself does to them (most grounds, nothing). */
+	default void tick(final ServerLevel level, final long now) {
+	}
+
 	/** A way out: a hunter who stays within {@code radius} of {@code centre} (and near its height) for the whole count leaves. */
 	record Exit(BlockPos centre, double radius) {
 		/** Whether {@code entity} stands in it. */
