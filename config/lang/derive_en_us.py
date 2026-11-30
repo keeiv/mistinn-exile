@@ -43,6 +43,8 @@ SPELLINGS = [
     (r"\b([Rr])ecognis(e|ed|es|ing)\b", r"\1ecogniz\2"),
     (r"\b([Oo])rganis(e|ed|es|ing)\b", r"\1rganiz\2"),
     (r"\b([Aa])nalys(e|ed|es|ing)\b", r"\1nalyz\2"),
+    (r"\b([Ss])tabilis(e|ed|er|es|ing)\b", r"\1tabiliz\2"),
+    (r"\b([Tt])owards\b", r"\1oward"),
     (r"\bwhilst\b", "while"),
     (r"\bWhilst\b", "While"),
     (r"\bamongst\b", "among"),
