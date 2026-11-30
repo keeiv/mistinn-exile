@@ -254,7 +254,8 @@ public class MistinnHardshipTest implements FabricClientGameTest {
 			});
 			context.waitTicks(5);
 			world.getServer().runOnServer(server -> {
-				var drops = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(field).inflate(8.0));
+				List<net.minecraft.world.entity.item.ItemEntity> drops =
+					server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(field).inflate(8.0));
 				check(drops.stream().noneMatch(d -> d.getItem().is(Items.PORKCHOP) || d.getItem().is(Items.COOKED_PORKCHOP)), "no pork drops: " + drops);
 				check(drops.stream().anyMatch(d -> d.getItem().is(MistinnItems.FOODS.get(StationFood.PIG_FAT))), "a pig gives pig fat");
 				check(drops.stream().anyMatch(d -> d.getItem().is(MistinnItems.FOODS.get(StationFood.PORK_CRACKLINGS))), "a burning pig gives cracklings");
@@ -278,8 +279,9 @@ public class MistinnHardshipTest implements FabricClientGameTest {
 				// a cake is ordinary food: it cannot be eaten from the block
 				BlockPos cake = field.offset(0, 0, 3);
 				server.overworld().setBlockAndUpdate(cake, net.minecraft.world.level.block.Blocks.CAKE.defaultBlockState());
-				var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cake), net.minecraft.core.Direction.UP, cake, false);
-				var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(player, server.overworld(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+				net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(cake), net.minecraft.core.Direction.UP, cake, false);
+				InteractionResult result =
+					net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(player, server.overworld(), net.minecraft.world.InteractionHand.MAIN_HAND, hit);
 				check(result == net.minecraft.world.InteractionResult.FAIL, "a cake cannot be eaten: " + result);
 				server.overworld().setBlockAndUpdate(cake, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 			});

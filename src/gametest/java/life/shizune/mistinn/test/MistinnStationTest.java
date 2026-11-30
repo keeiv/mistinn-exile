@@ -207,8 +207,9 @@ public final class MistinnStationTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> mc.level.getEntity(id) instanceof StationHand hand && hand.role() == StaffRole.QUARTERMASTER),
 			"the client knows whose skin to draw");
 		check(context.computeOnClient(mc -> {
-			var renderer = (life.shizune.mistinn.client.station.StationHandRenderer) (Object) mc.getEntityRenderDispatcher().getRenderer(mc.level.getEntity(id));
-			var state = renderer.createRenderState();
+			life.shizune.mistinn.client.station.StationHandRenderer renderer =
+				(life.shizune.mistinn.client.station.StationHandRenderer) (Object) mc.getEntityRenderDispatcher().getRenderer(mc.level.getEntity(id));
+			net.minecraft.client.renderer.entity.state.AvatarRenderState state = renderer.createRenderState();
 			renderer.extractRenderState((StationHand) mc.level.getEntity(id), state, 0.0F);
 			return state.skin.body().texturePath().equals(StaffRole.QUARTERMASTER.texture());
 		}), "the player model is handed the quartermaster's own skin, not the default one");

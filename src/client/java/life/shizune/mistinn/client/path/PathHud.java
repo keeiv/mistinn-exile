@@ -38,7 +38,7 @@ public class PathHud implements HudElement {
 		Component hint = Component.translatable(step.key() + ".hint");
 		Component fallen = Component.translatable("path.mistinn.hud.walker", view.fallen(), PathService.PEOPLE, PathService.name(view.walker()));
 		Component traits = traits(view);
-		var hintRows = font.split(hint, WIDTH);
+		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, WIDTH);
 		int width = Math.max(Math.max(Math.max(font.width(chapter), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(fallen))),
 			font.width(traits)) + 14;
 		int height = 52 + hintRows.size() * 10;
@@ -51,7 +51,7 @@ public class PathHud implements HudElement {
 		ty += 12;
 		g.text(font, objective, x + 7, ty, OBJECTIVE, true);
 		ty += 12;
-		for (var row : hintRows) {
+		for (net.minecraft.util.FormattedCharSequence row : hintRows) {
 			g.text(font, row, x + 7, ty, HINT, false);
 			ty += 10;
 		}

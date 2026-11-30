@@ -69,7 +69,7 @@ public final class EpicMusic {
 		if (!player.isAlive() || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 			return null;
 		}
-		var near = player.getBoundingBox().inflate(HUNT_RANGE);
+		net.minecraft.world.phys.AABB near = player.getBoundingBox().inflate(HUNT_RANGE);
 		for (RustApostle apostle : mc.level.getEntitiesOfClass(RustApostle.class, near)) {
 			if (apostle.isAlive() && apostle.helm()) {
 				return HELM;

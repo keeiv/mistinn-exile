@@ -52,7 +52,7 @@ public final class ClientSettings {
 	private static void save() {
 		try {
 			Files.createDirectories(CONFIG.getParent());
-			try (var out = Files.newBufferedWriter(CONFIG)) {
+			try (java.io.BufferedWriter out = Files.newBufferedWriter(CONFIG)) {
 				properties.store(out, "Mistinn: Exile client settings");
 			}
 		} catch (IOException ignored) {
@@ -64,7 +64,7 @@ public final class ClientSettings {
 		if (properties == null) {
 			properties = new Properties();
 			if (Files.isRegularFile(CONFIG)) {
-				try (var in = Files.newBufferedReader(CONFIG)) {
+				try (java.io.BufferedReader in = Files.newBufferedReader(CONFIG)) {
 					properties.load(in);
 				} catch (IOException ignored) {
 					// as if never set

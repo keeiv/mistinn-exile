@@ -180,7 +180,7 @@ public class MistinnStoryTest implements FabricClientGameTest {
 			context.takeScreenshot("story-journal");
 			context.runOnClient(mc -> mc.gui.setScreen(null));
 
-			// A hunter who catches up after the rest of the party needs no second boss or salt block.
+			// a hunter who catches up after the rest of the party needs no second boss or salt block
 			world.getServer().runOnServer(server -> StoryService.advance(player(server), StoryStep.SNUFFER));
 			context.waitFor(mc -> mc.player != null && mc.player.getAttached(StoryService.PROGRESS) != null
 				&& mc.player.getAttached(StoryService.PROGRESS).step() == StoryStep.LISTEN, 80);
@@ -251,8 +251,8 @@ public class MistinnStoryTest implements FabricClientGameTest {
 					tags.add(player(server).getInventory().getItem(slot));
 				}
 			}
-			var grid = life.shizune.mistinn.grid.GridService.get(player(server));
-			for (var area : life.shizune.mistinn.grid.Area.values()) {
+			life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player(server));
+			for (life.shizune.mistinn.grid.Area area : life.shizune.mistinn.grid.Area.values()) {
 				grid.items(area).stream().filter(placed -> placed.stack().is(MistinnItems.HUNTER_TAG)).forEach(placed -> tags.add(placed.stack()));
 			}
 			check(tags.size() == 3, "the hunter carries three tags: " + tags.size());
@@ -575,7 +575,7 @@ public class MistinnStoryTest implements FabricClientGameTest {
 
 	/** Puts the hunter on the ground at (x, z) of {@code at}, under the open sky. */
 	private static void stand(final MinecraftServer server, final BlockPos at) {
-		var level = server.overworld();
+		net.minecraft.server.level.ServerLevel level = server.overworld();
 		level.getChunk(at.getX() >> 4, at.getZ() >> 4);
 		int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
 		player(server).teleportTo(level, at.getX() + 0.5, y, at.getZ() + 0.5, Set.of(), 0.0F, 10.0F, true);

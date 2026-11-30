@@ -150,7 +150,7 @@ public final class CommissionScreen extends Screen {
 	/** The centre of a widget's button, for tests: the take button of offer {@code index}, or by its words. */
 	public double[] buttonCentre(final String key, final int index) {
 		int seen = 0;
-		for (var child : this.children()) {
+		for (net.minecraft.client.gui.components.events.GuiEventListener child : this.children()) {
 			if (child instanceof Button button && button.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents words
 				&& words.getKey().equals(key)) {
 				if (seen++ == index) {

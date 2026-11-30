@@ -167,7 +167,7 @@ public class PathEndScreen extends Screen {
 		if (closing > 0) {
 			Component line = this.sea ? Component.translatable(this.fallen.isEmpty() ? "path.mistinn.end.sea.whole" : "path.mistinn.end.sea",
 				PathService.name(this.walker)) : Component.translatable("path.mistinn.end.cut");
-			for (var part : font.split(line, Math.min(320, this.width - 40))) {
+			for (net.minecraft.util.FormattedCharSequence part : font.split(line, Math.min(320, this.width - 40))) {
 				g.text(font, part, (this.width - font.width(part)) / 2, y, closing << 24 | (TEXT & 0xFFFFFF), true);
 				y += 11;
 			}
@@ -176,7 +176,7 @@ public class PathEndScreen extends Screen {
 			if (wanted > 0) {
 				y += 8;
 				Component want = Component.translatable(this.fallen.isEmpty() ? "path.mistinn.end.wanted.whole" : "path.mistinn.end.wanted");
-				for (var part : font.split(want, Math.min(320, this.width - 40))) {
+				for (net.minecraft.util.FormattedCharSequence part : font.split(want, Math.min(320, this.width - 40))) {
 					g.text(font, part, (this.width - font.width(part)) / 2, y, wanted << 24 | (HINT & 0xFFFFFF), true);
 					y += 11;
 				}
@@ -202,7 +202,7 @@ public class PathEndScreen extends Screen {
 			return y;
 		}
 		int line = y;
-		for (var part : font.split(words.copy().withStyle(net.minecraft.ChatFormatting.ITALIC), Math.min(320, this.width - 40))) {
+		for (net.minecraft.util.FormattedCharSequence part : font.split(words.copy().withStyle(net.minecraft.ChatFormatting.ITALIC), Math.min(320, this.width - 40))) {
 			g.text(font, part, (this.width - font.width(part)) / 2, line, alpha << 24 | (colour & 0xFFFFFF), true);
 			line += 11;
 		}

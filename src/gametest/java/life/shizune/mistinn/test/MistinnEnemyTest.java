@@ -126,8 +126,8 @@ public final class MistinnEnemyTest implements FabricClientGameTest {
 		context.waitTicks(ExecutionService.REPEAT_DELAY);
 		movesRunTheirCourse(context, world, stage);
 		headshots(context, world, stage);
-		// A husk walks in and attacks on its own. The seizing blow keeps none of vanilla's knockback or flinch,
-		// which used to push the hunter out of reach and cancel the finisher a few ticks in.
+		// a husk walks in and attacks on its own; the seizing blow keeps none of vanilla's knockback or flinch,
+		// which used to push the hunter out of reach and cancel the finisher a few ticks in
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			player.teleportTo(stage.getX() + 0.5, stage.getY(), stage.getZ() + 0.5);
@@ -544,7 +544,7 @@ public final class MistinnEnemyTest implements FabricClientGameTest {
 		expected.put("wither_skeleton", ExecutionMove.SLASH);
 		expected.put("enderman", ExecutionMove.NECK_TWIST);
 		expected.put("creeper", null);
-		for (var entry : expected.entrySet()) {
+		for (java.util.Map.Entry<String, ExecutionMove> entry : expected.entrySet()) {
 			Mob mob = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(entry.getKey()))
 				.create(level, EntitySpawnReason.COMMAND);
 			check(ExecutionMove.of(mob) == entry.getValue(), entry.getKey() + " finishes with " + entry.getValue() + ", got " + ExecutionMove.of(mob));

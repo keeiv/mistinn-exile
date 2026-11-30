@@ -169,7 +169,7 @@ public final class RustAnchorFood {
 		LootTableEvents.MODIFY_DROPS.register(RustAnchorFood::swapDrops);
 		// a cake is ordinary food too: eaten from the block, it is not eaten at all
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			var state = level.getBlockState(hit.getBlockPos());
+			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(hit.getBlockPos());
 			if ((state.getBlock() instanceof CakeBlock || state.getBlock() instanceof CandleCakeBlock) && applies(player)) {
 				if (!level.isClientSide()) {
 					player.sendSystemMessage(Component.translatable("message.mistinn.food.cake"));

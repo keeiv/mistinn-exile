@@ -352,8 +352,9 @@ public final class MistinnBlocks {
 
 	/** The mist pine's signs keep their words as any sign does. */
 	public static void signs() {
-		var sign = (net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType) net.minecraft.world.level.block.entity.BlockEntityTypes.SIGN;
-		var hanging = (net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType)
+		net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType sign =
+			(net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType) net.minecraft.world.level.block.entity.BlockEntityTypes.SIGN;
+		net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType hanging = (net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType)
 			net.minecraft.world.level.block.entity.BlockEntityTypes.HANGING_SIGN;
 		sign.addValidBlock(MIST_PINE_SIGN);
 		sign.addValidBlock(MIST_PINE_WALL_SIGN);
@@ -362,6 +363,6 @@ public final class MistinnBlocks {
 	}
 
 	public static void init() {
-		// Loading the class registers the fields above.
+		// loading the class registers the fields above
 	}
 }

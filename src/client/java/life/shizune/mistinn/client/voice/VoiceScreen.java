@@ -82,12 +82,12 @@ public final class VoiceScreen extends Screen {
 		g.fill(this.left, this.top, this.left + this.panelWidth, this.top + 1, 0xBBA97647);
 		g.text(this.font, this.title, x, this.top + 12, GOLD, true);
 		int y = this.top + 30;
-		for (var row : this.font.split(Component.translatable("voice.mistinn.question"), this.panelWidth - 24)) {
+		for (net.minecraft.util.FormattedCharSequence row : this.font.split(Component.translatable("voice.mistinn.question"), this.panelWidth - 24)) {
 			g.text(this.font, row, x, y, PAPER, false);
 			y += 10;
 		}
 		y = this.top + 126;
-		for (var row : this.font.split(Component.translatable(this.first ? "voice.mistinn.note" : "voice.mistinn.note.change"), this.panelWidth - 24)) {
+		for (net.minecraft.util.FormattedCharSequence row : this.font.split(Component.translatable(this.first ? "voice.mistinn.note" : "voice.mistinn.note.change"), this.panelWidth - 24)) {
 			g.text(this.font, row, x, y, ASH, false);
 			y += 10;
 		}

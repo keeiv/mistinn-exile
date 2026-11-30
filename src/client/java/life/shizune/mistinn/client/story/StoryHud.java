@@ -56,7 +56,7 @@ public class StoryHud implements HudElement {
 		int flash = StoryClient.flash();
 		boolean fresh = flash > 0;
 		int width = Math.max(Math.max(font.width(chapter), font.width(objective)), Math.min(font.width(hint), 220)) + 14;
-		var hintRows = font.split(hint, 220);
+		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, 220);
 		int height = 30 + hintRows.size() * 10 + (fresh ? 11 : 0);
 		// a new objective slides in from the edge and settles; the panel otherwise stays put
 		float arrive = fresh ? life.shizune.mistinn.client.anim.Motion.outBack(Mth.clamp((StoryClient.FLASH_TICKS - flash + deltaTracker.getGameTimeDeltaPartialTick(false)) / 10.0F, 0.0F,
@@ -79,7 +79,7 @@ public class StoryHud implements HudElement {
 		ty += 12;
 		g.text(font, objective, x + 7, ty, OBJECTIVE, true);
 		ty += 12;
-		for (var row : hintRows) {
+		for (net.minecraft.util.FormattedCharSequence row : hintRows) {
 			g.text(font, row, x + 7, ty, HINT, false);
 			ty += 10;
 		}

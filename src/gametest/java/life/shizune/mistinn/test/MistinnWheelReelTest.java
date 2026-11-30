@@ -227,7 +227,7 @@ public class MistinnWheelReelTest implements FabricClientGameTest {
 	private static void clearFrames() {
 		try {
 			Files.createDirectories(OUT);
-			try (var old = Files.list(OUT)) {
+			try (java.util.stream.Stream<Path> old = Files.list(OUT)) {
 				for (Path file : old.toList()) {
 					Files.delete(file);
 				}
@@ -301,7 +301,7 @@ public class MistinnWheelReelTest implements FabricClientGameTest {
 	}
 
 	private RustWheel wheel(final MinecraftServer server) {
-		var found = server.overworld().getEntitiesOfClass(RustWheel.class, new AABB(this.middle).inflate(40.0));
+		List<RustWheel> found = server.overworld().getEntitiesOfClass(RustWheel.class, new AABB(this.middle).inflate(40.0));
 		return found.isEmpty() ? null : found.getFirst();
 	}
 

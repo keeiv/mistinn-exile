@@ -281,6 +281,6 @@ public final class MistinnSounds {
 	}
 
 	public static void init() {
-		// Loading the class registers the fields above.
+		// loading the class registers the fields above
 	}
 }

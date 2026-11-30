@@ -305,7 +305,7 @@ public final class TrainingService {
 		}
 		TrainingLesson lesson = player.getAttached(LESSON);
 		if (player.gameMode() != GameType.SURVIVAL) {
-			// Training saves made before the interaction change still have Adventure on the player.
+			// training saves made before the interaction change still have Adventure on the hunter
 			player.setGameMode(GameType.SURVIVAL);
 		}
 		if (player.level() != range || player.getY() < 61.0) {
@@ -319,7 +319,7 @@ public final class TrainingService {
 			move(player, range, TrainingGround.landing(player.position()));
 		}
 		if (lesson == null) {
-			// Send the first objective after the client enters the range, where its new player receives it.
+			// the first objective is sent once the client has entered the range, where its new player receives it
 			lesson = TrainingLesson.ARRIVAL;
 			announce(player, lesson);
 		}
@@ -430,7 +430,7 @@ public final class TrainingService {
 				}
 			}
 			case RADIO -> {
-				var radio = level.getBlockState(lesson.target);
+				net.minecraft.world.level.block.state.BlockState radio = level.getBlockState(lesson.target);
 				if (radio.is(MistinnBlocks.RADIO) && radio.getValue(RadioBlock.LIT)) {
 					announce(player, TrainingLesson.LAMPS);
 				} else {
@@ -497,7 +497,7 @@ public final class TrainingService {
 			return true;
 		}
 		for (Area area : Area.values()) {
-			for (var placed : grid.items(area)) {
+			for (life.shizune.mistinn.grid.Placed placed : grid.items(area)) {
 				if (placed.stack().is(item)) {
 					found += placed.stack().getCount();
 				}
@@ -523,8 +523,8 @@ public final class TrainingService {
 
 	private static void infirmary(final ServerPlayer player, final TrainingLesson lesson) {
 		Wounds wounds = WoundService.get(player);
-		var arm = wounds.get(BodyPart.LEFT_ARM);
-		var leg = wounds.get(BodyPart.LEFT_LEG);
+		Wounds.Wound arm = wounds.get(BodyPart.LEFT_ARM);
+		Wounds.Wound leg = wounds.get(BodyPart.LEFT_LEG);
 		switch (lesson) {
 			case TOURNIQUET -> {
 				if (!arm.bleeding() && !arm.tied()) {
@@ -580,7 +580,7 @@ public final class TrainingService {
 
 	private static boolean allLampsLit(final ServerLevel level) {
 		for (BlockPos pos : TrainingLesson.LAMP_POSITIONS) {
-			var lamp = level.getBlockState(pos);
+			net.minecraft.world.level.block.state.BlockState lamp = level.getBlockState(pos);
 			if (!lamp.is(MistinnBlocks.LAMP_STAND) || !lamp.getValue(LampStandBlock.LIT)) {
 				return false;
 			}

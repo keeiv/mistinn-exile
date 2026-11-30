@@ -54,7 +54,7 @@ public final class HostRoomScreen extends Screen {
 	public static void register() {
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
 			if (screen instanceof PauseScreen && minecraft.getSingleplayerServer() != null) {
-				for (var widget : Screens.getWidgets(screen)) {
+				for (net.minecraft.client.gui.components.AbstractWidget widget : Screens.getWidgets(screen)) {
 					if (widget.getMessage().getContents() instanceof TranslatableContents text
 						&& text.getKey().equals("options.worldOptions.button")) {
 						widget.setMessage(Component.translatable("room.mistinn.menu"));
@@ -153,7 +153,7 @@ public final class HostRoomScreen extends Screen {
 			}
 			RoomHosting room = (RoomHosting) this.server;
 			boolean opened = room.mistinn$publishRoom(wanted);
-			// Through the relay the port is never seen, so any free one will do.
+			// through the relay the port is never seen, so any free one will do
 			for (int tries = 0; !opened && !direct() && tries < 6; tries++) {
 				opened = room.mistinn$publishRoom(ThreadLocalRandom.current().nextInt(49152, 65536));
 			}
@@ -261,7 +261,7 @@ public final class HostRoomScreen extends Screen {
 		Component code = invite != null ? Component.literal(invite.code())
 			: Component.translatable(this.server.isPublished() ? waiting : "room.mistinn.invite_closed");
 		int y = this.top + 58;
-		for (var row : this.font.split(code, inner)) {
+		for (net.minecraft.util.FormattedCharSequence row : this.font.split(code, inner)) {
 			g.text(this.font, row, x, y, invite != null ? GOLD : ASH, invite != null);
 			y += 10;
 		}
@@ -270,7 +270,7 @@ public final class HostRoomScreen extends Screen {
 			g.text(this.font, Component.translatable("room.mistinn.address"), x + 76, this.top + 81, ASH, false);
 		}
 		y = this.top + 148;
-		for (var row : this.font.split(line(), inner)) {
+		for (net.minecraft.util.FormattedCharSequence row : this.font.split(line(), inner)) {
 			g.text(this.font, row, x, y, ASH, false);
 			y += 10;
 		}

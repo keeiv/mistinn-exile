@@ -59,7 +59,7 @@ public final class Structures {
 	 *   camped beside it, waiting for a drop that never came.</li>
 	 * </ul>
 	 *
-	 * @return where a hunter can stand on the pad, relative to the origin (always clear)
+	 * <p>Returns where a hunter can stand on the pad, relative to the origin (always clear).
 	 */
 	public static BlockPos station(final Builder b, final Station kind) {
 		b.clear(-4, 1, -4, 4, 7, 4);

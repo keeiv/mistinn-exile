@@ -111,7 +111,7 @@ public final class MistinnThirteenTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.gui.setScreen(null));
 
 			check(context.computeOnClient(mc -> {
-				var skin = PathSkins.skin(mc.player.getUUID());
+				net.minecraft.world.entity.player.PlayerSkin skin = PathSkins.skin(mc.player.getUUID());
 				return skin != null && skin.body().texturePath().getPath().endsWith("stitched.png");
 			}), "they wear the twelve, stitched");
 			check(context.computeOnClient(mc -> !RustApostleRenderer.own().body().texturePath().getPath().endsWith("stitched.png")),

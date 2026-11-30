@@ -117,7 +117,8 @@ public final class MistinnPackTest implements FabricClientGameTest {
 	private static List<Integer> hunted(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena, final int count) {
 		List<Integer> ids = world.getServer().computeOnServer(server -> {
 			ServerPlayer player = player(server);
-			for (var entity : server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(30.0), e -> !(e instanceof ServerPlayer))) {
+			for (net.minecraft.world.entity.Entity entity
+					: server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(30.0), e -> !(e instanceof ServerPlayer))) {
 				entity.discard();
 			}
 			PackService.forgetAll();

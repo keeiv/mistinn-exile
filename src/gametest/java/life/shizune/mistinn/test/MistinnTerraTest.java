@@ -120,8 +120,10 @@ public final class MistinnTerraTest implements FabricClientGameTest {
 			for (BlockPos at : new BlockPos[] {centre[0], centre[0].offset(0, 0, 30), centre[0].offset(0, 0, 47)}) {
 				check(context.computeOnClient(mc -> {
 					net.minecraft.world.phys.Vec3 here = net.minecraft.world.phys.Vec3.atCenterOf(at.above(2));
-					var music = mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.BACKGROUND_MUSIC, here).defaultMusic();
-					var air = mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.AMBIENT_SOUNDS, here).loop();
+					java.util.Optional<net.minecraft.sounds.Music> music =
+						mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.BACKGROUND_MUSIC, here).defaultMusic();
+					java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> air =
+						mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.AMBIENT_SOUNDS, here).loop();
 					return music.isPresent() && music.get().sound().value() == life.shizune.mistinn.registry.MistinnSounds.MUSIC_TERRA
 						&& air.isPresent() && air.get().value() == life.shizune.mistinn.registry.MistinnSounds.AMBIENT_TERRA_LOOP;
 				}), "the highlands' music and air play at " + at);

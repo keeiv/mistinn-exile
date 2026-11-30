@@ -120,7 +120,7 @@ public final class MistinnFlashBlindTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			check(context.computeOnClient(mc -> !FlashBlindClient.told(new ItemStack(told))), "nothing in the pack is told at first");
 			int at = context.computeOnClient(mc -> {
-				var items = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).items(Area.BACKPACK);
+				List<life.shizune.mistinn.grid.Placed> items = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).items(Area.BACKPACK);
 				for (int i = 0; i < items.size(); i++) {
 					if (items.get(i).stack().is(untold)) {
 						return i;

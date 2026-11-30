@@ -121,7 +121,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.terra.Commissions.register();
 		life.shizune.mistinn.expedition.Expedition.register();
 
-		// A fallen hunter leaves their salt as residue; a defeated creature gives salt.
+		// a fallen hunter leaves their salt as residue; a defeated creature gives salt
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
 				GridService.onDeath(player);
@@ -202,7 +202,7 @@ public class Mistinn implements ModInitializer {
 			}
 		});
 
-		// Each weapon branch has its own impact sound.
+		// each weapon branch has its own impact sound
 		AttackEntityCallback.EVENT.register((player, level, hand, target, hitResult) -> {
 			// striking breaks off a treatment in progress
 			if (player instanceof ServerPlayer striker) {

@@ -149,7 +149,7 @@ public final class WindupService {
 	 * the melee goal: it is cut here, as the blow they began is taken over.
 	 */
 	private static void shortenBrainCooldown(final Mob mob, final Ferocity ferocity) {
-		var brain = mob.getBrain();
+		net.minecraft.world.entity.ai.Brain<?> brain = mob.getBrain();
 		if (ferocity.attackGap() < 1.0F && brain.hasMemoryValue(MemoryModuleType.ATTACK_COOLING_DOWN)) {
 			long left = brain.getTimeUntilExpiry(MemoryModuleType.ATTACK_COOLING_DOWN);
 			if (left > 0) {

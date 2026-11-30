@@ -245,7 +245,7 @@ public final class MistinnSunkenBellTest implements FabricClientGameTest {
 		});
 		context.waitTicks(40);
 		world.getServer().runOnServer(server -> {
-			var body = BodyService.get(player(server));
+			life.shizune.mistinn.body.Body body = BodyService.get(player(server));
 			check(body.get(BodyPart.HEAD) < BodyPart.MAX, "the ring takes the head of a hunter standing six blocks out: " + body);
 			check(body.get(BodyPart.LEFT_LEG) == BodyPart.MAX && body.get(BodyPart.TORSO) == BodyPart.MAX, "and nothing else: " + body);
 			clear(server, stage);
@@ -386,7 +386,7 @@ public final class MistinnSunkenBellTest implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		world.getServer().runOnServer(server -> {
-			var items = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(stage).inflate(8.0));
+			List<net.minecraft.world.entity.item.ItemEntity> items = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(stage).inflate(8.0));
 			check(items.stream().anyMatch(item -> item.getItem().is(life.shizune.mistinn.registry.MistinnItems.BELL_CLAPPER)), "it leaves its clapper");
 			check(items.stream().anyMatch(item -> item.getItem().is(life.shizune.mistinn.registry.MistinnItems.RUST_GOD_SALT)), "and the Rust God's salt");
 			items.forEach(net.minecraft.world.entity.Entity::discard);
@@ -473,7 +473,7 @@ public final class MistinnSunkenBellTest implements FabricClientGameTest {
 	/** The stage's bell keeper, made if there is none: it faces south (+z) and picks no fights of its own. */
 	private static SunkenBell bell(final MinecraftServer server, final BlockPos stage) {
 		ServerLevel level = server.overworld();
-		var found = level.getEntitiesOfClass(SunkenBell.class, new AABB(stage).inflate(16), keeper -> keeper.entityTags().contains(TAG) && keeper.isAlive());
+		List<SunkenBell> found = level.getEntitiesOfClass(SunkenBell.class, new AABB(stage).inflate(16), keeper -> keeper.entityTags().contains(TAG) && keeper.isAlive());
 		if (!found.isEmpty()) {
 			return found.getFirst();
 		}

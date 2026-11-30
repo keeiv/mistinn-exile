@@ -19,7 +19,7 @@ public abstract class ItemCodecMixin {
 	private static Codec<Holder<Item>> mistinn$readRetiredItem(final Codec<Holder<Item>> original) {
 		Codec<Identifier> salve = Identifier.CODEC.validate(id -> id.equals(Mistinn.id("bell_salve"))
 			? DataResult.success(id) : DataResult.error(() -> "Unknown item " + id));
-		// Raw gold was an ingredient and fits the same cells and stack counts as the old item.
+		// raw gold was an ingredient and fits the same cells and stack counts as the old item
 		return original.withAlternative(salve, id -> BuiltInRegistries.ITEM.wrapAsHolder(Items.RAW_GOLD));
 	}
 }

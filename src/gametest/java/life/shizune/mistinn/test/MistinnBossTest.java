@@ -1077,7 +1077,7 @@ public final class MistinnBossTest implements FabricClientGameTest {
 	/** The stage's keeper, made if there is none: it faces south (+z) and picks no fights of its own. */
 	static Snuffer keeper(final MinecraftServer server, final BlockPos stage) {
 		ServerLevel level = server.overworld();
-		var found = level.getEntitiesOfClass(Snuffer.class, new AABB(stage).inflate(12), keeper -> keeper.entityTags().contains(TAG) && keeper.isAlive());
+		List<Snuffer> found = level.getEntitiesOfClass(Snuffer.class, new AABB(stage).inflate(12), keeper -> keeper.entityTags().contains(TAG) && keeper.isAlive());
 		if (!found.isEmpty()) {
 			return found.getFirst();
 		}

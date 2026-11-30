@@ -55,7 +55,7 @@ public final class MistinnCrystalDrakeTest implements FabricClientGameTest {
 				start[0] = drake[0].getY();
 			});
 
-			// it takes the air (watched a while: it may already be stooping by the time we look)
+			// it takes the air (watched a while: it may already be stooping by the time it is looked at)
 			double highest = start[0];
 			for (int i = 0; i < 24; i++) {
 				context.waitTicks(5);

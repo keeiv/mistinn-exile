@@ -267,7 +267,8 @@ public final class MistinnParryTest implements FabricClientGameTest {
 	private static void stand(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
-			for (var entity : server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(20.0), e -> !(e instanceof ServerPlayer))) {
+			for (net.minecraft.world.entity.Entity entity
+					: server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(20.0), e -> !(e instanceof ServerPlayer))) {
 				entity.discard();
 			}
 			HeavyService.forgetAll();

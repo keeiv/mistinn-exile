@@ -47,7 +47,8 @@ public final class MistinnVoiceTest implements FabricClientGameTest {
 					check(!(mc.gui.screen() instanceof VoiceScreen), "under the harness nobody is asked unless a test calls for it");
 					check(Voice.of(mc.player) == null && Voice.hurt(mc.player) == null, "a hunter who has not chosen keeps the plain sounds");
 					for (Voice voice : Voice.values()) {
-						for (var sound : new net.minecraft.sounds.SoundEvent[] {voice.hurt, voice.hurtBad, voice.effort, voice.land, voice.death, voice.breath, voice.pant}) {
+						for (net.minecraft.sounds.SoundEvent sound
+								: new net.minecraft.sounds.SoundEvent[] {voice.hurt, voice.hurtBad, voice.effort, voice.land, voice.death, voice.breath, voice.pant}) {
 							check(mc.getSoundManager().getSoundEvent(sound.location()) != null, "there is a sound for " + sound.location());
 						}
 					}

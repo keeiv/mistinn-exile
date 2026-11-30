@@ -298,12 +298,12 @@ public final class MistinnNavalTest implements FabricClientGameTest {
 		shooter.snapTo(high.x, high.y, high.z, -90.0F, 0.0F);
 		between.snapTo(high.x + 3.0, high.y, high.z, 0.0F, 0.0F);
 		target.snapTo(high.x + 6.0, high.y, high.z, 0.0F, 0.0F);
-		for (var mob : List.of(shooter, between, target)) {
+		for (net.minecraft.world.entity.monster.Monster mob : List.of(shooter, between, target)) {
 			mob.setNoAi(true);
 			level.addFreshEntity(mob);
 		}
 		float before = target.getHealth();
-		var hit = GunShot.fire(level, shooter, shooter.getEyePosition(), target.getBoundingBox().getCenter(), 7.0F, 0.0, 40.0);
+		net.minecraft.world.entity.LivingEntity hit = GunShot.fire(level, shooter, shooter.getEyePosition(), target.getBoundingBox().getCenter(), 7.0F, 0.0, 40.0);
 		check(hit == target && target.getHealth() <= before - 6.0F, "the shot passes the pirate in the way and strikes the body on its line: " + hit
 			+ ", " + target.getHealth());
 		check(between.getHealth() == between.getMaxHealth(), "the pirate in the way is not hit");
@@ -335,7 +335,7 @@ public final class MistinnNavalTest implements FabricClientGameTest {
 			check(crew(level, ship.frame()).isEmpty(), "the crew have gone over the side");
 			check(level.getBlockState(ship.frame().world(ShipPlan.CHEST)).is(Blocks.CHEST), "the ship stays, its chest with it");
 			// the sea's record survives a save
-			var saved = NavalService.Sea.CODEC.encodeStart(JsonOps.INSTANCE, NavalService.sea(server)).getOrThrow();
+			com.google.gson.JsonElement saved = NavalService.Sea.CODEC.encodeStart(JsonOps.INSTANCE, NavalService.sea(server)).getOrThrow();
 			NavalService.Sea back = NavalService.Sea.CODEC.parse(JsonOps.INSTANCE, saved).getOrThrow();
 			check(back.equals(NavalService.sea(server)), "the fog sea's ships are saved as they are");
 		});
