@@ -170,6 +170,36 @@ public final class MistinnDamTest implements FabricClientGameTest {
 			});
 
 			// pictures along the way, with nothing in the way of them
+			// a vent: it hisses first (harmless), then blasts steam across the corridor, scalding and throwing whoever is in it
+			double[] stood = new double[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel dam = server.getLevel(Grounds.DAM);
+				for (BlockPos vent : DamGround.VENTS) {
+					check(dam.getBlockState(vent).is(net.minecraft.world.level.block.Blocks.COPPER_GRATE.waxed().oxidized()), "a vent in the wall at " + vent);
+				}
+				BlockPos vent = DamGround.VENTS.getFirst();
+				ServerPlayer player = player(server);
+				player.setGameMode(GameType.SURVIVAL);
+				player.teleportTo(dam, vent.getX() + 0.7, vent.getY() - 1.0, vent.getZ() + 2.5, Set.of(), 0.0F, 0.0F, true);
+				player.setHealth(player.getMaxHealth());
+			});
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> {
+				ServerLevel dam = server.getLevel(Grounds.DAM);
+				stood[0] = player(server).getX();
+				((DamGround) Expedition.layout(Grounds.DAM)).ventNow(0, dam.getGameTime());
+			});
+			context.waitTicks(DamGround.VENT_WARN - 10);
+			world.getServer().runOnServer(server -> check(player(server).getHealth() == player(server).getMaxHealth(), "a vent's hiss does nothing yet"));
+			context.waitTicks(25);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(player.getHealth() < player.getMaxHealth(), "then its steam scalds whoever stands in it: " + player.getHealth());
+				check(Math.abs(player.getX() - stood[0]) > 0.5, "and throws them along the corridor: " + stood[0] + " to " + player.getX());
+				player.setHealth(player.getMaxHealth());
+				player.setGameMode(GameType.CREATIVE);
+			});
+
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {
 					mc.gui.hud.toggle();
