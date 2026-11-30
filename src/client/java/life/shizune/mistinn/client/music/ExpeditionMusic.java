@@ -19,6 +19,8 @@ import org.jspecify.annotations.Nullable;
 public final class ExpeditionMusic {
 	public static final Music MUSTER = new Music(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(MistinnSounds.MUSIC_MUSTER), 0, 0, true);
 	public static final Music OUT = new Music(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(MistinnSounds.MUSIC_EXPEDITION), 0, 0, true);
+	/** Out on the transit station, which has its own. */
+	public static final Music OUT_STATION = new Music(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(MistinnSounds.MUSIC_EXPEDITION_STATION), 0, 0, true);
 	public static final Music EXTRACT = new Music(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(MistinnSounds.MUSIC_EXTRACT), 0, 0, true);
 	/** How near a homestead's hub the setting out is heard. */
 	private static final double HOME = 32.0;
@@ -35,7 +37,7 @@ public final class ExpeditionMusic {
 		}
 		Expedition.Away away = player.getAttached(Expedition.AWAY);
 		if (away != null) {
-			return away.leaving() != 0L ? EXTRACT : OUT;
+			return away.leaving() != 0L ? EXTRACT : away.ground() == life.shizune.mistinn.expedition.Grounds.STATION ? OUT_STATION : OUT;
 		}
 		Commissions.Taken taken = player.getAttached(Commissions.TAKEN);
 		if (taken == null || taken.commission().kind() != Commissions.Kind.EXPEDITION || mc.level.dimension() != Level.OVERWORLD) {
