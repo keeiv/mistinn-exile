@@ -5,16 +5,17 @@ Two kinds of check, run by CI on every pull request:
 1. Consistency (always true of the repository as it is):
    - text files keep .editorconfig: a newline at the end, no trailing spaces, JSON indented with spaces;
    - resource paths are lower case: letters, digits, '_', '-', '.', '/' only;
-   - zh_tw and en_us hold the same keys;
+   - every language holds the same keys (en_gb, en_us and zh_tw always; any other there is held to them too), and
+     en_us is en_gb in American spelling (config/lang/derive_en_us.py writes it);
    - every item has its item model, and every texture a model names exists;
-   - every item and block has a name in both languages;
+   - every item and block has a name in every language;
    - every sound file sounds.json names exists, every sound file is named in a sounds.json and credited in CREDITS.md;
    - every sound event registered in MistinnSounds is in sounds.json;
-   - every entity registered in code has a name in both languages.
+   - every entity registered in code has a name in every language.
 
 2. The lock (config/names/locked.json): the ids a world or a player depends on and the names a player knows. Item,
    block, entity, sound event, attachment and data ids, the mod's class names, and the display names of items,
-   blocks, creatures, places, chapters, modes, skills and achievements in both languages. A locked id may not
+   blocks, creatures, places, chapters, modes, skills and achievements in every language. A locked id may not
    disappear and a locked name may not change; anything new must be added to the lock.
 
    To add something new, or when a change to a locked name is truly meant, run
@@ -35,7 +36,11 @@ ASSETS = RES / "assets"
 MOD = ASSETS / "mistinn"
 JAVA = [ROOT / "src/main/java", ROOT / "src/client/java"]
 LOCK = Path(__file__).with_name("locked.json")
-LANGS = ("zh_tw", "en_us")
+# the languages that must be there; every other language file in the folder is held to the same keys
+REQUIRED = ("en_gb", "en_us", "zh_tw")
+LANGS = tuple(sorted({p.stem for p in (MOD / "lang").glob("*.json")} | set(REQUIRED)))
+sys.path.insert(0, str(ROOT / "config/lang"))
+import derive_en_us  # noqa: E402
 
 # display names a player knows: keys whose text is locked in both languages
 NAME_KEYS = [
@@ -57,7 +62,7 @@ def read_json(path):
 
 
 def langs():
-    return {lang: read_json(MOD / f"lang/{lang}.json") for lang in LANGS}
+    return {lang: read_json(MOD / f"lang/{lang}.json") for lang in LANGS if (MOD / f"lang/{lang}.json").exists()}
 
 
 def java_sources():
@@ -110,7 +115,7 @@ def current():
             if base in source.parents:
                 classes.add(str(source.relative_to(base).with_suffix("")).replace("\\", "/").replace("/", "."))
     names = {}
-    for code in LANGS:
+    for code in sorted(lang):
         names[code] = {k: v for k, v in sorted(lang[code].items()) if NAME_RE.fullmatch(k)}
     return {
         "items": sorted(p.stem for p in (MOD / "items").glob("*.json")),
@@ -180,16 +185,23 @@ def consistency():
         if path.is_file() and not re.fullmatch(r"[a-z0-9_./-]+", rel) and not rel.endswith("fabric.mod.json"):
             problems.append(f"{rel}: capital letters or spaces in a resource path. The game reads lower case only, and will not say so nicely.")
     lang = langs()
-    for a, b in ((LANGS[0], LANGS[1]), (LANGS[1], LANGS[0])):
-        for key in sorted(set(lang[a]) - set(lang[b])):
-            problems.append(f"{key}: in {a}.json, missing from {b}.json. Half the players would read the key instead of the text.")
+    for code in REQUIRED:
+        if code not in lang:
+            problems.append(f"lang/{code}.json: missing. It is one of the languages the mod is written in, not an optional extra.")
+    every = set().union(*(set(lines) for lines in lang.values()))
+    for code, lines in sorted(lang.items()):
+        for key in sorted(every - set(lines)):
+            holders = ", ".join(sorted(c for c, other in lang.items() if key in other))
+            problems.append(f"{key}: in {holders}, missing from {code}.json. Players in that language would read the key instead of the text.")
+    if "en_gb" in lang and "en_us" in lang:
+        problems.extend(derive_en_us.differences())
     items = sorted(p.stem for p in (MOD / "items").glob("*.json"))
     for item in items:
         definition = read_json(MOD / f"items/{item}.json")
         for model in re.findall(r"\"model\":\s*\"mistinn:([a-z0-9_/]+)\"", json.dumps(definition)):
             if not (MOD / f"models/{model}.json").exists():
                 problems.append(f"item {item}: its definition names the model {model}, which does not exist. It would show as the purple-and-black cube.")
-        for code in LANGS:
+        for code in lang:
             if f"item.mistinn.{item}" not in lang[code] and f"block.mistinn.{item}" not in lang[code]:
                 problems.append(f"item {item}: no name in {code}.json. Players would read item.mistinn.{item} instead.")
     for model in (MOD / "models").rglob("*.json"):
@@ -199,7 +211,7 @@ def consistency():
     for block in sorted(p.stem for p in (MOD / "blockstates").glob("*.json")):
         # a wall sign is named after its sign, as the game does
         shown = block.replace("_wall_", "_") if "_wall_" in block and block.endswith("sign") else block
-        for code in LANGS:
+        for code in lang:
             if f"block.mistinn.{shown}" not in lang[code]:
                 problems.append(f"block {block}: no name in {code}.json. Players would read block.mistinn.{shown} instead.")
     refs = sound_refs()
@@ -216,7 +228,7 @@ def consistency():
     for event in sorted(in_code - in_json):
         problems.append(f"sound event {event}: registered in MistinnSounds, missing from sounds.json. It would play nothing, very reliably.")
     for entity in registered("MistinnEntities.java", r"register\(\s*\"([a-z0-9_]+)\""):
-        for code in LANGS:
+        for code in lang:
             if f"entity.mistinn.{entity}" not in lang[code]:
                 problems.append(f"entity {entity}: no name in {code}.json. Death messages would say entity.mistinn.{entity}.")
     return problems
