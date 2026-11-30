@@ -153,6 +153,8 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 			look(context, world, new BlockPos(-30, 88, 60), new BlockPos(-30, 88, 0), "station-rail");
 			look(context, world, new BlockPos(20, 90, 60), new BlockPos(36, 82, 44), "station-pad");
 			look(context, world, new BlockPos(0, 84, 20), new BlockPos(0, 86, -20), "station-control-outside");
+			look(context, world, new BlockPos(24, 89, -32), new BlockPos(32, 83, -44), "station-wreck");
+			look(context, world, new BlockPos(22, 92, -8), new BlockPos(40, 81, 10), "station-cables");
 			look(context, world, new BlockPos(6, 88, -10), new BlockPos(0, 88, -30), "station-control-room");
 			look(context, world, new BlockPos(-20, 92, -40), new BlockPos(-41, 110, -71), "station-shaft");
 			look(context, world, new BlockPos(-41, 99, -71), new BlockPos(-41, 95, -74), "station-shaft-inside");
