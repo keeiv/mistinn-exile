@@ -1,16 +1,26 @@
 package life.shizune.mistinn.test;
 
+import java.util.Set;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.map.MinimapHud;
 import life.shizune.mistinn.client.map.MinimapTexture;
+import life.shizune.mistinn.client.worldmap.ExploredMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Blocks;
 
-/** The minimap stays up: a destroyed head and an open screen leave it be; only the debug screen covers it. */
+/**
+ * The minimap stays up: a destroyed head and an open screen leave it be; only the debug screen covers it. Under the
+ * open sky it shows the land, and the land in sight is remembered for when it is no longer loaded. Down a sealed
+ * tunnel, where the sky does not reach, it shows the floor the hunter walks on, the rock round it dark; back under the
+ * sky it shows the land again.
+ */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnMinimapTest implements FabricClientGameTest {
 	@Override
@@ -38,6 +48,39 @@ public final class MistinnMinimapTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> MinimapHud.reserved() == 0), "only the debug screen, which fills that corner, covers it");
 			context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_F3);
 			world.getServer().runOnServer(server -> BodyService.restoreAll(server.getPlayerList().getPlayers().getFirst()));
+
+			context.waitTicks(60);
+			check(context.computeOnClient(mc -> !MinimapTexture.cave()), "under the open sky the map shows the land");
+			check(context.computeOnClient(mc -> ExploredMap.colourAt(mc.player.getBlockX(), mc.player.getBlockZ()) != 0),
+				"and the land in sight is remembered, for when it is no longer loaded");
+
+			// down a sealed tunnel running east, in solid stone
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				ServerLevel level = server.overworld();
+				BlockPos at = player.blockPosition().offset(0, 40, 0);
+				for (BlockPos stone : BlockPos.betweenClosed(at.offset(-20, -3, -20), at.offset(20, 6, 20))) {
+					level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+				}
+				for (BlockPos air : BlockPos.betweenClosed(at.offset(-1, 0, -1), at.offset(16, 2, 1))) {
+					level.setBlockAndUpdate(air, Blocks.AIR.defaultBlockState());
+				}
+				player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(80);
+			check(context.computeOnClient(mc -> MinimapTexture.cave()), "where the sky does not reach, the map goes underground");
+			int half = MinimapTexture.SIZE / 2;
+			int scale = context.computeOnClient(mc -> Math.max(1, MinimapTexture.scale()));
+			check(context.computeOnClient(mc -> MinimapTexture.pixel(half + 8 / scale, half) != MinimapTexture.rock()), "the tunnel ahead is drawn as floor");
+			check(context.computeOnClient(mc -> MinimapTexture.pixel(half, half - 8 / scale) == MinimapTexture.rock()), "and the rock beside it as rock");
+
+			// back out under the sky
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(server.overworld(), player.getX(), player.getY() + 10, player.getZ(), Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(60);
+			check(context.computeOnClient(mc -> !MinimapTexture.cave()), "and comes back up with the hunter");
 		}
 	}
 
@@ -45,5 +88,6 @@ public final class MistinnMinimapTest implements FabricClientGameTest {
 		if (!condition) {
 			throw new AssertionError(message);
 		}
+		System.out.println("[mistinn minimap] ok: " + message);
 	}
 }
