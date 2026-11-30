@@ -338,6 +338,7 @@ public final class StationGround implements Layout {
 		}
 		plan.add(StationGround::shaftTop);
 		plan.add(StationGround::spire);
+		plan.add(StationGround::wrecks);
 		plan.add(StationGround::containers);
 		plan.add(StationGround::lights);
 		return plan;
@@ -670,6 +671,95 @@ public final class StationGround implements Layout {
 			}
 		}
 		put(level, x0, top + 1, z0, ROD);
+	}
+
+	/** Where the wreckage of the last days lies about the top: low piles, never enough to wall a way. */
+	private static final List<BlockPos> DEBRIS = List.of(new BlockPos(20, PLAIN + 1, -60), new BlockPos(25, PLAIN + 1, -72),
+		new BlockPos(52, PLAIN + 1, 26), new BlockPos(58, PLAIN + 1, -24), new BlockPos(-20, PLAIN + 1, 30), new BlockPos(-52, PLAIN + 1, -22),
+		new BlockPos(30, PLAIN + 1, 80), new BlockPos(-46, PLAIN + 1, 60), new BlockPos(15, PLAIN + 1, 62), new BlockPos(60, PLAIN + 1, 18));
+
+	/**
+	 * What went wrong here, left lying: on the third pad a craft that never rose, fallen on its side among the scorch of its
+	 * engines; the power lines run flush in the ground from the control building out to every pad, past their junction
+	 * boxes; and low piles of copper plating and chain scattered over the top.
+	 */
+	private static void wrecks(final ServerLevel level) {
+		Builder b = new Builder(level, BlockPos.ZERO, level.getRandom());
+		BlockPos third = PADS.get(2);
+		int cx = third.getX();
+		int cz = third.getZ();
+		int deck = PLAIN + 1;
+		// the scorch, ringed out from where the engines burned
+		for (int x = cx - PAD + 1; x <= cx + PAD - 1; x++) {
+			for (int z = cz - PAD + 1; z <= cz + PAD - 1; z++) {
+				double d = Math.hypot(x - (cx - 6), z - (cz + 2));
+				double n = noise(x, 11, z);
+				if (d < 5.5 && n < 0.75 && Math.hypot(x - cx, z - cz) < PAD - 0.8) {
+					put(level, x, deck, z, d < 2.5 ? Blocks.BASALT : n < 0.4 ? Blocks.POLISHED_BLACKSTONE : Blocks.BLACKSTONE);
+				}
+			}
+		}
+		// the hull, on its side along the pad: three high, three wide, hollow where it split open
+		for (int x = cx - 6; x <= cx + 2; x++) {
+			for (int y = deck + 1; y <= deck + 3; y++) {
+				for (int z = cz + 1; z <= cz + 3; z++) {
+					boolean skin = y != deck + 2 || z != cz + 2;
+					boolean split = x >= cx - 2 && x <= cx - 1 && y == deck + 3;
+					if (skin && !split) {
+						put(level, x, y, z, (x + y + z) % 5 == 0 ? OX_BLOCK : WEATHERED);
+					} else {
+						put(level, x, y, z, Blocks.AIR);
+					}
+				}
+			}
+			// the windows along its flank, the crystal canopy cracked
+			if (x >= cx - 4 && x <= cx && x % 2 == 0) {
+				put(level, x, deck + 2, cz + 1, Blocks.STAINED_GLASS_PANE.lightBlue());
+			}
+		}
+		// the nose, tapering east, and the tail's fins west, bent
+		b.stairs(cx + 3, deck + 1, cz + 2, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Direction.WEST, false);
+		b.stairs(cx + 3, deck + 3, cz + 2, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Direction.WEST, true);
+		put(level, cx + 3, deck + 2, cz + 2, Blocks.STAINED_GLASS.lightBlue());
+		for (int y = deck + 1; y <= deck + 5; y++) {
+			put(level, cx - 7, y, cz + 2, y == deck + 5 ? ROD : OX_GRATE);
+		}
+		put(level, cx - 7, deck + 1, cz + 4, OX_GRATE);
+		put(level, cx - 8, deck + 1, cz + 4, OX_GRATE);
+		// what fell out of the split
+		put(level, cx - 1, deck + 1, cz + 4, Blocks.IRON_CHAIN);
+		put(level, cx - 2, deck + 1, cz + 5, OX_GRATE);
+		// the power lines: from the building's east wall out to each pad's rim, flush in the ground, a junction box halfway
+		for (BlockPos pad : PADS) {
+			int x0 = CB_E + 1;
+			int z0 = (CB_N + CB_S) / 2;
+			int x1 = pad.getX() - PAD - 1;
+			int z1 = pad.getZ() + 3;
+			int steps = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
+			for (int i = 0; i <= steps; i++) {
+				int x = x0 + Math.round((float) (x1 - x0) * i / steps);
+				int z = z0 + Math.round((float) (z1 - z0) * i / steps);
+				if (!level.getBlockState(new BlockPos(x, PLAIN, z)).is(Blocks.POLISHED_ANDESITE)) {
+					put(level, x, PLAIN, z, Blocks.POLISHED_BLACKSTONE);
+				}
+				if (i == steps / 2) {
+					put(level, x, PLAIN + 1, z + 2, OX_BLOCK);
+					put(level, x, PLAIN + 2, z + 2, ROD);
+				}
+			}
+		}
+		// the scattered plating and chain
+		for (BlockPos at : DEBRIS) {
+			int x = at.getX();
+			int z = at.getZ();
+			b.slab(x, at.getY(), z, Blocks.CUT_COPPER_SLAB.waxed().oxidized(), false);
+			b.slab(x + 1, at.getY(), z, Blocks.CUT_COPPER_SLAB.waxed().weathered(), false);
+			put(level, x, at.getY(), z + 1, noise(x, 13, z) < 0.5 ? Blocks.IRON_CHAIN : OX_GRATE);
+			if (noise(x, 17, z) < 0.5) {
+				b.slab(x - 1, at.getY(), z - 1, Blocks.CUT_COPPER_SLAB.waxed().oxidized(), false);
+			}
+		}
+		b.settle();
 	}
 
 	/** The crates, the wagons' loads and the lockers: barrels, and every one searched rather than opened. */
