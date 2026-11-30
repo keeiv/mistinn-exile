@@ -108,6 +108,14 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				}
 				life.shizune.mistinn.expedition.Cache safe = station.getBlockEntity(StationGround.SAFE).getAttached(life.shizune.mistinn.expedition.Cache.CACHE);
 				check(safe.entries().stream().anyMatch(e -> e.stack().is(life.shizune.mistinn.registry.MistinnItems.LAUNCH_KEY)), "the launch key is in the safe");
+				// however much else a safe rolls, the relic goes in first
+				List<net.minecraft.world.item.ItemStack> crowd = new java.util.ArrayList<>();
+				for (String id : List.of("sky_gauge_part", "star_chart_plate", "lattice_cell", "shida_sky_lens")) {
+					crowd.add(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(life.shizune.mistinn.Mistinn.id(id))));
+				}
+				crowd.add(new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.LAUNCH_KEY));
+				check(life.shizune.mistinn.expedition.Cache.pack(4, 4, crowd).entries().stream()
+					.anyMatch(e -> e.stack().is(life.shizune.mistinn.registry.MistinnItems.LAUNCH_KEY)), "a crowded safe still holds its relic");
 			});
 			context.waitTicks(40);
 			world.getServer().runOnServer(server -> {
@@ -171,6 +179,7 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				"a surge from another world's clock is let go");
 			// a surge: the line sparks first (harmless), then runs live, and whoever stands on it is struck and slowed
 			BlockPos[] cell = new BlockPos[1];
+			java.util.UUID[] onLine = new java.util.UUID[1];
 			world.getServer().runOnServer(server -> {
 				ServerLevel station = server.getLevel(Grounds.STATION);
 				List<BlockPos> line = StationGround.CABLES.getFirst();
@@ -179,6 +188,12 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				player.setGameMode(GameType.SURVIVAL);
 				player.teleportTo(station, cell[0].getX() + 0.5, cell[0].getY() + 1.0, cell[0].getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 				player.setHealth(player.getMaxHealth());
+				BlockPos other = line.get(line.size() / 3 + 4);
+				CrystalLizard lizard = life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_LIZARD.create(station, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				lizard.snapTo(other.getX() + 0.5, other.getY() + 1.0, other.getZ() + 0.5, 0.0F, 0.0F);
+				lizard.setNoAi(true);
+				station.addFreshEntity(lizard);
+				onLine[0] = lizard.getUUID();
 			});
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
@@ -195,6 +210,9 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				check(player.getHealth() < player.getMaxHealth() && player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS),
 					"then it runs live, and a hunter standing on it is struck and slowed: " + player.getHealth() + " at " + player.blockPosition());
+				CrystalLizard lizard = (CrystalLizard) server.getLevel(Grounds.STATION).getEntity(onLine[0]);
+				check(lizard != null && lizard.getHealth() < lizard.getMaxHealth(), "a lizard on the line is struck too");
+				lizard.discard();
 				player.setHealth(player.getMaxHealth());
 				player.removeAllEffects();
 				player.setGameMode(GameType.CREATIVE);
