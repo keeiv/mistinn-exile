@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/relic_shown",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.all_relics.desc"
+    },
+    "icon": {
+      "id": "mistinn:launch_key"
+    },
+    "title": {
+      "translate": "achievement.mistinn.all_relics"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

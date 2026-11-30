@@ -840,6 +840,7 @@
   "minecraft/tags/worldgen/biome/has_structure/mineshaft.json",
   "minecraft/tags/worldgen/biome/has_structure/ruined_portal_standard.json",
   "minecraft/tags/worldgen/biome/is_overworld.json",
+  "mistinn/advancement/hunt/all_relics.json",
   "mistinn/advancement/hunt/all_stats.json",
   "mistinn/advancement/hunt/alpha_slain.json",
   "mistinn/advancement/hunt/apostle.json",
@@ -2101,6 +2102,7 @@
  ],
  "names": {
   "zh_tw": {
+   "achievement.mistinn.all_relics": "祖先的遺願",
    "achievement.mistinn.all_stats": "全面",
    "achievement.mistinn.alpha_slain": "嚎聲止息",
    "achievement.mistinn.apostle": "鏽錨使徒",
@@ -2575,6 +2577,7 @@
    "worldmap.mistinn.place.watchpost": "崗哨"
   },
   "en_us": {
+   "achievement.mistinn.all_relics": "What the Forebears Left",
    "achievement.mistinn.all_stats": "All Round",
    "achievement.mistinn.alpha_slain": "Howl Silenced",
    "achievement.mistinn.apostle": "Apostle of the Rust Anchor",
