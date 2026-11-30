@@ -122,6 +122,22 @@ public final class MistinnCommissionScreenTest implements FabricClientGameTest {
 			int[] fit = context.computeOnClient(mc -> new int[] {((CommissionScreen) mc.gui.screen()).panelBottom(), mc.gui.screen().height});
 			check(fit[0] <= fit[1], "every row stays on the shortest screen: the panel ends at " + fit[0] + " of " + fit[1]);
 			shot(context, "board-all-640");
+			// the next day the board fills again while one is still held, and a relic is carried: the most it ever shows
+			context.runOnClient(mc -> mc.gui.setScreen(null));
+			world.getServer().runCommand("time add 24000");
+			world.getServer().runOnServer(server -> {
+				player(server).getInventory().setItem(8, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.GATE_CASSETTE));
+				Tiller keeper = (Tiller) server.overworld().getEntity(elder[0]);
+				near(player(server), keeper);
+				keeper.interact(player(server), InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+			});
+			context.waitFor(mc -> mc.gui.screen() instanceof CommissionScreen, 100);
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> ((CommissionScreen) mc.gui.screen()).board().offers().size()) == Commissions.BOARD + 2,
+				"a full board and both expeditions");
+			int[] most = context.computeOnClient(mc -> new int[] {((CommissionScreen) mc.gui.screen()).panelBottom(), mc.gui.screen().height});
+			check(most[0] <= most[1], "and with one held and a relic carried, still on the shortest screen: " + most[0] + " of " + most[1]);
+			shot(context, "board-most-640");
 			context.getInput().resizeWindow(854, 480);
 			context.runOnClient(mc -> mc.gui.setScreen(null));
 			context.waitTicks(5);

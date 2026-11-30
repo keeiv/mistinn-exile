@@ -807,7 +807,7 @@ public final class StationGround implements Layout {
 			int minZ = line.stream().mapToInt(BlockPos::getZ).min().orElse(0);
 			int maxZ = line.stream().mapToInt(BlockPos::getZ).max().orElse(0);
 			net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(minX, PLAIN, minZ, maxX + 1, PLAIN + 3, maxZ + 1);
-			for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.onGround())) {
+			for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.getY() < PLAIN + 1.5)) {
 				if (entity instanceof ServerPlayer player && (player.isCreative() || player.isSpectator())) {
 					continue;
 				}
