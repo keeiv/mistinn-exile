@@ -61,6 +61,8 @@ public final class ExploredMap {
 
 	private static final Map<Long, Region> REGIONS = new HashMap<>();
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
+	/** Regions known to have no picture yet (until one of their chunks is drawn). */
+	private static final it.unimi.dsi.fastutil.longs.LongOpenHashSet UNSEEN = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
 	private static @Nullable Path folder;
 	private static @Nullable ClientLevel seen;
 	private static int ticks;
@@ -125,6 +127,7 @@ public final class ExploredMap {
 		int x0 = cx << 4;
 		int z0 = cz << 4;
 		Region region = region(Math.floorDiv(x0, REGION), Math.floorDiv(z0, REGION), true);
+		UNSEEN.remove(ChunkPos.pack(region.rx, region.rz));
 		for (int x = x0; x < x0 + 16; x++) {
 			int northY = level.getChunkSource().hasChunk(cx, (z0 - 1) >> 4) ? level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z0 - 1) - 1 : Integer.MIN_VALUE;
 			for (int z = z0; z < z0 + 16; z++) {
@@ -184,6 +187,28 @@ public final class ExploredMap {
 		return region != null && (region.pixels.getPixel(Math.floorMod(x, REGION), Math.floorMod(z, REGION)) >>> 24) != 0;
 	}
 
+	/** The colour this column was last seen in (opaque), or 0 if it has not been seen. */
+	public static int colourAt(final int x, final int z) {
+		int rx = Math.floorDiv(x, REGION);
+		int rz = Math.floorDiv(z, REGION);
+		long key = ChunkPos.pack(rx, rz);
+		Region region = REGIONS.get(key);
+		if (region == null) {
+			// asked for many columns at a time: whether a region has a picture on disk is looked up once
+			if (UNSEEN.contains(key)) {
+				return 0;
+			}
+			Path file = file(rx, rz);
+			region = region(rx, rz, file != null && Files.exists(file));
+			if (region == null) {
+				UNSEEN.add(key);
+				return 0;
+			}
+		}
+		int pixel = region.pixels.getPixel(Math.floorMod(x, REGION), Math.floorMod(z, REGION));
+		return (pixel >>> 24) == 0 ? 0 : pixel;
+	}
+
 	private static @Nullable Path file(final int rx, final int rz) {
 		return folder == null ? null : folder.resolve("r." + rx + "." + rz + ".png");
 	}
@@ -217,5 +242,6 @@ public final class ExploredMap {
 		}
 		REGIONS.clear();
 		WAITING.clear();
+		UNSEEN.clear();
 	}
 }

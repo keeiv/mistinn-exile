@@ -23,6 +23,12 @@ public final class MinimapTexture {
 	private static final int UNKNOWN = 0xFF15181C;
 	/** How many asks in a row a still map is left as it is before it is drawn again. */
 	private static final int REDRAW_STILL = 8;
+	/** Solid rock round the hunter's height, underground. */
+	private static final int ROCK = 0xFF2A2724;
+	/** Skylight at the eye at which the map goes underground, and at which it comes back up. */
+	private static final int UNDERGROUND_IN = 1;
+	private static final int UNDERGROUND_OUT = 6;
+	private static boolean underground;
 
 	private static DynamicTexture texture;
 	private static int centreX;
@@ -75,7 +81,9 @@ public final class MinimapTexture {
 		centreX = player.getBlockX();
 		centreZ = player.getBlockZ();
 		drawnScale = scale;
-		boolean ceiling = level.dimensionType().hasCeiling();
+		underground = underground(level, player);
+		boolean cave = level.dimensionType().hasCeiling() || underground;
+		boolean remembered = !cave && level.dimension() == net.minecraft.world.level.Level.OVERWORLD;
 		int playerY = player.getBlockY();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
@@ -86,14 +94,16 @@ public final class MinimapTexture {
 				int wz = centreZ + (pz - SIZE / 2) * scale;
 				if (!level.getChunkSource().hasChunk(wx >> 4, wz >> 4)) {
 					if (pz >= 0) {
-						pixels.setPixel(px, pz, UNKNOWN);
+						// beyond what is loaded, the land as it was last seen, a shade dimmer
+						int last = remembered ? life.shizune.mistinn.client.worldmap.ExploredMap.colourAt(wx, wz) : 0;
+						pixels.setPixel(px, pz, last != 0 ? dim(last) : UNKNOWN);
 					}
 					northY = Integer.MIN_VALUE;
 					continue;
 				}
-				int y = ceiling ? caveSurface(level, pos, wx, wz, playerY) : level.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
+				int y = cave ? caveSurface(level, pos, wx, wz, playerY) : level.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
 				if (pz >= 0) {
-					pixels.setPixel(px, pz, colour(level, pos.set(wx, y, wz), y, northY));
+					pixels.setPixel(px, pz, y == Integer.MIN_VALUE ? ROCK : colour(level, pos.set(wx, y, wz), y, northY));
 				}
 				northY = y;
 			}
@@ -101,14 +111,66 @@ public final class MinimapTexture {
 		texture.upload();
 	}
 
-	/** Under a ceiling (the Nether) the map shows the first floor below the player's head. */
+	/**
+	 * Whether the hunter is down where the sky does not reach (a cave, a mine, a sealed room): the map then shows the
+	 * floor they walk on, not the land overhead. It goes in at almost no skylight and out only at a good deal of it, so
+	 * the mouth of a cave does not flicker between the two.
+	 */
+	private static boolean underground(final ClientLevel level, final Player player) {
+		if (level.dimensionType().hasCeiling() || !level.dimensionType().hasSkyLight()) {
+			return false;
+		}
+		BlockPos eye = BlockPos.containing(player.getEyePosition());
+		if (level.canSeeSky(eye)) {
+			return false;
+		}
+		int sky = level.getBrightness(net.minecraft.world.level.LightLayer.SKY, eye);
+		return underground ? sky < UNDERGROUND_OUT : sky <= UNDERGROUND_IN;
+	}
+
+	/** The colour drawn at one pixel of the map (0 before it is first drawn). */
+	public static int pixel(final int px, final int pz) {
+		NativeImage pixels = texture == null ? null : texture.getPixels();
+		return pixels == null ? 0 : pixels.getPixel(px, pz);
+	}
+
+	/** The colour solid rock is drawn in, underground. */
+	public static int rock() {
+		return ROCK;
+	}
+
+	/** Whether the map shows the floor underground now. */
+	public static boolean cave() {
+		return underground;
+	}
+
+	/**
+	 * Under a ceiling (the Nether, or a cave) the map shows the floor the hunter can stand on near their own height:
+	 * from head height down, the first ground with room above it. Where the rock is solid round their height, it is a
+	 * wall ({@link Integer#MIN_VALUE}), drawn dark so the ways through stand out.
+	 */
 	private static int caveSurface(final ClientLevel level, final BlockPos.MutableBlockPos pos, final int x, final int z, final int playerY) {
+		boolean room = false;
 		for (int y = playerY + 2; y > playerY - 24; y--) {
-			if (!level.getBlockState(pos.set(x, y, z)).isAir() && level.getBlockState(pos.set(x, y + 1, z)).isAir()) {
+			boolean air = !level.getBlockState(pos.set(x, y, z)).isSolid();
+			if (air) {
+				room = true;
+			} else if (room) {
 				return y;
+			} else if (y < playerY - 1) {
+				// no room anywhere from head height to the feet: solid rock
+				return Integer.MIN_VALUE;
 			}
 		}
-		return playerY - 1;
+		return room ? playerY - 24 : Integer.MIN_VALUE;
+	}
+
+	/** A remembered colour, a shade dimmer than the land in sight. */
+	private static int dim(final int argb) {
+		int r = (argb >> 16 & 0xFF) * 3 / 4;
+		int g = (argb >> 8 & 0xFF) * 3 / 4;
+		int b = (argb & 0xFF) * 3 / 4;
+		return 0xFF000000 | r << 16 | g << 8 | b;
 	}
 
 	public static int colour(final ClientLevel level, final BlockPos pos, final int y, final int northY) {
