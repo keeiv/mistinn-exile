@@ -102,6 +102,9 @@ public final class HomesteadTravel {
 
 	/** The hunter asks to go to the homestead of this highland: off at once, starting to find the way, or why not. */
 	public static Result ask(final ServerPlayer player, final int domain) {
+		if (!player.isAlive()) {
+			return Result.DOWN;
+		}
 		MinecraftServer server = player.level().getServer();
 		Settlements.Settlement target = Settlements.of(server, domain);
 		if (target == null) {
