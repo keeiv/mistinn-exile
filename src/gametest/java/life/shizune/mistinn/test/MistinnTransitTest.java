@@ -75,6 +75,12 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			check(context.computeOnClient(mc -> mc.getSituationalMusic().sound().value() == life.shizune.mistinn.registry.MistinnSounds.MUSIC_EXPEDITION_STATION),
 				"the station has its own music");
+			check(world.getServer().computeOnServer(server -> {
+				ServerPlayer player = player(server);
+				float here = life.shizune.mistinn.stamina.StaminaService.rate(player);
+				return Math.abs(here - life.shizune.mistinn.stamina.StaminaService.REGEN * life.shizune.mistinn.gear.GearBurden.stamina(player)
+					* StationGround.THIN_AIR) < 1.0E-4F;
+			}), "the air is thin: breath comes back slower");
 			check(context.computeOnClient(mc -> mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.AMBIENT_SOUNDS,
 				mc.player.position()).loop().map(l -> l.value() == life.shizune.mistinn.registry.MistinnSounds.AMBIENT_STATION_LOOP).orElse(false)),
 				"and the wind over the mountaintop");

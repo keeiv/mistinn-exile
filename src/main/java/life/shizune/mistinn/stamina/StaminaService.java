@@ -120,14 +120,23 @@ public final class StaminaService {
 				continue;
 			}
 			if (get(player) < max(player)) {
-				Body body = BodyService.get(player);
-				// a destroyed torso breathes badly
-				float rate = body.destroyed(BodyPart.TORSO) ? REGEN * 0.6F : REGEN;
-				// light gear lets the hunter breathe, heavy gear sits on the chest
-				rate *= life.shizune.mistinn.gear.GearBurden.stamina(player);
-				set(player, get(player) + rate);
+				set(player, get(player) + rate(player));
 			}
 		}
+	}
+
+	/** How much the hunter gets back each tick of recovery. */
+	public static float rate(final ServerPlayer player) {
+		Body body = BodyService.get(player);
+		// a destroyed torso breathes badly
+		float rate = body.destroyed(BodyPart.TORSO) ? REGEN * 0.6F : REGEN;
+		// light gear lets the hunter breathe, heavy gear sits on the chest
+		rate *= life.shizune.mistinn.gear.GearBurden.stamina(player);
+		// and the air on the transit station's mountaintop, above the clouds, is thin
+		if (player.level().dimension() == life.shizune.mistinn.expedition.Grounds.STATION) {
+			rate *= life.shizune.mistinn.expedition.StationGround.THIN_AIR;
+		}
+		return rate;
 	}
 
 	/** Sprinting on a destroyed leg costs half again as much per dead leg. */
