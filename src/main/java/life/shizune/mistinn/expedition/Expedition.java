@@ -421,7 +421,8 @@ public final class Expedition {
 				LevelChunk chunk = level.getChunk(cx, cz);
 				List<BlockPos> stones = new ArrayList<>();
 				for (BlockEntity entity : chunk.getBlockEntities().values()) {
-					if (entity instanceof GravestoneBlockEntity) {
+					if (entity instanceof GravestoneBlockEntity stone) {
+						stone.release();
 						stones.add(entity.getBlockPos());
 					}
 				}
