@@ -88,7 +88,7 @@ public final class MistinnCreatureTest implements FabricClientGameTest {
 			added.add(life.shizune.mistinn.registry.VanillaCreatureSounds.execution(hit).location());
 		}
 		java.util.Map<String, com.google.gson.JsonObject> languages = new java.util.HashMap<>();
-		for (String language : new String[] {"zh_tw", "en_us"}) {
+		for (String language : Languages.codes(mc)) {
 			try (java.io.Reader reader = mc.getResourceManager().openAsReader(life.shizune.mistinn.Mistinn.id("lang/" + language + ".json"))) {
 				languages.put(language, com.google.gson.JsonParser.parseReader(reader).getAsJsonObject());
 			} catch (java.io.IOException e) {

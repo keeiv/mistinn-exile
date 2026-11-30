@@ -183,7 +183,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 	/** Every bookmark's label fits its bookmark, and every creature's name and words their page, in both languages. */
 	private static void everyWordFits(final net.minecraft.client.Minecraft mc) {
 		StringBuilder over = new StringBuilder();
-		for (String code : List.of("zh_tw", "en_us")) {
+		for (String code : Languages.codes(mc)) {
 			ClientLanguage language = ClientLanguage.loadFrom(mc.getResourceManager(), List.of(code), false);
 			for (HunterGuideScreen.Tab tab : HunterGuideScreen.Tab.values()) {
 				int width = mc.font.width(language.getOrDefault(tab.key()));
