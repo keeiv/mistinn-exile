@@ -16,7 +16,14 @@
     "minecraft:visual/sky_light_color": "#d6e2f2",
     "minecraft:visual/sky_light_factor": 0.75,
     "minecraft:visual/sun_angle": 50.0,
-    "minecraft:visual/water_fog_color": "#2b4a4c"
+    "minecraft:visual/water_fog_color": "#2b4a4c",
+    "minecraft:audio/ambient_sounds": {
+      "loop": "mistinn:ambient.station.loop",
+      "additions": {
+        "sound": "mistinn:ambient.station.additions",
+        "tick_chance": 0.004
+      }
+    }
   },
   "coordinate_scale": 1.0,
   "has_ceiling": false,
