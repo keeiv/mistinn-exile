@@ -1,7 +1,9 @@
 package life.shizune.mistinn.expedition;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -21,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -142,6 +145,7 @@ public final class DamGround implements Layout {
 
 	@Override
 	public void stock(final ServerLevel level, final RandomSource random) {
+		this.calm();
 		// every container here is searched, not just opened: a crate is six by four, the hut's barrel five by three,
 		// a locker four by six, the safe four by four
 		for (BlockPos crate : CRATES) {
@@ -309,6 +313,7 @@ public final class DamGround implements Layout {
 		plan.add(DamGround::tower);
 		plan.add(DamGround::hut);
 		plan.add(DamGround::riverbed);
+		plan.add(DamGround::vents);
 		plan.add(DamGround::lights);
 		for (int z = NORTH; z < FACE; z += 10) {
 			int from = z;
@@ -653,6 +658,116 @@ public final class DamGround implements Layout {
 		stairs(b, 38, 80, -4, 8, Direction.WEST);
 		corridor(level, 10, 30, -4, -2, 87);
 		b.settle();
+	}
+
+	/**
+	 * The steam vents in the corridors' north walls: the dam's pressure has nowhere to go since the sluices rusted shut, and
+	 * now and then a vent lets it out across the corridor. Each is the vent block's place; the steam crosses the corridor
+	 * south of it, from its floor up three blocks.
+	 */
+	public static final List<BlockPos> VENTS = List.of(new BlockPos(-12, 57, -5), new BlockPos(12, 57, -5), new BlockPos(-6, 73, -9),
+		new BlockPos(16, 73, -9), new BlockPos(22, 89, -5));
+	/** How wide each corridor is, south of its vent. */
+	private static final int ACROSS = 3;
+	private static final int VENT_EVERY = 240;
+	public static final int VENT_WARN = 40;
+	private static final int VENT_LIVE = 30;
+	private static final float VENT_HARM = 3.0F;
+
+	/** The vent letting off now (-1 none), when its warning began, and when the next begins. */
+	private int venting = -1;
+	private long ventFrom;
+	private long nextVent;
+	private final Set<java.util.UUID> scalded = new HashSet<>();
+
+	/** For tests: vent {@code vent} begins its warning now. */
+	public void ventNow(final int vent, final long now) {
+		this.venting = vent;
+		this.ventFrom = now;
+		this.scalded.clear();
+	}
+
+	/** Whether a vent is letting off (in its warning or live). */
+	public boolean venting() {
+		return this.venting >= 0;
+	}
+
+	private void calm() {
+		this.venting = -1;
+		this.ventFrom = 0L;
+		this.nextVent = 0L;
+		this.scalded.clear();
+	}
+
+	/**
+	 * Every so often one of the corridors' vents hisses and breathes out wisps for two seconds (the warning), then blasts
+	 * steam across the corridor for a moment: whoever is in it, hunter or creature, is scalded and thrown along the
+	 * corridor. Stepping back in the warning is always enough.
+	 */
+	@Override
+	public void tick(final ServerLevel level, final long now) {
+		// what is kept here was timed by another world's clock, or by this one before it was left: start afresh
+		if (now < this.ventFrom || this.nextVent - now > 2L * VENT_EVERY) {
+			this.calm();
+		}
+		if (this.venting < 0) {
+			if (this.nextVent == 0L) {
+				this.nextVent = now + VENT_EVERY / 2;
+			}
+			if (now >= this.nextVent) {
+				this.ventNow(level.getRandom().nextInt(VENTS.size()), now);
+			}
+			return;
+		}
+		BlockPos vent = VENTS.get(this.venting);
+		double x = vent.getX() + 0.5;
+		double z = vent.getZ() + 1.0;
+		long since = now - this.ventFrom;
+		if (since < VENT_WARN) {
+			if (since % 5 == 0) {
+				level.sendParticles(ParticleTypes.WHITE_SMOKE, x, vent.getY() + 0.5, z, 3, 0.15, 0.15, 0.05, 0.01);
+			}
+			if (since % 12 == 0) {
+				level.playSound(null, vent, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 0.6F + since / 80.0F);
+			}
+			return;
+		}
+		if (since == VENT_WARN) {
+			level.playSound(null, vent, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.5F);
+		}
+		if (since < VENT_WARN + VENT_LIVE) {
+			for (int d = 0; d < ACROSS; d++) {
+				level.sendParticles(ParticleTypes.CLOUD, x, vent.getY() - 0.5 + level.getRandom().nextDouble() * 2.0, z + d, 3, 0.25, 0.5, 0.2, 0.02);
+			}
+			net.minecraft.world.phys.AABB jet = new net.minecraft.world.phys.AABB(vent.getX() - 0.3, vent.getY() - 1, vent.getZ() + 1,
+				vent.getX() + 1.3, vent.getY() + 2, vent.getZ() + 1 + ACROSS);
+			for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, jet, LivingEntity::isAlive)) {
+				if (entity instanceof ServerPlayer player && (player.isCreative() || player.isSpectator())) {
+					continue;
+				}
+				if (this.scalded.add(entity.getUUID())) {
+					entity.hurtServer(level, level.damageSources().hotFloor(), VENT_HARM);
+					double away = entity.getX() < x ? -1.0 : entity.getX() > x ? 1.0 : (level.getRandom().nextBoolean() ? 1.0 : -1.0);
+					entity.push(away * 0.9, 0.2, 0.0);
+					if (entity instanceof ServerPlayer player) {
+						player.syncVelocity = true;
+					} else {
+						entity.needsSync = true;
+					}
+				}
+			}
+			return;
+		}
+		this.venting = -1;
+		this.nextVent = now + VENT_EVERY + level.getRandom().nextInt(VENT_EVERY / 2);
+	}
+
+	/** The vents: a copper grate in the corridor's north wall, a pipe up from it into the dam. */
+	private static void vents(final ServerLevel level) {
+		for (BlockPos vent : VENTS) {
+			put(level, vent.getX(), vent.getY(), vent.getZ(), OX_GRATE);
+			put(level, vent.getX(), vent.getY() + 1, vent.getZ(), Blocks.CUT_COPPER.waxed().oxidized());
+		}
 	}
 
 	/** The sluice control room on the third corridor, and the stairs from it up to the crest. */
