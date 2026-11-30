@@ -504,15 +504,14 @@ public final class ResidueService {
 
 	/**
 	 * Where the gravestone goes: the death spot if it is free, otherwise the nearest free spot
-	 * around it, and in the void the surface of the column.
+	 * around it, and for a fall into the void the top of the nearest column with ground in it.
 	 */
-	static BlockPos findSpot(final ServerLevel level, final BlockPos death) {
+	public static BlockPos findSpot(final ServerLevel level, final BlockPos death) {
 		int minY = level.getMinY() + 1;
 		int maxY = level.getMaxY() - 1;
 		BlockPos start = death;
 		if (death.getY() < minY || death.getY() > maxY) {
-			int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, death.getX(), death.getZ());
-			start = new BlockPos(death.getX(), Math.max(minY, Math.min(surface, maxY)), death.getZ());
+			start = ground(level, death, minY, maxY);
 		}
 		for (int r = 0; r <= SEARCH_RADIUS; r++) {
 			for (int dy = 0; dy <= SEARCH_RADIUS; dy++) {
@@ -532,6 +531,33 @@ public final class ResidueService {
 			}
 		}
 		return start;
+	}
+
+	/** How far from a fall into the void the nearest ground is looked for. */
+	private static final int VOID_REACH = 64;
+
+	/**
+	 * Where a stone for a hunter who fell out of the world starts looking: the top of their column, or, when that column
+	 * has nothing in it at all (the End's void, an island's edge), the top of the nearest column within reach that does,
+	 * so the stone stands on ground a hunter can walk to rather than hanging over nothing.
+	 */
+	private static BlockPos ground(final ServerLevel level, final BlockPos death, final int minY, final int maxY) {
+		for (int r = 0; r <= VOID_REACH; r += r < 8 ? 1 : 4) {
+			for (int dx = -r; dx <= r; dx += Math.max(1, r / 8)) {
+				for (int dz = -r; dz <= r; dz += Math.max(1, r / 8)) {
+					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
+						continue;
+					}
+					int x = death.getX() + dx;
+					int z = death.getZ() + dz;
+					int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+					if (surface > minY) {
+						return new BlockPos(x, Math.min(surface, maxY), z);
+					}
+				}
+			}
+		}
+		return new BlockPos(death.getX(), minY, death.getZ());
 	}
 
 	private static boolean canHold(final ServerLevel level, final BlockPos pos) {
