@@ -137,7 +137,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Fog-bell stations | Bell towers on reefs in the shallows off the misty shore, held by the second keeper, **the Sunken Bell**. Each toll of its bell rolls a ring out along the floor and thickens the mist by a layer; a fully charged heavy blow rings its own bell and thins the mist again. See [The fog-bell station and the Sunken Bell](#the-fog-bell-station-and-the-sunken-bell). |
 | Salt works | Dead salt works inland, held by the third keeper, **the Rust Wheel**. It rolls and rams, faster with every run; its front is iron, its back is its weak spot, and a pillar in its way leaves it stuck. See [The salt works and the Rust Wheel](#the-salt-works-and-the-rust-wheel). |
 | Stats and skills | Bring back a keeper's rust god salt to learn the **slide**, the first major skill, on the guide's skills page; after that, salt buys strength, speed, constitution and intellect a point at a time. See [Stats and skills](#stats-and-skills). |
-| Languages | Traditional Chinese and English. |
+| Languages | Taiwanese Traditional Chinese, British English and Japanese, each written and polished line by line; American English, Simplified Chinese and Hong Kong Traditional Chinese are derived from them and checked over. |
 
 | | |
 | --- | --- |

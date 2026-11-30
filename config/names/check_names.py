@@ -38,7 +38,7 @@ MOD = ASSETS / "mistinn"
 JAVA = [ROOT / "src/main/java", ROOT / "src/client/java"]
 LOCK = Path(__file__).with_name("locked.json")
 # the languages that must be there; every other language file in the folder is held to the same keys
-REQUIRED = ("en_gb", "en_us", "zh_tw")
+REQUIRED = ("en_gb", "en_us", "zh_tw", "ja_jp")
 LANGS = tuple(sorted({p.stem for p in (MOD / "lang").glob("*.json")} | set(REQUIRED)))
 sys.path.insert(0, str(ROOT / "config/lang"))
 import derive_en_us  # noqa: E402
