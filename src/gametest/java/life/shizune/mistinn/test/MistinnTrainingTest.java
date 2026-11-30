@@ -84,13 +84,13 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 			mc.options.languageCode = "zh_tw";
 			mc.getLanguageManager().setSelected("zh_tw");
 		});
-		var reload = context.computeOnClient(Minecraft::reloadResourcePacks);
+		java.util.concurrent.CompletableFuture<Void> reload = context.computeOnClient(Minecraft::reloadResourcePacks);
 		context.waitFor(mc -> reload.isDone(), 1000);
 		openCourseFromWorldList(context);
 		try {
 			context.runOnClient(mc -> {
-				var server = mc.getSingleplayerServer();
-				// World Options calls this same vanilla method. Port zero lets the OS choose a free port.
+				net.minecraft.client.server.IntegratedServer server = mc.getSingleplayerServer();
+				// World Options calls this same vanilla method; port zero lets the OS choose a free port
 				boolean opened = server.publishServer(MultiplayerScope.LAN, 0);
 				if (opened) {
 					server.unpublishServer();
@@ -102,15 +102,15 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		} finally {
 			closeWorld(context);
 		}
-		// World creation through the mode card was exercised above. Reuse its creation action
-		// here to isolate the second destination from the previous save's world-list reload.
+		// world creation through the mode card was gone through above; its creation action is used again
+		// here, to keep the second destination apart from the previous save's world-list reload
 		// the second save is a Rust Anchor one: the course runs the same, with a 3x3 safe box
 		context.runOnClient(mc -> TrainingClient.createWorld(mc, life.shizune.mistinn.hardship.Hardship.RUST_ANCHOR));
 		waitForCourse(context, life.shizune.mistinn.hardship.Hardship.RUST_ANCHOR);
 		server(context, player -> check(life.shizune.mistinn.grid.GridService.get(player).safeSize() == 3, "a Rust Anchor hunter keeps a 3x3 safe box"));
 		try {
-			// The full course above proves how the last objective is earned. This world checks
-			// the other branch from the same final objective.
+			// the full course above shows how the last objective is earned; this world checks
+			// the other branch from the same final objective
 			// a save built before the station: the course starts over on the new map
 			server(context, player -> {
 				player.setAttached(TrainingService.LESSON, TrainingLesson.RADIO);
@@ -397,7 +397,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		context.waitFor(mc -> TrainingClient.lastBroadcast() == StationBroadcast.YOUR_TURN, 600);
 		server(context, player -> {
 			BlockPos button = TrainingLesson.BOARD_BUTTON;
-			var hit = new BlockHitResult(Vec3.atCenterOf(button), Direction.SOUTH, button, false);
+			BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(button), Direction.SOUTH, button, false);
 			UseBlockCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, hit);
 			check(player.isPassenger(), "the hunter physically boards the pod");
 		});
@@ -425,7 +425,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		context.waitFor(mc -> !mc.player.isPassenger() && !TrainingClient.dropping(), 900);
 		context.waitTicks(30);
 		server(context, player -> {
-			var world = player.level().getServer();
+			net.minecraft.server.MinecraftServer world = player.level().getServer();
 			check(!life.shizune.mistinn.training.StationArrival.arriving(player), "the arrival is over");
 			check(WorldMode.of(world) == mode, "the chosen destination is now the world's mode");
 			check(!player.hasAttached(TrainingService.LESSON) && !player.isPassenger(), "the training progress and seat were cleared");
@@ -610,7 +610,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 
 	private static void defeat(final ClientGameTestContext context, final TrainingLesson lesson, final String tag) {
 		server(context, player -> {
-			var level = player.level();
+			net.minecraft.server.level.ServerLevel level = player.level();
 			Mob mob = level.getEntitiesOfClass(Mob.class, new AABB(lesson.target).inflate(12), entity ->
 				entity.entityTags().contains(tag)).getFirst();
 			mob.hurtServer(level, level.damageSources().playerAttack(player), 200.0F);
@@ -657,23 +657,23 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 	}
 
 	private static void useBlock(final ServerPlayer player, final BlockPos pos, final ItemStack stack) {
-		var level = player.level();
+		net.minecraft.server.level.ServerLevel level = player.level();
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-		var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false);
-		var state = level.getBlockState(pos);
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.SOUTH, pos, false);
+		net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
 		check(!state.isAir(), "the lesson has its interactive block");
 		player.gameMode.useItemOn(player, level, stack, InteractionHand.MAIN_HAND, hit);
 	}
 
 	private static void server(final ClientGameTestContext context, final Consumer<ServerPlayer> action) {
-		var server = context.computeOnClient(Minecraft::getSingleplayerServer);
-		var done = server.submit(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+		net.minecraft.client.server.IntegratedServer server = context.computeOnClient(Minecraft::getSingleplayerServer);
+		java.util.concurrent.CompletableFuture<Void> done = server.submit(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
 		context.waitFor(mc -> done.isDone(), 400);
 		done.join();
 	}
 
 	private static void closeWorld(final ClientGameTestContext context) {
-		var previous = context.computeOnClient(Minecraft::getSingleplayerServer);
+		net.minecraft.client.server.IntegratedServer previous = context.computeOnClient(Minecraft::getSingleplayerServer);
 		context.runOnClient(mc -> {
 			if (mc.level != null) {
 				mc.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);

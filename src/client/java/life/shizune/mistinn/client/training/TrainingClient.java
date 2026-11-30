@@ -44,15 +44,15 @@ public final class TrainingClient {
 		String title = Component.translatable("mode.mistinn.training").getString();
 		try {
 			String folder = FileUtil.findAvailableName(mc.getLevelSource().getBaseDir(), title, "");
-			var packs = new DataPackConfig(List.of("vanilla", TrainingGround.PACK_ID), List.of());
-			var config = new WorldDataConfiguration(packs, WorldDataConfiguration.DEFAULT.enabledFeatures());
+			DataPackConfig packs = new DataPackConfig(List.of("vanilla", TrainingGround.PACK_ID), List.of());
+			WorldDataConfiguration config = new WorldDataConfiguration(packs, WorldDataConfiguration.DEFAULT.enabledFeatures());
 			Difficulty difficulty = switch (hardship) {
 				case EASY -> Difficulty.EASY;
 				case NORMAL -> Difficulty.NORMAL;
 				case RUST_ANCHOR -> Difficulty.HARD;
 				case HUNTER -> Difficulty.NORMAL;
 			};
-			var settings = new LevelSettings(title, GameType.SURVIVAL,
+			LevelSettings settings = new LevelSettings(title, GameType.SURVIVAL,
 				new LevelSettings.DifficultySettings(difficulty, false, false), false, config);
 			WorldMode.choose(null);
 			// read by the new world's server when it first starts
@@ -140,13 +140,13 @@ public final class TrainingClient {
 		Component hint = Component.translatable(lesson.key() + ".hint",
 			Component.keybind("key.mistinn.roll"), Component.keybind("key.sprint"), Component.keybind("key.inventory"), Component.keybind("key.use"));
 		int width = Math.min(220, g.guiWidth() / 2 - 12);
-		var rows = mc.font.split(hint, width - 14);
+		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(hint, width - 14);
 		g.fill(6, 6, 6 + width, 35 + rows.size() * 10, 0xAA080A0E);
 		g.fill(6, 6, 8, 35 + rows.size() * 10, GOLD);
 		g.text(mc.font, heading, 13, 11, GOLD, true);
 		g.text(mc.font, station, 13, 22, PAPER, true);
 		int y = 33;
-		for (var row : rows) {
+		for (net.minecraft.util.FormattedCharSequence row : rows) {
 			g.text(mc.font, row, 13, y, ASH, true);
 			y += 10;
 		}
@@ -163,14 +163,14 @@ public final class TrainingClient {
 		String text = net.minecraft.locale.Language.getInstance().getOrDefault(life.shizune.mistinn.station.StationBroadcast.key(broadcastLine));
 		int shown = Math.min(text.length(), (int) ((BROADCAST_TICKS - broadcastTicks) * 1.5F));
 		int width = Math.min(g.guiWidth() - 32, 300);
-		var rows = mc.font.split(Component.literal(text.substring(0, shown)), width - 14);
+		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(Component.literal(text.substring(0, shown)), width - 14);
 		int left = (g.guiWidth() - width) / 2;
 		int top = 8;
 		g.fill(left, top, left + width, top + 19 + Math.max(1, rows.size()) * 11, 0xC00A0C10);
 		g.fill(left, top, left + width, top + 1, GOLD);
 		g.text(mc.font, Component.translatable("training.mistinn.broadcast"), left + 7, top + 5, GOLD, true);
 		int y = top + 17;
-		for (var row : rows) {
+		for (net.minecraft.util.FormattedCharSequence row : rows) {
 			g.text(mc.font, row, left + 7, y, PAPER, true);
 			y += 11;
 		}
@@ -179,13 +179,13 @@ public final class TrainingClient {
 	private static void drawRadio(final GuiGraphicsExtractor g, final Minecraft mc, final TrainingLesson lesson) {
 		Component line = Component.translatable(lesson.key() + ".radio");
 		int width = Math.min(g.guiWidth() - 32, 350);
-		var rows = mc.font.split(line, width - 14);
+		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(line, width - 14);
 		int left = (g.guiWidth() - width) / 2;
 		int top = g.guiHeight() - 99 - rows.size() * 11;
 		g.fill(left, top, left + width, g.guiHeight() - 80, 0xD00A0C10);
 		g.text(mc.font, Component.translatable("training.mistinn.instructor"), left + 7, top + 5, GOLD, true);
 		int y = top + 17;
-		for (var row : rows) {
+		for (net.minecraft.util.FormattedCharSequence row : rows) {
 			g.text(mc.font, row, left + 7, y, PAPER, true);
 			y += 11;
 		}

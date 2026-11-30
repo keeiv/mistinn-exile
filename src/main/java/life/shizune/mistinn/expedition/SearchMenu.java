@@ -165,7 +165,7 @@ public final class SearchMenu extends AbstractContainerMenu {
 	/** A thing turns up: a soft sound, a brighter one for a finer thing. */
 	private void found(final ServerLevel level, final ItemStack stack) {
 		Tier tier = Tiers.of(stack);
-		var at = this.source.getBlockPos();
+		net.minecraft.core.BlockPos at = this.source.getBlockPos();
 		level.playSound(null, at, SoundEvents.BUNDLE_REMOVE_ONE, SoundSource.BLOCKS, 0.6F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 		if (tier.ordinal() >= Tier.IV.ordinal()) {
 			level.playSound(null, at, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.8F, 0.8F + 0.1F * tier.ordinal());

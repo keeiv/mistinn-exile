@@ -247,8 +247,8 @@ public final class TreatmentClient {
 		}
 		float p = beat(pose);
 		float w = pose.weight();
-		var right = mirror < 0 ? model.leftArm : model.rightArm;
-		var left = mirror < 0 ? model.rightArm : model.leftArm;
+		net.minecraft.client.model.geom.ModelPart right = mirror < 0 ? model.leftArm : model.rightArm;
+		net.minecraft.client.model.geom.ModelPart left = mirror < 0 ? model.rightArm : model.leftArm;
 		right.xRot += work.rad("own.right_arm_x", p) * w;
 		right.yRot += mirror * work.rad("own.right_arm_y", p) * w;
 		right.zRot += mirror * work.rad("own.right_arm_z", p) * w;

@@ -92,7 +92,7 @@ public enum Achievement {
 	RELIC_SHOWN("relic_shown", 300),
 	/** 祖先的遺願: every ground's relic shown to an elder in this world. */
 	ALL_RELICS("all_relics", 800),
-	// 史詩成篇: the epic's own tab. They travel in the epic's pack to another world, as its gear does.
+	// 史詩成篇: the epic's own tab; they travel in the epic's pack to another world, as its gear does
 	/** 篇首: woken in Udasru, the epic begun. */
 	EPIC_WAKE("epic_wake", 300),
 	/** 大地應聲: the first tower's bell rung. */

@@ -96,7 +96,7 @@ public final class InviteJoinScreen extends Screen {
 		g.centeredText(this.font, this.title, this.width / 2, y - 24, GOLD);
 		boolean bad = !this.codeField.getValue().isBlank() && !this.joinButton.active;
 		int row = y + 26;
-		for (var line : this.font.split(status(), fieldWidth)) {
+		for (net.minecraft.util.FormattedCharSequence line : this.font.split(status(), fieldWidth)) {
 			g.text(this.font, line, x, row, bad ? WARN : ASH, false);
 			row += 10;
 		}

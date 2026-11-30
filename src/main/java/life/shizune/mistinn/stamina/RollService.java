@@ -178,7 +178,7 @@ public final class RollService {
 	}
 
 	public static void register() {
-		// The cooldown is measured in this server's ticks. A new session has a different clock.
+		// the cooldown is measured in this server's ticks, and a new session has a different clock
 		ServerPlayerEvents.JOIN.register(RollService::forget);
 		ServerPlayerEvents.LEAVE.register(RollService::forget);
 		PayloadTypeRegistry.serverboundPlay().register(RollPayload.TYPE, RollPayload.CODEC);

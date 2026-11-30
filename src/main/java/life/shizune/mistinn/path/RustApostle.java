@@ -143,12 +143,12 @@ public class RustApostle extends PathfinderMob {
 	 */
 	public void becomeHelm() {
 		this.entityData.set(DATA_HELM, true);
-		var health = this.getAttribute(Attributes.MAX_HEALTH);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
 			health.setBaseValue(HELM_HEALTH);
 		}
 		this.setHealth(this.getMaxHealth());
-		var scale = this.getAttribute(Attributes.SCALE);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance scale = this.getAttribute(Attributes.SCALE);
 		if (scale != null) {
 			scale.setBaseValue(HELM_SCALE);
 		}
@@ -206,7 +206,7 @@ public class RustApostle extends PathfinderMob {
 
 	/** Takes the branch in hand: the best of the station's arms. */
 	private void arm(final WeaponStyle branch) {
-		var weapons = MistinnItems.WEAPONS.get(branch);
+		java.util.Map<WeaponMaterial, net.minecraft.world.item.Item> weapons = MistinnItems.WEAPONS.get(branch);
 		ItemStack weapon = weapons == null ? ItemStack.EMPTY : new ItemStack(weapons.get(WeaponMaterial.NETHERITE));
 		this.setItemSlot(EquipmentSlot.MAINHAND, weapon);
 		this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);

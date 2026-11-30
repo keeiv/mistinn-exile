@@ -81,7 +81,7 @@ public final class RollClient {
 	public static void received(final RollService.RollAnimPayload payload) {
 		Anim existing = ANIMS.get(payload.entity());
 		if (existing != null && existing.t() < 0.5F) {
-			// our own roll, already started when the key was pressed
+			// the hunter's own roll, already started when the key was pressed
 			return;
 		}
 		ANIMS.put(payload.entity(), new Anim(RollService.Kind.values()[payload.kind()], System.nanoTime(), payload.yaw(), payload.leftArm(), payload.rightArm()));

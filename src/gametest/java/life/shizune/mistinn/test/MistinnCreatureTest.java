@@ -100,7 +100,7 @@ public final class MistinnCreatureTest implements FabricClientGameTest {
 			check(sounds != null && sounds.getWeight() >= 2, id + " has its takes");
 			check(sounds.getSubtitle() != null, id + " has a subtitle");
 			String key = ((net.minecraft.network.chat.contents.TranslatableContents) sounds.getSubtitle().getContents()).getKey();
-			for (var language : languages.entrySet()) {
+			for (java.util.Map.Entry<String, com.google.gson.JsonObject> language : languages.entrySet()) {
 				check(language.getValue().has(key) && !language.getValue().get(key).getAsString().isBlank(), key + " is written in " + language.getKey());
 			}
 		}
@@ -116,10 +116,11 @@ public final class MistinnCreatureTest implements FabricClientGameTest {
 					event + " plays the mod's " + file);
 			}
 		}
-		var files = mc.getResourceManager().listResources("sounds", path -> path.getNamespace().equals(life.shizune.mistinn.Mistinn.MOD_ID)
+		java.util.Map<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.Resource> files =
+			mc.getResourceManager().listResources("sounds", path -> path.getNamespace().equals(life.shizune.mistinn.Mistinn.MOD_ID)
 			&& path.getPath().endsWith(".ogg") && (path.getPath().startsWith("sounds/entity/vanilla/") || path.getPath().startsWith("sounds/execution/")));
 		check(files.size() > 400, "the voice files are packed: " + files.size());
-		for (var file : files.entrySet()) {
+		for (java.util.Map.Entry<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.Resource> file : files.entrySet()) {
 			try (java.io.InputStream in = file.getValue().open();
 				net.minecraft.client.sounds.JOrbisAudioStream stream = new net.minecraft.client.sounds.JOrbisAudioStream(in)) {
 				javax.sound.sampled.AudioFormat format = stream.getFormat();

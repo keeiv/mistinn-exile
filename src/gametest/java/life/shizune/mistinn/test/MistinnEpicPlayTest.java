@@ -345,10 +345,10 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 		check(!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()
 			&& !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).isEmpty() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).isEmpty(),
 			when + ": still dressed head to foot");
-		var grid = life.shizune.mistinn.grid.GridService.get(player);
+		life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player);
 		check(!grid.mask().isEmpty() && !grid.rig().isEmpty() && !grid.backpack().isEmpty(), when + ": mask, rig and pack still worn");
 		int carried = 0;
-		for (var area : life.shizune.mistinn.grid.GridService.ORDER) {
+		for (life.shizune.mistinn.grid.Area area : life.shizune.mistinn.grid.GridService.ORDER) {
 			carried += grid.items(area).size();
 		}
 		check(carried > 0, when + ": the pack's contents kept");
@@ -360,7 +360,7 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 		}
 		check(weapons == 6, when + ": the six arms in hand: " + weapons);
 		boolean stone = false;
-		var mark = player.getAttached(life.shizune.mistinn.registry.MistinnAttachments.DEATH_MARK);
+		life.shizune.mistinn.residue.DeathMark mark = player.getAttached(life.shizune.mistinn.registry.MistinnAttachments.DEATH_MARK);
 		if (mark != null) {
 			stone = server.overworld().getBlockState(mark.pos().pos()).is(life.shizune.mistinn.registry.MistinnBlocks.GRAVESTONE);
 		}
@@ -455,9 +455,9 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 		if (player.getInventory().contains(new ItemStack(item))) {
 			return true;
 		}
-		var grid = life.shizune.mistinn.grid.GridService.get(player);
-		for (var area : life.shizune.mistinn.grid.GridService.ORDER) {
-			for (var placed : grid.items(area)) {
+		life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player);
+		for (life.shizune.mistinn.grid.Area area : life.shizune.mistinn.grid.GridService.ORDER) {
+			for (life.shizune.mistinn.grid.Placed placed : grid.items(area)) {
 				if (placed.stack().is(item)) {
 					return true;
 				}

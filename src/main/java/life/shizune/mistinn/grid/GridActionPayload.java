@@ -57,7 +57,7 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(TYPE, CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TYPE, (payload, context) -> {
-			var player = context.player();
+			net.minecraft.server.level.ServerPlayer player = context.player();
 			// nothing is asked of the dead: between falling and rising again, their things are already in the stone
 			if (player.isSpectator() || !player.isAlive()) {
 				return;

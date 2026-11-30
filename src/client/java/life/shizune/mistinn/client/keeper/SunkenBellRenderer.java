@@ -25,7 +25,7 @@ public class SunkenBellRenderer extends HumanoidMobRenderer<SunkenBell, SunkenBe
 	@Override
 	public void extractRenderState(final SunkenBell entity, final SunkenBellRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
-		var move = entity.currentMove();
+		life.shizune.mistinn.boss.BossMove move = entity.currentMove();
 		state.move = move == null ? null : move.id();
 		state.moveLength = move == null ? 0 : move.length();
 		state.moveTicks = entity.moveTicks() + (entity.moveHeld() ? 0.0F : partialTicks * entity.moveRate());

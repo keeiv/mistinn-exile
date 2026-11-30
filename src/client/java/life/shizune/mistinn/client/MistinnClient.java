@@ -186,7 +186,8 @@ public class MistinnClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				@SuppressWarnings("unchecked")
-				var parent = (net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState,
+				net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState,
+					net.minecraft.client.model.player.PlayerModel> parent = (net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState,
 					net.minecraft.client.model.player.PlayerModel>) avatar;
 				helper.register(new life.shizune.mistinn.client.gear.MaskLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.GearLayer(parent, context));

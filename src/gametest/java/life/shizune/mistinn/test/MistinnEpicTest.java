@@ -71,9 +71,9 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				boolean seal = player.getInventory().contains(new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.LEGACY_SEAL));
-				var grid = life.shizune.mistinn.grid.GridService.get(player);
-				for (var area : life.shizune.mistinn.grid.GridService.ORDER) {
-					for (var placed : grid.items(area)) {
+				life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player);
+				for (life.shizune.mistinn.grid.Area area : life.shizune.mistinn.grid.GridService.ORDER) {
+					for (life.shizune.mistinn.grid.Placed placed : grid.items(area)) {
 						seal |= placed.stack().is(life.shizune.mistinn.registry.MistinnItems.LEGACY_SEAL);
 					}
 				}
@@ -104,7 +104,7 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.EPIC_WRITTEN)
 					&& life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.EPIC_WAKE),
 					"the epic's achievements came with the pack into this world");
-				var root = server.getAdvancements().get(life.shizune.mistinn.achievement.AchievementService.EPIC_TAB);
+				net.minecraft.advancements.AdvancementHolder root = server.getAdvancements().get(life.shizune.mistinn.achievement.AchievementService.EPIC_TAB);
 				check(root != null && player.getAdvancements().getOrStartProgress(root).isDone(), "and the epic's tab with them");
 			});
 			net.minecraft.world.item.ItemStack first = context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.pack().getFirst().copy());
@@ -124,9 +124,9 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 						return true;
 					}
 				}
-				var grid = life.shizune.mistinn.grid.GridService.get(player);
-				for (var area : life.shizune.mistinn.grid.GridService.ORDER) {
-					for (var placed : grid.items(area)) {
+				life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player);
+				for (life.shizune.mistinn.grid.Area area : life.shizune.mistinn.grid.GridService.ORDER) {
+					for (life.shizune.mistinn.grid.Placed placed : grid.items(area)) {
 						if (net.minecraft.world.item.ItemStack.isSameItem(placed.stack(), first) && placed.stack().isEnchanted()) {
 							return true;
 						}
@@ -166,7 +166,8 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 			"mask and pack worn");
 		check(life.shizune.mistinn.skill.SkillService.get(player).unlocked().size() == life.shizune.mistinn.skill.SkillTree.NODES.size(), "every skill learned");
 		check(life.shizune.mistinn.achievement.ApostleService.is(player), "and they are the anchor's apostle");
-		var horses = level.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.Horse.class, new net.minecraft.world.phys.AABB(inn).inflate(24.0),
+		List<net.minecraft.world.entity.animal.equine.Horse> horses =
+			level.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.Horse.class, new net.minecraft.world.phys.AABB(inn).inflate(24.0),
 			h -> h.isTamed() && !h.getItemBySlot(EquipmentSlot.SADDLE).isEmpty() && h.getOwnerReference() != null
 				&& player.getUUID().equals(h.getOwnerReference().getUUID()));
 		check(horses.size() == 1, "the inn's old horse waits by the door, tame to 3412 and saddled: " + horses.size());
@@ -274,7 +275,7 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 		player.teleportTo(level, crown.getX() + 0.5, deck, crown.getZ() + 4.5, Set.of(), 0.0F, 0.0F, true);
 		tick(server, 20);
 		check(EpicService.state(server).at() == EpicStep.HELM, "the Helm rises on the crown: " + EpicService.state(server).at());
-		var helm = level.getEntitiesOfClass(life.shizune.mistinn.path.RustApostle.class, player.getBoundingBox().inflate(40), a -> a.helm());
+		List<life.shizune.mistinn.path.RustApostle> helm = level.getEntitiesOfClass(life.shizune.mistinn.path.RustApostle.class, player.getBoundingBox().inflate(40), a -> a.helm());
 		check(helm.size() == 1, "one Helm, in the apostle's whole art: " + helm.size());
 		check(helm.getFirst().getMaxHealth() >= 999.0F, "and stronger: " + helm.getFirst().getMaxHealth());
 		helm.getFirst().kill(level);

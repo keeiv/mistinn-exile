@@ -67,7 +67,7 @@ public final class SwordQi {
 
 	public static void extract(final LevelExtractionContext context) {
 		FabricRenderState frame = (FabricRenderState) context.levelState();
-		var viewer = Minecraft.getInstance().player;
+		net.minecraft.client.player.LocalPlayer viewer = Minecraft.getInstance().player;
 		if (viewer == null) {
 			frame.setData(CUTS, List.of());
 			return;
@@ -89,7 +89,7 @@ public final class SwordQi {
 			if (!player.isSwinging()) {
 				continue;
 			}
-			var swing = player.getCurrentSwing();
+			net.minecraft.world.entity.LivingEntity.SwingDescription swing = player.getCurrentSwing();
 			if (swing == null) {
 				continue;
 			}

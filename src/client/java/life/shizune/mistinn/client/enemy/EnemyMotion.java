@@ -336,7 +336,7 @@ public final class EnemyMotion {
 		if (motion.rocked > 0.0F) {
 			rock(bones, motion.rig, motion.rocked, motion.rockedSide);
 		}
-		// A hit travels through the supporting body before the head catches up.
+		// a hit travels through the supporting body before the head catches up
 		bones.root.y += 0.5F * motion.hurt;
 		bones.turn("head", -0.16F * motion.hurt, 0.11F * motion.hurt, 0.0F);
 	}
@@ -350,8 +350,8 @@ public final class EnemyMotion {
 			case UNDEAD, HUSK, DROWNED, SKELETON, ILLAGER, PIGLIN, ENDERMAN, CREAKING, WARDEN -> true;
 			default -> false;
 		};
-		// tilted, the heel and the outer edge of a sole dip: the body rides up on them instead. A long,
-		// wide body on many legs only rears up, front off the ground, and does not tip to a side.
+		// tilted, the heel and the outer edge of a sole dip: the body rides up on them instead; a long,
+		// wide body on many legs only rears up, front off the ground, and does not tip to a side
 		if (upright) {
 			b.lean(-0.30F * amount, 0.10F * side * amount, -1.6F * amount, 0.0F);
 		} else {
@@ -613,7 +613,7 @@ public final class EnemyMotion {
 		private void lean(final float pitch, final float roll, final float height, final float reach) {
 			this.root.xRot += pitch;
 			this.root.zRot += roll;
-			// Keep the origin for the tilt near the feet, in vanilla model pixels.
+			// the tilt's origin stays near the feet, in vanilla model pixels
 			float foot = Math.max(0.0F, 24.0F - this.root.getInitialPose().y());
 			this.root.x += foot * Mth.sin(roll);
 			this.root.y += height + foot * (1.0F - Mth.cos(pitch) * Mth.cos(roll));

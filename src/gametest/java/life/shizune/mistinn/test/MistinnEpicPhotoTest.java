@@ -58,12 +58,13 @@ public final class MistinnEpicPhotoTest implements FabricClientGameTest {
 			look(context, world, inn.offset(0, 2, 0), inn.offset(-6, 2, 0), "inn-hall");
 			// Xiaoling up close, to see she reads as herself
 			BlockPos[] xiao = world.getServer().computeOnServer(server -> {
-				var hands = server.overworld().getEntitiesOfClass(life.shizune.mistinn.station.StationHand.class, new net.minecraft.world.phys.AABB(inn).inflate(40.0),
+				java.util.List<life.shizune.mistinn.station.StationHand> hands =
+					server.overworld().getEntitiesOfClass(life.shizune.mistinn.station.StationHand.class, new net.minecraft.world.phys.AABB(inn).inflate(40.0),
 					h -> h.role() == life.shizune.mistinn.station.StaffRole.XIAOLING);
 				if (hands.isEmpty()) {
 					return null;
 				}
-				var hand = hands.getFirst();
+				life.shizune.mistinn.station.StationHand hand = hands.getFirst();
 				hand.setNoAi(true);
 				// turned to face south, the camera before her
 				hand.setYRot(0.0F);

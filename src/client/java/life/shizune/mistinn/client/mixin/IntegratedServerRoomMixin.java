@@ -39,7 +39,7 @@ public abstract class IntegratedServerRoomMixin implements RoomHosting {
 
 	@Inject(method = "publishServer(Lnet/minecraft/server/MinecraftServer$MultiplayerScope;I)Z", at = @At("RETURN"))
 	private void mistinn$keyTheRoom(final MultiplayerScope scope, final int port, final CallbackInfoReturnable<Boolean> cir) {
-		// Every opening gets a new key, so an old invite stops working once the room has been closed.
+		// every opening gets a new key, so an old invite stops working once the room has been closed
 		if (cir.getReturnValueZ() && this.mistinn$key == null) {
 			this.mistinn$key = RoomKey.newKey();
 		}

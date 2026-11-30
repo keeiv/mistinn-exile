@@ -104,7 +104,7 @@ public final class ParryClient {
 		Anim existing = ANIMS.get(payload.entity());
 		if (payload.kind() == ParryService.RAISED) {
 			if (existing != null && existing.ticks() < ParryService.GUARD / 2.0F) {
-				// our own guard, already up since the key was pressed
+				// the hunter's own guard, already up since the key was pressed
 				return;
 			}
 			ANIMS.put(payload.entity(), new Anim(ParryService.RAISED, System.nanoTime(), 0L));

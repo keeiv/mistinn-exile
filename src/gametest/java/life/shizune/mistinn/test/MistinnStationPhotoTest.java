@@ -70,14 +70,14 @@ public final class MistinnStationPhotoTest implements FabricClientGameTest {
 	}
 
 	private static void server(final ClientGameTestContext context, final Consumer<ServerPlayer> action) {
-		var server = context.computeOnClient(Minecraft::getSingleplayerServer);
-		var done = server.submit(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+		net.minecraft.client.server.IntegratedServer server = context.computeOnClient(Minecraft::getSingleplayerServer);
+		java.util.concurrent.CompletableFuture<Void> done = server.submit(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
 		context.waitFor(mc -> done.isDone(), 400);
 		done.join();
 	}
 
 	private static void closeWorld(final ClientGameTestContext context) {
-		var previous = context.computeOnClient(Minecraft::getSingleplayerServer);
+		net.minecraft.client.server.IntegratedServer previous = context.computeOnClient(Minecraft::getSingleplayerServer);
 		context.runOnClient(mc -> {
 			if (mc.level != null) {
 				mc.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);

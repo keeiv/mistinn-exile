@@ -102,7 +102,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 				CompoundTag saved = new CompoundTag();
 				saved.putString("id", "mistinn:bell_salve");
 				saved.putInt("count", 8);
-				var ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+				net.minecraft.resources.RegistryOps<net.minecraft.nbt.Tag> ops = server.registryAccess().createSerializationContext(NbtOps.INSTANCE);
 				ItemStack stack = ItemStack.CODEC.parse(ops, saved).getOrThrow();
 				check(stack.is(Items.RAW_GOLD) && stack.getCount() == 8, "old salve stacks load as the same amount of raw gold");
 				check(ItemStack.CODEC.encodeStart(ops, stack).getOrThrow() instanceof CompoundTag updated
@@ -196,7 +196,8 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-				var golem = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, player.getBoundingBox().inflate(6.0)).getFirst();
+				net.minecraft.world.entity.animal.golem.IronGolem golem =
+					server.overworld().getEntitiesOfClass(net.minecraft.world.entity.animal.golem.IronGolem.class, player.getBoundingBox().inflate(6.0)).getFirst();
 				for (int i = 0; i < 12 && player.isAlive(); i++) {
 					player.damageCooldownTime = 0;
 					player.hurtServer(server.overworld(), player.damageSources().mobAttack(golem), 60.0F);
@@ -472,7 +473,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 			context.getInput().holdMouse(LEFT);
 			context.waitTicks(4);
 			double[] hotbar = context.computeOnClient(mc -> {
-				var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+				net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
 				net.minecraft.world.inventory.Slot slot = screen.getMenu().slots.stream()
 					.filter(s -> s.container instanceof net.minecraft.world.entity.player.Inventory && s.getContainerSlot() == 8).findFirst().orElseThrow();
 				double[] gui = GridPanel.slotCentre(slot);
@@ -541,7 +542,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 
 			// right-click the helmet slot for the mask slot, then put the mask on
 			double[] head = context.computeOnClient(mc -> {
-				var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+				net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
 				double[] gui = GridPanel.slotCentre(screen.getMenu().slots.get(5));
 				double scale = mc.getWindow().getGuiScale();
 				return new double[] {gui[0] * scale, gui[1] * scale};
@@ -575,10 +576,10 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 			context.waitTicks(4);
 			context.takeScreenshot("hunter-largest");
 			context.runOnClient(mc -> {
-				var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+				net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
 				double lowest = 0;
 				for (Area area : new Area[] {Area.RIG, Area.BACKPACK}) {
-					var inv = GridPanel.inventory(mc.player);
+					GridInventory inv = GridPanel.inventory(mc.player);
 					for (int section = 0; section < inv.shape(area).sections().size(); section++) {
 						int h = inv.shape(area).sections().get(section).height();
 						double[] centre = GridPanel.cellCentre(area, section, 0, h - 1);
@@ -742,10 +743,10 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 
 				// a low blow from the side lands on a leg; leggings and boots soften it (a fall
 				// bypasses armour in vanilla and still does)
-				var blow = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+				net.minecraft.core.Holder.Reference<net.minecraft.world.damagesource.DamageType> blow = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
 					.getOrThrow(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK);
 				player.snapTo(player.getX(), player.getY(), player.getZ(), 0.0F, 0.0F);
-				var low = player.position().add(-2.0, 0.2, 0.0);
+				Vec3 low = player.position().add(-2.0, 0.2, 0.0);
 				player.hurtServer(level, new net.minecraft.world.damagesource.DamageSource(blow, low), 4.0F);
 				float bare = BodyService.get(player).get(BodyPart.RIGHT_LEG);
 				check(bare == 56.0F, "a low hit from the right takes 24 from the right leg: " + BodyService.get(player));
@@ -785,9 +786,9 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 
 				// where hits land: high from the front is the face, from behind the crown
 				player.snapTo(player.getX(), player.getY(), player.getZ(), 0.0F, 0.0F);
-				var front = player.position().add(0, 0, 2);
-				var behind = player.position().add(0, 0, -2);
-				var random = net.minecraft.util.RandomSource.create(1);
+				Vec3 front = player.position().add(0, 0, 2);
+				Vec3 behind = player.position().add(0, 0, -2);
+				net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(1);
 				check(BodyService.locate(player, 0.9, front, random).face(), "a high hit from the front is the face");
 				check(!BodyService.locate(player, 0.9, behind, random).face(), "from behind it is the crown");
 				check(BodyService.locate(player, 0.2, player.position().add(-2, 0, 0), random).part() == BodyPart.RIGHT_LEG, "a low hit from the right side is the right leg");
@@ -898,7 +899,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-				var keepers = level.getEntitiesOfClass(Snuffer.class, new net.minecraft.world.phys.AABB(room).inflate(8));
+				java.util.List<Snuffer> keepers = level.getEntitiesOfClass(Snuffer.class, new net.minecraft.world.phys.AABB(room).inflate(8));
 				check(keepers.size() == 1, "the lamp room holds one keeper, found " + keepers.size());
 				Snuffer keeper = keepers.getFirst();
 				check(keeper.lamps(level).size() == 4, "four lamp stands around the room");
@@ -989,7 +990,8 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
-				var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(room).inflate(10));
+				java.util.List<net.minecraft.world.entity.item.ItemEntity> drops =
+					level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(room).inflate(10));
 				check(drops.stream().anyMatch(e -> e.getItem().is(MistinnItems.RUST_GOD_SALT)), "the Rust God's salt block drops");
 			});
 			world.getServer().runCommand("difficulty peaceful");
@@ -1005,7 +1007,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 	/** Window position of a hotbar slot of the open screen. */
 	private static double[] slotCentre(final ClientGameTestContext context, final int hotbarIndex) {
 		return context.computeOnClient(mc -> {
-			var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+			net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
 			net.minecraft.world.inventory.Slot slot = screen.getMenu().slots.stream()
 				.filter(s -> s.container instanceof net.minecraft.world.entity.player.Inventory && s.getContainerSlot() == hotbarIndex).findFirst().orElseThrow();
 			double[] gui = GridPanel.slotCentre(slot);
@@ -1017,7 +1019,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 	/** Window position of any slot of the open screen's menu, by menu index. */
 	private static double[] menuSlot(final ClientGameTestContext context, final int index) {
 		return context.computeOnClient(mc -> {
-			var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+			net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
 			double[] gui = GridPanel.slotCentre(screen.getMenu().slots.get(index));
 			double scale = mc.getWindow().getGuiScale();
 			return new double[] {gui[0] * scale, gui[1] * scale};

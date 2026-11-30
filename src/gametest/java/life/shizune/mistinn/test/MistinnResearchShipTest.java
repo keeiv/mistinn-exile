@@ -76,7 +76,7 @@ public final class MistinnResearchShipTest implements FabricClientGameTest {
 				check(level.getBlockState(amidships.below(2)).isAir() && level.getBlockState(amidships.below(3)).isAir(), "the hold is dry");
 				check(level.getBlockState(amidships.below()).is(life.shizune.mistinn.registry.MistinnBlocks.MIST_PINE_PLANKS), "under a deck of mist pine");
 				// the rail joined along the side
-				var rail = level.getBlockState(ResearchShip.deck(c, true, 4, 4));
+				net.minecraft.world.level.block.state.BlockState rail = level.getBlockState(ResearchShip.deck(c, true, 4, 4));
 				check(rail.getBlock() instanceof FenceBlock && rail.getValue(FenceBlock.EAST) && rail.getValue(FenceBlock.WEST), "the rail runs joined along the side");
 				// ladders up the side at the gangways, out of the water to the deck
 				BlockPos ladder = ResearchShip.deck(c, true, 0, 5).below();

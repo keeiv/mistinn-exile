@@ -58,7 +58,7 @@ public final class MistinnBellTowerTest implements FabricClientGameTest {
 					level.getEntitiesOfClass(SaltCorpse.class, new AABB(origin).inflate(16.0)).forEach(SaltCorpse::discard);
 
 					// the keeper, under the great bell, with room over its head
-					var keepers = level.getEntitiesOfClass(SunkenBell.class, new AABB(deck).inflate(2.0));
+					java.util.List<SunkenBell> keepers = level.getEntitiesOfClass(SunkenBell.class, new AABB(deck).inflate(2.0));
 					check(keepers.size() == 1, "the Sunken Bell waits in its belfry (seed " + seed + "): " + keepers.size());
 					check(keepers.getFirst().getBoundingBox().maxY <= origin.getY() + BellTower.BELL_LIP + 0.01,
 						"the great bell hangs clear over its head: " + keepers.getFirst().getBoundingBox().maxY + " under " + (origin.getY() + BellTower.BELL_LIP));
@@ -101,7 +101,7 @@ public final class MistinnBellTowerTest implements FabricClientGameTest {
 	private static void sealsTheHatch(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		BlockPos origin = world.getServer().computeOnServer(server -> {
 			ServerLevel level = server.overworld();
-			var player = server.getPlayerList().getPlayers().getFirst();
+			net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			int x = (int) player.getX() + 20;
 			int z = (int) player.getZ() + 120;
 			level.getChunk(x >> 4, z >> 4);
@@ -135,7 +135,7 @@ public final class MistinnBellTowerTest implements FabricClientGameTest {
 	private static void photographed(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		BlockPos origin = world.getServer().computeOnServer(server -> {
 			ServerLevel level = server.overworld();
-			var player = server.getPlayerList().getPlayers().getFirst();
+			net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			int x = (int) player.getX() - 70;
 			int z = (int) player.getZ();
 			level.getChunk(x >> 4, z >> 4);

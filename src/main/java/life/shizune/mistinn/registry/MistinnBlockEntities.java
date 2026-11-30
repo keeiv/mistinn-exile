@@ -26,6 +26,6 @@ public final class MistinnBlockEntities {
 	}
 
 	public static void init() {
-		// Loading the class registers the field above.
+		// loading the class registers the field above
 	}
 }

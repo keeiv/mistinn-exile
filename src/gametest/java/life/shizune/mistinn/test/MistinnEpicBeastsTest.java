@@ -75,7 +75,7 @@ public final class MistinnEpicBeastsTest implements FabricClientGameTest {
 		Vec3[] first = new Vec3[1];
 		world.getServer().runOnServer(server -> {
 			ServerLevel level = server.overworld();
-			var found = level.getEntitiesOfClass(Keeper.class, new net.minecraft.world.phys.AABB(new BlockPos(bell.x, 64, bell.z)).inflate(80.0, 200.0, 80.0),
+			java.util.List<Keeper> found = level.getEntitiesOfClass(Keeper.class, new net.minecraft.world.phys.AABB(new BlockPos(bell.x, 64, bell.z)).inflate(80.0, 200.0, 80.0),
 				k -> k.getType() == type && k.isAlive());
 			check(!found.isEmpty(), name + ": the beast keeps its ground");
 			Keeper beast = found.getFirst();
@@ -147,7 +147,7 @@ public final class MistinnEpicBeastsTest implements FabricClientGameTest {
 		context.waitTicks(40);
 		world.getServer().runOnServer(server -> {
 			ServerLevel level = server.overworld();
-			var elder = level.getEntitiesOfClass(life.shizune.mistinn.terra.CrystalElder.class,
+			life.shizune.mistinn.terra.CrystalElder elder = level.getEntitiesOfClass(life.shizune.mistinn.terra.CrystalElder.class,
 				new net.minecraft.world.phys.AABB(new BlockPos(bell.x, 100, bell.z)).inflate(300.0, 200.0, 300.0), e -> e.isAlive()).getFirst();
 			check(elder.entityTags().contains("mistinn.epic_grown") && Math.abs(elder.getAttributeValue(Attributes.SCALE) - EpicService.beastScale(bell)) < 0.01,
 				"crystal: grown to the epic's size: " + elder.getAttributeValue(Attributes.SCALE));

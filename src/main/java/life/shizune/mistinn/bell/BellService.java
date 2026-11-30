@@ -51,7 +51,7 @@ public final class BellService {
 			if (remaining > 0L) {
 				long minutes = Math.ceilDiv(remaining, TimeUnit.MINUTES.toMillis(1));
 				player.sendSystemMessage(Component.translatable("message.mistinn.bell.cooldown", minutes), true);
-				// Other hunters can complete the lighthouse objective while the bell is quiet.
+				// other hunters can complete the lighthouse objective while the bell is quiet
 				StoryService.rested(player);
 				return false;
 			}

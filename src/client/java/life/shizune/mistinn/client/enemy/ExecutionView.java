@@ -99,8 +99,8 @@ public final class ExecutionView {
 		Clip staged = victim(pose);
 		if (ranged && nearby) {
 			// a shot from afar: the camera stands off the line between them and takes both in; once the arrow
-			// has struck it closes on the fallen hunter. The held hunter's view is narrowed by vanilla's speed
-			// effect (about half its width), so it stands well back.
+			// has struck it closes on the fallen hunter; the held hunter's view is narrowed by vanilla's speed
+			// effect (about half its width), so it stands well back
 			float closing = EnemyMotion.ease(pose.time, pose.move.kill(), pose.move.length());
 			double middle = span * Mth.lerp(closing, 0.48F, 0.12F);
 			Vec3 between = feet.add(forward.scale(middle)).add(0, Mth.lerp(closing, 0.95F, 0.45F), 0);

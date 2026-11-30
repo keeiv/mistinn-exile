@@ -506,7 +506,7 @@ public final class SnufferMoves {
 	/** Gone at tick 4; at {@link #AMBUSH_APPEARS}, behind the hunter (or as near behind as the room allows), facing them. */
 	private static void ambush(final MoveRunner.Context context) {
 		int tick = context.tick();
-		var boss = context.boss;
+		Mob boss = context.boss;
 		if (tick == 4) {
 			boss.setInvisible(true);
 			context.level.sendParticles(ParticleTypes.LARGE_SMOKE, boss.getX(), boss.getY() + 1.2, boss.getZ(), 30, 0.4, 0.8, 0.4, 0.02);
@@ -530,7 +530,7 @@ public final class SnufferMoves {
 
 	/** A spot two blocks behind the hunter, as they face, with room to stand; failing that, beside them, then where it is. */
 	private static Vec3 behind(final MoveRunner.Context context) {
-		var target = context.target;
+		LivingEntity target = context.target;
 		Vec3 look = Vec3.directionFromRotation(0.0F, target.getYRot());
 		for (double degrees : new double[] {0.0, 45.0, -45.0, 90.0, -90.0, 135.0, -135.0, 180.0}) {
 			double angle = Math.toRadians(degrees);
@@ -637,8 +637,8 @@ public final class SnufferMoves {
 
 	/** The salt bursts outward along the floor: whoever stands on it in the ring beyond the landing loses their footing. */
 	private static void wave(final MoveRunner.Context context) {
-		var level = context.level;
-		var boss = context.boss;
+		ServerLevel level = context.level;
+		Mob boss = context.boss;
 		BossMove.Strike strike = context.move().strikes().get(1);
 		for (int i = 0; i < 48; i++) {
 			double angle = i * Math.PI * 2.0 / 48.0;
@@ -657,8 +657,8 @@ public final class SnufferMoves {
 	}
 
 	private static void land(final MoveRunner.Context context) {
-		var level = context.level;
-		var boss = context.boss;
+		ServerLevel level = context.level;
+		Mob boss = context.boss;
 		level.playSound(null, boss.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.0F, 1.4F);
 		level.sendParticles(ParticleTypes.WHITE_ASH, boss.getX(), boss.getY() + 0.1, boss.getZ(), 80, 2.5, 0.1, 2.5, 0.05);
 		level.sendParticles(ParticleTypes.EXPLOSION, boss.getX(), boss.getY() + 0.2, boss.getZ(), 1, 0, 0, 0, 0);

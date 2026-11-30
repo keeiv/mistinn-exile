@@ -37,7 +37,7 @@ public final class ShoreBackdrop {
 
 	/** Draws the shore over the whole screen; {@code leftMist} thickens the mist behind a menu on the left. */
 	public static void draw(final GuiGraphicsExtractor g, final int width, final int height, final int mouseX, final int mouseY, final float time, final boolean leftMist) {
-		// Leave room for the nearest fog, which can shift eleven pixels sideways and six vertically.
+		// room left for the nearest fog, which can shift eleven pixels sideways and six vertically
 		float scale = Math.max((width + 22.0F) / ART_W, (height + 12.0F) / ART_H);
 		int w = Mth.ceil(ART_W * scale);
 		int h = Mth.ceil(ART_H * scale);

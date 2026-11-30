@@ -635,7 +635,7 @@ public final class StoryService {
 		if (!active(server) || progress == null || progress.step() != StoryStep.DELIVER) {
 			return false;
 		}
-		// One keeper leaves one salt block; a late hunter gets the same radio call without paying again.
+		// one keeper leaves one salt block; a late hunter gets the same radio call without paying again
 		boolean first = !completed(server, StoryStep.DELIVER);
 		complete(server, StoryStep.DELIVER);
 		finishDelivery(player);
@@ -865,7 +865,7 @@ public final class StoryService {
 	 * to seven blocks down, the tower built from the sea's surface. Failing that, the shore itself.
 	 */
 	private static BlockPos findReef(final ServerLevel level, final BlockPos aim) {
-		var found = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), aim, 3200, 32, 64);
+		com.mojang.datafixers.util.Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), aim, 3200, 32, 64);
 		BlockPos centre = found == null ? aim : found.getFirst();
 		int sea = level.getSeaLevel();
 		for (int r = 4; r <= 48; r += 4) {
@@ -1117,7 +1117,7 @@ public final class StoryService {
 	/** Takes every bit of salt a hunter carries, for the anchor. */
 	public static int confiscate(final ServerPlayer hunter) {
 		int taken = 0;
-		var inventory = hunter.getInventory();
+		net.minecraft.world.entity.player.Inventory inventory = hunter.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			net.minecraft.world.item.ItemStack stack = inventory.getItem(i);
 			if (stack.is(MistinnItems.SALT) || stack.is(MistinnItems.SALT_BOMB) || stack.is(MistinnItems.RUST_GOD_SALT)) {
@@ -1247,7 +1247,7 @@ public final class StoryService {
 
 	/** The nearest beach from {@code from}, on dry ground; or open ground further out if none. */
 	private static BlockPos findCoast(final ServerLevel level, final BlockPos from) {
-		var found = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), from, 3200, 32, 64);
+		com.mojang.datafixers.util.Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), from, 3200, 32, 64);
 		BlockPos centre = found == null ? from.offset(320, 0, 0) : found.getFirst();
 		for (int r = 0; r <= 24; r += 4) {
 			for (int dx = -r; dx <= r; dx += 4) {

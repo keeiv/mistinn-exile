@@ -193,7 +193,7 @@ public final class StationTalkScreen extends Screen {
 		String text = this.asking ? Language.getInstance().getOrDefault(this.role.key() + ".ask", Language.getInstance().getOrDefault("staff.mistinn.ask"))
 			: this.current().substring(0, Math.min(this.current().length(), (int) this.shown));
 		int y = top + 20;
-		for (var row : this.font.split(Component.literal(text), TEXT_WIDTH)) {
+		for (net.minecraft.util.FormattedCharSequence row : this.font.split(Component.literal(text), TEXT_WIDTH)) {
 			graphics.text(this.font, row, left + TEXT_LEFT, y, this.asking ? INK_SOFT : INK, false);
 			y += 11;
 		}

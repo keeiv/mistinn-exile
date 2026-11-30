@@ -35,7 +35,8 @@ public final class MistinnShoreVoicesTest implements FabricClientGameTest {
 
 	private static void voices(final net.minecraft.client.Minecraft mc) {
 		{
-			for (var type : List.of(MistinnEntities.SALT_CORPSE, MistinnEntities.LAMP_THRALL, MistinnEntities.MIST_SHADE)) {
+			for (net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.monster.zombie.Zombie> type
+					: List.of(MistinnEntities.SALT_CORPSE, MistinnEntities.LAMP_THRALL, MistinnEntities.MIST_SHADE)) {
 				LivingEntity entity = (LivingEntity) type.create(mc.level, EntitySpawnReason.COMMAND);
 				String name = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
 				List<String> voices = new java.util.ArrayList<>(List.of("getAmbientSound", "getDeathSound"));

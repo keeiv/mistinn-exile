@@ -44,7 +44,7 @@ public class MistinnKeeperSheetTest implements FabricClientGameTest {
 			world.getServer().runCommand("weather clear");
 			world.getServer().runCommand("gamemode spectator @a");
 			BlockPos stage = world.getServer().computeOnServer(server -> {
-				var player = server.getPlayerList().getPlayers().getFirst();
+				net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				BlockPos pos = player.blockPosition().above(20).immutable();
 				for (BlockPos floor : BlockPos.betweenClosed(pos.offset(-8, -1, -8), pos.offset(8, -1, 8))) {
 					player.level().setBlockAndUpdate(floor, Blocks.POLISHED_DEEPSLATE.defaultBlockState());

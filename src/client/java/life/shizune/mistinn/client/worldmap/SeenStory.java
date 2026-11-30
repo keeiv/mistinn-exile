@@ -66,7 +66,7 @@ public final class SeenStory {
 			return;
 		}
 		Properties properties = new Properties();
-		try (var in = Files.newBufferedReader(FILE)) {
+		try (java.io.BufferedReader in = Files.newBufferedReader(FILE)) {
 			properties.load(in);
 		} catch (IOException e) {
 			return;
@@ -82,7 +82,7 @@ public final class SeenStory {
 		properties.setProperty("reveal_all", Boolean.toString(revealAll));
 		try {
 			Files.createDirectories(FILE.getParent());
-			try (var out = Files.newBufferedWriter(FILE)) {
+			try (java.io.BufferedWriter out = Files.newBufferedWriter(FILE)) {
 				properties.store(out, "Mistinn: Exile story cards seen on this computer, for the world map");
 			}
 		} catch (IOException ignored) {

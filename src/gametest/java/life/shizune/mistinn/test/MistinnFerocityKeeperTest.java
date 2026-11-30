@@ -127,7 +127,7 @@ public final class MistinnFerocityKeeperTest implements FabricClientGameTest {
 			}
 		}
 		world.getServer().runOnServer(server -> {
-			var keeper = server.overworld().getEntity(id[0]);
+			net.minecraft.world.entity.Entity keeper = server.overworld().getEntity(id[0]);
 			if (keeper != null) {
 				keeper.discard();
 			}

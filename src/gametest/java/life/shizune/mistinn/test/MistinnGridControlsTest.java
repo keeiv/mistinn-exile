@@ -202,7 +202,7 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 		check(pack.size() == 3, "the two arrow stacks are one after sorting: " + pack);
 		check(count(player, Area.BACKPACK, Items.ARROW) == 30 && count(player, Area.BACKPACK, Items.DIRT) == 5
 			&& count(player, Area.BACKPACK, Items.IRON_SWORD) == 1, "and nothing is lost: " + pack);
-		var shape = GridService.get(player).shape(Area.BACKPACK);
+		life.shizune.mistinn.grid.GridShape shape = GridService.get(player).shape(Area.BACKPACK);
 		for (int i = 0; i < pack.size(); i++) {
 			Placed placed = pack.get(i);
 			check(life.shizune.mistinn.grid.GridLogic.fits(shape, pack, placed.section(), placed.x(), placed.y(), placed.width(), placed.height(), i),
@@ -269,7 +269,7 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 		mouse(context, Area.POCKETS, 0);
 		// the test input sends no modifier keys with a click, so the panel is handed the shift-click itself
 		context.runOnClient(mc -> {
-			var screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+			net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
 			double[] gui = GridPanel.cellCentre(Area.POCKETS, 0, 0, 0);
 			check(GridPanel.click(screen.getMenu(), gui[0], gui[1], GridPanel.LEFT, true, false), "the shift-click lands on the panel");
 			GridPanel.release(screen.getMenu(), gui[0], gui[1], GridPanel.LEFT);

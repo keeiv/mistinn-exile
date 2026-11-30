@@ -116,7 +116,7 @@ public final class MistinnLampOilTest implements FabricClientGameTest {
 
 	private static void use(final ServerPlayer player, final BlockPos pos, final ItemStack stack) {
 		player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-		var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
 		player.gameMode.useItemOn(player, player.level(), stack, InteractionHand.MAIN_HAND, hit);
 	}
 

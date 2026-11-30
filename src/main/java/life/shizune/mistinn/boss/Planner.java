@@ -384,7 +384,7 @@ public final class Planner {
 	/** The same move again, or one it keeps coming back to, is what a hunter learns to read. */
 	private double stale(final BossMove move, final double value) {
 		int repeats = 0;
-		for (var it = this.recent.descendingIterator(); it.hasNext() && it.next().equals(move.id()); ) {
+		for (java.util.Iterator<String> it = this.recent.descendingIterator(); it.hasNext() && it.next().equals(move.id()); ) {
 			repeats++;
 		}
 		int seen = 0;
@@ -396,7 +396,7 @@ public final class Planner {
 		// and the same kind of move run after run is the same routine, whatever its name
 		String family = this.family(move);
 		int kindRepeats = 0;
-		for (var it = this.recent.descendingIterator(); it.hasNext(); ) {
+		for (java.util.Iterator<String> it = this.recent.descendingIterator(); it.hasNext(); ) {
 			String id = it.next();
 			if (this.set.index(id) < 0 || !this.family(this.set.get(id)).equals(family)) {
 				break;

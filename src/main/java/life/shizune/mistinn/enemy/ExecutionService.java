@@ -175,8 +175,8 @@ public final class ExecutionService {
 
 	/** The hunter cannot walk or jump out of a move; the hold leaves with the move. */
 	private static void hold(final ServerPlayer player) {
-		var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-		var jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
 		if (speed != null && !speed.hasModifier(HOLD)) {
 			speed.addTransientModifier(new AttributeModifier(HOLD, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
@@ -186,8 +186,8 @@ public final class ExecutionService {
 	}
 
 	private static void unhold(final ServerPlayer player) {
-		var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-		var jump = player.getAttribute(Attributes.JUMP_STRENGTH);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance jump = player.getAttribute(Attributes.JUMP_STRENGTH);
 		if (speed != null) {
 			speed.removeModifier(HOLD);
 		}
@@ -321,7 +321,7 @@ public final class ExecutionService {
 			long elapsed = level.getGameTime() - sequence.start();
 			Entity entity = level.getEntity(sequence.counterpart());
 			if (player.isDeadOrDying() && sequence.completed()) {
-				// Keep the victim's final pose through the mission screen. The attachment is not copied on respawn.
+				// the victim's final pose is kept through the mission screen (the attachment is not copied on respawn)
 				if (elapsed >= move.length() && entity instanceof Mob mob) {
 					clearMob(mob, player.getId(), sequence.start());
 				}

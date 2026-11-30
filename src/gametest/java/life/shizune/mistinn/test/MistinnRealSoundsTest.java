@@ -40,7 +40,7 @@ public final class MistinnRealSoundsTest implements FabricClientGameTest {
 			for (String step : STEPS) {
 				Identifier id = Identifier.withDefaultNamespace(step);
 				check(BuiltInRegistries.SOUND_EVENT.containsKey(id), step + " is one of the game's own sounds");
-				var events = mc.getSoundManager().getSoundEvent(id);
+				net.minecraft.client.sounds.WeighedSoundEvents events = mc.getSoundManager().getSoundEvent(id);
 				check(events != null, step + " is still in the sound list");
 				for (int i = 0; i < 8; i++) {
 					Sound sound = events.getSound(random);
@@ -58,9 +58,9 @@ public final class MistinnRealSoundsTest implements FabricClientGameTest {
 
 	private static void helmets() {
 		{
-			var helmet = new ItemStack(MistinnItems.HELMETS.get(2)).get(DataComponents.EQUIPPABLE);
+			net.minecraft.world.item.equipment.Equippable helmet = new ItemStack(MistinnItems.HELMETS.get(2)).get(DataComponents.EQUIPPABLE);
 			check(helmet != null && helmet.equipSound().value() == MistinnSounds.EQUIP_HELMET.value(), "a tier II helmet goes on as a hard shell");
-			var cap = new ItemStack(MistinnItems.HELMETS.get(1)).get(DataComponents.EQUIPPABLE);
+			net.minecraft.world.item.equipment.Equippable cap = new ItemStack(MistinnItems.HELMETS.get(1)).get(DataComponents.EQUIPPABLE);
 			check(cap != null && cap.equipSound().value() == MistinnSounds.EQUIP_CLOTH.value(), "a tier I cap is cloth");
 		}
 	}

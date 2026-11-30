@@ -38,16 +38,16 @@ public final class TrainingGuide {
 		if (mc.player == null) {
 			return null;
 		}
-		var player = mc.player;
+		net.minecraft.client.player.LocalPlayer player = mc.player;
 		return switch (lesson) {
 			case GEAR -> TrainingLesson.KIT;
 			case CRAFT -> TrainingLesson.CRAFTING_TABLE;
 			case RECOVER -> {
-				var mark = player.getAttached(MistinnAttachments.DEATH_MARK);
+				life.shizune.mistinn.residue.DeathMark mark = player.getAttached(MistinnAttachments.DEATH_MARK);
 				yield mark != null && mark.pos().dimension().equals(player.level().dimension()) ? mark.pos().pos() : null;
 			}
 			case LAMPS -> TrainingLesson.LAMP_POSITIONS.stream().filter(pos -> {
-				var state = player.level().getBlockState(pos);
+				net.minecraft.world.level.block.state.BlockState state = player.level().getBlockState(pos);
 				return !state.is(MistinnBlocks.LAMP_STAND) || !state.getValue(LampStandBlock.LIT);
 			}).min(Comparator.comparingDouble(pos -> player.distanceToSqr(Vec3.atCenterOf(pos)))).orElse(null);
 			case BOARD -> TrainingLesson.BOARD_BUTTON;
@@ -74,12 +74,12 @@ public final class TrainingGuide {
 	}
 
 	public static void submit(final LevelRenderContext context) {
-		var state = context.levelState();
+		net.minecraft.client.renderer.state.level.LevelRenderState state = context.levelState();
 		Vec3 marker = ((FabricRenderState) state).getData(MARK);
 		if (marker == null) {
 			return;
 		}
-		var camera = state.cameraRenderState;
+		net.minecraft.client.renderer.state.level.CameraRenderState camera = state.cameraRenderState;
 		Vec3 offset = marker.subtract(camera.pos);
 		double distance = offset.length();
 		if (distance < 0.65 || distance > DRAW_DISTANCE) {
@@ -104,7 +104,7 @@ public final class TrainingGuide {
 		if (target == null) {
 			return;
 		}
-		var camera = mc.gameRenderer.mainCamera();
+		net.minecraft.client.Camera camera = mc.gameRenderer.mainCamera();
 		Vec3 offset = Vec3.atCenterOf(target).add(0.0, 1.30, 0.0).subtract(camera.position());
 		double forward = offset.dot(new Vec3(camera.forwardVector()));
 		double right = -offset.dot(new Vec3(camera.leftVector()));
@@ -115,11 +115,11 @@ public final class TrainingGuide {
 			&& Math.abs(right) < horizontalEdge && Math.abs(up) < verticalEdge) {
 			return;
 		}
-		// Behind the camera, point sideways so the player knows which way to turn.
+		// behind the camera it points sideways, so the hunter knows which way to turn
 		double angle = forward > 0.0 ? Math.atan2(right, up) : Math.copySign(Math.PI / 2.0, right);
 		float x = graphics.guiWidth() * (0.5F + 0.22F * (float) Math.sin(angle));
 		float y = graphics.guiHeight() * 0.30F;
-		var pose = graphics.pose();
+		org.joml.Matrix3x2fStack pose = graphics.pose();
 		pose.pushMatrix();
 		pose.translate(x, y);
 		pose.rotate((float) angle);

@@ -83,7 +83,7 @@ public class MistinnRustWheelTest implements FabricClientGameTest {
 		String borrowed = context.computeOnClient(mc -> {
 			RandomSource random = RandomSource.create(3L);
 			for (net.minecraft.sounds.SoundEvent event : events) {
-				var weighed = mc.getSoundManager().getSoundEvent(event.location());
+				net.minecraft.client.sounds.WeighedSoundEvents weighed = mc.getSoundManager().getSoundEvent(event.location());
 				if (weighed == null) {
 					return event.location() + " has no sounds";
 				}
@@ -451,7 +451,7 @@ public class MistinnRustWheelTest implements FabricClientGameTest {
 	}
 
 	private static RustWheel wheel(final MinecraftServer server, final BlockPos centre) {
-		var found = server.overworld().getEntitiesOfClass(RustWheel.class, new AABB(centre).inflate(20.0));
+		java.util.List<RustWheel> found = server.overworld().getEntitiesOfClass(RustWheel.class, new AABB(centre).inflate(20.0));
 		return found.isEmpty() ? null : found.getFirst();
 	}
 

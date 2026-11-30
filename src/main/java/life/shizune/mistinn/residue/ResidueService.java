@@ -387,8 +387,7 @@ public final class ResidueService {
 	/**
 	 * The hunter uses a gravestone. Only its owner can take the salt back, only alive (not from the death screen, with
 	 * the respawn still to come), and only from the newest stone; any other stone of theirs has faded and crumbles.
-	 *
-	 * @return true when the stone was handled
+	 * Returns true when the stone was handled.
 	 */
 	public static boolean open(final ServerPlayer player, final BlockPos pos) {
 		ServerLevel level = player.level();

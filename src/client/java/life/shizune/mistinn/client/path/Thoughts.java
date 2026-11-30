@@ -201,7 +201,7 @@ public final class Thoughts implements HudElement {
 		int y = Math.round(g.guiHeight() * 0.31F);
 		// it drifts up a little as it comes
 		y += Math.round(4.0F * (1.0F - Mth.clamp(t / (IN * 2.0F), 0.0F, 1.0F)));
-		for (var part : font.split(line, Math.min(300, width - 40))) {
+		for (net.minecraft.util.FormattedCharSequence part : font.split(line, Math.min(300, width - 40))) {
 			g.text(font, part, (width - font.width(part)) / 2, y, a << 24 | COLOUR, true);
 			y += 11;
 		}
