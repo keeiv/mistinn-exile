@@ -166,6 +166,7 @@ public final class StationGround implements Layout {
 
 	@Override
 	public void stock(final ServerLevel level, final RandomSource random) {
+		this.calm();
 		for (BlockPos crate : CRATES) {
 			Cache.stock(level, crate, CRATE, 6, 4, random);
 		}
@@ -697,11 +698,29 @@ public final class StationGround implements Layout {
 			int steps = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
 			List<BlockPos> line = new ArrayList<>();
 			for (int i = 0; i <= steps; i++) {
-				line.add(new BlockPos(x0 + Math.round((float) (x1 - x0) * i / steps), PLAIN, z0 + Math.round((float) (z1 - z0) * i / steps)));
+				int x = x0 + Math.round((float) (x1 - x0) * i / steps);
+				int z = z0 + Math.round((float) (z1 - z0) * i / steps);
+				// under the paved ways the line runs below the paving, out of reach
+				if (!paved(x, z)) {
+					line.add(new BlockPos(x, PLAIN, z));
+				}
 			}
 			lines.add(List.copyOf(line));
 		}
 		return List.copyOf(lines);
+	}
+
+	/** Whether {@code (x, z)} is on one of the paved ways (the spine, or a way across to a pad). */
+	private static boolean paved(final int x, final int z) {
+		if (Math.abs(x) <= 2 && z >= -96 && z <= 100) {
+			return true;
+		}
+		for (BlockPos pad : PADS) {
+			if (x >= 3 && x < pad.getX() - PAD && Math.abs(z - pad.getZ()) <= 1) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The line surging now (-1 none), when its warning began, and when the next begins. */
@@ -709,6 +728,19 @@ public final class StationGround implements Layout {
 	private long surgeFrom;
 	private long nextSurge;
 	private final Set<java.util.UUID> struck = new HashSet<>();
+
+	/** No surge going, and the next one counted afresh from the next tick. */
+	private void calm() {
+		this.surging = -1;
+		this.surgeFrom = 0L;
+		this.nextSurge = 0L;
+		this.struck.clear();
+	}
+
+	/** Whether a line is surging (in its warning or live). */
+	public boolean surging() {
+		return this.surging >= 0;
+	}
 
 	/** For tests: the line {@code line} begins its warning now. */
 	public void surgeNow(final int line, final long now) {
@@ -724,6 +756,10 @@ public final class StationGround implements Layout {
 	 */
 	@Override
 	public void tick(final ServerLevel level, final long now) {
+		// what is kept here was timed by another world's clock, or by this one before it was left: start afresh
+		if (now < this.surgeFrom || this.nextSurge - now > 2L * SURGE_EVERY) {
+			this.calm();
+		}
 		if (this.surging < 0) {
 			if (this.nextSurge == 0L) {
 				this.nextSurge = now + SURGE_EVERY / 2;
@@ -849,9 +885,7 @@ public final class StationGround implements Layout {
 		for (List<BlockPos> line : CABLES) {
 			for (int i = 0; i < line.size(); i++) {
 				BlockPos at = line.get(i);
-				if (!level.getBlockState(at).is(Blocks.POLISHED_ANDESITE)) {
-					put(level, at.getX(), PLAIN, at.getZ(), Blocks.POLISHED_BLACKSTONE);
-				}
+				put(level, at.getX(), PLAIN, at.getZ(), Blocks.POLISHED_BLACKSTONE);
 				if (i == (line.size() - 1) / 2) {
 					put(level, at.getX(), PLAIN + 1, at.getZ() + 2, OX_BLOCK);
 					put(level, at.getX(), PLAIN + 2, at.getZ() + 2, ROD);
