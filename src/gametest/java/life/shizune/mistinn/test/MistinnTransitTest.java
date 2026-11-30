@@ -215,10 +215,23 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 					mc.gui.hud.toggle();
 				}
 			});
-			world.getServer().runOnServer(server -> {
-				player(server).setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
-				player(server).removeAttached(Expedition.AWAY);
-			});
+			// and out: held on the first pad for the whole count, the party is back at the homestead's hub
+			Expedition.exitTicks = 120;
+			try {
+				world.getServer().runOnServer(server -> {
+					BlockPos out = StationGround.PAD_EXIT.centre();
+					player(server).teleportTo(server.getLevel(Grounds.STATION), out.getX() + 0.5, out.getY(), out.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+				});
+				context.waitTicks(Expedition.exitTicks + 60);
+				world.getServer().runOnServer(server -> {
+					ServerPlayer player = player(server);
+					check(player.level() == server.overworld() && !player.hasAttached(Expedition.AWAY),
+						"held on the pad, the party gets out and is home: " + player.level().dimension() + " " + player.blockPosition());
+					player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				});
+			} finally {
+				Expedition.exitTicks = 600;
+			}
 		}
 	}
 
