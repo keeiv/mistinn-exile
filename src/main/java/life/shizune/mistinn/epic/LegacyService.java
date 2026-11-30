@@ -55,6 +55,9 @@ public final class LegacyService {
 
 	/** Seals the hunter's pack: what they wear, and every weapon and bow in their hands' reach. */
 	public static void seal(final ServerPlayer player) {
+		if (!player.isAlive()) {
+			return;
+		}
 		if (!sealable(player)) {
 			player.sendSystemMessage(Component.translatable("epic.mistinn.legacy.not_yet").withStyle(ChatFormatting.GRAY), true);
 			return;
@@ -133,7 +136,7 @@ public final class LegacyService {
 
 	/** A piece taken out of the pack: given if it may be, and the client told either way. */
 	private static void claim(final ServerPlayer player, final int index, final ItemStack stack) {
-		if (!claimable(player)) {
+		if (!player.isAlive() || !claimable(player)) {
 			ServerPlayNetworking.send(player, new ClaimedPayload(index, false, "epic.mistinn.legacy.not_here"));
 			return;
 		}

@@ -74,6 +74,9 @@ public final class Detector {
 		PayloadTypeRegistry.clientboundPlay().register(ReachPayload.TYPE, ReachPayload.CODEC);
 		// the same touch flicks the night-vision goggles when they are what is worn
 		ServerPlayNetworking.registerGlobalReceiver(TouchPayload.TYPE, (payload, context) -> {
+			if (!context.player().isAlive()) {
+				return;
+			}
 			if (NightVision.is(GridService.get(context.player()).mask())) {
 				NightVision.flick(context.player());
 			} else {

@@ -58,7 +58,8 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 		PayloadTypeRegistry.serverboundPlay().register(TYPE, CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TYPE, (payload, context) -> {
 			var player = context.player();
-			if (player.isSpectator()) {
+			// nothing is asked of the dead: between falling and rising again, their things are already in the stone
+			if (player.isSpectator() || !player.isAlive()) {
 				return;
 			}
 			Area area = Area.byId(payload.area());

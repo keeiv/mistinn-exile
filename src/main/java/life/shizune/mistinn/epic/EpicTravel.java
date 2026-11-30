@@ -42,6 +42,9 @@ public final class EpicTravel {
 
 	/** Sends a hunter to a rung tower's door; says why not when it cannot. Returns whether they went. */
 	public static boolean travel(final ServerPlayer player, final int index) {
+		if (!player.isAlive()) {
+			return false;
+		}
 		ServerLevel level = player.level();
 		if (!EpicService.active(level.getServer()) || index < 0 || index >= UdasruPlaces.Tower.values().length
 			|| !level.dimension().equals(Level.OVERWORLD) || !player.isAlive()) {
