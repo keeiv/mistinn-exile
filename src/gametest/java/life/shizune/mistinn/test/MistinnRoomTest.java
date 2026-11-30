@@ -68,7 +68,7 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 			throw new AssertionError("could not find a free port", error);
 		}
 		String hostName = context.computeOnClient(mc -> mc.getUser().getName());
-		try (var world = context.worldBuilder().create()) {
+		try (net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			context.setScreen(() -> new PauseScreen(true));
 			click(context, "room.mistinn.menu");
@@ -76,7 +76,7 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 			boolean relay = context.computeOnClient(mc -> RelayWatch.available());
 			if (!relay) {
 				context.runOnClient(mc -> {
-					var fields = mc.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();
+					java.util.List<EditBox> fields = mc.gui.screen().children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).toList();
 					fields.get(0).setValue(Integer.toString(port));
 					fields.get(1).setValue("127.0.0.1");
 				});
@@ -91,7 +91,7 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 			int opened = context.computeOnClient(mc -> mc.getSingleplayerServer().getPort());
 			check(relay || opened == port, "a direct room listens on the typed port");
 			if (relay) {
-				// Only when the relay mod is in the test's mods folder: the room goes public through it.
+				// only when the relay mod is in the test's mods folder: the room goes public through it
 				context.waitFor(mc -> RelayWatch.state() != RelayWatch.State.WAITING, 800);
 				check(context.computeOnClient(mc -> RelayWatch.state()) == RelayWatch.State.READY, "the relay hands the room an address");
 			}
@@ -172,7 +172,7 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 		Invite six = new Invite("[2001:db8::1]", 40000, key, "0.1.1");
 		check(six.address().equals("[2001:db8::1]:40000") && six.equals(Invite.parse(six.code())), "an IPv6 host keeps its brackets in the address");
 		check(plain.address().equals("example.net:25565"), "the address joins host and port");
-		// The launcher reads the same codes: this one is checked there too (src-tauri/src/invite.rs).
+		// the launcher reads the same codes: this one is checked there too (src-tauri/src/invite.rs)
 		check(code.equals("MIST-040G4-0R40M-30E20-10MR2-WC9E6-4772X-B9CNT-2TVVM-EHJQ4-BK1E1-HXVJC-Y"),
 			"the shared example invite is unchanged: " + code);
 		byte[] challenge = new byte[RoomKey.CHALLENGE_LENGTH];
@@ -210,7 +210,7 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 	/** Runs {@link #login(String, int, String, byte[], boolean)} beside the game, which only ticks while the test waits. */
 	private static String login(final ClientGameTestContext context, final String host, final int port, final String name,
 		final byte[] key, final boolean understood) {
-		var result = java.util.concurrent.CompletableFuture.supplyAsync(() -> login(host, port, name, key, understood));
+		java.util.concurrent.CompletableFuture<String> result = java.util.concurrent.CompletableFuture.supplyAsync(() -> login(host, port, name, key, understood));
 		context.waitFor(mc -> result.isDone(), 400);
 		return result.join();
 	}

@@ -290,7 +290,7 @@ public final class EpicService {
 
 	/** The inn's old horse, tied by the door for the hunter it woke: tame to them, saddled, sound in wind and leg. The land is wide. */
 	private static void horse(final ServerLevel level, final ServerPlayer player, final BlockPos door) {
-		var horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, EntitySpawnReason.EVENT);
+		net.minecraft.world.entity.animal.equine.Horse horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, EntitySpawnReason.EVENT);
 		if (horse == null) {
 			return;
 		}
@@ -301,15 +301,15 @@ public final class EpicService {
 		horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));
 		horse.setCustomName(Component.translatable("epic.mistinn.horse"));
 		horse.setPersistenceRequired();
-		var speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.setBaseValue(0.3);
 		}
-		var jump = horse.getAttribute(Attributes.JUMP_STRENGTH);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance jump = horse.getAttribute(Attributes.JUMP_STRENGTH);
 		if (jump != null) {
 			jump.setBaseValue(0.85);
 		}
-		var health = horse.getAttribute(Attributes.MAX_HEALTH);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance health = horse.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
 			health.setBaseValue(30.0);
 			horse.setHealth(30.0F);
@@ -534,11 +534,11 @@ public final class EpicService {
 		net.minecraft.world.phys.AABB around = new net.minecraft.world.phys.AABB(bell.x - 80, level.getMinY(), bell.z - 80, bell.x + 80, level.getMaxY(), bell.z + 80);
 		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, around, e -> e.getType() == beast(bell) && !e.entityTags().contains("mistinn.epic_grown"))) {
 			living.addTag("mistinn.epic_grown");
-			var scale = living.getAttribute(Attributes.SCALE);
+			net.minecraft.world.entity.ai.attributes.AttributeInstance scale = living.getAttribute(Attributes.SCALE);
 			if (scale != null) {
 				scale.setBaseValue(beastScale(bell));
 			}
-			var health = living.getAttribute(Attributes.MAX_HEALTH);
+			net.minecraft.world.entity.ai.attributes.AttributeInstance health = living.getAttribute(Attributes.MAX_HEALTH);
 			if (health != null) {
 				health.setBaseValue(health.getBaseValue() * BEAST_HEALTH);
 				living.setHealth(living.getMaxHealth());
@@ -606,7 +606,7 @@ public final class EpicService {
 	/** The Helm stands up on the crown's deck: hunter No. 0001, the anchor's voice, and the last to be fought. */
 	private static void raiseHelm(final MinecraftServer server, final BlockPos deck) {
 		ServerLevel level = server.overworld();
-		var helm = MistinnEntities.RUST_APOSTLE.create(level, EntitySpawnReason.EVENT);
+		life.shizune.mistinn.path.RustApostle helm = MistinnEntities.RUST_APOSTLE.create(level, EntitySpawnReason.EVENT);
 		if (helm == null) {
 			return;
 		}

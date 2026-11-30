@@ -244,15 +244,15 @@ public final class EpicHunts {
 			mob.setItemSlot(EquipmentSlot.HEAD, kind.helmet().copy());
 			mob.setDropChance(EquipmentSlot.HEAD, 0.0F);
 		}
-		var scale = mob.getAttribute(Attributes.SCALE);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
 		if (scale != null) {
 			scale.setBaseValue(kind.scale());
 		}
-		var health = mob.getAttribute(Attributes.MAX_HEALTH);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance health = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
 			health.addPermanentModifier(new AttributeModifier(Mistinn.id("epic_hunt_life"), 2.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		}
-		var follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
+		net.minecraft.world.entity.ai.attributes.AttributeInstance follow = mob.getAttribute(Attributes.FOLLOW_RANGE);
 		if (follow != null) {
 			follow.setBaseValue(Math.max(follow.getBaseValue(), 64.0));
 		}

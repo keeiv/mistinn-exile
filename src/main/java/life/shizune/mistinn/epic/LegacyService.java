@@ -121,7 +121,7 @@ public final class LegacyService {
 		if (stack.is(Items.BOW)) {
 			return true;
 		}
-		var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+		net.minecraft.resources.Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
 		return id.getNamespace().equals(Mistinn.MOD_ID) && (life.shizune.mistinn.weapon.WeaponStyle.of(stack) != null
 			|| GridInventory.wornOnFace(stack) || GridInventory.rigOf(stack) != null || GridInventory.backpackOf(stack) != null
 			|| stack.get(net.minecraft.core.component.DataComponents.EQUIPPABLE) != null);

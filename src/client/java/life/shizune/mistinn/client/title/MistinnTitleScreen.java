@@ -54,7 +54,7 @@ public class MistinnTitleScreen extends TitleScreen {
 		super(false, new NoLogo());
 	}
 
-	/** The vanilla logo is replaced by our wordmark. */
+	/** The vanilla logo is replaced by the mod's wordmark. */
 	private static final class NoLogo extends LogoRenderer {
 		NoLogo() {
 			super(true);
@@ -124,7 +124,7 @@ public class MistinnTitleScreen extends TitleScreen {
 
 	// ── Drawing ────────────────────────────────────────────────────
 
-	/** Vanilla draws its panorama here; we draw the shore. */
+	/** Vanilla draws its panorama here; the shore is drawn instead. */
 	@Override
 	protected void extractPanorama(final GuiGraphicsExtractor g, final float a) {
 		ShoreBackdrop.draw(g, this.width, this.height, this.mouseX, this.mouseY, (System.nanoTime() - this.opened) / 1.0E9F, true);

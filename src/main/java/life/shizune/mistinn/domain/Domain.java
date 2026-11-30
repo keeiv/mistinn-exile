@@ -12,13 +12,15 @@ import net.minecraft.network.codec.StreamCodec;
  * Terra highland. It has a centre, a radius, how far the change has spread from the centre so
  * far, and a phase.
  *
- * @param id        the world's number for it, never reused
- * @param kind      what it is
- * @param centre    its middle, on the ground
- * @param radius    how far it reaches
- * @param phase     where it stands
- * @param since     the game tick it entered that phase
- * @param spread    how far from the centre the land has been changed so far
+ * <ul>
+ *   <li>{@code id}: the world's number for it, never reused</li>
+ *   <li>{@code kind}: what it is</li>
+ *   <li>{@code centre}: its middle, on the ground</li>
+ *   <li>{@code radius}: how far it reaches</li>
+ *   <li>{@code phase}: where it stands</li>
+ *   <li>{@code since}: the game tick it entered that phase</li>
+ *   <li>{@code spread}: how far from the centre the land has been changed so far</li>
+ * </ul>
  */
 public record Domain(int id, Kind kind, BlockPos centre, int radius, Phase phase, long since, int spread) {
 	/** What a domain is. */

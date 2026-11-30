@@ -52,7 +52,7 @@ public final class MistinnEpicCrownTest implements FabricClientGameTest {
 				BlockPos reached = walk(level, start, floor);
 				check(reached != null, "from the shore the chain walks up onto the crown's deck (floor at " + floor + ")");
 				// the hunter steps onto the deck where the walk came up
-				var player = server.getPlayerList().getPlayers().getFirst();
+				net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 2400, 3));
 				player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 2400, 2));
@@ -73,13 +73,13 @@ public final class MistinnEpicCrownTest implements FabricClientGameTest {
 			}
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
-				var helms = level.getEntitiesOfClass(life.shizune.mistinn.path.RustApostle.class,
+				java.util.List<life.shizune.mistinn.path.RustApostle> helms = level.getEntitiesOfClass(life.shizune.mistinn.path.RustApostle.class,
 					new net.minecraft.world.phys.AABB(UdasruPlaces.ANCHOR_CROWN).inflate(30.0, 200.0, 30.0), a -> a.isAlive() && a.helm());
 				check(helms.size() == 1, "one Helm: " + helms.size());
-				var helm = helms.getFirst();
+				life.shizune.mistinn.path.RustApostle helm = helms.getFirst();
 				check(level.noCollision(helm), "it stands free, at " + helm.blockPosition());
 				check(helm.getY() >= floorY[0], "and still on the crown after a while of fighting, at " + helm.blockPosition());
-				var player = server.getPlayerList().getPlayers().getFirst();
+				net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				float before = helm.getHealth();
 				for (int i = 0; i < 20 && helm.getHealth() >= before; i++) {
 					helm.damageCooldownTime = 0;

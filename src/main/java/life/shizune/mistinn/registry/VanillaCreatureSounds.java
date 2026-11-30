@@ -58,6 +58,6 @@ public final class VanillaCreatureSounds {
 	}
 
 	public static void init() {
-		// Loading the class registers its static fields.
+		// loading the class registers its static fields
 	}
 }

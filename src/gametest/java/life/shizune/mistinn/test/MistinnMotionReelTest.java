@@ -104,7 +104,8 @@ public class MistinnMotionReelTest implements FabricClientGameTest {
 					continue;
 				}
 				world.getServer().runOnServer(server -> {
-					var keeper = server.overworld().getEntities(life.shizune.mistinn.registry.MistinnEntities.SNUFFER, e -> e.entityTags().contains("stage")).getFirst();
+					life.shizune.mistinn.keeper.Snuffer keeper =
+						server.overworld().getEntities(life.shizune.mistinn.registry.MistinnEntities.SNUFFER, e -> e.entityTags().contains("stage")).getFirst();
 					keeper.teleportTo(x + 0.5, y, z + 0.5);
 					keeper.setYRot(0.0F);
 					keeper.setYBodyRot(0.0F);

@@ -29,6 +29,6 @@ public final class MistinnComponents {
 	}
 
 	public static void init() {
-		// Loading the class registers the fields above.
+		// loading the class registers the fields above
 	}
 }

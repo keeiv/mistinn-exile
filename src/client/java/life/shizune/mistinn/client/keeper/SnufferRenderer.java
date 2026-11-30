@@ -41,7 +41,7 @@ public class SnufferRenderer extends HumanoidMobRenderer<Snuffer, SnufferRenderS
 	public void extractRenderState(final Snuffer entity, final SnufferRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.soulFlame = entity.getItemBySlot(EquipmentSlot.HEAD).is(Items.SOUL_LANTERN);
-		var move = entity.currentMove();
+		life.shizune.mistinn.boss.BossMove move = entity.currentMove();
 		state.move = move == null ? null : move.id();
 		state.moveLength = move == null ? 0 : move.length();
 		// a held move (in the air, waiting to land) keeps its pose instead of creeping on between ticks

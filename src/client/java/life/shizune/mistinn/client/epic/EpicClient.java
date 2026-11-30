@@ -90,8 +90,8 @@ public final class EpicClient {
 		String title = Component.translatable("mode.mistinn.epic").getString();
 		try {
 			String folder = FileUtil.findAvailableName(mc.getLevelSource().getBaseDir(), title, "");
-			var config = new WorldDataConfiguration(new DataPackConfig(List.of("vanilla"), List.of()), WorldDataConfiguration.DEFAULT.enabledFeatures());
-			var settings = new LevelSettings(title, GameType.SURVIVAL, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, config);
+			WorldDataConfiguration config = new WorldDataConfiguration(new DataPackConfig(List.of("vanilla"), List.of()), WorldDataConfiguration.DEFAULT.enabledFeatures());
+			LevelSettings settings = new LevelSettings(title, GameType.SURVIVAL, new LevelSettings.DifficultySettings(Difficulty.NORMAL, false, false), true, config);
 			// read by the new world's server when it first starts
 			WorldMode.choose(WorldMode.EPIC);
 			Hardship.choose(Hardship.HUNTER);

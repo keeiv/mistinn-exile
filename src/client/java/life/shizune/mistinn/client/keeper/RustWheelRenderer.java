@@ -30,7 +30,7 @@ public class RustWheelRenderer extends MobRenderer<RustWheel, RustWheelRenderSta
 	public void extractRenderState(final RustWheel entity, final RustWheelRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.turned = entity.turned(partialTicks);
-		var move = entity.currentMove();
+		life.shizune.mistinn.boss.BossMove move = entity.currentMove();
 		state.move = move == null ? null : move.id();
 		state.moveTicks = entity.moveTicks() + (entity.moveHeld() ? 0.0F : partialTicks * entity.moveRate());
 		state.moveWindup = move == null ? 0 : move.windup();

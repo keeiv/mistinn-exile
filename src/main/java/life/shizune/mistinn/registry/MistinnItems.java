@@ -500,6 +500,6 @@ public final class MistinnItems {
 	}
 
 	public static void init() {
-		// Loading the class registers the fields above.
+		// loading the class registers the fields above
 	}
 }

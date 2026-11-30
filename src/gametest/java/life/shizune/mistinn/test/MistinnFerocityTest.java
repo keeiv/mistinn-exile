@@ -144,7 +144,7 @@ public final class MistinnFerocityTest implements FabricClientGameTest {
 			Long start = world.getServer().computeOnServer(server -> {
 				// only the blows' timing is measured: the hunter is made whole after each
 				mendHunter(player(server));
-				var z = server.overworld().getEntity(id[0]);
+				net.minecraft.world.entity.Entity z = server.overworld().getEntity(id[0]);
 				WindupService.Windup windup = z == null ? null : z.getAttached(WindupService.WINDUP);
 				return windup == null ? null : windup.start();
 			});
@@ -153,7 +153,7 @@ public final class MistinnFerocityTest implements FabricClientGameTest {
 			}
 		}
 		world.getServer().runOnServer(server -> {
-			var z = server.overworld().getEntity(id[0]);
+			net.minecraft.world.entity.Entity z = server.overworld().getEntity(id[0]);
 			if (z != null) {
 				z.discard();
 			}
@@ -242,7 +242,7 @@ public final class MistinnFerocityTest implements FabricClientGameTest {
 	}
 
 	private static WindupService.Windup windup(final MinecraftServer server, final int id) {
-		var z = server.overworld().getEntity(id);
+		net.minecraft.world.entity.Entity z = server.overworld().getEntity(id);
 		return z == null ? null : z.getAttached(WindupService.WINDUP);
 	}
 

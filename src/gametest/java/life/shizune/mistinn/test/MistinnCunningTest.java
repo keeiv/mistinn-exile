@@ -157,7 +157,7 @@ public final class MistinnCunningTest implements FabricClientGameTest {
 	/** The hunter faces south down the arena, whole; nothing else is about. */
 	private static ServerPlayer stand(final MinecraftServer server, final BlockPos arena) {
 		ServerPlayer player = player(server);
-		for (var entity : server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(60.0), e -> !(e instanceof ServerPlayer))) {
+		for (net.minecraft.world.entity.Entity entity : server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(60.0), e -> !(e instanceof ServerPlayer))) {
 			entity.discard();
 		}
 		player.teleportTo(server.overworld(), arena.getX() + 0.5, arena.getY(), arena.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);

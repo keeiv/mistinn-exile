@@ -17,24 +17,26 @@ import net.minecraft.world.level.Level;
  * Rust Anchor fights with no thought for fairness: shorter tells, blows that come sooner and more
  * often, feints and held blows, a pack that crowds in, keepers that see at once and never let up.
  *
- * @param windup      a creature's windup, times
- * @param feint       the chance a creature's windup is a feint: it stops, then strikes from a short second windup
- * @param hold        the chance a creature holds its blow a few ticks past the end of its windup
- * @param attackGap   the time between a creature's melee blows, times
- * @param bowGap      the time between a skeleton's shots, times
- * @param chase       how far a released blow chases a hunter who backed off, times
- * @param strikers    how many of a pack go in to strike at once
- * @param hearing     how far a hunter's noises carry, times
- * @param speed       a hostile creature's speed, times; above 1 its follow range grows by half as well
- * @param tell        how fast a keeper's tell runs (1: as made)
- * @param swing       how fast a keeper's blows run
- * @param recover     how fast a keeper's recovery runs
- * @param sight       ticks between something happening and a keeper seeing it
- * @param replan      how often, in ticks, a keeper on the move thinks again
- * @param longHold    whether a keeper may also hold a blow for {@link Planner#LONG_DELAY} ticks
- * @param weights     what a keeper's planner values
- * @param poise       full heavy blows in a row that throw a keeper off balance
- * @param pursuit     how fast a keeper walks after its hunter
+ * <ul>
+ *   <li>{@code windup}: a creature's windup, times</li>
+ *   <li>{@code feint}: the chance a creature's windup is a feint: it stops, then strikes from a short second windup</li>
+ *   <li>{@code hold}: the chance a creature holds its blow a few ticks past the end of its windup</li>
+ *   <li>{@code attackGap}: the time between a creature's melee blows, times</li>
+ *   <li>{@code bowGap}: the time between a skeleton's shots, times</li>
+ *   <li>{@code chase}: how far a released blow chases a hunter who backed off, times</li>
+ *   <li>{@code strikers}: how many of a pack go in to strike at once</li>
+ *   <li>{@code hearing}: how far a hunter's noises carry, times</li>
+ *   <li>{@code speed}: a hostile creature's speed, times; above 1 its follow range grows by half as well</li>
+ *   <li>{@code tell}: how fast a keeper's tell runs (1: as made)</li>
+ *   <li>{@code swing}: how fast a keeper's blows run</li>
+ *   <li>{@code recover}: how fast a keeper's recovery runs</li>
+ *   <li>{@code sight}: ticks between something happening and a keeper seeing it</li>
+ *   <li>{@code replan}: how often, in ticks, a keeper on the move thinks again</li>
+ *   <li>{@code longHold}: whether a keeper may also hold a blow for {@link Planner#LONG_DELAY} ticks</li>
+ *   <li>{@code weights}: what a keeper's planner values</li>
+ *   <li>{@code poise}: full heavy blows in a row that throw a keeper off balance</li>
+ *   <li>{@code pursuit}: how fast a keeper walks after its hunter</li>
+ * </ul>
  */
 public record Ferocity(float windup, float feint, float hold, float attackGap, float bowGap, float chase, int strikers, float hearing,
 	float speed, float tell, float swing, float recover, int sight, int replan, boolean longHold, Planner.Weights weights, int poise,

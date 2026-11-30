@@ -144,6 +144,6 @@ public final class MistinnTab {
 	}
 
 	public static void init() {
-		// Loading the class registers the tab.
+		// loading the class registers the tab
 	}
 }

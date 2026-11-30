@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Follows the relay that makes a room reachable from anywhere. The relay mod (e4mc) connects by
  * itself whenever the world starts listening, and writes the public address it was given to chat;
- * this reads that address from the line, shows our own line with the invite instead, and gives up
+ * this reads that address from the line, shows the mod's own line with the invite instead, and gives up
  * after a while so the room screen can offer a direct address.
  */
 public final class RelayWatch {
@@ -75,7 +75,7 @@ public final class RelayWatch {
 
 	/**
 	 * Reads a line the client is about to put in chat. Returns true when it is the relay's address,
-	 * which our own line replaces (the relay's has a stop link the room screen would not know of).
+	 * which the mod's own line replaces (the relay's has a stop link the room screen would not know of).
 	 */
 	public static boolean onChat(final Component message) {
 		if (!(message.getContents() instanceof TranslatableContents text)) {
@@ -93,7 +93,7 @@ public final class RelayWatch {
 		Object arg = text.getArgs()[0];
 		String found = (arg instanceof Component component ? component.getString() : String.valueOf(arg)).strip();
 		if (found.isEmpty() || found.indexOf('.') < 0 || found.indexOf(' ') >= 0) {
-			// The relay was told to hide its address: nothing to build an invite from.
+			// the relay was told to hide its address: nothing to build an invite from
 			state = State.FAILED;
 			return false;
 		}
@@ -123,7 +123,7 @@ public final class RelayWatch {
 			return;
 		}
 		try {
-			var field = Class.forName("link.e4mc.E4mcClient").getField("session");
+			java.lang.reflect.Field field = Class.forName("link.e4mc.E4mcClient").getField("session");
 			Object session = field.get(null);
 			if (session != null) {
 				session.getClass().getMethod("stop").invoke(session);

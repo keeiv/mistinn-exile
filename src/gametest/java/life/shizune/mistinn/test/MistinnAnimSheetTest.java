@@ -69,7 +69,7 @@ public class MistinnAnimSheetTest implements FabricClientGameTest {
 			for (int tier = 0; tier < 7; tier++) {
 				int t = tier;
 				world.getServer().runOnServer(server -> {
-					var player = server.getPlayerList().getPlayers().getFirst();
+					net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 					player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.HELMETS.get(t)));
 					player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.ARMORS.get(t)));
 					boolean legs = t < life.shizune.mistinn.registry.MistinnItems.LEGGINGS.size();

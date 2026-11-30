@@ -115,7 +115,7 @@ public final class MistinnHomesteadDefenceTest implements FabricClientGameTest {
 				Siege.Watch watch = Siege.watch(server, id[0]);
 				StringBuilder where = new StringBuilder();
 				for (java.util.UUID foe : watch.foes()) {
-					var entity = server.overworld().getEntity(foe);
+					net.minecraft.world.entity.Entity entity = server.overworld().getEntity(foe);
 					if (entity != null) {
 						where.append(String.format(" %.1f", Math.sqrt(entity.distanceToSqr(hub.getX() + 0.5, entity.getY(), hub.getZ() + 0.5))));
 					}

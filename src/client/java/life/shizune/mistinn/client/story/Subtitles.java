@@ -48,7 +48,7 @@ public final class Subtitles {
 		String full = life.shizune.mistinn.client.ledger.Haunting.text(line.key()).getString();
 		int shown = Mth.clamp((int) (StoryClient.lineSeconds(partial) * StoryClient.TYPE_SPEED), 0, full.length());
 		boolean narration = StoryScript.NARRATION.equals(line.speaker());
-		var wrapped = wrapped(font, full, Math.min(MAX_WIDTH, width - 40));
+		java.util.List<FormattedCharSequence> wrapped = wrapped(font, full, Math.min(MAX_WIDTH, width - 40));
 		int lines = wrapped.size();
 		int top = centreY - (lines * 10 + (narration ? 0 : 12)) / 2;
 		if (panel) {

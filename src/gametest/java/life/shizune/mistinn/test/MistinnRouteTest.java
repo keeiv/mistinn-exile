@@ -164,7 +164,7 @@ public final class MistinnRouteTest implements FabricClientGameTest {
 				BlockPos was = path.getNode(i - 1).asBlockPos();
 				BlockPos now = path.getNode(i).asBlockPos();
 				if (now.getY() > was.getY()) {
-					var under = level.getBlockState(now.below());
+					net.minecraft.world.level.block.state.BlockState under = level.getBlockState(now.below());
 					if (!(under.getBlock() instanceof net.minecraft.world.level.block.StairBlock)
 						&& !(under.getBlock() instanceof net.minecraft.world.level.block.SlabBlock)) {
 						jumps.add(under.getBlock().getName().getString() + " at " + now.below().toShortString());
@@ -210,14 +210,14 @@ public final class MistinnRouteTest implements FabricClientGameTest {
 	}
 
 	private static void server(final ClientGameTestContext context, final Consumer<ServerPlayer> action) {
-		var server = context.computeOnClient(Minecraft::getSingleplayerServer);
-		var done = server.submit(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
+		net.minecraft.client.server.IntegratedServer server = context.computeOnClient(Minecraft::getSingleplayerServer);
+		java.util.concurrent.CompletableFuture<Void> done = server.submit(() -> action.accept(server.getPlayerList().getPlayers().getFirst()));
 		context.waitFor(mc -> done.isDone(), 400);
 		done.join();
 	}
 
 	private static void closeWorld(final ClientGameTestContext context) {
-		var previous = context.computeOnClient(Minecraft::getSingleplayerServer);
+		net.minecraft.client.server.IntegratedServer previous = context.computeOnClient(Minecraft::getSingleplayerServer);
 		context.runOnClient(mc -> {
 			if (mc.level != null) {
 				mc.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);

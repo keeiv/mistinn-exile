@@ -314,7 +314,7 @@ public final class PathService {
 
 	/** Whose memorial a sign is: the fallen walker its name belongs to, or -1. */
 	public static int memorialOf(final net.minecraft.world.level.block.entity.SignBlockEntity sign) {
-		var lines = sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false);
+		List<Component> lines = sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false);
 		if (lines.size() > 1 && lines.get(1).getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents words
 			&& words.getKey().startsWith("path.mistinn.name.")) {
 			try {
@@ -492,7 +492,7 @@ public final class PathService {
 		if (home == null || player.level().dimension() != Level.OVERWORLD) {
 			return false;
 		}
-		var biome = player.level().getBiome(player.blockPosition());
+		net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = player.level().getBiome(player.blockPosition());
 		return home.distance(player.getX(), player.getZ()) > home.radius() + BEYOND && (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH));
 	}
 

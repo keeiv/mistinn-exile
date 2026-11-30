@@ -39,7 +39,7 @@ public final class MistinnSkinSyncTest implements FabricClientGameTest {
 		check(!SkinSync.valid(new byte[SkinSync.MAX_BYTES + 1]), "an oversized file is refused");
 
 		SyncedSkins.setLocal(skin, true);
-		try (var world = context.worldBuilder().create()) {
+		try (net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			UUID me = context.computeOnClient(mc -> mc.player.getUUID());
 			context.waitFor(mc -> SyncedSkins.get(me) != null, 100);

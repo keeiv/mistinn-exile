@@ -76,10 +76,9 @@ public final class RoomGate {
 	}
 
 	/**
-	 * What is wrong with a guest's answer, as a reason key, or null when they may come in.
-	 *
-	 * @param key the open room's key, null when the room has been closed meanwhile
-	 * @param understood whether the guest's client knew the question at all (it has the mod)
+	 * What is wrong with a guest's answer, as a reason key, or null when they may come in. {@code key} is the open room's
+	 * key, null when the room has been closed meanwhile; {@code understood} is whether the guest's client knew the
+	 * question at all (it has the mod).
 	 */
 	public static @Nullable String check(final byte @Nullable [] key, final byte[] challenge, final String name, final boolean understood, final FriendlyByteBuf buf) {
 		if (!understood) {

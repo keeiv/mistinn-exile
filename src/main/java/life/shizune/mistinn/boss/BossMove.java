@@ -18,15 +18,17 @@ import org.jspecify.annotations.Nullable;
  * it is for. Ticks count from the move's start; the windup is the tell, so every move but a reaction
  * opens with its own sound and at least the windup its weight allows.
  *
- * @param tell       the sound the move opens with (null only for reactions)
- * @param strikes    the blows, at fixed ticks; a strike at tick {@link Strike#SCRIPTED} is dealt by the script
- * @param motion     how the body is carried, along its facing at the move's start
- * @param range      the distance to its target the move is meant for
- * @param families   what kind of move it is, for signals and the planner (for example "thrust", "hook")
- * @param imitates   for a feint: the move whose tell it borrows
- * @param signals    for a signal: the family of the next attack it promises
- * @param tellEffect what is seen through the windup (particles), besides the clip
- * @param script     whatever the move does beyond fixed strikes and motion: a leap, a pull
+ * <ul>
+ *   <li>{@code tell}: the sound the move opens with (null only for reactions)</li>
+ *   <li>{@code strikes}: the blows, at fixed ticks; a strike at tick {@link Strike#SCRIPTED} is dealt by the script</li>
+ *   <li>{@code motion}: how the body is carried, along its facing at the move's start</li>
+ *   <li>{@code range}: the distance to its target the move is meant for</li>
+ *   <li>{@code families}: what kind of move it is, for signals and the planner (for example "thrust", "hook")</li>
+ *   <li>{@code imitates}: for a feint: the move whose tell it borrows</li>
+ *   <li>{@code signals}: for a signal: the family of the next attack it promises</li>
+ *   <li>{@code tellEffect}: what is seen through the windup (particles), besides the clip</li>
+ *   <li>{@code script}: whatever the move does beyond fixed strikes and motion: a leap, a pull</li>
+ * </ul>
  */
 public record BossMove(String id, Kind kind, Weight weight, @Nullable SoundEvent tell, int windup, int active, int recovery,
 	List<Strike> strikes, Motion motion, Range range, int cooldown, Set<String> families,

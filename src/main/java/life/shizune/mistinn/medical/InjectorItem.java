@@ -34,7 +34,7 @@ public class InjectorItem extends TreatmentItem {
 
 	@Override
 	public @Nullable String refusal(final ServerPlayer player, final ItemStack stack) {
-		var body = BodyService.get(player);
+		life.shizune.mistinn.body.Body body = BodyService.get(player);
 		for (BodyPart part : BodyPart.values()) {
 			if (!body.destroyed(part) && body.get(part) < BodyService.max(player)) {
 				return null;

@@ -380,7 +380,7 @@ public final class MistinnPathTest implements FabricClientGameTest {
 		String name = PathService.name(PathService.line(server).fallen().get(index)).getString();
 		for (int cx = (home.hub().getX() >> 4) - 4; cx <= (home.hub().getX() >> 4) + 4; cx++) {
 			for (int cz = (home.hub().getZ() >> 4) - 4; cz <= (home.hub().getZ() >> 4) + 4; cz++) {
-				for (var entity : server.overworld().getChunk(cx, cz).getBlockEntities().values()) {
+				for (net.minecraft.world.level.block.entity.BlockEntity entity : server.overworld().getChunk(cx, cz).getBlockEntities().values()) {
 					if (entity instanceof net.minecraft.world.level.block.entity.SignBlockEntity sign
 						&& sign.getText(net.minecraft.world.level.block.entity.SignTextSlot.FRONT).getMessages(false).get(1).getString().equals(name)) {
 						return entity.getBlockPos();

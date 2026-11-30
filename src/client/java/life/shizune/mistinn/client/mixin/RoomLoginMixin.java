@@ -52,13 +52,13 @@ public abstract class RoomLoginMixin implements RoomHosting.Login {
 	@Redirect(method = "handleHello", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/server/MinecraftServer;getSingleplayerProfile()Lcom/mojang/authlib/GameProfile;"))
 	private @Nullable GameProfile mistinn$localOwnerProfile(final MinecraftServer owner) {
-		// Only the host's own client, inside this process, may take the owner's profile by name.
+		// only the host's own client, inside this process, may take the owner's profile by name
 		return mistinn$isGuest() ? null : owner.getSingleplayerProfile();
 	}
 
 	@Redirect(method = "handleHello", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/MinecraftServer;usesAuthentication()Z"))
 	private boolean mistinn$noAccountChallenge(final MinecraftServer owner) {
-		// Guests from the offline launcher have no Microsoft session to prove: the room key does that job.
+		// guests from the offline launcher have no Microsoft session to prove: the room key does that job
 		return !mistinn$isGuest() && owner.usesAuthentication();
 	}
 }

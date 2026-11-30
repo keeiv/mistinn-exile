@@ -166,7 +166,7 @@ public final class MistinnWorldMapTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof MistinnTitleScreen), "the title screen is the Mistinn one");
 		double[] entry = context.computeOnClient(mc -> {
-			for (var child : mc.gui.screen().children()) {
+			for (net.minecraft.client.gui.components.events.GuiEventListener child : mc.gui.screen().children()) {
 				if (child instanceof MenuButton button && button.getMessage().getContents() instanceof TranslatableContents text
 					&& text.getKey().equals("menu.mistinn.world_map")) {
 					return new double[] {button.getX() + 30.0, button.getY() + 10.0};
@@ -177,7 +177,7 @@ public final class MistinnWorldMapTest implements FabricClientGameTest {
 		check(entry != null, "the title menu has a World Map entry");
 		check(context.computeOnClient(mc -> {
 			int lowest = 0;
-			for (var child : mc.gui.screen().children()) {
+			for (net.minecraft.client.gui.components.events.GuiEventListener child : mc.gui.screen().children()) {
 				if (child instanceof MenuButton button) {
 					lowest = Math.max(lowest, button.getY() + button.getHeight());
 				}

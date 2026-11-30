@@ -26,7 +26,7 @@ public class TourniquetItem extends TreatmentItem {
 	/** The bleeding part with the least health left, not yet tied; null when none bleeds. */
 	public static @Nullable BodyPart next(final ServerPlayer player) {
 		Wounds wounds = WoundService.get(player);
-		var body = life.shizune.mistinn.body.BodyService.get(player);
+		life.shizune.mistinn.body.Body body = life.shizune.mistinn.body.BodyService.get(player);
 		BodyPart worst = null;
 		for (BodyPart part : BodyPart.values()) {
 			Wounds.Wound wound = wounds.get(part);

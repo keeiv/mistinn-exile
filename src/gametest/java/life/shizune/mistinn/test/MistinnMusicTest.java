@@ -106,7 +106,7 @@ public final class MistinnMusicTest implements FabricClientGameTest {
 
 	/** How many pieces of music are playing now. */
 	private static int playing(final Minecraft mc) {
-		var engine = ((SoundManagerAccessor) mc.getSoundManager()).mistinn$engine();
+		net.minecraft.client.sounds.SoundEngine engine = ((SoundManagerAccessor) mc.getSoundManager()).mistinn$engine();
 		return ((SoundEngineAccessor) engine).mistinn$bySource().get(SoundSource.MUSIC).size();
 	}
 

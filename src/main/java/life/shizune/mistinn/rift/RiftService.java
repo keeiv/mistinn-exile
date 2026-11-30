@@ -251,7 +251,7 @@ public final class RiftService {
 				continue;
 			}
 			BlockPos centre = ground(level, column);
-			var biome = level.getBiome(centre);
+			net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = level.getBiome(centre);
 			if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH)) {
 				continue;
 			}

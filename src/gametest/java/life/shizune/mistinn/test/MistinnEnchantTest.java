@@ -124,7 +124,8 @@ public final class MistinnEnchantTest implements FabricClientGameTest {
 	private static float blowTaken(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena, final ItemStack weapon) {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
-			for (var entity : server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(20.0), e -> !(e instanceof ServerPlayer))) {
+			for (net.minecraft.world.entity.Entity entity
+					: server.overworld().getEntities((net.minecraft.world.entity.Entity) null, new AABB(arena).inflate(20.0), e -> !(e instanceof ServerPlayer))) {
 				entity.discard();
 			}
 			HeavyService.forgetAll();

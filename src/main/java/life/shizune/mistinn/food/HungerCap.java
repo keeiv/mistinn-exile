@@ -55,6 +55,6 @@ public final class HungerCap {
 	}
 
 	public static void init() {
-		// Loading the class registers the attachment.
+		// loading the class registers the attachment
 	}
 }

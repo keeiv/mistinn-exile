@@ -295,11 +295,11 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 				frame(context, world, floor.offset(-28, 14, 26), floor.offset(0, 2, 3), true);
 				shot(context, "salt-works", true);
 				// ── the Rust Wheel in its yard, from behind and half aside: its rim at an angle, the man over its yoke ──
-				// The view watches as a spectator, whom no keeper hunts: a hunter in the yard while the view settles is
-				// rammed and lashed out of place. Nothing else walks into the frame: only the wheel and the dead stay.
+				// the view watches as a spectator, whom no keeper hunts: a hunter in the yard while the view settles is
+				// rammed and lashed out of place; nothing else walks into the frame: only the wheel and the dead stay
 				world.getServer().runOnServer(server -> {
 					player(server).setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
-					for (var mob : server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(middle).inflate(64),
+					for (net.minecraft.world.entity.Mob mob : server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new net.minecraft.world.phys.AABB(middle).inflate(64),
 						m -> !(m instanceof life.shizune.mistinn.keeper.RustWheel) && !(m instanceof life.shizune.mistinn.shore.SaltCorpse))) {
 						mob.discard();
 					}
@@ -351,7 +351,8 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 					ServerPlayer player = player(server);
 					for (int i = 0; i < 12 && player.isAlive(); i++) {
 						player.damageCooldownTime = 0;
-						var killer = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, player.getBoundingBox().inflate(6.0)).getFirst();
+						net.minecraft.world.entity.monster.zombie.Zombie killer =
+							server.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class, player.getBoundingBox().inflate(6.0)).getFirst();
 						player.hurtServer(server.overworld(), player.damageSources().mobAttack(killer), 60.0F);
 					}
 				});
@@ -465,9 +466,9 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 				}
 				for (int cx = (site.getX() - 15) >> 4; cx <= (site.getX() + 15) >> 4; cx++) {
 					for (int cz = (site.getZ() - 15) >> 4; cz <= (site.getZ() + 15) >> 4; cz++) {
-						var chunk = level.getChunkSource().getChunkNow(cx, cz);
+						net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
 						if (chunk != null) {
-							for (var entry : chunk.getBlockEntities().entrySet()) {
+							for (java.util.Map.Entry<BlockPos, net.minecraft.world.level.block.entity.BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
 								BlockPos at = entry.getKey();
 								if (Math.hypot(at.getX() - site.getX(), at.getZ() - site.getZ()) <= 15) {
 									out.append(" BE ").append(net.minecraft.core.registries.BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(entry.getValue().getType()))
@@ -591,7 +592,7 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 		// the moment that reads best
 		for (int tick = 0; tick < 600; tick++) {
 			long elapsed = world.getServer().computeOnServer(server -> {
-				var sequence = player(server).getAttached(life.shizune.mistinn.enemy.ExecutionService.SEQUENCE);
+				life.shizune.mistinn.enemy.ExecutionService.Sequence sequence = player(server).getAttached(life.shizune.mistinn.enemy.ExecutionService.SEQUENCE);
 				return sequence == null ? -1L : server.overworld().getGameTime() - sequence.start();
 			});
 			if (elapsed >= at) {
@@ -696,7 +697,8 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 	@SafeVarargs
 	private static BlockPos find(final TestSingleplayerContext world, final BlockPos spawn, final ResourceKey<Biome>... biomes) {
 		return world.getServer().computeOnServer(server -> {
-			var found = server.overworld().findClosestBiome3d(h -> java.util.Arrays.stream(biomes).anyMatch(h::is), spawn.offset(64, 0, 64), 2400, 32, 64);
+			com.mojang.datafixers.util.Pair<BlockPos, net.minecraft.core.Holder<Biome>> found =
+				server.overworld().findClosestBiome3d(h -> java.util.Arrays.stream(biomes).anyMatch(h::is), spawn.offset(64, 0, 64), 2400, 32, 64);
 			return found == null ? spawn.offset(64, 0, 64) : found.getFirst();
 		});
 	}

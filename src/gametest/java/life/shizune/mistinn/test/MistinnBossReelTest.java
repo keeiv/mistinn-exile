@@ -136,7 +136,7 @@ public class MistinnBossReelTest implements FabricClientGameTest {
 					continue;
 				}
 				// the hunter's hands
-				var input = context.getInput();
+				net.fabricmc.fabric.api.client.gametest.v1.TestInput input = context.getInput();
 				Vec3[] where = world.getServer().computeOnServer(server -> new Vec3[] {
 					server.getPlayerList().getPlayers().getFirst().getEyePosition(), keeper(server).position().add(0.0, 1.8, 0.0)});
 				Vec3 to = where[1].subtract(where[0]);
@@ -202,7 +202,7 @@ public class MistinnBossReelTest implements FabricClientGameTest {
 	}
 
 	private static Snuffer keeper(final MinecraftServer server) {
-		var found = server.overworld().getEntitiesOfClass(Snuffer.class, new AABB(BlockPos.ZERO).inflate(30_000_000.0), k -> k.entityTags().contains(TAG));
+		List<Snuffer> found = server.overworld().getEntitiesOfClass(Snuffer.class, new AABB(BlockPos.ZERO).inflate(30_000_000.0), k -> k.entityTags().contains(TAG));
 		return found.isEmpty() ? null : found.getFirst();
 	}
 

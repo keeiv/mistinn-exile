@@ -44,7 +44,7 @@ public class EpicHud implements HudElement {
 		Component part = layout.part();
 		Component objective = layout.objective();
 		Component tally = layout.tally();
-		var hintRows = layout.hintRows();
+		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = layout.hintRows();
 		Component way = way(mc, state);
 		int width = layout.width();
 		if (way != null) {
@@ -64,7 +64,7 @@ public class EpicHud implements HudElement {
 			g.text(font, way, x + 7, ty, WAY, true);
 			ty += 12;
 		}
-		for (var row : hintRows) {
+		for (net.minecraft.util.FormattedCharSequence row : hintRows) {
 			g.text(font, row, x + 7, ty, HINT, false);
 			ty += 10;
 		}
@@ -95,11 +95,11 @@ public class EpicHud implements HudElement {
 		if (mc.player == null || mc.level == null || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {
 			return null;
 		}
-		var goals = EpicGoals.of(state, mc.player.getX(), mc.player.getZ());
+		java.util.List<net.minecraft.core.BlockPos> goals = EpicGoals.of(state, mc.player.getX(), mc.player.getZ());
 		if (goals.isEmpty()) {
 			return null;
 		}
-		var nearest = goals.getFirst();
+		net.minecraft.core.BlockPos nearest = goals.getFirst();
 		int distance = (int) Math.round(EpicGoals.distance(nearest, mc.player.getX(), mc.player.getZ()));
 		Component dir = Component.translatable("epic.mistinn.hunt.dir." + EpicGoals.direction(nearest, mc.player.getX(), mc.player.getZ()));
 		if (distance < 12) {
