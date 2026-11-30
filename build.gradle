@@ -281,6 +281,16 @@ if (project.hasProperty("wheelReel")) {
 	}
 }
 
+// Thirteen reel (-PthirteenReel): 十三人斬 filmed whole, frame by frame, at the middle content level, with where the
+// stitched body and the story pictures fall on the screen and every sound played, for a video; writes thirteenreel/.
+if (project.hasProperty("thirteenReel")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.thirteenreel=true"
+		}
+	}
+}
+
 // Reef probe (-PreefProbe): how often world generation finds a place for a fog-bell station, against a lighthouse; numbers in the log.
 if (project.hasProperty("reefProbe")) {
 	loom.runs.configureEach {
