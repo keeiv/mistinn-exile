@@ -150,6 +150,19 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				}
 			});
 
+			// every cell a surge runs through is cable; a surge timed by another world's clock is let go
+			world.getServer().runOnServer(server -> {
+				ServerLevel station = server.getLevel(Grounds.STATION);
+				for (List<BlockPos> line : StationGround.CABLES) {
+					for (BlockPos at : line) {
+						check(station.getBlockState(at).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE), "the line is laid at " + at);
+					}
+				}
+				((StationGround) Expedition.layout(Grounds.STATION)).surgeNow(1, station.getGameTime() + 100_000L);
+			});
+			context.waitTicks(3);
+			check(world.getServer().computeOnServer(server -> !((StationGround) Expedition.layout(Grounds.STATION)).surging()),
+				"a surge from another world's clock is let go");
 			// a surge: the line sparks first (harmless), then runs live, and whoever stands on it is struck and slowed
 			BlockPos[] cell = new BlockPos[1];
 			world.getServer().runOnServer(server -> {

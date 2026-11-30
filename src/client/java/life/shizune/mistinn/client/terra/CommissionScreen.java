@@ -19,7 +19,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CommissionScreen extends Screen {
 	private static final int WIDTH = 300;
+	/** An offer's row: its height when there is room, and the least it is pressed to when there is not. */
 	private static final int ROW = 30;
+	private static final int ROW_LEAST = 22;
+	private int row = ROW;
 	private static final int PANEL = 0xE00C0E14;
 	private static final int EDGE = 0xFF3A6B6B;
 	private static final int TITLE = 0xFF9ED8D0;
@@ -68,9 +71,14 @@ public final class CommissionScreen extends Screen {
 		return mc.player == null ? null : mc.player.getAttached(Commissions.TAKEN);
 	}
 
+	/** Where the panel ends, on the screen (for tests). */
+	public int panelBottom() {
+		return this.bottomY + 26;
+	}
+
 	private int panelHeight() {
 		Commissions.Taken taken = taken();
-		return 26 + Math.max(1, this.board.offers().size()) * ROW + 16 + (taken != null ? 50 : 16) + 30;
+		return 26 + Math.max(1, this.board.offers().size()) * this.row + 16 + (taken != null ? 50 : 16) + 30;
 	}
 
 	@Override
@@ -78,20 +86,26 @@ public final class CommissionScreen extends Screen {
 		this.shown = taken();
 		this.panel = Math.min(WIDTH, super.width - 16);
 		this.left = (super.width - this.panel) / 2;
-		this.top = Math.max(6, (this.height - this.panelHeight()) / 2);
+		// with many offers (the board and every expedition open) on a short screen, the rows close up rather than run off it
+		this.row = ROW;
+		int over = this.panelHeight() + 8 - this.height;
+		if (over > 0) {
+			this.row = Math.max(ROW_LEAST, ROW - (over + Math.max(1, this.board.offers().size()) - 1) / Math.max(1, this.board.offers().size()));
+		}
+		this.top = Math.max(this.row < ROW ? 2 : 6, (this.height - this.panelHeight()) / 2);
 		this.offerAt.clear();
 		int y = this.top + 26;
 		this.rows = Math.max(1, this.board.offers().size());
 		for (Commissions.Commission each : this.board.offers()) {
 			Button take = Button.builder(Component.translatable("gui.mistinn.commission.take"), b -> ask("take", each.id()))
-				.bounds(this.left + this.panel - 58, y + 4, 52, 20).build();
+				.bounds(this.left + this.panel - 58, y + (this.row - 20) / 2, 52, 20).build();
 			take.active = this.shown == null;
 			this.addRenderableWidget(take);
 			this.offerAt.add(new int[] {y});
-			y += ROW;
+			y += this.row;
 		}
 		if (this.board.offers().isEmpty()) {
-			y += ROW;
+			y += this.row;
 		}
 		this.currentY = y + 6;
 		y = this.currentY + 14;
@@ -174,8 +188,9 @@ public final class CommissionScreen extends Screen {
 		for (int i = 0; i < this.board.offers().size(); i++) {
 			Commissions.Commission each = this.board.offers().get(i);
 			int y = this.offerAt.get(i)[0];
-			g.text(font, fit(font, each.describe(), room), this.left + 10, y + 5, each.kind() == Commissions.Kind.EXPEDITION ? AFAR : TEXT, false);
-			g.text(font, reward(each), this.left + 10, y + 17, GOLD, false);
+			int pad = (this.row - 21) / 2;
+			g.text(font, fit(font, each.describe(), room), this.left + 10, y + pad + 1, each.kind() == Commissions.Kind.EXPEDITION ? AFAR : TEXT, false);
+			g.text(font, reward(each), this.left + 10, y + pad + 12, GOLD, false);
 		}
 		if (this.board.offers().isEmpty()) {
 			g.text(font, Component.translatable("gui.mistinn.commission.empty"), this.left + 10, this.top + 36, DIM, false);
