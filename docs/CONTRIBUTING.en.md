@@ -136,7 +136,7 @@ There is deliberately no `.clang-format`: it does not know this project's Java r
 ## Code and assets
 
 - Clear English names; comments and doc comments in English.
-- Player-facing text lives in `assets/mistinn/lang`, in both `zh_tw.json` and `en_us.json`. Gear gets a two-line story (`.lore.1`, `.lore.2`).
+- Player-facing text lives in `assets/mistinn/lang`. Write it in `zh_tw.json`, `en_gb.json` and `ja_jp.json`; `en_us.json` comes from `config/lang/derive_en_us.py`, and `zh_cn.json` and `zh_hk.json` from `config/lang/derive_chinese.py`. Gear gets a two-line story (`.lore.1`, `.lore.2`).
 - Server logic in `src/main`, screens and animation in `src/client`; shared code never references client classes.
 - Use a mixin only when no event fits; keep injection points small and say why.
 - New items get a tier in `Tiers`, a footprint in `ItemSizes`, and a place in the creative tab.
@@ -222,8 +222,8 @@ An outside pull request linked to no issue is labelled `no-linked-issue` and loo
 
 CI's first step is the name check (`config/names/check_names.py`), and any one broken rule fails it:
 
-- **Consistent files**: resource paths use only lower-case letters, digits, `_`, `-` and `.`; the Chinese and English language files hold exactly the same keys; every item has its item model and every texture a model names exists; every item, block and creature has a name in both languages; every sound file `sounds.json` names exists, and every sound file is named in a `sounds.json` and credited in `CREDITS.md`.
-- **The lock** (`config/names/locked.json`): the ids saves and players depend on, and the names players know, do not change. That is the ids of items, blocks, creatures, sound events, attachments and data files (recipes, loot tables, advancements, world generation), the mod's class names, and in both languages the names of items, blocks, creatures, places, chapters, modes, skills and achievements. A locked id may not disappear or be renamed, a locked name's text may not change, and anything new must be added.
+- **Consistent files**: resource paths use only lower-case letters, digits, `_`, `-` and `.`; every language file holds exactly the same keys; every item has its item model and every texture a model names exists; every item, block and creature has a name in every language; every sound file `sounds.json` names exists, and every sound file is named in a `sounds.json` and credited in `CREDITS.md`.
+- **The lock** (`config/names/locked.json`): the ids saves and players depend on, and the names players know, do not change. That is the ids of items, blocks, creatures, sound events, attachments and data files (recipes, loot tables, advancements, world generation), the mod's class names, and in every language the names of items, blocks, creatures, places, chapters, modes, skills and achievements. A locked id may not disappear or be renamed, a locked name's text may not change, and anything new must be added.
 
 To add something new, or when a rename is truly meant, run `python config/names/check_names.py --update` and commit `locked.json` with the change; the pull request's diff then shows exactly what was renamed or removed. To run only the name check: `python config/names/check_names.py`.
 
