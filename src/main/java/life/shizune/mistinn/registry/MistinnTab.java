@@ -117,6 +117,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.RIFT_BEACON);
 				MistinnItems.SALVAGE.forEach(output::accept);
 				output.accept(MistinnItems.GATE_CASSETTE);
+				output.accept(MistinnItems.LAUNCH_KEY);
 				output.accept(MistinnItems.SALT);
 				output.accept(MistinnItems.RUST_GOD_SALT);
 				output.accept(MistinnItems.LAMP_OIL);

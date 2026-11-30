@@ -209,6 +209,7 @@ public final class Expedition {
 
 	public static void register() {
 		layout(Grounds.DAM, new DamGround());
+		layout(Grounds.STATION, new StationGround());
 		SearchMenu.register();
 		ServerTickEvents.END_SERVER_TICK.register(Expedition::tick);
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> joined(handler.player));
