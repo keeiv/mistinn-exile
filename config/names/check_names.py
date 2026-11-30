@@ -6,7 +6,8 @@ Two kinds of check, run by CI on every pull request:
    - text files keep .editorconfig: a newline at the end, no trailing spaces, JSON indented with spaces;
    - resource paths are lower case: letters, digits, '_', '-', '.', '/' only;
    - every language holds the same keys (en_gb, en_us and zh_tw always; any other there is held to them too), and
-     en_us is en_gb in American spelling (config/lang/derive_en_us.py writes it);
+     en_us is en_gb in American spelling (config/lang/derive_en_us.py writes it), and zh_cn and zh_hk are what
+     zh_tw makes through config/lang/derive_chinese.py;
    - every item has its item model, and every texture a model names exists;
    - every item and block has a name in every language;
    - every sound file sounds.json names exists, every sound file is named in a sounds.json and credited in CREDITS.md;
@@ -195,6 +196,9 @@ def consistency():
             problems.append(f"{key}: in {holders}, missing from {code}.json. Players in that language would read the key instead of the text.")
     if "en_gb" in lang and "en_us" in lang:
         problems.extend(derive_en_us.differences())
+    if "zh_tw" in lang and ("zh_cn" in lang or "zh_hk" in lang):
+        import derive_chinese  # noqa: E402 (needs opencc, which CI installs)
+        problems.extend(derive_chinese.differences())
     items = sorted(p.stem for p in (MOD / "items").glob("*.json"))
     for item in items:
         definition = read_json(MOD / f"items/{item}.json")
