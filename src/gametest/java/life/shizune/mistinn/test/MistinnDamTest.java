@@ -172,6 +172,7 @@ public final class MistinnDamTest implements FabricClientGameTest {
 			// pictures along the way, with nothing in the way of them
 			// a vent: it hisses first (harmless), then blasts steam across the corridor, scalding and throwing whoever is in it
 			double[] stood = new double[1];
+			java.util.UUID[] lizards = new java.util.UUID[1];
 			world.getServer().runOnServer(server -> {
 				ServerLevel dam = server.getLevel(Grounds.DAM);
 				for (BlockPos vent : DamGround.VENTS) {
@@ -182,6 +183,11 @@ public final class MistinnDamTest implements FabricClientGameTest {
 				player.setGameMode(GameType.SURVIVAL);
 				player.teleportTo(dam, vent.getX() + 0.7, vent.getY() - 1.0, vent.getZ() + 2.5, Set.of(), 0.0F, 0.0F, true);
 				player.setHealth(player.getMaxHealth());
+				CrystalLizard lizard = life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_LIZARD.create(dam, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				lizard.snapTo(vent.getX() + 0.3, vent.getY() - 1.0, vent.getZ() + 1.5, 0.0F, 0.0F);
+				lizard.setNoAi(true);
+				dam.addFreshEntity(lizard);
+				lizards[0] = lizard.getUUID();
 			});
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
@@ -196,6 +202,19 @@ public final class MistinnDamTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				check(player.getHealth() < player.getMaxHealth(), "then its steam scalds whoever stands in it: " + player.getHealth());
 				check(Math.abs(player.getX() - stood[0]) > 0.5, "and throws them along the corridor: " + stood[0] + " to " + player.getX());
+				CrystalLizard lizard = (CrystalLizard) server.getLevel(Grounds.DAM).getEntity(lizards[0]);
+				check(lizard != null && lizard.getHealth() < lizard.getMaxHealth(), "a lizard in it is scalded too, fire-proof as it is");
+				lizard.discard();
+				// a dam built before there were vents gets them at its next stocking
+				ServerLevel dam = server.getLevel(Grounds.DAM);
+				BlockPos vent = DamGround.VENTS.getFirst();
+				dam.setBlockAndUpdate(vent, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+				Expedition.layout(Grounds.DAM).stock(dam, dam.getRandom());
+				check(dam.getBlockState(vent).is(net.minecraft.world.level.block.Blocks.COPPER_GRATE.waxed().oxidized()), "and a stocking sets a missing vent back");
+				for (net.minecraft.world.entity.Entity entity : dam.getEntities((net.minecraft.world.entity.Entity) null, AABB.of(new DamGround().bounds()),
+					e -> !(e instanceof ServerPlayer))) {
+					entity.discard();
+				}
 				player.setHealth(player.getMaxHealth());
 				player.setGameMode(GameType.CREATIVE);
 			});

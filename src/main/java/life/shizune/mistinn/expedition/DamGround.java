@@ -146,6 +146,8 @@ public final class DamGround implements Layout {
 	@Override
 	public void stock(final ServerLevel level, final RandomSource random) {
 		this.calm();
+		// a dam built before the vents were has none yet: they are set into its walls with every stocking
+		vents(level);
 		// every container here is searched, not just opened: a crate is six by four, the hut's barrel five by three,
 		// a locker four by six, the safe four by four
 		for (BlockPos crate : CRATES) {
@@ -746,7 +748,8 @@ public final class DamGround implements Layout {
 					continue;
 				}
 				if (this.scalded.add(entity.getUUID())) {
-					entity.hurtServer(level, level.damageSources().hotFloor(), VENT_HARM);
+					// steam, not flame: neither a fire-proof creature nor a draught against fire turns it
+					entity.hurtServer(level, level.damageSources().generic(), VENT_HARM);
 					double away = entity.getX() < x ? -1.0 : entity.getX() > x ? 1.0 : (level.getRandom().nextBoolean() ? 1.0 : -1.0);
 					entity.push(away * 0.9, 0.2, 0.0);
 					if (entity instanceof ServerPlayer player) {
@@ -763,7 +766,7 @@ public final class DamGround implements Layout {
 	}
 
 	/** The vents: a copper grate in the corridor's north wall, a pipe up from it into the dam. */
-	private static void vents(final ServerLevel level) {
+	public static void vents(final ServerLevel level) {
 		for (BlockPos vent : VENTS) {
 			put(level, vent.getX(), vent.getY(), vent.getZ(), OX_GRATE);
 			put(level, vent.getX(), vent.getY() + 1, vent.getZ(), Blocks.CUT_COPPER.waxed().oxidized());

@@ -118,7 +118,9 @@ public record Cache(int width, int height, List<Entry> entries, int progress, lo
 	public static Cache pack(final int width, final int height, final List<ItemStack> stacks) {
 		boolean[][] used = new boolean[height][width];
 		List<ItemStack> order = new ArrayList<>(stacks.stream().filter(s -> !s.isEmpty()).toList());
-		order.sort(Comparator.comparingInt((ItemStack s) -> -ItemSizes.of(s)[0] * ItemSizes.of(s)[1]));
+		// a ground's relic first, so however much else a safe rolls it is always there; then the biggest first
+		order.sort(Comparator.comparingInt((ItemStack s) -> Relics.OF.containsValue(s.getItem()) ? 0 : 1)
+			.thenComparingInt(s -> -ItemSizes.of(s)[0] * ItemSizes.of(s)[1]));
 		List<Entry> placed = new ArrayList<>();
 		for (ItemStack stack : order) {
 			int[] size = ItemSizes.of(stack);
