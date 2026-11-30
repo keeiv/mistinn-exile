@@ -239,6 +239,16 @@ public final class ResidueService {
 		save(level.getServer());
 	}
 
+	/**
+	 * A stone whose block was replaced while it still held something: it rises again, on the nearest free spot, as soon
+	 * as the block that replaced it has settled.
+	 */
+	public static void raiseAgain(final ServerLevel level, final BlockPos pos, final String owner, final String name, final int salt,
+		final int serial, final List<Kept> items) {
+		PENDING.add(new Stone(level, pos.immutable(), owner, name, salt, serial, List.copyOf(items), 1));
+		save(level.getServer());
+	}
+
 	/** Ticks from death to the gravestone: the length of the client's death scene, to the smoke. */
 	public static final int STONE_DELAY = 70;
 
