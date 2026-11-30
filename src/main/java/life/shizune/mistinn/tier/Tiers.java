@@ -50,6 +50,7 @@ public final class Tiers {
 			FIXED.put(MistinnItems.SALVAGE.get(i), life.shizune.mistinn.expedition.Salvage.KINDS.get(i).tier());
 		}
 		FIXED.put(MistinnItems.GATE_CASSETTE, Tier.V);
+		FIXED.put(MistinnItems.LAUNCH_KEY, Tier.V);
 		// cheap to make, and still tier VI: the only such piece
 		FIXED.put(MistinnItems.NIGHT_VISION, Tier.VI);
 		FIXED.put(MistinnItems.MOUTH_PLATE, Tier.III);
