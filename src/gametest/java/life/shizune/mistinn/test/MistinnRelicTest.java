@@ -110,6 +110,10 @@ public final class MistinnRelicTest implements FabricClientGameTest {
 				player.getInventory().setItem(8, new ItemStack(MistinnItems.GATE_CASSETTE));
 				int before = Carried.count(player, MistinnItems.CRYSTAL_CORE);
 				check(Relics.show(player) && Carried.count(player, MistinnItems.CRYSTAL_CORE) - before == Relics.CORES, "another, and more cores");
+				check(!AchievementService.has(player, Achievement.ALL_RELICS), "one ground's relic is not all of them");
+				player.getInventory().setItem(8, new ItemStack(MistinnItems.LAUNCH_KEY));
+				check(Relics.show(player) && Relics.shown(server, Grounds.STATION), "the station's launch key, shown too");
+				check(AchievementService.has(player, Achievement.ALL_RELICS), "and with every ground's relic home, what the forebears left");
 			});
 		}
 	}
