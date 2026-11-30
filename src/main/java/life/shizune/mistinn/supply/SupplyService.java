@@ -177,6 +177,9 @@ public final class SupplyService {
 		if (offer == null) {
 			return Result.UNKNOWN;
 		}
+		if (!player.isAlive()) {
+			return Result.NOWHERE;
+		}
 		MinecraftServer server = player.level().getServer();
 		if (server == null || WorldMode.of(server) == WorldMode.TRAINING || player.level().dimension() != Level.OVERWORLD) {
 			return Result.NOWHERE;

@@ -237,7 +237,7 @@ public final class Commissions {
 
 	/** What the screen asked, decided here as if asked in person. */
 	private static void ask(final ServerPlayer hunter, final AskPayload payload) {
-		if (!(hunter.level().getEntity(payload.keeper()) instanceof Tiller keeper)) {
+		if (!hunter.isAlive() || !(hunter.level().getEntity(payload.keeper()) instanceof Tiller keeper)) {
 			return;
 		}
 		Result result = switch (payload.action()) {
