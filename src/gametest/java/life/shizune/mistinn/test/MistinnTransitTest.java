@@ -150,6 +150,37 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				}
 			});
 
+			// a surge: the line sparks first (harmless), then runs live, and whoever stands on it is struck and slowed
+			BlockPos[] cell = new BlockPos[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel station = server.getLevel(Grounds.STATION);
+				List<BlockPos> line = StationGround.CABLES.getFirst();
+				cell[0] = line.get(line.size() / 3);
+				ServerPlayer player = player(server);
+				player.setGameMode(GameType.SURVIVAL);
+				player.teleportTo(station, cell[0].getX() + 0.5, cell[0].getY() + 1.0, cell[0].getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+				player.setHealth(player.getMaxHealth());
+			});
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> {
+				ServerLevel station = server.getLevel(Grounds.STATION);
+				((StationGround) Expedition.layout(Grounds.STATION)).surgeNow(0, station.getGameTime());
+			});
+			context.waitTicks(StationGround.SURGE_WARN - 10);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(player.getHealth() == player.getMaxHealth(), "a line's warning crackles, but does nothing yet");
+			});
+			context.waitTicks(25);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(player.getHealth() < player.getMaxHealth() && player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS),
+					"then it runs live, and a hunter standing on it is struck and slowed: " + player.getHealth() + " at " + player.blockPosition());
+				player.setHealth(player.getMaxHealth());
+				player.removeAllEffects();
+				player.setGameMode(GameType.CREATIVE);
+			});
+
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {
 					mc.gui.hud.toggle();

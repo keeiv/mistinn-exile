@@ -1,7 +1,9 @@
 package life.shizune.mistinn.expedition;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.registry.MistinnBlocks;
@@ -21,7 +23,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -673,6 +678,117 @@ public final class StationGround implements Layout {
 		put(level, x0, top + 1, z0, ROD);
 	}
 
+	/** The power lines, flush in the ground from the control building's east wall out to each pad's rim: their cells. */
+	public static final List<List<BlockPos>> CABLES = cables();
+	/** A surge: every so long a line crackles and sparks (the warning), then runs live for a moment. */
+	private static final int SURGE_EVERY = 360;
+	public static final int SURGE_WARN = 40;
+	private static final int SURGE_LIVE = 30;
+	/** What a live line does to whoever stands on it, hunter or creature. */
+	private static final float SURGE_HARM = 4.0F;
+
+	private static List<List<BlockPos>> cables() {
+		List<List<BlockPos>> lines = new ArrayList<>();
+		for (BlockPos pad : PADS) {
+			int x0 = CB_E + 1;
+			int z0 = (CB_N + CB_S) / 2;
+			int x1 = pad.getX() - PAD - 1;
+			int z1 = pad.getZ() + 3;
+			int steps = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
+			List<BlockPos> line = new ArrayList<>();
+			for (int i = 0; i <= steps; i++) {
+				line.add(new BlockPos(x0 + Math.round((float) (x1 - x0) * i / steps), PLAIN, z0 + Math.round((float) (z1 - z0) * i / steps)));
+			}
+			lines.add(List.copyOf(line));
+		}
+		return List.copyOf(lines);
+	}
+
+	/** The line surging now (-1 none), when its warning began, and when the next begins. */
+	private int surging = -1;
+	private long surgeFrom;
+	private long nextSurge;
+	private final Set<java.util.UUID> struck = new HashSet<>();
+
+	/** For tests: the line {@code line} begins its warning now. */
+	public void surgeNow(final int line, final long now) {
+		this.surging = line;
+		this.surgeFrom = now;
+		this.struck.clear();
+	}
+
+	/**
+	 * The station's last power is not steady: every so often one of the lines in the ground crackles and throws sparks
+	 * along its length for two seconds, then runs live for a moment and hurts and slows whoever stands on it, a creature as
+	 * much as a hunter (a lizard led over one is struck too). Stepping off in the warning is always enough.
+	 */
+	@Override
+	public void tick(final ServerLevel level, final long now) {
+		if (this.surging < 0) {
+			if (this.nextSurge == 0L) {
+				this.nextSurge = now + SURGE_EVERY / 2;
+			}
+			if (now >= this.nextSurge) {
+				this.surgeNow(level.getRandom().nextInt(CABLES.size()), now);
+			}
+			return;
+		}
+		List<BlockPos> line = CABLES.get(this.surging);
+		long since = now - this.surgeFrom;
+		if (since < SURGE_WARN) {
+			if (since % 4 == 0) {
+				for (int i = (int) (since / 4) % 3; i < line.size(); i += 3) {
+					BlockPos at = line.get(i);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.getX() + 0.5, at.getY() + 1.05, at.getZ() + 0.5, 2, 0.3, 0.05, 0.3, 0.05);
+				}
+			}
+			if (since % 10 == 0) {
+				for (int i = 0; i < line.size(); i += 8) {
+					BlockPos at = line.get(i);
+					level.playSound(null, at.above(), SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 0.35F, 1.6F + level.getRandom().nextFloat() * 0.3F);
+				}
+			}
+			return;
+		}
+		if (since == SURGE_WARN) {
+			for (int i = 0; i < line.size(); i += 8) {
+				level.playSound(null, line.get(i).above(), SoundEvents.BEACON_DEACTIVATE, SoundSource.BLOCKS, 0.6F, 1.9F);
+			}
+		}
+		if (since < SURGE_WARN + SURGE_LIVE) {
+			if (since % 2 == 0) {
+				for (int i = (int) (since / 2) % 2; i < line.size(); i += 2) {
+					BlockPos at = line.get(i);
+					level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.getX() + 0.5, at.getY() + 1.1, at.getZ() + 0.5, 3, 0.35, 0.15, 0.35, 0.08);
+				}
+			}
+			Set<BlockPos> cells = new HashSet<>(line);
+			int minX = line.stream().mapToInt(BlockPos::getX).min().orElse(0);
+			int maxX = line.stream().mapToInt(BlockPos::getX).max().orElse(0);
+			int minZ = line.stream().mapToInt(BlockPos::getZ).min().orElse(0);
+			int maxZ = line.stream().mapToInt(BlockPos::getZ).max().orElse(0);
+			net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(minX, PLAIN, minZ, maxX + 1, PLAIN + 3, maxZ + 1);
+			for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, box, e -> e.isAlive() && e.onGround())) {
+				if (entity instanceof ServerPlayer player && (player.isCreative() || player.isSpectator())) {
+					continue;
+				}
+				BlockPos under = BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ());
+				if (cells.contains(under) && this.struck.add(entity.getUUID())) {
+					if (entity instanceof ServerPlayer player) {
+						// the current comes up through the feet
+						life.shizune.mistinn.body.BodyService.aim(player, life.shizune.mistinn.body.BodyService.Hit.LEGS);
+					}
+					entity.hurtServer(level, level.damageSources().lightningBolt(), SURGE_HARM);
+					entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
+					level.playSound(null, entity.blockPosition(), SoundEvents.TRIDENT_HIT, SoundSource.HOSTILE, 0.6F, 1.8F);
+				}
+			}
+			return;
+		}
+		this.surging = -1;
+		this.nextSurge = now + SURGE_EVERY + level.getRandom().nextInt(SURGE_EVERY / 2);
+	}
+
 	/** Where the wreckage of the last days lies about the top: low piles, never enough to wall a way. */
 	private static final List<BlockPos> DEBRIS = List.of(new BlockPos(20, PLAIN + 1, -60), new BlockPos(25, PLAIN + 1, -72),
 		new BlockPos(52, PLAIN + 1, 26), new BlockPos(58, PLAIN + 1, -24), new BlockPos(-20, PLAIN + 1, 30), new BlockPos(-52, PLAIN + 1, -22),
@@ -730,21 +846,15 @@ public final class StationGround implements Layout {
 		put(level, cx - 1, deck + 1, cz + 4, Blocks.IRON_CHAIN);
 		put(level, cx - 2, deck + 1, cz + 5, OX_GRATE);
 		// the power lines: from the building's east wall out to each pad's rim, flush in the ground, a junction box halfway
-		for (BlockPos pad : PADS) {
-			int x0 = CB_E + 1;
-			int z0 = (CB_N + CB_S) / 2;
-			int x1 = pad.getX() - PAD - 1;
-			int z1 = pad.getZ() + 3;
-			int steps = Math.max(Math.abs(x1 - x0), Math.abs(z1 - z0));
-			for (int i = 0; i <= steps; i++) {
-				int x = x0 + Math.round((float) (x1 - x0) * i / steps);
-				int z = z0 + Math.round((float) (z1 - z0) * i / steps);
-				if (!level.getBlockState(new BlockPos(x, PLAIN, z)).is(Blocks.POLISHED_ANDESITE)) {
-					put(level, x, PLAIN, z, Blocks.POLISHED_BLACKSTONE);
+		for (List<BlockPos> line : CABLES) {
+			for (int i = 0; i < line.size(); i++) {
+				BlockPos at = line.get(i);
+				if (!level.getBlockState(at).is(Blocks.POLISHED_ANDESITE)) {
+					put(level, at.getX(), PLAIN, at.getZ(), Blocks.POLISHED_BLACKSTONE);
 				}
-				if (i == steps / 2) {
-					put(level, x, PLAIN + 1, z + 2, OX_BLOCK);
-					put(level, x, PLAIN + 2, z + 2, ROD);
+				if (i == (line.size() - 1) / 2) {
+					put(level, at.getX(), PLAIN + 1, at.getZ() + 2, OX_BLOCK);
+					put(level, at.getX(), PLAIN + 2, at.getZ() + 2, ROD);
 				}
 			}
 		}
