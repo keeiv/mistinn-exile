@@ -89,6 +89,10 @@ public final class Relics {
 		} else {
 			hunter.sendSystemMessage(Component.translatable(key + ".again").withStyle(ChatFormatting.GRAY));
 		}
+		// every ground's relic home: what the forebears left behind is all with the elders now
+		if (OF.keySet().stream().allMatch(g -> shown(server, g))) {
+			life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.ALL_RELICS);
+		}
 		hunter.sendSystemMessage(Component.translatable("message.mistinn.relic.cores", CORES).withStyle(ChatFormatting.GOLD));
 		hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.2F);
 		return true;
