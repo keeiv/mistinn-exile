@@ -324,7 +324,7 @@ public final class Commissions {
 
 	/** Trust that opens each of the forebears' grounds to expeditions. */
 	private static final Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, Integer> OPENS = Map.of(
-		life.shizune.mistinn.expedition.Grounds.DAM, 1);
+		life.shizune.mistinn.expedition.Grounds.DAM, 1, life.shizune.mistinn.expedition.Grounds.STATION, 4);
 	/** What an expedition pays: salt and cores. */
 	public static final int EXPEDITION_SALT = 600;
 	public static final int EXPEDITION_CORES = 2;

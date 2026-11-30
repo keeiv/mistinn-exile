@@ -14,8 +14,10 @@ import net.minecraft.world.level.Level;
 public final class Grounds {
 	/** 泰拉水壩: the dam that held the highland's water back and watered the valley below. */
 	public static final ResourceKey<Level> DAM = ResourceKey.create(Registries.DIMENSION, Mistinn.id("expedition_dam"));
+	/** 航天中轉站: where the forebears meant to go up into the sky from, on a mountain above the clouds. */
+	public static final ResourceKey<Level> STATION = ResourceKey.create(Registries.DIMENSION, Mistinn.id("expedition_station"));
 	/** Every ground, in the order they open. */
-	public static final List<ResourceKey<Level>> ALL = List.of(DAM);
+	public static final List<ResourceKey<Level>> ALL = List.of(DAM, STATION);
 
 	private Grounds() {
 	}

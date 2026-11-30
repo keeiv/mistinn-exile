@@ -1,0 +1,128 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mistinn:expedition/station_locker",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:copper_gear",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:old_filter",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:pressure_gauge",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:lattice_fragment",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:coolant_tube",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:control_panel",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:resonance_coil",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:lattice_cell",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:gate_gearbox",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:record_chip",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:crystal_whetstone",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:armor_repair_kit_4",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:helmet_repair_kit_4",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:salt_bomb",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:flare",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:surgery_kit",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
