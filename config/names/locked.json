@@ -410,6 +410,8 @@
  ],
  "sound_events": [
   "ambient.shore_mist",
+  "ambient.station.additions",
+  "ambient.station.loop",
   "ambient.terra.additions",
   "ambient.terra.loop",
   "block.golden_bell.rest",

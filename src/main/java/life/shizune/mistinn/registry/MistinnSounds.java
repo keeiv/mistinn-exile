@@ -235,6 +235,9 @@ public final class MistinnSounds {
 	/** The highland air, and crystal touching crystal somewhere near. */
 	public static final SoundEvent AMBIENT_TERRA_LOOP = register("ambient.terra.loop");
 	public static final SoundEvent AMBIENT_TERRA_ADDITIONS = register("ambient.terra.additions");
+	/** The wind over the transit station's mountaintop, and now and then a power line in it or copper cooling. */
+	public static final SoundEvent AMBIENT_STATION_LOOP = register("ambient.station.loop");
+	public static final SoundEvent AMBIENT_STATION_ADDITIONS = register("ambient.station.additions");
 	public static final SoundEvent RIFT_HOUND_HOWL = register("entity.rift_hound.howl");
 
 	private MistinnSounds() {

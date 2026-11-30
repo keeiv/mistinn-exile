@@ -965,6 +965,36 @@
     "subtitle": "subtitles.mistinn.ambient.terra.additions",
     "sounds": ["mistinn:ambient/terra_chime_1", "mistinn:ambient/terra_chime_2", "mistinn:ambient/terra_chime_3", "mistinn:ambient/terra_chime_4"]
   },
+  "ambient.station.loop": {
+    "subtitle": "subtitles.mistinn.ambient.station.loop",
+    "sounds": [
+      {
+        "name": "mistinn:ambient/station_loop",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.station.additions": {
+    "subtitle": "subtitles.mistinn.ambient.station.additions",
+    "sounds": [
+      {
+        "name": "mistinn:ambient/station_cable_1",
+        "volume": 0.8
+      },
+      {
+        "name": "mistinn:ambient/station_cable_2",
+        "volume": 0.8
+      },
+      {
+        "name": "mistinn:ambient/station_cable_3",
+        "volume": 0.8
+      },
+      {
+        "name": "mistinn:ambient/station_cable_4",
+        "volume": 0.8
+      }
+    ]
+  },
   "music.keeper_dark": {
     "sounds": [
       {
