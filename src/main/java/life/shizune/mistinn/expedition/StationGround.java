@@ -679,6 +679,9 @@ public final class StationGround implements Layout {
 		put(level, x0, top + 1, z0, ROD);
 	}
 
+	/** The air above the clouds is thin: a hunter gets their breath (stamina) back at this share of the rate. */
+	public static final float THIN_AIR = 0.75F;
+
 	/** The power lines, flush in the ground from the control building's east wall out to each pad's rim: their cells. */
 	public static final List<List<BlockPos>> CABLES = cables();
 	/** A surge: every so long a line crackles and sparks (the warning), then runs live for a moment. */
