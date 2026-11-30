@@ -132,6 +132,10 @@ public final class StaminaService {
 		float rate = body.destroyed(BodyPart.TORSO) ? REGEN * 0.6F : REGEN;
 		// light gear lets the hunter breathe, heavy gear sits on the chest
 		rate *= life.shizune.mistinn.gear.GearBurden.stamina(player);
+		// a plate over the mouth is a plate over the breath
+		if (life.shizune.mistinn.gear.MouthPlate.is(life.shizune.mistinn.grid.GridService.get(player).mouth())) {
+			rate *= life.shizune.mistinn.gear.MouthPlate.BREATH;
+		}
 		// and the air on the transit station's mountaintop, above the clouds, is thin
 		if (player.level().dimension() == life.shizune.mistinn.expedition.Grounds.STATION) {
 			rate *= life.shizune.mistinn.expedition.StationGround.THIN_AIR;

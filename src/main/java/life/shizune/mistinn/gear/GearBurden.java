@@ -95,6 +95,11 @@ public final class GearBurden {
 		return Mth.clamp(1.0F + sum, SLOWEST, 2.0F);
 	}
 
+	/** Whether the hunter's body armour is of the heavy line: plate that a current runs through. */
+	public static boolean metal(final Player player) {
+		return line(player.getItemBySlot(EquipmentSlot.CHEST)) == Gear.Line.HEAVY;
+	}
+
 	/** How often a blow opens a wound or breaks a bone, for what the hunter wears: 1, or less in a whole heavy set. */
 	public static float wounds(final Player player) {
 		return set(player) == Gear.Line.HEAVY ? HEAVY_SET_WOUNDS : 1.0F;

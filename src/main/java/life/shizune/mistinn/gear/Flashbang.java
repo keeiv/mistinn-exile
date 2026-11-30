@@ -76,6 +76,9 @@ public final class Flashbang {
 	private Flashbang() {
 	}
 
+	/** A flash harder than this scorches a detector's eye, and gives a stalking hunter away. */
+	public static final float SCORCH = 0.3F;
+
 	public static void register() {
 		java.util.Objects.requireNonNull(ROLLED);
 		PayloadTypeRegistry.clientboundPlay().register(FlashPayload.TYPE, FlashPayload.CODEC);
@@ -119,6 +122,14 @@ public final class Flashbang {
 			if (strength <= 0.0F) {
 				continue;
 			}
+			if (strength > SCORCH && Detector.worn(player)) {
+				Detector.scorch(player);
+			}
+			if (strength > SCORCH && NightVision.stalking(player) && !(thrower instanceof ServerPlayer)) {
+				// the white light shows the hunter crouched in the dark to the dead who threw it
+				NightVision.endStalk(player);
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mistinn.night_vision.lit").withStyle(net.minecraft.ChatFormatting.GRAY));
+			}
 			boolean suppressed = NightVision.on(player) || NightVision.stalking(player);
 			if (suppressed) {
 				strength *= SUPPRESSED;
@@ -140,6 +151,11 @@ public final class Flashbang {
 			}
 		}
 		NoiseService.hear(level, at, 24.0);
+	}
+
+	/** A little glare in this hunter's eyes, as the goggles let it through: a flare in sight, the flash of their own shot. */
+	public static void glare(final ServerPlayer player, final float strength, final int ticks) {
+		ServerPlayNetworking.send(player, new FlashPayload(strength, ticks, true));
 	}
 
 	/**
