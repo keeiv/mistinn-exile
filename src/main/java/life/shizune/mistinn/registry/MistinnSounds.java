@@ -223,6 +223,8 @@ public final class MistinnSounds {
 	/** The expeditions: setting out, out on one, and the way out closing. */
 	public static final SoundEvent MUSIC_MUSTER = register("music.muster");
 	public static final SoundEvent MUSIC_EXPEDITION = register("music.expedition");
+	/** Out on the transit station: colder and higher than the dam's. */
+	public static final SoundEvent MUSIC_EXPEDITION_STATION = register("music.expedition_station");
 	public static final SoundEvent MUSIC_EXTRACT = register("music.extract");
 	/** Under the path of longing's end, seen or cut. */
 	public static final SoundEvent MUSIC_PATH_END = register("music.path_end");

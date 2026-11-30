@@ -865,6 +865,14 @@
       }
     ]
   },
+  "music.expedition_station": {
+    "sounds": [
+      {
+        "name": "mistinn:music/expedition_station",
+        "stream": true
+      }
+    ]
+  },
   "music.extract": {
     "sounds": [
       {

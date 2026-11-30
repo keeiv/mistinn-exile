@@ -72,6 +72,9 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				in = world.getServer().computeOnServer(server -> player(server).level().dimension() == Grounds.STATION);
 			}
 			check(in, "the party gets to the station");
+			context.waitTicks(20);
+			check(context.computeOnClient(mc -> mc.getSituationalMusic().sound().value() == life.shizune.mistinn.registry.MistinnSounds.MUSIC_EXPEDITION_STATION),
+				"the station has its own music");
 			world.getServer().runOnServer(server -> {
 				check(Expedition.ground(server, Grounds.STATION).built(), "built");
 				ServerPlayer player = player(server);
