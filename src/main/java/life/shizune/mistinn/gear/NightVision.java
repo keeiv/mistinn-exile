@@ -159,6 +159,24 @@ public final class NightVision {
 		return wear(goggles) == Wear.FAILING ? STALK_TIME - FAILING_CUT : STALK_TIME;
 	}
 
+	/**
+	 * The tube takes {@code wear} of glare (a flare burning in sight, the flash of a shot): worn through, it bursts on the
+	 * hunter's face as it does under a blow.
+	 */
+	public static void strain(final ServerPlayer player, final int wear) {
+		GridInventory inv = GridService.get(player);
+		ItemStack goggles = inv.mask().copy();
+		if (!is(goggles)) {
+			return;
+		}
+		goggles.hurtAndBreak(wear, player.level(), player, item -> {
+		});
+		GridService.set(player, inv.withMask(goggles.isEmpty() ? ItemStack.EMPTY : goggles));
+		if (goggles.isEmpty()) {
+			FlashBlind.burst(player);
+		}
+	}
+
 	/** Whether this hunter wears them, switched on. */
 	public static boolean on(final Player player) {
 		return player.getAttachedOrElse(ON, false);

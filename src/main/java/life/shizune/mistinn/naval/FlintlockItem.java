@@ -31,6 +31,9 @@ import net.minecraft.world.phys.Vec3;
  * far and hits hard; a pistol comes up quicker.
  */
 public class FlintlockItem extends Item {
+	/** How much a shot's flash glares in night-vision goggles that are on. */
+	public static final float MUZZLE_GLARE = 0.3F;
+
 	/** Ticks the gun must be held up before letting go fires it. */
 	private final int aim;
 	private final int reload;
@@ -91,6 +94,10 @@ public class FlintlockItem extends Item {
 		double steadiness = Math.min(1.0, (held - this.aim) / (double) Math.max(1, this.aim));
 		GunShot.fire(server, player, eye.add(look.scale(0.5)), eye.add(look.scale(this.range)), this.damage,
 			this.spread * (1.6 - 0.6 * steadiness), this.range);
+		if (life.shizune.mistinn.gear.NightVision.on(player)) {
+			// the muzzle's flash, magnified in the tube
+			life.shizune.mistinn.gear.Flashbang.glare(player, MUZZLE_GLARE, 20);
+		}
 		player.getCooldowns().addCooldown(stack, this.reload);
 		stack.hurtAndBreak(1, player, user.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
 		return true;

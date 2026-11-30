@@ -70,6 +70,9 @@ public class ElementArrow extends AbstractArrow {
 	public static final int FROST_FREEZE = 80;
 	/** What the shock adds to the arrow's own hurt. */
 	public static final float SHOCK = 2.0F;
+	/** What a blast does on top to one frozen stiff, which shatters (and thaws); and how much more a current hurts one. */
+	public static final float SHATTER = 3.0F;
+	public static final float FROZEN_SHOCK = 1.5F;
 
 	/** Who is frozen, until when (the world's freezing thaws one at once out of powder snow: this keeps them shivering). */
 	private static final java.util.Map<LivingEntity, Long> FROZEN = new java.util.WeakHashMap<>();
@@ -127,7 +130,13 @@ public class ElementArrow extends AbstractArrow {
 	/** What its head does to what it struck. */
 	public void struck(final ServerLevel level, final Entity hit) {
 		switch (this.kind()) {
-			case BLAST -> this.blast(level, this.position());
+			case BLAST -> {
+				boolean stiff = hit instanceof LivingEntity living && frozen(living);
+				this.blast(level, this.position());
+				if (stiff) {
+					this.shatter(level, (LivingEntity) hit);
+				}
+			}
 			case FROST -> {
 				if (hit instanceof LivingEntity living) {
 					this.frost(level, living);
@@ -169,9 +178,23 @@ public class ElementArrow extends AbstractArrow {
 		level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.8F, 1.6F);
 	}
 
+	/** Frozen stiff, it shatters under the blast: hurt the more, and thawed. */
+	private void shatter(final ServerLevel level, final LivingEntity living) {
+		FROZEN.remove(living);
+		living.setTicksFrozen(0);
+		living.removeEffect(MobEffects.SLOWNESS);
+		// the blow it rode in on leaves no cooldown that would swallow this
+		living.damageCooldownTime = 0;
+		living.hurtServer(level, level.damageSources().indirectMagic(this, this.getOwner()), SHATTER);
+		level.sendParticles(ParticleTypes.ITEM_SNOWBALL, living.getX(), living.getY(0.6), living.getZ(), 30, 0.4, 0.5, 0.4, 0.15);
+		level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 1.2F, 0.7F);
+	}
+
 	private void shock(final ServerLevel level, final LivingEntity living) {
-		living.setInvulnerableTime(0);
-		living.hurtServer(level, level.damageSources().indirectMagic(this, this.getOwner()), SHOCK);
+		// the blow it rode in on leaves no cooldown that would swallow this
+		living.damageCooldownTime = 0;
+		// ice carries a current: one frozen stiff takes it the harder
+		living.hurtServer(level, level.damageSources().indirectMagic(this, this.getOwner()), frozen(living) ? SHOCK * FROZEN_SHOCK : SHOCK);
 		Shock.jolt(level, living);
 	}
 }

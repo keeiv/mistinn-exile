@@ -14,6 +14,9 @@ public final class MouthPlate {
 	private MouthPlate() {
 	}
 
+	/** How fast stamina comes back behind it: the plate is over the breath as well as the jaw. */
+	public static final float BREATH = 0.9F;
+
 	public static boolean is(final ItemStack stack) {
 		return stack.is(MistinnItems.MOUTH_PLATE);
 	}
