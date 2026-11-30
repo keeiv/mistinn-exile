@@ -15,6 +15,8 @@ public class GravestoneBlockEntity extends BlockEntity {
 	private int serial;
 	/** Everything the hunter carried, but their salt and safe box. */
 	private java.util.List<life.shizune.mistinn.residue.Kept> items = java.util.List.of();
+	/** Set when the stone is meant to go with what it holds (an expedition's ground swept); never saved. */
+	private boolean released;
 
 	public GravestoneBlockEntity(final BlockPos worldPosition, final BlockState blockState) {
 		super(MistinnBlockEntities.GRAVESTONE, worldPosition, blockState);
@@ -47,6 +49,24 @@ public class GravestoneBlockEntity extends BlockEntity {
 
 	public java.util.List<life.shizune.mistinn.residue.Kept> items() {
 		return this.items;
+	}
+
+	/** Lets the stone go with what it holds the next time its block is replaced, instead of rising again nearby. */
+	public void release() {
+		this.released = true;
+	}
+
+	/**
+	 * Whatever replaces this stone's block while it still holds something (a homestead or a camp built over it, a
+	 * command, anything else that sets blocks), the stone rises again on the nearest free spot with all it held, and
+	 * the owner's map mark follows it: only being emptied by its owner, crumbling, or an expedition's sweep ends it.
+	 */
+	@Override
+	public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (!this.released && (this.salt > 0 || !this.items.isEmpty()) && this.level instanceof net.minecraft.server.level.ServerLevel server) {
+			life.shizune.mistinn.residue.ResidueService.raiseAgain(server, pos, this.owner, this.ownerName, this.salt, this.serial, this.items);
+		}
 	}
 
 	@Override
