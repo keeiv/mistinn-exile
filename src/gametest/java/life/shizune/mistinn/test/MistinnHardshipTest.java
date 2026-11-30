@@ -70,6 +70,9 @@ public class MistinnHardshipTest implements FabricClientGameTest {
 		check(life.shizune.mistinn.client.title.ModeSelectScreen.asksHardship(life.shizune.mistinn.story.WorldMode.STORY)
 			&& life.shizune.mistinn.client.title.ModeSelectScreen.asksHardship(life.shizune.mistinn.story.WorldMode.TRAINING)
 			&& !life.shizune.mistinn.client.title.ModeSelectScreen.asksHardship(life.shizune.mistinn.story.WorldMode.FREE), "only story and training ask");
+		// whatever the test before left closing (a world saving, its message screen) is done before the screen is opened
+		context.waitFor(mc -> mc.level == null && mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen, 1200);
+		context.waitTicks(10);
 		// the hardship screen as it opens after the story card: normal lit, the cards as tall as their text
 		context.setScreen(() -> new life.shizune.mistinn.client.title.HardshipScreen(new net.minecraft.client.gui.screens.TitleScreen(),
 			life.shizune.mistinn.story.WorldMode.STORY, hardship -> { }));
