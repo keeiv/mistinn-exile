@@ -690,6 +690,8 @@ public final class StationGround implements Layout {
 	private static final int SURGE_LIVE = 30;
 	/** What a live line does to whoever stands on it, hunter or creature. */
 	private static final float SURGE_HARM = 4.0F;
+	/** How much harder a surge strikes a hunter in heavy plate. */
+	public static final float METAL = 1.5F;
 
 	private static List<List<BlockPos>> cables() {
 		List<List<BlockPos>> lines = new ArrayList<>();
@@ -817,7 +819,9 @@ public final class StationGround implements Layout {
 						// the current comes up through the feet
 						life.shizune.mistinn.body.BodyService.aim(player, life.shizune.mistinn.body.BodyService.Hit.LEGS);
 					}
-					entity.hurtServer(level, level.damageSources().lightningBolt(), SURGE_HARM);
+					// heavy plate carries the current the further in
+					float harm = entity instanceof ServerPlayer metal && life.shizune.mistinn.gear.GearBurden.metal(metal) ? SURGE_HARM * METAL : SURGE_HARM;
+					entity.hurtServer(level, level.damageSources().lightningBolt(), harm);
 					entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
 					level.playSound(null, entity.blockPosition(), SoundEvents.TRIDENT_HIT, SoundSource.HOSTILE, 0.6F, 1.8F);
 				}

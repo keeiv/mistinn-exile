@@ -162,6 +162,20 @@ public final class Detector {
 		return true;
 	}
 
+	/** How long a scorched detector takes to see again. */
+	public static final int SCORCHED = 1200;
+
+	/**
+	 * A flash in the detector's eye: its sensitive plate is scorched. What it showed is gone, and it shows nothing more
+	 * until it has rested {@link #SCORCHED} (or longer, if it was resting already).
+	 */
+	public static void scorch(final ServerPlayer player) {
+		long now = player.level().getGameTime();
+		player.setAttached(READY, Math.max(player.getAttachedOrElse(READY, 0L), now + SCORCHED));
+		ServerPlayNetworking.send(player, new OresPayload(List.of(), List.of(), 0));
+		player.sendOverlayMessage(Component.translatable("message.mistinn.detector.scorched").withStyle(ChatFormatting.GRAY));
+	}
+
 	/** The ores within reach of a place, nearest first, at most {@link #MOST}. */
 	public static OresPayload scan(final ServerLevel level, final BlockPos centre) {
 		List<long[]> found = new ArrayList<>();

@@ -47,6 +47,9 @@ public final class ThrowService {
 	/** How far a flare shows creatures, and how often it shows them again. */
 	public static final double REVEAL = 16.0;
 	public static final int REVEAL_EVERY = 40;
+	/** How near a burning flare glares in goggles that are on, and how much it lets through at most. */
+	public static final double FLARE_GLARE = 10.0;
+	private static final float FLARE_GLARE_MOST = 0.35F;
 	/** How far a lure is heard, every {@link #LURE_EVERY} ticks for {@link #LURE_TICKS}. */
 	public static final double LURE = 20.0;
 	public static final int LURE_EVERY = 20;
@@ -124,6 +127,16 @@ public final class ThrowService {
 			StaggerService.stagger(mob, StaggerService.TICKS, away.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : away.normalize());
 			mob.hurtServer(level, source, BURST_DAMAGE);
 		}
+		// salt smothers a flare burning within the burst
+		Iterator<Lingering> flares = LINGERING.iterator();
+		while (flares.hasNext()) {
+			Lingering lingering = flares.next();
+			if (!lingering.lure() && lingering.dimension().equals(level.dimension()) && Vec3.atCenterOf(lingering.at()).distanceTo(at) <= BURST) {
+				douse(level, lingering);
+				flares.remove();
+				level.playSound(null, lingering.at(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8F, 1.2F);
+			}
+		}
 		if (rocked >= 3 && thrower instanceof net.minecraft.server.level.ServerPlayer hunter) {
 			life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.SALT_BOMB_THREE);
 		}
@@ -143,6 +156,27 @@ public final class ThrowService {
 
 	private static void reveal(final ServerLevel level, final BlockPos at) {
 		Vec3 centre = Vec3.atCenterOf(at);
+		Vec3 light = centre.add(0.0, 0.3, 0.0);
+		for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+			if (!player.isAlive() || player.isSpectator()) {
+				continue;
+			}
+			// a stalking hunter in its light is shown up
+			if (life.shizune.mistinn.gear.NightVision.stalking(player) && player.position().distanceTo(centre) <= REVEAL
+				&& life.shizune.mistinn.gear.Flashbang.strength(level, player, light, REVEAL) > 0.0F) {
+				life.shizune.mistinn.gear.NightVision.endStalk(player);
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mistinn.night_vision.lit")
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
+			}
+			// and goggles that are on take its glare, and wear for it
+			if (life.shizune.mistinn.gear.NightVision.on(player)) {
+				float glare = life.shizune.mistinn.gear.Flashbang.strength(level, player, light, FLARE_GLARE);
+				if (glare > 0.15F) {
+					life.shizune.mistinn.gear.Flashbang.glare(player, Math.min(FLARE_GLARE_MOST, glare * 0.5F), 20);
+					life.shizune.mistinn.gear.NightVision.strain(player, 1);
+				}
+			}
+		}
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(REVEAL),
 			m -> m.isAlive() && m instanceof Enemy && !CrystalLizard.companion(m) && m.position().distanceTo(centre) <= REVEAL)) {
 			mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, REVEAL_EVERY + 20, 0, false, false));
