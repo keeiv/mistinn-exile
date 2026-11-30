@@ -101,6 +101,30 @@ public final class MistinnCommissionScreenTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> mc.gui.screen() instanceof MerchantScreen), "the trade button opens the elder's wares");
 			context.runOnClient(mc -> mc.gui.setScreen(null));
 			context.waitTicks(5);
+
+			// trusted enough for every expedition: the board and both expeditions, on the shortest screen, stay on it
+			world.getServer().runOnServer(server -> {
+				// the wares were closed on the client only: the server's trade ends too, or the elder will not talk
+				player(server).closeContainer();
+				Commissions.trust(server, 4);
+			});
+			context.getInput().resizeWindow(640, 480);
+			context.waitTicks(10);
+			world.getServer().runOnServer(server -> {
+				Tiller keeper = (Tiller) server.overworld().getEntity(elder[0]);
+				near(player(server), keeper);
+				keeper.interact(player(server), InteractionHand.MAIN_HAND, net.minecraft.world.phys.Vec3.ZERO);
+			});
+			context.waitFor(mc -> mc.gui.screen() instanceof CommissionScreen, 100);
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> ((CommissionScreen) mc.gui.screen()).board().offers().stream()
+				.filter(c -> c.kind() == Commissions.Kind.EXPEDITION).count()) == 2, "both expeditions are offered at the fourth trust");
+			int[] fit = context.computeOnClient(mc -> new int[] {((CommissionScreen) mc.gui.screen()).panelBottom(), mc.gui.screen().height});
+			check(fit[0] <= fit[1], "every row stays on the shortest screen: the panel ends at " + fit[0] + " of " + fit[1]);
+			shot(context, "board-all-640");
+			context.getInput().resizeWindow(854, 480);
+			context.runOnClient(mc -> mc.gui.setScreen(null));
+			context.waitTicks(5);
 		}
 	}
 
