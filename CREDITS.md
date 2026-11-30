@@ -337,6 +337,11 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `music/muster.ogg` | `vsco_ce:trumpet (sus)`; `vsco_ce:F horn (sus)`; `vsco_ce:tenor trombone (sus)`; `vsco_ce:cello section (spic, susvib)`; `vsco_ce:violin section (susVib)`; `vsco_ce:timpani`; `vsco_ce:bass drum`; `vsco_ce:snare`; `vsco_ce:crash cymbals`; `vsco_ce:gong` | CC0 1.0 sources |
 | `music/expedition.ogg` | `vsco_ce:trumpet (sus)`; `vsco_ce:F horn (sus)`; `vsco_ce:cello section (spic, susvib)`; `vsco_ce:violin section (susVib)`; `vsco_ce:timpani`; `vsco_ce:bass drum`; `vsco_ce:snare`; `vsco_ce:crash cymbals`; `vsco_ce:gong` | CC0 1.0 sources |
 | `music/expedition_station.ogg` | `vsco_ce:trumpet (sus)`; `vsco_ce:F horn (sus)`; `vsco_ce:cello section (spic, susvib)`; `vsco_ce:violin section (susVib)`; `vsco_ce:timpani`; `vsco_ce:gong`; synthesised crystal chimes | CC0 1.0 sources |
+| `ambient/station_loop.ogg` | `synth:mountaintop wind in long gusts through moving bands of circular noise, a low rumble and the station's faint power hum; a seamless stereo loop` | project synthesis |
+| `ambient/station_cable_1.ogg` | `synth:a power line plucked by the wind, its pitch settling; sine partials in a short room` | project synthesis |
+| `ambient/station_cable_2.ogg` | `synth:a power line plucked by the wind, its pitch settling; sine partials in a short room` | project synthesis |
+| `ambient/station_cable_3.ogg` | `synth:copper plate ticking as it cools; short knocks of band-limited noise in a short room` | project synthesis |
+| `ambient/station_cable_4.ogg` | `synth:copper plate ticking as it cools; short knocks of band-limited noise in a short room` | project synthesis |
 | `music/extract.ogg` | `vsco_ce:trumpet (sus)`; `vsco_ce:F horn (sus)`; `vsco_ce:tenor trombone (sus)`; `vsco_ce:cello section (spic)`; `vsco_ce:violin section (susVib)`; `vsco_ce:timpani`; `vsco_ce:bass drum`; `vsco_ce:snare`; `vsco_ce:anvil`; `vsco_ce:crash cymbals` | CC0 1.0 sources |
 | `music/shore.ogg` | `vsco_ce:cello section (susvib)`; `kenney_impact:impactBell_heavy_002` | CC0 1.0 sources |
 | `player/dive_1.ogg` | `kenney_rpg:cloth`; `synth:moving-band noise whoosh` | CC0 1.0 sources + project synthesis |

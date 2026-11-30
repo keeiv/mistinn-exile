@@ -75,6 +75,9 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			check(context.computeOnClient(mc -> mc.getSituationalMusic().sound().value() == life.shizune.mistinn.registry.MistinnSounds.MUSIC_EXPEDITION_STATION),
 				"the station has its own music");
+			check(context.computeOnClient(mc -> mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.AMBIENT_SOUNDS,
+				mc.player.position()).loop().map(l -> l.value() == life.shizune.mistinn.registry.MistinnSounds.AMBIENT_STATION_LOOP).orElse(false)),
+				"and the wind over the mountaintop");
 			world.getServer().runOnServer(server -> {
 				check(Expedition.ground(server, Grounds.STATION).built(), "built");
 				ServerPlayer player = player(server);
