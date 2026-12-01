@@ -64,6 +64,7 @@ public class MistinnClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_LOAD.register((level, chunk) ->
 			life.shizune.mistinn.client.worldmap.ExploredMap.arrived(level, chunk.getPos()));
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.worldmap.ExploredMap::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.sound.Acoustics::tick);
 		KeyMapping roll = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.roll", InputConstants.KEY_LALT, CATEGORY)
 		);
