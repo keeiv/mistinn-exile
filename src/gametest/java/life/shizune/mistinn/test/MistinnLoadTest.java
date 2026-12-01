@@ -127,6 +127,7 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 	private static void measure(final ClientGameTestContext context, final String what, final int ticks) {
 		TICKS.clear();
 		BUILT.clear();
+		PacketCount.start();
 		measuring = true;
 		for (int t = 0; t < ticks; t += 20) {
 			context.waitTicks(20);
@@ -145,6 +146,7 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 		long over = Arrays.stream(sorted).filter(t -> t > 50_000_000L).count();
 		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: {} ticks, mean {} ms, p95 {} ms, slowest {} ms, {} over 50 ms; client {} fps; {} pieces built, at most {} in a tick",
 			what, sorted.length, String.format("%.2f", mean), String.format("%.2f", p95), String.format("%.2f", max), over, fps, pieces, most);
+		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: sent {}", what, PacketCount.stop(14, sorted.length / 20.0));
 	}
 
 	private static void closeScreens(final ClientGameTestContext context) {
