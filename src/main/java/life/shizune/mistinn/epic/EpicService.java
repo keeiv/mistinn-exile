@@ -117,9 +117,7 @@ public final class EpicService {
 			if (server.getTickCount() % 10 == 0) {
 				tick(server);
 			}
-			if (server.getTickCount() % 20 == 5) {
-				UdasruSites.tick(server);
-			}
+			UdasruSites.step(server);
 			// the people of Udasru call out as the hunter passes, as the station's do
 			if (server.getTickCount() % 5 == 2) {
 				for (ServerPlayer player : server.overworld().players()) {

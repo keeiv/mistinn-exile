@@ -1,6 +1,7 @@
 package life.shizune.mistinn.udasru;
 
 import com.mojang.serialization.Codec;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -313,34 +314,83 @@ public final class UdasruSites {
 		return BELLS.get(site);
 	}
 
-	/** Builds every piece whose ground is ready and whose time has come. */
+	/**
+	 * Builds every piece whose ground is ready and whose time has come. Once a second the plan is looked over and what
+	 * may be built is lined up (a piece may follow one lined up before it); every tick builds from the front of the line
+	 * for a small share of the tick, at least one piece, so a capital coming into view rises house by house over the
+	 * ticks instead of a second's building landing in one of them.
+	 */
+	public static void step(final MinecraftServer server) {
+		if (server.getTickCount() % 20 == 5) {
+			look(server);
+		}
+		build(server);
+	}
+
+	/** Looks the plan over now and builds from what may be built, one tick's share (for a hand that cannot wait for the look). */
 	public static void tick(final MinecraftServer server) {
+		look(server);
+		build(server);
+	}
+
+	/** Builds from the front of the line for one tick's share, at least one piece. */
+	private static void build(final MinecraftServer server) {
+		if (LINE.isEmpty()) {
+			return;
+		}
 		ServerLevel level = server.overworld();
 		Set<String> built = built(server);
 		boolean changed = false;
 		long start = System.nanoTime();
-		for (Site site : sites().values()) {
-			// a few at a time: a hunter coming up to the capital sees it rise house by house, not the game stop for it
-			if (System.nanoTime() - start > BUDGET) {
-				break;
-			}
-			if (built.contains(site.id()) || !built.containsAll(site.after()) || site.when() != null && !site.when().test(server) || !ready(level, site)) {
+		while (!LINE.isEmpty() && (!changed || System.nanoTime() - start < BUDGET)) {
+			Site site = sites().get(LINE.poll());
+			// looked over again as it is reached: the world may have moved on since the line was drawn up
+			if (site == null || built.contains(site.id()) || !buildable(server, level, site, built)) {
 				continue;
 			}
 			RandomSource random = RandomSource.create(level.getSeed() ^ site.id().hashCode());
 			int y = site.y() == GROUND ? level.getHeight(Heightmap.Types.OCEAN_FLOOR, site.x(), site.z()) - 1 : site.y();
+			long began = System.nanoTime();
 			site.build().accept(new Builder(level, new BlockPos(site.x(), y, site.z()), random));
 			built.add(site.id());
 			changed = true;
-			Mistinn.LOGGER.info("Udasru: built {} at {}, {}, {}", site.id(), site.x(), y, site.z());
+			Mistinn.LOGGER.info("Udasru: built {} at {}, {}, {} in {} ms", site.id(), site.x(), y, site.z(), (System.nanoTime() - began) / 1_000_000L);
 		}
 		if (changed) {
 			level.setAttached(BUILT, List.copyOf(built));
 		}
 	}
 
-	/** How long one look may spend building, in nanoseconds; what is left waits for the next. */
-	private static final long BUDGET = 25_000_000L;
+	/** Lines up every piece that may be built now, in the plan's order; a piece standing on one lined up may follow it. */
+	private static void look(final MinecraftServer server) {
+		LINE.clear();
+		ServerLevel level = server.overworld();
+		Set<String> built = built(server);
+		if (built.containsAll(sites().keySet())) {
+			return;
+		}
+		Set<String> coming = new HashSet<>(built);
+		for (Site site : sites().values()) {
+			if (!coming.contains(site.id()) && buildable(server, level, site, coming)) {
+				LINE.add(site.id());
+				coming.add(site.id());
+			}
+		}
+	}
+
+	/** Whether a piece may be built with {@code standing} up: what it stands on is, its time has come, its ground is loaded. */
+	private static boolean buildable(final MinecraftServer server, final ServerLevel level, final Site site, final Set<String> standing) {
+		return standing.containsAll(site.after()) && (site.when() == null || site.when().test(server)) && ready(level, site);
+	}
+
+	/** The pieces lined up to be built, by id (this server's run; drawn up again every look). */
+	private static final ArrayDeque<String> LINE = new ArrayDeque<>();
+
+	/**
+	 * How long one tick may go on building, in nanoseconds, once it has built its first piece: about the second's share
+	 * the capital was built at before (25 ms a second), spread over the ticks.
+	 */
+	private static final long BUDGET = 1_250_000L;
 
 	/**
 	 * Builds a site now, wherever the hunters are, its ground loaded for it and what must stand first built first: for the
