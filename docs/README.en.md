@@ -329,6 +329,12 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 
 **Footsteps and landings**: on stone, wood, grass, gravel, sand, snow, wool and metal (35 kinds of block in all), steps and landings from a height are Kenney's CC0 recordings reworked, so you can hear what you walk on; hunters and monsters alike.
 
+**Acoustics**: sound is heard as the place makes it. A stone cave rings long, a timber room briefly, a woollen one hardly at all, the open barely; a far cliff answers on its own. A sound behind a wall comes dull and low, duller the thicker the wall, but finds its way round doorways and corners. After a blast close by your ears ring and the whole world sounds muffled for a while before it comes back; a blast behind a wall is only a thud. Monsters hear you by the same rules: crouched behind a stone wall you are all but silent, a closed door takes some of it, and sound leaks out through a doorway. Switch it off with Acoustics in Mistinn Settings (monsters' hearing stays as it is); on a sound device that cannot do it, nothing changes.
+
+**Wind**: the wind follows how open the place is: strong on a hilltop, over a lake and up high, stronger in rain and storm; weaker under trees, only a dull moan through the walls indoors, and gone deep in a cave. Where the place has its own wind (the Terra highlands, the shore mist) it keeps back, so the two never pile up. It follows the Ambient volume slider.
+
+**Carried light**: without a shader pack, a lantern, torch or flare in the hand lights the ground round you and moves with you, and walls stop its light; so does one in a creature's hand. Switch it off with Carried Light in Mistinn Settings; with a shader pack the pack does it.
+
 ## Body parts
 
 ![The lamp room at night: the Snuffer's lantern burns cold blue, the lamp stands lit again](images/snuffer-dark.jpg)
