@@ -92,6 +92,14 @@ public final class MistinnAcousticsTest implements FabricClientGameTest {
 			wall(context, world, p, 1, true);
 			float door = depth(context, sound);
 			check(door < 0.7F, "a doorway beside it lets the sound round: " + door);
+			// a sound sent from absurdly far off, or from nowhere, is not walked to
+			long far = context.computeOnClient(mc -> {
+				long start = System.nanoTime();
+				Acoustics.depth(mc.level, mc.player.getEyePosition(), new Vec3(3.0e7, Y, 3.0e7));
+				Acoustics.depth(mc.level, mc.player.getEyePosition(), new Vec3(Double.NaN, Y, 0.0));
+				return System.nanoTime() - start;
+			});
+			check(far < 5_000_000L, "a sound from thirty million blocks off costs nothing: " + far / 1.0e6 + " ms");
 
 			// a sound playing behind the wall, through the sound device
 			wall(context, world, p, 3, false);

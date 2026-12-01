@@ -47,7 +47,7 @@ public final class Acoustics {
 	/** How often each sound's way to the listener is looked at again, and how many sounds at most a tick. */
 	private static final int SOUND_EVERY = 2;
 	private static final int SOUNDS_A_TICK = 48;
-	/** Sounds this close are the listener's own; past this far only the straight way is looked at. */
+	/** Sounds this close are the listener's own; past this far a sound is out of hearing and left clear. */
 	private static final double OWN = 1.5;
 	private static final double FAR = 96.0;
 	/** How far from a sound an edge is looked for, and the depth a sound loses by bending round one. */
@@ -125,11 +125,12 @@ public final class Acoustics {
 	/** How deep (in whole solid blocks) a sound at a point is from the listener's ears, by the best way there. */
 	public static float depth(final BlockGetter level, final Vec3 ear, final Vec3 at) {
 		double far = ear.distanceToSqr(at);
-		if (far < OWN * OWN) {
+		// past this far a sound is out of hearing anyway; a server could send one from anywhere, so it is not walked to
+		if (far < OWN * OWN || !(far <= FAR * FAR)) {
 			return 0.0F;
 		}
 		float best = RAYS.through(level, ear, at);
-		if (best < 0.02F || far > FAR * FAR) {
+		if (best < 0.02F) {
 			return best;
 		}
 		// round an edge: a point near the sound it can reach, which is nearer the listener's side
