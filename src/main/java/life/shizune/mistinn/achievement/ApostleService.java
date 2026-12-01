@@ -41,6 +41,14 @@ public final class ApostleService {
 	private ApostleService() {
 	}
 
+	/**
+	 * Loads the class with the mod, so its synced mark is offered to every connection: one first loaded after a hunter
+	 * joined is never told to that hunter's client.
+	 */
+	public static void register() {
+		java.util.Objects.requireNonNull(APOSTLE);
+	}
+
 	public static boolean is(final Player player) {
 		return player.getAttachedOrElse(APOSTLE, false);
 	}
