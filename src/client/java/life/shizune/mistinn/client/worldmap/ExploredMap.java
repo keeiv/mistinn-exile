@@ -7,7 +7,9 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import life.shizune.mistinn.Mistinn;
@@ -37,6 +39,11 @@ public final class ExploredMap {
 	/** How many waiting chunks are drawn each tick, and how often the regions are written out. */
 	private static final int PER_TICK = 6;
 	private static final int SAVE_EVERY = 600;
+	/**
+	 * A region not used for this many ticks, and not next to the hunter's, is written out and let go (each holds a
+	 * megabyte, and a long journey would otherwise keep every one it passed); it is read back when wanted again.
+	 */
+	private static final int IDLE = 1200;
 
 	/** One region: its picture, and the texture the map draws it with (made when first shown). */
 	private static final class Region {
@@ -46,6 +53,8 @@ public final class ExploredMap {
 		@Nullable DynamicTexture texture;
 		boolean dirty;
 		boolean stale;
+		/** The tick it was last drawn on, shown or read. */
+		int used;
 
 		Region(final int rx, final int rz, final NativeImage pixels) {
 			this.rx = rx;
@@ -112,6 +121,36 @@ public final class ExploredMap {
 		if (ticks % SAVE_EVERY == 0) {
 			save();
 		}
+		if (ticks % 200 == 0) {
+			letGo(mc, Math.floorDiv(mc.player.getBlockX(), REGION), Math.floorDiv(mc.player.getBlockZ(), REGION));
+		}
+	}
+
+	/** Writes out and lets go of the regions long unused, away from the one the hunter stands in. */
+	private static void letGo(final Minecraft mc, final int rx, final int rz) {
+		List<Region> idle = new ArrayList<>();
+		for (Region region : REGIONS.values()) {
+			if (ticks - region.used > IDLE && (Math.abs(region.rx - rx) > 1 || Math.abs(region.rz - rz) > 1)) {
+				idle.add(region);
+			}
+		}
+		if (idle.isEmpty()) {
+			return;
+		}
+		// what is let go is copied out for writing first, so its picture can be closed at once
+		save();
+		for (Region region : idle) {
+			REGIONS.remove(ChunkPos.pack(region.rx, region.rz));
+			close(mc, region);
+		}
+	}
+
+	private static void close(final Minecraft mc, final Region region) {
+		if (region.texture != null) {
+			mc.getTextureManager().release(region.id());
+		} else {
+			region.pixels.close();
+		}
 	}
 
 	private static String worldName(final Minecraft mc) {
@@ -161,8 +200,12 @@ public final class ExploredMap {
 	private static @Nullable Region region(final int rx, final int rz, final boolean make) {
 		long key = ChunkPos.pack(rx, rz);
 		Region region = REGIONS.get(key);
-		if (region != null || !make) {
+		if (region != null) {
+			region.used = ticks;
 			return region;
+		}
+		if (!make) {
+			return null;
 		}
 		NativeImage pixels = null;
 		Path file = file(rx, rz);
@@ -178,6 +221,7 @@ public final class ExploredMap {
 			pixels = new NativeImage(REGION, REGION, true);
 		}
 		region = new Region(rx, rz, pixels);
+		region.used = ticks;
 		REGIONS.put(key, region);
 		return region;
 	}
@@ -197,6 +241,11 @@ public final class ExploredMap {
 			region.stale = false;
 		}
 		return region.id();
+	}
+
+	/** Whether the region holding this column is held in memory now (for tests). */
+	public static boolean held(final int x, final int z) {
+		return REGIONS.containsKey(ChunkPos.pack(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION)));
 	}
 
 	/** Whether this column has been seen. */
@@ -223,6 +272,7 @@ public final class ExploredMap {
 				return 0;
 			}
 		}
+		region.used = ticks;
 		int pixel = region.pixels.getPixel(Math.floorMod(x, REGION), Math.floorMod(z, REGION));
 		return (pixel >>> 24) == 0 ? 0 : pixel;
 	}
@@ -266,11 +316,7 @@ public final class ExploredMap {
 	private static void forget(final Minecraft mc) {
 		save();
 		for (Region region : REGIONS.values()) {
-			if (region.texture != null) {
-				mc.getTextureManager().release(region.id());
-			} else {
-				region.pixels.close();
-			}
+			close(mc, region);
 		}
 		REGIONS.clear();
 		WAITING.clear();
