@@ -335,6 +335,8 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 
 **Carried light**: without a shader pack, a lantern, torch or flare in the hand lights the ground round you and moves with you, and walls stop its light; so does one in a creature's hand. Switch it off with Carried Light in Mistinn Settings; with a shader pack the pack does it.
 
+**Pressure**: when creatures have you as their mark, you start to hear your own heart: the more of them and the nearer, the louder and quicker it beats, and the edges of the view darken a little with each beat. Badly hurt, you hear it with nothing after you. Hunted hardest, the world's sounds dull as though heard down a tunnel (with the acoustics on). Once they lose you or fall, it ebbs slowly away. Switch it off with Pressure in Mistinn Settings.
+
 ## Body parts
 
 ![The lamp room at night: the Snuffer's lantern burns cold blue, the lamp stands lit again](images/snuffer-dark.jpg)

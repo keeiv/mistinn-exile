@@ -55,6 +55,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.gear.Detector.register();
 		life.shizune.mistinn.gear.NightVision.register();
 		life.shizune.mistinn.achievement.ApostleService.register();
+		life.shizune.mistinn.enemy.Hunted.register();
 		life.shizune.mistinn.gear.FlashBlind.register();
 		life.shizune.mistinn.gear.Flashbang.register();
 		life.shizune.mistinn.weapon.SkeletonAmmo.register();

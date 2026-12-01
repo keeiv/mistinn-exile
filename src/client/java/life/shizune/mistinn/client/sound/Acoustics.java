@@ -235,7 +235,7 @@ public final class Acoustics {
 		heard.at = ticks;
 		heard.underWater = underWater(mc);
 		HEARD.put(instance, heard);
-		tell(handle, heard, Deafness.now(mc));
+		tell(handle, heard, Deafness.ears(mc));
 	}
 
 	/** Each tick: the place looked at again now and then, and each sound's way to the listener, a few sounds at a time. */
@@ -274,7 +274,7 @@ public final class Acoustics {
 			settle(engine, placed ? RING_SETTLE : 1.0F);
 		}
 		boolean underWater = underWater(mc);
-		float deaf = Deafness.now(mc);
+		float deaf = Deafness.ears(mc);
 		int looked = 0;
 		for (Map.Entry<SoundInstance, ChannelAccess.ChannelHandle> entry : channels.entrySet()) {
 			SoundInstance instance = entry.getKey();

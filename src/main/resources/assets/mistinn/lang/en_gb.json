@@ -482,6 +482,8 @@
   "settings.mistinn.acoustics.tooltip": "Sound rings in caves and rooms, comes dull through walls, and finds its way round doorways and corners.",
   "settings.mistinn.held_light": "Carried Light",
   "settings.mistinn.held_light.tooltip": "A lantern, torch or flare in the hand lights the ground round it and moves with you; so does one in a creature's hand. Stands aside while a shader pack is in use.",
+  "settings.mistinn.pressure": "Pressure",
+  "settings.mistinn.pressure.tooltip": "When something hunts you, you hear your heart and the edges of the view close in; hunted hard, the world sounds dull.",
   "warning.mistinn.header": "Mistinn: Exile",
   "warning.mistinn.version": "v%s",
   "warning.mistinn.title": "Content Warning",

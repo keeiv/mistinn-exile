@@ -19,6 +19,8 @@ public final class ClientSettings {
 	public static final String ACOUSTICS = "acoustics";
 	/** Whether a light carried by hand lights the ground round it. */
 	public static final String HELD_LIGHT = "held_light";
+	/** Whether being hunted is felt: the heart heard, the edges of the view closing in. */
+	public static final String PRESSURE = "pressure";
 	/** The version of the mod whose content warning this machine has answered. */
 	public static final String WARNED_VERSION = "warned_version";
 
