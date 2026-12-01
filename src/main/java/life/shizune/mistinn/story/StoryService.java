@@ -71,6 +71,13 @@ public final class StoryService {
 	public static final AttachmentType<StoryPlaces> PLACES = AttachmentRegistry.<StoryPlaces>builder()
 		.persistent(StoryPlaces.CODEC)
 		.buildAndRegister(Mistinn.id("story_places"));
+	/**
+	 * Has the ground where the drop station may stand made while a hunter is still falling in, so it is ready when the
+	 * places are built on landing instead of being made then and there; lets go by itself after a minute. Never saved.
+	 */
+	private static final net.minecraft.server.level.TicketType GROUND = net.minecraft.core.Registry.register(
+		net.minecraft.core.registries.BuiltInRegistries.TICKET_TYPE, Mistinn.id("story_ground"),
+		new net.minecraft.server.level.TicketType(1200L, net.minecraft.server.level.TicketType.FLAG_LOADING));
 
 	/** The places of chapters 2 and 3, kept on the overworld once built. */
 	public static final AttachmentType<StoryRoad> ROAD = AttachmentRegistry.<StoryRoad>builder()
@@ -401,6 +408,27 @@ public final class StoryService {
 	private static void complete(final MinecraftServer server, final StoryStep step) {
 		if (!completed(server, step)) {
 			server.overworld().setAttached(CHAPTER_PROGRESS, step);
+		}
+	}
+
+	/**
+	 * A trainee is falling into a story world whose places are not built yet: the ground of the first ring of spots the
+	 * drop station is looked for on (where it nearly always stands) is made now, off the server thread, so building the
+	 * places on landing does not stop the world to make it.
+	 */
+	public static void readyGround(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		if (level.hasAttached(PLACES)) {
+			return;
+		}
+		BlockPos spawn = level.getRespawnData().pos();
+		// the same draw findStationGround makes, so these are the spots it will try first
+		float start = places(level).nextFloat() * (float) (Math.PI * 2.0);
+		for (int i = 0; i < 12; i++) {
+			double angle = start + i * Math.PI * 2.0 / 12.0;
+			int x = spawn.getX() + (int) Math.round(Math.cos(angle) * STATION_MIN);
+			int z = spawn.getZ() + (int) Math.round(Math.sin(angle) * STATION_MIN);
+			level.getChunkSource().addTicketWithRadius(GROUND, new net.minecraft.world.level.ChunkPos(x >> 4, z >> 4), 1);
 		}
 	}
 
@@ -1207,7 +1235,7 @@ public final class StoryService {
 			return;
 		}
 		BlockPos spawn = level.getRespawnData().pos();
-		RandomSource random = RandomSource.create(level.getSeed() ^ 0x53746F7279L);
+		RandomSource random = places(level);
 
 		BlockPos stationFloor = findStationGround(level, spawn, random);
 		Builder station = new Builder(level, stationFloor, random);
@@ -1221,6 +1249,11 @@ public final class StoryService {
 
 		level.setAttached(PLACES, new StoryPlaces(stationFloor, radio, lighthouseFloor, lampRoom));
 		Mistinn.LOGGER.info("Story places: drop station {}, lighthouse {}", stationFloor, lighthouseFloor);
+	}
+
+	/** The draws that lay out a story world's places, the same for the same world. */
+	private static RandomSource places(final ServerLevel level) {
+		return RandomSource.create(level.getSeed() ^ 0x53746F7279L);
 	}
 
 	/** Level, dry land a walk from spawn; failing that, the first place tried. */

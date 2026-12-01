@@ -141,6 +141,9 @@ public final class StationArrival {
 			seat.discard();
 			return false;
 		}
+		if (story) {
+			life.shizune.mistinn.story.StoryService.readyGround(overworld.getServer());
+		}
 		ARRIVALS.put(hunter.getUUID(), new Arrival(seat.getUUID(), stand, top, story));
 		ServerPlayNetworking.send(hunter, new ArrivalPayload(stand, (float) top));
 		return true;
