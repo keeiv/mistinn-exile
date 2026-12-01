@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * The creatures hear through the same walls the hunter does. A heavy blow (eighteen blocks of reach) eight blocks from a
  * zombie carries across open ground and through one block of stone, not through three, nor through one of wool; a
  * doorway beside the thick wall lets it round, though a crouched blow's halved reach does not make the bend. A scent
- * drifts through any wall. Lines walked across ground nobody has loaded leave it unloaded. Last, what an ear costs.
+ * drifts through any wall, and so does a golden bell's toll. Lines walked across ground nobody has loaded leave it unloaded. Last, what an ear costs.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnHearingWallsTest implements FabricClientGameTest {
@@ -71,6 +71,12 @@ public final class MistinnHearingWallsTest implements FabricClientGameTest {
 				zombie.setNoAi(false);
 				check(NoiseService.hear(level, at, HEAVY) == 0, "the creature awake does not hear the blow through three blocks");
 				check(NoiseService.smell(level, at, 20.0) == 1, "and smells blood through them");
+				NoiseService.forgetAll();
+				// a golden bell's toll carries past any wall: it is meant to call the shore from inside a lighthouse
+				player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				NoiseService.emit(player, NoiseService.Noise.BELL);
+				check(NoiseService.heard(zombie) != null, "a bell rung behind three blocks of stone is heard");
+				player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 				NoiseService.forgetAll();
 				zombie.setNoAi(true);
 

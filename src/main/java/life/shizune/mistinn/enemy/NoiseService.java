@@ -36,30 +36,34 @@ import org.jspecify.annotations.Nullable;
  * <p>A creature hears through the same world the hunter does ({@link SoundRays}, as the client's acoustics hear it):
  * every block of stone between a noise and its ears cuts how far the noise carries, wool more, a closed door less, and a
  * noise finds its way round through a doorway or past a corner. A hunter crouched behind a thick wall is near silent; one
- * sprinting past an open door is not. A scent is no sound: it drifts by distance alone.
+ * sprinting past an open door is not. A scent is no sound: it drifts by distance alone; and a golden bell's toll, meant
+ * to call the whole shore from inside a lighthouse, carries past any wall.
  */
 public final class NoiseService {
 	/** The sounds a hunter makes, and how far each carries in blocks. */
 	public enum Noise {
-		SWING(10.0, true),
-		HEAVY(18.0, true),
-		ROLL(10.0, true),
-		SLIDE(12.0, true),
-		SPRINT(12.0, true),
+		SWING(10.0, true, false),
+		HEAVY(18.0, true, false),
+		ROLL(10.0, true, false),
+		SLIDE(12.0, true, false),
+		SPRINT(12.0, true, false),
 		/** Tearing a kit open, a syringe cap: treatment is never quiet. */
-		TREATMENT(16.0, false),
-		/** A golden bell calls whatever walks the shore. */
-		BELL(24.0, false),
+		TREATMENT(16.0, false, false),
+		/** A golden bell calls whatever walks the shore: rung inside a lighthouse's stone, it is meant to carry past it. */
+		BELL(24.0, false, true),
 		/** The smell of a bleeding hunter, given off every {@link #SCENT_INTERVAL} ticks. */
-		BLOOD(20.0, false);
+		BLOOD(20.0, false, true);
 
 		public final double radius;
 		/** Whether crouching halves how far it carries. */
 		public final boolean muffled;
+		/** Whether walls take nothing off it: a bell's toll, a scent. */
+		public final boolean throughWalls;
 
-		Noise(final double radius, final boolean muffled) {
+		Noise(final double radius, final boolean muffled, final boolean throughWalls) {
 			this.radius = radius;
 			this.muffled = muffled;
+			this.throughWalls = throughWalls;
 		}
 	}
 
@@ -119,7 +123,7 @@ public final class NoiseService {
 			return;
 		}
 		last[noise.ordinal()] = now;
-		hear(hunter.level(), hunter.position(), radius(hunter, noise));
+		reach(hunter.level(), hunter.position(), radius(hunter, noise), !noise.throughWalls, null);
 	}
 
 	/** Every listening creature in range with nothing to chase, and no wall too thick between, comes to look. */
@@ -144,8 +148,9 @@ public final class NoiseService {
 
 	/** Whether a noise at a point carries to a creature's ears, by its reach and whatever stands between. */
 	public static boolean carries(final ServerLevel level, final Vec3 at, final double radius, final Mob mob) {
+		// how far is measured as it always was, from where the creature stands; the ear is only where the line ends
 		Vec3 ear = mob.getEyePosition();
-		double far = ear.distanceTo(at);
+		double far = mob.position().distanceTo(at);
 		if (far > radius) {
 			return false;
 		}
@@ -157,14 +162,14 @@ public final class NoiseService {
 		return far <= radius * carry(RAYS.around(blocks, at, ear));
 	}
 
-	private static int reach(final ServerLevel level, final Vec3 at, final double radius, final boolean sound, final java.util.function.@Nullable Consumer<Mob> each) {
+	private static int reach(final ServerLevel level, final Vec3 at, final double radius, final boolean walls, final java.util.function.@Nullable Consumer<Mob> each) {
 		long now = level.getGameTime();
 		int heard = 0;
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(radius), m -> m.isAlive() && !m.isNoAi() && listens(m))) {
 			if (mob.getTarget() != null || ExecutionService.holdsMob(mob) || mob.position().distanceTo(at) > radius) {
 				continue;
 			}
-			if (sound && !carries(level, at, radius, mob)) {
+			if (walls && !carries(level, at, radius, mob)) {
 				continue;
 			}
 			// not exactly the spot: an ear gives a direction and a rough distance

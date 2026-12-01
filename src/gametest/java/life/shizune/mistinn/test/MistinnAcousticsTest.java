@@ -147,6 +147,10 @@ public final class MistinnAcousticsTest implements FabricClientGameTest {
 				check(eventually(context, () -> context.computeOnClient(mc -> Deafness.now(mc) > 0.1F)),
 					"in the open it still dulls the ears: " + context.computeOnClient(mc -> Deafness.now(mc)));
 				context.runOnClient(mc -> Deafness.clear());
+				// a gust the size of a wind charge's, a block off: loud, not deafening
+				blast(context, world, new Vec3(p.getX() + 0.5, Y + 1.0, p.getZ() + 1.5), 1.2F);
+				context.waitTicks(3);
+				check(context.computeOnClient(mc -> Deafness.now(mc)) == 0.0F, "a wind charge's gust beside the hunter does not deafen");
 				context.runOnClient(mc -> ClientSettings.set(ClientSettings.ACOUSTICS, false));
 				context.waitTicks(2);
 				check(context.computeOnClient(mc -> Acoustics.heard(behind)) == null, "switched off, the sound is let go");
@@ -225,7 +229,12 @@ public final class MistinnAcousticsTest implements FabricClientGameTest {
 
 	/** A blast of a charge's size at a point, that breaks nothing. */
 	private static void blast(final ClientGameTestContext context, final TestSingleplayerContext world, final Vec3 at) {
-		world.getServer().runOnServer(server -> server.overworld().explode(null, at.x, at.y, at.z, 4.0F, Level.ExplosionInteraction.NONE));
+		blast(context, world, at, 4.0F);
+	}
+
+	/** A blast of a radius at a point, that breaks nothing. */
+	private static void blast(final ClientGameTestContext context, final TestSingleplayerContext world, final Vec3 at, final float radius) {
+		world.getServer().runOnServer(server -> server.overworld().explode(null, at.x, at.y, at.z, radius, Level.ExplosionInteraction.NONE));
 		context.waitTicks(2);
 	}
 
