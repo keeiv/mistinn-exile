@@ -38,6 +38,7 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `scare/sting.ogg` | `synth:a blow, a clang and a scraping shriek together, then a ringing in the ears dying away` | project synthesis |
 | `mob/rift_hound/howl_*.ogg` | `synth:a howl, a harmonic voice sliding up and falling long through moving vowel formants, with breath and an under-voice an octave down, outdoors` | project synthesis |
 | `ambient/shore_mist.ogg` | `synth:surf from shaped low noise, wind swells through a moving band, a far wood creak; a seamless stereo loop` | project synthesis |
+| `ambient/wind.ogg` | `synth:wind over open ground, a low roar and a rush through moving bands, a thin whistle with the gusts; a seamless stereo loop` | project synthesis |
 | `voice/male/*.ogg`, `voice/female/*.ogg` | `synth:a hunter's own voice (breaths, cries, effort): summed harmonics with breath noise through three moving formants; a man's at 118 Hz, a girl's at 222 Hz` | project synthesis |
 | `block/golden_bell/rest_1.ogg` | `kenney_impact:impactBell_heavy_002`; `synth:fog air, noise room` | CC0 1.0 sources + project synthesis |
 | `block/golden_bell/rest_2.ogg` | `kenney_impact:impactBell_heavy_003`; `synth:fog air, noise room` | CC0 1.0 sources + project synthesis |

@@ -1414,6 +1414,15 @@
     ],
     "subtitle": "subtitles.mistinn.ui.grid.pickup.wood"
   },
+  "ambient.wind": {
+    "sounds": [
+      {
+        "name": "mistinn:ambient/wind",
+        "stream": true
+      }
+    ],
+    "subtitle": "subtitles.mistinn.ambient.wind"
+  },
   "ambient.shore_mist": {
     "sounds": [
       {

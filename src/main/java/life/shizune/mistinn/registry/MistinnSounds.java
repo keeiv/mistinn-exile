@@ -201,6 +201,8 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_SHORE = register("music.shore");
 	/** 霧岸的聲音: surf and wind heard in the shore mist, as loud as the mist is thick. */
 	public static final SoundEvent AMBIENT_SHORE_MIST = register("ambient.shore_mist");
+	/** The wind, as loud as the place is open to it. */
+	public static final SoundEvent AMBIENT_WIND = register("ambient.wind");
 	public static final SoundEvent MUSIC_KEEPER = register("music.keeper");
 	public static final SoundEvent MUSIC_KEEPER_TURN = register("music.keeper_turn");
 	/** A blow, a clang and a shriek, then a ringing that dies away: heard once. */
