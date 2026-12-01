@@ -25,6 +25,8 @@ public final class Deafness {
 	/** How far a blast deafens, in its own radii, and how much the blocks between take off it, per solid block. */
 	private static final float REACH = 4.0F;
 	private static final float WALLED = 0.45F;
+	/** Blasts smaller than this (a wind charge's gust, a salt burst) are loud, not deafening. */
+	private static final float SMALLEST = 1.5F;
 
 	/** When the last blast hit (game time), how hard, and how long it takes to wear off. */
 	private static long struck = Long.MIN_VALUE;
@@ -36,7 +38,7 @@ public final class Deafness {
 
 	/** A blast of a radius went off at a point, with so many solid blocks between it and the hunter's ears. */
 	public static void blast(final Minecraft mc, final Vec3 at, final float radius, final float depth) {
-		if (mc.player == null || radius <= 0.0F) {
+		if (mc.player == null || radius < SMALLEST) {
 			return;
 		}
 		double far = mc.player.getEyePosition().distanceTo(at);

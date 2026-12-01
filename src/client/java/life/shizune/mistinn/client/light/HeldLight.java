@@ -25,6 +25,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -37,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * still through what lets only some of it by, and not at all through a solid wall: a lantern does not shine through
  * into the next room. What it reaches is kept, merged over every light carried, and the ground and every creature near
  * read the brighter of it and their own; the stretch of ground a light leaves or comes to is drawn again. Worked out on
- * the game's thread when a light moves a block or changes; read from wherever the ground is drawn.
+ * the game's thread when a light moves a block or changes, and every two seconds where it stands (a door shut beside a
+ * lantern darkens the room past it); read from wherever the ground is drawn.
  *
  * <p>A shader pack in use carries its own hand-held light, so this one stands aside then. Switched in the mod's settings
  * ({@link ClientSettings#HELD_LIGHT}).
@@ -50,6 +52,8 @@ public final class HeldLight {
 	private static final int FLARE = 15;
 	private static final int LANTERN_STAFF = 13;
 	private static final int FIRE = 15;
+	/** How often a light that has not moved is spread again, in case the blocks round it changed. */
+	private static final int AGAIN = 40;
 	private static final Long2ByteMap NONE = new Long2ByteOpenHashMap();
 
 	/** Where the carried light reaches now, block by block: read from any thread, never changed once published. */
@@ -57,9 +61,28 @@ public final class HeldLight {
 	/** Each light carried, by its carrier, as last spread. */
 	private static Int2ObjectMap<Light> lights = new Int2ObjectOpenHashMap<>();
 	private static @Nullable ClientLevel litIn;
+	private static int ticks;
 
-	/** One carried light: where its glow starts, how bright, and the blocks it reaches. */
-	private record Light(long at, int bright, Long2ByteMap reach) {
+	/** One carried light: where its glow starts, how bright, the blocks it reaches, and the corners of the box round them. */
+	private record Light(long at, int bright, Long2ByteMap reach, long low, long high) {
+		static Light of(final long at, final int bright, final Long2ByteMap reach) {
+			int x0 = Integer.MAX_VALUE;
+			int y0 = Integer.MAX_VALUE;
+			int z0 = Integer.MAX_VALUE;
+			int x1 = Integer.MIN_VALUE;
+			int y1 = Integer.MIN_VALUE;
+			int z1 = Integer.MIN_VALUE;
+			for (long pos : reach.keySet()) {
+				x0 = Math.min(x0, BlockPos.getX(pos));
+				y0 = Math.min(y0, BlockPos.getY(pos));
+				z0 = Math.min(z0, BlockPos.getZ(pos));
+				x1 = Math.max(x1, BlockPos.getX(pos));
+				y1 = Math.max(y1, BlockPos.getY(pos));
+				z1 = Math.max(z1, BlockPos.getZ(pos));
+			}
+			// a block's face is drawn with the light of the block before it, so the box reaches one further
+			return new Light(at, bright, reach, BlockPos.asLong(x0 - 1, y0 - 1, z0 - 1), BlockPos.asLong(x1 + 1, y1 + 1, z1 + 1));
+		}
 	}
 
 	private HeldLight() {
@@ -140,6 +163,7 @@ public final class HeldLight {
 		if (level == null) {
 			return;
 		}
+		ticks++;
 		Int2ObjectMap<Light> now = new Int2ObjectOpenHashMap<>();
 		if (enabled()) {
 			net.minecraft.world.phys.Vec3 camera = mc.gameRenderer.mainCamera().position();
@@ -157,7 +181,7 @@ public final class HeldLight {
 				// a hand-held light glows from about where the hand is; one on the ground, from where it lies
 				long at = BlockPos.containing(entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ()).asLong();
 				Light was = lights.get(entity.getId());
-				now.put(entity.getId(), was != null && was.at() == at && was.bright() == bright ? was : new Light(at, bright, spread(level, at, bright)));
+				now.put(entity.getId(), light(level, was, at, bright, (ticks + entity.getId()) % AGAIN == 0));
 			}
 		}
 		boolean changed = now.size() != lights.size();
@@ -192,6 +216,21 @@ public final class HeldLight {
 		}
 	}
 
+	/**
+	 * The light a carrier holds now: the one from before if it has not moved or changed, spread again if it has; and,
+	 * now and then, spread again where it stands, kept as it was if the blocks round it have not changed.
+	 */
+	private static Light light(final ClientLevel level, final @Nullable Light was, final long at, final int bright, final boolean again) {
+		if (was == null || was.at() != at || was.bright() != bright) {
+			return Light.of(at, bright, spread(level, at, bright));
+		}
+		if (!again) {
+			return was;
+		}
+		Long2ByteMap reach = spread(level, at, bright);
+		return reach.equals(was.reach()) ? was : Light.of(at, bright, reach);
+	}
+
 	/** Spreads one light from where it starts, as the game spreads the light of a block that gives it. */
 	public static Long2ByteMap spread(final BlockGetter level, final long start, final int bright) {
 		Long2ByteMap reach = new Long2ByteOpenHashMap();
@@ -209,8 +248,10 @@ public final class HeldLight {
 				long to = BlockPos.offset(from, direction);
 				pos.set(to);
 				BlockState state = level.getBlockState(pos);
-				// a solid wall takes it all; glass, leaves and water some of it; the open a step a block
-				if (state.canOcclude() && state.isSolidRender()) {
+				// a solid wall takes it all, and so does the solid face of a slab or a stair; glass, leaves and water some
+				// of it; the open a step a block
+				if (state.canOcclude() && state.isSolidRender() || state.useShapeForLightOcclusion()
+					&& Shapes.faceShapeOccludes(Shapes.empty(), state.getFaceOcclusionShape(direction.getOpposite()))) {
 					continue;
 				}
 				int there = here - Math.max(1, state.getLightDampening());
@@ -223,14 +264,11 @@ public final class HeldLight {
 		return reach;
 	}
 
-	/** Has the ground a light reaches drawn again, so it shows lit or unlit. */
+	/** Has the ground a light reaches drawn again, so it shows lit or unlit: only as far as it reached, not its full round. */
 	private static void redraw(final ClientLevel level, final Light light) {
-		int r = light.bright();
-		int x = BlockPos.getX(light.at());
-		int y = BlockPos.getY(light.at());
-		int z = BlockPos.getZ(light.at());
-		level.setSectionRangeDirty(SectionPos.blockToSectionCoord(x - r), SectionPos.blockToSectionCoord(y - r), SectionPos.blockToSectionCoord(z - r),
-			SectionPos.blockToSectionCoord(x + r), SectionPos.blockToSectionCoord(y + r), SectionPos.blockToSectionCoord(z + r));
+		level.setSectionRangeDirty(SectionPos.blockToSectionCoord(BlockPos.getX(light.low())), SectionPos.blockToSectionCoord(BlockPos.getY(light.low())),
+			SectionPos.blockToSectionCoord(BlockPos.getZ(light.low())), SectionPos.blockToSectionCoord(BlockPos.getX(light.high())),
+			SectionPos.blockToSectionCoord(BlockPos.getY(light.high())), SectionPos.blockToSectionCoord(BlockPos.getZ(light.high())));
 	}
 
 	/** Whether a shader pack is in use, asked of the shader loader if it is there; it carries hand-held light itself. */
