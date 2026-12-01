@@ -262,8 +262,8 @@ public final class NightVisionLens {
 		float f = focus(partial);
 
 		// the marks round the crosshair: four short ticks, crimson while they rest on a creature, closing in with focus
-		int cx = w / 2;
-		int cy = h / 2;
+		int cx = crosshair(w);
+		int cy = crosshair(h);
 		int mark = distance >= 0.0 ? alpha(0xE0, p) | CRIMSON : dim;
 		int r = Math.round(Mth.lerp(f, 9.0F, 6.0F));
 		g.fill(cx - r - 3, cy, cx - r, cy + 1, mark);
@@ -297,6 +297,14 @@ public final class NightVisionLens {
 			y -= mc.font.lineHeight + 1;
 		}
 		pose.popMatrix();
+	}
+
+	/**
+	 * The middle pixel of the game's crosshair along a side {@code size} GUI pixels long: the 15-pixel sprite is set at
+	 * {@code (size - 15) / 2}, so on an even side its middle is one pixel short of {@code size / 2}.
+	 */
+	static int crosshair(final int size) {
+		return (size - 15) / 2 + 7;
 	}
 
 	/** What is left of the worn goggles' wear, as a percentage. */
