@@ -15,6 +15,8 @@ public final class ClientSettings {
 	public static final String SWING_CAMERA = "swing_camera";
 	/** Whether the frightening parts are shown: the faces, the stings. */
 	public static final String SCARES = "scares";
+	/** Whether sound is heard as the place makes it: muffled through walls, ringing in caves and rooms. */
+	public static final String ACOUSTICS = "acoustics";
 	/** The version of the mod whose content warning this machine has answered. */
 	public static final String WARNED_VERSION = "warned_version";
 

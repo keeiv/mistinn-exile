@@ -478,6 +478,8 @@
   "settings.mistinn.level.light.about": "物語の重い描写はやわらかく語られ、重い挿絵は出ません。第四の壁を越える場面は、すべてそのままです。",
   "settings.mistinn.swing_camera": "振りの視点",
   "settings.mistinn.swing_camera.tooltip": "武器を振ると、視点も体と一緒に回ります。",
+  "settings.mistinn.acoustics": "音響",
+  "settings.mistinn.acoustics.tooltip": "洞窟や部屋では音が響き、壁越しの音はこもって聞こえ、戸口や曲がり角からは回り込んで届きます。",
   "warning.mistinn.header": "霧宿：追放",
   "warning.mistinn.version": "v%s",
   "warning.mistinn.title": "内容に関する注意",
