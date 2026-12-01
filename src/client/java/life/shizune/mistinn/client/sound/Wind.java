@@ -236,7 +236,7 @@ public final class Wind {
 			if (!Efx.ready() || !Acoustics.enabled()) {
 				return;
 			}
-			float deaf = Deafness.now(mc);
+			float deaf = Deafness.ears(mc);
 			if (Math.abs(depth - this.told) < 0.05F && Math.abs(deaf - this.toldDeaf) < 0.02F) {
 				return;
 			}

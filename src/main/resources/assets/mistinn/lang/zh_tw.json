@@ -482,6 +482,8 @@
   "settings.mistinn.acoustics.tooltip": "聲音會在洞穴與房間裡迴盪，隔著牆聽起來悶悶的，也會從門口與轉角繞過來。",
   "settings.mistinn.held_light": "手持光源",
   "settings.mistinn.held_light.tooltip": "手上的燈籠、火把或照明彈會照亮周圍，跟著你移動；生物手上拿的光源也一樣。使用光影包時不作用。",
+  "settings.mistinn.pressure": "壓迫感",
+  "settings.mistinn.pressure.tooltip": "被怪物盯上時聽得見自己的心跳，畫面邊緣跟著變暗；被追得很緊時，周圍的聲音會變悶。",
   "warning.mistinn.header": "霧宿：追放",
   "warning.mistinn.version": "v%s",
   "warning.mistinn.title": "內容警告",
