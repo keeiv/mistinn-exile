@@ -69,6 +69,11 @@ public final class Deafness {
 		}
 	}
 
+	/** How deaf the hunter's ears are now, by a blast or by being hunted hard ({@link life.shizune.mistinn.client.enemy.Pressure}). */
+	public static float ears(final Minecraft mc) {
+		return Math.max(now(mc), life.shizune.mistinn.client.enemy.Pressure.dulling());
+	}
+
 	/** How deaf the hunter is now, from nought (hearing well) to one. */
 	public static float now(final Minecraft mc) {
 		if (struck == Long.MIN_VALUE || mc.level == null) {

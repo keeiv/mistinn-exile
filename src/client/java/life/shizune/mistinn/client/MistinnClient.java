@@ -122,6 +122,7 @@ public class MistinnClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Mistinn.id("detector"), new life.shizune.mistinn.client.gear.DetectorClient());
 		// flash-blind: the black and the white edges, under everything else on the screen (the hotbar, health, chat on top)
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("flash_blind"), new life.shizune.mistinn.client.gear.FlashBlindClient());
+		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("pressure"), new life.shizune.mistinn.client.enemy.Pressure());
 		// the goggles' dark rim, under everything else on the screen
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS, Mistinn.id("night_vision"), new life.shizune.mistinn.client.gear.NightVisionClient());
 		HudElementRegistry.addLast(Mistinn.id("night_vision_readout"), life.shizune.mistinn.client.gear.NightVisionClient::readout);
@@ -341,6 +342,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.mist.ShoreMistClient.tick(minecraft);
 			life.shizune.mistinn.client.mist.ShoreAmbience.tick(minecraft);
 			life.shizune.mistinn.client.sound.Wind.tick(minecraft);
+			life.shizune.mistinn.client.enemy.Pressure.tick(minecraft);
 			life.shizune.mistinn.client.view.OwnBody.tick(minecraft);
 			life.shizune.mistinn.client.view.OwnHand.tick();
 			life.shizune.mistinn.client.view.ViewMotion.tick(minecraft);

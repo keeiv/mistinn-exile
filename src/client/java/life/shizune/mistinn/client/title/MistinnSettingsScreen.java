@@ -32,7 +32,8 @@ public class MistinnSettingsScreen extends Screen {
 		this.addRenderableWidget(switchFor(ClientSettings.SWING_CAMERA, "settings.mistinn.swing_camera", x, y + 26));
 		this.addRenderableWidget(switchFor(ClientSettings.ACOUSTICS, "settings.mistinn.acoustics", x, y + 52));
 		this.addRenderableWidget(switchFor(ClientSettings.HELD_LIGHT, "settings.mistinn.held_light", x, y + 78));
-		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).bounds(x, y + 116, W, 20).build());
+		this.addRenderableWidget(switchFor(ClientSettings.PRESSURE, "settings.mistinn.pressure", x, y + 104));
+		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).bounds(x, y + 142, W, 20).build());
 	}
 
 	private static CycleButton<Boolean> switchFor(final String key, final String label, final int x, final int y) {
