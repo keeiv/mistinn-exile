@@ -12,7 +12,9 @@ Two kinds of check, run by CI on every pull request:
    - every item and block has a name in every language;
    - every sound file sounds.json names exists, every sound file is named in a sounds.json and credited in CREDITS.md;
    - every sound event registered in MistinnSounds is in sounds.json;
-   - every entity registered in code has a name in every language.
+   - every entity registered in code has a name in every language;
+   - every class that declares a synced attachment (.syncWith) has its register() or init() called, so the class is loaded
+     with the mod: Fabric offers a connection only the synced attachments that existed when the player joined.
 
 2. The lock (config/names/locked.json): the ids a world or a player depends on and the names a player knows. Item,
    block, entity, sound event, attachment and data ids, the mod's class names, and the display names of items,
@@ -179,8 +181,19 @@ def layout():
     return problems
 
 
+def unsynced():
+    """The classes declaring a synced attachment whose register() or init() nobody calls: loaded late, they are never synced."""
+    calls = "\n".join(path.read_text(encoding="utf-8") for path in java_sources())
+    for path in sorted((ROOT / "src/main/java").rglob("*.java")):
+        if ".syncWith(" in path.read_text(encoding="utf-8") and not re.search(rf"\b{path.stem}\.(register|init)\(\)", calls):
+            yield path.relative_to(ROOT).as_posix(), path.stem
+
+
 def consistency():
     problems = layout()
+    for rel, name in unsynced():
+        problems.append(f"{rel}: declares a synced attachment, and nothing calls {name}.register() or init(). The class loads on first use, "
+                        f"so a hunter who joined before that never hears of it. Add register() and call it from Mistinn.onInitialize.")
     for path in RES.rglob("*"):
         rel = str(path.relative_to(RES)).replace("\\", "/")
         if path.is_file() and not re.fullmatch(r"[a-z0-9_./-]+", rel) and not rel.endswith("fabric.mod.json"):
