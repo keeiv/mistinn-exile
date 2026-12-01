@@ -1,6 +1,7 @@
 package life.shizune.mistinn.training;
 
 import io.netty.buffer.ByteBuf;
+import java.util.EnumSet;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
@@ -219,10 +220,20 @@ public final class TrainingService {
 
 	/** Puts back any member of the staff missing from a loaded post. */
 	private static void staff(final ServerLevel level) {
+		// who is about, looked up once for every post: the whole station is a wide box to search
+		Set<StaffRole> present = null;
 		for (TrainingGround.Post post : TrainingGround.POSTS) {
 			// anywhere in the station counts: some walk rounds, all gather for the drop; those who left stay gone
-			if (StationCeremony.departed(post.role()) || !level.isPositionEntityTicking(post.pos())
-				|| !level.getEntitiesOfClass(StationHand.class, new AABB(BlockPos.ZERO).inflate(256.0), hand -> hand.role() == post.role()).isEmpty()) {
+			if (StationCeremony.departed(post.role()) || !level.isPositionEntityTicking(post.pos())) {
+				continue;
+			}
+			if (present == null) {
+				present = EnumSet.noneOf(StaffRole.class);
+				for (StationHand hand : level.getEntitiesOfClass(StationHand.class, new AABB(BlockPos.ZERO).inflate(256.0))) {
+					present.add(hand.role());
+				}
+			}
+			if (present.contains(post.role())) {
 				continue;
 			}
 			StationHand hand = MistinnEntities.STATION_HAND.create(level, EntitySpawnReason.STRUCTURE);

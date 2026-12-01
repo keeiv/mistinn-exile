@@ -22,12 +22,15 @@ import net.minecraft.world.entity.Mob;
 
 /**
  * A measure, not a check (run only when named): how long the server's ticks take under load, in a free world at night
- * with seventy creatures closing on the hunter, and walking through the epic's capital as it rises. Each part logs the
+ * with seventy creatures closing on the hunter, then fifty of the mod's own, and walking through the epic's capital as it rises. Each part logs the
  * mean, the 95th percentile and the slowest tick; run with {@code -Pjfr=<file>} to see where the time goes.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnLoadTest implements FabricClientGameTest {
 	private static final List<Long> TICKS = new ArrayList<>();
+	/** How many of Udasru's pieces each measured tick built. */
+	private static final List<Integer> BUILT = new ArrayList<>();
+	private static int builtBefore;
 	private static long start;
 	private static boolean measuring;
 
@@ -37,10 +40,14 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 		if (!Arrays.asList(only.split(",")).contains(getClass().getSimpleName())) {
 			return;
 		}
-		ServerTickEvents.START_SERVER_TICK.register(server -> start = System.nanoTime());
+		ServerTickEvents.START_SERVER_TICK.register(server -> {
+			start = System.nanoTime();
+			builtBefore = server.overworld().getAttachedOrElse(life.shizune.mistinn.udasru.UdasruSites.BUILT, List.of()).size();
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (measuring) {
 				TICKS.add(System.nanoTime() - start);
+				BUILT.add(server.overworld().getAttachedOrElse(life.shizune.mistinn.udasru.UdasruSites.BUILT, List.of()).size() - builtBefore);
 			}
 		});
 		// a free world at night, the creatures closing in
@@ -67,6 +74,33 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 			});
 			measure(context, "a free world at night, seventy creatures closing in", 600);
 		}
+		// the mod's own creatures, which think more than the game's: fifty of them closing in
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			world.getServer().runCommand("time set midnight");
+			world.getServer().runCommand("gamerule advance_time false");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.getAbilities().invulnerable = true;
+				player.onUpdateAbilities();
+				ServerLevel level = (ServerLevel) player.level();
+				List<EntityType<? extends Mob>> kinds = List.of(life.shizune.mistinn.registry.MistinnEntities.SALT_CORPSE,
+					life.shizune.mistinn.registry.MistinnEntities.LAMP_THRALL, life.shizune.mistinn.registry.MistinnEntities.MIST_SHADE,
+					life.shizune.mistinn.registry.MistinnEntities.PIRATE, life.shizune.mistinn.registry.MistinnEntities.RIFT_HOUND,
+					life.shizune.mistinn.registry.MistinnEntities.RIFT_WALKER, EntityTypes.ZOMBIE);
+				for (int i = 0; i < 50; i++) {
+					double a = i * 2.39996;
+					double r = 10 + (i % 12);
+					Mob mob = kinds.get(i % kinds.size()).create(level, EntitySpawnReason.COMMAND);
+					int x = (int) (player.getX() + Math.cos(a) * r);
+					int z = (int) (player.getZ() + Math.sin(a) * r);
+					mob.snapTo(x + 0.5, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 0.0F, 0.0F);
+					mob.setPersistenceRequired();
+					level.addFreshEntity(mob);
+				}
+			});
+			measure(context, "the mod's own creatures, fifty closing in", 600);
+		}
 		// the epic: the capital rising round the hunter
 		WorldMode.choose(WorldMode.EPIC);
 		Hardship.choose(Hardship.HUNTER);
@@ -92,6 +126,7 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 
 	private static void measure(final ClientGameTestContext context, final String what, final int ticks) {
 		TICKS.clear();
+		BUILT.clear();
 		measuring = true;
 		for (int t = 0; t < ticks; t += 20) {
 			context.waitTicks(20);
@@ -105,8 +140,11 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 		double p95 = sorted[(int) (sorted.length * 0.95)] / 1e6;
 		double max = sorted[sorted.length - 1] / 1e6;
 		int fps = context.computeOnClient(mc -> mc.getFps());
-		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: {} ticks, mean {} ms, p95 {} ms, slowest {} ms; client {} fps", what, sorted.length,
-			String.format("%.2f", mean), String.format("%.2f", p95), String.format("%.2f", max), fps);
+		int pieces = BUILT.stream().mapToInt(Integer::intValue).sum();
+		int most = BUILT.stream().mapToInt(Integer::intValue).max().orElse(0);
+		long over = Arrays.stream(sorted).filter(t -> t > 50_000_000L).count();
+		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: {} ticks, mean {} ms, p95 {} ms, slowest {} ms, {} over 50 ms; client {} fps; {} pieces built, at most {} in a tick",
+			what, sorted.length, String.format("%.2f", mean), String.format("%.2f", p95), String.format("%.2f", max), over, fps, pieces, most);
 	}
 
 	private static void closeScreens(final ClientGameTestContext context) {
