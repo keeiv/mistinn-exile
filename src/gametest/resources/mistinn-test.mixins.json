@@ -3,6 +3,6 @@
 	"package": "life.shizune.mistinn.test.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": ["PacketCountMixin"],
-	"client": ["QuietSoundMixin", "QuietWindowMixin", "SoundManagerAccessor", "SoundEngineAccessor"],
+	"client": ["SlowFramesMixin", "QuietSoundMixin", "QuietWindowMixin", "SoundManagerAccessor", "SoundEngineAccessor"],
 	"injectors": { "defaultRequire": 1 }
 }
