@@ -173,6 +173,8 @@ public final class EpicService {
 		ServerLevel level = server.overworld();
 		level.getWorldBorder().setCenter(0.0, 0.0);
 		level.getWorldBorder().setSize(UdasruPlaces.BORDER);
+		// Udasru's plan is laid out now, while the world is still loading, not in the first ticks a hunter walks it
+		UdasruSites.sites();
 		if (level.hasAttached(STATE)) {
 			return;
 		}
