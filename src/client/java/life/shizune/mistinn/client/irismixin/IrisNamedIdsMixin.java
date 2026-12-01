@@ -30,7 +30,7 @@ public abstract class IrisNamedIdsMixin {
 		}
 		try {
 			Object2IntMap<Object> ids = result.getReturnValue();
-			// the pack's own keys are Iris's namespaced ids: make ours the same way
+			// the pack's own keys are Iris's namespaced ids, and the mod's are made the same way
 			Constructor<?> make = Class.forName("net.irisshaders.iris.shaderpack.materialmap.NamespacedId").getConstructor(String.class, String.class);
 			Object2IntOpenHashMap<Object> more = new Object2IntOpenHashMap<>(ids);
 			more.defaultReturnValue(ids.defaultReturnValue());

@@ -135,6 +135,8 @@ cd mistinn-exile
 
 ## 程式碼與素材
 
+程式碼的寫法照霧宿旗下所有專案共用的 **[Mistinn Code Style](CODE_STYLE.md)**：共同規範與 Java 細則都在那裡，下面只列這個專案自己的事。
+
 - 類別、方法與變數使用清楚的英文命名；註解與文件字串一律用英文。
 - 玩家看得到的文字放在 `assets/mistinn/lang`，親手寫進 `zh_tw.json`、`en_gb.json`、`ja_jp.json`；`en_us.json` 由 `config/lang/derive_en_us.py` 產生，`zh_cn.json`、`zh_hk.json` 由 `config/lang/derive_chinese.py` 產生。裝備附兩行故事描述（`.lore.1`、`.lore.2`）。
 - 伺服器邏輯放在 `src/main`，畫面與動畫放在 `src/client`；不要在共用程式碼引用客戶端類別。
@@ -233,7 +235,8 @@ CI 在 Linux 上以 JDK 25 執行 `./gradlew build`，另外再實際開一次�
 
 - 以 Tab 縮排，每個區塊都有大括號，一行一個敘述，一行不超過 200 欄。
 - 方法與建構子的參數一律 `final`；不留未使用的 import 與區域變數。
-- 每個型別都有 Javadoc，第一句以句號或冒號結尾；行註解的 `//` 後面空一格；註解裡不留 TODO。
+- 每個型別都有 Javadoc，第一句以句號或冒號結尾；行註解的 `//` 後面空一格，結尾不加句號；註解裡不留 TODO。
+- 註解用英式英文（colour、behaviour、centre、grey），不用第一人稱（we、our、us）。
 
 只跑風格檢查：
 
