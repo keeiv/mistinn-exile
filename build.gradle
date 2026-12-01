@@ -101,6 +101,17 @@ if (project.hasProperty("jfr")) {
 	}
 }
 
+// Extra JVM options for the client game test (-PjvmArgs="-XX:+UseZGC -Xmx4G"), to compare garbage collectors and heaps.
+if (project.hasProperty("jvmArgs")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			for (arg in project.jvmArgs.toString().trim().split(/\s+/)) {
+				vmArg arg
+			}
+		}
+	}
+}
+
 // Slow ticks (-PslowTicks): every server tick of the test run is watched, and ticks past 40 ms are logged with where
 // their time went (see SlowTickWatch).
 if (project.hasProperty("slowTicks")) {
