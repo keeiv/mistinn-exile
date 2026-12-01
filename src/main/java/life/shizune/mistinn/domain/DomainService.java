@@ -80,6 +80,8 @@ public final class DomainService {
 	private static final int KEEP_CLEAR = 6;
 	/** How many waiting chunks are worked through each tick. */
 	private static final int PER_TICK = 4;
+	/** How long one tick may go on changing chunks, in nanoseconds, once it has changed its first. */
+	private static final long BUDGET = 4_000_000L;
 
 	/** How many blocks the change spreads each half second; for tests, faster. */
 	public static int pace = 1;
@@ -248,7 +250,9 @@ public final class DomainService {
 				}
 			}
 		}
-		for (int i = 0; i < PER_TICK && !WAITING.isEmpty(); i++) {
+		long start = System.nanoTime();
+		// a few chunks a tick, and no more than a small share of it once the first is done: some chunks take far longer
+		for (int i = 0; i < PER_TICK && !WAITING.isEmpty() && (i == 0 || System.nanoTime() - start < BUDGET); i++) {
 			long packed = WAITING.removeFirstLong();
 			LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(packed), ChunkPos.getZ(packed));
 			if (chunk != null) {
