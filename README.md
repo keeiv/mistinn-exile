@@ -212,6 +212,8 @@
 2. 把 `mistinn-<版本>.jar` 與 Fabric API 放進 `mods` 資料夾。
 3. 進入生存模式的世界。
 
+用 NeoForge 的話，有一個從這裡同步過去的 [NeoForge 版本](https://github.com/keeiv/mistinn-exile-neoforge)：玩法完全一樣，但霧宿啟動器只支援 Fabric 版，兩個版本的存檔也不互通。
+
 > [!NOTE]
 > 本模組只支援 Minecraft 26.3。創造模式保留原版物品欄，格子背包只在生存與冒險模式啟用。
 

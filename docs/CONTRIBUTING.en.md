@@ -140,6 +140,7 @@ Code is written to the **[Mistinn Code Style](CODE_STYLE.en.md)** shared by ever
 - Clear English names; comments and doc comments in English.
 - Player-facing text lives in `assets/mistinn/lang`. Write it in `zh_tw.json`, `en_gb.json` and `ja_jp.json`; `en_us.json` comes from `config/lang/derive_en_us.py`, and `zh_cn.json` and `zh_hk.json` from `config/lang/derive_chinese.py`. Gear gets a two-line story (`.lore.1`, `.lore.2`).
 - Server logic in `src/main`, screens and animation in `src/client`; shared code never references client classes.
+- The [NeoForge version](https://github.com/keeiv/mistinn-exile-neoforge)'s sources are synced from here, onto a platform layer that offers Fabric API's classes. Using a Fabric API class or method not used before means adding its platform counterpart there too; a mixin whose target NeoForge patches needs a patch in its sync script (see its contributing guide).
 - Use a mixin only when no event fits; keep injection points small and say why.
 - New items get a tier in `Tiers`, a footprint in `ItemSizes`, and a place in the creative tab.
 - Textures, models and sound follow the [art standards](#art-standards) below.

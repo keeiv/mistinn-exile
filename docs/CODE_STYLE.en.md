@@ -6,7 +6,7 @@
 
 # Mistinn Code Style
 
-The code style shared by every Mistinn project ([霧宿：追放 / Mistinn: Exile](https://github.com/keeiv/mistinn-exile), the [Mistinn Launcher](https://github.com/keeiv/mistinn-launcher), and every one after them).
+The code style shared by every Mistinn project ([霧宿：追放 / Mistinn: Exile](https://github.com/keeiv/mistinn-exile) and its [NeoForge version](https://github.com/keeiv/mistinn-exile-neoforge), the [Mistinn Launcher](https://github.com/keeiv/mistinn-launcher), and every one after them). The NeoForge version keeps the Java rules here and the same Checkstyle configuration.
 
 - Part one is the **common rules**, for every language.
 - The parts after it are the **language rules**, which add to or tighten the common rules and never overturn them.
