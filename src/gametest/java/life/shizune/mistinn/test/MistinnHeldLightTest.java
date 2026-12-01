@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * Carried light. In a sealed stone room at midnight, a torch in the hunter's hand lights the floor round them, a step
  * dimmer each block, as a torch set down would; the ground is drawn with it (the picture is brighter than without it);
- * none of it shows through the wall into the next room. A zombie holding a lantern lights its own corner. Under water a
+ * none of it shows through the wall into the next room; a block set down beside a light standing still is taken in. A zombie holding a lantern lights its own corner. Under water a
  * torch goes out and a lantern does not. Putting the torch away, or switching carried light off, takes it away again.
  * Last, what spreading one light costs.
  */
@@ -88,6 +88,12 @@ public final class MistinnHeldLightTest implements FabricClientGameTest {
 			double before = luma(dark);
 			double after = luma(lit);
 			check(after > before * 1.5 + 4.0, "the ground is drawn lit: " + before + " -> " + after);
+
+			// a block set down beside a light that stands still: spread again within two seconds, it is not lit inside
+			world.getServer().runOnServer(server -> server.overworld().setBlock(p.offset(2, 1, 0), Blocks.STONE.defaultBlockState(), 2));
+			check(eventually(context, () -> context.computeOnClient(mc -> HeldLight.at(p.offset(2, 1, 0)) == 0), 60),
+				"a block set beside a still light is taken into account where it stands");
+			world.getServer().runOnServer(server -> server.overworld().setBlock(p.offset(2, 1, 0), Blocks.AIR.defaultBlockState(), 2));
 
 			// a zombie holding a lantern in the far corner of the room
 			int[] zombieId = new int[1];
@@ -161,7 +167,11 @@ public final class MistinnHeldLightTest implements FabricClientGameTest {
 	}
 
 	private static boolean eventually(final ClientGameTestContext context, final java.util.function.BooleanSupplier test) {
-		for (int i = 0; i < 40; i++) {
+		return eventually(context, test, 40);
+	}
+
+	private static boolean eventually(final ClientGameTestContext context, final java.util.function.BooleanSupplier test, final int ticks) {
+		for (int i = 0; i < ticks; i++) {
 			if (test.getAsBoolean()) {
 				return true;
 			}

@@ -1,13 +1,12 @@
 package life.shizune.mistinn.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import life.shizune.mistinn.client.light.HeldLight;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * A creature standing in carried light ({@link HeldLight}) is lit by it: a hunter's lantern shows what comes at them,
@@ -15,11 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(EntityRenderer.class)
 public abstract class HeldLightEntityMixin {
-	@Inject(method = "getBlockLightLevel", at = @At("RETURN"), cancellable = true)
-	private void mistinn$carried(final Entity entity, final BlockPos pos, final CallbackInfoReturnable<Integer> cir) {
-		int carried = HeldLight.at(pos);
-		if (carried > cir.getReturnValueI()) {
-			cir.setReturnValue(carried);
-		}
+	@ModifyReturnValue(method = "getBlockLightLevel", at = @At("RETURN"))
+	private int mistinn$carried(final int light, final Entity entity, final BlockPos pos) {
+		return Math.max(light, HeldLight.at(pos));
 	}
 }
