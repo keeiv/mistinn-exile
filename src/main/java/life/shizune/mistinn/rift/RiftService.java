@@ -241,13 +241,16 @@ public final class RiftService {
 		}
 		RandomSource random = level.getRandom();
 		BlockPos spawn = level.getRespawnData().pos();
-		for (int i = 0; i < 24; i++) {
+		// land already made is looked at first: making a chunk to find its ground stops the server while it is made
+		for (int i = 0; i < 48; i++) {
+			boolean loadedOnly = i < 24;
 			ServerPlayer from = hunters.get(random.nextInt(hunters.size()));
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double distance = NEAR + 8 + random.nextDouble() * (FAR - NEAR - 8);
 			BlockPos column = BlockPos.containing(from.getX() + Math.cos(angle) * distance, 0.0, from.getZ() + Math.sin(angle) * distance);
 			if (nearest(level, column) < NEAR || Math.hypot(column.getX() - spawn.getX(), column.getZ() - spawn.getZ()) < 200.0
-				|| DomainService.crowded(level.getServer(), column, RADIUS, 48)) {
+				|| DomainService.crowded(level.getServer(), column, RADIUS, 48)
+				|| (loadedOnly && level.getChunkSource().getChunkNow(column.getX() >> 4, column.getZ() >> 4) == null)) {
 				continue;
 			}
 			BlockPos centre = ground(level, column);
