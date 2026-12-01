@@ -32,6 +32,8 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 	private static final List<Integer> BUILT = new ArrayList<>();
 	private static int builtBefore;
 	private static long start;
+	/** The garbage collector's pauses while measuring, in milliseconds. */
+	private static final List<Long> PAUSES = java.util.Collections.synchronizedList(new ArrayList<>());
 	private static boolean measuring;
 
 	@Override
@@ -39,6 +41,18 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 		String only = System.getProperty("mistinn.only", "");
 		if (!Arrays.asList(only.split(",")).contains(getClass().getSimpleName())) {
 			return;
+		}
+		for (java.lang.management.GarbageCollectorMXBean bean : java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()) {
+			((javax.management.NotificationEmitter) bean).addNotificationListener((notification, handback) -> {
+				if (measuring && notification.getType().equals(com.sun.management.GarbageCollectionNotificationInfo.GARBAGE_COLLECTION_NOTIFICATION)) {
+					com.sun.management.GarbageCollectionNotificationInfo info = com.sun.management.GarbageCollectionNotificationInfo.from(
+						(javax.management.openmbean.CompositeData) notification.getUserData());
+					// G1's concurrent work and ZGC's cycles run alongside the game: only what stops it counts as a pause
+					if (!info.getGcName().contains("Cycles") && !info.getGcName().contains("Concurrent")) {
+						PAUSES.add(info.getGcInfo().getDuration());
+					}
+				}
+			}, null, null);
 		}
 		ServerTickEvents.START_SERVER_TICK.register(server -> {
 			SlowTicks.SERVER.begin();
@@ -130,6 +144,7 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 	private static void measure(final ClientGameTestContext context, final String what, final int ticks) {
 		TICKS.clear();
 		BUILT.clear();
+		PAUSES.clear();
 		PacketCount.start();
 		measuring = true;
 		for (int t = 0; t < ticks; t += 20) {
@@ -149,6 +164,12 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 		long over = Arrays.stream(sorted).filter(t -> t > 50_000_000L).count();
 		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: {} ticks, mean {} ms, p95 {} ms, slowest {} ms, {} over 50 ms; client {} fps; {} pieces built, at most {} in a tick",
 			what, sorted.length, String.format("%.2f", mean), String.format("%.2f", p95), String.format("%.2f", max), over, fps, pieces, most);
+		long[] pauses;
+		synchronized (PAUSES) {
+			pauses = PAUSES.stream().mapToLong(Long::longValue).sorted().toArray();
+		}
+		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: gc {} pauses, {} ms in all, longest {} ms, {} over 50 ms", what, pauses.length,
+			Arrays.stream(pauses).sum(), pauses.length == 0 ? 0 : pauses[pauses.length - 1], Arrays.stream(pauses).filter(p -> p > 50).count());
 		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: sent {}", what, PacketCount.stop(14, sorted.length / 20.0));
 		for (String slow : SlowTicks.FRAMES.found()) {
 			life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: slow {}", what, slow);
