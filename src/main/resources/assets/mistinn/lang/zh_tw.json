@@ -480,6 +480,8 @@
   "settings.mistinn.swing_camera.tooltip": "揮動武器時，鏡頭跟著身體一起轉。",
   "settings.mistinn.acoustics": "聲學",
   "settings.mistinn.acoustics.tooltip": "聲音會在洞穴與房間裡迴盪，隔著牆聽起來悶悶的，也會從門口與轉角繞過來。",
+  "settings.mistinn.held_light": "手持光源",
+  "settings.mistinn.held_light.tooltip": "手上的燈籠、火把或照明彈會照亮周圍，跟著你移動；生物手上拿的光源也一樣。使用光影包時不作用。",
   "warning.mistinn.header": "霧宿：追放",
   "warning.mistinn.version": "v%s",
   "warning.mistinn.title": "內容警告",

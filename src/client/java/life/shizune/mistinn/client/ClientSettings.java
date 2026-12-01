@@ -17,6 +17,8 @@ public final class ClientSettings {
 	public static final String SCARES = "scares";
 	/** Whether sound is heard as the place makes it: muffled through walls, ringing in caves and rooms. */
 	public static final String ACOUSTICS = "acoustics";
+	/** Whether a light carried by hand lights the ground round it. */
+	public static final String HELD_LIGHT = "held_light";
 	/** The version of the mod whose content warning this machine has answered. */
 	public static final String WARNED_VERSION = "warned_version";
 

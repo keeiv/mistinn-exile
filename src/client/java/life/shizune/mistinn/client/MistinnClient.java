@@ -65,6 +65,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.worldmap.ExploredMap.arrived(level, chunk.getPos()));
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.worldmap.ExploredMap::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.sound.Acoustics::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.light.HeldLight::tick);
 		KeyMapping roll = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.roll", InputConstants.KEY_LALT, CATEGORY)
 		);

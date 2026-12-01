@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.CommonComponents;
 
 /** 霧岸設定: the hunter's own switches for this mod: how much of the horror they want, whether the camera swings,
- * and whether sound is heard as the place makes it. */
+ * whether sound is heard as the place makes it, and whether a light in the hand lights the ground. */
 public class MistinnSettingsScreen extends Screen {
 	private static final int W = 220;
 	private final Screen parent;
@@ -31,7 +31,8 @@ public class MistinnSettingsScreen extends Screen {
 			.create(x, y, W, 20, Component.translatable("settings.mistinn.content"), (button, level) -> ContentLevel.set(level)));
 		this.addRenderableWidget(switchFor(ClientSettings.SWING_CAMERA, "settings.mistinn.swing_camera", x, y + 26));
 		this.addRenderableWidget(switchFor(ClientSettings.ACOUSTICS, "settings.mistinn.acoustics", x, y + 52));
-		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).bounds(x, y + 90, W, 20).build());
+		this.addRenderableWidget(switchFor(ClientSettings.HELD_LIGHT, "settings.mistinn.held_light", x, y + 78));
+		this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> this.onClose()).bounds(x, y + 116, W, 20).build());
 	}
 
 	private static CycleButton<Boolean> switchFor(final String key, final String label, final int x, final int y) {
