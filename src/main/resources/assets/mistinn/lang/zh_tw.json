@@ -478,6 +478,8 @@
   "settings.mistinn.level.light.about": "劇情裡沉重的描述改寫得溫和，沉重的插畫不放；打破第四面牆的橋段照樣都在。",
   "settings.mistinn.swing_camera": "揮擊鏡頭",
   "settings.mistinn.swing_camera.tooltip": "揮動武器時，鏡頭跟著身體一起轉。",
+  "settings.mistinn.acoustics": "聲學",
+  "settings.mistinn.acoustics.tooltip": "聲音會在洞穴與房間裡迴盪，隔著牆聽起來悶悶的，也會從門口與轉角繞過來。",
   "warning.mistinn.header": "霧宿：追放",
   "warning.mistinn.version": "v%s",
   "warning.mistinn.title": "內容警告",

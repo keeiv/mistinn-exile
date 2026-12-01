@@ -478,6 +478,8 @@
   "settings.mistinn.level.light.about": "The story's heavy lines are told gently and its heavy pictures left out; the fourth-wall moments are all still there.",
   "settings.mistinn.swing_camera": "Swing Camera",
   "settings.mistinn.swing_camera.tooltip": "The camera turns with the body as a weapon swings.",
+  "settings.mistinn.acoustics": "Acoustics",
+  "settings.mistinn.acoustics.tooltip": "Sound rings in caves and rooms, comes dull through walls, and finds its way round doorways and corners.",
   "warning.mistinn.header": "Mistinn: Exile",
   "warning.mistinn.version": "v%s",
   "warning.mistinn.title": "Content Warning",
