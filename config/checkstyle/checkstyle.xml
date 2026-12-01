@@ -52,6 +52,19 @@
 		<property name="ignoreCase" value="true"/>
 		<property name="message" value="A TODO, FIXME, XXX or HACK left in a comment. Comments like this tend to outlive their authors. Do it now, or open an issue where someone will actually see it."/>
 	</module>
+	<!-- the Mistinn Code Style's comment rules (CODE_STYLE.md, section 4); a Javadoc line is " * ", unlike an operator-first wrapped line -->
+	<module name="RegexpSingleline">
+		<property name="format" value="^\t*//(?!/).*[^.]\.\s*$"/>
+		<property name="message" value="A line comment ending in a full stop. A // comment is a fragment here, not a sentence; it can stop without one. Sentences go in Javadoc."/>
+	</module>
+	<module name="RegexpSingleline">
+		<property name="format" value="^\t*(//| \*|/\*\*)[^`{]*\b(?i:colors?|colored|behaviors?|center|centered|gray|armor|favorite|flavor|neighbors?|honor|catalog)\b"/>
+		<property name="message" value="An American spelling in a comment. The comments here are written in British English: colour, behaviour, centre, grey, armour, favourite, flavour, neighbour, honour, catalogue. A name the code must spell that way goes in a code tag or backticks."/>
+	</module>
+	<module name="RegexpSingleline">
+		<property name="format" value="^\t*(//| \*|/\*\*)[^`{]*\b(we|We|our|Our|ours|us)\b"/>
+		<property name="message" value="First person in a comment. Nobody here is &quot;we&quot;; say whose it is (the mod''s, the hunter''s) or leave the subject out."/>
+	</module>
 	<module name="RegexpSingleline">
 		<property name="format" value="^\t*/\*[^*]"/>
 		<property name="message" value="A /* block comment. Here a comment is a Javadoc (/**) or a run of // lines, nothing in between."/>

@@ -4,7 +4,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 
 /**
  * The worn shapes of the light and heavy lines' backpacks and the heavy chest rigs, written by the
- * gear lines' catalog (box by box, each on its own sheet in the vanilla box layout); index 0 is the
+ * gear lines' catalogue (box by box, each on its own sheet in the vanilla box layout); index 0 is the
  * first piece after the standard issue in {@code Gear.BACKPACKS} or {@code Gear.RIGS}.
  */
 final class GearLines {

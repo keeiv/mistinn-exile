@@ -40,7 +40,7 @@ public final class MistinnShaderIdsTest implements FabricClientGameTest {
 			ids.put(Blocks.AMETHYST_BLOCK.defaultBlockState(), 10328);
 			ids.put(Blocks.SPRUCE_PLANKS.defaultBlockState(), 10188);
 			ids.put(Blocks.IRON_BLOCK.defaultBlockState(), 10400);
-			// one of ours the pack names itself
+			// one of the mod's blocks the pack names itself
 			ids.put(MistinnBlocks.VEIN_STONE.defaultBlockState(), 4242);
 			int told = ShaderIds.alias(ids);
 			check(told > 50, "the pack is told of the mod's block states: " + told);

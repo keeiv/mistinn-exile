@@ -84,7 +84,7 @@ public final class GridPanel {
 
 	/** What the screen should do with a mouse release. */
 	public enum Release {
-		/** Not ours: let the screen handle it. */
+		/** Not the grid's: the screen handles it. */
 		PASS,
 		/** Handled by the panel: the screen must not act on it (it would throw the carried item). */
 		HANDLED,

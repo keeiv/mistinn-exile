@@ -99,7 +99,7 @@ public final class ParryClient {
 		ClientPlayNetworking.send(new ParryService.RaisePayload());
 	}
 
-	/** The server showed a guard: raised (ours, or another hunter's), or what it met. */
+	/** The server showed a guard: raised (the player's own, or another hunter's), or what it met. */
 	public static void received(final ParryService.GuardPayload payload) {
 		Anim existing = ANIMS.get(payload.entity());
 		if (payload.kind() == ParryService.RAISED) {

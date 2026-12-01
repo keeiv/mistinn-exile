@@ -77,7 +77,7 @@ public final class RollClient {
 		return player != null && sample(player.getId()) != null;
 	}
 
-	/** Another player (or the server echoing ours) rolled. */
+	/** Another player rolled (or the server echoes the player's own roll). */
 	public static void received(final RollService.RollAnimPayload payload) {
 		Anim existing = ANIMS.get(payload.entity());
 		if (existing != null && existing.t() < 0.5F) {
