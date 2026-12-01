@@ -1,4 +1,4 @@
-package life.shizune.mistinn.client.sound;
+package life.shizune.mistinn.sound;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -9,14 +9,14 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Lines walked through the blocks, one block at a time, in the order a line crosses them (each step goes over whichever
  * face of the block the line reaches first). Each line makes one small walk and reuses one position, so a few hundred
- * lines a tick cost next to nothing. Read on the game's own thread only: the blocks of the client's level are
- * not to be looked at from the sound thread.
+ * lines a tick cost next to nothing. A walker keeps its place between steps, so each thread that walks lines has a
+ * walker of its own: the client's acoustics one, the creatures' ears on the server another.
  */
-final class SoundRays {
+public final class SoundRays {
 	/** Where a line cast out met a face, how far along, which way the face looks, and how much of a sound it sends back. */
-	record Hit(Vec3 at, double distance, int normalX, int normalY, int normalZ, float reflect) {
+	public record Hit(Vec3 at, double distance, int normalX, int normalY, int normalZ, float reflect) {
 		/** The line's way after coming back off the face, as a mirror sends it. */
-		Vec3 bounce(final Vec3 way) {
+		public Vec3 bounce(final Vec3 way) {
 			if (this.normalX != 0) {
 				return new Vec3(-way.x, way.y, way.z);
 			}
@@ -27,11 +27,17 @@ final class SoundRays {
 		}
 
 		/** A point just off the face, on the side the line came from, to set out again from. */
-		Vec3 off() {
+		public Vec3 off() {
 			return this.at.add(this.normalX * 0.05, this.normalY * 0.05, this.normalZ * 0.05);
 		}
 	}
 
+	/** How far from either end an edge is looked for, and the depth a sound loses by bending round one. */
+	public static final double EDGE = 2.0;
+	public static final float BEND = 0.6F;
+	private static final Vec3[] AROUND = {new Vec3(EDGE, 0, 0), new Vec3(-EDGE, 0, 0), new Vec3(0, 0, EDGE), new Vec3(0, 0, -EDGE),
+		new Vec3(0, EDGE, 0), new Vec3(0, -EDGE, 0), new Vec3(EDGE, 0, EDGE), new Vec3(-EDGE, 0, EDGE), new Vec3(EDGE, 0, -EDGE),
+		new Vec3(-EDGE, 0, -EDGE)};
 	/** The most blocks one line crosses, however far it is asked to go. */
 	private static final int MOST_STEPS = 256;
 
@@ -45,7 +51,7 @@ final class SoundRays {
 	 * blocks. The blocks the two points are in are left out: a sound does not have to get out of its own block, nor into
 	 * the listener's.
 	 */
-	float through(final BlockGetter level, final Vec3 from, final Vec3 to) {
+	public float through(final BlockGetter level, final Vec3 from, final Vec3 to) {
 		float sum = 0.0F;
 		Walk walk = new Walk(from, to);
 		while (this.advance(walk)) {
@@ -58,13 +64,35 @@ final class SoundRays {
 		return sum;
 	}
 
+	/**
+	 * As {@link #through}, but by the better of the straight way and a bend round an edge: through a doorway, or past a
+	 * corner, within a couple of blocks of either end. A bend costs a little of its own.
+	 */
+	public float around(final BlockGetter level, final Vec3 from, final Vec3 to) {
+		float best = this.through(level, from, to);
+		if (best < 0.02F) {
+			return best;
+		}
+		for (Vec3 offset : AROUND) {
+			Vec3 edge = to.add(offset);
+			if (this.clear(level, to, edge)) {
+				best = Math.min(best, this.through(level, from, edge) + BEND);
+			}
+			edge = from.add(offset);
+			if (best > BEND && this.clear(level, from, edge)) {
+				best = Math.min(best, this.through(level, edge, to) + BEND);
+			}
+		}
+		return best;
+	}
+
 	/** Whether nothing at all stands between two points. */
-	boolean clear(final BlockGetter level, final Vec3 from, final Vec3 to) {
+	public boolean clear(final BlockGetter level, final Vec3 from, final Vec3 to) {
 		return this.through(level, from, to) < 0.02F;
 	}
 
 	/** The first face a line cast out from a point along a way (of length one) meets within a reach, or null if none. */
-	Hit cast(final BlockGetter level, final Vec3 from, final Vec3 way, final double reach) {
+	public Hit cast(final BlockGetter level, final Vec3 from, final Vec3 way, final double reach) {
 		Walk walk = new Walk(from, from.add(way.scale(reach)));
 		while (this.advance(walk)) {
 			this.pos.set(walk.x, walk.y, walk.z);
