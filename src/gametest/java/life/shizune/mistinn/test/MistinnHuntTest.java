@@ -75,8 +75,10 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 	// ── The arena ─────────────────────────────────────────────────
 
 	/**
-	 * A stone floor high above the world with a wall across it at z+3 (x -8..8, four high): the
-	 * hunter stands at the near side, the creatures beyond the wall, where they cannot see them.
+	 * A stone floor high above the world with a hedge across it at z+3 (x -8..8, four high): the
+	 * hunter stands at the near side, the creatures beyond the hedge, where they cannot see them. A
+	 * hedge, not a wall: leaves hide the hunter but hardly stop a sound, so what is heard here is
+	 * the noise's own reach (what a stone wall takes off it is MistinnHearingWallsTest's).
 	 */
 	private static BlockPos arena(final MinecraftServer server) {
 		ServerLevel level = server.overworld();
@@ -88,7 +90,7 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 			level.setBlockAndUpdate(air, Blocks.AIR.defaultBlockState());
 		}
 		for (BlockPos wall : BlockPos.betweenClosed(pos.offset(-12, 0, 3), pos.offset(12, 4, 3))) {
-			level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(wall, Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
 		}
 		return pos;
 	}
@@ -105,14 +107,14 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 			player.removeAttached(MistinnAttachments.WOUNDS);
 			BodyService.restoreAll(player);
 			player.setAttached(MistinnAttachments.STAMINA, StaminaService.max(player));
-			// facing away from the wall
+			// facing away from the hedge
 			player.teleportTo(server.overworld(), arena.getX() + 0.5, arena.getY(), arena.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
 		});
 		context.waitTicks(4);
 	}
 
 	/**
-	 * A husk with its AI, {@code dz} blocks beyond the hunter (past the wall when dz > 3). It is held
+	 * A husk with its AI, {@code dz} blocks beyond the hunter (past the hedge when dz > 3). It is held
 	 * where it stands (no speed) so its idle wandering cannot carry it across the distance a check
 	 * depends on; {@link #free} lets it walk.
 	 */
@@ -155,7 +157,7 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 		check(!heard(world, id), "nothing heard yet");
 		double before = distance(world, id);
 		world.getServer().runOnServer(server -> NoiseService.emit(player(server), NoiseService.Noise.SWING));
-		check(heard(world, id), "a swing carries ten blocks, through the wall");
+		check(heard(world, id), "a swing carries ten blocks, through the hedge");
 		check(world.getServer().computeOnServer(server -> mob(server, id).getTarget() == null), "but heard is not seen: the husk has no target");
 		free(world, id);
 		context.waitTicks(InvestigateGoal.LISTEN + 60);
@@ -189,7 +191,7 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 
 	private static void treatmentIsLoud(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
 		stand(context, world, arena);
-		int id = husk(world, arena, 15.0);
+		int id = husk(world, arena, 14.0);
 		context.waitTicks(10);
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
@@ -198,7 +200,7 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 			NoiseService.emit(player, NoiseService.Noise.TREATMENT);
 			player.setShiftKeyDown(false);
 		});
-		check(heard(world, id), "tearing a kit open is heard fifteen blocks off");
+		check(heard(world, id), "tearing a kit open is heard fourteen blocks off, past the hedge");
 	}
 
 	/** With the real attack key: a swing at the air reaches the server and is heard. */
@@ -224,7 +226,7 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 			check(NoiseService.bleeding(player), "the arm bleeds");
 		});
 		context.waitTicks(NoiseService.SCENT_INTERVAL + 5);
-		check(heard(world, id), "eighteen blocks off, through the wall, the blood is smelt");
+		check(heard(world, id), "eighteen blocks off, through the hedge, the blood is smelt");
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			BodyService.set(player, BodyService.get(player).with(BodyPart.RIGHT_ARM, 0.0F));
@@ -254,7 +256,7 @@ public final class MistinnHuntTest implements FabricClientGameTest {
 		check(heard(world, id), "heard");
 		context.waitTicks(NoiseService.SEARCH + InvestigateGoal.LOOK_ABOUT + 20);
 		check(!heard(world, id), "finding nothing, it gives up after a while");
-		check(world.getServer().computeOnServer(server -> mob(server, id).getTarget() == null), "and has not found the hunter behind the wall");
+		check(world.getServer().computeOnServer(server -> mob(server, id).getTarget() == null), "and has not found the hunter behind the hedge");
 	}
 
 	static ServerPlayer player(final MinecraftServer server) {

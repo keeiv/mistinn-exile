@@ -7,7 +7,7 @@ import net.minecraft.util.Mth;
  * low notes through long after it has stopped the high ones), and its ring in the room is dulled less, since much of
  * what reaches the listener round a wall has come off the walls already. Under water everything is dull.
  *
- * <p>The depth in between is counted in whole solid blocks ({@link Surfaces}), after the best way round has been taken:
+ * <p>The depth in between is counted in whole solid blocks ({@link life.shizune.mistinn.sound.Surfaces}), after the best way round has been taken:
  * through a doorway or round a corner, or off a wall the listener can see. A blast close by dulls everything further
  * for a while ({@link Deafness}).
  */

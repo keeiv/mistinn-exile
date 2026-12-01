@@ -1,4 +1,4 @@
-package life.shizune.mistinn.client.sound;
+package life.shizune.mistinn.sound;
 
 import it.unimi.dsi.fastutil.objects.Reference2FloatOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -16,9 +16,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * plant hardly any. Blocks are told apart by the sound they make underfoot, which already sorts them by what they are
  * made of.
  */
-final class Surfaces {
+public final class Surfaces {
 	/** How much a whole solid block swallows on the way through; the yardstick for the rest. */
-	static final float SOLID = 1.0F;
+	public static final float SOLID = 1.0F;
 	private static final float WOOL = 1.8F;
 	private static final float DOOR = 0.8F;
 	private static final float LAVA = 0.6F;
@@ -63,17 +63,17 @@ final class Surfaces {
 	}
 
 	/** How much of a sound comes back off this block's face, from none to all of it. */
-	static float reflect(final BlockState state) {
+	public static float reflect(final BlockState state) {
 		return REFLECT.getFloat(state.getSoundType());
 	}
 
 	/** Whether a sound meets this block as a face to come back off, rather than passing through or round it. */
-	static boolean face(final BlockState state, final BlockGetter level, final BlockPos pos) {
+	public static boolean face(final BlockState state, final BlockGetter level, final BlockPos pos) {
 		return !state.isAir() && (state.isCollisionShapeFullBlock(level, pos) || closedDoor(state));
 	}
 
 	/** How much this block swallows of a sound passing through it, in whole solid blocks. */
-	static float damping(final BlockState state, final BlockGetter level, final BlockPos pos) {
+	public static float damping(final BlockState state, final BlockGetter level, final BlockPos pos) {
 		if (state.isAir()) {
 			return 0.0F;
 		}

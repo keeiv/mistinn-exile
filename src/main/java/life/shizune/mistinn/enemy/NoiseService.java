@@ -7,6 +7,8 @@ import java.util.WeakHashMap;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.sound.LoadedBlocks;
+import life.shizune.mistinn.sound.SoundRays;
 import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -30,6 +32,11 @@ import org.jspecify.annotations.Nullable;
  * Hearing is not seeing: a creature with nothing to chase walks to where the sound was, looks
  * about, and gives up if it finds nothing; only once it sees the hunter does the vanilla targeting
  * take over. Crouching muffles most of it. A bleeding hunter leaves a scent that carries further.
+ *
+ * <p>A creature hears through the same world the hunter does ({@link SoundRays}, as the client's acoustics hear it):
+ * every block of stone between a noise and its ears cuts how far the noise carries, wool more, a closed door less, and a
+ * noise finds its way round through a doorway or past a corner. A hunter crouched behind a thick wall is near silent; one
+ * sprinting past an open door is not. A scent is no sound: it drifts by distance alone.
  */
 public final class NoiseService {
 	/** The sounds a hunter makes, and how far each carries in blocks. */
@@ -67,6 +74,11 @@ public final class NoiseService {
 	public static final double SCENT_PER_DEAD_PART = 4.0;
 	/** How long a creature keeps looking for what it heard, in ticks. */
 	public static final int SEARCH = 160;
+
+	/** How much of a noise's reach is left past one solid block in its way; each further block takes as much again. */
+	public static final double THROUGH_A_BLOCK = 0.58;
+	/** The server's own walker of lines, for the creatures' ears; on the server thread only. */
+	private static final SoundRays RAYS = new SoundRays();
 
 	private static final Map<Mob, Heard> HEARD = new WeakHashMap<>();
 	private static final Map<UUID, long[]> LAST = new HashMap<>();
@@ -110,17 +122,49 @@ public final class NoiseService {
 		hear(hunter.level(), hunter.position(), radius(hunter, noise));
 	}
 
-	/** Every listening creature in range with nothing to chase comes to look. */
+	/** Every listening creature in range with nothing to chase, and no wall too thick between, comes to look. */
 	public static int hear(final ServerLevel level, final Vec3 at, final double radius) {
 		return hear(level, at, radius, null);
 	}
 
 	/** As {@link #hear(ServerLevel, Vec3, double)}, telling {@code each} of every creature that comes. */
 	public static int hear(final ServerLevel level, final Vec3 at, final double radius, final java.util.function.@Nullable Consumer<Mob> each) {
+		return reach(level, at, radius, true, each);
+	}
+
+	/** Every listening creature in range with nothing to chase comes after a scent, whatever stands between. */
+	public static int smell(final ServerLevel level, final Vec3 at, final double radius) {
+		return reach(level, at, radius, false, null);
+	}
+
+	/** How much of a noise's reach is left with a depth of solid blocks in its way. */
+	public static double carry(final float depth) {
+		return Math.pow(THROUGH_A_BLOCK, Math.max(0.0F, depth));
+	}
+
+	/** Whether a noise at a point carries to a creature's ears, by its reach and whatever stands between. */
+	public static boolean carries(final ServerLevel level, final Vec3 at, final double radius, final Mob mob) {
+		Vec3 ear = mob.getEyePosition();
+		double far = ear.distanceTo(at);
+		if (far > radius) {
+			return false;
+		}
+		LoadedBlocks blocks = new LoadedBlocks(level);
+		// straight through first: most noises are heard or not without looking round any corner
+		if (far <= radius * carry(RAYS.through(blocks, at, ear))) {
+			return true;
+		}
+		return far <= radius * carry(RAYS.around(blocks, at, ear));
+	}
+
+	private static int reach(final ServerLevel level, final Vec3 at, final double radius, final boolean sound, final java.util.function.@Nullable Consumer<Mob> each) {
 		long now = level.getGameTime();
 		int heard = 0;
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(radius), m -> m.isAlive() && !m.isNoAi() && listens(m))) {
 			if (mob.getTarget() != null || ExecutionService.holdsMob(mob) || mob.position().distanceTo(at) > radius) {
+				continue;
+			}
+			if (sound && !carries(level, at, radius, mob)) {
 				continue;
 			}
 			// not exactly the spot: an ear gives a direction and a rough distance
@@ -155,7 +199,7 @@ public final class NoiseService {
 		}
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
 			if (bleeding(hunter)) {
-				hear(hunter.level(), hunter.position(), radius(hunter, Noise.BLOOD));
+				smell(hunter.level(), hunter.position(), radius(hunter, Noise.BLOOD));
 			}
 		}
 	}
