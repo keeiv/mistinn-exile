@@ -10,6 +10,7 @@ import life.shizune.mistinn.client.ledger.Haunting;
 import life.shizune.mistinn.client.mixin.ChannelAccessor;
 import life.shizune.mistinn.client.mixin.SoundEngineAccessor;
 import life.shizune.mistinn.client.mixin.SoundManagerAccessor;
+import life.shizune.mistinn.sound.SoundRays;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.ChannelAccess;
@@ -25,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * sent once more off whatever they meet, and the place's ring is worked out from what they found ({@link Reverb}): a
  * cave rings long and bright, a timber room briefly, a woollen one hardly, and a far cliff answers on its own. Every
  * sound in the world is then heard through what stands between it and the listener ({@link Muffle}), by the best of
- * three ways: straight through the blocks; round an edge, through a doorway or past a corner near the sound; or off a
+ * three ways: straight through the blocks; round an edge, through a doorway or past a corner near either end; or off a
  * wall the listener's lines have found, which the sound can reach. So a creature behind a wall is heard dull and low,
  * one round the corner of a corridor nearly clear, and one in the next cave by its echo.
  *
@@ -51,9 +52,6 @@ public final class Acoustics {
 	/** Sounds this close are the listener's own; past this far a sound is out of hearing and left clear. */
 	private static final double OWN = 1.5;
 	private static final double FAR = 96.0;
-	/** How far from a sound an edge is looked for, and the depth a sound loses by bending round one. */
-	private static final double EDGE = 2.0;
-	private static final float BEND = 0.6F;
 	/** The depth of a sound heard only off a wall, and how far from the sound such a wall can be. */
 	private static final float OFF_A_WALL = 0.9F;
 	private static final double WALL_REACH = 40.0;
@@ -62,9 +60,6 @@ public final class Acoustics {
 	private static final float RING_SETTLE = 0.5F;
 
 	private static final Vec3[] WAYS = ways(LINES);
-	private static final Vec3[] AROUND = {new Vec3(EDGE, 0, 0), new Vec3(-EDGE, 0, 0), new Vec3(0, 0, EDGE), new Vec3(0, 0, -EDGE),
-		new Vec3(0, EDGE, 0), new Vec3(0, -EDGE, 0), new Vec3(EDGE, 0, EDGE), new Vec3(-EDGE, 0, EDGE), new Vec3(EDGE, 0, -EDGE),
-		new Vec3(-EDGE, 0, -EDGE)};
 	private static final SoundRays RAYS = new SoundRays();
 	private static final Map<SoundInstance, Heard> HEARD = new IdentityHashMap<>();
 	/** Points just off the faces the listener's lines met: where a sound can come off a wall to the listener. */
@@ -131,16 +126,10 @@ public final class Acoustics {
 		if (far < OWN * OWN || !(far <= FAR * FAR)) {
 			return 0.0F;
 		}
-		float best = RAYS.through(level, ear, at);
+		// straight through, or round an edge near either end
+		float best = RAYS.around(level, ear, at);
 		if (best < 0.02F) {
 			return best;
-		}
-		// round an edge: a point near the sound it can reach, which is nearer the listener's side
-		for (Vec3 offset : AROUND) {
-			Vec3 edge = at.add(offset);
-			if (RAYS.clear(level, at, edge)) {
-				best = Math.min(best, RAYS.through(level, ear, edge) + BEND);
-			}
 		}
 		// off a wall: a face the listener's lines met, which the sound can reach
 		if (best > OFF_A_WALL) {
