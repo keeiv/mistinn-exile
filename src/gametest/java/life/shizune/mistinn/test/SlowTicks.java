@@ -7,76 +7,89 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Looks over the server thread's shoulder while a tick runs: its stack is taken every millisecond, and a tick that runs
- * past {@link #SLOW} is written down with where those samples fell, so a rare long tick can be told apart from the rest.
- * Each sample is put under the innermost frame of the mod's own code on the stack, else under the game's frame it was
- * in, a few frames out from the top.
+ * Looks over a thread's shoulder while it does one round of its work (a server tick, a client frame): its stack is
+ * taken every millisecond, and a round that runs past its limit is written down with where those samples fell, so a
+ * rare long one can be told apart from the rest. Each sample is put under the innermost frame of the mod's own code on
+ * the stack, else under the part of the round the game was in and the game's innermost frame.
  */
 public final class SlowTicks {
-	/** A tick longer than this, in nanoseconds, is written down. */
-	private static final long SLOW = 40_000_000L;
+	/** The server's ticks, written down past 40 ms. */
+	public static final SlowTicks SERVER = new SlowTicks(40_000_000L, "tick");
+	/** The client's frames, written down past 60 ms. */
+	public static final SlowTicks FRAMES = new SlowTicks(60_000_000L, "frame");
+
 	private static final String OURS = "life.shizune.";
 
-	private static volatile Thread server;
-	private static volatile boolean ticking;
-	private static final List<String> SAMPLES = new ArrayList<>();
-	private static final List<String> FOUND = new ArrayList<>();
-	private static Thread watcher;
+	private final long slow;
+	private final String round;
+	private volatile Thread thread;
+	private volatile boolean busy;
+	private long began;
+	private int rounds;
+	private final List<String> samples = new ArrayList<>();
+	private final List<String> found = new ArrayList<>();
+	private Thread watcher;
 
-	private SlowTicks() {
+	private SlowTicks(final long slow, final String round) {
+		this.slow = slow;
+		this.round = round;
 	}
 
-	/** The server's tick begins (call from its own thread). */
-	public static void begin() {
-		server = Thread.currentThread();
-		synchronized (SAMPLES) {
-			SAMPLES.clear();
+	/** A round begins (call from the thread doing it). */
+	public void begin() {
+		this.thread = Thread.currentThread();
+		synchronized (this.samples) {
+			this.samples.clear();
 		}
-		ticking = true;
-		if (watcher == null) {
-			watcher = new Thread(SlowTicks::watch, "mistinn slow tick watcher");
-			watcher.setDaemon(true);
-			watcher.start();
+		this.rounds++;
+		this.began = System.nanoTime();
+		this.busy = true;
+		if (this.watcher == null) {
+			this.watcher = new Thread(this::watch, "mistinn slow " + this.round + " watcher");
+			this.watcher.setDaemon(true);
+			this.watcher.start();
 		}
 	}
 
-	/** The server's tick ends, having taken {@code nanos}. */
-	public static void end(final long nanos, final String where) {
-		ticking = false;
-		if (nanos < SLOW) {
-			return;
+	/** The round ends; returns how long it took, in nanoseconds. */
+	public long end() {
+		long nanos = System.nanoTime() - this.began;
+		this.busy = false;
+		if (nanos < this.slow) {
+			return nanos;
 		}
 		Map<String, Integer> count = new HashMap<>();
 		int total;
-		synchronized (SAMPLES) {
-			total = SAMPLES.size();
-			for (String frame : SAMPLES) {
+		synchronized (this.samples) {
+			total = this.samples.size();
+			for (String frame : this.samples) {
 				count.merge(frame, 1, Integer::sum);
 			}
 		}
 		String top = count.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(6)
 			.map(e -> e.getValue() + "x " + e.getKey()).collect(Collectors.joining("; "));
-		synchronized (FOUND) {
-			FOUND.add(String.format("%s: %.1f ms, %d samples: %s", where, nanos / 1e6, total, top));
+		synchronized (this.found) {
+			this.found.add(String.format("%s %d: %.1f ms, %d samples: %s", this.round, this.rounds, nanos / 1e6, total, top));
 		}
+		return nanos;
 	}
 
 	/** What was written down since the last call, and forgets it. */
-	public static List<String> found() {
-		synchronized (FOUND) {
-			List<String> out = new ArrayList<>(FOUND);
-			FOUND.clear();
+	public List<String> found() {
+		synchronized (this.found) {
+			List<String> out = new ArrayList<>(this.found);
+			this.found.clear();
 			return out;
 		}
 	}
 
-	private static void watch() {
+	private void watch() {
 		while (true) {
-			Thread thread = server;
-			if (ticking && thread != null) {
-				String frame = place(thread.getStackTrace());
-				synchronized (SAMPLES) {
-					SAMPLES.add(frame);
+			Thread watched = this.thread;
+			if (this.busy && watched != null) {
+				String frame = place(watched.getStackTrace());
+				synchronized (this.samples) {
+					this.samples.add(frame);
 				}
 			}
 			try {
@@ -90,14 +103,14 @@ public final class SlowTicks {
 	private static String place(final StackTraceElement[] stack) {
 		for (StackTraceElement frame : stack) {
 			if (frame.getClassName().startsWith(OURS) && !frame.getClassName().startsWith(OURS + "mistinn.test.")) {
-				return frame.getClassName().substring(frame.getClassName().lastIndexOf('.') + 1) + "." + frame.getMethodName();
+				return name(frame);
 			}
 		}
-		// the game's own: named by the part of the tick it is in (what ServerLevel.tick or tickChildren called), and the
-		// innermost frame in net.minecraft
+		// the game's own: named by the part of the round it is in (what ServerLevel.tick, tickChildren or the client's
+		// runTick called), and the innermost frame in net.minecraft
 		String inner = null;
 		for (StackTraceElement frame : stack) {
-			if (frame.getClassName().startsWith("net.minecraft.")) {
+			if (frame.getClassName().startsWith("net.minecraft.") || frame.getClassName().startsWith("com.mojang.")) {
 				inner = name(frame);
 				break;
 			}
@@ -105,7 +118,8 @@ public final class SlowTicks {
 		String phase = null;
 		for (int i = 1; i < stack.length; i++) {
 			String method = stack[i].getMethodName();
-			if ((stack[i].getClassName().endsWith("ServerLevel") && method.equals("tick")) || method.equals("tickChildren")) {
+			if ((stack[i].getClassName().endsWith("ServerLevel") && method.equals("tick")) || method.equals("tickChildren")
+				|| (stack[i].getClassName().endsWith(".Minecraft") && method.equals("runTick"))) {
 				phase = name(stack[i - 1]);
 				break;
 			}

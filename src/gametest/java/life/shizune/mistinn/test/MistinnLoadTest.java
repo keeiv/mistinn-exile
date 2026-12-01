@@ -41,13 +41,13 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 			return;
 		}
 		ServerTickEvents.START_SERVER_TICK.register(server -> {
-			SlowTicks.begin();
+			SlowTicks.SERVER.begin();
 			start = System.nanoTime();
 			builtBefore = server.overworld().getAttachedOrElse(life.shizune.mistinn.udasru.UdasruSites.BUILT, List.of()).size();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			long took = System.nanoTime() - start;
-			SlowTicks.end(took, "tick " + server.getTickCount());
+			SlowTicks.SERVER.end();
 			if (measuring) {
 				TICKS.add(took);
 				BUILT.add(server.overworld().getAttachedOrElse(life.shizune.mistinn.udasru.UdasruSites.BUILT, List.of()).size() - builtBefore);
@@ -150,7 +150,10 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: {} ticks, mean {} ms, p95 {} ms, slowest {} ms, {} over 50 ms; client {} fps; {} pieces built, at most {} in a tick",
 			what, sorted.length, String.format("%.2f", mean), String.format("%.2f", p95), String.format("%.2f", max), over, fps, pieces, most);
 		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: sent {}", what, PacketCount.stop(14, sorted.length / 20.0));
-		for (String slow : SlowTicks.found()) {
+		for (String slow : SlowTicks.FRAMES.found()) {
+			life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: slow {}", what, slow);
+		}
+		for (String slow : SlowTicks.SERVER.found()) {
 			life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] {}: slow {}", what, slow);
 		}
 	}
