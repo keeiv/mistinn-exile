@@ -480,6 +480,8 @@
   "settings.mistinn.swing_camera.tooltip": "武器を振ると、視点も体と一緒に回ります。",
   "settings.mistinn.acoustics": "音響",
   "settings.mistinn.acoustics.tooltip": "洞窟や部屋では音が響き、壁越しの音はこもって聞こえ、戸口や曲がり角からは回り込んで届きます。",
+  "settings.mistinn.held_light": "手持ちの明かり",
+  "settings.mistinn.held_light.tooltip": "手に持ったランタンや松明、発炎筒が周りを照らし、一緒に動きます。生き物が持つ明かりも同じです。シェーダーパック使用中は働きません。",
   "warning.mistinn.header": "霧宿：追放",
   "warning.mistinn.version": "v%s",
   "warning.mistinn.title": "内容に関する注意",
