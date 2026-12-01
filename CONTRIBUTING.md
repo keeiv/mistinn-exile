@@ -140,6 +140,7 @@ cd mistinn-exile
 - 類別、方法與變數使用清楚的英文命名；註解與文件字串一律用英文。
 - 玩家看得到的文字放在 `assets/mistinn/lang`，親手寫進 `zh_tw.json`、`en_gb.json`、`ja_jp.json`；`en_us.json` 由 `config/lang/derive_en_us.py` 產生，`zh_cn.json`、`zh_hk.json` 由 `config/lang/derive_chinese.py` 產生。裝備附兩行故事描述（`.lore.1`、`.lore.2`）。
 - 伺服器邏輯放在 `src/main`，畫面與動畫放在 `src/client`；不要在共用程式碼引用客戶端類別。
+- [NeoForge 版本](https://github.com/keeiv/mistinn-exile-neoforge)的原始碼從這裡同步過去，它用一層 platform 提供和 Fabric API 同樣的類別。用到新的 Fabric API 類別或方法時，NeoForge 那邊也要補上對應的 platform 類別；mixin 的目標方法若被 NeoForge 改過，要在它的同步腳本加修補（見那邊的貢獻指南）。
 - Mixin 只在找不到事件可用時使用，注入點盡量小，並寫明為什麼需要。
 - 新物品要在 `Tiers` 給定品級、在 `ItemSizes` 給定佔格，並加進創造模式分頁。
 - 貼圖、模型與聲音照下面的[美術規範](#美術規範)。
