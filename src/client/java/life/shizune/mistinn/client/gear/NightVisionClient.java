@@ -389,8 +389,8 @@ public final class NightVisionClient implements HudElement {
 
 	/** The hold on the goggles: a ring of ticks round the crosshair, filling clockwise toward the stalking mode. */
 	private static void ring(final GuiGraphicsExtractor g, final float charge) {
-		int cx = g.guiWidth() / 2;
-		int cy = g.guiHeight() / 2;
+		int cx = NightVisionLens.crosshair(g.guiWidth());
+		int cy = NightVisionLens.crosshair(g.guiHeight());
 		int marks = 24;
 		for (int i = 0; i < marks; i++) {
 			double a = Math.PI * 2.0 * i / marks - Math.PI / 2.0;

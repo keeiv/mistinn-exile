@@ -3,7 +3,10 @@ package life.shizune.mistinn.client.view;
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.mixin.ItemLayerAccessor;
 import life.shizune.mistinn.client.mixin.ItemLayersAccessor;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
@@ -188,6 +191,11 @@ public final class OwnArms {
 			Vector3f fist = toView.transformPosition(fistModel);
 			OwnHand.drawn(hand, fist, toView.transformPosition(shoulder(part)));
 			Matrix4f item = hold.item();
+			if (item != null && !tool && weapon(hand)) {
+				// a blade at work passes right under the eye: the arm behind it would fill the view, so only the blade shows
+				part.visible = false;
+				(arm == HumanoidArm.RIGHT ? model.rightSleeve : model.leftSleeve).visible = false;
+			}
 			if (item != null) {
 				Vector3f grip = hold.fist();
 				// a tool put to the arm held out is already drawn to size, about its working point
@@ -316,6 +324,12 @@ public final class OwnArms {
 
 	private static Vector3f shoulder(final ModelPart part) {
 		return new Vector3f(part.x, part.y, part.z).div(16.0F);
+	}
+
+	/** Whether the hunter's {@code hand} holds a branch weapon, swung with its own swing. */
+	private static boolean weapon(final InteractionHand hand) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		return player != null && WeaponStyle.of(player.getItemInHand(hand)) != null;
 	}
 
 	private static HumanoidArm arm(final AvatarRenderState state, final InteractionHand hand) {
