@@ -101,6 +101,16 @@ if (project.hasProperty("jfr")) {
 	}
 }
 
+// Slow ticks (-PslowTicks): every server tick of the test run is watched, and ticks past 40 ms are logged with where
+// their time went (see SlowTickWatch).
+if (project.hasProperty("slowTicks")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.slowticks=true"
+		}
+	}
+}
+
 // The game tests run hidden and silent (see the test mod's mixins); -Pvisible shows the window, -Ploud keeps the sound.
 for (flag in ["visible", "loud"]) {
 	if (project.hasProperty(flag)) {
