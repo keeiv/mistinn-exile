@@ -135,6 +135,8 @@ There is deliberately no `.clang-format`: it does not know this project's Java r
 
 ## Code and assets
 
+Code is written to the **[Mistinn Code Style](CODE_STYLE.en.md)** shared by every Mistinn project: the common rules and the Java rules are there, and only what is this project's own is listed below.
+
 - Clear English names; comments and doc comments in English.
 - Player-facing text lives in `assets/mistinn/lang`. Write it in `zh_tw.json`, `en_gb.json` and `ja_jp.json`; `en_us.json` comes from `config/lang/derive_en_us.py`, and `zh_cn.json` and `zh_hk.json` from `config/lang/derive_chinese.py`. Gear gets a two-line story (`.lore.1`, `.lore.2`).
 - Server logic in `src/main`, screens and animation in `src/client`; shared code never references client classes.
@@ -216,7 +218,7 @@ Every pull request also has three checks that must pass:
 
 An outside pull request linked to no issue is labelled `no-linked-issue` and looked at later; it is not blocked.
 
-`build` also runs the code and comment style check (Checkstyle; the rules are in `config/checkstyle/checkstyle.xml`), and any one broken rule fails it: tabs for indentation, braces on every block, one statement a line, at most 200 columns; `final` parameters, no unused imports or locals; a Javadoc on every type whose first sentence ends in a full stop or a colon, a space after `//`, and no TODO left in a comment. To run only the style check: `.\build.ps1 checkstyleMain checkstyleClient checkstyleGametest`.
+`build` also runs the code and comment style check (Checkstyle; the rules are in `config/checkstyle/checkstyle.xml`), and any one broken rule fails it: tabs for indentation, braces on every block, one statement a line, at most 200 columns; `final` parameters, no unused imports or locals; a Javadoc on every type whose first sentence ends in a full stop or a colon, a space after `//` and no full stop at the end of a line comment, comments in British English (colour, behaviour, centre, grey) and never in the first person (we, our, us), and no TODO left in a comment. To run only the style check: `.\build.ps1 checkstyleMain checkstyleClient checkstyleGametest`.
 
 ### Fixed names and files
 

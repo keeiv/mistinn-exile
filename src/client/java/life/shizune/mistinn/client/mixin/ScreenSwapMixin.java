@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Swaps vanilla screens for ours wherever the game opens them: the title screen always, and
+ * Swaps vanilla screens for the mod's own wherever the game opens them: the title screen always, and
  * for hunters (not creative) the inventory and the death screen, which plays the death scene.
  */
 @Mixin(Gui.class)

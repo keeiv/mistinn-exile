@@ -27,7 +27,7 @@ public final class StaminaService {
 	public static final float SPRINT = 0.22F;
 	public static final float ROLL = 22.0F;
 	public static final float DIVE = 28.0F;
-	/** A swing with no weapon of ours. */
+	/** A swing with no weapon of the mod's. */
 	public static final float FIST = 4.0F;
 
 	private StaminaService() {
