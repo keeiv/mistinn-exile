@@ -32,6 +32,9 @@ final class SoundRays {
 		}
 	}
 
+	/** The most blocks one line crosses, however far it is asked to go. */
+	private static final int MOST_STEPS = 256;
+
 	private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 	/** The axis the last step of a walk crossed (0, 1, 2), and which way along it. */
 	private int axis;
@@ -78,8 +81,11 @@ final class SoundRays {
 		return null;
 	}
 
-	/** Steps the walk into the next block; false once the line has run its length. */
+	/** Steps the walk into the next block; false once the line has run its length, or a walk's most blocks. */
 	private boolean advance(final Walk walk) {
+		if (++walk.steps > MOST_STEPS) {
+			return false;
+		}
 		if (walk.tMaxX < walk.tMaxY && walk.tMaxX < walk.tMaxZ) {
 			if (walk.tMaxX > 1.0) {
 				return false;
@@ -128,8 +134,9 @@ final class SoundRays {
 		final double tDeltaX;
 		final double tDeltaY;
 		final double tDeltaZ;
-		/** How far along the line it entered the block it is in. */
+		/** How far along the line it entered the block it is in, and how many blocks it has crossed. */
 		double entered;
+		int steps;
 
 		Walk(final Vec3 from, final Vec3 to) {
 			this.x = Mth.floor(from.x);
