@@ -20,11 +20,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
@@ -118,6 +120,12 @@ public final class TerraLake {
 		MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, MistinnBlocks.TERRA_CRYSTAL_BLOCK);
 
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
+	/**
+	 * Has the ground round a lake's shore made, a little at a time off the game's thread, before its level is found from
+	 * it; lets go by itself after a minute. Never saved.
+	 */
+	private static final TicketType SHORE = Registry.register(BuiltInRegistries.TICKET_TYPE, Mistinn.id("terra_lake_shore"),
+		new TicketType(1200L, TicketType.FLAG_LOADING));
 
 	private TerraLake() {
 	}
@@ -175,8 +183,11 @@ public final class TerraLake {
 		return new Lake(domain.id(), middle.getX(), middle.getZ(), Integer.MIN_VALUE, reach(domain));
 	}
 
-	/** The lake of a highland, placed (and its level found) the first time it is asked for. */
-	public static Lake lake(final ServerLevel level, final Domain domain) {
+	/**
+	 * The lake of a highland, placed (and its level found) the first time it is asked for once the ground round its shore
+	 * is there; until then null, and that ground is asked to be made, so the game never stops to make it.
+	 */
+	public static @Nullable Lake lake(final ServerLevel level, final Domain domain) {
 		Lake placed = placed(level, domain.id());
 		if (placed != null) {
 			return placed;
@@ -184,12 +195,22 @@ public final class TerraLake {
 		Lake where = of(level, domain);
 		// a little below the lowest ground round its shore, so it does not spill
 		int lowest = Integer.MAX_VALUE;
+		boolean missing = false;
 		for (int i = 0; i < 16; i++) {
 			double angle = i * Math.PI / 8.0;
 			double r = shore(where, angle) + 2.0;
 			int x = where.x() + (int) Math.round(Math.cos(angle) * r);
 			int z = where.z() + (int) Math.round(Math.sin(angle) * r);
-			lowest = Math.min(lowest, level.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15));
+			LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+			if (chunk == null) {
+				level.getChunkSource().addTicketWithRadius(SHORE, new ChunkPos(x >> 4, z >> 4), 0);
+				missing = true;
+				continue;
+			}
+			lowest = Math.min(lowest, chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15));
+		}
+		if (missing) {
+			return null;
 		}
 		Lake lake = new Lake(domain.id(), where.x(), where.z(), Math.max(level.getSeaLevel(), lowest - 1), where.reach());
 		List<Lake> next = new ArrayList<>(level.getAttachedOrElse(LAKES, List.of()));
@@ -232,7 +253,11 @@ public final class TerraLake {
 				WAITING.addAndMoveToLast(packed);
 				continue;
 			}
-			dig(level, chunk, domain);
+			if (dig(level, chunk, domain) < 0) {
+				// the shore's ground is still being made
+				WAITING.addAndMoveToLast(packed);
+				continue;
+			}
 			dug++;
 			// once the lake's middle is all dug, a research ship may come to lie on it
 			ResearchShip.consider(level, domain);
@@ -248,13 +273,16 @@ public final class TerraLake {
 
 	/**
 	 * Digs the lake's part of one chunk, strictly round anyone's work, and seals its water in. Returns how many columns
-	 * were dug (or cut to the bank).
+	 * were dug (or cut to the bank), or less than none if the lake cannot be placed yet (its shore's ground is not made).
 	 */
 	public static int dig(final ServerLevel level, final LevelChunk chunk, final Domain domain) {
 		if (!holds(domain)) {
 			return 0;
 		}
 		Lake lake = lake(level, domain);
+		if (lake == null) {
+			return -1;
+		}
 		ChunkPos pos = chunk.getPos();
 		int dug = 0;
 		if (chunk.getInhabitedTime() <= LIVED_IN) {

@@ -114,6 +114,11 @@ public final class MistinnTerraLakeTest implements FabricClientGameTest {
 				ChunkPos to = new ChunkPos((m.getX() + SPAN) >> 4, (m.getZ() + SPAN) >> 4);
 				for (int cx = from.x(); cx <= to.x(); cx++) {
 					for (int cz = from.z(); cz <= to.z(); cz++) {
+						level.getChunk(cx, cz);
+					}
+				}
+				for (int cx = from.x(); cx <= to.x(); cx++) {
+					for (int cz = from.z(); cz <= to.z(); cz++) {
 						dug += TerraLake.dig(level, level.getChunk(cx, cz), domain);
 					}
 				}
