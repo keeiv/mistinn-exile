@@ -6,8 +6,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.map.MinimapTexture;
 import net.fabricmc.loader.api.FabricLoader;
@@ -16,6 +18,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -63,6 +66,11 @@ public final class ExploredMap {
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
 	/** Regions known to have no picture yet (until one of their chunks is drawn). */
 	private static final it.unimi.dsi.fastutil.longs.LongOpenHashSet UNSEEN = new it.unimi.dsi.fastutil.longs.LongOpenHashSet();
+	/**
+	 * The pictures being written out, one after another off the render thread: encoding a region takes long enough to
+	 * be seen as a stall in the frame. A region read back in waits for them, so it never reads a half-written picture.
+	 */
+	private static CompletableFuture<Void> writing = CompletableFuture.completedFuture(null);
 	private static @Nullable Path folder;
 	private static @Nullable ClientLevel seen;
 	private static int ticks;
@@ -128,17 +136,26 @@ public final class ExploredMap {
 		int z0 = cz << 4;
 		Region region = region(Math.floorDiv(x0, REGION), Math.floorDiv(z0, REGION), true);
 		UNSEEN.remove(ChunkPos.pack(region.rx, region.rz));
+		boolean changed = false;
 		for (int x = x0; x < x0 + 16; x++) {
 			int northY = level.getChunkSource().hasChunk(cx, (z0 - 1) >> 4) ? level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z0 - 1) - 1 : Integer.MIN_VALUE;
 			for (int z = z0; z < z0 + 16; z++) {
 				int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
 				int colour = MinimapTexture.colour(level, pos.set(x, y, z), y, northY);
-				region.pixels.setPixel(Math.floorMod(x, REGION), Math.floorMod(z, REGION), colour);
+				int px = Math.floorMod(x, REGION);
+				int pz = Math.floorMod(z, REGION);
+				if (region.pixels.getPixel(px, pz) != colour) {
+					region.pixels.setPixel(px, pz, colour);
+					changed = true;
+				}
 				northY = y;
 			}
 		}
-		region.dirty = true;
-		region.stale = true;
+		// the land round the hunter is drawn again every second: only a change is written out or sent to the map
+		if (changed) {
+			region.dirty = true;
+			region.stale = true;
+		}
 	}
 
 	private static @Nullable Region region(final int rx, final int rz, final boolean make) {
@@ -150,6 +167,7 @@ public final class ExploredMap {
 		NativeImage pixels = null;
 		Path file = file(rx, rz);
 		if (file != null && Files.exists(file)) {
+			writing.join();
 			try (InputStream in = Files.newInputStream(file)) {
 				pixels = NativeImage.read(in);
 			} catch (IOException e) {
@@ -213,21 +231,35 @@ public final class ExploredMap {
 		return folder == null ? null : folder.resolve("r." + rx + "." + rz + ".png");
 	}
 
-	/** Writes out every region drawn on since it was last written. */
+	/**
+	 * Writes out every region drawn on since it was last written: each is copied as it stands (quick) and written off the
+	 * render thread, to a file beside it first and then put in place, so a picture cut off midway never replaces one.
+	 */
 	public static void save() {
-		if (folder == null) {
+		Path into = folder;
+		if (into == null) {
 			return;
 		}
-		try {
-			Files.createDirectories(folder);
-			for (Region region : REGIONS.values()) {
-				if (region.dirty) {
-					region.pixels.writeToFile(file(region.rx, region.rz));
-					region.dirty = false;
-				}
+		for (Region region : REGIONS.values()) {
+			if (!region.dirty) {
+				continue;
 			}
+			NativeImage copy = new NativeImage(REGION, REGION, false);
+			copy.copyFrom(region.pixels);
+			region.dirty = false;
+			Path file = into.resolve("r." + region.rx + "." + region.rz + ".png");
+			writing = writing.thenRunAsync(() -> write(copy, file), Util.ioPool());
+		}
+	}
+
+	private static void write(final NativeImage picture, final Path file) {
+		try (picture) {
+			Files.createDirectories(file.getParent());
+			Path part = file.resolveSibling(file.getFileName() + ".part");
+			picture.writeToFile(part);
+			Files.move(part, file, StandardCopyOption.REPLACE_EXISTING);
 		} catch (IOException e) {
-			Mistinn.LOGGER.warn("Could not write the explored map", e);
+			Mistinn.LOGGER.warn("Could not write the explored map {}", file, e);
 		}
 	}
 
