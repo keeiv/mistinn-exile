@@ -286,10 +286,15 @@ public final class Builder {
 
 	// ── The ground ────────────────────────────────────────────────
 
-	/** Height of the ground's top block at a relative column. */
+	/**
+	 * Height of the ground's top block at a relative column. While the world is being made the surface is read as world
+	 * generation keeps it; once it is made (a station built when a server starts, a city built as it is walked to) that
+	 * map is gone, so the finished world's own is read instead.
+	 */
 	public int groundY(final int x, final int z) {
 		BlockPos pos = this.at(x, 0, z);
-		return this.level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, pos.getX(), pos.getZ()) - 1;
+		Heightmap.Types surface = this.level instanceof net.minecraft.server.level.WorldGenRegion ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.WORLD_SURFACE;
+		return this.level.getHeight(surface, pos.getX(), pos.getZ()) - 1;
 	}
 
 	/**

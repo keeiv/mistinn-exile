@@ -6,7 +6,7 @@
 
 # Mistinn Code Style
 
-霧宿旗下所有專案（[霧宿：追放](https://github.com/keeiv/mistinn-exile)、[霧宿啟動器](https://github.com/keeiv/mistinn-launcher)，以及之後的每一個）共用的程式碼規範。
+霧宿旗下所有專案（[霧宿：追放](https://github.com/keeiv/mistinn-exile)與它的 [NeoForge 版本](https://github.com/keeiv/mistinn-exile-neoforge)、[霧宿啟動器](https://github.com/keeiv/mistinn-launcher)，以及之後的每一個）共用的程式碼規範。NeoForge 版本沿用這裡 Java 的規則與同一份 Checkstyle 設定。
 
 - 第一部分是**共同規範**，每種語言都適用。
 - 第二部分起是**語言細則**，只補充或收緊共同規範，不推翻它。
