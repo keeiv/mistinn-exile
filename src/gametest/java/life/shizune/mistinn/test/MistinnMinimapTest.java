@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.Blocks;
  * The minimap stays up: a destroyed head and an open screen leave it be; only the debug screen covers it. Under the
  * open sky it shows the land, and the land in sight is remembered for when it is no longer loaded. Down a sealed
  * tunnel, where the sky does not reach, it shows the floor the hunter walks on, the rock round it dark; back under the
- * sky it shows the land again.
+ * sky it shows the land again. Far off, the remembered land at home is let go after a while and read back when wanted.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnMinimapTest implements FabricClientGameTest {
@@ -81,6 +81,18 @@ public final class MistinnMinimapTest implements FabricClientGameTest {
 			});
 			context.waitTicks(60);
 			check(context.computeOnClient(mc -> !MinimapTexture.cave()), "and comes back up with the hunter");
+
+			// far off and a while later, the remembered land at home is let go, and read back when it is wanted
+			int[] home = context.computeOnClient(mc -> new int[] {mc.player.getBlockX(), mc.player.getBlockZ()});
+			check(context.computeOnClient(mc -> ExploredMap.held(home[0], home[1])), "the land at home is held while the hunter is there");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(player.level(), home[0] + 3000.5, player.getY(), home[1] + 0.5, Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(1500);
+			check(context.computeOnClient(mc -> !ExploredMap.held(home[0], home[1])), "far off and long unused, it is let go");
+			check(context.computeOnClient(mc -> ExploredMap.colourAt(home[0], home[1]) != 0 && ExploredMap.held(home[0], home[1])),
+				"and read back from what was written out when it is wanted");
 		}
 	}
 
