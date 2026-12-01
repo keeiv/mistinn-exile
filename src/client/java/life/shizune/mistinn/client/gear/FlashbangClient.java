@@ -12,7 +12,8 @@ import net.minecraft.util.Mth;
 
 /**
  * A flashbang in the hunter's own view: the view goes white at once and comes back over the flash's length (holding
- * white for the first third, then thinning), and the ears ring after a strong one. Through goggles switched on the
+ * white for the first third, then thinning), and the ears ring after a strong one and hear the world dull for a
+ * while. Through goggles switched on the
  * glare is clamped (強光抑制): what is left is a dim blue-grey wash, and the lens marks {@code GLARE CUT} for a moment.
  *
  * <p>The game's own options are kept: with lightning flashes hidden the white is held to a pale veil, and the screen
@@ -41,6 +42,8 @@ public final class FlashbangClient implements HudElement {
 		if (!suppressed && strength >= 0.4F) {
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(MistinnSounds.FLASH_RINGING, 1.0F, 0.35F + 0.45F * strength));
 		}
+		// the bang leaves the ears dull for a while too; its ringing is the one just played
+		life.shizune.mistinn.client.sound.Deafness.hit(mc, strength * 0.9F, false);
 	}
 
 	/** How white the view is now (0 to 1), before the player's own options. */

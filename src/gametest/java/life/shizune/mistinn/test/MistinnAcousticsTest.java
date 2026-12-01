@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.util.Set;
 import life.shizune.mistinn.client.ClientSettings;
 import life.shizune.mistinn.client.sound.Acoustics;
+import life.shizune.mistinn.client.sound.Deafness;
 import life.shizune.mistinn.client.sound.Muffle;
 import life.shizune.mistinn.client.sound.Reverb;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * listener's lines find a sealed stone room closed all round and the open platform half open; a wall one block thick
  * puts a sound about one block deep, three blocks thick about three, and a doorway beside it lets the sound round with
  * little lost. A sound played behind the wall is muffled from the moment it starts, one played in the listener's head is
- * left alone, taking the wall away clears it within a second, switching the acoustics off lets every sound go and on
+ * left alone, taking the wall away clears it within a second, a blast close by deafens and the hearing comes back
+ * (a wall between turns the same blast into a thud), switching the acoustics off lets every sound go and on
  * again takes them back; the sound device gives back no error throughout. Last, what it costs.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -122,6 +125,28 @@ public final class MistinnAcousticsTest implements FabricClientGameTest {
 					Muffle now = Acoustics.heard(behind);
 					return now != null && now.gainHf() > 0.95F;
 				}), 30), "the wall taken away, it clears: " + context.computeOnClient(mc -> Acoustics.heard(behind)));
+
+				// a blast three blocks off: the ears go half deaf, the sound playing comes dull, and the hearing comes back
+				blast(context, world, new Vec3(p.getX() + 0.5, Y + 1.0, p.getZ() + 3.5));
+				check(eventually(context, () -> context.computeOnClient(mc -> Deafness.now(mc) > 0.5F)),
+					"a blast three blocks off leaves the ears half deaf: " + context.computeOnClient(mc -> Deafness.now(mc)));
+				check(eventually(context, () -> context.computeOnClient(mc -> {
+					Muffle now = Acoustics.heard(behind);
+					return now != null && now.gainHf() < 0.3F;
+				})), "and the sound playing comes dull: " + context.computeOnClient(mc -> Acoustics.heard(behind)));
+				check(eventually(context, () -> context.computeOnClient(mc -> Deafness.now(mc) <= 0.0F), 260), "the hearing comes back");
+				// the same blast further off: a thud behind three blocks of stone, a deafening without them
+				Vec3 further = new Vec3(p.getX() + 0.5, Y + 1.0, p.getZ() + 8.5);
+				wall(context, world, p, 3, false);
+				blast(context, world, further);
+				context.waitTicks(3);
+				float walled = context.computeOnClient(mc -> Deafness.now(mc));
+				check(walled < 0.05F, "behind three blocks of stone, a blast eight blocks off is a thud: " + walled);
+				wall(context, world, p, 0, false);
+				blast(context, world, further);
+				check(eventually(context, () -> context.computeOnClient(mc -> Deafness.now(mc) > 0.1F)),
+					"in the open it still dulls the ears: " + context.computeOnClient(mc -> Deafness.now(mc)));
+				context.runOnClient(mc -> Deafness.clear());
 				context.runOnClient(mc -> ClientSettings.set(ClientSettings.ACOUSTICS, false));
 				context.waitTicks(2);
 				check(context.computeOnClient(mc -> Acoustics.heard(behind)) == null, "switched off, the sound is let go");
@@ -196,6 +221,12 @@ public final class MistinnAcousticsTest implements FabricClientGameTest {
 			}
 		});
 		context.waitTicks(5);
+	}
+
+	/** A blast of a charge's size at a point, that breaks nothing. */
+	private static void blast(final ClientGameTestContext context, final TestSingleplayerContext world, final Vec3 at) {
+		world.getServer().runOnServer(server -> server.overworld().explode(null, at.x, at.y, at.z, 4.0F, Level.ExplosionInteraction.NONE));
+		context.waitTicks(2);
 	}
 
 	private static float depth(final ClientGameTestContext context, final Vec3 sound) {

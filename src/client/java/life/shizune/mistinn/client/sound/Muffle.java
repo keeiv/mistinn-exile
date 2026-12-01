@@ -8,7 +8,8 @@ import net.minecraft.util.Mth;
  * what reaches the listener round a wall has come off the walls already. Under water everything is dull.
  *
  * <p>The depth in between is counted in whole solid blocks ({@link Surfaces}), after the best way round has been taken:
- * through a doorway or round a corner, or off a wall the listener can see.
+ * through a doorway or round a corner, or off a wall the listener can see. A blast close by dulls everything further
+ * for a while ({@link Deafness}).
  */
 public record Muffle(float gain, float gainHf, float sendGain, float sendGainHf) {
 	/** Nothing in the way. */
@@ -33,5 +34,19 @@ public record Muffle(float gain, float gainHf, float sendGain, float sendGainHf)
 			sendGainHf *= UNDER_WATER_RING;
 		}
 		return new Muffle(gain, gainHf, sendGain, sendGainHf);
+	}
+
+	/**
+	 * The same sound through ears a blast has left deaf by a share (nought to one): quieter, and far duller, and the
+	 * high notes are the last to come back.
+	 */
+	public Muffle deafened(final float deaf) {
+		if (deaf <= 0.0F) {
+			return this;
+		}
+		float d = Math.min(1.0F, deaf);
+		float quiet = 1.0F - 0.7F * d;
+		float dull = Math.max(DULLEST, 1.0F - 0.97F * (float) Math.sqrt(d));
+		return new Muffle(this.gain * quiet, this.gainHf * dull, this.sendGain * quiet, this.sendGainHf * dull);
 	}
 }
