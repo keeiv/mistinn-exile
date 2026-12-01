@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * another sound by the time anything else reaches it). A sound's depth moves toward what was last found rather than
  * jumping, so a door closing is heard closing. Left as the game plays them: sounds that sit in the listener's head
  * (the screens' clicks, the voice on the radio), the music, and the frights, which are heard exactly as they were made.
- * Sounds at the listener's own feet ring in the room but are never muffled.
+ * Sounds at the listener's own feet ring in the room but are never muffled. After a blast close by, everything is
+ * heard through deafened ears for a while ({@link Deafness}).
  *
  * <p>Switched in the mod's settings ({@link ClientSettings#ACOUSTICS}); on a sound device without the effects extension
  * nothing changes at all.
@@ -80,6 +81,7 @@ public final class Acoustics {
 		float found;
 		long at;
 		boolean underWater;
+		float deaf;
 		Muffle muffle = Muffle.CLEAR;
 	}
 
@@ -188,6 +190,16 @@ public final class Acoustics {
 			legs == 0 ? 0.0F : (float) (path / legs), faces == 0 ? 0.0F : back / faces);
 	}
 
+	/** A blast of a radius went off at a point: the hunter's ears take it, less for every block between. */
+	public static void blast(final Minecraft mc, final Vec3 at, final float radius) {
+		if (mc.level == null || !Efx.ready() || !enabled()) {
+			return;
+		}
+		SoundEngine engine = ((SoundManagerAccessor) mc.getSoundManager()).mistinn$engine();
+		Vec3 ear = engine.getListenerTransform().position();
+		Deafness.blast(mc, at, radius, depth(mc.level, ear, at));
+	}
+
 	/** The sound device has just opened: the filters and the ring are made on it, and every sound is looked at afresh. */
 	public static void opened() {
 		Efx.open();
@@ -234,7 +246,7 @@ public final class Acoustics {
 		heard.at = ticks;
 		heard.underWater = underWater(mc);
 		HEARD.put(instance, heard);
-		tell(handle, heard);
+		tell(handle, heard, Deafness.now(mc));
 	}
 
 	/** Each tick: the place looked at again now and then, and each sound's way to the listener, a few sounds at a time. */
@@ -246,6 +258,7 @@ public final class Acoustics {
 		Map<SoundInstance, ChannelAccess.ChannelHandle> channels = ((SoundEngineAccessor) engine).mistinn$channels();
 		HEARD.keySet().removeIf(instance -> !channels.containsKey(instance));
 		if (!enabled() || mc.level == null) {
+			Deafness.clear();
 			if (was) {
 				// switched off: every sound playing is let go back to how the game plays it
 				int when = Efx.opened();
@@ -272,6 +285,7 @@ public final class Acoustics {
 			settle(engine, placed ? RING_SETTLE : 1.0F);
 		}
 		boolean underWater = underWater(mc);
+		float deaf = Deafness.now(mc);
 		int looked = 0;
 		for (Map.Entry<SoundInstance, ChannelAccess.ChannelHandle> entry : channels.entrySet()) {
 			SoundInstance instance = entry.getKey();
@@ -287,7 +301,7 @@ public final class Acoustics {
 				heard.at = ticks;
 				heard.underWater = underWater;
 				HEARD.put(instance, heard);
-				tell(entry.getValue(), heard);
+				tell(entry.getValue(), heard, deaf);
 				looked++;
 				continue;
 			}
@@ -298,9 +312,9 @@ public final class Acoustics {
 			}
 			float before = heard.depth;
 			heard.depth += (heard.found - heard.depth) * SETTLE;
-			if (Math.abs(heard.depth - before) > 0.01F || heard.underWater != underWater) {
+			if (Math.abs(heard.depth - before) > 0.01F || heard.underWater != underWater || Math.abs(heard.deaf - deaf) > 0.02F) {
 				heard.underWater = underWater;
-				tell(entry.getValue(), heard);
+				tell(entry.getValue(), heard, deaf);
 			}
 		}
 	}
@@ -314,9 +328,10 @@ public final class Acoustics {
 		((SoundEngineAccessor) engine).mistinn$executor().execute(() -> Efx.ring(now, when));
 	}
 
-	private static void tell(final ChannelAccess.ChannelHandle handle, final Heard heard) {
-		Muffle muffle = Muffle.of(heard.depth, heard.underWater);
+	private static void tell(final ChannelAccess.ChannelHandle handle, final Heard heard, final float deaf) {
+		Muffle muffle = Muffle.of(heard.depth, heard.underWater).deafened(deaf);
 		heard.muffle = muffle;
+		heard.deaf = deaf;
 		int when = Efx.opened();
 		handle.execute(channel -> Efx.hear(source(channel), muffle, when));
 	}
