@@ -34,6 +34,7 @@ import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /** 倒地: with a teammate standing, the killing blow puts a hunter down; a rescue in place or dragging brings them back in ten seconds. */
 @SuppressWarnings("UnstableApiUsage")
@@ -121,7 +122,7 @@ public final class MistinnDownTest implements FabricClientGameTest {
 	private static void downedCannotFight(final MinecraftServer server) {
 		ServerPlayer player = player(server);
 		check(player.getPose() == Pose.SWIMMING, "the downed hunter lies low: " + player.getPose());
-		check(HeavyService.refusal(player, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON))) == HeavyService.Refusal.BUSY,
+		check(HeavyNumbers.refusal(player, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON))) == HeavyService.Refusal.BUSY,
 			"no heavy blow from the ground");
 		RollService.request(player, 0.0F);
 		check(!RollService.dodging(player), "no roll");

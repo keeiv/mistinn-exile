@@ -32,6 +32,7 @@ import static life.shizune.mistinn.test.MistinnCombatTest.player;
 import static life.shizune.mistinn.test.MistinnCombatTest.pull;
 import static life.shizune.mistinn.test.MistinnCombatTest.skills;
 import static life.shizune.mistinn.test.MistinnCombatTest.stand;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /** The special weapons in the combat test: the snuffer's hook, the lantern, the maul, the clapper and the rim, each doing what only it does. */
 public final class CombatSpecialChecks {
@@ -113,7 +114,7 @@ public final class CombatSpecialChecks {
 		context.waitTicks(2);
 		boolean[] lifted = {true};
 		world.getServer().runOnServer(server -> HeavyService.release(player(server), player(server).getMainHandItem(), 40));
-		context.waitTicks(HeavyService.shape(WeaponStyle.SMASH, SpecialWeapon.TIDE_MAUL).landTicks() + 1);
+		context.waitTicks(HeavyNumbers.shape(WeaponStyle.SMASH, SpecialWeapon.TIDE_MAUL).landTicks() + 1);
 		world.getServer().runOnServer(server -> {
 			for (int id : ring) {
 				if (mob(server, id).getDeltaMovement().y < 0.2 && mob(server, id).getY() < arena.getY() + 0.2) {

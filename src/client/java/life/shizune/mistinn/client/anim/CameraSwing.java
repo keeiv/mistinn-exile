@@ -56,7 +56,7 @@ public final class CameraSwing {
 
 	/** Called when the local player lets a heavy blow go: a harder jolt at its contact. */
 	public static void heavy(final WeaponStyle style) {
-		int ticks = life.shizune.mistinn.weapon.HeavyService.shape(style, null).landTicks();
+		int ticks = life.shizune.mistinn.weapon.HeavyNumbers.shape(style, null).landTicks();
 		hitAt = System.nanoTime() + ticks * 50_000_000L;
 		heavyHit = true;
 	}

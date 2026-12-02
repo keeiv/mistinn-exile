@@ -13,7 +13,6 @@ import life.shizune.mistinn.skill.Skills;
 import life.shizune.mistinn.team.TeamService;
 import life.shizune.mistinn.team.TeamSkills;
 import life.shizune.mistinn.team.UpdateNotice;
-import life.shizune.mistinn.weapon.HeavyService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -27,6 +26,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
+import life.shizune.mistinn.weapon.HeavyReach;
 
 /** Hunters together: three at most, a colour each, no friendly fire unless the host wants it, and major skills shared. */
 @SuppressWarnings("UnstableApiUsage")
@@ -69,9 +69,9 @@ public final class MistinnTeamTest implements FabricClientGameTest {
 		Mate mate = new Mate(level);
 		check(!level.getGameRules().get(GameRules.PVP), "a world starts with friendly fire off");
 		check(!player.canHarmPlayer(mate), "a hunter's light hit cannot hurt a teammate");
-		check(!HeavyService.attackable(player, mate), "nor a heavy blow, the rim's roll or the lantern's burst");
+		check(!HeavyReach.attackable(player, mate), "nor a heavy blow, the rim's roll or the lantern's burst");
 		level.getGameRules().set(GameRules.PVP, true, server);
-		check(player.canHarmPlayer(mate) && HeavyService.attackable(player, mate), "with friendly fire on, the same teammate can be hit");
+		check(player.canHarmPlayer(mate) && HeavyReach.attackable(player, mate), "with friendly fire on, the same teammate can be hit");
 		TeamService.settlePvp(server);
 		check(level.getGameRules().get(GameRules.PVP), "the host's choice stands: the world is not set back again");
 		level.getGameRules().set(GameRules.PVP, false, server);
