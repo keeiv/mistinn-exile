@@ -127,6 +127,14 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 				check(logsIn(player.inventoryMenu) == 3 && logsIn(life.shizune.mistinn.grid.GridService.get(player)) == 0,
 					"and placing as many as can be made takes them all, none gained or lost");
 				player.inventoryMenu.getCraftSlots().clearContent();
+				// one on the hotbar, two in the pockets: the hotbar's goes first, the grid makes up the rest
+				player.getInventory().setItem(0, new ItemStack(Items.OAK_LOG, 1));
+				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player)
+					.with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(Items.OAK_LOG, 2)))));
+				player.inventoryMenu.handlePlacement(true, false, planks, level, player.getInventory());
+				check(logsIn(player.inventoryMenu) == 3 && player.getInventory().getItem(0).isEmpty() && logsIn(life.shizune.mistinn.grid.GridService.get(player)) == 0,
+					"with one on the hotbar and two in the pockets, all three reach the crafting grid");
+				player.inventoryMenu.getCraftSlots().clearContent();
 				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player)
 					.with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of()));
 				player.setGameMode(mode);
