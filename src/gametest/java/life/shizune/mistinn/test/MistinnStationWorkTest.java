@@ -42,6 +42,16 @@ public final class MistinnStationWorkTest implements FabricClientGameTest {
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> hands[0].getMainHandItem().is(Items.MACE)), 60),
 				"the smith takes up a hammer");
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> hands[0].isSwinging()), 120), "and strikes");
+			// a picture of the smith at work, from the front: the hammer in hand, the arm going
+			world.getServer().runOnServer(server -> {
+				net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(server.overworld(), hands[0].getX(), hands[0].getY(), hands[0].getZ() + 3.0, java.util.Set.of(), 180.0F, 10.0F, true);
+			});
+			context.waitTicks(10);
+			eventually(context, () -> world.getServer().computeOnServer(server -> hands[0].isSwinging()), 120);
+			context.waitTicks(2);
+			context.takeScreenshot(net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions.of("station-work").disableCounterPrefix()
+				.withDestinationDir(java.nio.file.Path.of("station_work")));
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> hands[1].getMainHandItem().is(Items.WRITABLE_BOOK)), 60),
 				"the quartermaster opens a book");
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> hands[1].isSwinging()), 200), "and turns its pages");

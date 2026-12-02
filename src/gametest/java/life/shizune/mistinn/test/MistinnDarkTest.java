@@ -21,9 +21,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Light gives a hunter away and the dark hides them. At midnight on an open platform, with nothing in hand, the hunter is
- * hidden: a zombie twenty blocks off never sets its sights on them, one ten blocks off does. With a lantern in hand they
- * are no longer hidden, and the zombie twenty blocks off comes for them.
+ * Light gives a hunter away and the dark hides one who keeps low. At midnight on an open platform, a hunter walking
+ * upright with a sword and no light is seen as ever; crouched they are hidden: a zombie twenty blocks off never sets its
+ * sights on them, one ten blocks off does. With a lantern in hand they are no longer hidden, and the zombie twenty blocks
+ * off comes for them. In the Nether, with no sky, crouching in the dark hides no one.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnDarkTest implements FabricClientGameTest {
@@ -53,17 +54,23 @@ public final class MistinnDarkTest implements FabricClientGameTest {
 					}
 				}
 				player.teleportTo(level, at[0].getX() + 0.5, Y, at[0].getZ() + 0.5, Set.of(), -90.0F, 0.0F, true);
-				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 			});
 			context.waitTicks(20);
-			check(world.getServer().computeOnServer(server -> NoiseService.hidden(player(server))), "at midnight in the open with nothing in hand, the dark hides the hunter");
+			check(!world.getServer().computeOnServer(server -> NoiseService.hidden(player(server))),
+				"at midnight in the open with a sword and no light, walking upright, the hunter is seen as ever");
+			world.getServer().runOnServer(server -> player(server).setShiftKeyDown(true));
+			check(world.getServer().computeOnServer(server -> NoiseService.hidden(player(server))), "crouched, the dark hides them");
 
 			Zombie far = zombie(world, at[0], 20);
 			context.waitTicks(100);
 			check(world.getServer().computeOnServer(server -> far.getTarget() == null), "a zombie twenty blocks off never sets its sights on them");
 			Zombie near = zombie(world, at[0], 10);
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> near.getTarget() != null), 120), "one ten blocks off does");
-			world.getServer().runOnServer(server -> near.discard());
+			world.getServer().runOnServer(server -> {
+				near.discard();
+				player(server).setShiftKeyDown(false);
+			});
 
 			world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LANTERN)));
 			context.waitTicks(2);
@@ -72,6 +79,27 @@ public final class MistinnDarkTest implements FabricClientGameTest {
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> far.getTarget() != null || NoiseService.heard(far) != null), 120),
 				"the zombie twenty blocks off comes for them");
 			world.getServer().runOnServer(server -> far.discard());
+
+			// a world with no sky gives no such cover
+			world.getServer().runOnServer(server -> {
+				ServerLevel nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+				BlockPos floor = new BlockPos(0, 100, 0);
+				for (int x = -2; x <= 2; x++) {
+					for (int z = -2; z <= 2; z++) {
+						nether.setBlock(floor.offset(x, -1, z), Blocks.NETHERRACK.defaultBlockState(), 2);
+						for (int y = 0; y < 3; y++) {
+							nether.setBlock(floor.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+						}
+					}
+				}
+				ServerPlayer player = player(server);
+				player.teleportTo(nether, 0.5, 100.0, 0.5, Set.of(), 0.0F, 0.0F, true);
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			});
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> player(server).setShiftKeyDown(true));
+			check(!world.getServer().computeOnServer(server -> NoiseService.hidden(player(server))), "in the Nether, with no sky, crouching in the dark hides no one");
+			world.getServer().runOnServer(server -> player(server).setShiftKeyDown(false));
 		}
 	}
 
