@@ -116,6 +116,14 @@ public final class MistinnEntities {
 		.clientTrackingRange(10)
 		.fireImmune());
 
+	/** 裂隙之子: what came down out of the tear over Shi-da's observatory; it hangs there, held by a tether of crystal. */
+	public static final EntityType<life.shizune.mistinn.rift.RiftChild> RIFT_CHILD = register("rift_child",
+		EntityType.Builder.<life.shizune.mistinn.rift.RiftChild>of(life.shizune.mistinn.rift.RiftChild::new, MobCategory.MONSTER)
+		.sized(1.6F, 4.6F)
+		.eyeHeight(4.0F)
+		.clientTrackingRange(16)
+		.fireImmune());
+
 	/** 玉角羚: the gentle grazer of Terra's valleys, horned with jade crystal; its hide is leather. */
 	public static final EntityType<life.shizune.mistinn.terra.JadeAntelope> JADE_ANTELOPE = register("jade_antelope",
 		EntityType.Builder.<life.shizune.mistinn.terra.JadeAntelope>of(life.shizune.mistinn.terra.JadeAntelope::new, MobCategory.CREATURE)
@@ -217,6 +225,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(CRYSTAL_DRAKE, life.shizune.mistinn.terra.CrystalDrake.createAttributes());
 		FabricDefaultAttributeRegistry.register(TILLER, life.shizune.mistinn.terra.Tiller.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRYSTAL_ELDER, life.shizune.mistinn.terra.CrystalElder.createAttributes());
+		FabricDefaultAttributeRegistry.register(RIFT_CHILD, life.shizune.mistinn.rift.RiftChild.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIFT_HOUND, life.shizune.mistinn.rift.RiftHound.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRYSTAL_LIZARD, life.shizune.mistinn.terra.CrystalLizard.createAttributes());
 		FabricDefaultAttributeRegistry.register(GATE_SENTRY, life.shizune.mistinn.terra.GateSentry.createAttributes());
