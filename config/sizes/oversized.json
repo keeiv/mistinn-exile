@@ -25,7 +25,7 @@
   "src/main/java/life/shizune/mistinn/terra/TerraLake.java": 624,
   "src/main/java/life/shizune/mistinn/terra/TerraShaper.java": 629,
   "src/main/java/life/shizune/mistinn/training/StationMap.java": 734,
-  "src/main/java/life/shizune/mistinn/training/TrainingService.java": 847,
+  "src/main/java/life/shizune/mistinn/training/TrainingService.java": 613,
   "src/main/java/life/shizune/mistinn/udasru/UdasruLandmarks.java": 618,
   "src/main/java/life/shizune/mistinn/weapon/HeavyService.java": 703
 }
