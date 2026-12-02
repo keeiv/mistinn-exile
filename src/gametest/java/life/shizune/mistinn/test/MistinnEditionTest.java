@@ -8,6 +8,8 @@ import life.shizune.mistinn.edition.Exclusives;
 import life.shizune.mistinn.net.Mirror;
 import life.shizune.mistinn.net.Mnp;
 import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.shore.ShoreSpawner;
 import life.shizune.mistinn.world.Builder;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -27,7 +29,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
  * The two editions. A world made by this (the gilded) build is gilded and keeps it in its save. A gilded hunter makes
  * the bell's and the anchor's gear and not the tide's, the mist's and the frost's, and a frostsilver one the other way
  * round. A gilded world raises every lighthouse and none of the second round of fog-bell stations; a frostsilver one
- * raises that second round and about half the lighthouses, and its buildings hold the frostsilver bell. And what the
+ * raises that second round and about half the lighthouses, and its buildings hold the frostsilver bell. The mist gives
+ * up more shades and fewer lamps round a frostsilver hunter than round a gilded one. And what the
  * protocol's mirror writes for a client on another loader reads back the same.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -76,6 +79,15 @@ public final class MistinnEditionTest implements FabricClientGameTest {
 					Edition.remember(server, Edition.GOLD);
 				}
 
+				int[] gilded = new int[3];
+				int[] frost = new int[3];
+				for (int i = 0; i < 100; i++) {
+					gilded[slot(ShoreSpawner.kind(Edition.GOLD, i / 100.0F))]++;
+					frost[slot(ShoreSpawner.kind(Edition.SILVER, i / 100.0F))]++;
+				}
+				check(gilded[0] == 30 && gilded[1] == 20 && gilded[2] == 50, "the mist round a gilded hunter gives up its creatures as it always has");
+				check(frost[0] == 15 && frost[1] == 35 && frost[2] == 50, "round a frostsilver hunter more shades and fewer lamps, every kind still there");
+
 				Mirror.Payload sent = new Mirror.Payload(List.of(new Mirror.Change(false, 42, Mistinn.id("salt"), new byte[] {1, 2, 3}),
 					new Mirror.Change(true, 0, Mistinn.id("squall_sky"), null)));
 				RegistryFriendlyByteBuf buf = new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess());
@@ -90,6 +102,11 @@ public final class MistinnEditionTest implements FabricClientGameTest {
 	private static RecipeHolder<?> recipe(final MinecraftServer server, final String name) {
 		return server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Identifier.fromNamespaceAndPath(Mistinn.MOD_ID, name)))
 			.orElseThrow(() -> new AssertionError("failed: no recipe " + name));
+	}
+
+	/** Lamp thrall, shade or salt corpse, as 0, 1 or 2. */
+	private static int slot(final net.minecraft.world.entity.EntityType<?> kind) {
+		return kind == MistinnEntities.LAMP_THRALL ? 0 : kind == MistinnEntities.MIST_SHADE ? 1 : 2;
 	}
 
 	private static ServerPlayer player(final MinecraftServer server) {
