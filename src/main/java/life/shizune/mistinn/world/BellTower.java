@@ -1,6 +1,5 @@
 package life.shizune.mistinn.world;
 
-import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -244,7 +243,7 @@ public final class BellTower {
 			}
 		}
 		// the golden bell in a little stone shrine beside the path
-		b.set(2, 1, 6, MistinnBlocks.GOLDEN_BELL);
+		b.set(2, 1, 6, b.bell());
 		b.set(3, 1, 6, Blocks.STONE_BRICK_WALL);
 		b.set(3, 2, 6, Blocks.STONE_BRICK_WALL);
 		b.set(2, 1, 7, Blocks.STONE_BRICKS);

@@ -9,6 +9,7 @@ import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.LostLimbs;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -104,10 +105,10 @@ public final class DownService {
 	}
 
 	/** Sent to everyone, so a downed hunter is drawn lying and their teammates are offered the rescue. */
-	public static final AttachmentType<Down> DOWN = AttachmentRegistry.<Down>builder()
+	public static final AttachmentType<Down> DOWN = Synced.of(AttachmentRegistry.<Down>builder()
 		.persistent(Down.CODEC)
 		.syncWith(Down.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("down"));
+		.buildAndRegister(Mistinn.id("down")), Down.STREAM_CODEC, Synced.Reach.ALL);
 
 	/** How many other hunters are on their feet, counted from the player list. */
 	public static final ToIntFunction<ServerPlayer> STANDING = DownService::othersStanding;

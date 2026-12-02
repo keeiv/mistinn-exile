@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
@@ -160,11 +161,11 @@ public final class Commissions {
 		.persistent(State.CODEC)
 		.buildAndRegister(Mistinn.id("commissions"));
 	/** The hunter's commission: kept through death and across sessions, and told to their own client for the HUD. */
-	public static final AttachmentType<Taken> TAKEN = AttachmentRegistry.<Taken>builder()
+	public static final AttachmentType<Taken> TAKEN = Synced.of(AttachmentRegistry.<Taken>builder()
 		.persistent(Taken.CODEC)
 		.copyOnDeath()
 		.syncWith(Taken.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("commission"));
+		.buildAndRegister(Mistinn.id("commission")), Taken.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** What a hunter asking the keeper is told. */
 	public enum Result {

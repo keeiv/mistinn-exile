@@ -11,6 +11,7 @@ import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.grid.Placed;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -61,10 +62,10 @@ public final class HomesteadTravel {
 	}
 
 	/** When the hunter may travel again, on the hunter (and their client, for the map). */
-	public static final AttachmentType<Long> READY_AT = AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> READY_AT = Synced.of(AttachmentRegistry.<Long>builder()
 		.persistent(com.mojang.serialization.Codec.LONG)
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("homestead_ready_at"));
+		.buildAndRegister(Mistinn.id("homestead_ready_at")), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
 
 	/** A way being found: to which homestead, from where, since when. */
 	private record Channel(int domain, Vec3 from, long start) {

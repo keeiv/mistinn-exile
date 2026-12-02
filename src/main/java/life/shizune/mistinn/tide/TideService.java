@@ -10,6 +10,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.hardship.Hardship;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -78,9 +79,9 @@ public final class TideService {
 		.persistent(Tide.CODEC)
 		.buildAndRegister(Mistinn.id("fog_tide"));
 	/** On each hunter in the overworld while the tide is up: their client draws the fog in. */
-	public static final AttachmentType<Boolean> FOG = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> FOG = Synced.of(AttachmentRegistry.<Boolean>builder()
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("tide_fog"));
+		.buildAndRegister(Mistinn.id("tide_fog")), ByteBufCodecs.BOOL, Synced.Reach.SELF);
 
 	/** For tests: the next night weighed is a tide night, whatever the odds and however young the world. */
 	public static boolean certain;

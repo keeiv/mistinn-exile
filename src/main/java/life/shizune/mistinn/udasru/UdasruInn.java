@@ -230,7 +230,7 @@ public final class UdasruInn {
 		}
 		b.hanging(1, 4, HZ + 2, Blocks.LANTERN);
 		b.hanging(-1, 4, HZ + 2, Blocks.LANTERN);
-		b.set(-2, 2, HZ + 2, MistinnBlocks.GOLDEN_BELL);
+		b.set(-2, 2, HZ + 2, b.bell());
 
 		// out the back: 小鈴's herb beds, fenced so no one tramples them, water down the middle so they never dry, a gate
 		Block[] crops = {Blocks.POTATOES, Blocks.CARROTS, Blocks.BEETROOTS, Blocks.WHEAT};

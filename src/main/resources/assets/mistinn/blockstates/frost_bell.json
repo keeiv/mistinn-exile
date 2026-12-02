@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "oiled=false": {
+      "model": "mistinn:block/frost_bell"
+    },
+    "oiled=true": {
+      "model": "mistinn:block/frost_bell"
+    }
+  }
+}

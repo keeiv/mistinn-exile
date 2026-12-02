@@ -9,6 +9,7 @@ import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.medical.TreatmentService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.stamina.RollService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -84,9 +85,9 @@ public final class ExecutionService {
 	private record Stance(Vec3 from, Vec3 to, float yaw) {
 	}
 
-	public static final AttachmentType<Sequence> SEQUENCE = AttachmentRegistry.<Sequence>builder()
+	public static final AttachmentType<Sequence> SEQUENCE = Synced.of(AttachmentRegistry.<Sequence>builder()
 		.syncWith(Sequence.CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("execution_pose"));
+		.buildAndRegister(Mistinn.id("execution_pose")), Sequence.CODEC, Synced.Reach.ALL);
 	private static final AttachmentType<Long> NEXT_ATTEMPT = AttachmentRegistry.<Long>builder()
 		.buildAndRegister(Mistinn.id("execution_next_attempt"));
 	private static final Map<Mob, Stance> STANCES = new WeakHashMap<>();

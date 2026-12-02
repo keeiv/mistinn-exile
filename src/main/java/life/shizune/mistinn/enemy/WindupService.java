@@ -10,6 +10,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.mixin.MobAttackBoxInvoker;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.VanillaCreatureSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -60,9 +61,9 @@ public final class WindupService {
 		);
 	}
 
-	public static final AttachmentType<Windup> WINDUP = AttachmentRegistry.<Windup>builder()
+	public static final AttachmentType<Windup> WINDUP = Synced.of(AttachmentRegistry.<Windup>builder()
 		.syncWith(Windup.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("windup"));
+		.buildAndRegister(Mistinn.id("windup")), Windup.STREAM_CODEC, Synced.Reach.ALL);
 
 	/** What a windup turns out to be. */
 	public enum Kind {

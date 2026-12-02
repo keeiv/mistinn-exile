@@ -11,6 +11,7 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
@@ -99,9 +100,9 @@ public final class BountyService {
 		.persistent(Board.CODEC)
 		.buildAndRegister(Mistinn.id("bounty_board"));
 	/** Where the bounty is, on every hunter in the overworld while it stands: their minimap shows it. */
-	public static final AttachmentType<BlockPos> MARK = AttachmentRegistry.<BlockPos>builder()
+	public static final AttachmentType<BlockPos> MARK = Synced.of(AttachmentRegistry.<BlockPos>builder()
 		.syncWith(BlockPos.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("bounty_mark"));
+		.buildAndRegister(Mistinn.id("bounty_mark")), BlockPos.STREAM_CODEC, Synced.Reach.SELF);
 	/** On the creature itself. */
 	public static final AttachmentType<Boolean> WANTED = AttachmentRegistry.<Boolean>builder()
 		.persistent(Codec.BOOL)

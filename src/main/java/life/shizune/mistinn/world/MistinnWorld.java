@@ -51,6 +51,9 @@ public final class MistinnWorld {
 
 		@Override
 		public boolean place(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
+			if (!life.shizune.mistinn.edition.Exclusives.stands(this.name, level.getLevel(), random)) {
+				return false;
+			}
 			BlockPos floor = origin.below();
 			if (!level.getBlockState(floor).getFluidState().isEmpty() || floor.getY() < level.getSeaLevel() - 1) {
 				return false;
@@ -84,6 +87,9 @@ public final class MistinnWorld {
 
 		@Override
 		public boolean place(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
+			if (!life.shizune.mistinn.edition.Exclusives.stands(this.name, level.getLevel(), random)) {
+				return false;
+			}
 			int sea = level.getSeaLevel();
 			int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, origin.getX(), origin.getZ()) - 1;
 			if (floor > sea - this.shallowest || floor < sea - this.deepest) {
@@ -131,6 +137,8 @@ public final class MistinnWorld {
 		feature("watchpost", 2, 4, false, Structures::watchpost);
 		feature("lighthouse", 3, 6, true, Structures::lighthouse);
 		reef("bell_tower", 1, 7, BellTower::build);
+		// a frostsilver world's second round of fog-bell stations (Exclusives)
+		reef("bell_tower_frost", 1, 7, BellTower::build);
 		feature("salt_works", 3, 12, false, SaltWorks::build);
 
 		GenerationStep.Decoration step = GenerationStep.Decoration.SURFACE_STRUCTURES;
@@ -153,6 +161,9 @@ public final class MistinnWorld {
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_BEACH)
 			.or(BiomeSelectors.includeByKey(net.minecraft.world.level.biome.Biomes.OCEAN, net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
 				net.minecraft.world.level.biome.Biomes.WARM_OCEAN, net.minecraft.world.level.biome.Biomes.COLD_OCEAN)), step, placed("bell_tower"));
+		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_BEACH)
+			.or(BiomeSelectors.includeByKey(net.minecraft.world.level.biome.Biomes.OCEAN, net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
+				net.minecraft.world.level.biome.Biomes.WARM_OCEAN, net.minecraft.world.level.biome.Biomes.COLD_OCEAN)), step, placed("bell_tower_frost"));
 
 		// inland on level ground, rarest of the keepers' places: the salt works
 		BiomeModifications.addFeature(

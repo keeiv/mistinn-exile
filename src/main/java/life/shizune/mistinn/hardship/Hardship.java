@@ -3,6 +3,7 @@ package life.shizune.mistinn.hardship;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.training.TrainingGround;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -59,10 +60,10 @@ public enum Hardship {
 		.buildAndRegister(Mistinn.id("hardship"));
 
 	/** The world's hardship, copied onto each hunter for their client: tooltips and the hunger bar. */
-	public static final AttachmentType<Hardship> SEEN = AttachmentRegistry.<Hardship>builder()
+	public static final AttachmentType<Hardship> SEEN = Synced.of(AttachmentRegistry.<Hardship>builder()
 		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("hardship_seen"));
+		.buildAndRegister(Mistinn.id("hardship_seen")), STREAM_CODEC, Synced.Reach.SELF);
 
 	/**
 	 * The choice made on the client for the world being created now. The integrated server of

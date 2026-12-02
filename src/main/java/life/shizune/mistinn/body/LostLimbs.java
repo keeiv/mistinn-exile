@@ -3,10 +3,18 @@ package life.shizune.mistinn.body;
 import com.mojang.serialization.Codec;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.hardship.Hardship;
+import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -16,22 +24,15 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Blocks;
-import life.shizune.mistinn.registry.MistinnItems;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * 斷肢: in a Rust Anchor world, out past the station, an arm or a leg can be lost for good, until
@@ -48,10 +49,10 @@ public final class LostLimbs {
 	public static final float SEVER_THROUGH_CHANCE = 0.5F;
 
 	/** Which parts are lost, one bit each by {@link BodyPart#ordinal()}. Seen by everyone, so it can be drawn; gone with death. */
-	public static final AttachmentType<Integer> LOST = AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> LOST = Synced.of(AttachmentRegistry.<Integer>builder()
 		.persistent(Codec.INT)
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("lost_limbs"));
+		.buildAndRegister(Mistinn.id("lost_limbs")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	private LostLimbs() {
 	}

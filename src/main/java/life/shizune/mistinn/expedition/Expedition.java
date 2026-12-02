@@ -15,6 +15,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.block.GravestoneBlockEntity;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.residue.DeathMark;
 import life.shizune.mistinn.story.WorldMode;
@@ -187,10 +188,10 @@ public final class Expedition {
 		.persistent(Codec.unboundedMap(Level.RESOURCE_KEY_CODEC, Ground.CODEC))
 		.buildAndRegister(Mistinn.id("grounds"));
 	/** The hunter's time in a ground: kept across sessions (not through death: a death there ends it), told to their own client. */
-	public static final AttachmentType<Away> AWAY = AttachmentRegistry.<Away>builder()
+	public static final AttachmentType<Away> AWAY = Synced.of(AttachmentRegistry.<Away>builder()
 		.persistent(Away.CODEC)
 		.syncWith(Away.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("away"));
+		.buildAndRegister(Mistinn.id("away")), Away.STREAM_CODEC, Synced.Reach.SELF);
 
 	private static final Map<ResourceKey<Level>, Layout> LAYOUTS = new HashMap<>();
 	private static final List<Muster> MUSTERS = new ArrayList<>();
