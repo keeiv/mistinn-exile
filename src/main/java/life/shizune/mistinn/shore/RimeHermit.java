@@ -57,10 +57,11 @@ public class RimeHermit extends Monster {
 	private static final byte STRIKE_EVENT = 4;
 
 	private static final EntityDataAccessor<Boolean> DATA_BURIED = SynchedEntityData.defineId(RimeHermit.class, EntityDataSerializers.BOOLEAN);
-	private static final EntityDataAccessor<Integer> DATA_UP_SINCE = SynchedEntityData.defineId(RimeHermit.class, EntityDataSerializers.INT);
 
 	private int idle;
 	private int struckAt = -100;
+	/** When it last came up, by its own count on each side, for the model; long since, for one first seen already up. */
+	private int upAt = -EMERGE_TICKS;
 
 	public RimeHermit(final EntityType<? extends RimeHermit> type, final Level level) {
 		super(type, level);
@@ -81,7 +82,6 @@ public class RimeHermit extends Monster {
 	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_BURIED, true);
-		builder.define(DATA_UP_SINCE, -EMERGE_TICKS);
 	}
 
 	@Override
@@ -128,7 +128,7 @@ public class RimeHermit extends Monster {
 		if (this.buried()) {
 			return 0.0F;
 		}
-		return Mth.clamp((this.tickCount + partialTicks - this.entityData.get(DATA_UP_SINCE)) / EMERGE_TICKS, 0.0F, 1.0F);
+		return Mth.clamp((this.tickCount + partialTicks - this.upAt) / EMERGE_TICKS, 0.0F, 1.0F);
 	}
 
 	/** It comes up out of the ground, throwing up what it lay in. */
@@ -137,7 +137,6 @@ public class RimeHermit extends Monster {
 			return;
 		}
 		this.entityData.set(DATA_BURIED, false);
-		this.entityData.set(DATA_UP_SINCE, this.tickCount);
 		this.idle = 0;
 		if (this.level() instanceof ServerLevel level) {
 			BlockState under = level.getBlockState(this.blockPosition().below());
@@ -220,6 +219,15 @@ public class RimeHermit extends Monster {
 			living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze() + 40, living.getTicksFrozen() + FROST));
 		}
 		return hit;
+	}
+
+	@Override
+	public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+		super.onSyncedDataUpdated(accessor);
+		// each side marks the moment by its own count; a hermit first seen already up is drawn up
+		if (DATA_BURIED.equals(accessor) && !this.buried() && this.tickCount > 0) {
+			this.upAt = this.tickCount;
+		}
 	}
 
 	@Override
