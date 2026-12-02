@@ -2,7 +2,6 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.boss.BossBrain;
@@ -11,14 +10,6 @@ import life.shizune.mistinn.boss.HitShape;
 import life.shizune.mistinn.boss.MoveRunner;
 import life.shizune.mistinn.boss.MoveSet;
 import life.shizune.mistinn.boss.PartRule;
-import life.shizune.mistinn.boss.Observation;
-import life.shizune.mistinn.boss.PlayerAction;
-import life.shizune.mistinn.boss.PlayerModel;
-import life.shizune.mistinn.boss.PlayerTrace;
-import life.shizune.mistinn.boss.Planner;
-import life.shizune.mistinn.boss.Response;
-import life.shizune.mistinn.client.anim.Clip;
-import life.shizune.mistinn.client.keeper.SnufferModel;
 import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.keeper.SnufferMoves;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -30,7 +21,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
@@ -51,28 +41,7 @@ public final class MistinnBossTest implements FabricClientGameTest {
 			|| Boolean.getBoolean("mistinn.reel") || Boolean.getBoolean("mistinn.medreel") || Boolean.getBoolean("mistinn.bossreel")) {
 			return;
 		}
-		context.runOnClient(mc -> everyMoveHasATell());
-		context.runOnClient(mc -> idlesPlayWhenWaiting());
-		seesFourTicksLate();
-		predictsStraightRuns();
-		learnsRollSide();
-		neverLooksPastSix();
-		staysInBudget();
-		picksWhatLands();
-		punishesTreatment();
-		variesItself();
-		baitsEarlyRollers();
-		signalsAreHonest();
-		signalsAreNeverFaked();
-		learnsALeftRoller();
-		brainsAreIndependent();
-		closeInMovesLand();
-		coversALeftRoller();
-		carriedBlowsCount();
-		darkMovesStayInTheDark();
-		feintsBorrowTheirTell();
-		eachSignalIsKept();
-		distanceMovesLand();
+		BossBrainChecks.run(context);
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			world.getServer().runCommand("difficulty normal");
@@ -112,18 +81,6 @@ public final class MistinnBossTest implements FabricClientGameTest {
 	}
 
 	// ── Moves ─────────────────────────────────────────────────────
-
-	/** Every move the keeper can make is announced: a sound, a windup no shorter than its weight allows, and a clip. */
-	private static void everyMoveHasATell() {
-		for (BossMove move : SnufferMoves.SET.moves()) {
-			check(Clip.find("keeper/" + move.id()) != null, move.id() + " has its clip");
-			if (move.kind() == BossMove.Kind.REACTION) {
-				continue;
-			}
-			check(move.tell() != null, move.id() + " has a sound for its tell");
-			check(move.windup() >= move.weight().minWindup, move.id() + " winds up for at least " + move.weight().minWindup + " ticks, has " + move.windup());
-		}
-	}
 
 	private static void sweepHitsInFrontNotBehind(final TestSingleplayerContext world, final BlockPos stage) {
 		world.getServer().runOnServer(server -> {
@@ -185,158 +142,6 @@ public final class MistinnBossTest implements FabricClientGameTest {
 			check(player.distanceToSqr(stage.getX() + 8.5, stage.getY(), stage.getZ() - 8.5) < 9.0, "and the hunter is not dragged back: " + player.position());
 			clear(server, stage);
 		});
-	}
-
-	// ── Seeing and guessing ───────────────────────────────────────
-
-	/** The brain sees a hunter as they were four ticks ago, never as they are now. */
-	private static void seesFourTicksLate() {
-		PlayerTrace trace = new PlayerTrace();
-		trace.record(observation(10, Vec3.ZERO, Vec3.ZERO));
-		check(trace.seen(13) == null, "what happened at tick 10 is not seen at 13");
-		Observation seen = trace.seen(14);
-		check(seen != null && seen.time() == 10, "and is seen at 14: " + seen);
-	}
-
-	/** A hunter running straight is met where they will be, not where they were. */
-	private static void predictsStraightRuns() {
-		PlayerTrace trace = new PlayerTrace();
-		Vec3 velocity = new Vec3(0.28, 0.0, -0.1);
-		for (long time = 0; time <= 20; time++) {
-			trace.record(observation(time, velocity.scale(time), velocity));
-		}
-		Vec3 guess = new PlayerModel().predict(trace, 20, 10);
-		Vec3 truth = velocity.scale(30);
-		check(guess.distanceTo(truth) < 0.3, "ten ticks ahead of a straight run, off by " + guess.distanceTo(truth));
-	}
-
-	/** A hunter who mostly rolls left from the sweep is expected to roll left. */
-	private static void learnsRollSide() {
-		PlayerModel model = new PlayerModel();
-		for (int i = 0; i < 6; i++) {
-			model.learn("sweep", Response.ROLL_LEFT);
-		}
-		model.learn("sweep", Response.ROLL_RIGHT);
-		double left = model.responses("sweep").get(Response.ROLL_LEFT);
-		check(left > 0.6, "six left rolls in seven make a left roll likely, not " + left);
-	}
-
-	static Observation observation(final long time, final Vec3 pos, final Vec3 velocity) {
-		return new Observation(time, pos, velocity, 0.0F, PlayerAction.WALK, 100.0F, false, 3.0);
-	}
-
-	// ── Thinking ahead ────────────────────────────────────────────
-
-	/** However things stand, the planner never looks further than six moves ahead. */
-	private static void neverLooksPastSix() {
-		Planner planner = new Planner(SnufferMoves.SET, RandomSource.create(1));
-		RandomSource random = RandomSource.create(7);
-		for (int i = 0; i < 300; i++) {
-			Planner.Plan plan = planner.plan(situation(random), 3_000_000L);
-			check(plan.depth() <= Planner.MAX_DEPTH && plan.steps().size() <= Planner.MAX_DEPTH, "looked " + plan.depth() + " moves ahead");
-		}
-	}
-
-	/**
-	 * Thinking costs under a millisecond on average and under three almost always. The rare sample that a
-	 * collector's pause or the scheduler stops mid-thought is logged, not failed: no budget can cut short a
-	 * pause it is inside, and in the game that pause stops the whole server tick anyway.
-	 */
-	private static void staysInBudget() {
-		Planner planner = new Planner(SnufferMoves.SET, RandomSource.create(2));
-		RandomSource random = RandomSource.create(11);
-		for (int i = 0; i < 300; i++) {
-			planner.plan(situation(random), 3_000_000L);
-		}
-		long[] nanos = new long[1000];
-		long total = 0;
-		for (int i = 0; i < nanos.length; i++) {
-			nanos[i] = planner.plan(situation(random), 3_000_000L).nanos();
-			total += nanos[i];
-		}
-		java.util.Arrays.sort(nanos);
-		long average = total / nanos.length;
-		long p99 = nanos[nanos.length * 99 / 100];
-		System.out.println("[boss] planner: " + average / 1000 + " µs on average, " + p99 / 1000 + " µs at the 99th percentile, " + nanos[nanos.length - 1] / 1000 + " µs at worst");
-		check(average < 1_000_000L, "thinks for " + average / 1000 + " µs on average");
-		check(p99 < 3_000_000L, "and " + p99 / 1000 + " µs at the 99th percentile");
-	}
-
-	/** A hunter standing still four blocks in front is attacked with something that reaches. */
-	private static void picksWhatLands() {
-		Planner planner = new Planner(SnufferMoves.SET, RandomSource.create(3));
-		Planner.Plan plan = planner.plan(standing(new Vec3(0.0, 0.0, 4.0), PlayerAction.IDLE), 3_000_000L);
-		BossMove first = plan.first();
-		System.out.println("[boss] four blocks away: " + plan.steps().stream().map(BossMove::id).toList() + " score " + plan.score());
-		check(first != null && first.kind() == BossMove.Kind.ATTACK && first.range().contains(4.0), "four blocks away, it attacks with what reaches: " + plan.steps());
-	}
-
-	/** A hunter healing ten blocks away is closed on and attacked within two moves. */
-	private static void punishesTreatment() {
-		Planner planner = new Planner(SnufferMoves.SET, RandomSource.create(4));
-		Planner.Plan plan = planner.plan(standing(new Vec3(0.0, 0.0, 10.0), PlayerAction.TREAT), 3_000_000L);
-		boolean punished = false;
-		for (int i = 0; i < Math.min(2, plan.steps().size()); i++) {
-			punished |= plan.steps().get(i).kind() == BossMove.Kind.ATTACK;
-		}
-		System.out.println("[boss] healing ten blocks away: " + plan.steps().stream().map(BossMove::id).toList());
-		check(punished, "a hunter healing ten blocks away is attacked within two moves: " + plan.steps());
-	}
-
-	/** Asked the same thing twenty times, it never does the same move more than three times running. */
-	private static void variesItself() {
-		Planner planner = new Planner(SnufferMoves.SET, RandomSource.create(5));
-		Planner.Situation same = standing(new Vec3(0.0, 0.0, 4.0), PlayerAction.IDLE);
-		String previous = null;
-		int run = 0;
-		String previousFamily = null;
-		int familyRun = 0;
-		List<String> picks = new java.util.ArrayList<>();
-		for (int i = 0; i < 20; i++) {
-			BossMove first = planner.plan(same, 3_000_000L).first();
-			check(first != null, "it always does something");
-			planner.commit(first);
-			picks.add(first.id());
-			run = first.id().equals(previous) ? run + 1 : 1;
-			previous = first.id();
-			check(run <= 3, "the same move four times running: " + picks);
-			String family = planner.family(first);
-			familyRun = family.equals(previousFamily) ? familyRun + 1 : 1;
-			previousFamily = family;
-			check(familyRun <= 3, "the same kind of move (" + family + ") four times running: " + picks);
-		}
-		System.out.println("[boss] twenty picks for one situation: " + picks);
-	}
-
-	/** The boss at the centre of a twelve-block room facing south, the hunter where given, nothing on cooldown. */
-	static Planner.Situation standing(final Vec3 hunter, final PlayerAction action) {
-		return new Planner.Situation(Vec3.ZERO, 0.0F, "light", java.util.Map.of(), null, 0, hunter, Vec3.ZERO, action, 100.0F, new PlayerModel(),
-			null, 0, Vec3.ZERO, 12.0);
-	}
-
-	/** Anything that could be: anywhere in the room, running or not, some moves cooling down, sometimes mid-move. */
-	static Planner.Situation situation(final RandomSource random) {
-		Vec3 hunter = new Vec3(random.nextDouble() * 24.0 - 12.0, 0.0, random.nextDouble() * 24.0 - 12.0);
-		Vec3 velocity = new Vec3(random.nextDouble() * 0.6 - 0.3, 0.0, random.nextDouble() * 0.6 - 0.3);
-		java.util.Map<String, Integer> cooldowns = new java.util.HashMap<>();
-		for (BossMove move : SnufferMoves.SET.moves()) {
-			if (random.nextFloat() < 0.3F) {
-				cooldowns.put(move.id(), random.nextInt(60));
-			}
-		}
-		BossMove last = null;
-		int lastTicks = 0;
-		if (random.nextFloat() < 0.3F) {
-			last = SnufferMoves.SET.byIndex(random.nextInt(SnufferMoves.SET.size()));
-			lastTicks = last.windup() + last.active() + random.nextInt(Math.max(1, last.recovery()));
-		}
-		PlayerModel model = new PlayerModel();
-		for (int i = 0; i < random.nextInt(20); i++) {
-			model.learn("sweep", Response.values()[random.nextInt(Response.values().length)]);
-		}
-		PlayerAction action = PlayerAction.values()[random.nextInt(PlayerAction.values().length)];
-		return new Planner.Situation(Vec3.ZERO, random.nextFloat() * 360.0F, random.nextBoolean() ? "light" : "dark", cooldowns, last, lastTicks,
-			hunter, velocity, action, random.nextFloat() * 100.0F, model, null, 0, Vec3.ZERO, 12.0);
 	}
 
 	// ── Feints, delays and signals ────────────────────────────────
@@ -413,104 +218,7 @@ public final class MistinnBossTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> clear(server, stage));
 	}
 
-	/** A hunter who rolls away early from the sweep's tell is shown the tell and then caught. */
-	private static void baitsEarlyRollers() {
-		PlayerModel model = new PlayerModel();
-		for (int i = 0; i < 8; i++) {
-			model.learn("sweep", Response.ROLL_BACK);
-			model.learnRoll("sweep", 14);
-		}
-		model.learn("sweep", Response.STAY);
-		model.learn("sweep", Response.STAY);
-		int feints = 0;
-		List<String> firsts = new java.util.ArrayList<>();
-		for (int seed = 0; seed < 40; seed++) {
-			Planner.Plan plan = new Planner(TRICKS, RandomSource.create(seed)).plan(new Planner.Situation(Vec3.ZERO, 0.0F, "light", java.util.Map.of(), null, 0,
-				new Vec3(0.0, 0.0, 3.5), Vec3.ZERO, PlayerAction.IDLE, 100.0F, model, null, 0, Vec3.ZERO, 12.0), 3_000_000L);
-			firsts.add(plan.first() == null ? "nothing" : plan.first().id());
-			if (plan.first() == TEST_FAKE_SWEEP) {
-				feints++;
-			}
-		}
-		System.out.println("[boss] against an early roller: " + firsts);
-		check(feints > 20, "an early roller is baited more often than not: " + firsts);
-	}
-
-	/** While a signal is owed, the next attack is of its family, and nothing feints or signals before it. */
-	private static void signalsAreHonest() {
-		Planner planner = new Planner(TRICKS, RandomSource.create(9));
-		RandomSource random = RandomSource.create(13);
-		for (int i = 0; i < 300; i++) {
-			Planner.Situation any = situation(random);
-			Planner.Situation owed = new Planner.Situation(any.bossPos(), any.bossYaw(), any.phase(), java.util.Map.of(), null, 0, any.hunterPos(),
-				any.hunterVelocity(), any.hunterAction(), any.hunterStamina(), any.hunter(), "thrust", 60, any.roomCentre(), any.roomRadius());
-			Planner.Plan plan = planner.plan(owed, 3_000_000L);
-			for (int step = 0; step < plan.steps().size() && plan.starts().get(step) < 60; step++) {
-				BossMove move = plan.steps().get(step);
-				check(move.kind() != BossMove.Kind.FEINT && move.kind() != BossMove.Kind.SIGNAL, "nothing feints or signals while a signal is owed: " + plan.steps());
-				if (move.kind() == BossMove.Kind.ATTACK) {
-					check(move.in("thrust"), "the spear's twirl promised a thrust: " + plan.steps());
-					break;
-				}
-			}
-		}
-	}
-
-	/** No feint borrows a signal: a signal always means what it says. */
-	private static void signalsAreNeverFaked() {
-		boolean refused = false;
-		try {
-			BossMove fake = BossMove.builder("fake_twirl", BossMove.Kind.FEINT).tell(MistinnSounds.SNUFFER_HOOK, 8).timing(0, 8).imitates("twirl").build();
-			new MoveSet(List.of(TEST_TWIRL, fake), List.of());
-		} catch (IllegalArgumentException expected) {
-			refused = true;
-		}
-		check(refused, "a move set with a feint of a signal is refused");
-		for (BossMove move : SnufferMoves.SET.moves()) {
-			if (move.imitates() != null) {
-				check(SnufferMoves.SET.get(move.imitates()).kind() != BossMove.Kind.SIGNAL, move.id() + " fakes a signal");
-			}
-		}
-	}
-
 	// ── The brain in the keeper ───────────────────────────────────
-
-	/** A hunter who rolls to their left out of every sweep is seen doing it, and expected to. */
-	private static void learnsALeftRoller() {
-		BossBrain brain = new BossBrain(SnufferMoves.SET, new Planner(SnufferMoves.SET, RandomSource.create(1)));
-		UUID hunter = UUID.randomUUID();
-		long time = 0;
-		for (int round = 0; round < 6; round++) {
-			brain.started(SnufferMoves.SWEEP, 0, hunter, Vec3.ZERO, time);
-			// south of the keeper and facing it, so their left is west; the roll comes a few ticks into the tell
-			Vec3 last = new Vec3(0.0, 0.0, 3.5);
-			for (int t = 0; t < SnufferMoves.SWEEP.length(); t++) {
-				boolean rolling = t >= 6 && t < 12;
-				Vec3 pos = t < 6 ? new Vec3(0.0, 0.0, 3.5) : new Vec3(-0.55 * Math.min(6, t - 5), 0.0, 3.5);
-				brain.see(hunter, new Observation(time, pos, pos.subtract(last), 180.0F, rolling ? PlayerAction.ROLL : PlayerAction.IDLE, 100.0F, false, 3.0),
-					Vec3.ZERO, time);
-				last = pos;
-				time++;
-			}
-		}
-		PlayerModel model = brain.model(hunter);
-		check(model != null, "the brain keeps a model of the hunter it watched");
-		double left = model.responses("sweep").get(Response.ROLL_LEFT);
-		check(left > 0.6, "six rolls to the left make a left roll likely, not " + left + " " + model.responses("sweep"));
-	}
-
-	/** Two keepers learn each on their own: what one sees, the other does not know. */
-	private static void brainsAreIndependent() {
-		BossBrain one = new BossBrain(SnufferMoves.SET, new Planner(SnufferMoves.SET, RandomSource.create(1)));
-		BossBrain two = new BossBrain(SnufferMoves.SET, new Planner(SnufferMoves.SET, RandomSource.create(1)));
-		UUID hunter = UUID.randomUUID();
-		one.started(SnufferMoves.SWEEP, 0, hunter, Vec3.ZERO, 0);
-		for (int t = 0; t < 40; t++) {
-			one.see(hunter, observation(t, new Vec3(0.0, 0.0, 3.5), Vec3.ZERO), Vec3.ZERO, t);
-		}
-		check(one.model(hunter) != null, "the first keeper watched the hunter");
-		check(two.model(hunter) == null, "the second never did");
-	}
 
 	/** Once the room has been empty of hunters for the length of a fight's end, the keeper forgets them; not a tick sooner. */
 	private static void forgetsAfterTheFight(final TestSingleplayerContext world, final BlockPos stage) {
@@ -555,32 +263,6 @@ public final class MistinnBossTest implements FabricClientGameTest {
 			check(keeper.getTarget() == player(server), "a hunter is: " + keeper.getTarget());
 			clear(server, stage);
 		});
-	}
-
-	// ── The body ──────────────────────────────────────────────────
-
-	/** Standing with nothing to do, the keeper now and then plays one of its idles; each has its clip, and keepers are not in step. */
-	private static void idlesPlayWhenWaiting() {
-		java.util.Set<String> seen = new java.util.HashSet<>();
-		int quiet = 0;
-		for (int age = 0; age < 3000; age++) {
-			String idle = SnufferModel.idle(17, age);
-			if (idle == null) {
-				quiet++;
-			} else {
-				seen.add(idle);
-			}
-		}
-		for (String idle : SnufferModel.IDLES) {
-			check(Clip.find("keeper/" + idle) != null, idle + " has its clip");
-			check(seen.contains(idle), idle + " is played now and then");
-		}
-		check(quiet > 0, "and now and then it does nothing at all");
-		java.util.Set<String> together = new java.util.HashSet<>();
-		for (int id = 0; id < 20; id++) {
-			together.add(String.valueOf(SnufferModel.idle(id, 10)));
-		}
-		check(together.size() > 1, "twenty keepers do not all idle in step: " + together);
 	}
 
 	// ── Slide and rush ────────────────────────────────────────────
@@ -660,60 +342,6 @@ public final class MistinnBossTest implements FabricClientGameTest {
 
 	// ── The move set ──────────────────────────────────────────────
 
-	/**
-	 * Every fixed blow of the given moves reaches a hunter in front of where the keeper stands when it lands, and
-	 * misses one behind it (unless it goes all the way round), and aims where it should.
-	 */
-	static void blowsLandWhereTheyAim(final java.util.Map<String, PartRule.Aim> aims, final Set<String> allRound) {
-		Vec3 facing = new Vec3(0.0, 0.0, 1.0);
-		for (java.util.Map.Entry<String, PartRule.Aim> entry : aims.entrySet()) {
-			BossMove move = SnufferMoves.SET.get(entry.getKey());
-			check(!move.strikes().isEmpty(), move.id() + " has a blow");
-			for (BossMove.Strike strike : move.strikes()) {
-				check(strike.part().aim() == entry.getValue(), move.id() + " aims at " + entry.getValue() + ", not " + strike.part().aim());
-				if (strike.tick() == BossMove.Strike.SCRIPTED) {
-					continue;
-				}
-				Vec3 local = move.motion().at(strike.tick());
-				// facing south: forward is +z, and its right is -x
-				Vec3 boss = new Vec3(-local.z, local.y, local.x);
-				double reach = switch (strike.shape()) {
-					case HitShape.Sector sector -> sector.radius();
-					case HitShape.Capsule capsule -> capsule.reach();
-					case HitShape.Circle circle -> circle.radius();
-					case HitShape.Grab grab -> grab.reach();
-				};
-				Vec3 front = boss.add(facing.scale(reach * 0.6));
-				check(strike.shape().reaches(boss, facing, front, 0.3, true), move.id() + " at tick " + strike.tick() + " reaches " + reach * 0.6 + " in front");
-				if (!allRound.contains(move.id())) {
-					check(!strike.shape().reaches(boss, facing, boss.subtract(facing.scale(2.5)), 0.3, true), move.id() + " at tick " + strike.tick() + " misses behind");
-				} else {
-					check(strike.shape().reaches(boss, facing, boss.subtract(facing.scale(2.0)), 0.3, true), move.id() + " goes all the way round");
-				}
-			}
-		}
-	}
-
-	/** The close-in moves: each blow where it aims. */
-	private static void closeInMovesLand() {
-		blowsLandWhereTheyAim(java.util.Map.ofEntries(
-			java.util.Map.entry("double_sweep", PartRule.Aim.BODY),
-			java.util.Map.entry("spin", PartRule.Aim.BODY),
-			java.util.Map.entry("thrust", PartRule.Aim.BODY),
-			java.util.Map.entry("triple_thrust", PartRule.Aim.BODY),
-			java.util.Map.entry("overhead", PartRule.Aim.HEAD),
-			java.util.Map.entry("upswing", PartRule.Aim.BODY),
-			java.util.Map.entry("leg_sweep", PartRule.Aim.LEGS),
-			java.util.Map.entry("butt", PartRule.Aim.BODY),
-			java.util.Map.entry("lantern_bash", PartRule.Aim.HEAD),
-			java.util.Map.entry("grab_throw", PartRule.Aim.BODY)), Set.of("spin"));
-		for (String step : List.of("step_left", "step_right", "back_step", "circle", "back_jump")) {
-			BossMove move = SnufferMoves.SET.get(step);
-			check(move.kind() == BossMove.Kind.MOVEMENT && move.motion().at(move.length()).length() > 2.0, step + " carries the keeper somewhere");
-		}
-		check(SnufferMoves.SET.get("step_left").motion().at(20).z < 0 && SnufferMoves.SET.get("step_right").motion().at(20).z > 0, "the side steps go to their own sides");
-	}
-
 	/** A hunter caught by the claws and then gone is let go, not hauled back or slammed. */
 	private static void grabLetsGoOfTheGone(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos stage) {
 		world.getServer().runOnServer(server -> {
@@ -738,65 +366,6 @@ public final class MistinnBossTest implements FabricClientGameTest {
 			check(BodyService.get(player).get(BodyPart.TORSO) == BodyPart.MAX, "and is not slammed: " + BodyService.get(player));
 			clear(server, stage);
 		});
-	}
-
-	/** Against a hunter who rolls left early from every tell, the keeper picks blows that still cover where they roll to. */
-	private static void coversALeftRoller() {
-		PlayerModel roller = new PlayerModel();
-		for (BossMove move : SnufferMoves.SET.moves()) {
-			for (String family : move.families()) {
-				for (int i = 0; i < 10; i++) {
-					roller.learn(family, Response.ROLL_LEFT);
-					roller.learnRoll(family, 15);
-				}
-			}
-		}
-		Vec3 hunter = new Vec3(0.0, 0.0, 3.5);
-		// facing the keeper (north), their left is west
-		Vec3 rolledTo = hunter.add(-3.2, 0.0, 0.0);
-		int neutral = 0;
-		int learned = 0;
-		List<String> picks = new java.util.ArrayList<>();
-		// among blows that fall at fixed spots, where covering the roll is a choice (a hook's pull reaches anyone in range)
-		MoveSet fixed = new MoveSet(List.of(SnufferMoves.THRUST, SnufferMoves.LEG_SWEEP, SnufferMoves.UPSWING, SnufferMoves.OVERHEAD), List.of());
-		List<String> neutralPicks = new java.util.ArrayList<>();
-		for (int seed = 0; seed < 40; seed++) {
-			BossMove before = new Planner(fixed, RandomSource.create(seed)).plan(standing(hunter, PlayerAction.IDLE), 3_000_000L).first();
-			neutralPicks.add(before == null ? "nothing" : before.id());
-			BossMove after = new Planner(fixed, RandomSource.create(seed)).plan(new Planner.Situation(Vec3.ZERO, 0.0F, "light", java.util.Map.of(), null, 0,
-				hunter, Vec3.ZERO, PlayerAction.IDLE, 100.0F, roller, null, 0, Vec3.ZERO, 12.0), 3_000_000L).first();
-			neutral += covers(before, rolledTo) ? 1 : 0;
-			learned += covers(after, rolledTo) ? 1 : 0;
-			picks.add(after == null ? "nothing" : after.id());
-		}
-		System.out.println("[boss] against a left roller: " + learned + "/40 cover the roll (" + neutral + "/40 before learning): " + picks + " before " + neutralPicks);
-		check(learned > neutral, "learning a left roller makes it cover their roll more often: " + learned + " against " + neutral + " " + picks);
-	}
-
-	/** Whether a move's first blow, aimed south from the centre, reaches where a hunter rolled to. */
-	private static boolean covers(final @org.jspecify.annotations.Nullable BossMove move, final Vec3 at) {
-		if (move == null || move.strikes().isEmpty()) {
-			return false;
-		}
-		BossMove.Strike strike = move.strikes().getFirst();
-		if (strike.tick() == BossMove.Strike.SCRIPTED) {
-			return move.range().contains(at.horizontalDistance());
-		}
-		Vec3 local = move.motion().at(strike.tick());
-		Vec3 boss = new Vec3(-local.z, local.y, local.x);
-		return strike.shape().reaches(boss, new Vec3(0.0, 0.0, 1.0), at, 0.3, true);
-	}
-
-	/** The moves at a distance: each blow where it aims. */
-	private static void distanceMovesLand() {
-		blowsLandWhereTheyAim(java.util.Map.of(
-			"chain_sweep", PartRule.Aim.LEGS,
-			"slam_wave", PartRule.Aim.LEGS,
-			"delayed_slam", PartRule.Aim.LEGS,
-			"hook_thrust", PartRule.Aim.BODY), Set.of());
-		BossMove hookSlam = SnufferMoves.SET.get("hook_slam");
-		check(hookSlam.strikes().get(1).part().aim() == PartRule.Aim.HEAD, "the hook slam ends with a blow to the head");
-		check(SnufferMoves.SET.get("delayed_slam").tell() == SnufferMoves.SET.get("slam").tell(), "the delayed slam opens with the slam's own tell");
 	}
 
 	/** The slam's wave runs out along the floor past where the landing reaches, and takes the legs there. */
@@ -851,66 +420,6 @@ public final class MistinnBossTest implements FabricClientGameTest {
 			check(body.get(BodyPart.TORSO) < BodyPart.MAX, "the hooked hunter runs onto the spear: " + body + " at " + player(server).position());
 			clear(server, stage);
 		});
-	}
-
-	/** Each feint shows exactly the tell of the move it imitates (sound and windup), lands nothing, and hands over to something. */
-	private static void feintsBorrowTheirTell() {
-		int feints = 0;
-		for (BossMove move : SnufferMoves.SET.moves()) {
-			if (move.kind() != BossMove.Kind.FEINT) {
-				continue;
-			}
-			feints++;
-			BossMove real = SnufferMoves.SET.get(move.imitates());
-			check(move.tell() == real.tell() && move.windup() == real.windup(), move.id() + " shows " + real.id() + "'s tell, sound and length");
-			check(move.strikes().isEmpty(), move.id() + " lands nothing");
-			check(SnufferMoves.SET.links().stream().anyMatch(link -> link.from().equals(move.id())), move.id() + " turns into something");
-		}
-		check(feints >= 3, "the keeper has its feints: " + feints);
-	}
-
-	/** Each of the keeper's four signals is kept: for the next three seconds its next attack is of the family it showed. */
-	private static void eachSignalIsKept() {
-		java.util.Map<String, String> signals = java.util.Map.of("twirl", "thrust", "lantern_swing", "lantern", "chain_pull", "hook", "crouch", "lunge");
-		RandomSource random = RandomSource.create(21);
-		for (java.util.Map.Entry<String, String> signal : signals.entrySet()) {
-			BossMove shown = SnufferMoves.SET.get(signal.getKey());
-			check(shown.kind() == BossMove.Kind.SIGNAL && signal.getValue().equals(shown.signals()), signal.getKey() + " promises " + signal.getValue());
-			check(SnufferMoves.SET.moves().stream().anyMatch(m -> m.kind() != BossMove.Kind.FEINT && !m.strikes().isEmpty() && m.in(signal.getValue()) && !m.in("dark")),
-				"the promise of " + signal.getKey() + " can be kept in the light");
-			Planner planner = new Planner(SnufferMoves.SET, RandomSource.create(31));
-			for (int i = 0; i < 100; i++) {
-				Planner.Situation any = situation(random);
-				Planner.Situation owed = new Planner.Situation(any.bossPos(), any.bossYaw(), any.phase(), java.util.Map.of(), null, 0, any.hunterPos(),
-					any.hunterVelocity(), any.hunterAction(), any.hunterStamina(), any.hunter(), signal.getValue(), Planner.SIGNAL_TICKS, any.roomCentre(), any.roomRadius());
-				Planner.Plan plan = planner.plan(owed, 3_000_000L);
-				for (int step = 0; step < plan.steps().size() && plan.starts().get(step) < Planner.SIGNAL_TICKS; step++) {
-					BossMove move = plan.steps().get(step);
-					check(move.kind() != BossMove.Kind.FEINT && move.kind() != BossMove.Kind.SIGNAL, "nothing feints or signals while " + signal.getKey() + " is owed: " + plan.steps());
-					if (!move.strikes().isEmpty()) {
-						check(move.in(signal.getValue()), signal.getKey() + " promised " + signal.getValue() + ": " + plan.steps());
-						break;
-					}
-				}
-			}
-		}
-	}
-
-	/** The dark half's moves are planned only in the dark, and land where they aim. */
-	private static void darkMovesStayInTheDark() {
-		blowsLandWhereTheyAim(java.util.Map.of("mist_ambush", PartRule.Aim.BODY, "soul_sweep", PartRule.Aim.BODY), Set.of());
-		Planner planner = new Planner(SnufferMoves.SET, RandomSource.create(41));
-		RandomSource random = RandomSource.create(43);
-		boolean seenInDark = false;
-		for (int i = 0; i < 300; i++) {
-			Planner.Situation any = situation(random);
-			Planner.Plan plan = planner.plan(any, 3_000_000L);
-			for (BossMove move : plan.steps()) {
-				check(!move.in("dark") || "dark".equals(any.phase()), move.id() + " is planned in the light");
-				seenInDark |= move.in("dark");
-			}
-		}
-		check(seenInDark, "and the dark moves are planned in the dark");
 	}
 
 	/** The ambush is announced long before it shows itself: gone, then behind the hunter, then the blow. */
@@ -994,12 +503,6 @@ public final class MistinnBossTest implements FabricClientGameTest {
 			server.overworld().setBlockAndUpdate(corner, Blocks.AIR.defaultBlockState());
 			clear(server, stage);
 		});
-	}
-
-	/** A blow carried along a dash (the slide) counts where it reaches along the way, not only where it starts. */
-	private static void carriedBlowsCount() {
-		double landing = new Planner(SnufferMoves.SET, RandomSource.create(3)).landing(standing(new Vec3(0.0, 0.0, 6.0), PlayerAction.IDLE), SnufferMoves.SLIDE);
-		check(landing > 0.3, "six blocks away, the slide reaches the hunter along the way: " + landing);
 	}
 
 	/** Its four lamps are its room's, wherever in the room it stands: lit while it is off to one side, they still stagger it. */
