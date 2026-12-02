@@ -286,7 +286,7 @@ public final class StoryService {
 			return;
 		}
 		// an ending reached while they were away comes to them as it came to the others, by the choice's own path
-		StoryStep to = team == StoryStep.ENDED ? StoryStep.CHOOSE : team;
+		StoryStep to = team.ordinal() >= StoryStep.ENDED.ordinal() && progress.step().ordinal() < StoryStep.ENDED.ordinal() ? StoryStep.CHOOSE : team;
 		if (to.ordinal() <= progress.step().ordinal()) {
 			return;
 		}
@@ -515,8 +515,7 @@ public final class StoryService {
 					ServerPlayNetworking.send(player, new CardPayload(card(ending).id()));
 				}
 			}
-			default -> {
-			}
+			default -> StoryDeep.check(server, player, progress);
 		}
 	}
 
