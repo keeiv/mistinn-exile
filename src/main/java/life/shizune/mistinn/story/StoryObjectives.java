@@ -62,6 +62,8 @@ public final class StoryObjectives {
 			advanceTeam(player, StoryStep.BELFRY);
 		} else if (progress != null && progress.step() == StoryStep.WORKS_BELL) {
 			advanceTeam(player, StoryStep.YARD);
+		} else if (progress != null && progress.step() == StoryStep.ENDED) {
+			StoryDeep.rested(player);
 		}
 	}
 

@@ -91,6 +91,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.hardship.RustAnchorWeapons.init();
 		life.shizune.mistinn.body.LostLimbs.init();
 		life.shizune.mistinn.story.StoryService.init();
+		life.shizune.mistinn.story.StoryDeep.init();
 		life.shizune.mistinn.epic.EpicService.register();
 		TrainingService.init();
 		life.shizune.mistinn.station.StationTalk.init();

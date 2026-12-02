@@ -19,6 +19,8 @@ public final class StoryScript {
 	public static final String TAG_3388 = "tag_3388";
 	public static final String TAG_3401 = "tag_3401";
 	public static final String TAG_3409 = "tag_3409";
+	/** The salt vein under the Nether, speaking for the salt. */
+	public static final String VEIN = "vein";
 
 	/** One line of a sequence. */
 	public record Line(String speaker, String key) {
@@ -81,6 +83,12 @@ public final class StoryScript {
 	public static final Card PATH_RECORD = new Card("path_record", 4, "path.mistinn.chapter.2");
 	/** The path of longing: the sea, at last. */
 	public static final Card PATH_SEA = new Card("path_sea", 3, "path.mistinn.chapter.5");
+	/** Chapter 6 opens: the cavern under the Nether, the white veins, the chains going up. */
+	public static final Card VEIN_CARD = new Card("vein", 3, "story.mistinn.chapter.6");
+	/** Chapter 7 opens: one chain rising out of the mist, an anchor's shadow very high above. */
+	public static final Card CHAIN = new Card("chain", 3, "story.mistinn.chapter.7");
+	/** The last: the anchor in the End, and the salt falling away beneath it. */
+	public static final Card CHAIN_END = new Card("chain_end", 4, "");
 
 	private static final Map<String, Card> CARDS = new java.util.HashMap<>(Map.ofEntries(Map.entry(DROP.id(), DROP), Map.entry(LIGHTHOUSE.id(), LIGHTHOUSE),
 		Map.entry(UNANSWERED.id(), UNANSWERED), Map.entry(SALT_ROAD.id(), SALT_ROAD), Map.entry(ROAD_END.id(), ROAD_END),
@@ -90,7 +98,8 @@ public final class StoryScript {
 		Map.entry(PATH_SEA.id(), PATH_SEA), Map.entry(LAMP_LIT.id(), LAMP_LIT),
 		Map.entry(PATH_STITCHED.id(), PATH_STITCHED), Map.entry(THIRTEEN_END.id(), THIRTEEN_END),
 		Map.entry(INN_HEARTH.id(), INN_HEARTH), Map.entry(INN_WALL.id(), INN_WALL), Map.entry(INN_NAME.id(), INN_NAME),
-		Map.entry(INN_DAWN.id(), INN_DAWN), Map.entry(PATH_SEA_ALL.id(), PATH_SEA_ALL)));
+		Map.entry(INN_DAWN.id(), INN_DAWN), Map.entry(PATH_SEA_ALL.id(), PATH_SEA_ALL),
+		Map.entry(VEIN_CARD.id(), VEIN_CARD), Map.entry(CHAIN.id(), CHAIN), Map.entry(CHAIN_END.id(), CHAIN_END)));
 	/** The cards that come on after a card, one after another: the inn's ending goes on into the morning. */
 	private static final Map<String, Card> FOLLOWS = Map.of(INN.id(), INN_HEARTH, INN_HEARTH.id(), INN_WALL, INN_WALL.id(), INN_NAME,
 		INN_NAME.id(), INN_DAWN);
@@ -122,6 +131,17 @@ public final class StoryScript {
 	public static final String ANCHOR_END = "anchor_end";
 	/** The salt thrown into the Mist Inn's fire, and that night. */
 	public static final String INN_END = "inn_end";
+	/** After the ending, resting at a bell: a sound from under the salt works. */
+	public static final String DEEP_CALL = "deep_call";
+	/** At the salt vein: the walls move. */
+	public static final String VEIN_WAKE = "vein_wake";
+	/** The vein's heart, taken: the salt says what it is and where it goes. */
+	public static final String VEIN_HEART = "vein_heart";
+	/** The anchor first seen, its chain holding (the ending The Anchor) or broken (the ending Mist Inn). */
+	public static final String ANCHOR_TAUT = "anchor_taut";
+	public static final String ANCHOR_BROKEN = "anchor_broken";
+	/** The salt given back to the anchor. */
+	public static final String LAST_SALT = "last_salt";
 
 	/** The tag sequences, in the order of the cairns they lie under. */
 	public static final List<String> TAGS = List.of(TAG_1, TAG_2, TAG_3);
@@ -142,7 +162,13 @@ public final class StoryScript {
 		Map.entry(RUST_WHEEL_END, List.of(RUST_WHEEL, RUST_WHEEL, RUST_WHEEL, RUST_WHEEL, RUST_WHEEL, RUST_WHEEL, RUST_WHEEL, APOSTLE)),
 		Map.entry(STATION_CALL, List.of(HELM, HELM, HELM, NARRATION, TAG_3401, TAG_3401, TAG_3401, TAG_3401, HELM, APOSTLE)),
 		Map.entry(ANCHOR_END, List.of(NARRATION, HELM, HELM, HELM, APOSTLE, NARRATION)),
-		Map.entry(INN_END, List.of(NARRATION, APOSTLE, TAG_3401, NARRATION, NARRATION))
+		Map.entry(INN_END, List.of(NARRATION, APOSTLE, TAG_3401, NARRATION, NARRATION)),
+		Map.entry(DEEP_CALL, List.of(NARRATION, NARRATION, APOSTLE)),
+		Map.entry(VEIN_WAKE, List.of(NARRATION, VEIN)),
+		Map.entry(VEIN_HEART, List.of(VEIN, VEIN, APOSTLE, VEIN, VEIN, APOSTLE)),
+		Map.entry(ANCHOR_TAUT, List.of(NARRATION, NARRATION, APOSTLE)),
+		Map.entry(ANCHOR_BROKEN, List.of(NARRATION, NARRATION, APOSTLE)),
+		Map.entry(LAST_SALT, List.of(NARRATION, NARRATION, APOSTLE, NARRATION))
 	));
 
 	private StoryScript() {
@@ -183,6 +209,6 @@ public final class StoryScript {
 	/** Every sequence, in the order the story reaches them: for the journal. */
 	public static List<String> sequences() {
 		return List.of(FIRST_CALL, SNUFFER_END, NO_ANSWER, NIGHT_TOLL, TAG_1, TAG_2, TAG_3, SUNKEN_BELL_END, RANG, SUPPLY_CALL, RUST_WHEEL_END, STATION_CALL,
-			ANCHOR_END, INN_END);
+			ANCHOR_END, INN_END, DEEP_CALL, VEIN_WAKE, VEIN_HEART, ANCHOR_TAUT, ANCHOR_BROKEN, LAST_SALT);
 	}
 }

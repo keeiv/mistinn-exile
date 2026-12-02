@@ -64,11 +64,37 @@ public enum StoryStep {
 	CALL("call", 5),
 	/** Send it up from a radio, or throw it into the Mist Inn's fire: the first done ends the story of this world. */
 	CHOOSE("choose", 5),
-	/** The story of this world has ended; the world goes on. */
-	ENDED("ended", 5);
+	/** The story of this world has ended; the world goes on. Resting at a golden bell after it opens chapter 6. */
+	ENDED("ended", 5),
+
+	// ── 第六章「鹽脈」 ────────────────────────────────────────────────
+	/** The ground beside the salt works has split: walk down the shaft to the dark gate at its foot. */
+	SHAFT("shaft", 6),
+	/** Light the gate and go through, into the Nether. */
+	DESCEND("descend", 6),
+	/** Find the salt vein, the cavern the chains rise out of. */
+	VEIN("vein", 6),
+	/** Bring down the salt corpses that climb out of its walls. */
+	KEEPERS("keepers", 6),
+	/** Take salt from the vein's glowing heart. */
+	HEART("heart", 6),
+
+	// ── 第七章「錨鍊」 ────────────────────────────────────────────────
+	/** The chains go up: find the stronghold beneath the overworld. */
+	STRONGHOLD("stronghold", 7),
+	/** Light the gate there and go through, to the End. */
+	END_GATE("end_gate", 7),
+	/** Cross the chain bridge from the landing to the anchor. */
+	ANCHOR_SIGHT("anchor_sight", 7),
+	/** Bring down the dragon coiled about the chain; a world that already did needs no second. */
+	DRAGON("dragon", 7),
+	/** Give the salt back: use it on the anchor. */
+	LAST_SALT("last_salt", 7),
+	/** Chapters 6 and 7 are over: the hunter knows where the salt comes from and where it goes. */
+	AFTER("after", 7);
 
 	/** How many chapters have a title so far. */
-	public static final int CHAPTERS = 6;
+	public static final int CHAPTERS = 8;
 
 	/** The salt cairns of the road, in order. */
 	public static final java.util.List<StoryStep> CAIRNS = java.util.List.of(CAIRN_1, CAIRN_2, CAIRN_3);
