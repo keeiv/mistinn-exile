@@ -64,6 +64,9 @@ public final class MistinnRiftChildTest implements FabricClientGameTest {
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> Math.abs(child[0].getY() - (Y + RiftChild.HANG)) < 1.0), 200),
 				"it comes down to hang over the platform: " + world.getServer().computeOnServer(server -> child[0].position()));
 			check(world.getServer().computeOnServer(server -> child[0].getMaxHealth() >= 300.0F && child[0].isNoGravity()), "a great foe, held up by nothing");
+			check(eventually(context, () -> context.computeOnClient(mc -> mc.player.getAttachedOrElse(life.shizune.mistinn.enemy.Hunted.CHASE,
+				life.shizune.mistinn.enemy.Hunted.Chase.NONE).count() >= 1 && life.shizune.mistinn.client.enemy.Pressure.target() > 0.0F), 60),
+				"the hunter it hangs over is its mark, and feels hunted");
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {
 					mc.gui.hud.toggle();
@@ -158,6 +161,11 @@ public final class MistinnRiftChildTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			world.getServer().runOnServer(server -> {
 				check(!child[0].isAlive(), "brought down");
+				java.util.List<net.minecraft.world.entity.item.ItemEntity> drops = server.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+					child[0].getBoundingBox().inflate(8.0));
+				check(drops.stream().anyMatch(d -> d.getItem().is(life.shizune.mistinn.registry.MistinnItems.RIFT_SHARD)),
+					"it leaves rift shards: " + drops.stream().map(d -> d.getItem().toString()).toList());
+				check(drops.stream().anyMatch(d -> d.getItem().is(life.shizune.mistinn.registry.MistinnItems.CRYSTAL_CORE)), "and crystal cores");
 				check(life.shizune.mistinn.achievement.AchievementService.has(player(server), life.shizune.mistinn.achievement.Achievement.RIFT_CHILD_SLAIN),
 					"and the hunter who did it has Under the Tear");
 				player(server).setGameMode(GameType.CREATIVE);
