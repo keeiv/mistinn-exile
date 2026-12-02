@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/tab_shore",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.bell_behind.desc"
+    },
+    "icon": {
+      "id": "mistinn:rime_shard"
+    },
+    "title": {
+      "translate": "achievement.mistinn.bell_behind"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

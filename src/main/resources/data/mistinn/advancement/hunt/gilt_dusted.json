@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/tab_shore",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.gilt_dusted.desc"
+    },
+    "icon": {
+      "id": "mistinn:gilt_dust"
+    },
+    "title": {
+      "translate": "achievement.mistinn.gilt_dusted"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

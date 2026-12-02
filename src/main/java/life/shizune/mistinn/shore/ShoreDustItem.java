@@ -56,6 +56,11 @@ public class ShoreDustItem extends Item {
 		ItemStack stack = player.getItemInHand(hand);
 		if (level instanceof ServerLevel server) {
 			spread(server, player, this.kind);
+			// a gilded hunter's is the rime shard, a frostsilver one's the gilt dust: each only ever had in trade
+			if (player instanceof net.minecraft.server.level.ServerPlayer hunter
+				&& (this.kind == Kind.GILT_DUST) == (life.shizune.mistinn.net.Mnp.edition(hunter) == life.shizune.mistinn.edition.Edition.SILVER)) {
+				life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.TRADED);
+			}
 			stack.consume(1, player);
 			player.getCooldowns().addCooldown(stack, COOLDOWN);
 		}

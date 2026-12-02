@@ -67,6 +67,7 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				GiltMoth found = (GiltMoth) server.overworld().getEntity(moth);
 				check(found != null && found.distanceTo(player) < 4.0, "it keeps circling them");
+				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.GILT_DUSTED), "and being dusted gold is remembered");
 				check(NoiseService.shining(player) && !NoiseService.hidden(player) && NoiseService.seen(player) > 0.0,
 					"dusted gold, the hunter is seen by what hunts in the fog, light or no light, and cannot hide in the dark");
 				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -103,6 +104,7 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				float front = blow(level, found, player, 1.5);
 				float back = blow(level, found, player, -1.5);
 				check(front > 0.0F && front < back * 0.6F, "its bell turns most of a blow from the front (" + front + " taken against " + back + " from behind)");
+				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.BELL_BEHIND), "and striking it round the back is remembered");
 
 				player.setGameMode(GameType.SURVIVAL);
 				player.removeEffect(MobEffects.SLOWNESS);
@@ -182,6 +184,18 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				check(ShoreDustItem.spread(level, player, ShoreDustItem.Kind.RIME_SHARD) >= 1 && near.hasEffect(MobEffects.SLOWNESS)
 					&& near.getTicksFrozen() > 0, "a rime shard struck slows and chills what is close");
 				check(!far.hasEffect(MobEffects.SLOWNESS), "and not what stands further off");
+				// a gilded hunter's own is the gilt dust; the shard is had only in trade
+				player.setGameMode(GameType.SURVIVAL);
+				check(!life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "nothing traded yet");
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(life.shizune.mistinn.registry.MistinnItems.GILT_DUST));
+				player.getItemInHand(InteractionHand.MAIN_HAND).use(level, player, InteractionHand.MAIN_HAND);
+				check(!life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "a gilded hunter's own gilt dust is not a trade");
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(life.shizune.mistinn.registry.MistinnItems.RIME_SHARD));
+				player.getItemInHand(InteractionHand.MAIN_HAND).use(level, player, InteractionHand.MAIN_HAND);
+				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "but a rime shard, had from the other edition, is");
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				player.removeAllEffects();
+				player.setGameMode(GameType.CREATIVE);
 				near.discard();
 				far.discard();
 
