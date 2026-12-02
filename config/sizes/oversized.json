@@ -4,7 +4,6 @@
   "src/client/java/life/shizune/mistinn/client/guide/HunterGuideScreen.java": 693,
   "src/client/java/life/shizune/mistinn/client/worldmap/WorldMapScreen.java": 862,
   "src/gametest/java/life/shizune/mistinn/test/MistinnBossTest.java": 610,
-  "src/gametest/java/life/shizune/mistinn/test/MistinnClientGameTest.java": 1468,
   "src/gametest/java/life/shizune/mistinn/test/MistinnCombatTest.java": 651,
   "src/gametest/java/life/shizune/mistinn/test/MistinnEnemyTest.java": 628,
   "src/gametest/java/life/shizune/mistinn/test/MistinnPhotoTest.java": 617,
