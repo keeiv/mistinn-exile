@@ -38,7 +38,7 @@ public final class SkeletonAmmo {
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof AbstractSkeleton skeleton && !skeleton.hasAttached(AMMO)) {
-				ElementArrow.Kind[] kinds = ElementArrow.Kind.values();
+				ElementArrow.Kind[] kinds = java.util.Arrays.stream(ElementArrow.Kind.values()).filter(ElementArrow.Kind::skeletons).toArray(ElementArrow.Kind[]::new);
 				skeleton.setAttached(AMMO, skeleton.getRandom().nextInt(ODDS) == 0 ? kinds[skeleton.getRandom().nextInt(kinds.length)].name() : "");
 			}
 		});
@@ -85,6 +85,8 @@ public final class SkeletonAmmo {
 			case BLAST -> 0xB0472A;
 			case FROST -> 0xA8E4FF;
 			case SHOCK -> 0xFFE45A;
+			case GILT -> 0xF2C14E;
+			case CHIME -> 0x9FB4C4;
 		};
 		level.sendParticles(new DustParticleOptions(colour, 1.0F), skeleton.getX(), skeleton.getEyeY() - 0.2, skeleton.getZ(), 2, 0.25, 0.15, 0.25, 0.0);
 	}

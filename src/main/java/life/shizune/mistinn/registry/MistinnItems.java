@@ -140,6 +140,11 @@ public final class MistinnItems {
 		new Item.Properties());
 	public static final Item SHOCK_ARROW = register("shock_arrow", p -> new life.shizune.mistinn.weapon.ElementArrowItem(life.shizune.mistinn.weapon.ElementArrow.Kind.SHOCK, p),
 		new Item.Properties());
+	/** 鎏金箭、霜鐘箭: tipped with what the shore's creatures leave. */
+	public static final Item GILT_ARROW = register("gilt_arrow", p -> new life.shizune.mistinn.weapon.ElementArrowItem(life.shizune.mistinn.weapon.ElementArrow.Kind.GILT, p),
+		new Item.Properties());
+	public static final Item CHIME_ARROW = register("chime_arrow", p -> new life.shizune.mistinn.weapon.ElementArrowItem(life.shizune.mistinn.weapon.ElementArrow.Kind.CHIME, p),
+		new Item.Properties());
 	public static final Item STRIPPED_MIST_PINE_LOG = block("stripped_mist_pine_log", MistinnBlocks.STRIPPED_MIST_PINE_LOG, new Item.Properties());
 	public static final Item MIST_PINE_SIGN = register("mist_pine_sign", p -> new net.minecraft.world.item.StandingAndWallBlockItem(MistinnBlocks.MIST_PINE_SIGN,
 		MistinnBlocks.MIST_PINE_WALL_SIGN, net.minecraft.core.Direction.DOWN, p), new Item.Properties().stacksTo(16).useBlockDescriptionPrefix());

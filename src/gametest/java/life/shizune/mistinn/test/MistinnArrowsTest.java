@@ -100,6 +100,23 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 				check(level.getBlockState(at[0].offset(-6, 0, 9)).is(Blocks.STONE), "and breaks no block");
 				check(zombies[1].hasEffect(MobEffects.SLOWNESS) && zombies[1].getTicksFrozen() > 0, "the frost arrow leaves it slowed and shivering");
 				check(zombies[2].getMainHandItem().isEmpty(), "the shock arrow jolts the sword out of its hand");
+				// the shore's two: the gilt arrow's dust, the chime arrow's ring
+				ServerPlayer archer = player(server);
+				new ElementArrow(ElementArrow.Kind.GILT, archer, level, new ItemStack(ElementArrow.Kind.GILT.item()), new ItemStack(Items.BOW)).struck(level, zombies[1]);
+				check(zombies[1].hasEffect(MobEffects.GLOWING) && zombies[1].getEffect(MobEffects.GLOWING).getDuration() > ElementArrow.GILT_GLOW - 20,
+					"the gilt arrow leaves what it strikes shining through the mist");
+				net.minecraft.world.entity.monster.zombie.Zombie listener = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.EVENT);
+				listener.snapTo(at[0].getX() + 0.5, Y, at[0].getZ() + 20.5, 0.0F, 0.0F);
+				level.addFreshEntity(listener);
+				listener.setTarget(null);
+				life.shizune.mistinn.enemy.NoiseService.forget(listener);
+				ElementArrow chime = new ElementArrow(ElementArrow.Kind.CHIME, archer, level, new ItemStack(ElementArrow.Kind.CHIME.item()), new ItemStack(Items.BOW));
+				chime.setPos(at[0].getX() + 0.5, Y + 1.0, at[0].getZ() + 6.5);
+				chime.struck(level, zombies[0]);
+				check(life.shizune.mistinn.enemy.NoiseService.heard(listener) != null, "the chime arrow rings where it lands, and what hunts by ear comes to look");
+				listener.discard();
+				check(java.util.Arrays.stream(ElementArrow.Kind.values()).noneMatch(k -> (k == ElementArrow.Kind.GILT || k == ElementArrow.Kind.CHIME) && k.skeletons()),
+					"and no skeleton carries the shore's heads");
 				// a skeleton carrying frost arrows looses them
 				Skeleton skeleton = EntityTypes.SKELETON.create(level, EntitySpawnReason.EVENT);
 				skeleton.snapTo(at[0].getX() + 0.5, Y, at[0].getZ() - 8.5, 0.0F, 0.0F);
