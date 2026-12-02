@@ -29,7 +29,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * The blast, frost and shock arrows: arrows a bow can loose; the shock jolts the weapon out of a hand (a hunter's and a
  * creature's); the frost leaves one slowed and shivering; the blast goes off and breaks no block. And a skeleton
- * carrying such arrows looses them.
+ * carrying such arrows looses them. A bow finds arrows carried in the backpack when none are in hand or on the hotbar.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnArrowsTest implements FabricClientGameTest {
@@ -66,6 +66,25 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 				for (ElementArrow.Kind kind : ElementArrow.Kind.values()) {
 					check(new ItemStack(kind.item()).is(ItemTags.ARROWS), kind.id + " is an arrow a bow can loose");
 				}
+				// arrows carried in the backpack: a bow finds them with none in hand or on the hotbar, and spends them from there
+				player.getInventory().clearContent();
+				ItemStack bow = new ItemStack(Items.BOW);
+				check(player.getProjectile(bow).isEmpty(), "with no arrow anywhere, a bow finds none");
+				life.shizune.mistinn.grid.GridInventory packed = life.shizune.mistinn.grid.GridService.get(player)
+					.withBackpack(new ItemStack(life.shizune.mistinn.registry.MistinnItems.BACKPACKS.getFirst()));
+				packed = packed.with(life.shizune.mistinn.grid.Area.BACKPACK,
+					java.util.List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(Items.ARROW, 5))));
+				life.shizune.mistinn.grid.GridService.set(player, packed);
+				ItemStack found = player.getProjectile(bow);
+				check(found.is(Items.ARROW) && found.getCount() == 5, "with arrows only in the backpack, a bow finds them there");
+				found.shrink(1);
+				life.shizune.mistinn.grid.GridAmmo.settle();
+				check(life.shizune.mistinn.grid.GridService.get(player).items(life.shizune.mistinn.grid.Area.BACKPACK).getFirst().stack().getCount() == 4,
+					"and the one it looses is gone from the backpack");
+				player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SPECTRAL_ARROW, 1));
+				check(player.getProjectile(bow).is(Items.SPECTRAL_ARROW), "an arrow in hand still comes first");
+				player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+				life.shizune.mistinn.grid.GridAmmo.settle();
 				// a hunter jolted lets go of their weapon
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 				Shock.jolt(level, player);
