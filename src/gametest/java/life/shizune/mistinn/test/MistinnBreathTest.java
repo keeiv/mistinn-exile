@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Breath in the cold. On a snowy plain the hunter and a villager beside them are seen to breathe, and the zombie beside
- * them is not (the dead do not breathe); on a warm plain by day no one is.
+ * them is not (the dead do not breathe), nor the iron golem (nothing breathless does); on a warm plain by day no one is.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnBreathTest implements FabricClientGameTest {
@@ -34,7 +34,7 @@ public final class MistinnBreathTest implements FabricClientGameTest {
 			world.getServer().runCommand("gamerule spawn_mobs false");
 			world.getServer().runCommand("gamerule advance_time false");
 			world.getServer().runCommand("time set 6000");
-			Mob[] mobs = new Mob[2];
+			Mob[] mobs = new Mob[3];
 			BlockPos[] at = new BlockPos[1];
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
@@ -48,6 +48,7 @@ public final class MistinnBreathTest implements FabricClientGameTest {
 				player.teleportTo(level, at[0].getX() + 0.5, Y, at[0].getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 				mobs[0] = spawn(level, EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND), at[0].offset(2, 0, 3));
 				mobs[1] = spawn(level, EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND), at[0].offset(-2, 0, 3));
+				mobs[2] = spawn(level, EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND), at[0].offset(0, 0, 5));
 			});
 			BlockPos p = at[0];
 			biome(context, world, p, "minecraft:snowy_plains");
@@ -56,6 +57,9 @@ public final class MistinnBreathTest implements FabricClientGameTest {
 			check(eventually(context, () -> context.computeOnClient(mc -> Breath.seen(mc.level.getEntity(mobs[0].getId()))), 160),
 				"and the villager's");
 			check(!context.computeOnClient(mc -> Breath.seen(mc.level.getEntity(mobs[1].getId()))), "but never the zombie's: the dead do not breathe");
+			check(!context.computeOnClient(mc -> Breath.seen(mc.level.getEntity(mobs[2].getId()))), "nor the iron golem's: nothing breathless does");
+			check(context.computeOnClient(mc -> mc.level.getEntity(mobs[2].getId()).getType().builtInRegistryHolder().is(Breath.BREATHLESS)),
+				"the breathless are named in their own tag");
 
 			biome(context, world, p, "minecraft:plains");
 			context.runOnClient(mc -> Breath.forget());

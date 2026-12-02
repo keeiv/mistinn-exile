@@ -4,16 +4,20 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import it.unimi.dsi.fastutil.ints.IntSet;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.enemy.Pressure;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.biome.Biome;
@@ -24,7 +28,8 @@ import net.minecraft.world.phys.Vec3;
  * Breath in the cold. Where it is cold enough to snow, and anywhere cool once night falls, whatever breathes is seen to:
  * a small white puff at the mouth every few seconds, drifting forward and up and gone. The hunter's own comes quicker
  * while they run, and quicker still while they are hunted ({@link Pressure}); a creature's quickens as it runs. The dead
- * that walk breathe not at all, so a figure in the snow with no breath about it is one to be wary of. Under water, or
+ * that walk breathe not at all, nor do the mist's things, the rift's or the crystal's ({@link #BREATHLESS}), so a figure in
+ * the snow with no breath about it is one to be wary of. Under water, or
  * with the head under anything wet, there is none.
  *
  * <p>Only seen: nothing is sent or kept. Each living thing near the camera is looked at once a tick, a few dozen at most,
@@ -45,6 +50,11 @@ public final class Breath {
 	/** Below this biome warmth, a cool night shows breath too. */
 	private static final float COOL = 0.45F;
 
+	/**
+	 * What does not breathe, besides the dead that walk: the keepers, the mist's servants, the rift's things, the crystal
+	 * beasts and the machines, and the game's own golems, blazes, slimes and the like.
+	 */
+	public static final TagKey<EntityType<?>> BREATHLESS = TagKey.create(Registries.ENTITY_TYPE, Mistinn.id("breathless"));
 	/** Each breather's ticks until their next breath, by the entity's number. */
 	private static final Int2IntMap NEXT = new Int2IntOpenHashMap();
 	/** Who has been seen to breathe since the count was last cleared, for tests. */
@@ -108,7 +118,8 @@ public final class Breath {
 	/** Whether this is a living thing that breathes, out in the air. */
 	static boolean breathes(final LivingEntity entity) {
 		return entity.isAlive() && !entity.isSpectator() && !entity.isInvisible() && !(entity instanceof ArmorStand)
-			&& !entity.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) && !entity.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
+			&& !entity.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) && !entity.getType().builtInRegistryHolder().is(BREATHLESS)
+			&& !entity.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
 			&& !entity.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
 	}
 
