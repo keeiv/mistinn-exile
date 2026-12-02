@@ -19,6 +19,8 @@ jobs:
         run: pip install opencc-python-reimplemented==0.1.7
       - name: Names
         run: python3 config/names/check_names.py
+      - name: Sizes
+        run: python3 config/sizes/check_sizes.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin

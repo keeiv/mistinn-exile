@@ -20,6 +20,7 @@ Every rule a tool can check is checked by CI; what no tool can see (whether a co
 | Comments: spacing, TODO, `/* */`, doc comments                             | Checkstyle                                | `scripts/check_comments.py`, Clippy  |
 | Comments: no full stop on line comments, British spelling, no first person | Checkstyle | `scripts/check_comments.py`          |
 | Locked names                                                               | `config/names/locked.json`                | `scripts/locked-names.json`          |
+| File length: at most 600 lines a Java file                                 | `config/sizes/check_sizes.py`             |                                      |
 | AI disclosure, co-authors, art review                                      | `.github/workflows/contribution.yml`      | `.github/workflows/contribution.yml` |
 
 ## Part one: common rules
@@ -28,6 +29,7 @@ Every rule a tool can check is checked by CI; what no tool can see (whether a co
 
 - UTF-8 throughout, stored with LF in the repository (`.gitattributes` converts). Windows batch files (`.bat`) are the exception and keep CRLF.
 - A newline at the end of every file, no whitespace at the end of a line (Markdown aside: two spaces there are a line break).
+- One file does one thing. A Java file runs to at most 600 lines; when one gets there, move one of the things it does into a class of its own. The files that were already longer before this rule are listed in `config/sizes/oversized.json` and may only get shorter.
 - No invisible control characters (C0 characters other than tab and newline, and DEL). They look fine in the source and show their true face on GitHub.
 - At most one blank line in a row; no blank line just after a `{` or just before a `}`.
 
