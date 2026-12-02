@@ -101,7 +101,13 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				check(!found.buried(), "a hunter close by, it comes up");
 				player.setGameMode(GameType.CREATIVE);
 
+				SaltCorpse listener = MistinnEntities.SALT_CORPSE.create(level, EntitySpawnReason.COMMAND);
+				listener.snapTo(found.getX(), found.getY(), found.getZ() + 12.0, 0.0F, 0.0F);
+				level.addFreshEntity(listener);
+				NoiseService.forget(listener);
 				float front = blow(level, found, player, 1.5);
+				check(NoiseService.heard(listener) != null, "and its bell, struck, rings out to what hunts by ear twelve blocks off");
+				listener.discard();
 				float back = blow(level, found, player, -1.5);
 				check(front > 0.0F && front < back * 0.6F, "its bell turns most of a blow from the front (" + front + " taken against " + back + " from behind)");
 				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.BELL_BEHIND), "and striking it round the back is remembered");
