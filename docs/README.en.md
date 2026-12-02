@@ -302,8 +302,8 @@ Hunter Training creates a save with standard survival settings and sends you to 
 | Chapter 3: The Sunken Bell | Rest at the fog-bell station's golden bell → climb to the belfry → bring down the Sunken Bell → ring the station's bell |
 | Chapter 4: The Salt Works | Find the pod that came down → go to the salt works → rest at the bell by its gate → walk into the wheel's yard → stop the Rust Wheel |
 | Chapter 5: The Anchor | Hear from Rust Anchor → send the salt, or keep it (the ending *The Anchor* or *Mist Inn*) |
-| Chapter 6: The Salt Vein | Rest at a golden bell → go down the shaft beside the salt works → light the gate at its foot → find the vein in the Nether → bring down six salt corpses → touch the vein's heart |
-| Chapter 7: The Anchor Chain | Find the stronghold → enter the End → walk out to the anchor → bring down the dragon → give the salt to the anchor |
+| Chapter 6: The Salt Vein | Rest at a golden bell → go down the shaft beside the salt works → light the gate at its foot → cross the Nether to the Salt Embers → find the vein under them → bring down six salt corpses → touch the vein's heart |
+| Chapter 7: The Anchor Chain | Find the stronghold → enter the End → cross the Rust Reef to the anchor → bring down the dragon → give the salt to the anchor |
 
 ## An Epic Written
 
