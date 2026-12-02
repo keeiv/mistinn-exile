@@ -74,7 +74,7 @@ public final class PathMemorials {
 
 	/** What a memorial says: whose it is, and how many fell before. */
 	public static SignText text(final int index, final int walker) {
-		List<Component> lines = List.of(Component.empty(), PathService.name(walker).copy(), Component.translatable("path.mistinn.memorial", index + 1),
+		List<Component> lines = List.of(Component.empty(), PathChronicle.name(walker).copy(), Component.translatable("path.mistinn.memorial", index + 1),
 			Component.empty());
 		return new SignText(lines, lines, DyeColor.LIGHT_BLUE, true);
 	}

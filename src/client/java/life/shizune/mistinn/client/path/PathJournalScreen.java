@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import life.shizune.mistinn.path.PathChronicle;
 
 /**
  * 路的記錄, the journal of a world walking the path of longing: the chapters so far (done, and
@@ -104,7 +105,7 @@ public class PathJournalScreen extends Screen {
 		// a walker takes up the way when the one before falls: those before them, in turn
 		int first = view.walker() - view.fallen() + (now == PathService.Step.CUT ? 1 : 0);
 		for (int i = 0; i < view.fallen(); i++) {
-			Component name = Component.translatable("path.mistinn.memorial", i + 1).append("  ").append(PathService.name(first + i));
+			Component name = Component.translatable("path.mistinn.memorial", i + 1).append("  ").append(PathChronicle.name(first + i));
 			g.text(font, name, rx, ry, FALLEN, false);
 			ry += 11;
 		}
@@ -112,7 +113,7 @@ public class PathJournalScreen extends Screen {
 		if (now != PathService.Step.CUT) {
 			g.text(font, PathHud.traits(view), rx, ry, DIM, false);
 			ry += 12;
-			for (FormattedCharSequence row : font.split(Component.translatable("path.mistinn.journal.walker", PathService.name(view.walker()),
+			for (FormattedCharSequence row : font.split(Component.translatable("path.mistinn.journal.walker", PathChronicle.name(view.walker()),
 				PathService.PEOPLE - view.fallen()), rw)) {
 				g.text(font, row, rx, ry, TEXT, false);
 				ry += 10;
