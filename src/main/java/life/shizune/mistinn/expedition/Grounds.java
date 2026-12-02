@@ -16,8 +16,10 @@ public final class Grounds {
 	public static final ResourceKey<Level> DAM = ResourceKey.create(Registries.DIMENSION, Mistinn.id("expedition_dam"));
 	/** 航天中轉站: where the forebears meant to go up into the sky from, on a mountain above the clouds. */
 	public static final ResourceKey<Level> STATION = ResourceKey.create(Registries.DIMENSION, Mistinn.id("expedition_station"));
+	/** 史大裂隙邊緣: where the ship did not come back from, under the tear it made in the sky. */
+	public static final ResourceKey<Level> RIFT_EDGE = ResourceKey.create(Registries.DIMENSION, Mistinn.id("expedition_rift_edge"));
 	/** Every ground, in the order they open. */
-	public static final List<ResourceKey<Level>> ALL = List.of(DAM, STATION);
+	public static final List<ResourceKey<Level>> ALL = List.of(DAM, STATION, RIFT_EDGE);
 
 	private Grounds() {
 	}

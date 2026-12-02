@@ -1,0 +1,92 @@
+{
+  "type": "minecraft:chest",
+  "random_sequence": "mistinn:expedition/rift_edge_safe",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 5
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:lattice_cell",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:gate_gearbox",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:record_chip",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:pressure_regulator",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:sky_gauge_part",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:core_stabilizer",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:star_chart_plate",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:shida_sky_lens",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:crystal_core",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:potent_injector",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:armor_light_4",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:armor_heavy_4",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}
