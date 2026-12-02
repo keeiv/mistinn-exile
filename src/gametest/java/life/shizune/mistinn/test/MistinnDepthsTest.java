@@ -9,6 +9,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.client.story.StoryCardScreen;
 import life.shizune.mistinn.client.story.StoryClient;
+import life.shizune.mistinn.deep.DeepPlaces;
+import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.story.StoryAnchor;
 import life.shizune.mistinn.story.StoryDeep;
@@ -97,19 +99,24 @@ public final class MistinnDepthsTest implements FabricClientGameTest {
 			world.getServer().runCommand("execute in minecraft:the_nether run tp @a 0 70 0");
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.NETHER, 400);
 			context.waitTicks(30);
-			check(step(world) == StoryStep.VEIN, "in the Nether: find the vein");
+			check(step(world) == StoryStep.EMBERS, "in the Nether: cross to the Salt Embers");
 			BlockPos heart = world.getServer().computeOnServer(server -> {
 				StoryDepths depths = StoryDeep.depths(server);
 				check(depths.vein().isPresent(), "the vein was built");
 				ServerLevel nether = server.getLevel(Level.NETHER);
 				check(nether.getBlockState(depths.vein().get()).is(Blocks.SEA_LANTERN), "its heart glows on its pedestal");
+				check(nether.getBiome(depths.vein().get()).is(DeepPlaces.SALT_EMBERS) || DeepPlaces.at(server.overworld().getSeed(), Level.NETHER,
+					depths.vein().get().getX(), depths.vein().get().getZ()) != null, "under the middle of the Salt Embers");
 				check(StoryService.get(player(server)).target().equals(depths.vein()), "the minimap points at it");
 				return depths.vein().get();
 			});
 			world.getServer().runCommand("execute in minecraft:the_nether run tp @a " + (heart.getX() - 6) + " " + (heart.getY() - 1) + " " + heart.getZ() + " -90 10");
 			world.getConnection().waitForChunksRender();
-			context.waitTicks(30);
-			check(step(world) == StoryStep.KEEPERS, "at the vein its keepers wake");
+			// into the Salt Embers, then at the vein: two steps, a check or two apart
+			for (int second = 0; second < 15 && step(world) != StoryStep.KEEPERS; second++) {
+				context.waitTicks(20);
+			}
+			check(step(world) == StoryStep.KEEPERS, "into the Salt Embers and at the vein, its keepers wake");
 			check(world.getServer().computeOnServer(server -> StoryDeep.keepers(server.getLevel(Level.NETHER), heart).size()) == StoryDeep.KEEPERS,
 				"six salt corpses climbed out of the walls");
 			context.takeScreenshot("depths-vein");
@@ -144,7 +151,7 @@ public final class MistinnDepthsTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 			context.waitTicks(30);
 			check(step(world) == StoryStep.DRAGON, "the anchor seen; the dragon still coils about its chain");
-			check(world.getServer().computeOnServer(server -> server.getLevel(Level.END).getBlockState(new BlockPos(124, 49, 0)).is(Blocks.TERRACOTTA)),
+			check(world.getServer().computeOnServer(server -> server.getLevel(Level.END).getBlockState(new BlockPos(124, 49, 0)).is(MistinnBlocks.ANCHOR_IRON)),
 				"the anchor stands on its platform");
 			context.takeScreenshot("depths-anchor");
 			context.runOnClient(mc -> StoryClient.skip());
