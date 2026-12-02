@@ -30,6 +30,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import life.shizune.mistinn.grid.GridWear;
 
 /** 霧宿：追放 (Mistinn: Exile). */
 public class Mistinn implements ModInitializer {
@@ -167,7 +168,7 @@ public class Mistinn implements ModInitializer {
 			// no bag in a bag: an old save's are taken out
 			GridService.unnest(player);
 			// a jaw piece from before the face had two halves goes to the mouth's place
-			GridService.settleFace(player);
+			GridWear.settleFace(player);
 			// what grew in size since the save was made finds a place it fits
 			GridService.refit(player);
 			// part penalties are transient attribute modifiers: put them back on every join
@@ -204,7 +205,7 @@ public class Mistinn implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.skill.SlideService::tick);
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.medical.TreatmentService::tick);
 		// nothing may live in the hidden vanilla storage slots, however it got there
-		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(GridService::sweepHiddenSlots));
+		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(GridWear::sweepHiddenSlots));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 == 0) {
 				server.getPlayerList().getPlayers().forEach(GridService::tidy);

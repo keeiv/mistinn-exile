@@ -305,117 +305,14 @@ public final class GridService {
 		return out.size();
 	}
 
-	/** Clicking the backpack slot: equip the backpack on the cursor, or take the worn one off. */
-	public static void backpackSlot(final ServerPlayer player) {
-		AbstractContainerMenu menu = player.containerMenu;
-		ItemStack carried = menu.getCarried();
-		if (!carried.isEmpty() && GridInventory.backpackOf(carried) == null) {
-			cue(player, MistinnSounds.GRID_REJECT);
-			return;
-		}
-		GridInventory inv = get(player);
-		ItemStack worn = inv.backpack();
-		if (carried.isEmpty() && worn.isEmpty()) {
-			return;
-		}
-		set(player, inv.withBackpack(carried.copy()));
-		menu.setCarried(worn.copy());
-		menu.broadcastChanges();
-		gear(player, MistinnSounds.EQUIP_BACKPACK);
-		applyWeight(player);
-		// a bag from an old save may hold another
-		unnest(player);
-	}
-
-	/** Clicking the rig slot: wear the rig on the cursor, or take the worn one off. */
-	public static void rigSlot(final ServerPlayer player) {
-		AbstractContainerMenu menu = player.containerMenu;
-		ItemStack carried = menu.getCarried();
-		if (!carried.isEmpty() && GridInventory.rigOf(carried) == null) {
-			cue(player, MistinnSounds.GRID_REJECT);
-			return;
-		}
-		GridInventory inv = get(player);
-		ItemStack worn = inv.rig();
-		if (carried.isEmpty() && worn.isEmpty()) {
-			return;
-		}
-		set(player, inv.withRig(carried.copy()));
-		menu.setCarried(worn.copy());
-		menu.broadcastChanges();
-		gear(player, MistinnSounds.EQUIP_RIG);
-		unnest(player);
-	}
-
-	/** Clicking the upper face's place: put on what is carried there, or take the worn one off. */
-	public static void maskSlot(final ServerPlayer player) {
-		faceSlot(player, false);
-	}
-
-	/** Clicking the lower face's place (the mouth and the jaw). */
-	public static void mouthSlot(final ServerPlayer player) {
-		faceSlot(player, true);
-	}
-
-	/**
-	 * Clicking one half of the face: put on what the cursor carries if it is worn over that half, or take off what is
-	 * worn there. A whole-face mask goes in the upper half's place, and only while the lower half is bare.
-	 */
-	private static void faceSlot(final ServerPlayer player, final boolean lower) {
-		AbstractContainerMenu menu = player.containerMenu;
-		ItemStack carried = menu.getCarried();
-		GridInventory inv = get(player);
-		if (!carried.isEmpty() && !fitsFace(inv, carried, lower)) {
-			cue(player, MistinnSounds.GRID_REJECT);
-			Gear.Face face = GridInventory.faceOf(carried);
-			if (face == Gear.Face.FULL && !lower) {
-				player.sendOverlayMessage(Component.translatable("message.mistinn.face.mouth_first"));
-			} else if (face == Gear.Face.LOWER && GridInventory.faceOf(inv.mask()) == Gear.Face.FULL) {
-				player.sendOverlayMessage(Component.translatable("message.mistinn.face.full_mask"));
-			}
-			return;
-		}
-		ItemStack worn = lower ? inv.mouth() : inv.mask();
-		if (carried.isEmpty() && worn.isEmpty()) {
-			return;
-		}
-		set(player, lower ? inv.withMouth(carried.copy()) : inv.withMask(carried.copy()));
-		menu.setCarried(worn.copy());
-		menu.broadcastChanges();
-		gear(player, MistinnSounds.EQUIP_MASK);
-	}
-
-	/** Whether this can be worn over that half of the face, given what the other half wears. */
-	public static boolean fitsFace(final GridInventory inv, final ItemStack stack, final boolean lower) {
-		Gear.Face face = GridInventory.faceOf(stack);
-		if (face == null) {
-			return false;
-		}
-		if (lower) {
-			return face == Gear.Face.LOWER && GridInventory.faceOf(inv.mask()) != Gear.Face.FULL;
-		}
-		return face == Gear.Face.UPPER || face == Gear.Face.FULL && inv.mouth().isEmpty();
-	}
-
-	/**
-	 * A piece for the lower half left in the upper half's place (by a save from before the face had two halves) moves
-	 * down to the mouth's place, when that is free.
-	 */
-	public static void settleFace(final ServerPlayer player) {
-		GridInventory inv = get(player);
-		if (GridInventory.faceOf(inv.mask()) == Gear.Face.LOWER && inv.mouth().isEmpty()) {
-			set(player, inv.withMask(ItemStack.EMPTY).withMouth(inv.mask()));
-		}
-	}
-
 	/** An inventory sound for the owner alone: rummaging in one's own pack is not heard across the room. */
-	private static void cue(final ServerPlayer player, final SoundEvent sound) {
+	static void cue(final ServerPlayer player, final SoundEvent sound) {
 		player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.PLAYERS,
 			player.getX(), player.getY(), player.getZ(), 0.7F, 0.95F + player.getRandom().nextFloat() * 0.1F, player.getRandom().nextLong()));
 	}
 
 	/** Gear put on or taken off, heard by those nearby as armour is. */
-	private static void gear(final ServerPlayer player, final SoundEvent sound) {
+	static void gear(final ServerPlayer player, final SoundEvent sound) {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 	}
 
@@ -782,99 +679,6 @@ public final class GridService {
 
 	private static boolean sameCorner(final Placed placed, final int section, final int x, final int y) {
 		return placed.section() == section && placed.x() == x && placed.y() == y;
-	}
-
-	/**
-	 * Shift-click on a menu slot: a stack from the hotbar goes into the grid; one from a chest goes
-	 * where a pickup would (the hotbar first, then pockets, backpack and rig).
-	 */
-	public static void grabSlot(final ServerPlayer player, final int slotIndex) {
-		AbstractContainerMenu menu = player.containerMenu;
-		if (slotIndex < 0 || slotIndex >= menu.slots.size()) {
-			return;
-		}
-		Slot slot = menu.slots.get(slotIndex);
-		// only ordinary storage slots: taking from a result slot would skip using up the ingredients
-		if (!slot.hasItem() || !slot.mayPickup(player) || !slot.mayPlace(slot.getItem()) && !(slot instanceof life.shizune.mistinn.expedition.SearchMenu.CacheSlot)) {
-			return;
-		}
-		ItemStack moving = slot.getItem().copy();
-		boolean fromHotbar = slot.container == player.getInventory() && slot.getContainerSlot() < Inventory.getSelectionSize();
-		if (fromHotbar && wearFromSlot(player, slot, moving)) {
-			return;
-		}
-		// what it is, kept before the move takes the stack down to nothing
-		ItemStack kind = moving.copyWithCount(1);
-		int before = moving.getCount();
-		if (fromHotbar ? insert(player, moving) : store(player, moving)) {
-			int moved = before - moving.getCount();
-			slot.safeTake(moved, moved, player);
-			menu.broadcastChanges();
-			cue(player, GridSounds.place(kind));
-		}
-	}
-
-	/**
-	 * Shift-click on a backpack, a rig or a mask on the hotbar: it is put on, as armour is, when
-	 * nothing is worn there yet. Returns true when it was.
-	 */
-	private static boolean wearFromSlot(final ServerPlayer player, final Slot slot, final ItemStack stack) {
-		GridInventory inv = get(player);
-		if (GridInventory.backpackOf(stack) != null && inv.backpack().isEmpty()) {
-			set(player, inv.withBackpack(stack.copyWithCount(1)));
-			gear(player, MistinnSounds.EQUIP_BACKPACK);
-			applyWeight(player);
-		} else if (GridInventory.rigOf(stack) != null && inv.rig().isEmpty()) {
-			set(player, inv.withRig(stack.copyWithCount(1)));
-			gear(player, MistinnSounds.EQUIP_RIG);
-		} else if (inv.mask().isEmpty() && fitsFace(inv, stack, false)) {
-			set(player, inv.withMask(stack.copyWithCount(1)));
-			gear(player, MistinnSounds.EQUIP_MASK);
-		} else if (inv.mouth().isEmpty() && fitsFace(inv, stack, true)) {
-			set(player, inv.withMouth(stack.copyWithCount(1)));
-			gear(player, MistinnSounds.EQUIP_MASK);
-		} else {
-			return false;
-		}
-		slot.safeTake(1, 1, player);
-		player.containerMenu.broadcastChanges();
-		unnest(player);
-		return true;
-	}
-
-	/**
-	 * Empties the 27 hidden vanilla storage slots into the grid. Anything that reaches them by a
-	 * route the grid does not cover (commands, other mods, a switch out of creative) is moved
-	 * into pockets and backpack, then an empty hotbar slot, and what still does not fit is
-	 * dropped at the hunter's feet, so no item ever sits where the hunter cannot reach it.
-	 */
-	public static void sweepHiddenSlots(final ServerPlayer player) {
-		if (!GridRules.usesGrid(player) || !player.isAlive()) {
-			return;
-		}
-		Inventory inventory = player.getInventory();
-		boolean changed = false;
-		for (int slot = Inventory.getSelectionSize(); slot < Inventory.INVENTORY_SIZE; slot++) {
-			ItemStack stack = inventory.getItem(slot);
-			if (stack.isEmpty()) {
-				continue;
-			}
-			ItemStack moving = stack.copy();
-			inventory.setItem(slot, ItemStack.EMPTY);
-			insert(player, moving);
-			if (!moving.isEmpty()) {
-				int free = inventory.getFreeSlot();
-				if (free >= 0) {
-					inventory.setItem(free, moving);
-				} else {
-					player.drop(moving, false, Prediction.SERVER_ONLY);
-				}
-			}
-			changed = true;
-		}
-		if (changed) {
-			player.containerMenu.broadcastChanges();
-		}
 	}
 
 	/**

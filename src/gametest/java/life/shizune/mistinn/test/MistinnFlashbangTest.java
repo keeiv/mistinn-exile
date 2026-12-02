@@ -8,7 +8,6 @@ import life.shizune.mistinn.client.gear.FlashbangClient;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.gear.Flashbang;
 import life.shizune.mistinn.gear.NightVision;
-import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.tier.Tier;
 import life.shizune.mistinn.tier.Tiers;
@@ -31,6 +30,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The flashbang: it is a throwable of its own (not a salt bomb), tier II, with a recipe; gone off in front of a hunter
@@ -137,7 +137,7 @@ public final class MistinnFlashbangTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.NIGHT_VISION));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 			});
 			context.waitTicks(5);
 			context.runOnClient(DetectorClient::used);

@@ -24,6 +24,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The game's own inventory controls on the grid: where things go first, right-click halves and
@@ -166,10 +167,10 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 		CHEST.setItem(0, new ItemStack(Items.COAL, 10));
 		CHEST.setItem(1, new ItemStack(Items.CHARCOAL, 4));
 		player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, CHEST), Component.literal("chest")));
-		GridService.grabSlot(player, 0);
+		GridWear.grabSlot(player, 0);
 		check(player.getInventory().getItem(0).is(Items.COAL) && CHEST.getItem(0).isEmpty(), "shift-click from a chest: the hotbar first");
 		fillHotbar(player);
-		GridService.grabSlot(player, 1);
+		GridWear.grabSlot(player, 1);
 		check(has(player, Area.POCKETS, Items.CHARCOAL) && CHEST.getItem(1).isEmpty(), "then the pockets");
 		int index = GridService.get(player).pockets().indexOf(GridService.get(player).pockets().stream().filter(p -> p.stack().is(Items.CHARCOAL)).findFirst().orElseThrow());
 		GridService.quickMove(player, Area.POCKETS, index);
@@ -182,11 +183,11 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 		GridService.set(player, GridService.get(player).withBackpack(ItemStack.EMPTY));
 		player.getInventory().setItem(3, new ItemStack(MistinnItems.BACKPACKS.get(2)));
 		int slot = player.inventoryMenu.slots.stream().filter(s -> s.container == player.getInventory() && s.getContainerSlot() == 3).findFirst().orElseThrow().index;
-		GridService.grabSlot(player, slot);
+		GridWear.grabSlot(player, slot);
 		check(GridService.get(player).backpack().is(MistinnItems.BACKPACKS.get(2)) && player.getInventory().getItem(3).isEmpty(),
 			"shift-click on a backpack on the hotbar puts it on when none is worn");
 		player.getInventory().setItem(3, new ItemStack(MistinnItems.BACKPACKS.get(1)));
-		GridService.grabSlot(player, slot);
+		GridWear.grabSlot(player, slot);
 		check(player.getInventory().getItem(3).is(MistinnItems.BACKPACKS.get(1)), "with one worn, the second stays on the hotbar");
 	}
 
