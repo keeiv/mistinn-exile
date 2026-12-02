@@ -149,6 +149,8 @@ public final class MistinnEntities {
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> BLAST_ARROW = arrow("blast_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.BLAST);
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> FROST_ARROW = arrow("frost_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.FROST);
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> SHOCK_ARROW = arrow("shock_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.SHOCK);
+	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> GILT_ARROW = arrow("gilt_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.GILT);
+	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> CHIME_ARROW = arrow("chime_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.CHIME);
 	/** The mist pine's boats, plain and with a chest. */
 	public static final EntityType<net.minecraft.world.entity.vehicle.boat.Boat> MIST_PINE_BOAT = register("mist_pine_boat",
 		EntityType.Builder.<net.minecraft.world.entity.vehicle.boat.Boat>of(
