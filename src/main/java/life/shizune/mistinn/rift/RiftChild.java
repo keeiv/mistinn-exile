@@ -368,6 +368,18 @@ public class RiftChild extends Monster implements RiftTouched {
 	}
 
 	@Override
+	public void die(final DamageSource source) {
+		super.die(source);
+		if (this.level() instanceof ServerLevel) {
+			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player
+				: this.getLastHurtByPlayer() instanceof ServerPlayer striker ? striker : null;
+			if (killer != null) {
+				life.shizune.mistinn.achievement.AchievementService.grant(killer, life.shizune.mistinn.achievement.Achievement.RIFT_CHILD_SLAIN);
+			}
+		}
+	}
+
+	@Override
 	protected void tickDeath() {
 		super.tickDeath();
 		if (this.level() instanceof ServerLevel level && this.deathTime % 4 == 0) {

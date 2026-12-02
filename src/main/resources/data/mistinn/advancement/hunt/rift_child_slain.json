@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/all_relics",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.rift_child_slain.desc"
+    },
+    "icon": {
+      "id": "mistinn:rift_shard"
+    },
+    "title": {
+      "translate": "achievement.mistinn.rift_child_slain"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
