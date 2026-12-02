@@ -94,6 +94,12 @@ public enum Achievement {
 	ALL_RELICS("all_relics", 800),
 	/** 天裂之下: the child of the rift brought down, under the tear over Shi-da's observatory. */
 	RIFT_CHILD_SLAIN("rift_child_slain", 1000),
+	/** 沾金: dusted gold by a gilt moth, on the gilded shore. */
+	GILT_DUSTED("gilt_dusted", 100),
+	/** 鐘的背面: a rime hermit struck from behind, where its bell does not cover it. */
+	BELL_BEHIND("bell_behind", 200),
+	/** 互通有無: the other edition's shore keepsake put to use. */
+	TRADED("traded", 150),
 	// 史詩成篇: the epic's own tab; they travel in the epic's pack to another world, as its gear does
 	/** 篇首: woken in Udasru, the epic begun. */
 	EPIC_WAKE("epic_wake", 300),
