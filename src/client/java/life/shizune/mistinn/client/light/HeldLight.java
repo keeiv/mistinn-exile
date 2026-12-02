@@ -108,7 +108,7 @@ public final class HeldLight {
 		return CarriedLight.bright(entity);
 	}
 
-		/** Each tick: every light carried near the camera looked at, and the ones that moved or changed spread again. */
+	/** Each tick: every light carried near the camera looked at, and the ones that moved or changed spread again. */
 	public static void tick(final Minecraft mc) {
 		ClientLevel level = mc.level;
 		if (level != litIn) {
