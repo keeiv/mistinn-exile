@@ -25,6 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import life.shizune.mistinn.grid.GridWear;
+import life.shizune.mistinn.grid.GridShuffle;
 
 /**
  * The game's own inventory controls on the grid: where things go first, right-click halves and
@@ -85,11 +86,11 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 	private static void rightClickHalvesAndPutsOneDown(final MinecraftServer server) {
 		ServerPlayer player = reset(server);
 		pockets(player, new ItemStack(Items.ARROW, 5));
-		GridService.half(player, Area.POCKETS, 0);
+		GridShuffle.half(player, Area.POCKETS, 0);
 		check(player.containerMenu.getCarried().getCount() == 3 && count(player, Area.POCKETS, Items.ARROW) == 2, "right-click takes the larger half");
-		GridService.placeOne(player, Area.POCKETS, 1, 0, 0, false);
+		GridShuffle.placeOne(player, Area.POCKETS, 1, 0, 0, false);
 		check(player.containerMenu.getCarried().getCount() == 2 && pocket(player, 1).getCount() == 1, "right-click on an empty pocket puts one down");
-		GridService.placeOne(player, Area.POCKETS, 0, 0, 0, false);
+		GridShuffle.placeOne(player, Area.POCKETS, 0, 0, 0, false);
 		check(player.containerMenu.getCarried().getCount() == 1 && pocket(player, 0).getCount() == 3, "and one onto a matching stack");
 		player.containerMenu.setCarried(ItemStack.EMPTY);
 	}
@@ -118,15 +119,15 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 		pockets(player, Items.APPLE, null, null, Items.FEATHER);
 		Inventory inventory = player.getInventory();
 		inventory.setItem(0, new ItemStack(Items.TORCH));
-		GridService.swap(player, Area.POCKETS, 0, 0, 0, 0, false);
+		GridShuffle.swap(player, Area.POCKETS, 0, 0, 0, 0, false);
 		check(inventory.getItem(0).is(Items.APPLE) && pocket(player, 0).is(Items.TORCH), "a number key trades the pocket with that hotbar slot");
-		GridService.swap(player, Area.POCKETS, 0, 0, 0, Inventory.SLOT_OFFHAND, false);
+		GridShuffle.swap(player, Area.POCKETS, 0, 0, 0, Inventory.SLOT_OFFHAND, false);
 		check(player.getOffhandItem().is(Items.TORCH) && pocket(player, 0).isEmpty(), "the offhand key moves it to the offhand");
 		inventory.setItem(1, new ItemStack(Items.BREAD));
-		GridService.swap(player, Area.POCKETS, 2, 0, 0, 1, false);
+		GridShuffle.swap(player, Area.POCKETS, 2, 0, 0, 1, false);
 		check(pocket(player, 2).is(Items.BREAD) && inventory.getItem(1).isEmpty(), "over an empty pocket the hotbar's stack is put down there");
 		inventory.setItem(2, new ItemStack(MistinnItems.BACKPACKS.get(2)));
-		GridService.swap(player, Area.POCKETS, 3, 0, 0, 2, false);
+		GridShuffle.swap(player, Area.POCKETS, 3, 0, 0, 2, false);
 		check(pocket(player, 3).is(Items.FEATHER) && inventory.getItem(2).is(MistinnItems.BACKPACKS.get(2)), "a bag on the hotbar never goes into the grid");
 	}
 
@@ -155,7 +156,7 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 			.with(Area.SAFE, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.ARROW, 7)))));
 		player.getInventory().setItem(0, new ItemStack(Items.ARROW, 5));
 		player.containerMenu.setCarried(new ItemStack(Items.ARROW, 1));
-		GridService.collect(player);
+		GridShuffle.collect(player);
 		check(player.containerMenu.getCarried().getCount() == 36, "a double click gathers the pockets, the backpack and the hotbar: " + player.containerMenu.getCarried());
 		check(count(player, Area.SAFE, Items.ARROW) == 7, "but leaves the safe box alone");
 		player.containerMenu.setCarried(ItemStack.EMPTY);
@@ -198,7 +199,7 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 			new Placed(0, 1, 0, false, new ItemStack(Items.IRON_SWORD)),
 			new Placed(0, 2, 0, false, new ItemStack(Items.DIRT, 5)),
 			new Placed(0, 3, 2, false, new ItemStack(Items.ARROW, 20)))));
-		GridService.sort(player, Area.BACKPACK);
+		GridShuffle.sort(player, Area.BACKPACK);
 		List<Placed> pack = GridService.get(player).items(Area.BACKPACK);
 		check(pack.size() == 3, "the two arrow stacks are one after sorting: " + pack);
 		check(count(player, Area.BACKPACK, Items.ARROW) == 30 && count(player, Area.BACKPACK, Items.DIRT) == 5

@@ -20,6 +20,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import life.shizune.mistinn.path.PathChronicle;
 
 /**
  * 憧憬的屍之道: picked on the mode screen it is always Rust Anchor; the world starts at the
@@ -84,11 +85,11 @@ public final class MistinnPathTest implements FabricClientGameTest {
 				life.shizune.mistinn.terra.Elders.Crown crown = life.shizune.mistinn.terra.Elders.crown(server, home.domain());
 				check(crown == null || !crown.out(), "the crown elder sleeps on, though the hub is near its heart");
 				// the settlement's people are kin, and speak of the way
-				net.minecraft.network.chat.Component said = PathService.kin(player, net.minecraft.util.RandomSource.create(1L));
+				net.minecraft.network.chat.Component said = PathChronicle.kin(player, net.minecraft.util.RandomSource.create(1L));
 				check(said != null && said.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents words
 					&& words.getKey().startsWith("path.mistinn.kin."), "the settlement's people speak of the way: " + said);
 				for (int i = 0; i < 40; i++) {
-					String key = ((net.minecraft.network.chat.contents.TranslatableContents) PathService.kin(player, net.minecraft.util.RandomSource.create(i))
+					String key = ((net.minecraft.network.chat.contents.TranslatableContents) PathChronicle.kin(player, net.minecraft.util.RandomSource.create(i))
 						.getContents()).getKey();
 					check(!key.equals("path.mistinn.kin.3") && !key.equals("path.mistinn.kin.4"), "and remember no one before anyone has fallen: " + key);
 				}
@@ -157,7 +158,7 @@ public final class MistinnPathTest implements FabricClientGameTest {
 				check(line.fallen().equals(List.of(0)) && line.walker() == 1, "the first has fallen, the second walks: " + line);
 				check(line.stage() == PathService.Step.LIGHT, "from where the way had come");
 				// with one gone, the settlement sees only that the second holds the spear as the first did
-				List<String> noticed = keys(PathService.noticed(player(server), line, net.minecraft.util.RandomSource.create(1L)));
+				List<String> noticed = keys(PathChronicle.noticed(player(server), line, net.minecraft.util.RandomSource.create(1L)));
 				check(noticed.equals(List.of("path.mistinn.kin.notice.grip")), "the settlement notices the grip, and nothing more yet: " + noticed);
 				Settlements.Settlement home = Settlements.of(server, line.domain());
 				check(near(player(server), home.hub(), 6.0), "the successor sets out from the hub: " + player(server).blockPosition());
@@ -264,15 +265,15 @@ public final class MistinnPathTest implements FabricClientGameTest {
 				java.util.Set<String> afterSea = new java.util.HashSet<>();
 				net.minecraft.util.RandomSource talk = net.minecraft.util.RandomSource.create(7L);
 				for (int i = 0; i < 16; i++) {
-					afterSea.add(((net.minecraft.network.chat.contents.TranslatableContents) PathService.kin(player, talk).getContents()).getKey());
+					afterSea.add(((net.minecraft.network.chat.contents.TranslatableContents) PathChronicle.kin(player, talk).getContents()).getKey());
 				}
 				check(afterSea.equals(java.util.Set.of("path.mistinn.kin.ended", "path.mistinn.kin.ended.elder")),
 					"after the sea the kin speak of it, and of the elder: " + afterSea);
 				PathService.Line none = new PathService.Line(0, List.of(), 0, PathService.Step.ENDED.ordinal(), -1L);
-				check(PathService.seaHonour(none) == life.shizune.mistinn.achievement.Achievement.XIRANG, "with no one fallen, it is 息壤");
+				check(PathChronicle.seaHonour(none) == life.shizune.mistinn.achievement.Achievement.XIRANG, "with no one fallen, it is 息壤");
 				String[] weights = {"one", "few", "few", "few", "half", "half", "half", "half", "most", "most", "most"};
 				for (int fell = 1; fell <= 11; fell++) {
-					String key = ((net.minecraft.network.chat.contents.TranslatableContents) PathService.land(fell).getContents()).getKey();
+					String key = ((net.minecraft.network.chat.contents.TranslatableContents) PathChronicle.land(fell).getContents()).getKey();
 					check(key.endsWith("." + weights[fell - 1]), "大地 weighs " + fell + " fallen as " + weights[fell - 1] + ": " + key);
 				}
 			});
@@ -314,7 +315,7 @@ public final class MistinnPathTest implements FabricClientGameTest {
 					life.shizune.mistinn.bestiary.BestiaryService.get(player).with(lizard.id(), life.shizune.mistinn.bestiary.Bestiary.TELL_KILLS));
 				player.setAttached(life.shizune.mistinn.registry.MistinnAttachments.SKILLS,
 					life.shizune.mistinn.skill.SkillService.get(player).with(life.shizune.mistinn.skill.SkillTree.ROOT));
-				List<net.minecraft.network.chat.Component> noticed = PathService.noticed(player, PathService.line(server), net.minecraft.util.RandomSource.create(1L));
+				List<net.minecraft.network.chat.Component> noticed = PathChronicle.noticed(player, PathService.line(server), net.minecraft.util.RandomSource.create(1L));
 				List<String> keys = keys(noticed);
 				check(keys.containsAll(List.of("path.mistinn.kin.notice.grip", "path.mistinn.kin.notice.knew", "path.mistinn.kin.notice.slide",
 					"path.mistinn.kin.notice.afraid", "path.mistinn.kin.uneasy.0")), "with most gone, the settlement has noticed all of it: " + keys);
@@ -323,7 +324,7 @@ public final class MistinnPathTest implements FabricClientGameTest {
 					&& creature.getString().equals(lizard.type().getDescription().getString()), "the creature only the fallen had fought, by name: " + knew.getString());
 				boolean spoken = false;
 				for (int i = 0; i < 40 && !spoken; i++) {
-					spoken = keys(List.of(PathService.kin(player, net.minecraft.util.RandomSource.create(i)))).getFirst().startsWith("path.mistinn.kin.notice.");
+					spoken = keys(List.of(PathChronicle.kin(player, net.minecraft.util.RandomSource.create(i)))).getFirst().startsWith("path.mistinn.kin.notice.");
 				}
 				check(spoken, "and now and then says so");
 			});
@@ -377,7 +378,7 @@ public final class MistinnPathTest implements FabricClientGameTest {
 
 	/** Where the memorial of the {@code index}th to fall stands: a sign near the homestead bearing their name. */
 	private static net.minecraft.core.@org.jspecify.annotations.Nullable BlockPos memorial(final MinecraftServer server, final Settlements.Settlement home, final int index) {
-		String name = PathService.name(PathService.line(server).fallen().get(index)).getString();
+		String name = PathChronicle.name(PathService.line(server).fallen().get(index)).getString();
 		for (int cx = (home.hub().getX() >> 4) - 4; cx <= (home.hub().getX() >> 4) + 4; cx++) {
 			for (int cz = (home.hub().getZ() >> 4) - 4; cz <= (home.hub().getZ() >> 4) + 4; cz++) {
 				for (net.minecraft.world.level.block.entity.BlockEntity entity : server.overworld().getChunk(cx, cz).getBlockEntities().values()) {

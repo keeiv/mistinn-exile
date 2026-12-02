@@ -73,11 +73,11 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 				case RIG_SLOT -> GridWear.rigSlot(player);
 				case MASK_SLOT -> GridWear.maskSlot(player);
 				case MOUTH_SLOT -> GridWear.mouthSlot(player);
-				case SWAP -> GridService.swap(player, area, payload.a(), payload.b(), payload.c(), payload.d(), payload.rotated());
-				case HALF -> GridService.half(player, area, payload.a());
-				case ONE -> GridService.placeOne(player, area, payload.a(), payload.b(), payload.c(), payload.rotated());
-				case COLLECT -> GridService.collect(player);
-				case SORT -> GridService.sort(player, area);
+				case SWAP -> GridShuffle.swap(player, area, payload.a(), payload.b(), payload.c(), payload.d(), payload.rotated());
+				case HALF -> GridShuffle.half(player, area, payload.a());
+				case ONE -> GridShuffle.placeOne(player, area, payload.a(), payload.b(), payload.c(), payload.rotated());
+				case COLLECT -> GridShuffle.collect(player);
+				case SORT -> GridShuffle.sort(player, area);
 				default -> {
 				}
 			}
