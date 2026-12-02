@@ -81,6 +81,16 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 				life.shizune.mistinn.grid.GridAmmo.settle();
 				check(life.shizune.mistinn.grid.GridService.get(player).items(life.shizune.mistinn.grid.Area.BACKPACK).getFirst().stack().getCount() == 4,
 					"and the one it looses is gone from the backpack");
+				// moved before the shot was settled: what was spent is still taken, from wherever the arrows went
+				ItemStack lent = player.getProjectile(bow);
+				life.shizune.mistinn.grid.GridInventory moved = life.shizune.mistinn.grid.GridService.get(player);
+				moved = moved.with(life.shizune.mistinn.grid.Area.BACKPACK, java.util.List.of())
+					.with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of(new life.shizune.mistinn.grid.Placed(0, 2, 0, false, new ItemStack(Items.ARROW, 4))));
+				life.shizune.mistinn.grid.GridService.set(player, moved);
+				lent.shrink(1);
+				life.shizune.mistinn.grid.GridAmmo.settle();
+				check(life.shizune.mistinn.grid.GridService.get(player).items(life.shizune.mistinn.grid.Area.POCKETS).getFirst().stack().getCount() == 3,
+					"and arrows moved before the shot was settled still give up the one loosed, no arrow gained");
 				player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SPECTRAL_ARROW, 1));
 				check(player.getProjectile(bow).is(Items.SPECTRAL_ARROW), "an arrow in hand still comes first");
 				player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
