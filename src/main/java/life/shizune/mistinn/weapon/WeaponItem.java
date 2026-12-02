@@ -31,7 +31,7 @@ public class WeaponItem extends Item {
 			return InteractionResult.PASS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
-		HeavyService.Refusal refusal = HeavyService.refusal(player, stack);
+		HeavyService.Refusal refusal = HeavyNumbers.refusal(player, stack);
 		if (refusal != HeavyService.Refusal.NONE) {
 			if (player instanceof ServerPlayer hunter) {
 				refuse(hunter, stack, refusal);
@@ -63,7 +63,7 @@ public class WeaponItem extends Item {
 			return;
 		}
 		int held = this.getUseDuration(stack, entity) - remaining;
-		if (held == HeavyService.chargeTicks(player, style)) {
+		if (held == HeavyNumbers.chargeTicks(player, style)) {
 			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
 				life.shizune.mistinn.registry.MistinnSounds.CHARGE_FULL, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}

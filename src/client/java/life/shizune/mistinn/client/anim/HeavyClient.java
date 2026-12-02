@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /**
  * 蓄力重擊, as drawn: while the use key is held the weapon is drawn back into the branch's charge
@@ -62,7 +63,7 @@ public final class HeavyClient {
 	}
 
 	public static int strikeTicks(final WeaponStyle style) {
-		return HeavyService.shape(style, null).strikeTicks();
+		return HeavyNumbers.shape(style, null).strikeTicks();
 	}
 
 	private static long now() {
@@ -85,7 +86,7 @@ public final class HeavyClient {
 		if (style == null) {
 			return;
 		}
-		float charge = HeavyService.charge(player, style, held);
+		float charge = HeavyNumbers.charge(player, style, held);
 		// the same question the server asks; a roll or slide has already ended the charge on both sides
 		if (charge < HeavyService.MIN_CHARGE || !HeavyService.canLetGo(player, player.getMainHandItem())) {
 			return;
@@ -125,7 +126,7 @@ public final class HeavyClient {
 			WeaponStyle style = WeaponStyle.of(living.getUseItem());
 			if (style != null) {
 				float held = living.getTicksUsingItem() + partial;
-				int full = entity instanceof Player player ? HeavyService.chargeTicks(player, style) : style.chargeTicks;
+				int full = entity instanceof Player player ? HeavyNumbers.chargeTicks(player, style) : style.chargeTicks;
 				float charge = Mth.clamp(held / full, 0.0F, 1.0F);
 				return new Pose(Phase.CHARGE, style, charge, charge, now + partial);
 			}

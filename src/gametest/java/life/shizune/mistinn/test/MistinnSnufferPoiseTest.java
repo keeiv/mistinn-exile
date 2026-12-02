@@ -20,6 +20,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /**
  * 熄燈人的失衡: full heavy blows, one on another, throw the keeper off balance as the four lit lamps do.
@@ -105,7 +106,7 @@ public final class MistinnSnufferPoiseTest implements FabricClientGameTest {
 			player.teleportTo(server.overworld(), stage.getX() + 0.5, stage.getY(), stage.getZ() + 2.3, Set.of(), 180.0F, 10.0F, true);
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON)));
 			player.setAttached(MistinnAttachments.STAMINA, StaminaService.max(player));
-			int ticks = Math.round(HeavyService.chargeTicks(player, WeaponStyle.SLASH) * charge);
+			int ticks = Math.round(HeavyNumbers.chargeTicks(player, WeaponStyle.SLASH) * charge);
 			check(HeavyService.release(player, player.getMainHandItem(), ticks), "the heavy blow is let go at " + charge);
 		});
 		// the blow is on its way when let go; give it time to land

@@ -34,6 +34,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /** The staff of Rust Anchor: nothing hurts them, nothing is earned from them, and they talk when spoken to. */
 @SuppressWarnings("UnstableApiUsage")
@@ -159,7 +160,7 @@ public final class MistinnStationTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			player.setAttached(MistinnAttachments.STAMINA, StaminaService.max(player));
-			int ticks = HeavyService.chargeTicks(player, WeaponStyle.of(player.getMainHandItem()));
+			int ticks = HeavyNumbers.chargeTicks(player, WeaponStyle.of(player.getMainHandItem()));
 			check(HeavyService.release(player, player.getMainHandItem(), ticks), "a full heavy blow is let go into all three");
 		});
 		context.waitTicks(16);

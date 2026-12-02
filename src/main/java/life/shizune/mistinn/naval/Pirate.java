@@ -265,7 +265,7 @@ public class Pirate extends Monster implements Voiced {
 			RaidService.fell(this.raid, source.getEntity() instanceof Player || this.getLastHurtByPlayer() != null);
 		}
 		if (this.level() instanceof ServerLevel level && this.role() == PirateRole.CAPTAIN) {
-			NavalService.captainFell(level, this);
+			NavalFight.captainFell(level, this);
 		}
 	}
 
