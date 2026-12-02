@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -31,8 +32,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * The mod's data carried by the protocol itself, to a hunter whose loader is not the server's ({@link Synced}). Every
  * few ticks, for each such hunter, what they should see is written out as the wire would carry it and compared with what
- * was sent last: their own data, the data on what is near them that everyone may see, and their world's; what changed
- * is sent, and what is gone is sent as gone. A hunter on the server's own loader is left to the loader, as before.
+ * was sent last: their own data, the data everyone may see on the creatures their client is shown, and their world's;
+ * what changed is sent, and what is gone is sent as gone. A hunter on the server's own loader is left to the loader, as
+ * before.
  */
 public final class Mirror {
 	/** How often the data is looked over, in ticks. */
@@ -131,7 +133,8 @@ public final class Mirror {
 				look(now, level, true, 0, level, kind);
 			}
 		}
-		for (Entity near : level.getEntities(player, player.getBoundingBox().inflate(NEAR), entity -> true)) {
+		// only what the hunter's client is shown: a creature it does not track is not told of
+		for (Entity near : level.getEntities(player, player.getBoundingBox().inflate(NEAR), entity -> PlayerLookup.tracking(entity).contains(player))) {
 			for (Synced.Kind<?> kind : Synced.kinds()) {
 				if (kind.reach() == Synced.Reach.ALL) {
 					look(now, level, false, near.getId(), near, kind);
