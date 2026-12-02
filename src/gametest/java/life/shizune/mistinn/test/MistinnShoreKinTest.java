@@ -160,6 +160,9 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 					&& level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP), "the hermit lies dug into solid ground, not in the shallows");
 				int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, up.getBlockX(), up.getBlockZ());
 				check(up.isAlive() && up.isNoGravity() && up.getY() >= ground + 1.0, "the moth comes up on the wing, above the ground");
+				int moths = level.getEntitiesOfClass(GiltMoth.class, player.getBoundingBox().inflate(ShoreSpawner.NEAR)).size();
+				check(moths >= 1 && ShoreSpawner.round(level, player) <= ShoreSpawner.CAP, "a moth may bring a second, never past the round's cap (" + moths + " moths)");
+				level.getEntitiesOfClass(GiltMoth.class, player.getBoundingBox().inflate(ShoreSpawner.NEAR)).forEach(GiltMoth::discard);
 				up.discard();
 				dug.discard();
 			});
