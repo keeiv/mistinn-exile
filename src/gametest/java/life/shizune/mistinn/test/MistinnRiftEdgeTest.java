@@ -71,6 +71,9 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				in = world.getServer().computeOnServer(server -> player(server).level().dimension() == Grounds.RIFT_EDGE);
 			}
 			check(in, "the party gets to the rift's edge");
+			context.waitTicks(20);
+			check(context.computeOnClient(mc -> mc.getSituationalMusic().sound().value() == life.shizune.mistinn.registry.MistinnSounds.MUSIC_RIFT_SCAR),
+				"out on the rift's edge, the scar's lament plays");
 			world.getServer().runOnServer(server -> {
 				long took = server.overworld().getGameTime() - began[0];
 				check(Expedition.ground(server, Grounds.RIFT_EDGE).built(), "built, in " + took + " ticks from setting out (the count is "
@@ -137,6 +140,14 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				java.util.List<life.shizune.mistinn.rift.RiftChild> come = edge.getEntitiesOfClass(life.shizune.mistinn.rift.RiftChild.class,
 					net.minecraft.world.phys.AABB.of(new RiftEdgeGround().bounds()));
 				check(come.size() == 1, "setting foot on the observatory brings the rift's child down out of the tear: " + come.size());
+			});
+			context.waitTicks(10);
+			check(context.computeOnClient(mc -> mc.getSituationalMusic().sound().value() == life.shizune.mistinn.registry.MistinnSounds.MUSIC_RIFT),
+				"and with it near, the rift's own music");
+			world.getServer().runOnServer(server -> {
+				ServerLevel edge = server.getLevel(Grounds.RIFT_EDGE);
+				java.util.List<life.shizune.mistinn.rift.RiftChild> come = edge.getEntitiesOfClass(life.shizune.mistinn.rift.RiftChild.class,
+					net.minecraft.world.phys.AABB.of(new RiftEdgeGround().bounds()));
 				check(((RiftEdgeGround) Expedition.layout(Grounds.RIFT_EDGE)).childCome(), "once, until the ground is stocked again");
 				come.forEach(c -> c.discard());
 				ServerPlayer player = player(server);
