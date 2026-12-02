@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import life.shizune.mistinn.path.PathChronicle;
 
 /**
  * The achievements whose words on the advancements screen are not fixed. 大地 reads by how many fell: on a world
@@ -27,7 +28,7 @@ public abstract class AdvancementLandMixin {
 		if (node.holder().id().equals(Mistinn.id("hunt/" + life.shizune.mistinn.achievement.AchievementService.THE_LAND)) && minecraft.player != null) {
 			PathService.View view = minecraft.player.getAttached(PathService.VIEW);
 			if (view != null && view.stage() == PathService.Step.ENDED && view.fallen() > 0) {
-				return PathService.land(view.fallen());
+				return PathChronicle.land(view.fallen());
 			}
 		}
 		return display.description();

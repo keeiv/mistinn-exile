@@ -2,7 +2,6 @@ package life.shizune.mistinn.client.path;
 
 import java.util.ArrayList;
 import java.util.List;
-import life.shizune.mistinn.path.PathService;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -10,6 +9,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import life.shizune.mistinn.path.PathChronicle;
 
 /**
  * The way's end. Seen: out of the dark comes a sky over the sea, waves running in under a pale
@@ -148,11 +148,11 @@ public class PathEndScreen extends Screen {
 		for (List<Integer> row : rows) {
 			int width = 0;
 			for (int name : row) {
-				width += font.width(PathService.name(name)) + 14;
+				width += font.width(PathChronicle.name(name)) + 14;
 			}
 			int x = (this.width - width + 14) / 2;
 			for (int name : row) {
-				Component each = PathService.name(name);
+				Component each = PathChronicle.name(name);
 				int alpha = fade(t, NAMES + shown * EACH);
 				if (alpha > 0) {
 					g.text(font, each, x, y, alpha << 24 | (NAME & 0xFFFFFF), true);
@@ -166,7 +166,7 @@ public class PathEndScreen extends Screen {
 		int closing = fade(t, NAMES + this.fallen.size() * EACH + 0.4F);
 		if (closing > 0) {
 			Component line = this.sea ? Component.translatable(this.fallen.isEmpty() ? "path.mistinn.end.sea.whole" : "path.mistinn.end.sea",
-				PathService.name(this.walker)) : Component.translatable("path.mistinn.end.cut");
+				PathChronicle.name(this.walker)) : Component.translatable("path.mistinn.end.cut");
 			for (net.minecraft.util.FormattedCharSequence part : font.split(line, Math.min(320, this.width - 40))) {
 				g.text(font, part, (this.width - font.width(part)) / 2, y, closing << 24 | (TEXT & 0xFFFFFF), true);
 				y += 11;
@@ -215,7 +215,7 @@ public class PathEndScreen extends Screen {
 		int width = 0;
 		int most = Math.min(300, this.width - 40);
 		for (int name : this.fallen) {
-			int each = font.width(PathService.name(name)) + 14;
+			int each = font.width(PathChronicle.name(name)) + 14;
 			if (!row.isEmpty() && width + each > most) {
 				rows.add(row);
 				row = new ArrayList<>();

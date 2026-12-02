@@ -27,6 +27,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import life.shizune.mistinn.grid.GridShuffle;
 
 /**
  * The forebears' salvage: eighteen pieces, each at the tier and in the footprint its table gives, the bigger ones drawn
@@ -72,14 +73,14 @@ public final class MistinnSalvageTest implements FabricClientGameTest {
 				ItemStack lens = new ItemStack(MistinnItems.SALVAGE.getLast());
 				player.containerMenu.setCarried(lens.copy());
 				GridService.place(player, Area.SAFE, 0, 0, 0, false);
-				GridService.placeOne(player, Area.SAFE, 0, 0, 0, false);
+				GridShuffle.placeOne(player, Area.SAFE, 0, 0, 0, false);
 				check(GridService.get(player).items(Area.SAFE).isEmpty() && !player.containerMenu.getCarried().isEmpty(),
 					"none of it goes in the safe box, put or put one by one");
 				ItemStack carried = player.containerMenu.getCarried().copy();
 				player.containerMenu.setCarried(ItemStack.EMPTY);
 				ItemStack hotbar = player.getInventory().getItem(8).copy();
 				player.getInventory().setItem(8, carried);
-				GridService.swap(player, Area.SAFE, 0, 0, 0, 8, false);
+				GridShuffle.swap(player, Area.SAFE, 0, 0, 0, 8, false);
 				check(GridService.get(player).items(Area.SAFE).isEmpty() && Salvage.is(player.getInventory().getItem(8)), "nor swapped in from the hotbar");
 				player.getInventory().setItem(8, hotbar);
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.SALVAGE.getFirst()));

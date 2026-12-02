@@ -247,7 +247,7 @@ public class Tiller extends PathfinderMob implements Merchant {
 				boolean pressing = line.endsWith(".squall") || line.endsWith(".siege");
 				// on the path of longing they are the walker's own people, and mostly speak of the way
 				Component kin = player instanceof net.minecraft.server.level.ServerPlayer hunter && !pressing && this.random.nextInt(3) != 0
-					? life.shizune.mistinn.path.PathService.kin(hunter, this.random) : null;
+					? life.shizune.mistinn.path.PathChronicle.kin(hunter, this.random) : null;
 				player.sendSystemMessage((kin != null ? kin.copy() : Component.translatable(line)).withStyle(ChatFormatting.GRAY));
 			}
 		}

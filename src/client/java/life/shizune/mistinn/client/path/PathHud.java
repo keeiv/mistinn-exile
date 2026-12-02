@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import life.shizune.mistinn.path.PathChronicle;
 
 /**
  * The way's panel at the top left, for a world walked by the crystal tillers: the chapter, what
@@ -36,7 +37,7 @@ public class PathHud implements HudElement {
 		Component chapter = Component.literal("◆ ").append(Component.translatable("path.mistinn.chapter." + step.chapter));
 		Component objective = Component.translatable(step.key());
 		Component hint = Component.translatable(step.key() + ".hint");
-		Component fallen = Component.translatable("path.mistinn.hud.walker", view.fallen(), PathService.PEOPLE, PathService.name(view.walker()));
+		Component fallen = Component.translatable("path.mistinn.hud.walker", view.fallen(), PathService.PEOPLE, PathChronicle.name(view.walker()));
 		Component traits = traits(view);
 		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, WIDTH);
 		int width = Math.max(Math.max(Math.max(font.width(chapter), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(fallen))),
