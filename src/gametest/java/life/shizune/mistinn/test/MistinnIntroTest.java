@@ -3,15 +3,15 @@ package life.shizune.mistinn.test;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
 import life.shizune.mistinn.client.title.IntroScreen;
-import life.shizune.mistinn.client.title.KeeivIntroScreen;
 import life.shizune.mistinn.client.title.MistinnTitleScreen;
+import life.shizune.mistinn.client.title.NullMeridianIntroScreen;
 import life.shizune.mistinn.client.title.TeahouseIntroScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 /**
- * The opening: once the game has loaded, the MoriTeahouse card, then keeiv's, then the title screen (the content
+ * The opening: once the game has loaded, the MoriTeahouse card, then NULL MERIDIAN's, then the title screen (the content
  * warning, when due, comes between; its own test covers it). Silent while it plays; any key skips a card. Stills of
  * each card at full size and on the test window; with {@code -PintroClip}, every thirtieth of a second of both cards,
  * held still for the picture, for a clip.
@@ -47,20 +47,20 @@ public final class MistinnIntroTest implements FabricClientGameTest {
 			if (Boolean.getBoolean("mistinn.introclip")) {
 				frames(context, "teahouse", 4.6F);
 			}
-			// on to keeiv's card
+			// on to NULL MERIDIAN's card
 			context.runOnClient(mc -> ((IntroScreen) mc.gui.screen()).finish());
-			context.waitFor(mc -> mc.gui.screen() instanceof KeeivIntroScreen, 40);
-			String keeivSize = context.computeOnClient(mc -> mc.gui.screen().width + "x" + mc.gui.screen().height);
-			check(!keeivSize.startsWith("0x"), "keeiv's card is laid out on the window: " + keeivSize);
+			context.waitFor(mc -> mc.gui.screen() instanceof NullMeridianIntroScreen, 40);
+			String meridianSize = context.computeOnClient(mc -> mc.gui.screen().width + "x" + mc.gui.screen().height);
+			check(!meridianSize.startsWith("0x"), "NULL MERIDIAN's card is laid out on the window: " + meridianSize);
 			for (int[] window : new int[][] {{1920, 1080}, {854, 480}}) {
 				context.getInput().resizeWindow(window[0], window[1]);
-				context.runOnClient(mc -> IntroScreen.freeze(2.6F));
+				context.runOnClient(mc -> IntroScreen.freeze(3.3F));
 				context.waitTicks(5);
-				context.takeScreenshot(TestScreenshotOptions.of("keeiv-" + window[0]).disableCounterPrefix().withDestinationDir(PHOTOS));
+				context.takeScreenshot(TestScreenshotOptions.of("null-meridian-" + window[0]).disableCounterPrefix().withDestinationDir(PHOTOS));
 			}
 			context.getInput().resizeWindow(1920, 1080);
 			if (Boolean.getBoolean("mistinn.introclip")) {
-				frames(context, "keeiv", 3.6F);
+				frames(context, "null-meridian", 4.4F);
 			}
 			context.getInput().resizeWindow(854, 480);
 
@@ -68,11 +68,14 @@ public final class MistinnIntroTest implements FabricClientGameTest {
 			context.runOnClient(mc -> IntroScreen.freeze(null));
 			context.runOnClient(mc -> mc.gui.buildInitialScreens(null).run());
 			context.waitFor(mc -> mc.gui.screen() instanceof TeahouseIntroScreen, 100);
-			context.waitTicks(10);
+			// long enough on the teahouse's card that a clock started when the game made the cards would show it
+			context.waitTicks(50);
 			context.getInput().pressKey(InputConstants.KEY_SPACE);
-			context.waitFor(mc -> mc.gui.screen() instanceof KeeivIntroScreen, 40);
-			check(true, "a key skips the teahouse's card to keeiv's");
-			// left alone, keeiv's card runs out by itself and goes on to the title screen
+			context.waitFor(mc -> mc.gui.screen() instanceof NullMeridianIntroScreen, 40);
+			check(true, "a key skips the teahouse's card to NULL MERIDIAN's");
+			check(context.computeOnClient(mc -> ((IntroScreen) mc.gui.screen()).seconds() < 1.0F),
+				"NULL MERIDIAN's card starts its clock when it comes up, not when the game made it");
+			// left alone, NULL MERIDIAN's card runs out by itself and goes on to the title screen
 			context.waitFor(mc -> mc.gui.screen() instanceof MistinnTitleScreen, 200);
 			check(context.computeOnClient(mc -> mc.getSituationalMusic() != null), "and the title screen has its music");
 		} finally {
