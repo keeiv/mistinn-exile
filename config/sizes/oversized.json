@@ -11,7 +11,7 @@
   "src/gametest/java/life/shizune/mistinn/test/MistinnStoryTest.java": 628,
   "src/gametest/java/life/shizune/mistinn/test/MistinnTrainingTest.java": 693,
   "src/main/java/life/shizune/mistinn/epic/EpicService.java": 660,
-  "src/main/java/life/shizune/mistinn/expedition/Expedition.java": 790,
+  "src/main/java/life/shizune/mistinn/expedition/Expedition.java": 690,
   "src/main/java/life/shizune/mistinn/expedition/RiftEdgeGround.java": 695,
   "src/main/java/life/shizune/mistinn/grid/GridService.java": 722,
   "src/main/java/life/shizune/mistinn/keeper/SnufferMoves.java": 714,

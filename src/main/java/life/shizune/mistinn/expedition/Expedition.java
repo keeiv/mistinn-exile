@@ -5,14 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.block.GravestoneBlockEntity;
 import life.shizune.mistinn.net.Synced;
@@ -50,7 +48,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -58,6 +55,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
+import static life.shizune.mistinn.expedition.ExpeditionBuilds.BUILDS;
+import static life.shizune.mistinn.expedition.ExpeditionBuilds.HELD;
+import static life.shizune.mistinn.expedition.ExpeditionBuilds.build;
+import static life.shizune.mistinn.expedition.ExpeditionBuilds.hold;
+import static life.shizune.mistinn.expedition.ExpeditionBuilds.prepare;
+import static life.shizune.mistinn.expedition.ExpeditionBuilds.release;
 
 /**
  * Terra's expeditions: a party sent from a woken homestead to one of the {@link Grounds}, to find what it can and get
@@ -85,7 +88,7 @@ public final class Expedition {
 	/** How long an exit must be held (thirty seconds); tests make it shorter. */
 	public static int exitTicks = 600;
 	/** A ground's chunks stay loaded this long after the party goes in. */
-	private static final int HOLD_AFTER = 100;
+	static final int HOLD_AFTER = 100;
 	/** Damage for a hunter whose time ran out in a ground. */
 	public static final ResourceKey<DamageType> LOST = ResourceKey.create(Registries.DAMAGE_TYPE, Mistinn.id("lost_afar"));
 	/** Keeps a ground's chunks loaded while it is swept and stocked; never saved. */
@@ -169,16 +172,6 @@ public final class Expedition {
 	private record Muster(UUID leader, ResourceKey<Level> ground, GlobalPos hub, long departs, boolean waited) {
 	}
 
-	/** A ground being built: its plan, and the next step of it. */
-	private static final class Build {
-		private final List<Consumer<ServerLevel>> steps;
-		private int next;
-
-		Build(final List<Consumer<ServerLevel>> steps) {
-			this.steps = steps;
-		}
-	}
-
 	/** The waves at one exit: when the last came, and how many have. */
 	private record Waves(long last, int count) {
 	}
@@ -193,15 +186,9 @@ public final class Expedition {
 		.syncWith(Away.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 		.buildAndRegister(Mistinn.id("away")), Away.STREAM_CODEC, Synced.Reach.SELF);
 
-	private static final Map<ResourceKey<Level>, Layout> LAYOUTS = new HashMap<>();
+	static final Map<ResourceKey<Level>, Layout> LAYOUTS = new HashMap<>();
 	private static final List<Muster> MUSTERS = new ArrayList<>();
 	private static final Map<String, Waves> WAVES = new HashMap<>();
-	/** The grounds whose chunks are held loaded, and until when. */
-	private static final Map<ResourceKey<Level>, Long> HELD = new HashMap<>();
-	/** The grounds being built, one build each. */
-	private static final Map<ResourceKey<Level>, Build> BUILDS = new LinkedHashMap<>();
-	/** How long the builds may take of each tick. */
-	private static final long BUDGET_NANOS = 20_000_000L;
 	/** A party waiting on its ground being built looks again this often. */
 	private static final int WAIT = 20;
 
@@ -289,7 +276,7 @@ public final class Expedition {
 		return server.overworld().getAttachedOrElse(GROUNDS, Map.of()).getOrDefault(ground, Ground.NONE);
 	}
 
-	private static void set(final MinecraftServer server, final ResourceKey<Level> ground, final Ground standing) {
+	static void set(final MinecraftServer server, final ResourceKey<Level> ground, final Ground standing) {
 		Map<ResourceKey<Level>, Ground> all = new LinkedHashMap<>(server.overworld().getAttachedOrElse(GROUNDS, Map.of()));
 		all.put(ground, standing);
 		server.overworld().setAttached(GROUNDS, Map.copyOf(all));
@@ -454,63 +441,6 @@ public final class Expedition {
 		DeathMark mark = player.getAttached(MistinnAttachments.DEATH_MARK);
 		if (mark != null && mark.pos().dimension().equals(ground)) {
 			player.removeAttached(MistinnAttachments.DEATH_MARK);
-		}
-	}
-
-	/** Begins building a ground not built yet (once: a build already going goes on). */
-	private static void prepare(final ServerLevel level, final Layout layout) {
-		if (!ground(level.getServer(), level.dimension()).built() && !BUILDS.containsKey(level.dimension())) {
-			BUILDS.put(level.dimension(), new Build(layout.plan()));
-		}
-	}
-
-	/** Goes on with the builds for as much of this tick as they may take, keeping their chunks loaded meanwhile. */
-	private static void build(final MinecraftServer server, final long now) {
-		long until = System.nanoTime() + BUDGET_NANOS;
-		for (Iterator<Map.Entry<ResourceKey<Level>, Build>> it = BUILDS.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<ResourceKey<Level>, Build> entry = it.next();
-			ServerLevel level = server.getLevel(entry.getKey());
-			Layout layout = LAYOUTS.get(entry.getKey());
-			if (level == null || layout == null) {
-				it.remove();
-				continue;
-			}
-			hold(level, layout, now + HOLD_AFTER);
-			Build build = entry.getValue();
-			while (build.next < build.steps.size() && System.nanoTime() < until) {
-				build.steps.get(build.next).accept(level);
-				build.next++;
-			}
-			if (build.next >= build.steps.size()) {
-				Ground standing = ground(server, entry.getKey());
-				set(server, entry.getKey(), new Ground(true, standing.serial(), standing.inside(), standing.graved(), standing.stale()));
-				it.remove();
-			}
-			if (System.nanoTime() >= until) {
-				return;
-			}
-		}
-	}
-
-	private static void hold(final ServerLevel level, final Layout layout, final long until) {
-		Long held = HELD.get(level.dimension());
-		if (held == null) {
-			BoundingBox box = layout.bounds();
-			for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-				for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-					level.getChunkSource().addTicketWithRadius(TICKET, new ChunkPos(cx, cz), 1);
-				}
-			}
-		}
-		HELD.put(level.dimension(), held == null ? until : Math.max(held, until));
-	}
-
-	private static void release(final ServerLevel level, final Layout layout) {
-		BoundingBox box = layout.bounds();
-		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-				level.getChunkSource().removeTicketWithRadius(TICKET, new ChunkPos(cx, cz), 1);
-			}
 		}
 	}
 
@@ -753,38 +683,8 @@ public final class Expedition {
 		}
 	}
 
-	/** For tests: builds {@code level}'s ground now, all of it at once (or only its first {@code steps} steps, built or not). */
-	public static void buildNow(final ServerLevel level, final int steps) {
-		Layout layout = LAYOUTS.get(level.dimension());
-		List<Consumer<ServerLevel>> plan = layout.plan();
-		for (int i = 0; i < Math.min(steps, plan.size()); i++) {
-			plan.get(i).accept(level);
-		}
-		if (steps >= plan.size()) {
-			BUILDS.remove(level.dimension());
-			Ground standing = ground(level.getServer(), level.dimension());
-			set(level.getServer(), level.dimension(), new Ground(true, standing.serial(), standing.inside(), standing.graved(), standing.stale()));
-		}
-	}
-
-	/** For tests: whether a ground is being built. */
-	public static boolean building(final ResourceKey<Level> ground) {
-		return BUILDS.containsKey(ground);
-	}
-
-	/** For tests: forgets that a ground was built, so the next party builds it again. */
-	public static void unbuild(final MinecraftServer server, final ResourceKey<Level> ground) {
-		Ground standing = ground(server, ground);
-		set(server, ground, new Ground(false, standing.serial(), standing.inside(), standing.graved(), standing.stale()));
-	}
-
 	/** For tests: whether a party is setting out. */
 	public static boolean mustering() {
 		return !MUSTERS.isEmpty();
-	}
-
-	/** For tests: the grounds whose chunks are held loaded. */
-	public static Set<ResourceKey<Level>> held() {
-		return new HashSet<>(HELD.keySet());
 	}
 }

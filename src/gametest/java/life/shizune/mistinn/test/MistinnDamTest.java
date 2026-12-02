@@ -28,6 +28,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import life.shizune.mistinn.expedition.ExpeditionBuilds;
 
 /**
  * 泰拉水壩: built in steps while the party gathers, and a build cut short and done again comes out whole; the party waits
@@ -63,10 +64,10 @@ public final class MistinnDamTest implements FabricClientGameTest {
 				player.teleportTo(level, built.hub().getX() + 2.5, built.hub().getY() + 1.0, built.hub().getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 				// half a build, as if the server had stopped partway: the next starts over and comes out whole
 				ServerLevel dam = server.getLevel(Grounds.DAM);
-				Expedition.buildNow(dam, new DamGround().plan().size() / 2);
+				ExpeditionBuilds.buildNow(dam, new DamGround().plan().size() / 2);
 				check(!Expedition.ground(server, Grounds.DAM).built(), "half a build is not a build");
 				check(Expedition.muster(player, Grounds.DAM) == Expedition.Result.MUSTERING, "a party sets out for the dam");
-				check(Expedition.building(Grounds.DAM), "and the dam is built while it gathers");
+				check(ExpeditionBuilds.building(Grounds.DAM), "and the dam is built while it gathers");
 				began[0] = level.getGameTime();
 			});
 			boolean in = false;
