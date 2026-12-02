@@ -4,9 +4,14 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
 import life.shizune.mistinn.domain.Domain;
+import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.expedition.Expedition;
 import life.shizune.mistinn.expedition.Grounds;
+import life.shizune.mistinn.expedition.Layout;
 import life.shizune.mistinn.expedition.RiftEdgeGround;
+import life.shizune.mistinn.rift.RiftHerald;
+import life.shizune.mistinn.rift.RiftHound;
+import life.shizune.mistinn.rift.RiftWalker;
 import life.shizune.mistinn.terra.Settlements;
 import life.shizune.mistinn.terra.TerraService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -74,9 +79,28 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				check(player.blockPosition().equals(RiftEdgeGround.STARTS.getFirst()), "the party comes in at the foundation: " + player.blockPosition());
 				player.setGameMode(GameType.CREATIVE);
 				ServerLevel edge = server.getLevel(Grounds.RIFT_EDGE);
-				life.shizune.mistinn.expedition.Cache cache = edge.getBlockEntity(RiftEdgeGround.SAFE) == null ? null
-					: edge.getBlockEntity(RiftEdgeGround.SAFE).getAttached(life.shizune.mistinn.expedition.Cache.CACHE);
-				check(cache != null && !cache.entries().isEmpty(), "something to be found in the observatory's safe");
+				net.minecraft.world.phys.AABB all = net.minecraft.world.phys.AABB.of(new RiftEdgeGround().bounds());
+				java.util.List<RiftWalker> walkers = edge.getEntitiesOfClass(RiftWalker.class, all);
+				check(walkers.size() == RiftEdgeGround.WALKERS.size(), "rift walkers stand about the islands: " + walkers.size());
+				check(walkers.stream().allMatch(w -> w.isPersistenceRequired()), "and they stay");
+				check(edge.getEntitiesOfClass(RiftHound.class, all).size() == RiftEdgeGround.HOUNDS.size(), "two packs of hounds");
+				java.util.List<RiftHerald> heralds = edge.getEntitiesOfClass(RiftHerald.class, all);
+				check(heralds.size() == 1 && EliteService.isElite(heralds.getFirst()), "an elite herald keeps the observatory");
+				java.util.List<BlockPos> containers = new java.util.ArrayList<>(RiftEdgeGround.CRATES);
+				containers.addAll(RiftEdgeGround.LOCKERS);
+				containers.add(RiftEdgeGround.SAFE);
+				for (BlockPos at : containers) {
+					life.shizune.mistinn.expedition.Cache cache = edge.getBlockEntity(at) == null ? null
+						: edge.getBlockEntity(at).getAttached(life.shizune.mistinn.expedition.Cache.CACHE);
+					check(cache != null && !cache.entries().isEmpty() && cache.next() == 0, "something to be found (by searching) at " + at);
+				}
+				life.shizune.mistinn.expedition.Cache safe = edge.getBlockEntity(RiftEdgeGround.SAFE).getAttached(life.shizune.mistinn.expedition.Cache.CACHE);
+				check(safe.entries().stream().anyMatch(e -> e.stack().is(life.shizune.mistinn.registry.MistinnItems.SHIDA_NOTEBOOK)),
+					"Shi-da's notebook is in the safe by the lens");
+				for (net.minecraft.world.entity.Entity entity : edge.getEntities((net.minecraft.world.entity.Entity) null, all,
+					e -> !(e instanceof ServerPlayer))) {
+					entity.discard();
+				}
 			});
 			context.waitTicks(40);
 			world.getServer().runOnServer(server -> {
@@ -93,6 +117,10 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				check(jumping.leak == null, "jumping it, nowhere walks or falls off into the void: " + jumping.leak);
 				check(jumping.reached.contains(RiftEdgeGround.WEST_HIGH.feet().asLong()), "and the west way is walked too");
 			});
+
+			// waves: at the ring walk walkers climb up, and hounds from the third; on the deck hounds, and a herald on the fourth
+			wave(context, world, RiftEdgeGround.RING_EXIT, 2, 5, 2, 0);
+			wave(context, world, RiftEdgeGround.DECK_EXIT, RiftEdgeGround.HERALD_WAVE, 0, 3, 1);
 
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {
@@ -133,6 +161,41 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				Expedition.exitTicks = 600;
 			}
 		}
+	}
+
+	/**
+	 * One wave at a way out, with the hunter standing in it: so many walkers, hounds and heralds come, none in the way out
+	 * itself, and every one of them finds its way to it.
+	 */
+	private static void wave(final ClientGameTestContext context, final TestSingleplayerContext world, final Layout.Exit exit, final int wave,
+		final int walkers, final int hounds, final int heralds) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			player.setGameMode(GameType.CREATIVE);
+			player.teleportTo(server.getLevel(Grounds.RIFT_EDGE), exit.centre().getX() + 0.5, exit.centre().getY(), exit.centre().getZ() + 0.5, Set.of(),
+				0.0F, 0.0F, true);
+		});
+		context.waitTicks(40);
+		world.getServer().runOnServer(server -> {
+			ServerLevel edge = server.getLevel(Grounds.RIFT_EDGE);
+			net.minecraft.world.phys.AABB about = new net.minecraft.world.phys.AABB(exit.centre()).inflate(18.0);
+			java.util.Set<java.util.UUID> there = new HashSet<>();
+			edge.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, about).forEach(m -> there.add(m.getUUID()));
+			new RiftEdgeGround().wave(edge, exit, wave, edge.getRandom());
+			java.util.List<net.minecraft.world.entity.Mob> came = edge.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, about,
+				m -> !there.contains(m.getUUID()));
+			long w = came.stream().filter(m -> m instanceof RiftWalker).count();
+			long h = came.stream().filter(m -> m instanceof RiftHound).count();
+			long r = came.stream().filter(m -> m instanceof RiftHerald).count();
+			check(w == walkers && h == hounds && r == heralds, "wave " + (wave + 1) + " at " + exit.centre() + ": " + w + " walkers, " + h + " hounds, "
+				+ r + " heralds");
+			check(came.stream().noneMatch(exit::holds), "none of them comes up in the way out itself");
+			for (net.minecraft.world.entity.Mob mob : came) {
+				net.minecraft.world.level.pathfinder.Path path = mob.getNavigation().createPath(exit.centre(), 1);
+				check(path != null && path.canReach(), "one at " + mob.blockPosition() + " finds its way to the way out");
+				mob.discard();
+			}
+		});
 	}
 
 	/** Where a hunter's feet can be got to on foot from {@code start}; and the first place that falls off the world, if any. */
