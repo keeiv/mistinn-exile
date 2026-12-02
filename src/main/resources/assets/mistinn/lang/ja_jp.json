@@ -3355,7 +3355,7 @@
   "mnp.mistinn.refused.garbled": "霧宿の接続時のやり取りを読めなかった（%1$s）。",
   "mnp.mistinn.other_edition.gold": "ここは鎏金の世界。地に生えるものも、浜に立つものも、鎏金の姿をしている。",
   "mnp.mistinn.other_edition.silver": "ここは霜銀の世界。地に生えるものも、浜に立つものも、霜銀の姿をしている。",
-  "notice.mistinn.editions": "鎏金と霜銀：霧宿は対になる二つの版に分かれた（Fabric が鎏金、NeoForge が霜銀）。互いに接続できる。沈鐘の大剣・錨刃・鈴の囮・電撃の矢は鎏金の狩人にしか作れず、潮鐘の大槌・霧行きの長槍・塩牙・凍結の矢は霜銀の狩人にしか作れない。霜銀で作った世界の鐘は、霜銀の鐘になる。",
+  "notice.mistinn.editions": "鎏金と霜銀：霧宿は対になる二つの版に分かれた（Fabric が鎏金、NeoForge が霜銀）。互いに接続できる。沈鐘の大剣・錨刃・鈴の囮・電撃の矢は鎏金の狩人にしか作れず、潮鐘の大槌・霧行きの長槍・塩牙・凍結の矢は霜銀の狩人にしか作れない。霜銀で作った世界の鐘は、霜銀の鐘になる。霜銀の狩人のまわりでは、霧から現れる霧影が多く、灯奴が少ない。",
   "gui.mistinn.guide.recipes.edition_own": "%1$s限定：作れる",
   "gui.mistinn.guide.recipes.edition_other": "%1$s限定：この版では作れない。%1$sの狩人と交換できる"
 }

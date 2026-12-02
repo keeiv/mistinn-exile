@@ -1,5 +1,7 @@
 package life.shizune.mistinn.shore;
 
+import life.shizune.mistinn.edition.Edition;
+import life.shizune.mistinn.net.Mnp;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.world.ShoreMist;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -10,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -34,6 +37,13 @@ public final class ShoreSpawner {
 	/** The share of them that are lamp thralls, and that are shades; the rest are corpses. */
 	private static final float THRALLS = 0.3F;
 	private static final float SHADES = 0.2F;
+	/**
+	 * Round a hunter of the frostsilver edition the mist gives up more of its shades and fewer of its lamps: as the
+	 * creatures round a player of one of a pair of games are that game's, what comes up round a hunter is their own
+	 * edition's mix ({@link Edition}). Every kind still comes, in either.
+	 */
+	private static final float FROST_THRALLS = 0.15F;
+	private static final float FROST_SHADES = 0.35F;
 
 	private ShoreSpawner() {
 	}
@@ -59,12 +69,18 @@ public final class ShoreSpawner {
 
 	/** One try at bringing one of them up in the mist round the hunter; what came up, or null. */
 	public static @Nullable Mob tryOnce(final ServerPlayer hunter) {
-		float roll = hunter.getRandom().nextFloat();
-		return tryOnce(hunter, roll < THRALLS ? MistinnEntities.LAMP_THRALL : roll < THRALLS + SHADES ? MistinnEntities.MIST_SHADE : MistinnEntities.SALT_CORPSE);
+		return tryOnce(hunter, kind(Mnp.edition(hunter), hunter.getRandom().nextFloat()));
+	}
+
+	/** Which of the mist's creatures a roll brings up round a hunter of an edition. */
+	public static EntityType<? extends Mob> kind(final Edition edition, final float roll) {
+		float thralls = edition == Edition.SILVER ? FROST_THRALLS : THRALLS;
+		float shades = edition == Edition.SILVER ? FROST_SHADES : SHADES;
+		return roll < thralls ? MistinnEntities.LAMP_THRALL : roll < thralls + shades ? MistinnEntities.MIST_SHADE : MistinnEntities.SALT_CORPSE;
 	}
 
 	/** One try at bringing one of this kind up in the mist round the hunter (also a test hook). */
-	public static @Nullable Mob tryOnce(final ServerPlayer hunter, final net.minecraft.world.entity.EntityType<? extends Mob> kind) {
+	public static @Nullable Mob tryOnce(final ServerPlayer hunter, final EntityType<? extends Mob> kind) {
 		ServerLevel level = hunter.level();
 		if (!level.dimension().equals(Level.OVERWORLD) || !inMist(level, hunter.getX(), hunter.getZ())) {
 			return null;
