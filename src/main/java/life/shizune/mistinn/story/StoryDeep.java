@@ -230,7 +230,8 @@ public final class StoryDeep {
 		}
 		if (progress.step() == StoryStep.HEART && in(player, Level.NETHER) && depths.vein().filter(pos::equals).isPresent()) {
 			ItemStack salt = new ItemStack(MistinnItems.RUST_GOD_SALT);
-			if (!life.shizune.mistinn.grid.GridService.insert(player, salt)) {
+			// the pack first, then the hands; only with both full does it fall at the hunter's feet
+			if (!life.shizune.mistinn.grid.GridService.insert(player, salt) && !player.getInventory().add(salt)) {
 				player.drop(salt, false, net.minecraft.util.Prediction.SERVER_ONLY);
 			}
 			BlockPos stronghold = ensureStronghold(server);

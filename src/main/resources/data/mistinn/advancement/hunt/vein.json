@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/ending_anchor",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.vein.desc"
+    },
+    "icon": {
+      "id": "mistinn:rust_god_salt"
+    },
+    "title": {
+      "translate": "achievement.mistinn.vein"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
