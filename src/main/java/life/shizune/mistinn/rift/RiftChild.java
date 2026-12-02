@@ -76,7 +76,7 @@ public class RiftChild extends Monster implements RiftTouched {
 	public static final int CALLED = 2;
 	/** How high it hangs over its post, and how far round it it drifts. */
 	public static final double HANG = 6.0;
-	public static final double DRIFT = 11.0;
+	public static final double DRIFT = 6.0;
 
 	/** What it is doing, shown to the clients so each work is seen coming. */
 	public enum Move {
@@ -317,6 +317,10 @@ public class RiftChild extends Monster implements RiftTouched {
 		Vec3 step = length < 0.05 ? Vec3.ZERO : to.scale(Math.min(length > 6.0 ? 0.35 : 0.12, length) / length);
 		this.setDeltaMovement(step);
 		this.move(net.minecraft.world.entity.MoverType.SELF, step);
+		// the nearest hunter is its mark, so whoever it hangs over feels hunted
+		if (facing != this.getTarget()) {
+			this.setTarget(facing);
+		}
 		if (facing != null) {
 			double dx = facing.getX() - this.getX();
 			double dz = facing.getZ() - this.getZ();

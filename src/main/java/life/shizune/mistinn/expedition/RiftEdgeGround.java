@@ -1,5 +1,6 @@
 package life.shizune.mistinn.expedition;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -9,6 +10,8 @@ import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.rift.RiftChild;
 import life.shizune.mistinn.world.Builder;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -109,8 +112,10 @@ public final class RiftEdgeGround implements Layout {
 
 	private static final int FLAGS = Block.UPDATE_CLIENTS;
 
-	/** Whether the rift's child has come down since the ground was last stocked. */
-	private boolean childCome;
+	/** Whether the rift's child has come down since the ground was last stocked: kept with the ground, through a restart. */
+	public static final AttachmentType<Boolean> CHILD_COME = AttachmentRegistry.<Boolean>builder()
+		.persistent(Codec.BOOL)
+		.buildAndRegister(Mistinn.id("rift_child_come"));
 	private static final Block OX_CUT = Blocks.CUT_COPPER.waxed().oxidized();
 	private static final Block OX_GRATE = Blocks.COPPER_GRATE.waxed().oxidized();
 	private static final Block OX_BLOCK = Blocks.COPPER_BLOCK.waxed().oxidized();
@@ -140,7 +145,7 @@ public final class RiftEdgeGround implements Layout {
 
 	@Override
 	public void stock(final ServerLevel level, final RandomSource random) {
-		this.childCome = false;
+		level.removeAttached(CHILD_COME);
 		for (BlockPos crate : CRATES) {
 			Cache.stock(level, crate, StationGround.CRATE, 6, 4, random);
 		}
@@ -167,13 +172,13 @@ public final class RiftEdgeGround implements Layout {
 	 */
 	@Override
 	public void tick(final ServerLevel level, final long now) {
-		if (this.childCome || now % 10 != 0) {
+		if (now % 10 != 0 || childCome(level)) {
 			return;
 		}
 		Vec3 middle = Vec3.atBottomCenterOf(OBSERVATORY.feet());
 		for (ServerPlayer player : level.players()) {
 			if (!player.isSpectator() && !player.isCreative() && player.position().distanceTo(middle) <= OBSERVATORY.radius() + 2.0) {
-				this.childCome = true;
+				level.setAttached(CHILD_COME, true);
 				if (level.getEntitiesOfClass(RiftChild.class, AABB.of(this.bounds())).isEmpty()) {
 					summon(level, middle);
 				}
@@ -197,8 +202,8 @@ public final class RiftEdgeGround implements Layout {
 	}
 
 	/** Whether the rift's child has come since the ground was last stocked. */
-	public boolean childCome() {
-		return this.childCome;
+	public static boolean childCome(final ServerLevel level) {
+		return level.getAttachedOrElse(CHILD_COME, false);
 	}
 
 	private static @Nullable Mob place(final ServerLevel level, final @Nullable Mob mob, final BlockPos at, final RandomSource random) {
