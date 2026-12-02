@@ -308,10 +308,10 @@ public final class RiftEdgeGround implements Layout {
 	public List<Consumer<ServerLevel>> plan() {
 		List<Consumer<ServerLevel>> plan = new ArrayList<>();
 		for (Island island : ISLANDS) {
-			// the great pieces a few rows at a time, so no step runs long
-			for (int z = island.z() - island.radius() - 1; z <= island.z() + island.radius() + 1; z += 6) {
+			// the pieces two rows at a time, so no step runs long
+			for (int z = island.z() - island.radius() - 1; z <= island.z() + island.radius() + 1; z += 2) {
 				int from = z;
-				plan.add(level -> rock(level, island, from, Math.min(from + 5, island.z() + island.radius() + 1)));
+				plan.add(level -> rock(level, island, from, Math.min(from + 1, island.z() + island.radius() + 1)));
 			}
 		}
 		plan.add(RiftEdgeGround::ringWalk);
@@ -325,7 +325,10 @@ public final class RiftEdgeGround implements Layout {
 		plan.add(RiftEdgeGround::ruins);
 		plan.add(RiftEdgeGround::observatory);
 		plan.add(RiftEdgeGround::lens);
-		plan.add(RiftEdgeGround::tear);
+		for (int x = TEAR.getX() - TEAR_RX - 3; x <= TEAR.getX() + TEAR_RX + 3; x += 12) {
+			int from = x;
+			plan.add(level -> tear(level, from, Math.min(from + 11, TEAR.getX() + TEAR_RX + 3)));
+		}
 		plan.add(RiftEdgeGround::debris);
 		plan.add(RiftEdgeGround::lights);
 		plan.add(RiftEdgeGround::containers);
@@ -619,8 +622,8 @@ public final class RiftEdgeGround implements Layout {
 	 * The tear: a broad ragged band of rift crystal and weeping obsidian hung in the sky over the observatory, three deep,
 	 * open in the middle, with crystal hanging from its underside.
 	 */
-	private static void tear(final ServerLevel level) {
-		for (int x = TEAR.getX() - TEAR_RX - 3; x <= TEAR.getX() + TEAR_RX + 3; x++) {
+	private static void tear(final ServerLevel level, final int x0, final int x1) {
+		for (int x = x0; x <= x1; x++) {
 			for (int z = TEAR.getZ() - TEAR_RZ - 3; z <= TEAR.getZ() + TEAR_RZ + 3; z++) {
 				double nx = (x - TEAR.getX()) / (double) TEAR_RX;
 				double nz = (z - TEAR.getZ()) / (double) TEAR_RZ;
