@@ -155,6 +155,7 @@
 | --- | --- |
 | ![倒下的地方留下墓碑，右上角的小地圖標出陣亡點](docs/images/gravestone.jpg) | ![夜色裡在金鐘旁歇息](docs/images/golden-bell.jpg) |
 | ![正午的泰拉高地：雲梯谷裡的晶耕族聚落，甲板廣場、樞紐尖塔、三座中繼塔與工坊，遠處的天空有晶龍盤旋](docs/images/terra-settlement.jpg) | ![夜裡點亮的家園：樞紐、中繼塔與工坊的晶光，甲板邊的晶田與晶能砲台](docs/images/terra-homestead-night.jpg) |
+| ![史大裂隙邊緣：浮在雲海上的觀測站碎島，西路的橋從基座爬上去，遠處的浮島底下透出裂隙的紅光](docs/images/rift-edge-west.jpg) | ![從樞紐島爬上觀測台的長梯，最高處是史大的量天鏡，頭頂是天上的裂口](docs/images/rift-edge-stair.jpg) |
 
 ### 武器
 
