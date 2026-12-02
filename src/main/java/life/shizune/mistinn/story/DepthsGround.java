@@ -50,10 +50,14 @@ final class DepthsGround {
 	static BlockPos shaft(final ServerLevel level, final BlockPos works, final RandomSource random) {
 		int x = works.getX() + SHAFT_OUT;
 		int z = works.getZ();
+		// the works lie far out, so its chunk may not be loaded yet; an unloaded chunk reports the world's floor
+		level.getChunk(x >> 4, z >> 4);
 		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+		// a shallow world (a flat one) keeps the chamber above its floor: under it the gate would stand in nothing
+		int steps = Math.clamp(top - (level.getMinY() + 2), 1, SHAFT_STEPS);
 		BlockState wall = Blocks.DEEPSLATE_BRICKS.defaultBlockState();
 		BlockState step = Blocks.DEEPSLATE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, Direction.WEST);
-		for (int i = 0; i < SHAFT_STEPS; i++) {
+		for (int i = 0; i < steps; i++) {
 			int y = top - i;
 			for (int dz = -2; dz <= 2; dz++) {
 				boolean side = Math.abs(dz) == 2;
@@ -68,8 +72,8 @@ final class DepthsGround {
 				}
 			}
 		}
-		int x0 = x + SHAFT_STEPS;
-		int floor = top - SHAFT_STEPS;
+		int x0 = x + steps;
+		int floor = top - steps;
 		for (int dx = 0; dx <= 6; dx++) {
 			for (int dz = -3; dz <= 3; dz++) {
 				for (int dy = 0; dy <= 6; dy++) {
