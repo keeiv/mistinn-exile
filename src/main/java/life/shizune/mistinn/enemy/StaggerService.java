@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.WeakHashMap;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -42,9 +43,9 @@ public final class StaggerService {
 		);
 	}
 
-	public static final AttachmentType<Stagger> STAGGER = AttachmentRegistry.<Stagger>builder()
+	public static final AttachmentType<Stagger> STAGGER = Synced.of(AttachmentRegistry.<Stagger>builder()
 		.syncWith(Stagger.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("stagger"));
+		.buildAndRegister(Mistinn.id("stagger")), Stagger.STREAM_CODEC, Synced.Reach.ALL);
 
 	private static final Set<Mob> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
 

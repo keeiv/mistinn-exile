@@ -3,6 +3,7 @@ package life.shizune.mistinn.voice;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -40,11 +41,11 @@ public enum Voice {
 	public static final int NONE = values().length + 1;
 
 	/** {@link #UNSET}, a voice's ordinal + 1, or {@link #NONE}. Saved with the hunter and sent to everyone who sees them. */
-	public static final AttachmentType<Integer> CHOICE = AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> CHOICE = Synced.of(AttachmentRegistry.<Integer>builder()
 		.persistent(Codec.INT)
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
 		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("voice"));
+		.buildAndRegister(Mistinn.id("voice")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	public final SoundEvent hurt;
 	public final SoundEvent hurtBad;

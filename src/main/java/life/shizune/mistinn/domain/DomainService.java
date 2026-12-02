@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -70,9 +71,9 @@ public final class DomainService {
 		.persistent(Book.CODEC)
 		.buildAndRegister(Mistinn.id("domains"));
 	/** The domains as every client sees them: for the sky, the maps and the air. */
-	public static final AttachmentType<List<Domain>> VIEW = AttachmentRegistry.<List<Domain>>builder()
+	public static final AttachmentType<List<Domain>> VIEW = Synced.of(AttachmentRegistry.<List<Domain>>builder()
 		.syncWith(Domain.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("domain_view"));
+		.buildAndRegister(Mistinn.id("domain_view")), Domain.STREAM_CODEC.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
 
 	/** How ragged a domain's edge is: a column can fall this much short of the radius, or reach this much past it. */
 	public static final int EDGE = 7;

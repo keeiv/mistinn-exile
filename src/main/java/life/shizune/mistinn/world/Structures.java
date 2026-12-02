@@ -1267,7 +1267,7 @@ public final class Structures {
 		// halfway up, a golden bell whose lamp has gone out: lamp oil lights it again
 		for (int[] at : LANDING_BELL) {
 			if (!b.get(at[0], floor, at[1]).isAir() && b.get(at[0], floor + 1, at[1]).isAir() && b.get(at[0], floor + 2, at[1]).isAir()) {
-				b.set(at[0], floor + 1, at[1], MistinnBlocks.GOLDEN_BELL.defaultBlockState().setValue(life.shizune.mistinn.block.GoldenBellBlock.OILED, false));
+				b.set(at[0], floor + 1, at[1], b.bell().defaultBlockState().setValue(life.shizune.mistinn.block.GoldenBellBlock.OILED, false));
 				return;
 			}
 		}
@@ -1303,7 +1303,7 @@ public final class Structures {
 
 	/** The golden bell by the door, in a little roofed shrine of stone. */
 	private static void lighthouseBell(final Builder b) {
-		b.set(0, 1, 7, MistinnBlocks.GOLDEN_BELL);
+		b.set(0, 1, 7, b.bell());
 		b.footing(0, 7, Blocks.STONE_BRICKS, 12);
 		for (int x = -1; x <= 1; x += 2) {
 			b.set(x, 0, 7, Blocks.STONE_BRICKS);

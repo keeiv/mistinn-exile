@@ -11,6 +11,7 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.story.StoryService;
@@ -65,10 +66,10 @@ import org.jspecify.annotations.Nullable;
  */
 public final class EpicService {
 	/** How far the epic has come, on the overworld, known to every client. */
-	public static final AttachmentType<EpicState> STATE = AttachmentRegistry.<EpicState>builder()
+	public static final AttachmentType<EpicState> STATE = Synced.of(AttachmentRegistry.<EpicState>builder()
 		.persistent(EpicState.CODEC)
 		.syncWith(EpicState.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("epic"));
+		.buildAndRegister(Mistinn.id("epic")), EpicState.STREAM_CODEC, Synced.Reach.ALL);
 	/** On a hunter: dressed and armed as 3412 already (kept through death). */
 	public static final AttachmentType<Boolean> DRESSED = AttachmentRegistry.<Boolean>builder()
 		.persistent(Codec.BOOL)

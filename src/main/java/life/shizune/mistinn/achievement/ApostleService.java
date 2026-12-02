@@ -2,6 +2,7 @@ package life.shizune.mistinn.achievement;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.hardship.Hardship;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -33,10 +34,10 @@ public final class ApostleService {
 	private static final DustParticleOptions RUST = new DustParticleOptions(0x9A4A1C, 1.6F);
 
 	/** Whether this hunter is the anchor's: read from the advancement as they arrive, and told to their own client. */
-	public static final AttachmentType<Boolean> APOSTLE = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> APOSTLE = Synced.of(AttachmentRegistry.<Boolean>builder()
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
 		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("apostle"));
+		.buildAndRegister(Mistinn.id("apostle")), ByteBufCodecs.BOOL, Synced.Reach.SELF);
 
 	private ApostleService() {
 	}

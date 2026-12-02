@@ -8,6 +8,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.hardship.Hardship;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -100,9 +101,9 @@ public final class Squall {
 		.persistent(Storm.CODEC.listOf())
 		.buildAndRegister(Mistinn.id("crystal_squalls"));
 	/** On each hunter under a squall (gathering or blowing): what their client should draw and play. */
-	public static final AttachmentType<Integer> SKY = AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> SKY = Synced.of(AttachmentRegistry.<Integer>builder()
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("squall_sky"));
+		.buildAndRegister(Mistinn.id("squall_sky")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	private Squall() {
 	}

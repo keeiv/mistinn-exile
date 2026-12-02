@@ -41,6 +41,7 @@ public class MistinnClient implements ClientModInitializer {
 			});
 		HostRoomScreen.register();
 		life.shizune.mistinn.client.multiplayer.RoomGate.register();
+		life.shizune.mistinn.client.net.MnpClient.register();
 		life.shizune.mistinn.client.multiplayer.Invites.load();
 		life.shizune.mistinn.client.skin.SyncedSkins.register();
 		life.shizune.mistinn.client.team.TeamClient.register();

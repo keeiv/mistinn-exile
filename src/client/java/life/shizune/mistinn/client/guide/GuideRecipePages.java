@@ -3,12 +3,17 @@ package life.shizune.mistinn.client.guide;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.edition.Edition;
+import life.shizune.mistinn.edition.Exclusives;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.Item;
@@ -150,6 +155,13 @@ final class GuideRecipePages {
 				}
 				note = ComponentUtils.formatList(ways, Component.translatable("gui.mistinn.guide.recipes.or"));
 			}
+		}
+		// gear only one edition can make says so, and whether this hunter's is the one
+		Edition only = Exclusives.of(ResourceKey.create(Registries.RECIPE, Mistinn.id(entry.id())));
+		if (only != null) {
+			Component edition = Component.translatable(only == Edition.build() ? "gui.mistinn.guide.recipes.edition_own" : "gui.mistinn.guide.recipes.edition_other",
+				Component.translatable("edition.mistinn." + only.key()));
+			note = note == null ? edition : Component.empty().append(note).append(" · ").append(edition);
 		}
 		arrow(g, px + 59, gy + 23);
 		slot(g, font, made, px + 82, gy + 18, mouseX, mouseY);

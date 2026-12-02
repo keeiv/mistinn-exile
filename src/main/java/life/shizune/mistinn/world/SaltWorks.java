@@ -1,6 +1,5 @@
 package life.shizune.mistinn.world;
 
-import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -127,7 +126,7 @@ public final class SaltWorks {
 				b.footing(x, z + dz, Blocks.STONE, 6);
 			}
 		}
-		b.set(BELL.getX(), 1, BELL.getZ(), MistinnBlocks.GOLDEN_BELL);
+		b.set(BELL.getX(), 1, BELL.getZ(), b.bell());
 		b.set(5, 1, z, Blocks.STONE_BRICK_WALL);
 		b.set(5, 2, z, Blocks.STONE_BRICK_WALL);
 		b.set(4, 1, z + 1, Blocks.STONE_BRICKS);

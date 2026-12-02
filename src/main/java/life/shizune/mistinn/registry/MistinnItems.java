@@ -104,6 +104,7 @@ public final class MistinnItems {
 
 	public static final Item GOLDEN_BELL = block("golden_bell", MistinnBlocks.GOLDEN_BELL, new Item.Properties().rarity(Rarity.RARE));
 	public static final Item ORE_BELL = block("ore_bell", MistinnBlocks.ORE_BELL, new Item.Properties());
+	public static final Item FROST_BELL = block("frost_bell", MistinnBlocks.FROST_BELL, new Item.Properties().rarity(Rarity.RARE));
 	public static final Item LAMP_STAND = block("lamp_stand", MistinnBlocks.LAMP_STAND, new Item.Properties());
 	public static final Item MARKER_BEACON = block("marker_beacon", MistinnBlocks.MARKER_BEACON, new Item.Properties().stacksTo(16));
 	public static final Item REDSTONE_SOIL = block("redstone_soil", MistinnBlocks.REDSTONE_SOIL, new Item.Properties());

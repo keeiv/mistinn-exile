@@ -21,6 +21,7 @@ import life.shizune.mistinn.enemy.ExecutionService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.hardship.Hardship;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -116,10 +117,10 @@ public final class EliteService {
 	public static final ResourceKey<DamageType> SALT_BURST = ResourceKey.create(Registries.DAMAGE_TYPE, Mistinn.id("salt_burst"));
 
 	/** An elite's affixes, by id; absent on an ordinary creature. Saved with it, and known to every client. */
-	public static final AttachmentType<List<String>> ELITE = AttachmentRegistry.<List<String>>builder()
+	public static final AttachmentType<List<String>> ELITE = Synced.of(AttachmentRegistry.<List<String>>builder()
 		.persistent(Codec.STRING.listOf())
 		.syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("elite"));
+		.buildAndRegister(Mistinn.id("elite")), ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
 
 	/** The kinds that may be elites: the common fighters of the overworld and the fortress (none of the mod's own). */
 	private static final Set<EntityType<?>> KINDS = Set.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.DROWNED, EntityTypes.ZOMBIE_VILLAGER,

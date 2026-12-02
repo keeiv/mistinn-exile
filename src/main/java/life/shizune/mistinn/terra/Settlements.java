@@ -7,9 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.block.ConduitBlock;
 import life.shizune.mistinn.block.CrystalSproutBlock;
 import life.shizune.mistinn.block.HubCoreBlock;
-import life.shizune.mistinn.block.ConduitBlock;
 import life.shizune.mistinn.block.HubSpireBlock;
 import life.shizune.mistinn.block.RefineryBlock;
 import life.shizune.mistinn.block.RelayPylonBlock;
@@ -19,6 +19,7 @@ import life.shizune.mistinn.block.WorkbenchBlock;
 import life.shizune.mistinn.block.WorkshopWallBlock;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -110,9 +111,9 @@ public final class Settlements {
 		.persistent(Ledger.CODEC)
 		.buildAndRegister(Mistinn.id("settlements"));
 	/** The settlements as every client sees them: for the maps. */
-	public static final AttachmentType<List<Settlement>> VIEW = AttachmentRegistry.<List<Settlement>>builder()
+	public static final AttachmentType<List<Settlement>> VIEW = Synced.of(AttachmentRegistry.<List<Settlement>>builder()
 		.syncWith(Settlement.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("settlement_view"));
+		.buildAndRegister(Mistinn.id("settlement_view")), Settlement.STREAM_CODEC.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
 
 	private Settlements() {
 	}

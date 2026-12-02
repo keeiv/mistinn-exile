@@ -3344,5 +3344,18 @@
   "hud.mistinn.team.way": "%s %s 公尺",
   "hud.mistinn.team.elsewhere": "不在這個世界",
   "hud.mistinn.team.down": "倒地 · 剩 %s 秒",
-  "epic.mistinn.joined_late": "你來晚了。其他追獵者已經走到這裡：你在離他們最近、已經敲響的鐘樓前醒來。"
+  "epic.mistinn.joined_late": "你來晚了。其他追獵者已經走到這裡：你在離他們最近、已經敲響的鐘樓前醒來。",
+  "block.mistinn.frost_bell": "霜銀鐘",
+  "edition.mistinn.gold": "鎏金",
+  "edition.mistinn.silver": "霜銀",
+  "mnp.mistinn.refused.protocol": "霧宿網路協定不同：伺服器是第 %1$s 版，你的是第 %2$s 版。",
+  "mnp.mistinn.refused.version": "霧宿版本不同：伺服器是 %1$s，你的是 %2$s。請裝同一版。",
+  "mnp.mistinn.refused.content": "你的霧宿和伺服器（%1$s）的內容不一樣，其中一邊可能被改過。",
+  "mnp.mistinn.refused.order": "兩邊的載入器給方塊、物品的編號對不上：%1$s。",
+  "mnp.mistinn.refused.garbled": "讀不懂霧宿的連線握手（%1$s）。",
+  "mnp.mistinn.other_edition.gold": "這裡是鎏金的世界：地上長出什麼、海邊立著什麼，都照鎏金的樣子。",
+  "mnp.mistinn.other_edition.silver": "這裡是霜銀的世界：地上長出什麼、海邊立著什麼，都照霜銀的樣子。",
+  "notice.mistinn.editions": "鎏金與霜銀：霧宿分成兩個成對的版本（Fabric 是鎏金，NeoForge 是霜銀），可以互相連線。沉鐘大劍、錨刃、響鈴誘餌、電箭只有鎏金的獵人做得出來，潮鐘巨鎚、霧行長槍、鹽牙、冰凍箭只有霜銀的獵人做得出來；霜銀建立的世界裡，鐘是霜銀鐘。",
+  "gui.mistinn.guide.recipes.edition_own": "%1$s限定：你做得出來",
+  "gui.mistinn.guide.recipes.edition_other": "%1$s限定：你的版本做不出來，可以跟%1$s的獵人換"
 }

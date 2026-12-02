@@ -7,6 +7,7 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.ledger.LedgerService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.story.StoryScript;
@@ -46,10 +47,10 @@ public final class Thirteenth {
 	/** Ticks after the stitching before the hunter is seen coming. */
 	public static final int COMING = 160;
 	/** Whether this hunter walks as the thirteenth (every client knows, for its skin). */
-	public static final AttachmentType<Boolean> STITCHED = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> STITCHED = Synced.of(AttachmentRegistry.<Boolean>builder()
 		.persistent(com.mojang.serialization.Codec.BOOL)
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
-		.buildAndRegister(life.shizune.mistinn.Mistinn.id("stitched"));
+		.buildAndRegister(life.shizune.mistinn.Mistinn.id("stitched")), ByteBufCodecs.BOOL, Synced.Reach.ALL);
 
 	/** When the hunter comes (game time), or -1 when no one is coming. */
 	private static long comesAt = -1L;

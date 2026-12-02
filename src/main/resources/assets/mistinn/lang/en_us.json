@@ -3344,5 +3344,18 @@
   "hud.mistinn.team.way": "%s %s m",
   "hud.mistinn.team.elsewhere": "in another world",
   "hud.mistinn.team.down": "Down · %s s left",
-  "epic.mistinn.joined_late": "You come late. The other hunters have come this far: you wake before the rung tower nearest them."
+  "epic.mistinn.joined_late": "You come late. The other hunters have come this far: you wake before the rung tower nearest them.",
+  "block.mistinn.frost_bell": "Frostsilver Bell",
+  "edition.mistinn.gold": "Gilded",
+  "edition.mistinn.silver": "Frostsilver",
+  "mnp.mistinn.refused.protocol": "Mistinn Network Protocol mismatch: the server speaks version %1$s, you speak %2$s.",
+  "mnp.mistinn.refused.version": "Mistinn versions differ: the server runs %1$s, you run %2$s. Install the same one.",
+  "mnp.mistinn.refused.content": "Your Mistinn holds different content from the server's (%1$s); one of them has been altered.",
+  "mnp.mistinn.refused.order": "The two loaders number blocks and items differently: %1$s.",
+  "mnp.mistinn.refused.garbled": "The Mistinn handshake could not be read (%1$s).",
+  "mnp.mistinn.other_edition.gold": "This is a Gilded world: what grows here and what stands on its shores keep the Gilded ways.",
+  "mnp.mistinn.other_edition.silver": "This is a Frostsilver world: what grows here and what stands on its shores keep the Frostsilver ways.",
+  "notice.mistinn.editions": "Gilded and Frostsilver: Mistinn now comes as a pair of editions (Gilded on Fabric, Frostsilver on NeoForge) that connect to each other. Only a Gilded hunter can make the Sunken Bell Greatsword, the Anchor Blade, the Bell Lure and the Shock Arrow; only a Frostsilver hunter the Tide-Bell Maul, the Mistwalker Spear, the Salt Fang and the Frost Arrow. In a world made in Frostsilver, the bells are frostsilver.",
+  "gui.mistinn.guide.recipes.edition_own": "%1$s only: yours to make",
+  "gui.mistinn.guide.recipes.edition_other": "%1$s only: your edition cannot make it; trade with a %1$s hunter"
 }

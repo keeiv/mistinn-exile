@@ -2,6 +2,7 @@ package life.shizune.mistinn.gear;
 
 import com.mojang.serialization.Codec;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.tier.Tiers;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -35,10 +36,10 @@ public final class FlashBlind {
 	public static final int DURATION = 2400;
 	public static final int RECOVER = 400;
 	/** When this hunter's eyes are their own again (game time); absent when they see. Saved: a rejoin does not cure it. */
-	public static final AttachmentType<Long> UNTIL = AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> UNTIL = Synced.of(AttachmentRegistry.<Long>builder()
 		.persistent(Codec.LONG)
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("flash_blind"));
+		.buildAndRegister(Mistinn.id("flash_blind")), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
 
 	private FlashBlind() {
 	}
