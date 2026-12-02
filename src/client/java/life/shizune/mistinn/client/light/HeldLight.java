@@ -7,7 +7,7 @@ import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import java.lang.reflect.Method;
 import life.shizune.mistinn.client.ClientSettings;
-import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.gear.CarriedLight;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -15,15 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.ItemSupplier;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.block.BaseTorchBlock;
-import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.jspecify.annotations.Nullable;
@@ -48,10 +41,6 @@ public final class HeldLight {
 	/** How far from the camera lights are looked for, and how many at most. */
 	private static final double REACH = 48.0;
 	private static final int MOST = 32;
-	/** A flare burns as bright as anything; the lantern on a staff a little less. */
-	private static final int FLARE = 15;
-	private static final int LANTERN_STAFF = 13;
-	private static final int FIRE = 15;
 	/** How often a light that has not moved is spread again, in case the blocks round it changed. */
 	private static final int AGAIN = 40;
 	private static final Long2ByteMap NONE = new Long2ByteOpenHashMap();
@@ -109,49 +98,17 @@ public final class HeldLight {
 		return lights.size();
 	}
 
-	/** How bright a thing is when carried; nought if it gives no light. */
+	/** How bright a thing gives light when carried ({@link CarriedLight}). */
 	public static int bright(final ItemStack stack, final boolean underWater) {
-		if (stack.isEmpty()) {
-			return 0;
-		}
-		if (stack.is(MistinnItems.FLARE)) {
-			return FLARE;
-		}
-		if (stack.is(MistinnItems.LANTERN_STAFF)) {
-			return LANTERN_STAFF;
-		}
-		if (stack.is(Items.LAVA_BUCKET)) {
-			return underWater ? 0 : FIRE;
-		}
-		if (stack.getItem() instanceof BlockItem item) {
-			// a flame in the open goes out under water; a lantern's is behind glass
-			if (underWater && (item.getBlock() instanceof BaseTorchBlock || item.getBlock() instanceof CampfireBlock)) {
-				return 0;
-			}
-			return item.getBlock().defaultBlockState().getLightEmission();
-		}
-		return 0;
+		return CarriedLight.bright(stack, underWater);
 	}
 
 	/** How bright the light a thing carries is: in either hand, lying on the ground, in flight, or burning. */
 	public static int bright(final Entity entity) {
-		if (entity.isOnFire() && !entity.isInWater()) {
-			return FIRE;
-		}
-		boolean underWater = entity.isUnderWater();
-		if (entity instanceof LivingEntity living) {
-			return Math.max(bright(living.getMainHandItem(), underWater), bright(living.getOffhandItem(), underWater));
-		}
-		if (entity instanceof ItemEntity item) {
-			return bright(item.getItem(), underWater);
-		}
-		if (entity instanceof ItemSupplier thrown) {
-			return bright(thrown.getItem(), underWater);
-		}
-		return 0;
+		return CarriedLight.bright(entity);
 	}
 
-	/** Each tick: every light carried near the camera looked at, and the ones that moved or changed spread again. */
+		/** Each tick: every light carried near the camera looked at, and the ones that moved or changed spread again. */
 	public static void tick(final Minecraft mc) {
 		ClientLevel level = mc.level;
 		if (level != litIn) {
