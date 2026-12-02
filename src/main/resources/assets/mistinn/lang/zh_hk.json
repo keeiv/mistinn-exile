@@ -2047,6 +2047,7 @@
   "gui.mistinn.bestiary.unknown": "？？？",
   "gui.mistinn.bestiary.choose": "在左邊選一種看看。",
   "gui.mistinn.bestiary.unmet": "還沒遇過。被它打到、打到它，或它對你起手，就會記下來。",
+  "gui.mistinn.bestiary.unmet_other": "只在%s的獵人身邊、海岸的霧裏出現。和那一版的獵人一起出去，或許就遇得到。",
   "gui.mistinn.bestiary.weak": "弱點：%s",
   "gui.mistinn.bestiary.tell": "徵兆：%s",
   "gui.mistinn.bestiary.locked.weak": "獵到一隻就知道。",
