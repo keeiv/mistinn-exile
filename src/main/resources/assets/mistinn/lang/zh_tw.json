@@ -2972,6 +2972,7 @@
   "message.mistinn.supply.ordered": "鏽錨站收到訂單：%1$s ×%2$s，%3$s 鹽。約一分鐘內空投到你附近。",
   "message.mistinn.supply.falling": "補給桶正在落下，在你的%1$s方約 %2$s 格。",
   "message.mistinn.supply.landed": "補給桶落地了。那聲響傳得很遠。",
+  "message.mistinn.supply.traded": "另一個版本的獵人在站裡留下了交換的東西：%s，跟你的訂單裝在一起。",
   "direction.mistinn.n": "北",
   "direction.mistinn.ne": "東北",
   "direction.mistinn.e": "東",

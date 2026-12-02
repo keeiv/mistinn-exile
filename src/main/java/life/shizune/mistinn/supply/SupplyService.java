@@ -86,6 +86,8 @@ public final class SupplyService {
 	public static final int FAR = 16;
 	/** How far off the landing is heard. */
 	public static final double HEARD = 32.0;
+	/** How often a barrel also holds something a hunter of the other edition left at the station in trade. */
+	public static final float TRADE = 0.3F;
 	/** How long the minimap marks a barrel nobody empties. */
 	public static final long MARKED = 2400L;
 
@@ -276,20 +278,37 @@ public final class SupplyService {
 			&& level.getFluidState(below).isEmpty() && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
 	}
 
+	/**
+	 * What a hunter of the other edition left at the station in trade, packed in with an order now and then (for a roll
+	 * under {@link #TRADE}): a gilded hunter gets a shard of a rime hermit's bell, a frostsilver one a phial of gilt
+	 * moth's dust; each the creature only the other edition meets. Nothing, for any other roll.
+	 */
+	public static ItemStack traded(final life.shizune.mistinn.edition.Edition edition, final float roll) {
+		if (roll >= TRADE) {
+			return ItemStack.EMPTY;
+		}
+		return new ItemStack(edition == life.shizune.mistinn.edition.Edition.SILVER ? MistinnItems.GILT_DUST : MistinnItems.RIME_SHARD);
+	}
+
 	/** The barrel comes down: placed and filled, heard far off. */
 	private static void land(final ServerLevel level, final ServerPlayer player, final Drop drop, final Offer offer) {
 		// whatever was put there meanwhile, it comes down on top; it never breaks anything
 		BlockPos at = free(level, player, drop.at());
+		ItemStack trade = traded(life.shizune.mistinn.net.Mnp.edition(player), player.getRandom().nextFloat());
 		Vec3 c;
 		if (at == null) {
 			// nowhere to stand: the crate burst, and what was in it lies on the ground
 			c = Vec3.atBottomCenterOf(drop.at());
 			level.addFreshEntity(new ItemEntity(level, c.x, c.y + 0.5, c.z, offer.stack()));
+			if (!trade.isEmpty()) {
+				level.addFreshEntity(new ItemEntity(level, c.x, c.y + 0.5, c.z, trade));
+			}
 			player.removeAttached(DROP);
 		} else {
 			level.setBlock(at, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), 3);
 			if (level.getBlockEntity(at) instanceof BarrelBlockEntity barrel) {
 				barrel.setItem(13, offer.stack());
+				barrel.setItem(14, trade);
 			}
 			if (!at.equals(drop.at())) {
 				player.setAttached(DROP, new Drop(at, drop.lands(), drop.until()));
@@ -303,6 +322,9 @@ public final class SupplyService {
 		level.playSound(null, c.x, c.y, c.z, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 1.6F, 0.6F);
 		NoiseService.hear(level, c, HEARD);
 		player.sendSystemMessage(Component.translatable("message.mistinn.supply.landed"));
+		if (!trade.isEmpty()) {
+			player.sendSystemMessage(Component.translatable("message.mistinn.supply.traded", trade.getHoverName()));
+		}
 	}
 
 	/**
