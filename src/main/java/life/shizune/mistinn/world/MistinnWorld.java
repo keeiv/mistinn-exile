@@ -179,6 +179,7 @@ public final class MistinnWorld {
 		ServerLifecycleEvents.SERVER_STARTED.register(MistinnWorld::ensureSpawnStation);
 		ShoreMist.init();
 		life.shizune.mistinn.shore.ShoreSpawner.init();
+		life.shizune.mistinn.shore.HeronSpawner.init();
 	}
 
 	/** Udasru's land is drawn and built by hand: the coast's scattered buildings never stand on it. */

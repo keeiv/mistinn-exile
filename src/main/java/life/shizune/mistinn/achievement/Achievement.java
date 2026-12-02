@@ -104,6 +104,8 @@ public enum Achievement {
 	GILT_MARKED("gilt_marked", 200),
 	/** 聲東擊西: one chime arrow's ring draws three or more creatures to look. */
 	CHIME_LURE("chime_lure", 300),
+	/** 一聲不響: a mist heron brought down before it could cry. */
+	SILENT_HERON("silent_heron", 200),
 	// 史詩成篇: the epic's own tab; they travel in the epic's pack to another world, as its gear does
 	/** 篇首: woken in Udasru, the epic begun. */
 	EPIC_WAKE("epic_wake", 300),

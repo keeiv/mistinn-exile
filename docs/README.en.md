@@ -664,6 +664,7 @@ Achievements are the game's own **advancements**: press `L` and the mod's achiev
 | Fair Exchange | Use the other edition's shore keepsake: gilt dust or a rime bell shard | 150 |
 | Lit Quarry | Bring down a creature while it shines with a gilt arrow's dust | 200 |
 | Feint by Ear | Draw three or more creatures to look with one chime arrow's ring | 300 |
+| Not a Sound | Bring down a mist heron before it can cry | 200 |
 
 **Path of Longing** (only in a world of the Path of Longing, or for a hunter who has walked it)
 

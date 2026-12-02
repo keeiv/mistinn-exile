@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/tab_shore",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.silent_heron.desc"
+    },
+    "icon": {
+      "id": "minecraft:feather"
+    },
+    "title": {
+      "translate": "achievement.mistinn.silent_heron"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
