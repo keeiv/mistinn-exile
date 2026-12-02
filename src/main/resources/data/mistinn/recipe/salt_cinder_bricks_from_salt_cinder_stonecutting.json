@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mistinn:salt_cinder",
+  "result": {
+    "id": "mistinn:salt_cinder_bricks"
+  }
+}

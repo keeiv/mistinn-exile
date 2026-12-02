@@ -133,6 +133,10 @@ public final class StoryScript {
 	public static final String INN_END = "inn_end";
 	/** After the ending, resting at a bell: a sound from under the salt works. */
 	public static final String DEEP_CALL = "deep_call";
+	/** Into the Salt Embers: the rock gone white, and the vein somewhere under it. */
+	public static final String EMBERS_ENTER = "embers_enter";
+	/** Into the End: the Rust Reef round the anchor, its islands stained with the chain's rust. */
+	public static final String REEF_ENTER = "reef_enter";
 	/** At the salt vein: the walls move. */
 	public static final String VEIN_WAKE = "vein_wake";
 	/** The vein's heart, taken: the salt says what it is and where it goes. */
@@ -164,6 +168,8 @@ public final class StoryScript {
 		Map.entry(ANCHOR_END, List.of(NARRATION, HELM, HELM, HELM, APOSTLE, NARRATION)),
 		Map.entry(INN_END, List.of(NARRATION, APOSTLE, TAG_3401, NARRATION, NARRATION)),
 		Map.entry(DEEP_CALL, List.of(NARRATION, NARRATION, APOSTLE)),
+		Map.entry(EMBERS_ENTER, List.of(NARRATION, NARRATION, APOSTLE)),
+		Map.entry(REEF_ENTER, List.of(NARRATION, NARRATION, APOSTLE)),
 		Map.entry(VEIN_WAKE, List.of(NARRATION, VEIN)),
 		Map.entry(VEIN_HEART, List.of(VEIN, VEIN, APOSTLE, VEIN, VEIN, APOSTLE)),
 		Map.entry(ANCHOR_TAUT, List.of(NARRATION, NARRATION, APOSTLE)),
@@ -209,6 +215,6 @@ public final class StoryScript {
 	/** Every sequence, in the order the story reaches them: for the journal. */
 	public static List<String> sequences() {
 		return List.of(FIRST_CALL, SNUFFER_END, NO_ANSWER, NIGHT_TOLL, TAG_1, TAG_2, TAG_3, SUNKEN_BELL_END, RANG, SUPPLY_CALL, RUST_WHEEL_END, STATION_CALL,
-			ANCHOR_END, INN_END, DEEP_CALL, VEIN_WAKE, VEIN_HEART, ANCHOR_TAUT, ANCHOR_BROKEN, LAST_SALT);
+			ANCHOR_END, INN_END, DEEP_CALL, EMBERS_ENTER, VEIN_WAKE, VEIN_HEART, REEF_ENTER, ANCHOR_TAUT, ANCHOR_BROKEN, LAST_SALT);
 	}
 }

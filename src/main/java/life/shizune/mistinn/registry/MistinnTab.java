@@ -101,6 +101,16 @@ public final class MistinnTab {
 				output.accept(MistinnItems.SALT_CRUST);
 				output.accept(MistinnItems.RUST_SOIL);
 				output.accept(MistinnItems.BELL_BRONZE);
+				output.accept(MistinnItems.SALT_CINDER);
+				output.accept(MistinnItems.SALT_CINDER_BRICKS);
+				output.accept(MistinnItems.RUST_VENT);
+				output.accept(MistinnItems.SALT_STALK);
+				output.accept(MistinnItems.SALT_DRIP);
+				output.accept(MistinnItems.RUST_TIDE_STONE);
+				output.accept(MistinnItems.RUST_TIDE_BRICKS);
+				output.accept(MistinnItems.TIDE_MOSS);
+				output.accept(MistinnItems.CHAIN_KELP);
+				output.accept(MistinnItems.ANCHOR_IRON);
 				output.accept(MistinnItems.JADE_GRASS);
 				output.accept(MistinnItems.JADE_FERN);
 				output.accept(MistinnItems.MIST_REED);

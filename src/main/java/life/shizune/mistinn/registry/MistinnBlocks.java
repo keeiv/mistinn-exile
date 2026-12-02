@@ -357,6 +357,41 @@ public final class MistinnBlocks {
 	public static final Block BELL_BRONZE = register("bell_bronze", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.COPPER_BLOCK.waxed().unaffected())
 		.mapColor(MapColor.TERRACOTTA_ORANGE));
 
+	// ── The Salt Embers (the Nether) and the Rust Reef (the End) ─────────
+
+	/** 鹽燼岩: Nether rock the Rust God's salt has risen through and crusted white; as it lies and cut into bricks. */
+	public static final Block SALT_CINDER = register("salt_cinder", Block::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_WHITE).requiresCorrectToolForDrops().strength(0.8F).sound(SoundType.NETHERRACK));
+	public static final Block SALT_CINDER_BRICKS = register("salt_cinder_bricks", Block::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_WHITE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(SoundType.NETHER_BRICKS));
+	/** 鏽口: a vent where the heat still breathes through the salt; it burns what stands on it, as magma does. */
+	public static final Block RUST_VENT = register("rust_vent", net.minecraft.world.level.block.MagmaBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_ORANGE).requiresCorrectToolForDrops().strength(0.5F).lightLevel(state -> 3)
+		.isValidSpawn((state, level, pos, type) -> type.fireImmune())
+		.sound(SoundType.NETHERRACK));
+	/** 鹽筍, 鹽垂: salt grown up from the floor and down from the roof. */
+	public static final Block SALT_STALK = register("salt_stalk", p -> new net.minecraft.world.level.block.AmethystClusterBlock(6F, 3F, p), saltGrowth());
+	public static final Block SALT_DRIP = register("salt_drip", p -> new net.minecraft.world.level.block.AmethystClusterBlock(6F, 3F, p), saltGrowth());
+	/** 鏽潮石: end stone the anchor's rust ran into like a tide; as it lies and cut into bricks. */
+	public static final Block RUST_TIDE_STONE = register("rust_tide_stone", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.END_STONE)
+		.mapColor(MapColor.TERRACOTTA_ORANGE));
+	public static final Block RUST_TIDE_BRICKS = register("rust_tide_bricks", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.END_STONE_BRICKS)
+		.mapColor(MapColor.TERRACOTTA_ORANGE));
+	/** 潮苔: the verdigris moss where the rust is oldest. */
+	public static final Block TIDE_MOSS = register("tide_moss", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.END_STONE)
+		.mapColor(MapColor.WARPED_WART_BLOCK).sound(SoundType.MOSS));
+	/** 鍊藻: a plant of the reef grown in the shape of the chain. */
+	public static final Block CHAIN_KELP = register("chain_kelp", life.shizune.mistinn.block.ReefPlantBlock::new, plant()
+		.mapColor(MapColor.WARPED_WART_BLOCK).lightLevel(state -> 3).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
+	/** 錨鐵: the rusted, riveted iron of the anchor and its chain. */
+	public static final Block ANCHOR_IRON = register("anchor_iron", net.minecraft.world.level.block.RotatedPillarBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_BROWN).requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.IRON));
+
+	private static BlockBehaviour.Properties saltGrowth() {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).forceSolidOn().noOcclusion().strength(1.0F)
+			.sound(SoundType.CALCITE).lightLevel(state -> 4).pushReaction(PushReaction.POPPED);
+	}
+
 	private MistinnBlocks() {
 	}
 

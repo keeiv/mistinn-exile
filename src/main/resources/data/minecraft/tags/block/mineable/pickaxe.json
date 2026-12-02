@@ -23,6 +23,15 @@
     "mistinn:udasru_roof_tile_stairs",
     "mistinn:udasru_roof_tile_slab",
     "mistinn:udasru_plaster",
-    "mistinn:bell_bronze"
+    "mistinn:bell_bronze",
+    "mistinn:salt_cinder",
+    "mistinn:salt_cinder_bricks",
+    "mistinn:rust_vent",
+    "mistinn:rust_tide_stone",
+    "mistinn:rust_tide_bricks",
+    "mistinn:tide_moss",
+    "mistinn:anchor_iron",
+    "mistinn:salt_stalk",
+    "mistinn:salt_drip"
   ]
 }

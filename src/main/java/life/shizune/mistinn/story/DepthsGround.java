@@ -23,8 +23,8 @@ final class DepthsGround {
 	private static final int SHAFT_OUT = SaltWorks.YARD + 6;
 	/** How many steps the shaft goes down. */
 	private static final int SHAFT_STEPS = 12;
-	/** How far from where a hunter comes into the Nether the vein lies, in blocks. */
-	private static final int VEIN_AWAY = 56;
+	/** How far the tunnel out of the vein runs toward where the hunter came in. */
+	private static final int TUNNEL = 48;
 	/** The vein's cavern: its half width and half height. */
 	private static final int VEIN_R = 14;
 	private static final int VEIN_H = 9;
@@ -37,7 +37,7 @@ final class DepthsGround {
 	private static final int CHAIN_TAUT = 40;
 	private static final int CHAIN_BROKEN = 6;
 
-	private static final BlockState RUST = Blocks.TERRACOTTA.defaultBlockState();
+	private static final BlockState RUST = MistinnBlocks.ANCHOR_IRON.defaultBlockState();
 	private static final BlockState RUST_EDGE = Blocks.DYED_TERRACOTTA.orange().defaultBlockState();
 
 	private DepthsGround() {
@@ -98,15 +98,14 @@ final class DepthsGround {
 	}
 
 	/**
-	 * The salt vein: a cavern in the Nether some way from {@code from}, ribs of salt through its walls, rusted chains
-	 * hanging from its roof, the glowing heart on a pedestal in its middle, an earlier hunter's pack by it, and a tunnel
-	 * back toward {@code from}. Returns the heart.
+	 * The salt vein: a cavern in the Nether under {@code centre} (the heart of the Salt Embers), ribs of salt through its
+	 * salt-cinder walls, rusted chains hanging from its roof, the glowing heart on a pedestal in its middle, an earlier
+	 * hunter's pack by it, and a tunnel out toward {@code from}, where the hunter came in. Returns the heart.
 	 */
-	static BlockPos vein(final ServerLevel level, final BlockPos from, final RandomSource random) {
-		double angle = random.nextDouble() * Math.PI * 2.0;
-		int cx = from.getX() + (int) Math.round(Math.cos(angle) * VEIN_AWAY);
-		int cz = from.getZ() + (int) Math.round(Math.sin(angle) * VEIN_AWAY);
-		int cy = Math.clamp(from.getY(), 52, 92);
+	static BlockPos vein(final ServerLevel level, final BlockPos centre, final BlockPos from, final RandomSource random) {
+		int cx = centre.getX();
+		int cz = centre.getZ();
+		int cy = Math.clamp(centre.getY(), 52, 92);
 		int floor = cy - VEIN_H + 3;
 		for (int dx = -VEIN_R - 3; dx <= VEIN_R + 3; dx++) {
 			for (int dz = -VEIN_R - 3; dz <= VEIN_R + 3; dz++) {
@@ -115,13 +114,13 @@ final class DepthsGround {
 					int y = cy + dy;
 					BlockPos at = new BlockPos(cx + dx, y, cz + dz);
 					if (y <= floor && d < 1.35) {
-						put(level, at, y == floor ? Blocks.BASALT.defaultBlockState() : Blocks.NETHERRACK.defaultBlockState());
+						put(level, at, y == floor ? MistinnBlocks.SALT_CRUST.defaultBlockState() : MistinnBlocks.SALT_CINDER.defaultBlockState());
 					} else if (d < 1.0) {
 						put(level, at, Blocks.AIR.defaultBlockState());
 					} else if (d < 1.35) {
 						double around = Math.atan2(dz, dx);
 						boolean rib = Math.abs(Math.sin(around * 5.0 + dy * 0.28)) < 0.24;
-						put(level, at, rib ? MistinnBlocks.SALT_CRUST.defaultBlockState() : Blocks.NETHERRACK.defaultBlockState());
+						put(level, at, rib ? MistinnBlocks.SALT_CRUST.defaultBlockState() : MistinnBlocks.SALT_CINDER.defaultBlockState());
 					}
 				}
 			}
@@ -153,16 +152,17 @@ final class DepthsGround {
 		return heart;
 	}
 
-	/** A way from the vein's floor back to where the hunter came in: three wide and high, its floor solid, lava kept out. */
+	/** A way from the vein's floor out toward where the hunter came in, at most {@link #TUNNEL} long: three wide and high, its floor solid, lava kept out. */
 	private static void tunnel(final ServerLevel level, final BlockPos vein, final BlockPos to) {
 		double dx = to.getX() - vein.getX();
 		double dz = to.getZ() - vein.getZ();
-		double length = Math.sqrt(dx * dx + dz * dz);
+		double full = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
+		double length = Math.min(TUNNEL, full);
 		int start = VEIN_R - 2;
 		for (int t = start; t <= length; t++) {
 			double along = (t - start) / Math.max(1.0, length - start);
-			int x = (int) Math.round(vein.getX() + dx / length * t);
-			int z = (int) Math.round(vein.getZ() + dz / length * t);
+			int x = (int) Math.round(vein.getX() + dx / full * t);
+			int z = (int) Math.round(vein.getZ() + dz / full * t);
 			int y = (int) Math.round(vein.getY() + (to.getY() - 1 - vein.getY()) * along);
 			for (int ox = -2; ox <= 2; ox++) {
 				for (int oz = -2; oz <= 2; oz++) {
@@ -172,7 +172,7 @@ final class DepthsGround {
 						if (inside) {
 							put(level, at, Blocks.AIR.defaultBlockState());
 						} else if (oy <= 0 && Math.abs(ox) <= 1 && Math.abs(oz) <= 1 || level.getFluidState(at).is(FluidTags.LAVA)) {
-							put(level, at, Blocks.NETHERRACK.defaultBlockState());
+							put(level, at, MistinnBlocks.SALT_CINDER.defaultBlockState());
 						}
 					}
 				}
@@ -181,7 +181,7 @@ final class DepthsGround {
 	}
 
 	/**
-	 * The anchor beside the End's landing: a platform of end stone out past it, a bridge to it with chains for rails, and
+	 * The anchor beside the End's landing, amid the Rust Reef: a platform of rust tide stone out past it, a bridge to it with chains for rails, and
 	 * the great rusted anchor standing on it, its chain over the edge: down into the void while it holds, a short broken
 	 * end where it gave way. Returns where the anchor stands.
 	 */
@@ -191,23 +191,23 @@ final class DepthsGround {
 			for (int dz = -7; dz <= 7; dz++) {
 				double d = Math.sqrt(dx * dx + dz * dz);
 				if (d <= 6.5) {
-					put(level, p.getX() + dx, p.getY(), p.getZ() + dz, Blocks.END_STONE_BRICKS.defaultBlockState());
+					put(level, p.getX() + dx, p.getY(), p.getZ() + dz, MistinnBlocks.RUST_TIDE_BRICKS.defaultBlockState());
 					for (int y = p.getY() + 1; y <= p.getY() + 20; y++) {
 						put(level, p.getX() + dx, y, p.getZ() + dz, Blocks.AIR.defaultBlockState());
 					}
 				}
 				if (d <= 5.0) {
-					put(level, p.getX() + dx, p.getY() - 1, p.getZ() + dz, Blocks.END_STONE.defaultBlockState());
+					put(level, p.getX() + dx, p.getY() - 1, p.getZ() + dz, MistinnBlocks.RUST_TIDE_STONE.defaultBlockState());
 				}
 				if (d <= 3.0) {
-					put(level, p.getX() + dx, p.getY() - 2, p.getZ() + dz, Blocks.END_STONE.defaultBlockState());
+					put(level, p.getX() + dx, p.getY() - 2, p.getZ() + dz, MistinnBlocks.RUST_TIDE_STONE.defaultBlockState());
 				}
 			}
 		}
 		BlockState railX = Blocks.IRON_CHAIN.defaultBlockState().setValue(ChainBlock.AXIS, Direction.Axis.X);
 		for (int x = LANDING.getX() + 3; x <= p.getX() - 6; x++) {
 			for (int dz = -1; dz <= 1; dz++) {
-				put(level, x, LANDING.getY(), dz, Blocks.END_STONE_BRICKS.defaultBlockState());
+				put(level, x, LANDING.getY(), dz, MistinnBlocks.RUST_TIDE_BRICKS.defaultBlockState());
 				put(level, x, LANDING.getY() + 1, dz, Blocks.AIR.defaultBlockState());
 				put(level, x, LANDING.getY() + 2, dz, Blocks.AIR.defaultBlockState());
 			}

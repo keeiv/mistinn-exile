@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "mistinn:block/salt_drip"
+    },
+    "facing=east": {
+      "model": "mistinn:block/salt_drip",
+      "x": 90,
+      "y": 270
+    },
+    "facing=north": {
+      "model": "mistinn:block/salt_drip",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south": {
+      "model": "mistinn:block/salt_drip",
+      "x": 90
+    },
+    "facing=up": {
+      "model": "mistinn:block/salt_drip",
+      "x": 180
+    },
+    "facing=west": {
+      "model": "mistinn:block/salt_drip",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

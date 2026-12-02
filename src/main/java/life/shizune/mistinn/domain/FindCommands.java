@@ -11,6 +11,7 @@ import life.shizune.mistinn.terra.HomesteadUpgrades;
 import life.shizune.mistinn.terra.Settlements;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -22,7 +23,8 @@ import net.minecraft.world.level.Level;
 /**
  * Short commands, for any hunter, to find the world's places of change: {@code /terra} the nearest
  * Terra highland (and {@code /terra list} every one), {@code /rift} the nearest sky rift (one open
- * first, else a sealed scar), {@code /eco} both at once. Each says which way, how far, and where its
+ * first, else a sealed scar), {@code /eco} both at once (in the Nether the nearest Salt Embers, in the End the nearest
+ * Rust Reef). Each says which way, how far, and where its
  * heart is; for a highland, whether its elder is out and whether its homestead is woken.
  */
 public final class FindCommands {
@@ -40,6 +42,9 @@ public final class FindCommands {
 		dispatcher.register(Commands.literal("rift").executes(c -> say(c.getSource(), rift(c.getSource().getPlayerOrException()))));
 		dispatcher.register(Commands.literal("eco").executes(c -> {
 			ServerPlayer player = c.getSource().getPlayerOrException();
+			if (player.level().dimension() == Level.NETHER || player.level().dimension() == Level.END) {
+				return say(c.getSource(), deep(player));
+			}
 			List<Component> lines = new ArrayList<>(terra(player, false));
 			lines.addAll(rift(player));
 			return say(c.getSource(), lines);
@@ -82,6 +87,18 @@ public final class FindCommands {
 		lines.add(Component.literal("  ").append(elder(server, player, nearest)).withStyle(ChatFormatting.GRAY));
 		lines.add(Component.literal("  ").append(homestead(server, nearest)).withStyle(ChatFormatting.GRAY));
 		return lines;
+	}
+
+	/** Where the nearest Salt Embers (in the Nether) or Rust Reef (in the End) is. */
+	public static List<Component> deep(final ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		boolean nether = player.level().dimension() == Level.NETHER;
+		life.shizune.mistinn.deep.DeepPlaces.Place place = life.shizune.mistinn.deep.DeepPlaces.nearest(server.overworld().getSeed(),
+			nether ? life.shizune.mistinn.deep.DeepPlaces.Kind.SALT_EMBERS : life.shizune.mistinn.deep.DeepPlaces.Kind.RUST_REEF, player.getX(), player.getZ());
+		String key = "message.mistinn.find." + (nether ? "embers" : "reef") + (place.distance(player.getX(), player.getZ()) <= place.radius() ? "_here" : "");
+		BlockPos centre = place.centre(player.getBlockY());
+		return List.of(Component.translatable(key, BountyService.direction(player, centre), (int) Math.round(place.distance(player.getX(), player.getZ())),
+			place.x(), place.z()).withStyle(nether ? ChatFormatting.GOLD : ChatFormatting.DARK_AQUA));
 	}
 
 	/** Where the nearest sky rift is: one hanging open first, else the nearest scar of a sealed one. */
