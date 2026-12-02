@@ -23,6 +23,7 @@
 		"PlayerCrawlMixin",
 		"PlayerDodgeMixin",
 		"PlayerEatMixin",
+		"PlayerProjectileMixin",
 		"PlayerGroundMixin",
 		"PlayerHungerMixin",
 		"PlayerListCapMixin",
