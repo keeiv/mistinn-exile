@@ -148,7 +148,22 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				ServerLevel edge = server.getLevel(Grounds.RIFT_EDGE);
 				java.util.List<life.shizune.mistinn.rift.RiftChild> come = edge.getEntitiesOfClass(life.shizune.mistinn.rift.RiftChild.class,
 					net.minecraft.world.phys.AABB.of(new RiftEdgeGround().bounds()));
-				check(((RiftEdgeGround) Expedition.layout(Grounds.RIFT_EDGE)).childCome(), "once, until the ground is stocked again");
+				check(RiftEdgeGround.childCome(edge), "once, until the ground is stocked again (kept with the ground)");
+				// all round the way it drifts, it has room both where it hangs and where it sinks spent, on the deck within reach
+				life.shizune.mistinn.rift.RiftChild child = come.getFirst();
+				java.util.List<Integer> blocked = new java.util.ArrayList<>();
+				net.minecraft.world.phys.Vec3 middle = net.minecraft.world.phys.Vec3.atBottomCenterOf(RiftEdgeGround.OBSERVATORY.feet());
+				for (int degrees = 0; degrees < 360; degrees += 5) {
+					double angle = Math.toRadians(degrees);
+					double x = middle.x + Math.cos(angle) * life.shizune.mistinn.rift.RiftChild.DRIFT;
+					double z = middle.z + Math.sin(angle) * life.shizune.mistinn.rift.RiftChild.DRIFT;
+					for (double y : new double[] {middle.y + 0.5, middle.y + life.shizune.mistinn.rift.RiftChild.HANG}) {
+						if (!edge.noCollision(child, child.getType().getDimensions().makeBoundingBox(x, y, z))) {
+							blocked.add(degrees);
+						}
+					}
+				}
+				check(blocked.isEmpty(), "it has room all round its drift, hanging and spent: blocked at " + blocked);
 				come.forEach(c -> c.discard());
 				ServerPlayer player = player(server);
 				player.getAbilities().invulnerable = false;
