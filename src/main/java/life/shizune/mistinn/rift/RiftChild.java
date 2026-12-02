@@ -43,7 +43,9 @@ import org.jspecify.annotations.Nullable;
  * blow struck close lands twice as hard.</li>
  * <li><b>The sweep</b>: a hunter within reach of its blades, between its works, is cut at.</li>
  * </ul>
- * Brought down, it falls apart into shards and leaves what the forebears' last craft carried.
+ * Below half its strength its tether cracks: it calls two hounds down out of the tear onto the deck, once, works faster
+ * after, and its skyfall spreads wider. Brought down, it falls apart into shards and leaves what the forebears' last craft
+ * carried.
  */
 public class RiftChild extends Monster implements RiftTouched {
 	/** How long the rings burn before the shards fall, how hard they strike and how wide the ring. */
@@ -65,8 +67,13 @@ public class RiftChild extends Monster implements RiftTouched {
 	public static final int SWEEP_WINDUP = 12;
 	public static final int SWEEP_TIME = 6;
 	public static final float SWEEP_DAMAGE = 10.0F;
-	/** Between works. */
+	/** Between works, and once it is wounded. */
 	public static final int GAP = 40;
+	public static final int GAP_WOUNDED = 26;
+	/** Below this share of its strength it is wounded: its tether cracks, it works faster and its skyfall spreads wider. */
+	public static final float WOUNDED = 0.5F;
+	/** How many hounds it calls down out of the tear, once, as it is wounded. */
+	public static final int CALLED = 2;
 	/** How high it hangs over its post, and how far round it it drifts. */
 	public static final double HANG = 6.0;
 	public static final double DRIFT = 11.0;
@@ -88,6 +95,7 @@ public class RiftChild extends Monster implements RiftTouched {
 	private int moveTimer;
 	private int ringTimer;
 	private int gap = GAP;
+	private boolean called;
 	private int nextWork;
 	private int shownAge;
 	private Move shownMove = Move.NONE;
@@ -131,6 +139,33 @@ public class RiftChild extends Monster implements RiftTouched {
 		return this.shownAge;
 	}
 
+	/** Whether it is wounded past half: it works faster and its skyfall spreads wider. */
+	public boolean wounded() {
+		return this.getHealth() < this.getMaxHealth() * WOUNDED;
+	}
+
+	/** Whether it has called its hounds down. */
+	public boolean called() {
+		return this.called;
+	}
+
+	/** Wounded: its tether cracks with a sound like ice, and it calls hounds down out of the tear onto the deck below it. */
+	private void call(final ServerLevel level) {
+		level.playSound(null, this.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 4.0F, 0.5F);
+		level.sendParticles(SHARD, this.getX(), this.getY() + 5.0, this.getZ(), 40, 0.3, 1.5, 0.3, 0.05);
+		for (int i = 0; i < CALLED; i++) {
+			RiftHound hound = life.shizune.mistinn.registry.MistinnEntities.RIFT_HOUND.create(level, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+			if (hound == null) {
+				continue;
+			}
+			double angle = this.random.nextDouble() * Math.PI * 2.0;
+			hound.snapTo(this.post.x + Math.cos(angle) * 5.0, this.post.y + 0.2, this.post.z + Math.sin(angle) * 5.0, this.random.nextFloat() * 360.0F, 0.0F);
+			hound.setPersistenceRequired();
+			level.addFreshEntity(hound);
+			level.sendParticles(ParticleTypes.CRIMSON_SPORE, hound.getX(), hound.getY() + 0.6, hound.getZ(), 30, 0.4, 0.6, 0.4, 0.02);
+		}
+	}
+
 	/** Whether its core is open: blows land harder. */
 	public boolean open() {
 		return this.move() == Move.SPENT;
@@ -162,6 +197,10 @@ public class RiftChild extends Monster implements RiftTouched {
 			this.post(this.position());
 		}
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
+		if (!this.called && this.wounded()) {
+			this.called = true;
+			this.call(level);
+		}
 		List<ServerPlayer> near = this.hunters(level, PULL_REACH);
 		this.drift(near);
 		this.tickRings(level);
@@ -183,7 +222,7 @@ public class RiftChild extends Monster implements RiftTouched {
 				if (--this.gap > 0) {
 					return;
 				}
-				this.gap = GAP;
+				this.gap = this.wounded() ? GAP_WOUNDED : GAP;
 				if (this.nextWork++ % 2 == 0) {
 					this.skyfall(level, near);
 				} else {
@@ -295,9 +334,10 @@ public class RiftChild extends Monster implements RiftTouched {
 			this.rings.add(hunter.position());
 		}
 		Vec3 first = near.getFirst().position();
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < (this.wounded() ? 5 : 2); i++) {
 			double angle = this.random.nextDouble() * Math.PI * 2.0;
-			this.rings.add(first.add(Math.cos(angle) * 3.5, 0.0, Math.sin(angle) * 3.5));
+			double out = this.wounded() ? 3.0 + this.random.nextDouble() * 4.0 : 3.5;
+			this.rings.add(first.add(Math.cos(angle) * out, 0.0, Math.sin(angle) * out));
 		}
 		this.set(Move.SKYFALL, SKYFALL_WARNING + 10);
 		this.ringTimer = SKYFALL_WARNING;
@@ -403,6 +443,24 @@ public class RiftChild extends Monster implements RiftTouched {
 	public void remove(final RemovalReason reason) {
 		this.bar.removeAllPlayers();
 		super.remove(reason);
+	}
+
+	@Override
+	protected void addAdditionalSaveData(final net.minecraft.world.level.storage.ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putBoolean("called", this.called);
+		output.putDouble("post_x", this.post.x);
+		output.putDouble("post_y", this.post.y);
+		output.putDouble("post_z", this.post.z);
+		output.putBoolean("posted", this.posted);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final net.minecraft.world.level.storage.ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.called = input.getBooleanOr("called", false);
+		this.posted = input.getBooleanOr("posted", false);
+		this.post = new Vec3(input.getDoubleOr("post_x", 0.0), input.getDoubleOr("post_y", 0.0), input.getDoubleOr("post_z", 0.0));
 	}
 
 	@Override
