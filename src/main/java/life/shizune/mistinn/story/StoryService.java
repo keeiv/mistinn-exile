@@ -1143,18 +1143,42 @@ public final class StoryService {
 		return true;
 	}
 
-	/** Takes every bit of salt a hunter carries, for the anchor. */
+	/**
+	 * Takes every bit of salt a hunter carries, for the anchor: in hand, on the hotbar, and in the pockets, the rig and
+	 * the backpack. The safe box keeps what is in it, as it does through death.
+	 */
 	public static int confiscate(final ServerPlayer hunter) {
 		int taken = 0;
 		net.minecraft.world.entity.player.Inventory inventory = hunter.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			net.minecraft.world.item.ItemStack stack = inventory.getItem(i);
-			if (stack.is(MistinnItems.SALT) || stack.is(MistinnItems.SALT_BOMB) || stack.is(MistinnItems.RUST_GOD_SALT)) {
+			if (salt(stack)) {
 				taken += stack.getCount();
 				inventory.setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
 			}
 		}
+		life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(hunter);
+		life.shizune.mistinn.grid.GridInventory left = grid;
+		for (life.shizune.mistinn.grid.Area area : new life.shizune.mistinn.grid.Area[] {life.shizune.mistinn.grid.Area.POCKETS,
+			life.shizune.mistinn.grid.Area.RIG, life.shizune.mistinn.grid.Area.BACKPACK}) {
+			List<life.shizune.mistinn.grid.Placed> kept = new ArrayList<>();
+			for (life.shizune.mistinn.grid.Placed placed : left.items(area)) {
+				if (salt(placed.stack())) {
+					taken += placed.stack().getCount();
+				} else {
+					kept.add(placed);
+				}
+			}
+			left = left.with(area, kept);
+		}
+		if (left != grid) {
+			life.shizune.mistinn.grid.GridService.set(hunter, left);
+		}
 		return taken;
+	}
+
+	private static boolean salt(final net.minecraft.world.item.ItemStack stack) {
+		return stack.is(MistinnItems.SALT) || stack.is(MistinnItems.SALT_BOMB) || stack.is(MistinnItems.RUST_GOD_SALT);
 	}
 
 	private static List<ServerPlayer> concat(final ServerPlayer first, final List<ServerPlayer> rest) {
