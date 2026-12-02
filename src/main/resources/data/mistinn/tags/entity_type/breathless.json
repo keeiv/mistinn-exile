@@ -13,6 +13,7 @@
     "mistinn:gate_sentry",
     "mistinn:crystal_drake",
     "mistinn:crystal_elder",
+    "mistinn:rift_child",
     {
       "id": "minecraft:iron_golem",
       "required": false

@@ -123,7 +123,7 @@ public final class ParryService {
 		return foe instanceof life.shizune.mistinn.keeper.Keeper || foe instanceof life.shizune.mistinn.rift.RiftHerald
 			|| foe instanceof life.shizune.mistinn.terra.CrystalElder || foe instanceof EnderDragon || foe instanceof WitherBoss
 			|| foe instanceof Warden || foe instanceof ElderGuardian || foe instanceof life.shizune.mistinn.path.RustApostle
-			|| foe instanceof life.shizune.mistinn.terra.GateSentry;
+			|| foe instanceof life.shizune.mistinn.terra.GateSentry || foe instanceof life.shizune.mistinn.rift.RiftChild;
 	}
 
 	/**
