@@ -12,7 +12,6 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.udasru.Udasru;
-import life.shizune.mistinn.udasru.UdasruBuild;
 import life.shizune.mistinn.udasru.UdasruPlaces;
 import life.shizune.mistinn.udasru.UdasruSites;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -30,6 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
+import life.shizune.mistinn.udasru.UdasruHalls;
 
 /**
  * 史詩成篇 from its first morning to its last page: a world of the epic is Udasru at the Hunter's hardship, with the Mist
@@ -352,7 +352,7 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 	}
 
 	private static BlockPos capitalBell(final ServerLevel level) {
-		for (BlockPos at : BlockPos.betweenClosed(-7, UdasruSites.CAPITAL_Y + 30, -7, 7, UdasruSites.CAPITAL_Y + UdasruBuild.GREAT_TOWER + 20, 7)) {
+		for (BlockPos at : BlockPos.betweenClosed(-7, UdasruSites.CAPITAL_Y + 30, -7, 7, UdasruSites.CAPITAL_Y + UdasruHalls.GREAT_TOWER + 20, 7)) {
 			if (level.getBlockState(at).is(Blocks.BELL)) {
 				return at.immutable();
 			}
