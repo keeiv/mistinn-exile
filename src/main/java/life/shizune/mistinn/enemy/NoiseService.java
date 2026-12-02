@@ -38,6 +38,12 @@ import org.jspecify.annotations.Nullable;
  * noise finds its way round through a doorway or past a corner. A hunter crouched behind a thick wall is near silent; one
  * sprinting past an open door is not. A scent is no sound: it drifts by distance alone; and a golden bell's toll, meant
  * to call the whole shore from inside a lighthouse, carries past any wall.
+ *
+ * <p>Light gives a hunter away, and the dark hides them. In the dark (the place's own light, not what they carry) a hunter
+ * with no light in hand is seen from only a share of a creature's usual reach ({@link #IN_THE_DARK}); one with a lantern,
+ * a torch or a flare is seen as ever, and from further: every listening creature with nothing to chase that has them in
+ * its line of sight, out to a reach that grows with the light, comes to look where the light is. The night-vision
+ * goggles' stalking mode hides the light too.
  */
 public final class NoiseService {
 	/** The sounds a hunter makes, and how far each carries in blocks. */
@@ -78,6 +84,14 @@ public final class NoiseService {
 	public static final double SCENT_PER_DEAD_PART = 4.0;
 	/** How long a creature keeps looking for what it heard, in ticks. */
 	public static final int SEARCH = 160;
+
+	/** How often a carried light is looked at, how bright it must be to give a hunter away, how dark the place must be, and how far each step of its brightness is seen. */
+	public static final int LIGHT_EVERY = 20;
+	public static final int LIGHT_SEEN = 8;
+	public static final int DARK = 6;
+	public static final double SEEN_PER_LIGHT = 1.6;
+	/** How much of its usual reach a creature sees a hunter from, in the dark with no light. */
+	public static final double IN_THE_DARK = 0.4;
 
 	/** How much of a noise's reach is left past one solid block in its way; each further block takes as much again. */
 	public static final double THROUGH_A_BLOCK = 0.58;
@@ -197,8 +211,54 @@ public final class NoiseService {
 		HEARD.remove(mob);
 	}
 
-	/** Bleeding hunters give off their scent. */
+	/** Whether the dark hides this hunter: a place dark of itself, and no light in hand. */
+	public static boolean hidden(final ServerPlayer hunter) {
+		return BodyService.applies(hunter) && life.shizune.mistinn.gear.CarriedLight.bright(hunter) < LIGHT_SEEN && dark(hunter);
+	}
+
+	private static boolean dark(final ServerPlayer hunter) {
+		return hunter.level().getMaxLocalRawBrightness(net.minecraft.core.BlockPos.containing(hunter.getEyePosition())) <= DARK;
+	}
+
+	/** How far off a hunter is seen by the light they carry, in the dark; nought if they are not. */
+	public static double seen(final ServerPlayer hunter) {
+		if (!BodyService.applies(hunter) || hunter.isSpectator() || hunter.isCreative() || hunter.isDeadOrDying() || life.shizune.mistinn.team.DownService.isDown(hunter)
+			|| life.shizune.mistinn.gear.NightVision.stalking(hunter)) {
+			return 0.0;
+		}
+		int light = life.shizune.mistinn.gear.CarriedLight.bright(hunter);
+		if (light < LIGHT_SEEN || !dark(hunter)) {
+			return 0.0;
+		}
+		return light * SEEN_PER_LIGHT * life.shizune.mistinn.hardship.Ferocity.of(hunter.level()).hearing();
+	}
+
+	/** Every listening creature with nothing to chase that has the hunter in sight, within a reach, comes to look at the light. */
+	public static int see(final ServerPlayer hunter, final double reach) {
+		ServerLevel level = hunter.level();
+		long now = level.getGameTime();
+		int saw = 0;
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(reach), m -> m.isAlive() && !m.isNoAi() && listens(m))) {
+			if (mob.getTarget() != null || ExecutionService.holdsMob(mob) || mob.distanceTo(hunter) > reach || !mob.hasLineOfSight(hunter)) {
+				continue;
+			}
+			Vec3 near = hunter.position().add((mob.getRandom().nextDouble() - 0.5) * 2.0, 0.0, (mob.getRandom().nextDouble() - 0.5) * 2.0);
+			HEARD.put(mob, new Heard(near, now, now + SEARCH));
+			saw++;
+		}
+		return saw;
+	}
+
+	/** Bleeding hunters give off their scent; lit ones in the dark are seen. */
 	public static void tick(final MinecraftServer server) {
+		if (server.getTickCount() % LIGHT_EVERY == 0) {
+			for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
+				double reach = seen(hunter);
+				if (reach > 0.0) {
+					see(hunter, reach);
+				}
+			}
+		}
 		if (server.getTickCount() % SCENT_INTERVAL != 0) {
 			return;
 		}
