@@ -9,7 +9,7 @@ import life.shizune.mistinn.shore.HeronSpawner;
 import life.shizune.mistinn.shore.MistHeron;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
+import life.shizune.mistinn.world.Lighthouse;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -164,7 +164,7 @@ public final class MistinnHeronTest implements FabricClientGameTest {
 				int z = player.getBlockZ();
 				level.getChunk(x >> 4, z >> 4);
 				BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-				return Structures.lighthouse(new Builder(level, floor, RandomSource.create(5L)));
+				return Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(5L)));
 			});
 			context.waitTicks(4);
 			world.getServer().runOnServer(server -> {

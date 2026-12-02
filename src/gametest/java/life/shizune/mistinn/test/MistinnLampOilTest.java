@@ -10,7 +10,6 @@ import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.shore.LampThrall;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -30,6 +29,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * 燈油: lamp thralls carry it, and it lights the golden bell halfway up a lighthouse, whose lamp
@@ -58,7 +58,7 @@ public final class MistinnLampOilTest implements FabricClientGameTest {
 				int z = player.getBlockZ();
 				level.getChunk(x >> 4, z >> 4);
 				BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-				Structures.lighthouse(new Builder(level, floor, RandomSource.create(9L)));
+				Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(9L)));
 				level.getEntitiesOfClass(SaltCorpse.class, new AABB(floor).inflate(16.0)).forEach(SaltCorpse::discard);
 				level.getEntitiesOfClass(Snuffer.class, new AABB(floor).inflate(40.0)).forEach(Snuffer::discard);
 				BlockPos found = null;

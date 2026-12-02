@@ -9,7 +9,6 @@ import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.tier.Tier;
 import life.shizune.mistinn.tier.Tiers;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * 越往上越好: a lighthouse keeps its stores on three floors, and the higher a hunter climbs, the better
@@ -61,19 +61,19 @@ public final class MistinnLighthouseLootTest implements FabricClientGameTest {
 					int z = (int) server.getPlayerList().getPlayers().getFirst().getZ();
 					level.getChunk(x >> 4, z >> 4);
 					BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-					Structures.lighthouse(new Builder(level, floor, RandomSource.create(seed)));
+					Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(seed)));
 					level.getEntitiesOfClass(SaltCorpse.class, new AABB(floor).inflate(16.0)).forEach(SaltCorpse::discard);
 					level.getEntitiesOfClass(Snuffer.class, new AABB(floor).inflate(40.0)).forEach(Snuffer::discard);
 					Map<String, Integer> found = new HashMap<>();
-					for (BlockPos at : BlockPos.betweenClosed(floor.offset(-4, 1, -7), floor.offset(4, Structures.LAMP_ROOM + 2, 7))) {
+					for (BlockPos at : BlockPos.betweenClosed(floor.offset(-4, 1, -7), floor.offset(4, Lighthouse.LAMP_ROOM + 2, 7))) {
 						if (level.getBlockEntity(at) instanceof RandomizableContainerBlockEntity container && container.getLootTable() != null) {
 							found.put(container.getLootTable().identifier().getPath(), at.getY() - floor.getY());
 						}
 					}
 					check(found.containsKey(BASE) && found.get(BASE) <= 3, "at the foot of the stair, a barrel of odds and ends (seed " + seed + "): " + found);
-					check(found.containsKey(LANDING) && found.get(LANDING) > 3 && found.get(LANDING) < Structures.LAMP_ROOM, "on the landing halfway up, the keeper's supplies (seed " + seed
+					check(found.containsKey(LANDING) && found.get(LANDING) > 3 && found.get(LANDING) < Lighthouse.LAMP_ROOM, "on the landing halfway up, the keeper's supplies (seed " + seed
 						+ "): " + found);
-					check(found.containsKey(LAMP) && found.get(LAMP) > Structures.LAMP_ROOM, "in the lamp room, past the keeper, a chest (seed " + seed + "): " + found);
+					check(found.containsKey(LAMP) && found.get(LAMP) > Lighthouse.LAMP_ROOM, "in the lamp room, past the keeper, a chest (seed " + seed + "): " + found);
 				}
 				// the higher, the better
 				double base = meanTier(server, level, BASE, 1);

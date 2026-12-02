@@ -12,7 +12,6 @@ import life.shizune.mistinn.shore.MistShade;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.shore.ShoreSpawner;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -29,6 +28,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * 霧影: only ever met in a lighthouse's mist, thinning away out of it; its touch blinds. As the
@@ -74,7 +74,7 @@ public final class MistinnMistShadeTest implements FabricClientGameTest {
 				int z = player.getBlockZ();
 				level.getChunk(x >> 4, z >> 4);
 				BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-				BlockPos room = Structures.lighthouse(new Builder(level, floor, RandomSource.create(5L)));
+				BlockPos room = Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(5L)));
 				level.getEntitiesOfClass(SaltCorpse.class, new AABB(floor).inflate(16.0)).forEach(SaltCorpse::discard);
 				return room;
 			});
