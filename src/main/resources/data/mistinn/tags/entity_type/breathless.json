@@ -1,0 +1,61 @@
+{
+  "values": [
+    "mistinn:snuffer",
+    "mistinn:sunken_bell",
+    "mistinn:rust_wheel",
+    "mistinn:salt_corpse",
+    "mistinn:lamp_thrall",
+    "mistinn:mist_shade",
+    "mistinn:rift_walker",
+    "mistinn:rift_herald",
+    "mistinn:rift_hound",
+    "mistinn:crystal_lizard",
+    "mistinn:gate_sentry",
+    "mistinn:crystal_drake",
+    "mistinn:crystal_elder",
+    {
+      "id": "minecraft:iron_golem",
+      "required": false
+    },
+    {
+      "id": "minecraft:snow_golem",
+      "required": false
+    },
+    {
+      "id": "minecraft:blaze",
+      "required": false
+    },
+    {
+      "id": "minecraft:breeze",
+      "required": false
+    },
+    {
+      "id": "minecraft:creaking",
+      "required": false
+    },
+    {
+      "id": "minecraft:vex",
+      "required": false
+    },
+    {
+      "id": "minecraft:allay",
+      "required": false
+    },
+    {
+      "id": "minecraft:slime",
+      "required": false
+    },
+    {
+      "id": "minecraft:magma_cube",
+      "required": false
+    },
+    {
+      "id": "minecraft:shulker",
+      "required": false
+    },
+    {
+      "id": "minecraft:copper_golem",
+      "required": false
+    }
+  ]
+}
