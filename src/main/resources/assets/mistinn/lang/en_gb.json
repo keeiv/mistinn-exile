@@ -2972,6 +2972,7 @@
   "message.mistinn.supply.ordered": "Rust Anchor has your order: %1$s ×%2$s for %3$s salt. It drops near you within a minute.",
   "message.mistinn.supply.falling": "A supply barrel is coming down, %2$s blocks to the %1$s.",
   "message.mistinn.supply.landed": "The barrel is down. That carried a long way.",
+  "message.mistinn.supply.traded": "A hunter of the other edition left something at the station in trade: %s, packed in with your order.",
   "direction.mistinn.n": "north",
   "direction.mistinn.ne": "north-east",
   "direction.mistinn.e": "east",

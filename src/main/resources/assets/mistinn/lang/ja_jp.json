@@ -2972,6 +2972,7 @@
   "message.mistinn.supply.ordered": "錆錨基地が注文を受けた：%1$s ×%2$s、塩 %3$s。一分以内に近くへ投下される。",
   "message.mistinn.supply.falling": "補給の樽が落ちてくる。%1$sへ %2$s マスのところ。",
   "message.mistinn.supply.landed": "樽が落ちた。今の音は、ずいぶん遠くまで届いた。",
+  "message.mistinn.supply.traded": "もう一方の版の狩人が、交換の品を基地に置いていった。%s が注文と一緒に詰めてある。",
   "direction.mistinn.n": "北",
   "direction.mistinn.ne": "北東",
   "direction.mistinn.e": "東",

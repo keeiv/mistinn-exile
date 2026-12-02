@@ -184,6 +184,12 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				check(!far.hasEffect(MobEffects.SLOWNESS), "and not what stands further off");
 				near.discard();
 				far.discard();
+
+				// and how a hunter alone comes by the other edition's: now and then the station packs some in with an order
+				check(life.shizune.mistinn.supply.SupplyService.traded(life.shizune.mistinn.edition.Edition.GOLD, 0.0F).is(life.shizune.mistinn.registry.MistinnItems.RIME_SHARD)
+					&& life.shizune.mistinn.supply.SupplyService.traded(life.shizune.mistinn.edition.Edition.SILVER, 0.0F).is(life.shizune.mistinn.registry.MistinnItems.GILT_DUST),
+					"a supply barrel now and then holds the other edition's: a rime shard for a gilded hunter, gilt dust for a frostsilver one");
+				check(life.shizune.mistinn.supply.SupplyService.traded(life.shizune.mistinn.edition.Edition.GOLD, 0.99F).isEmpty(), "and most often nothing more");
 			});
 
 			// a look at each, up close
