@@ -9,7 +9,6 @@ import java.util.concurrent.TimeUnit;
 import life.shizune.mistinn.block.GoldenBellBlock;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnSounds;
-import life.shizune.mistinn.story.StoryService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -20,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
+import life.shizune.mistinn.story.StoryObjectives;
 
 /** Resting at a golden bell, and coming back to it after death. */
 public final class BellService {
@@ -52,7 +52,7 @@ public final class BellService {
 				long minutes = Math.ceilDiv(remaining, TimeUnit.MINUTES.toMillis(1));
 				player.sendSystemMessage(Component.translatable("message.mistinn.bell.cooldown", minutes), true);
 				// other hunters can complete the lighthouse objective while the bell is quiet
-				StoryService.rested(player);
+				StoryObjectives.rested(player);
 				return false;
 			}
 			bell.startCooldown(player.getUUID(), now);
@@ -64,7 +64,7 @@ public final class BellService {
 		level.sendParticles(oneTime ? ParticleTypes.WAX_ON : ParticleTypes.END_ROD,
 			pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, oneTime ? 6 : 24, 0.4, 0.5, 0.4, 0.02);
 		player.sendSystemMessage(Component.translatable(oneTime ? "message.mistinn.bell.rest_once" : "message.mistinn.bell.rest"), true);
-		StoryService.rested(player);
+		StoryObjectives.rested(player);
 		life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.BELL);
 		// the bell carries over the shore, and the dead come to it
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.BELL);
