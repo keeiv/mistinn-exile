@@ -9,13 +9,13 @@ import life.shizune.mistinn.client.path.PathEndScreen;
 import life.shizune.mistinn.client.story.StoryCardScreen;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.story.StoryScript;
-import life.shizune.mistinn.story.StoryService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import life.shizune.mistinn.story.StoryAnchor;
 
 /**
  * The endings' last pages. The inn's goes on into the morning: the soup, the wall of tags, the name asked and carved
@@ -102,7 +102,7 @@ public final class MistinnEpilogueTest implements FabricClientGameTest {
 					.with(life.shizune.mistinn.grid.Area.BACKPACK, List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(MistinnItems.SALT, 5))))
 					.with(life.shizune.mistinn.grid.Area.SAFE, List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(MistinnItems.SALT, 7))));
 				life.shizune.mistinn.grid.GridService.set(player, grid);
-				int taken = StoryService.confiscate(player);
+				int taken = StoryAnchor.confiscate(player);
 				check(taken == 39, "every bit of salt carried is taken, pockets and backpack too: " + taken);
 				check(!player.getInventory().hasAnyMatching(stack -> stack.is(MistinnItems.SALT) || stack.is(MistinnItems.SALT_BOMB)),
 					"none is left");

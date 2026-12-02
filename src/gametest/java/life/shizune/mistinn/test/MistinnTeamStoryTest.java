@@ -24,6 +24,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.gamerules.GameRules;
+import life.shizune.mistinn.story.StoryCards;
+import life.shizune.mistinn.story.StoryObjectives;
 
 /**
  * The story is the team's: one hunter's objective done moves every hunter on and plays the same
@@ -113,10 +115,10 @@ public final class MistinnTeamStoryTest implements FabricClientGameTest {
 		check(StoryService.teamStep(server) == StoryStep.STATION, "the team is at the station");
 		// far off, the teammate hears the call, and the card after it waits for a calm moment
 		mate.setPos(player.getX() + 400.0, player.getY(), player.getZ());
-		check(StoryService.radioMended(player), "one hunter mends the radio");
+		check(StoryObjectives.radioMended(player), "one hunter mends the radio");
 		check(StoryService.get(mate).step() == StoryStep.LIGHTHOUSE, "both move on to the lighthouse");
 		check(StoryService.get(mate).heard().contains(StoryScript.FIRST_CALL), "the teammate heard the first call too");
-		check(StoryService.waiting(mate) == 1, "its card waits for the teammate far off: " + StoryService.waiting(mate));
+		check(StoryCards.waiting(mate) == 1, "its card waits for the teammate far off: " + StoryCards.waiting(mate));
 		// a hunter left behind is brought up to the team when they come in
 		mate.setAttached(StoryService.PROGRESS, StoryProgress.START);
 		StoryService.catchUp(mate);
@@ -124,7 +126,7 @@ public final class MistinnTeamStoryTest implements FabricClientGameTest {
 	}
 
 	private static void theCardCameWhenCalm(final MinecraftServer server) {
-		check(StoryService.waiting(mate) == 0, "with nothing after them, the waiting card is shown: " + StoryService.waiting(mate));
+		check(StoryCards.waiting(mate) == 0, "with nothing after them, the waiting card is shown: " + StoryCards.waiting(mate));
 	}
 
 	/** A second hunter for the team: not in the player list, so the story is told of them by the seam. */

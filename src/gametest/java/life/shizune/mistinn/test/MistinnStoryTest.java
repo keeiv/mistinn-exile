@@ -20,8 +20,6 @@ import life.shizune.mistinn.story.StoryScript;
 import life.shizune.mistinn.story.StoryService;
 import life.shizune.mistinn.story.StoryStep;
 import life.shizune.mistinn.story.StoryWorks;
-import life.shizune.mistinn.story.StoryEnding;
-import life.shizune.mistinn.story.StoryInn;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -36,6 +34,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.story.StorySaltRoad;
+import life.shizune.mistinn.story.StoryObjectives;
+import static life.shizune.mistinn.test.StoryEndingChecks.playChapterFive;
+import static life.shizune.mistinn.test.StoryEndingChecks.playTheAnchorEnding;
 
 /**
  * Plays the prologue and the first chapter of a story world end to end: the opening card, each
@@ -274,7 +276,7 @@ public class MistinnStoryTest implements FabricClientGameTest {
 		context.takeScreenshot("story-card-bell-station");
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitFor(mc -> mc.gui.screen() == null, 100);
-		world.getServer().runOnServer(server -> StoryService.rested(player(server)));
+		world.getServer().runOnServer(server -> StoryObjectives.rested(player(server)));
 		check(step(world) == StoryStep.BELFRY, "resting at its bell sends the hunter up to the belfry");
 		world.getServer().runOnServer(server -> {
 			BlockPos belfry = server.overworld().getAttached(StoryService.ROAD).belfry();
@@ -307,12 +309,12 @@ public class MistinnStoryTest implements FabricClientGameTest {
 		// ── The great bell, and the answer ──────────────────────────────
 		check(world.getServer().computeOnServer(server -> {
 			BlockPos belfry = server.overworld().getAttached(StoryService.ROAD).belfry();
-			return !StoryService.ring(player(server), belfry.offset(9, 0, 0));
+			return !StorySaltRoad.ring(player(server), belfry.offset(9, 0, 0));
 		}), "a click beside the bell does not ring it");
 		check(world.getServer().computeOnServer(server -> {
 			BlockPos belfry = server.overworld().getAttached(StoryService.ROAD).belfry();
 			BlockPos lip = belfry.above(life.shizune.mistinn.world.BellTower.BELL_LIP - life.shizune.mistinn.world.BellTower.DECK - 1).offset(2, 0, 0);
-			return StoryService.ring(player(server), lip);
+			return StorySaltRoad.ring(player(server), lip);
 		}), "the great bell rings");
 		check(step(world) == StoryStep.POD, "and the answer is a pod coming down");
 		context.waitFor(mc -> mc.gui.screen() instanceof StoryCardScreen, 400);
@@ -362,7 +364,7 @@ public class MistinnStoryTest implements FabricClientGameTest {
 		world.getConnection().waitForChunksRender();
 		context.waitTicks(30);
 		check(step(world) == StoryStep.WORKS_BELL, "at the salt works, rest at its bell first");
-		world.getServer().runOnServer(server -> StoryService.rested(player(server)));
+		world.getServer().runOnServer(server -> StoryObjectives.rested(player(server)));
 		check(step(world) == StoryStep.YARD, "resting at its bell sends the hunter into the yard");
 		world.getServer().runOnServer(server -> {
 			BlockPos middle = server.overworld().getAttached(StoryService.WORKS).works();
@@ -404,153 +406,6 @@ public class MistinnStoryTest implements FabricClientGameTest {
 		playChapterFive(context, world);
 	}
 
-	/**
-	 * Chapter 5: at the radio the station asks for the salt and another voice asks it not to; the salt thrown into the
-	 * Mist Inn's hearth ends the story of this world, Mist Inn. After it the station takes no salt.
-	 */
-	private static void playChapterFive(final ClientGameTestContext context, final TestSingleplayerContext world) {
-		world.getServer().runOnServer(server -> {
-			StoryInn inn = server.overworld().getAttached(StoryService.INN);
-			check(inn != null, "the Mist Inn was built when the wheel stopped");
-			check(server.overworld().getBlockState(inn.hearth()).is(net.minecraft.world.level.block.Blocks.CAMPFIRE), "its hearth burns: "
-				+ server.overworld().getBlockState(inn.hearth()));
-			check(StoryService.get(player(server)).target().filter(places(server).radio()::equals).isPresent(), "the minimap points at the drop station's radio");
-		});
-		// ── The call ────────────────────────────────────────────────
-		useRadio(world, ItemStack.EMPTY);
-		check(step(world) == StoryStep.CHOOSE, "at the radio the station asks for the salt, and another voice asks it not to");
-		context.waitTicks(40);
-		check(context.computeOnClient(mc -> StoryClient.line() != null), "the call plays as subtitles");
-		context.takeScreenshot("story-call");
-		world.getServer().runOnServer(server -> {
-			check(StoryService.get(player(server)).heard().contains(StoryScript.STATION_CALL), "and is kept for the journal");
-			StoryInn inn = server.overworld().getAttached(StoryService.INN);
-			check(StoryService.get(player(server)).target().filter(inn.inn()::equals).isPresent(), "the minimap points at the Mist Inn");
-		});
-		context.runOnClient(mc -> StoryClient.skip());
-		context.waitFor(mc -> mc.gui.screen() instanceof StoryCardScreen, 200);
-		context.waitTicks(60);
-		context.takeScreenshot("story-card-the-call");
-		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-		context.waitFor(mc -> mc.gui.screen() == null, 100);
-
-		// ── The Mist Inn: the salt into its fire ─────────────────────
-		world.getServer().runOnServer(server -> {
-			StoryInn inn = server.overworld().getAttached(StoryService.INN);
-			// off to the south of its door, looking back at it
-			stand(server, inn.inn().offset(5, 0, 12), 160.0F);
-		});
-		world.getConnection().waitForChunksRender();
-		context.waitTicks(30);
-		context.takeScreenshot("story-inn");
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			StoryInn inn = server.overworld().getAttached(StoryService.INN);
-			ItemStack salt = new ItemStack(MistinnItems.RUST_GOD_SALT);
-			player.setItemInHand(InteractionHand.MAIN_HAND, salt);
-			player.gameMode.useItemOn(player, server.overworld(), salt, InteractionHand.MAIN_HAND,
-				new BlockHitResult(Vec3.atCenterOf(inn.hearth()), Direction.UP, inn.hearth(), false));
-		});
-		check(step(world) == StoryStep.ENDED, "thrown into the Mist Inn's fire, the salt ends the story");
-		world.getServer().runOnServer(server -> {
-			StoryInn inn = server.overworld().getAttached(StoryService.INN);
-			check(StoryService.ending(server) == StoryEnding.INN, "the ending is Mist Inn");
-			check(server.overworld().getBlockState(inn.hearth()).is(net.minecraft.world.level.block.Blocks.SOUL_CAMPFIRE), "the fire burns blue");
-			check(player(server).getMainHandItem().isEmpty(), "the salt is gone into it");
-			check(life.shizune.mistinn.achievement.AchievementService.has(player(server), life.shizune.mistinn.achievement.AchievementService.ENDING_INN),
-				"and the ending is an achievement");
-		});
-		context.waitTicks(40);
-		check(context.computeOnClient(mc -> StoryClient.line() != null), "the man from tag 3401 speaks, and the night goes on");
-		context.runOnClient(mc -> StoryClient.skip());
-		context.waitFor(mc -> mc.gui.screen() instanceof StoryCardScreen, 400);
-		context.waitTicks(80);
-		context.takeScreenshot("story-card-inn");
-		// the inn's last pages come one after another: Esc goes on to the next, until the morning is done
-		for (int page = 0; page < 6 && context.computeOnClient(mc -> mc.gui.screen() instanceof StoryCardScreen); page++) {
-			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-			context.waitTicks(5);
-		}
-		context.waitFor(mc -> mc.gui.screen() == null, 100);
-		// the other way is shut now
-		useRadio(world, new ItemStack(MistinnItems.RUST_GOD_SALT));
-		check(world.getServer().computeOnServer(server -> player(server).getMainHandItem().is(MistinnItems.RUST_GOD_SALT)), "after the ending the station takes no salt");
-		context.runOnClient(mc -> mc.gui.setScreen(new JournalScreen()));
-		context.waitTicks(5);
-		check(world.getServer().computeOnServer(server -> StoryService.get(player(server)).heard().size() == 13), "the journal heard every sequence, the ending's too");
-		context.takeScreenshot("story-journal-chapter-5");
-		context.runOnClient(mc -> mc.gui.setScreen(null));
-		// home now: falling, the station's voice is gone from the hunter's head, and getting up is going back
-		String[] fell = fall(context, world);
-		check(fell[0].startsWith("death.mistinn.quote.home.") && fell[1].equals("death.mistinn.return.home"),
-			"after the Mist Inn the death screen is the hunter's own: " + fell[0] + " / " + fell[1]);
-	}
-
-	/** Falls once, reads the death screen's line and its first choice, and gets up again. */
-	private static String[] fall(final ClientGameTestContext context, final TestSingleplayerContext world) {
-		world.getServer().runCommand("kill @a");
-		context.waitFor(mc -> mc.gui.screen() instanceof life.shizune.mistinn.client.death.MissionEndScreen, 400);
-		context.waitFor(mc -> life.shizune.mistinn.client.death.DeathScene.seconds() > life.shizune.mistinn.client.death.DeathScene.SCREEN + 1.8F, 400);
-		context.waitTicks(5);
-		String[] seen = context.computeOnClient(mc -> mc.gui.screen() instanceof life.shizune.mistinn.client.death.MissionEndScreen end
-			? new String[] {end.quoteKey(), end.onwardKey()} : new String[] {String.valueOf(mc.gui.screen()), ""});
-		context.runOnClient(mc -> mc.player.respawn());
-		context.waitFor(mc -> mc.player != null && mc.player.isAlive(), 200);
-		context.waitTicks(10);
-		return seen;
-	}
-
-	/** The other ending, in a world of its own: chapter 5 reached at once, and the salt sent up from the drop station's radio. */
-	private static void playTheAnchorEnding(final ClientGameTestContext context) {
-		WorldMode.choose(WorldMode.STORY);
-		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getConnection().waitForChunksRender();
-			world.getServer().runCommand("time set noon");
-			// the opening card first, out of the way
-			context.waitFor(mc -> mc.gui.screen() instanceof StoryCardScreen, 400);
-			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-			context.waitFor(mc -> mc.gui.screen() == null, 100);
-			world.getServer().runOnServer(server -> {
-				player(server).getAbilities().invulnerable = true;
-				check(StoryService.ensureRoad(server) != null && StoryService.ensureWorks(server) != null && StoryService.ensureInn(server) != null,
-					"the later places can be built at once");
-				StoryService.advance(player(server), StoryStep.CHOOSE);
-				// the radio mended long ago, as it would be by now
-				BlockPos radio = places(server).radio();
-				server.overworld().setBlockAndUpdate(radio, server.overworld().getBlockState(radio).setValue(life.shizune.mistinn.story.RadioBlock.LIT, true));
-			});
-			useRadio(world, new ItemStack(MistinnItems.RUST_GOD_SALT));
-			check(step(world) == StoryStep.ENDED, "sent up from the radio, the salt ends the story");
-			world.getServer().runOnServer(server -> {
-				check(StoryService.ending(server) == StoryEnding.ANCHOR, "the ending is The Anchor");
-				check(player(server).getMainHandItem().isEmpty(), "the salt went up in the pod");
-				check(life.shizune.mistinn.achievement.AchievementService.has(player(server), life.shizune.mistinn.achievement.AchievementService.ENDING_ANCHOR),
-					"and the ending is an achievement");
-			});
-			context.waitTicks(40);
-			check(context.computeOnClient(mc -> StoryClient.line() != null), "Helm thanks the hunter");
-			context.runOnClient(mc -> StoryClient.skip());
-			context.waitFor(mc -> mc.gui.screen() instanceof StoryCardScreen, 400);
-			context.waitTicks(80);
-			context.takeScreenshot("story-card-anchor");
-			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
-			context.waitFor(mc -> mc.gui.screen() == null, 100);
-			// the Mist Inn's fire takes nothing now
-			world.getServer().runOnServer(server -> {
-				ServerPlayer player = player(server);
-				StoryInn inn = server.overworld().getAttached(StoryService.INN);
-				ItemStack salt = new ItemStack(MistinnItems.RUST_GOD_SALT);
-				player.setItemInHand(InteractionHand.MAIN_HAND, salt);
-				check(!StoryService.burn(player, inn.hearth(), salt), "after the ending the Mist Inn's fire takes no salt");
-				check(server.overworld().getBlockState(inn.hearth()).is(net.minecraft.world.level.block.Blocks.CAMPFIRE), "and stays as it was");
-			});
-			// the anchor fed: nothing changed, and the station's voice is still the one the hunter hears falling
-			String[] fell = fall(context, world);
-			check(!fell[0].startsWith("death.mistinn.quote.home.") && fell[1].equals("death.mistinn.return"),
-				"after The Anchor the death screen is still the station's: " + fell[0] + " / " + fell[1]);
-		}
-	}
-
 	/** Nothing stands between a scene's view and what it watches: no wall, and not the hunter. */
 	private static void viewIsClear(final ClientGameTestContext context, final String what) {
 		String trouble = context.computeOnClient(mc -> {
@@ -574,7 +429,7 @@ public class MistinnStoryTest implements FabricClientGameTest {
 	}
 
 	/** Puts the hunter on the ground at (x, z) of {@code at}, under the open sky. */
-	private static void stand(final MinecraftServer server, final BlockPos at) {
+	static void stand(final MinecraftServer server, final BlockPos at) {
 		net.minecraft.server.level.ServerLevel level = server.overworld();
 		level.getChunk(at.getX() >> 4, at.getZ() >> 4);
 		int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
@@ -582,7 +437,7 @@ public class MistinnStoryTest implements FabricClientGameTest {
 	}
 
 	/** Puts the hunter on the ground at (x, z) of {@code at}, looking along {@code yaw}, a little up. */
-	private static void stand(final MinecraftServer server, final BlockPos at, final float yaw) {
+	static void stand(final MinecraftServer server, final BlockPos at, final float yaw) {
 		stand(server, at);
 		ServerPlayer player = player(server);
 		player.teleportTo(server.overworld(), player.getX(), player.getY(), player.getZ(), Set.of(), yaw, -5.0F, true);
@@ -596,7 +451,7 @@ public class MistinnStoryTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> mc.gui.screen() == null), "the card closes after its last line");
 	}
 
-	private static void useRadio(final TestSingleplayerContext world, final ItemStack stack) {
+	static void useRadio(final TestSingleplayerContext world, final ItemStack stack) {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			player.setItemInHand(InteractionHand.MAIN_HAND, stack);
@@ -605,22 +460,22 @@ public class MistinnStoryTest implements FabricClientGameTest {
 		});
 	}
 
-	private static StoryStep step(final TestSingleplayerContext world) {
+	static StoryStep step(final TestSingleplayerContext world) {
 		return world.getServer().computeOnServer(server -> {
 			StoryProgress progress = StoryService.get(player(server));
 			return progress == null ? null : progress.step();
 		});
 	}
 
-	private static StoryPlaces places(final MinecraftServer server) {
+	static StoryPlaces places(final MinecraftServer server) {
 		return server.overworld().getAttached(StoryService.PLACES);
 	}
 
-	private static ServerPlayer player(final MinecraftServer server) {
+	static ServerPlayer player(final MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
-	private static void check(final boolean condition, final String what) {
+	static void check(final boolean condition, final String what) {
 		if (!condition) {
 			throw new AssertionError("check failed: " + what);
 		}
