@@ -183,7 +183,7 @@ public final class TreatmentService {
 		CHANNELS.remove(player.getUUID());
 		slow(player, 0.0);
 		((TreatmentItem) channel.item()).finish(player, held, channel.hand());
-		life.shizune.mistinn.training.TrainingService.treated(player, channel.treatment());
+		life.shizune.mistinn.training.TrainingKit.treated(player, channel.treatment());
 		broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_DONE));
 	}
 
@@ -203,7 +203,7 @@ public final class TreatmentService {
 		ItemStack used = lying.copy();
 		((TreatmentItem) channel.item()).finish(player, used, channel.hand());
 		life.shizune.mistinn.grid.QuickUse.put(player, channel.source(), used);
-		life.shizune.mistinn.training.TrainingService.treated(player, channel.treatment());
+		life.shizune.mistinn.training.TrainingKit.treated(player, channel.treatment());
 		broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_DONE));
 	}
 

@@ -4,16 +4,11 @@ import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.body.Body;
-import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
-import life.shizune.mistinn.body.Wounds;
-import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.keeper.LampStandBlock;
-import life.shizune.mistinn.medical.Treatment;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnAttachments;
@@ -54,24 +49,31 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Container;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
+import static life.shizune.mistinn.training.TrainingKit.equipment;
+import static life.shizune.mistinn.training.TrainingKit.has;
+import static life.shizune.mistinn.training.TrainingKit.infirmary;
+import static life.shizune.mistinn.training.TrainingKit.supply;
+import static life.shizune.mistinn.training.TrainingTargets.dummies;
+import static life.shizune.mistinn.training.TrainingTargets.practice;
+import static life.shizune.mistinn.training.TrainingTargets.sparring;
+import static life.shizune.mistinn.training.TrainingTargets.struck;
+import static life.shizune.mistinn.training.TrainingTargets.tagged;
+import static life.shizune.mistinn.training.TrainingTargets.target;
+import static life.shizune.mistinn.training.TrainingPod.board;
+import static life.shizune.mistinn.training.TrainingPod.inSeat;
+import static life.shizune.mistinn.training.TrainingPod.move;
 
 /** The integrated-server owner's course, from the first radio call to the launch seat. */
 public final class TrainingService {
@@ -82,13 +84,13 @@ public final class TrainingService {
 		.buildAndRegister(Mistinn.id("training_lesson")), TrainingLesson.STREAM_CODEC, Synced.Reach.SELF);
 
 	private static final BlockPos ENTRY = TrainingGround.ENTRY;
-	private static final BlockPos SEAT = TrainingLesson.DEPLOY.target;
+	static final BlockPos SEAT = TrainingLesson.DEPLOY.target;
 	private static final String STRIKE_TARGET = "mistinn.training_target";
 	private static final String KEEPER_TARGET = "mistinn.training_keeper";
-	private static final String POD_SEAT = "mistinn.training_seat";
+	static final String POD_SEAT = "mistinn.training_seat";
 	private static final String STAFF = "mistinn.training_staff";
-	private static final String DUMMY = "mistinn.training_dummy";
-	private static final String SPARRING = "mistinn.training_sparring";
+	static final String DUMMY = "mistinn.training_dummy";
+	static final String SPARRING = "mistinn.training_sparring";
 	private static final String CAGED = "mistinn.training_caged";
 	private static final int PRACTICE_SKILL_SALT = 300;
 	/** Whether each sparring husk was winding up last tick. */
@@ -96,7 +98,7 @@ public final class TrainingService {
 	/** Hunters the cook has given their soup. */
 	private static final java.util.Set<java.util.UUID> FED = new java.util.HashSet<>();
 	/** Where the forge's dummies stand, from the heavy blow lesson's spot: in an arc a full slash reaches. */
-	private static final double[][] DUMMIES = {{-1.2, 0.0}, {0.0, -0.5}, {1.2, 0.0}};
+	static final double[][] DUMMIES = {{-1.2, 0.0}, {0.0, -0.5}, {1.2, 0.0}};
 	/** The listeners' cages in the pen. */
 	private static final BlockPos[] CAGES = {new BlockPos(1, 77, -73), new BlockPos(9, 77, -73), new BlockPos(17, 77, -73)};
 	private static final int PRACTICE_SALT = 20;
@@ -171,7 +173,7 @@ public final class TrainingService {
 		return server.isSingleplayerOwner(player.nameAndId()) && WorldMode.of(server) == WorldMode.TRAINING;
 	}
 
-	private static boolean at(final ServerPlayer player, final TrainingLesson lesson) {
+	static boolean at(final ServerPlayer player, final TrainingLesson lesson) {
 		return player.getAttached(LESSON) == lesson && player.isAlive() && owner(player)
 			&& player.level().dimension().equals(TrainingGround.KEY)
 			&& near(player, lesson.target, COURSE_REACH);
@@ -181,7 +183,7 @@ public final class TrainingService {
 		return player.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) <= radius * radius;
 	}
 
-	private static void announce(final ServerPlayer player, final TrainingLesson next) {
+	static void announce(final ServerPlayer player, final TrainingLesson next) {
 		player.setAttached(LESSON, next);
 		retire(player.level(), next);
 		if (next == TrainingLesson.CRAFT) {
@@ -464,132 +466,6 @@ public final class TrainingService {
 		}
 	}
 
-	private static void equipment(final ServerPlayer player, final ServerLevel level, final TrainingLesson lesson) {
-		GridInventory grid = GridService.get(player);
-		Item armor = MistinnItems.ARMORS.get(3);
-		Item backpack = MistinnItems.BACKPACKS.get(2);
-		Item rig = MistinnItems.RIGS.getFirst();
-		Item mask = MistinnItems.MASKS.getFirst();
-		if (level.getBlockEntity(TrainingLesson.KIT) instanceof Container chest) {
-			stock(player, chest, 0, armor);
-			stock(player, chest, 2, backpack);
-			stock(player, chest, 4, rig);
-			stock(player, chest, 6, mask);
-			stock(player, chest, 8, MistinnItems.SPLINT);
-		}
-		if (grid.backpack().isEmpty() || grid.rig().isEmpty() || grid.mask().isEmpty() && grid.mouth().isEmpty()
-			|| player.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
-			return;
-		}
-		if (lesson == TrainingLesson.GEAR) {
-			announce(player, TrainingLesson.PACK);
-		} else if (grid.items(Area.BACKPACK).stream().anyMatch(placed -> placed.rotated() && placed.stack().is(MistinnItems.SPLINT))) {
-			announce(player, TrainingLesson.HEAVY);
-		}
-	}
-
-	private static void stock(final ServerPlayer player, final Container chest, final int slot, final Item item) {
-		if (chest.getItem(slot).isEmpty() && !chest.hasAnyOf(Set.of(item)) && !has(player, item, 1)) {
-			chest.setItem(slot, new ItemStack(item));
-		}
-	}
-
-	private static boolean has(final ServerPlayer player, final Item item, final int count) {
-		Inventory inventory = player.getInventory();
-		ItemStack carried = player.containerMenu.getCarried();
-		int found = carried.is(item) ? carried.getCount() : 0;
-		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-			ItemStack stack = inventory.getItem(slot);
-			if (stack.is(item)) {
-				found += stack.getCount();
-			}
-		}
-		GridInventory grid = GridService.get(player);
-		if (grid.backpack().is(item) || grid.rig().is(item) || grid.mask().is(item) || grid.mouth().is(item)) {
-			return true;
-		}
-		for (Area area : Area.values()) {
-			for (life.shizune.mistinn.grid.Placed placed : grid.items(area)) {
-				if (placed.stack().is(item)) {
-					found += placed.stack().getCount();
-				}
-			}
-		}
-		return found >= count;
-	}
-
-	private static void supply(final ServerPlayer player, final Item item, final int count) {
-		if (has(player, item, count)) {
-			return;
-		}
-		Inventory inventory = player.getInventory();
-		for (int slot = 1; slot < Inventory.getSelectionSize(); slot++) {
-			if (inventory.getItem(slot).isEmpty()) {
-				inventory.setItem(slot, new ItemStack(item, count));
-				return;
-			}
-		}
-		// a full hotbar: into the rest of the inventory
-		inventory.add(new ItemStack(item, count));
-	}
-
-	private static void infirmary(final ServerPlayer player, final TrainingLesson lesson) {
-		Wounds wounds = WoundService.get(player);
-		Wounds.Wound arm = wounds.get(BodyPart.LEFT_ARM);
-		Wounds.Wound leg = wounds.get(BodyPart.LEFT_LEG);
-		switch (lesson) {
-			case TOURNIQUET -> {
-				if (!arm.bleeding() && !arm.tied()) {
-					WoundService.set(player, wounds.with(BodyPart.LEFT_ARM, arm.bleeding(true)));
-				}
-				supply(player, MistinnItems.TOURNIQUET, 1);
-			}
-			case SPLINT, SURGERY -> {
-				if (!leg.fractured()) {
-					WoundService.set(player, wounds.with(BodyPart.LEFT_LEG, leg.fractured(true)));
-				}
-				supply(player, lesson == TrainingLesson.SPLINT ? MistinnItems.SPLINT : MistinnItems.SURGERY_KIT, 1);
-			}
-			case PAINKILLER -> supply(player, MistinnItems.PAINKILLERS, 1);
-			case INJECTOR -> {
-				Body body = BodyService.get(player);
-				if (body.total() >= Body.whole(BodyService.max(player)).total()) {
-					BodyService.set(player, body.with(BodyPart.LEFT_ARM, BodyService.max(player) / 2.0F));
-				}
-				supply(player, MistinnItems.POTENT_INJECTOR, 1);
-			}
-			case REPAIR -> {
-				ItemStack armor = player.getItemBySlot(EquipmentSlot.CHEST);
-				if (armor.isEmpty()) {
-					armor = new ItemStack(MistinnItems.ARMORS.get(3));
-					player.setItemSlot(EquipmentSlot.CHEST, armor);
-				}
-				if (!armor.isDamaged()) {
-					armor.setDamageValue(armor.getMaxDamage() / 3);
-				}
-				supply(player, MistinnItems.ARMOR_REPAIR_KITS.getFirst(), 1);
-			}
-			default -> {
-			}
-		}
-	}
-
-	/** Credits a completed timed treatment, not a click that started or interrupted one. */
-	public static void treated(final ServerPlayer player, final Treatment treatment) {
-		TrainingLesson current = switch (treatment) {
-			case TOURNIQUET -> TrainingLesson.TOURNIQUET;
-			case SPLINT -> TrainingLesson.SPLINT;
-			case PILLS -> TrainingLesson.PAINKILLER;
-			case SURGERY -> TrainingLesson.SURGERY;
-			case INJECT -> TrainingLesson.INJECTOR;
-			case ARMOR_REPAIR -> TrainingLesson.REPAIR;
-			case HELMET_REPAIR -> null;
-		};
-		if (current != null && at(player, current)) {
-			announce(player, TrainingLesson.values()[current.ordinal() + 1]);
-		}
-	}
-
 	private static boolean allLampsLit(final ServerLevel level) {
 		for (BlockPos pos : TrainingLesson.LAMP_POSITIONS) {
 			net.minecraft.world.level.block.state.BlockState lamp = level.getBlockState(pos);
@@ -598,81 +474,6 @@ public final class TrainingService {
 			}
 		}
 		return true;
-	}
-
-	private static void target(final ServerLevel level, final BlockPos pos, final String tag, final boolean keeper) {
-		AABB room = new AABB(pos).inflate(20.0);
-		if (!level.getEntitiesOfClass(Mob.class, room, mob -> mob.entityTags().contains(tag)).isEmpty()) {
-			return;
-		}
-		Mob target = keeper ? MistinnEntities.SNUFFER.create(level, EntitySpawnReason.STRUCTURE)
-			: EntityTypes.HUSK.create(level, EntitySpawnReason.STRUCTURE);
-		if (target != null) {
-			target.addTag(tag);
-			target.setCustomName(Component.translatable(keeper ? "training.mistinn.keeper" : "training.mistinn.target"));
-			target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(keeper ? 42.0 : 12.0);
-			target.setHealth(target.getMaxHealth());
-			target.setPersistenceRequired();
-			target.setNoAi(!keeper);
-			target.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
-			level.addFreshEntity(target);
-		}
-	}
-
-	/** A practice husk of the station's: no wits, a lot of health, tagged for its lesson. */
-	private static @Nullable Mob practice(final ServerLevel level, final double x, final double y, final double z, final String tag,
-		final String name, final boolean thinks) {
-		Mob mob = EntityTypes.HUSK.create(level, EntitySpawnReason.STRUCTURE);
-		if (mob == null) {
-			return null;
-		}
-		mob.addTag(tag);
-		mob.setCustomName(Component.translatable(name));
-		mob.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200.0);
-		mob.setHealth(mob.getMaxHealth());
-		mob.setPersistenceRequired();
-		mob.setNoAi(!thinks);
-		mob.snapTo(x, y, z, 0.0F, 0.0F);
-		level.addFreshEntity(mob);
-		return mob;
-	}
-
-	private static java.util.List<Mob> tagged(final ServerLevel level, final BlockPos near, final String tag) {
-		return level.getEntitiesOfClass(Mob.class, new AABB(near).inflate(24.0), mob -> mob.entityTags().contains(tag));
-	}
-
-	/** The forge's three dummies, set up in an arc in front of the heavy blow lesson's spot. */
-	private static void dummies(final ServerLevel level, final BlockPos spot) {
-		if (!tagged(level, spot, DUMMY).isEmpty()) {
-			return;
-		}
-		for (double[] at : DUMMIES) {
-			Mob dummy = practice(level, spot.getX() + 0.5 + at[0], spot.getY(), spot.getZ() + 0.5 + at[1], DUMMY, "training.mistinn.dummy", false);
-			if (dummy != null) {
-				dummy.setYRot(180.0F);
-				dummy.setYHeadRot(180.0F);
-				dummy.setYBodyRot(180.0F);
-			}
-		}
-	}
-
-	/** How many of the dummies one blow has just hurt. */
-	private static int struck(final ServerLevel level, final BlockPos spot) {
-		int hurt = 0;
-		for (Mob dummy : tagged(level, spot, DUMMY)) {
-			if (dummy.hurtTime >= 9) {
-				hurt++;
-			}
-			dummy.setHealth(dummy.getMaxHealth());
-		}
-		return hurt;
-	}
-
-	/** The sparring husk: it hunts the hunter, winds up its blows, and is hard to kill. */
-	private static void sparring(final ServerLevel level, final BlockPos spot) {
-		if (tagged(level, spot, SPARRING).isEmpty()) {
-			practice(level, spot.getX() + 0.5, spot.getY(), spot.getZ() - 3.5, SPARRING, "training.mistinn.sparring", true);
-		}
 	}
 
 	/**
@@ -750,41 +551,6 @@ public final class TrainingService {
 			return true;
 		}
 		return false;
-	}
-
-	private static boolean inSeat(final ServerPlayer player) {
-		Entity vehicle = player.getVehicle();
-		return vehicle != null && vehicle.entityTags().contains(POD_SEAT);
-	}
-
-	private static void board(final ServerPlayer player) {
-		ServerLevel level = player.level();
-		ArmorStand seat = level.getEntitiesOfClass(ArmorStand.class, new AABB(SEAT).inflate(1.0),
-			stand -> stand.entityTags().contains(POD_SEAT)).stream().findFirst().orElseGet(() -> createSeat(level));
-		if (seat == null || !move(player, level, SEAT) || !player.startRiding(seat, true, true)) {
-			return;
-		}
-		if (player.getAttached(LESSON) != TrainingLesson.DEPLOY) {
-			level.playSound(null, SEAT, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.8F, 0.7F);
-			announce(player, TrainingLesson.DEPLOY);
-		}
-	}
-
-	private static @Nullable ArmorStand createSeat(final ServerLevel level) {
-		ArmorStand seat = EntityTypes.ARMOR_STAND.create(level, EntitySpawnReason.STRUCTURE);
-		if (seat != null) {
-			seat.addTag(POD_SEAT);
-			seat.setInvisible(true);
-			seat.setNoGravity(true);
-			seat.noPhysics = true;
-			seat.snapTo(SEAT.getX() + 0.5, SEAT.getY() - 0.2, SEAT.getZ() + 0.5, 180.0F, 0.0F);
-			level.addFreshEntity(seat);
-		}
-		return seat;
-	}
-
-	private static boolean move(final ServerPlayer player, final ServerLevel destination, final BlockPos pos) {
-		return player.teleportTo(destination, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
 	}
 
 	/** The hunter chose where to go from the seat: the drop begins, three bells before they go. */
