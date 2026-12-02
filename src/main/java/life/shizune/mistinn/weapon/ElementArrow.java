@@ -23,12 +23,14 @@ import org.jspecify.annotations.Nullable;
 /**
  * An arrow with a head of its own: the blast arrow's charge goes off where it strikes (it breaks no block); the frost
  * arrow's ice freezes what it strikes, slow and shivering; the shock arrow's copper jolts what it strikes, and a jolted
- * hand lets go of its weapon ({@link Shock#disarm}).
+ * hand lets go of its weapon ({@link Shock#disarm}). Two more are tipped with what the shore gives: the gilt arrow's
+ * moth dust leaves what it strikes shining through the mist, so it cannot be lost in the fog; the chime arrow's bell
+ * shard rings where it lands, and what hunts by ear and is not yet on a hunter goes to look there instead.
  */
 public class ElementArrow extends AbstractArrow {
 	/** What its head is. */
 	public enum Kind {
-		BLAST("blast_arrow"), FROST("frost_arrow"), SHOCK("shock_arrow");
+		BLAST("blast_arrow"), FROST("frost_arrow"), SHOCK("shock_arrow"), GILT("gilt_arrow"), CHIME("chime_arrow");
 
 		public final String id;
 
@@ -41,7 +43,14 @@ public class ElementArrow extends AbstractArrow {
 				case BLAST -> MistinnEntities.BLAST_ARROW;
 				case FROST -> MistinnEntities.FROST_ARROW;
 				case SHOCK -> MistinnEntities.SHOCK_ARROW;
+				case GILT -> MistinnEntities.GILT_ARROW;
+				case CHIME -> MistinnEntities.CHIME_ARROW;
 			};
+		}
+
+		/** Whether a skeleton may carry these (the shore's heads come only from the shore's creatures). */
+		public boolean skeletons() {
+			return this == BLAST || this == FROST || this == SHOCK;
 		}
 
 		/** The kind an arrow's entity type stands for. */
@@ -59,6 +68,8 @@ public class ElementArrow extends AbstractArrow {
 				case BLAST -> MistinnItems.BLAST_ARROW;
 				case FROST -> MistinnItems.FROST_ARROW;
 				case SHOCK -> MistinnItems.SHOCK_ARROW;
+				case GILT -> MistinnItems.GILT_ARROW;
+				case CHIME -> MistinnItems.CHIME_ARROW;
 			};
 		}
 	}
@@ -73,6 +84,10 @@ public class ElementArrow extends AbstractArrow {
 	/** What a blast does on top to one frozen stiff, which shatters (and thaws); and how much more a current hurts one. */
 	public static final float SHATTER = 3.0F;
 	public static final float FROZEN_SHOCK = 1.5F;
+	/** How long the gilt arrow's dust leaves what it strikes shining. */
+	public static final int GILT_GLOW = 600;
+	/** How far the chime arrow's ring carries from where it lands. */
+	public static final double CHIME_RUNG = 24.0;
 
 	/** Who is frozen, until when (the world's freezing thaws one at once out of powder snow: this keeps them shivering). */
 	private static final java.util.Map<LivingEntity, Long> FROZEN = new java.util.WeakHashMap<>();
@@ -100,6 +115,9 @@ public class ElementArrow extends AbstractArrow {
 		Long until = FROZEN.get(living);
 		return until != null && living.level().getGameTime() <= until;
 	}
+
+	/** Whether its shard has rung already (it rings once, not again where it is picked up and loosed anew). */
+	private boolean rung;
 
 	public ElementArrow(final EntityType<? extends ElementArrow> type, final Level level, final Kind kind) {
 		super(type, level);
@@ -147,6 +165,12 @@ public class ElementArrow extends AbstractArrow {
 					this.shock(level, living);
 				}
 			}
+			case GILT -> {
+				if (hit instanceof LivingEntity living) {
+					this.gild(level, living);
+				}
+			}
+			case CHIME -> this.chime(level, hit.position());
 		}
 	}
 
@@ -161,6 +185,8 @@ public class ElementArrow extends AbstractArrow {
 			case BLAST -> this.blast(level, at);
 			case FROST -> level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 14, 0.25, 0.25, 0.25, 0.02);
 			case SHOCK -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 12, 0.2, 0.2, 0.2, 0.1);
+			case GILT -> level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xF2C14E, 1.0F), at.x, at.y, at.z, 10, 0.2, 0.2, 0.2, 0.0);
+			case CHIME -> this.chime(level, at);
 		}
 	}
 
@@ -188,6 +214,24 @@ public class ElementArrow extends AbstractArrow {
 		living.hurtServer(level, level.damageSources().indirectMagic(this, this.getOwner()), SHATTER);
 		level.sendParticles(ParticleTypes.ITEM_SNOWBALL, living.getX(), living.getY(0.6), living.getZ(), 30, 0.4, 0.5, 0.4, 0.15);
 		level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 1.2F, 0.7F);
+	}
+
+	/** The moth's dust: it shines through the mist for a good while, to anyone looking. */
+	private void gild(final ServerLevel level, final LivingEntity living) {
+		living.addEffect(new MobEffectInstance(MobEffects.GLOWING, GILT_GLOW, 0), this.getEffectSource());
+		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xF2C14E, 1.0F), living.getX(), living.getY(0.6), living.getZ(), 18, 0.35, 0.5, 0.35, 0.0);
+		level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.8F, 1.4F);
+	}
+
+	/** The shard rings where it lands; what hunts by ear and has no one to chase yet comes to look there. */
+	private void chime(final ServerLevel level, final Vec3 at) {
+		if (this.rung) {
+			return;
+		}
+		this.rung = true;
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 1.2F, 1.5F);
+		level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 16, 0.3, 0.3, 0.3, 0.04);
+		life.shizune.mistinn.enemy.NoiseService.hear(level, at, CHIME_RUNG);
 	}
 
 	private void shock(final ServerLevel level, final LivingEntity living) {
