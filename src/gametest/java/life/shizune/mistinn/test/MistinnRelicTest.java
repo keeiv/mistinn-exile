@@ -113,6 +113,9 @@ public final class MistinnRelicTest implements FabricClientGameTest {
 				check(!AchievementService.has(player, Achievement.ALL_RELICS), "one ground's relic is not all of them");
 				player.getInventory().setItem(8, new ItemStack(MistinnItems.LAUNCH_KEY));
 				check(Relics.show(player) && Relics.shown(server, Grounds.STATION), "the station's launch key, shown too");
+				check(!AchievementService.has(player, Achievement.ALL_RELICS), "two grounds' relics are not all of them");
+				player.getInventory().setItem(8, new ItemStack(MistinnItems.SHIDA_NOTEBOOK));
+				check(Relics.show(player) && Relics.shown(server, Grounds.RIFT_EDGE), "Shi-da's notebook from the rift's edge, shown too");
 				check(AchievementService.has(player, Achievement.ALL_RELICS), "and with every ground's relic home, what the forebears left");
 			});
 		}

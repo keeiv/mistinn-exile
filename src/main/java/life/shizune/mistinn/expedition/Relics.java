@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * 遺物: each ground keeps one thing the forebears made that mattered most to them, waiting in the same place every time
  * the ground is stocked (the dam's is the gate cassette, in the control room's safe; the transit station's the launch key,
- * in its control room's safe). Like the salvage it is at stake
+ * in its control room's safe; the rift edge's Shi-da's notebook, in the observatory's safe by the lens). Like the salvage it is at stake
  * until it is home: it does not go in the safe box. Brought home and shown to an elder, the elder takes it and gives
  * crystal cores for it; the first time, the elder tells what it was.
  */
@@ -32,7 +32,8 @@ public final class Relics {
 	/** What the elder gives for a relic shown. */
 	public static final int CORES = 3;
 	/** The grounds' relics. */
-	public static final Map<ResourceKey<Level>, Item> OF = Map.of(Grounds.DAM, MistinnItems.GATE_CASSETTE, Grounds.STATION, MistinnItems.LAUNCH_KEY);
+	public static final Map<ResourceKey<Level>, Item> OF = Map.of(Grounds.DAM, MistinnItems.GATE_CASSETTE, Grounds.STATION, MistinnItems.LAUNCH_KEY,
+		Grounds.RIFT_EDGE, MistinnItems.SHIDA_NOTEBOOK);
 	/** The grounds whose relic has been shown to an elder in this world. */
 	public static final AttachmentType<List<String>> SHOWN = AttachmentRegistry.<List<String>>builder()
 		.persistent(Codec.STRING.listOf())

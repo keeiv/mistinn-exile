@@ -221,6 +221,8 @@ public final class MistinnItems {
 	public static final Item GATE_CASSETTE = register("gate_cassette", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 	/** 起降晶鑰: the transit station's relic, the key the forebears turned to let a craft rise from the pads. */
 	public static final Item LAUNCH_KEY = register("launch_key", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+	/** 史大的手記: the rift edge's relic, the notebook Shi-da kept the night the sky was measured. */
+	public static final Item SHIDA_NOTEBOOK = register("shida_notebook", Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 	/** 遠征物資: the forebears' salvage, in the order of {@link life.shizune.mistinn.expedition.Salvage#KINDS}. */
 	public static final List<Item> SALVAGE = salvage();
 
