@@ -5,7 +5,6 @@ import life.shizune.mistinn.keeper.MistWall;
 import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -18,6 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * 霧牆: a hunter comes up into the lamp room and the mist shuts the hatch behind them; it stays
@@ -49,7 +49,7 @@ public final class MistinnMistWallTest implements FabricClientGameTest {
 				int z = player.getBlockZ();
 				level.getChunk(x >> 4, z >> 4);
 				BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-				BlockPos lamp = Structures.lighthouse(new Builder(level, floor, RandomSource.create(3L)));
+				BlockPos lamp = Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(3L)));
 				level.getEntitiesOfClass(SaltCorpse.class, new AABB(floor).inflate(16.0)).forEach(SaltCorpse::discard);
 				player.teleportTo(level, lamp.getX() + 0.5, floor.getY() + 1, lamp.getZ() - 10.5, Set.of(), 0.0F, 0.0F, true);
 				return lamp;

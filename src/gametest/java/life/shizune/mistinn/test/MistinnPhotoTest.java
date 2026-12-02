@@ -40,6 +40,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import life.shizune.mistinn.world.Lighthouse;
+import life.shizune.mistinn.world.Watchpost;
+import life.shizune.mistinn.world.AnchorWreck;
+import life.shizune.mistinn.world.SaltCairn;
+import static life.shizune.mistinn.test.PhotoExecutions.executions;
 
 /**
  * Photo session for the website and README: ultra settings with shaders (Sodium, Iris and a shader
@@ -215,19 +220,19 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 				// ── The watchpost at the forest's edge, golden light ─────
 				world.getServer().runCommand("time set 12000");
 				BlockPos post = build(world, find(world, spawn, Biomes.FOREST, Biomes.BIRCH_FOREST, Biomes.OLD_GROWTH_PINE_TAIGA, Biomes.TAIGA, Biomes.DARK_FOREST),
-					Structures::watchpost);
+					Watchpost::watchpost);
 				frame(context, world, post.offset(11, 4, 13), post.offset(0, 6, 0), true);
 				shot(context, "watchpost", true);
 
 				// ── The anchor wreck on a beach at sunrise ───────────────
 				world.getServer().runCommand("time set 23400");
-				BlockPos anchor = build(world, find(world, spawn, Biomes.BEACH), Structures::anchorWreck);
+				BlockPos anchor = build(world, find(world, spawn, Biomes.BEACH), AnchorWreck::anchorWreck);
 				frame(context, world, anchor.offset(6, 3, 10), anchor.offset(0, 3, 0), true);
 				shot(context, "anchor-wreck", true);
 
 				// ── The salt cairn in the badlands, midday ───────────────
 				world.getServer().runCommand("time set 6000");
-				BlockPos cairn = build(world, find(world, spawn, Biomes.BADLANDS, Biomes.WOODED_BADLANDS, Biomes.ERODED_BADLANDS, Biomes.DESERT), Structures::saltCairn);
+				BlockPos cairn = build(world, find(world, spawn, Biomes.BADLANDS, Biomes.WOODED_BADLANDS, Biomes.ERODED_BADLANDS, Biomes.DESERT), SaltCairn::saltCairn);
 				frame(context, world, cairn.offset(6, 3, 8), cairn.offset(0, 2, 0), true);
 				shot(context, "salt-cairn", true);
 			}
@@ -237,8 +242,8 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 				// the keeper is a monster: peaceful would remove it
 				world.getServer().runCommand("difficulty normal");
 				world.getServer().runCommand("time set 12450");
-				BlockPos base = build(world, find(world, spawn, Biomes.BEACH, Biomes.STONY_SHORE), Structures::lighthouse);
-				BlockPos room = base.offset(0, Structures.LAMP_ROOM + 1, 0);
+				BlockPos base = build(world, find(world, spawn, Biomes.BEACH, Biomes.STONY_SHORE), Lighthouse::lighthouse);
+				BlockPos room = base.offset(0, Lighthouse.LAMP_ROOM + 1, 0);
 				frame(context, world, base.offset(-24, 12, 28), base.offset(0, 13, 0), true);
 				shot(context, "lighthouse", true);
 				// only now is the keeper's chunk loaded: hold it still at the far side of its room
@@ -505,155 +510,10 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 		shot(context, "terra-homestead-night", true);
 	}
 
-	/**
-	 * Five finishers at sunset on a clearing north of the drop station, each taken by the execution camera at the
-	 * moment that reads best, and the mission-end screen after one. A husk stands in for the zombies (it does not
-	 * burn in the last light) and the archer wears an iron helmet for the same reason; nothing else spawns.
-	 */
-	private static void executions(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos station) {
-		world.getServer().runCommand("difficulty normal");
-		world.getServer().runCommand("gamerule spawn_mobs false");
-		world.getServer().runCommand("time set 12950");
-		BlockPos stage = world.getServer().computeOnServer(server -> clearing(server.overworld(), station.offset(0, 0, -18)));
-		execution(context, world, stage, "execution-grapple", net.minecraft.world.entity.EntityTypes.HUSK, mob -> { }, 34, true);
-		execution(context, world, stage, "execution-fist-slam", net.minecraft.world.entity.EntityTypes.WARDEN, mob -> { }, 21, false);
-		execution(context, world, stage, "execution-charge", net.minecraft.world.entity.EntityTypes.RAVAGER, mob -> { }, 23, false);
-		execution(context, world, stage, "execution-neck-twist", net.minecraft.world.entity.EntityTypes.ENDERMAN, mob -> { }, 33, false);
-		execution(context, world, stage, "execution-headshot", net.minecraft.world.entity.EntityTypes.SKELETON, mob -> {
-			mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
-			mob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
-		}, 30, false);
-		world.getServer().runCommand("gamerule spawn_mobs true");
-	}
-
-	/** Levels a grass clearing around a spot (the camera needs room on every side) and returns its middle, on the grass. */
-	private static BlockPos clearing(final ServerLevel level, final BlockPos near) {
-		level.getChunk(near);
-		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near.getX(), near.getZ());
-		for (int dx = -8; dx <= 8; dx++) {
-			for (int dz = -8; dz <= 8; dz++) {
-				BlockPos column = new BlockPos(near.getX() + dx, y, near.getZ() + dz);
-				level.setBlockAndUpdate(column.below(2), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
-				level.setBlockAndUpdate(column.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
-				for (int up = 0; up <= 24; up++) {
-					level.setBlockAndUpdate(column.above(up), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-				}
-			}
-		}
-		// whole trees round the edge too, so no crown is left hanging over a cut trunk
-		for (BlockPos at : BlockPos.betweenClosed(near.offset(-14, y - near.getY() - 3, -14), near.offset(14, y - near.getY() + 24, 14))) {
-			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(at);
-			if (state.is(net.minecraft.tags.BlockTags.LEAVES) || state.is(net.minecraft.tags.BlockTags.LOGS)) {
-				level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-			}
-		}
-		return new BlockPos(near.getX(), y - 1, near.getZ());
-	}
-
 	/** Where the hunter lies, from the middle of the stage. */
-	private static final double HUNTER_Z = 0.0;
+	static final double HUNTER_Z = 0.0;
 
-	private static void execution(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos station, final String name,
-		final net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob> type,
-		final java.util.function.Consumer<net.minecraft.world.entity.Mob> dress, final int at, final boolean missionEnd) {
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			ServerLevel level = server.overworld();
-			clearPad(level, station);
-			gearUp(player);
-			player.getAbilities().flying = false;
-			player.getAbilities().mayfly = false;
-			player.onUpdateAbilities();
-			player.teleportTo(level, station.getX() + 0.5, station.getY() + 1, station.getZ() + HUNTER_Z, Set.of(), -90.0F, 0.0F, true);
-			player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
-			BodyService.set(player, Body.FULL.with(BodyPart.LEFT_LEG, 0.0F).with(BodyPart.RIGHT_LEG, 0.0F));
-			life.shizune.mistinn.body.WoundService.clearAll(player);
-		});
-		context.waitTicks(60);
-		boolean archer = type == net.minecraft.world.entity.EntityTypes.SKELETON;
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			ServerLevel level = server.overworld();
-			net.minecraft.world.entity.Mob mob = type.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
-			dress.accept(mob);
-			life.shizune.mistinn.enemy.ExecutionMove move = life.shizune.mistinn.enemy.ExecutionMove.of(mob);
-			// from the east: a blow lands from its reach and the move slides it out to its own spacing; an archer
-			// stands well back and takes its aim
-			double reach = archer ? 5.0 : Math.min(move.spacing(mob) + 0.3, 0.3 + mob.getBbWidth() / 2.0 + 0.45);
-			mob.snapTo(player.getX() + reach, player.getY(), player.getZ(), 90.0F, 0.0F);
-			mob.addTag("mistinn.photo_striker");
-			if (!archer) {
-				mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(0.0);
-			}
-			level.addFreshEntity(mob);
-			if (archer) {
-				mob.setTarget(player);
-			} else {
-				life.shizune.mistinn.enemy.WindupService.land(level, mob, player);
-			}
-		});
-		// the moment that reads best
-		for (int tick = 0; tick < 600; tick++) {
-			long elapsed = world.getServer().computeOnServer(server -> {
-				life.shizune.mistinn.enemy.ExecutionService.Sequence sequence = player(server).getAttached(life.shizune.mistinn.enemy.ExecutionService.SEQUENCE);
-				return sequence == null ? -1L : server.overworld().getGameTime() - sequence.start();
-			});
-			if (elapsed >= at) {
-				break;
-			}
-			context.waitTick();
-		}
-		shot(context, name, true);
-		context.waitForScreen(life.shizune.mistinn.client.death.MissionEndScreen.class);
-		context.waitTicks(130);
-		if (missionEnd) {
-			shot(context, "mission-end-execution", true);
-		}
-		double[] back = context.computeOnClient(mc -> {
-			double[] gui = ((life.shizune.mistinn.client.death.MissionEndScreen) mc.gui.screen()).choiceCentre(0);
-			double scale = mc.getWindow().getGuiScale();
-			return new double[] {gui[0] * scale, gui[1] * scale};
-		});
-		context.getInput().setCursorPos(back[0], back[1]);
-		context.waitTicks(2);
-		context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
-		context.waitFor(mc -> mc.player != null && mc.player.isAlive() && mc.gui.screen() == null, 400);
-		world.getServer().runOnServer(server -> clearPad(server.overworld(), station));
-		// long enough for the respawn message to fade before the next photo
-		context.waitTicks(100);
-	}
-
-	/** Takes the last scene's striker, its gravestone and anything dropped. */
-	private static void clearPad(final ServerLevel level, final BlockPos station) {
-		java.util.List<net.minecraft.world.entity.Entity> gone = new java.util.ArrayList<>();
-		level.getAllEntities().forEach(entity -> {
-			if (entity.entityTags().contains("mistinn.photo_striker") || entity instanceof net.minecraft.world.entity.item.ItemEntity
-				|| entity instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) {
-				gone.add(entity);
-			}
-		});
-		// and any monster that wandered in
-		level.getEntitiesOfClass(net.minecraft.world.entity.monster.Monster.class, new net.minecraft.world.phys.AABB(station).inflate(40.0)).forEach(gone::add);
-		gone.forEach(net.minecraft.world.entity.Entity::discard);
-		for (BlockPos at : BlockPos.betweenClosed(station.offset(-10, -2, -10), station.offset(10, 4, 10))) {
-			if (level.getBlockState(at).is(MistinnBlocks.GRAVESTONE)) {
-				level.setBlockAndUpdate(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-			}
-		}
-	}
-
-	/** The gear of the hunter photo, which a death takes into its gravestone. */
-	private static void gearUp(final ServerPlayer player) {
-		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(MistinnItems.HELMETS.get(6)));
-		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(MistinnItems.ARMORS.get(6)));
-		player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(MistinnItems.LEGGINGS.get(5)));
-		player.setItemSlot(EquipmentSlot.FEET, new ItemStack(MistinnItems.BOOTS.get(5)));
-		GridService.set(player, GridService.get(player).withMask(new ItemStack(MistinnItems.MASKS.get(6)))
-			.withRig(new ItemStack(MistinnItems.RIGS.get(6)))
-			.withBackpack(new ItemStack(MistinnItems.BACKPACKS.get(6))));
-	}
-
-	private static ServerPlayer player(final MinecraftServer server) {
+	static ServerPlayer player(final MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
 	}
 
@@ -738,7 +598,7 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 		context.waitTicks(newPlace ? 400 : 120);
 	}
 
-	private static void shot(final ClientGameTestContext context, final String name, final boolean hideHud) {
+	static void shot(final ClientGameTestContext context, final String name, final boolean hideHud) {
 		if (hideHud) {
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {

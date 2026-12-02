@@ -2108,6 +2108,7 @@
   "life.shizune.mistinn.story.HunterGuideItem",
   "life.shizune.mistinn.story.RadioBlock",
   "life.shizune.mistinn.story.StoryEnding",
+  "life.shizune.mistinn.story.StoryGround",
   "life.shizune.mistinn.story.StoryInn",
   "life.shizune.mistinn.story.StoryPlaces",
   "life.shizune.mistinn.story.StoryProgress",
@@ -2189,14 +2190,18 @@
   "life.shizune.mistinn.weapon.WeaponMaterial",
   "life.shizune.mistinn.weapon.WeaponStyle",
   "life.shizune.mistinn.weapon.Weapons",
+  "life.shizune.mistinn.world.AnchorWreck",
   "life.shizune.mistinn.world.BellTower",
   "life.shizune.mistinn.world.Builder",
+  "life.shizune.mistinn.world.Lighthouse",
   "life.shizune.mistinn.world.MistInn",
   "life.shizune.mistinn.world.MistinnWorld",
   "life.shizune.mistinn.world.PodPlate",
+  "life.shizune.mistinn.world.SaltCairn",
   "life.shizune.mistinn.world.SaltWorks",
   "life.shizune.mistinn.world.ShoreMist",
-  "life.shizune.mistinn.world.Structures"
+  "life.shizune.mistinn.world.Structures",
+  "life.shizune.mistinn.world.Watchpost"
  ],
  "names": {
   "en_gb": {
