@@ -136,6 +136,9 @@ public final class SupplyService {
 		}
 	}
 
+	/** For tests: the trade roll every barrel takes (below 0: a fresh roll each time). */
+	public static float fixedTrade = -1.0F;
+
 	/** For tests: every order takes exactly this long (0: half a minute to a minute). */
 	public static int fixedDelay;
 
@@ -294,7 +297,7 @@ public final class SupplyService {
 	private static void land(final ServerLevel level, final ServerPlayer player, final Drop drop, final Offer offer) {
 		// whatever was put there meanwhile, it comes down on top; it never breaks anything
 		BlockPos at = free(level, player, drop.at());
-		ItemStack trade = traded(life.shizune.mistinn.net.Mnp.edition(player), player.getRandom().nextFloat());
+		ItemStack trade = traded(life.shizune.mistinn.net.Mnp.edition(player), fixedTrade >= 0.0F ? fixedTrade : player.getRandom().nextFloat());
 		Vec3 c;
 		if (at == null) {
 			// nowhere to stand: the crate burst, and what was in it lies on the ground

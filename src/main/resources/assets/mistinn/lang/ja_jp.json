@@ -2047,6 +2047,7 @@
   "gui.mistinn.bestiary.unknown": "？？？",
   "gui.mistinn.bestiary.choose": "左からひとつ選んでみよう。",
   "gui.mistinn.bestiary.unmet": "まだ出会っていない。打たれるか、打つか、相手がこちらを狙って攻撃の構えに入れば記される。",
+  "gui.mistinn.bestiary.unmet_other": "浜の霧の中、%sの狩人のそばにだけ現れる。その版の狩人と一緒に出れば、出会えるかもしれない。",
   "gui.mistinn.bestiary.weak": "弱点：%s",
   "gui.mistinn.bestiary.tell": "兆し：%s",
   "gui.mistinn.bestiary.locked.weak": "一体狩ればわかる。",

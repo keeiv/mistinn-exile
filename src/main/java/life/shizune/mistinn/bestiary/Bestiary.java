@@ -86,6 +86,23 @@ public final class Bestiary {
 		return null;
 	}
 
+	/** The edition whose hunters alone meet this creature, round themselves in the shore's mist; null for one every hunter can. */
+	public static life.shizune.mistinn.edition.@Nullable Edition only(final Entry entry) {
+		if (entry.type() == MistinnEntities.GILT_MOTH) {
+			return life.shizune.mistinn.edition.Edition.GOLD;
+		}
+		if (entry.type() == MistinnEntities.RIME_HERMIT) {
+			return life.shizune.mistinn.edition.Edition.SILVER;
+		}
+		return null;
+	}
+
+	/** Whether a hunter of an edition can meet this creature by themselves, without one of the other edition beside them. */
+	public static boolean meets(final life.shizune.mistinn.edition.Edition edition, final Entry entry) {
+		life.shizune.mistinn.edition.Edition only = only(entry);
+		return only == null || only == edition;
+	}
+
 	/** Whether this much of a creature's page is known. */
 	public static boolean knows(final Record record, final Entry entry, final Detail detail) {
 		int kills = record.kills(entry.id());

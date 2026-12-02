@@ -49,6 +49,8 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 				// unseen, so the zombie below has nothing to chase and is free to listen
 				player(server).addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 100000, 0, false, false));
 				SupplyService.fixedDelay = DELAY;
+				// this barrel carries a trade from the other edition; the flares' later on carry none
+				SupplyService.fixedTrade = 0.0F;
 			});
 			context.waitTicks(20);
 
@@ -110,6 +112,9 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 				check(level.getBlockState(at.above()).is(Blocks.BARREL), "a barrel on top of it");
 				check(level.getBlockEntity(at.above()) instanceof BarrelBlockEntity barrel && barrel.countItem(MistinnItems.TOURNIQUET) == 2,
 					"with two tourniquets in it");
+				check(level.getBlockEntity(at.above()) instanceof BarrelBlockEntity barrel && barrel.countItem(MistinnItems.RIME_SHARD) == 1,
+					"and a rime bell shard a frostsilver hunter left at the station in trade");
+				SupplyService.fixedTrade = 1.0F;
 				check(zombie[0].distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(at)) > SupplyService.HEARD * SupplyService.HEARD
 					|| NoiseService.heard(zombie[0]) != null, "a zombie within earshot comes to look");
 			});
@@ -185,10 +190,13 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 				int loose = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(walled[0]).inflate(3.0, 12.0, 3.0),
 					e -> e.getItem().is(MistinnItems.FLARE)).stream().mapToInt(e -> e.getItem().getCount()).sum();
 				check(loose == 2, "the two flares lie loose on the ground: " + loose);
+				check(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(walled[0]).inflate(3.0, 12.0, 3.0),
+					e -> e.getItem().is(MistinnItems.RIME_SHARD)).isEmpty(), "and with no trade this time, nothing else");
 				check(player.getAttached(SupplyService.DROP) == null, "and nothing is marked");
 			});
 		} finally {
 			SupplyService.fixedDelay = 0;
+			SupplyService.fixedTrade = -1.0F;
 		}
 	}
 

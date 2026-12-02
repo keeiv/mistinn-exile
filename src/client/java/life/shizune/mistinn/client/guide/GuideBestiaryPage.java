@@ -5,6 +5,7 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.bestiary.BestiaryService;
+import life.shizune.mistinn.edition.Edition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -112,7 +113,9 @@ public final class GuideBestiaryPage {
 		int px = x + 20;
 		g.text(font, Component.translatable("gui.mistinn.bestiary.title"), px, y + 18, HunterGuideScreen.INK, false);
 		int met = (int) Bestiary.ENTRIES.stream().filter(entry -> record.seen(entry.id())).count();
-		Component count = Component.translatable("gui.mistinn.bestiary.count", met, Bestiary.ENTRIES.size());
+		// out of what this hunter can meet: the other edition's own creature counts once it has been met beside one of theirs
+		int of = (int) Bestiary.ENTRIES.stream().filter(entry -> Bestiary.meets(Edition.build(), entry) || record.seen(entry.id())).count();
+		Component count = Component.translatable("gui.mistinn.bestiary.count", met, of);
 		g.text(font, count, px + 128 - font.width(count), y + 18, HunterGuideScreen.FADED, false);
 		int first = page * PER_PAGE;
 		for (int i = first; i < Math.min(first + PER_PAGE, Bestiary.ENTRIES.size()); i++) {
@@ -150,7 +153,11 @@ public final class GuideBestiaryPage {
 		Bestiary.Entry entry = Bestiary.ENTRIES.get(selected);
 		if (!Bestiary.knows(record, entry, Bestiary.Detail.NAME)) {
 			g.text(font, Component.translatable("gui.mistinn.bestiary.unknown"), px, y + 18, HunterGuideScreen.FADED, false);
-			words(font, g, px, y + TEXT_TOP, Component.translatable("gui.mistinn.bestiary.unmet"), HunterGuideScreen.FADED);
+			Edition only = Bestiary.only(entry);
+			Component unmet = only != null && only != Edition.build()
+				? Component.translatable("gui.mistinn.bestiary.unmet_other", Component.translatable("edition.mistinn." + only.key()))
+				: Component.translatable("gui.mistinn.bestiary.unmet");
+			words(font, g, px, y + TEXT_TOP, unmet, HunterGuideScreen.FADED);
 			return;
 		}
 		g.text(font, entry.type().getDescription(), px, y + 18, entry.great() ? HunterGuideScreen.RED : HunterGuideScreen.INK, false);
@@ -202,6 +209,10 @@ public final class GuideBestiaryPage {
 				if (entity instanceof LivingEntity living) {
 					// never added to the level: an id of its own, below any the level hands out, for the renderer to read
 					living.setId(MODEL_IDS - Bestiary.ENTRIES.indexOf(entry));
+					if (living instanceof life.shizune.mistinn.shore.RimeHermit hermit) {
+						// drawn up out of the ground, not as it lies dug in
+						hermit.emerge();
+					}
 					made = living;
 				}
 			} catch (RuntimeException e) {
