@@ -22,7 +22,8 @@ import net.minecraft.world.phys.Vec3;
  * The rift's child, on a wide platform high up. Set to keep the platform's middle, it hangs over it at its height; its
  * first work is the skyfall, and a hunter who stays in the ring is struck; the next is the pull, which drags a hunter
  * standing off towards it, and one crouching a third as far; spent after it, its core lies open and a blow struck close
- * lands twice as hard, while closed only half gets through. Pictures of it hanging, and spent.
+ * lands twice as hard, while closed only half gets through. Brought down, the hunter has Under the Tear. Pictures of it
+ * hanging, and spent.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnRiftChildTest implements FabricClientGameTest {
@@ -133,8 +134,18 @@ public final class MistinnRiftChildTest implements FabricClientGameTest {
 					mc.gui.hud.toggle();
 				}
 			});
+			// brought down by the hunter: under the tear
 			world.getServer().runOnServer(server -> {
-				child[0].discard();
+				ServerLevel level = server.overworld();
+				child[0].setHealth(1.0F);
+				child[0].setInvulnerableTime(0);
+				child[0].hurtServer(level, level.damageSources().playerAttack(player(server)), 50.0F);
+			});
+			context.waitTicks(30);
+			world.getServer().runOnServer(server -> {
+				check(!child[0].isAlive(), "brought down");
+				check(life.shizune.mistinn.achievement.AchievementService.has(player(server), life.shizune.mistinn.achievement.Achievement.RIFT_CHILD_SLAIN),
+					"and the hunter who did it has Under the Tear");
 				player(server).setGameMode(GameType.CREATIVE);
 			});
 		}

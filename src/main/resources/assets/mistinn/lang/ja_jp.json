@@ -2210,6 +2210,8 @@
   "achievement.mistinn.relic_shown.desc": "遠征の地から持ち帰った遺物を長老に見せる",
   "achievement.mistinn.all_relics": "祖先の遺志",
   "achievement.mistinn.all_relics.desc": "遠征の地それぞれの遺物を、すべて長老に見せる",
+  "achievement.mistinn.rift_child_slain": "裂け目の下で",
+  "achievement.mistinn.rift_child_slain.desc": "史大の観測台で裂け目の子を倒す",
   "entity.mistinn.station_hand": "錆錨基地の職員",
   "staff.mistinn.bye": "それだけだ。",
   "staff.mistinn.ask": "ほかに聞きたいことは？",

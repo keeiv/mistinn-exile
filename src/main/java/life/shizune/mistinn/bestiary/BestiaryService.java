@@ -33,7 +33,8 @@ public final class BestiaryService {
 		Achievement.RIFT_SEALED, MistinnEntities.RIFT_HERALD,
 		Achievement.DRAKE_SHATTERED, MistinnEntities.CRYSTAL_DRAKE,
 		Achievement.ALPHA_SLAIN, MistinnEntities.RIFT_HOUND,
-		Achievement.PIRATE_SHIP, MistinnEntities.PIRATE
+		Achievement.PIRATE_SHIP, MistinnEntities.PIRATE,
+		Achievement.RIFT_CHILD_SLAIN, MistinnEntities.RIFT_CHILD
 	);
 
 	private BestiaryService() {
