@@ -1838,6 +1838,8 @@
   "life.shizune.mistinn.client.title.ShoreBackdrop",
   "life.shizune.mistinn.client.title.StorySelectScreen",
   "life.shizune.mistinn.client.title.TeahouseIntroScreen",
+  "life.shizune.mistinn.client.title.TerminalBackdrop",
+  "life.shizune.mistinn.client.title.TerminalTile",
   "life.shizune.mistinn.client.training.DropCinematic",
   "life.shizune.mistinn.client.training.DropScreen",
   "life.shizune.mistinn.client.training.StationAmbience",

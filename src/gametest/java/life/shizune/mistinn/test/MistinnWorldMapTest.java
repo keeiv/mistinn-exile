@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.story.StoryCardScreen;
-import life.shizune.mistinn.client.title.MenuButton;
+import life.shizune.mistinn.client.title.TerminalTile;
 import life.shizune.mistinn.client.title.MistinnTitleScreen;
 import life.shizune.mistinn.client.worldmap.SeenStory;
 import life.shizune.mistinn.client.worldmap.WorldMap;
@@ -166,24 +166,24 @@ public final class MistinnWorldMapTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof MistinnTitleScreen), "the title screen is the Mistinn one");
 		double[] entry = context.computeOnClient(mc -> {
-			for (net.minecraft.client.gui.components.events.GuiEventListener child : mc.gui.screen().children()) {
-				if (child instanceof MenuButton button && button.getMessage().getContents() instanceof TranslatableContents text
-					&& text.getKey().equals("menu.mistinn.world_map")) {
-					return new double[] {button.getX() + 30.0, button.getY() + 10.0};
+			MistinnTitleScreen title = (MistinnTitleScreen) mc.gui.screen();
+			for (TerminalTile button : title.tiles()) {
+				if (button.getMessage().getContents() instanceof TranslatableContents text && text.getKey().equals("menu.mistinn.world_map")) {
+					org.joml.Vector2f at = title.onScreen(button, button.getWidth() / 2.0F, button.getHeight() / 2.0F);
+					return new double[] {at.x, at.y};
 				}
 			}
 			return null;
 		});
 		check(entry != null, "the title menu has a World Map entry");
 		check(context.computeOnClient(mc -> {
-			int lowest = 0;
-			for (net.minecraft.client.gui.components.events.GuiEventListener child : mc.gui.screen().children()) {
-				if (child instanceof MenuButton button) {
-					lowest = Math.max(lowest, button.getY() + button.getHeight());
-				}
+			MistinnTitleScreen title = (MistinnTitleScreen) mc.gui.screen();
+			float lowest = 0;
+			for (TerminalTile button : title.tiles()) {
+				lowest = Math.max(lowest, title.onScreen(button, 0.0F, button.getHeight()).y);
 			}
-			return lowest <= mc.gui.screen().height - 36;
-		}), "the title menu's last entry stays above the icons under it");
+			return lowest <= mc.gui.screen().height - 12;
+		}), "the terminal's last tile stays above the version line under it");
 		context.getInput().setCursorPos(entry[0] * context.computeOnClient(mc -> mc.getWindow().getGuiScale()),
 			entry[1] * context.computeOnClient(mc -> mc.getWindow().getGuiScale()));
 		context.waitTicks(30);
