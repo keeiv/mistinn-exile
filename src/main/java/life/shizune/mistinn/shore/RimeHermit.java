@@ -41,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
 public class RimeHermit extends Monster {
 	/** How close a hunter must come to a dug-in hermit before it comes up. */
 	public static final double WAKES = 3.5;
+	/** How far the ring of its bell carries when a blow lands on it. */
+	public static final double RUNG = 20.0;
 	/** How much of a blow its bell turns, struck from in front. */
 	public static final float GUARD = 0.65F;
 	/** How wide its front is, in degrees either side of where it faces. */
@@ -203,6 +205,8 @@ public class RimeHermit extends Monster {
 			taken = amount * (1.0F - GUARD);
 			level.playSound(null, this.blockPosition(), SoundEvents.BELL_BLOCK, this.getSoundSource(), 0.8F, 1.3F + this.random.nextFloat() * 0.2F);
 			level.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY() + 0.6, this.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
+			// and the ring carries: what hunts by ear in the fog comes to see what was struck
+			life.shizune.mistinn.enemy.NoiseService.hear(level, this.position(), RUNG);
 		} else if (!wasBuried && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer hunter) {
 			// round the back, where the bell leaves it bare
 			life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.BELL_BEHIND);
