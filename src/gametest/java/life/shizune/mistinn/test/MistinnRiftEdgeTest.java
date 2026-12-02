@@ -27,6 +27,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import life.shizune.mistinn.expedition.ExpeditionBuilds;
 
 /**
  * 史大裂隙邊緣: built in steps while the party gathers, and come in at the foundation's south end. A hunter walking from
@@ -62,7 +63,7 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				player.onUpdateAbilities();
 				player.teleportTo(level, built.hub().getX() + 2.5, built.hub().getY() + 1.0, built.hub().getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 				check(Expedition.muster(player, Grounds.RIFT_EDGE) == Expedition.Result.MUSTERING, "a party sets out for the rift's edge");
-				check(Expedition.building(Grounds.RIFT_EDGE), "and it is built while the party gathers");
+				check(ExpeditionBuilds.building(Grounds.RIFT_EDGE), "and it is built while the party gathers");
 				began[0] = level.getGameTime();
 			});
 			boolean in = false;

@@ -28,6 +28,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
+import life.shizune.mistinn.expedition.ExpeditionBuilds;
 
 /**
  * 航天中轉站: opened at the tillers' fourth trust, built in steps while the party gathers, and come in by the rail's
@@ -64,7 +65,7 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				player.onUpdateAbilities();
 				player.teleportTo(level, built.hub().getX() + 2.5, built.hub().getY() + 1.0, built.hub().getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 				check(Expedition.muster(player, Grounds.STATION) == Expedition.Result.MUSTERING, "a party sets out for the station");
-				check(Expedition.building(Grounds.STATION), "and the station is built while it gathers");
+				check(ExpeditionBuilds.building(Grounds.STATION), "and the station is built while it gathers");
 			});
 			boolean in = false;
 			for (int i = 0; i < 120 && !in; i++) {
