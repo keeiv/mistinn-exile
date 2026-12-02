@@ -55,7 +55,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				player.setGameMode(GameType.SURVIVAL);
 				Bestiary.Record record = BestiaryService.get(player);
 				check(Bestiary.ENTRIES.stream().noneMatch(entry -> record.seen(entry.id())), "a new hunter knows nothing of what they hunt");
-				check(Bestiary.ENTRIES.size() == 22, "twenty-two creatures in the bestiary: " + Bestiary.ENTRIES.size());
+				check(Bestiary.ENTRIES.size() == 24, "twenty-four creatures in the bestiary: " + Bestiary.ENTRIES.size());
 			});
 			hunted(context, world);
 			theGuide(context, world);

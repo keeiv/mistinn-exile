@@ -44,6 +44,12 @@ public final class ShoreSpawner {
 	 */
 	private static final float FROST_THRALLS = 0.15F;
 	private static final float FROST_SHADES = 0.35F;
+	/**
+	 * And each edition has one creature of the mist that only its own hunters meet, as each of a pair of games keeps a
+	 * few creatures to itself: round a gilded hunter the gilt moth, drawn to their light; round a frostsilver hunter
+	 * the rime hermit, dug into the shore in its frosted bell. They take their share from the corpses.
+	 */
+	private static final float OWN = 0.15F;
 
 	private ShoreSpawner() {
 	}
@@ -74,9 +80,24 @@ public final class ShoreSpawner {
 
 	/** Which of the mist's creatures a roll brings up round a hunter of an edition. */
 	public static EntityType<? extends Mob> kind(final Edition edition, final float roll) {
-		float thralls = edition == Edition.SILVER ? FROST_THRALLS : THRALLS;
-		float shades = edition == Edition.SILVER ? FROST_SHADES : SHADES;
-		return roll < thralls ? MistinnEntities.LAMP_THRALL : roll < thralls + shades ? MistinnEntities.MIST_SHADE : MistinnEntities.SALT_CORPSE;
+		boolean silver = edition == Edition.SILVER;
+		float thralls = silver ? FROST_THRALLS : THRALLS;
+		float shades = silver ? FROST_SHADES : SHADES;
+		if (roll < thralls) {
+			return MistinnEntities.LAMP_THRALL;
+		}
+		if (roll < thralls + shades) {
+			return MistinnEntities.MIST_SHADE;
+		}
+		if (roll < thralls + shades + OWN) {
+			return own(edition);
+		}
+		return MistinnEntities.SALT_CORPSE;
+	}
+
+	/** The mist's creature only hunters of an edition meet. */
+	public static EntityType<? extends Mob> own(final Edition edition) {
+		return edition == Edition.SILVER ? MistinnEntities.RIME_HERMIT : MistinnEntities.GILT_MOTH;
 	}
 
 	/** One try at bringing one of this kind up in the mist round the hunter (also a test hook). */
@@ -110,7 +131,8 @@ public final class ShoreSpawner {
 			if (creature == null) {
 				return null;
 			}
-			creature.snapTo(x + 0.5, y, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
+			// a moth comes up on the wing, a little above the ground; a hermit lies dug in where it is
+			creature.snapTo(x + 0.5, y + (creature instanceof GiltMoth ? 1.5 : 0.0), z + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			if (creature instanceof SaltCorpse corpse && random.nextBoolean()) {
 				corpse.lieDormant(false);
 			}
@@ -123,7 +145,8 @@ public final class ShoreSpawner {
 	/** How many of the mist's creatures are round the hunter. */
 	public static int round(final ServerLevel level, final ServerPlayer hunter) {
 		return level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(NEAR),
-			mob -> mob instanceof SaltCorpse || mob instanceof LampThrall || mob instanceof MistShade).size();
+			mob -> mob instanceof SaltCorpse || mob instanceof LampThrall || mob instanceof MistShade || mob instanceof GiltMoth
+				|| mob instanceof RimeHermit).size();
 	}
 
 	/** Whether a place is inside some lighthouse's mist. */

@@ -123,6 +123,8 @@ public final class MistinnTab {
 				output.accept(MistinnItems.SALT);
 				output.accept(MistinnItems.RUST_GOD_SALT);
 				output.accept(MistinnItems.LAMP_OIL);
+				output.accept(MistinnItems.GILT_DUST);
+				output.accept(MistinnItems.RIME_SHARD);
 				output.accept(MistinnItems.FLINTLOCK);
 				output.accept(MistinnItems.FLINTLOCK_PISTOL);
 				output.accept(MistinnItems.PAPER_CARTRIDGE);

@@ -57,6 +57,20 @@ public final class MistinnEntities {
 		.eyeHeight(1.74F)
 		.clientTrackingRange(8));
 
+	/** 鎏金燈蛾: a dusk moth drawn to carried light, met only round hunters of the gilded edition. */
+	public static final EntityType<life.shizune.mistinn.shore.GiltMoth> GILT_MOTH = register("gilt_moth",
+		EntityType.Builder.<life.shizune.mistinn.shore.GiltMoth>of(life.shizune.mistinn.shore.GiltMoth::new, MobCategory.MONSTER)
+			.sized(0.6F, 0.5F)
+			.eyeHeight(0.3F)
+			.clientTrackingRange(8));
+
+	/** 霜殼寄居蟹: a crab in a frosted bell, dug into the shore, met only round hunters of the frostsilver edition. */
+	public static final EntityType<life.shizune.mistinn.shore.RimeHermit> RIME_HERMIT = register("rime_hermit",
+		EntityType.Builder.<life.shizune.mistinn.shore.RimeHermit>of(life.shizune.mistinn.shore.RimeHermit::new, MobCategory.MONSTER)
+			.sized(0.9F, 0.8F)
+			.eyeHeight(0.6F)
+			.clientTrackingRange(8));
+
 	/** The people of Rust Anchor, in the player model. */
 	public static final EntityType<StationHand> STATION_HAND = register("station_hand", EntityType.Builder.<StationHand>of(StationHand::new, MobCategory.MISC)
 		.sized(0.6F, 1.8F)
@@ -218,6 +232,8 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(SALT_CORPSE, SaltCorpse.createAttributes());
 		FabricDefaultAttributeRegistry.register(LAMP_THRALL, LampThrall.createAttributes());
 		FabricDefaultAttributeRegistry.register(MIST_SHADE, MistShade.createAttributes());
+		FabricDefaultAttributeRegistry.register(GILT_MOTH, life.shizune.mistinn.shore.GiltMoth.createAttributes());
+		FabricDefaultAttributeRegistry.register(RIME_HERMIT, life.shizune.mistinn.shore.RimeHermit.createAttributes());
 		FabricDefaultAttributeRegistry.register(PIRATE, life.shizune.mistinn.naval.Pirate.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_APOSTLE, life.shizune.mistinn.path.RustApostle.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIFT_WALKER, life.shizune.mistinn.rift.RiftWalker.createAttributes());

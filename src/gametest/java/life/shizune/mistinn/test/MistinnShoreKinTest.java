@@ -1,0 +1,200 @@
+package life.shizune.mistinn.test;
+
+import java.util.Set;
+import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.shore.GiltMoth;
+import life.shizune.mistinn.shore.RimeHermit;
+import life.shizune.mistinn.shore.SaltCorpse;
+import life.shizune.mistinn.shore.ShoreDustItem;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * The two editions' own shore creatures and what they leave. A gilt moth finds a hunter by the light they carry and
+ * leaves them dusted gold and shining, and loses them when the light is put away. A rime hermit lies dug in until a
+ * hunter comes close, turns most of a blow on its bell from the front and none from behind, and its grip slows and
+ * chills. Gilt dust scattered sets the fog's creatures near shining; a rime shard struck slows and chills them.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class MistinnShoreKinTest implements FabricClientGameTest {
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		if (TestFilter.skip(getClass())) {
+			return;
+		}
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			world.getServer().runCommand("time set noon");
+			world.getServer().runCommand("weather clear");
+			world.getServer().runCommand("difficulty normal");
+
+			// the moth: drawn to a carried light
+			int moth = world.getServer().computeOnServer(server -> {
+				ServerPlayer player = ground(server);
+				player.setGameMode(GameType.SURVIVAL);
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
+				GiltMoth found = MistinnEntities.GILT_MOTH.create(server.overworld(), EntitySpawnReason.COMMAND);
+				found.snapTo(player.getX() + 6.0, player.getY() + 1.5, player.getZ(), 0.0F, 0.0F);
+				server.overworld().addFreshEntity(found);
+				check(found.drawnTo() == player, "a gilt moth finds the hunter carrying a torch");
+				check(!found.canAttack(player), "and means them no harm by itself");
+				return found.getId();
+			});
+			boolean dusted = false;
+			for (int i = 0; i < 20 && !dusted; i++) {
+				context.waitTicks(10);
+				dusted = world.getServer().computeOnServer(server -> player(server).hasEffect(MobEffects.GLOWING));
+			}
+			check(dusted, "it comes round the light and leaves the hunter dusted gold, shining");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				GiltMoth found = (GiltMoth) server.overworld().getEntity(moth);
+				check(found != null && found.distanceTo(player) < 4.0, "it keeps circling them");
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				check(found.drawnTo() == null, "with the light put away, it loses them");
+				found.discard();
+				player.removeEffect(MobEffects.GLOWING);
+			});
+
+			// the hermit: dug in until a hunter comes close
+			int hermit = world.getServer().computeOnServer(server -> {
+				ServerPlayer player = player(server);
+				player.setGameMode(GameType.CREATIVE);
+				RimeHermit found = MistinnEntities.RIME_HERMIT.create(server.overworld(), EntitySpawnReason.COMMAND);
+				found.snapTo(player.getX() + 8.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+				server.overworld().addFreshEntity(found);
+				return found.getId();
+			});
+			context.waitTicks(10);
+			world.getServer().runOnServer(server -> {
+				RimeHermit found = (RimeHermit) server.overworld().getEntity(hermit);
+				check(found != null && found.buried(), "a rime hermit lies dug in with no one near");
+				ServerPlayer player = player(server);
+				player.setGameMode(GameType.SURVIVAL);
+				player.teleportTo(server.overworld(), found.getX() - 2.0, found.getY(), found.getZ(), Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				RimeHermit found = (RimeHermit) level.getEntity(hermit);
+				ServerPlayer player = player(server);
+				check(!found.buried(), "a hunter close by, it comes up");
+				player.setGameMode(GameType.CREATIVE);
+
+				float front = blow(level, found, player, 1.5);
+				float back = blow(level, found, player, -1.5);
+				check(front > 0.0F && front < back * 0.6F, "its bell turns most of a blow from the front (" + front + " taken against " + back + " from behind)");
+
+				player.setGameMode(GameType.SURVIVAL);
+				player.removeEffect(MobEffects.SLOWNESS);
+				player.setTicksFrozen(0);
+				found.doHurtTarget(level, player);
+				check(player.hasEffect(MobEffects.SLOWNESS) && player.getTicksFrozen() > 0, "its grip slows the hunter and starts them freezing");
+				player.removeEffect(MobEffects.SLOWNESS);
+				player.setTicksFrozen(0);
+				player.setHealth(player.getMaxHealth());
+				player.setGameMode(GameType.CREATIVE);
+				found.discard();
+			});
+
+			// what they leave
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = player(server);
+				SaltCorpse near = MistinnEntities.SALT_CORPSE.create(level, EntitySpawnReason.COMMAND);
+				near.snapTo(player.getX() + 3.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+				near.setNoAi(true);
+				level.addFreshEntity(near);
+				SaltCorpse far = MistinnEntities.SALT_CORPSE.create(level, EntitySpawnReason.COMMAND);
+				far.snapTo(player.getX() + 8.0, player.getY(), player.getZ(), 0.0F, 0.0F);
+				far.setNoAi(true);
+				level.addFreshEntity(far);
+
+				check(ShoreDustItem.spread(level, player, ShoreDustItem.Kind.GILT_DUST) >= 2 && near.hasEffect(MobEffects.GLOWING)
+					&& far.hasEffect(MobEffects.GLOWING), "gilt dust scattered sets the fog's creatures near shining, out to ten blocks");
+				check(!player.hasEffect(MobEffects.GLOWING), "but not the hunter who threw it");
+
+				check(ShoreDustItem.spread(level, player, ShoreDustItem.Kind.RIME_SHARD) >= 1 && near.hasEffect(MobEffects.SLOWNESS)
+					&& near.getTicksFrozen() > 0, "a rime shard struck slows and chills what is close");
+				check(!far.hasEffect(MobEffects.SLOWNESS), "and not what stands further off");
+				near.discard();
+				far.discard();
+			});
+
+			// a look at each, up close
+			int seen = world.getServer().computeOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = ground(server);
+				player.setGameMode(GameType.CREATIVE);
+				player.connection.teleport(player.getX(), player.getY(), player.getZ(), 0.0F, 25.0F);
+				GiltMoth look = MistinnEntities.GILT_MOTH.create(level, EntitySpawnReason.COMMAND);
+				look.snapTo(player.getX(), player.getEyeY() - 0.9, player.getZ() + 1.4, 150.0F, 0.0F);
+				look.setNoAi(true);
+				level.addFreshEntity(look);
+				return look.getId();
+			});
+			context.waitTicks(20);
+			context.takeScreenshot("shore-kin-01-moth");
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = player(server);
+				level.getEntity(seen).discard();
+				player.connection.teleport(player.getX(), player.getY(), player.getZ(), 0.0F, 35.0F);
+				RimeHermit crab = MistinnEntities.RIME_HERMIT.create(level, EntitySpawnReason.COMMAND);
+				crab.snapTo(player.getX(), player.getY(), player.getZ() + 2.2, 200.0F, 0.0F);
+				crab.setYBodyRot(200.0F);
+				crab.setYHeadRot(200.0F);
+				crab.setNoAi(true);
+				level.addFreshEntity(crab);
+				crab.emerge();
+			});
+			context.waitTicks(30);
+			context.takeScreenshot("shore-kin-02-hermit");
+		}
+	}
+
+	/** Strikes the hermit from in front (ahead > 0) or behind, as it faces south; how much it took. */
+	private static float blow(final ServerLevel level, final RimeHermit hermit, final ServerPlayer player, final double ahead) {
+		hermit.setHealth(hermit.getMaxHealth());
+		hermit.setInvulnerableTime(0);
+		player.teleportTo(level, hermit.getX(), hermit.getY(), hermit.getZ() + ahead, Set.of(), 0.0F, 0.0F, true);
+		hermit.setYRot(0.0F);
+		hermit.yBodyRot = 0.0F;
+		hermit.yHeadRot = 0.0F;
+		float before = hermit.getHealth();
+		hermit.hurtServer(level, player.damageSources().playerAttack(player), 8.0F);
+		return before - hermit.getHealth();
+	}
+
+	/** The hunter, set down on open ground. */
+	private static ServerPlayer ground(final MinecraftServer server) {
+		ServerPlayer player = player(server);
+		ServerLevel level = server.overworld();
+		int x = player.getBlockX();
+		int z = player.getBlockZ();
+		player.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, Set.of(), 0.0F, 0.0F, true);
+		return player;
+	}
+
+	private static ServerPlayer player(final MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	private static void check(final boolean condition, final String what) {
+		if (!condition) {
+			throw new AssertionError("failed: " + what);
+		}
+		System.out.println("[mistinn shore kin] ok: " + what);
+	}
+}

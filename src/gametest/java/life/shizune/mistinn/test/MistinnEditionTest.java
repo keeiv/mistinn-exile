@@ -79,14 +79,18 @@ public final class MistinnEditionTest implements FabricClientGameTest {
 					Edition.remember(server, Edition.GOLD);
 				}
 
-				int[] gilded = new int[3];
-				int[] frost = new int[3];
+				int[] gilded = new int[5];
+				int[] frost = new int[5];
 				for (int i = 0; i < 100; i++) {
 					gilded[slot(ShoreSpawner.kind(Edition.GOLD, i / 100.0F))]++;
 					frost[slot(ShoreSpawner.kind(Edition.SILVER, i / 100.0F))]++;
 				}
-				check(gilded[0] == 30 && gilded[1] == 20 && gilded[2] == 50, "the mist round a gilded hunter gives up its creatures as it always has");
-				check(frost[0] == 15 && frost[1] == 35 && frost[2] == 50, "round a frostsilver hunter more shades and fewer lamps, every kind still there");
+				check(gilded[0] == 30 && gilded[1] == 20 && gilded[3] == 15 && gilded[2] == 35,
+					"the mist round a gilded hunter gives up lamps, shades, its own gilt moths and corpses");
+				check(gilded[4] == 0, "and never a rime hermit");
+				check(frost[0] == 15 && frost[1] == 35 && frost[4] == 15 && frost[2] == 35,
+					"round a frostsilver hunter more shades, fewer lamps, its own rime hermits and corpses");
+				check(frost[3] == 0, "and never a gilt moth");
 
 				Mirror.Payload sent = new Mirror.Payload(List.of(new Mirror.Change(false, 42, Mistinn.id("salt"), new byte[] {1, 2, 3}),
 					new Mirror.Change(true, 0, Mistinn.id("squall_sky"), null)));
@@ -104,8 +108,14 @@ public final class MistinnEditionTest implements FabricClientGameTest {
 			.orElseThrow(() -> new AssertionError("failed: no recipe " + name));
 	}
 
-	/** Lamp thrall, shade or salt corpse, as 0, 1 or 2. */
+	/** Lamp thrall, shade, salt corpse, gilt moth or rime hermit, as 0 to 4. */
 	private static int slot(final net.minecraft.world.entity.EntityType<?> kind) {
+		if (kind == MistinnEntities.GILT_MOTH) {
+			return 3;
+		}
+		if (kind == MistinnEntities.RIME_HERMIT) {
+			return 4;
+		}
 		return kind == MistinnEntities.LAMP_THRALL ? 0 : kind == MistinnEntities.MIST_SHADE ? 1 : 2;
 	}
 

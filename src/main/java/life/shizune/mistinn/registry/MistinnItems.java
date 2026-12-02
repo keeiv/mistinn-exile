@@ -50,6 +50,11 @@ public final class MistinnItems {
 	public static final Item SALT = register("salt", SaltItem::new, new Item.Properties());
 	/** 燈油: lighthouse lamp oil. Lamp thralls carry it; it lights the golden bell halfway up a lighthouse. */
 	public static final Item LAMP_OIL = register("lamp_oil", Item::new, new Item.Properties().stacksTo(16));
+	/** 金鱗粉 and 霜鐘殼片: what the two editions' own shore creatures leave, scattered by hand ({@link life.shizune.mistinn.shore.ShoreDustItem}). */
+	public static final Item GILT_DUST = register("gilt_dust", p -> new life.shizune.mistinn.shore.ShoreDustItem(
+		life.shizune.mistinn.shore.ShoreDustItem.Kind.GILT_DUST, p), new Item.Properties().stacksTo(16));
+	public static final Item RIME_SHARD = register("rime_shard", p -> new life.shizune.mistinn.shore.ShoreDustItem(
+		life.shizune.mistinn.shore.ShoreDustItem.Kind.RIME_SHARD, p), new Item.Properties().stacksTo(16));
 	/** 火槍 and 手槍: the pirates' guns; 紙彈 they fire; 炮彈 from a ship's guns. */
 	public static final Item FLINTLOCK = register("flintlock", life.shizune.mistinn.naval.FlintlockItem::musket, new Item.Properties()
 		.durability(160).rarity(Rarity.UNCOMMON).enchantable(10));
