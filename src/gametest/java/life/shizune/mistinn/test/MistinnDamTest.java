@@ -138,7 +138,8 @@ public final class MistinnDamTest implements FabricClientGameTest {
 				new DamGround().wave(dam, DamGround.SPILLWAY, 1, dam.getRandom());
 				List<CrystalLizard> after = dam.getEntitiesOfClass(CrystalLizard.class, about);
 				check(after.size() - before == 3, "the second wave is three lizards: " + before + " then " + after.size());
-				check(after.stream().noneMatch(l -> DamGround.SPILLWAY.holds(l)), "none of them comes up in the way out itself");
+				// the ones already about may have wandered into it; only the new ones are asked
+				check(after.stream().filter(l -> !there.contains(l.getUUID())).noneMatch(l -> DamGround.SPILLWAY.holds(l)), "none of them comes up in the way out itself");
 				check(after.stream().allMatch(l -> l.getMaxHealth() >= 23.0F), "and they are as strong as the rest");
 				for (CrystalLizard lizard : after.stream().filter(l -> !there.contains(l.getUUID())).toList()) {
 					net.minecraft.world.level.pathfinder.Path path = lizard.getNavigation().createPath(DamGround.SPILLWAY.centre(), 1);

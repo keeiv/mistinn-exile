@@ -10,8 +10,7 @@
   "src/gametest/java/life/shizune/mistinn/test/MistinnPhotoTest.java": 617,
   "src/gametest/java/life/shizune/mistinn/test/MistinnStoryTest.java": 628,
   "src/gametest/java/life/shizune/mistinn/test/MistinnTrainingTest.java": 693,
-  "src/main/java/life/shizune/mistinn/epic/EpicService.java": 773,
-  "src/main/java/life/shizune/mistinn/expedition/DamGround.java": 1105,
+  "src/main/java/life/shizune/mistinn/epic/EpicService.java": 660,
   "src/main/java/life/shizune/mistinn/expedition/Expedition.java": 790,
   "src/main/java/life/shizune/mistinn/expedition/RiftEdgeGround.java": 695,
   "src/main/java/life/shizune/mistinn/expedition/StationGround.java": 963,
@@ -28,7 +27,6 @@
   "src/main/java/life/shizune/mistinn/terra/TerraShaper.java": 629,
   "src/main/java/life/shizune/mistinn/training/StationMap.java": 734,
   "src/main/java/life/shizune/mistinn/training/TrainingService.java": 847,
-  "src/main/java/life/shizune/mistinn/udasru/UdasruBuild.java": 1043,
   "src/main/java/life/shizune/mistinn/udasru/UdasruLandmarks.java": 618,
   "src/main/java/life/shizune/mistinn/weapon/HeavyService.java": 703
 }

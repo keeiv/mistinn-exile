@@ -9,10 +9,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
-import life.shizune.mistinn.domain.Domain;
-import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.net.Synced;
-import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.story.StoryService;
 import life.shizune.mistinn.story.WorldMode;
@@ -45,9 +42,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -55,6 +50,12 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.LevelData;
 import org.jspecify.annotations.Nullable;
+import life.shizune.mistinn.udasru.UdasruTowers;
+import static life.shizune.mistinn.epic.EpicBeasts.crownDeck;
+import static life.shizune.mistinn.epic.EpicBeasts.grow;
+import static life.shizune.mistinn.epic.EpicBeasts.openRift;
+import static life.shizune.mistinn.epic.EpicBeasts.raiseHelm;
+import static life.shizune.mistinn.epic.EpicBeasts.riftOpen;
 
 /**
  * 史詩成篇: the epic of hunter No. 3412, the Rust Anchor's apostle, in Udasru. A world of the epic is made with the land
@@ -132,7 +133,7 @@ public final class EpicService {
 			}
 			return InteractionResult.PASS;
 		});
-		ServerLivingEntityEvents.AFTER_DEATH.register(EpicService::died);
+		ServerLivingEntityEvents.AFTER_DEATH.register(EpicBeasts::died);
 	}
 
 	// ── What a world of the epic is ───────────────────────────────
@@ -145,7 +146,7 @@ public final class EpicService {
 		return server.overworld().getAttachedOrElse(STATE, EpicState.FRESH);
 	}
 
-	private static void set(final MinecraftServer server, final EpicState state) {
+	static void set(final MinecraftServer server, final EpicState state) {
 		server.overworld().setAttached(STATE, state);
 	}
 
@@ -430,7 +431,7 @@ public final class EpicService {
 	}
 
 	/** Moves the epic on to a step, and tells everyone. */
-	private static void advance(final MinecraftServer server, final EpicStep next) {
+	static void advance(final MinecraftServer server, final EpicStep next) {
 		EpicState state = state(server);
 		if (!state.at().before(next)) {
 			return;
@@ -457,7 +458,7 @@ public final class EpicService {
 			if (Math.abs(at.getX() - tower.x) <= 2 && Math.abs(at.getZ() - tower.z) <= 2) {
 				// a hunter of the epic wakes here now, at the tower's door
 				player.setRespawnPosition(new ServerPlayer.RespawnConfig(new LevelData.RespawnData(GlobalPos.of(Level.OVERWORLD,
-					new BlockPos(tower.x, at.getY() - UdasruBuild.SHAFT - 5, tower.z + 6)), 0.0F, 0.0F), true), false);
+					new BlockPos(tower.x, at.getY() - UdasruTowers.SHAFT - 5, tower.z + 6)), 0.0F, 0.0F), true), false);
 				if (!state.rungTower(tower.bit())) {
 					set(server, state.withTower(tower.bit()));
 					EpicRegions.towerRung(player, tower.id);
@@ -505,120 +506,6 @@ public final class EpicService {
 				cardAll(server, EpicScript.CROWN);
 			}
 		}
-	}
-
-	// ── Beasts, the rift and the Helm ─────────────────────────────
-
-	/** The beast a great bell's ground is kept by, and the type it is. */
-	private static net.minecraft.world.entity.EntityType<?> beast(final UdasruPlaces.GreatBell bell) {
-		return switch (bell) {
-			case SALT -> MistinnEntities.SUNKEN_BELL;
-			case WOODS -> MistinnEntities.SNUFFER;
-			case RUST -> MistinnEntities.RUST_WHEEL;
-			case CRYSTAL -> MistinnEntities.CRYSTAL_ELDER;
-		};
-	}
-
-	/**
-	 * How much larger a beast stands in the epic: as large as its ground holds. The Sunken Bell keeps its size, for it
-	 * stands under the great bell's lip as it always has (and fights by it); the others grow.
-	 */
-	public static double beastScale(final UdasruPlaces.GreatBell bell) {
-		return bell == UdasruPlaces.GreatBell.SALT ? 1.0 : BEAST_SCALE;
-	}
-
-	/** Makes the beasts near a great bell's ground the epic's size, once each. */
-	private static void grow(final ServerLevel level, final UdasruPlaces.GreatBell bell) {
-		if (!level.isLoaded(new BlockPos(bell.x, 64, bell.z))) {
-			return;
-		}
-		net.minecraft.world.phys.AABB around = new net.minecraft.world.phys.AABB(bell.x - 80, level.getMinY(), bell.z - 80, bell.x + 80, level.getMaxY(), bell.z + 80);
-		for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, around, e -> e.getType() == beast(bell) && !e.entityTags().contains("mistinn.epic_grown"))) {
-			living.addTag("mistinn.epic_grown");
-			net.minecraft.world.entity.ai.attributes.AttributeInstance scale = living.getAttribute(Attributes.SCALE);
-			if (scale != null) {
-				scale.setBaseValue(beastScale(bell));
-			}
-			net.minecraft.world.entity.ai.attributes.AttributeInstance health = living.getAttribute(Attributes.MAX_HEALTH);
-			if (health != null) {
-				health.setBaseValue(health.getBaseValue() * BEAST_HEALTH);
-				living.setHealth(living.getMaxHealth());
-			}
-		}
-	}
-
-	private static void died(final LivingEntity entity, final DamageSource source) {
-		if (!(entity.level() instanceof ServerLevel level) || !active(level.getServer()) || level != level.getServer().overworld()) {
-			return;
-		}
-		MinecraftServer server = level.getServer();
-		if (entity.entityTags().contains(HELM_TAG)) {
-			set(server, state(server).with(EpicState.HELM_RISEN, false));
-			playAll(server, EpicScript.HELM_DOWN);
-			advance(server, EpicStep.NAME);
-			cardAll(server, EpicScript.NAME_CARD);
-			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-				ServerPlayNetworking.send(player, new AskNamePayload(true));
-			}
-			return;
-		}
-		for (UdasruPlaces.GreatBell bell : UdasruPlaces.GreatBell.values()) {
-			if (entity.getType() == beast(bell) && Math.hypot(entity.getX() - bell.x, entity.getZ() - bell.z) < 300 && (state(server).beasts() & bell.bit()) == 0) {
-				set(server, state(server).withBeast(bell.bit()));
-				playAll(server, EpicScript.beastDown(bell));
-				return;
-			}
-		}
-	}
-
-	/** The rift tears beside the capital, and the epic turns back to hold it. */
-	private static void openRift(final MinecraftServer server) {
-		ServerLevel level = server.overworld();
-		BlockPos at = new BlockPos(UdasruPlaces.CAPITAL.getX() + 190, 0, UdasruPlaces.CAPITAL.getZ() + 40);
-		life.shizune.mistinn.rift.RiftService.tearAt(level, at);
-		set(server, state(server).with(EpicState.RIFT_OPEN, true));
-		playAll(server, EpicScript.RIFT);
-		EpicState state = state(server);
-		set(server, state.at(EpicStep.DEFEND));
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			player.sendSystemMessage(Component.translatable("epic.mistinn.new_step", Component.translatable(EpicStep.DEFEND.key())).withStyle(ChatFormatting.RED), true);
-		}
-	}
-
-	private static boolean riftOpen(final MinecraftServer server) {
-		for (Domain domain : DomainService.of(server, Domain.Kind.RIFT)) {
-			if (domain.open() && domain.distance(UdasruPlaces.CAPITAL.getX(), UdasruPlaces.CAPITAL.getZ()) < 400) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/** Where the crown's deck is, if its chunk is loaded. */
-	private static @Nullable BlockPos crownDeck(final ServerLevel level) {
-		BlockPos crown = UdasruPlaces.ANCHOR_CROWN;
-		if (!level.isLoaded(crown) || !UdasruSites.built(level.getServer()).contains("crown")) {
-			return null;
-		}
-		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, crown.getX() + 3, crown.getZ() + 3);
-		return new BlockPos(crown.getX(), top, crown.getZ());
-	}
-
-	/** The Helm stands up on the crown's deck: hunter No. 0001, the anchor's voice, and the last to be fought. */
-	private static void raiseHelm(final MinecraftServer server, final BlockPos deck) {
-		ServerLevel level = server.overworld();
-		life.shizune.mistinn.path.RustApostle helm = MistinnEntities.RUST_APOSTLE.create(level, EntitySpawnReason.EVENT);
-		if (helm == null) {
-			return;
-		}
-		helm.addTag(HELM_TAG);
-		helm.becomeHelm();
-		helm.snapTo(deck.getX() + 0.5, deck.getY(), deck.getZ() - 4.5, 0.0F, 0.0F);
-		level.addFreshEntity(helm);
-		set(server, state(server).with(EpicState.HELM_RISEN, true));
-		advance(server, EpicStep.HELM);
-		playAll(server, EpicScript.HELM_RISES);
-		cardAll(server, EpicScript.HELM_CARD);
 	}
 
 	// ── The name ──────────────────────────────────────────────────
@@ -695,13 +582,13 @@ public final class EpicService {
 		ServerPlayNetworking.send(player, new StoryService.LinesPayload(sequence, -1, ""));
 	}
 
-	private static void playAll(final MinecraftServer server, final String sequence) {
+	static void playAll(final MinecraftServer server, final String sequence) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			play(player, sequence);
 		}
 	}
 
-	private static void cardAll(final MinecraftServer server, final life.shizune.mistinn.story.StoryScript.Card card) {
+	static void cardAll(final MinecraftServer server, final life.shizune.mistinn.story.StoryScript.Card card) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			ServerPlayNetworking.send(player, new StoryService.CardPayload(card.id()));
 		}
