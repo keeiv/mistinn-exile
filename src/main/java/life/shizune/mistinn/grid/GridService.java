@@ -42,8 +42,47 @@ public final class GridService {
 	}
 
 	public static void set(final ServerPlayer player, final GridInventory inventory) {
+		GridInventory before = get(player);
 		player.setAttached(MistinnAttachments.GRID, inventory);
 		showWorn(player, inventory);
+		noticeNew(player, before, inventory);
+	}
+
+	/**
+	 * What comes into the grid is noticed as it would be in the vanilla storage slots: a kind of thing not carried
+	 * there before tells the game it was picked up, so the recipes and advancements that wait on holding it unlock.
+	 */
+	private static void noticeNew(final ServerPlayer player, final GridInventory before, final GridInventory after) {
+		if (before == after) {
+			return;
+		}
+		java.util.Set<net.minecraft.world.item.Item> had = new java.util.HashSet<>();
+		for (ItemStack stack : carried(before)) {
+			had.add(stack.getItem());
+		}
+		for (ItemStack stack : carried(after)) {
+			if (had.add(stack.getItem())) {
+				net.minecraft.advancements.triggers.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), stack);
+			}
+		}
+	}
+
+	/** Every stack in the grid, worn pieces included. */
+	private static List<ItemStack> carried(final GridInventory inventory) {
+		List<ItemStack> all = new ArrayList<>();
+		for (ItemStack worn : new ItemStack[] {inventory.backpack(), inventory.rig(), inventory.mask(), inventory.mouth()}) {
+			if (!worn.isEmpty()) {
+				all.add(worn);
+			}
+		}
+		for (Area area : Area.values()) {
+			for (Placed placed : inventory.items(area)) {
+				if (!placed.stack().isEmpty()) {
+					all.add(placed.stack());
+				}
+			}
+		}
+		return all;
 	}
 
 	/**
