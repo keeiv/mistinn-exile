@@ -95,6 +95,22 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 				check(player.getProjectile(bow).is(Items.SPECTRAL_ARROW), "an arrow in hand still comes first");
 				player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 				life.shizune.mistinn.grid.GridAmmo.settle();
+				// a real shot: the bow drawn and let go, arrows only in the backpack
+				net.minecraft.world.level.GameType mode = player.gameMode();
+				player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player)
+					.with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of())
+					.with(life.shizune.mistinn.grid.Area.BACKPACK, java.util.List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(Items.ARROW, 5)))));
+				player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+				((net.minecraft.world.item.BowItem) Items.BOW).releaseUsing(bow, level, player, bow.getUseDuration(player) - 20);
+				check(!level.getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, player.getBoundingBox().inflate(4.0),
+					a -> a.getOwner() == player).isEmpty(), "drawn and let go, the bow looses an arrow from the backpack");
+				check(life.shizune.mistinn.grid.GridService.get(player).items(life.shizune.mistinn.grid.Area.BACKPACK).getFirst().stack().getCount() == 4,
+					"and the backpack holds exactly one fewer, settled with the shot");
+				level.getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, player.getBoundingBox().inflate(8.0))
+					.forEach(net.minecraft.world.entity.Entity::discard);
+				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				player.setGameMode(mode);
 				// a hunter jolted lets go of their weapon
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
 				Shock.jolt(level, player);
