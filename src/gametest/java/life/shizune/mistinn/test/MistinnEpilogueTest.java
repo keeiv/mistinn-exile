@@ -95,10 +95,20 @@ public final class MistinnEpilogueTest implements FabricClientGameTest {
 				player.getInventory().setItem(3, new ItemStack(MistinnItems.SALT, 20));
 				player.getInventory().setItem(4, new ItemStack(MistinnItems.SALT_BOMB, 3));
 				player.getInventory().setItem(5, new ItemStack(MistinnItems.RUST_GOD_SALT, 1));
+				// and what is in the pockets and the backpack, but not what the safe box keeps
+				life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player)
+					.withBackpack(new ItemStack(MistinnItems.BACKPACKS.getFirst()));
+				grid = grid.with(life.shizune.mistinn.grid.Area.POCKETS, List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(MistinnItems.SALT, 10))))
+					.with(life.shizune.mistinn.grid.Area.BACKPACK, List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(MistinnItems.SALT, 5))))
+					.with(life.shizune.mistinn.grid.Area.SAFE, List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(MistinnItems.SALT, 7))));
+				life.shizune.mistinn.grid.GridService.set(player, grid);
 				int taken = StoryService.confiscate(player);
-				check(taken == 24, "every bit of salt is taken: " + taken);
+				check(taken == 39, "every bit of salt carried is taken, pockets and backpack too: " + taken);
 				check(!player.getInventory().hasAnyMatching(stack -> stack.is(MistinnItems.SALT) || stack.is(MistinnItems.SALT_BOMB)),
 					"none is left");
+				life.shizune.mistinn.grid.GridInventory after = life.shizune.mistinn.grid.GridService.get(player);
+				check(after.items(life.shizune.mistinn.grid.Area.POCKETS).isEmpty() && after.items(life.shizune.mistinn.grid.Area.BACKPACK).isEmpty()
+					&& after.items(life.shizune.mistinn.grid.Area.SAFE).size() == 1, "but the safe box keeps its own");
 			});
 			check(StoryScript.sequence(StoryScript.ANCHOR_END).size() == 6, "and the station says so");
 		}
