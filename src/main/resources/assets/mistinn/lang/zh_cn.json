@@ -3355,7 +3355,7 @@
   "mnp.mistinn.refused.garbled": "读不懂雾宿的连接握手（%1$s）。",
   "mnp.mistinn.other_edition.gold": "这里是鎏金的世界：地上长出什么、海边立着什么，都照鎏金的样子。",
   "mnp.mistinn.other_edition.silver": "这里是霜银的世界：地上长出什么、海边立着什么，都照霜银的样子。",
-  "notice.mistinn.editions": "鎏金与霜银：雾宿分成两个成对的版本（Fabric 是鎏金，NeoForge 是霜银），可以互相连接。沉钟大剑、锚刃、响铃诱饵、电箭只有鎏金的猎人做得出来，潮钟巨锤、雾行长枪、盐牙、冰冻箭只有霜银的猎人做得出来；霜银创建的世界里，钟是霜银钟。",
+  "notice.mistinn.editions": "鎏金与霜银：雾宿分成两个成对的版本（Fabric 是鎏金，NeoForge 是霜银），可以互相连接。沉钟大剑、锚刃、响铃诱饵、电箭只有鎏金的猎人做得出来，潮钟巨锤、雾行长枪、盐牙、冰冻箭只有霜银的猎人做得出来；霜银创建的世界里，钟是霜银钟；霜银的猎人身边，雾里浮起的雾影比较多、灯奴比较少。",
   "gui.mistinn.guide.recipes.edition_own": "%1$s限定：你做得出来",
   "gui.mistinn.guide.recipes.edition_other": "%1$s限定：你的版本做不出来，可以跟%1$s的猎人换"
 }

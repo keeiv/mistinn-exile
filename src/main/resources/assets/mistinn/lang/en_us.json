@@ -3355,7 +3355,7 @@
   "mnp.mistinn.refused.garbled": "The Mistinn handshake could not be read (%1$s).",
   "mnp.mistinn.other_edition.gold": "This is a Gilded world: what grows here and what stands on its shores keep the Gilded ways.",
   "mnp.mistinn.other_edition.silver": "This is a Frostsilver world: what grows here and what stands on its shores keep the Frostsilver ways.",
-  "notice.mistinn.editions": "Gilded and Frostsilver: Mistinn now comes as a pair of editions (Gilded on Fabric, Frostsilver on NeoForge) that connect to each other. Only a Gilded hunter can make the Sunken Bell Greatsword, the Anchor Blade, the Bell Lure and the Shock Arrow; only a Frostsilver hunter the Tide-Bell Maul, the Mistwalker Spear, the Salt Fang and the Frost Arrow. In a world made in Frostsilver, the bells are frostsilver.",
+  "notice.mistinn.editions": "Gilded and Frostsilver: Mistinn now comes as a pair of editions (Gilded on Fabric, Frostsilver on NeoForge) that connect to each other. Only a Gilded hunter can make the Sunken Bell Greatsword, the Anchor Blade, the Bell Lure and the Shock Arrow; only a Frostsilver hunter the Tide-Bell Maul, the Mistwalker Spear, the Salt Fang and the Frost Arrow. In a world made in Frostsilver, the bells are frostsilver; round a Frostsilver hunter the mist gives up more Mist Shades and fewer Lamp Thralls.",
   "gui.mistinn.guide.recipes.edition_own": "%1$s only: yours to make",
   "gui.mistinn.guide.recipes.edition_other": "%1$s only: your edition cannot make it; trade with a %1$s hunter"
 }
