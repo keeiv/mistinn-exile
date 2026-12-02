@@ -21,7 +21,11 @@ public abstract class IntroScreen extends Screen {
 	private static @Nullable Float frozen;
 
 	private final Runnable next;
-	private final long opened = System.nanoTime();
+	/**
+	 * When the card came up, or -1 until it does: the game makes every opening screen as it loads, long before each is
+	 * shown, so the clock starts only when the card is first laid out on the window.
+	 */
+	private long opened = -1L;
 	private boolean done;
 
 	protected IntroScreen(final Component title, final Runnable next) {
@@ -37,7 +41,18 @@ public abstract class IntroScreen extends Screen {
 
 	/** Seconds since the card came up (or the time the test holds it at). */
 	public float seconds() {
-		return frozen != null ? frozen : (System.nanoTime() - this.opened) / 1.0E9F;
+		if (frozen != null) {
+			return frozen;
+		}
+		return this.opened < 0L ? 0.0F : (System.nanoTime() - this.opened) / 1.0E9F;
+	}
+
+	@Override
+	protected void init() {
+		// the card is on the window now: its clock starts here, once
+		if (this.opened < 0L) {
+			this.opened = System.nanoTime();
+		}
 	}
 
 	/** For the client game test: hold every card at {@code t} seconds (null runs them on the clock again). */
