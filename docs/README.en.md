@@ -142,6 +142,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | | |
 | --- | --- |
 | ![A Terra highland at noon: a crystal tillers' settlement in Cloudstair Valley, its deck plaza, hub spire, three relay pylons and workshop, a crystal drake circling far off](images/terra-settlement.jpg) | ![The homestead woken, at night: the hub, the pylons and the workshop alight with crystal, the crystal field and a turret at the deck's edge](images/terra-homestead-night.jpg) |
+| ![The Edge of Shi-da's Rift: the observatory's broken islands floating over a sea of cloud, the west way's bridge climbing from the foundation, rift light glowing under the islands beyond](images/rift-edge-west.jpg) | ![The long stair from the hub up to the observatory, Shi-da's sky lens at the top and the tear in the sky overhead](images/rift-edge-stair.jpg) |
 
 ### Weapons
 

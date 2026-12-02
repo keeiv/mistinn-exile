@@ -155,9 +155,14 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 				player.setGameMode(GameType.CREATIVE);
 			});
 
+			// in photo mode (shaders in the run) the pictures are taken large, for the README
+			boolean photos = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {
 					mc.gui.hud.toggle();
+				}
+				if (photos) {
+					mc.getWindow().setWindowed(1920, 1080);
 				}
 			});
 			look(context, world, new BlockPos(0, 66, 66), new BlockPos(0, 76, 10), "rift-edge-start");
@@ -171,6 +176,9 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 			context.runOnClient(mc -> {
 				if (mc.gui.hud.isHidden()) {
 					mc.gui.hud.toggle();
+				}
+				if (photos) {
+					mc.getWindow().setWindowed(854, 480);
 				}
 			});
 
