@@ -1825,6 +1825,7 @@
   "life.shizune.mistinn.client.training.TrainingClient",
   "life.shizune.mistinn.client.training.TrainingCompleteScreen",
   "life.shizune.mistinn.client.training.TrainingGuide",
+  "life.shizune.mistinn.client.view.Breath",
   "life.shizune.mistinn.client.view.OwnArms",
   "life.shizune.mistinn.client.view.OwnBody",
   "life.shizune.mistinn.client.view.OwnHand",
