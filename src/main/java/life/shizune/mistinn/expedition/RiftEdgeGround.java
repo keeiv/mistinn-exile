@@ -4,20 +4,29 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.world.Builder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 史大裂隙邊緣: where the ship did not come back from. When the launch key was turned at the station the ship went up and
@@ -74,8 +83,25 @@ public final class RiftEdgeGround implements Layout {
 	public static final List<BlockPos> STARTS = List.of(new BlockPos(-2, FOUNDATION.top() + 1, 58), new BlockPos(2, FOUNDATION.top() + 1, 58),
 		new BlockPos(-2, FOUNDATION.top() + 1, 61), new BlockPos(2, FOUNDATION.top() + 1, 61));
 
-	/** What the observatory's safe holds. */
+	/** What the observatory's safe holds; the crates and lockers hold what the station's do. */
 	public static final ResourceKey<LootTable> STRONGBOX = loot("rift_edge_safe");
+
+	/** The crates (barrels) about the islands, and the lockers on the observatory's deck. */
+	public static final List<BlockPos> CRATES = List.of(new BlockPos(-6, 61, 40), new BlockPos(6, 61, 48), new BlockPos(-37, 65, 16),
+		new BlockPos(-40, 71, -24), new BlockPos(37, 65, 16), new BlockPos(38, 71, -26), new BlockPos(-3, 77, -43), new BlockPos(3, 77, -43));
+	public static final List<BlockPos> LOCKERS = List.of(new BlockPos(-8, 95, -90), new BlockPos(8, 95, -90));
+	/** Where the rift walkers stand about, one or two to an island. */
+	public static final List<BlockPos> WALKERS = List.of(new BlockPos(-8, 61, 30), new BlockPos(8, 61, 30), new BlockPos(-34, 65, 14),
+		new BlockPos(-33, 65, 9), new BlockPos(34, 65, 14), new BlockPos(33, 65, 9), new BlockPos(-38, 71, -22), new BlockPos(38, 71, -22),
+		new BlockPos(-4, 77, -36), new BlockPos(4, 77, -36), new BlockPos(-6, 95, -80), new BlockPos(6, 95, -80));
+	/** The hounds' packs, three to a pack: on the east way's high island, and on the hub. */
+	public static final List<BlockPos> HOUNDS = List.of(new BlockPos(36, 71, -20), new BlockPos(40, 71, -20), new BlockPos(38, 71, -18),
+		new BlockPos(-2, 77, -32), new BlockPos(2, 77, -32), new BlockPos(0, 77, -30));
+	/** The herald keeping the observatory: an elite. */
+	public static final BlockPos HERALD = new BlockPos(0, 95, -79);
+	/** The ring walk's waves from which hounds run in with the walkers, and the deck's wave on which a herald comes down. */
+	public static final int HOUNDS_FROM = 2;
+	public static final int HERALD_WAVE = 3;
 
 	private static final int FLAGS = Block.UPDATE_CLIENTS;
 	private static final Block OX_CUT = Blocks.CUT_COPPER.waxed().oxidized();
@@ -107,11 +133,120 @@ public final class RiftEdgeGround implements Layout {
 
 	@Override
 	public void stock(final ServerLevel level, final RandomSource random) {
+		for (BlockPos crate : CRATES) {
+			Cache.stock(level, crate, StationGround.CRATE, 6, 4, random);
+		}
+		for (BlockPos locker : LOCKERS) {
+			Cache.stock(level, locker, StationGround.LOCKER, 4, 6, random);
+		}
 		Cache.stock(level, SAFE, STRONGBOX, 4, 4, random);
+		for (BlockPos at : WALKERS) {
+			place(level, MistinnEntities.RIFT_WALKER.create(level, EntitySpawnReason.STRUCTURE), at, random);
+		}
+		for (BlockPos at : HOUNDS) {
+			place(level, MistinnEntities.RIFT_HOUND.create(level, EntitySpawnReason.STRUCTURE), at, random);
+		}
+		Mob herald = place(level, MistinnEntities.RIFT_HERALD.create(level, EntitySpawnReason.STRUCTURE), HERALD, random);
+		if (herald != null) {
+			EliteService.make(herald, EliteService.pick(herald, random, 2));
+			herald.setHealth(herald.getMaxHealth());
+		}
 	}
 
+	private static @Nullable Mob place(final ServerLevel level, final @Nullable Mob mob, final BlockPos at, final RandomSource random) {
+		if (mob == null) {
+			return null;
+		}
+		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+		Expedition.harden(mob);
+		level.addFreshEntity(mob);
+		return mob;
+	}
+
+	/**
+	 * A wave at a way out. On the ring walk: rift walkers climb up over the foundation's edge about it, three and one more
+	 * for every wave before (six at most), and from the third wave two hounds run in with them. On the observatory's deck:
+	 * hounds come up the long stair, two and one more every other wave (four at most), and on the fourth wave a herald
+	 * comes down out of the tear with them.
+	 */
 	@Override
 	public void wave(final ServerLevel level, final Exit exit, final int wave, final RandomSource random) {
+		List<ServerPlayer> holding = new ArrayList<>();
+		for (ServerPlayer player : level.players()) {
+			if (exit.holds(player) && !player.isCreative() && !player.isSpectator()) {
+				holding.add(player);
+			}
+		}
+		if (exit.equals(RING_EXIT)) {
+			for (int i = 0; i < Math.min(6, 3 + wave); i++) {
+				come(level, exit, MistinnEntities.RIFT_WALKER.create(level, EntitySpawnReason.EVENT), random, holding);
+			}
+			if (wave >= HOUNDS_FROM) {
+				for (int i = 0; i < 2; i++) {
+					come(level, exit, MistinnEntities.RIFT_HOUND.create(level, EntitySpawnReason.EVENT), random, holding);
+				}
+			}
+		} else {
+			for (int i = 0; i < Math.min(4, 2 + wave / 2); i++) {
+				come(level, exit, MistinnEntities.RIFT_HOUND.create(level, EntitySpawnReason.EVENT), random, holding);
+			}
+			if (wave == HERALD_WAVE) {
+				come(level, exit, MistinnEntities.RIFT_HERALD.create(level, EntitySpawnReason.EVENT), random, holding);
+			}
+		}
+		level.playSound(null, exit.centre(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 2.5F, 0.5F + 0.08F * Math.min(wave, 5));
+	}
+
+	/** One of a wave, set somewhere it can walk to the way out from, marked on the nearest hunter holding it. */
+	private static void come(final ServerLevel level, final Exit exit, final @Nullable Mob mob, final RandomSource random,
+		final List<ServerPlayer> holding) {
+		if (mob == null) {
+			return;
+		}
+		Expedition.harden(mob);
+		BlockPos at = ground(level, exit, random, mob);
+		if (at == null) {
+			return;
+		}
+		ServerPlayer nearest = null;
+		for (ServerPlayer player : holding) {
+			if (nearest == null || player.distanceToSqr(mob) < nearest.distanceToSqr(mob)) {
+				nearest = player;
+			}
+		}
+		if (nearest != null) {
+			mob.setTarget(nearest);
+		}
+		level.sendParticles(ParticleTypes.CRIMSON_SPORE, at.getX() + 0.5, at.getY() + 0.8, at.getZ() + 0.5, 24, 0.4, 0.6, 0.4, 0.02);
+		level.addFreshEntity(mob);
+	}
+
+	/** Somewhere for a creature to come up, seven to thirteen blocks from a way out, from where it can walk to it; it is set there. */
+	private static @Nullable BlockPos ground(final ServerLevel level, final Exit exit, final RandomSource random, final Mob mob) {
+		BlockPos c = exit.centre();
+		for (int tries = 0; tries < 64; tries++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double reach = 7.0 + random.nextDouble() * 6.0;
+			int x = c.getX() + (int) Math.round(Math.cos(angle) * reach);
+			int z = c.getZ() + (int) Math.round(Math.sin(angle) * reach);
+			for (int y = c.getY() + 2; y >= c.getY() - 6; y--) {
+				BlockPos at = new BlockPos(x, y, z);
+				if (clear(level, at) && clear(level, at.above()) && clear(level, at.above(2)) && !clear(level, at.below())) {
+					mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+					mob.setOnGround(true);
+					net.minecraft.world.level.pathfinder.Path path = mob.getNavigation().createPath(c, 1);
+					if (path != null && path.canReach() && !exit.holds(mob)) {
+						return at;
+					}
+					break;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static boolean clear(final ServerLevel level, final BlockPos at) {
+		return level.getBlockState(at).getCollisionShape(level, at).isEmpty();
 	}
 
 	// ── building ─────────────────────────────────────────────────
@@ -487,9 +622,17 @@ public final class RiftEdgeGround implements Layout {
 		}
 	}
 
-	/** The safe by the lens. */
+	/** The crates about the islands, the lockers on the deck, and the safe by the lens. */
 	private static void containers(final ServerLevel level) {
 		Builder b = new Builder(level, BlockPos.ZERO, level.getRandom());
+		Direction[] sides = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+		for (int i = 0; i < CRATES.size(); i++) {
+			BlockPos at = CRATES.get(i);
+			b.facing(at.getX(), at.getY(), at.getZ(), Blocks.BARREL, sides[i % sides.length]);
+		}
+		for (BlockPos at : LOCKERS) {
+			b.facing(at.getX(), at.getY(), at.getZ(), Blocks.BARREL, Direction.SOUTH);
+		}
 		b.facing(SAFE.getX(), SAFE.getY(), SAFE.getZ(), Blocks.CHEST, Direction.SOUTH);
 		b.settle();
 	}
