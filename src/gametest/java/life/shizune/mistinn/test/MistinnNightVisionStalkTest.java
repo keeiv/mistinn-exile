@@ -28,6 +28,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The night-vision goggles held into the stalking mode: it costs them wear, the hunter moves quicker, whatever was after
@@ -83,7 +84,7 @@ public final class MistinnNightVisionStalkTest implements FabricClientGameTest {
 					player.setItemSlot(slot, ItemStack.EMPTY);
 				}
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.NIGHT_VISION));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				// zombies: one already after the hunter, one to strike, one standing close by
 				for (int i = 0; i < 3; i++) {
 					Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);

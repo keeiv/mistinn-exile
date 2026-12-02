@@ -29,6 +29,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The goggles' passives while switched on: a worn tube steps down by what is left of its wear (each step at its edge),
@@ -100,7 +101,7 @@ public final class MistinnNightVisionLensTest implements FabricClientGameTest {
 					.setValue(net.minecraft.world.level.block.FurnaceBlock.LIT, true), 2);
 
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.NIGHT_VISION));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 			});
 			context.waitTicks(10);
 			context.runOnClient(DetectorClient::used);

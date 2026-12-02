@@ -66,13 +66,13 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 			switch (payload.action()) {
 				case PICK -> GridService.pick(player, area, payload.a());
 				case PLACE -> GridService.place(player, area, payload.a(), payload.b(), payload.c(), payload.rotated());
-				case BACKPACK -> GridService.backpackSlot(player);
+				case BACKPACK -> GridWear.backpackSlot(player);
 				case DROP -> GridService.drop(player, area, payload.a(), payload.b() == 1);
 				case QUICK -> GridService.quickMove(player, area, payload.a());
-				case GRAB -> GridService.grabSlot(player, payload.a());
-				case RIG_SLOT -> GridService.rigSlot(player);
-				case MASK_SLOT -> GridService.maskSlot(player);
-				case MOUTH_SLOT -> GridService.mouthSlot(player);
+				case GRAB -> GridWear.grabSlot(player, payload.a());
+				case RIG_SLOT -> GridWear.rigSlot(player);
+				case MASK_SLOT -> GridWear.maskSlot(player);
+				case MOUTH_SLOT -> GridWear.mouthSlot(player);
 				case SWAP -> GridService.swap(player, area, payload.a(), payload.b(), payload.c(), payload.d(), payload.rotated());
 				case HALF -> GridService.half(player, area, payload.a());
 				case ONE -> GridService.placeOne(player, area, payload.a(), payload.b(), payload.c(), payload.rotated());
