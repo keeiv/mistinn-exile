@@ -144,6 +144,28 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 				chime.struck(level, zombies[0]);
 				check(life.shizune.mistinn.enemy.NoiseService.heard(listener) != null, "the chime arrow rings where it lands, and what hunts by ear comes to look");
 				listener.discard();
+				check(!life.shizune.mistinn.achievement.AchievementService.has(archer, life.shizune.mistinn.achievement.Achievement.CHIME_LURE),
+					"one drawn off is not yet a feint");
+				// three more within its ring: the hunter who loosed it has drawn them off
+				java.util.List<net.minecraft.world.entity.monster.zombie.Zombie> three = new java.util.ArrayList<>();
+				for (int i = 0; i < 3; i++) {
+					net.minecraft.world.entity.monster.zombie.Zombie one = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.EVENT);
+					one.snapTo(at[0].getX() + 0.5 + (i - 1) * 3, Y, at[0].getZ() + 18.5, 0.0F, 0.0F);
+					level.addFreshEntity(one);
+					one.setTarget(null);
+					three.add(one);
+				}
+				ElementArrow second = new ElementArrow(ElementArrow.Kind.CHIME, archer, level, new ItemStack(ElementArrow.Kind.CHIME.item()), new ItemStack(Items.BOW));
+				second.setPos(at[0].getX() + 0.5, Y + 1.0, at[0].getZ() + 6.5);
+				second.struck(level, zombies[0]);
+				check(life.shizune.mistinn.achievement.AchievementService.has(archer, life.shizune.mistinn.achievement.Achievement.CHIME_LURE),
+					"three drawn off by one ring: a feint by ear");
+				three.forEach(net.minecraft.world.entity.Entity::discard);
+				// the gilded one brought down while it shines
+				zombies[1].setNoAi(false);
+				zombies[1].hurtServer(level, level.damageSources().playerAttack(archer), 1000.0F);
+				check(life.shizune.mistinn.achievement.AchievementService.has(archer, life.shizune.mistinn.achievement.Achievement.GILT_MARKED),
+					"brought down while it shines with the gilt dust: a lit quarry");
 				check(java.util.Arrays.stream(ElementArrow.Kind.values()).noneMatch(k -> (k == ElementArrow.Kind.GILT || k == ElementArrow.Kind.CHIME) && k.skeletons()),
 					"and no skeleton carries the shore's heads");
 				// a skeleton carrying frost arrows looses them

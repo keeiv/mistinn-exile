@@ -100,6 +100,10 @@ public enum Achievement {
 	BELL_BEHIND("bell_behind", 200),
 	/** 互通有無: the other edition's shore keepsake put to use. */
 	TRADED("traded", 150),
+	/** 照亮獵物: a creature brought down while it shines with a gilt arrow's dust. */
+	GILT_MARKED("gilt_marked", 200),
+	/** 聲東擊西: one chime arrow's ring draws three or more creatures to look. */
+	CHIME_LURE("chime_lure", 300),
 	// 史詩成篇: the epic's own tab; they travel in the epic's pack to another world, as its gear does
 	/** 篇首: woken in Udasru, the epic begun. */
 	EPIC_WAKE("epic_wake", 300),

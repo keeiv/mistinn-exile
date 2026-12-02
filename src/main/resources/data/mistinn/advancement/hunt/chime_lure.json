@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/tab_shore",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.chime_lure.desc"
+    },
+    "icon": {
+      "id": "mistinn:chime_arrow"
+    },
+    "title": {
+      "translate": "achievement.mistinn.chime_lure"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
