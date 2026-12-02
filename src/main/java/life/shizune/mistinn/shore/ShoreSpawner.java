@@ -50,6 +50,8 @@ public final class ShoreSpawner {
 	 * the rime hermit, dug into the shore in its frosted bell. They take their share from the corpses.
 	 */
 	private static final float OWN = 0.15F;
+	/** How often a gilt moth brings a second up with it. */
+	public static final float PAIRED = 0.5F;
 
 	private ShoreSpawner() {
 	}
@@ -137,6 +139,16 @@ public final class ShoreSpawner {
 				corpse.lieDormant(false);
 			}
 			level.addFreshEntity(creature);
+			// moths often come in twos: half the time a second rises with the first, if the round has room and the air is clear
+			if (creature instanceof GiltMoth && random.nextFloat() < PAIRED && round(level, hunter) < CAP) {
+				Mob second = kind.create(level, EntitySpawnReason.EVENT);
+				if (second != null) {
+					second.snapTo(x + 0.5 + random.nextDouble() * 2.0 - 1.0, y + 1.8, z + 0.5 + random.nextDouble() * 2.0 - 1.0, random.nextFloat() * 360.0F, 0.0F);
+					if (level.noCollision(second)) {
+						level.addFreshEntity(second);
+					}
+				}
+			}
 			return creature;
 		}
 		return null;
