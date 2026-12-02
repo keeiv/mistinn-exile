@@ -2,12 +2,14 @@ package life.shizune.mistinn.client.music;
 
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.enemy.Pressure;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,6 +19,9 @@ import org.jspecify.annotations.Nullable;
  * one unbroken stream that comes round without a seam; it rises in over a moment, and when other music is wanted it falls
  * away rather than being cut. The pieces that are played once (they begin and end in silence) are left as the game plays
  * them, falling away all the same. The game's music manager still chooses what plays and when.
+ *
+ * <p>The calm pieces (the game's own, a land's air, the inn's morning) give way to the hunter's heart while they are
+ * hunted hard ({@link Pressure}), and come back as it ebbs; the music of a fight plays on.
  */
 public final class MistinnMusic extends AbstractTickableSoundInstance {
 	/** The pieces played once, beginning and ending in silence: the epic's swell and its ending, the keeper's turn, the shore. */
@@ -25,6 +30,16 @@ public final class MistinnMusic extends AbstractTickableSoundInstance {
 	private static final int RISE = 16;
 	private static final int FALL = 30;
 	private static final float SILENT = 0.001F;
+	/** The mod's calm pieces, which give way to pressure; every piece of the game's own does too. */
+	private static final Set<String> CALM = Set.of("music.terra", "music.rift_scar", "music.epic_field", "music.epic_capital", "music.inn_morning",
+		"music.expedition_station");
+	/** From this pressure the calm pieces start to give way, and how far down they go at most. */
+	private static final float GIVES_WAY = 0.35F;
+	private static final float LOWEST = 0.25F;
+
+	/** How loud the piece is in its rise and fall, before it gives way to anything. */
+	private float voice;
+	private final boolean calm;
 
 	private int risen;
 	/** Ticks into its fall, or -1 while it plays on. */
@@ -41,7 +56,20 @@ public final class MistinnMusic extends AbstractTickableSoundInstance {
 		this.z = 0.0;
 		this.pitch = 1.0F;
 		this.risen = rise ? 0 : RISE;
-		this.volume = rise ? SILENT : 1.0F;
+		this.voice = rise ? SILENT : 1.0F;
+		this.volume = this.voice;
+		Identifier id = event.location();
+		this.calm = !Mistinn.MOD_ID.equals(id.getNamespace()) || CALM.contains(id.getPath());
+	}
+
+	/** How much of a calm piece is left at this pressure: all of it until the hunter is hunted, a quarter at the worst. */
+	public static float share(final float tension) {
+		return 1.0F - (1.0F - LOWEST) * Mth.clamp((tension - GIVES_WAY) / (1.0F - GIVES_WAY), 0.0F, 1.0F);
+	}
+
+	/** Whether this piece gives way to pressure. */
+	public boolean calm() {
+		return this.calm;
 	}
 
 	/**
@@ -79,14 +107,14 @@ public final class MistinnMusic extends AbstractTickableSoundInstance {
 	public void fallAway() {
 		if (this.falling < 0) {
 			// from wherever its rise had reached, so a piece barely begun is gone the sooner
-			this.falling = Math.round((1.0F - this.volume) * FALL);
+			this.falling = Math.round((1.0F - this.voice) * FALL);
 		}
 	}
 
 	/** Wanted again while it falls away: it rises back instead of stopping. */
 	public void keep() {
 		if (this.falling >= 0) {
-			this.risen = Math.round(this.volume * RISE);
+			this.risen = Math.round(this.voice * RISE);
 			this.falling = -1;
 		}
 	}
@@ -104,15 +132,14 @@ public final class MistinnMusic extends AbstractTickableSoundInstance {
 	public void tick() {
 		if (this.falling >= 0) {
 			this.falling++;
-			this.volume = Math.max(SILENT, 1.0F - (float) this.falling / FALL);
+			this.voice = Math.max(SILENT, 1.0F - (float) this.falling / FALL);
 			if (this.falling >= FALL) {
 				this.stop();
 			}
-			return;
-		}
-		if (this.risen < RISE) {
+		} else if (this.risen < RISE) {
 			this.risen++;
-			this.volume = Math.max(SILENT, (float) this.risen / RISE);
+			this.voice = Math.max(SILENT, (float) this.risen / RISE);
 		}
+		this.volume = Math.max(SILENT, this.voice * (this.calm ? share(Pressure.tension()) : 1.0F));
 	}
 }

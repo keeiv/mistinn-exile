@@ -23,7 +23,8 @@ import net.minecraft.world.level.block.Blocks;
  * Pressure, measured rather than felt (the tests run silent). The numbers first: no one after a hunter in good health
  * is no pressure, three close by is much, one far off is little, and grave wounds alone are some. Then in a world: three
  * creatures that take the hunter as their mark are told to the hunter's client; the pressure rises, the heart is heard,
- * and the world's sounds dull; with the creatures gone it ebbs away; switched off, there is none.
+ * and the world's sounds dull; with the creatures gone it ebbs away; switched off, there is none. Calm music gives way to it,
+ * down to a quarter.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnPressureTest implements FabricClientGameTest {
@@ -109,6 +110,9 @@ public final class MistinnPressureTest implements FabricClientGameTest {
 		check(far < 0.3F && far > 0.0F, "one far off: a little: " + far);
 		check(Pressure.of(new Hunted.Chase(1, 30), 1.0F, 0) > far, "the dark adds to it while something hunts");
 		check(Pressure.of(Hunted.Chase.NONE, 1.0F, 0) == 0.0F, "the dark alone is not hunting");
+		check(life.shizune.mistinn.client.music.MistinnMusic.share(0.0F) == 1.0F && life.shizune.mistinn.client.music.MistinnMusic.share(0.3F) == 1.0F,
+			"calm music plays on untouched until the hunter is hunted");
+		check(Math.abs(life.shizune.mistinn.client.music.MistinnMusic.share(1.0F) - 0.25F) < 0.001F, "and gives way to a quarter at the worst");
 		check(Pressure.of(Hunted.Chase.NONE, 0.15F, 15) > 0.4F, "grave wounds alone are some: " + Pressure.of(Hunted.Chase.NONE, 0.15F, 15));
 	}
 
