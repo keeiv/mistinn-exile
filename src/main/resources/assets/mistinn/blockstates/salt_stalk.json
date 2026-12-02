@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "mistinn:block/salt_stalk",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "mistinn:block/salt_stalk",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "mistinn:block/salt_stalk",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "mistinn:block/salt_stalk",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "mistinn:block/salt_stalk"
+    },
+    "facing=west": {
+      "model": "mistinn:block/salt_stalk",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

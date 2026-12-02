@@ -277,5 +277,8 @@ public final class MistinnEntities {
 		// crystal lizards keep to the ground of a Terra highland in threes, day or night
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CRYSTAL_LIZARD, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.terra.CrystalLizard::checkSpawnRules);
+		// salt corpses walk the Salt Embers of the Nether, as they climb out of the brine on the shore
+		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(SALT_CORPSE, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, net.minecraft.world.entity.monster.Monster::checkMonsterSpawnRules);
 	}
 }

@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Optional;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.deep.DeepPlaces;
+import life.shizune.mistinn.deep.DeepService;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -74,7 +76,7 @@ public final class StoryDeep {
 	/** Which world a step's place lies in: the minimap shows its marker only there. */
 	public static ResourceKey<Level> dimension(final StoryStep step) {
 		return switch (step) {
-			case VEIN, KEEPERS, HEART -> Level.NETHER;
+			case EMBERS, VEIN, KEEPERS, HEART -> Level.NETHER;
 			case ANCHOR_SIGHT, DRAGON, LAST_SALT -> Level.END;
 			default -> Level.OVERWORLD;
 		};
@@ -120,7 +122,13 @@ public final class StoryDeep {
 			case DESCEND -> {
 				if (in(player, Level.NETHER)) {
 					ensureVein(server, level, player.blockPosition());
-					advanceTeam(player, StoryStep.VEIN);
+					advanceTeam(player, StoryStep.EMBERS);
+				}
+			}
+			case EMBERS -> {
+				DeepPlaces.Place place = DeepService.at(level, player.getX(), player.getZ());
+				if (in(player, Level.NETHER) && place != null && place.kind() == DeepPlaces.Kind.SALT_EMBERS) {
+					play(player, advanceTeam(player, StoryStep.VEIN), StoryScript.EMBERS_ENTER, -1, "");
 				}
 			}
 			case VEIN -> {
@@ -146,7 +154,7 @@ public final class StoryDeep {
 			case END_GATE -> {
 				if (in(player, Level.END)) {
 					ensureAnchor(server, level);
-					advanceTeam(player, StoryStep.ANCHOR_SIGHT);
+					play(player, advanceTeam(player, StoryStep.ANCHOR_SIGHT), StoryScript.REEF_ENTER, -1, "");
 				}
 			}
 			case ANCHOR_SIGHT -> {
@@ -165,13 +173,15 @@ public final class StoryDeep {
 		}
 	}
 
-	/** The vein, built the first time a hunter on chapter 6 comes into the Nether, out from where they came in. */
+	/** The vein, built the first time a hunter on chapter 6 comes into the Nether, under the Salt Embers nearest where they came in. */
 	private static void ensureVein(final MinecraftServer server, final ServerLevel nether, final BlockPos from) {
 		StoryDepths depths = depths(server);
 		if (depths == null || depths.vein().isPresent()) {
 			return;
 		}
-		BlockPos heart = DepthsGround.vein(nether, from, RandomSource.create(server.overworld().getSeed() ^ 0x5665696EL));
+		long seed = server.overworld().getSeed();
+		DeepPlaces.Place embers = DeepPlaces.nearest(seed, DeepPlaces.Kind.SALT_EMBERS, from.getX(), from.getZ());
+		BlockPos heart = DepthsGround.vein(nether, embers.centre(from.getY()), from, RandomSource.create(seed ^ 0x5665696EL));
 		server.overworld().setAttached(DEPTHS, depths.withVein(heart));
 		Mistinn.LOGGER.info("Story salt vein: {}", heart);
 	}
@@ -280,7 +290,7 @@ public final class StoryDeep {
 		}
 		return switch (step) {
 			case SHAFT, DESCEND -> Optional.of(depths.shaft());
-			case VEIN, KEEPERS, HEART -> depths.vein();
+			case EMBERS, VEIN, KEEPERS, HEART -> depths.vein();
 			case STRONGHOLD, END_GATE -> depths.stronghold();
 			case ANCHOR_SIGHT, DRAGON, LAST_SALT -> Optional.of(DepthsGround.ANCHOR);
 			default -> Optional.empty();

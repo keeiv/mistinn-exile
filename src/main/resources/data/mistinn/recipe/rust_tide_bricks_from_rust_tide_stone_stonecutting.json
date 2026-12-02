@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mistinn:rust_tide_stone",
+  "result": {
+    "id": "mistinn:rust_tide_bricks"
+  }
+}

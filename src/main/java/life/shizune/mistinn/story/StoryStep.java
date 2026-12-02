@@ -72,6 +72,8 @@ public enum StoryStep {
 	SHAFT("shaft", 6),
 	/** Light the gate and go through, into the Nether. */
 	DESCEND("descend", 6),
+	/** Cross the Nether to the Salt Embers, where the salt has risen through the rock. */
+	EMBERS("embers", 6),
 	/** Find the salt vein, the cavern the chains rise out of. */
 	VEIN("vein", 6),
 	/** Bring down the salt corpses that climb out of its walls. */
