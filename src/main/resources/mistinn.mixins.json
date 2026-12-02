@@ -25,6 +25,8 @@
 		"PlayerEatMixin",
 		"PlayerProjectileMixin",
 		"ProjectileDrawMixin",
+		"InventoryCraftingMixin",
+		"PlaceRecipeMixin",
 		"PlayerGroundMixin",
 		"PlayerHungerMixin",
 		"PlayerListCapMixin",

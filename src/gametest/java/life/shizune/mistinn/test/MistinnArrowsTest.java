@@ -110,6 +110,25 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 				level.getEntitiesOfClass(net.minecraft.world.entity.projectile.arrow.AbstractArrow.class, player.getBoundingBox().inflate(8.0))
 					.forEach(net.minecraft.world.entity.Entity::discard);
 				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+				// the recipe book reckons with the grid: logs only in the pockets show planks as craftable, and placing takes them
+				player.getInventory().clearContent();
+				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player)
+					.with(life.shizune.mistinn.grid.Area.BACKPACK, java.util.List.of())
+					.with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of(new life.shizune.mistinn.grid.Placed(0, 0, 0, false, new ItemStack(Items.OAK_LOG, 3)))));
+				net.minecraft.world.item.crafting.RecipeHolder<?> planks = level.getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(
+					net.minecraft.core.registries.Registries.RECIPE, net.minecraft.resources.Identifier.withDefaultNamespace("oak_planks"))).orElseThrow();
+				net.minecraft.world.entity.player.StackedItemContents had = new net.minecraft.world.entity.player.StackedItemContents();
+				player.getInventory().fillStackedContents(had);
+				check(had.canCraft(planks.value(), null), "with logs only in the pockets, the recipe book counts them: planks are craftable");
+				player.inventoryMenu.handlePlacement(false, false, planks, level, player.getInventory());
+				check(logsIn(player.inventoryMenu) == 1 && logsIn(life.shizune.mistinn.grid.GridService.get(player)) == 2,
+					"placing the recipe takes one log from the pockets into the crafting grid");
+				player.inventoryMenu.handlePlacement(true, false, planks, level, player.getInventory());
+				check(logsIn(player.inventoryMenu) == 3 && logsIn(life.shizune.mistinn.grid.GridService.get(player)) == 0,
+					"and placing as many as can be made takes them all, none gained or lost");
+				player.inventoryMenu.getCraftSlots().clearContent();
+				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player)
+					.with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of()));
 				player.setGameMode(mode);
 				// a hunter jolted lets go of their weapon
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
@@ -208,6 +227,18 @@ public final class MistinnArrowsTest implements FabricClientGameTest {
 			}
 			check(frozen, "and one finds the hunter: slowed and shivering");
 		}
+	}
+
+	private static int logsIn(final net.minecraft.world.inventory.InventoryMenu menu) {
+		return menu.getInputGridSlots().stream().filter(s -> s.getItem().is(Items.OAK_LOG)).mapToInt(s -> s.getItem().getCount()).sum();
+	}
+
+	private static int logsIn(final life.shizune.mistinn.grid.GridInventory grid) {
+		int logs = 0;
+		for (life.shizune.mistinn.grid.Area area : life.shizune.mistinn.grid.GridAmmo.ORDER) {
+			logs += grid.items(area).stream().filter(p -> p.stack().is(Items.OAK_LOG)).mapToInt(p -> p.stack().getCount()).sum();
+		}
+		return logs;
 	}
 
 	private static ServerPlayer player(final MinecraftServer server) {
