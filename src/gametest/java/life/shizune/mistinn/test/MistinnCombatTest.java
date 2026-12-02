@@ -11,10 +11,7 @@ import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwordQi;
 import life.shizune.mistinn.client.anim.WeaponSwings;
-import life.shizune.mistinn.enemy.WindupService;
-import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.registry.MistinnAttachments;
-import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.Skills;
@@ -38,7 +35,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -71,23 +67,11 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			context.runOnClient(MistinnCombatTest::clipsJoin);
 			BlockPos arena = world.getServer().computeOnServer(MistinnCombatTest::arena);
 			poseSandbox(context, world);
-			heavyHitsTheWholeArc(context, world, arena);
-			tooLittleChargeDoesNothing(context, world, arena);
-			spearPiercesALine(context, world, arena);
-			scytheDrawsThemIn(context, world, arena);
-			daggerCutsTwice(context, world, arena);
-			greatswordShakesTheGround(context, world, arena);
-			hammerKnocksBack(context, world, arena);
-			fullChargeBreaksAWindup(context, world, arena);
+			CombatHeavyChecks.run(context, world, arena);
 			realKeysChargeAndStrike(context, world, arena);
 			noChargeWithoutStamina(context, world, arena);
 			unfitSpecialWeapon(context, world, arena);
-			snufferLeavesItsHook(context, world, arena);
-			hookDragsTheFarthest(context, world, arena);
-			lanternBursts(context, world, arena);
-			maulTollsAllAround(context, world, arena);
-			clapperBreaksEveryWindup(context, world, arena);
-			rimRollsThrough(context, world, arena);
+			CombatSpecialChecks.run(context, world, arena);
 			refusedChargeLeavesTheOtherHand(context, world, arena);
 			killGoesToTheBlowsWeapon(context, world, arena);
 			slideMissPaysNothing(context, world, arena);
@@ -257,7 +241,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 	}
 
 	/** Puts the hunter at the arena's centre facing +z, whole and rested, with this in hand. */
-	private static void stand(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena, final Item weapon, final Skills skills) {
+	static void stand(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena, final Item weapon, final Skills skills) {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			clearArena(server, arena);
@@ -279,7 +263,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 	}
 
 	/** A sturdy, still husk at (dx, dz) from the hunter, facing them; returns its id. */
-	private static int husk(final TestSingleplayerContext world, final BlockPos arena, final double dx, final double dz) {
+	static int husk(final TestSingleplayerContext world, final BlockPos arena, final double dx, final double dz) {
 		return world.getServer().computeOnServer(server -> {
 			Husk mob = EntityTypes.HUSK.create(server.overworld(), EntitySpawnReason.COMMAND);
 			mob.setNoAi(true);
@@ -291,16 +275,16 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		});
 	}
 
-	private static LivingEntity mob(final MinecraftServer server, final int id) {
+	static LivingEntity mob(final MinecraftServer server, final int id) {
 		return (LivingEntity) server.overworld().getEntity(id);
 	}
 
-	private static float lost(final TestSingleplayerContext world, final int id) {
+	static float lost(final TestSingleplayerContext world, final int id) {
 		return world.getServer().computeOnServer(server -> mob(server, id) == null ? 200.0F : 200.0F - mob(server, id).getHealth());
 	}
 
 	/** Lets a heavy blow go at {@code charge} of a full charge and waits for it to land (and any second cut). */
-	private static void heavy(final ClientGameTestContext context, final TestSingleplayerContext world, final float charge) {
+	static void heavy(final ClientGameTestContext context, final TestSingleplayerContext world, final float charge) {
 		boolean[] went = {false};
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
@@ -316,7 +300,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 	 * Lets a heavy blow go and waits just past its landing. The husks here have no AI, so they keep the
 	 * push they were given without moving: the push is what is measured.
 	 */
-	private static void heavyLanded(final ClientGameTestContext context, final TestSingleplayerContext world, final float charge) {
+	static void heavyLanded(final ClientGameTestContext context, final TestSingleplayerContext world, final float charge) {
 		int[] land = {0};
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
@@ -329,7 +313,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 	}
 
 	/** The horizontal push a husk was given toward (positive) or away from (negative) the hunter. */
-	private static double pull(final TestSingleplayerContext world, final int id) {
+	static double pull(final TestSingleplayerContext world, final int id) {
 		return world.getServer().computeOnServer(server -> {
 			LivingEntity mob = mob(server, id);
 			Vec3 toward = player(server).position().subtract(mob.position()).multiply(1.0, 0.0, 1.0).normalize();
@@ -337,134 +321,8 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		});
 	}
 
-	private static Item iron(final WeaponStyle style) {
+	static Item iron(final WeaponStyle style) {
 		return MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON);
-	}
-
-	private static void heavyHitsTheWholeArc(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.SLASH), Skills.EMPTY);
-		int left = husk(world, arena, -1.2, 2.0);
-		int centre = husk(world, arena, 0.0, 2.5);
-		int right = husk(world, arena, 1.2, 2.0);
-		int behind = husk(world, arena, 0.0, -2.0);
-		int far = husk(world, arena, 0.0, 6.0);
-		context.waitTicks(2);
-		float stamina = world.getServer().computeOnServer(server -> StaminaService.get(player(server)));
-		int wear = world.getServer().computeOnServer(server -> player(server).getMainHandItem().getDamageValue());
-		heavy(context, world, 1.0F);
-		for (int id : new int[] {left, centre, right}) {
-			check(lost(world, id) > 8.0F, "a full heavy slash hits everything in its arc, about 12 each: lost " + lost(world, id));
-		}
-		check(lost(world, behind) == 0.0F && lost(world, far) == 0.0F, "but nothing behind or out of reach: " + lost(world, behind) + ", " + lost(world, far));
-		float spent = stamina - world.getServer().computeOnServer(server -> StaminaService.get(player(server)));
-		check(spent > 21.0F && spent < 23.5F, "it costs twice the swing, 22 stamina: " + spent);
-		int worn = world.getServer().computeOnServer(server -> player(server).getMainHandItem().getDamageValue()) - wear;
-		check(worn == HeavyService.DURABILITY, "and two durability: " + worn);
-		// a light blow hits only the one it is aimed at
-		context.waitTicks(40);
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			float[] before = {mob(server, left).getHealth(), mob(server, right).getHealth()};
-			player.attack(mob(server, centre));
-			check(mob(server, left).getHealth() == before[0] && mob(server, right).getHealth() == before[1], "a light swing hits only the one it is aimed at");
-		});
-	}
-
-	private static void tooLittleChargeDoesNothing(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.SLASH), Skills.EMPTY);
-		int centre = husk(world, arena, 0.0, 2.5);
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			float stamina = StaminaService.get(player);
-			check(!HeavyService.release(player, player.getMainHandItem(), 3), "let go after 3 of 16 ticks, under 30%: nothing happens");
-			check(StaminaService.get(player) == stamina && player.getMainHandItem().getDamageValue() == 0, "and nothing is spent");
-		});
-		context.waitTicks(10);
-		check(lost(world, centre) == 0.0F, "and nothing is hit");
-	}
-
-	private static void spearPiercesALine(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.THRUST), Skills.EMPTY);
-		int[] line = {husk(world, arena, 0.0, 2.0), husk(world, arena, 0.0, 3.6), husk(world, arena, 0.0, 5.2)};
-		int aside = husk(world, arena, 2.4, 3.0);
-		context.waitTicks(2);
-		heavy(context, world, 1.0F);
-		for (int id : line) {
-			check(lost(world, id) > 8.0F, "the heavy thrust runs through the whole line: lost " + lost(world, id));
-		}
-		check(lost(world, aside) == 0.0F, "but not what stands aside: " + lost(world, aside));
-	}
-
-	private static void scytheDrawsThemIn(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.REAP), Skills.EMPTY);
-		int left = husk(world, arena, -2.5, 2.0);
-		int right = husk(world, arena, 2.5, 2.0);
-		int back = husk(world, arena, 0.0, -3.0);
-		context.waitTicks(2);
-		heavyLanded(context, world, 1.0F);
-		check(lost(world, left) > 8.0F && lost(world, right) > 8.0F, "the reap's 200 degrees take both sides");
-		check(lost(world, back) == 0.0F, "but not what is behind");
-		double[] pulled = {pull(world, left), pull(world, right)};
-		check(pulled[0] > 0.4 && pulled[1] > 0.4, "and draws them in, about 0.5 a tick toward the hunter: " + pulled[0] + ", " + pulled[1]);
-	}
-
-	private static void daggerCutsTwice(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.FLURRY), Skills.EMPTY);
-		int target = husk(world, arena, 0.0, 2.0);
-		context.waitTicks(2);
-		world.getServer().runOnServer(server -> HeavyService.release(player(server), player(server).getMainHandItem(), 12));
-		// the server's clock and the husk's health, every tick: the cuts are two separate drops
-		List<long[]> drops = new ArrayList<>();
-		float last = 0.0F;
-		for (int i = 0; i < 16; i++) {
-			float now = lost(world, target);
-			long time = world.getServer().computeOnServer(server -> server.overworld().getGameTime());
-			if (now > last + 0.5F) {
-				drops.add(new long[] {time, Math.round((now - last) * 10.0F)});
-				last = now;
-			}
-			context.waitTicks(1);
-		}
-		List<String> seen = drops.stream().map(d -> "t" + d[0] + " -" + d[1] / 10.0F).toList();
-		check(drops.size() == 2, "the heavy dagger cuts twice: " + seen);
-		check(drops.get(0)[1] > 30 && drops.get(1)[1] > 30, "each cut lands about 5: " + seen);
-		long gap = drops.get(1)[0] - drops.get(0)[0];
-		check(gap >= HeavyService.FLURRY_GAP - 1 && gap <= HeavyService.FLURRY_GAP + 1, "the second " + HeavyService.FLURRY_GAP + " ticks after the first: " + seen);
-	}
-
-	private static void greatswordShakesTheGround(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.CLEAVE), Skills.EMPTY);
-		int near = husk(world, arena, 0.0, 3.0);
-		int beyond = husk(world, arena, 0.0, 5.6);
-		context.waitTicks(2);
-		heavy(context, world, 1.0F);
-		float full = lost(world, near);
-		float shaken = lost(world, beyond);
-		check(full > 14.0F, "the chop hits what it falls on, about 18: " + full);
-		check(shaken > 5.0F && shaken < full * 0.7F, "and the ground it lands on shakes what is just past it, about half: " + shaken);
-	}
-
-	private static void hammerKnocksBack(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.SMASH), Skills.EMPTY);
-		int target = husk(world, arena, 0.0, 2.0);
-		context.waitTicks(2);
-		heavyLanded(context, world, 1.0F);
-		double thrown = -pull(world, target);
-		check(thrown > 0.9, "the heavy sweep throws it back hard: " + thrown);
-	}
-
-	private static void fullChargeBreaksAWindup(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.SLASH), Skills.EMPTY);
-		int target = husk(world, arena, 0.0, 2.0);
-		world.getServer().runOnServer(server -> mob(server, target).setAttached(WindupService.WINDUP,
-			new WindupService.Windup(server.overworld().getGameTime(), 200, player(server).getId(), false)));
-		heavy(context, world, 0.6F);
-		check(world.getServer().computeOnServer(server -> WindupService.winding((net.minecraft.world.entity.Mob) mob(server, target))),
-			"a partial charge does not break the windup");
-		world.getServer().runOnServer(server -> player(server).setAttached(MistinnAttachments.STAMINA, StaminaService.max(player(server))));
-		heavy(context, world, 1.0F);
-		check(!world.getServer().computeOnServer(server -> WindupService.winding((net.minecraft.world.entity.Mob) mob(server, target))),
-			"a full charge breaks it off");
 	}
 
 	/** With the real keys: hold the use key until full, let go, and the blow lands. */
@@ -503,7 +361,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		check(!using, "with no stamina left there is no charging");
 	}
 
-	private static Skills skills(final int strength, final int constitution, final int intellect) {
+	static Skills skills(final int strength, final int constitution, final int intellect) {
 		Set<String> nodes = new LinkedHashSet<>();
 		nodes.add("slide");
 		for (int i = 1; i <= strength; i++) {
@@ -538,174 +396,6 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			check(!SpecialWeapon.unfit(player), "strength 5 and constitution 3: it answers");
 			check(near(player.getAttributeValue(Attributes.ATTACK_DAMAGE), 13.0 * 1.15), "at its full 13, strength added: " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
 			check(HeavyService.refusal(player, player.getMainHandItem()) == HeavyService.Refusal.NONE, "and it charges");
-		});
-	}
-
-	private static void snufferLeavesItsHook(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.SLASH), Skills.EMPTY);
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			AchievementService.clear(player);
-			check(!AchievementService.has(player, AchievementService.SNUFFER), "no achievement yet");
-			Snuffer keeper = MistinnEntities.SNUFFER.create(server.overworld(), EntitySpawnReason.COMMAND);
-			keeper.setNoAi(true);
-			keeper.snapTo(arena.getX() + 0.5, arena.getY(), arena.getZ() + 6.5, 180.0F, 0.0F);
-			server.overworld().addFreshEntity(keeper);
-			keeper.kill(server.overworld());
-		});
-		context.waitTicks(5);
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			check(AchievementService.has(player, AchievementService.SNUFFER), "seeing the Snuffer fall is remembered");
-			List<ItemEntity> hooks = server.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(arena).inflate(16.0), e -> e.getItem().is(MistinnItems.SNUFFER_HOOK));
-			check(hooks.size() == 1, "and it leaves its hook behind: " + hooks.size());
-			SkillService.set(player, skills(2, 0, 0));
-			check(!SpecialWeapon.SNUFFER_HOOK.fits(player), "the hook asks strength 3 as well");
-			SkillService.set(player, skills(3, 0, 0));
-			check(SpecialWeapon.SNUFFER_HOOK.fits(player), "with it and the Snuffer down, the hook answers");
-		});
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			AchievementService.clear(player);
-			SkillService.set(player, skills(3, 0, 0));
-			check(!SpecialWeapon.SNUFFER_HOOK.fits(player), "strength alone is not enough for the hook");
-			AchievementService.grant(player, AchievementService.SNUFFER);
-		});
-	}
-
-	private static void hookDragsTheFarthest(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, MistinnItems.SNUFFER_HOOK, skills(3, 0, 0));
-		int close = husk(world, arena, 0.0, 2.0);
-		int farthest = husk(world, arena, 0.8, 4.4);
-		context.waitTicks(2);
-		heavyLanded(context, world, 0.5F);
-		check(lost(world, close) > 4.0F && lost(world, farthest) > 4.0F, "the hook reaps both");
-		double hooked = pull(world, farthest);
-		double reaped = pull(world, close);
-		check(hooked > 1.1, "and drags the farthest toward the hunter's feet, about 3 blocks' worth: " + hooked);
-		check(reaped < hooked, "harder than the reap draws the rest: " + reaped);
-	}
-
-	private static void lanternBursts(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, MistinnItems.LANTERN_STAFF, skills(0, 0, 4));
-		int ahead = husk(world, arena, 0.0, 3.0);
-		int aside = husk(world, arena, 2.6, 2.4);
-		int behind = husk(world, arena, 0.0, -3.5);
-		context.waitTicks(2);
-		world.getServer().runOnServer(server -> check(SpecialWeapon.LANTERN_STAFF.fits(player(server)), "intellect 4 lights the lantern"));
-		heavy(context, world, 1.0F);
-		check(lost(world, ahead) > 14.0F && lost(world, aside) > 14.0F, "the burst burns all near it with intellect's strength, about 20: " + lost(world, ahead) + ", " + lost(world, aside));
-		check(lost(world, behind) == 0.0F, "but not what is behind the hunter");
-		check(world.getServer().computeOnServer(server -> mob(server, ahead).getRemainingFireTicks() > 0 || mob(server, ahead).isOnFire()), "and sets them alight");
-	}
-
-	private static void maulTollsAllAround(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, MistinnItems.TIDE_MAUL, skills(5, 3, 0));
-		int[] ring = {husk(world, arena, 0.0, 2.5), husk(world, arena, 0.0, -2.5), husk(world, arena, -3.0, 0.0), husk(world, arena, 3.0, 0.0)};
-		int far = husk(world, arena, 0.0, 7.0);
-		context.waitTicks(2);
-		boolean[] lifted = {true};
-		world.getServer().runOnServer(server -> HeavyService.release(player(server), player(server).getMainHandItem(), 40));
-		context.waitTicks(HeavyService.shape(WeaponStyle.SMASH, SpecialWeapon.TIDE_MAUL).landTicks() + 1);
-		world.getServer().runOnServer(server -> {
-			for (int id : ring) {
-				if (mob(server, id).getDeltaMovement().y < 0.2 && mob(server, id).getY() < arena.getY() + 0.2) {
-					lifted[0] = false;
-				}
-			}
-		});
-		context.waitTicks(10);
-		for (int id : ring) {
-			check(lost(world, id) > 20.0F, "the toll strikes all around, front, back and sides: " + lost(world, id));
-		}
-		check(lifted[0], "and throws them up");
-		check(lost(world, far) == 0.0F, "but not past its reach");
-	}
-
-	/** 鐘舌: a full heavy blow rings out all round and breaks off every windup within six blocks, struck or not; a partial one does not. */
-	private static void clapperBreaksEveryWindup(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, MistinnItems.BELL_CLAPPER, skills(4, 0, 0));
-		world.getServer().runOnServer(server -> AchievementService.grant(player(server), AchievementService.SUNKEN_BELL));
-		int ahead = husk(world, arena, 0.0, 2.0);
-		int behind = husk(world, arena, 0.0, -4.0);
-		int aside = husk(world, arena, 4.5, 0.0);
-		int far = husk(world, arena, 0.0, 9.0);
-		int[] all = {ahead, behind, aside, far};
-		java.util.function.Consumer<MinecraftServer> windUp = server -> {
-			for (int id : all) {
-				mob(server, id).setAttached(WindupService.WINDUP, new WindupService.Windup(server.overworld().getGameTime(), 400, player(server).getId(), false));
-			}
-		};
-		world.getServer().runOnServer(server -> {
-			check(SpecialWeapon.BELL_CLAPPER.fits(player(server)), "the Sunken Bell down and strength 4: the clapper answers");
-			windUp.accept(server);
-		});
-		heavy(context, world, 0.6F);
-		check(world.getServer().computeOnServer(server -> WindupService.winding((net.minecraft.world.entity.Mob) mob(server, behind))),
-			"a partial charge rings nothing out");
-		world.getServer().runOnServer(server -> {
-			player(server).setAttached(MistinnAttachments.STAMINA, StaminaService.max(player(server)));
-			windUp.accept(server);
-		});
-		heavy(context, world, 1.0F);
-		world.getServer().runOnServer(server -> {
-			check(!WindupService.winding((net.minecraft.world.entity.Mob) mob(server, behind)), "a full one breaks off the windup of one behind, never struck");
-			check(!WindupService.winding((net.minecraft.world.entity.Mob) mob(server, aside)), "and of one off to the side");
-			check(WindupService.winding((net.minecraft.world.entity.Mob) mob(server, far)), "but not past six blocks");
-		});
-	}
-
-	/**
-	 * 鏽輪緣: a full heavy blow carries the hunter on in a roll, and everything in the path takes it, past the blade's
-	 * own reach; nothing beside the path does. A partial one stays where it is. A wall ahead stops the roll short and
-	 * leaves the hunter dazed.
-	 */
-	private static void rimRollsThrough(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, MistinnItems.RUST_RIM, skills(0, 4, 0));
-		world.getServer().runOnServer(server -> AchievementService.grant(player(server), AchievementService.RUST_WHEEL));
-		int near = husk(world, arena, 0.0, 2.0);
-		// past the cleave's reach and its impact, which carry some six blocks
-		int mid = husk(world, arena, 0.0, 6.8);
-		int far = husk(world, arena, 0.5, 7.4);
-		int beside = husk(world, arena, 3.6, 4.0);
-		world.getServer().runOnServer(server -> check(SpecialWeapon.RUST_RIM.fits(player(server)), "the Rust Wheel down and constitution 4: the rim answers"));
-		double start = world.getServer().computeOnServer(server -> player(server).getZ());
-		heavyLanded(context, world, 0.6F);
-		context.waitTicks(HeavyService.RIM_TICKS + 6);
-		double partial = world.getServer().computeOnServer(server -> player(server).getZ()) - start;
-		check(partial < 0.5, "a partial charge does not roll: " + partial);
-		check(lost(world, mid) == 0.0F, "and does not reach past the blade: " + lost(world, mid));
-		world.getServer().runOnServer(server -> player(server).setAttached(MistinnAttachments.STAMINA, StaminaService.max(player(server))));
-		heavyLanded(context, world, 1.0F);
-		context.waitTicks(HeavyService.RIM_TICKS + 6);
-		double rolled = world.getServer().computeOnServer(server -> player(server).getZ()) - start;
-		check(rolled >= 5.0, "a full one rolls the hunter on: " + rolled);
-		check(lost(world, near) > 0.0F, "the blow lands on the one in reach: " + lost(world, near));
-		check(lost(world, mid) > 0.0F && lost(world, far) > 0.0F, "and the roll runs over the ones in the path past it: " + lost(world, mid) + ", " + lost(world, far));
-		check(lost(world, beside) == 0.0F, "but not one beside the path: " + lost(world, beside));
-		check(world.getServer().computeOnServer(server -> !player(server).hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)), "an open path leaves the hunter steady");
-
-		// a wall two blocks ahead
-		stand(context, world, arena, MistinnItems.RUST_RIM, skills(0, 4, 0));
-		world.getServer().runOnServer(server -> {
-			for (int x = -2; x <= 2; x++) {
-				for (int y = 0; y <= 2; y++) {
-					server.overworld().setBlockAndUpdate(arena.offset(x, y, 3), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
-				}
-			}
-		});
-		heavyLanded(context, world, 1.0F);
-		context.waitTicks(HeavyService.RIM_TICKS + 6);
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			check(player.getZ() < arena.getZ() + 3.0 - 0.25, "the wall stops the roll short: " + player.getZ());
-			check(player.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "and the hunter who ran into it is dazed");
-			for (int x = -2; x <= 2; x++) {
-				for (int y = 0; y <= 2; y++) {
-					server.overworld().setBlockAndUpdate(arena.offset(x, y, 3), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
-				}
-			}
-			player.removeEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
 		});
 	}
 
