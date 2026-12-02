@@ -423,8 +423,10 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 			// the two editions' shore creatures (MistinnShoreKinTest earns the first two as the game does)
 			Achievement.GILT_DUSTED.id, Achievement.BELL_BEHIND.id, Achievement.TRADED.id,
 			// the shore's arrows (MistinnArrowsTest earns them as the game does)
-			Achievement.GILT_MARKED.id, Achievement.CHIME_LURE.id};
-		int[] pays = {300, 600, 400, 200, 300, 300, 2000, 12, 13, 3000, 1500, 200, 200, 800, 300, 150, 300, 200, 800, 200, 300, 0, 0, 0, 200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300};
+			Achievement.GILT_MARKED.id, Achievement.CHIME_LURE.id,
+			// the mist heron (MistinnHeronTest earns it as the game does)
+			Achievement.SILENT_HERON.id};
+		int[] pays = {300, 600, 400, 200, 300, 300, 2000, 12, 13, 3000, 1500, 200, 200, 800, 300, 150, 300, 200, 800, 200, 300, 0, 0, 0, 200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300, 200};
 		for (int i = 0; i < terra.length; i++) {
 			String id = terra[i];
 			int beforeEach = world.getServer().computeOnServer(server -> SaltService.get(player(server)));
