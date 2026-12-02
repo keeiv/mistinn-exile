@@ -3,7 +3,7 @@
   "generator": {
     "type": "minecraft:flat",
     "settings": {
-      "biome": "minecraft:the_void",
+      "biome": "mistinn:rift_edge",
       "features": false,
       "lakes": false,
       "layers": [],
