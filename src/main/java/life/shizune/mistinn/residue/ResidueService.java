@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The death penalty. When a hunter falls, all the salt they carry turns into a wisp of residue
@@ -445,14 +446,14 @@ public final class ResidueService {
 			GridInventory grid = GridService.get(player);
 			boolean placed = switch (kept.where()) {
 				case Kept.MASK -> {
-					boolean free = grid.mask().isEmpty() && GridService.fitsFace(grid, stack, false);
+					boolean free = grid.mask().isEmpty() && GridWear.fitsFace(grid, stack, false);
 					if (free) {
 						GridService.set(player, grid.withMask(stack));
 					}
 					yield free;
 				}
 				case Kept.MOUTH -> {
-					boolean free = grid.mouth().isEmpty() && GridService.fitsFace(grid, stack, true);
+					boolean free = grid.mouth().isEmpty() && GridWear.fitsFace(grid, stack, true);
 					if (free) {
 						GridService.set(player, grid.withMouth(stack));
 					}

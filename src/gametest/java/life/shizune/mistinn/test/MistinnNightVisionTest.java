@@ -32,6 +32,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The night-vision goggles: cheap and still tier VI, they go where a mask goes and guard the face a little; an empty
@@ -86,7 +87,7 @@ public final class MistinnNightVisionTest implements FabricClientGameTest {
 				check(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id("night_vision"))).isPresent(),
 					"and there is a recipe for them");
 				player.containerMenu.setCarried(goggles);
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				check(NightVision.is(GridService.get(player).mask()) && player.containerMenu.getCarried().isEmpty(), "they go where a mask goes");
 				check(BodyGear.faceArmor(player, false) == NightVision.ARMOR, "and guard the face a little: " + BodyGear.faceArmor(player, false));
 				check(!NightVision.on(player), "they are put on switched off");
@@ -170,7 +171,7 @@ public final class MistinnNightVisionTest implements FabricClientGameTest {
 				check(!NightVision.on(player), "taken off, they are off");
 				// the detector's wear is its charge: a blow to the face does not spend it
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.DETECTOR));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				BodyGear.wearMask(player, 8.0F, false);
 				check(GridService.get(player).mask().getDamageValue() == 0, "a blow to the face spends none of a detector's charge");
 			});

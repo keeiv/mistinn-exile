@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import life.shizune.mistinn.grid.GridWear;
 
 /** No bag in a bag, old saves' bags taken out, and the starter medicine below Rust Anchor. */
 @SuppressWarnings("UnstableApiUsage")
@@ -91,7 +92,7 @@ public final class MistinnBagsTest implements FabricClientGameTest {
 		ItemStack bag = new ItemStack(MistinnItems.BACKPACKS.get(3));
 		bag.set(MistinnComponents.BACKPACK_CONTENTS, List.of(new Placed(0, 0, 0, false, new ItemStack(MistinnItems.RIGS.getFirst()))));
 		player.containerMenu.setCarried(bag);
-		GridService.backpackSlot(player);
+		GridWear.backpackSlot(player);
 		check(GridService.get(player).backpack().is(MistinnItems.BACKPACKS.get(3)), "the bag from the chest is put on");
 		check(GridService.get(player).items(Area.BACKPACK).isEmpty(), "and the rig it held from an old save comes out");
 		check(player.getInventory().countItem(MistinnItems.RIGS.getFirst()) == 1, "onto the hotbar");

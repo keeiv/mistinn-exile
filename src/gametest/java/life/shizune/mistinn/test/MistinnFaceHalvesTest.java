@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The face in two halves: goggles and the dockworker's guard over the eyes, the wrap, the jaw guard and the mouth plate
@@ -65,16 +66,16 @@ public final class MistinnFaceHalvesTest implements FabricClientGameTest {
 				check(loaded.mask().is(MistinnItems.MASKS.get(3)) && loaded.mouth().isEmpty(), "an old save loads, nothing over the lower face");
 				// and its jaw guard moves down to the mouth
 				GridService.set(player, loaded);
-				GridService.settleFace(player);
+				GridWear.settleFace(player);
 				check(GridService.get(player).mask().isEmpty() && GridService.get(player).mouth().is(MistinnItems.MASKS.get(3)),
 					"its jaw guard moves down to the mouth's place");
 				GridService.set(player, GridService.get(player).withMouth(ItemStack.EMPTY));
 
 				// goggles over the eyes and the plate over the mouth, together
 				carry(player, new ItemStack(MistinnItems.NIGHT_VISION));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				carry(player, new ItemStack(MistinnItems.MOUTH_PLATE));
-				GridService.mouthSlot(player);
+				GridWear.mouthSlot(player);
 				GridInventory inv = GridService.get(player);
 				check(NightVision.is(inv.mask()) && MouthPlate.is(inv.mouth()) && player.containerMenu.getCarried().isEmpty(), "goggles and plate worn together");
 				check(BodyGear.faceArmor(player, false) == NightVision.ARMOR, "the eyes have the goggles' armour: " + BodyGear.faceArmor(player, false));
@@ -86,11 +87,11 @@ public final class MistinnFaceHalvesTest implements FabricClientGameTest {
 
 				// a jaw piece will not go over the eyes, nor a whole-face mask over a covered mouth
 				carry(player, new ItemStack(MistinnItems.MASKS.get(3)));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				check(player.containerMenu.getCarried().is(MistinnItems.MASKS.get(3)) && NightVision.is(GridService.get(player).mask()),
 					"a jaw guard is not worn over the eyes");
 				carry(player, new ItemStack(MistinnItems.MASKS.get(6)));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				check(player.containerMenu.getCarried().is(MistinnItems.MASKS.get(6)), "a whole-face mask waits for the mouth to be bare");
 			});
 			// seen from the front: goggles over the eyes, the plate over the mouth
@@ -114,12 +115,12 @@ public final class MistinnFaceHalvesTest implements FabricClientGameTest {
 				// the mouth bare, the bone face goes on and covers both halves
 				GridService.set(player, GridService.get(player).withMask(ItemStack.EMPTY).withMouth(ItemStack.EMPTY));
 				carry(player, new ItemStack(MistinnItems.MASKS.get(6)));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				GridInventory inv = GridService.get(player);
 				check(inv.mask().is(MistinnItems.MASKS.get(6)) && inv.guarding(true).is(MistinnItems.MASKS.get(6)), "the bone face covers both halves");
 				check(BodyGear.faceArmor(player, true) == 4.0F, "and guards the mouth too: " + BodyGear.faceArmor(player, true));
 				carry(player, new ItemStack(MistinnItems.MOUTH_PLATE));
-				GridService.mouthSlot(player);
+				GridWear.mouthSlot(player);
 				check(player.containerMenu.getCarried().is(MistinnItems.MOUTH_PLATE) && GridService.get(player).mouth().isEmpty(),
 					"nothing more goes over the mouth under it");
 				carry(player, ItemStack.EMPTY);

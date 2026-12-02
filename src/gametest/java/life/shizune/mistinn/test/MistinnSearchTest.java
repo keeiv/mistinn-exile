@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * Searching a container: opened by right-clicking it as a hunter would, it is a search, not a barrel. What has not been
@@ -95,7 +96,7 @@ public final class MistinnSearchTest implements FabricClientGameTest {
 				menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
 				menu.clicked(0, 0, ContainerInput.SWAP, player);
 				menu.clicked(0, 1, ContainerInput.THROW, player);
-				GridService.grabSlot(player, 0);
+				GridWear.grabSlot(player, 0);
 				check(Carried.count(player, thing.stack().getItem()) == had && ItemStack.matches(player.getInventory().getItem(0), hotbar),
 					"nor shift-clicked, swapped or grabbed");
 				check(server.overworld().getEntitiesOfClass(ItemEntity.class, new AABB(barrel[0]).inflate(8.0)).isEmpty(), "nor thrown");

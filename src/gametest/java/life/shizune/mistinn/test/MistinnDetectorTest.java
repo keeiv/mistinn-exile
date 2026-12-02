@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import life.shizune.mistinn.grid.GridWear;
 
 /**
  * The detector: worn where a mask is worn (no armour); an empty-handed right click at the open air touches it, and the
@@ -68,7 +69,7 @@ public final class MistinnDetectorTest implements FabricClientGameTest {
 				check(!Detector.touch(player), "not worn, it does nothing");
 				// worn where a mask is worn
 				player.containerMenu.setCarried(new ItemStack(MistinnItems.DETECTOR));
-				GridService.maskSlot(player);
+				GridWear.maskSlot(player);
 				check(Detector.worn(player) && player.containerMenu.getCarried().isEmpty(), "it goes where a mask goes");
 				check(life.shizune.mistinn.body.BodyGear.faceArmor(player, false) == 0.0F, "and gives the face no armour");
 				Detector.OresPayload found = Detector.scan(level, player.blockPosition());
