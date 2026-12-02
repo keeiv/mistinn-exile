@@ -45,10 +45,11 @@ public final class MistinnNightVisionStalkTest implements FabricClientGameTest {
 		if (TestFilter.skip(getClass())) {
 			return;
 		}
-		check(SupplyService.offer("night_vision") != null && SupplyService.offer("night_vision").stack().is(MistinnItems.NIGHT_VISION),
-			"the station sells the goggles");
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
+			// an item is made only once a world has bound its components, so this waits for one
+			check(SupplyService.offer("night_vision") != null && SupplyService.offer("night_vision").stack().is(MistinnItems.NIGHT_VISION),
+				"the station sells the goggles");
 			world.getServer().runCommand("gamemode survival @a");
 			world.getServer().runCommand("difficulty easy");
 			world.getServer().runCommand("gamerule spawn_mobs false");
