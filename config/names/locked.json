@@ -1728,6 +1728,7 @@
   "life.shizune.mistinn.client.mixin.OwnHandMixin",
   "life.shizune.mistinn.client.mixin.PlayerInfoSkinMixin",
   "life.shizune.mistinn.client.mixin.QuickWheelMouseMixin",
+  "life.shizune.mistinn.client.mixin.RecipeBookGridMixin",
   "life.shizune.mistinn.client.mixin.RelayChatMixin",
   "life.shizune.mistinn.client.mixin.RoomLoginMixin",
   "life.shizune.mistinn.client.mixin.ScareSoundMixin",
