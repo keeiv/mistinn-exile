@@ -337,6 +337,8 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 
 **Pressure**: when creatures have you as their mark, you start to hear your own heart: the more of them and the nearer, the louder and quicker it beats, and the edges of the view darken a little with each beat. Badly hurt, you hear it with nothing after you. Hunted hardest, the world's sounds dull as though heard down a tunnel (with the acoustics on). Once they lose you or fall, it ebbs slowly away. Switch it off with Pressure in Mistinn Settings.
 
+**Breath in the cold**: where it is cold enough to snow, and anywhere cool at night, whatever breathes is seen to: every few seconds a small puff of pale mist at the mouth, drifting off ahead. It comes quicker on the run, and your own quicker still while you are hunted. The dead that walk do not breathe, so a figure in the snow with no breath about it is one to be wary of. The Particles setting thins it as it does every other.
+
 ## Body parts
 
 ![The lamp room at night: the Snuffer's lantern burns cold blue, the lamp stands lit again](images/snuffer-dark.jpg)
