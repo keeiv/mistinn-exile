@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /**
  * 劍氣: every swing leaves a cut of pixel light in the air at its contact, the way a vanilla
@@ -82,7 +83,7 @@ public final class SwordQi {
 			HeavyClient.Pose heavy = HeavyClient.sample(player, partial);
 			if (heavy != null && heavy.phase() == HeavyClient.Phase.STRIKE) {
 				int strike = HeavyClient.strikeTicks(heavy.style());
-				float since = heavy.progress() * strike - HeavyService.shape(heavy.style(), null).landTicks() + 1.0F;
+				float since = heavy.progress() * strike - HeavyNumbers.shape(heavy.style(), null).landTicks() + 1.0F;
 				addHeavy(cuts, player, partial, heavy.style(), side, since, heavy.charge());
 				continue;
 			}

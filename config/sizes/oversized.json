@@ -4,16 +4,15 @@
   "src/client/java/life/shizune/mistinn/client/guide/HunterGuideScreen.java": 693,
   "src/client/java/life/shizune/mistinn/client/worldmap/WorldMapScreen.java": 862,
   "src/gametest/java/life/shizune/mistinn/test/MistinnBossTest.java": 610,
-  "src/gametest/java/life/shizune/mistinn/test/MistinnCombatTest.java": 651,
+  "src/gametest/java/life/shizune/mistinn/test/MistinnCombatTest.java": 624,
   "src/gametest/java/life/shizune/mistinn/test/MistinnEnemyTest.java": 628,
   "src/gametest/java/life/shizune/mistinn/test/MistinnPhotoTest.java": 617,
-  "src/gametest/java/life/shizune/mistinn/test/MistinnTrainingTest.java": 693,
+  "src/gametest/java/life/shizune/mistinn/test/MistinnTrainingTest.java": 610,
   "src/main/java/life/shizune/mistinn/epic/EpicService.java": 660,
   "src/main/java/life/shizune/mistinn/expedition/Expedition.java": 690,
   "src/main/java/life/shizune/mistinn/expedition/RiftEdgeGround.java": 695,
   "src/main/java/life/shizune/mistinn/grid/GridService.java": 722,
   "src/main/java/life/shizune/mistinn/keeper/SnufferMoves.java": 714,
-  "src/main/java/life/shizune/mistinn/naval/NavalService.java": 739,
   "src/main/java/life/shizune/mistinn/path/PathService.java": 743,
   "src/main/java/life/shizune/mistinn/path/RustApostle.java": 756,
   "src/main/java/life/shizune/mistinn/terra/Commissions.java": 616,
@@ -23,6 +22,5 @@
   "src/main/java/life/shizune/mistinn/terra/TerraShaper.java": 629,
   "src/main/java/life/shizune/mistinn/training/StationMap.java": 734,
   "src/main/java/life/shizune/mistinn/training/TrainingService.java": 613,
-  "src/main/java/life/shizune/mistinn/udasru/UdasruLandmarks.java": 618,
-  "src/main/java/life/shizune/mistinn/weapon/HeavyService.java": 703
+  "src/main/java/life/shizune/mistinn/udasru/UdasruLandmarks.java": 618
 }

@@ -32,6 +32,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /**
  * 踉蹌: a fully charged heavy blow rocks an ordinary creature back on its heels. For a moment it
@@ -231,7 +232,7 @@ public final class MistinnStaggerTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			player.setAttached(MistinnAttachments.STAMINA, StaminaService.max(player));
-			int ticks = Math.round(HeavyService.chargeTicks(player, WeaponStyle.SLASH) * charge);
+			int ticks = Math.round(HeavyNumbers.chargeTicks(player, WeaponStyle.SLASH) * charge);
 			check(HeavyService.release(player, player.getMainHandItem(), ticks), "the heavy blow is let go at " + charge);
 		});
 	}

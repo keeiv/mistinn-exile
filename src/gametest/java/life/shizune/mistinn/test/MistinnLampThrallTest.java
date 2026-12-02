@@ -32,6 +32,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.weapon.HeavyNumbers;
 
 /**
  * 燈奴: near enough, its lantern flares and it stands still a breath, the warning; then it rushes
@@ -257,7 +258,7 @@ public final class MistinnLampThrallTest implements FabricClientGameTest {
 			player.teleportTo(server.overworld(), thrall.getX() - to.normalize().x * 2.0, thrall.getY(), thrall.getZ() - to.normalize().z * 2.0,
 				Set.of(), (float) Math.toDegrees(Math.atan2(to.z, to.x)) - 90.0F, 10.0F, true);
 			player.setAttached(MistinnAttachments.STAMINA, StaminaService.max(player));
-			check(HeavyService.release(player, player.getMainHandItem(), HeavyService.chargeTicks(player, WeaponStyle.SLASH)), "the blow is let go");
+			check(HeavyService.release(player, player.getMainHandItem(), HeavyNumbers.chargeTicks(player, WeaponStyle.SLASH)), "the blow is let go");
 		});
 		until(context, world, server -> thrall(server, id).state() == LampThrall.SPENT, 30, "the full blow breaks off the flare");
 		world.getServer().runOnServer(server -> thrall(server, id).discard());

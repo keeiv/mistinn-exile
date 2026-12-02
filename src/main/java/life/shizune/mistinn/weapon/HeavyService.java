@@ -16,9 +16,7 @@ import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.SkillService;
-import life.shizune.mistinn.skill.SlideService;
 import life.shizune.mistinn.skill.Stat;
-import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -38,9 +36,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -49,6 +45,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import static life.shizune.mistinn.weapon.HeavyReach.attackable;
+import static life.shizune.mistinn.weapon.HeavyReach.burstCentre;
+import static life.shizune.mistinn.weapon.HeavyReach.flat;
+import static life.shizune.mistinn.weapon.HeavyReach.flatLook;
+import static life.shizune.mistinn.weapon.HeavyReach.targets;
+import static life.shizune.mistinn.weapon.HeavyNumbers.burstDamage;
+import static life.shizune.mistinn.weapon.HeavyNumbers.charge;
+import static life.shizune.mistinn.weapon.HeavyNumbers.cost;
+import static life.shizune.mistinn.weapon.HeavyNumbers.damage;
+import static life.shizune.mistinn.weapon.HeavyNumbers.shape;
 
 /**
  * 蓄力重擊: holding the use key with one of the mod's weapons draws it back; letting go strikes.
@@ -108,14 +114,14 @@ public final class HeavyService {
 		}
 	}
 
-	private static final Shape FLURRY = new Shape(Kind.ARC, 90.0F, 0.5, 0.0, 2, 0.6, 0.0, 0.0, 0.0, 14, 0.22F);
-	private static final Shape SLASH = new Shape(Kind.ARC, 110.0F, 0.5, 0.0, 1, 1.0, 0.0, 0.0, 0.0, 14, 0.25F);
-	private static final Shape THRUST = new Shape(Kind.LINE, 0.0F, 2.0, 0.9, 1, 1.0, 0.0, 0.0, 0.0, 14, 0.25F);
-	private static final Shape REAP = new Shape(Kind.ARC, 200.0F, 0.8, 0.0, 1, 1.0, REAP_PULL, 0.0, 0.0, 16, 0.3F);
-	private static final Shape SMASH = new Shape(Kind.ARC, 180.0F, 0.5, 0.0, 1, 1.0, 0.0, 1.2, 0.0, 18, 0.3F);
-	private static final Shape CLEAVE = new Shape(Kind.ARC, 50.0F, 1.0, 0.0, 1, 1.0, 0.0, 0.0, IMPACT_RADIUS, 18, 1.0F / 3.0F);
-	private static final Shape BURST = new Shape(Kind.BURST, 0.0F, BURST_RADIUS, 0.0, 1, 1.0, 0.0, 0.6, 0.0, 14, 0.25F);
-	private static final Shape TOLL = new Shape(Kind.RING, 360.0F, TOLL_RADIUS, 0.0, 1, 1.0, 0.0, 0.6, 0.0, 18, 0.3F);
+	static final Shape FLURRY = new Shape(Kind.ARC, 90.0F, 0.5, 0.0, 2, 0.6, 0.0, 0.0, 0.0, 14, 0.22F);
+	static final Shape SLASH = new Shape(Kind.ARC, 110.0F, 0.5, 0.0, 1, 1.0, 0.0, 0.0, 0.0, 14, 0.25F);
+	static final Shape THRUST = new Shape(Kind.LINE, 0.0F, 2.0, 0.9, 1, 1.0, 0.0, 0.0, 0.0, 14, 0.25F);
+	static final Shape REAP = new Shape(Kind.ARC, 200.0F, 0.8, 0.0, 1, 1.0, REAP_PULL, 0.0, 0.0, 16, 0.3F);
+	static final Shape SMASH = new Shape(Kind.ARC, 180.0F, 0.5, 0.0, 1, 1.0, 0.0, 1.2, 0.0, 18, 0.3F);
+	static final Shape CLEAVE = new Shape(Kind.ARC, 50.0F, 1.0, 0.0, 1, 1.0, 0.0, 0.0, IMPACT_RADIUS, 18, 1.0F / 3.0F);
+	static final Shape BURST = new Shape(Kind.BURST, 0.0F, BURST_RADIUS, 0.0, 1, 1.0, 0.0, 0.6, 0.0, 14, 0.25F);
+	static final Shape TOLL = new Shape(Kind.RING, 360.0F, TOLL_RADIUS, 0.0, 1, 1.0, 0.0, 0.6, 0.0, 18, 0.3F);
 
 	/** A blow on its way: let go in {@code world}, waiting for its contact. */
 	private record Strike(UUID player, ResourceKey<Level> world, WeaponStyle style, @Nullable SpecialWeapon special, Shape shape, float charge,
@@ -148,83 +154,6 @@ public final class HeavyService {
 	public static BooleanSupplier clientBusy = () -> false;
 
 	private HeavyService() {
-	}
-
-	// ── The numbers ───────────────────────────────────────────────
-
-	public static Shape shape(final WeaponStyle style, final @Nullable SpecialWeapon special) {
-		if (special == SpecialWeapon.LANTERN_STAFF) {
-			return BURST;
-		}
-		if (special == SpecialWeapon.TIDE_MAUL) {
-			return TOLL;
-		}
-		return switch (style) {
-			case FLURRY -> FLURRY;
-			case SLASH -> SLASH;
-			case THRUST -> THRUST;
-			case REAP -> REAP;
-			case SMASH -> SMASH;
-			case CLEAVE -> CLEAVE;
-		};
-	}
-
-	/** Ticks to a full charge for this hunter: speed makes it quicker, as it does every swing. */
-	public static int chargeTicks(final Player player, final WeaponStyle style) {
-		return Math.max(4, Math.round(style.chargeTicks / (float) SkillService.swingScale(SkillService.stat(player, Stat.SPEED))));
-	}
-
-	/** Share of a full charge after holding for {@code ticks}. */
-	public static float charge(final Player player, final WeaponStyle style, final int ticks) {
-		return Mth.clamp(ticks / (float) chargeTicks(player, style), 0.0F, 1.0F);
-	}
-
-	public static double heavyScale(final int strength) {
-		return 1.0 + STRENGTH_PER_POINT * strength;
-	}
-
-	/** A heavy blow's damage from the hunter's attack (weapon and strength included). */
-	public static double damage(final double attack, final float charge, final int strength) {
-		return attack * (1.0 + charge) * heavyScale(strength);
-	}
-
-	/** 霧燈杖: the burst burns with the mind, not the arm. */
-	public static double burstDamage(final int intellect, final float charge) {
-		return (6.0 + intellect) * (1.0 + charge);
-	}
-
-	/** Stamina a heavy blow costs: the swing's, and as much again at a full charge. */
-	public static float cost(final ItemStack stack, final float charge) {
-		return StaminaService.swingCost(stack) * (1.0F + charge);
-	}
-
-	public static Refusal refusal(final Player player, final ItemStack stack) {
-		if (WeaponStyle.of(stack) == null) {
-			return Refusal.NOT_A_WEAPON;
-		}
-		// a hunter on the ground cannot swing at all
-		if (life.shizune.mistinn.team.DownService.isDown(player)) {
-			return Refusal.BUSY;
-		}
-		SpecialWeapon special = SpecialWeapon.of(stack);
-		if (special != null && !special.fits(player)) {
-			return Refusal.UNFIT;
-		}
-		if (!StaminaService.applies(player)) {
-			return Refusal.NONE;
-		}
-		if (StaminaService.get(player) <= 0.0F) {
-			return Refusal.NO_STAMINA;
-		}
-		boolean busy = player.level().isClientSide() ? clientBusy.getAsBoolean() : RollService.dodging(player) || SlideService.sliding(player);
-		if (busy) {
-			return Refusal.BUSY;
-		}
-		Body body = BodyService.get(player);
-		if (body.destroyed(BodyPart.LEFT_ARM) && body.destroyed(BodyPart.RIGHT_ARM)) {
-			return Refusal.NO_ARMS;
-		}
-		return Refusal.NONE;
 	}
 
 	// ── The blow ──────────────────────────────────────────────────
@@ -575,92 +504,6 @@ public final class HeavyService {
 		double travel = Math.min(blocks, distance - 0.8);
 		target.setDeltaMovement(toward.scale(1.0 / distance).scale(travel * PULL_SPEED).add(0.0, 0.12, 0.0));
 		target.syncVelocity = true;
-	}
-
-	// ── What a blow covers ────────────────────────────────────────
-
-	/** Every creature this heavy blow would hit, from where the hunter stands and looks now. */
-	public static List<LivingEntity> targets(final ServerPlayer player, final Shape shape) {
-		ServerLevel level = player.level();
-		double reach = player.entityInteractionRange();
-		double radius = switch (shape.kind()) {
-			case ARC -> reach + shape.reach();
-			case LINE -> reach + shape.reach();
-			case RING -> shape.reach();
-			case BURST -> shape.reach() + BURST_AHEAD;
-		};
-		List<LivingEntity> found = new ArrayList<>();
-		Set<LivingEntity> seen = new HashSet<>();
-		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius + 1.0), e -> attackable(player, e))) {
-			if (seen.add(target) && covers(player, shape, target, reach)) {
-				found.add(target);
-			}
-		}
-		return found;
-	}
-
-	private static boolean covers(final ServerPlayer player, final Shape shape, final LivingEntity target, final double reach) {
-		AABB box = target.getBoundingBox();
-		if (shape.kind() == Kind.LINE) {
-			Vec3 eye = player.getEyePosition();
-			Vec3 look = player.getLookAngle();
-			AABB fat = box.inflate(shape.width() / 2.0);
-			double length = reach + shape.reach();
-			for (double along = 0.0; along <= length; along += 0.25) {
-				if (fat.contains(eye.add(look.scale(along)))) {
-					return true;
-				}
-			}
-			return false;
-		}
-		if (shape.kind() == Kind.BURST) {
-			Vec3 centre = burstCentre(player);
-			double dx = Math.max(Math.max(box.minX - centre.x, 0.0), centre.x - box.maxX);
-			double dy = Math.max(Math.max(box.minY - centre.y, 0.0), centre.y - box.maxY);
-			double dz = Math.max(Math.max(box.minZ - centre.z, 0.0), centre.z - box.maxZ);
-			return dx * dx + dy * dy + dz * dz <= shape.reach() * shape.reach();
-		}
-		// arcs and rings: within reach on the ground, roughly level with the hunter
-		if (box.minY > player.getY() + 2.5 || box.maxY < player.getY() - 1.0) {
-			return false;
-		}
-		Vec3 to = flat(target.position().subtract(player.position()));
-		double radius = shape.kind() == Kind.RING ? shape.reach() : reach + shape.reach();
-		double distance = to.length() - target.getBbWidth() / 2.0;
-		if (distance > radius) {
-			return false;
-		}
-		if (shape.kind() == Kind.RING || to.length() < 0.8) {
-			return true;
-		}
-		double cos = to.normalize().dot(flatLook(player));
-		return cos >= Math.cos(Math.toRadians(shape.arc() / 2.0));
-	}
-
-	private static Vec3 burstCentre(final Player player) {
-		return player.getEyePosition().add(player.getLookAngle().scale(BURST_AHEAD));
-	}
-
-	/** Who a heavy blow may hit: the living, not the hunter, not their pets, not other hunters unless the server allows it. */
-	public static boolean attackable(final ServerPlayer player, final LivingEntity target) {
-		if (target == player || !target.isAlive() || target.isSpectator() || target instanceof ArmorStand || target.isInvulnerable()) {
-			return false;
-		}
-		if (target instanceof Player other && !player.canHarmPlayer(other)) {
-			return false;
-		}
-		if (target instanceof TamableAnimal pet && pet.isOwnedBy(player)) {
-			return false;
-		}
-		return player.hasLineOfSight(target);
-	}
-
-	private static Vec3 flatLook(final Player player) {
-		return Vec3.directionFromRotation(0.0F, player.getYRot());
-	}
-
-	private static Vec3 flat(final Vec3 v) {
-		return new Vec3(v.x, 0.0, v.z);
 	}
 
 	// ── Sync ──────────────────────────────────────────────────────

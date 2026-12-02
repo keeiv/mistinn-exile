@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.HeavyClient;
@@ -41,6 +40,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.weapon.HeavyNumbers;
+import static life.shizune.mistinn.test.CombatNumbers.near;
+import static life.shizune.mistinn.test.CombatNumbers.numbersAsWritten;
 
 /** 蓄力重擊, the sword qi, the scythe and the special weapons. */
 @SuppressWarnings("UnstableApiUsage")
@@ -83,31 +85,6 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		}
 	}
 
-	// ── The numbers ───────────────────────────────────────────────
-
-	private static void numbersAsWritten() {
-		check(WeaponStyle.FLURRY.chargeTicks == 12 && WeaponStyle.SLASH.chargeTicks == 16 && WeaponStyle.THRUST.chargeTicks == 18
-			&& WeaponStyle.REAP.chargeTicks == 20 && WeaponStyle.SMASH.chargeTicks == 24 && WeaponStyle.CLEAVE.chargeTicks == 26, "charge times by branch, as designed");
-		check(near(HeavyService.damage(10.0, 1.0F, 0), 20.0), "a full charge doubles the blow");
-		check(near(HeavyService.damage(10.0, 0.5F, 5), 18.0), "half a charge with five strength: 10 x 1.5 x 1.2");
-		check(near(HeavyService.heavyScale(10), 1.4), "strength adds 4% a point to a heavy blow");
-		check(near(HeavyService.burstDamage(4, 1.0F), 20.0), "the lantern's burst: (6 + 4) x 2");
-		check(near(HeavyService.cost(new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON)), 1.0F), 22.0),
-			"a full heavy slash costs twice the swing's 11 stamina");
-		check(HeavyService.MIN_CHARGE == 0.3F, "under 30% charge nothing is let go");
-		check(HeavyService.shape(WeaponStyle.FLURRY, null).hits() == 2, "the dagger cuts twice");
-		check(HeavyService.shape(WeaponStyle.SMASH, SpecialWeapon.TIDE_MAUL).kind() == HeavyService.Kind.RING, "the tide maul tolls all around");
-		check(HeavyService.shape(WeaponStyle.THRUST, SpecialWeapon.LANTERN_STAFF).kind() == HeavyService.Kind.BURST, "the lantern staff bursts");
-		check(SpecialWeapon.TIDE_MAUL.requirements.size() == 2 && SpecialWeapon.SNUFFER_HOOK.requirements.getFirst().achievement() != null,
-			"the maul asks for two stats, the hook for the Snuffer first");
-		check(AchievementService.SUNKEN_BELL.equals(SpecialWeapon.BELL_CLAPPER.requirements.getFirst().achievement()), "the clapper asks for the Sunken Bell first");
-		check(AchievementService.RUST_WHEEL.equals(SpecialWeapon.RUST_RIM.requirements.getFirst().achievement())
-			&& SpecialWeapon.RUST_RIM.requirements.get(1).stat() == life.shizune.mistinn.skill.Stat.CONSTITUTION, "the rim asks for the Rust Wheel first, then constitution");
-		for (SpecialWeapon special : SpecialWeapon.values()) {
-			check(net.minecraft.locale.Language.getInstance().has("tooltip.mistinn.special." + special.id), special.id + " says what its heavy blow does");
-		}
-	}
-
 	// ── The animation sandbox ─────────────────────────────────────
 
 	/** Every strike starts where its charge stance ends, and lands at the server's contact. */
@@ -123,7 +100,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 				}
 			}
 			float contact = strike.number("contact", -1.0F);
-			check(Math.abs(contact - HeavyService.shape(style, null).contact()) < 1.0E-3F, style + ": the strike lands where the server lands it: " + contact);
+			check(Math.abs(contact - HeavyNumbers.shape(style, null).contact()) < 1.0E-3F, style + ": the strike lands where the server lands it: " + contact);
 			check(Math.abs(strike.at("third_person.arm_x", 1.0F) + 18.0F) < 1.0E-3F, style + ": the strike ends at rest");
 		}
 		check(WeaponSwings.clip(WeaponStyle.REAP).flag("two_handed"), "the scythe is held in both hands");
@@ -289,7 +266,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			WeaponStyle style = WeaponStyle.of(player.getMainHandItem());
-			int ticks = (int) Math.ceil(HeavyService.chargeTicks(player, style) * charge);
+			int ticks = (int) Math.ceil(HeavyNumbers.chargeTicks(player, style) * charge);
 			went[0] = HeavyService.release(player, player.getMainHandItem(), ticks);
 		});
 		check(went[0], "the heavy blow is let go");
@@ -305,8 +282,8 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			WeaponStyle style = WeaponStyle.of(player.getMainHandItem());
-			int ticks = (int) Math.ceil(HeavyService.chargeTicks(player, style) * charge);
-			land[0] = HeavyService.shape(style, SpecialWeapon.of(player.getMainHandItem())).landTicks();
+			int ticks = (int) Math.ceil(HeavyNumbers.chargeTicks(player, style) * charge);
+			land[0] = HeavyNumbers.shape(style, SpecialWeapon.of(player.getMainHandItem())).landTicks();
 			check(HeavyService.release(player, player.getMainHandItem(), ticks), "the heavy blow is let go");
 		});
 		context.waitTicks(land[0] + 2);
@@ -383,7 +360,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			ServerPlayer player = player(server);
 			check(SpecialWeapon.unfit(player), "without strength 5 and constitution 3 the maul does not answer");
 			check(near(player.getAttributeValue(Attributes.ATTACK_DAMAGE), 13.0 * 0.5), "it hits at half its 13: " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
-			check(HeavyService.refusal(player, player.getMainHandItem()) == HeavyService.Refusal.UNFIT, "and gives no heavy blow");
+			check(HeavyNumbers.refusal(player, player.getMainHandItem()) == HeavyService.Refusal.UNFIT, "and gives no heavy blow");
 			check(!HeavyService.release(player, player.getMainHandItem(), 40), "not even at a full charge");
 			SkillService.set(player, skills(5, 2, 0));
 		});
@@ -395,7 +372,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			ServerPlayer player = player(server);
 			check(!SpecialWeapon.unfit(player), "strength 5 and constitution 3: it answers");
 			check(near(player.getAttributeValue(Attributes.ATTACK_DAMAGE), 13.0 * 1.15), "at its full 13, strength added: " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
-			check(HeavyService.refusal(player, player.getMainHandItem()) == HeavyService.Refusal.NONE, "and it charges");
+			check(HeavyNumbers.refusal(player, player.getMainHandItem()) == HeavyService.Refusal.NONE, "and it charges");
 		});
 	}
 
@@ -568,7 +545,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		for (WeaponStyle style : WeaponStyle.values()) {
 			world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(iron(style))));
 			context.waitTicks(20);
-			float contact = HeavyService.shape(style, null).contact();
+			float contact = HeavyNumbers.shape(style, null).contact();
 			float[][] beats = {{0, 1.0F}, {1, contact}, {1, (contact + 1.0F) / 2.0F - 0.1F}};
 			String[] names = {"charged", "contact", "follow"};
 			for (CameraType camera : new CameraType[] {CameraType.THIRD_PERSON_FRONT, CameraType.THIRD_PERSON_BACK, CameraType.FIRST_PERSON}) {
@@ -605,7 +582,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			context.takeScreenshot(TestScreenshotOptions.of("qi-" + style.id + "-light").disableCounterPrefix().withDestinationDir(Path.of("combat")));
 			context.runOnClient(mc -> WeaponSwings.preview = -1.0F);
 			context.waitTicks(30);
-			context.runOnClient(mc -> HeavyClient.preview = new HeavyClient.Pose(HeavyClient.Phase.STRIKE, style, HeavyService.shape(style, null).contact() + 0.08F, 1.0F, 0.0F));
+			context.runOnClient(mc -> HeavyClient.preview = new HeavyClient.Pose(HeavyClient.Phase.STRIKE, style, HeavyNumbers.shape(style, null).contact() + 0.08F, 1.0F, 0.0F));
 			context.waitTicks(2);
 			context.takeScreenshot(TestScreenshotOptions.of("qi-" + style.id + "-heavy").disableCounterPrefix().withDestinationDir(Path.of("combat")));
 			context.runOnClient(mc -> {
@@ -633,10 +610,6 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			}
 		});
 		world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
-	}
-
-	private static boolean near(final double a, final double b) {
-		return Math.abs(a - b) < 1.0E-3;
 	}
 
 	static ServerPlayer player(final MinecraftServer server) {
