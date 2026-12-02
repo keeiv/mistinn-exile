@@ -21,7 +21,7 @@ public final class CommissionScreen extends Screen {
 	private static final int WIDTH = 300;
 	/** An offer's row: its height when there is room, and the least it is pressed to when there is not. */
 	private static final int ROW = 30;
-	private static final int ROW_LEAST = 22;
+	private static final int ROW_LEAST = 18;
 	private int row = ROW;
 	private static final int PANEL = 0xE00C0E14;
 	private static final int EDGE = 0xFF3A6B6B;
@@ -98,7 +98,7 @@ public final class CommissionScreen extends Screen {
 		this.rows = Math.max(1, this.board.offers().size());
 		for (Commissions.Commission each : this.board.offers()) {
 			Button take = Button.builder(Component.translatable("gui.mistinn.commission.take"), b -> ask("take", each.id()))
-				.bounds(this.left + this.panel - 58, y + (this.row - 20) / 2, 52, 20).build();
+				.bounds(this.left + this.panel - 58, y + (this.row - Math.min(20, this.row)) / 2, 52, Math.min(20, this.row)).build();
 			take.active = this.shown == null;
 			this.addRenderableWidget(take);
 			this.offerAt.add(new int[] {y});
@@ -188,9 +188,10 @@ public final class CommissionScreen extends Screen {
 		for (int i = 0; i < this.board.offers().size(); i++) {
 			Commissions.Commission each = this.board.offers().get(i);
 			int y = this.offerAt.get(i)[0];
-			int pad = (this.row - 21) / 2;
+			int pad = Math.max(-1, (this.row - 21) / 2);
 			g.text(font, fit(font, each.describe(), room), this.left + 10, y + pad + 1, each.kind() == Commissions.Kind.EXPEDITION ? AFAR : TEXT, false);
-			g.text(font, reward(each), this.left + 10, y + pad + 12, GOLD, false);
+			// pressed close, the two lines close up too rather than run into the next offer
+			g.text(font, reward(each), this.left + 10, y + pad + (this.row < 22 ? 9 : 12), GOLD, false);
 		}
 		if (this.board.offers().isEmpty()) {
 			g.text(font, Component.translatable("gui.mistinn.commission.empty"), this.left + 10, this.top + 36, DIM, false);

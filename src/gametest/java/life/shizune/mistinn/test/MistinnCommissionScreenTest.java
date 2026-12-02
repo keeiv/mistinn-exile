@@ -102,11 +102,11 @@ public final class MistinnCommissionScreenTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.gui.setScreen(null));
 			context.waitTicks(5);
 
-			// trusted enough for every expedition: the board and both expeditions, on the shortest screen, stay on it
+			// trusted enough for every expedition: the board and all three expeditions, on the shortest screen, stay on it
 			world.getServer().runOnServer(server -> {
 				// the wares were closed on the client only: the server's trade ends too, or the elder will not talk
 				player(server).closeContainer();
-				Commissions.trust(server, 4);
+				Commissions.trust(server, 8);
 			});
 			context.getInput().resizeWindow(640, 480);
 			context.waitTicks(10);
@@ -118,7 +118,7 @@ public final class MistinnCommissionScreenTest implements FabricClientGameTest {
 			context.waitFor(mc -> mc.gui.screen() instanceof CommissionScreen, 100);
 			context.waitTicks(5);
 			check(context.computeOnClient(mc -> ((CommissionScreen) mc.gui.screen()).board().offers().stream()
-				.filter(c -> c.kind() == Commissions.Kind.EXPEDITION).count()) == 2, "both expeditions are offered at the fourth trust");
+				.filter(c -> c.kind() == Commissions.Kind.EXPEDITION).count()) == 3, "all three expeditions are offered at the eighth trust");
 			int[] fit = context.computeOnClient(mc -> new int[] {((CommissionScreen) mc.gui.screen()).panelBottom(), mc.gui.screen().height});
 			check(fit[0] <= fit[1], "every row stays on the shortest screen: the panel ends at " + fit[0] + " of " + fit[1]);
 			shot(context, "board-all-640");
@@ -133,8 +133,8 @@ public final class MistinnCommissionScreenTest implements FabricClientGameTest {
 			});
 			context.waitFor(mc -> mc.gui.screen() instanceof CommissionScreen, 100);
 			context.waitTicks(5);
-			check(context.computeOnClient(mc -> ((CommissionScreen) mc.gui.screen()).board().offers().size()) == Commissions.BOARD + 2,
-				"a full board and both expeditions");
+			check(context.computeOnClient(mc -> ((CommissionScreen) mc.gui.screen()).board().offers().size()) == Commissions.BOARD + 3,
+				"a full board and all three expeditions");
 			int[] most = context.computeOnClient(mc -> new int[] {((CommissionScreen) mc.gui.screen()).panelBottom(), mc.gui.screen().height});
 			check(most[0] <= most[1], "and with one held and a relic carried, still on the shortest screen: " + most[0] + " of " + most[1]);
 			shot(context, "board-most-640");
