@@ -2002,6 +2002,7 @@
   "life.shizune.mistinn.mixin.PlayerProjectileMixin",
   "life.shizune.mistinn.mixin.PlayerResidueMixin",
   "life.shizune.mistinn.mixin.PlayerVoiceMixin",
+  "life.shizune.mistinn.mixin.ProjectileDrawMixin",
   "life.shizune.mistinn.mixin.PunchSoundMixin",
   "life.shizune.mistinn.mixin.RegistrySyncPassMixin",
   "life.shizune.mistinn.mixin.RiposteMixin",

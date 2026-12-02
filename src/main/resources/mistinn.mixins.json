@@ -24,6 +24,7 @@
 		"PlayerDodgeMixin",
 		"PlayerEatMixin",
 		"PlayerProjectileMixin",
+		"ProjectileDrawMixin",
 		"PlayerGroundMixin",
 		"PlayerHungerMixin",
 		"PlayerListCapMixin",
