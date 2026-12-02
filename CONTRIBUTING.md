@@ -264,6 +264,14 @@ python config/names/check_names.py --update
 python config/names/check_names.py
 ```
 
+### 檔案長度
+
+名稱檢查之後是長度檢查（`config/sizes/check_sizes.py`）：`src/` 底下的 Java 檔最多 600 行。這條規則出現前就超過的檔案列在 `config/sizes/oversized.json`，記著當時的行數，只能變短。把其中一個檔案拆到 600 行以內，或縮短了一些，就執行下面的指令讓清單跟著變短；它不會把任何檔案加進清單，也不會調高任何行數。
+
+```powershell
+python config/sizes/check_sizes.py --update
+```
+
 ### 關於檢查訊息
 
 CI 的訊息語氣可能有點讓人無法接受。

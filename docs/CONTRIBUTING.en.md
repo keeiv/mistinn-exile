@@ -230,6 +230,10 @@ CI's first step is the name check (`config/names/check_names.py`), and any one b
 
 To add something new, or when a rename is truly meant, run `python config/names/check_names.py --update` and commit `locked.json` with the change; the pull request's diff then shows exactly what was renamed or removed. To run only the name check: `python config/names/check_names.py`.
 
+### File length
+
+After the name check comes the length check (`config/sizes/check_sizes.py`): a Java file under `src/` runs to at most 600 lines. The files that were already longer before this rule are listed in `config/sizes/oversized.json` with the length they had, and may only get shorter. When you split one below 600 lines, or shorten it, run `python config/sizes/check_sizes.py --update` so the list follows; it never adds a file or raises a mark.
+
 ### About the check messages
 
 The tone of CI's messages may be hard for some people to accept.
