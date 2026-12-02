@@ -82,13 +82,16 @@ public class MistinnPhotoTest implements FabricClientGameTest {
 			mc.reloadResourcePacks().thenRun(() -> reloaded[0] = true);
 		});
 		context.waitFor(mc -> reloaded[0], 6000);
-		// the title screen, with the pointer resting on the first entry
+		// the title screen, with the pointer resting on the terminal's first tile
 		context.waitTicks(60);
 		double[] first = context.computeOnClient(mc -> {
 			double scale = mc.getWindow().getGuiScale();
-			int width = mc.getWindow().getGuiScaledWidth();
-			int height = mc.getWindow().getGuiScaledHeight();
-			return new double[] {(Math.max(24, width / 14) + 40) * scale, (height / 2.0 - 6 + 10) * scale};
+			if (mc.gui.screen() instanceof life.shizune.mistinn.client.title.MistinnTitleScreen title && !title.tiles().isEmpty()) {
+				life.shizune.mistinn.client.title.TerminalTile tile = title.tiles().getFirst();
+				org.joml.Vector2f at = title.onScreen(tile, 40.0F, tile.getHeight() - 20.0F);
+				return new double[] {at.x * scale, at.y * scale};
+			}
+			return new double[] {0.0, 0.0};
 		});
 		context.getInput().setCursorPos(first[0], first[1]);
 		context.waitTicks(20);
