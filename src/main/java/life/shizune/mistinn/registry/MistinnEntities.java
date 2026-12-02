@@ -64,6 +64,13 @@ public final class MistinnEntities {
 			.eyeHeight(0.3F)
 			.clientTrackingRange(8));
 
+	/** 霧鷺: a wary grey heron of the misted shore; seen, it goes up crying and the fog hears. Both editions meet it. */
+	public static final EntityType<life.shizune.mistinn.shore.MistHeron> MIST_HERON = register("mist_heron",
+		EntityType.Builder.<life.shizune.mistinn.shore.MistHeron>of(life.shizune.mistinn.shore.MistHeron::new, MobCategory.CREATURE)
+			.sized(0.6F, 1.3F)
+			.eyeHeight(1.2F)
+			.clientTrackingRange(10));
+
 	/** 霜殼寄居蟹: a crab in a frosted bell, dug into the shore, met only round hunters of the frostsilver edition. */
 	public static final EntityType<life.shizune.mistinn.shore.RimeHermit> RIME_HERMIT = register("rime_hermit",
 		EntityType.Builder.<life.shizune.mistinn.shore.RimeHermit>of(life.shizune.mistinn.shore.RimeHermit::new, MobCategory.MONSTER)
@@ -236,6 +243,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(MIST_SHADE, MistShade.createAttributes());
 		FabricDefaultAttributeRegistry.register(GILT_MOTH, life.shizune.mistinn.shore.GiltMoth.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIME_HERMIT, life.shizune.mistinn.shore.RimeHermit.createAttributes());
+		FabricDefaultAttributeRegistry.register(MIST_HERON, life.shizune.mistinn.shore.MistHeron.createAttributes());
 		FabricDefaultAttributeRegistry.register(PIRATE, life.shizune.mistinn.naval.Pirate.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_APOSTLE, life.shizune.mistinn.path.RustApostle.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIFT_WALKER, life.shizune.mistinn.rift.RiftWalker.createAttributes());

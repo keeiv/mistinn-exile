@@ -225,6 +225,10 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.shore.GiltMothModel::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.GILT_MOTH,
 			life.shizune.mistinn.client.shore.GiltMothRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.MistHeronModel.LAYER,
+			life.shizune.mistinn.client.shore.MistHeronModel::definition);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.MIST_HERON,
+			life.shizune.mistinn.client.shore.MistHeronRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.RimeHermitModel.LAYER,
 			life.shizune.mistinn.client.shore.RimeHermitModel::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIME_HERMIT,
