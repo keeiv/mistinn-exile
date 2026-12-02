@@ -14,6 +14,8 @@
     "mistinn:crystal_drake",
     "mistinn:crystal_elder",
     "mistinn:rift_child",
+    "mistinn:gilt_moth",
+    "mistinn:rime_hermit",
     {
       "id": "minecraft:iron_golem",
       "required": false
