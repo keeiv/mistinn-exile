@@ -177,6 +177,16 @@ public final class MistinnItems {
 	public static final Item SALT_CRUST = block("salt_crust", MistinnBlocks.SALT_CRUST, new Item.Properties());
 	public static final Item RUST_SOIL = block("rust_soil", MistinnBlocks.RUST_SOIL, new Item.Properties());
 	public static final Item BELL_BRONZE = block("bell_bronze", MistinnBlocks.BELL_BRONZE, new Item.Properties());
+	public static final Item SALT_CINDER = block("salt_cinder", MistinnBlocks.SALT_CINDER, new Item.Properties());
+	public static final Item SALT_CINDER_BRICKS = block("salt_cinder_bricks", MistinnBlocks.SALT_CINDER_BRICKS, new Item.Properties());
+	public static final Item RUST_VENT = block("rust_vent", MistinnBlocks.RUST_VENT, new Item.Properties());
+	public static final Item SALT_STALK = block("salt_stalk", MistinnBlocks.SALT_STALK, new Item.Properties());
+	public static final Item SALT_DRIP = block("salt_drip", MistinnBlocks.SALT_DRIP, new Item.Properties());
+	public static final Item RUST_TIDE_STONE = block("rust_tide_stone", MistinnBlocks.RUST_TIDE_STONE, new Item.Properties());
+	public static final Item RUST_TIDE_BRICKS = block("rust_tide_bricks", MistinnBlocks.RUST_TIDE_BRICKS, new Item.Properties());
+	public static final Item TIDE_MOSS = block("tide_moss", MistinnBlocks.TIDE_MOSS, new Item.Properties());
+	public static final Item CHAIN_KELP = block("chain_kelp", MistinnBlocks.CHAIN_KELP, new Item.Properties());
+	public static final Item ANCHOR_IRON = block("anchor_iron", MistinnBlocks.ANCHOR_IRON, new Item.Properties());
 	public static final Item MIST_PINE_FENCE = block("mist_pine_fence", MistinnBlocks.MIST_PINE_FENCE, new Item.Properties());
 	public static final Item MIST_PINE_FENCE_GATE = block("mist_pine_fence_gate", MistinnBlocks.MIST_PINE_FENCE_GATE, new Item.Properties());
 	public static final Item MIST_PINE_DOOR = register("mist_pine_door", p -> new net.minecraft.world.item.DoubleHighBlockItem(MistinnBlocks.MIST_PINE_DOOR, p),

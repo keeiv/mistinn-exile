@@ -124,6 +124,16 @@ public final class ShaderIds {
 		map.put(MistinnBlocks.SALT_CRUST, like(Blocks.CALCITE));
 		map.put(MistinnBlocks.RUST_SOIL, like(Blocks.COARSE_DIRT));
 		map.put(MistinnBlocks.BELL_BRONZE, like(Blocks.COPPER_BLOCK.waxed().unaffected()));
+		map.put(MistinnBlocks.SALT_CINDER, like(Blocks.NETHERRACK));
+		map.put(MistinnBlocks.SALT_CINDER_BRICKS, like(Blocks.NETHER_BRICKS));
+		map.put(MistinnBlocks.RUST_VENT, like(Blocks.MAGMA_BLOCK));
+		map.put(MistinnBlocks.SALT_STALK, glow(Blocks.AMETHYST_CLUSTER, 1));
+		map.put(MistinnBlocks.SALT_DRIP, glow(Blocks.AMETHYST_CLUSTER, 1));
+		map.put(MistinnBlocks.RUST_TIDE_STONE, like(Blocks.END_STONE));
+		map.put(MistinnBlocks.RUST_TIDE_BRICKS, like(Blocks.END_STONE_BRICKS));
+		map.put(MistinnBlocks.TIDE_MOSS, like(Blocks.MOSS_BLOCK));
+		map.put(MistinnBlocks.CHAIN_KELP, like(Blocks.SHORT_GRASS));
+		map.put(MistinnBlocks.ANCHOR_IRON, like(Blocks.IRON_BLOCK));
 		likes = map;
 		return map;
 	}

@@ -6,5 +6,9 @@
   "story.mistinn.step.dragon.hint": "末影龙。这个世界以前打倒过的话，就不用再打一次。",
   "story.mistinn.card.vein.0": "下界的最深处，有一个很大的洞。",
   "achievement.mistinn.vein.desc": "从下界深处的脉心取下盐",
-  "achievement.mistinn.anchor_chain.desc": "在末地把盐还给锚"
+  "achievement.mistinn.anchor_chain.desc": "在末地把盐还给锚",
+  "story.mistinn.step.embers.hint": "穿过下界，往小地图的标记走。那里的岩石是白的。",
+  "story.mistinn.radio.embers_enter.0": "岩石变白了。脚下踩到的不是下界的红，是一层干掉的盐，踩下去会碎。",
+  "story.mistinn.radio.reef_enter.0": "末地的石头上有一道道锈痕，像潮水退去后留下的线。",
+  "message.mistinn.find.overworld": "泰拉与天裂都在主世界；在下界或末地，/eco 会找那里的生态系。"
 }

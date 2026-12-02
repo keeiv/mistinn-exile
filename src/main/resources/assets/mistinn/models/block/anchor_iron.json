@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "mistinn:block/anchor_iron_top",
+    "side": "mistinn:block/anchor_iron"
+  }
+}
