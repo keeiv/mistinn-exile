@@ -149,7 +149,11 @@ public final class MistinnDepthsTest implements FabricClientGameTest {
 			context.takeScreenshot("depths-anchor");
 			context.runOnClient(mc -> StoryClient.skip());
 			world.getServer().runCommand("kill @e[type=minecraft:ender_dragon]");
-			context.waitFor(mc -> step(world) == StoryStep.LAST_SALT, 1200);
+			// the dragon's death takes its time; the step is read from the server, so it is asked for once a second
+			for (int second = 0; second < 60 && step(world) != StoryStep.LAST_SALT; second++) {
+				context.waitTicks(20);
+			}
+			check(step(world) == StoryStep.LAST_SALT, "the dragon down: give the salt back to the anchor");
 			world.getServer().runOnServer(server -> use(server, server.getLevel(Level.END), new BlockPos(124, 52, 0), new ItemStack(MistinnItems.RUST_GOD_SALT)));
 			check(step(world) == StoryStep.AFTER, "the salt given back to the anchor ends the story a second time");
 			world.getServer().runOnServer(server -> {
