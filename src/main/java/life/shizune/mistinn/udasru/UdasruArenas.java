@@ -5,10 +5,10 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.world.BellTower;
 import life.shizune.mistinn.world.Builder;
 import life.shizune.mistinn.world.SaltWorks;
-import life.shizune.mistinn.world.Structures;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * The grounds of Udasru's great beasts, built in Udasru's own way. Each keeps what its beast needs of a place (the
@@ -150,7 +150,7 @@ public final class UdasruArenas {
 	 * it lit so the fog would know where the land was. Origin on the ground at its middle.
 	 */
 	public static void woodsLighthouse(final Builder b) {
-		int room = Structures.LAMP_ROOM;
+		int room = Lighthouse.LAMP_ROOM;
 		UdasruLandmarks.clearDown(b, -9, 1, -9, 9, room + 12, 9);
 		for (int x = -7; x <= 7; x++) {
 			for (int z = -7; z <= 7; z++) {

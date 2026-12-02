@@ -7,7 +7,7 @@
   "src/gametest/java/life/shizune/mistinn/test/MistinnClientGameTest.java": 1468,
   "src/gametest/java/life/shizune/mistinn/test/MistinnCombatTest.java": 961,
   "src/gametest/java/life/shizune/mistinn/test/MistinnEnemyTest.java": 628,
-  "src/gametest/java/life/shizune/mistinn/test/MistinnPhotoTest.java": 757,
+  "src/gametest/java/life/shizune/mistinn/test/MistinnPhotoTest.java": 617,
   "src/gametest/java/life/shizune/mistinn/test/MistinnStoryTest.java": 628,
   "src/gametest/java/life/shizune/mistinn/test/MistinnTrainingTest.java": 693,
   "src/main/java/life/shizune/mistinn/epic/EpicService.java": 773,
@@ -20,7 +20,7 @@
   "src/main/java/life/shizune/mistinn/naval/NavalService.java": 739,
   "src/main/java/life/shizune/mistinn/path/PathService.java": 743,
   "src/main/java/life/shizune/mistinn/path/RustApostle.java": 756,
-  "src/main/java/life/shizune/mistinn/story/StoryService.java": 1349,
+  "src/main/java/life/shizune/mistinn/story/StoryService.java": 1156,
   "src/main/java/life/shizune/mistinn/terra/Commissions.java": 616,
   "src/main/java/life/shizune/mistinn/terra/CrystalLizard.java": 666,
   "src/main/java/life/shizune/mistinn/terra/GateSentry.java": 721,
@@ -30,6 +30,5 @@
   "src/main/java/life/shizune/mistinn/training/TrainingService.java": 847,
   "src/main/java/life/shizune/mistinn/udasru/UdasruBuild.java": 1043,
   "src/main/java/life/shizune/mistinn/udasru/UdasruLandmarks.java": 618,
-  "src/main/java/life/shizune/mistinn/weapon/HeavyService.java": 703,
-  "src/main/java/life/shizune/mistinn/world/Structures.java": 1499
+  "src/main/java/life/shizune/mistinn/weapon/HeavyService.java": 703
 }

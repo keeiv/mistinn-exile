@@ -5,7 +5,6 @@ import life.shizune.mistinn.client.mist.ShoreMistClient;
 import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.world.Builder;
 import life.shizune.mistinn.world.ShoreMist;
-import life.shizune.mistinn.world.Structures;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -18,6 +17,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * 霧岸: the mist that closes in round a dead lighthouse. A lighthouse is remembered when it is
@@ -47,7 +47,7 @@ public final class MistinnMistTest implements FabricClientGameTest {
 				int x = player.getBlockX() + 240;
 				int z = player.getBlockZ();
 				BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-				BlockPos room = Structures.lighthouse(new Builder(level, floor, RandomSource.create(7L)));
+				BlockPos room = Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(7L)));
 				// the keeper is another test's business
 				level.getEntitiesOfClass(Snuffer.class, new AABB(floor).inflate(64.0)).forEach(Snuffer::discard);
 				return room;

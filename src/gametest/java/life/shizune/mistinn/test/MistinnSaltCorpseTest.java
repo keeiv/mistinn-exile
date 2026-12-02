@@ -11,7 +11,6 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.shore.ShoreSpawner;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -28,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * 鹽屍: the first killing blow drops it like a corpse, and a few breaths later it is on its feet
@@ -209,7 +209,7 @@ public final class MistinnSaltCorpseTest implements FabricClientGameTest {
 			int z = player.getBlockZ();
 			level.getChunk(x >> 4, z >> 4);
 			BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-			BlockPos room = Structures.lighthouse(new Builder(level, floor, RandomSource.create(11L)));
+			BlockPos room = Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(11L)));
 			level.getEntitiesOfClass(Snuffer.class, new AABB(floor).inflate(64.0)).forEach(Snuffer::discard);
 			List<SaltCorpse> laid = level.getEntitiesOfClass(SaltCorpse.class, new AABB(floor).inflate(16.0));
 			check(!laid.isEmpty() && laid.stream().allMatch(c -> c.state() == SaltCorpse.DORMANT), "the dead lie about the lighthouse: " + laid.size());

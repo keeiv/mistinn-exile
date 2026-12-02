@@ -9,7 +9,6 @@ import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.shore.ShoreDustItem;
 import life.shizune.mistinn.shore.ShoreSpawner;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
 import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -25,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * The two editions' own shore creatures and what they leave. A gilt moth finds a hunter by the light they carry and
@@ -132,7 +132,7 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				int z = player.getBlockZ();
 				level.getChunk(x >> 4, z >> 4);
 				BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
-				return Structures.lighthouse(new Builder(level, floor, RandomSource.create(5L)));
+				return Lighthouse.lighthouse(new Builder(level, floor, RandomSource.create(5L)));
 			});
 			context.waitTicks(4);
 			world.getServer().runOnServer(server -> {

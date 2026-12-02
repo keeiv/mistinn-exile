@@ -132,10 +132,10 @@ public final class MistinnWorld {
 
 	public static void init() {
 		feature("drop_station", 2, 5, false, b -> Structures.station(b, Structures.Station.INTACT));
-		feature("salt_cairn", 2, 4, true, Structures::saltCairn);
-		feature("anchor_wreck", 3, 6, true, Structures::anchorWreck);
-		feature("watchpost", 2, 4, false, Structures::watchpost);
-		feature("lighthouse", 3, 6, true, Structures::lighthouse);
+		feature("salt_cairn", 2, 4, true, SaltCairn::saltCairn);
+		feature("anchor_wreck", 3, 6, true, AnchorWreck::anchorWreck);
+		feature("watchpost", 2, 4, false, Watchpost::watchpost);
+		feature("lighthouse", 3, 6, true, Lighthouse::lighthouse);
 		reef("bell_tower", 1, 7, BellTower::build);
 		// a frostsilver world's second round of fog-bell stations (Exclusives)
 		reef("bell_tower_frost", 1, 7, BellTower::build);

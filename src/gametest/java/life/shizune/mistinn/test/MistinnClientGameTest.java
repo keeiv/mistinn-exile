@@ -17,7 +17,6 @@ import life.shizune.mistinn.client.grid.GridPanel;
 import life.shizune.mistinn.keeper.LampStandBlock;
 import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.world.Builder;
-import life.shizune.mistinn.world.Structures;
 import life.shizune.mistinn.client.grid.HunterScreen;
 import life.shizune.mistinn.body.BodyGear;
 import life.shizune.mistinn.grid.GridLogic;
@@ -48,6 +47,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.world.Lighthouse;
 
 /**
  * Plays the core loop in a real client: hold each weapon and swing it (screenshots in first and
@@ -894,7 +894,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				BlockPos at = player.blockPosition().offset(30, 0, 0);
 				int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
-				return Structures.lighthouse(new Builder(level, new BlockPos(at.getX(), y, at.getZ()), level.getRandom()));
+				return Lighthouse.lighthouse(new Builder(level, new BlockPos(at.getX(), y, at.getZ()), level.getRandom()));
 			});
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
@@ -999,7 +999,7 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 	}
 
 	/** The golden bell stands on the ground; the lamp room floor is this far above it. */
-	private static final int LAMP_DROP = Structures.LAMP_ROOM;
+	private static final int LAMP_DROP = Lighthouse.LAMP_ROOM;
 
 	/** The left button as the game numbers it; GLFW's 0 is not the left button here. */
 	private static final int LEFT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
