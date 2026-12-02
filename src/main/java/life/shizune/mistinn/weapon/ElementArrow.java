@@ -88,11 +88,22 @@ public class ElementArrow extends AbstractArrow {
 	public static final int GILT_GLOW = 600;
 	/** How far the chime arrow's ring carries from where it lands. */
 	public static final double CHIME_RUNG = 24.0;
+	/** How many creatures one ring must draw for the hunter who loosed it to have drawn them off. */
+	public static final int CHIME_LURED = 3;
+
+	/** What shines with a gilt arrow's dust, until when: brought down meanwhile, it was a lit quarry. */
+	private static final java.util.Map<LivingEntity, Long> GILDED = new java.util.WeakHashMap<>();
 
 	/** Who is frozen, until when (the world's freezing thaws one at once out of powder snow: this keeps them shivering). */
 	private static final java.util.Map<LivingEntity, Long> FROZEN = new java.util.WeakHashMap<>();
 
 	public static void register() {
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			Long until = GILDED.remove(entity);
+			if (until != null && entity.level().getGameTime() <= until && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer hunter) {
+				life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.GILT_MARKED);
+			}
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (FROZEN.isEmpty()) {
 				return;
@@ -219,6 +230,7 @@ public class ElementArrow extends AbstractArrow {
 	/** The moth's dust: it shines through the mist for a good while, to anyone looking. */
 	private void gild(final ServerLevel level, final LivingEntity living) {
 		living.addEffect(new MobEffectInstance(MobEffects.GLOWING, GILT_GLOW, 0), this.getEffectSource());
+		GILDED.put(living, level.getGameTime() + GILT_GLOW);
 		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xF2C14E, 1.0F), living.getX(), living.getY(0.6), living.getZ(), 18, 0.35, 0.5, 0.35, 0.0);
 		level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.8F, 1.4F);
 	}
@@ -231,7 +243,10 @@ public class ElementArrow extends AbstractArrow {
 		this.rung = true;
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BELL_BLOCK, SoundSource.NEUTRAL, 1.2F, 1.5F);
 		level.sendParticles(ParticleTypes.SNOWFLAKE, at.x, at.y, at.z, 16, 0.3, 0.3, 0.3, 0.04);
-		life.shizune.mistinn.enemy.NoiseService.hear(level, at, CHIME_RUNG);
+		int lured = life.shizune.mistinn.enemy.NoiseService.hear(level, at, CHIME_RUNG);
+		if (lured >= CHIME_LURED && this.getOwner() instanceof net.minecraft.server.level.ServerPlayer hunter) {
+			life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.CHIME_LURE);
+		}
 	}
 
 	private void shock(final ServerLevel level, final LivingEntity living) {

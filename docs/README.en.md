@@ -655,6 +655,16 @@ Achievements are the game's own **advancements**: press `L` and the mod's achiev
 | A Lizard's Friend | Tame a crystal lizard with grit | 200 |
 | What Was Left | Open the chest in a vein ruin | 300 |
 
+**The shore** (each edition's own shore creature)
+
+| Achievement | How | Salt |
+| --- | --- | --- |
+| Gilt-Dusted | Be dusted gold by a gilt moth | 100 |
+| Round the Bell | Strike a rime hermit from behind, where its bell does not cover it | 200 |
+| Fair Exchange | Use the other edition's shore keepsake: gilt dust or a rime bell shard | 150 |
+| Lit Quarry | Bring down a creature while it shines with a gilt arrow's dust | 200 |
+| Feint by Ear | Draw three or more creatures to look with one chime arrow's ring | 300 |
+
 **Path of Longing** (only in a world of the Path of Longing, or for a hunter who has walked it)
 
 | Achievement | How | Salt |
