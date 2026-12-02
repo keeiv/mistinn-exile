@@ -39,11 +39,12 @@ import org.jspecify.annotations.Nullable;
  * sprinting past an open door is not. A scent is no sound: it drifts by distance alone; and a golden bell's toll, meant
  * to call the whole shore from inside a lighthouse, carries past any wall.
  *
- * <p>Light gives a hunter away, and the dark hides them. In the dark (the place's own light, not what they carry) a hunter
- * with no light in hand is seen from only a share of a creature's usual reach ({@link #IN_THE_DARK}); one with a lantern,
- * a torch or a flare is seen as ever, and from further: every listening creature with nothing to chase that has them in
- * its line of sight, out to a reach that grows with the light, comes to look where the light is. The night-vision
- * goggles' stalking mode hides the light too.
+ * <p>Light gives a hunter away, and the dark hides one who keeps low. In the dark (the place's own light, not what they
+ * carry; in a world with a sky), a hunter crouched with no light in hand is seen from only a share of a creature's usual
+ * reach ({@link #IN_THE_DARK}); one walking upright is seen as ever; one with a lantern, a torch or a flare is seen as ever,
+ * and from further: every listening creature with nothing to chase that has them in its line of sight, out to a reach
+ * that grows with the light, comes to look where the light is. The night-vision goggles' stalking mode hides the light
+ * too.
  */
 public final class NoiseService {
 	/** The sounds a hunter makes, and how far each carries in blocks. */
@@ -90,7 +91,7 @@ public final class NoiseService {
 	public static final int LIGHT_SEEN = 8;
 	public static final int DARK = 6;
 	public static final double SEEN_PER_LIGHT = 1.6;
-	/** How much of its usual reach a creature sees a hunter from, in the dark with no light. */
+	/** How much of its usual reach a creature sees a hunter from, crouched in the dark with no light. */
 	public static final double IN_THE_DARK = 0.4;
 
 	/** How much of a noise's reach is left past one solid block in its way; each further block takes as much again. */
@@ -211,9 +212,10 @@ public final class NoiseService {
 		HEARD.remove(mob);
 	}
 
-	/** Whether the dark hides this hunter: a place dark of itself, and no light in hand. */
+	/** Whether the dark hides this hunter: crouched, no light in hand, in a place dark of itself under a sky. */
 	public static boolean hidden(final ServerPlayer hunter) {
-		return BodyService.applies(hunter) && life.shizune.mistinn.gear.CarriedLight.bright(hunter) < LIGHT_SEEN && dark(hunter);
+		return BodyService.applies(hunter) && hunter.isShiftKeyDown() && hunter.level().dimensionType().hasSkyLight()
+			&& life.shizune.mistinn.gear.CarriedLight.bright(hunter) < LIGHT_SEEN && dark(hunter);
 	}
 
 	private static boolean dark(final ServerPlayer hunter) {

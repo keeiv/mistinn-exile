@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * The dark hides a hunter who carries no light: a creature looking for a mark sees them from a share of its usual reach
- * ({@link NoiseService#hidden}), as crouching or a mob's head hides them a little in the game's own reckoning. A light in
- * hand gives them away again.
+ * The dark hides a hunter who keeps low and carries no light: a creature looking for a mark sees them from a share of its
+ * usual reach ({@link NoiseService#hidden}), on top of what crouching already hides in the game's own reckoning. Standing
+ * up, or a light in hand, gives them away again.
  */
 @Mixin(LivingEntity.class)
 public abstract class DarkHidesMixin {

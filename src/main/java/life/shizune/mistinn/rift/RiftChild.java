@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 裂隙之子: what came down out of the tear over Shi-da's observatory. It hangs in the air off the observatory's deck, held
- * by a tether of crystal that runs up into the tear, and drifts round the deck's edge; it does not walk, and blows on
+ * 裂隙之子: what came down out of the tear over Shi-da's observatory. It hangs in the air over the observatory's deck, held
+ * by a tether of crystal that runs up into the tear, and drifts slowly round above the deck; it does not walk, and blows on
  * it glance off its hide, half as hard, while its core is closed (arrows and the like a little less so).
  *
  * <p>It has three works, in turn, and a fourth for whoever comes too close:
@@ -37,9 +37,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Skyfall</b>: a ring of light under each hunter near (and a few more about the deck), and a moment later
  * shards of the tear fall into each ring. Step out of it.</li>
  * <li><b>The pull</b>: its arms spread and its core brightens, rising in pitch; then it drags every hunter near towards
- * itself, over the deck towards the edge. The parapet holds; so does a hunter who crouches and holds on (they are
+ * itself, over the deck towards where it hangs. The parapet holds; so does a hunter who crouches and holds on (they are
  * dragged a third as hard).</li>
- * <li><b>Spent</b>: after the pull it sinks to the deck's edge and its ribs open on its core for a few seconds. Then a
+ * <li><b>Spent</b>: after the pull it sinks to the deck and its ribs open on its core for a few seconds. Then a
  * blow struck close lands twice as hard.</li>
  * <li><b>The sweep</b>: a hunter within reach of its blades, between its works, is cut at.</li>
  * </ul>
@@ -297,7 +297,7 @@ public class RiftChild extends Monster implements RiftTouched {
 	}
 
 	/**
-	 * Drifts round its post, high over the deck's edge, turned towards the nearest hunter; spent, it sinks to the deck's
+	 * Drifts round its post, high over the deck, turned towards the nearest hunter; spent, it sinks to the deck's
 	 * height where it is.
 	 */
 	private void drift(final List<ServerPlayer> near) {
