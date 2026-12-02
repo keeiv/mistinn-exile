@@ -93,6 +93,8 @@ public final class NoiseService {
 	public static final double SEEN_PER_LIGHT = 1.6;
 	/** How much of its usual reach a creature sees a hunter from, crouched in the dark with no light. */
 	public static final double IN_THE_DARK = 0.4;
+	/** How far off a hunter shining with gilt dust (or anything that makes them glow) is seen, dark or not. */
+	public static final double SHINING_SEEN = 14.0;
 
 	/** How much of a noise's reach is left past one solid block in its way; each further block takes as much again. */
 	public static final double THROUGH_A_BLOCK = 0.58;
@@ -212,9 +214,9 @@ public final class NoiseService {
 		HEARD.remove(mob);
 	}
 
-	/** Whether the dark hides this hunter: crouched, no light in hand, in a place dark of itself under a sky. */
+	/** Whether the dark hides this hunter: crouched, no light in hand, not shining, in a place dark of itself under a sky. */
 	public static boolean hidden(final ServerPlayer hunter) {
-		return BodyService.applies(hunter) && hunter.isShiftKeyDown() && hunter.level().dimensionType().hasSkyLight()
+		return BodyService.applies(hunter) && hunter.isShiftKeyDown() && !shining(hunter) && hunter.level().dimensionType().hasSkyLight()
 			&& life.shizune.mistinn.gear.CarriedLight.bright(hunter) < LIGHT_SEEN && dark(hunter);
 	}
 
@@ -228,11 +230,19 @@ public final class NoiseService {
 			|| life.shizune.mistinn.gear.NightVision.stalking(hunter)) {
 			return 0.0;
 		}
+		double hearing = life.shizune.mistinn.hardship.Ferocity.of(hunter.level()).hearing();
+		// dusted gold by a gilt moth, they shine through the fog, light or no light
+		double shine = shining(hunter) ? SHINING_SEEN * hearing : 0.0;
 		int light = life.shizune.mistinn.gear.CarriedLight.bright(hunter);
 		if (light < LIGHT_SEEN || !dark(hunter)) {
-			return 0.0;
+			return shine;
 		}
-		return light * SEEN_PER_LIGHT * life.shizune.mistinn.hardship.Ferocity.of(hunter.level()).hearing();
+		return Math.max(shine, light * SEEN_PER_LIGHT * hearing);
+	}
+
+	/** Whether a hunter shines where they stand, dusted gold or otherwise glowing, for anything looking to see. */
+	public static boolean shining(final ServerPlayer hunter) {
+		return hunter.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING);
 	}
 
 	/** Every listening creature with nothing to chase that has the hunter in sight, within a reach, comes to look at the light. */

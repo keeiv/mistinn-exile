@@ -1,17 +1,23 @@
 package life.shizune.mistinn.test;
 
 import java.util.Set;
+import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.shore.GiltMoth;
 import life.shizune.mistinn.shore.RimeHermit;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.shore.ShoreDustItem;
+import life.shizune.mistinn.shore.ShoreSpawner;
+import life.shizune.mistinn.world.Builder;
+import life.shizune.mistinn.world.Structures;
+import net.minecraft.core.BlockPos;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -61,6 +67,8 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				GiltMoth found = (GiltMoth) server.overworld().getEntity(moth);
 				check(found != null && found.distanceTo(player) < 4.0, "it keeps circling them");
+				check(NoiseService.shining(player) && !NoiseService.hidden(player) && NoiseService.seen(player) > 0.0,
+					"dusted gold, the hunter is seen by what hunts in the fog, light or no light, and cannot hide in the dark");
 				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 				check(found.drawnTo() == null, "with the light put away, it loses them");
 				found.discard();
@@ -106,6 +114,52 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				player.setHealth(player.getMaxHealth());
 				player.setGameMode(GameType.CREATIVE);
 				found.discard();
+			});
+
+			// in a lighthouse's mist, the spawner brings each up where it belongs: the moth on the wing, the hermit dug into solid ground
+			BlockPos lighthouse = world.getServer().computeOnServer(server -> {
+				ServerPlayer player = player(server);
+				ServerLevel level = server.overworld();
+				int x = player.getBlockX() + 260;
+				int z = player.getBlockZ();
+				level.getChunk(x >> 4, z >> 4);
+				BlockPos floor = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
+				return Structures.lighthouse(new Builder(level, floor, RandomSource.create(5L)));
+			});
+			context.waitTicks(4);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				ServerLevel level = server.overworld();
+				int x = lighthouse.getX() - 50;
+				int z = lighthouse.getZ();
+				level.getChunk(x >> 4, z >> 4);
+				player.teleportTo(level, x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				ServerLevel level = server.overworld();
+				// the mist's own creatures already round the hunter would fill its round before these could come
+				level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(ShoreSpawner.NEAR))
+					.forEach(net.minecraft.world.entity.Mob::discard);
+				GiltMoth up = null;
+				RimeHermit dug = null;
+				for (int i = 0; i < 40 && (up == null || dug == null); i++) {
+					if (up == null && ShoreSpawner.tryOnce(player, MistinnEntities.GILT_MOTH) instanceof GiltMoth found) {
+						up = found;
+					}
+					if (dug == null && ShoreSpawner.tryOnce(player, MistinnEntities.RIME_HERMIT) instanceof RimeHermit found) {
+						dug = found;
+					}
+				}
+				check(up != null && dug != null, "the mist brings up a gilt moth and a rime hermit when asked for them");
+				BlockPos under = dug.blockPosition().below();
+				check(dug.buried() && level.getFluidState(dug.blockPosition()).isEmpty()
+					&& level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP), "the hermit lies dug into solid ground, not in the shallows");
+				int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, up.getBlockX(), up.getBlockZ());
+				check(up.isAlive() && up.isNoGravity() && up.getY() >= ground + 1.0, "the moth comes up on the wing, above the ground");
+				up.discard();
+				dug.discard();
 			});
 
 			// what they leave
@@ -161,6 +215,12 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 			});
 			context.waitTicks(30);
 			context.takeScreenshot("shore-kin-02-hermit");
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				level.getEntitiesOfClass(RimeHermit.class, player(server).getBoundingBox().inflate(6.0)).forEach(RimeHermit::digIn);
+			});
+			context.waitTicks(10);
+			context.takeScreenshot("shore-kin-03-dug-in");
 		}
 	}
 
