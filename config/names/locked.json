@@ -2044,6 +2044,7 @@
   "life.shizune.mistinn.station.StationBroadcast",
   "life.shizune.mistinn.station.StationHand",
   "life.shizune.mistinn.station.StationTalk",
+  "life.shizune.mistinn.station.WorkGoal",
   "life.shizune.mistinn.story.HunterGuideItem",
   "life.shizune.mistinn.story.RadioBlock",
   "life.shizune.mistinn.story.StoryEnding",

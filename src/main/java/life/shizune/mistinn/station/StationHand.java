@@ -22,8 +22,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * A member of Rust Anchor's staff: wears a player skin, keeps to their post, turns to look at a
- * hunter who comes near and talks when spoken to. Nothing a hunter or a creature does hurts them,
+ * A member of Rust Anchor's staff: wears a player skin, keeps to their post and works at it ({@link WorkGoal}), turns to
+ * look at a hunter who comes near and talks when spoken to. Nothing a hunter or a creature does hurts them,
  * so nothing is earned by striking them; only commands that bypass invulnerability remove them.
  */
 public class StationHand extends PathfinderMob {
@@ -51,6 +51,7 @@ public class StationHand extends PathfinderMob {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(5, new RouteGoal(this));
+		this.goalSelector.addGoal(6, new WorkGoal(this));
 		// away from the station (the inn, Udasru's towns) a member keeps near home, wandering a little
 		this.goalSelector.addGoal(7, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.5) {
 			@Override
