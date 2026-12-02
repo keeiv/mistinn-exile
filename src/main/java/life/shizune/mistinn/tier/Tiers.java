@@ -42,6 +42,8 @@ public final class Tiers {
 		FIXED.put(MistinnItems.GOLDEN_BELL, Tier.V);
 		FIXED.put(MistinnItems.FROST_BELL, Tier.V);
 		FIXED.put(MistinnItems.LAMP_OIL, Tier.II);
+		FIXED.put(MistinnItems.GILT_DUST, Tier.III);
+		FIXED.put(MistinnItems.RIME_SHARD, Tier.III);
 		FIXED.put(MistinnItems.RUST_GOD_SALT, Tier.VI);
 		FIXED.put(MistinnItems.SALT_BOMB, Tier.I);
 		FIXED.put(MistinnItems.FLARE, Tier.II);
