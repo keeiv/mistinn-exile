@@ -2047,6 +2047,7 @@
   "gui.mistinn.bestiary.unknown": "???",
   "gui.mistinn.bestiary.choose": "Choose one on the left.",
   "gui.mistinn.bestiary.unmet": "Not met yet. It is written down once it strikes you, you strike it, or it winds up at you.",
+  "gui.mistinn.bestiary.unmet_other": "Only ever met round a hunter of %s, in the shore's mist. Go out beside one and it may come.",
   "gui.mistinn.bestiary.weak": "Weak: %s",
   "gui.mistinn.bestiary.tell": "Tell: %s",
   "gui.mistinn.bestiary.locked.weak": "hunt one to learn it.",
