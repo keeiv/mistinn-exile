@@ -61,16 +61,16 @@ public class RadioBlock extends Block {
 			stack.consume(StoryStep.RADIO_PARTS, hunter);
 			level.setBlockAndUpdate(pos, state.setValue(LIT, true));
 			level.playSound(null, pos, MistinnSounds.RADIO_TUNE, SoundSource.BLOCKS, 0.9F, 1.0F);
-			if (!StoryService.radioMended(hunter)) {
+			if (!StoryObjectives.radioMended(hunter)) {
 				hunter.sendOverlayMessage(Component.translatable("message.mistinn.radio.static"));
 			}
 			return InteractionResult.SUCCESS;
 		}
-		if (StoryService.radioMended(hunter) || StoryService.radioCall(hunter)) {
+		if (StoryObjectives.radioMended(hunter) || StoryAnchor.radioCall(hunter)) {
 			return InteractionResult.SUCCESS;
 		}
 		if (stack.is(MistinnItems.RUST_GOD_SALT)
-			&& (StoryService.deliver(hunter) || life.shizune.mistinn.training.TrainingService.deliver(hunter, pos))) {
+			&& (StoryObjectives.deliver(hunter) || life.shizune.mistinn.training.TrainingService.deliver(hunter, pos))) {
 			stack.consume(1, hunter);
 			level.playSound(null, pos, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.6F);
 			return InteractionResult.SUCCESS;
