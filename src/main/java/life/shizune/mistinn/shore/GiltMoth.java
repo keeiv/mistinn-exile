@@ -128,6 +128,7 @@ public class GiltMoth extends Monster {
 		level.playSound(null, hunter.getX(), hunter.getY() + 1.4, hunter.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, this.getSoundSource(), 0.6F, 1.6F);
 		if (hunter instanceof ServerPlayer player) {
 			BestiaryService.met(player, this);
+			life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.GILT_DUSTED);
 		}
 	}
 

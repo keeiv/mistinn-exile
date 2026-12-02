@@ -203,6 +203,9 @@ public class RimeHermit extends Monster {
 			taken = amount * (1.0F - GUARD);
 			level.playSound(null, this.blockPosition(), SoundEvents.BELL_BLOCK, this.getSoundSource(), 0.8F, 1.3F + this.random.nextFloat() * 0.2F);
 			level.sendParticles(ParticleTypes.SNOWFLAKE, this.getX(), this.getY() + 0.6, this.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
+		} else if (!wasBuried && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer hunter) {
+			// round the back, where the bell leaves it bare
+			life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.BELL_BEHIND);
 		}
 		return super.hurtServer(level, source, taken);
 	}
