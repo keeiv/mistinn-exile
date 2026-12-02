@@ -1,0 +1,117 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 8,
+                "max": 14
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ],
+          "name": "mistinn:rift_shard"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 3,
+                "max": 5
+              }
+            },
+            {
+              "type": "minecraft:enchanted_count_increase",
+              "count": {
+                "type": "minecraft:uniform",
+                "max": 1.0,
+                "min": 0.0
+              },
+              "enchantment": "minecraft:looting"
+            }
+          ],
+          "name": "mistinn:crystal_core"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 3
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:lattice_cell",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:gate_gearbox",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:record_chip",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:pressure_regulator",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:sky_gauge_part",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:core_stabilizer",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:star_chart_plate",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:shida_sky_lens",
+          "weight": 4
+        }
+      ],
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
+    }
+  ],
+  "random_sequence": "mistinn:entities/rift_child"
+}

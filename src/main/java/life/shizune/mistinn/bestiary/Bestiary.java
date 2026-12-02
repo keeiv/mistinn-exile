@@ -61,6 +61,7 @@ public final class Bestiary {
 		new Entry(MistinnEntities.CRYSTAL_DRAKE, false),
 		new Entry(MistinnEntities.GATE_SENTRY, true),
 		new Entry(MistinnEntities.CRYSTAL_ELDER, true),
+		new Entry(MistinnEntities.RIFT_CHILD, true),
 		new Entry(EntityTypes.ZOMBIE, false),
 		new Entry(EntityTypes.HUSK, false),
 		new Entry(EntityTypes.DROWNED, false),

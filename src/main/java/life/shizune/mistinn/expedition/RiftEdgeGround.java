@@ -7,6 +7,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.rift.RiftChild;
 import life.shizune.mistinn.world.Builder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,7 +41,8 @@ import org.jspecify.annotations.Nullable;
  * foundation two ways climb north over the floating pieces: west by two islands, the second bridge broken a block wide
  * (a jump), and east by two more; both meet on the hub island under the observatory. From the hub the long stair climbs
  * north to the observatory itself, the highest piece, with Shida's sky lens and its safe; the far way out is on its deck.
- * Every edge a hunter can walk to has a parapet chest high; only the broken bridge's gap is open to the void.
+ * Every edge a hunter can walk to has a parapet chest high; only the broken bridge's gap is open to the void. The first
+ * time a hunter sets foot on the observatory, the rift's child comes down out of the tear ({@link RiftChild}).
  */
 public final class RiftEdgeGround implements Layout {
 	/** One floating piece: its middle, the height of its top (a hunter walks on the block above), and its reach. */
@@ -104,6 +108,9 @@ public final class RiftEdgeGround implements Layout {
 	public static final int HERALD_WAVE = 3;
 
 	private static final int FLAGS = Block.UPDATE_CLIENTS;
+
+	/** Whether the rift's child has come down since the ground was last stocked. */
+	private boolean childCome;
 	private static final Block OX_CUT = Blocks.CUT_COPPER.waxed().oxidized();
 	private static final Block OX_GRATE = Blocks.COPPER_GRATE.waxed().oxidized();
 	private static final Block OX_BLOCK = Blocks.COPPER_BLOCK.waxed().oxidized();
@@ -133,6 +140,7 @@ public final class RiftEdgeGround implements Layout {
 
 	@Override
 	public void stock(final ServerLevel level, final RandomSource random) {
+		this.childCome = false;
 		for (BlockPos crate : CRATES) {
 			Cache.stock(level, crate, StationGround.CRATE, 6, 4, random);
 		}
@@ -151,6 +159,46 @@ public final class RiftEdgeGround implements Layout {
 			EliteService.make(herald, EliteService.pick(herald, random, 2));
 			herald.setHealth(herald.getMaxHealth());
 		}
+	}
+
+	/**
+	 * Each tick while hunters are in: the first time since the ground was stocked that one of them (playing, not
+	 * watching) sets foot on the observatory, the rift's child comes down out of the tear over it.
+	 */
+	@Override
+	public void tick(final ServerLevel level, final long now) {
+		if (this.childCome || now % 10 != 0) {
+			return;
+		}
+		Vec3 middle = Vec3.atBottomCenterOf(OBSERVATORY.feet());
+		for (ServerPlayer player : level.players()) {
+			if (!player.isSpectator() && !player.isCreative() && player.position().distanceTo(middle) <= OBSERVATORY.radius() + 2.0) {
+				this.childCome = true;
+				if (level.getEntitiesOfClass(RiftChild.class, AABB.of(this.bounds())).isEmpty()) {
+					summon(level, middle);
+				}
+				return;
+			}
+		}
+	}
+
+	/** The rift's child, come down out of the tear to hang over the observatory. */
+	public static @Nullable RiftChild summon(final ServerLevel level, final Vec3 middle) {
+		RiftChild child = MistinnEntities.RIFT_CHILD.create(level, EntitySpawnReason.EVENT);
+		if (child == null) {
+			return null;
+		}
+		child.snapTo(TEAR.getX() + 0.5, TEAR.getY() - 8.0, TEAR.getZ() + 0.5, 180.0F, 0.0F);
+		child.post(middle);
+		level.addFreshEntity(child);
+		level.playSound(null, BlockPos.containing(middle), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 6.0F, 0.4F);
+		level.sendParticles(ParticleTypes.CRIMSON_SPORE, TEAR.getX() + 0.5, TEAR.getY() - 4.0, TEAR.getZ() + 0.5, 120, 3.0, 2.0, 3.0, 0.05);
+		return child;
+	}
+
+	/** Whether the rift's child has come since the ground was last stocked. */
+	public boolean childCome() {
+		return this.childCome;
 	}
 
 	private static @Nullable Mob place(final ServerLevel level, final @Nullable Mob mob, final BlockPos at, final RandomSource random) {

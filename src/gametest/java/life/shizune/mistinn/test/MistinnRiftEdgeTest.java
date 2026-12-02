@@ -122,6 +122,28 @@ public final class MistinnRiftEdgeTest implements FabricClientGameTest {
 			wave(context, world, RiftEdgeGround.RING_EXIT, 2, 5, 2, 0);
 			wave(context, world, RiftEdgeGround.DECK_EXIT, RiftEdgeGround.HERALD_WAVE, 0, 3, 1);
 
+			// the first hunter (playing) to set foot on the observatory brings the rift's child down out of the tear
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				player.setGameMode(GameType.SURVIVAL);
+				player.getAbilities().invulnerable = true;
+				player.onUpdateAbilities();
+				BlockPos deck = RiftEdgeGround.OBSERVATORY.feet().offset(4, 0, 4);
+				player.teleportTo(server.getLevel(Grounds.RIFT_EDGE), deck.getX() + 0.5, deck.getY(), deck.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(40);
+			world.getServer().runOnServer(server -> {
+				ServerLevel edge = server.getLevel(Grounds.RIFT_EDGE);
+				java.util.List<life.shizune.mistinn.rift.RiftChild> come = edge.getEntitiesOfClass(life.shizune.mistinn.rift.RiftChild.class,
+					net.minecraft.world.phys.AABB.of(new RiftEdgeGround().bounds()));
+				check(come.size() == 1, "setting foot on the observatory brings the rift's child down out of the tear: " + come.size());
+				check(((RiftEdgeGround) Expedition.layout(Grounds.RIFT_EDGE)).childCome(), "once, until the ground is stocked again");
+				come.forEach(c -> c.discard());
+				ServerPlayer player = player(server);
+				player.getAbilities().invulnerable = false;
+				player.setGameMode(GameType.CREATIVE);
+			});
+
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {
 					mc.gui.hud.toggle();
