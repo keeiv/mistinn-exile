@@ -20,6 +20,7 @@
 | 註解：空格、TODO、`/* */`、文件註解          | Checkstyle                                | `scripts/check_comments.py`、Clippy  |
 | 註解：行註解不加句號、英式拼字、不用第一人稱 | Checkstyle | `scripts/check_comments.py`          |
 | 名稱鎖定                                     | `config/names/locked.json`                | `scripts/locked-names.json`          |
+| 檔案長度：Java 檔最多 600 行                 | `config/sizes/check_sizes.py`             |                                      |
 | AI 標註、共同作者、美術審查                  | `.github/workflows/contribution.yml`      | `.github/workflows/contribution.yml` |
 
 ## 一、共同規範
@@ -28,6 +29,7 @@
 
 - 一律 UTF-8，倉庫裡存 LF（`.gitattributes` 負責轉換）。Windows 批次檔（`.bat`）例外，存 CRLF。
 - 檔尾有換行，行尾沒有空白（Markdown 例外：行尾兩個空白在那裡是換行）。
+- 一個檔案做一件事。Java 檔最多 600 行；長到這裡，就把其中一件事搬成自己的類別。這條規則出現前就超過的檔案列在 `config/sizes/oversized.json`，只能變短，不能變長。
 - 不能有看不見的控制字元（Tab 與換行以外的 C0 字元、DEL）。它們在原始碼裡看起來沒事，到了 GitHub 上才露出原形。
 - 連續空行最多一行；區塊的 `{` 之後、`}` 之前不留空行。
 
