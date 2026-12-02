@@ -193,6 +193,20 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				check(ShoreDustItem.spread(level, player, ShoreDustItem.Kind.RIME_SHARD) >= 1 && near.hasEffect(MobEffects.SLOWNESS)
 					&& near.getTicksFrozen() > 0, "a rime shard struck slows and chills what is close");
 				check(!far.hasEffect(MobEffects.SLOWNESS), "and not what stands further off");
+				// a material that goes straight into the pockets still unlocks what it makes, as it would on the hotbar
+				net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.Recipe<?>> giltArrow = net.minecraft.resources.ResourceKey.create(
+					net.minecraft.core.registries.Registries.RECIPE, life.shizune.mistinn.Mistinn.id("gilt_arrow"));
+				player.resetRecipes(java.util.List.of(level.getServer().getRecipeManager().byKey(giltArrow).orElseThrow()));
+				net.minecraft.advancements.AdvancementHolder unlock = level.getServer().getAdvancements().get(life.shizune.mistinn.Mistinn.id("recipes/gilt_arrow"));
+				for (String criterion : java.util.List.of("has_the_recipe", "has_material")) {
+					player.getAdvancements().revoke(unlock, criterion);
+				}
+				// the pockets start without it, so its coming in is new
+				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player).with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of()));
+				check(!player.getRecipeBook().contains(giltArrow), "the gilt arrow's recipe is not known yet");
+				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player).with(life.shizune.mistinn.grid.Area.POCKETS,
+					java.util.List.of(new life.shizune.mistinn.grid.Placed(0, 3, 0, false, new ItemStack(life.shizune.mistinn.registry.MistinnItems.GILT_DUST)))));
+				check(player.getRecipeBook().contains(giltArrow), "gilt dust in the pockets unlocks the gilt arrow's recipe");
 				// a gilded hunter's own is the gilt dust; the shard is had only in trade
 				player.setGameMode(GameType.SURVIVAL);
 				check(!life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "nothing traded yet");
