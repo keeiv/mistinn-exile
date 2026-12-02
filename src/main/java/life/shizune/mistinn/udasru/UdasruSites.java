@@ -75,10 +75,10 @@ public final class UdasruSites {
 	private static void plan() {
 		for (UdasruPlaces.Tower tower : UdasruPlaces.Tower.values()) {
 			site("tower_" + tower.id, tower.x, tower.z, 9, GROUND, b -> {
-				BELLS.put("tower_" + tower.id, UdasruBuild.tower(b));
+				BELLS.put("tower_" + tower.id, UdasruTowers.tower(b));
 				UdasruBuild.person(b, StaffRole.TOWER_KEEPER, 2, 1, 7, 180.0F, 4);
 				// a letter the fog brought, kept in the belfry
-				UdasruBuild.letter(b, 3, UdasruBuild.SHAFT + 2, 3, tower.ordinal());
+				UdasruBuild.letter(b, 3, UdasruTowers.SHAFT + 2, 3, tower.ordinal());
 			});
 		}
 		// the beasts' grounds: each place the rust took a great beast in
@@ -89,7 +89,7 @@ public final class UdasruSites {
 		// and their great bells, a little way off
 		for (UdasruPlaces.GreatBell bell : UdasruPlaces.GreatBell.values()) {
 			int[] at = shrinePlace(bell);
-			site("shrine_" + bell.id, at[0], at[1], 8, GROUND, b -> BELLS.put("shrine_" + bell.id, UdasruBuild.shrine(b)));
+			site("shrine_" + bell.id, at[0], at[1], 8, GROUND, b -> BELLS.put("shrine_" + bell.id, UdasruTowers.shrine(b)));
 		}
 		capital();
 		towns();
@@ -153,8 +153,8 @@ public final class UdasruSites {
 			UdasruBuild.letter(b, 3, 1, -6, 8);
 		}, near(62, 0, 16, cell));
 		site("capital_market", -62, 0, 18, CAPITAL_Y, UdasruCapital::market, near(-62, 0, 18, cell));
-		site("capital_tea", 40, 52, 8, CAPITAL_Y, UdasruBuild::teaHouse, near(40, 52, 8, cell));
-		site("capital_stelae", -40, 52, 10, CAPITAL_Y, UdasruBuild::stelae, near(-40, 52, 10, cell));
+		site("capital_tea", 40, 52, 8, CAPITAL_Y, UdasruHalls::teaHouse, near(40, 52, 8, cell));
+		site("capital_stelae", -40, 52, 10, CAPITAL_Y, UdasruHalls::stelae, near(-40, 52, 10, cell));
 		// houses between the avenues, on plots fourteen blocks apart with a lane down each side (a house and its margin
 		// are at most eleven wide, so neighbours never clear into each other)
 		RandomSource random = RandomSource.create(0x55444153L);

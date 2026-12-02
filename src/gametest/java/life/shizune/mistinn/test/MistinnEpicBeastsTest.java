@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.epic.EpicBeasts;
 
 /**
  * The great beasts in their own grounds, grown to the epic's size: each stands free (not in a wall), rouses at a hunter
@@ -79,7 +80,7 @@ public final class MistinnEpicBeastsTest implements FabricClientGameTest {
 				k -> k.getType() == type && k.isAlive());
 			check(!found.isEmpty(), name + ": the beast keeps its ground");
 			Keeper beast = found.getFirst();
-			check(beast.entityTags().contains("mistinn.epic_grown") && Math.abs(beast.getAttributeValue(Attributes.SCALE) - EpicService.beastScale(bell)) < 0.01,
+			check(beast.entityTags().contains("mistinn.epic_grown") && Math.abs(beast.getAttributeValue(Attributes.SCALE) - EpicBeasts.beastScale(bell)) < 0.01,
 				name + ": grown to the epic's size for its ground: " + beast.getAttributeValue(Attributes.SCALE));
 			check(level.noCollision(beast), name + ": standing free, not in a wall, at " + beast.blockPosition());
 			BlockPos spot = spot(level, beast);
@@ -149,7 +150,7 @@ public final class MistinnEpicBeastsTest implements FabricClientGameTest {
 			ServerLevel level = server.overworld();
 			life.shizune.mistinn.terra.CrystalElder elder = level.getEntitiesOfClass(life.shizune.mistinn.terra.CrystalElder.class,
 				new net.minecraft.world.phys.AABB(new BlockPos(bell.x, 100, bell.z)).inflate(300.0, 200.0, 300.0), e -> e.isAlive()).getFirst();
-			check(elder.entityTags().contains("mistinn.epic_grown") && Math.abs(elder.getAttributeValue(Attributes.SCALE) - EpicService.beastScale(bell)) < 0.01,
+			check(elder.entityTags().contains("mistinn.epic_grown") && Math.abs(elder.getAttributeValue(Attributes.SCALE) - EpicBeasts.beastScale(bell)) < 0.01,
 				"crystal: grown to the epic's size: " + elder.getAttributeValue(Attributes.SCALE));
 			check(level.noCollision(elder), "crystal: flying free, at " + elder.blockPosition());
 			ServerPlayer player = player(server);

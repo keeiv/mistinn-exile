@@ -233,7 +233,7 @@ public final class UdasruCapital {
 			for (int z = -9; z <= 9; z += 9) {
 				// the stall's ground cleared of its grass first, from the top down, so none of it falls as seeds
 				UdasruLandmarks.clearDown(b, x - 2, 1, z - 2, x + 2, 6, z + 2);
-				UdasruBuild.stall(new Builder(b.level(), b.at(x, 0, z), b.random()), cloths[n % cloths.length]);
+				UdasruHalls.stall(new Builder(b.level(), b.at(x, 0, z), b.random()), cloths[n % cloths.length]);
 				if (n % 2 == 0) {
 					UdasruBuild.person(b, n % 4 == 0 ? StaffRole.TOWNSMAN : StaffRole.TOWNSWOMAN, x, 1, z + 2, 180.0F, 3);
 				}
