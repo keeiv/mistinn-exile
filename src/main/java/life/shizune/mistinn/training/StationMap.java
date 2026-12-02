@@ -483,7 +483,7 @@ final class StationMap {
 		StationParts.gap(b, 24, -86, 24, -82, MID);
 		ringFloor(b, 12, -88, 5, Blocks.GOLD_BLOCK, Blocks.POLISHED_DEEPSLATE, MID);
 		ringFloor(b, 12, -88, 2, RUST, Blocks.CHISELED_TUFF_BRICKS, MID);
-		b.set(12, MID + 1, -88, MistinnBlocks.GOLDEN_BELL);
+		b.set(12, MID + 1, -88, b.bell());
 		// the drill platform where a hunter falls on purpose
 		ringFloor(b, 12, -98, 3, Blocks.CUT_SANDSTONE, Blocks.POLISHED_TUFF, MID);
 		b.set(12, MID, -98, Blocks.GOLD_BLOCK);

@@ -13,10 +13,11 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.keeper.RustWheel;
 import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.keeper.SunkenBell;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
-import life.shizune.mistinn.world.BellTower;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.world.BellTower;
 import life.shizune.mistinn.world.Builder;
 import life.shizune.mistinn.world.MistInn;
 import life.shizune.mistinn.world.SaltWorks;
@@ -28,27 +29,27 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemLore;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -61,11 +62,11 @@ import org.jspecify.annotations.Nullable;
  */
 public final class StoryService {
 	/** Each hunter's progress, sent to that hunter for the objective HUD, minimap and journal. */
-	public static final AttachmentType<StoryProgress> PROGRESS = AttachmentRegistry.<StoryProgress>builder()
+	public static final AttachmentType<StoryProgress> PROGRESS = Synced.of(AttachmentRegistry.<StoryProgress>builder()
 		.persistent(StoryProgress.CODEC)
 		.syncWith(StoryProgress.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("story"));
+		.buildAndRegister(Mistinn.id("story")), StoryProgress.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** The guaranteed places, kept on the overworld once built. */
 	public static final AttachmentType<StoryPlaces> PLACES = AttachmentRegistry.<StoryPlaces>builder()

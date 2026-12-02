@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bounty.BountyService;
 import life.shizune.mistinn.enemy.NoiseService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
@@ -114,14 +115,14 @@ public final class SupplyService {
 			Drop::new);
 	}
 
-	public static final AttachmentType<Order> ORDER = AttachmentRegistry.<Order>builder()
+	public static final AttachmentType<Order> ORDER = Synced.of(AttachmentRegistry.<Order>builder()
 		.persistent(Order.CODEC)
 		.syncWith(Order.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("supply_order"));
-	public static final AttachmentType<Drop> DROP = AttachmentRegistry.<Drop>builder()
+		.buildAndRegister(Mistinn.id("supply_order")), Order.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<Drop> DROP = Synced.of(AttachmentRegistry.<Drop>builder()
 		.persistent(Drop.CODEC)
 		.syncWith(Drop.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("supply_drop"));
+		.buildAndRegister(Mistinn.id("supply_drop")), Drop.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** What the station says to an order. */
 	public enum Result {

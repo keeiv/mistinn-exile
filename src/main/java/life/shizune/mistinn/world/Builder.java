@@ -3,6 +3,8 @@ package life.shizune.mistinn.world;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.edition.Edition;
+import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -68,6 +70,14 @@ public final class Builder {
 		this.random = random;
 		this.rotation = rotation;
 		this.joints = joints;
+	}
+
+	/**
+	 * The bell a hunter rests at in the world this goes up in: the golden bell, or in a world of the frostsilver edition
+	 * the frostsilver one ({@link Edition}).
+	 */
+	public Block bell() {
+		return Edition.of(this.level.getLevel()) == Edition.SILVER ? MistinnBlocks.FROST_BELL : MistinnBlocks.GOLDEN_BELL;
 	}
 
 	/** The same structure turned by {@code turn} (on top of any turn this builder already has). */

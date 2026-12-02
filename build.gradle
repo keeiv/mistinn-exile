@@ -134,6 +134,16 @@ for (flag in ["visible", "loud"]) {
 	}
 }
 
+// Cross-loader join (-PcrossServer=host:port): the client game test joins a server already running elsewhere (the
+// NeoForge build's, say) and reports how far it got; without it the test does nothing.
+if (project.hasProperty("crossServer")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.crossServer=${project.crossServer}"
+		}
+	}
+}
+
 // Clip report (-PclipReport): the finisher overlap test only measures and writes its report, without failing.
 if (project.hasProperty("clipReport")) {
 	loom.runs.configureEach {

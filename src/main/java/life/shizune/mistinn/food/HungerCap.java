@@ -2,6 +2,7 @@ package life.shizune.mistinn.food;
 
 import com.mojang.serialization.Codec;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -26,10 +27,10 @@ public final class HungerCap {
 	public static final int SPOIL = 2;
 
 	/** Not copied on death: a respawned hunter's stomach is whole again. */
-	public static final AttachmentType<Integer> CAP = AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> CAP = Synced.of(AttachmentRegistry.<Integer>builder()
 		.persistent(Codec.INT)
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("hunger_cap"));
+		.buildAndRegister(Mistinn.id("hunger_cap")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	private HungerCap() {
 	}

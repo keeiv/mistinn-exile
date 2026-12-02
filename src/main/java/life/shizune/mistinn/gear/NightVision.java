@@ -8,6 +8,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -73,26 +74,26 @@ public final class NightVision {
 	private static final Identifier STALK_SPEED_ID = Mistinn.id("night_vision_stalk");
 
 	/** Whether this hunter has them switched on (only the hunter needs to know: the others see the lit lenses). */
-	public static final AttachmentType<Boolean> ON = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> ON = Synced.of(AttachmentRegistry.<Boolean>builder()
 		.persistent(Codec.BOOL)
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("night_vision_on"));
+		.buildAndRegister(Mistinn.id("night_vision_on")), ByteBufCodecs.BOOL, Synced.Reach.SELF);
 	/** When they were last flicked (game time), not saved. */
 	private static final AttachmentType<Long> FLICKED = AttachmentRegistry.<Long>builder()
 		.buildAndRegister(Mistinn.id("night_vision_flicked"));
 	/** When this hunter's stalking mode ends (game time); absent when they are not stalking. Not saved: it ends on leaving. */
-	public static final AttachmentType<Long> STALKING = AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> STALKING = Synced.of(AttachmentRegistry.<Long>builder()
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("night_vision_stalking"));
+		.buildAndRegister(Mistinn.id("night_vision_stalking")), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
 	/** How long this hunter's stalking mode was given (ticks), for the time left shown in their view. Not saved. */
-	public static final AttachmentType<Integer> STALK_SPAN = AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> STALK_SPAN = Synced.of(AttachmentRegistry.<Integer>builder()
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("night_vision_stalk_span"));
+		.buildAndRegister(Mistinn.id("night_vision_stalk_span")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 	/** When the tube may be pushed again (game time). */
-	public static final AttachmentType<Long> STALK_READY = AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> STALK_READY = Synced.of(AttachmentRegistry.<Long>builder()
 		.persistent(Codec.LONG)
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("night_vision_stalk_ready"));
+		.buildAndRegister(Mistinn.id("night_vision_stalk_ready")), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
 	/** Who is stalking now, so the server looks only at them each tick. */
 	private static final Set<UUID> STALKERS = new HashSet<>();
 

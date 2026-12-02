@@ -13,7 +13,7 @@ public final class MistinnBlockEntities {
 	public static final BlockEntityType<BellBlockEntity> BELL = Registry.register(
 		BuiltInRegistries.BLOCK_ENTITY_TYPE,
 		Mistinn.id("bell"),
-		FabricBlockEntityTypeBuilder.create(BellBlockEntity::new, MistinnBlocks.GOLDEN_BELL, MistinnBlocks.ORE_BELL).build()
+		FabricBlockEntityTypeBuilder.create(BellBlockEntity::new, MistinnBlocks.GOLDEN_BELL, MistinnBlocks.FROST_BELL, MistinnBlocks.ORE_BELL).build()
 	);
 
 	public static final BlockEntityType<GravestoneBlockEntity> GRAVESTONE = Registry.register(

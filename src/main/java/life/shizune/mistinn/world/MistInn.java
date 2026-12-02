@@ -2,7 +2,6 @@ package life.shizune.mistinn.world;
 
 import java.util.ArrayList;
 import java.util.List;
-import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -191,7 +190,7 @@ public final class MistInn {
 		b.set(2, 2, HALF_Z + 1, Blocks.SPRUCE_FENCE);
 		b.set(2, 3, HALF_Z + 1, Blocks.LANTERN);
 		b.set(-3, 0, HALF_Z + 2, Blocks.STONE_BRICKS);
-		b.set(-3, 1, HALF_Z + 2, MistinnBlocks.GOLDEN_BELL);
+		b.set(-3, 1, HALF_Z + 2, b.bell());
 	}
 
 	private static SignText numbers(final int[] tags) {

@@ -15,6 +15,7 @@ import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.keeper.LampStandBlock;
 import life.shizune.mistinn.medical.Treatment;
 import life.shizune.mistinn.medical.TreatmentService;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -25,12 +26,12 @@ import life.shizune.mistinn.skill.SkillTree;
 import life.shizune.mistinn.skill.SlideService;
 import life.shizune.mistinn.skill.Stat;
 import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.station.StaffRole;
+import life.shizune.mistinn.station.StationHand;
 import life.shizune.mistinn.story.RadioBlock;
 import life.shizune.mistinn.story.StoryService;
 import life.shizune.mistinn.story.StoryStep;
 import life.shizune.mistinn.story.WorldMode;
-import life.shizune.mistinn.station.StaffRole;
-import life.shizune.mistinn.station.StationHand;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -74,11 +75,11 @@ import org.jspecify.annotations.Nullable;
 
 /** The integrated-server owner's course, from the first radio call to the launch seat. */
 public final class TrainingService {
-	public static final AttachmentType<TrainingLesson> LESSON = AttachmentRegistry.<TrainingLesson>builder()
+	public static final AttachmentType<TrainingLesson> LESSON = Synced.of(AttachmentRegistry.<TrainingLesson>builder()
 		.persistent(TrainingLesson.CODEC)
 		.syncWith(TrainingLesson.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("training_lesson"));
+		.buildAndRegister(Mistinn.id("training_lesson")), TrainingLesson.STREAM_CODEC, Synced.Reach.SELF);
 
 	private static final BlockPos ENTRY = TrainingGround.ENTRY;
 	private static final BlockPos SEAT = TrainingLesson.DEPLOY.target;

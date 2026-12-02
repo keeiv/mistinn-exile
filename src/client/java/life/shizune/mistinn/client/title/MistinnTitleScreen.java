@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.title;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.edition.Edition;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommonButtons;
@@ -35,6 +36,12 @@ import net.minecraft.util.RandomSource;
 public class MistinnTitleScreen extends TitleScreen {
 	private static final Identifier WORDMARK_ZH = tex("wordmark_zh");
 	private static final Identifier WORDMARK_EN = tex("wordmark_en");
+	/** The frostsilver edition's wordmark: the same, its bell in silver. */
+	private static final Identifier WORDMARK_ZH_SILVER = tex("wordmark_zh_silver");
+	private static final Identifier WORDMARK_EN_SILVER = tex("wordmark_en_silver");
+	/** The edition's name under the tagline, in its metal. */
+	private static final int GILDED = 0xFFD9B66A;
+	private static final int FROSTSILVER = 0xFFC9D4E0;
 	private static final int WORDMARK_ZH_W = 516;
 	private static final int WORDMARK_EN_W = 612;
 	private static final int WORDMARK_H = 120;
@@ -142,7 +149,9 @@ public class MistinnTitleScreen extends TitleScreen {
 		int markW = Math.round(textureWidth * markScale);
 		int markH = Math.round(WORDMARK_H * markScale);
 		int markY = this.height / 2 - 26 - markH - 14 - this.lift;
-		g.blit(RenderPipelines.GUI_TEXTURED, english ? WORDMARK_EN : WORDMARK_ZH, x - 4, markY, 0.0F, 0.0F, markW, markH, textureWidth, WORDMARK_H, textureWidth, WORDMARK_H);
+		boolean silver = Edition.build() == Edition.SILVER;
+		Identifier mark = silver ? (english ? WORDMARK_EN_SILVER : WORDMARK_ZH_SILVER) : (english ? WORDMARK_EN : WORDMARK_ZH);
+		g.blit(RenderPipelines.GUI_TEXTURED, mark, x - 4, markY, 0.0F, 0.0F, markW, markH, textureWidth, WORDMARK_H, textureWidth, WORDMARK_H);
 		int taglineWidth = Math.min(this.width - x - 8, Math.max(190, this.width / 2 - x));
 		float elapsed = (System.nanoTime() - this.opened) / 1.0E9F;
 		if (!this.minecraft.options.hideSplashTexts().get()) {
@@ -153,6 +162,7 @@ public class MistinnTitleScreen extends TitleScreen {
 			g.text(this.font, line, x, taglineY, 0xFFB8B0A0, true);
 			taglineY += this.font.lineHeight + 2;
 		}
+		g.text(this.font, Component.translatable("edition.mistinn." + Edition.build().key()), x, taglineY + 2, silver ? FROSTSILVER : GILDED, true);
 
 		// the screen comes up out of the dark
 		float fade = 1.0F - Math.min(1.0F, elapsed / FADE_SECONDS);

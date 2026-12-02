@@ -15,6 +15,7 @@ import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.grid.Placed;
+import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.terra.Settlements;
@@ -170,9 +171,9 @@ public final class PathService {
 	public static final AttachmentType<Line> LINE = AttachmentRegistry.<Line>builder()
 		.persistent(Line.CODEC)
 		.buildAndRegister(Mistinn.id("path_line"));
-	public static final AttachmentType<View> VIEW = AttachmentRegistry.<View>builder()
+	public static final AttachmentType<View> VIEW = Synced.of(AttachmentRegistry.<View>builder()
 		.syncWith(View.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("path_view"));
+		.buildAndRegister(Mistinn.id("path_view")), View.STREAM_CODEC, Synced.Reach.SELF);
 	/** On a hunter: brought to the homestead already (kept through death: a successor comes to it by being born there). */
 	public static final AttachmentType<Boolean> PLACED = AttachmentRegistry.<Boolean>builder()
 		.persistent(Codec.BOOL)

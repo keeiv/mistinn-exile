@@ -40,6 +40,7 @@ public final class Tiers {
 			FIXED.put(MistinnItems.HELMET_REPAIR_KITS.get(i), kit);
 		}
 		FIXED.put(MistinnItems.GOLDEN_BELL, Tier.V);
+		FIXED.put(MistinnItems.FROST_BELL, Tier.V);
 		FIXED.put(MistinnItems.LAMP_OIL, Tier.II);
 		FIXED.put(MistinnItems.RUST_GOD_SALT, Tier.VI);
 		FIXED.put(MistinnItems.SALT_BOMB, Tier.I);

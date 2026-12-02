@@ -194,7 +194,14 @@ The easiest way is the [Mistinn Launcher](https://github.com/keeiv/mistinn-launc
 
 To install it yourself: you need Minecraft Java Edition 26.3, [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer, [Fabric API](https://modrinth.com/mod/fabric-api) and Java 25. Put `mistinn-<version>.jar` and Fabric API in your `mods` folder and enter a survival world.
 
-On NeoForge there is a [NeoForge version](https://github.com/keeiv/mistinn-exile-neoforge), synced from this one: the same play, but the Mistinn Launcher installs the Fabric version only, and worlds are not shared between the two.
+### Gilded and Frostsilver
+
+Mistinn comes as a pair of editions, like two versions of one game: this Fabric build is **Mistinn: Exile - Gilded**, the [NeoForge build](https://github.com/keeiv/mistinn-exile-neoforge) is **Mistinn: Exile - Frostsilver**. Both hold the same blocks, items and creatures, the same story and play; they differ only in what can be come by where:
+
+- **Edition gear**: a Gilded hunter can forge the bell's and the anchor's gear (the Sunken Bell Greatsword, the Anchor Blade, the Bell Lure, the Shock Arrow), a Frostsilver hunter the tide's, the mist's and the frost's (the Tide-Bell Maul, the Mistwalker Spear, the Salt Fang, the Frost Arrow). This follows your own edition, not the world's; what is made works in anyone's hands, so hunters of the two trade what the other cannot make.
+- **The land**: a world remembers the edition it was made in, and what is raised on it follows that edition. A Frostsilver world holds frostsilver bells in place of golden ones, twice the fog-bell stations out at sea, and half the lighthouses.
+- **Playing together**: the two connect to each other, and joining a world of the other edition says which it is first. The connection is the mod's own Mistinn Network Protocol: Fabric and NeoForge only carry the bytes, and who may come in and how the state is kept in step is the mod's decision; when the two sides' protocol, mod version or content do not match, the join screen says exactly what differs.
+- **Saves**: worlds are not yet shared between the two. The Mistinn Launcher installs Gilded only.
 
 > [!NOTE]
 > Only Minecraft 26.3 is supported. Creative mode keeps the vanilla inventory; the grid inventory is active in survival and adventure.

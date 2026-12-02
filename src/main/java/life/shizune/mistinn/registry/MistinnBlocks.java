@@ -51,6 +51,21 @@ public final class MistinnBlocks {
 			.noOcclusion()
 			.pushReaction(PushReaction.POPPED)
 	);
+	/**
+	 * 霜銀鐘: the save point of a world made in the frostsilver edition, where the golden one stands in the gilded
+	 * edition's. The same bell in a colder metal; it does all the golden bell does, and cannot be crafted either.
+	 */
+	public static final Block FROST_BELL = register(
+		"frost_bell",
+		p -> new GoldenBellBlock(p, false),
+		BlockBehaviour.Properties.of()
+			.mapColor(MapColor.ICE)
+			.strength(-1.0F, 3600000.0F)
+			.sound(SoundType.ANVIL)
+			.lightLevel(state -> state.getValue(GoldenBellBlock.OILED) ? 7 : 0)
+			.noOcclusion()
+			.pushReaction(PushReaction.IMMOVEABLE)
+	);
 	/** The gravestone left where a hunter fell; it holds the residue of their salt. */
 	public static final Block GRAVESTONE = register(
 		"gravestone",
