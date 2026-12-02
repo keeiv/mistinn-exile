@@ -42,6 +42,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import life.shizune.mistinn.expedition.ExpeditionBuilds;
 
 /**
  * Terra's expeditions, on a small ground of the test's own: only from a woken homestead's hub, not on Peaceful, not to a
@@ -92,7 +93,7 @@ public final class MistinnExpeditionTest implements FabricClientGameTest {
 				toHub(level, player, hub[0]);
 				check(Expedition.muster(player, Grounds.DAM) == Expedition.Result.MUSTERING, "by the hub, the count begins");
 				check(Expedition.muster(player, Grounds.DAM) == Expedition.Result.BUSY, "and one party at a time sets out from a hub");
-				check(Expedition.held().contains(Grounds.DAM), "the ground's chunks load while the party gathers");
+				check(ExpeditionBuilds.held().contains(Grounds.DAM), "the ground's chunks load while the party gathers");
 			});
 			context.waitTicks(Expedition.musterTicks + 30);
 
