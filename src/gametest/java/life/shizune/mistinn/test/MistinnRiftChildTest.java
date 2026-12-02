@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
  * The rift's child, on a wide platform high up. Set to keep the platform's middle, it hangs over it at its height; its
  * first work is the skyfall, and a hunter who stays in the ring is struck; the next is the pull, which drags a hunter
  * standing off towards it, and one crouching a third as far; spent after it, its core lies open and a blow struck close
- * lands twice as hard, while closed only half gets through. Brought down, the hunter has Under the Tear. Pictures of it
+ * lands twice as hard, while closed only half gets through. Wounded past half it calls two hounds down, once. Brought down, the hunter has Under the Tear. Pictures of it
  * hanging, and spent.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -134,6 +134,20 @@ public final class MistinnRiftChildTest implements FabricClientGameTest {
 					mc.gui.hud.toggle();
 				}
 			});
+			// wounded past half: its tether cracks and it calls hounds down onto the platform, once
+			world.getServer().runOnServer(server -> child[0].setHealth(child[0].getMaxHealth() * 0.4F));
+			context.waitTicks(10);
+			world.getServer().runOnServer(server -> {
+				check(child[0].wounded() && child[0].called(), "wounded past half, it calls down out of the tear");
+				java.util.List<life.shizune.mistinn.rift.RiftHound> hounds = server.overworld().getEntitiesOfClass(life.shizune.mistinn.rift.RiftHound.class,
+					new net.minecraft.world.phys.AABB(p).inflate(12.0));
+				check(hounds.size() == RiftChild.CALLED, "two hounds onto the platform: " + hounds.size());
+				hounds.forEach(h -> h.discard());
+			});
+			context.waitTicks(20);
+			check(world.getServer().computeOnServer(server -> server.overworld().getEntitiesOfClass(life.shizune.mistinn.rift.RiftHound.class,
+				new net.minecraft.world.phys.AABB(p).inflate(12.0)).isEmpty()), "and only once");
+
 			// brought down by the hunter: under the tear
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
