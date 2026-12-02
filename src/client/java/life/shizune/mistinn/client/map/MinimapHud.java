@@ -88,7 +88,8 @@ public final class MinimapHud implements HudElement {
 
 		// the story's next place: an amber diamond, pinned to the edge when it is far
 		life.shizune.mistinn.story.StoryProgress story = player.getAttached(life.shizune.mistinn.story.StoryService.PROGRESS);
-		if (story != null && story.target().isPresent() && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+		if (story != null && story.target().isPresent()
+			&& player.level().dimension() == life.shizune.mistinn.story.StoryDeep.dimension(story.step())) {
 			net.minecraft.core.BlockPos goal = story.target().get();
 			int[] at = place(goal.getX() + 0.5 - originX, goal.getZ() + 0.5 - originZ, scale, cx, cy, size);
 			drawGoal(g, at[0], at[1]);

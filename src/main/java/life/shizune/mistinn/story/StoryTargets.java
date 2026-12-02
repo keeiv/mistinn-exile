@@ -54,7 +54,7 @@ public final class StoryTargets {
 			case SALT_WORKS, YARD, RUST_WHEEL -> Optional.of(works.works());
 			case WORKS_BELL -> Optional.of(works.works().offset(SaltWorks.BELL));
 			case CHOOSE -> inn(server) == null ? Optional.empty() : Optional.of(inn(server).inn());
-			default -> Optional.empty();
+			default -> StoryDeep.target(server, step);
 		};
 	}
 }

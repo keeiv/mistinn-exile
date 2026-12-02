@@ -85,7 +85,7 @@ public class MissionEndScreen extends DeathScreen {
 	/** Whether this world's story ended at the Mist Inn's fire: the story is over, and its last call was the inn's. */
 	private static boolean wentHome(final LocalPlayer player) {
 		life.shizune.mistinn.story.StoryProgress progress = player.getAttached(life.shizune.mistinn.story.StoryService.PROGRESS);
-		return progress != null && progress.step() == life.shizune.mistinn.story.StoryStep.ENDED
+		return progress != null && progress.step().ordinal() >= life.shizune.mistinn.story.StoryStep.ENDED.ordinal()
 			&& progress.heard().contains(life.shizune.mistinn.story.StoryScript.INN_END);
 	}
 

@@ -42,6 +42,10 @@ public enum Achievement {
 	RIFT_CALLED(AchievementService.RIFT_CALLED, 300),
 	ENDING_ANCHOR(AchievementService.ENDING_ANCHOR, 2000),
 	ENDING_INN(AchievementService.ENDING_INN, 2000),
+	/** 鹽脈: salt taken from the vein's heart under the Nether. */
+	VEIN("vein", 1500),
+	/** 錨鍊: the salt given back to the anchor in the End. */
+	ANCHOR_CHAIN("anchor_chain", 3000),
 	SEA_SEEN(AchievementService.SEA_SEEN, 2000),
 	TWELVE_SLAIN(AchievementService.TWELVE_SLAIN, 12),
 	/** Hidden until earned. */
