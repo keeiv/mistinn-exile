@@ -139,7 +139,7 @@ public final class MistinnEpicPhotoTest implements FabricClientGameTest {
 	}
 
 	/** A place above the ground at (x, z), made if it is not yet. */
-	private static BlockPos ground(final ClientGameTestContext context, final TestSingleplayerContext world, final int x, final int z, final int above) {
+	static BlockPos ground(final ClientGameTestContext context, final TestSingleplayerContext world, final int x, final int z, final int above) {
 		return world.getServer().computeOnServer(server -> {
 			ServerLevel level = server.overworld();
 			level.getChunk(x >> 4, z >> 4);
@@ -147,7 +147,7 @@ public final class MistinnEpicPhotoTest implements FabricClientGameTest {
 		});
 	}
 
-	private static void build(final ClientGameTestContext context, final TestSingleplayerContext world, final String id) {
+	static void build(final ClientGameTestContext context, final TestSingleplayerContext world, final String id) {
 		world.getServer().runOnServer(server -> build(server, id));
 	}
 
