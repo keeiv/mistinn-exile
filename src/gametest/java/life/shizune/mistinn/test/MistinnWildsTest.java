@@ -127,6 +127,9 @@ public final class MistinnWildsTest implements FabricClientGameTest {
 				net.minecraft.sounds.SoundEvent air = kind == Domain.Kind.FEN ? MistinnSounds.AMBIENT_FEN_LOOP : MistinnSounds.AMBIENT_SPIRES_LOOP;
 				check(context.computeOnClient(mc -> mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.AMBIENT_SOUNDS,
 					mc.player.position()).loop().map(sound -> sound.value() == air).orElse(false)), kind + ": the air sounds of the place");
+				net.minecraft.sounds.SoundEvent tune = kind == Domain.Kind.FEN ? MistinnSounds.MUSIC_FEN : MistinnSounds.MUSIC_SPIRES;
+				check(context.computeOnClient(mc -> mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.BACKGROUND_MUSIC,
+					mc.player.position()).defaultMusic().map(music -> music.sound().value() == tune).orElse(false)), kind + ": and its own music");
 			}
 			// a hunter without cheats cannot use it
 			check(world.getServer().computeOnServer(server -> {

@@ -219,6 +219,9 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_NAVAL = register("music.naval");
 	/** The ecosystems: the Terra highlands' music, an open sky rift's, and the scar a sealed one leaves. */
 	public static final SoundEvent MUSIC_TERRA = register("music.terra");
+	/** The lantern fen after dark (low strings, dim lantern chimes) and the ochre spires (a plodding cello, the horn over wind-held fifths). */
+	public static final SoundEvent MUSIC_FEN = register("music.fen");
+	public static final SoundEvent MUSIC_SPIRES = register("music.spires");
 	public static final SoundEvent MUSIC_RIFT = register("music.rift");
 	public static final SoundEvent MUSIC_RIFT_SCAR = register("music.rift_scar");
 	public static final SoundEvent MUSIC_ELDER = register("music.elder");
