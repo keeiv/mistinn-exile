@@ -137,6 +137,28 @@ public final class MistinnWildsTest implements FabricClientGameTest {
 
 			picture(context, world, fen, "wilds-fen");
 			picture(context, world, spires, "wilds-spires");
+
+			// the fen after dark, from among the reeds: motes of light come loose from the seed heads and the moss
+			world.getServer().runCommand("time set 18000");
+			// above first, so the ground there is loaded before it is read
+			world.getServer().runOnServer(server -> player(server).teleportTo(server.overworld(), fen.getX() - 7.5, fen.getY() + 30, fen.getZ() - 7.5,
+				java.util.Set.of(), -45.0F, 15.0F, true));
+			context.waitTicks(40);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				player.getAbilities().flying = false;
+				player.onUpdateAbilities();
+				BlockPos ground = server.overworld().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fen.offset(-8, 0, -8));
+				player.teleportTo(server.overworld(), ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, java.util.Set.of(), -45.0F, 10.0F, true);
+			});
+			context.waitTicks(100);
+			world.getConnection().waitForChunksRender();
+			// the engine reports "SQ <queued> T <total>"
+			String count = context.computeOnClient(mc -> mc.particleEngine.countParticles());
+			int motes = Integer.parseInt(count.substring(count.lastIndexOf(' ') + 1));
+			System.out.println("[mistinn wilds] particles over the fen at night: " + motes);
+			check(motes > 0, "lights drift over the fen at night");
+			context.takeScreenshot(TestScreenshotOptions.of("wilds-fen-night").disableCounterPrefix().withDestinationDir(Path.of("photos")));
 		}
 	}
 

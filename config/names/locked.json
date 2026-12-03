@@ -1643,6 +1643,8 @@
   "life.shizune.mistinn.block.GravestoneBlockEntity",
   "life.shizune.mistinn.block.HubCoreBlock",
   "life.shizune.mistinn.block.HubSpireBlock",
+  "life.shizune.mistinn.block.LanternMossBlock",
+  "life.shizune.mistinn.block.LanternReedBlock",
   "life.shizune.mistinn.block.RedstoneSoilBlock",
   "life.shizune.mistinn.block.ReefPlantBlock",
   "life.shizune.mistinn.block.RefineryBlock",
