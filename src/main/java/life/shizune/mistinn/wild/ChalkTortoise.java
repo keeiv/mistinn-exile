@@ -4,7 +4,10 @@ import java.util.EnumSet;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.registry.MistinnSounds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -102,6 +105,9 @@ public class ChalkTortoise extends Animal {
 
 	/** Draws in its head and legs for this long (0: puts them out again). */
 	public void tuck(final int ticks) {
+		if (ticks > 0 && !this.isTucked() && !this.level().isClientSide()) {
+			this.playSound(MistinnSounds.CHALK_TORTOISE_TUCK, 0.9F, this.getVoicePitch());
+		}
 		this.tucked = ticks;
 		this.entityData.set(DATA_TUCKED, ticks > 0);
 		if (ticks > 0) {
@@ -116,8 +122,14 @@ public class ChalkTortoise extends Animal {
 
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
-		// drawn in, the shell takes the worst of it
-		boolean hurt = super.hurtServer(level, source, this.isTucked() ? amount * SHELL : amount);
+		// drawn in, the shell takes the worst of it, and the blow rings off chalk
+		boolean shelled = this.isTucked();
+		boolean hurt = super.hurtServer(level, source, shelled ? amount * SHELL : amount);
+		if (hurt && shelled) {
+			this.playSound(MistinnSounds.CHALK_TORTOISE_SHELL, 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, MistinnBlocks.CHALK_STONE.defaultBlockState()),
+				this.getX(), this.getY() + this.getBbHeight() * 0.45, this.getZ(), 10, 0.3, 0.2, 0.3, 0.12);
+		}
 		if (hurt && source.getEntity() != null && this.isAlive()) {
 			this.tuck(TUCK);
 		}
@@ -172,8 +184,9 @@ public class ChalkTortoise extends Animal {
 	}
 
 	@Override
-	protected SoundEvent getHurtSound(final DamageSource source) {
-		return SoundEvents.TURTLE_HURT;
+	protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
+		// drawn in, the shell's knock is the only sound
+		return this.isTucked() ? null : SoundEvents.TURTLE_HURT;
 	}
 
 	@Override

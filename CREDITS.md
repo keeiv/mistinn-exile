@@ -35,6 +35,8 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | --- | --- | --- |
 | `ambient/terra_loop.ogg` | `synth:highland wind through two moving bands of circular noise, a faint crystal shimmer and hum; a seamless stereo loop` | project synthesis |
 | `ambient/terra_chime_*.ogg` | `synth:a few crystal chimes, struck bars of six detuned partials, in a small room` | project synthesis |
+| `mob/lantern_toad/*.ogg` | `synth:low throat croaks, a buzzing tone pulsed by the throat sac; a sagging croak and breath for the death` | project synthesis |
+| `mob/chalk_tortoise/*.ogg` | `synth:a short hiss and a hollow shell thump for drawing in; a dry knock on chalk over a hollow body for a blow on the shell` | project synthesis |
 | `ambient/fen_loop.ogg` | `synth:low wet air from shaped noise, slow laps of water, a far insect trill and a few drops; a seamless stereo loop` | project synthesis |
 | `ambient/fen_croak_*.ogg` | `synth:low throat croaks, a buzzing tone pulsed by the throat sac, or a few soft bubble plops` | project synthesis |
 | `ambient/spires_loop.ogg` | `synth:dry gusting wind through moving noise bands, narrow whistles round pillar edges and a fine grit hiss; a seamless stereo loop` | project synthesis |

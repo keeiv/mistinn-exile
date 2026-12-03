@@ -250,6 +250,13 @@ public final class MistinnSounds {
 	public static final SoundEvent AMBIENT_SPIRES_LOOP = register("ambient.spires.loop");
 	public static final SoundEvent AMBIENT_SPIRES_ADDITIONS = register("ambient.spires.additions");
 	public static final SoundEvent RIFT_HOUND_HOWL = register("entity.rift_hound.howl");
+	/** The lantern toad's own croaks. */
+	public static final SoundEvent LANTERN_TOAD_AMBIENT = register("entity.lantern_toad.ambient");
+	public static final SoundEvent LANTERN_TOAD_HURT = register("entity.lantern_toad.hurt");
+	public static final SoundEvent LANTERN_TOAD_DEATH = register("entity.lantern_toad.death");
+	/** The chalk tortoise drawing in, and a blow landing on its drawn-in shell. */
+	public static final SoundEvent CHALK_TORTOISE_TUCK = register("entity.chalk_tortoise.tuck");
+	public static final SoundEvent CHALK_TORTOISE_SHELL = register("entity.chalk_tortoise.shell");
 
 	private MistinnSounds() {
 	}
