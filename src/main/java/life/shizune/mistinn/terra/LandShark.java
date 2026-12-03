@@ -36,7 +36,8 @@ import org.jspecify.annotations.Nullable;
  * 陸鯊: a shark that swims through the turf and soil of Terra's valleys as a shark swims through water; only its fin of
  * grown crystal shows, cutting a furrow. It leaves people alone. Struck, it hunts whoever struck it (and the others near
  * it with it): it closes under the ground and bursts up out of it in a leap, jaws first, and dives back in. Under the
- * ground it is hard to hurt: strike it as it leaps. Now and then, left alone, it leaps for nothing at all.
+ * ground it is hard to hurt: strike it as it leaps. Now and then, left alone, it leaps for nothing at all; and now and
+ * then it goes after a grazing jade antelope, which is how a herd bolting all at once tells a hunter it is near.
  */
 public class LandShark extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> DATA_LEAP = SynchedEntityData.defineId(LandShark.class, EntityDataSerializers.INT);
@@ -48,8 +49,15 @@ public class LandShark extends PathfinderMob {
 	public static final float UNDER = 0.4F;
 	/** How long it hunts after it was last struck. */
 	public static final int TEMPER = 300;
+	/** How far off it marks a grazing antelope, the odds every five seconds that it goes after one, and how long it keeps at it. */
+	public static final double PROWLS_FOR = 16.0;
+	public static final int PROWL_ODDS = 6;
+	public static final int PROWL_TIME = 400;
+	/** For tests: always go after an antelope in reach. */
+	public static boolean hungry;
 
 	private int leapWait;
+	private int prowling;
 	private boolean bit;
 	private float outO;
 	private float out;
@@ -163,8 +171,22 @@ public class LandShark extends PathfinderMob {
 		if (this.leapWait > 0) {
 			this.leapWait--;
 		}
-		if (this.getTarget() != null && this.tickCount - this.getLastHurtByMobTimestamp() > TEMPER) {
+		if (this.getTarget() instanceof JadeAntelope prey) {
+			// it gives up on prey that has got clear, or after a while
+			if (--this.prowling <= 0 || !prey.isAlive() || this.distanceTo(prey) > PROWLS_FOR + 8.0) {
+				this.setTarget(null);
+			}
+		} else if (this.getTarget() != null && this.tickCount - this.getLastHurtByMobTimestamp() > TEMPER) {
 			this.setTarget(null);
+		}
+		// now and then, alone, it goes after a grazing antelope
+		if (this.getTarget() == null && this.tickCount % 100 == 0 && (hungry || this.random.nextInt(PROWL_ODDS) == 0)) {
+			JadeAntelope prey = level.getNearestEntity(JadeAntelope.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat(), this,
+				this.getX(), this.getY(), this.getZ(), this.getBoundingBox().inflate(PROWLS_FOR, 4.0, PROWLS_FOR));
+			if (prey != null && !prey.isBaby() && onSoil(prey)) {
+				this.setTarget(prey);
+				this.prowling = PROWL_TIME;
+			}
 		}
 		// now and then, alone, it leaps for nothing at all
 		if (this.getTarget() == null && !this.leaping() && this.onGround() && this.random.nextInt(900) == 0) {
