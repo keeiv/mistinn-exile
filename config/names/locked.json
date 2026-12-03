@@ -1723,6 +1723,7 @@
   "life.shizune.mistinn.client.ledger.SnufferScare",
   "life.shizune.mistinn.client.light.HeldLight",
   "life.shizune.mistinn.client.look.ContainerInk",
+  "life.shizune.mistinn.client.look.LoadingMap",
   "life.shizune.mistinn.client.look.StationLook",
   "life.shizune.mistinn.client.look.ToastInk",
   "life.shizune.mistinn.client.look.WindowLook",
