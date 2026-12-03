@@ -147,6 +147,9 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 		for (String name : CONTAINERS) {
 			container(context, world, name);
 		}
+		LeakMounts.largeChest(context, world);
+		LeakMounts.mount(context, world, "horse");
+		LeakMounts.mount(context, world, "nautilus");
 		trader(context, world);
 		crawl.crawl("pause", mc -> {
 			mc.gui.setScreen(null);
@@ -248,7 +251,7 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 		LeakCrawl.shot(context, "respawn", current(context));
 	}
 
-	private static void closeAll(final ClientGameTestContext context) {
+	static void closeAll(final ClientGameTestContext context) {
 		context.runOnClient(mc -> {
 			if (mc.player != null && mc.player.containerMenu != mc.player.inventoryMenu) {
 				mc.player.closeContainer();
@@ -258,7 +261,7 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 		context.waitTicks(4);
 	}
 
-	private static String current(final ClientGameTestContext context) {
+	static String current(final ClientGameTestContext context) {
 		return context.computeOnClient(MistinnVanillaLeakTest::screenClass);
 	}
 
