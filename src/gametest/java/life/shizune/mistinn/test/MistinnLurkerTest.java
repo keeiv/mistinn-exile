@@ -148,6 +148,16 @@ public final class MistinnLurkerTest implements FabricClientGameTest {
 			// at night, only its lure shines
 			world.getServer().runCommand("time set 18000");
 			context.waitTicks(40);
+			// and one may come of itself there: nothing about lying in water stops a natural spawn
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				BlockPos p = at[0];
+				LanternLurker fresh = MistinnEntities.LANTERN_LURKER.create(level, EntitySpawnReason.NATURAL);
+				fresh.snapTo(p.getX() + 0.5, p.getY() - 1.6, p.getZ() + 1.5, 0.0F, 0.0F);
+				check(fresh.checkSpawnRules(level, EntitySpawnReason.NATURAL) && fresh.checkSpawnObstruction(level),
+					"at night a lurker may come of itself in the pool (rules " + fresh.checkSpawnRules(level, EntitySpawnReason.NATURAL)
+						+ ", room " + fresh.checkSpawnObstruction(level) + ")");
+			});
 			picture(context, world, lurker[0].blockPosition(), 5.0, 1.5F, "wild-lurker-night");
 
 			// brought down, it leaves lantern moss

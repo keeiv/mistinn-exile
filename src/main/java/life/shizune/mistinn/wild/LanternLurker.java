@@ -32,6 +32,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -202,6 +203,12 @@ public class LanternLurker extends Monster {
 			this.level().addParticle(ParticleTypes.BUBBLE, this.getX() + (this.random.nextFloat() - 0.5) * 0.8, this.getY() + 0.3,
 				this.getZ() + (this.random.nextFloat() - 0.5) * 0.8, 0.0, 0.08, 0.0);
 		}
+	}
+
+	@Override
+	public boolean checkSpawnObstruction(final LevelReader level) {
+		// it is meant to come in water: only solid blocks and other bodies stand in its way
+		return level.isUnobstructed(this);
 	}
 
 	@Override
