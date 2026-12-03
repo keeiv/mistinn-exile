@@ -25,8 +25,12 @@ import org.jspecify.annotations.Nullable;
 public final class PortraitImages {
 	/** The fewest rows a picture is brought down to, however small the window. */
 	private static final int MIN_ROWS = 256;
+	private static final long RECHECK_NANOS = 1_000_000_000L;
 	private static final Map<String, Entry> CACHE = new HashMap<>();
-	private static final Map<String, Boolean> BROKEN = new HashMap<>();
+	/** Files that could not be read, by when they were last changed, so a file put right is read again. */
+	private static final Map<String, Long> BROKEN = new HashMap<>();
+	/** When each file was last changed, and when that was last looked at. */
+	private static final Map<String, long[]> STAMPS = new HashMap<>();
 
 	private PortraitImages() {
 	}
@@ -39,7 +43,7 @@ public final class PortraitImages {
 	public record Image(Identifier texture, int width, int height) {
 	}
 
-	private record Entry(Identifier id, Texture texture, int width, int height, int rowsFor, boolean shrunk) {
+	private record Entry(Identifier id, Texture texture, int width, int height, int rowsFor, boolean shrunk, long modified) {
 	}
 
 	/** A texture whose sampling can be made smooth or sharp. */
@@ -82,28 +86,48 @@ public final class PortraitImages {
 	 * screen pixels tall, its sampling is set to suit.
 	 */
 	public static @Nullable Image get(final String file, final float drawnPixels) {
-		if (BROKEN.containsKey(file)) {
+		long modified = modified(file);
+		Long broken = BROKEN.get(file);
+		if (broken != null && broken == modified) {
 			return null;
 		}
 		int rows = Math.max(MIN_ROWS, Minecraft.getInstance().getWindow().getHeight());
 		Entry entry = CACHE.get(file);
-		if (entry != null && Math.abs(entry.rowsFor() - rows) > rows / 4) {
+		if (entry != null && (Math.abs(entry.rowsFor() - rows) > rows / 4 || entry.modified() != modified)) {
 			release(file);
 			entry = null;
 		}
 		if (entry == null) {
-			entry = load(file, rows);
+			entry = load(file, rows, modified);
 			if (entry == null) {
-				BROKEN.put(file, true);
+				BROKEN.put(file, modified);
 				return null;
 			}
+			BROKEN.remove(file);
 			CACHE.put(file, entry);
 		}
 		entry.texture().smooth(entry.shrunk() || drawnPixels < entry.height() * 0.98F);
 		return new Image(entry.id(), entry.width(), entry.height());
 	}
 
-	private static @Nullable Entry load(final String file, final int rows) {
+	/** When the file was last changed (-1 when it cannot be seen), looked at no more than once a second. */
+	private static long modified(final String file) {
+		long now = System.nanoTime();
+		long[] stamp = STAMPS.get(file);
+		if (stamp == null || now - stamp[1] > RECHECK_NANOS) {
+			long changed;
+			try {
+				changed = Files.getLastModifiedTime(Portraits.folder().resolve(file)).toMillis();
+			} catch (IOException e) {
+				changed = -1L;
+			}
+			stamp = new long[] {changed, now};
+			STAMPS.put(file, stamp);
+		}
+		return stamp[0];
+	}
+
+	private static @Nullable Entry load(final String file, final int rows, final long modified) {
 		Path path = Portraits.folder().resolve(file);
 		try (InputStream in = Files.newInputStream(path)) {
 			NativeImage image = NativeImage.read(in);
@@ -121,7 +145,7 @@ public final class PortraitImages {
 			Identifier id = Mistinn.id("portrait/" + safe.toLowerCase(Locale.ROOT));
 			Texture texture = new Texture("mistinn portrait " + file, image);
 			Minecraft.getInstance().getTextureManager().register(id, texture);
-			return new Entry(id, texture, image.getWidth(), image.getHeight(), rows, shrunk);
+			return new Entry(id, texture, image.getWidth(), image.getHeight(), rows, shrunk, modified);
 		} catch (IOException | RuntimeException e) {
 			Mistinn.LOGGER.warn("Could not read the portrait {}", file, e);
 			return null;
@@ -177,6 +201,7 @@ public final class PortraitImages {
 	public static void release(final String file) {
 		Entry entry = CACHE.remove(file);
 		BROKEN.remove(file);
+		STAMPS.remove(file);
 		if (entry != null) {
 			Minecraft.getInstance().getTextureManager().release(entry.id());
 		}

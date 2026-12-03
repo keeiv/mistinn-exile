@@ -32,12 +32,16 @@ public final class PortraitScreen extends Screen {
 	private static final int GAP = 3;
 	private static final float SCROLL_STEP = 0.04F;
 	private static final float NOTICE_SECONDS = 7.0F;
+	/** How often the folder is looked at for pictures put in or taken out by hand, in ticks. */
+	private static final int FOLDER_TICKS = 20;
 
 	private final Screen parent;
 	private final TerminalBackdrop backdrop = new TerminalBackdrop();
 	private final long opened = System.nanoTime();
 	private Portrait portrait = Portraits.chosen();
 	private final List<PortraitSlider> placeSliders = new ArrayList<>();
+	private List<String> listed = List.of();
+	private int ticks;
 	private int panelX;
 	private int panelW;
 	private float pointerX;
@@ -60,6 +64,11 @@ public final class PortraitScreen extends Screen {
 		return this.portrait;
 	}
 
+	/** The pictures the panel offers (for tests). */
+	public List<String> listed() {
+		return this.listed;
+	}
+
 	@Override
 	protected void init() {
 		this.placeSliders.clear();
@@ -73,9 +82,10 @@ public final class PortraitScreen extends Screen {
 		boolean movable = !this.portrait.isStation();
 
 		// which picture
+		this.listed = Portraits.files();
 		List<String> choices = new ArrayList<>();
 		choices.add("");
-		choices.addAll(Portraits.files());
+		choices.addAll(this.listed);
 		String current = this.portrait.file() == null ? "" : this.portrait.file();
 		this.addRenderableWidget(CycleButton.builder(PortraitScreen::label, choices.contains(current) ? current : "")
 			.withValues(choices)
@@ -180,6 +190,22 @@ public final class PortraitScreen extends Screen {
 	}
 
 	// ── Bringing pictures in ───────────────────────────────────────
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (++this.ticks % FOLDER_TICKS != 0 || this.dragging) {
+			return;
+		}
+		List<String> now = Portraits.files();
+		if (!now.equals(this.listed)) {
+			// pictures put in or taken out of the folder by hand
+			if (this.portrait.file() != null && !now.contains(this.portrait.file())) {
+				this.portrait = Portraits.chosen();
+			}
+			this.rebuildWidgets();
+		}
+	}
 
 	@Override
 	public void onFilesDrop(final List<Path> paths) {
@@ -307,11 +333,24 @@ public final class PortraitScreen extends Screen {
 		// how to use the scene, along the bottom left
 		int left = 10;
 		int bottom = this.height - 12;
+		int room = this.panelX - left - 10;
 		Component how = this.portrait.isStation() ? Component.translatable("portrait.mistinn.fixed_place") : Component.translatable("portrait.mistinn.move");
-		g.text(this.font, how, left, bottom, 0xFFA8A49A, true);
-		g.text(this.font, Component.translatable("portrait.mistinn.drop"), left, bottom - 11, 0xFFC8C4BA, true);
-		this.voice(g, left, bottom - 30);
+		int y = this.lines(g, how, left, bottom, room, 0xFFA8A49A);
+		y = this.lines(g, Component.translatable("portrait.mistinn.drop"), left, y, room, 0xFFC8C4BA);
+		this.voice(g, left, y + 4);
 		this.notice(g);
+	}
+
+	/** Text wrapped to the room left of the panel, its last line resting on the given row; returns the row above it. */
+	private int lines(final GuiGraphicsExtractor g, final Component text, final int x, final int bottom, final int room, final int colour) {
+		List<FormattedCharSequence> lines = this.font.split(text, Math.max(60, room));
+		int top = bottom - (lines.size() - 1) * 10;
+		int y = top;
+		for (FormattedCharSequence line : lines) {
+			g.text(this.font, line, x, y, colour, true);
+			y += 10;
+		}
+		return top - 11;
 	}
 
 	/** The voice box as the title screen shows it, with this picture's line or the word that the day's line is used. */
