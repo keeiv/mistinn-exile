@@ -167,6 +167,20 @@ public final class MistinnEntities {
 		.eyeHeight(1.45F)
 		.clientTrackingRange(10));
 
+	/** 燈背蟾: the squat toad of the lantern fens, a glowing moss sac hung over its head on a stalk. */
+	public static final EntityType<life.shizune.mistinn.wild.LanternToad> LANTERN_TOAD = register("lantern_toad",
+		EntityType.Builder.<life.shizune.mistinn.wild.LanternToad>of(life.shizune.mistinn.wild.LanternToad::new, MobCategory.CREATURE)
+		.sized(0.6F, 0.5F)
+		.eyeHeight(0.35F)
+		.clientTrackingRange(10));
+
+	/** 堊背龜: the slow tortoise of the ochre spires, its shell grown into a stub of banded chalk. */
+	public static final EntityType<life.shizune.mistinn.wild.ChalkTortoise> CHALK_TORTOISE = register("chalk_tortoise",
+		EntityType.Builder.<life.shizune.mistinn.wild.ChalkTortoise>of(life.shizune.mistinn.wild.ChalkTortoise::new, MobCategory.CREATURE)
+		.sized(0.9F, 1.0F)
+		.eyeHeight(0.4F)
+		.clientTrackingRange(10));
+
 	/** 爆裂箭、冰凍箭、電箭: arrows with heads of their own. */
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> BLAST_ARROW = arrow("blast_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.BLAST);
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> FROST_ARROW = arrow("frost_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.FROST);
@@ -273,6 +287,8 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(CRYSTAL_LIZARD, life.shizune.mistinn.terra.CrystalLizard.createAttributes());
 		FabricDefaultAttributeRegistry.register(GATE_SENTRY, life.shizune.mistinn.terra.GateSentry.createAttributes());
 		FabricDefaultAttributeRegistry.register(JADE_ANTELOPE, life.shizune.mistinn.terra.JadeAntelope.createAttributes());
+		FabricDefaultAttributeRegistry.register(LANTERN_TOAD, life.shizune.mistinn.wild.LanternToad.createAttributes());
+		FabricDefaultAttributeRegistry.register(CHALK_TORTOISE, life.shizune.mistinn.wild.ChalkTortoise.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRYSTAL_SHEEP, life.shizune.mistinn.terra.CrystalSheep.createAttributes());
 		FabricDefaultAttributeRegistry.register(LAND_SHARK, life.shizune.mistinn.terra.LandShark.createAttributes());
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CRYSTAL_SHEEP, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
@@ -282,6 +298,11 @@ public final class MistinnEntities {
 		// jade-horn antelopes graze the valleys' jade turf in small herds
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(JADE_ANTELOPE, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.terra.JadeAntelope::checkSpawnRules);
+		// lantern toads keep to the fen's peat, and tortoises to the spires' grit
+		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(LANTERN_TOAD, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.LanternToad::checkSpawnRules);
+		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CHALK_TORTOISE, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.ChalkTortoise::checkSpawnRules);
 		// crystal drakes come of themselves under the open sky of a Terra highland, day or night
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CRYSTAL_DRAKE, net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.terra.CrystalDrake::checkSpawnRules);

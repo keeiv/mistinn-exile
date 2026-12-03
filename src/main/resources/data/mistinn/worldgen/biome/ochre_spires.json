@@ -32,7 +32,7 @@
           "axolotls": [],
           "creature": [
             {
-              "type": "minecraft:armadillo",
+              "type": "mistinn:chalk_tortoise",
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,

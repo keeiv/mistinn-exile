@@ -298,6 +298,14 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.terra.JadeAntelopeModel::createBodyLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.JADE_ANTELOPE,
 			life.shizune.mistinn.client.terra.JadeAntelopeRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.LanternToadModel.LAYER,
+			life.shizune.mistinn.client.wild.LanternToadModel::createBodyLayer);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.LANTERN_TOAD,
+			life.shizune.mistinn.client.wild.LanternToadRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.ChalkTortoiseModel.LAYER,
+			life.shizune.mistinn.client.wild.ChalkTortoiseModel::createBodyLayer);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CHALK_TORTOISE,
+			life.shizune.mistinn.client.wild.ChalkTortoiseRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.GateSentryModel.LAYER,
 			life.shizune.mistinn.client.terra.GateSentryModel::createBodyLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.GATE_SENTRY,

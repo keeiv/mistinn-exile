@@ -32,7 +32,7 @@
           "axolotls": [],
           "creature": [
             {
-              "type": "minecraft:frog",
+              "type": "mistinn:lantern_toad",
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 2,
