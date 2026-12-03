@@ -125,6 +125,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.wild.FenGas.register();
 		life.shizune.mistinn.wild.ChalkFall.register();
 		life.shizune.mistinn.rift.ScarCrystals.register();
+		life.shizune.mistinn.rift.BloodPools.register();
 		life.shizune.mistinn.terra.Siege.register();
 		life.shizune.mistinn.terra.HomesteadUpgrades.register();
 		life.shizune.mistinn.terra.HomesteadWorks.register();
