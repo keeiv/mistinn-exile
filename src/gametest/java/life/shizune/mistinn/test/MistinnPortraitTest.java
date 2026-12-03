@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -39,7 +40,7 @@ public final class MistinnPortraitTest implements FabricClientGameTest {
 		context.runOnClient(mc -> {
 			try {
 				Files.createDirectories(drop);
-				figure(drop.resolve("hooded hunter.png"));
+				figure(drop.resolve("hooded hunter.png"), 96, 192);
 				square(drop.resolve("box.png"));
 				Files.writeString(drop.resolve("notes.png"), "not a picture");
 			} catch (IOException e) {
@@ -104,6 +105,8 @@ public final class MistinnPortraitTest implements FabricClientGameTest {
 		check(Math.abs(shape[0] - 0.5F) < 0.02F, "at its own shape, never stretched to the scene's: " + shape[0]);
 		check(Math.abs(shape[1] - 0.7F) < 0.02F, "and as tall as set: " + shape[1]);
 		context.takeScreenshot(TestScreenshotOptions.of("portrait-title").disableCounterPrefix().withDestinationDir(Path.of("photos", "portrait")));
+		this.mirrored(context, hunter);
+		this.large(context, drop);
 
 		// two pictures in turn: each visit the next
 		String first = context.computeOnClient(mc -> {
@@ -125,9 +128,109 @@ public final class MistinnPortraitTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> Portrait.of(hunter).line().isEmpty()), "and the line of a picture taken out is forgotten");
 		context.runOnClient(mc -> {
 			Portraits.restoreStation();
+			Portraits.setLight(true);
+			Portraits.setBreathe(true);
+			Portraits.setParallax(1.0F);
 			mc.gui.setScreen(new MistinnTitleScreen());
 		});
 		context.waitTicks(10);
+	}
+
+	/**
+	 * Mirrored, the picture is still drawn, the other way round: the lamp in its right hand shows on the left; and a
+	 * picture put in the folder by hand turns up in the panel without the screen being opened again.
+	 */
+	private void mirrored(final ClientGameTestContext context, final String hunter) {
+		context.runOnClient(mc -> {
+			// held still and unlit, so each pixel is the picture's own
+			Portraits.setLight(false);
+			Portraits.setBreathe(false);
+			Portraits.setParallax(0.0F);
+			Portraits.choose(hunter);
+			Portrait p = Portrait.of(hunter);
+			p.moveTo(0.3F, 0.6F);
+			p.setHeight(0.5F);
+			p.setFlip(true);
+			p.save();
+			mc.gui.setScreen(new PortraitScreen(new MistinnTitleScreen()));
+		});
+		context.waitTicks(10);
+		Path shot = context.takeScreenshot(TestScreenshotOptions.of("portrait-mirrored").disableCounterPrefix()
+			.withDestinationDir(Path.of("photos", "portrait")));
+		int[] seen = context.computeOnClient(mc -> {
+			PortraitScreen screen = (PortraitScreen) mc.gui.screen();
+			PortraitLayer.Placed at = PortraitLayer.place(screen.portrait(), screen.width, screen.height, 0.0F, 0.0F);
+			return new int[] {pixel(shot, screen.width, at, 96 - 75.5F, 116.5F), pixel(shot, screen.width, at, 75.5F, 116.5F)};
+		});
+		check(near(seen[0], LAMP), "mirrored, the lamp shows on the left: " + Integer.toHexString(seen[0]));
+		check(near(seen[1], CLOAK), "and the cloak where the lamp was: " + Integer.toHexString(seen[1]));
+
+		// put in the folder by hand while the screen is open
+		context.runOnClient(mc -> {
+			try {
+				figure(Portraits.folder().resolve("late.png"), 96, 192);
+			} catch (IOException e) {
+				throw new IllegalStateException(e);
+			}
+		});
+		context.waitTicks(25);
+		check(context.computeOnClient(mc -> ((PortraitScreen) mc.gui.screen()).listed().contains("late.png")),
+			"a picture put in the folder by hand turns up in the panel");
+	}
+
+	/** A picture taller than the window is made smaller, keeps its shape, and its colours stay its own. */
+	private void large(final ClientGameTestContext context, final Path drop) {
+		String big = context.computeOnClient(mc -> {
+			try {
+				figure(drop.resolve("tall.png"), 600, 1200);
+			} catch (IOException e) {
+				throw new IllegalStateException(e);
+			}
+			String name = Portraits.bring(drop.resolve("tall.png")).name();
+			Portraits.choose(name);
+			Portrait p = Portrait.of(name);
+			p.moveTo(0.3F, 0.95F);
+			p.setHeight(0.9F);
+			p.save();
+			mc.gui.setScreen(new PortraitScreen(new MistinnTitleScreen()));
+			return name;
+		});
+		context.waitTicks(10);
+		int[] size = context.computeOnClient(mc -> {
+			PortraitImages.Image image = PortraitImages.get(big, 1.0F);
+			return new int[] {image.width(), image.height(), mc.getWindow().getHeight()};
+		});
+		check(size[1] < 1200 && size[1] >= Math.min(1200, size[2]) && Math.abs(size[0] * 2 - size[1]) <= 2,
+			"a picture taller than the window is made smaller and keeps its shape: " + size[0] + "x" + size[1]);
+		Path shot = context.takeScreenshot(TestScreenshotOptions.of("portrait-large").disableCounterPrefix()
+			.withDestinationDir(Path.of("photos", "portrait")));
+		int lamp = context.computeOnClient(mc -> {
+			PortraitScreen screen = (PortraitScreen) mc.gui.screen();
+			PortraitLayer.Placed at = PortraitLayer.place(screen.portrait(), screen.width, screen.height, 0.0F, 0.0F);
+			return pixel(shot, screen.width, at, 75.5F, 116.5F);
+		});
+		check(near(lamp, LAMP), "made smaller, the lamp keeps its colour: " + Integer.toHexString(lamp));
+	}
+
+	/** The screenshot's colour at a point of the figure, given on the 96 by 192 figure. */
+	private static int pixel(final Path shot, final int screenWidth, final PortraitLayer.Placed at, final float fx, final float fy) {
+		try (InputStream in = Files.newInputStream(shot); NativeImage image = NativeImage.read(in)) {
+			float scale = image.getWidth() / (float) screenWidth;
+			int x = Math.round((at.x() + fx / 96.0F * at.w()) * scale);
+			int y = Math.round((at.y() + fy / 192.0F * at.h()) * scale);
+			return image.getPixel(x, y);
+		} catch (IOException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static boolean near(final int seen, final int want) {
+		for (int shift = 0; shift < 24; shift += 8) {
+			if (Math.abs((seen >> shift & 0xFF) - (want >> shift & 0xFF)) > 12) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** A large picture made smaller: a pixel half see-through keeps its own colour, not darkened by the clear half. */
@@ -148,15 +251,23 @@ public final class MistinnPortraitTest implements FabricClientGameTest {
 			"half white, half clear: half see-through and still white, not grey: " + Integer.toHexString(out[1]));
 	}
 
-	/** A hooded figure on a clear ground, twice as tall as wide, with a lamp in its hand. */
-	private static void figure(final Path path) throws IOException {
-		try (NativeImage image = new NativeImage(96, 192, false)) {
-			image.fillRect(0, 0, 96, 192, CLEAR);
-			for (int y = 10; y < 186; y++) {
-				int half = y < 40 ? 6 + (y - 10) / 2 : Math.min(34, 21 + (y - 40) / 6);
-				image.fillRect(48 - half, y, half * 2, 1, CLOAK);
+	/**
+	 * A hooded figure on a clear ground, twice as tall as wide, with a lamp in its right hand; drawn on a 96 by 192 grid
+	 * and made this size.
+	 */
+	private static void figure(final Path path, final int width, final int height) throws IOException {
+		float k = width / 96.0F;
+		try (NativeImage image = new NativeImage(width, height, false)) {
+			image.fillRect(0, 0, width, height, CLEAR);
+			for (int y = 0; y < height; y++) {
+				float gy = y / k;
+				if (gy < 10 || gy >= 186) {
+					continue;
+				}
+				float half = (gy < 40 ? 6 + (gy - 10) / 2 : Math.min(34, 21 + (gy - 40) / 6)) * k;
+				image.fillRect(Math.round(width / 2.0F - half), y, Math.round(half * 2), 1, CLOAK);
 			}
-			image.fillRect(70, 110, 10, 12, LAMP);
+			image.fillRect(Math.round(70 * k), Math.round(110 * k), Math.round(10 * k), Math.round(12 * k), LAMP);
 			image.writeToFile(path);
 		}
 	}

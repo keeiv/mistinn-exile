@@ -62,12 +62,10 @@ public final class PortraitLayer {
 		int tint = Portraits.light() ? light : 0xFFFFFFFF;
 		g.pose().pushMatrix();
 		breathe(g, placed.x() + placed.w() / 2.0F, placed.y() + placed.h(), time);
-		if (portrait.flip()) {
-			g.pose().translate(placed.x() * 2.0F + placed.w(), 0.0F);
-			g.pose().scale(-1.0F, 1.0F);
-		}
-		g.blit(RenderPipelines.GUI_TEXTURED, image.texture(), placed.x(), placed.y(), 0.0F, 0.0F, placed.w(), placed.h(), image.width(), image.height(),
-			image.width(), image.height(), tint);
+		// mirrored by reading the texture right to left; a mirrored pose turns the quad's back to the screen and it is culled
+		boolean flip = portrait.flip();
+		g.blit(RenderPipelines.GUI_TEXTURED, image.texture(), placed.x(), placed.y(), flip ? image.width() : 0.0F, 0.0F, placed.w(), placed.h(),
+			flip ? -image.width() : image.width(), image.height(), image.width(), image.height(), tint);
 		g.pose().popMatrix();
 		return true;
 	}
