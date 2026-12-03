@@ -28,6 +28,12 @@ import net.minecraft.server.packs.resources.Resource;
 final class LeakLog {
 	/** Base-game screens whose look the theme layer already replaces; empty until phase one lands. */
 	static final Set<String> ALLOWED = Set.of();
+	/** Base-game files kept on purpose, and why. */
+	static final Map<String, String> KEPT_FILES = Map.of(
+		"textures/gui/title/mojangstudios.png", "the Mojang mark stays before ours",
+		"textures/gui/title/minecraft.png", "shown only in the base game's own credits, which stay theirs",
+		"textures/gui/title/edition.png", "shown only in the base game's own credits, which stay theirs",
+		"textures/font/ascii.png", "the base font stays for legibility in every language");
 	/** HUD slots the mod wraps but which still draw the base game's own element inside. */
 	static final Set<String> WRAPPED = Set.of("minecraft:boss_bar");
 
@@ -124,13 +130,24 @@ final class LeakLog {
 		}
 		List<String> singles = new ArrayList<>();
 		int singleLeaks = 0;
-		for (String path : List.of("textures/font/ascii.png", "sounds/random/click.ogg", "sounds.json", "textures/gui/title/minecraft.png",
+		// the sounds the interface makes: which file each event plays now
+		for (String event : List.of("ui.button.click", "ui.toast.in", "ui.toast.out", "ui.toast.challenge_complete", "entity.player.levelup",
+			"entity.experience_orb.pickup")) {
+			net.minecraft.client.sounds.WeighedSoundEvents sounds = mc.getSoundManager().getSoundEvent(Identifier.withDefaultNamespace(event));
+			String plays = sounds == null ? "(nothing)" : sounds.getSound(net.minecraft.util.RandomSource.create()).getLocation().toString();
+			boolean leak = plays.startsWith("minecraft:");
+			singleLeaks += leak ? 1 : 0;
+			singles.add((leak ? "LEAK" : "mod ") + "  sound " + event + "  plays " + plays);
+		}
+		for (String path : List.of("textures/font/ascii.png", "sounds.json", "textures/gui/title/minecraft.png",
 			"textures/gui/title/edition.png", "textures/gui/title/mojangstudios.png")) {
 			Optional<Resource> top = mc.getResourceManager().getResource(Identifier.withDefaultNamespace(path));
 			String from = top.map(Resource::sourcePackId).orElse("(none)");
-			boolean leak = from.equals("vanilla");
+			String kept = KEPT_FILES.get(path);
+			boolean leak = from.equals("vanilla") && kept == null;
 			singleLeaks += leak ? 1 : 0;
-			singles.add((leak ? "LEAK" : "mod ") + "  minecraft:" + path + "  from " + from);
+			singles.add((leak ? "LEAK" : kept != null && from.equals("vanilla") ? "kept" : "mod ") + "  minecraft:" + path + "  from " + from
+				+ (kept != null ? "  (" + kept + ")" : ""));
 		}
 		lines.add("# Mistinn vanilla leak report");
 		lines.add("screens " + screenLeaks + " · hud " + hudLeaks + " · gui textures " + textureLeaks + " · font and sound " + singleLeaks);

@@ -1,4 +1,5 @@
 {
+  "ui.button.click": {"replace": true, "sounds": [{"name": "mistinn:ui/terminal/click_1", "volume": 0.6}, {"name": "mistinn:ui/terminal/click_2", "volume": 0.6}, {"name": "mistinn:ui/terminal/click_3", "volume": 0.6}]},
   "entity.bee.loop_aggressive": {"replace": true, "subtitle": "subtitles.entity.bee.loop_aggressive", "sounds": [{"name": "mistinn:entity/vanilla/bee/loop_aggressive_1", "volume": 0.8}]},
   "entity.bee.sting": {"replace": true, "subtitle": "subtitles.entity.bee.sting", "sounds": ["mistinn:entity/vanilla/bee/sting_1", "mistinn:entity/vanilla/bee/sting_2"]},
   "entity.blaze.ambient": {"replace": true, "subtitle": "subtitles.entity.blaze.ambient", "sounds": ["mistinn:entity/vanilla/blaze/ambient_1", "mistinn:entity/vanilla/blaze/ambient_2", "mistinn:entity/vanilla/blaze/ambient_3"]},
