@@ -87,6 +87,17 @@ public final class WoundService {
 		return wound.fractured() && !wound.splinted(player.level().getGameTime()) && !BodyService.get(player).destroyed(part);
 	}
 
+	/** Whether any part of the hunter bleeds untied, so that the blood can be smelt in water. */
+	public static boolean bleeding(final Player player) {
+		Wounds wounds = get(player);
+		for (BodyPart part : BodyPart.values()) {
+			if (wounds.get(part).bleeding() && !wounds.get(part).tied()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The part is losing health to its wound: bleeding untied, or starved under a tourniquet. */
 	public static boolean drains(final Player player, final BodyPart part) {
 		Wounds.Wound wound = get(player).get(part);
