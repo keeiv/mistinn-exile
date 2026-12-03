@@ -67,6 +67,7 @@ public final class CameraSwing {
 		int ticks = life.shizune.mistinn.weapon.HeavyNumbers.shape(style, null).landTicks();
 		hitAt = System.nanoTime() + ticks * 50_000_000L;
 		heavyHit = true;
+		HitStop.heavy(ticks * 50_000_000L);
 	}
 
 	/** The local hunter's guard met a blow: a sharp jolt for a parry, a lighter one for a block. */
