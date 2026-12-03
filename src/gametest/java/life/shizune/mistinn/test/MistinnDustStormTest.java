@@ -1,0 +1,180 @@
+package life.shizune.mistinn.test;
+
+import java.nio.file.Path;
+import java.util.Set;
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.client.wild.DustStormClient;
+import life.shizune.mistinn.domain.Domain;
+import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.wild.DustStorm;
+import life.shizune.mistinn.wild.OchreVulture;
+import life.shizune.mistinn.wild.WildService;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * A dust storm over a stand of ochre spires: none comes of itself in a test world; one gathers (the hunter's client is
+ * told, and the brown haze creeps in), then breaks; while it blows the vulture on its pillar stays put even over a
+ * badly hurt hunter, and the haze closes in; it passes, the client clears, the spires keep calm a while, and the
+ * vulture takes to the air again. Picture: the storm at its height among the pillars (wild-dust-storm.png).
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class MistinnDustStormTest implements FabricClientGameTest {
+	private static final int Y = 100;
+	private static final int PILLAR = 12;
+
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		if (TestFilter.skip(getClass())) {
+			return;
+		}
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			world.getServer().runCommand("gamemode creative @a");
+			world.getServer().runCommand("gamerule spawn_mobs false");
+			world.getServer().runCommand("gamerule advance_time false");
+			world.getServer().runCommand("gamerule natural_health_regeneration false");
+			world.getServer().runCommand("time set 6000");
+			context.waitTicks(20);
+
+			// a floor of grit far out with a few chalk pillars on it, made a stand of spires
+			BlockPos[] at = new BlockPos[1];
+			Domain[] spires = new Domain[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = player(server);
+				at[0] = player.blockPosition().atY(Y).offset(0, 0, 200);
+				BlockPos p = at[0];
+				for (int x = -24; x <= 24; x++) {
+					for (int z = -24; z <= 24; z++) {
+						level.setBlock(p.offset(x, -1, z), MistinnBlocks.OCHRE_GRIT.defaultBlockState(), 2);
+						for (int y = 0; y <= 40; y++) {
+							level.setBlock(p.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+						}
+					}
+				}
+				pillar(level, p.offset(5, 0, 5), PILLAR);
+				pillar(level, p.offset(-9, 0, 10), 9);
+				pillar(level, p.offset(12, 0, -4), 15);
+				spires[0] = WildService.settleAt(level, Domain.Kind.SPIRES, p, 40);
+				player.teleportTo(level, p.getX() + 0.5, Y, p.getZ() - 6.5, Set.of(), 0.0F, 0.0F, true);
+				check(DustStorm.storm(server, spires[0].id()) == null, "no dust storm comes of itself in a test world");
+			});
+			context.waitTicks(40);
+			world.getConnection().waitForChunksRender();
+
+			// a vulture on the tallest pillar near it
+			OchreVulture[] bird = new OchreVulture[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				BlockPos p = at[0];
+				OchreVulture v = MistinnEntities.OCHRE_VULTURE.create(level, EntitySpawnReason.EVENT);
+				v.snapTo(p.getX() + 3.5, Y, p.getZ() + 3.5, 0.0F, 0.0F);
+				check(v.findRoost(), "the vulture finds a pillar");
+				v.settle();
+				v.setPersistenceRequired();
+				level.addFreshEntity(v);
+				bird[0] = v;
+			});
+
+			// it gathers
+			world.getServer().runOnServer(server -> {
+				DustStorm.gather(server.overworld(), spires[0], 40);
+				check(DustStorm.storm(server, spires[0].id()).coming(), "a dust storm gathers");
+			});
+			context.waitTicks(25);
+			check(world.getServer().computeOnServer(server -> DustStorm.sky(player(server)) == DustStorm.Stage.GATHERING), "the hunter is told it gathers");
+			check(context.computeOnClient(mc -> DustStormClient.haze() > 0.0F), "and the haze begins to creep in");
+
+			// it breaks; a badly hurt hunter below, and the vulture keeps to its pillar all the same
+			context.waitTicks(30);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(DustStorm.sky(player) == DustStorm.Stage.RAGING, "it breaks");
+				check(DustStorm.raging(server.overworld(), player.getX(), player.getZ()), "and blows where the hunter stands");
+				check(!DustStorm.raging(server.overworld(), player.getX() + 400.0, player.getZ()), "but not beyond the spires");
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode survival @a");
+				strength(player, 0.25F);
+			});
+			context.waitTicks(80);
+			world.getServer().runOnServer(server -> {
+				OchreVulture v = bird[0];
+				check(v.quarry() == null && v.mode() == OchreVulture.Mode.PERCH, "the vulture cannot ride the storm and keeps to its pillar: " + v.mode());
+			});
+
+			// the picture: the storm at its height among the pillars
+			boolean thick = false;
+			for (int i = 0; i < 240 && !thick; i++) {
+				context.waitTick();
+				thick = context.computeOnClient(mc -> DustStormClient.haze() > 0.95F);
+			}
+			check(thick, "the haze closes right in");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				BlockPos p = at[0];
+				player.teleportTo(server.overworld(), p.getX() - 2.5, Y, p.getZ() - 6.5, Set.of(), -20.0F, -12.0F, true);
+			});
+			context.waitTicks(20);
+			context.takeScreenshot(TestScreenshotOptions.of("wild-dust-storm").disableCounterPrefix().withDestinationDir(Path.of("photos")));
+
+			// it passes, and the spires keep calm a while
+			world.getServer().runOnServer(server -> DustStorm.stop(server.overworld(), spires[0]));
+			context.waitTicks(45);
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				DustStorm.Storm storm = DustStorm.storm(server, spires[0].id());
+				check(!storm.coming(), "the dust storm passes");
+				check(storm.next() >= level.getGameTime() + DustStorm.CALM - 100, "and the spires keep calm a while");
+				check(DustStorm.sky(player(server)) == DustStorm.Stage.CALM, "the hunter is told it has passed");
+				strength(player(server), 0.25F);
+			});
+			context.waitTicks(120);
+			check(context.computeOnClient(mc -> DustStormClient.haze() < 0.5F), "and the haze clears");
+
+			// with the air clear again the vulture comes for the hurt hunter
+			boolean back = false;
+			for (int i = 0; i < 300 && !back; i++) {
+				context.waitTick();
+				back = world.getServer().computeOnServer(server -> bird[0].quarry() == player(server));
+			}
+			check(back, "once it has passed the vulture takes to the air for the hurt hunter: " + bird[0].mode());
+			world.getServer().runOnServer(server -> strength(player(server), 1.0F));
+		}
+	}
+
+	private static void pillar(final ServerLevel level, final BlockPos base, final int height) {
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x <= 1; x++) {
+				for (int z = 0; z <= 1; z++) {
+					level.setBlock(base.offset(x, y, z), (y % 3 == 0 ? MistinnBlocks.BANDED_CHALK : MistinnBlocks.CHALK_STONE).defaultBlockState(), 2);
+				}
+			}
+		}
+	}
+
+	/** Leaves the hunter with this share of their strength, every part of the body alike (health follows the body). */
+	private static void strength(final ServerPlayer player, final float share) {
+		BodyService.set(player, Body.whole(BodyService.max(player) * share));
+	}
+
+	private static ServerPlayer player(final MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	private static void check(final boolean condition, final String what) {
+		if (!condition) {
+			throw new AssertionError("failed: " + what);
+		}
+		System.out.println("[mistinn dust storm] ok: " + what);
+	}
+}

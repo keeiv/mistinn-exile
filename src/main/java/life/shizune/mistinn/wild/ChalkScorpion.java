@@ -348,7 +348,9 @@ public class ChalkScorpion extends Monster {
 		if (nearest != null) {
 			this.prey = nearest;
 			this.entityData.set(DATA_DROP, -1);
-			level.playSound(null, this.getX(), this.getY(), this.getZ(), MistinnSounds.CHALK_SCORPION_GRIT, SoundSource.HOSTILE, 1.0F,
+			// in a dust storm the trickle of grit is lost in the wind's
+			float loud = DustStorm.raging(level, this.getX(), this.getZ()) ? 0.35F : 1.0F;
+			level.playSound(null, this.getX(), this.getY(), this.getZ(), MistinnSounds.CHALK_SCORPION_GRIT, SoundSource.HOSTILE, loud,
 				0.9F + this.random.nextFloat() * 0.2F);
 		}
 	}

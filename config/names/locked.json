@@ -746,7 +746,8 @@
   "weapon.salt_fang.hit",
   "weapon.salt_fang.swing",
   "weapon.scythe.swing",
-  "weapon.snuffer_hook.pull"
+  "weapon.snuffer_hook.pull",
+  "weather.dust_storm.gust"
  ],
  "attachments": [
   "achievements",
@@ -771,6 +772,8 @@
   "domain_view",
   "domains",
   "down",
+  "dust_storm_sky",
+  "dust_storms",
   "edition",
   "elite",
   "epic",
@@ -2038,6 +2041,7 @@
   "life.shizune.mistinn.client.wild.ChalkTortoiseModel",
   "life.shizune.mistinn.client.wild.ChalkTortoiseRenderState",
   "life.shizune.mistinn.client.wild.ChalkTortoiseRenderer",
+  "life.shizune.mistinn.client.wild.DustStormClient",
   "life.shizune.mistinn.client.wild.LanternLurkerModel",
   "life.shizune.mistinn.client.wild.LanternLurkerRenderState",
   "life.shizune.mistinn.client.wild.LanternLurkerRenderer",
@@ -2389,6 +2393,7 @@
   "life.shizune.mistinn.weapon.Weapons",
   "life.shizune.mistinn.wild.ChalkScorpion",
   "life.shizune.mistinn.wild.ChalkTortoise",
+  "life.shizune.mistinn.wild.DustStorm",
   "life.shizune.mistinn.wild.FenShaper",
   "life.shizune.mistinn.wild.LanternLurker",
   "life.shizune.mistinn.wild.LanternToad",
