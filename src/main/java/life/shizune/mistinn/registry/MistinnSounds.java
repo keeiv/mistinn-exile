@@ -261,6 +261,12 @@ public final class MistinnSounds {
 	public static final SoundEvent LANTERN_LURKER_HURT = register("entity.lantern_lurker.hurt");
 	public static final SoundEvent LANTERN_LURKER_DEATH = register("entity.lantern_lurker.death");
 	public static final SoundEvent LANTERN_LURKER_LUNGE = register("entity.lantern_lurker.lunge");
+	/** The chalk scorpion: grit let go overhead (its warning), its landing, its sting, its rattle and its death. */
+	public static final SoundEvent CHALK_SCORPION_GRIT = register("entity.chalk_scorpion.grit");
+	public static final SoundEvent CHALK_SCORPION_DROP = register("entity.chalk_scorpion.drop");
+	public static final SoundEvent CHALK_SCORPION_STING = register("entity.chalk_scorpion.sting");
+	public static final SoundEvent CHALK_SCORPION_HURT = register("entity.chalk_scorpion.hurt");
+	public static final SoundEvent CHALK_SCORPION_DEATH = register("entity.chalk_scorpion.death");
 
 	private MistinnSounds() {
 	}
