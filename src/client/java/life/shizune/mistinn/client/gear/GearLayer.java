@@ -49,8 +49,8 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
 	public GearLayer(final RenderLayerParent<AvatarRenderState, PlayerModel> parent, final EntityRendererProvider.Context context) {
 		super(parent);
-		this.backpack = new GearModel(context.bakeLayer(LAYER), "backpack_", BACKPACK, BACKPACKS);
-		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS);
+		this.backpack = new GearModel(context.bakeLayer(LAYER), "backpack_", BACKPACK, BACKPACKS, null);
+		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS, new RigFit(context.getEquipmentAssets()));
 	}
 
 	/**
@@ -403,10 +403,13 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		/** What of each piece runs up over the shoulders; null for one that has nothing there. */
 		private final @Nullable ModelPart[] over;
 		private final RenderStateDataKey<Integer> key;
+		/** How a rig sits on the body or over a chestplate; null for the backpack. */
+		private final @Nullable RigFit fit;
 
-		GearModel(final ModelPart root, final String kind, final RenderStateDataKey<Integer> key, final int count) {
+		GearModel(final ModelPart root, final String kind, final RenderStateDataKey<Integer> key, final int count, final @Nullable RigFit fit) {
 			super(root);
 			this.key = key;
+			this.fit = fit;
 			this.own = new ModelPart[count];
 			this.over = new ModelPart[count];
 			for (int t = 0; t < count; t++) {
@@ -426,6 +429,10 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 					// through the wearer's own eyes what runs up over the shoulders is right under the eye: it is left out
 					over.visible = !Boolean.TRUE.equals(state.getData(life.shizune.mistinn.client.view.OwnBody.KEY));
 				}
+			}
+			if (this.fit != null && tier != null && tier >= 0 && tier < this.own.length) {
+				// the standard issue was drawn on the chestplate's surface, the heavy vests on the body
+				this.fit.fit(this.own[tier], state, tier < TIERS);
 			}
 			if (this.key == BACKPACK && tier != null && tier >= 0 && tier < this.own.length) {
 				// 晃動: the pack is thrown up off the back with each footfall and lands again; it

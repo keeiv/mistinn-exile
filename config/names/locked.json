@@ -1741,6 +1741,7 @@
   "life.shizune.mistinn.client.gear.NightVisionClient",
   "life.shizune.mistinn.client.gear.NightVisionFlames",
   "life.shizune.mistinn.client.gear.NightVisionLens",
+  "life.shizune.mistinn.client.gear.RigFit",
   "life.shizune.mistinn.client.grid.GridPanel",
   "life.shizune.mistinn.client.grid.GridSprites",
   "life.shizune.mistinn.client.grid.HunterScreen",
