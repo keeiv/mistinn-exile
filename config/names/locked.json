@@ -1735,6 +1735,7 @@
   "life.shizune.mistinn.client.mist.ShoreMistClient",
   "life.shizune.mistinn.client.mixin.AcousticsMixin",
   "life.shizune.mistinn.client.mixin.AdvancementLandMixin",
+  "life.shizune.mistinn.client.mixin.AdvancementTitleLookMixin",
   "life.shizune.mistinn.client.mixin.AvatarHeavyMixin",
   "life.shizune.mistinn.client.mixin.AvatarLostLimbsMixin",
   "life.shizune.mistinn.client.mixin.AvatarRollMixin",
