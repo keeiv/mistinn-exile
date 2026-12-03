@@ -274,6 +274,7 @@ public final class MistinnSounds {
 	public static final SoundEvent OCHRE_VULTURE_PECK = register("entity.ochre_vulture.peck");
 	public static final SoundEvent OCHRE_VULTURE_HURT = register("entity.ochre_vulture.hurt");
 	public static final SoundEvent OCHRE_VULTURE_DEATH = register("entity.ochre_vulture.death");
+	public static final SoundEvent DUST_STORM_GUST = register("weather.dust_storm.gust");
 
 	private MistinnSounds() {
 	}

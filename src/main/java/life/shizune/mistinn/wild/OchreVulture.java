@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * wheels high over the grit on still wings. It knows a hunter who is badly hurt: over one at half their strength or less
  * the vultures gather, lower and lower, crying, so that a hunter who looks up sees how near the end looks from above.
  * Once the hunter is close to falling (or down) they come down one after another to peck and climb away again. Struck,
- * a vulture climbs out of reach and leaves that hunter be for a while; at nightfall it goes back to its pillar.
+ * a vulture climbs out of reach and leaves that hunter be for a while; at nightfall, and while a dust storm blows, it
+ * keeps to its pillar.
  */
 public class OchreVulture extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> DATA_MODE = SynchedEntityData.defineId(OchreVulture.class, EntityDataSerializers.INT);
@@ -42,6 +43,11 @@ public class OchreVulture extends PathfinderMob {
 	/** What it is doing. */
 	public enum Mode {
 		PERCH, SOAR, GATHER, DIVE, FLEE
+	}
+
+	/** Whether the air will carry it now: by day, and not in a dust storm. */
+	private boolean canRide(final ServerLevel level) {
+		return level.isBrightOutside() && !DustStorm.raging(level, this.getX(), this.getZ());
 	}
 
 	/** How much of their strength a hunter has left for the vultures to gather over them, and to come down at them. */
@@ -208,11 +214,15 @@ public class OchreVulture extends PathfinderMob {
 				weakest = player;
 			}
 		}
+		if (!this.canRide(level) && this.mode() == Mode.PERCH) {
+			// grounded by night or storm: it marks no one until the air will carry it again
+			weakest = null;
+		}
 		if (weakest == this.quarry) {
 			return;
 		}
 		this.quarry = weakest;
-		if (weakest != null && this.mode() != Mode.FLEE && level.isBrightOutside()) {
+		if (weakest != null && this.mode() != Mode.FLEE && this.canRide(level)) {
 			if (this.mode() == Mode.PERCH) {
 				this.takeOff();
 			}
@@ -240,7 +250,7 @@ public class OchreVulture extends PathfinderMob {
 			this.takeOff();
 			return;
 		}
-		if (this.timer <= 0 && level.isBrightOutside()) {
+		if (this.timer <= 0 && this.canRide(level)) {
 			this.takeOff();
 		}
 	}
@@ -255,8 +265,8 @@ public class OchreVulture extends PathfinderMob {
 	private void soar(final ServerLevel level) {
 		Vec3 over = this.roost != null ? Vec3.atBottomCenterOf(this.roost) : this.position();
 		this.circle(over.add(0.0, this.roost != null ? SOARS - 6.0 : 0.0, 0.0), 16.0);
-		if (this.roost != null && (this.timer <= 0 || !level.isBrightOutside())) {
-			// down again to its pillar to rest, and for the night
+		if (this.roost != null && (this.timer <= 0 || !this.canRide(level))) {
+			// down again to its pillar to rest, for the night, or out of a dust storm
 			this.aim = Vec3.atBottomCenterOf(this.roost).add(0.0, 0.2, 0.0);
 			if (this.position().distanceTo(this.aim) < 1.5) {
 				this.settle();
@@ -266,7 +276,7 @@ public class OchreVulture extends PathfinderMob {
 
 	private void gather(final ServerLevel level) {
 		ServerPlayer hunter = this.quarry;
-		if (hunter == null || !hunter.isAlive()) {
+		if (hunter == null || !hunter.isAlive() || !this.canRide(level)) {
 			this.setMode(Mode.SOAR);
 			return;
 		}
