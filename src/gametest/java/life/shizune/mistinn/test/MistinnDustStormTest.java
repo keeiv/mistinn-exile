@@ -11,6 +11,7 @@ import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.wild.ChalkScorpion;
 import life.shizune.mistinn.wild.ChalkTortoise;
 import life.shizune.mistinn.wild.DustStorm;
 import life.shizune.mistinn.wild.OchreVulture;
@@ -73,6 +74,7 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 				pillar(level, p.offset(5, 0, 5), PILLAR);
 				pillar(level, p.offset(-9, 0, 10), 9);
 				pillar(level, p.offset(12, 0, -4), 15);
+				pillar(level, p.offset(-20, 0, 20), 10);
 				spires[0] = WildService.settleAt(level, Domain.Kind.SPIRES, p, 40);
 				player.teleportTo(level, p.getX() + 0.5, Y, p.getZ() - 6.5, Set.of(), 0.0F, 0.0F, true);
 				check(DustStorm.WEATHER.storm(server, spires[0].id()) == null, "no dust storm comes of itself in a test world");
@@ -104,8 +106,22 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 				tortoise[0].setPersistenceRequired();
 				level.addFreshEntity(tortoise[0]);
 			});
+			// and a chalk scorpion on a far pillar
+			ChalkScorpion[] scorpion = new ChalkScorpion[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				BlockPos p = at[0];
+				scorpion[0] = MistinnEntities.CHALK_SCORPION.create(level, EntitySpawnReason.EVENT);
+				scorpion[0].snapTo(p.getX() - 18.5, Y, p.getZ() + 18.5, 0.0F, 0.0F);
+				scorpion[0].setPersistenceRequired();
+				check(scorpion[0].settle(), "a scorpion settles on a far pillar");
+				level.addFreshEntity(scorpion[0]);
+			});
 			context.waitTicks(20);
-			world.getServer().runOnServer(server -> check(!tortoise[0].isTucked(), "a chalk tortoise plods about in the calm"));
+			world.getServer().runOnServer(server -> {
+				check(!tortoise[0].isTucked(), "a chalk tortoise plods about in the calm");
+				check(scorpion[0].clinging() && !scorpion[0].prowling(), "by day in the calm the scorpion keeps to its pillar");
+			});
 
 			// it gathers
 			world.getServer().runOnServer(server -> {
@@ -133,6 +149,16 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 				OchreVulture v = bird[0];
 				check(v.quarry() == null && v.mode() == OchreVulture.Mode.PERCH, "the vulture cannot ride the storm and keeps to its pillar: " + v.mode());
 			});
+
+			// under cover of the dust the scorpion comes down and roams, though its shell does not glow by day
+			boolean down = false;
+			for (int i = 0; i < 600 && !down; i++) {
+				context.waitTick();
+				down = world.getServer().computeOnServer(server -> !scorpion[0].clinging());
+			}
+			check(down, "in the storm the scorpion comes down off its pillar");
+			world.getServer().runOnServer(server -> check(scorpion[0].prowling() && !scorpion[0].glowing()
+				&& scorpion[0].notices() == ChalkScorpion.PROWL, "and roams the grit under cover of the dust, unlit"));
 
 			// the picture: the storm at its height among the pillars
 			boolean thick = false;

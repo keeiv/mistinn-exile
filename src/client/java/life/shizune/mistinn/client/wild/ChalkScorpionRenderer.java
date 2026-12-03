@@ -57,7 +57,7 @@ public class ChalkScorpionRenderer extends MobRenderer<ChalkScorpion, ChalkScorp
 		float progress = entity.strikeProgress();
 		state.pinch = strike > 0 ? progress : 0.0F;
 		state.sting = strike < 0 ? progress : 0.0F;
-		state.glowing = entity.prowling();
+		state.glowing = entity.glowing();
 	}
 
 	@Override
