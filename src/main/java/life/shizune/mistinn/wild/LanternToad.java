@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
@@ -36,9 +37,13 @@ import org.jspecify.annotations.Nullable;
  * 燈背蟾, the lantern toad: a squat warty toad of the lantern fens with a stalk on its back that bends over its head and
  * hangs a sac of the fen's glowing moss, so that at night the toads show among the reeds as small teal lamps moving low
  * over the peat. It keeps to the wet ground and does not mind the dark; struck, it scrambles away. It follows a hunter
- * holding lantern moss, and two fed lantern moss have a toadlet.
+ * holding lantern moss, and two fed lantern moss have a toadlet. It keeps well away from a lantern lurker, so that a pool
+ * the toads have left is one to be wary of.
  */
 public class LanternToad extends Animal {
+	/** How far it keeps from a lantern lurker. */
+	public static final float SHUNS = 8.0F;
+
 	public LanternToad(final EntityType<? extends LanternToad> type, final Level level) {
 		super(type, level);
 	}
@@ -53,6 +58,8 @@ public class LanternToad extends Animal {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new PanicGoal(this, 1.7));
+		// it keeps well away from a lurker's pool: where the toads are gone, something waits in the water
+		this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, LanternLurker.class, SHUNS, 1.0, 1.3));
 		this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		this.goalSelector.addGoal(3, new TemptGoal(this, 1.1, this::isFood, false));
 		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
