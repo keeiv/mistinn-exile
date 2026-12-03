@@ -34,12 +34,15 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 玉角羚: the gentle grazer of Terra's valleys, a light antelope with two horns of jade crystal, kept in small herds on
- * the jade turf. Struck, it bolts, and the herd near it with it. It follows a hunter holding jade grass, and two fed jade
- * grass have a fawn. Brought down it leaves its hide (leather) and meat: what the highland gives those who live there.
+ * the jade turf. Struck, it bolts, and the herd near it with it; so too when a land shark's fin comes near. It follows
+ * a hunter holding jade grass, and two fed jade grass have a fawn. Brought down it leaves its hide (leather) and meat:
+ * what the highland gives those who live there.
  */
 public class JadeAntelope extends Animal {
 	/** How far the herd hears one of its own struck, and bolts with it. */
 	public static final double HERD = 12.0;
+	/** How near a land shark's fin comes before the herd bolts from it. */
+	public static final double FIN = 6.0;
 
 	public JadeAntelope(final EntityType<? extends JadeAntelope> type, final Level level) {
 		super(type, level);
@@ -84,6 +87,23 @@ public class JadeAntelope extends Animal {
 			}
 		}
 		return hurt;
+	}
+
+	@Override
+	protected void customServerAiStep(final ServerLevel level) {
+		super.customServerAiStep(level);
+		if (this.tickCount % 10 != 0 || this.getLastHurtByMob() != null) {
+			return;
+		}
+		LandShark fin = level.getNearestEntity(LandShark.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(), this,
+			this.getX(), this.getY(), this.getZ(), this.getBoundingBox().inflate(FIN, 3.0, FIN));
+		if (fin != null) {
+			// a fin in the turf: the herd is away from it all at once
+			this.playSound(SoundEvents.GOAT_SCREAMING_AMBIENT, 0.8F, this.getVoicePitch());
+			for (JadeAntelope near : level.getEntitiesOfClass(JadeAntelope.class, this.getBoundingBox().inflate(HERD), JadeAntelope::isAlive)) {
+				near.setLastHurtByMob(fin);
+			}
+		}
 	}
 
 	/** Where one may come of itself: on jade turf (or any ground animals keep to), in the light. */
