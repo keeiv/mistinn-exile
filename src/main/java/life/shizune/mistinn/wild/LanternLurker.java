@@ -47,6 +47,8 @@ import org.jspecify.annotations.Nullable;
 public class LanternLurker extends Monster {
 	/** How near a hunter comes to the light before it strikes. */
 	public static final double AMBUSH = 4.5;
+	/** How long it holds still, jaws parting, before it lunges: the moment a hunter has to step back. */
+	public static final int WIND_UP = 12;
 	/** How long a lunge lasts, and how long between two. */
 	public static final int LUNGE = 14;
 	public static final int LUNGE_EVERY = 50;
@@ -105,6 +107,11 @@ public class LanternLurker extends Monster {
 		return this.entityData.get(DATA_LUNGE) > 0;
 	}
 
+	/** Whether it is gathering itself to lunge: still, its light dead still, its jaws parting. */
+	public boolean windingUp() {
+		return this.entityData.get(DATA_LUNGE) < 0;
+	}
+
 	/** How wide its jaws are open, 0 shut to 1 gaping, between ticks. */
 	public float jaw(final float partial) {
 		return Mth.lerp(partial, this.jawO, this.jaw);
@@ -149,7 +156,18 @@ public class LanternLurker extends Monster {
 	protected void customServerAiStep(final ServerLevel level) {
 		super.customServerAiStep(level);
 		int lunge = this.entityData.get(DATA_LUNGE);
-		if (lunge > 0) {
+		if (lunge < 0) {
+			// gathering itself: once the wind-up runs out, it goes for wherever its prey stands now
+			LivingEntity prey = this.getTarget();
+			if (prey == null) {
+				this.entityData.set(DATA_LUNGE, 0);
+			} else if (lunge <= -WIND_UP) {
+				this.lunge(prey.position());
+				this.lungeWait = LUNGE_EVERY;
+			} else {
+				this.entityData.set(DATA_LUNGE, lunge - 1);
+			}
+		} else if (lunge > 0) {
 			this.entityData.set(DATA_LUNGE, lunge - 1);
 			LivingEntity prey = this.getTarget();
 			if (!this.bit && prey != null && this.getBoundingBox().inflate(0.5).intersects(prey.getBoundingBox())) {
@@ -177,7 +195,7 @@ public class LanternLurker extends Monster {
 			this.setDeltaMovement(motion.x, Math.min(0.06, motion.y + 0.03), motion.z);
 		}
 		this.jawO = this.jaw;
-		boolean open = this.lunging() || this.getTarget() != null && this.distanceToSqr(this.getTarget()) < 9.0;
+		boolean open = this.lunging() || this.windingUp();
 		this.jaw = Mth.approach(this.jaw, open ? 1.0F : 0.0F, open ? 0.35F : 0.1F);
 		// bubbles rise where it lies: the tell a toad's light never has
 		if (this.level().isClientSide() && this.isInWater() && this.random.nextInt(12) == 0) {
@@ -226,10 +244,13 @@ public class LanternLurker extends Monster {
 				return;
 			}
 			self.getLookControl().setLookAt(prey, 30.0F, 30.0F);
+			if (self.windingUp()) {
+				self.getNavigation().stop();
+				return;
+			}
 			if (self.distanceTo(prey) < AMBUSH && self.lungeWait <= 0 && (self.onGround() || self.isInWater())) {
 				self.getNavigation().stop();
-				self.lunge(prey.position());
-				self.lungeWait = LUNGE_EVERY;
+				self.entityData.set(DATA_LUNGE, -1);
 				return;
 			}
 			if (self.tickCount % 5 == 0 || self.getNavigation().isDone()) {
