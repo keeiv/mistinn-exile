@@ -97,6 +97,12 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 		crawl.crawl("credits", mc -> new CreditsAndAttributionScreen(new TitleScreen()), 1);
 		crawl.crawl("world-map", mc -> new WorldMapScreen(new TitleScreen()), 0);
 		crawl.crawl("hunter-settings", mc -> new MistinnSettingsScreen(new TitleScreen()), 0);
+		// the in-between screens, held still long enough to see
+		crawl.crawl("saving", mc -> new net.minecraft.client.gui.screens.GenericMessageScreen(
+			net.minecraft.network.chat.Component.translatable("menu.savingLevel")), 0);
+		crawl.crawl("disconnected", mc -> new net.minecraft.client.gui.screens.DisconnectedScreen(new TitleScreen(),
+			net.minecraft.network.chat.Component.translatable("disconnect.lost"),
+			net.minecraft.network.chat.Component.translatable("disconnect.timeout")), 0);
 		context.runOnClient(mc -> mc.gui.setScreen(new TitleScreen()));
 		context.waitTicks(10);
 	}
