@@ -40,7 +40,7 @@ public final class MistinnGuidePagesTest implements FabricClientGameTest {
 						check(epic <= HunterGuideScreen.PAGE_ROWS, code + " the epic's page " + page + " runs to " + epic + " rows");
 					}
 				}
-				for (int page : new int[] {1, 58, 59}) {
+				for (int page : new int[] {1, 61, 62}) {
 					check(language.has("item.mistinn.hunter_guide.page." + page + ".epic"), code + " the epic rewrites page " + page);
 				}
 			}
