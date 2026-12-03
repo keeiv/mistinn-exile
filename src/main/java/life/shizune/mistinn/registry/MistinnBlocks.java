@@ -278,10 +278,10 @@ public final class MistinnBlocks {
 	public static final Block FEN_PEAT = register("fen_peat", Block::new, BlockBehaviour.Properties.of()
 		.mapColor(MapColor.TERRACOTTA_BLACK).strength(0.5F).sound(SoundType.MUD));
 	/** 燈苔: a thin moss over the peat, pricked with cold light. */
-	public static final Block LANTERN_MOSS = register("lantern_moss", net.minecraft.world.level.block.CarpetBlock::new, BlockBehaviour.Properties.of()
+	public static final Block LANTERN_MOSS = register("lantern_moss", life.shizune.mistinn.block.LanternMossBlock::new, BlockBehaviour.Properties.of()
 		.mapColor(MapColor.WARPED_NYLIUM).strength(0.1F).sound(SoundType.MOSS_CARPET).lightLevel(state -> 5).pushReaction(PushReaction.POPPED));
 	/** 燈蘆: a tall reed whose seed heads glow like paper lanterns. */
-	public static final Block LANTERN_REED = register("lantern_reed", net.minecraft.world.level.block.DoublePlantBlock::new, plant()
+	public static final Block LANTERN_REED = register("lantern_reed", life.shizune.mistinn.block.LanternReedBlock::new, plant()
 		.mapColor(MapColor.COLOR_CYAN).lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
 	/** 赭砂: the spires' cracked red-ochre grit. */
 	public static final Block OCHRE_GRIT = register("ochre_grit", Block::new, BlockBehaviour.Properties.of()
