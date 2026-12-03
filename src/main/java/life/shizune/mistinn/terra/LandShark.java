@@ -86,6 +86,21 @@ public class LandShark extends PathfinderMob {
 		return this.entityData.get(DATA_LEAP) > 0;
 	}
 
+	/** Ground it swims through: turf and soil. */
+	public static boolean soil(final BlockState ground) {
+		return ground.is(MistinnBlocks.JADE_TURF) || ground.is(MistinnBlocks.VEIN_SOIL) || ground.is(BlockTags.DIRT);
+	}
+
+	/** Whether one stands on ground it could swim through, and not in water. */
+	public static boolean onSoil(final LivingEntity entity) {
+		return !entity.isInWater() && soil(entity.level().getBlockState(BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ())));
+	}
+
+	/** Whether it is all out in the open: leaping, or stranded on stone, wood or in water with no soil to hide in. */
+	public boolean exposed() {
+		return this.leaping() || !onSoil(this);
+	}
+
 	/** 0 under the ground (only the fin out), 1 all out of it. */
 	public float out(final float partial) {
 		return Mth.lerp(partial, this.outO, this.out);
@@ -112,8 +127,8 @@ public class LandShark extends PathfinderMob {
 
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
-		// under the ground only its fin can be reached
-		boolean under = !this.leaping() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+		// under the ground only its fin can be reached; off the soil there is nothing to hide it
+		boolean under = !this.exposed() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
 		boolean hurt = super.hurtServer(level, source, under ? amount * UNDER : amount);
 		// struck, it hunts its striker at once, and the others near it with it
 		if (hurt && source.getEntity() instanceof LivingEntity striker && striker != this
@@ -161,8 +176,8 @@ public class LandShark extends PathfinderMob {
 	public void tick() {
 		super.tick();
 		this.outO = this.out;
-		this.out = Mth.approach(this.out, this.leaping() ? 1.0F : 0.0F, this.leaping() ? 0.35F : 0.12F);
-		if (this.level().isClientSide() && !this.leaping() && this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-3) {
+		this.out = Mth.approach(this.out, this.exposed() ? 1.0F : 0.0F, this.leaping() ? 0.35F : 0.12F);
+		if (this.level().isClientSide() && !this.exposed() && this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-3) {
 			// the furrow it cuts
 			BlockState ground = this.level().getBlockState(this.blockPosition().below());
 			if (!ground.isAir()) {
@@ -196,8 +211,13 @@ public class LandShark extends PathfinderMob {
 			if (quarry == null || self.leaping()) {
 				return;
 			}
+			if (!onSoil(quarry)) {
+				// it cannot follow onto stone or wood, nor into water: it waits under the soil it has
+				self.getNavigation().stop();
+				return;
+			}
 			double far = self.distanceTo(quarry);
-			if (far < LEAP_FROM && self.leapWait <= 0 && self.onGround() && self.hasLineOfSight(quarry)) {
+			if (far < LEAP_FROM && self.leapWait <= 0 && self.onGround() && onSoil(self) && self.hasLineOfSight(quarry)) {
 				self.getNavigation().stop();
 				self.leap(quarry.position());
 				self.leapWait = LEAP_EVERY;
@@ -212,8 +232,7 @@ public class LandShark extends PathfinderMob {
 	/** Where one may come of itself: in loose ground, turf or soil. */
 	public static boolean checkSpawnRules(final EntityType<LandShark> type, final ServerLevelAccessor level, final EntitySpawnReason reason,
 		final BlockPos pos, final RandomSource random) {
-		BlockState below = level.getBlockState(pos.below());
-		return below.is(MistinnBlocks.JADE_TURF) || below.is(MistinnBlocks.VEIN_SOIL) || below.is(BlockTags.DIRT);
+		return soil(level.getBlockState(pos.below()));
 	}
 
 	@Override
