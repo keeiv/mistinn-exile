@@ -83,6 +83,19 @@ public final class MistinnCrystalDrakeTest implements FabricClientGameTest {
 			check(peak - ground < 1.0, "and the bite does not throw the hunter into the air: " + (peak - ground));
 			check(world.getServer().computeOnServer(server -> drake[0].shadows() > 0), "its shadow falls round the hunter as it comes down");
 
+			// under water the hunter is out of its reach: it circles over, and does not dive
+			world.getServer().runCommand("execute at @p run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:water");
+			context.waitTicks(10);
+			check(world.getServer().computeOnServer(server -> CrystalDrake.submerged(player(server))), "the hunter is under water");
+			int before = world.getServer().computeOnServer(server -> drake[0].bites());
+			boolean dry = true;
+			for (int i = 0; i < 300 && dry; i++) {
+				context.waitTick();
+				dry = world.getServer().computeOnServer(server -> drake[0].bites() == before && !drake[0].isInWater());
+			}
+			check(dry, "the drake does not dive into the water after the hunter");
+			world.getServer().runCommand("execute at @p run fill ~-1 ~ ~-1 ~1 ~2 ~1 minecraft:air replace minecraft:water");
+
 			// its facets
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
