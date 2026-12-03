@@ -75,6 +75,7 @@ public final class ShaderIds {
 		map.put(MistinnBlocks.JADE_FERN, like(Blocks.FERN));
 		map.put(MistinnBlocks.MIST_REED, like(Blocks.TALL_GRASS));
 		map.put(MistinnBlocks.FEN_PEAT, like(Blocks.MUD));
+		map.put(MistinnBlocks.FEN_MIRE, like(Blocks.MUD));
 		map.put(MistinnBlocks.LANTERN_MOSS, like(Blocks.MOSS_CARPET));
 		map.put(MistinnBlocks.LANTERN_REED, like(Blocks.TALL_GRASS));
 		map.put(MistinnBlocks.OCHRE_GRIT, like(Blocks.COARSE_DIRT));

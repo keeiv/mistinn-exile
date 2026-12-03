@@ -37,6 +37,10 @@ public final class FenShaper implements DomainService.Shaper {
 	private static final int POOL_CELL = 7;
 	private static final double POOLS_MIDDLE = 0.42;
 	private static final double POOLS_EDGE = 0.18;
+	/** How far from a pool the mire reaches, how wide its patches are and how much of that ground they cover. */
+	private static final int MIRE_REACH = 2;
+	private static final int MIRE_CELL = 4;
+	private static final double MIRE_SHARE = 0.6;
 	/** How wide the moss's mats are. */
 	private static final int MOSS_CELL = 5;
 
@@ -70,7 +74,29 @@ public final class FenShaper implements DomainService.Shaper {
 			level.setBlock(at.set(x, ground, z), Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 			return;
 		}
-		grow(level, chunk, domain, x, ground, z);
+		boolean mire = mire(domain, x, z, distance);
+		if (mire) {
+			level.setBlock(at.set(x, ground, z), MistinnBlocks.FEN_MIRE.defaultBlockState(), WildService.FLAGS);
+		}
+		grow(level, chunk, domain, x, ground, z, mire);
+	}
+
+	/**
+	 * Whether this column is mire: much of the ground within two blocks of a pool, in patches, so that the way to the
+	 * water is often but not always through it.
+	 */
+	static boolean mire(final Domain domain, final int x, final int z, final double distance) {
+		if (WildService.smooth(x, z, MIRE_CELL, domain.id() + 229) > MIRE_SHARE) {
+			return false;
+		}
+		for (int dx = -MIRE_REACH; dx <= MIRE_REACH; dx++) {
+			for (int dz = -MIRE_REACH; dz <= MIRE_REACH; dz++) {
+				if ((dx != 0 || dz != 0) && Math.abs(dx) + Math.abs(dz) <= MIRE_REACH && pool(domain, x + dx, z + dz, distance)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/** Whether this column lies in one of the fen's pools: patches of low ground, more of them toward the middle. */
@@ -97,7 +123,8 @@ public final class FenShaper implements DomainService.Shaper {
 	}
 
 	/** What grows on the peat: lantern reeds by the water, moss over much of the rest, the bare peat showing between. */
-	private static void grow(final ServerLevel level, final LevelChunk chunk, final Domain domain, final int x, final int ground, final int z) {
+	private static void grow(final ServerLevel level, final LevelChunk chunk, final Domain domain, final int x, final int ground, final int z,
+		final boolean mire) {
 		BlockPos above = new BlockPos(x, ground + 1, z);
 		if (!chunk.getBlockState(above).isAir()) {
 			return;
@@ -108,6 +135,9 @@ public final class FenShaper implements DomainService.Shaper {
 			BlockState reed = MistinnBlocks.LANTERN_REED.defaultBlockState();
 			level.setBlock(above, reed.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.LOWER), WildService.FLAGS);
 			level.setBlock(above.above(), reed.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER), WildService.FLAGS);
+		} else if (mire) {
+			// nothing but the reeds takes root in the mire, so it shows bare and wet
+			return;
 		} else if (WildService.smooth(x, z, MOSS_CELL, domain.id() + 227) + (roll - 0.5) * 0.25 > 0.48) {
 			// the moss lies in mats, the bare peat between them
 			level.setBlock(above, MistinnBlocks.LANTERN_MOSS.defaultBlockState(), WildService.FLAGS);

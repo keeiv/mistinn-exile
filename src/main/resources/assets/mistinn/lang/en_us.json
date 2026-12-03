@@ -3592,6 +3592,7 @@
   "gui.mistinn.guide.recipes.edition_own": "%1$s only: yours to make",
   "gui.mistinn.guide.recipes.edition_other": "%1$s only: your edition cannot make it; trade with a %1$s hunter",
   "block.mistinn.fen_peat": "Fen Peat",
+  "block.mistinn.fen_mire": "Fen Mire",
   "block.mistinn.lantern_moss": "Lantern Moss",
   "block.mistinn.lantern_reed": "Lantern Reed",
   "block.mistinn.ochre_grit": "Ochre Grit",

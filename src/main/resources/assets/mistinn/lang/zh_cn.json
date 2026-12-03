@@ -3592,6 +3592,7 @@
   "gui.mistinn.guide.recipes.edition_own": "%1$s限定：你做得出来",
   "gui.mistinn.guide.recipes.edition_other": "%1$s限定：你的版本做不出来，可以跟%1$s的猎人换",
   "block.mistinn.fen_peat": "泥炭",
+  "block.mistinn.fen_mire": "沼泥",
   "block.mistinn.lantern_moss": "灯苔",
   "block.mistinn.lantern_reed": "灯芦",
   "block.mistinn.ochre_grit": "赭砂",

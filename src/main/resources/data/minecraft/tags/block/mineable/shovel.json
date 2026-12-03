@@ -10,6 +10,7 @@
     "mistinn:salt_crust",
     "mistinn:rust_soil",
     "mistinn:fen_peat",
+    "mistinn:fen_mire",
     "mistinn:ochre_grit"
   ]
 }

@@ -198,6 +198,7 @@ public final class MistinnItems {
 	public static final Item JADE_FERN = block("jade_fern", MistinnBlocks.JADE_FERN, new Item.Properties());
 	public static final Item MIST_REED = block("mist_reed", MistinnBlocks.MIST_REED, new Item.Properties());
 	public static final Item FEN_PEAT = block("fen_peat", MistinnBlocks.FEN_PEAT, new Item.Properties());
+	public static final Item FEN_MIRE = block("fen_mire", MistinnBlocks.FEN_MIRE, new Item.Properties());
 	public static final Item LANTERN_MOSS = block("lantern_moss", MistinnBlocks.LANTERN_MOSS, new Item.Properties());
 	public static final Item LANTERN_REED = block("lantern_reed", MistinnBlocks.LANTERN_REED, new Item.Properties());
 	public static final Item OCHRE_GRIT = block("ochre_grit", MistinnBlocks.OCHRE_GRIT, new Item.Properties());
