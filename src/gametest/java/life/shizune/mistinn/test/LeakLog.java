@@ -173,6 +173,7 @@ final class LeakLog {
 		try {
 			Files.createDirectories(dir);
 			Files.write(dir.resolve("leak-report.txt"), lines, StandardCharsets.UTF_8);
+			LayoutLog.write(dir);
 		} catch (IOException e) {
 			throw new IllegalStateException("could not write the leak report", e);
 		}

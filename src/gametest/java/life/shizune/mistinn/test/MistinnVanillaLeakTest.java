@@ -130,6 +130,11 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 			"effect give @a minecraft:night_vision 600", "give @a minecraft:iron_sword", "give @a minecraft:bread 8", "give @a minecraft:torch 16")) {
 			world.getServer().runCommand(command);
 		}
+		// a tutorial card too, so its recolouring is applied and seen on the ink card
+		context.runOnClient(mc -> mc.gui.toastManager().addToast(new net.minecraft.client.gui.components.toasts.TutorialToast(mc.font,
+			net.minecraft.client.gui.components.toasts.TutorialToast.Icons.MOVEMENT_KEYS,
+			net.minecraft.network.chat.Component.translatable("tutorial.move.title", "W", "A", "S", "D"),
+			net.minecraft.network.chat.Component.translatable("tutorial.move.description", "Space"), true)));
 		context.waitTicks(40);
 		LeakLog.stop = "hud";
 		LeakCrawl.shot(context, "hud", "");
@@ -185,6 +190,7 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 			LeakLog.NOTES.add("using " + name + " opened nothing");
 		} else {
 			LeakCrawl.shot(context, "container-" + name, opened);
+			context.runOnClient(mc -> LayoutLog.record(name, mc.gui.screen()));
 		}
 		closeAll(context);
 		world.getServer().runOnServer(server -> {
@@ -211,6 +217,7 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 			LeakLog.NOTES.add("the wandering trader opened nothing");
 		} else {
 			LeakCrawl.shot(context, "trader", opened);
+			context.runOnClient(mc -> LayoutLog.record("trader", mc.gui.screen()));
 		}
 		closeAll(context);
 		world.getServer().runCommand("kill @e[type=minecraft:wandering_trader]");
