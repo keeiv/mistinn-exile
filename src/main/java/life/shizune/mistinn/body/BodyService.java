@@ -54,6 +54,8 @@ public final class BodyService {
 	public static final float TORSO_HUNGER = 0.01F;
 	/** A totem saves a hunter with three dead parts by bringing them back to this. */
 	public static final float TOTEM_REVIVE = 8.0F;
+	/** The highest share of a hunter's height a blow is aimed at, before the spread: a zombie's reach. */
+	public static final double HIGHEST_AIM = 0.75;
 
 	private static final Identifier LEGS_ID = Mistinn.id("body_legs");
 	private static final Identifier ARMS_ID = Mistinn.id("body_arms");
@@ -226,7 +228,7 @@ public final class BodyService {
 		double height;
 		if (direct instanceof LivingEntity attacker && direct == source.getEntity()) {
 			// a blow lands a little below the attacker's eyes, give or take
-			height = attacker.getEyeY() - 0.4 + random.nextGaussian() * 0.35;
+			height = blowHeight(attacker.getEyeY(), player) + random.nextGaussian() * 0.35;
 		} else if (direct != null) {
 			height = direct.getY() + direct.getBbHeight() / 2.0;
 		} else {
@@ -234,6 +236,11 @@ public final class BodyService {
 		}
 		Vec3 origin = direct != null ? direct.position() : from;
 		return locate(player, (height - player.getY()) / player.getBbHeight(), origin, random);
+	}
+
+	/** Where a blow is aimed, before the spread: below the attacker's eyes, never above a man-high reach (a tall one strikes the body too). */
+	public static double blowHeight(final double attackerEyeY, final Player hunter) {
+		return Math.min(attackerEyeY - 0.4, hunter.getY() + hunter.getBbHeight() * HIGHEST_AIM);
 	}
 
 	/** Picks the part from where on the body (0 feet, 1 crown) and from which side the hit came. */

@@ -290,11 +290,11 @@ public class GateSentry extends Monster {
 	}
 
 	/** Strikes one and flings it. */
-	private void strike(final ServerLevel level, final LivingEntity hit, final float damage, final Vec3 fling) {
+	private void strike(final ServerLevel level, final LivingEntity hit, final float damage, final Vec3 fling, final boolean fromGround) {
 		if (!this.struck.add(hit.getUUID())) {
 			return;
 		}
-		hit.hurtServer(level, level.damageSources().mobAttack(this), damage);
+		life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), damage, fromGround);
 		hit.setDeltaMovement(fling);
 		hit.syncVelocity = true;
 	}
@@ -326,7 +326,7 @@ public class GateSentry extends Monster {
 			e -> this.fair(e) && Math.hypot(e.getX() - at.x, e.getZ() - at.z) <= SLAM_RADIUS + e.getBbWidth() / 2.0 && e.getY() < this.getY() + 2.0);
 		for (LivingEntity hit : near) {
 			Vec3 away = flat(hit.position().subtract(this.position()));
-			this.strike(level, hit, this.blow(), away.scale(0.9).add(0.0, 0.45, 0.0));
+			this.strike(level, hit, this.blow(), away.scale(0.9).add(0.0, 0.45, 0.0), true);
 		}
 	}
 
@@ -574,7 +574,7 @@ public class GateSentry extends Monster {
 			self.getNavigation().stop();
 			self.setDeltaMovement(self.rush.x * RUSH_SPEED, self.getDeltaMovement().y, self.rush.z * RUSH_SPEED);
 			for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(0.4), self::fair)) {
-				self.strike(level, hit, self.blow() * RUSH_SHARE, self.rush.scale(1.1).add(0.0, 0.5, 0.0));
+				self.strike(level, hit, self.blow() * RUSH_SHARE, self.rush.scale(1.1).add(0.0, 0.5, 0.0), false);
 			}
 			if (self.tickCount % 3 == 0) {
 				level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.HOSTILE, 1.2F, 0.5F);
