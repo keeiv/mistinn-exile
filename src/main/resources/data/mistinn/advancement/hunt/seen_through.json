@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/tab_afar",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.seen_through.desc"
+    },
+    "icon": {
+      "id": "mistinn:salt_stalk"
+    },
+    "title": {
+      "translate": "achievement.mistinn.seen_through"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

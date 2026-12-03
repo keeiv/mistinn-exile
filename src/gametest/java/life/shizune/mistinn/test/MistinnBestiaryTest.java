@@ -55,7 +55,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				player.setGameMode(GameType.SURVIVAL);
 				Bestiary.Record record = BestiaryService.get(player);
 				check(Bestiary.ENTRIES.stream().noneMatch(entry -> record.seen(entry.id())), "a new hunter knows nothing of what they hunt");
-				check(Bestiary.ENTRIES.size() == 25, "twenty-five creatures in the bestiary: " + Bestiary.ENTRIES.size());
+				check(Bestiary.ENTRIES.size() == 27, "twenty-seven creatures in the bestiary: " + Bestiary.ENTRIES.size());
 			});
 			hunted(context, world);
 			theGuide(context, world);
@@ -155,9 +155,11 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> screen.tab()) == HunterGuideScreen.Tab.BESTIARY, "the bestiary has a bookmark of its own");
 		context.takeScreenshot("mistinn-bestiary-first");
 		int zombie = Bestiary.ENTRIES.indexOf(Bestiary.of(EntityTypes.ZOMBIE));
-		if (zombie >= GuideBestiaryPage.PER_PAGE) {
+		// the arrow turns the list a page at a time, as far as the zombie's
+		for (int page = 1; page <= zombie / GuideBestiaryPage.PER_PAGE; page++) {
 			click(context, context.computeOnClient(mc -> screen.nextPage()));
-			check(context.computeOnClient(mc -> screen.bestiaryPage()) == zombie / GuideBestiaryPage.PER_PAGE, "the arrow turns the list");
+			int turned = page;
+			check(context.computeOnClient(mc -> screen.bestiaryPage()) == turned, "the arrow turns the list");
 		}
 		click(context, context.computeOnClient(mc -> screen.bestiaryRow(zombie)));
 		check(context.computeOnClient(mc -> screen.bestiarySelected()) == zombie, "a creature's line opens it");
