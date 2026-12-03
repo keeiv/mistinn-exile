@@ -314,6 +314,10 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.wild.ChalkScorpionModel::createBodyLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CHALK_SCORPION,
 			life.shizune.mistinn.client.wild.ChalkScorpionRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.OchreVultureModel.LAYER,
+			life.shizune.mistinn.client.wild.OchreVultureModel::createBodyLayer);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.OCHRE_VULTURE,
+			life.shizune.mistinn.client.wild.OchreVultureRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.GateSentryModel.LAYER,
 			life.shizune.mistinn.client.terra.GateSentryModel::createBodyLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.GATE_SENTRY,
