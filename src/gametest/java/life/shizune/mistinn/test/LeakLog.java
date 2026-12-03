@@ -26,8 +26,28 @@ import net.minecraft.server.packs.resources.Resource;
  * come from the base game rather than the mod. Writes it all out as the leak report.
  */
 final class LeakLog {
-	/** Base-game screens whose look the theme layer already replaces; empty until phase one lands. */
-	static final Set<String> ALLOWED = Set.of();
+	/** Base-game screens whose look the theme layer already replaces: the container screens, reskinned in phase four. */
+	static final Set<String> ALLOWED = Set.of(
+		"net.minecraft.client.gui.screens.inventory.AnvilScreen",
+		"net.minecraft.client.gui.screens.inventory.BeaconScreen",
+		"net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen",
+		"net.minecraft.client.gui.screens.inventory.BrewingStandScreen",
+		"net.minecraft.client.gui.screens.inventory.CartographyTableScreen",
+		"net.minecraft.client.gui.screens.inventory.ContainerScreen",
+		"net.minecraft.client.gui.screens.inventory.CrafterScreen",
+		"net.minecraft.client.gui.screens.inventory.CraftingScreen",
+		"net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen",
+		"net.minecraft.client.gui.screens.inventory.DispenserScreen",
+		"net.minecraft.client.gui.screens.inventory.EnchantmentScreen",
+		"net.minecraft.client.gui.screens.inventory.FurnaceScreen",
+		"net.minecraft.client.gui.screens.inventory.GrindstoneScreen",
+		"net.minecraft.client.gui.screens.inventory.HopperScreen",
+		"net.minecraft.client.gui.screens.inventory.LoomScreen",
+		"net.minecraft.client.gui.screens.inventory.MerchantScreen",
+		"net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen",
+		"net.minecraft.client.gui.screens.inventory.SmithingScreen",
+		"net.minecraft.client.gui.screens.inventory.SmokerScreen",
+		"net.minecraft.client.gui.screens.inventory.StonecutterScreen");
 	/** Base-game files kept on purpose, and why. */
 	static final Map<String, String> KEPT_FILES = Map.of(
 		"textures/gui/title/mojangstudios.png", "the Mojang mark stays before ours",
