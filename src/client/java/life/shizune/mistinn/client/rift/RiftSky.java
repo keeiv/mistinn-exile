@@ -67,6 +67,10 @@ public final class RiftSky {
 				open = domain.phase() == Domain.Phase.OPEN ? Mth.clamp((now - domain.since()) / OPENING, 0.0, 1.0) : 1.0;
 			} else if (domain.phase() == Domain.Phase.SCAR && now - domain.since() < RiftService.CLOSING) {
 				open = 1.0 - (now - domain.since()) / RiftService.CLOSING;
+			} else if (domain.phase() == Domain.Phase.SCAR && life.shizune.mistinn.client.wild.AftershockClient.tear() > 0.01F
+				&& domain.distance(context.camera().position().x, context.camera().position().z) <= domain.radius() * 1.5) {
+				// an aftershock: the old wound tears a little way open again, and shudders
+				open = life.shizune.mistinn.client.wild.AftershockClient.tear() * (0.45 + 0.1 * Math.sin(now * 0.7) * Math.sin(now * 0.23));
 			} else {
 				continue;
 			}

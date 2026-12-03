@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
@@ -68,12 +69,19 @@ public final class WildWeather {
 	}
 
 	private final Spec spec;
+	/** Which stands of its wild it comes over (all of them, unless told otherwise). */
+	private final Predicate<Domain> over;
 	private final AttachmentType<List<Storm>> storms;
 	/** On each hunter under the weather (gathering or blowing): what their client should draw and play. */
 	private final AttachmentType<Integer> sky;
 
 	public WildWeather(final Spec spec, final String storms, final String sky) {
+		this(spec, storms, sky, domain -> true);
+	}
+
+	public WildWeather(final Spec spec, final String storms, final String sky, final Predicate<Domain> over) {
 		this.spec = spec;
+		this.over = over;
 		this.storms = AttachmentRegistry.<List<Storm>>builder()
 			.persistent(Storm.CODEC.listOf())
 			.buildAndRegister(Mistinn.id(storms));
@@ -94,9 +102,11 @@ public final class WildWeather {
 	public static void register() {
 		DustStorm.WEATHER.start();
 		WispNight.WEATHER.start();
+		life.shizune.mistinn.rift.Aftershock.start();
 	}
 
-	private void start() {
+	/** Sets this weather going (each kind is started once, from {@link #register}). */
+	public void start() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 == 0) {
 				this.tick(server);
@@ -128,17 +138,22 @@ public final class WildWeather {
 	/** Whether it is blowing now over the wild that holds this spot. */
 	public boolean raging(final ServerLevel level, final double x, final double z) {
 		Domain domain = DomainService.at(level, x, z);
-		if (domain == null || domain.kind() != this.spec.kind()) {
+		if (domain == null || domain.kind() != this.spec.kind() || !this.over.test(domain)) {
 			return false;
 		}
 		Storm storm = this.storm(level.getServer(), domain.id());
 		return storm != null && storm.stage(level.getGameTime()) == Stage.RAGING;
 	}
 
+	/** The stand it is blowing over now that holds this spot, if any. */
+	public @Nullable Domain ragingOver(final ServerLevel level, final double x, final double z) {
+		return this.raging(level, x, z) ? DomainService.at(level, x, z) : null;
+	}
+
 	/** Whether it is gathering or blowing now over the wild that holds this spot. */
 	public boolean coming(final ServerLevel level, final double x, final double z) {
 		Domain domain = DomainService.at(level, x, z);
-		if (domain == null || domain.kind() != this.spec.kind()) {
+		if (domain == null || domain.kind() != this.spec.kind() || !this.over.test(domain)) {
 			return false;
 		}
 		Storm storm = this.storm(level.getServer(), domain.id());
@@ -151,6 +166,9 @@ public final class WildWeather {
 		boolean dark = !level.isBrightOutside();
 		List<ServerPlayer> seen = new ArrayList<>();
 		for (Domain domain : DomainService.of(server, this.spec.kind())) {
+			if (!this.over.test(domain)) {
+				continue;
+			}
 			List<ServerPlayer> there = there(level, domain);
 			Storm storm = this.storm(server, domain.id());
 			if (storm != null && storm.coming()) {
