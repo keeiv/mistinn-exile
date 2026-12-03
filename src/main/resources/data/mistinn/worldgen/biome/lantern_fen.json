@@ -60,6 +60,15 @@
                 "max_inclusive": 2
               },
               "weight": 4
+            },
+            {
+              "type": "mistinn:lantern_lurker",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 3
             }
           ],
           "underground_water_creature": [],
