@@ -1,0 +1,28 @@
+{
+  "texture": [64, 64],
+  "parts": {
+    "main": [
+      {"name": "panel", "from": [-4, 4.75, -3.25], "size": [8, 6, 1], "uv": [44, 0], "inflate": 0},
+      {"name": "admin", "from": [-3, 2.5, -5.25], "size": [6, 2, 2], "uv": [25, 17], "inflate": 0},
+      {"name": "admin_flap", "from": [-3, 1.5, -5.25], "size": [6, 1, 2], "uv": [0, 25], "inflate": 0.1},
+      {"name": "long_0", "from": [-4.35, 5.5, -5.25], "size": [2, 5, 2], "uv": [0, 9], "inflate": 0},
+      {"name": "long_1", "from": [-2.2, 5.5, -5.25], "size": [2, 5, 2], "uv": [9, 9], "inflate": 0},
+      {"name": "long_2", "from": [0.2, 5.5, -5.25], "size": [2, 5, 2], "uv": [18, 9], "inflate": 0},
+      {"name": "long_3", "from": [2.35, 5.5, -5.25], "size": [2, 5, 2], "uv": [27, 9], "inflate": 0},
+      {"name": "strap_front_r", "from": [-3, -0.25, -3.25], "size": [1, 5, 1], "uv": [15, 17], "inflate": 0},
+      {"name": "strap_front_l", "from": [2, -0.25, -3.25], "size": [1, 5, 1], "uv": [20, 17], "inflate": 0},
+      {"name": "strap_back_r", "from": [-3, -0.25, 2.25], "size": [1, 7, 1], "uv": [34, 0], "inflate": 0},
+      {"name": "strap_back_l", "from": [2, -0.25, 2.25], "size": [1, 7, 1], "uv": [39, 0], "inflate": 0},
+      {"name": "back_cross", "from": [-2, 3.5, 2.45], "size": [4, 2, 1], "uv": [17, 25], "inflate": 0},
+      {"name": "back_band", "from": [-4.5, 9.25, 2.25], "size": [9, 1, 1], "uv": [28, 25], "inflate": 0},
+      {"name": "side_r", "from": [-5.5, 9.25, -3.25], "size": [1, 1, 6], "uv": [36, 9], "inflate": 0},
+      {"name": "side_l", "from": [4.5, 9.25, -3.25], "size": [1, 1, 6], "uv": [0, 17], "inflate": 0},
+      {"name": "poncho_roll", "from": [-3, 7.25, 3.25], "size": [6, 2, 2], "uv": [42, 17], "inflate": 0},
+      {"name": "compass", "from": [2.5, 0.15, -4.25], "size": [1, 1, 1], "uv": [49, 25], "inflate": 0.1}
+    ],
+    "over": [
+      {"name": "strap_over_r", "from": [-3, -1.25, -3.5], "size": [1, 1, 7], "uv": [0, 0], "inflate": 0},
+      {"name": "strap_over_l", "from": [2, -1.25, -3.5], "size": [1, 1, 7], "uv": [17, 0], "inflate": 0}
+    ]
+  }
+}

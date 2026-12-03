@@ -1,0 +1,36 @@
+{
+  "texture": [64, 64],
+  "parts": {
+    "over": [
+      {"name": "collar_r", "from": [-3, -1.25, -3.5], "size": [1, 1, 7], "uv": [5, 0], "inflate": 0},
+      {"name": "collar_l", "from": [2, -1.25, -3.5], "size": [1, 1, 7], "uv": [22, 0], "inflate": 0}
+    ],
+    "main": [
+      {"name": "hang_r", "from": [-3, -0.25, -3.25], "size": [1, 7, 1], "uv": [39, 0], "inflate": 0},
+      {"name": "hang_l", "from": [2, -0.25, -3.25], "size": [1, 7, 1], "uv": [44, 0], "inflate": 0},
+      {"name": "sternum", "from": [-0.5, 1.75, -3.75], "size": [1, 7, 1], "uv": [49, 0], "inflate": 0},
+      {"name": "rib_r0", "from": [-4.5, 2, -3.5], "size": [4, 1, 1], "uv": [52, 13], "inflate": 0},
+      {"name": "rib_r1", "from": [-4.5, 3.5, -3.5], "size": [4, 1, 1], "uv": [0, 18], "inflate": 0},
+      {"name": "rib_r2", "from": [-3.5, 5, -3.5], "size": [3, 1, 1], "uv": [11, 18], "inflate": 0},
+      {"name": "rib_r3", "from": [-3.5, 6.5, -3.5], "size": [3, 1, 1], "uv": [20, 18], "inflate": 0},
+      {"name": "rib_l0", "from": [0.5, 2, -3.5], "size": [4, 1, 1], "uv": [29, 18], "inflate": 0},
+      {"name": "rib_l1", "from": [0.5, 3.5, -3.5], "size": [4, 1, 1], "uv": [40, 18], "inflate": 0},
+      {"name": "rib_l2", "from": [0.5, 5, -3.5], "size": [3, 1, 1], "uv": [51, 18], "inflate": 0},
+      {"name": "rib_l3", "from": [0.5, 6.5, -3.5], "size": [3, 1, 1], "uv": [0, 21], "inflate": 0},
+      {"name": "rib_side_r0", "from": [-5.5, 2, -3.5], "size": [1, 1, 3], "uv": [0, 13], "inflate": 0},
+      {"name": "rib_side_r1", "from": [-5.5, 3.5, -3.5], "size": [1, 1, 3], "uv": [9, 13], "inflate": 0},
+      {"name": "rib_side_l0", "from": [4.5, 2, -3.5], "size": [1, 1, 3], "uv": [18, 13], "inflate": 0},
+      {"name": "rib_side_l1", "from": [4.5, 3.5, -3.5], "size": [1, 1, 3], "uv": [27, 13], "inflate": 0},
+      {"name": "spine", "from": [-0.5, -0.25, 2.25], "size": [1, 11, 1], "uv": [0, 0], "inflate": 0},
+      {"name": "vert_0", "from": [-1.5, 1, 2.45], "size": [3, 1, 1], "uv": [9, 21], "inflate": 0},
+      {"name": "vert_1", "from": [-1.5, 3.5, 2.45], "size": [3, 1, 1], "uv": [18, 21], "inflate": 0},
+      {"name": "vert_2", "from": [-1.5, 6, 2.45], "size": [3, 1, 1], "uv": [27, 21], "inflate": 0},
+      {"name": "vert_3", "from": [-1.5, 8.5, 2.45], "size": [3, 1, 1], "uv": [36, 21], "inflate": 0},
+      {"name": "back_r", "from": [-3, -0.25, 2.25], "size": [1, 7, 1], "uv": [54, 0], "inflate": 0},
+      {"name": "back_l", "from": [2, -0.25, 2.25], "size": [1, 7, 1], "uv": [59, 0], "inflate": 0},
+      {"name": "pouch", "from": [1.5, 8.5, -4.75], "size": [3, 2, 2], "uv": [36, 13], "inflate": 0},
+      {"name": "pouch_strap", "from": [1.5, 7.5, -3.25], "size": [3, 1, 1], "uv": [45, 21], "inflate": 0},
+      {"name": "charm", "from": [-3, 6.75, -4.25], "size": [1, 2, 1], "uv": [47, 13], "inflate": 0}
+    ]
+  }
+}

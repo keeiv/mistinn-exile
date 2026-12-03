@@ -1,0 +1,29 @@
+{
+  "texture": [64, 64],
+  "parts": {
+    "main": [
+      {"name": "panel", "from": [-4, 6.75, -3.25], "size": [8, 4, 1], "uv": [30, 9], "inflate": 0},
+      {"name": "bar", "from": [-2, 3.5, -3.25], "size": [4, 1, 1], "uv": [11, 23], "inflate": 0},
+      {"name": "strap_front_r", "from": [-3, -0.25, -3.25], "size": [1, 7, 1], "uv": [0, 0], "inflate": 0},
+      {"name": "strap_front_l", "from": [2, -0.25, -3.25], "size": [1, 7, 1], "uv": [5, 0], "inflate": 0},
+      {"name": "strap_back_r", "from": [-3, -0.25, 2.25], "size": [1, 7, 1], "uv": [44, 0], "inflate": 0},
+      {"name": "strap_back_l", "from": [2, -0.25, 2.25], "size": [1, 7, 1], "uv": [49, 0], "inflate": 0},
+      {"name": "back_cross", "from": [-2, 3.5, 2.45], "size": [4, 2, 1], "uv": [0, 23], "inflate": 0},
+      {"name": "back_band", "from": [-4.5, 9.25, 2.25], "size": [9, 1, 1], "uv": [22, 23], "inflate": 0},
+      {"name": "side_r", "from": [-5.5, 9.25, -3.25], "size": [1, 1, 6], "uv": [0, 9], "inflate": 0},
+      {"name": "side_l", "from": [4.5, 9.25, -3.25], "size": [1, 1, 6], "uv": [15, 9], "inflate": 0},
+      {"name": "square_r", "from": [-3.75, 0.25, -5.25], "size": [3, 3, 2], "uv": [49, 9], "inflate": 0},
+      {"name": "square_l", "from": [0.75, 0.25, -5.25], "size": [3, 3, 2], "uv": [0, 17], "inflate": 0},
+      {"name": "slim_0", "from": [-4.35, 7.25, -5.25], "size": [2, 3, 2], "uv": [11, 17], "inflate": 0},
+      {"name": "slim_1", "from": [-2.2, 7.25, -5.25], "size": [2, 3, 2], "uv": [20, 17], "inflate": 0},
+      {"name": "slim_2", "from": [0.2, 7.25, -5.25], "size": [2, 3, 2], "uv": [29, 17], "inflate": 0},
+      {"name": "slim_3", "from": [2.35, 7.25, -5.25], "size": [2, 3, 2], "uv": [38, 17], "inflate": 0},
+      {"name": "belt_pouch", "from": [-1.5, 10.75, -5.25], "size": [3, 2, 2], "uv": [47, 17], "inflate": 0},
+      {"name": "badge", "from": [-0.5, 3.5, -3.45], "size": [1, 1, 1], "uv": [43, 23], "inflate": 0}
+    ],
+    "over": [
+      {"name": "strap_over_r", "from": [-3, -1.25, -3.5], "size": [1, 1, 7], "uv": [10, 0], "inflate": 0},
+      {"name": "strap_over_l", "from": [2, -1.25, -3.5], "size": [1, 1, 7], "uv": [27, 0], "inflate": 0}
+    ]
+  }
+}
