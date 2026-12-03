@@ -2,6 +2,7 @@ package life.shizune.mistinn.block;
 
 import life.shizune.mistinn.wild.LanternLurker;
 import life.shizune.mistinn.wild.LanternToad;
+import life.shizune.mistinn.wild.MireLeech;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -69,7 +70,8 @@ public class FenMireBlock extends Block {
 
 	/** Whether the mire holds this one back: anything that walks, except the fen's own creatures. */
 	public static boolean dragged(final Entity entity) {
-		return entity instanceof LivingEntity && !(entity instanceof LanternToad) && !(entity instanceof LanternLurker);
+		return entity instanceof LivingEntity && !(entity instanceof LanternToad) && !(entity instanceof LanternLurker)
+			&& !(entity instanceof MireLeech);
 	}
 
 	/** Now and then the mire breathes: a bubble of its gas comes up and pops, and with a bare flame near it may catch. */

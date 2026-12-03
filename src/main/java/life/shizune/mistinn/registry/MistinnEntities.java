@@ -174,6 +174,13 @@ public final class MistinnEntities {
 		.eyeHeight(0.35F)
 		.clientTrackingRange(10));
 
+	/** 沼蛭: the leech that lies sunk in the fen's mire and fastens on a wading hunter's leg. */
+	public static final EntityType<life.shizune.mistinn.wild.MireLeech> MIRE_LEECH = register("mire_leech",
+		EntityType.Builder.<life.shizune.mistinn.wild.MireLeech>of(life.shizune.mistinn.wild.MireLeech::new, MobCategory.MONSTER)
+		.sized(0.45F, 0.3F)
+		.eyeHeight(0.2F)
+		.clientTrackingRange(8));
+
 	/** 燈誘鯢: the giant salamander that waits in the fen's pools under a lure like a toad's lantern. */
 	public static final EntityType<life.shizune.mistinn.wild.LanternLurker> LANTERN_LURKER = register("lantern_lurker",
 		EntityType.Builder.<life.shizune.mistinn.wild.LanternLurker>of(life.shizune.mistinn.wild.LanternLurker::new, MobCategory.MONSTER)
@@ -309,6 +316,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(GATE_SENTRY, life.shizune.mistinn.terra.GateSentry.createAttributes());
 		FabricDefaultAttributeRegistry.register(JADE_ANTELOPE, life.shizune.mistinn.terra.JadeAntelope.createAttributes());
 		FabricDefaultAttributeRegistry.register(LANTERN_TOAD, life.shizune.mistinn.wild.LanternToad.createAttributes());
+		FabricDefaultAttributeRegistry.register(MIRE_LEECH, life.shizune.mistinn.wild.MireLeech.createAttributes());
 		FabricDefaultAttributeRegistry.register(CHALK_TORTOISE, life.shizune.mistinn.wild.ChalkTortoise.createAttributes());
 		FabricDefaultAttributeRegistry.register(LANTERN_LURKER, life.shizune.mistinn.wild.LanternLurker.createAttributes());
 		FabricDefaultAttributeRegistry.register(CHALK_SCORPION, life.shizune.mistinn.wild.ChalkScorpion.createAttributes());
@@ -325,6 +333,8 @@ public final class MistinnEntities {
 		// lantern toads keep to the fen's peat, and tortoises to the spires' grit
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(LANTERN_TOAD, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.LanternToad::checkSpawnRules);
+		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(MIRE_LEECH, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.MireLeech::checkSpawnRules);
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CHALK_TORTOISE, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.ChalkTortoise::checkSpawnRules);
 		// lantern lurkers lie in the fen's pools
