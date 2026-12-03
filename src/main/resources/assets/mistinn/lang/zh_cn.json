@@ -1845,7 +1845,7 @@
   "subtitles.mistinn.entity.ochre_vulture.hurt": "赭鹫尖叫",
   "subtitles.mistinn.entity.ochre_vulture.death": "赭鹫倒下",
   "subtitles.mistinn.weather.dust_storm.gust": "尘暴呼啸",
-  "message.mistinn.dust_storm.gathers": "石林上的风起来了，地上的砂砾被卷上半空：赭尘暴要来了。很快就会看不远，也听不清。",
+  "message.mistinn.dust_storm.gathers": "石林上的风起来了，地上的砂砾被卷上半空：赭尘暴要来了。很快就会看不远，也听不清；打开夜视仪能看得远一些。",
   "message.mistinn.dust_storm.passes": "赭尘暴吹过去了。",
   "title.mistinn.dust_storm": "赭尘暴",
   "title.mistinn.dust_storm.sub": "只看得见几步远，风声盖过了石柱上的落砂",
