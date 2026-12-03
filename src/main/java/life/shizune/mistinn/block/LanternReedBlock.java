@@ -17,9 +17,23 @@ public class LanternReedBlock extends DoublePlantBlock {
 		super(properties);
 	}
 
+	/**
+	 * Whether a mote comes loose from a seed head on this call: about one in two after dark, one in twenty by day. A block near
+	 * the hunter is called about once every fifty ticks, so after dark each reed lets one go every few seconds.
+	 */
+	public static boolean drifts(final long clock, final RandomSource random) {
+		return random.nextInt(dark(clock) ? 2 : 20) == 0;
+	}
+
+	/** After dusk and before dawn by the world's clock (the client's own sky darkness is not kept). */
+	public static boolean dark(final long clock) {
+		long time = Math.floorMod(clock, 24000L);
+		return time > 13000L && time < 23000L;
+	}
+
 	@Override
 	public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
-		if (state.getValue(HALF) != DoubleBlockHalf.UPPER || random.nextInt(level.isDarkOutside() ? 5 : 40) != 0) {
+		if (state.getValue(HALF) != DoubleBlockHalf.UPPER || !drifts(level.getOverworldClockTime(), random)) {
 			return;
 		}
 		// from the seed head, wandering a little as it rises

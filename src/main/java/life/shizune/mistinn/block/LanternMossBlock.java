@@ -16,9 +16,14 @@ public class LanternMossBlock extends CarpetBlock {
 		super(properties);
 	}
 
+	/** Whether a point of light lifts off the moss on this call: only after dark, about one in eight. */
+	public static boolean lifts(final long clock, final RandomSource random) {
+		return LanternReedBlock.dark(clock) && random.nextInt(8) == 0;
+	}
+
 	@Override
 	public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
-		if (!level.isDarkOutside() || random.nextInt(60) != 0) {
+		if (!lifts(level.getOverworldClockTime(), random)) {
 			return;
 		}
 		level.addParticle(ParticleTypes.GLOW, pos.getX() + random.nextDouble(), pos.getY() + 0.12, pos.getZ() + random.nextDouble(),
