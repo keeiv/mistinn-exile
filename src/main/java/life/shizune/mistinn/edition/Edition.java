@@ -74,6 +74,18 @@ public enum Edition {
 		return declared == null ? GOLD : declared;
 	}
 
+	/**
+	 * The edition as far as the build has said so far, without fixing it: for the window's name, which the game asks
+	 * for before the loader's entry point has spoken. Reading it this way never stops a later {@link #declare}.
+	 */
+	public static synchronized Edition peek() {
+		String forced = System.getProperty("mistinn.edition");
+		if (forced != null && !forced.isBlank()) {
+			return byName(forced.trim());
+		}
+		return declared == null ? GOLD : declared;
+	}
+
 	/** The edition a world is: the one it was made in, or this build's for a world that has not been told yet. */
 	public static Edition of(final MinecraftServer server) {
 		Known known = last;

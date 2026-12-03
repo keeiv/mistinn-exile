@@ -3484,6 +3484,7 @@
   "block.mistinn.frost_bell": "Frostsilver Bell",
   "edition.mistinn.gold": "Gilded",
   "edition.mistinn.silver": "Frostsilver",
+  "window.mistinn.title": "Mistinn: Exile – %s",
   "mnp.mistinn.refused.protocol": "Mistinn Network Protocol mismatch: the server speaks version %1$s, you speak %2$s.",
   "mnp.mistinn.refused.version": "Mistinn versions differ: the server runs %1$s, you run %2$s. Install the same one.",
   "mnp.mistinn.refused.content": "Your Mistinn holds different content from the server's (%1$s); one of them has been altered.",
