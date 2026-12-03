@@ -41,15 +41,15 @@ public final class MistinnFaceHalvesTest implements FabricClientGameTest {
 		if (TestFilter.skip(getClass())) {
 			return;
 		}
-		// which half each piece is worn over
-		check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(0))) == Gear.Face.LOWER, "the face wrap is worn over the mouth");
-		check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(1))) == Gear.Face.UPPER, "the dockworker's guard over the eyes");
-		check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(3))) == Gear.Face.LOWER, "the anchor jaw guard over the mouth");
-		check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(6))) == Gear.Face.FULL, "the bone face over all of it");
-		check(GridInventory.faceOf(new ItemStack(MistinnItems.NIGHT_VISION)) == Gear.Face.UPPER, "the goggles over the eyes");
-		check(GridInventory.faceOf(new ItemStack(MistinnItems.MOUTH_PLATE)) == Gear.Face.LOWER, "the mouth plate over the mouth");
-
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			// which half each piece is worn over (items are only whole once a world is up)
+			check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(0))) == Gear.Face.LOWER, "the face wrap is worn over the mouth");
+			check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(1))) == Gear.Face.UPPER, "the dockworker's guard over the eyes");
+			check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(3))) == Gear.Face.LOWER, "the anchor jaw guard over the mouth");
+			check(GridInventory.faceOf(new ItemStack(MistinnItems.MASKS.get(6))) == Gear.Face.FULL, "the bone face over all of it");
+			check(GridInventory.faceOf(new ItemStack(MistinnItems.NIGHT_VISION)) == Gear.Face.UPPER, "the goggles over the eyes");
+			check(GridInventory.faceOf(new ItemStack(MistinnItems.MOUTH_PLATE)) == Gear.Face.LOWER, "the mouth plate over the mouth");
+
 			world.getConnection().waitForChunksRender();
 			world.getServer().runCommand("gamemode survival @a");
 			world.getServer().runCommand("time set noon");
@@ -133,6 +133,11 @@ public final class MistinnFaceHalvesTest implements FabricClientGameTest {
 				BodyService.Hit high = BodyService.locate(player, 0.95, front, player.getRandom());
 				check(low.face() && low.lower(), "a blow low on the head lands on the mouth");
 				check(high.face() && !high.lower(), "one higher on the eyes");
+				// a tall creature strikes at the body as a man-high one does; a zombie's reach is as it was
+				double feet = player.getY();
+				check(BodyService.blowHeight(feet + 4.0, player) - feet <= player.getBbHeight() * BodyService.HIGHEST_AIM + 1.0E-6,
+					"a tall creature's blow is aimed no higher than a zombie's reach");
+				check(Math.abs(BodyService.blowHeight(feet + 1.74, player) - (feet + 1.34)) < 1.0E-6, "a zombie's blow lands where it always did");
 			});
 			context.waitTicks(5);
 			front(context, "whole-face");

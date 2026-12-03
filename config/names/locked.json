@@ -1666,6 +1666,7 @@
   "life.shizune.mistinn.block.TurretBlock",
   "life.shizune.mistinn.block.WorkbenchBlock",
   "life.shizune.mistinn.block.WorkshopWallBlock",
+  "life.shizune.mistinn.body.Blows",
   "life.shizune.mistinn.body.Body",
   "life.shizune.mistinn.body.BodyGear",
   "life.shizune.mistinn.body.BodyPart",

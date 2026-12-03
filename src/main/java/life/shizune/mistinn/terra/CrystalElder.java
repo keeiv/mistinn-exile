@@ -228,7 +228,7 @@ public class CrystalElder extends CrystalDrake {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, MistinnBlocks.VEIN_STONE.defaultBlockState()),
 			this.getX(), this.getY() + 0.2, this.getZ(), 120, 3.5, 0.2, 3.5, 0.25);
 		for (LivingEntity hit : this.quarry(level, LANDING_REACH, 2.5)) {
-			this.strike(level, hit, LANDING_DAMAGE, flat(hit.position().subtract(this.position())).add(0.0, 0.5, 0.0));
+			this.strike(level, hit, LANDING_DAMAGE, flat(hit.position().subtract(this.position())).add(0.0, 0.5, 0.0), true);
 		}
 	}
 
@@ -295,7 +295,7 @@ public class CrystalElder extends CrystalDrake {
 				this.hold();
 				if (this.moveTimer == SWEEP_TIME / 2) {
 					for (LivingEntity hit : this.quarry(level, SWEEP_REACH, 3.0)) {
-						this.strike(level, hit, SWEEP_DAMAGE, flat(hit.position().subtract(this.position())).scale(1.3).add(0.0, 0.45, 0.0));
+						this.strike(level, hit, SWEEP_DAMAGE, flat(hit.position().subtract(this.position())).scale(1.3).add(0.0, 0.45, 0.0), false);
 					}
 					level.sendParticles(ParticleTypes.SWEEP_ATTACK, this.getX(), this.getY() + 1.0, this.getZ(), 10, SWEEP_REACH * 0.6, 0.3, SWEEP_REACH * 0.6, 0.0);
 				}
@@ -331,7 +331,7 @@ public class CrystalElder extends CrystalDrake {
 				for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.6), this::fair)) {
 					if (this.struck.add(hit.getUUID())) {
 						Vec3 side = flat(hit.position().subtract(this.position()));
-						this.strike(level, hit, CHARGE_DAMAGE, this.rush.scale(1.6).add(side.scale(0.6)).add(0.0, 0.5, 0.0));
+						this.strike(level, hit, CHARGE_DAMAGE, this.rush.scale(1.6).add(side.scale(0.6)).add(0.0, 0.5, 0.0), false);
 					}
 				}
 				if (this.moveTimer <= 0) {
@@ -408,8 +408,8 @@ public class CrystalElder extends CrystalDrake {
 	}
 
 	/** Strikes one and flings it. */
-	private void strike(final ServerLevel level, final LivingEntity hit, final float damage, final Vec3 fling) {
-		hit.hurtServer(level, level.damageSources().mobAttack(this), damage);
+	private void strike(final ServerLevel level, final LivingEntity hit, final float damage, final Vec3 fling, final boolean fromGround) {
+		life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), damage, fromGround);
 		hit.setDeltaMovement(fling);
 		hit.syncVelocity = true;
 	}
@@ -480,7 +480,7 @@ public class CrystalElder extends CrystalDrake {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.6F, 0.6F);
 			for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(ERUPT_REACH, 3.0, ERUPT_REACH),
 				e -> e.isAlive() && !(e instanceof CrystalDrake) && e.position().distanceTo(at) <= ERUPT_REACH + 0.5)) {
-				hit.hurtServer(level, level.damageSources().mobAttack(this), ERUPT_DAMAGE);
+				life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), ERUPT_DAMAGE, true);
 				hit.setDeltaMovement(hit.getDeltaMovement().add(0.0, 0.7, 0.0));
 				hit.syncVelocity = true;
 			}
