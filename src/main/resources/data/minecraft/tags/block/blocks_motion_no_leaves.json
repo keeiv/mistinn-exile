@@ -61,6 +61,10 @@
     "mistinn:rust_tide_stone",
     "mistinn:rust_tide_bricks",
     "mistinn:tide_moss",
-    "mistinn:anchor_iron"
+    "mistinn:anchor_iron",
+    "mistinn:fen_peat",
+    "mistinn:ochre_grit",
+    "mistinn:chalk_stone",
+    "mistinn:banded_chalk"
   ]
 }

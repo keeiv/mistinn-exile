@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The name of the land, shown as the hunter walks into it: the Terra highland's three rings, a sky
- * rift and the scar one leaves. Only on the way in, and not again for the same place until the
+ * rift and the scar one leaves, a lantern fen and the ochre spires. Only on the way in, and not again for the same place until the
  * hunter has been out of it a while.
  */
 public final class ZoneTitle {
@@ -27,7 +27,9 @@ public final class ZoneTitle {
 		TerraShaper.CROWN, new Name("zone.mistinn.terra", "biome.mistinn.terra_crown"),
 		TerraLake.LAKE, new Name("zone.mistinn.terra", "biome.mistinn.terra_lake"),
 		RiftShaper.OPEN, new Name("biome.mistinn.rift_open", null),
-		RiftShaper.SCAR, new Name("biome.mistinn.rift_scar", null));
+		RiftShaper.SCAR, new Name("biome.mistinn.rift_scar", null),
+		life.shizune.mistinn.wild.FenShaper.FEN, new Name("zone.mistinn.fen", null),
+		life.shizune.mistinn.wild.SpireShaper.SPIRES, new Name("zone.mistinn.spires", null));
 	/** How long outside a place before walking back in shows its name again. */
 	private static final int AWAY = 200;
 

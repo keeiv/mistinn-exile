@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "mistinn:block/banded_chalk",
+    "end": "mistinn:block/banded_chalk_top"
+  }
+}

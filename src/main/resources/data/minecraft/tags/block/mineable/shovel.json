@@ -8,6 +8,8 @@
     "mistinn:jade_turf",
     "mistinn:vein_soil",
     "mistinn:salt_crust",
-    "mistinn:rust_soil"
+    "mistinn:rust_soil",
+    "mistinn:fen_peat",
+    "mistinn:ochre_grit"
   ]
 }

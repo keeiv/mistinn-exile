@@ -8,8 +8,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
- * A place in the world that has become something else: a sky rift and the ground it scars, or a
- * Terra highland. It has a centre, a radius, how far the change has spread from the centre so
+ * A place in the world that has become something else: a sky rift and the ground it scars, a
+ * Terra highland, a lantern fen or a stand of ochre spires. It has a centre, a radius, how far the change has spread from the centre so
  * far, and a phase.
  *
  * <ul>
@@ -25,7 +25,7 @@ import net.minecraft.network.codec.StreamCodec;
 public record Domain(int id, Kind kind, BlockPos centre, int radius, Phase phase, long since, int spread) {
 	/** What a domain is. */
 	public enum Kind {
-		RIFT, TERRA;
+		RIFT, TERRA, FEN, SPIRES;
 
 		static final Codec<Kind> CODEC = Codec.STRING.xmap(Kind::valueOf, Kind::name);
 	}

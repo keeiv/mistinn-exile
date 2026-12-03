@@ -74,6 +74,13 @@ public final class ShaderIds {
 		map.put(MistinnBlocks.JADE_GRASS, like(Blocks.SHORT_GRASS));
 		map.put(MistinnBlocks.JADE_FERN, like(Blocks.FERN));
 		map.put(MistinnBlocks.MIST_REED, like(Blocks.TALL_GRASS));
+		map.put(MistinnBlocks.FEN_PEAT, like(Blocks.MUD));
+		map.put(MistinnBlocks.LANTERN_MOSS, like(Blocks.MOSS_CARPET));
+		map.put(MistinnBlocks.LANTERN_REED, like(Blocks.TALL_GRASS));
+		map.put(MistinnBlocks.OCHRE_GRIT, like(Blocks.COARSE_DIRT));
+		map.put(MistinnBlocks.CHALK_STONE, like(Blocks.CALCITE));
+		map.put(MistinnBlocks.BANDED_CHALK, like(Blocks.CALCITE));
+		map.put(MistinnBlocks.DRY_TUSSOCK, like(Blocks.SHORT_DRY_GRASS));
 		map.put(MistinnBlocks.CRYSTAL_SPROUT, like(Blocks.WHEAT));
 		for (Block crystal : new Block[] {MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, MistinnBlocks.TERRA_CRYSTAL_MEDIUM_BUD, MistinnBlocks.TERRA_CRYSTAL_LARGE_BUD,
 			MistinnBlocks.TERRA_CRYSTAL_CLUSTER, MistinnBlocks.RIFT_CRYSTAL_BUD, MistinnBlocks.RIFT_CRYSTAL_CLUSTER}) {

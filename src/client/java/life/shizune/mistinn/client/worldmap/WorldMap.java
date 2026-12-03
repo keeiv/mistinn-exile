@@ -123,6 +123,9 @@ public final class WorldMap {
 		places.add(landmark("ruined_station", at(404, 961), at(404, 974), box(391, 964, 417, 977)));
 		// far inland, 1200 to 3200 blocks from the coast: the crystal highland, and the tillers' way's cards once seen
 		places.add(landmark("terra", at(590, 906), at(588, 995), box(536, 908, 639, 1000), List.of("path_fields", "path_record", "path_sea")));
+		// as far inland: a lantern fen, and a stand of ochre spires
+		places.add(landmark("lantern_fen", at(75, 952), at(75, 995), box(6, 957, 148, 1003)));
+		places.add(landmark("ochre_spires", at(483, 900), at(484, 992), box(433, 903, 534, 1003)));
 		places.add(landmark("end_island", at(428, 140), at(315, 171), box(199, 36, 425, 198)));
 		places.add(landmark("nether_portal", at(529, 1229), at(529, 1273), box(514, 1232, 545, 1274)));
 		places.add(landmark("nether_fortress", at(128, 1132), at(275, 1214), box(115, 1135, 431, 1227)));

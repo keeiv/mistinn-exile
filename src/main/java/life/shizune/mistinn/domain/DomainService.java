@@ -313,6 +313,12 @@ public final class DomainService {
 		}
 	}
 
+	/** Brings a chunk up to date with every domain over it now, rather than when its turn comes (for travel straight into it). */
+	public static void workNow(final ServerLevel level, final LevelChunk chunk) {
+		WAITING.remove(chunk.getPos().pack());
+		work(level, chunk);
+	}
+
 	/** Brings one chunk up to date with every domain over it. */
 	private static void work(final ServerLevel level, final LevelChunk chunk) {
 		MinecraftServer server = level.getServer();

@@ -272,6 +272,29 @@ public final class MistinnBlocks {
 	public static final Block LATTICE_CRYSTAL_DIM = register("lattice_crystal_dim", Block::new, BlockBehaviour.Properties.of()
 		.mapColor(MapColor.COLOR_LIGHT_GRAY).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.AMETHYST));
 
+	// ── The wilds: the lantern fen and the ochre spires ───────────
+
+	/** 泥炭: the fen's wet, fibrous dark ground. */
+	public static final Block FEN_PEAT = register("fen_peat", Block::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_BLACK).strength(0.5F).sound(SoundType.MUD));
+	/** 燈苔: a thin moss over the peat, pricked with cold light. */
+	public static final Block LANTERN_MOSS = register("lantern_moss", net.minecraft.world.level.block.CarpetBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.WARPED_NYLIUM).strength(0.1F).sound(SoundType.MOSS_CARPET).lightLevel(state -> 5).pushReaction(PushReaction.POPPED));
+	/** 燈蘆: a tall reed whose seed heads glow like paper lanterns. */
+	public static final Block LANTERN_REED = register("lantern_reed", net.minecraft.world.level.block.DoublePlantBlock::new, plant()
+		.mapColor(MapColor.COLOR_CYAN).lightLevel(state -> 9).offsetType(BlockBehaviour.OffsetType.XZ).pushReaction(PushReaction.POPPED));
+	/** 赭砂: the spires' cracked red-ochre grit. */
+	public static final Block OCHRE_GRIT = register("ochre_grit", Block::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.6F).sound(SoundType.GRAVEL));
+	/** 白堊岩, 赭紋白堊: the pale chalk the spires stand of, plain and banded with ochre. */
+	public static final Block CHALK_STONE = register("chalk_stone", Block::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_WHITE).requiresCorrectToolForDrops().strength(1.2F, 6.0F).sound(SoundType.CALCITE));
+	public static final Block BANDED_CHALK = register("banded_chalk", Block::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_YELLOW).requiresCorrectToolForDrops().strength(1.2F, 6.0F).sound(SoundType.CALCITE));
+	/** 枯簇草: wiry dry grass, bent by the wind. */
+	public static final Block DRY_TUSSOCK = register("dry_tussock", life.shizune.mistinn.block.TerraPlantBlock::new, plant()
+		.mapColor(MapColor.COLOR_YELLOW).offsetType(BlockBehaviour.OffsetType.XYZ).pushReaction(PushReaction.POPPED));
+
 	/** What the crystal tillers build with: like bedrock it cannot be broken, blown up, pushed or taken. */
 	private static BlockBehaviour.Properties facility() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.METAL)

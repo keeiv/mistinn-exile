@@ -114,6 +114,13 @@ public final class MistinnTab {
 				output.accept(MistinnItems.JADE_GRASS);
 				output.accept(MistinnItems.JADE_FERN);
 				output.accept(MistinnItems.MIST_REED);
+				output.accept(MistinnItems.FEN_PEAT);
+				output.accept(MistinnItems.LANTERN_MOSS);
+				output.accept(MistinnItems.LANTERN_REED);
+				output.accept(MistinnItems.OCHRE_GRIT);
+				output.accept(MistinnItems.CHALK_STONE);
+				output.accept(MistinnItems.BANDED_CHALK);
+				output.accept(MistinnItems.DRY_TUSSOCK);
 				output.accept(MistinnItems.CRYSTAL_SPROUT);
 				output.accept(MistinnItems.TERRA_CRYSTAL_SMALL_BUD);
 				output.accept(MistinnItems.TERRA_CRYSTAL_MEDIUM_BUD);

@@ -23,7 +23,7 @@ import net.minecraft.world.level.Level;
 /**
  * Short commands, for any hunter, to find the world's places of change: {@code /terra} the nearest
  * Terra highland (and {@code /terra list} every one), {@code /rift} the nearest sky rift (one open
- * first, else a sealed scar), {@code /eco} both at once (in the Nether the nearest Salt Embers, in the End the nearest
+ * first, else a sealed scar), {@code /eco} those and the nearest lantern fen and ochre spires at once (in the Nether the nearest Salt Embers, in the End the nearest
  * Rust Reef). Each says which way, how far, and where its
  * heart is; for a highland, whether its elder is out and whether its homestead is woken.
  */
@@ -47,6 +47,8 @@ public final class FindCommands {
 			}
 			List<Component> lines = new ArrayList<>(terra(player, false));
 			lines.addAll(rift(player));
+			lines.addAll(wild(player, Domain.Kind.FEN));
+			lines.addAll(wild(player, Domain.Kind.SPIRES));
 			return say(c.getSource(), lines);
 		}));
 	}
@@ -87,6 +89,19 @@ public final class FindCommands {
 		lines.add(Component.literal("  ").append(elder(server, player, nearest)).withStyle(ChatFormatting.GRAY));
 		lines.add(Component.literal("  ").append(homestead(server, nearest)).withStyle(ChatFormatting.GRAY));
 		return lines;
+	}
+
+	/** Where the nearest lantern fen or ochre spires is (nothing, if the world has none). */
+	public static List<Component> wild(final ServerPlayer player, final Domain.Kind kind) {
+		Domain nearest = DomainService.of(player.level().getServer(), kind).stream()
+			.min(Comparator.comparingDouble(d -> d.distance(player.getX(), player.getZ()))).orElse(null);
+		if (nearest == null) {
+			return List.of();
+		}
+		String name = kind.name().toLowerCase(java.util.Locale.ROOT);
+		return List.of(Component.translatable(inside(player, nearest) ? "message.mistinn.find.wild_here" : "message.mistinn.find.wild",
+			Component.translatable("zone.mistinn." + name), BountyService.direction(player, nearest.centre()), far(player, nearest),
+			nearest.centre().getX(), nearest.centre().getZ()).withStyle(kind == Domain.Kind.FEN ? ChatFormatting.DARK_AQUA : ChatFormatting.GOLD));
 	}
 
 	/** Where the nearest Salt Embers (in the Nether) or Rust Reef (in the End) is. */
