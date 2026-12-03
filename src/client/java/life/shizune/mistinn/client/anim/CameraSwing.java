@@ -20,6 +20,8 @@ public final class CameraSwing {
 	private static long hitAt = Long.MIN_VALUE;
 	/** Whether the coming jolt is a heavy blow's. */
 	private static boolean heavyHit;
+	/** How strong the local hunter's last blow was when it was swung (the attack charge, 0 to 1). */
+	private static float lastStrength = 1.0F;
 	/** When the ground last shook nearby, and how hard (0 to 1). */
 	private static long tremorAt = Long.MIN_VALUE;
 	private static float tremor;
@@ -52,6 +54,12 @@ public final class CameraSwing {
 			delay = (long) (ticks * 50_000_000L);
 		}
 		hitAt = System.nanoTime() + delay;
+		HitStop.land(delay, player == null ? 1.0F : lastStrength);
+	}
+
+	/** Called just before the local hunter's blow is dealt, with its attack charge, for {@link HitStop}. */
+	public static void strength(final float charge) {
+		lastStrength = charge;
 	}
 
 	/** Called when the local player lets a heavy blow go: a harder jolt at its contact. */
@@ -108,7 +116,7 @@ public final class CameraSwing {
 		float pitch = extra[1];
 		float roll = extra[2];
 		WeaponStyle style = WeaponStyle.of(player.getMainHandItem());
-		float p = WeaponSwings.progress(player.getSwingAnimation(partialTicks));
+		float p = HitStop.progress(WeaponSwings.progress(player.getSwingAnimation(partialTicks)));
 		if (enabled() && style != null && p > 0.0F) {
 			int side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 			float[] sway = {0.0F, 0.0F, 0.0F};

@@ -109,9 +109,10 @@ public class MistinnClient implements ClientModInitializer {
 		KeyMapping voice = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.voice", InputConstants.KEY_V, CATEGORY)
 		);
-		// the view jolts when one's own blow lands
+		// the view jolts, and the weapon catches a moment, when one's own blow lands
 		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (level.isClientSide()) {
+				life.shizune.mistinn.client.anim.CameraSwing.strength(player.getAttackStrengthScale(0.5F));
 				life.shizune.mistinn.client.anim.CameraSwing.hit();
 			}
 			return net.minecraft.world.InteractionResult.PASS;
