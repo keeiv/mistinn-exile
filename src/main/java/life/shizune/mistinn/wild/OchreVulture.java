@@ -58,6 +58,8 @@ public class OchreVulture extends PathfinderMob {
 	/** How high it wheels over its roost, and over a hunter it gathers over. */
 	public static final double SOARS = 24.0;
 	public static final double GATHERS_AT = 11.0;
+	/** How high it circles over a place where something has lately died. */
+	public static final double CARRION_AT = 9.0;
 	/** The least and most time between its dives at one hunter. */
 	public static final int DIVE_MIN = 50;
 	public static final int DIVE_MAX = 110;
@@ -90,6 +92,8 @@ public class OchreVulture extends PathfinderMob {
 		this.xpReward = 4;
 		this.clockwise = this.random.nextBoolean();
 		this.angle = this.random.nextDouble() * Math.PI * 2.0;
+		// it starts on the wing, as its mode does
+		this.setNoGravity(true);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -263,6 +267,12 @@ public class OchreVulture extends PathfinderMob {
 	}
 
 	private void soar(final ServerLevel level) {
+		BlockPos fallen = Carrion.near(this.position(), SEES);
+		if (fallen != null && this.canRide(level)) {
+			// something has died within sight: it circles low over the place
+			this.circle(Vec3.atBottomCenterOf(fallen).add(0.0, CARRION_AT, 0.0), 7.0);
+			return;
+		}
 		Vec3 over = this.roost != null ? Vec3.atBottomCenterOf(this.roost) : this.position();
 		this.circle(over.add(0.0, this.roost != null ? SOARS - 6.0 : 0.0, 0.0), 16.0);
 		if (this.roost != null && (this.timer <= 0 || !this.canRide(level))) {
