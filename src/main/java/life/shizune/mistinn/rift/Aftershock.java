@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.wild.WildWeather;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
@@ -35,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Aftershock {
 	public static final WildWeather WEATHER = new WildWeather(new WildWeather.Spec("aftershock", Domain.Kind.RIFT, 200, 1800, 3000,
-		24000, 900, true, ChatFormatting.DARK_RED, SoundEvents.LIGHTNING_BOLT_THUNDER), "aftershocks", "aftershock_sky",
+		24000, 900, true, ChatFormatting.DARK_RED, MistinnSounds.AFTERSHOCK_RUMBLE), "aftershocks", "aftershock_sky",
 		domain -> domain.phase() == Domain.Phase.SCAR);
 
 	/** How long a ring burns before the strike, how far a strike reaches and how hard it hits. */

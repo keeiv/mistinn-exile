@@ -1835,5 +1835,9 @@
   "weather.wisp_night.hush": {
     "subtitle": "subtitles.mistinn.weather.wisp_night.hush",
     "sounds": [{"name": "mistinn:weather/wisp_night/hush_1", "attenuation_distance": 32}, {"name": "mistinn:weather/wisp_night/hush_2", "attenuation_distance": 32}, {"name": "mistinn:weather/wisp_night/hush_3", "attenuation_distance": 32}]
+  },
+  "weather.aftershock.rumble": {
+    "subtitle": "subtitles.mistinn.weather.aftershock.rumble",
+    "sounds": [{"name": "mistinn:weather/aftershock/rumble_1", "attenuation_distance": 64}, {"name": "mistinn:weather/aftershock/rumble_2", "attenuation_distance": 64}, {"name": "mistinn:weather/aftershock/rumble_3", "attenuation_distance": 64}]
   }
 }
