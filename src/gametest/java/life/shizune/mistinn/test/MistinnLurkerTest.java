@@ -7,6 +7,7 @@ import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.wild.LanternLurker;
+import life.shizune.mistinn.wild.LanternToad;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -26,8 +27,9 @@ import net.minecraft.world.phys.AABB;
 /**
  * The lantern lurker. It comes of itself in a fen pool, never on dry peat. A hunter who keeps well back is left alone; one who
  * steps up to its light on the bank is lunged at, bitten, slowed and dragged toward the water. Left with nothing to hunt on
- * land, it crawls back into its pool. Brought down, it leaves lantern moss. Pictures: the lurker lying in its pool by day
- * (wild-lurker.png) and at night, only its lure shining (wild-lurker-night.png).
+ * land, it crawls back into its pool. Lantern toads keep well away from it. Brought down, it leaves lantern moss.
+ * Pictures: the lurker lying in its pool by day (wild-lurker.png) and at night, only its lure shining
+ * (wild-lurker-night.png).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnLurkerTest implements FabricClientGameTest {
@@ -86,6 +88,23 @@ public final class MistinnLurkerTest implements FabricClientGameTest {
 			});
 			context.waitTicks(40);
 			picture(context, world, at[0].below(), 5.0, 1.5F, "wild-lurker");
+
+			// a lantern toad keeps well away from it: where the toads are gone, something waits in the water
+			LanternToad[] toad = new LanternToad[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				BlockPos p = at[0];
+				toad[0] = MistinnEntities.LANTERN_TOAD.create(level, EntitySpawnReason.EVENT);
+				toad[0].snapTo(p.getX() + 4.5, p.getY(), p.getZ() + 0.5, 0.0F, 0.0F);
+				toad[0].setPersistenceRequired();
+				level.addFreshEntity(toad[0]);
+			});
+			context.waitTicks(120);
+			world.getServer().runOnServer(server -> {
+				double away = toad[0].distanceTo(lurker[0]);
+				check(away > 6.0, "a lantern toad keeps well away from it: " + away);
+				toad[0].discard();
+			});
 
 			// a hunter who keeps well back is left alone
 			world.getServer().runOnServer(server -> {
