@@ -174,6 +174,13 @@ public final class MistinnEntities {
 		.eyeHeight(0.35F)
 		.clientTrackingRange(10));
 
+	/** 燈誘鯢: the giant salamander that waits in the fen's pools under a lure like a toad's lantern. */
+	public static final EntityType<life.shizune.mistinn.wild.LanternLurker> LANTERN_LURKER = register("lantern_lurker",
+		EntityType.Builder.<life.shizune.mistinn.wild.LanternLurker>of(life.shizune.mistinn.wild.LanternLurker::new, MobCategory.MONSTER)
+		.sized(1.4F, 0.7F)
+		.eyeHeight(0.3F)
+		.clientTrackingRange(10));
+
 	/** 堊背龜: the slow tortoise of the ochre spires, its shell grown into a stub of banded chalk. */
 	public static final EntityType<life.shizune.mistinn.wild.ChalkTortoise> CHALK_TORTOISE = register("chalk_tortoise",
 		EntityType.Builder.<life.shizune.mistinn.wild.ChalkTortoise>of(life.shizune.mistinn.wild.ChalkTortoise::new, MobCategory.CREATURE)
@@ -289,6 +296,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(JADE_ANTELOPE, life.shizune.mistinn.terra.JadeAntelope.createAttributes());
 		FabricDefaultAttributeRegistry.register(LANTERN_TOAD, life.shizune.mistinn.wild.LanternToad.createAttributes());
 		FabricDefaultAttributeRegistry.register(CHALK_TORTOISE, life.shizune.mistinn.wild.ChalkTortoise.createAttributes());
+		FabricDefaultAttributeRegistry.register(LANTERN_LURKER, life.shizune.mistinn.wild.LanternLurker.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRYSTAL_SHEEP, life.shizune.mistinn.terra.CrystalSheep.createAttributes());
 		FabricDefaultAttributeRegistry.register(LAND_SHARK, life.shizune.mistinn.terra.LandShark.createAttributes());
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CRYSTAL_SHEEP, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
@@ -303,6 +311,9 @@ public final class MistinnEntities {
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.LanternToad::checkSpawnRules);
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CHALK_TORTOISE, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.ChalkTortoise::checkSpawnRules);
+		// lantern lurkers lie in the fen's pools
+		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(LANTERN_LURKER, net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
+			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.LanternLurker::checkSpawnRules);
 		// crystal drakes come of themselves under the open sky of a Terra highland, day or night
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CRYSTAL_DRAKE, net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.terra.CrystalDrake::checkSpawnRules);

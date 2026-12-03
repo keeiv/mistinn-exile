@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -109,6 +110,7 @@ public final class TerraFauna {
 		RandomSource random = RandomSource.create(pos.pack() ^ (long) domain.id() * 0x9E3779B97F4A7C15L);
 		if (domain.kind() == Domain.Kind.FEN) {
 			maybe(level, chunk, random, 4, () -> MistinnEntities.LANTERN_TOAD, 2, 4);
+			lurker(level, chunk, random);
 			return;
 		}
 		if (domain.kind() == Domain.Kind.SPIRES) {
@@ -155,6 +157,29 @@ public final class TerraFauna {
 				mob.setPersistenceRequired();
 				level.addFreshEntity(mob);
 			}
+		}
+	}
+
+	/** One time in eight, a lantern lurker lying in one of the chunk's pools, if it has one deep enough to hide in. */
+	private static void lurker(final ServerLevel level, final LevelChunk chunk, final RandomSource random) {
+		if (random.nextInt(8) != 0) {
+			return;
+		}
+		ChunkPos pos = chunk.getPos();
+		for (int tries = 0; tries < 12; tries++) {
+			int x = pos.getMinBlockX() + 1 + random.nextInt(14);
+			int z = pos.getMinBlockZ() + 1 + random.nextInt(14);
+			BlockPos at = new BlockPos(x, chunk.getHeight(Heightmap.Types.MOTION_BLOCKING, x & 15, z & 15), z).below();
+			if (!chunk.getFluidState(at).is(FluidTags.WATER) || level.getNearestPlayer(x + 0.5, at.getY(), z + 0.5, CLEAR_OF_HUNTER, false) != null) {
+				continue;
+			}
+			Mob mob = MistinnEntities.LANTERN_LURKER.create(level, EntitySpawnReason.CHUNK_GENERATION);
+			if (mob != null) {
+				mob.snapTo(x + 0.5, at.getY(), z + 0.5, random.nextFloat() * 360.0F, 0.0F);
+				mob.setPersistenceRequired();
+				level.addFreshEntity(mob);
+			}
+			return;
 		}
 	}
 

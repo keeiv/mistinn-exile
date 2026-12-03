@@ -983,6 +983,18 @@
     "subtitle": "subtitles.mistinn.entity.chalk_tortoise.shell",
     "sounds": ["mistinn:mob/chalk_tortoise/shell_1", "mistinn:mob/chalk_tortoise/shell_2", "mistinn:mob/chalk_tortoise/shell_3"]
   },
+  "entity.lantern_lurker.hurt": {
+    "subtitle": "subtitles.mistinn.entity.lantern_lurker.hurt",
+    "sounds": ["mistinn:mob/lantern_lurker/hurt_1", "mistinn:mob/lantern_lurker/hurt_2"]
+  },
+  "entity.lantern_lurker.death": {
+    "subtitle": "subtitles.mistinn.entity.lantern_lurker.death",
+    "sounds": ["mistinn:mob/lantern_lurker/death"]
+  },
+  "entity.lantern_lurker.lunge": {
+    "subtitle": "subtitles.mistinn.entity.lantern_lurker.lunge",
+    "sounds": ["mistinn:mob/lantern_lurker/lunge_1", "mistinn:mob/lantern_lurker/lunge_2"]
+  },
   "entity.rift_hound.howl": {
     "subtitle": "subtitles.mistinn.entity.rift_hound.howl",
     "sounds": ["mistinn:mob/rift_hound/howl_1", "mistinn:mob/rift_hound/howl_2", "mistinn:mob/rift_hound/howl_3"]
