@@ -57,7 +57,7 @@ public final class MistinnRigReelTest implements FabricClientGameTest {
 					x, stage.getY(), stage.getZ() + 0.5, t));
 			}
 			context.waitTicks(10);
-			wear(world, false);
+			wear(world, false, 0);
 			context.waitTicks(10);
 			context.runOnClient(mc -> {
 				if (!mc.gui.hud.isHidden()) {
@@ -65,21 +65,23 @@ public final class MistinnRigReelTest implements FabricClientGameTest {
 				}
 			});
 			double middle = stage.getX() + 0.5 + (TIERS - 1) * GAP / 2.0;
-			for (boolean armour : new boolean[] {false, true}) {
-				wear(world, armour);
-				context.waitTicks(10);
-				String tag = armour ? "armour" : "bare";
-				view(context, world, middle, stage.getY() + 0.8, stage.getZ() + 9.5, 180.0F, 4.0F);
-				shot(context, tag + "-front");
-				view(context, world, middle, stage.getY() + 0.8, stage.getZ() - 8.5, 0.0F, 4.0F);
-				shot(context, tag + "-back");
-				// close by each one from the side and the front quarter, two at a time
-				for (int t = 0; t < TIERS; t++) {
-					double x = stage.getX() + 0.5 + t * GAP;
-					view(context, world, x - 2.2, stage.getY() + 0.7, stage.getZ() + 0.5, -90.0F, 8.0F);
-					shot(context, tag + "-side-" + t);
-					view(context, world, x - 1.1, stage.getY() + 0.75, stage.getZ() + 1.9, 210.0F, 12.0F);
-					shot(context, tag + "-quarter-" + t);
+			for (int line = 0; line * TIERS < life.shizune.mistinn.gear.Gear.RIGS.size(); line++) {
+				for (boolean armour : new boolean[] {false, true}) {
+					wear(world, armour, line * TIERS);
+					context.waitTicks(10);
+					String tag = (line == 0 ? "" : "heavy-") + (armour ? "armour" : "bare");
+					view(context, world, middle, stage.getY() + 0.8, stage.getZ() + 9.5, 180.0F, 4.0F);
+					shot(context, tag + "-front");
+					view(context, world, middle, stage.getY() + 0.8, stage.getZ() - 8.5, 0.0F, 4.0F);
+					shot(context, tag + "-back");
+					// close by each one from the side and the front quarter, two at a time
+					for (int t = 0; t < TIERS; t++) {
+						double x = stage.getX() + 0.5 + t * GAP;
+						view(context, world, x - 1.3, stage.getY() - 0.1, stage.getZ() + 0.5, -90.0F, 15.0F);
+						shot(context, tag + "-side-" + t);
+						view(context, world, x - 1.1, stage.getY() + 0.75, stage.getZ() + 1.9, 210.0F, 12.0F);
+						shot(context, tag + "-quarter-" + t);
+					}
 				}
 			}
 
@@ -97,7 +99,7 @@ public final class MistinnRigReelTest implements FabricClientGameTest {
 				player.teleportTo(server.overworld(), stage.getX() + 0.5, stage.getY(), stage.getZ() - 3.5, Set.of(), 0.0F, 62.0F, true);
 			});
 			context.waitTicks(20);
-			for (int t = 0; t < TIERS; t++) {
+			for (int t = 0; t < life.shizune.mistinn.gear.Gear.RIGS.size(); t++) {
 				int tier = t;
 				world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setAttached(MistinnAttachments.WORN_RIG, tier));
 				context.waitTicks(6);
@@ -106,13 +108,13 @@ public final class MistinnRigReelTest implements FabricClientGameTest {
 		}
 	}
 
-	/** Puts each mannequin's rig on it, over a chestplate or not. */
-	private static void wear(final TestSingleplayerContext world, final boolean armour) {
+	/** Puts each mannequin's rig on it, from the given index on, over a chestplate or not. */
+	private static void wear(final TestSingleplayerContext world, final boolean armour, final int base) {
 		world.getServer().runOnServer(server -> {
 			for (int t = 0; t < TIERS; t++) {
 				int tier = t;
 				Entity mannequin = server.overworld().getEntities(net.minecraft.world.entity.EntityTypes.MANNEQUIN, e -> e.entityTags().contains("rig" + tier)).getFirst();
-				mannequin.setAttached(MistinnAttachments.WORN_RIG, tier);
+				mannequin.setAttached(MistinnAttachments.WORN_RIG, base + tier);
 				((net.minecraft.world.entity.LivingEntity) mannequin).setItemSlot(EquipmentSlot.CHEST, armour ? new ItemStack(MistinnItems.ARMORS.get(3)) : ItemStack.EMPTY);
 			}
 		});
