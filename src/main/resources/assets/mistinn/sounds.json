@@ -825,6 +825,12 @@
       }
     ]
   },
+  "music.fen": {
+    "sounds": [{"name": "mistinn:music/fen", "stream": true}]
+  },
+  "music.spires": {
+    "sounds": [{"name": "mistinn:music/spires", "stream": true}]
+  },
   "music.terra": {
     "sounds": [
       {
