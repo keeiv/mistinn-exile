@@ -406,7 +406,7 @@ public class MistinnClient implements ClientModInitializer {
 			}
 			while (map.consumeClick()) {
 				if (minecraft.level != null && minecraft.gui.screen() == null) {
-					minecraft.gui.setScreen(new life.shizune.mistinn.client.worldmap.ExploredMapScreen());
+					minecraft.gui.setScreen(new life.shizune.mistinn.client.worldmap.ExploredMapScreen(map));
 				}
 			}
 			while (zoom.consumeClick()) {

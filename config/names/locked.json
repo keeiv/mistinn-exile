@@ -1965,6 +1965,7 @@
   "life.shizune.mistinn.client.voice.VoiceScreen",
   "life.shizune.mistinn.client.worldmap.ExploredMap",
   "life.shizune.mistinn.client.worldmap.ExploredMapScreen",
+  "life.shizune.mistinn.client.worldmap.MapChrome",
   "life.shizune.mistinn.client.worldmap.SeenStory",
   "life.shizune.mistinn.client.worldmap.WorldMap",
   "life.shizune.mistinn.client.worldmap.WorldMapScreen",
