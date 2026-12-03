@@ -122,6 +122,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.terra.Elders.register();
 		life.shizune.mistinn.terra.Squall.register();
 		life.shizune.mistinn.wild.WildWeather.register();
+		life.shizune.mistinn.wild.FenGas.register();
 		life.shizune.mistinn.terra.Siege.register();
 		life.shizune.mistinn.terra.HomesteadUpgrades.register();
 		life.shizune.mistinn.terra.HomesteadWorks.register();
