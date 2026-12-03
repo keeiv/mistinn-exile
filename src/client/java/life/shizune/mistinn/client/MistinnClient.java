@@ -141,6 +141,7 @@ public class MistinnClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.path.Thoughts::tick);
 		life.shizune.mistinn.client.anim.Tremors.register();
 		life.shizune.mistinn.client.anim.BlowsTaken.register();
+		life.shizune.mistinn.client.anim.SwingWhoosh.register();
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.path.InnerVoice::tick);
 		HudElementRegistry.addLast(Mistinn.id("minimap"), new MinimapHud());
 		HudElementRegistry.addLast(Mistinn.id("team"), new life.shizune.mistinn.client.team.TeamHud());
