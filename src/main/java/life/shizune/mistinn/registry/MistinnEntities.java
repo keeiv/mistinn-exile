@@ -170,14 +170,14 @@ public final class MistinnEntities {
 	/** 燈背蟾: the squat toad of the lantern fens, a glowing moss sac hung over its head on a stalk. */
 	public static final EntityType<life.shizune.mistinn.wild.LanternToad> LANTERN_TOAD = register("lantern_toad",
 		EntityType.Builder.<life.shizune.mistinn.wild.LanternToad>of(life.shizune.mistinn.wild.LanternToad::new, MobCategory.CREATURE)
-		.sized(0.6F, 0.5F)
+		.sized(0.6F, 0.7F)
 		.eyeHeight(0.35F)
 		.clientTrackingRange(10));
 
 	/** 堊背龜: the slow tortoise of the ochre spires, its shell grown into a stub of banded chalk. */
 	public static final EntityType<life.shizune.mistinn.wild.ChalkTortoise> CHALK_TORTOISE = register("chalk_tortoise",
 		EntityType.Builder.<life.shizune.mistinn.wild.ChalkTortoise>of(life.shizune.mistinn.wild.ChalkTortoise::new, MobCategory.CREATURE)
-		.sized(0.9F, 1.0F)
+		.sized(0.9F, 1.4F)
 		.eyeHeight(0.4F)
 		.clientTrackingRange(10));
 
