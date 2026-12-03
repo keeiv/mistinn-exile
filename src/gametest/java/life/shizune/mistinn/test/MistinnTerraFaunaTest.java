@@ -109,6 +109,36 @@ public final class MistinnTerraFaunaTest implements FabricClientGameTest {
 			}
 			check(leapt, "it leaps out of the ground at them");
 			context.takeScreenshot(TestScreenshotOptions.of("shark-leap").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("fauna")));
+			// off the soil there is nothing to hide it, and a hunter on stone or in water is out of its reach
+			for (int i = 0; i < 60 && world.getServer().computeOnServer(server -> shark[0].leaping() || !shark[0].onGround()); i++) {
+				context.waitTick();
+			}
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = player(server);
+				shark[0].setNoAi(true);
+				shark[0].setTarget(null);
+				check(!shark[0].exposed(), "in the soil it is hidden");
+				net.minecraft.core.BlockPos under = shark[0].blockPosition().below();
+				net.minecraft.world.level.block.state.BlockState soil = level.getBlockState(under);
+				level.setBlockAndUpdate(under, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+				check(shark[0].exposed(), "on stone it is out in the open");
+				shark[0].heal(100.0F);
+				float before = shark[0].getHealth();
+				shark[0].hurtServer(level, level.damageSources().playerAttack(player), 4.0F);
+				check(Math.abs(before - shark[0].getHealth() - 4.0F) < 0.01F, "and takes a blow whole: " + (before - shark[0].getHealth()));
+				level.setBlockAndUpdate(under, soil);
+				net.minecraft.core.BlockPos feet = player.blockPosition();
+				level.setBlockAndUpdate(feet, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+				player.setPos(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+			});
+			context.waitTicks(2);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(!LandShark.onSoil(player), "a hunter in water is off the soil, out of its reach");
+				server.overworld().setBlockAndUpdate(player.blockPosition(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				shark[0].setNoAi(false);
+			});
 			// a highland's land stocked once with its animals
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
