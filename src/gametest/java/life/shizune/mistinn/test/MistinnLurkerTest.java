@@ -114,13 +114,17 @@ public final class MistinnLurkerTest implements FabricClientGameTest {
 				health[0] = player.getHealth();
 				player.teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() - 3.5, Set.of(), 0.0F, 0.0F, true);
 			});
+			boolean warned = false;
 			boolean lunged = false;
 			boolean bitten = false;
 			for (int i = 0; i < 120 && !bitten; i++) {
 				context.waitTick();
+				boolean before = !lunged;
+				warned |= before && world.getServer().computeOnServer(server -> lurker[0].windingUp());
 				lunged |= world.getServer().computeOnServer(server -> lurker[0].lunging());
 				bitten = world.getServer().computeOnServer(server -> player(server).hasEffect(MobEffects.SLOWNESS));
 			}
+			check(warned, "before it lunges it holds still, jaws parting, a moment to step back");
 			check(lunged, "a hunter at the light is lunged at");
 			check(bitten, "and bitten, and slowed");
 
