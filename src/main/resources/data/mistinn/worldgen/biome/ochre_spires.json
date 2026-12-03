@@ -1,0 +1,74 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.2,
+  "downfall": 0.05,
+  "effects": {
+    "water_color": "#5a8aa0",
+    "grass_color": "#b09a58",
+    "foliage_color": "#a08850",
+    "dry_foliage_color": "#a08850"
+  },
+  "attributes": {
+    "minecraft:visual/sky_color": "#c8b49a",
+    "minecraft:visual/fog_color": "#d8c4a8",
+    "minecraft:visual/cloud_color": "#cce8dcc8",
+    "minecraft:visual/water_fog_color": "#3a5a68",
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:white_ash"
+          },
+          "probability": 0.003
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "ambient": [],
+          "axolotls": [],
+          "creature": [
+            {
+              "type": "minecraft:armadillo",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 6
+            }
+          ],
+          "misc": [],
+          "monster": [
+            {
+              "type": "minecraft:husk",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              },
+              "weight": 10
+            }
+          ],
+          "underground_water_creature": [],
+          "water_ambient": [],
+          "water_creature": []
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      }
+    }
+  },
+  "carvers": [],
+  "features": []
+}

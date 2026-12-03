@@ -197,6 +197,13 @@ public final class MistinnItems {
 	public static final Item JADE_GRASS = block("jade_grass", MistinnBlocks.JADE_GRASS, new Item.Properties());
 	public static final Item JADE_FERN = block("jade_fern", MistinnBlocks.JADE_FERN, new Item.Properties());
 	public static final Item MIST_REED = block("mist_reed", MistinnBlocks.MIST_REED, new Item.Properties());
+	public static final Item FEN_PEAT = block("fen_peat", MistinnBlocks.FEN_PEAT, new Item.Properties());
+	public static final Item LANTERN_MOSS = block("lantern_moss", MistinnBlocks.LANTERN_MOSS, new Item.Properties());
+	public static final Item LANTERN_REED = block("lantern_reed", MistinnBlocks.LANTERN_REED, new Item.Properties());
+	public static final Item OCHRE_GRIT = block("ochre_grit", MistinnBlocks.OCHRE_GRIT, new Item.Properties());
+	public static final Item CHALK_STONE = block("chalk_stone", MistinnBlocks.CHALK_STONE, new Item.Properties());
+	public static final Item BANDED_CHALK = block("banded_chalk", MistinnBlocks.BANDED_CHALK, new Item.Properties());
+	public static final Item DRY_TUSSOCK = block("dry_tussock", MistinnBlocks.DRY_TUSSOCK, new Item.Properties());
 	public static final Item CRYSTAL_SPROUT = block("crystal_sprout", MistinnBlocks.CRYSTAL_SPROUT, new Item.Properties());
 	public static final Item TERRA_CRYSTAL_SMALL_BUD = block("terra_crystal_small_bud", MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, new Item.Properties());
 	public static final Item TERRA_CRYSTAL_MEDIUM_BUD = block("terra_crystal_medium_bud", MistinnBlocks.TERRA_CRYSTAL_MEDIUM_BUD, new Item.Properties());

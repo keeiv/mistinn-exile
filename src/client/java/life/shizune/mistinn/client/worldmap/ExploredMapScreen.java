@@ -50,6 +50,8 @@ public class ExploredMapScreen extends Screen {
 	private static final int TERRA = 0x9963C7C9;
 	private static final int RIFT = 0xFFE0402A;
 	private static final int SCAR = 0xAA8A2A20;
+	private static final int FEN = 0xAA5FD8C8;
+	private static final int SPIRES = 0xAAD8925A;
 	/** How near the pointer has to be to a homestead to pick it. */
 	private static final int PICK = 7;
 
@@ -279,7 +281,7 @@ public class ExploredMapScreen extends Screen {
 		}
 	}
 
-	/** The Terra highlands the hunter has come upon, the open rifts and their scars. */
+	/** The Terra highlands, lantern fens and ochre spires the hunter has come upon, the open rifts and their scars. */
 	private void domains(final GuiGraphicsExtractor g) {
 		Minecraft mc = Minecraft.getInstance();
 		List<Domain> view = mc.level == null ? null : mc.level.getAttached(DomainService.VIEW);
@@ -289,13 +291,16 @@ public class ExploredMapScreen extends Screen {
 		for (Domain domain : view) {
 			double[] at = this.toScreen(domain.centre().getX() + 0.5, domain.centre().getZ() + 0.5);
 			double radius = domain.radius() * this.scale();
-			if (domain.kind() == Domain.Kind.TERRA) {
+			if (domain.kind() == Domain.Kind.TERRA || domain.kind() == Domain.Kind.FEN || domain.kind() == Domain.Kind.SPIRES) {
+				// a highland, fen or stand of spires shows once some of it has been seen, named in its own colour
 				if (!seenAny(domain)) {
 					continue;
 				}
-				ring(g, at[0], at[1], radius, TERRA);
-				Component name = Component.translatable("zone.mistinn.terra");
-				g.text(this.font, name, (int) at[0] - this.font.width(name) / 2, (int) at[1] - 4, 0xFFBFEFF0, true);
+				int colour = domain.kind() == Domain.Kind.TERRA ? TERRA : domain.kind() == Domain.Kind.FEN ? FEN : SPIRES;
+				ring(g, at[0], at[1], radius, colour);
+				Component name = Component.translatable("zone.mistinn." + domain.kind().name().toLowerCase(java.util.Locale.ROOT));
+				int text = domain.kind() == Domain.Kind.TERRA ? 0xFFBFEFF0 : domain.kind() == Domain.Kind.FEN ? 0xFFA8F0E4 : 0xFFF0C89A;
+				g.text(this.font, name, (int) at[0] - this.font.width(name) / 2, (int) at[1] - 4, text, true);
 			} else if (domain.open()) {
 				ring(g, at[0], at[1], radius, RIFT);
 				drawRift(g, (int) at[0], (int) at[1]);
