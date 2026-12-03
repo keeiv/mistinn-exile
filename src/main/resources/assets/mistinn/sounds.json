@@ -1799,5 +1799,33 @@
         "stream": true
       }
     ]
+  },
+  "entity.ochre_vulture.cry": {
+    "subtitle": "subtitles.mistinn.entity.ochre_vulture.cry",
+    "sounds": [{"name": "mistinn:mob/ochre_vulture/cry_1", "attenuation_distance": 48}, {"name": "mistinn:mob/ochre_vulture/cry_2", "attenuation_distance": 48}, {"name": "mistinn:mob/ochre_vulture/cry_3", "attenuation_distance": 48}]
+  },
+  "entity.ochre_vulture.hiss": {
+    "subtitle": "subtitles.mistinn.entity.ochre_vulture.hiss",
+    "sounds": ["mistinn:mob/ochre_vulture/hiss_1", "mistinn:mob/ochre_vulture/hiss_2"]
+  },
+  "entity.ochre_vulture.flap": {
+    "subtitle": "subtitles.mistinn.entity.ochre_vulture.flap",
+    "sounds": ["mistinn:mob/ochre_vulture/flap_1", "mistinn:mob/ochre_vulture/flap_2", "mistinn:mob/ochre_vulture/flap_3"]
+  },
+  "entity.ochre_vulture.dive": {
+    "subtitle": "subtitles.mistinn.entity.ochre_vulture.dive",
+    "sounds": ["mistinn:mob/ochre_vulture/dive_1"]
+  },
+  "entity.ochre_vulture.peck": {
+    "subtitle": "subtitles.mistinn.entity.ochre_vulture.peck",
+    "sounds": ["mistinn:mob/ochre_vulture/peck_1", "mistinn:mob/ochre_vulture/peck_2"]
+  },
+  "entity.ochre_vulture.hurt": {
+    "subtitle": "subtitles.mistinn.entity.ochre_vulture.hurt",
+    "sounds": ["mistinn:mob/ochre_vulture/hurt_1", "mistinn:mob/ochre_vulture/hurt_2"]
+  },
+  "entity.ochre_vulture.death": {
+    "subtitle": "subtitles.mistinn.entity.ochre_vulture.death",
+    "sounds": ["mistinn:mob/ochre_vulture/death"]
   }
 }

@@ -9,6 +9,7 @@ import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.wild.ChalkScorpion;
+import life.shizune.mistinn.wild.OchreVulture;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -39,11 +40,11 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <p>
  * The wilds are stocked the same way, for their ground is turned after their chunks are made too: lantern toads among the
  * fen's pools, chalk tortoises plodding between the spires, and (from the second version) chalk scorpions waiting on the
- * spires' sides.
+ * spires' sides, and (from the third version) ochre vultures roosting on the chalk tops.
  */
 public final class TerraFauna {
 	/** The version of the highland's animals: raised when a new one comes, so old land is stocked with it once. */
-	public static final int VERSION = 2;
+	public static final int VERSION = 3;
 	/** How near to a hunter no animal is set down, and how far from anyone's things. */
 	public static final double CLEAR_OF_HUNTER = 16.0;
 	public static final int CLEAR_OF_THINGS = 6;
@@ -119,6 +120,9 @@ public final class TerraFauna {
 		ChunkPos pos = chunk.getPos();
 		if (from < 2 && domain.kind() == Domain.Kind.SPIRES) {
 			scorpion(level, chunk, RandomSource.create(pos.pack() ^ (long) domain.id() * 0x2545F4914F6CDD1DL));
+		}
+		if (from < 3 && domain.kind() == Domain.Kind.SPIRES) {
+			vulture(level, chunk, RandomSource.create(pos.pack() ^ (long) domain.id() * 0x6A09E667F3BCC909L));
 		}
 		if (from >= 1) {
 			return;
@@ -220,6 +224,28 @@ public final class TerraFauna {
 				level.addFreshEntity(scorpion);
 				return;
 			}
+		}
+	}
+
+	/** One time in eight, an ochre vulture roosting on the highest chalk top near an open spot of the chunk. */
+	private static void vulture(final ServerLevel level, final LevelChunk chunk, final RandomSource random) {
+		if (random.nextInt(8) != 0) {
+			return;
+		}
+		ChunkPos pos = chunk.getPos();
+		BlockPos at = open(level, chunk, pos.getMinBlockX() + 1 + random.nextInt(14), pos.getMinBlockZ() + 1 + random.nextInt(14));
+		if (at == null) {
+			return;
+		}
+		OchreVulture vulture = MistinnEntities.OCHRE_VULTURE.create(level, EntitySpawnReason.CHUNK_GENERATION);
+		if (vulture == null) {
+			return;
+		}
+		vulture.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+		if (vulture.findRoost()) {
+			vulture.settle();
+			vulture.setPersistenceRequired();
+			level.addFreshEntity(vulture);
 		}
 	}
 
