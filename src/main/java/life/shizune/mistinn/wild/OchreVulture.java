@@ -35,7 +35,8 @@ import org.jspecify.annotations.Nullable;
  * the vultures gather, lower and lower, crying, so that a hunter who looks up sees how near the end looks from above.
  * Once the hunter is close to falling (or down) they come down one after another to peck and climb away again. Struck,
  * a vulture climbs out of reach and leaves that hunter be for a while; at nightfall, and while a dust storm blows, it
- * keeps to its pillar.
+ * keeps to its pillar. Where something has lately died under the open sky it circles low; if the place stays quiet a while
+ * it comes down to tear at what lies there, and goes up at once when a hunter comes near.
  */
 public class OchreVulture extends PathfinderMob {
 	private static final EntityDataAccessor<Integer> DATA_MODE = SynchedEntityData.defineId(OchreVulture.class, EntityDataSerializers.INT);
@@ -60,6 +61,10 @@ public class OchreVulture extends PathfinderMob {
 	public static final double GATHERS_AT = 11.0;
 	/** How high it circles over a place where something has lately died. */
 	public static final double CARRION_AT = 9.0;
+	/** How long it circles a quiet carrion place before it comes down to feed, how near a hunter keeps it off, and how long it feeds. */
+	public static final int CIRCLES_FOR = 200;
+	public static final double SHY = 12.0;
+	private static final int FEEDS = 400;
 	/** The least and most time between its dives at one hunter. */
 	public static final int DIVE_MIN = 50;
 	public static final int DIVE_MAX = 110;
@@ -84,6 +89,8 @@ public class OchreVulture extends PathfinderMob {
 	private boolean clockwise;
 	private Vec3 aim = Vec3.ZERO;
 	private @Nullable Vec3 home;
+	private int circled;
+	private @Nullable BlockPos feeding;
 	private boolean cried;
 	private int pecks;
 	private int dives;
@@ -119,6 +126,9 @@ public class OchreVulture extends PathfinderMob {
 	private void setMode(final Mode next) {
 		this.entityData.set(DATA_MODE, next.ordinal());
 		this.setNoGravity(next != Mode.PERCH);
+		if (next != Mode.PERCH) {
+			this.feeding = null;
+		}
 	}
 
 	/** The hunter it is gathered over, if any, for tests. */
@@ -249,6 +259,10 @@ public class OchreVulture extends PathfinderMob {
 	}
 
 	private void perch(final ServerLevel level) {
+		if (this.feeding != null) {
+			this.feed(level, this.feeding);
+			return;
+		}
 		if (this.roost != null && !chalk(level.getBlockState(this.roost.below()))) {
 			// its pillar is gone from under it
 			this.roost = null;
@@ -258,6 +272,44 @@ public class OchreVulture extends PathfinderMob {
 		if (this.timer <= 0 && this.canRide(level)) {
 			this.takeOff();
 		}
+	}
+
+	/** On the ground at a carrion place, tearing at it, until it is done or a hunter comes too near. */
+	private void feed(final ServerLevel level, final BlockPos at) {
+		if (watched(level, at) || !this.canRide(level)) {
+			// up and away at once, and back to circling overhead
+			this.circled = 0;
+			this.takeOff();
+			return;
+		}
+		if (this.timer <= 0) {
+			Carrion.eaten(at);
+			this.circled = 0;
+			this.takeOff();
+			return;
+		}
+		if (this.random.nextInt(25) == 0) {
+			this.playSound(MistinnSounds.OCHRE_VULTURE_PECK, 0.6F, 0.8F + this.random.nextFloat() * 0.2F);
+			this.setXRot(40.0F);
+		} else if (this.random.nextInt(6) == 0) {
+			this.setXRot(0.0F);
+		}
+	}
+
+	/** Whether a hunter is near enough a place to keep the birds off it. */
+	private static boolean watched(final ServerLevel level, final BlockPos at) {
+		for (ServerPlayer player : level.players()) {
+			if (player.isAlive() && !player.isSpectator() && !player.isCreative()
+				&& player.position().distanceTo(Vec3.atBottomCenterOf(at)) < SHY) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The carrion place it is down at, feeding, if any; for tests. */
+	public @Nullable BlockPos feeding() {
+		return this.feeding;
 	}
 
 	private void takeOff() {
@@ -270,10 +322,22 @@ public class OchreVulture extends PathfinderMob {
 	private void soar(final ServerLevel level) {
 		BlockPos fallen = Carrion.near(this.position(), SEES);
 		if (fallen != null && this.canRide(level)) {
+			if (++this.circled >= CIRCLES_FOR && !watched(level, fallen)) {
+				// the place has stayed quiet: it comes down to it
+				this.aim = Vec3.atBottomCenterOf(fallen).add(0.0, 0.2, 0.0);
+				if (this.position().distanceTo(this.aim) < 1.5) {
+					this.setMode(Mode.PERCH);
+					this.setDeltaMovement(Vec3.ZERO);
+					this.feeding = fallen;
+					this.timer = FEEDS;
+				}
+				return;
+			}
 			// something has died within sight: it circles low over the place
 			this.circle(Vec3.atBottomCenterOf(fallen).add(0.0, CARRION_AT, 0.0), 7.0);
 			return;
 		}
+		this.circled = 0;
 		if (this.home == null) {
 			this.home = this.position();
 		}
