@@ -69,6 +69,7 @@ public final class Bestiary {
 		new Entry(MistinnEntities.RUST_JELLY, false),
 		new Entry(MistinnEntities.LANTERN_TOAD, false),
 		new Entry(MistinnEntities.CHALK_TORTOISE, false),
+		new Entry(MistinnEntities.LANTERN_LURKER, false),
 		new Entry(EntityTypes.ZOMBIE, false),
 		new Entry(EntityTypes.HUSK, false),
 		new Entry(EntityTypes.DROWNED, false),

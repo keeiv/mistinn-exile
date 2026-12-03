@@ -55,7 +55,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				player.setGameMode(GameType.SURVIVAL);
 				Bestiary.Record record = BestiaryService.get(player);
 				check(Bestiary.ENTRIES.stream().noneMatch(entry -> record.seen(entry.id())), "a new hunter knows nothing of what they hunt");
-				check(Bestiary.ENTRIES.size() == 29, "twenty-nine creatures in the bestiary: " + Bestiary.ENTRIES.size());
+				check(Bestiary.ENTRIES.size() == 30, "thirty creatures in the bestiary: " + Bestiary.ENTRIES.size());
 			});
 			hunted(context, world);
 			theGuide(context, world);
@@ -182,7 +182,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			String id = Bestiary.ENTRIES.get(i).id();
 			if (Set.of("mistinn:snuffer", "mistinn:crystal_elder", "mistinn:pirate", "minecraft:enderman", "mistinn:gilt_moth", "mistinn:rime_hermit",
-				"mistinn:lantern_toad", "mistinn:chalk_tortoise").contains(id)) {
+				"mistinn:lantern_toad", "mistinn:chalk_tortoise", "mistinn:lantern_lurker").contains(id)) {
 				context.takeScreenshot("mistinn-bestiary-" + id.substring(id.indexOf(':') + 1));
 			}
 		}

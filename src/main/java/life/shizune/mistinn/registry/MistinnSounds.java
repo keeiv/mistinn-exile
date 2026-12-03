@@ -257,6 +257,10 @@ public final class MistinnSounds {
 	/** The chalk tortoise drawing in, and a blow landing on its drawn-in shell. */
 	public static final SoundEvent CHALK_TORTOISE_TUCK = register("entity.chalk_tortoise.tuck");
 	public static final SoundEvent CHALK_TORTOISE_SHELL = register("entity.chalk_tortoise.shell");
+	/** The lantern lurker's deep grunt, its death, and its lunge out of the water. */
+	public static final SoundEvent LANTERN_LURKER_HURT = register("entity.lantern_lurker.hurt");
+	public static final SoundEvent LANTERN_LURKER_DEATH = register("entity.lantern_lurker.death");
+	public static final SoundEvent LANTERN_LURKER_LUNGE = register("entity.lantern_lurker.lunge");
 
 	private MistinnSounds() {
 	}
