@@ -40,10 +40,13 @@ import org.jspecify.annotations.Nullable;
  * fastens on a leg: while it holds it draws a little blood every two seconds, and the hunter drags their feet. It lets go
  * when struck, when the hunter catches fire, when they have stood on dry ground a while (out of the mire it dries), or
  * when it has drunk its fill. It never leaves the mire after anyone: stepping out of it is the way to be rid of it.
+ * Blood carries through the mire: a wader with a wound bleeding untied is felt from twice as far.
  */
 public class MireLeech extends Monster {
 	/** How far off, through the mire, it feels a hunter wading. */
 	public static final double FEELS = 7.0;
+	/** How far off it feels a wader who bleeds: the blood carries through the mire. */
+	public static final double FEELS_BLOOD = 14.0;
 	/** How near it must come to fasten on. */
 	public static final double FASTENS = 1.3;
 	/** How often it draws blood, and how much. */
@@ -150,7 +153,7 @@ public class MireLeech extends Monster {
 		Player target = this.getTarget() instanceof Player player ? player : null;
 		if (target != null) {
 			this.away = wading(target) ? 0 : this.away + 1;
-			if (!target.isAlive() || this.away > GIVES_UP || this.distanceTo(target) > FEELS * 2.0 || !hunts(target)) {
+			if (!target.isAlive() || this.away > GIVES_UP || this.distanceTo(target) > FEELS_BLOOD + 4.0 || !hunts(target)) {
 				this.setTarget(null);
 				this.getNavigation().stop();
 			} else {
@@ -162,7 +165,8 @@ public class MireLeech extends Monster {
 				}
 			}
 		} else if (this.tickCount % 10 == 0 && this.shaken <= 0) {
-			Player near = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), FEELS, p -> p instanceof Player player && hunts(player) && wading(player));
+			Player near = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), FEELS_BLOOD, p -> p instanceof Player player && hunts(player) && wading(player)
+				&& this.distanceTo(player) <= (life.shizune.mistinn.body.WoundService.bleeding(player) ? FEELS_BLOOD : FEELS));
 			if (near != null) {
 				this.setTarget(near);
 				this.away = 0;
