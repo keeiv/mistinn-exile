@@ -3484,6 +3484,7 @@
   "block.mistinn.frost_bell": "霜銀鐘",
   "edition.mistinn.gold": "鎏金",
   "edition.mistinn.silver": "霜銀",
+  "window.mistinn.title": "霧宿：追放－%s",
   "mnp.mistinn.refused.protocol": "霧宿網路協定不同：伺服器是第 %1$s 版，你的是第 %2$s 版。",
   "mnp.mistinn.refused.version": "霧宿版本不同：伺服器是 %1$s，你的是 %2$s。請裝同一版。",
   "mnp.mistinn.refused.content": "你的霧宿和伺服器（%1$s）的內容不一樣，其中一邊可能被改過。",

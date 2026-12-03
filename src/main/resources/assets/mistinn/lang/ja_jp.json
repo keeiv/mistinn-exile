@@ -3484,6 +3484,7 @@
   "block.mistinn.frost_bell": "霜銀の鐘",
   "edition.mistinn.gold": "鎏金",
   "edition.mistinn.silver": "霜銀",
+  "window.mistinn.title": "霧宿：追放－%s",
   "mnp.mistinn.refused.protocol": "霧宿の通信プロトコルが違う：サーバーは第%1$s版、こちらは第%2$s版。",
   "mnp.mistinn.refused.version": "霧宿のバージョンが違う：サーバーは %1$s、こちらは %2$s。同じものを入れてほしい。",
   "mnp.mistinn.refused.content": "こちらの霧宿はサーバー（%1$s）と中身が違う。どちらかが改変されているかもしれない。",
