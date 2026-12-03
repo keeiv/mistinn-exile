@@ -43,7 +43,8 @@ import org.jspecify.annotations.Nullable;
  * 堊背龜, the chalk tortoise: a slow, heavy tortoise of the ochre spires whose shell has grown up into a weathered stub of
  * banded chalk. It does not run. Struck, it draws in its head and legs and sits still as one more stone among the spires for a
  * while, its shell taking the worst of every blow, then puts them out again and plods on. It follows a hunter holding dry
- * tussock, and two fed dry tussock have a hatchling.
+ * tussock, and two fed dry tussock have a hatchling. It feels a dust storm coming before anyone can see it and draws in
+ * until it has passed, so that a tortoise suddenly gone to stone is a warning.
  */
 public class ChalkTortoise extends Animal {
 	/** How long it stays drawn in after a blow, in ticks. */
@@ -52,6 +53,8 @@ public class ChalkTortoise extends Animal {
 	public static final float SHELL = 0.35F;
 	private static final EntityDataAccessor<Boolean> DATA_TUCKED = SynchedEntityData.defineId(ChalkTortoise.class, EntityDataSerializers.BOOLEAN);
 
+	/** How long at a time it stays drawn in while a dust storm gathers or blows (kept up while it lasts). */
+	public static final int STORM = 60;
 	private int tucked;
 	private float tuckO;
 	private float tuck;
@@ -142,6 +145,15 @@ public class ChalkTortoise extends Animal {
 		// counted here, not in its thinking: drawn in, it does not think
 		if (!this.level().isClientSide() && this.tucked > 0 && --this.tucked == 0) {
 			this.tuck(0);
+		}
+		// it feels a dust storm coming before anyone sees it, and sits it out drawn in
+		if (this.level() instanceof ServerLevel level && this.tickCount % 20 == 0 && this.isAlive()
+			&& DustStorm.WEATHER.coming(level, this.getX(), this.getZ())) {
+			if (this.isTucked()) {
+				this.tucked = Math.max(this.tucked, STORM);
+			} else {
+				this.tuck(STORM);
+			}
 		}
 		this.tuckO = this.tuck;
 		this.tuck = Mth.approach(this.tuck, this.isTucked() ? 1.0F : 0.0F, 0.2F);

@@ -11,6 +11,7 @@ import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.wild.ChalkTortoise;
 import life.shizune.mistinn.wild.DustStorm;
 import life.shizune.mistinn.wild.OchreVulture;
 import life.shizune.mistinn.wild.WildService;
@@ -31,8 +32,8 @@ import net.minecraft.world.level.block.Blocks;
  * A dust storm over a stand of ochre spires: none comes of itself in a test world; one gathers (the hunter's client is
  * told, and the brown haze creeps in), then breaks; while it blows the vulture on its pillar stays put even over a
  * badly hurt hunter, and the haze closes in; it passes, the client clears, the spires keep calm a while, and the
- * vulture takes to the air again. Switched-on night-vision goggles see further through the dust than the bare eye.
- * Picture: the storm at its height among the pillars (wild-dust-storm.png).
+ * vulture takes to the air again. A chalk tortoise draws in as soon as it gathers. Switched-on night-vision goggles see
+ * further through the dust than the bare eye. Picture: the storm at its height among the pillars (wild-dust-storm.png).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnDustStormTest implements FabricClientGameTest {
@@ -93,6 +94,19 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 				bird[0] = v;
 			});
 
+			// a chalk tortoise plodding about on the grit
+			ChalkTortoise[] tortoise = new ChalkTortoise[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				BlockPos p = at[0];
+				tortoise[0] = MistinnEntities.CHALK_TORTOISE.create(level, EntitySpawnReason.EVENT);
+				tortoise[0].snapTo(p.getX() - 6.5, Y, p.getZ() - 2.5, 0.0F, 0.0F);
+				tortoise[0].setPersistenceRequired();
+				level.addFreshEntity(tortoise[0]);
+			});
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> check(!tortoise[0].isTucked(), "a chalk tortoise plods about in the calm"));
+
 			// it gathers
 			world.getServer().runOnServer(server -> {
 				DustStorm.WEATHER.gather(server.overworld(), spires[0], 40);
@@ -101,6 +115,7 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 			context.waitTicks(25);
 			check(world.getServer().computeOnServer(server -> DustStorm.WEATHER.sky(player(server)) == WildWeather.Stage.GATHERING), "the hunter is told it gathers");
 			check(context.computeOnClient(mc -> DustStormClient.haze() > 0.0F), "and the haze begins to creep in");
+			world.getServer().runOnServer(server -> check(tortoise[0].isTucked(), "the tortoise feels it coming and draws in"));
 
 			// it breaks; a badly hurt hunter below, and the vulture keeps to its pillar all the same
 			// (the hunter is told what the sky does once a second, so it may be a second late)
@@ -163,6 +178,7 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 			});
 			context.waitTicks(120);
 			check(context.computeOnClient(mc -> DustStormClient.haze() < 0.5F), "and the haze clears");
+			world.getServer().runOnServer(server -> check(!tortoise[0].isTucked(), "and the tortoise puts its head out again"));
 
 			// with the air clear again the vulture comes for the hurt hunter
 			boolean back = false;

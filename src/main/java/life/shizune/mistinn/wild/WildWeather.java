@@ -135,6 +135,16 @@ public final class WildWeather {
 		return storm != null && storm.stage(level.getGameTime()) == Stage.RAGING;
 	}
 
+	/** Whether it is gathering or blowing now over the wild that holds this spot. */
+	public boolean coming(final ServerLevel level, final double x, final double z) {
+		Domain domain = DomainService.at(level, x, z);
+		if (domain == null || domain.kind() != this.spec.kind()) {
+			return false;
+		}
+		Storm storm = this.storm(level.getServer(), domain.id());
+		return storm != null && storm.stage(level.getGameTime()) != Stage.CALM;
+	}
+
 	private void tick(final MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		long now = level.getGameTime();
