@@ -61,6 +61,11 @@
       "modifier": "overlay"
     },
     "minecraft:audio/ambient_sounds": {
+      "loop": "mistinn:ambient.spires.loop",
+      "additions": {
+        "sound": "mistinn:ambient.spires.additions",
+        "tick_chance": 0.003
+      },
       "mood": {
         "sound": "minecraft:ambient.cave",
         "tick_delay": 6000,

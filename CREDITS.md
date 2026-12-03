@@ -35,6 +35,10 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | --- | --- | --- |
 | `ambient/terra_loop.ogg` | `synth:highland wind through two moving bands of circular noise, a faint crystal shimmer and hum; a seamless stereo loop` | project synthesis |
 | `ambient/terra_chime_*.ogg` | `synth:a few crystal chimes, struck bars of six detuned partials, in a small room` | project synthesis |
+| `ambient/fen_loop.ogg` | `synth:low wet air from shaped noise, slow laps of water, a far insect trill and a few drops; a seamless stereo loop` | project synthesis |
+| `ambient/fen_croak_*.ogg` | `synth:low throat croaks, a buzzing tone pulsed by the throat sac, or a few soft bubble plops` | project synthesis |
+| `ambient/spires_loop.ogg` | `synth:dry gusting wind through moving noise bands, narrow whistles round pillar edges and a fine grit hiss; a seamless stereo loop` | project synthesis |
+| `ambient/spires_grit_*.ogg` | `synth:a trickle of small stones, clicks with short hollow rings and a little sand` | project synthesis |
 | `scare/sting.ogg` | `synth:a blow, a clang and a scraping shriek together, then a ringing in the ears dying away` | project synthesis |
 | `mob/rift_hound/howl_*.ogg` | `synth:a howl, a harmonic voice sliding up and falling long through moving vowel formants, with breath and an under-voice an octave down, outdoors` | project synthesis |
 | `ambient/shore_mist.ogg` | `synth:surf from shaped low noise, wind swells through a moving band, a far wood creak; a seamless stereo loop` | project synthesis |
