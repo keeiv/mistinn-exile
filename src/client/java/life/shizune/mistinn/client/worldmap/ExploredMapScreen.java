@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.worldmap;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.domain.Domain;
@@ -9,9 +10,11 @@ import life.shizune.mistinn.supply.SupplyService;
 import life.shizune.mistinn.terra.HomesteadTravel;
 import life.shizune.mistinn.terra.Settlements;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -25,13 +28,23 @@ import org.jspecify.annotations.Nullable;
 /**
  * The hunter's map: the land they have seen, drawn from what this computer remembers, with the
  * homesteads, the Terra highlands they have come upon, the sky rifts and their scars, a standing
- * bounty and a supply drop marked on it. The wheel zooms about the pointer and a drag moves it.
- * A homestead under the pointer says how far it is and whether the way is open; a click sets off.
+ * bounty and a supply drop marked on it, in the station's frame ({@link MapChrome}). The wheel
+ * zooms about the pointer, a drag moves it, Space glides back to the hunter and the map's key
+ * closes it again. A homestead under the pointer says how far it is and whether the way is open;
+ * a click sets off.
  */
 public class ExploredMapScreen extends Screen {
+	/** How far the map's top and foot are taken by its frame (marks pointing off the map keep clear of them). */
+	public static final int TOP = MapChrome.TOP;
+	public static final int BOTTOM = MapChrome.BOTTOM;
+	/** How much of the way to the hunter a glide covers each tick. */
+	private static final double GLIDE = 0.35;
+	/** How wide the map must be for the legend to open by itself. */
+	private static final int LEGEND_WIDTH = 560;
+	/** Whether the legend was left open or closed, for the rest of the session; null until Tab is pressed. */
+	private static @Nullable Boolean legend;
 	/** The zooms, in pixels a block. */
 	private static final float[] ZOOMS = {0.125F, 0.25F, 0.5F, 1.0F, 2.0F, 4.0F};
-	private static final int BACKGROUND = 0xFF101317;
 	private static final int HOME = 0xFF5CE1E6;
 	private static final int HOME_DARK = 0xFF0C2C30;
 	private static final int TERRA = 0x9963C7C9;
@@ -40,12 +53,20 @@ public class ExploredMapScreen extends Screen {
 	/** How near the pointer has to be to a homestead to pick it. */
 	private static final int PICK = 7;
 
+	private final @Nullable KeyMapping key;
 	private double centreX;
 	private double centreZ;
 	private int zoom = 3;
+	private boolean gliding;
 
 	public ExploredMapScreen() {
+		this(null);
+	}
+
+	/** The map opened with its key, which closes it again. */
+	public ExploredMapScreen(final @Nullable KeyMapping key) {
 		super(Component.translatable("gui.mistinn.map.title"));
+		this.key = key;
 	}
 
 	@Override
@@ -71,11 +92,59 @@ public class ExploredMapScreen extends Screen {
 		return new double[] {this.width / 2.0 + (x - this.centreX) * this.scale(), this.height / 2.0 + (z - this.centreZ) * this.scale()};
 	}
 
-	private double[] toWorld(final double sx, final double sy) {
+	/** Which world column is under a point of the screen. */
+	public double[] toWorld(final double sx, final double sy) {
 		return new double[] {this.centreX + (sx - this.width / 2.0) / this.scale(), this.centreZ + (sy - this.height / 2.0) / this.scale()};
 	}
 
+	/** Whether the map is gliding back to the hunter (for tests). */
+	public boolean gliding() {
+		return this.gliding;
+	}
+
 	// ── Input ─────────────────────────────────────────────────────
+
+	/** Whether the legend is open: as last left, or at first open only when the map is wide enough to spare it. */
+	public boolean legendShown() {
+		return legend != null ? legend : this.width >= LEGEND_WIDTH;
+	}
+
+	@Override
+	public boolean keyPressed(final KeyEvent event) {
+		if (event.key() == InputConstants.KEY_SPACE) {
+			this.gliding = true;
+			return true;
+		}
+		if (event.key() == InputConstants.KEY_TAB) {
+			legend = !this.legendShown();
+			return true;
+		}
+		if (this.key != null && this.key.matches(event)) {
+			this.onClose();
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (!this.gliding || player == null) {
+			this.gliding = false;
+			return;
+		}
+		double dx = player.getX() - this.centreX;
+		double dz = player.getZ() - this.centreZ;
+		if (Math.abs(dx) * this.scale() < 0.5 && Math.abs(dz) * this.scale() < 0.5) {
+			this.centreX = player.getX();
+			this.centreZ = player.getZ();
+			this.gliding = false;
+		} else {
+			this.centreX += dx * GLIDE;
+			this.centreZ += dz * GLIDE;
+		}
+	}
 
 	@Override
 	public boolean mouseScrolled(final double mx, final double my, final double scrollX, final double scrollY) {
@@ -93,6 +162,7 @@ public class ExploredMapScreen extends Screen {
 
 	@Override
 	public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
+		this.gliding = false;
 		this.centreX -= dx / this.scale();
 		this.centreZ -= dy / this.scale();
 		return true;
@@ -143,9 +213,12 @@ public class ExploredMapScreen extends Screen {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
-		g.fill(0, 0, this.width, this.height, BACKGROUND);
+		MapChrome.fog(g, this.width, this.height);
+		// what lies on the map stays between the frame's top and foot
+		g.enableScissor(0, TOP, this.width, this.height - BOTTOM);
 		life.shizune.mistinn.client.epic.EpicMap.base(g, this);
 		this.land(g);
+		MapChrome.grid(g, this.font, this, this.scale());
 		this.domains(g);
 		this.marks(g);
 		life.shizune.mistinn.client.epic.EpicMap.icons(g, this);
@@ -156,17 +229,24 @@ public class ExploredMapScreen extends Screen {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
 			double[] at = this.toScreen(player.getX(), player.getZ());
-			drawHunter(g, (int) at[0], (int) at[1], player.getYRot());
+			MapChrome.hunter(g, (int) at[0], (int) at[1], player.getYRot());
 		}
-		g.fill(0, 0, this.width, 18, 0xC0101317);
-		g.text(this.font, this.title, 8, 5, 0xFFE8DCC4, false);
-		Component help = Component.translatable("gui.mistinn.map.help");
-		g.text(this.font, help, this.width - this.font.width(help) - 8, 5, 0xFF9AA4AA, false);
+		g.disableScissor();
+		MapChrome.edges(g, this.width, this.height);
+		MapChrome.compass(g, this.font, this.width);
+		MapChrome.scaleBar(g, this.font, this.height, this.scale());
+		MapChrome.legend(g, this.font, this.width, this.height, legend(), this.legendShown());
+		Component here = player == null ? Component.empty()
+			: Component.translatable("gui.mistinn.map.here", player.getBlockX(), player.getBlockZ());
+		Component pointer = null;
+		if (mouseY > TOP && mouseY < this.height - BOTTOM) {
+			double[] under = this.toWorld(mouseX, mouseY);
+			pointer = Component.translatable("gui.mistinn.map.pointer", Mth.floor(under[0]), Mth.floor(under[1]));
+		}
+		MapChrome.header(g, this.font, this.width, this.title, here, pointer);
 		Component status = this.status();
-		if (status != null) {
-			g.fill(0, this.height - 18, this.width, this.height, 0xC0101317);
-			g.text(this.font, status, 8, this.height - 13, 0xFF9AA4AA, false);
-		}
+		MapChrome.footer(g, this.font, this.width, this.height, status == null ? Component.empty() : status,
+			Component.translatable("gui.mistinn.map.help"));
 		List<Component> tower = life.shizune.mistinn.client.epic.EpicMap.tooltip(this, mouseX, mouseY);
 		if (tower != null) {
 			g.setTooltipForNextFrame(this.font, tower, java.util.Optional.empty(), mouseX, mouseY);
@@ -246,16 +326,12 @@ public class ExploredMapScreen extends Screen {
 		BlockPos bounty = player.getAttached(life.shizune.mistinn.bounty.BountyService.MARK);
 		if (bounty != null) {
 			double[] at = this.toScreen(bounty.getX() + 0.5, bounty.getZ() + 0.5);
-			for (int i = -3; i <= 3; i++) {
-				g.fill((int) at[0] + i, (int) at[1] + i, (int) at[0] + i + 1, (int) at[1] + i + 1, RIFT);
-				g.fill((int) at[0] + i, (int) at[1] - i, (int) at[0] + i + 1, (int) at[1] - i + 1, RIFT);
-			}
+			drawBounty(g, (int) at[0], (int) at[1]);
 		}
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		if (drop != null) {
 			double[] at = this.toScreen(drop.at().getX() + 0.5, drop.at().getZ() + 0.5);
-			g.fill((int) at[0] - 3, (int) at[1] - 3, (int) at[0] + 4, (int) at[1] + 4, 0xFF1A1008);
-			g.fill((int) at[0] - 2, (int) at[1] - 2, (int) at[0] + 3, (int) at[1] + 3, 0xFFB07A3C);
+			drawSupply(g, (int) at[0], (int) at[1]);
 		}
 	}
 
@@ -291,23 +367,27 @@ public class ExploredMapScreen extends Screen {
 		}
 	}
 
-	/** The hunter: a white arrow, pointing the way they face. */
-	private static void drawHunter(final GuiGraphicsExtractor g, final int x, final int y, final float yaw) {
-		double a = Math.toRadians(yaw);
-		double fx = -Math.sin(a);
-		double fz = Math.cos(a);
-		for (int i = -1; i <= 4; i++) {
-			int px = (int) Math.round(x + fx * i);
-			int py = (int) Math.round(y + fz * i);
-			g.fill(px - 1, py - 1, px + 2, py + 2, 0xFF0A0D10);
+	/** What the map's marks mean, in the order they matter on the way. */
+	private static List<MapChrome.Entry> legend() {
+		return List.of(
+			new MapChrome.Entry((g, x, y) -> MapChrome.hunter(g, x, y, 180.0F), Component.translatable("gui.mistinn.map.legend.you")),
+			new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, true), Component.translatable("gui.mistinn.map.homestead")),
+			new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, false), Component.translatable("gui.mistinn.map.settlement")),
+			new MapChrome.Entry(ExploredMapScreen::drawRift, Component.translatable("biome.mistinn.rift_open")),
+			new MapChrome.Entry(ExploredMapScreen::drawBounty, Component.translatable("gui.mistinn.map.legend.bounty")),
+			new MapChrome.Entry(ExploredMapScreen::drawSupply, Component.translatable("gui.mistinn.map.legend.supply")));
+	}
+
+	private static void drawBounty(final GuiGraphicsExtractor g, final int x, final int y) {
+		for (int i = -3; i <= 3; i++) {
+			g.fill(x + i, y + i, x + i + 1, y + i + 1, RIFT);
+			g.fill(x + i, y - i, x + i + 1, y - i + 1, RIFT);
 		}
-		g.fill(x - 2, y - 2, x + 3, y + 3, 0xFF0A0D10);
-		g.fill(x - 1, y - 1, x + 2, y + 2, 0xFFFFFFFF);
-		for (int i = 1; i <= 4; i++) {
-			int px = (int) Math.round(x + fx * i);
-			int py = (int) Math.round(y + fz * i);
-			g.fill(px, py, px + 1, py + 1, 0xFFFFFFFF);
-		}
+	}
+
+	private static void drawSupply(final GuiGraphicsExtractor g, final int x, final int y) {
+		g.fill(x - 3, y - 3, x + 4, y + 4, 0xFF1A1008);
+		g.fill(x - 2, y - 2, x + 3, y + 3, 0xFFB07A3C);
 	}
 
 	/** What the way says, at the foot of the map: when the next journey can be made, and whether there is a chip to make it. */

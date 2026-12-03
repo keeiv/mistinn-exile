@@ -36,7 +36,7 @@ public final class EpicMap {
 	private static final int PICK = 7;
 	/** How far in from the screen's sides, and from its top and bottom, a far place's dot is pinned. */
 	private static final int EDGE_SIDE = 14;
-	private static final int EDGE_TOP = 28;
+	private static final int EDGE_TOP = ExploredMapScreen.TOP + 12;
 
 	private EpicMap() {
 	}

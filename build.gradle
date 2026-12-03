@@ -10,7 +10,7 @@ plugins {
 def photoMode = project.hasProperty("photoMode")
 
 repositories {
-	if (photoMode || project.hasProperty("liveRelay")) {
+	if (photoMode || project.hasProperty("liveRelay") || project.hasProperty("withAppleSkin")) {
 		exclusiveContent {
 			forRepository { maven { url = "https://api.modrinth.com/maven" } }
 			filter { includeGroup "maven.modrinth" }
@@ -234,6 +234,10 @@ if (photoMode) {
 	}
 }
 
+configurations {
+	appleSkin
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -251,6 +255,22 @@ dependencies {
 	// launcher installs it) and logs guests in from outside through it. Needs the internet.
 	if (project.hasProperty("liveRelay")) {
 		runtimeOnly "maven.modrinth:e4mc:6.2.3-fabric-modern"
+	}
+
+	// AppleSkin (-PwithAppleSkin), as the launcher installs it: the HUD test checks its icons are
+	// the station's and its rims sit on the station's rations
+	if (project.hasProperty("withAppleSkin")) {
+		// the Fabric file of 3.0.10+mc26.3 by its Modrinth id: the version number alone also names the NeoForge one
+		appleSkin "maven.modrinth:appleskin:PHjDtQay"
+	}
+}
+
+// the loader in the dev run does not pick a mod jar off the classpath: it is handed over by path
+if (project.hasProperty("withAppleSkin")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dfabric.addMods=${configurations.appleSkin.singleFile}"
+		}
 	}
 }
 
