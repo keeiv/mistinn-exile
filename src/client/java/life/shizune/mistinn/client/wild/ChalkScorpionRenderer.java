@@ -4,19 +4,42 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.wild.ChalkScorpion;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
-/** Draws a chalk scorpion, flat on the ground or, on a pillar, turned belly to the chalk with its head up. */
+/**
+ * Draws a chalk scorpion, flat on the ground or, on a pillar, turned belly to the chalk with its head up; by night its pale
+ * plates glow faintly.
+ */
 public class ChalkScorpionRenderer extends MobRenderer<ChalkScorpion, ChalkScorpionRenderState, ChalkScorpionModel> {
 	private static final Identifier TEXTURE = Mistinn.id("textures/entity/wild/chalk_scorpion.png");
+	/** Its pale plates, glowing faintly blue-green under the night sky. */
+	private static final RenderType GLOW = RenderTypes.eyes(Mistinn.id("textures/entity/wild/chalk_scorpion_glow.png"));
 	/** The height of the body's middle, that it turns about to lie against a wall, and how far it then sits in to touch it. */
 	private static final float MIDDLE = 0.25F;
 	private static final float IN = 0.2F;
 
 	public ChalkScorpionRenderer(final EntityRendererProvider.Context context) {
 		super(context, new ChalkScorpionModel(context.bakeLayer(ChalkScorpionModel.LAYER)), 0.6F);
+		this.addLayer(new EyesLayer<>(this) {
+			@Override
+			public void submit(final PoseStack poseStack, final SubmitNodeCollector collector, final int light,
+				final ChalkScorpionRenderState state, final float yRot, final float xRot) {
+				if (state.glowing) {
+					super.submit(poseStack, collector, light, state, yRot, xRot);
+				}
+			}
+
+			@Override
+			public RenderType renderType() {
+				return GLOW;
+			}
+		});
 	}
 
 	@Override
@@ -34,6 +57,7 @@ public class ChalkScorpionRenderer extends MobRenderer<ChalkScorpion, ChalkScorp
 		float progress = entity.strikeProgress();
 		state.pinch = strike > 0 ? progress : 0.0F;
 		state.sting = strike < 0 ? progress : 0.0F;
+		state.glowing = entity.prowling();
 	}
 
 	@Override
