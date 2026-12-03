@@ -48,6 +48,8 @@ import org.jspecify.annotations.Nullable;
 public class LanternLurker extends Monster {
 	/** How near a hunter comes to the light before it strikes. */
 	public static final double AMBUSH = 4.5;
+	/** On a night of lights, when its lamp is lost among the others, it dares further. */
+	public static final double AMBUSH_WISPS = 6.5;
 	/** How long it holds still, jaws parting, before it lunges: the moment a hunter has to step back. */
 	public static final int WIND_UP = 12;
 	/** How long a lunge lasts, and how long between two. */
@@ -98,7 +100,12 @@ public class LanternLurker extends Monster {
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		// only one who comes close to the light
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-			(target, level) -> target.distanceToSqr(this) < AMBUSH * AMBUSH));
+			(target, level) -> target.distanceToSqr(this) < this.ambush() * this.ambush()));
+	}
+
+	/** How near a hunter must come to the light now. */
+	public double ambush() {
+		return this.level() instanceof ServerLevel level && WispNight.raging(level, this.getX(), this.getZ()) ? AMBUSH_WISPS : AMBUSH;
 	}
 
 	// ── The lunge ─────────────────────────────────────────────────
@@ -255,7 +262,7 @@ public class LanternLurker extends Monster {
 				self.getNavigation().stop();
 				return;
 			}
-			if (self.distanceTo(prey) < AMBUSH && self.lungeWait <= 0 && (self.onGround() || self.isInWater())) {
+			if (self.distanceTo(prey) < self.ambush() && self.lungeWait <= 0 && (self.onGround() || self.isInWater())) {
 				self.getNavigation().stop();
 				self.entityData.set(DATA_LUNGE, -1);
 				return;

@@ -747,7 +747,8 @@
   "weapon.salt_fang.swing",
   "weapon.scythe.swing",
   "weapon.snuffer_hook.pull",
-  "weather.dust_storm.gust"
+  "weather.dust_storm.gust",
+  "weather.wisp_night.hush"
  ],
  "attachments": [
   "achievements",
@@ -772,8 +773,6 @@
   "domain_view",
   "domains",
   "down",
-  "dust_storm_sky",
-  "dust_storms",
   "edition",
   "elite",
   "epic",
@@ -2050,6 +2049,8 @@
   "life.shizune.mistinn.client.wild.OchreVultureModel",
   "life.shizune.mistinn.client.wild.OchreVultureRenderState",
   "life.shizune.mistinn.client.wild.OchreVultureRenderer",
+  "life.shizune.mistinn.client.wild.WispGlow",
+  "life.shizune.mistinn.client.wild.WispNightClient",
   "life.shizune.mistinn.client.worldmap.ExploredMap",
   "life.shizune.mistinn.client.worldmap.ExploredMapScreen",
   "life.shizune.mistinn.client.worldmap.MapChrome",
@@ -2401,6 +2402,8 @@
   "life.shizune.mistinn.wild.SpireShaper",
   "life.shizune.mistinn.wild.WildService",
   "life.shizune.mistinn.wild.WildTravel",
+  "life.shizune.mistinn.wild.WildWeather",
+  "life.shizune.mistinn.wild.WispNight",
   "life.shizune.mistinn.world.AnchorWreck",
   "life.shizune.mistinn.world.BellTower",
   "life.shizune.mistinn.world.Builder",

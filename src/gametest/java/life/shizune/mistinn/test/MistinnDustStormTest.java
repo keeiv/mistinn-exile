@@ -11,6 +11,7 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.wild.DustStorm;
 import life.shizune.mistinn.wild.OchreVulture;
 import life.shizune.mistinn.wild.WildService;
+import life.shizune.mistinn.wild.WildWeather;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -68,7 +69,7 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 				pillar(level, p.offset(12, 0, -4), 15);
 				spires[0] = WildService.settleAt(level, Domain.Kind.SPIRES, p, 40);
 				player.teleportTo(level, p.getX() + 0.5, Y, p.getZ() - 6.5, Set.of(), 0.0F, 0.0F, true);
-				check(DustStorm.storm(server, spires[0].id()) == null, "no dust storm comes of itself in a test world");
+				check(DustStorm.WEATHER.storm(server, spires[0].id()) == null, "no dust storm comes of itself in a test world");
 			});
 			context.waitTicks(40);
 			world.getConnection().waitForChunksRender();
@@ -89,18 +90,19 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 
 			// it gathers
 			world.getServer().runOnServer(server -> {
-				DustStorm.gather(server.overworld(), spires[0], 40);
-				check(DustStorm.storm(server, spires[0].id()).coming(), "a dust storm gathers");
+				DustStorm.WEATHER.gather(server.overworld(), spires[0], 40);
+				check(DustStorm.WEATHER.storm(server, spires[0].id()).coming(), "a dust storm gathers");
 			});
 			context.waitTicks(25);
-			check(world.getServer().computeOnServer(server -> DustStorm.sky(player(server)) == DustStorm.Stage.GATHERING), "the hunter is told it gathers");
+			check(world.getServer().computeOnServer(server -> DustStorm.WEATHER.sky(player(server)) == WildWeather.Stage.GATHERING), "the hunter is told it gathers");
 			check(context.computeOnClient(mc -> DustStormClient.haze() > 0.0F), "and the haze begins to creep in");
 
 			// it breaks; a badly hurt hunter below, and the vulture keeps to its pillar all the same
-			context.waitTicks(30);
+			// (the hunter is told what the sky does once a second, so it may be a second late)
+			waitForStage(context, world, DustStorm.WEATHER, WildWeather.Stage.RAGING);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
-				check(DustStorm.sky(player) == DustStorm.Stage.RAGING, "it breaks");
+				check(DustStorm.WEATHER.sky(player) == WildWeather.Stage.RAGING, "it breaks");
 				check(DustStorm.raging(server.overworld(), player.getX(), player.getZ()), "and blows where the hunter stands");
 				check(!DustStorm.raging(server.overworld(), player.getX() + 400.0, player.getZ()), "but not beyond the spires");
 				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "gamemode survival @a");
@@ -128,14 +130,14 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 			context.takeScreenshot(TestScreenshotOptions.of("wild-dust-storm").disableCounterPrefix().withDestinationDir(Path.of("photos")));
 
 			// it passes, and the spires keep calm a while
-			world.getServer().runOnServer(server -> DustStorm.stop(server.overworld(), spires[0]));
+			world.getServer().runOnServer(server -> DustStorm.WEATHER.stop(server.overworld(), spires[0]));
 			context.waitTicks(45);
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
-				DustStorm.Storm storm = DustStorm.storm(server, spires[0].id());
+				WildWeather.Storm storm = DustStorm.WEATHER.storm(server, spires[0].id());
 				check(!storm.coming(), "the dust storm passes");
-				check(storm.next() >= level.getGameTime() + DustStorm.CALM - 100, "and the spires keep calm a while");
-				check(DustStorm.sky(player(server)) == DustStorm.Stage.CALM, "the hunter is told it has passed");
+				check(storm.next() >= level.getGameTime() + DustStorm.WEATHER.spec().calm() - 100, "and the spires keep calm a while");
+				check(DustStorm.WEATHER.sky(player(server)) == WildWeather.Stage.CALM, "the hunter is told it has passed");
 				strength(player(server), 0.25F);
 			});
 			context.waitTicks(120);
@@ -165,6 +167,17 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 	/** Leaves the hunter with this share of their strength, every part of the body alike (health follows the body). */
 	private static void strength(final ServerPlayer player, final float share) {
 		BodyService.set(player, Body.whole(BodyService.max(player) * share));
+	}
+
+	/** Waits, at most two seconds and a half, until the hunter is told the sky has come to this stage. */
+	private static void waitForStage(final ClientGameTestContext context, final TestSingleplayerContext world, final WildWeather weather,
+		final WildWeather.Stage stage) {
+		for (int i = 0; i < 50; i++) {
+			if (world.getServer().computeOnServer(server -> weather.sky(player(server)) == stage)) {
+				return;
+			}
+			context.waitTick();
+		}
 	}
 
 	private static ServerPlayer player(final MinecraftServer server) {

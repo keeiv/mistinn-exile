@@ -389,6 +389,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.tide.TideClient.tick(minecraft);
 			life.shizune.mistinn.client.terra.SquallClient.tick(minecraft);
 			life.shizune.mistinn.client.wild.DustStormClient.tick(minecraft);
+			life.shizune.mistinn.client.wild.WispNightClient.tick(minecraft);
 			ExecutionView.tick(minecraft);
 			life.shizune.mistinn.client.death.DeathScene.tick(minecraft);
 			life.shizune.mistinn.client.mist.ShoreMistClient.tick(minecraft);

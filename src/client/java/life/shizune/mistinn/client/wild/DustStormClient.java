@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.wild;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.wild.DustStorm;
+import life.shizune.mistinn.wild.WildWeather;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -44,8 +45,8 @@ public final class DustStormClient {
 			haze = 0.0F;
 			return;
 		}
-		DustStorm.Stage stage = DustStorm.Stage.values()[player.getAttachedOrElse(DustStorm.SKY, 0)];
-		float want = stage == DustStorm.Stage.RAGING ? 1.0F : stage == DustStorm.Stage.GATHERING ? GATHERING : 0.0F;
+		WildWeather.Stage stage = WildWeather.Stage.values()[player.getAttachedOrElse(DustStorm.WEATHER.skyType(), 0)];
+		float want = stage == WildWeather.Stage.RAGING ? 1.0F : stage == WildWeather.Stage.GATHERING ? GATHERING : 0.0F;
 		haze += Mth.clamp(want - haze, -STEP, STEP);
 		if (haze <= 0.01F || mc.isPaused()) {
 			return;
@@ -71,7 +72,7 @@ public final class DustStormClient {
 		}
 		// the gusts: now and then while it gathers, one on another while it blows
 		if (--gust <= 0) {
-			gust = stage == DustStorm.Stage.RAGING ? 40 + random.nextInt(40) : 120 + random.nextInt(120);
+			gust = stage == WildWeather.Stage.RAGING ? 40 + random.nextInt(40) : 120 + random.nextInt(120);
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			level.playLocalSound(player.getX() + Math.cos(angle) * 4.0, player.getY() + 2.0, player.getZ() + Math.sin(angle) * 4.0,
 				MistinnSounds.DUST_STORM_GUST, SoundSource.WEATHER, 0.25F + 0.55F * haze, 0.8F + random.nextFloat() * 0.3F, false);
