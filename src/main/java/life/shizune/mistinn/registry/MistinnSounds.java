@@ -240,6 +240,12 @@ public final class MistinnSounds {
 	/** The wind over the transit station's mountaintop, and now and then a power line in it or copper cooling. */
 	public static final SoundEvent AMBIENT_STATION_LOOP = register("ambient.station.loop");
 	public static final SoundEvent AMBIENT_STATION_ADDITIONS = register("ambient.station.additions");
+	/** The lantern fen at rest: wet air, water lapping at the peat, far insects; now and then a toad or the peat letting go of bubbles. */
+	public static final SoundEvent AMBIENT_FEN_LOOP = register("ambient.fen.loop");
+	public static final SoundEvent AMBIENT_FEN_ADDITIONS = register("ambient.fen.additions");
+	/** A dry wind between the ochre spires' chalk pillars; now and then a little chalk trickling down one. */
+	public static final SoundEvent AMBIENT_SPIRES_LOOP = register("ambient.spires.loop");
+	public static final SoundEvent AMBIENT_SPIRES_ADDITIONS = register("ambient.spires.additions");
 	public static final SoundEvent RIFT_HOUND_HOWL = register("entity.rift_hound.howl");
 
 	private MistinnSounds() {

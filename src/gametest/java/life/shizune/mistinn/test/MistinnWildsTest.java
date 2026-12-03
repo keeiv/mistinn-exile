@@ -5,6 +5,7 @@ import java.util.List;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.wild.FenShaper;
 import life.shizune.mistinn.wild.SpireShaper;
 import life.shizune.mistinn.wild.WildService;
@@ -122,6 +123,10 @@ public final class MistinnWildsTest implements FabricClientGameTest {
 					Domain at = DomainService.at(server, player.getX(), player.getZ());
 					check(at != null && at.kind() == kind, kind + ": inside one: " + at);
 				});
+				// and the air there is its own
+				net.minecraft.sounds.SoundEvent air = kind == Domain.Kind.FEN ? MistinnSounds.AMBIENT_FEN_LOOP : MistinnSounds.AMBIENT_SPIRES_LOOP;
+				check(context.computeOnClient(mc -> mc.level.environmentAttributes().getValue(net.minecraft.world.attribute.EnvironmentAttributes.AMBIENT_SOUNDS,
+					mc.player.position()).loop().map(sound -> sound.value() == air).orElse(false)), kind + ": the air sounds of the place");
 			}
 			// a hunter without cheats cannot use it
 			check(world.getServer().computeOnServer(server -> {

@@ -70,6 +70,11 @@
       "modifier": "overlay"
     },
     "minecraft:audio/ambient_sounds": {
+      "loop": "mistinn:ambient.fen.loop",
+      "additions": {
+        "sound": "mistinn:ambient.fen.additions",
+        "tick_chance": 0.004
+      },
       "mood": {
         "sound": "minecraft:ambient.cave",
         "tick_delay": 6000,

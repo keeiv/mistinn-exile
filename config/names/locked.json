@@ -458,7 +458,11 @@
   "tiller"
  ],
  "sound_events": [
+  "ambient.fen.additions",
+  "ambient.fen.loop",
   "ambient.shore_mist",
+  "ambient.spires.additions",
+  "ambient.spires.loop",
   "ambient.station.additions",
   "ambient.station.loop",
   "ambient.terra.additions",

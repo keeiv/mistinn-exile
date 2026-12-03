@@ -965,6 +965,22 @@
     "subtitle": "subtitles.mistinn.ambient.terra.additions",
     "sounds": ["mistinn:ambient/terra_chime_1", "mistinn:ambient/terra_chime_2", "mistinn:ambient/terra_chime_3", "mistinn:ambient/terra_chime_4"]
   },
+  "ambient.fen.loop": {
+    "subtitle": "subtitles.mistinn.ambient.fen.loop",
+    "sounds": [{"name": "mistinn:ambient/fen_loop", "stream": true}]
+  },
+  "ambient.fen.additions": {
+    "subtitle": "subtitles.mistinn.ambient.fen.additions",
+    "sounds": ["mistinn:ambient/fen_croak_1", "mistinn:ambient/fen_croak_2", "mistinn:ambient/fen_croak_3", "mistinn:ambient/fen_croak_4"]
+  },
+  "ambient.spires.loop": {
+    "subtitle": "subtitles.mistinn.ambient.spires.loop",
+    "sounds": [{"name": "mistinn:ambient/spires_loop", "stream": true}]
+  },
+  "ambient.spires.additions": {
+    "subtitle": "subtitles.mistinn.ambient.spires.additions",
+    "sounds": ["mistinn:ambient/spires_grit_1", "mistinn:ambient/spires_grit_2", "mistinn:ambient/spires_grit_3", "mistinn:ambient/spires_grit_4"]
+  },
   "ambient.station.loop": {
     "subtitle": "subtitles.mistinn.ambient.station.loop",
     "sounds": [
