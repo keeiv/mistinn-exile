@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Gusts in a dust storm over the ochre spires. Before the storm, none comes. Once it blows: a gust is seen coming, and a
- * hunter standing up is shoved a good way downwind; the next one, met crouched, only rocks them. Picture: the streak of grit
- * sweeping in (wild-dust-gust.png).
+ * hunter standing up is shoved a good way downwind; the next one, met crouched, only rocks them; one met in the lee of
+ * a wall does not touch them. Picture: the streak of grit sweeping in (wild-dust-gust.png).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnDustGustsTest implements FabricClientGameTest {
@@ -92,6 +92,34 @@ public final class MistinnDustGustsTest implements FabricClientGameTest {
 			float rocked = gust(context, world, false);
 			context.runOnClient(mc -> mc.options.keyShift.setDown(false));
 			check(rocked < 0.8F, "a hunter crouched against it is only rocked: " + rocked);
+
+			// the next, in the lee of a wall raised upwind of them as it comes, does not touch them
+			came = false;
+			for (int i = 0; i < 240 && !came; i++) {
+				context.waitTick();
+				came = world.getServer().computeOnServer(server -> DustGusts.coming(player(server)));
+			}
+			check(came, "another gust comes");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				Vec3 way = DustGusts.way(player);
+				// a wall two steps upwind, across the wind, clear of the hunter
+				for (int side = -1; side <= 1; side++) {
+					for (int y = 0; y <= 2; y++) {
+						BlockPos pos = BlockPos.containing(player.getX() - way.x * 2.0 - way.z * side, player.getY() + y, player.getZ() - way.z * 2.0 + way.x * side);
+						server.overworld().setBlock(pos, MistinnBlocks.CHALK_STONE.defaultBlockState(), 2);
+					}
+				}
+				check(DustGusts.sheltered(server.overworld(), player, way), "a wall stands upwind of the hunter");
+			});
+			Vec3 still = world.getServer().computeOnServer(server -> player(server).position());
+			for (int i = 0; i < DustGusts.WARNS + 5 && world.getServer().computeOnServer(server -> DustGusts.coming(player(server))); i++) {
+				context.waitTick();
+			}
+			context.waitTicks(30);
+			Vec3 moved = world.getServer().computeOnServer(server -> player(server).position());
+			float lee = (float) Math.hypot(moved.x - still.x, moved.z - still.z);
+			check(lee < 0.3F, "in the lee of it, the gust does not touch them: " + lee);
 
 			world.getServer().runOnServer(server -> {
 				DustStorm.WEATHER.stop(server.overworld(), spires[0]);

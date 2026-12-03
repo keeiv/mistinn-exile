@@ -6,6 +6,7 @@ import java.util.UUID;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -22,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * 陣風: while a dust storm blows over the ochre spires, the wind does not blow evenly. Now and then a hunter out in it sees a
  * streak of grit come sweeping at them from one side and hears it howl; a second later the gust strikes and shoves them a
  * good few blocks downwind, which on a ledge or a pillar's top can be a long way down. A hunter who crouches as it comes
- * braces against it and is only rocked. It never hurts of itself.
+ * braces against it and is only rocked, and one in the lee of a pillar or a wall is not touched. It never hurts of
+ * itself.
  */
 public final class DustGusts {
 	/** The odds, each second, that a gust comes at a hunter out in a storm, and how long they see it coming. */
@@ -32,6 +34,8 @@ public final class DustGusts {
 	public static final double SHOVE = 1.1;
 	public static final double BRACED = 0.2;
 	private static final int REST = 160;
+	/** How far upwind a pillar or wall still keeps the gust off a hunter. */
+	private static final double LEE = 2.5;
 
 	/** Hunters a gust is coming at (the way it blows, and ticks left), and those it has just struck (ticks of rest). */
 	private static final Map<UUID, Gust> COMING = new HashMap<>();
@@ -98,12 +102,29 @@ public final class DustGusts {
 	/** The gust strikes: a hunter standing up is shoved downwind, one crouched against it only rocked. */
 	private static void strike(final ServerLevel level, final ServerPlayer player, final Vec3 way) {
 		RESTING.put(player.getUUID(), REST);
+		if (sheltered(level, player, way)) {
+			// in the lee of a pillar or a wall the gust goes over and round them
+			level.playSound(null, player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.WEATHER,
+				0.4F, 0.5F);
+			return;
+		}
 		boolean braced = player.isShiftKeyDown();
 		double shove = braced ? BRACED : SHOVE;
 		player.push(way.x * shove, braced ? 0.0 : 0.25, way.z * shove);
 		player.syncVelocity = true;
 		level.playSound(null, player.getX(), player.getY() + 1.0, player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.WEATHER,
 			0.8F, 0.6F);
+	}
+
+	/** Whether something solid stands between a hunter and the wind, within a couple of steps upwind at body height. */
+	public static boolean sheltered(final ServerLevel level, final ServerPlayer player, final Vec3 way) {
+		for (double back = 0.8; back <= LEE; back += 0.5) {
+			BlockPos at = BlockPos.containing(player.getX() - way.x * back, player.getY() + 0.9, player.getZ() - way.z * back);
+			if (level.getBlockState(at).isCollisionShapeFullBlock(level, at)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The way the gust coming at a hunter blows, or null if none is coming, for tests. */
