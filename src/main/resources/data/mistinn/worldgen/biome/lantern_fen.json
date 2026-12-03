@@ -69,6 +69,15 @@
                 "max_inclusive": 1
               },
               "weight": 3
+            },
+            {
+              "type": "mistinn:mire_leech",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              },
+              "weight": 5
             }
           ],
           "underground_water_creature": [],
