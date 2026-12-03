@@ -88,6 +88,7 @@ public class CrystalDrake extends Monster {
 	private int alone;
 	private Vec3 aim = Vec3.ZERO;
 	private int shadows;
+	private int bites;
 	private int stall;
 	private Vec3 stallAt = Vec3.ZERO;
 
@@ -109,7 +110,7 @@ public class CrystalDrake extends Monster {
 		return Monster.createMonsterAttributes()
 			.add(Attributes.MAX_HEALTH, 40.0)
 			.add(Attributes.ARMOR, 6.0)
-			.add(Attributes.ATTACK_DAMAGE, 5.0)
+			.add(Attributes.ATTACK_DAMAGE, 3.5)
 			.add(Attributes.MOVEMENT_SPEED, 0.3)
 			.add(Attributes.FLYING_SPEED, 0.6)
 			.add(Attributes.FOLLOW_RANGE, 48.0)
@@ -181,7 +182,7 @@ public class CrystalDrake extends Monster {
 				Vec3 anchor = target != null ? target.position().add(0.0, this.over(), 0.0) : Vec3.atCenterOf(this.home).add(0.0, this.over() + 5.0, 0.0);
 				this.angle += (this.clockwise ? 1.0 : -1.0) * CIRCLE_SPEED / this.radius;
 				this.aim = anchor.add(Math.cos(this.angle) * this.radius, Math.sin(this.tickCount * 0.05) * 2.0, Math.sin(this.angle) * this.radius);
-				if (target != null && this.timer <= 0 && this.hasLineOfSight(target)) {
+				if (target != null && this.timer <= 0 && this.hasLineOfSight(target) && !submerged(target)) {
 					this.setMode(Mode.SWOOP);
 					this.timer = 100;
 					this.playSound(SoundEvents.PHANTOM_SWOOP, 2.0F, 1.4F);
@@ -194,7 +195,8 @@ public class CrystalDrake extends Monster {
 				}
 			}
 			case SWOOP -> {
-				if (target == null) {
+				if (target == null || submerged(target) || this.isInWater()) {
+					// a creature of the air: it will not follow its quarry under water, and it pulls up off the surface
 					this.climb();
 				} else if (this.timer <= 0) {
 					this.recoil();
@@ -210,6 +212,7 @@ public class CrystalDrake extends Monster {
 						target.setDeltaMovement(thrown.x * 0.5, Math.min(thrown.y, 0.1), thrown.z * 0.5);
 						target.syncVelocity = true;
 						this.entityData.set(DATA_BITE, BITE_SHOWN);
+						this.bites++;
 						this.recoil();
 					}
 				}
@@ -258,6 +261,16 @@ public class CrystalDrake extends Monster {
 	/** How many times its shadow has fallen on a quarry, for tests. */
 	public int shadows() {
 		return this.shadows;
+	}
+
+	/** How many times it has bitten, for tests. */
+	public int bites() {
+		return this.bites;
+	}
+
+	/** Whether its quarry has gone under water, where a creature of the air does not dive. */
+	public static boolean submerged(final LivingEntity target) {
+		return target.isUnderWater();
 	}
 
 	/** How high over its quarry it circles. */
