@@ -99,7 +99,6 @@ public final class MistinnVultureTest implements FabricClientGameTest {
 			// a picture of it on its pillar
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
-				BlockPos p = at[0];
 				player.getAbilities().flying = true;
 				player.onUpdateAbilities();
 				OchreVulture v = bird[0];
