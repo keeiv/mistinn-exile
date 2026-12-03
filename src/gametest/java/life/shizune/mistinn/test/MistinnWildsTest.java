@@ -2,6 +2,8 @@ package life.shizune.mistinn.test;
 
 import java.nio.file.Path;
 import java.util.List;
+import life.shizune.mistinn.block.LanternMossBlock;
+import life.shizune.mistinn.block.LanternReedBlock;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
@@ -156,11 +158,22 @@ public final class MistinnWildsTest implements FabricClientGameTest {
 			});
 			context.waitTicks(100);
 			world.getConnection().waitForChunksRender();
-			// the engine reports "SQ <queued> T <total>"
-			String count = context.computeOnClient(mc -> mc.particleEngine.countParticles());
-			int motes = Integer.parseInt(count.substring(count.lastIndexOf(' ') + 1));
-			System.out.println("[mistinn wilds] particles over the fen at night: " + motes);
-			check(motes > 0, "lights drift over the fen at night");
+			// motes come loose by the world's clock, far more after dark, and the moss lets them go only then
+			check(LanternReedBlock.dark(18000L) && !LanternReedBlock.dark(6000L), "midnight is dark by the clock, noon is not");
+			net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(20261203L);
+			int night = 0;
+			int day = 0;
+			int mossNight = 0;
+			int mossDay = 0;
+			for (int i = 0; i < 4000; i++) {
+				night += LanternReedBlock.drifts(18000L, random) ? 1 : 0;
+				day += LanternReedBlock.drifts(6000L, random) ? 1 : 0;
+				mossNight += LanternMossBlock.lifts(18000L, random) ? 1 : 0;
+				mossDay += LanternMossBlock.lifts(6000L, random) ? 1 : 0;
+			}
+			System.out.println("[mistinn wilds] reed motes night " + night + ", day " + day + "; moss night " + mossNight + ", day " + mossDay);
+			check(night > day * 5 && day > 0, "reeds let motes go far more often after dark: " + night + " to " + day);
+			check(mossNight > 0 && mossDay == 0, "the moss lets them go only after dark: " + mossNight + " to " + mossDay);
 			context.takeScreenshot(TestScreenshotOptions.of("wilds-fen-night").disableCounterPrefix().withDestinationDir(Path.of("photos")));
 		}
 	}
