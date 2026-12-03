@@ -26,6 +26,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -45,7 +46,9 @@ import org.jspecify.annotations.Nullable;
  * hunt. It waits for a hunter to walk under it. Then grit trickles down the pillar for about a second, and it drops: beside
  * the hunter, not on them, and it takes a moment to gather itself on landing. On the ground it fights with its pincers and
  * now and then its sting, which poisons for a few seconds; on the ochre grit its white body is plain to see. When it has
- * lost its prey it goes back to a pillar and climbs.
+ * lost its prey it goes back to a pillar and climbs. By night it does not wait: the scorpions come down off the pillars
+ * and roam the grit, noticing a hunter from much further off; but under the moon their pale plates glow faintly, and
+ * they can be seen coming.
  */
 public class ChalkScorpion extends Monster {
 	/** How near, along the ground, a hunter passes under it before it notices them. */
@@ -61,6 +64,8 @@ public class ChalkScorpion extends Monster {
 	public static final int PATIENCE = 300;
 	/** Every so many blows the sting comes over instead of a pincer. */
 	public static final int STING_EVERY = 3;
+	/** How far off it notices a hunter by night, roaming the grit. */
+	public static final double PROWL = 18.0;
 	private static final double CLIMB = 0.1;
 	private static final EntityDataAccessor<Integer> DATA_CLING = SynchedEntityData.defineId(ChalkScorpion.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_DROP = SynchedEntityData.defineId(ChalkScorpion.class, EntityDataSerializers.INT);
@@ -85,7 +90,7 @@ public class ChalkScorpion extends Monster {
 			.add(Attributes.ARMOR, 4.0)
 			.add(Attributes.MOVEMENT_SPEED, 0.3)
 			.add(Attributes.ATTACK_DAMAGE, 4.0)
-			.add(Attributes.FOLLOW_RANGE, 16.0);
+			.add(Attributes.FOLLOW_RANGE, 20.0);
 	}
 
 	@Override
@@ -100,10 +105,17 @@ public class ChalkScorpion extends Monster {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(1, new FightGoal());
 		this.goalSelector.addGoal(2, new ClimbGoal());
+		// by night it is down off its pillar and roams the grit
+		this.goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.9) {
+			@Override
+			public boolean canUse() {
+				return ChalkScorpion.this.prowling() && super.canUse();
+			}
+		});
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-		// on the ground, out in the open, it goes for whoever is near; on a pillar it only waits
+		// on the ground, out in the open, it goes for whoever is near (further by night); on a pillar it only waits
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
-			(target, level) -> !this.clinging() && target.distanceToSqr(this) < 10.0 * 10.0));
+			(target, level) -> !this.clinging() && target.distanceToSqr(this) < this.notices() * this.notices()));
 	}
 
 	// ── On the pillar ─────────────────────────────────────────────
@@ -316,6 +328,16 @@ public class ChalkScorpion extends Monster {
 		super.setTarget(target);
 	}
 
+	/** Whether it is night: down off the pillars, it roams the grit. */
+	public boolean prowling() {
+		return !this.level().isBrightOutside();
+	}
+
+	/** How far off it notices a hunter on the ground: by night, out roaming, much further. */
+	public double notices() {
+		return this.prowling() ? PROWL : 10.0;
+	}
+
 	/** On the wall: waits for a hunter to pass under it, warns with grit, and lets go. */
 	private void watch(final ServerLevel level) {
 		int drop = this.entityData.get(DATA_DROP);
@@ -331,6 +353,11 @@ public class ChalkScorpion extends Monster {
 			} else {
 				this.entityData.set(DATA_DROP, drop - 1);
 			}
+			return;
+		}
+		if (this.prowling() && this.tickCount % 20 == 0 && this.random.nextInt(6) == 0) {
+			// night has come: it climbs down, one here and one there, to roam
+			this.letGo(null);
 			return;
 		}
 		if (this.getY() < this.climbTo - 0.01 || this.tickCount % 4 != 0) {
@@ -456,7 +483,7 @@ public class ChalkScorpion extends Monster {
 		@Override
 		public boolean canUse() {
 			ChalkScorpion self = ChalkScorpion.this;
-			if (self.clinging() || self.getTarget() != null || self.idle < 40 || !self.onGround()) {
+			if (self.clinging() || self.prowling() || self.getTarget() != null || self.idle < 40 || !self.onGround()) {
 				return false;
 			}
 			if (this.wait > 0) {

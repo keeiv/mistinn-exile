@@ -14,4 +14,6 @@ public class ChalkScorpionRenderState extends LivingEntityRenderState {
 	public float pinch;
 	/** How far along the sting is, 0 to 1 (0 when none). */
 	public float sting;
+	/** Whether its pale plates glow now: under the night sky. */
+	public boolean glowing;
 }

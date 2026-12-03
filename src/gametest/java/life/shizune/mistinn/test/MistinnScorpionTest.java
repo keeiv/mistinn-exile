@@ -29,7 +29,9 @@ import net.minecraft.world.phys.AABB;
  * pillar and climbs it to wait. A hunter well away is left alone; one who walks under it hears grit fall first, and only then
  * does it drop, beside them, and fight until its sting has poisoned them. Left with nothing to fight, it climbs back up.
  * Struck on the wall, it drops at once. One stocked into old land is set straight onto a pillar. Brought down, it leaves bone
- * meal. Pictures: the scorpion waiting on the pillar (wild-scorpion.png) and on the ground after its drop (wild-scorpion-ground.png).
+ * meal. By night it comes down off its pillar to roam, and notices a hunter fourteen blocks off. Pictures: the scorpion
+ * waiting on the pillar (wild-scorpion.png), on the ground after its drop (wild-scorpion-ground.png) and roaming at night,
+ * its plates glowing (wild-scorpion-night.png).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnScorpionTest implements FabricClientGameTest {
@@ -178,6 +180,40 @@ public final class MistinnScorpionTest implements FabricClientGameTest {
 				ServerLevel level = server.overworld();
 				scorpion[0].hurtServer(level, level.damageSources().playerAttack(player(server)), 1.0F);
 				check(!scorpion[0].clinging(), "struck on the wall, it lets go");
+			});
+
+			// by night it comes down off its pillar and roams, and notices a hunter from much further off
+			world.getServer().runOnServer(server -> {
+				scorpion[0].setTarget(null);
+				check(scorpion[0].settle(), "set back on its pillar");
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 18000");
+			});
+			boolean down = false;
+			for (int i = 0; i < 400 && !down; i++) {
+				context.waitTick();
+				down = world.getServer().computeOnServer(server -> !scorpion[0].clinging() && scorpion[0].onGround());
+			}
+			check(down, "at night it climbs down off its pillar");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				ChalkScorpion s = scorpion[0];
+				check(s.prowling() && s.notices() == ChalkScorpion.PROWL, "and roams the grit, watching far round");
+				player.getAbilities().flying = false;
+				player.setGameMode(GameType.SURVIVAL);
+				player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1200, 4));
+				player.teleportTo(server.overworld(), s.getX(), Y, s.getZ() - 14.0, Set.of(), 0.0F, 0.0F, true);
+			});
+			boolean noticed = false;
+			for (int i = 0; i < 200 && !noticed; i++) {
+				context.waitTick();
+				noticed = world.getServer().computeOnServer(server -> scorpion[0].getTarget() == player(server));
+			}
+			check(noticed, "a hunter fourteen blocks off at night is noticed");
+			world.getServer().runOnServer(server -> scorpion[0].setTarget(null));
+			picture(context, world, scorpion[0].blockPosition(), "wild-scorpion-night");
+			world.getServer().runOnServer(server -> {
+				scorpion[0].setTarget(null);
+				server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set 6000");
 			});
 
 			// one stocked into old land is set straight onto a pillar; brought down, it leaves bone meal
