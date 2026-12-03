@@ -9,6 +9,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -30,12 +32,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
  * 玉角羚: the gentle grazer of Terra's valleys, a light antelope with two horns of jade crystal, kept in small herds on
  * the jade turf. Struck, it bolts, and the herd near it with it; so too when a land shark's fin comes near. It follows
- * a hunter holding jade grass, and two fed jade grass have a fawn. Brought down it leaves its hide (leather) and meat:
+ * a hunter holding jade grass, and two fed jade grass have a fawn. A wild herd is wary: it bolts from a hunter who comes
+ * upright within a few steps, or runs at it from further off; one who comes crouched gets close. One fed by hand, or born
+ * to a fed pair, minds hunters no more. Brought down it leaves its hide (leather) and meat:
  * what the highland gives those who live there.
  */
 public class JadeAntelope extends Animal {
@@ -43,6 +49,12 @@ public class JadeAntelope extends Animal {
 	public static final double HERD = 12.0;
 	/** How near a land shark's fin comes before the herd bolts from it. */
 	public static final double FIN = 6.0;
+	/** How near a hunter comes before a wild herd bolts: running, walking upright, and crouched. */
+	public static final double RUNNING = 14.0;
+	public static final double UPRIGHT = 7.0;
+	public static final double CROUCHED = 2.5;
+
+	private boolean settled;
 
 	public JadeAntelope(final EntityType<? extends JadeAntelope> type, final Level level) {
 		super(type, level);
@@ -74,7 +86,12 @@ public class JadeAntelope extends Animal {
 
 	@Override
 	public @Nullable AgeableMob getBreedOffspring(final ServerLevel level, final AgeableMob other) {
-		return MistinnEntities.JADE_ANTELOPE.create(level, EntitySpawnReason.BREEDING);
+		JadeAntelope fawn = MistinnEntities.JADE_ANTELOPE.create(level, EntitySpawnReason.BREEDING);
+		if (fawn != null) {
+			// born to a fed pair, it knows hunters from the first
+			fawn.settled = true;
+		}
+		return fawn;
 	}
 
 	@Override
@@ -97,6 +114,17 @@ public class JadeAntelope extends Animal {
 		}
 		LandShark fin = level.getNearestEntity(LandShark.class, net.minecraft.world.entity.ai.targeting.TargetingConditions.forNonCombat(), this,
 			this.getX(), this.getY(), this.getZ(), this.getBoundingBox().inflate(FIN, 3.0, FIN));
+		if (fin == null && !this.settled) {
+			Player near = this.spooks(level);
+			if (near != null) {
+				// a hunter come too near, or running at them: the herd is off
+				this.playSound(SoundEvents.GOAT_SCREAMING_AMBIENT, 0.6F, this.getVoicePitch() + 0.2F);
+				for (JadeAntelope herd : level.getEntitiesOfClass(JadeAntelope.class, this.getBoundingBox().inflate(HERD), a -> a.isAlive() && !a.settled)) {
+					herd.setLastHurtByMob(near);
+				}
+				return;
+			}
+		}
 		if (fin != null) {
 			// a fin in the turf: the herd is away from it all at once
 			this.playSound(SoundEvents.GOAT_SCREAMING_AMBIENT, 0.8F, this.getVoicePitch());
@@ -104,6 +132,48 @@ public class JadeAntelope extends Animal {
 				near.setLastHurtByMob(fin);
 			}
 		}
+	}
+
+	/** The hunter who would put this one to flight, if any: near enough for how they come, and not holding its grass. */
+	private @Nullable Player spooks(final ServerLevel level) {
+		for (Player player : level.players()) {
+			if (!player.isAlive() || player.isSpectator() || player.isCreative()
+				|| this.isFood(player.getMainHandItem()) || this.isFood(player.getOffhandItem())) {
+				continue;
+			}
+			double reach = player.isSprinting() ? RUNNING : player.isShiftKeyDown() ? CROUCHED : UPRIGHT;
+			if (this.distanceTo(player) < reach) {
+				return player;
+			}
+		}
+		return null;
+	}
+
+	/** Whether it has been fed by hand, or born to a fed pair, and minds hunters no more. */
+	public boolean isSettled() {
+		return this.settled;
+	}
+
+	@Override
+	public InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+		boolean food = this.isFood(player.getItemInHand(hand));
+		InteractionResult result = super.mobInteract(player, hand);
+		if (food && result.consumesAction()) {
+			this.settled = true;
+		}
+		return result;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(final ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putBoolean("Settled", this.settled);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.settled = input.getBooleanOr("Settled", false);
 	}
 
 	/** Where one may come of itself: on jade turf (or any ground animals keep to), in the light. */
