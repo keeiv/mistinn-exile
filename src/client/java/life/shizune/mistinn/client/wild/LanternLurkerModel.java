@@ -18,8 +18,8 @@ import net.minecraft.util.Mth;
  * before the mouth. The boxes between the GENERATED markers come from the lantern lurker's model spec together with its
  * 128x64 texture layout; do not edit them by hand.
  * <p>
- * It crawls with its body swinging side to side and the tail sweeping the other way. The lure hangs almost still, as a
- * lantern would, while the jaw drops open when prey comes close.
+ * It crawls with its body swinging side to side and the tail sweeping the other way. The lure drifts a little, as a
+ * lantern would, and goes dead still as the jaw drops open when prey comes close.
  */
 public class LanternLurkerModel extends EntityModel<LanternLurkerRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("lantern_lurker"), "main");
@@ -138,8 +138,9 @@ public class LanternLurkerModel extends EntityModel<LanternLurkerRenderState> {
 		// the jaw drops and the head tips back to meet it
 		this.jaw.xRot += state.jaw * 0.85F;
 		this.head.xRot -= state.jaw * 0.2F;
-		// the lure barely moves: it must look like a lantern hanging in still air
-		this.lure.xRot += Mth.sin(state.ageInTicks * 0.04F) * 0.03F + state.jaw * 0.2F;
-		this.lure.zRot += Mth.sin(state.ageInTicks * 0.03F + 0.7F) * 0.04F;
+		// the lure drifts a little like a lantern in still air, and goes dead still as the jaw opens: the tell
+		float drift = 1.0F - state.jaw;
+		this.lure.xRot += Mth.sin(state.ageInTicks * 0.04F) * 0.05F * drift + state.jaw * 0.2F;
+		this.lure.zRot += Mth.sin(state.ageInTicks * 0.03F + 0.7F) * 0.06F * drift;
 	}
 }
