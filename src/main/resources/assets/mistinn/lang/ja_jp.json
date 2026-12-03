@@ -1845,7 +1845,7 @@
   "subtitles.mistinn.entity.ochre_vulture.hurt": "赭ハゲワシが叫ぶ",
   "subtitles.mistinn.entity.ochre_vulture.death": "赭ハゲワシが倒れる",
   "subtitles.mistinn.weather.dust_storm.gust": "砂嵐が吹き荒れる",
-  "message.mistinn.dust_storm.gathers": "石林の上で風が立ち、地面の砂礫が舞い上がる。赭の砂嵐が来る。じきに遠くは見えず、物音も聞き取れなくなる。",
+  "message.mistinn.dust_storm.gathers": "石林の上で風が立ち、地面の砂礫が舞い上がる。赭の砂嵐が来る。じきに遠くは見えず、物音も聞き取れなくなる。暗視鏡を点ければ、少し先まで見通せる。",
   "message.mistinn.dust_storm.passes": "赭の砂嵐が吹き抜けていった。",
   "title.mistinn.dust_storm": "赭の砂嵐",
   "title.mistinn.dust_storm.sub": "数歩先しか見えず、柱から落ちる砂の音も風にかき消される",

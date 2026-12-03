@@ -6,8 +6,11 @@ import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.wild.DustStormClient;
 import life.shizune.mistinn.domain.Domain;
+import life.shizune.mistinn.gear.NightVision;
+import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.wild.DustStorm;
 import life.shizune.mistinn.wild.OchreVulture;
 import life.shizune.mistinn.wild.WildService;
@@ -21,13 +24,15 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 /**
  * A dust storm over a stand of ochre spires: none comes of itself in a test world; one gathers (the hunter's client is
  * told, and the brown haze creeps in), then breaks; while it blows the vulture on its pillar stays put even over a
  * badly hurt hunter, and the haze closes in; it passes, the client clears, the spires keep calm a while, and the
- * vulture takes to the air again. Picture: the storm at its height among the pillars (wild-dust-storm.png).
+ * vulture takes to the air again. Switched-on night-vision goggles see further through the dust than the bare eye.
+ * Picture: the storm at its height among the pillars (wild-dust-storm.png).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnDustStormTest implements FabricClientGameTest {
@@ -128,6 +133,22 @@ public final class MistinnDustStormTest implements FabricClientGameTest {
 			});
 			context.waitTicks(20);
 			context.takeScreenshot(TestScreenshotOptions.of("wild-dust-storm").disableCounterPrefix().withDestinationDir(Path.of("photos")));
+
+			// switched-on night-vision goggles read through the dust further than the eye
+			check(context.computeOnClient(mc -> DustStormClient.sight()) < 20.0F, "with the bare eye the world ends close");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				GridService.set(player, GridService.get(player).withMask(new ItemStack(MistinnItems.NIGHT_VISION)));
+				check(NightVision.flick(player), "the hunter flicks their goggles on");
+			});
+			context.waitTicks(40);
+			check(context.computeOnClient(mc -> DustStormClient.sight()) > 30.0F, "through the goggles it reaches further: "
+				+ context.computeOnClient(mc -> DustStormClient.sight()));
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				NightVision.flick(player);
+				GridService.set(player, GridService.get(player).withMask(ItemStack.EMPTY));
+			});
 
 			// it passes, and the spires keep calm a while
 			world.getServer().runOnServer(server -> DustStorm.WEATHER.stop(server.overworld(), spires[0]));

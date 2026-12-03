@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.wild;
 
+import life.shizune.mistinn.client.gear.NightVisionClient;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.wild.DustStorm;
@@ -18,11 +19,13 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * A dust storm as the hunter sees and hears it: as it gathers a brown haze creeps over the spires and the wind gets up
  * in long gusts; when it breaks the world closes in to some eighteen blocks of red dusk, grit drives sideways past them
- * wherever the sky is open, and the gusts come one on another. As slowly, it clears.
+ * wherever the sky is open, and the gusts come one on another. Night-vision goggles, switched on, read through the dust
+ * nearly twice as far. As slowly, it clears.
  */
 public final class DustStormClient {
-	/** Under the full storm, the world ends this near. */
+	/** Under the full storm, the world ends this near; through switched-on night-vision goggles, this far. */
 	private static final float END = 18.0F;
+	private static final float END_GOGGLES = 34.0F;
 	/** The storm's red-brown dust. */
 	private static final float[] DUST = {0.74F, 0.47F, 0.27F};
 	/** How far the haze comes while the storm only gathers, and how far it moves each tick. */
@@ -84,13 +87,19 @@ public final class DustStormClient {
 		return haze;
 	}
 
+	/** How far the world reaches under the full storm now: the goggles' tube reads through the dust better than the eye. */
+	public static float sight() {
+		return Mth.lerp(NightVisionClient.level(1.0F), END, END_GOGGLES);
+	}
+
 	/** Draws the storm's dust in over whatever the world was going to be drawn with. */
 	public static void fog(final FogData fog) {
 		if (haze <= 0.001F) {
 			return;
 		}
-		float environment = Mth.lerp(haze, fog.environmentalEnd, END);
-		float distance = Mth.lerp(haze, fog.renderDistanceEnd, END);
+		float end = sight();
+		float environment = Mth.lerp(haze, fog.environmentalEnd, end);
+		float distance = Mth.lerp(haze, fog.renderDistanceEnd, end);
 		fog.environmentalEnd = Math.min(fog.environmentalEnd, environment);
 		fog.renderDistanceEnd = Math.min(fog.renderDistanceEnd, distance);
 		fog.environmentalStart = Math.min(fog.environmentalStart, environment * 0.05F);
