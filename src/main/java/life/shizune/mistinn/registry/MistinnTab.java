@@ -115,6 +115,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.JADE_FERN);
 				output.accept(MistinnItems.MIST_REED);
 				output.accept(MistinnItems.FEN_PEAT);
+				output.accept(MistinnItems.FEN_MIRE);
 				output.accept(MistinnItems.LANTERN_MOSS);
 				output.accept(MistinnItems.LANTERN_REED);
 				output.accept(MistinnItems.OCHRE_GRIT);

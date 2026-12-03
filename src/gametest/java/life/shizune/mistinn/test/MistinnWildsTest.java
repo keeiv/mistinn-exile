@@ -27,7 +27,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * The wilds: a world settles three lantern fens and three stands of ochre spires far out from spawn, clear of the
  * highlands. One of each laid down near the hunter takes its biome and ground: the fen peat under moss and lantern
- * reeds with pools among them, the spires chalk pillars over ochre grit. The travel command takes the hunter into the
+ * reeds with pools among them and mire at their edges, the spires chalk pillars over ochre grit. The travel command takes the hunter into the
  * middle of the nearest of each, standing on the ground (never inside a pillar). Pictures of both (wilds-fen.png,
  * wilds-spires.png; {@code -Dmistinn.wilds} keeps copies in a folder past the run).
  */
@@ -78,6 +78,7 @@ public final class MistinnWildsTest implements FabricClientGameTest {
 				int moss = 0;
 				int reeds = 0;
 				int grit = 0;
+				int mire = 0;
 				int tall = 0;
 				for (int dx = -36; dx <= 36; dx++) {
 					for (int dz = -36; dz <= 36; dz++) {
@@ -87,7 +88,8 @@ public final class MistinnWildsTest implements FabricClientGameTest {
 						BlockPos f = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, fen.offset(dx, 0, dz));
 						BlockState under = level.getBlockState(f.below());
 						BlockState on = level.getBlockState(f);
-						peat += under.is(MistinnBlocks.FEN_PEAT) || on.is(MistinnBlocks.LANTERN_MOSS) ? 1 : 0;
+						peat += under.is(MistinnBlocks.FEN_PEAT) || under.is(MistinnBlocks.FEN_MIRE) || on.is(MistinnBlocks.LANTERN_MOSS) ? 1 : 0;
+						mire += under.is(MistinnBlocks.FEN_MIRE) ? 1 : 0;
 						water += under.is(Blocks.WATER) ? 1 : 0;
 						moss += on.is(MistinnBlocks.LANTERN_MOSS) ? 1 : 0;
 						reeds += on.is(MistinnBlocks.LANTERN_REED) || under.is(MistinnBlocks.LANTERN_REED) ? 1 : 0;
@@ -99,10 +101,11 @@ public final class MistinnWildsTest implements FabricClientGameTest {
 						}
 					}
 				}
-				System.out.println("[mistinn wilds] fen: peat " + peat + ", pools " + water + ", moss " + moss + ", reeds " + reeds
+				System.out.println("[mistinn wilds] fen: peat " + peat + ", mire " + mire + ", pools " + water + ", moss " + moss + ", reeds " + reeds
 					+ "; spires: ochre or chalk tops " + grit + ", columns of tall pillars " + tall);
 				check(peat > 1500, "most of the fen is peat or moss: " + peat);
 				check(water > 150, "the fen has pools: " + water);
+				check(mire > 80 && mire < peat / 2, "mire lies by the pools, not over the whole fen: " + mire + " of " + peat);
 				check(moss > 300, "moss lies over the peat: " + moss);
 				check(reeds > 20, "lantern reeds stand by the water: " + reeds);
 				check(grit > 2500, "most of the spires' ground is ochre grit or chalk: " + grit);

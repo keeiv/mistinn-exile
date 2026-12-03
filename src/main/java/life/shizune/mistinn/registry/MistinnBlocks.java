@@ -277,6 +277,10 @@ public final class MistinnBlocks {
 	/** 泥炭: the fen's wet, fibrous dark ground. */
 	public static final Block FEN_PEAT = register("fen_peat", Block::new, BlockBehaviour.Properties.of()
 		.mapColor(MapColor.TERRACOTTA_BLACK).strength(0.5F).sound(SoundType.MUD));
+	/** 沼泥: the soaked peat at the pools' edges, that a walker sinks into. */
+	public static final Block FEN_MIRE = register("fen_mire", life.shizune.mistinn.block.FenMireBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.TERRACOTTA_BLACK).strength(0.5F).sound(SoundType.MUD).isRedstoneConductor((state, level, pos) -> true)
+		.isSuffocating((state, level, pos) -> true).isViewBlocking((state, level, pos, box) -> true));
 	/** 燈苔: a thin moss over the peat, pricked with cold light. */
 	public static final Block LANTERN_MOSS = register("lantern_moss", life.shizune.mistinn.block.LanternMossBlock::new, BlockBehaviour.Properties.of()
 		.mapColor(MapColor.WARPED_NYLIUM).strength(0.1F).sound(SoundType.MOSS_CARPET).lightLevel(state -> 5).pushReaction(PushReaction.POPPED));
