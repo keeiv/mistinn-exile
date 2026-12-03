@@ -27,13 +27,16 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * The highland's animals in land that was there before them. A Terra highland's ground is turned after its chunks are
+ * The highland's (and the wilds') animals in land that was there before them. A Terra highland's ground is turned after its chunks are
  * made, so the world's own spawning at a chunk's making never meets the highland's animals; and a world made before an
  * animal came into the mod has none of it in the land it has already walked. So each chunk of a highland, once its ground
  * is turned, is stocked once for this version of the highland's animals: in the valleys herds of jade-horn antelopes and
  * crystal sheep, here and there a land shark; in the vein waste fewer. Only on open, untouched ground (the highland's own
  * turf or soil, nothing of anyone's near), and not right beside a hunter. A chunk stocked is not stocked again until a
  * later version brings new animals.
+ * <p>
+ * The wilds are stocked the same way, for their ground is turned after their chunks are made too: lantern toads among the
+ * fen's pools, chalk tortoises plodding between the spires.
  */
 public final class TerraFauna {
 	/** The version of the highland's animals: raised when a new one comes, so old land is stocked with it once. */
@@ -79,8 +82,8 @@ public final class TerraFauna {
 				continue;
 			}
 			Domain domain = DomainService.at(level, pos.getMiddleBlockX(), pos.getMiddleBlockZ());
-			if (domain == null || domain.kind() != Domain.Kind.TERRA) {
-				// not a highland's: nothing to stock, ever (a highland that comes here later turns this chunk and loads it anew)
+			if (domain == null || !stocked(domain.kind())) {
+				// not a highland's or a wild's: nothing to stock, ever (a highland that comes here later turns this chunk and loads it anew)
 				continue;
 			}
 			if (!DomainService.worked(server, domain.id(), pos)) {
@@ -95,10 +98,23 @@ public final class TerraFauna {
 		}
 	}
 
-	/** Stocks one chunk of a highland with its animals, as its ring keeps them. */
+	/** Whether this kind of place keeps animals of its own. */
+	private static boolean stocked(final Domain.Kind kind) {
+		return kind == Domain.Kind.TERRA || kind == Domain.Kind.FEN || kind == Domain.Kind.SPIRES;
+	}
+
+	/** Stocks one chunk of a highland (or of a wild) with its animals, as its ring keeps them. */
 	public static void stock(final ServerLevel level, final LevelChunk chunk, final Domain domain) {
 		ChunkPos pos = chunk.getPos();
 		RandomSource random = RandomSource.create(pos.pack() ^ (long) domain.id() * 0x9E3779B97F4A7C15L);
+		if (domain.kind() == Domain.Kind.FEN) {
+			maybe(level, chunk, random, 4, () -> MistinnEntities.LANTERN_TOAD, 2, 4);
+			return;
+		}
+		if (domain.kind() == Domain.Kind.SPIRES) {
+			maybe(level, chunk, random, 6, () -> MistinnEntities.CHALK_TORTOISE, 1, 2);
+			return;
+		}
 		double distance = Math.hypot(pos.getMiddleBlockX() - domain.centre().getX(), pos.getMiddleBlockZ() - domain.centre().getZ());
 		TerraShaper.Zone zone = TerraShaper.zone(domain, pos.getMiddleBlockX(), pos.getMiddleBlockZ(), distance);
 		switch (zone) {
@@ -142,7 +158,7 @@ public final class TerraFauna {
 		}
 	}
 
-	/** An open spot on the highland's own ground in this column of the chunk, clear of hunters and of anyone's things; or null. */
+	/** An open spot on the highland's (or the wild's) own ground in this column of the chunk, clear of hunters and of anyone's things; or null. */
 	private static BlockPos open(final ServerLevel level, final LevelChunk chunk, final int x, final int z) {
 		ChunkPos pos = chunk.getPos();
 		if (x < pos.getMinBlockX() || x > pos.getMaxBlockX() || z < pos.getMinBlockZ() || z > pos.getMaxBlockZ()) {
@@ -151,7 +167,8 @@ public final class TerraFauna {
 		int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
 		BlockPos at = new BlockPos(x, y, z);
 		BlockState ground = chunk.getBlockState(at.below());
-		if (!(ground.is(MistinnBlocks.JADE_TURF) || ground.is(MistinnBlocks.VEIN_SOIL))
+		if (!(ground.is(MistinnBlocks.JADE_TURF) || ground.is(MistinnBlocks.VEIN_SOIL) || ground.is(MistinnBlocks.FEN_PEAT)
+			|| ground.is(MistinnBlocks.LANTERN_MOSS) || ground.is(MistinnBlocks.OCHRE_GRIT))
 			|| !chunk.getBlockState(at).isAir() || !chunk.getBlockState(at.above()).isAir()) {
 			return null;
 		}
