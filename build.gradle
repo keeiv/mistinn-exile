@@ -123,7 +123,8 @@ if (project.hasProperty("slowTicks")) {
 }
 
 // The game tests run hidden and silent (see the test mod's mixins); -Pvisible shows the window, -Ploud keeps the sound.
-for (flag in ["visible", "loud"]) {
+// -PleakLoose lets the vanilla leak tour write its report without failing on what it finds.
+for (flag in ["visible", "loud", "leakLoose"]) {
 	if (project.hasProperty(flag)) {
 		def property = flag
 		loom.runs.configureEach {

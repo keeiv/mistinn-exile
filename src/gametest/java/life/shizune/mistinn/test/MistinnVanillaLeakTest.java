@@ -41,8 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * The measure of the total conversion: tours everything a player sees in ordinary play (the title and every menu
  * behind it, a new world, the HUD, chat, the inventory, each kind of container, a trader, the pause menu and what is
  * behind it, the creative inventory, death, leaving, the world list) and writes down every screen, HUD slot and
- * interface texture that still comes from the base game. The report under leaks/ is the to-do list; it fails only
- * with -Dmistinn.leakStrict=true.
+ * interface texture that still comes from the base game. The report under leaks/ lists what was seen; any leak fails
+ * the test, unless -PleakLoose asks only for the report (while a new phase is still being painted).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnVanillaLeakTest implements FabricClientGameTest {
@@ -79,7 +79,7 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		int leaks = context.computeOnClient(LeakLog::write);
 		System.out.println("[mistinn leak] total " + leaks);
-		if (Boolean.getBoolean("mistinn.leakStrict") && leaks > 0) {
+		if (!Boolean.getBoolean("mistinn.leakLoose") && leaks > 0) {
 			throw new AssertionError("failed: " + leaks + " pieces of the base game still show; see leaks/leak-report.txt");
 		}
 	}
@@ -151,6 +151,9 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 		LeakMounts.mount(context, world, "horse");
 		LeakMounts.mount(context, world, "nautilus");
 		trader(context, world);
+		LeakReading.book(context);
+		LeakReading.recipeBook(context, world);
+		LeakReading.gameModes(context);
 		crawl.crawl("pause", mc -> {
 			mc.gui.setScreen(null);
 			mc.pauseGame(false);
@@ -169,6 +172,11 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 
 	/** Puts the block beside the hunter, uses it as the hunter would, and photographs what opens. */
 	private static void container(final ClientGameTestContext context, final TestSingleplayerContext world, final String name) {
+		container(context, world, name, "container-" + name);
+	}
+
+	/** The same, with the photograph under its own name. */
+	static void container(final ClientGameTestContext context, final TestSingleplayerContext world, final String name, final String photo) {
 		LeakLog.stop = "container " + name;
 		boolean used = world.getServer().computeOnServer(server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -182,7 +190,7 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 			level.setBlockAndUpdate(pos, block.defaultBlockState());
 			level.setBlockAndUpdate(pos.above(), Blocks.AIR.defaultBlockState());
 			if (name.equals("lectern")) {
-				return false; // an empty lectern opens nothing; the book screen is its own stop later
+				return false; // an empty lectern opens nothing; the book screen is its own stop (LeakReading)
 			}
 			BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
 			return player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit).consumesAction();
@@ -192,7 +200,7 @@ public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 		if (!used || opened.isEmpty()) {
 			LeakLog.NOTES.add("using " + name + " opened nothing");
 		} else {
-			LeakCrawl.shot(context, "container-" + name, opened);
+			LeakCrawl.shot(context, photo, opened);
 			context.runOnClient(mc -> LayoutLog.record(name, mc.gui.screen()));
 		}
 		closeAll(context);
