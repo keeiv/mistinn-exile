@@ -1854,6 +1854,7 @@
   "message.mistinn.wisp_night.passes": "灯がひとつずつ消えていった。",
   "title.mistinn.wisp_night": "鬼灯の夜",
   "title.mistinn.wisp_night.sub": "どれが灯誘ハンザキの灯だろう",
+  "message.mistinn.fen_gas.hiss": "火のまわりで沼泥がしゅうしゅうと泡立つ。沼泥から出るか、火をしまうこと。",
   "subtitles.mistinn.entity.snuffer.ambient": "灯消しの息づかい",
   "subtitles.mistinn.entity.snuffer.hurt": "灯消しが傷つく",
   "subtitles.mistinn.entity.snuffer.death": "灯消しが倒れる",

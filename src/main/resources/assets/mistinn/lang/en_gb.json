@@ -1854,6 +1854,7 @@
   "message.mistinn.wisp_night.passes": "The lights go out one by one.",
   "title.mistinn.wisp_night": "Night of Lights",
   "title.mistinn.wisp_night.sub": "Which of them is a lurker's lamp?",
+  "message.mistinn.fen_gas.hiss": "The mire hisses round your flame. Step out of it, or put the flame away.",
   "subtitles.mistinn.entity.snuffer.ambient": "Snuffer breathes",
   "subtitles.mistinn.entity.snuffer.hurt": "Snuffer hurts",
   "subtitles.mistinn.entity.snuffer.death": "Snuffer falls",

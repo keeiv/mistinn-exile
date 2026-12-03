@@ -21,7 +21,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /**
  * 沼泥, fen mire: the soaked peat at the edge of the fen's pools. A walker sinks in to the ankles and drags each step out
  * of it, and a jump from it barely lifts. The fen's own creatures know the ground and cross it as if it were dry, so
- * a hunter caught in the mire by a pool is slower than whatever waits in the water. It breaks a fall as soft mud does.
+ * a hunter caught in the mire by a pool is slower than whatever waits in the water. It breaks a fall as soft mud does, and
+ * now and then breathes up a bubble of the gas that a bare flame catches ({@link life.shizune.mistinn.wild.FenGas}).
  */
 public class FenMireBlock extends Block {
 	/** How far a walker sinks in. */
@@ -69,6 +70,18 @@ public class FenMireBlock extends Block {
 	/** Whether the mire holds this one back: anything that walks, except the fen's own creatures. */
 	public static boolean dragged(final Entity entity) {
 		return entity instanceof LivingEntity && !(entity instanceof LanternToad) && !(entity instanceof LanternLurker);
+	}
+
+	/** Now and then the mire breathes: a bubble of its gas comes up and pops, and with a bare flame near it may catch. */
+	@Override
+	public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
+		if (random.nextInt(24) == 0 && level.getBlockState(pos.above()).isAir()) {
+			level.addParticle(ParticleTypes.BUBBLE_POP, pos.getX() + random.nextDouble(), pos.getY() + 1.02, pos.getZ() + random.nextDouble(), 0.0, 0.02, 0.0);
+			if (random.nextInt(6) == 0) {
+				level.playLocalSound(pos, net.minecraft.sounds.SoundEvents.BUBBLE_COLUMN_BUBBLE_POP, net.minecraft.sounds.SoundSource.BLOCKS,
+					0.25F, 0.6F + random.nextFloat() * 0.2F, false);
+			}
+		}
 	}
 
 	@Override
