@@ -1,5 +1,10 @@
 {
   "ui.button.click": {"replace": true, "sounds": [{"name": "mistinn:ui/terminal/click_1", "volume": 0.6}, {"name": "mistinn:ui/terminal/click_2", "volume": 0.6}, {"name": "mistinn:ui/terminal/click_3", "volume": 0.6}]},
+  "ui.toast.in": {"replace": true, "sounds": [{"name": "mistinn:ui/station/toast_in", "volume": 0.5}]},
+  "ui.toast.out": {"replace": true, "sounds": [{"name": "mistinn:ui/station/toast_out", "volume": 0.5}]},
+  "ui.toast.challenge_complete": {"replace": true, "sounds": [{"name": "mistinn:ui/station/challenge_1", "volume": 0.8}]},
+  "entity.player.levelup": {"replace": true, "subtitle": "subtitles.entity.player.levelup", "sounds": ["mistinn:ui/station/levelup_1"]},
+  "entity.experience_orb.pickup": {"replace": true, "subtitle": "subtitles.entity.experience_orb.pickup", "sounds": ["mistinn:ui/station/salt_1", "mistinn:ui/station/salt_2", "mistinn:ui/station/salt_3"]},
   "entity.bee.loop_aggressive": {"replace": true, "subtitle": "subtitles.entity.bee.loop_aggressive", "sounds": [{"name": "mistinn:entity/vanilla/bee/loop_aggressive_1", "volume": 0.8}]},
   "entity.bee.sting": {"replace": true, "subtitle": "subtitles.entity.bee.sting", "sounds": ["mistinn:entity/vanilla/bee/sting_1", "mistinn:entity/vanilla/bee/sting_2"]},
   "entity.blaze.ambient": {"replace": true, "subtitle": "subtitles.entity.blaze.ambient", "sounds": ["mistinn:entity/vanilla/blaze/ambient_1", "mistinn:entity/vanilla/blaze/ambient_2", "mistinn:entity/vanilla/blaze/ambient_3"]},

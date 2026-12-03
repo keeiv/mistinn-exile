@@ -147,6 +147,11 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `ui/terminal/click_1.ogg` | `synth:a heavy terminal key pressed home: a dry tick, a low iron knock, a faint plate ring` | project synthesis |
 | `ui/terminal/click_2.ogg` | `synth:the same key, a little lower and heavier` | project synthesis |
 | `ui/terminal/click_3.ogg` | `synth:the same key, a little higher and lighter` | project synthesis |
+| `ui/station/toast_in.ogg` | `synth:a relay clack, then a notice card slid into a felt-lined board` | project synthesis |
+| `ui/station/toast_out.ogg` | `synth:the card drawn back out, lighter` | project synthesis |
+| `ui/station/challenge_1.ogg` | `synth:a small brass bell struck twice over a low iron hum` | project synthesis |
+| `ui/station/levelup_1.ogg` | `synth:one clear bell stroke with a faint high shimmer` | project synthesis |
+| `ui/station/salt_1.ogg`, `ui/station/salt_2.ogg`, `ui/station/salt_3.ogg` | `synth:a tiny glassy tick of a salt crystal` | project synthesis |
 | `gear/night_vision_crackle_1.ogg`, `gear/night_vision_crackle_2.ogg` | `synth:a faint mains buzz with rough overtones and a few electric ticks` | project synthesis |
 | `gear/flash_ringing.ogg` | `synth:a thin soft ringing in the ears, fading` | project synthesis |
 | `gear/flashbang_bang_1.ogg`, `gear/flashbang_bang_2.ogg` | `synth:a sharp crack, a short low boom and a bright metallic ring trailing off` | project synthesis |
