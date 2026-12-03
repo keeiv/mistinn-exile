@@ -88,6 +88,23 @@ public final class MistinnMireLeechTest implements FabricClientGameTest {
 				held = world.getServer().computeOnServer(server -> leech(server, leech[0]).holding() != null);
 			}
 			check(held, "it feels a hunter wading, goes to them and fastens on");
+			// a picture from the front: it lies on the hunter's shin, above the mud
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				player.teleportTo(server.overworld(), player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), -25.0F, true);
+			});
+			context.runOnClient(mc -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+				mc.gui.hud.toggle();
+			});
+			context.waitTicks(5);
+			context.takeScreenshot(TestScreenshotOptions.of("wild-mire-leech-held").disableCounterPrefix().withDestinationDir(Path.of("photos")));
+			context.runOnClient(mc -> {
+				mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+				mc.gui.hud.toggle();
+			});
+			check(world.getServer().computeOnServer(server -> leech(server, leech[0]).getY() > at[0].getY()),
+				"held in the mire, it lies above the mud's face");
 			float before = world.getServer().computeOnServer(server -> player(server).getHealth());
 			context.waitTicks(MireLeech.DRAWS + 5);
 			world.getServer().runOnServer(server -> {
@@ -120,11 +137,25 @@ public final class MistinnMireLeechTest implements FabricClientGameTest {
 				held = world.getServer().computeOnServer(server -> leech(server, leech[0]).holding() != null);
 			}
 			check(held, "back in the mire it fastens on again");
+			// the hunter looks down at it and strikes it, as a player would
+			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
 				MireLeech mob = leech(server, leech[0]);
-				mob.hurtServer(server.overworld(), server.overworld().damageSources().playerAttack(player(server)), 1.0F);
-				check(mob.holding() == null, "struck, it lets go at once");
+				net.minecraft.world.phys.Vec3 to = mob.getBoundingBox().getCenter().subtract(player.getEyePosition());
+				float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+				float pitch = (float) Math.toDegrees(-Math.atan2(to.y, to.horizontalDistance()));
+				player.teleportTo(server.overworld(), player.getX(), player.getY(), player.getZ(), Set.of(), yaw, pitch, true);
 			});
+			context.waitTicks(2);
+			boolean aimed = context.computeOnClient(mc -> mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit && hit.getEntity() instanceof MireLeech);
+			check(aimed, "looking down, the hunter has it under the crosshair");
+			context.runOnClient(mc -> mc.mouseHandler.grabMouse());
+			context.runOnClient(mc -> net.minecraft.client.KeyMapping.click(
+				net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(mc.options.keyAttack)));
+			context.waitTicks(3);
+			check(world.getServer().computeOnServer(server -> leech(server, leech[0]) == null || leech(server, leech[0]).holding() == null),
+				"struck, it lets go at once");
 		}
 	}
 

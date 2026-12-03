@@ -63,6 +63,8 @@ public final class MistinnWildCreaturesTest implements FabricClientGameTest {
 				int toads = stock(server, level, fen, LanternToad.class);
 				int tortoises = stock(server, level, spires, ChalkTortoise.class);
 				check(toads > 0, "the fen is stocked with lantern toads: " + toads);
+				int leeches = level.getEntitiesOfClass(life.shizune.mistinn.wild.MireLeech.class, new AABB(fen).inflate(64.0, 40.0, 64.0)).size();
+				check(leeches > 0, "and with mire leeches lying in its mire: " + leeches);
 				check(tortoises > 0, "the spires are stocked with chalk tortoises: " + tortoises);
 			});
 

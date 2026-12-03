@@ -54,6 +54,9 @@ public class MireLeech extends Monster {
 	public static final int FILL = 600;
 	/** How long, let go of, before it fastens on again. */
 	private static final int SHAKEN = 80;
+	/** How high up a hunter's shin it holds: on dry ground, and in the mire (where they stand ankle-deep). */
+	private static final double CALF = 0.2;
+	private static final double CALF_IN_MIRE = 0.45;
 	/** How long a hunter may stand out of the mire before it gives them up. */
 	private static final int GIVES_UP = 60;
 
@@ -108,9 +111,11 @@ public class MireLeech extends Monster {
 	public void tick() {
 		Player hunter = this.holding();
 		if (hunter != null) {
-			// on the hunter's leg, a little behind and to one side
-			float angle = (hunter.yBodyRot + 150.0F) * Mth.DEG_TO_RAD;
-			this.setPos(hunter.getX() - Mth.sin(angle) * 0.35, hunter.getY() + 0.15, hunter.getZ() + Mth.cos(angle) * 0.35);
+			// on the front of the hunter's shin, a little to one side, where they see it looking down: above the mud's face
+			// when they stand in the mire
+			float angle = (hunter.yBodyRot + 35.0F) * Mth.DEG_TO_RAD;
+			double up = hunter.level().getBlockState(hunter.blockPosition()).is(MistinnBlocks.FEN_MIRE) ? CALF_IN_MIRE : CALF;
+			this.setPos(hunter.getX() - Mth.sin(angle) * 0.35, hunter.getY() + up, hunter.getZ() + Mth.cos(angle) * 0.35);
 			this.setDeltaMovement(0.0, 0.0, 0.0);
 			this.setYRot(hunter.yBodyRot + 90.0F);
 			this.yBodyRot = this.getYRot();
@@ -137,6 +142,10 @@ public class MireLeech extends Monster {
 		if (hunter != null) {
 			this.hold(level, hunter);
 			return;
+		}
+		if (this.entityData.get(DATA_HELD) >= 0) {
+			// the hunter it held is gone from the world (respawned, gone through a portal, left)
+			this.letGo(level);
 		}
 		Player target = this.getTarget() instanceof Player player ? player : null;
 		if (target != null) {
