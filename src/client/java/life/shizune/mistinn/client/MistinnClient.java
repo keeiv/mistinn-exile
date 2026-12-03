@@ -233,6 +233,14 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.shore.RimeHermitModel::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIME_HERMIT,
 			life.shizune.mistinn.client.shore.RimeHermitRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.deep.SaltMimicModel.LAYER,
+			life.shizune.mistinn.client.deep.SaltMimicModel::definition);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SALT_MIMIC,
+			life.shizune.mistinn.client.deep.SaltMimicRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.deep.RustJellyModel.LAYER,
+			life.shizune.mistinn.client.deep.RustJellyModel::definition);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RUST_JELLY,
+			life.shizune.mistinn.client.deep.RustJellyRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.CrystalDrakeModel.LAYER,
 			life.shizune.mistinn.client.terra.CrystalDrakeModel::createBodyLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_DRAKE,

@@ -337,6 +337,16 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 		check(has(world, Achievement.ENDING_ANCHOR) && has(world, Achievement.ENDING_INN), "each ending of the story is remembered");
 		int gainedEndings = world.getServer().computeOnServer(server -> SaltService.get(player(server))) - beforeEndings;
 		check(gainedEndings == Achievement.ENDING_ANCHOR.reward + Achievement.ENDING_INN.reward && gainedEndings == 4000, "and each pays 2000: " + gainedEndings);
+		// the story's two deep chapters (MistinnDepthsTest walks them): here they are granted as the story grants them
+		int beforeDeep = world.getServer().computeOnServer(server -> SaltService.get(player(server)));
+		world.getServer().runOnServer(server -> {
+			AchievementService.grant(player(server), Achievement.VEIN);
+			AchievementService.grant(player(server), Achievement.ANCHOR_CHAIN);
+		});
+		context.waitTicks(5);
+		check(has(world, Achievement.VEIN) && has(world, Achievement.ANCHOR_CHAIN), "the salt vein and the anchor chain are remembered");
+		int gainedDeep = world.getServer().computeOnServer(server -> SaltService.get(player(server))) - beforeDeep;
+		check(gainedDeep == 4500, "and pay 1500 and 3000: " + gainedDeep);
 		// a pirate ship is taken out at sea (MistinnNavalTest takes one): here it is granted as the fight grants it
 		int beforeShip = world.getServer().computeOnServer(server -> SaltService.get(player(server)));
 		world.getServer().runOnServer(server -> AchievementService.grant(player(server), AchievementService.PIRATE_SHIP));
@@ -425,8 +435,11 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 			// the shore's arrows (MistinnArrowsTest earns them as the game does)
 			Achievement.GILT_MARKED.id, Achievement.CHIME_LURE.id,
 			// the mist heron (MistinnHeronTest earns it as the game does)
-			Achievement.SILENT_HERON.id};
-		int[] pays = {300, 600, 400, 200, 300, 300, 2000, 12, 13, 3000, 1500, 200, 200, 800, 300, 150, 300, 200, 800, 200, 300, 0, 0, 0, 200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300, 200};
+			Achievement.SILENT_HERON.id,
+			// the deep places' creatures (MistinnDeepCreaturesTest earns them as the game does)
+			Achievement.SEEN_THROUGH.id, Achievement.CHAIN_CUT.id};
+		int[] pays = {300, 600, 400, 200, 300, 300, 2000, 12, 13, 3000, 1500, 200, 200, 800, 300, 150, 300, 200, 800, 200, 300, 0, 0, 0,
+			200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300, 200, 200, 300};
 		for (int i = 0; i < terra.length; i++) {
 			String id = terra[i];
 			int beforeEach = world.getServer().computeOnServer(server -> SaltService.get(player(server)));

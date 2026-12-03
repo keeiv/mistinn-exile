@@ -68,6 +68,8 @@ KEEP = ("晶片", "核心", "物件", "模組")
 
 
 def simplified(text):
+    # 鍊 here is always a chain (refining is written 煉), which OpenCC reads as 炼; 鏈 comes out 链
+    text = text.replace("鍊", "鏈")
     held = []
     for i, word in enumerate(KEEP):
         if word in text:

@@ -45,7 +45,7 @@ public final class Bestiary {
 		TELL
 	}
 
-	/** In the order the guide lists them: the shore, its keepers, the sea, the rift, Terra, and the dead and beasts of everywhere. */
+	/** In the order the guide lists them: the shore, its keepers, the sea, the rift, Terra, the deep places below and beyond, and the dead and beasts of everywhere. */
 	public static final List<Entry> ENTRIES = List.of(
 		new Entry(MistinnEntities.SALT_CORPSE, false),
 		new Entry(MistinnEntities.LAMP_THRALL, false),
@@ -65,6 +65,8 @@ public final class Bestiary {
 		new Entry(MistinnEntities.GATE_SENTRY, true),
 		new Entry(MistinnEntities.CRYSTAL_ELDER, true),
 		new Entry(MistinnEntities.RIFT_CHILD, true),
+		new Entry(MistinnEntities.SALT_MIMIC, false),
+		new Entry(MistinnEntities.RUST_JELLY, false),
 		new Entry(EntityTypes.ZOMBIE, false),
 		new Entry(EntityTypes.HUSK, false),
 		new Entry(EntityTypes.DROWNED, false),

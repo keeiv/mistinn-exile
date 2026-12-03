@@ -110,6 +110,10 @@ public enum Achievement {
 	CHIME_LURE("chime_lure", 300),
 	/** 一聲不響: a mist heron brought down before it could cry. */
 	SILENT_HERON("silent_heron", 200),
+	/** 看穿: a salt mimic struck before it stirred, seen for what it is among the salt. */
+	SEEN_THROUGH("seen_through", 200),
+	/** 斷鍊: a rust jelly brought down while its tendrils held the hunter. */
+	CHAIN_CUT("chain_cut", 300),
 	// 史詩成篇: the epic's own tab; they travel in the epic's pack to another world, as its gear does
 	/** 篇首: woken in Udasru, the epic begun. */
 	EPIC_WAKE("epic_wake", 300),
