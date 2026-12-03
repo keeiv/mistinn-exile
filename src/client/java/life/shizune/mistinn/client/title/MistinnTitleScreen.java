@@ -5,6 +5,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.title.portrait.Portrait;
+import life.shizune.mistinn.client.title.portrait.Portraits;
 import life.shizune.mistinn.edition.Edition;
 import life.shizune.mistinn.net.Mnp;
 import net.fabricmc.loader.api.FabricLoader;
@@ -36,7 +38,7 @@ import org.joml.Vector2f;
  * cluster of thick paper tiles turned into the screen, the way in largest, each tile with its name, its English and a
  * faint drawing of what it opens ({@link TerminalTile}); the cluster leans and drifts with the pointer too. On the
  * left the hunter's tag: a ring round the edition's bell, the player's name, the edition and the version, and a voice
- * box with the line of the day. Along the top a thin bar: the language and accessibility buttons and where this is on
+ * box with the line of the day (or the hunter's own line, when their picture has one). Along the top a thin bar: the language and accessibility buttons and where this is on
  * the left, the date and time, the edition and the version on the right. The edition sets the light of the scene and
  * the accent everything takes: the gilded edition's warm gold, the frostsilver edition's ice blue.
  *
@@ -73,7 +75,10 @@ public class MistinnTitleScreen extends TitleScreen {
 	private final TerminalBackdrop backdrop = new TerminalBackdrop();
 	private final List<TerminalTile> tiles = new ArrayList<>();
 	/** One line for this visit, so resizing or going back from options does not reroll it. */
-	private final Component splash = Component.translatable("title.mistinn.splash." + (RandomSource.create().nextInt(SPLASH_COUNT) + 1));
+	private final Component daily = Component.translatable("title.mistinn.splash." + (RandomSource.create().nextInt(SPLASH_COUNT) + 1));
+	/** The hunter standing in the scene this visit: the station's own, or the player's picture. */
+	private Portrait hunter = Portraits.forVisit();
+	private Component splash = this.daily;
 	/** The cluster's turn into the screen, and its inverse, as last drawn. */
 	private final Matrix3x2f cluster = new Matrix3x2f();
 	private final Matrix3x2f inverse = new Matrix3x2f();
@@ -135,8 +140,25 @@ public class MistinnTitleScreen extends TitleScreen {
 		return this.inverse.transformPosition((float) x, (float) y, new Vector2f());
 	}
 
+	/** The hunter, read again on coming back from the portrait screen: the chosen one, or this visit's turn while it is still there. */
+	private void readHunter() {
+		String file = this.hunter.file();
+		if (Portraits.rotation() == Portraits.Rotation.FIXED || file != null && !Portraits.files().contains(file)) {
+			this.hunter = Portraits.chosen();
+		} else {
+			this.hunter = file == null ? Portrait.station() : Portrait.of(file);
+		}
+		this.splash = this.hunter.line().isBlank() ? this.daily : Component.literal(this.hunter.line());
+	}
+
+	/** The hunter standing in the scene (for tests). */
+	public Portrait hunter() {
+		return this.hunter;
+	}
+
 	@Override
 	protected void init() {
+		this.readHunter();
 		// again after coming back from another screen, which stopped it
 		// the shore's bell, rung between the menu's pieces rather than over them
 		life.shizune.mistinn.client.music.MenuMusic.ring();
@@ -240,7 +262,7 @@ public class MistinnTitleScreen extends TitleScreen {
 		float targetY = Mth.clamp((this.mouseY - this.height / 2.0F) / (this.height / 2.0F), -1.0F, 1.0F);
 		this.pointerX += (targetX - this.pointerX) * Math.min(1.0F, dt * 4.0F);
 		this.pointerY += (targetY - this.pointerY) * Math.min(1.0F, dt * 4.0F);
-		this.backdrop.draw(g, this.width, this.height, this.pointerX, this.pointerY, (now - this.opened) / 1.0E9F, silver());
+		this.backdrop.draw(g, this.width, this.height, this.pointerX, this.pointerY, (now - this.opened) / 1.0E9F, silver(), this.hunter);
 		// shade along the top and the bottom, so the words read over the scene
 		g.fillGradient(0, 0, this.width, 60, 0xA0080A0E, 0x00080A0E);
 		g.fillGradient(0, this.height - 50, this.width, this.height, 0x00080A0E, 0xA0080A0E);
