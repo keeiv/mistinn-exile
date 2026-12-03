@@ -3,6 +3,7 @@ package life.shizune.mistinn.wild;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.registry.MistinnSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -83,17 +84,17 @@ public class LanternToad extends Animal {
 
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
-		return SoundEvents.FROG_AMBIENT;
+		return MistinnSounds.LANTERN_TOAD_AMBIENT;
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(final DamageSource source) {
-		return SoundEvents.FROG_HURT;
+		return MistinnSounds.LANTERN_TOAD_HURT;
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.FROG_DEATH;
+		return MistinnSounds.LANTERN_TOAD_DEATH;
 	}
 
 	@Override
@@ -103,7 +104,7 @@ public class LanternToad extends Animal {
 
 	@Override
 	public float getVoicePitch() {
-		// lower and slower than a frog
-		return (this.isBaby() ? 1.1F : 0.7F) + this.random.nextFloat() * 0.1F;
+		// its own voice is already low; a toadlet's is higher
+		return (this.isBaby() ? 1.4F : 0.95F) + this.random.nextFloat() * 0.1F;
 	}
 }

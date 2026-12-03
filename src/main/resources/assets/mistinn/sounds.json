@@ -963,6 +963,26 @@
       }
     ]
   },
+  "entity.lantern_toad.ambient": {
+    "subtitle": "subtitles.mistinn.entity.lantern_toad.ambient",
+    "sounds": ["mistinn:mob/lantern_toad/ambient_1", "mistinn:mob/lantern_toad/ambient_2", "mistinn:mob/lantern_toad/ambient_3"]
+  },
+  "entity.lantern_toad.hurt": {
+    "subtitle": "subtitles.mistinn.entity.lantern_toad.hurt",
+    "sounds": ["mistinn:mob/lantern_toad/hurt_1", "mistinn:mob/lantern_toad/hurt_2"]
+  },
+  "entity.lantern_toad.death": {
+    "subtitle": "subtitles.mistinn.entity.lantern_toad.death",
+    "sounds": ["mistinn:mob/lantern_toad/death"]
+  },
+  "entity.chalk_tortoise.tuck": {
+    "subtitle": "subtitles.mistinn.entity.chalk_tortoise.tuck",
+    "sounds": ["mistinn:mob/chalk_tortoise/tuck_1", "mistinn:mob/chalk_tortoise/tuck_2"]
+  },
+  "entity.chalk_tortoise.shell": {
+    "subtitle": "subtitles.mistinn.entity.chalk_tortoise.shell",
+    "sounds": ["mistinn:mob/chalk_tortoise/shell_1", "mistinn:mob/chalk_tortoise/shell_2", "mistinn:mob/chalk_tortoise/shell_3"]
+  },
   "entity.rift_hound.howl": {
     "subtitle": "subtitles.mistinn.entity.rift_hound.howl",
     "sounds": ["mistinn:mob/rift_hound/howl_1", "mistinn:mob/rift_hound/howl_2", "mistinn:mob/rift_hound/howl_3"]
