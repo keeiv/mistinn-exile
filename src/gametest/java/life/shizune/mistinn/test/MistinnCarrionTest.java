@@ -25,7 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 /**
  * Carrion in the ochre spires. A vulture wheels a way off; while nothing has died it keeps to its own sky. A pig falls on
  * the grit some way from it: the vulture comes and circles low over the place. Picture: the bird turning over the spot,
- * seen from the ground (wild-carrion.png).
+ * seen from the ground (wild-carrion.png). The place staying quiet, it comes down to feed (wild-carrion-feed.png), and a
+ * hunter walking up sends it up at once.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnCarrionTest implements FabricClientGameTest {
@@ -100,6 +101,40 @@ public final class MistinnCarrionTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.takeScreenshot(TestScreenshotOptions.of("wild-carrion").disableCounterPrefix().withDestinationDir(Path.of("photos")));
 			context.runOnClient(mc -> mc.gui.hud.toggle());
+
+			// the place stays quiet: it comes down to it
+			boolean down = false;
+			for (int i = 0; i < OchreVulture.CIRCLES_FOR + 600 && !down; i++) {
+				context.waitTick();
+				down = world.getServer().computeOnServer(server -> bird[0].feeding() != null && bird[0].mode() == OchreVulture.Mode.PERCH);
+			}
+			check(down, "the place staying quiet, it comes down to feed: " + world.getServer().computeOnServer(server -> bird[0].mode() + " at "
+				+ bird[0].position()));
+			context.waitTicks(20);
+			check(world.getServer().computeOnServer(server -> bird[0].getY() < Y + 1.0 && away(bird[0], at[0].offset(22, 0, 0)) < 2.0),
+				"it is down on the ground at the place: " + world.getServer().computeOnServer(server -> bird[0].position().toString()));
+			world.getServer().runOnServer(server -> {
+				double dx = bird[0].getX() - (at[0].getX() + 15.5);
+				double dz = bird[0].getZ() - (at[0].getZ() - 5.5);
+				float yaw = (float) Math.toDegrees(Math.atan2(dz, dx)) - 90.0F;
+				player(server).teleportTo(server.overworld(), at[0].getX() + 15.5, Y + 1, at[0].getZ() - 5.5, Set.of(), yaw, 18.0F, true);
+			});
+			context.runOnClient(mc -> mc.gui.hud.toggle());
+			context.waitTicks(10);
+			context.takeScreenshot(TestScreenshotOptions.of("wild-carrion-feed").disableCounterPrefix().withDestinationDir(Path.of("photos")));
+			context.runOnClient(mc -> mc.gui.hud.toggle());
+
+			// a hunter walks up: it goes up at once
+			world.getServer().runOnServer(server -> {
+				player(server).setGameMode(GameType.SURVIVAL);
+				player(server).teleportTo(server.overworld(), at[0].getX() + 17.5, Y, at[0].getZ() + 0.5, Set.of(), -90.0F, 0.0F, true);
+			});
+			boolean up = false;
+			for (int i = 0; i < 40 && !up; i++) {
+				context.waitTick();
+				up = world.getServer().computeOnServer(server -> bird[0].mode() != OchreVulture.Mode.PERCH && bird[0].feeding() == null);
+			}
+			check(up, "a hunter coming near, it goes up at once");
 			world.getServer().runOnServer(server -> Carrion.clear());
 		}
 	}

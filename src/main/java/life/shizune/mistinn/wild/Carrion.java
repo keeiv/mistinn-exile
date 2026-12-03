@@ -64,6 +64,11 @@ public final class Carrion {
 		}
 	}
 
+	/** What fell here has been picked clean: the place is forgotten. */
+	public static void eaten(final BlockPos pos) {
+		SPOTS.removeIf(spot -> spot.pos().distManhattan(pos) <= 2);
+	}
+
 	/** The nearest place something has lately fallen, within this reach across the ground, if any. */
 	public static @Nullable BlockPos near(final Vec3 from, final double reach) {
 		BlockPos best = null;
