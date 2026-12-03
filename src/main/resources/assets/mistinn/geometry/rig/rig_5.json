@@ -1,0 +1,30 @@
+{
+  "texture": [64, 64],
+  "parts": {
+    "main": [
+      {"name": "vest_front", "from": [-4.5, -0.25, -3.25], "size": [9, 10, 1], "uv": [0, 0], "inflate": 0},
+      {"name": "vest_back", "from": [-4.5, -0.25, 2.25], "size": [9, 10, 1], "uv": [21, 0], "inflate": 0},
+      {"name": "belt_front", "from": [-5.5, 10.25, -3.5], "size": [11, 2, 1], "uv": [0, 28], "inflate": 0},
+      {"name": "belt_back", "from": [-5.5, 10.25, 2.5], "size": [11, 2, 1], "uv": [25, 28], "inflate": 0},
+      {"name": "belt_r", "from": [-5.5, 10.25, -2.5], "size": [1, 2, 5], "uv": [19, 12], "inflate": 0},
+      {"name": "belt_l", "from": [4.5, 10.25, -2.5], "size": [1, 2, 5], "uv": [32, 12], "inflate": 0},
+      {"name": "mag_0", "from": [-4.35, 5, -5.25], "size": [2, 4, 2], "uv": [45, 12], "inflate": 0},
+      {"name": "mag_1", "from": [-2.2, 5, -5.25], "size": [2, 4, 2], "uv": [54, 12], "inflate": 0},
+      {"name": "mag_2", "from": [0.2, 5, -5.25], "size": [2, 4, 2], "uv": [0, 21], "inflate": 0},
+      {"name": "mag_3", "from": [2.35, 5, -5.25], "size": [2, 4, 2], "uv": [9, 21], "inflate": 0},
+      {"name": "bell_0", "from": [-3.85, 5, -5.55], "size": [1, 1, 1], "uv": [0, 32], "inflate": 0.1},
+      {"name": "bell_1", "from": [-1.7, 5, -5.55], "size": [1, 1, 1], "uv": [5, 32], "inflate": 0.1},
+      {"name": "bell_2", "from": [0.7, 5, -5.55], "size": [1, 1, 1], "uv": [10, 32], "inflate": 0.1},
+      {"name": "bell_3", "from": [2.85, 5, -5.55], "size": [1, 1, 1], "uv": [15, 32], "inflate": 0.1},
+      {"name": "chest_r", "from": [-3.5, 2, -4.25], "size": [2, 2, 1], "uv": [50, 28], "inflate": 0},
+      {"name": "chest_l", "from": [1.5, 2, -4.25], "size": [2, 2, 1], "uv": [57, 28], "inflate": 0},
+      {"name": "hand_bell", "from": [2.5, 12.75, -4.5], "size": [2, 2, 2], "uv": [31, 21], "inflate": 0},
+      {"name": "hand_bell_grip", "from": [3, 11.75, -4], "size": [1, 1, 1], "uv": [20, 32], "inflate": 0},
+      {"name": "back_pouch", "from": [-2, 4, 3.25], "size": [4, 4, 2], "uv": [18, 21], "inflate": 0}
+    ],
+    "over": [
+      {"name": "shoulder_r", "from": [-4, -1.25, -3.5], "size": [2, 1, 7], "uv": [42, 0], "inflate": 0},
+      {"name": "shoulder_l", "from": [2, -1.25, -3.5], "size": [2, 1, 7], "uv": [0, 12], "inflate": 0}
+    ]
+  }
+}

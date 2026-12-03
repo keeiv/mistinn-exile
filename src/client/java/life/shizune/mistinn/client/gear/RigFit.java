@@ -25,8 +25,6 @@ final class RigFit {
 	private static final float[] ARMOUR = {5.05F, 3.05F, 7.05F};
 	/** The body's own half width, depth and height above the middle. */
 	private static final float[] BODY = {4.0F, 2.0F, 6.0F};
-	/** The chestplate's surface. */
-	private static final float[] PLATE = {5.0F, 3.0F, 7.0F};
 
 	private final EquipmentAssetManager assets;
 
@@ -34,12 +32,9 @@ final class RigFit {
 		this.assets = assets;
 	}
 
-	/**
-	 * Lets the rig out or in for what the wearer has on. {@code onPlate} says which shell the rig was
-	 * drawn on: the chestplate's surface, or the body.
-	 */
-	void fit(final ModelPart rig, final HumanoidRenderState state, final boolean onPlate) {
-		float[] from = onPlate ? PLATE : BODY;
+	/** Lets the rig out or in for what the wearer has on: every rig is modelled on the body. */
+	void fit(final ModelPart rig, final HumanoidRenderState state) {
+		float[] from = BODY;
 		float[] to = this.armoured(state.chestEquipment) ? ARMOUR : BARE;
 		rig.xScale = to[0] / from[0];
 		rig.zScale = to[1] / from[1];
