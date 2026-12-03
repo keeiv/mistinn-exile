@@ -109,8 +109,22 @@ public final class OwnArms {
 	private OwnArms() {
 	}
 
-	/** The hand pass begins: what it found the last time is forgotten. */
+	/** Whether the body has been posed since what the hand pass found was last forgotten. */
+	private static boolean posed;
+	/** How many hand passes have begun since then without the body being posed. */
+	private static int unposed;
+
+	/**
+	 * A hand pass begins: what the last frame's pass found is forgotten. With a shader pack the hands are drawn twice a
+	 * frame (solid things, then see-through ones), and the second pass finds nothing for a solid thing held; so what is
+	 * found is forgotten only once the body has used it, or (the body not drawn) every second pass, once a frame.
+	 */
 	public static void begin() {
+		if (!posed && ++unposed < 2) {
+			return;
+		}
+		posed = false;
+		unposed = 0;
 		HOLD[0] = null;
 		HOLD[1] = null;
 		PRESENT[0] = null;
@@ -137,6 +151,7 @@ public final class OwnArms {
 	 * once the body has been posed for everything else.
 	 */
 	public static void pose(final PlayerModel model, final AvatarRenderState state, final float raised) {
+		posed = true;
 		PLACED[0] = null;
 		PLACED[1] = null;
 		PRESENTED[0] = false;
