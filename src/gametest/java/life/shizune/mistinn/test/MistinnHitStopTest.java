@@ -25,7 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * 頓挫: a hunter's blow that lands catches the weapon a moment at the point of contact. A full blow holds a frame of the
- * first-person swing still for {@link HitStop#FULL}; a blow swung again at once, weak, holds only a little.
+ * first-person swing still for {@link HitStop#FULL}; a blow swung again at once, weak, holds only a little. A heavy blow
+ * that meets the pig holds longer; one let go into the air sweeps on through.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnHitStopTest implements FabricClientGameTest {
@@ -77,7 +78,34 @@ public final class MistinnHitStopTest implements FabricClientGameTest {
 			context.runOnClient(mc -> KeyMapping.click(KeyMappingHelper.getBoundKeyOf(mc.options.keyAttack)));
 			context.waitTicks(2);
 			check(context.computeOnClient(mc -> HitStop.hold() < HitStop.FULL), "a weak blow catches only a little");
+
+			// a heavy blow, charged full and let go at the pig: it catches longer
+			context.waitTicks(40);
+			heavy(context);
+			held = false;
+			for (int i = 0; i < 60 && !held; i++) {
+				context.waitTick();
+				held = context.computeOnClient(mc -> HitStop.held() >= 0.0F && HitStop.hold() == HitStop.HEAVY);
+			}
+			check(held, "a heavy blow that meets the pig catches a moment, longer");
+
+			// a heavy blow into the air: it sweeps on through
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.teleportTo(server.overworld(), player.getX(), player.getY(), player.getZ(), Set.of(), 180.0F, -20.0F, true);
+			});
+			context.waitTicks(40);
+			heavy(context);
+			context.waitTicks(60);
+			check(context.computeOnClient(mc -> HitStop.held() < 0.0F), "a heavy blow into the air does not catch");
 		}
+	}
+
+	/** Holds the use key until the blow is fully drawn back, then lets it go. */
+	private static void heavy(final ClientGameTestContext context) {
+		context.runOnClient(mc -> mc.options.keyUse.setDown(true));
+		context.waitTicks(WeaponStyle.values()[0].chargeTicks + 10);
+		context.runOnClient(mc -> mc.options.keyUse.setDown(false));
 	}
 
 	private static void check(final boolean condition, final String what) {

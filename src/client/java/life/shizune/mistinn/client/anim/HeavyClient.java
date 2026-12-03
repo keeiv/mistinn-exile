@@ -116,7 +116,9 @@ public final class HeavyClient {
 		if (strike != null) {
 			float t = (now - strike.start() + partial) / strikeTicks(strike.style());
 			if (t >= 0.0F && t < 1.0F) {
-				return new Pose(Phase.STRIKE, strike.style(), t, strike.charge(), now + partial);
+				// the local hunter's blow catches a moment in what it meets
+				float drawn = entity == Minecraft.getInstance().player ? HitStop.progress(t) : t;
+				return new Pose(Phase.STRIKE, strike.style(), drawn, strike.charge(), now + partial);
 			}
 			if (t >= 1.0F || t < 0.0F) {
 				STRIKES.remove(entity.getId());

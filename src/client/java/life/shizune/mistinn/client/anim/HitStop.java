@@ -10,12 +10,16 @@ public final class HitStop {
 	/** How long the weapon catches, in seconds: a quick blow, a full one, and how long it takes to run on again. */
 	public static final float QUICK = 0.045F;
 	public static final float FULL = 0.09F;
+	/** How long a heavy blow catches: longer, it is a heavier thing to stop. */
+	public static final float HEAVY = 0.14F;
 	private static final float RUN_ON = 0.07F;
 
 	/** When the weapon meets the target (nanos), how long it holds, and the swing progress it holds at (-1 until then). */
 	private static long at = Long.MIN_VALUE;
 	private static float hold;
 	private static float held = -1.0F;
+	/** Whether the catch waits to see a creature under the crosshair at contact (a heavy blow's, which may miss). */
+	private static boolean aimed;
 
 	private HitStop() {
 	}
@@ -28,6 +32,24 @@ public final class HitStop {
 		at = System.nanoTime() + delay;
 		hold = strength >= 0.9F ? FULL : QUICK * Math.max(0.0F, strength);
 		held = -1.0F;
+		aimed = false;
+	}
+
+	/**
+	 * The local hunter lets a heavy blow go, to come down {@code delay} nanos from now: it catches only if it meets a
+	 * creature then (one under the crosshair, within reach); a heavy blow into the air sweeps on through.
+	 */
+	public static void heavy(final long delay) {
+		at = System.nanoTime() + delay;
+		hold = HEAVY;
+		held = -1.0F;
+		aimed = true;
+	}
+
+	/** Whether a creature is under the crosshair, within reach. */
+	private static boolean meets() {
+		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+		return mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit && hit.getEntity() instanceof net.minecraft.world.entity.LivingEntity;
 	}
 
 	/** The swing progress to draw for the local hunter's first-person swing, held at contact while the weapon catches. */
@@ -41,6 +63,11 @@ public final class HitStop {
 		}
 		if (since < hold) {
 			if (held < 0.0F) {
+				if (aimed && !meets()) {
+					// a heavy blow into the air: nothing to catch on
+					hold = 0.0F;
+					return real;
+				}
 				held = real;
 			}
 			return held;
