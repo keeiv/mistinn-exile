@@ -28,6 +28,12 @@ public final class CameraSwing {
 	/** How long a shake lasts, in seconds, and how far it throws the view at its hardest, in degrees. */
 	public static final float TREMOR_TIME = 0.45F;
 	public static final float TREMOR_DEGREES = 1.1F;
+	/** When the hunter last took a heavy blow, how hard (0 to 1), and from which side (-1 left to 1 right). */
+	private static long struckAt = Long.MIN_VALUE;
+	private static float struck;
+	private static float struckSide;
+	/** How long the view takes to come back from a heavy blow taken, in seconds. */
+	public static final float STRUCK_TIME = 0.4F;
 
 	private CameraSwing() {
 	}
@@ -83,6 +89,19 @@ public final class CameraSwing {
 		// a shake still going is not cut short by a lighter one
 		tremor = Math.max(strength, tremor * left);
 		tremorAt = now;
+	}
+
+	/** The hunter took a heavy blow: the view is thrown back and away from it, harder the heavier (0 to 1). */
+	public static void struck(final float strength, final float side) {
+		struckAt = System.nanoTime();
+		struck = strength;
+		struckSide = side;
+	}
+
+	/** How much of the last blow taken is still in the view, 1 as it lands to 0 once the view is back (for tests). */
+	public static float struckLeft() {
+		float since = (System.nanoTime() - struckAt) / 1.0E9F;
+		return since < 0.0F || since >= STRUCK_TIME ? 0.0F : (1.0F - since / STRUCK_TIME) * struck;
 	}
 
 	/** How much of the last shake is left, 1 at its start to 0 when it is over. */
@@ -153,6 +172,14 @@ public final class CameraSwing {
 			roll += 0.6F * kick * strength;
 		} else if (since >= 0.25F) {
 			heavyHit = false;
+		}
+		float back = (System.nanoTime() - struckAt) / 1.0E9F;
+		if (enabled() && back >= 0.0F && back < STRUCK_TIME) {
+			// a heavy blow taken: the head is thrown back and aside, and comes back slower than it went
+			float k = 1.0F - back / STRUCK_TIME;
+			float kick = Mth.sin(Math.min(back / 0.05F, 1.0F) * Mth.HALF_PI) * k * k * struck;
+			pitch -= 3.2F * kick;
+			roll += 2.4F * kick * struckSide;
 		}
 		float shake = tremorLeft(System.nanoTime());
 		if (enabled() && shake > 0.0F) {

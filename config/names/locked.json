@@ -1717,6 +1717,7 @@
   "life.shizune.mistinn.client.MistinnClient",
   "life.shizune.mistinn.client.achievement.ClientAchievements",
   "life.shizune.mistinn.client.achievement.TwoSided",
+  "life.shizune.mistinn.client.anim.BlowsTaken",
   "life.shizune.mistinn.client.anim.CameraSwing",
   "life.shizune.mistinn.client.anim.Clip",
   "life.shizune.mistinn.client.anim.EffectVertex",
