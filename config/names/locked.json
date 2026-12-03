@@ -2081,6 +2081,7 @@
   "life.shizune.mistinn.elite.EliteService",
   "life.shizune.mistinn.enemy.CircleGoal",
   "life.shizune.mistinn.enemy.CryService",
+  "life.shizune.mistinn.enemy.CrystalShards",
   "life.shizune.mistinn.enemy.EnemyRig",
   "life.shizune.mistinn.enemy.ExecutionMove",
   "life.shizune.mistinn.enemy.ExecutionService",
