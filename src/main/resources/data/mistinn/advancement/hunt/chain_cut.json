@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/tab_afar",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.chain_cut.desc"
+    },
+    "icon": {
+      "id": "mistinn:chain_kelp"
+    },
+    "title": {
+      "translate": "achievement.mistinn.chain_cut"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

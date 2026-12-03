@@ -71,6 +71,21 @@ public final class MistinnEntities {
 			.eyeHeight(1.2F)
 			.clientTrackingRange(10));
 
+	/** 鹽偽蜥: a lizard of the Salt Embers whose salted back hides it among the salt stalks; it bites and runs to hide again. */
+	public static final EntityType<life.shizune.mistinn.deep.SaltMimic> SALT_MIMIC = register("salt_mimic",
+		EntityType.Builder.<life.shizune.mistinn.deep.SaltMimic>of(life.shizune.mistinn.deep.SaltMimic::new, MobCategory.MONSTER)
+			.sized(0.9F, 0.55F)
+			.eyeHeight(0.35F)
+			.fireImmune()
+			.clientTrackingRange(8));
+
+	/** 鏽潮水母: a jellyfish of the Rust Reef drifting over the void; its chain tendrils drag a hunter down. */
+	public static final EntityType<life.shizune.mistinn.deep.RustJelly> RUST_JELLY = register("rust_jelly",
+		EntityType.Builder.<life.shizune.mistinn.deep.RustJelly>of(life.shizune.mistinn.deep.RustJelly::new, MobCategory.MONSTER)
+			.sized(0.7F, 0.55F)
+			.eyeHeight(0.3F)
+			.clientTrackingRange(10));
+
 	/** 霜殼寄居蟹: a crab in a frosted bell, dug into the shore, met only round hunters of the frostsilver edition. */
 	public static final EntityType<life.shizune.mistinn.shore.RimeHermit> RIME_HERMIT = register("rime_hermit",
 		EntityType.Builder.<life.shizune.mistinn.shore.RimeHermit>of(life.shizune.mistinn.shore.RimeHermit::new, MobCategory.MONSTER)
@@ -244,6 +259,8 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(GILT_MOTH, life.shizune.mistinn.shore.GiltMoth.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIME_HERMIT, life.shizune.mistinn.shore.RimeHermit.createAttributes());
 		FabricDefaultAttributeRegistry.register(MIST_HERON, life.shizune.mistinn.shore.MistHeron.createAttributes());
+		FabricDefaultAttributeRegistry.register(SALT_MIMIC, life.shizune.mistinn.deep.SaltMimic.createAttributes());
+		FabricDefaultAttributeRegistry.register(RUST_JELLY, life.shizune.mistinn.deep.RustJelly.createAttributes());
 		FabricDefaultAttributeRegistry.register(PIRATE, life.shizune.mistinn.naval.Pirate.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_APOSTLE, life.shizune.mistinn.path.RustApostle.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIFT_WALKER, life.shizune.mistinn.rift.RiftWalker.createAttributes());
