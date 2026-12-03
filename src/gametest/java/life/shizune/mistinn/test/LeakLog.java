@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -26,8 +27,46 @@ import net.minecraft.server.packs.resources.Resource;
  * come from the base game rather than the mod. Writes it all out as the leak report.
  */
 final class LeakLog {
-	/** Base-game screens whose look the theme layer already replaces: the container screens, reskinned in phase four. */
+	/**
+	 * Base-game screens whose look the theme layer already replaces: the menus and messages (phases one and two, on the
+	 * station's keys, panels and shore), the containers (phase four), the pause menu's pages (phase five) and the
+	 * book, the friends panel and the game-mode switcher (phase six).
+	 */
 	static final Set<String> ALLOWED = Set.of(
+		"net.minecraft.client.gui.screens.ChatScreen",
+		"net.minecraft.client.gui.screens.ConfirmLinkScreen",
+		"net.minecraft.client.gui.screens.CreditsAndAttributionScreen",
+		"net.minecraft.client.gui.screens.DirectJoinServerScreen",
+		"net.minecraft.client.gui.screens.DisconnectedScreen",
+		"net.minecraft.client.gui.screens.GenericMessageScreen",
+		"net.minecraft.client.gui.screens.LevelLoadingScreen",
+		"net.minecraft.client.gui.screens.ManageServerScreen",
+		"net.minecraft.client.gui.screens.PauseScreen",
+		"net.minecraft.client.gui.screens.PrivacyConfirmLinkScreen",
+		"net.minecraft.client.gui.screens.ProgressScreen",
+		"net.minecraft.client.gui.screens.WinScreen",
+		"net.minecraft.client.gui.screens.achievement.StatsScreen",
+		"net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen",
+		"net.minecraft.client.gui.screens.inventory.BookViewScreen",
+		"net.minecraft.client.gui.screens.advancements.AdvancementsScreen",
+		"net.minecraft.client.gui.screens.friends.FriendsListConfirmScreen",
+		"net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen",
+		"net.minecraft.client.gui.screens.multiplayer.SafetyScreen",
+		"net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen",
+		"net.minecraft.client.gui.screens.options.ChatOptionsScreen",
+		"net.minecraft.client.gui.screens.options.FontOptionsScreen",
+		"net.minecraft.client.gui.screens.options.LanguageSelectScreen",
+		"net.minecraft.client.gui.screens.options.MouseSettingsScreen",
+		"net.minecraft.client.gui.screens.options.OnlineOptionsScreen",
+		"net.minecraft.client.gui.screens.options.OptionsScreen",
+		"net.minecraft.client.gui.screens.options.SkinCustomizationScreen",
+		"net.minecraft.client.gui.screens.options.SoundOptionsScreen",
+		"net.minecraft.client.gui.screens.options.VideoSettingsScreen",
+		"net.minecraft.client.gui.screens.options.controls.ControlsScreen",
+		"net.minecraft.client.gui.screens.options.controls.KeyBindsScreen",
+		"net.minecraft.client.gui.screens.packs.PackSelectionScreen",
+		"net.minecraft.client.gui.screens.worldselection.CreateWorldScreen",
+		"net.minecraft.client.gui.screens.worldselection.SelectWorldScreen",
 		"net.minecraft.client.gui.screens.inventory.AnvilScreen",
 		"net.minecraft.client.gui.screens.inventory.BeaconScreen",
 		"net.minecraft.client.gui.screens.inventory.BlastFurnaceScreen",
@@ -56,8 +95,29 @@ final class LeakLog {
 		"textures/gui/title/minecraft.png", "shown only in the base game's own credits, which stay theirs",
 		"textures/gui/title/edition.png", "shown only in the base game's own credits, which stay theirs",
 		"textures/font/ascii.png", "the base font stays for legibility in every language");
+	/** Base-game interface folders and files (under textures/gui) kept on purpose, and why; a folder ends in a slash. */
+	static final Map<String, String> KEPT_GUI = Map.of(
+		"realms/", "Realms, which the mod's title screen does not open",
+		"sprites/realm_status/", "Realms, which the mod's title screen does not open",
+		"title/realms.png", "Realms, which the mod's title screen does not open",
+		"title/minceraft.png", "shown only in the base game's own credits, which stay theirs",
+		"title/background/", "the shore is drawn in the panorama's place",
+		"signs/", "the sign editor shows the sign's own wood, the base game's block as it stands in the world",
+		"hanging_signs/", "the sign editor shows the sign's own wood, the base game's block as it stands in the world");
+	/** Base-game pictures outside textures/gui that a player still meets in ordinary play. */
+	static final List<String> MISC_PICTURES = List.of("textures/misc/unknown_server.png", "textures/misc/unknown_pack.png",
+		"textures/misc/pumpkinblur.png", "textures/misc/spyglass_scope.png", "textures/misc/powder_snow_outline.png");
 	/** HUD slots the mod wraps but which still draw the base game's own element inside. */
 	static final Set<String> WRAPPED = Set.of("minecraft:boss_bar");
+	/**
+	 * HUD slots still drawn by the base game's own code but entirely from the mod's sprites and colours (phase three);
+	 * misc_overlays waits on its pictures, which are checked with the other single files.
+	 */
+	static final Set<String> THEMED_HUD = Set.of("minecraft:crosshair", "minecraft:hotbar", "minecraft:armor_bar", "minecraft:food_bar",
+		"minecraft:air_bar", "minecraft:mount_health", "minecraft:info_bar", "minecraft:info_bar_foreground", "minecraft:held_item_tooltip",
+		"minecraft:mob_effects", "minecraft:sleep", "minecraft:demo_timer", "minecraft:scoreboard", "minecraft:overlay_message",
+		"minecraft:title_and_subtitle", "minecraft:chat", "minecraft:player_list", "minecraft:subtitles", "minecraft:experience_level",
+		"minecraft:misc_overlays");
 
 	static volatile String stop = "boot";
 	static final Map<String, String> SCREENS = Collections.synchronizedMap(new LinkedHashMap<>());
@@ -108,10 +168,24 @@ final class LeakLog {
 	}
 
 	static String hudStatus(final String id, final String element) {
+		if (element.startsWith("life.shizune.") && !WRAPPED.contains(id)) {
+			return "mod ";
+		}
 		if (WRAPPED.contains(id)) {
 			return "WRAP";
 		}
-		return element.startsWith("life.shizune.") ? "mod " : "LEAK";
+		return THEMED_HUD.contains(id) ? "kept" : "LEAK";
+	}
+
+	/** Why a base-game file under textures/gui is kept, or null when it is a leak. */
+	static String keptGui(final String rest) {
+		for (Map.Entry<String, String> entry : KEPT_GUI.entrySet()) {
+			String key = entry.getKey();
+			if (key.endsWith("/") ? rest.startsWith(key) : rest.equals(key)) {
+				return entry.getValue();
+			}
+		}
+		return KEPT_FILES.get("textures/gui/" + rest);
 	}
 
 	/** Builds the report on the client thread and writes it under the game folder; returns the number of leaks. */
@@ -131,24 +205,32 @@ final class LeakLog {
 		synchronized (HUD) {
 			for (Map.Entry<String, String> entry : HUD.entrySet()) {
 				String status = hudStatus(entry.getKey(), entry.getValue());
-				hudLeaks += status.equals("mod ") ? 0 : 1;
+				hudLeaks += status.equals("LEAK") ? 1 : 0;
 				hud.add(status + "  " + entry.getKey() + "  <- " + entry.getValue());
 			}
 		}
+		// per folder: base files leaking, the mod's files, base files kept on purpose (and every reason given)
 		Map<String, int[]> folders = new TreeMap<>();
+		Map<String, Set<String>> reasons = new TreeMap<>();
 		mc.getResourceManager().listResources("textures/gui", id -> id.getNamespace().equals("minecraft") && id.getPath().endsWith(".png"))
 			.forEach((id, resource) -> {
 				String rest = id.getPath().substring("textures/gui/".length());
 				int slash = rest.lastIndexOf('/');
 				String folder = slash < 0 ? "(top)" : rest.substring(0, slash);
-				folders.computeIfAbsent(folder, key -> new int[2])[base(resource) ? 0 : 1]++;
+				String kept = base(resource) ? keptGui(rest) : null;
+				if (kept != null) {
+					reasons.computeIfAbsent(folder, key -> new TreeSet<>()).add(kept);
+				}
+				folders.computeIfAbsent(folder, key -> new int[3])[!base(resource) ? 1 : kept != null ? 2 : 0]++;
 			});
 		int textureLeaks = 0;
 		List<String> textures = new ArrayList<>();
 		for (Map.Entry<String, int[]> entry : folders.entrySet()) {
 			int[] count = entry.getValue();
 			textureLeaks += count[0];
-			textures.add((count[0] == 0 ? "mod " : "LEAK") + "  " + entry.getKey() + "  base " + count[0] + " / ours " + count[1]);
+			String status = count[0] > 0 ? "LEAK" : count[2] > 0 ? "kept" : "mod ";
+			textures.add(status + "  " + entry.getKey() + "  base " + count[0] + " / ours " + count[1]
+				+ (count[2] > 0 ? " / kept " + count[2] + "  (" + String.join("; ", reasons.get(entry.getKey())) + ")" : ""));
 		}
 		List<String> singles = new ArrayList<>();
 		int singleLeaks = 0;
@@ -161,8 +243,10 @@ final class LeakLog {
 			singleLeaks += leak ? 1 : 0;
 			singles.add((leak ? "LEAK" : "mod ") + "  sound " + event + "  plays " + plays);
 		}
-		for (String path : List.of("textures/font/ascii.png", "sounds.json", "textures/gui/title/minecraft.png",
-			"textures/gui/title/edition.png", "textures/gui/title/mojangstudios.png")) {
+		List<String> files = new ArrayList<>(List.of("textures/font/ascii.png", "sounds.json", "textures/gui/title/minecraft.png",
+			"textures/gui/title/edition.png", "textures/gui/title/mojangstudios.png"));
+		files.addAll(MISC_PICTURES);
+		for (String path : files) {
 			Optional<Resource> top = mc.getResourceManager().getResource(Identifier.withDefaultNamespace(path));
 			String from = top.map(Resource::sourcePackId).orElse("(none)");
 			String kept = KEPT_FILES.get(path);
