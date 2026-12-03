@@ -77,6 +77,8 @@ public class ChalkScorpion extends Monster {
 	private int blows;
 	private int lastContact;
 	private int idle;
+	/** Whether a dust storm blows over it (looked at once a second, server side). */
+	private boolean storm;
 	private @Nullable Player prey;
 
 	public ChalkScorpion(final EntityType<? extends ChalkScorpion> type, final Level level) {
@@ -290,6 +292,9 @@ public class ChalkScorpion extends Monster {
 	@Override
 	protected void customServerAiStep(final ServerLevel level) {
 		super.customServerAiStep(level);
+		if (this.tickCount % 20 == 0) {
+			this.storm = DustStorm.raging(level, this.getX(), this.getZ());
+		}
 		int strike = this.entityData.get(DATA_STRIKE);
 		if (strike != 0) {
 			this.entityData.set(DATA_STRIKE, strike - Integer.signum(strike));
@@ -328,8 +333,13 @@ public class ChalkScorpion extends Monster {
 		super.setTarget(target);
 	}
 
-	/** Whether it is night: down off the pillars, it roams the grit. */
+	/** Whether it is night, or a dust storm hides it: down off the pillars, it roams the grit. */
 	public boolean prowling() {
+		return !this.level().isBrightOutside() || this.storm;
+	}
+
+	/** Whether it is night, when its shell catches the moon (a storm's dust dulls it). */
+	public boolean glowing() {
 		return !this.level().isBrightOutside();
 	}
 
