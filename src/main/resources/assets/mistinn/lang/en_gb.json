@@ -1863,6 +1863,7 @@
   "message.mistinn.scar_crystal.hums": "The rift crystal near you hums",
   "message.mistinn.dust_gust.coming": "A gust comes sweeping through the grit. Crouch, or it will throw you.",
   "message.mistinn.mire_leech.fastens": "A leech has fastened on your leg",
+  "message.mistinn.lantern_toad.eats_leech": "A lantern toad snapped the leech off your leg",
   "subtitles.mistinn.entity.snuffer.ambient": "Snuffer breathes",
   "subtitles.mistinn.entity.snuffer.hurt": "Snuffer hurts",
   "subtitles.mistinn.entity.snuffer.death": "Snuffer falls",
