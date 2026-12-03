@@ -181,6 +181,13 @@ public final class MistinnEntities {
 		.eyeHeight(0.3F)
 		.clientTrackingRange(10));
 
+	/** 堊蠍: the scorpion that clings to the side of a chalk spire and drops on hunters who walk under it. */
+	public static final EntityType<life.shizune.mistinn.wild.ChalkScorpion> CHALK_SCORPION = register("chalk_scorpion",
+		EntityType.Builder.<life.shizune.mistinn.wild.ChalkScorpion>of(life.shizune.mistinn.wild.ChalkScorpion::new, MobCategory.MONSTER)
+		.sized(0.9F, 0.55F)
+		.eyeHeight(0.35F)
+		.clientTrackingRange(10));
+
 	/** 堊背龜: the slow tortoise of the ochre spires, its shell grown into a stub of banded chalk. */
 	public static final EntityType<life.shizune.mistinn.wild.ChalkTortoise> CHALK_TORTOISE = register("chalk_tortoise",
 		EntityType.Builder.<life.shizune.mistinn.wild.ChalkTortoise>of(life.shizune.mistinn.wild.ChalkTortoise::new, MobCategory.CREATURE)
@@ -297,6 +304,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(LANTERN_TOAD, life.shizune.mistinn.wild.LanternToad.createAttributes());
 		FabricDefaultAttributeRegistry.register(CHALK_TORTOISE, life.shizune.mistinn.wild.ChalkTortoise.createAttributes());
 		FabricDefaultAttributeRegistry.register(LANTERN_LURKER, life.shizune.mistinn.wild.LanternLurker.createAttributes());
+		FabricDefaultAttributeRegistry.register(CHALK_SCORPION, life.shizune.mistinn.wild.ChalkScorpion.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRYSTAL_SHEEP, life.shizune.mistinn.terra.CrystalSheep.createAttributes());
 		FabricDefaultAttributeRegistry.register(LAND_SHARK, life.shizune.mistinn.terra.LandShark.createAttributes());
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CRYSTAL_SHEEP, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
@@ -314,6 +322,9 @@ public final class MistinnEntities {
 		// lantern lurkers lie in the fen's pools
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(LANTERN_LURKER, net.minecraft.world.entity.SpawnPlacementTypes.IN_WATER,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.LanternLurker::checkSpawnRules);
+		// chalk scorpions come on the spires' grit by day or night, and climb the nearest pillar to wait
+		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CHALK_SCORPION, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.wild.ChalkScorpion::checkSpawnRules);
 		// crystal drakes come of themselves under the open sky of a Terra highland, day or night
 		life.shizune.mistinn.mixin.SpawnPlacementsInvoker.mistinn$register(CRYSTAL_DRAKE, net.minecraft.world.entity.SpawnPlacementTypes.NO_RESTRICTIONS,
 			net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, life.shizune.mistinn.terra.CrystalDrake::checkSpawnRules);

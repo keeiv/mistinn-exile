@@ -38,6 +38,7 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `mob/lantern_toad/*.ogg` | `synth:low throat croaks, a buzzing tone pulsed by the throat sac; a sagging croak and breath for the death` | project synthesis |
 | `mob/chalk_tortoise/*.ogg` | `synth:a short hiss and a hollow shell thump for drawing in; a dry knock on chalk over a hollow body for a blow on the shell` | project synthesis |
 | `mob/lantern_lurker/*.ogg` | `synth:a deep wet grunt with bubbles; a sinking groan; water thrown up over a heavy thump and a jaw shutting for the lunge` | project synthesis |
+| `mob/chalk_scorpion/*.ogg` | `synth:chalk grit trickling close overhead over a scrape of plates for its warning; a chitin thud and clatter for its landing; a rattle and hiss when hurt; a slowing rattle for its death; a whip and a sharp click for the sting` | project synthesis |
 | `ambient/fen_loop.ogg` | `synth:low wet air from shaped noise, slow laps of water, a far insect trill and a few drops; a seamless stereo loop` | project synthesis |
 | `ambient/fen_croak_*.ogg` | `synth:low throat croaks, a buzzing tone pulsed by the throat sac, or a few soft bubble plops` | project synthesis |
 | `ambient/spires_loop.ogg` | `synth:dry gusting wind through moving noise bands, narrow whistles round pillar edges and a fine grit hiss; a seamless stereo loop` | project synthesis |

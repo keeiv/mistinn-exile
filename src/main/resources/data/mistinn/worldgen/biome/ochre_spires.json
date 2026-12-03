@@ -51,6 +51,15 @@
                 "max_inclusive": 3
               },
               "weight": 10
+            },
+            {
+              "type": "mistinn:chalk_scorpion",
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              },
+              "weight": 4
             }
           ],
           "underground_water_creature": [],

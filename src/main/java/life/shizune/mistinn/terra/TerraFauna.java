@@ -8,6 +8,7 @@ import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.wild.ChalkScorpion;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
@@ -37,11 +38,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * later version brings new animals.
  * <p>
  * The wilds are stocked the same way, for their ground is turned after their chunks are made too: lantern toads among the
- * fen's pools, chalk tortoises plodding between the spires.
+ * fen's pools, chalk tortoises plodding between the spires, and (from the second version) chalk scorpions waiting on the
+ * spires' sides.
  */
 public final class TerraFauna {
 	/** The version of the highland's animals: raised when a new one comes, so old land is stocked with it once. */
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 	/** How near to a hunter no animal is set down, and how far from anyone's things. */
 	public static final double CLEAR_OF_HUNTER = 16.0;
 	public static final int CLEAR_OF_THINGS = 6;
@@ -92,7 +94,7 @@ public final class TerraFauna {
 				WAITING.addAndMoveToLast(packed);
 				continue;
 			}
-			stock(level, chunk, domain);
+			stock(level, chunk, domain, chunk.getAttachedOrElse(STOCKED, 0));
 			chunk.setAttached(STOCKED, VERSION);
 			chunk.markUnsaved();
 			worked++;
@@ -104,9 +106,23 @@ public final class TerraFauna {
 		return kind == Domain.Kind.TERRA || kind == Domain.Kind.FEN || kind == Domain.Kind.SPIRES;
 	}
 
-	/** Stocks one chunk of a highland (or of a wild) with its animals, as its ring keeps them. */
+	/** Stocks one chunk of a highland (or of a wild) with all its animals, as its ring keeps them. */
 	public static void stock(final ServerLevel level, final LevelChunk chunk, final Domain domain) {
+		stock(level, chunk, domain, 0);
+	}
+
+	/**
+	 * Stocks one chunk with the animals that came after the version it was stocked for: land stocked before the scorpions
+	 * came gets only its scorpions, not a second herd of everything else.
+	 */
+	public static void stock(final ServerLevel level, final LevelChunk chunk, final Domain domain, final int from) {
 		ChunkPos pos = chunk.getPos();
+		if (from < 2 && domain.kind() == Domain.Kind.SPIRES) {
+			scorpion(level, chunk, RandomSource.create(pos.pack() ^ (long) domain.id() * 0x2545F4914F6CDD1DL));
+		}
+		if (from >= 1) {
+			return;
+		}
 		RandomSource random = RandomSource.create(pos.pack() ^ (long) domain.id() * 0x9E3779B97F4A7C15L);
 		if (domain.kind() == Domain.Kind.FEN) {
 			maybe(level, chunk, random, 4, () -> MistinnEntities.LANTERN_TOAD, 2, 4);
@@ -180,6 +196,30 @@ public final class TerraFauna {
 				level.addFreshEntity(mob);
 			}
 			return;
+		}
+	}
+
+	/** One time in three, a chalk scorpion already waiting up the side of a spire near an open spot of the chunk. */
+	private static void scorpion(final ServerLevel level, final LevelChunk chunk, final RandomSource random) {
+		if (random.nextInt(3) != 0) {
+			return;
+		}
+		ChunkPos pos = chunk.getPos();
+		for (int tries = 0; tries < 6; tries++) {
+			BlockPos at = open(level, chunk, pos.getMinBlockX() + 1 + random.nextInt(14), pos.getMinBlockZ() + 1 + random.nextInt(14));
+			if (at == null) {
+				continue;
+			}
+			ChalkScorpion scorpion = MistinnEntities.CHALK_SCORPION.create(level, EntitySpawnReason.CHUNK_GENERATION);
+			if (scorpion == null) {
+				return;
+			}
+			scorpion.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
+			if (scorpion.settle()) {
+				scorpion.setPersistenceRequired();
+				level.addFreshEntity(scorpion);
+				return;
+			}
 		}
 	}
 
