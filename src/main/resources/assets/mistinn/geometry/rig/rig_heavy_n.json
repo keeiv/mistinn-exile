@@ -1,0 +1,33 @@
+{
+  "texture": [64, 64],
+  "parts": {
+    "main": [
+      {"name": "strap_front_r", "from": [-3.5, -0.5, -3.25], "size": [2, 10, 1], "uv": [0, 0], "inflate": 0},
+      {"name": "strap_front_l", "from": [1.5, -0.5, -3.25], "size": [2, 10, 1], "uv": [7, 0], "inflate": 0},
+      {"name": "strap_back_r", "from": [-3.5, -0.5, 2.25], "size": [2, 10, 1], "uv": [14, 0], "inflate": 0},
+      {"name": "strap_back_l", "from": [1.5, -0.5, 2.25], "size": [2, 10, 1], "uv": [21, 0], "inflate": 0},
+      {"name": "back_yoke", "from": [-1.5, 3, 2.25], "size": [3, 2, 1], "uv": [18, 21], "inflate": 0},
+      {"name": "belt_front", "from": [-4.5, 9.5, -3.25], "size": [9, 2, 1], "uv": [27, 21], "inflate": 0},
+      {"name": "belt_back", "from": [-4.5, 9.5, 2.25], "size": [9, 2, 1], "uv": [0, 27], "inflate": 0},
+      {"name": "belt_r", "from": [-5.5, 9.5, -3.5], "size": [1, 2, 7], "uv": [28, 0], "inflate": 0},
+      {"name": "belt_l", "from": [4.5, 9.5, -3.5], "size": [1, 2, 7], "uv": [45, 0], "inflate": 0},
+      {"name": "buckle", "from": [-1, 9.5, -4.1], "size": [2, 2, 1], "uv": [21, 27], "inflate": 0},
+      {"name": "chest_panel", "from": [-1.5, 4, -3.25], "size": [3, 5, 1], "uv": [38, 12], "inflate": 0},
+      {"name": "mag_m", "from": [-1, 6, -5.25], "size": [2, 3, 2], "uv": [52, 12], "inflate": 0},
+      {"name": "mag_l", "from": [1.5, 6, -5.25], "size": [2, 3, 2], "uv": [0, 21], "inflate": 0},
+      {"name": "flap_m", "from": [-1, 5, -5.25], "size": [2, 1, 2], "uv": [28, 27], "inflate": 0.15},
+      {"name": "flap_l", "from": [1.5, 5, -5.25], "size": [2, 1, 2], "uv": [37, 27], "inflate": 0.15},
+      {"name": "wrench_handle", "from": [-3, 4, -4.25], "size": [1, 5, 1], "uv": [47, 12], "inflate": 0},
+      {"name": "wrench_head", "from": [-4, 3, -4.25], "size": [3, 1, 1], "uv": [55, 27], "inflate": 0},
+      {"name": "wrench_jaw_in", "from": [-2, 2, -4.25], "size": [1, 1, 1], "uv": [0, 31], "inflate": 0},
+      {"name": "wrench_jaw_out", "from": [-4, 2, -4.25], "size": [1, 1, 1], "uv": [5, 31], "inflate": 0},
+      {"name": "wrench_loop", "from": [-3.5, 6.5, -5], "size": [2, 1, 1], "uv": [10, 31], "inflate": 0},
+      {"name": "hip_pouch", "from": [2, 10, -5.25], "size": [2, 3, 2], "uv": [9, 21], "inflate": 0},
+      {"name": "hip_flap", "from": [2, 9, -5.25], "size": [2, 1, 2], "uv": [46, 27], "inflate": 0.15}
+    ],
+    "over": [
+      {"name": "strap_over_r", "from": [-3.5, -1.5, -3.5], "size": [2, 1, 7], "uv": [0, 12], "inflate": 0},
+      {"name": "strap_over_l", "from": [1.5, -1.5, -3.5], "size": [2, 1, 7], "uv": [19, 12], "inflate": 0}
+    ]
+  }
+}

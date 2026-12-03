@@ -74,17 +74,30 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static LayerDefinition rigDefinition() {
 		MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
 		PartDefinition body = mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
-		rig0(body.addOrReplaceChild("rig_0", CubeListBuilder.create(), PartPose.ZERO));
-		rig1(body.addOrReplaceChild("rig_1", CubeListBuilder.create(), PartPose.ZERO));
-		rig2(body.addOrReplaceChild("rig_2", CubeListBuilder.create(), PartPose.ZERO));
-		rig3(body.addOrReplaceChild("rig_3", CubeListBuilder.create(), PartPose.ZERO));
-		rig4(body.addOrReplaceChild("rig_4", CubeListBuilder.create(), PartPose.ZERO));
-		rig5(body.addOrReplaceChild("rig_5", CubeListBuilder.create(), PartPose.ZERO));
-		rig6(body.addOrReplaceChild("rig_6", CubeListBuilder.create(), PartPose.ZERO));
-		for (int t = TIERS; t < RIGS; t++) {
-			body.addOrReplaceChild("rig_" + t, GearLines.rig(t - TIERS), PartPose.ZERO);
+		for (int t = 0; t < RIGS; t++) {
+			com.google.gson.JsonObject shape = RigShapes.read(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(life.shizune.mistinn.registry.MistinnItems.RIGS.get(t)).getPath());
+			if (shape != null) {
+				RigShapes.build(body.addOrReplaceChild("rig_" + t, CubeListBuilder.create(), PartPose.ZERO), shape);
+			} else if (t >= TIERS) {
+				body.addOrReplaceChild("rig_" + t, GearLines.rig(t - TIERS), PartPose.ZERO);
+			} else {
+				coded(body.addOrReplaceChild("rig_" + t, CubeListBuilder.create(), PartPose.ZERO), t);
+			}
 		}
 		return LayerDefinition.create(mesh, 64, 64);
+	}
+
+	/** The standard issue rigs still built here rather than modelled. */
+	private static void coded(final PartDefinition rig, final int tier) {
+		switch (tier) {
+			case 0 -> rig0(rig);
+			case 1 -> rig1(rig);
+			case 2 -> rig2(rig);
+			case 3 -> rig3(rig);
+			case 4 -> rig4(rig);
+			case 5 -> rig5(rig);
+			default -> rig6(rig);
+		}
 	}
 
 	private static CubeListBuilder backpack(final int tier) {
@@ -431,8 +444,8 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 				}
 			}
 			if (this.fit != null && tier != null && tier >= 0 && tier < this.own.length) {
-				// the standard issue was drawn on the chestplate's surface, the heavy vests on the body
-				this.fit.fit(this.own[tier], state, tier < TIERS);
+				// the standard issue built in code was drawn on the chestplate's surface; the heavy vests and every modelled rig on the body
+				this.fit.fit(this.own[tier], state, tier < TIERS && !this.own[tier].hasChild("main"));
 			}
 			if (this.key == BACKPACK && tier != null && tier >= 0 && tier < this.own.length) {
 				// 晃動: the pack is thrown up off the back with each footfall and lands again; it
