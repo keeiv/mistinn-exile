@@ -13,9 +13,9 @@ import org.jspecify.annotations.Nullable;
  * 自己的身體: in one's own view the hunter has a body. Looking down they see their chest, their legs walking and
  * their arms hanging at their sides, whatever they carry in their hands; the head is not drawn, and the body stands a
  * little behind the eye so the view is never inside it. The arms only come up in front of the eye when they are
- * doing something there: a swing, a heavy blow drawn back, a bow, food, a block being broken, a wound treated. Then it
- * is the body's own arms that reach up from its shoulders, gripping what they hold ({@link OwnArms}), and the body
- * steps up under the eye so they reach far enough.
+ * doing something there: a bow, food, a shield, a wound treated. Then it is the body's own arms that reach up from its
+ * shoulders, gripping what they hold ({@link OwnArms}), and the body steps up under the eye so they reach far enough.
+ * A swing, a heavy blow or a block being broken is the body's own motion, as it would be seen from outside.
  */
 public final class OwnBody {
 	/** Set on the local hunter's render state while the world is drawn through their own eyes. */
@@ -58,6 +58,8 @@ public final class OwnBody {
 	private static boolean world;
 	private static float raised;
 	private static float raisedO;
+	/** Whether the work the arms are raised to now, or were last raised to, is one they reach out for. */
+	private static boolean reaching;
 
 	private OwnBody() {
 	}
@@ -100,14 +102,41 @@ public final class OwnBody {
 			|| (mc.gameMode != null && mc.gameMode.isDestroying());
 	}
 
+	/**
+	 * Whether the arms reach out for their work in front of the eye: something used (food, a bow, a shield) or a wound
+	 * treated in the hands. A swing, a heavy blow, a block broken and the guard are not reached for: the body swings
+	 * them as it would be seen doing from outside, so a blade comes in at the edge of the view, cuts across and is gone,
+	 * and is never held up before the eye.
+	 */
+	private static boolean reaches(final LocalPlayer player) {
+		if (life.shizune.mistinn.client.medical.TreatmentClient.sample(player.getId()) != null) {
+			return true;
+		}
+		if (HeavyClient.sample(player, 1.0F) != null || life.shizune.mistinn.client.combat.ParryClient.sample(player.getId()) != null) {
+			return false;
+		}
+		return player.isUsingItem();
+	}
+
 	public static void tick(final Minecraft mc) {
 		raisedO = raised;
 		LocalPlayer player = mc.player;
 		if (player == null) {
 			raised = 0.0F;
+			reaching = false;
 			return;
 		}
-		raised = working(mc, player) ? 1.0F : Math.max(0.0F, raised - LOWER);
+		boolean working = working(mc, player);
+		if (working) {
+			// kept while the arms come down, so they come down the way they went up
+			reaching = reaches(player);
+		}
+		raised = working ? 1.0F : Math.max(0.0F, raised - LOWER);
+	}
+
+	/** Whether the arms reach out for the work they are raised to (see {@link #reaches}), rather than swing it. */
+	public static boolean reaching() {
+		return reaching;
 	}
 
 	/** How far the hands are up in front of the eye, 0 (hanging at the sides) to 1. */
