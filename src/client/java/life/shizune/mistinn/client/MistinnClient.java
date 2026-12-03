@@ -302,6 +302,10 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.wild.LanternToadModel::createBodyLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.LANTERN_TOAD,
 			life.shizune.mistinn.client.wild.LanternToadRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.MireLeechModel.LAYER,
+			life.shizune.mistinn.client.wild.MireLeechModel::createBodyLayer);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.MIRE_LEECH,
+			life.shizune.mistinn.client.wild.MireLeechRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.ChalkTortoiseModel.LAYER,
 			life.shizune.mistinn.client.wild.ChalkTortoiseModel::createBodyLayer);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CHALK_TORTOISE,

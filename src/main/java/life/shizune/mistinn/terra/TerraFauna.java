@@ -40,11 +40,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <p>
  * The wilds are stocked the same way, for their ground is turned after their chunks are made too: lantern toads among the
  * fen's pools, chalk tortoises plodding between the spires, and (from the second version) chalk scorpions waiting on the
- * spires' sides, and (from the third version) ochre vultures roosting on the chalk tops.
+ * spires' sides, (from the third version) ochre vultures roosting on the chalk tops, and (from the fourth) mire leeches
+ * lying sunk in the fen's mire.
  */
 public final class TerraFauna {
 	/** The version of the highland's animals: raised when a new one comes, so old land is stocked with it once. */
-	public static final int VERSION = 3;
+	public static final int VERSION = 4;
 	/** How near to a hunter no animal is set down, and how far from anyone's things. */
 	public static final double CLEAR_OF_HUNTER = 16.0;
 	public static final int CLEAR_OF_THINGS = 6;
@@ -124,6 +125,9 @@ public final class TerraFauna {
 		if (from < 3 && domain.kind() == Domain.Kind.SPIRES) {
 			vulture(level, chunk, RandomSource.create(pos.pack() ^ (long) domain.id() * 0x6A09E667F3BCC909L));
 		}
+		if (from < 4 && domain.kind() == Domain.Kind.FEN) {
+			leeches(level, chunk, RandomSource.create(pos.pack() ^ (long) domain.id() * 0x3C6EF372FE94F82BL));
+		}
 		if (from >= 1) {
 			return;
 		}
@@ -200,6 +204,32 @@ public final class TerraFauna {
 				level.addFreshEntity(mob);
 			}
 			return;
+		}
+	}
+
+	/** One time in three, one or two mire leeches lying sunk in a patch of the chunk's mire, if it has any. */
+	private static void leeches(final ServerLevel level, final LevelChunk chunk, final RandomSource random) {
+		if (random.nextInt(3) != 0) {
+			return;
+		}
+		ChunkPos pos = chunk.getPos();
+		int count = 1 + random.nextInt(2);
+		for (int tries = 0; tries < 16 && count > 0; tries++) {
+			int x = pos.getMinBlockX() + 1 + random.nextInt(14);
+			int z = pos.getMinBlockZ() + 1 + random.nextInt(14);
+			int y = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
+			BlockPos mire = new BlockPos(x, y, z);
+			if (!chunk.getBlockState(mire).is(MistinnBlocks.FEN_MIRE) || !chunk.getBlockState(mire.above()).isAir()
+				|| level.getNearestPlayer(x + 0.5, y, z + 0.5, CLEAR_OF_HUNTER, false) != null) {
+				continue;
+			}
+			Mob mob = MistinnEntities.MIRE_LEECH.create(level, EntitySpawnReason.CHUNK_GENERATION);
+			if (mob != null) {
+				mob.snapTo(x + 0.5, y + 1.0, z + 0.5, random.nextFloat() * 360.0F, 0.0F);
+				mob.setPersistenceRequired();
+				level.addFreshEntity(mob);
+				count--;
+			}
 		}
 	}
 
