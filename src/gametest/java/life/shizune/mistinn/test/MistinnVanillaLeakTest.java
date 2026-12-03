@@ -48,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
 public final class MistinnVanillaLeakTest implements FabricClientGameTest {
 	private static final List<String> CONTAINERS = List.of("chest", "barrel", "furnace", "blast_furnace", "smoker", "crafting_table", "anvil",
 		"enchanting_table", "brewing_stand", "smithing_table", "grindstone", "loom", "stonecutter", "cartography_table", "hopper", "dispenser",
-		"crafter", "lectern", "beacon");
+		"crafter", "lectern", "beacon", "shulker_box");
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {

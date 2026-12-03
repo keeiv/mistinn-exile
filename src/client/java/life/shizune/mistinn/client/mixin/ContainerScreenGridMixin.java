@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.grid.GridPanel;
 import life.shizune.mistinn.client.grid.HunterScreen;
+import life.shizune.mistinn.client.look.ContainerInk;
 import life.shizune.mistinn.grid.GridRules;
 import life.shizune.mistinn.tier.Tiers;
 import net.minecraft.client.Minecraft;
@@ -57,10 +58,10 @@ public abstract class ContainerScreenGridMixin {
 			// the hunter screen lays the grid out itself
 			return;
 		}
-		// cover the frames of the vanilla storage slots the grid replaces
+		// cover the frames of the vanilla storage slots the grid replaces, in the panel's own ink
 		for (Slot slot : this.menu.slots) {
 			if (slot.container instanceof Inventory inventory && GridRules.isHiddenSlot(inventory.player, slot.getContainerSlot())) {
-				graphics.fill(this.leftPos + slot.x - 1, this.topPos + slot.y - 1, this.leftPos + slot.x + 17, this.topPos + slot.y + 17, 0xFFC6C6C6);
+				graphics.fill(this.leftPos + slot.x - 1, this.topPos + slot.y - 1, this.leftPos + slot.x + 17, this.topPos + slot.y + 17, ContainerInk.PANEL);
 			}
 		}
 		GridPanel.render(graphics, this.menu, this.leftPos, this.topPos, this.imageWidth, mouseX, mouseY);
