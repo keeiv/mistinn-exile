@@ -7,7 +7,6 @@ import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
-import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
@@ -250,19 +249,14 @@ public final class Squall {
 		return level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(eye.x), Mth.floor(eye.z)) <= Mth.floor(eye.y);
 	}
 
-	/** How deep it cuts on this world. */
-	public static float depth(final MinecraftServer server) {
-		return switch (Hardship.of(server)) {
-			case EASY -> CUT * 0.7F;
-			case NORMAL -> CUT;
-			case RUST_ANCHOR -> CUT * 1.6F;
-			case HUNTER -> CUT * 0.7F;
-		};
+	/** How deep it cuts, before the world's hardship (which the hunter's body applies to every blow, this one too). */
+	public static float depth() {
+		return CUT;
 	}
 
 	private static void cut(final ServerLevel level, final ServerPlayer player) {
 		DamageSource grit = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE));
-		player.hurtServer(level, grit, depth(level.getServer()));
+		player.hurtServer(level, grit, depth());
 		ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
 		if (!helmet.isEmpty() && helmet.isDamageableItem()) {
 			helmet.hurtAndBreak(1, player, EquipmentSlot.HEAD);
