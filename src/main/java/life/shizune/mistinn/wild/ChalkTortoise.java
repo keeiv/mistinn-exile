@@ -122,10 +122,10 @@ public class ChalkTortoise extends Animal {
 
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
-		// drawn in, the shell takes the worst of it, and the blow rings off chalk
+		// drawn in, the shell takes the worst of it, and a blow rings off chalk
 		boolean shelled = this.isTucked();
 		boolean hurt = super.hurtServer(level, source, shelled ? amount * SHELL : amount);
-		if (hurt && shelled) {
+		if (hurt && shelled && source.getEntity() != null) {
 			this.playSound(MistinnSounds.CHALK_TORTOISE_SHELL, 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, MistinnBlocks.CHALK_STONE.defaultBlockState()),
 				this.getX(), this.getY() + this.getBbHeight() * 0.45, this.getZ(), 10, 0.3, 0.2, 0.3, 0.12);
@@ -185,8 +185,8 @@ public class ChalkTortoise extends Animal {
 
 	@Override
 	protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
-		// drawn in, the shell's knock is the only sound
-		return this.isTucked() ? null : SoundEvents.TURTLE_HURT;
+		// a blow on the drawn-in shell: its knock is the only sound
+		return this.isTucked() && source.getEntity() != null ? null : SoundEvents.TURTLE_HURT;
 	}
 
 	@Override
