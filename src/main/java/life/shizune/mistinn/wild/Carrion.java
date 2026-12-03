@@ -37,7 +37,8 @@ public final class Carrion {
 				return;
 			}
 			Domain domain = DomainService.at(level.getServer(), entity.getX(), entity.getZ());
-			if (domain != null && domain.kind() == Domain.Kind.SPIRES) {
+			// only what lies under the open sky: a bat smothered in a cave is nothing to a bird overhead
+			if (domain != null && domain.kind() == Domain.Kind.SPIRES && level.canSeeSky(entity.blockPosition().above())) {
 				fell(entity.blockPosition());
 			}
 		});

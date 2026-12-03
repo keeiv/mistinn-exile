@@ -83,6 +83,7 @@ public class OchreVulture extends PathfinderMob {
 	private double radius = 10.0;
 	private boolean clockwise;
 	private Vec3 aim = Vec3.ZERO;
+	private @Nullable Vec3 home;
 	private boolean cried;
 	private int pecks;
 	private int dives;
@@ -273,8 +274,12 @@ public class OchreVulture extends PathfinderMob {
 			this.circle(Vec3.atBottomCenterOf(fallen).add(0.0, CARRION_AT, 0.0), 7.0);
 			return;
 		}
-		Vec3 over = this.roost != null ? Vec3.atBottomCenterOf(this.roost) : this.position();
-		this.circle(over.add(0.0, this.roost != null ? SOARS - 6.0 : 0.0, 0.0), 16.0);
+		if (this.home == null) {
+			this.home = this.position();
+		}
+		// without a pillar it keeps to one fixed piece of sky, or it would drift down after its own wheeling
+		Vec3 over = this.roost != null ? Vec3.atBottomCenterOf(this.roost).add(0.0, SOARS - 6.0, 0.0) : this.home;
+		this.circle(over, 16.0);
 		if (this.roost != null && (this.timer <= 0 || !this.canRide(level))) {
 			// down again to its pillar to rest, for the night, or out of a dust storm
 			this.aim = Vec3.atBottomCenterOf(this.roost).add(0.0, 0.2, 0.0);
