@@ -1,0 +1,143 @@
+package life.shizune.mistinn.test;
+
+import java.nio.file.Path;
+import java.util.Set;
+import life.shizune.mistinn.domain.Domain;
+import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.wild.DustGusts;
+import life.shizune.mistinn.wild.DustStorm;
+import life.shizune.mistinn.wild.WildService;
+import life.shizune.mistinn.wild.WildWeather;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Gusts in a dust storm over the ochre spires. Before the storm, none comes. Once it blows: a gust is seen coming, and a
+ * hunter standing up is shoved a good way downwind; the next one, met crouched, only rocks them. Picture: the streak of grit
+ * sweeping in (wild-dust-gust.png).
+ */
+@SuppressWarnings("UnstableApiUsage")
+public final class MistinnDustGustsTest implements FabricClientGameTest {
+	private static final int Y = 140;
+
+	@Override
+	public void runTest(final ClientGameTestContext context) {
+		if (TestFilter.skip(getClass())) {
+			return;
+		}
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			world.getServer().runCommand("gamerule spawn_mobs false");
+			world.getServer().runCommand("gamerule advance_time false");
+			world.getServer().runCommand("time set 6000");
+			context.waitTicks(20);
+
+			// a wide floor of grit far out, made a stand of spires
+			BlockPos[] at = new BlockPos[1];
+			Domain[] spires = new Domain[1];
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = player(server);
+				at[0] = player.blockPosition().atY(Y).offset(0, 0, 200);
+				BlockPos p = at[0];
+				for (int x = -16; x <= 16; x++) {
+					for (int z = -16; z <= 16; z++) {
+						level.setBlock(p.offset(x, -1, z), MistinnBlocks.OCHRE_GRIT.defaultBlockState(), 2);
+						for (int y = 0; y <= 12; y++) {
+							level.setBlock(p.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+						}
+					}
+				}
+				spires[0] = WildService.settleAt(level, Domain.Kind.SPIRES, p, 40);
+				player.setGameMode(GameType.SURVIVAL);
+				player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 12000, 4));
+				player.teleportTo(level, p.getX() + 0.5, Y, p.getZ() + 0.5, Set.of(), 0.0F, 10.0F, true);
+				DustGusts.certain = true;
+			});
+			context.waitTicks(40);
+			world.getConnection().waitForChunksRender();
+
+			// before the storm, none comes
+			boolean came = false;
+			for (int i = 0; i < 50 && !came; i++) {
+				context.waitTick();
+				came = world.getServer().computeOnServer(server -> DustGusts.coming(player(server)));
+			}
+			check(!came, "with no storm blowing, no gust comes");
+
+			// the storm rises
+			world.getServer().runOnServer(server -> DustStorm.WEATHER.gather(server.overworld(), spires[0], 20));
+			for (int i = 0; i < 80 && !world.getServer().computeOnServer(server -> DustStorm.WEATHER.sky(player(server)) == WildWeather.Stage.RAGING); i++) {
+				context.waitTick();
+			}
+			check(world.getServer().computeOnServer(server -> DustStorm.WEATHER.sky(player(server)) == WildWeather.Stage.RAGING), "the storm blows");
+
+			// a gust comes, and shoves a hunter standing up
+			float shoved = gust(context, world, true);
+			check(shoved > 1.5F, "a hunter standing up is shoved a good way: " + shoved);
+
+			// the next, met crouched, only rocks them
+			context.runOnClient(mc -> mc.options.keyShift.setDown(true));
+			float rocked = gust(context, world, false);
+			context.runOnClient(mc -> mc.options.keyShift.setDown(false));
+			check(rocked < 0.8F, "a hunter crouched against it is only rocked: " + rocked);
+
+			world.getServer().runOnServer(server -> {
+				DustStorm.WEATHER.stop(server.overworld(), spires[0]);
+				DustGusts.certain = false;
+			});
+		}
+	}
+
+	/** Waits for a gust, puts the hunter back on the spot as it comes, and gives how far it moved them. */
+	private static float gust(final ClientGameTestContext context, final TestSingleplayerContext world, final boolean photo) {
+		boolean came = false;
+		for (int i = 0; i < 240 && !came; i++) {
+			context.waitTick();
+			came = world.getServer().computeOnServer(server -> DustGusts.coming(player(server)));
+		}
+		check(came, "a gust is seen coming");
+		if (photo) {
+			// turn to face the way it comes from
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				Vec3 way = DustGusts.way(player);
+				float yaw = (float) Math.toDegrees(Math.atan2(way.x, -way.z));
+				player.teleportTo(server.overworld(), player.getX(), player.getY(), player.getZ(), Set.of(), yaw, 5.0F, true);
+			});
+			context.runOnClient(mc -> mc.gui.hud.toggle());
+			context.waitTicks(8);
+			context.takeScreenshot(TestScreenshotOptions.of("wild-dust-gust").disableCounterPrefix().withDestinationDir(Path.of("photos")));
+			context.runOnClient(mc -> mc.gui.hud.toggle());
+		}
+		Vec3 before = world.getServer().computeOnServer(server -> player(server).position());
+		for (int i = 0; i < DustGusts.WARNS + 5 && world.getServer().computeOnServer(server -> DustGusts.coming(player(server))); i++) {
+			context.waitTick();
+		}
+		context.waitTicks(30);
+		Vec3 after = world.getServer().computeOnServer(server -> player(server).position());
+		return (float) Math.hypot(after.x - before.x, after.z - before.z);
+	}
+
+	private static ServerPlayer player(final MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	private static void check(final boolean condition, final String what) {
+		if (!condition) {
+			throw new AssertionError("failed: " + what);
+		}
+		System.out.println("[mistinn dust gusts] ok: " + what);
+	}
+}

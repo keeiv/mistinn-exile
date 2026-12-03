@@ -1861,6 +1861,7 @@
   "title.mistinn.aftershock.sub": "The sky has not healed",
   "message.mistinn.fen_gas.hiss": "The mire hisses round your flame. Step out of it, or put the flame away.",
   "message.mistinn.scar_crystal.hums": "The rift crystal near you hums",
+  "message.mistinn.dust_gust.coming": "A gust comes sweeping through the grit. Crouch, or it will throw you.",
   "message.mistinn.mire_leech.fastens": "A leech has fastened on your leg",
   "subtitles.mistinn.entity.snuffer.ambient": "Snuffer breathes",
   "subtitles.mistinn.entity.snuffer.hurt": "Snuffer hurts",
