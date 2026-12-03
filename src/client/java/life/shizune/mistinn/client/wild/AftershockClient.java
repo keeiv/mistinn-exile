@@ -7,7 +7,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.sounds.SoundEvents;
+import life.shizune.mistinn.registry.MistinnSounds;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -51,7 +51,7 @@ public final class AftershockClient {
 		if (--rumble <= 0) {
 			rumble = 120 + random.nextInt(160);
 			level.playLocalSound(player.getX() + (random.nextDouble() - 0.5) * 60.0, player.getY() + 30.0, player.getZ() + (random.nextDouble() - 0.5) * 60.0,
-				SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 0.5F + 0.6F * tear, 0.5F + random.nextFloat() * 0.15F, false);
+				MistinnSounds.AFTERSHOCK_RUMBLE, SoundSource.WEATHER, 0.6F + 0.6F * tear, 0.9F + random.nextFloat() * 0.2F, false);
 		}
 	}
 

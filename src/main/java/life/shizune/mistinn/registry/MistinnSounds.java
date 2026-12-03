@@ -276,6 +276,7 @@ public final class MistinnSounds {
 	public static final SoundEvent OCHRE_VULTURE_DEATH = register("entity.ochre_vulture.death");
 	public static final SoundEvent DUST_STORM_GUST = register("weather.dust_storm.gust");
 	public static final SoundEvent WISP_NIGHT_HUSH = register("weather.wisp_night.hush");
+	public static final SoundEvent AFTERSHOCK_RUMBLE = register("weather.aftershock.rumble");
 
 	private MistinnSounds() {
 	}

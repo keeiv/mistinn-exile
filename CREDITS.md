@@ -42,6 +42,7 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `mob/ochre_vulture/*.ogg` | `synth:a harsh breathy croak falling away, far overhead, for its cry; a low hiss and grunt when perched; heavy wingbeats; wind tearing past folded wings for its dive; a beak strike; a rasping squawk when hurt; a sinking rasp and a last flutter for its death` | project synthesis |
 | `weather/dust_storm/*.ogg` | `synth:a long gust over the spires, a low roar of wind swelling and dying with sand hissing over it` | project synthesis |
 | `weather/wisp_night/*.ogg` | `synth:a low breath of air over water with a few soft glassy tones swelling and fading, as from lights drifting far off` | project synthesis |
+| `weather/aftershock/*.ogg` | `synth:a long low rumble from high overhead, swelling and ebbing, with a few dry cracks far off in it` | project synthesis |
 | `ambient/fen_loop.ogg` | `synth:low wet air from shaped noise, slow laps of water, a far insect trill and a few drops; a seamless stereo loop` | project synthesis |
 | `ambient/fen_croak_*.ogg` | `synth:low throat croaks, a buzzing tone pulsed by the throat sac, or a few soft bubble plops` | project synthesis |
 | `ambient/spires_loop.ogg` | `synth:dry gusting wind through moving noise bands, narrow whistles round pillar edges and a fine grit hiss; a seamless stereo loop` | project synthesis |
