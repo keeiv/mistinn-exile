@@ -14,13 +14,15 @@ import net.minecraft.world.entity.Mob;
  * 預兆: what a cunning creature is about to do, shown to everyone near enough to see it: the crouch before a roll and
  * the roll itself, a blow drawn back for a charge, a rod raised for the cast. Kept apart from the windup's own record,
  * which every client already reads for the ordinary blow. It holds what the creature is doing ({@link #ROLL},
- * {@link #CHARGE} or {@link #CAST}), the game time it began, how many ticks it lasts and, for a roll, which way it
+ * {@link #CHARGE}, {@link #CAST} or {@link #COVER}), the game time it began, how many ticks it lasts and, for a roll, which way it
  * goes: 1 to the creature's right, -1 to its left.
  */
 public record Tell(int kind, long start, int length, float side) {
 	public static final int ROLL = 0;
 	public static final int CHARGE = 1;
 	public static final int CAST = 2;
+	/** An arm over the eyes against a hunter's flash. */
+	public static final int COVER = 3;
 	/** Ticks of a roll spent crouching before it goes. */
 	public static final int CROUCH = 4;
 

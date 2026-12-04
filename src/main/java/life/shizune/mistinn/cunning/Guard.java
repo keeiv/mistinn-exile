@@ -159,7 +159,9 @@ public final class Guard {
 			return null;
 		}
 		int reaction = Cunning.reaction(Cunning.level(mob.level()));
-		boolean drawing = hunter.isUsingItem() && (hunter.getUseItem().getItem() instanceof WeaponItem || Wits.drawing(hunter));
+		// a heavy blow, a bow, or something held ready to throw, its pin out
+		boolean drawing = hunter.isUsingItem() && (hunter.getUseItem().getItem() instanceof WeaponItem || Wits.drawing(hunter)
+			|| life.shizune.mistinn.tool.ThrowableToolItem.primed(hunter));
 		if (drawing && hunter.getTicksUsingItem() >= reaction && Wits.aimedAt(hunter, mob)) {
 			return now - hunter.getTicksUsingItem();
 		}

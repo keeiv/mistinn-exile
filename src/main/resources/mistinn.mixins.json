@@ -42,6 +42,7 @@
 		"SkeletonShotSoundMixin",
 		"SlotAccessor",
 		"SlotMixin",
+		"SmokeSightMixin",
 		"SpawnPlacementsInvoker"
 	],
 	"injectors": {

@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -60,6 +61,15 @@ public final class Flashbang {
 	public static final float SUPPRESSED = 0.3F;
 	/** How long a creature thrown at by a hunter is rocked back. */
 	public static final int DAZE = 40;
+	/** What reaches the eyes of a creature behind its shield or its arm. */
+	public static final float GUARDED = 0.25F;
+	/** How likely one of the walking dead that has learnt the hunters' ways is to cover its eyes in time, least and most. */
+	public static final float COVER_LEAST = 0.2F;
+	public static final float COVER_MOST = 0.6F;
+	/** Ticks it keeps its arm over its eyes. */
+	public static final int COVERED = 20;
+	/** What is left of a flash through a wall of smoke ({@link SmokeRing}). */
+	public static final float THROUGH_SMOKE = 0.4F;
 	/** How likely one of the walking dead is to carry one (for tests, changeable). */
 	public static float carryChance = 0.12F;
 	/** Throwing: nearer than this it does not bother, further than {@link #FAR} it cannot reach. */
@@ -140,7 +150,17 @@ public final class Flashbang {
 		if (thrower instanceof ServerPlayer) {
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(MOB_REACH),
 				m -> m.isAlive() && m instanceof Enemy && !CrystalLizard.companion(m))) {
-				if (strength(level, mob, light, MOB_REACH) <= 0.2F) {
+				float seen = strength(level, mob, light, MOB_REACH);
+				if (life.shizune.mistinn.cunning.Guard.guarding(mob)) {
+					// a raised shield is between its eyes and the flash
+					seen *= GUARDED;
+				} else if (life.shizune.mistinn.cunning.Moves.knows(mob)
+					&& mob.getRandom().nextFloat() < Mth.lerp(life.shizune.mistinn.cunning.Cunning.level(level), COVER_LEAST, COVER_MOST)) {
+					// it saw the throw and turned its face away behind its arm: shown, so the hunter learns it
+					seen *= GUARDED;
+					life.shizune.mistinn.cunning.Tell.show(mob, life.shizune.mistinn.cunning.Tell.COVER, COVERED, 0.0F);
+				}
+				if (seen <= 0.2F) {
 					continue;
 				}
 				WindupService.interrupt(mob);
@@ -173,9 +193,12 @@ public final class Flashbang {
 			return 0.0F;
 		}
 		double near = 1.0 - distance / reach;
+		// smoke between takes its share off what reaches the eye, whatever the distance
+		double smoke = Math.min(1.0, SmokeRing.between(level, eye, light) / SmokeRing.BLINDS);
+		double through = 1.0 - (1.0 - THROUGH_SMOKE) * smoke;
 		double facing = distance < 0.5 ? 1.0 : who.getLookAngle().dot(light.subtract(eye).normalize());
 		double look = facing > 0.5 ? 1.0 : facing > 0.0 ? 0.55 + 0.9 * facing : 0.2 + 0.35 * (1.0 + facing);
-		return (float) Math.min(1.0, Math.sqrt(near) * look);
+		return (float) Math.min(1.0, Math.sqrt(near) * look * through);
 	}
 
 	/** Thrown by a creature, at its target. */
@@ -185,9 +208,16 @@ public final class Flashbang {
 		ThrownTool thrown = new ThrownTool(level, mob, one);
 		Vec3 from = mob.getEyePosition();
 		Vec3 to = target.position().add(0.0, 0.4, 0.0);
+		double flat = Math.hypot(to.x - from.x, to.z - from.z);
+		// the more cunning, the more it throws where the hunter is going rather than where they stand
+		float lead = life.shizune.mistinn.cunning.Cunning.level(level);
+		if (lead > 0.0F) {
+			Vec3 going = target.getKnownMovement().multiply(1.0, 0.0, 1.0);
+			to = to.add(going.scale(flat / 0.9 * lead));
+		}
 		double dx = to.x - from.x;
 		double dz = to.z - from.z;
-		double flat = Math.sqrt(dx * dx + dz * dz);
+		flat = Math.sqrt(dx * dx + dz * dz);
 		thrown.setPos(from.x, from.y - 0.1, from.z);
 		thrown.shoot(dx, to.y - from.y + flat * 0.22, dz, 0.85F + (float) flat * 0.02F, 6.0F);
 		level.addFreshEntity(thrown);
@@ -215,7 +245,11 @@ public final class Flashbang {
 				return false;
 			}
 			double distance = this.mob.distanceTo(target);
-			return distance >= NEAR && distance <= FAR && this.mob.hasLineOfSight(target);
+			if (distance < NEAR || distance > FAR || !this.mob.hasLineOfSight(target)) {
+				return false;
+			}
+			// a throw at a hunter waits its turn among the pack's tricks, and never comes at one already down
+			return !(target instanceof ServerPlayer hunter) || life.shizune.mistinn.cunning.Budget.take(hunter, WINDUP + 20);
 		}
 
 		@Override

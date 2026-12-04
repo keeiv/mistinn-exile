@@ -70,6 +70,7 @@ public final class SupplyService {
 		new Offer("flare", () -> MistinnItems.FLARE, 2, 120),
 		new Offer("flashbang", () -> MistinnItems.FLASHBANG, 2, 140),
 		new Offer("bell_lure", () -> MistinnItems.BELL_LURE, 1, 100),
+		new Offer("ring_smoke", () -> MistinnItems.RING_SMOKE, 2, 160),
 		new Offer("armor_repair_kit", () -> MistinnItems.ARMOR_REPAIR_KITS.getFirst(), 1, 300),
 		new Offer("helmet_repair_kit", () -> MistinnItems.HELMET_REPAIR_KITS.getFirst(), 1, 250),
 		new Offer("night_vision", () -> MistinnItems.NIGHT_VISION, 1, 150),

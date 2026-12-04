@@ -162,6 +162,8 @@ public final class MistinnFlashbangTest implements FabricClientGameTest {
 				zombie.setPersistenceRequired();
 				level.addFreshEntity(zombie);
 				check(Flashbang.carries(zombie), "a zombie can carry one in the off hand");
+				// whatever trick came at the hunter earlier in the test has had its turn
+				life.shizune.mistinn.cunning.Budget.forgetAll();
 				zombie.setTarget(player(server));
 				thrower[0] = zombie.getId();
 			});

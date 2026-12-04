@@ -47,7 +47,7 @@ public final class ItemSizes {
 		put(1, 2, MistinnItems.FLINTLOCK_PISTOL);
 		put(1, 1, MistinnItems.PAPER_CARTRIDGE, MistinnItems.CANNONBALL);
 		put(1, 1, MistinnItems.GILT_DUST, MistinnItems.RIME_SHARD);
-		put(1, 1, MistinnItems.SALT_BOMB, MistinnItems.FLARE, MistinnItems.BELL_LURE, MistinnItems.FLASHBANG);
+		put(1, 1, MistinnItems.SALT_BOMB, MistinnItems.FLARE, MistinnItems.BELL_LURE, MistinnItems.FLASHBANG, MistinnItems.RING_SMOKE);
 		put(2, 2, MistinnItems.RUST_GOD_SALT, MistinnItems.GOLDEN_BELL, MistinnItems.FROST_BELL, MistinnItems.ORE_BELL);
 		put(1, 3, MistinnItems.ANCHOR_BLADE);
 		put(1, 4, MistinnItems.BELL_GREATSWORD);
