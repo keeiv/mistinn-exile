@@ -438,11 +438,11 @@ public class RustApostle extends PathfinderMob {
 			options.add(ApostleMove.BLADE_STRING);
 			options.add(ApostleMove.SPIN_CLEAVE);
 			options.add(ApostleMove.DAGGER_DANCE);
-			options.add(ApostleMove.REAPER_SPIN);
+			options.add(ApostleMove.CROSS_CUT);
 		} else {
+			options.add(ApostleMove.HILT_CHECK);
+			options.add(ApostleMove.CROSS_CUT);
 			options.add(ApostleMove.DAGGER_DANCE);
-			options.add(ApostleMove.BACKSTEP);
-			options.add(ApostleMove.SPIN_CLEAVE);
 		}
 		options.remove(this.lastBlow);
 		return options.isEmpty() ? null : options.get(this.random.nextInt(options.size()));
@@ -598,7 +598,7 @@ public class RustApostle extends PathfinderMob {
 		}
 	}
 
-	/** 大劍空翻落斬: off the ground toward the thing, over once in the air, and down through it. */
+	/** 大劍・飛び込み: off the ground toward the thing in one long low bound, and down through it. */
 	private void leap(final ServerLevel level, final @Nullable ServerPlayer target, final int t, final Vec3 forward) {
 		if (t == 2) {
 			level.playSound(null, this.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.HOSTILE, 0.8F, 0.7F);

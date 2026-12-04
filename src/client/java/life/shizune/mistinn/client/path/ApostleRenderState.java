@@ -68,15 +68,16 @@ public class ApostleRenderState extends HumanoidRenderState {
 		}
 		float p = clip == null ? 0.0F : Mth.clamp(this.moveTicks / this.move.length, 0.0F, 1.0F);
 		// a move done with its own branch owns the whole pose from first to last; a move done with whatever is in
-		// hand (a step, a flick) takes over from the stance and hands back to it
-		float w = clip == null ? 0.0F : clip.flag("own") ? 1.0F : clip.weight(p);
+		// hand (a step, a flick) takes over from the stance and hands back to it, over the ticks it names when it names them
+		float w = clip == null ? 0.0F : clip.flag("own") ? 1.0F : clip.number("blend_in", 0.0F) > 0.0F ? clip.owns(this.moveTicks, true) : clip.weight(p);
 		for (int i = 0; i < ARMS.length; i++) {
 			this.arms[i] = blend(stance, breath, clip, p, w, "third_person." + ARMS[i]);
 		}
-		// the weapon's turn in the hand is never blended (a twirl would unwind): a move's own branch sets it outright,
-		// any other move turns it by whole turns from where the stance holds it
+		// the weapon's turn in the hand: a move's own branch sets it outright (blended, a twirl would unwind); a move
+		// done with whatever is in hand either holds it its own way, taken over and handed back with the rest of
+		// the pose, or turns it by whole turns from where the stance holds it
 		if (clip != null && clip.has("third_person.item_x")) {
-			this.arms[ITEM] = clip.at("third_person.item_x", p);
+			this.arms[ITEM] = Mth.lerp(clip.flag("own") ? 1.0F : w, this.arms[ITEM], clip.at("third_person.item_x", p));
 		} else if (clip != null && clip.has("third_person.item_dx")) {
 			this.arms[ITEM] += clip.at("third_person.item_dx", p);
 		}
@@ -91,6 +92,10 @@ public class ApostleRenderState extends HumanoidRenderState {
 				this.root[i] = clip.at("root." + ROOT[i], p);
 			}
 			this.pivot = clip.number("pivot", 0.9F);
+		}
+		// a stance sinks onto its spread legs; a move's height is told from there, so the feet stay on the ground between the two
+		if (stance != null && stance.has("root.y")) {
+			this.root[1] += stance.at("root.y", breath);
 		}
 		// how many hands are on it: the move's say when it has one ("hands"), else the stance's
 		boolean stanceTwo = stance != null && stance.flag("two_handed");
