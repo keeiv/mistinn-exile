@@ -13,54 +13,59 @@ import org.jspecify.annotations.Nullable;
  */
 public enum ApostleMove {
 	// ── Footwork and flourish ───────────────────────────────────────────────
-	/** 拔刀: on arriving, the blade drawn and turned twice in the hand, then settled into the stance. */
+	/** 構え: on arriving, no flourish. One foot forward, the blade let fall off the arm to a low point between them, the free hand to the back. */
 	DRAW("draw", 32, WeaponStyle.SLASH, 32, List.of(), List.of(), -1, -1),
-	/** 換手: the weapon thrown up turning, the next one caught (the arms change at the top of the throw). */
+	/** 納め換え: the weapon put away at the left hip as a blade is sheathed, the next drawn out from the same place (the arms change there). */
 	SWAP("swap", 12, null, 12, List.of(), List.of(), -1, -1),
-	/** 甩刀: a sharp flick of the blade down and out, then back to the stance. */
+	/** 拭い: the blade drawn through the crook of the other elbow, wiped, the eyes never leaving the thing. */
 	FLICK("flick", 16, null, 16, List.of(), List.of(), -1, -1),
-	/** 側步: a low hop to one side, weapon kept up. */
-	STEP_LEFT("step_left", 12, null, 0, List.of(), List.of(new Impulse(2, 0.0, -0.78, 0.18)), -1, -1),
-	STEP_RIGHT("step_right", 12, null, 0, List.of(), List.of(new Impulse(2, 0.0, 0.78, 0.18)), -1, -1),
-	/** 後撤: a spring back out of reach, the weapon brought round in front. */
-	BACKSTEP("backstep", 14, null, 0, List.of(), List.of(new Impulse(2, -0.9, 0.0, 0.28)), -1, -1),
-	/** 翻滾: over the shoulder to the side and back, weapon tucked; nothing reaches them through the turn. */
+	/** 送り足: a level slide to one side, the head where it was; no hop. */
+	STEP_LEFT("step_left", 12, null, 0, List.of(), List.of(new Impulse(2, 0.0, -0.82, 0.04)), -1, -1),
+	STEP_RIGHT("step_right", 12, null, 0, List.of(), List.of(new Impulse(2, 0.0, 0.82, 0.04)), -1, -1),
+	/** 引き足: the front foot drawn back past the rear in one long glide, the weapon left pointing where they were. */
+	BACKSTEP("backstep", 14, null, 0, List.of(), List.of(new Impulse(2, -0.95, 0.0, 0.08)), -1, -1),
+	/** 受け身: over the leading shoulder close to the ground, up already in the stance; nothing reaches them through the turn. */
 	ROLL_LEFT("roll_left", 16, null, 0, List.of(), List.of(new Impulse(1, -0.45, -0.85, 0.12)), 0, 11),
 	ROLL_RIGHT("roll_right", 16, null, 0, List.of(), List.of(new Impulse(1, -0.45, 0.85, 0.12)), 0, 11),
-	/** 架: the weapon raised across the line of the blow; a blow from in front is turned aside. */
+	/** 受け: the forearm lifted, the weapon laid across the line of the blow and no further; a blow from in front is turned aside. */
 	GUARD("guard", 16, null, 16, List.of(), List.of(), -1, -1),
+	/** 柄當て: crowded, they give no ground: the butt of whatever is in hand driven straight out, and the thing sent back to arm's length. */
+	HILT_CHECK("hilt_check", 14, null, 3, List.of(new Hit(5, 2.6, 80.0F, 4.0F, 1.6, 0.0)), List.of(new Impulse(3, 0.3, 0.0, 0.0)), -1, -1),
 
 	// ── Blows ────────────────────────────────────────────────────────────
-	/** 回刺: off the turned blow, straight back in along the line it came from. */
+	/** 小手落とし: off the turned blow, a step off its line and the blade let fall, short, on the arm that swung. */
 	RIPOSTE("riposte", 14, WeaponStyle.SLASH, 4,
 		List.of(new Hit(6, 3.6, 50.0F, 14.0F, 0.6, 0.0)), List.of(new Impulse(4, 0.55, 0.0, 0.0)), -1, -1),
-	/** 直刃三連: a rising cut from low on the left, a flat cut back across, a stepping cut down through. */
+	/** 十字: down across from the left shoulder, carried round low, and back across flat; two cuts in one motion. */
+	CROSS_CUT("cross_cut", 24, WeaponStyle.SLASH, 5,
+		List.of(new Hit(7, 3.3, 120.0F, 8.0F, 0.2, 0.0), new Hit(14, 3.3, 140.0F, 9.0F, 0.5, 0.0)), List.of(new Impulse(4, 0.35, 0.0, 0.0)), -1, -1),
+	/** 直刃三連: one breath. A rising cut that is not stopped but carries the whole body round into a flat one, then straight in. */
 	BLADE_STRING("blade_string", 38, WeaponStyle.SLASH, 6,
 		List.of(new Hit(8, 3.4, 120.0F, 9.0F, 0.2, 0.0), new Hit(16, 3.4, 140.0F, 9.0F, 0.3, 0.0), new Hit(27, 3.6, 100.0F, 15.0F, 0.9, 0.0)),
 		List.of(new Impulse(5, 0.42, 0.0, 0.0), new Impulse(13, 0.28, 0.0, 0.0), new Impulse(23, 0.55, 0.0, 0.0)), -1, -1),
-	/** 大劍迴旋: the greatsword dragged low behind, then one full turn with it held out flat; it covers all round. */
+	/** 大劍・背負い薙ぎ: let fall down the back, brought out and round by one rising turn, and set down point first; it covers all round. */
 	SPIN_CLEAVE("spin_cleave", 36, WeaponStyle.CLEAVE, 10,
 		List.of(new Hit(16, 4.4, 360.0F, 20.0F, 1.3, 0.0)), List.of(new Impulse(12, 0.3, 0.0, 0.0)), -1, -1),
-	/** 大劍空翻落斬: a crouch, a leap that turns over once in the air, the greatsword brought down through on landing. */
+	/** 大劍・飛び込み: one long low bound, the blade over the head at the top of it, down through on landing. No turning over. */
 	LEAP_CLEAVE("leap_cleave", 42, WeaponStyle.CLEAVE, 9,
 		List.of(new Hit(24, 3.2, 110.0F, 24.0F, 1.0, 0.0)), List.of(), -1, -1),
-	/** 長槍三段: high, low, then the long one through the middle; the spear turned back into the stance. */
+	/** 長槍・表裏: the point up at the face, the butt swept low across the legs, and out of the turn the point through the middle. */
 	SPEAR_TRIPLE("spear_triple", 36, WeaponStyle.THRUST, 5,
-		List.of(new Hit(7, 4.6, 34.0F, 8.0F, 0.2, 0.0), new Hit(14, 4.6, 34.0F, 8.0F, 0.2, 0.0), new Hit(22, 5.0, 30.0F, 16.0F, 1.0, 0.0)),
+		List.of(new Hit(7, 4.6, 34.0F, 8.0F, 0.2, 0.0), new Hit(14, 3.6, 130.0F, 7.0F, 0.4, 0.0), new Hit(22, 5.0, 30.0F, 16.0F, 1.0, 0.0)),
 		List.of(new Impulse(20, 0.6, 0.0, 0.0)), -1, -1),
-	/** 長槍突進: coiled back side-on, then the whole body driven down the spear's length across the gap. */
+	/** 長槍・地摺り: low, the point dragged along the ground ahead of the hand, then the whole body driven across the gap behind it. */
 	SPEAR_LUNGE("spear_lunge", 26, WeaponStyle.THRUST, 8,
 		List.of(new Hit(11, 2.8, 70.0F, 18.0F, 0.9, 0.0), new Hit(13, 2.8, 70.0F, 18.0F, 0.9, 0.0)), List.of(new Impulse(9, 1.65, 0.0, 0.1)), -1, -1),
-	/** 短刃反手舞: the grip turned over, a forehand, a backhand, a full turn cutting, a stab; the grip turned back. */
+	/** 短刃・潜り: under everything. A slip and a cut, a slip and the backhand, one turn close to the ground, and up under the chin. */
 	DAGGER_DANCE("dagger_dance", 34, WeaponStyle.FLURRY, 4,
 		List.of(new Hit(6, 3.0, 120.0F, 6.0F, 0.1, 0.0), new Hit(11, 3.0, 120.0F, 6.0F, 0.1, 0.0), new Hit(18, 3.0, 360.0F, 7.0F, 0.2, 0.0),
 			new Hit(24, 3.2, 60.0F, 10.0F, 0.5, 0.0)),
 		List.of(new Impulse(4, 0.3, 0.0, 0.0), new Impulse(22, 0.45, 0.0, 0.0)), -1, -1),
-	/** 鐮刀雙旋: wound low, two full turns with the blade low and wide (it draws the thing in), then hooked up through. */
+	/** 鐮刀・刈り返し: one turn reaping at the ankles, back the other way at the neck (both draw the thing in), then hooked home from beyond it. */
 	REAPER_SPIN("reaper_spin", 42, WeaponStyle.REAP, 8,
-		List.of(new Hit(13, 4.2, 360.0F, 10.0F, 0.0, 0.6), new Hit(21, 4.2, 360.0F, 12.0F, 0.0, 0.6), new Hit(29, 3.6, 90.0F, 12.0F, 0.5, 0.0)),
-		List.of(new Impulse(10, 0.25, 0.0, 0.0)), -1, -1),
-	/** 居合: the last one. Low and still, the blade held back at the hip; then through, and past; a long breath; it falls. */
+		List.of(new Hit(13, 4.2, 360.0F, 10.0F, 0.0, 0.6), new Hit(21, 4.2, 360.0F, 12.0F, 0.0, 0.6), new Hit(29, 4.0, 90.0F, 12.0F, 0.0, 1.1)),
+		List.of(new Impulse(10, 0.25, 0.0, 0.0), new Impulse(27, -0.3, 0.0, 0.0)), -1, -1),
+	/** 居合: the last one. Low and still, the blade laid back at the hip; then through, and past; it is put away without a look back, and the thing falls. */
 	IAI("iai", 72, WeaponStyle.SLASH, 38, List.of(), List.of(), 38, 56);
 
 	/** A blow: when it lands, how far and how wide it reaches (degrees, about the facing), what it takes, and how it throws. */

@@ -97,9 +97,9 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		if (staged != null) {
 			state.move = null;
 			state.posed = false;
-			// the blade hangs point down and back until the clip says it comes up, then turns over into the stance's hold
+			// the blade is carried reversed and upright behind the arm until the clip says so, then let fall into the stance's hold
 			float up = net.minecraft.util.Mth.clamp((staged.tick() - staged.clip().number("raise", -6.0F)) / 6.0F, 0.0F, 1.0F);
-			state.arms[ApostleRenderState.ITEM] = net.minecraft.util.Mth.lerp(up, 200.0F, -24.0F);
+			state.arms[ApostleRenderState.ITEM] = net.minecraft.util.Mth.lerp(up, 98.0F, -80.0F);
 			state.walkAnimationSpeed = 0.0F;
 			state.hasRedOverlay = false;
 			state.bodyRot = staged.yaw();

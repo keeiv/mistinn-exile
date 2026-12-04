@@ -221,6 +221,23 @@ if (project.hasProperty("keeperSheet")) {
 	}
 }
 
+// Boss frames (-PbossFrames=<who>[,<who>]: apostle, snuffer, bell, grip): every clip of a great one's fight held at each
+// tick and shot, to go through a move frame by frame; -PbossFramesClips=<clip>[,<clip>] and -PbossFramesStep=<ticks>
+// narrow it. Writes bossframes/<who>/.
+if (project.hasProperty("bossFrames")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.bossframes=${project.bossFrames}"
+			if (project.hasProperty("bossFramesClips")) {
+				vmArg "-Dmistinn.bossframes.clips=${project.bossFramesClips}"
+			}
+			if (project.hasProperty("bossFramesStep")) {
+				vmArg "-Dmistinn.bossframes.step=${project.bossFramesStep}"
+			}
+		}
+	}
+}
+
 // Motion reel (-PmotionReel): every body animation filmed as dense frame runs, for strips and GIFs.
 if (project.hasProperty("motionReel")) {
 	loom.runs.configureEach {
