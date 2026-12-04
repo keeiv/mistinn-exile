@@ -21,7 +21,9 @@ import life.shizune.mistinn.client.duel.DuelSelectScreen;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelKit;
+import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
@@ -79,6 +81,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(DuelService.state(player).phase() == DuelService.SELECT, "on the quay a fight is yet to be picked");
 			return new int[] {AchievementService.earned(player), SaltService.get(player)};
 		});
+		levels(context);
 		for (Duel duel : picks()) {
 			this.fight(context, duel, before, reel);
 		}
@@ -200,6 +203,53 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		shot(context, "duel-" + duel.id + "-06-lost");
 		context.waitForScreen(DuelSelectScreen.class);
 		kept(context, before, "a fight lost");
+	}
+
+	/**
+	 * How hard: the list starts on 切磋 and goes to either side of it; the one who was trained whole is not met at
+	 * 試手, on the list or by asking the world outright; and each level is the fight its numbers say.
+	 */
+	private static void levels(final ClientGameTestContext context) {
+		pick(context, Duel.SNUFFER);
+		check(level(context) == DuelLevel.SPAR, "the list starts on 切磋");
+		context.getInput().pressKey(InputConstants.KEY_RIGHT);
+		context.waitTicks(2);
+		check(level(context) == DuelLevel.NIGHTMARE, "right is harder");
+		context.waitTicks(20);
+		shot(context, "duel-level-nightmare");
+		context.getInput().pressKey(InputConstants.KEY_LEFT);
+		context.getInput().pressKey(InputConstants.KEY_LEFT);
+		context.waitTicks(2);
+		check(level(context) == DuelLevel.TRIAL, "left is lighter");
+		pick(context, Duel.RUST_APOSTLE);
+		check(level(context) == DuelLevel.SPAR, "the one who was trained whole is met at 切磋 at the least");
+		context.getInput().pressKey(InputConstants.KEY_LEFT);
+		context.waitTicks(2);
+		check(level(context) == DuelLevel.SPAR, "and left does not take them lower");
+		context.waitTicks(20);
+		shot(context, "duel-level-barred");
+		pick(context, Duel.SNUFFER);
+		check(level(context) == DuelLevel.TRIAL, "the level chosen is kept for the fights that allow it");
+		context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.SPAR));
+		onServer(context, server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			DuelService.pick(player, Duel.RUST_APOSTLE, DuelLevel.TRIAL);
+			check(DuelService.state(player).phase() == DuelService.SELECT, "the world refuses the one who was trained whole at 試手");
+			check(DuelService.taken(player) == 1.0F && Ferocity.of(player.level()) == Ferocity.MADE, "切磋 is the fight as it was made");
+			for (DuelLevel each : DuelLevel.values()) {
+				player.setAttached(DuelService.STATE, new DuelService.State(DuelService.SELECT, 0, 0L, -1, 0, each.ordinal()));
+				check(DuelService.taken(player) == each.taken, each.id + " decides what a blow takes: " + DuelService.taken(player));
+				check(Ferocity.of(player.level()) == each.ferocity, each.id + " decides how a keeper fights");
+			}
+			check(DuelLevel.TRIAL.taken < 1.0F && DuelLevel.TRIAL.health < 1.0F && DuelLevel.NIGHTMARE.taken > 1.0F && DuelLevel.NIGHTMARE.health > 1.0F,
+				"試手 is lighter and 夢魘 heavier than 切磋");
+			player.setAttached(DuelService.STATE, DuelService.State.WAITING);
+			return null;
+		});
+	}
+
+	private static DuelLevel level(final ClientGameTestContext context) {
+		return context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list ? list.level() : null);
 	}
 
 	/** The fights this run goes through: the one named by -Dmistinn.duel, or every one. */

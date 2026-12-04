@@ -44,6 +44,9 @@ public record Ferocity(float windup, float feint, float hold, float attackGap, f
 	/** The fight as it was made: every creature and keeper of Easy and Normal worlds. */
 	public static final Ferocity MADE = new Ferocity(1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 2, 1.0F,
 		1.0F, 1.0F, 1.0F, 1.0F, 4, 5, false, Planner.Weights.DEFAULT, 3, 1.0F);
+	/** A practice fight at its lightest: a keeper that sees late, thinks seldom, follows slowly and is thrown off balance sooner. */
+	public static final Ferocity GENTLE = new Ferocity(1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F, 2, 1.0F,
+		1.0F, 1.0F, 1.0F, 1.0F, 8, 9, false, Planner.Weights.DEFAULT, 2, 0.85F);
 	/** Rust Anchor. */
 	public static final Ferocity MERCILESS = new Ferocity(0.55F, 0.3F, 0.25F, 0.5F, 0.55F, 1.8F, 3, 1.5F,
 		1.15F, 1.5F, 1.2F, 1.8F, 1, 2, true, new Planner.Weights(1.0, 0.35, 0.3, 0.3, 0.25, 0.15, 1.0, 1.7, 0.6), 4, 1.35F);
@@ -81,12 +84,15 @@ public record Ferocity(float windup, float feint, float hold, float attackGap, f
 	/**
 	 * The ferocity of the world a level belongs to. A client's level fights as made (the server decides), and so does
 	 * the station's training ground: the course teaches how creatures and keepers fight, as {@link Hardship#rustAnchorAfield}
-	 * keeps the harshest rules for the field.
+	 * keeps the harshest rules for the field. A world of practice fights fights as hard as the fight was picked.
 	 */
 	public static Ferocity of(final Level level) {
 		MinecraftServer server = level.getServer();
 		if (level.isClientSide() || server == null || level.dimension().equals(life.shizune.mistinn.training.TrainingGround.KEY)) {
 			return MADE;
+		}
+		if (life.shizune.mistinn.duel.DuelService.practice(server)) {
+			return life.shizune.mistinn.duel.DuelService.level(server).ferocity;
 		}
 		return of(server);
 	}
