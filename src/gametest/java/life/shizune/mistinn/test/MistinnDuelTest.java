@@ -65,9 +65,11 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		}
 		boolean reel = Boolean.getBoolean("mistinn.duelreel");
 		context.getInput().resizeWindow(1280, 720);
+		// zh_tw unless -PduelLang names another: the list's pictures show whether the telling fits in that language
+		String language = System.getProperty("mistinn.duellang", "zh_tw");
 		context.runOnClient(mc -> {
-			mc.options.languageCode = "zh_tw";
-			mc.getLanguageManager().setSelected("zh_tw");
+			mc.options.languageCode = language;
+			mc.getLanguageManager().setSelected(language);
 			mc.reloadResourcePacks();
 		});
 		context.waitTicks(200);

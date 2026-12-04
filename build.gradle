@@ -209,6 +209,14 @@ if (project.hasProperty("duelPick")) {
 		}
 	}
 }
+// The head-on test in another language (-PduelLang=en_gb): for the list's pictures, to see the telling fits.
+if (project.hasProperty("duelLang")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.duellang=${project.duelLang}"
+		}
+	}
+}
 
 // Keeper sheet (-PkeeperSheet, or -PkeeperSheet=snuffer / =bell for one keeper): every keeper clip frozen at its beats,
 // side and front, to judge its body and moves.
