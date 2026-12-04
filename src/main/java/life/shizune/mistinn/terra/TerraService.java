@@ -64,7 +64,7 @@ public final class TerraService {
 
 	/** Settles where the world's Terra highlands lie, if it has not been done. */
 	public static void plan(final MinecraftServer server) {
-		if (WorldMode.of(server) == WorldMode.TRAINING) {
+		if (WorldMode.of(server).drill()) {
 			return;
 		}
 		ServerLevel level = server.overworld();

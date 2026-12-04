@@ -1,0 +1,392 @@
+package life.shizune.mistinn.client.duel;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.duel.Duel;
+import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.registry.MistinnSounds;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * 正面交鋒的清單: who to meet head on. The list is on the left; on the right the one chosen stands in its pose, its
+ * emblem turning slowly behind it in its own light, embers rising past. Up and down (or the pointer) choose, Enter
+ * begins, Esc opens the game's own menu.
+ */
+public class DuelSelectScreen extends Screen {
+	private static final int GOLD = 0xE0AF63;
+	private static final int PAPER = 0xECE3D2;
+	private static final int ASH = 0xB8B0A0;
+	private static final int FADED = 0x8E887C;
+	private static final int ROW_H = 30;
+	private static final int LIST_X = 26;
+	private static final int LIST_TOP = 62;
+	/** Ticks the picture takes to go dark once a fight is picked, before it is asked for. */
+	private static final int LEAVE = 12;
+	/** Ticks to wait for the fight before giving the list back. */
+	private static final int PATIENCE = 60;
+	private static final int EMBERS = 34;
+
+	/** The one metal of each emblem, lit: the colour of its light and its embers. */
+	private static final Map<Duel, Integer> METAL = new EnumMap<>(Duel.class);
+
+	static {
+		METAL.put(Duel.SNUFFER, 0xE8B45A);
+	}
+
+	private final long opened = System.nanoTime();
+	private int selected;
+	private long chosenAt = System.nanoTime();
+	private int ticks;
+	/** Ticks since a fight was picked, or -1. */
+	private int leaving = -1;
+	private @Nullable LivingEntity model;
+	private @Nullable Duel modelOf;
+
+	public DuelSelectScreen() {
+		super(Component.translatable("duel.mistinn.title"));
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		// the fight is asked of the world, which must be running to answer
+		return false;
+	}
+
+	@Override
+	public boolean shouldCloseOnEsc() {
+		return false;
+	}
+
+	@Override
+	public void removed() {
+		DuelStage.portrait(null, null);
+	}
+
+	@Override
+	public void tick() {
+		this.ticks++;
+		if (this.leaving >= 0) {
+			this.leaving++;
+			if (this.leaving == LEAVE) {
+				ClientPlayNetworking.send(new DuelService.PickPayload(this.duel().ordinal()));
+			} else if (this.leaving > LEAVE + PATIENCE) {
+				this.leaving = -1;
+			}
+		}
+	}
+
+	private Duel duel() {
+		return Duel.values()[Mth.clamp(this.selected, 0, Duel.values().length - 1)];
+	}
+
+	private static int metal(final Duel duel) {
+		return METAL.getOrDefault(duel, GOLD);
+	}
+
+	private float seconds() {
+		return (System.nanoTime() - this.opened) / 1.0E9F;
+	}
+
+	// ── Choosing ─────────────────────────────────────────────────
+
+	private void choose(final int index) {
+		int to = Math.floorMod(index, Duel.values().length);
+		if (to != this.selected && this.leaving < 0) {
+			this.selected = to;
+			this.chosenAt = System.nanoTime();
+			play(MistinnSounds.DUEL_MOVE, 1.0F);
+		}
+	}
+
+	/** Whether a fight has been picked and the list is on its way out. */
+	public boolean leaving() {
+		return this.leaving >= 0;
+	}
+
+	private void begin() {
+		if (this.leaving < 0) {
+			this.leaving = 0;
+			play(MistinnSounds.DUEL_PICK, 1.0F);
+		}
+	}
+
+	private static void play(final SoundEvent sound, final float pitch) {
+		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, 0.8F));
+	}
+
+	@Override
+	public boolean keyPressed(final KeyEvent event) {
+		int key = event.key();
+		if (key == InputConstants.KEY_UP || key == InputConstants.KEY_W) {
+			this.choose(this.selected - 1);
+		} else if (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_S) {
+			this.choose(this.selected + 1);
+		} else if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
+			this.begin();
+		} else if (key == InputConstants.KEY_ESCAPE) {
+			if (this.leaving < 0 && this.minecraft != null) {
+				this.minecraft.gui.setScreen(new PauseScreen(true));
+			}
+		} else {
+			return super.keyPressed(event);
+		}
+		return true;
+	}
+
+	/** The row under a point, or -1. */
+	private int rowAt(final double x, final double y) {
+		if (x < LIST_X - 6 || x > LIST_X + this.listWidth()) {
+			return -1;
+		}
+		int row = (int) Math.floor((y - LIST_TOP) / ROW_H);
+		return y >= LIST_TOP && row < Duel.values().length ? row : -1;
+	}
+
+	private int listWidth() {
+		return Math.min(168, this.width * 2 / 5 - LIST_X);
+	}
+
+	@Override
+	public void mouseMoved(final double x, final double y) {
+		int row = this.rowAt(x, y);
+		if (row >= 0) {
+			this.choose(row);
+		}
+	}
+
+	@Override
+	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		int row = this.rowAt(event.x(), event.y());
+		if (row >= 0 && event.button() == 0) {
+			this.choose(row);
+			this.begin();
+			return true;
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	// ── The picture ──────────────────────────────────────────────
+
+	@Override
+	public void extractBackground(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
+		// a dark of its own: nothing of the quay or the HUD behind it
+		g.fill(0, 0, this.width, this.height, 0xFF07090D);
+		g.fillGradient(0, 0, this.width, this.height / 3, 0x90000000, 0x00000000);
+		g.fillGradient(0, this.height * 2 / 3, this.width, this.height, 0x00000000, 0xB0000000);
+	}
+
+	@Override
+	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
+		super.extractRenderState(g, mouseX, mouseY, a);
+		float t = this.seconds();
+		float in = ease(Mth.clamp(t / 0.45F, 0.0F, 1.0F));
+		Duel duel = this.duel();
+		float turned = ease(Mth.clamp((System.nanoTime() - this.chosenAt) / 0.32E9F, 0.0F, 1.0F));
+		this.stage(g, duel, t, in, turned, a);
+		this.heading(g, in);
+		this.list(g, in);
+		this.words(g, duel, turned);
+		Component hint = Component.translatable("duel.mistinn.hint");
+		g.text(this.font, hint, LIST_X, this.height - 20, alpha(in * 0.8F) | FADED, false);
+		if (this.leaving >= 0) {
+			float gone = Mth.clamp((this.leaving + a) / LEAVE, 0.0F, 1.0F);
+			g.fill(0, 0, this.width, this.height, alpha(gone));
+		}
+	}
+
+	private void heading(final GuiGraphicsExtractor g, final float in) {
+		int x = LIST_X - Math.round((1.0F - in) * 14.0F);
+		g.pose().pushMatrix();
+		g.pose().translate(x, 20.0F);
+		g.pose().scale(2.0F, 2.0F);
+		g.text(this.font, this.title, 0, 0, alpha(in) | PAPER, true);
+		g.pose().popMatrix();
+		int wide = this.font.width(this.title) * 2;
+		g.fill(LIST_X, 41, LIST_X + Math.round((wide + 30) * in), 42, alpha(in) | GOLD);
+		g.text(this.font, Component.translatable("duel.mistinn.subtitle"), LIST_X, 46, alpha(in) | FADED, false);
+	}
+
+	private void list(final GuiGraphicsExtractor g, final float in) {
+		int wide = this.listWidth();
+		Duel[] all = Duel.values();
+		for (int i = 0; i < all.length; i++) {
+			Duel each = all[i];
+			// the rows come in one after another
+			float mine = ease(Mth.clamp((this.seconds() - 0.12F - i * 0.07F) / 0.35F, 0.0F, 1.0F));
+			int x = LIST_X - Math.round((1.0F - mine) * 20.0F);
+			int y = LIST_TOP + i * ROW_H;
+			boolean on = i == this.selected;
+			float lit = on ? ease(Mth.clamp((System.nanoTime() - this.chosenAt) / 0.18E9F, 0.0F, 1.0F)) : 0.0F;
+			int push = Math.round(lit * 6.0F);
+			g.fill(x - 6, y, x + wide, y + ROW_H - 4, alpha(mine * (on ? 0.82F : 0.45F)) | (on ? 0x1A1610 : 0x101418));
+			if (on) {
+				g.fill(x - 6, y, x - 3, y + ROW_H - 4, alpha(mine) | metal(each));
+				g.fill(x - 3, y + ROW_H - 5, x - 3 + Math.round((wide + 3) * lit), y + ROW_H - 4, alpha(mine * 0.7F) | metal(each));
+			}
+			g.blit(RenderPipelines.GUI_TEXTURED, Mistinn.id("textures/gui/duel/icon_" + each.id + ".png"), x + 3 + push, y + 5, 0.0F, 0.0F, 16, 16, 16, 16,
+				alpha(mine * (on ? 1.0F : 0.55F)) | 0xFFFFFF);
+			g.text(this.font, each.foe().getDescription(), x + 25 + push, y + 4, alpha(mine) | (on ? PAPER : ASH), true);
+			g.text(this.font, Component.translatable("duel.mistinn." + each.id + ".pretext"), x + 25 + push, y + 15, alpha(mine * (on ? 0.9F : 0.6F)) | (on ? metal(each) : FADED), false);
+		}
+	}
+
+	/** The right side: the emblem in its light, the embers, the floor's line and the one chosen standing on it. */
+	private void stage(final GuiGraphicsExtractor g, final Duel duel, final float t, final float in, final float turned, final float partial) {
+		int left = this.width * 2 / 5;
+		int cx = (left + this.width) / 2 + 6;
+		int floor = this.floor(duel);
+		int top = 14;
+		int tall = floor - top;
+		int cy = top + tall * 9 / 20;
+		int metal = metal(duel);
+		float shown = in * turned;
+		// the emblem: three soft copies for its light, then itself, turning once in a hundred seconds
+		Identifier emblem = Mistinn.id("textures/gui/duel/emblem_" + duel.id + ".png");
+		float size = Math.min(tall * 1.02F, (this.width - left) * 0.92F) / 128.0F * (0.94F + 0.06F * turned);
+		float angle = t * Mth.TWO_PI / 100.0F;
+		float breath = 0.5F + 0.5F * Mth.sin(t * 1.3F);
+		emblem(g, emblem, cx, cy, size * 1.16F, angle, alpha(shown * (0.035F + 0.02F * breath)) | metal);
+		emblem(g, emblem, cx, cy, size * 1.08F, angle, alpha(shown * (0.06F + 0.03F * breath)) | metal);
+		emblem(g, emblem, cx, cy, size * 1.03F, angle, alpha(shown * 0.10F) | metal);
+		emblem(g, emblem, cx, cy, size, angle, alpha(shown * (0.30F + 0.06F * breath)) | 0xFFFFFF);
+		// embers: each on a course of its own, worked out from the time alone
+		for (int i = 0; i < EMBERS; i++) {
+			float life = 4.0F + hash(i, 1) * 4.0F;
+			float age = (t + hash(i, 2) * life) % life / life;
+			float sway = Mth.sin(t * (0.5F + hash(i, 3)) + i) * (6.0F + 10.0F * hash(i, 4));
+			int x = Math.round(left + 10 + hash(i, 5) * (this.width - left - 20) + sway);
+			int y = Math.round(floor + 6 - age * (tall + 10) * (0.55F + 0.45F * hash(i, 6)));
+			float glow = Mth.sin(age * Mth.PI) * (0.35F + 0.5F * hash(i, 7)) * shown;
+			int px = hash(i, 8) > 0.72F ? 2 : 1;
+			g.fill(x, y, x + px, y + px, alpha(glow) | (hash(i, 9) > 0.5F ? metal : 0xFFE9C8));
+		}
+		// the floor: a line drawn out from under the feet, and the dark the body stands in
+		int half = Math.round((this.width - left) * 0.36F * shown);
+		g.fill(cx - half, floor, cx + half, floor + 1, alpha(shown * 0.85F) | metal);
+		g.fillGradient(cx - half, floor + 1, cx + half, floor + 9, alpha(shown * 0.28F) | metal, metal);
+		LivingEntity body = this.model(duel);
+		if (body != null) {
+			Clip clip = Clip.get("duel/" + duel.id + "/portrait");
+			float length = clip.number("length", 80.0F);
+			body.tickCount = this.ticks;
+			DuelStage.portrait(body, new DuelStage.Pose(clip, (this.ticks + partial) % length, length, 180.0F + clip.number("turn", 28.0F), true, false));
+			float tallness = clip.number("height", body.getBbHeight());
+			float scale = tall * 0.80F / tallness;
+			int slide = Math.round((1.0F - turned) * 16.0F);
+			this.body(g, body, left + slide, floor - Math.round(tallness * scale) - 8, this.width + slide, floor, scale, tallness);
+		}
+	}
+
+	private static void emblem(final GuiGraphicsExtractor g, final Identifier texture, final int cx, final int cy, final float scale, final float angle, final int colour) {
+		if ((colour >>> 24) < 4) {
+			return;
+		}
+		g.pose().pushMatrix();
+		g.pose().translate(cx, cy);
+		g.pose().rotate(angle);
+		g.pose().scale(scale, scale);
+		g.blit(RenderPipelines.GUI_TEXTURED, texture, -64, -64, 0.0F, 0.0F, 128, 128, 128, 128, colour);
+		g.pose().popMatrix();
+	}
+
+	/** Draws the body with its feet on the bottom of the box, as it stands: no following of the pointer. */
+	private void body(final GuiGraphicsExtractor g, final LivingEntity body, final int x0, final int y0, final int x1, final int y1, final float scale, final float tallness) {
+		Minecraft mc = Minecraft.getInstance();
+		EntityRenderer<? super LivingEntity, ?> renderer = mc.getEntityRenderDispatcher().getRenderer(body);
+		EntityRenderState state = renderer.createRenderState(body, 1.0F);
+		state.shadowPieces.clear();
+		state.outlineColor = 0;
+		state.lightCoords = 0xF000F0;
+		Quaternionf upright = new Quaternionf().rotateZ(Mth.PI);
+		Quaternionf tilt = new Quaternionf().rotateX(-4.0F * Mth.DEG_TO_RAD);
+		upright.mul(tilt);
+		g.entity(state, scale, new Vector3f(0.0F, tallness / 2.0F, 0.0F), upright, tilt, x0, y0, x1, y1);
+	}
+
+	private @Nullable LivingEntity model(final Duel duel) {
+		if (this.modelOf == duel) {
+			return this.model;
+		}
+		this.modelOf = duel;
+		this.model = null;
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level != null && duel.foe().create(mc.level, EntitySpawnReason.LOAD) instanceof LivingEntity made) {
+			// never in the world: an id of its own, clear of every real body and of the guide's models
+			made.setId(-5000 - duel.ordinal());
+			this.model = made;
+		}
+		return this.model;
+	}
+
+	private List<FormattedCharSequence> described(final Duel duel) {
+		return this.font.split(Component.translatable("duel.mistinn." + duel.id + ".desc"), this.width - this.width * 2 / 5 - 20);
+	}
+
+	/** Where the floor's line lies: high enough that every row of the telling fits under it, clear of the keys. */
+	private int floor(final Duel duel) {
+		return this.height - 32 - 10 * this.described(duel).size();
+	}
+
+	/** The chosen one's name, large, and what the fight is, at the lower right: the name over the floor's line, the telling under it. */
+	private void words(final GuiGraphicsExtractor g, final Duel duel, final float turned) {
+		int left = this.width * 2 / 5;
+		Component name = duel.foe().getDescription();
+		float scale = 2.0F;
+		int x = left + 8 - Math.round((1.0F - turned) * 10.0F);
+		int floor = this.floor(duel);
+		g.text(this.font, Component.translatable("duel.mistinn." + duel.id + ".epithet"), x, floor - 32, alpha(turned * 0.9F) | metal(duel), true);
+		g.pose().pushMatrix();
+		g.pose().translate(x, floor - 21);
+		g.pose().scale(scale, scale);
+		g.text(this.font, name, 0, 0, alpha(turned) | PAPER, true);
+		g.pose().popMatrix();
+		int line = floor + 6;
+		for (FormattedCharSequence row : this.described(duel)) {
+			g.text(this.font, row, x, line, alpha(turned * 0.85F) | ASH, false);
+			line += 10;
+		}
+		Component enter = Component.translatable("duel.mistinn.begin");
+		float beat = 0.6F + 0.4F * Mth.sin(this.seconds() * 3.2F);
+		g.text(this.font, enter, this.width - this.font.width(enter) - 14, this.height - 20, alpha(turned * beat) | metal(duel), true);
+	}
+
+	private static float ease(final float t) {
+		float u = 1.0F - t;
+		return 1.0F - u * u * u;
+	}
+
+	private static int alpha(final float a) {
+		return Mth.clamp(Math.round(a * 255.0F), 4, 255) << 24;
+	}
+
+	/** A number from 0 to 1, always the same for the same two numbers. */
+	private static float hash(final int i, final int salt) {
+		int h = (i * 374761393 + salt * 668265263) ^ 0x5BF03635;
+		h = (h ^ h >>> 13) * 1274126177;
+		return ((h ^ h >>> 16) & 0xFFFF) / 65535.0F;
+	}
+}

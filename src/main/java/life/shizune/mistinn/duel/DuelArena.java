@@ -1,0 +1,173 @@
+package life.shizune.mistinn.duel;
+
+import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.world.Builder;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
+
+/**
+ * The places head-on fights are fought in, each built in the duel ground at its fight's origin and built again,
+ * whole, before every fight: whatever the last one broke, lit or left is gone. A place keeps what its great one
+ * needs of its room in the story (the lamp room its four lamp stands and the dead lamp in the middle), so the
+ * fight is the fight a hunter will meet there.
+ */
+public final class DuelArena {
+	/** How far the lamp room's floor reaches from its middle, as the story's does. */
+	public static final double LAMP_ROOM_REACH = 7.4;
+	/** The sea, below the lamp room's floor. */
+	private static final int SEA = -38;
+	/** The great lamp's bulb, above the floor's middle. */
+	private static final BlockPos BULB = new BlockPos(0, 3, 0);
+
+	private DuelArena() {
+	}
+
+	/** Builds the fight's place as new. */
+	public static void build(final ServerLevel level, final Duel duel) {
+		Builder b = new Builder(level, duel.origin, RandomSource.create(0x4455454CL + duel.ordinal()));
+		switch (duel) {
+			case SNUFFER -> lampRoom(b);
+		}
+	}
+
+	/** The place changes as its opening turns: the great lamp dies. */
+	public static void turn(final ServerLevel level, final Duel duel) {
+		switch (duel) {
+			case SNUFFER -> {
+				BlockPos bulb = duel.origin.offset(BULB);
+				BlockState state = level.getBlockState(bulb);
+				if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
+					level.setBlockAndUpdate(bulb, state.setValue(BlockStateProperties.LIT, false));
+				}
+			}
+		}
+	}
+
+	// ── 燈室: the head of a lighthouse standing alone in the sea ─────
+
+	/**
+	 * The lamp room of the story's lighthouse on a tower of its own: the same round floor under the open sky, the same
+	 * rail, the four lamp stands at its corners and the great lamp's housing in the middle, here still burning. The
+	 * hatch the hunter came up by lies shut in the floor to the south.
+	 */
+	private static void lampRoom(final Builder b) {
+		b.clear(-9, 1, -9, 9, 9, 9);
+		// the rock it stands on, and the tower up from the water
+		for (int x = -9; x <= 9; x++) {
+			for (int z = -9; z <= 9; z++) {
+				double r = Math.sqrt(x * x + z * z);
+				double rough = 7.6 + ((x * 7 + z * 13 & 7) - 3.5) * 0.25;
+				if (r <= rough) {
+					int top = SEA + (r < 5.5 ? 2 : r < 6.8 ? 1 : 0) + ((x * 5 + z * 3 & 3) == 0 ? 1 : 0);
+					for (int y = SEA - 9; y <= top; y++) {
+						b.set(x, y, z, y >= SEA && b.chance(0.3F) ? Blocks.MOSSY_COBBLESTONE : b.chance(0.4F) ? Blocks.TUFF : Blocks.STONE);
+					}
+				}
+				for (int y = SEA + 1; y <= -3; y++) {
+					double wall = 5.4 - 0.9 * (y - SEA) / (double) -SEA;
+					if (r <= wall && r > wall - 1.2) {
+						float roll = b.random().nextFloat();
+						b.set(x, y, z, roll < 0.12F ? Blocks.CRACKED_STONE_BRICKS : roll < 0.2F && y < SEA + 8 ? Blocks.MOSSY_STONE_BRICKS : Blocks.STONE_BRICKS);
+					}
+				}
+				// corbels flaring out under the gallery
+				Direction in = Math.abs(x) >= Math.abs(z) ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
+				if (r <= 4.6) {
+					b.set(x, -2, z, Blocks.STONE_BRICKS);
+				} else if (r <= 5.6) {
+					b.stairs(x, -2, z, Blocks.STONE_BRICK_STAIRS, in, true);
+				}
+				if (r <= 5.6) {
+					b.set(x, -1, z, Blocks.STONE_BRICKS);
+				} else if (r <= 6.6) {
+					b.stairs(x, -1, z, Blocks.STONE_BRICK_STAIRS, in, true);
+				}
+			}
+		}
+		// the floor: soot round the lamp, salt crust at the rail
+		for (int x = -7; x <= 7; x++) {
+			for (int z = -7; z <= 7; z++) {
+				double r = Math.sqrt(x * x + z * z);
+				if (r > LAMP_ROOM_REACH) {
+					continue;
+				}
+				Block floor;
+				float roll = b.random().nextFloat();
+				if (r <= 2.4) {
+					floor = roll < 0.4F ? Blocks.DEEPSLATE_TILES : roll < 0.6F ? Blocks.CRACKED_DEEPSLATE_TILES : Blocks.POLISHED_DEEPSLATE;
+				} else if (r <= 4.2 && roll < 0.3F) {
+					floor = roll < 0.12F ? Blocks.SMOOTH_BASALT : Blocks.TUFF_BRICKS;
+				} else if (r > 6.0 && roll < 0.25F) {
+					floor = Blocks.CALCITE;
+				} else {
+					floor = roll < 0.15F ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS;
+				}
+				b.set(x, 0, z, floor);
+				if (r > 6.4) {
+					b.set(x, 1, z, Blocks.IRON_BARS);
+				}
+			}
+		}
+		// the hatch, shut behind the hunter
+		BlockState hatch = Blocks.IRON_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP).setValue(TrapDoorBlock.FACING, Direction.NORTH);
+		b.set(0, 0, 5, hatch);
+		b.set(-1, 0, 5, hatch);
+		b.set(0, -1, 5, Blocks.STONE_BRICKS);
+		b.set(-1, -1, 5, Blocks.STONE_BRICKS);
+		// rail posts at the eight points, with candle stubs burning
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4.0;
+			int x = (int) Math.round(Math.cos(a) * 6.9);
+			int z = (int) Math.round(Math.sin(a) * 6.9);
+			b.set(x, 1, z, Blocks.STONE_BRICK_WALL);
+			if (i % 2 == 0) {
+				b.candles(x, 2, z, Blocks.CANDLE, 1 + i % 3, true);
+			}
+		}
+		for (int[] corner : new int[][] {{4, 4}, {-4, 4}, {4, -4}, {-4, -4}}) {
+			b.set(corner[0], 1, corner[1], MistinnBlocks.LAMP_STAND);
+		}
+		// the great lamp in its housing, glass cracked out of it, still burning
+		b.set(0, 1, 0, Blocks.COPPER_BLOCK.waxed().oxidized());
+		b.set(0, 2, 0, Blocks.COPPER_GRATE.waxed().oxidized());
+		b.set(BULB.getX(), BULB.getY(), BULB.getZ(), Blocks.COPPER_BULB.waxed().unaffected().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+		for (int x = -1; x <= 1; x++) {
+			for (int z = -1; z <= 1; z++) {
+				if (x == 0 && z == 0) {
+					continue;
+				}
+				boolean corner = x != 0 && z != 0;
+				for (int y = 1; y <= 3; y++) {
+					if (corner) {
+						b.set(x, y, z, y == 2 ? Blocks.COPPER_BARS.waxed().weathered().defaultBlockState() : Blocks.CUT_COPPER.waxed().weathered().defaultBlockState());
+					} else if (y == 1) {
+						b.set(x, y, z, Blocks.COPPER_GRATE.waxed().weathered());
+					} else if ((x * 3 + z * 5 + y & 3) != 0) {
+						b.set(x, y, z, Blocks.GLASS_PANE);
+					}
+				}
+				Direction in = Math.abs(x) >= Math.abs(z) && x != 0 ? (x > 0 ? Direction.WEST : Direction.EAST) : (z > 0 ? Direction.NORTH : Direction.SOUTH);
+				if (corner) {
+					b.slab(x, 4, z, Blocks.CUT_COPPER_SLAB.waxed().oxidized(), false);
+				} else {
+					b.stairs(x, 4, z, Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), in, false);
+				}
+			}
+		}
+		b.set(0, 4, 0, Blocks.COPPER_BLOCK.waxed().oxidized());
+		b.set(0, 5, 0, Blocks.LIGHTNING_ROD.waxed().oxidized());
+		// spare oil jars and a coil of chain at the rail, out of the way
+		b.set(5, 1, -2, Blocks.DECORATED_POT);
+		b.set(5, 1, -3, Blocks.DECORATED_POT);
+		b.axis(-6, 1, 1, Blocks.IRON_CHAIN, Direction.Axis.Z);
+		b.settle();
+	}
+}

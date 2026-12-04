@@ -9,7 +9,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Asked at world creation: the story, free exploration or training. The story opens its three roads
+ * Asked at world creation: the story, free exploration or training, and under them, across the whole row, the
+ * head-on fights (a place of its own to practise the great ones in, which asks nothing). The story opens its three roads
  * ({@link StorySelectScreen}): the road of rust, the path of longing and the epic. Each road and training
  * then asks how hard the world should be, offering only what it allows: the road of rust and training
  * all three, the path of longing only Rust Anchor (its rules are fixed under it), the epic only Hunter.
@@ -18,6 +19,9 @@ import net.minecraft.network.chat.Component;
 public class ModeSelectScreen extends Screen {
 	private static final int CARD_W = 172;
 	private static final int CARD_H = 118;
+	/** The head-on fights' card, laid across under the three. */
+	private static final int WIDE_H = 46;
+	private static final int WIDE_GAP = 10;
 
 	private final BiConsumer<WorldMode, Hardship> proceed;
 	private final Runnable back;
@@ -34,10 +38,17 @@ public class ModeSelectScreen extends Screen {
 		int gap = 14;
 		int cardWidth = Math.min(CARD_W, (this.width - 2 * gap - 24) / 3);
 		int x = (this.width - 3 * cardWidth - 2 * gap) / 2;
-		int y = this.height / 2 - CARD_H / 2 + 10;
+		int y = this.top();
 		this.addRenderableWidget(this.card(x, y, cardWidth, WorldMode.STORY));
 		this.addRenderableWidget(this.card(x + cardWidth + gap, y, cardWidth, WorldMode.FREE));
 		this.addRenderableWidget(this.card(x + 2 * (cardWidth + gap), y, cardWidth, WorldMode.TRAINING));
+		this.addRenderableWidget(new ChoiceCard(x, y + CARD_H + WIDE_GAP, 3 * cardWidth + 2 * gap, WIDE_H, Component.translatable("mode.mistinn.duel"),
+			Component.translatable("mode.mistinn.duel.desc"), null, ChoiceCard.RUST, () -> this.pick(WorldMode.DUEL)));
+	}
+
+	/** Where the three cards' tops are: the whole stack, the wide card with them, sits about the middle. */
+	private int top() {
+		return Math.max(30, this.height / 2 - (CARD_H + WIDE_GAP + WIDE_H) / 2 + 6);
 	}
 
 	private ChoiceCard card(final int x, final int y, final int width, final WorldMode mode) {
@@ -51,7 +62,7 @@ public class ModeSelectScreen extends Screen {
 			case STORY, TRAINING -> List.of(Hardship.EASY, Hardship.NORMAL, Hardship.RUST_ANCHOR);
 			case PATH -> List.of(Hardship.RUST_ANCHOR);
 			case EPIC -> List.of(Hardship.HUNTER);
-			case FREE -> List.of();
+			case FREE, DUEL -> List.of();
 		};
 	}
 
@@ -105,8 +116,8 @@ public class ModeSelectScreen extends Screen {
 	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
 		super.extractRenderState(g, mouseX, mouseY, a);
 		Component title = Component.translatable("mode.mistinn.title");
-		g.text(this.font, title, (this.width - this.font.width(title)) / 2, this.height / 2 - CARD_H / 2 - 22, 0xFFE4DED0, true);
+		g.text(this.font, title, (this.width - this.font.width(title)) / 2, this.top() - 20, 0xFFE4DED0, true);
 		Component hint = Component.translatable("mode.mistinn.hint");
-		g.text(this.font, hint, (this.width - this.font.width(hint)) / 2, this.height / 2 + CARD_H / 2 + 22, 0xFF8E887C, false);
+		g.text(this.font, hint, (this.width - this.font.width(hint)) / 2, this.top() + CARD_H + WIDE_GAP + WIDE_H + 8, 0xFF8E887C, false);
 	}
 }

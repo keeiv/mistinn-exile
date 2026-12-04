@@ -167,7 +167,7 @@ public final class BountyService {
 	}
 
 	private static boolean allowed(final ServerLevel level, final long day) {
-		return day >= FIRST_DAY && level.getDifficulty() != Difficulty.PEACEFUL && WorldMode.of(level.getServer()) != WorldMode.TRAINING;
+		return day >= FIRST_DAY && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill();
 	}
 
 	private static @Nullable ServerPlayer anyone(final ServerLevel level) {

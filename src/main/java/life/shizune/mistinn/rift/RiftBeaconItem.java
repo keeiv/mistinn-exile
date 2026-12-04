@@ -38,7 +38,7 @@ public class RiftBeaconItem extends Item {
 
 	/** Why it would not answer here and now, or null when it would. */
 	public static @Nullable String refusal(final ServerLevel level) {
-		if (level.dimension() != Level.OVERWORLD || WorldMode.of(level.getServer()) == WorldMode.TRAINING) {
+		if (level.dimension() != Level.OVERWORLD || WorldMode.of(level.getServer()).drill()) {
 			return "message.mistinn.beacon.not_here";
 		}
 		if (level.getDifficulty() == Difficulty.PEACEFUL) {

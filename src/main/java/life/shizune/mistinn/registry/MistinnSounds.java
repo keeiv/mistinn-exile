@@ -215,6 +215,16 @@ public final class MistinnSounds {
 	public static final SoundEvent THIRTEENTH_SCREAM_ECHO = register("entity.thirteenth.scream_echo");
 	public static final SoundEvent THIRTEENTH_SCREAM_LOW = register("entity.thirteenth.scream_low");
 	public static final SoundEvent MUSIC_KEEPER_DARK = register("music.keeper_dark");
+	/** Head-on: the list's quiet tune, and for each fight a lead-in cut to its opening and the loop that takes up from it. */
+	public static final SoundEvent MUSIC_DUEL_LIST = register("music.duel.list");
+	public static final SoundEvent MUSIC_DUEL_SNUFFER_INTRO = register("music.duel.snuffer.intro");
+	public static final SoundEvent MUSIC_DUEL_SNUFFER = register("music.duel.snuffer");
+	/** Head-on's own few sounds: the list's row chosen, a fight picked, the name card struck, a fight won, a fight lost. */
+	public static final SoundEvent DUEL_MOVE = register("ui.duel.move");
+	public static final SoundEvent DUEL_PICK = register("ui.duel.pick");
+	public static final SoundEvent DUEL_NAME = register("ui.duel.name");
+	public static final SoundEvent DUEL_WON = register("ui.duel.won");
+	public static final SoundEvent DUEL_LOST = register("ui.duel.lost");
 	/** The sea fight: drums, low strings and brass, from the ship's first sighting to the last pirate gone. */
 	public static final SoundEvent MUSIC_NAVAL = register("music.naval");
 	/** The ecosystems: the Terra highlands' music, an open sky rift's, and the scar a sealed one leaves. */

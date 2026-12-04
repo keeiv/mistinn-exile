@@ -188,7 +188,7 @@ public final class SupplyService {
 			return Result.NOWHERE;
 		}
 		MinecraftServer server = player.level().getServer();
-		if (server == null || WorldMode.of(server) == WorldMode.TRAINING || player.level().dimension() != Level.OVERWORLD) {
+		if (server == null || WorldMode.of(server).drill() || player.level().dimension() != Level.OVERWORLD) {
 			return Result.NOWHERE;
 		}
 		if (player.hasAttached(ORDER)) {

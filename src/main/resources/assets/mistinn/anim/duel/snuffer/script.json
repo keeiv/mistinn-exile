@@ -1,0 +1,234 @@
+{
+	"length": 190,
+	"draw": 165,
+	"drop": 132,
+	"turn": 86,
+	"cuts": [
+		38,
+		84,
+		104,
+		132,
+		151,
+		174
+	],
+	"cards": [
+		{
+			"from": 6,
+			"to": 36,
+			"key": "duel.mistinn.snuffer.pretext",
+			"style": "caption"
+		},
+		{
+			"from": 110,
+			"to": 131,
+			"key": "entity.mistinn.snuffer",
+			"style": "name"
+		}
+	],
+	"cues": [
+		{
+			"tick": 49,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.39,0.05,4.59",
+			"volume": 0.55,
+			"pitch": 0.95
+		},
+		{
+			"tick": 53,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.61,0.05,3.98",
+			"volume": 0.55,
+			"pitch": 0.95
+		},
+		{
+			"tick": 57,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.39,0.05,3.36",
+			"volume": 0.55,
+			"pitch": 0.95
+		},
+		{
+			"tick": 62,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.61,0.05,2.75",
+			"volume": 0.55,
+			"pitch": 0.95
+		},
+		{
+			"tick": 68,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "hunter",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 78,
+			"kind": "sound",
+			"what": "minecraft:item.bottle.fill",
+			"at": "-0.6,1.8,1.9",
+			"volume": 0.5,
+			"pitch": 0.7
+		},
+		{
+			"tick": 86,
+			"kind": "sound",
+			"what": "minecraft:block.fire.extinguish",
+			"at": "lamp",
+			"volume": 0.9,
+			"pitch": 0.6
+		},
+		{
+			"tick": 86,
+			"kind": "smoke",
+			"what": "",
+			"at": "0,3.3,0"
+		},
+		{
+			"tick": 89,
+			"kind": "smoke",
+			"what": "",
+			"at": "0,3.6,0"
+		},
+		{
+			"tick": 97,
+			"kind": "sound",
+			"what": "minecraft:block.chain.step",
+			"at": "2.6,0.4,0.2",
+			"volume": 1.0,
+			"pitch": 0.5
+		},
+		{
+			"tick": 100,
+			"kind": "sound",
+			"what": "minecraft:block.chain.step",
+			"at": "2.6,0.4,0.3",
+			"volume": 0.8,
+			"pitch": 0.45
+		},
+		{
+			"tick": 110,
+			"kind": "sound",
+			"what": "mistinn:ui.duel.name",
+			"at": "ui",
+			"volume": 0.9,
+			"pitch": 1.0
+		},
+		{
+			"tick": 111,
+			"kind": "sound",
+			"what": "mistinn:entity.snuffer.step",
+			"at": "2.67,0.05,1.08",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 116,
+			"kind": "sound",
+			"what": "mistinn:entity.snuffer.step",
+			"at": "2.09,0.05,1.86",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 121,
+			"kind": "sound",
+			"what": "mistinn:entity.snuffer.step",
+			"at": "1.70,0.05,2.72",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 128,
+			"kind": "sound",
+			"what": "mistinn:entity.snuffer.ambient",
+			"at": "foe",
+			"volume": 0.8,
+			"pitch": 0.85
+		},
+		{
+			"tick": 134,
+			"kind": "sound",
+			"what": "minecraft:block.lantern.fall",
+			"at": "-0.7,0.1,2.7",
+			"volume": 0.8,
+			"pitch": 0.8
+		},
+		{
+			"tick": 138,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.weak",
+			"at": "hunter",
+			"volume": 0.5,
+			"pitch": 0.7
+		},
+		{
+			"tick": 140,
+			"kind": "sound",
+			"what": "mistinn:entity.snuffer.sweep",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.9
+		},
+		{
+			"tick": 148,
+			"kind": "sound",
+			"what": "minecraft:block.stone.fall",
+			"at": "hunter",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 149,
+			"kind": "sound",
+			"what": "minecraft:block.grindstone.use",
+			"at": "hunter",
+			"volume": 0.45,
+			"pitch": 1.5
+		},
+		{
+			"tick": 149,
+			"kind": "sparks",
+			"what": "",
+			"at": "-1.22,0.05,4.47"
+		},
+		{
+			"tick": 151,
+			"kind": "sparks",
+			"what": "",
+			"at": "-1.26,0.05,4.53"
+		},
+		{
+			"tick": 153,
+			"kind": "sparks",
+			"what": "",
+			"at": "-1.28,0.05,4.56"
+		},
+		{
+			"tick": 155,
+			"kind": "sparks",
+			"what": "",
+			"at": "-1.29,0.05,4.58"
+		},
+		{
+			"tick": 165,
+			"kind": "sound",
+			"what": "minecraft:item.trident.return",
+			"at": "hunter",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 169,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.sweep",
+			"at": "hunter",
+			"volume": 0.8,
+			"pitch": 0.8
+		}
+	]
+}

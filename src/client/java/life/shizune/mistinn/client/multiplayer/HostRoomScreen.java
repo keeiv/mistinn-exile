@@ -110,7 +110,7 @@ public final class HostRoomScreen extends Screen {
 	}
 
 	private boolean training() {
-		return WorldMode.of(this.server) == WorldMode.TRAINING;
+		return WorldMode.of(this.server).drill();
 	}
 
 	/** Whether the room is reached by a typed address: no relay mod, or the relay failed. */

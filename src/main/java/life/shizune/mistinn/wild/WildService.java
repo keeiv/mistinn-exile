@@ -52,7 +52,7 @@ public final class WildService {
 	/** Settles where the world's fens and spires lie, if it has not been done. */
 	public static void plan(final MinecraftServer server) {
 		WorldMode mode = WorldMode.of(server);
-		if (mode == WorldMode.TRAINING || mode == WorldMode.EPIC) {
+		if (mode.drill() || mode == WorldMode.EPIC) {
 			return;
 		}
 		plan(server, Domain.Kind.FEN, 0x5EEDF3A1L);

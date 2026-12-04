@@ -287,7 +287,7 @@ public final class Expedition {
 	/** {@code leader} sets out for {@code ground} from the hub they stand at; whoever is still by it when the count is done goes too. */
 	public static Result muster(final ServerPlayer leader, final ResourceKey<Level> ground) {
 		MinecraftServer server = leader.level().getServer();
-		if (WorldMode.of(server) == WorldMode.TRAINING || leader.level().dimension() != Level.OVERWORLD) {
+		if (WorldMode.of(server).drill() || leader.level().dimension() != Level.OVERWORLD) {
 			return Result.ELSEWHERE;
 		}
 		if (server.overworld().getDifficulty() == Difficulty.PEACEFUL) {

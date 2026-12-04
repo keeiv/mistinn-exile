@@ -134,7 +134,7 @@ public final class RaidService {
 	/** Whether pirates may land on this hunter now: night, on the shore, not raided lately, nothing already after them. */
 	public static boolean eligible(final ServerLevel level, final ServerPlayer player) {
 		if (!player.isAlive() || player.isCreative() || player.isSpectator() || level.getDifficulty() == Difficulty.PEACEFUL
-			|| !level.dimension().equals(Level.OVERWORLD) || player.level() != level || WorldMode.of(level.getServer()) == WorldMode.TRAINING
+			|| !level.dimension().equals(Level.OVERWORLD) || player.level() != level || WorldMode.of(level.getServer()).drill()
 			|| !level.isDarkOutside() || player.isInWater() || player.getVehicle() instanceof AbstractBoat
 			|| level.getGameTime() < player.getAttachedOrElse(NEXT, 0L)) {
 			return false;

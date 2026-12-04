@@ -201,7 +201,7 @@ public final class EliteService {
 	/** Whether the creature could be an elite: one of the common fighters, grown, alone, in a world that is not the training ground. */
 	public static boolean eligible(final ServerLevel level, final Mob mob) {
 		return KINDS.contains(mob.getType()) && !mob.isBaby() && !mob.hasAttached(ELITE) && !mob.isPassenger() && !mob.isVehicle()
-			&& level.getDifficulty() != Difficulty.PEACEFUL && WorldMode.of(level.getServer()) != WorldMode.TRAINING;
+			&& level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill();
 	}
 
 	/** The chance that a creature coming into the world here, now, is an elite. */

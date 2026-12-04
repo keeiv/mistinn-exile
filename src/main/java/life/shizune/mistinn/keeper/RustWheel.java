@@ -472,6 +472,11 @@ public class RustWheel extends Keeper {
 	@Override
 	protected void dropCustomDeathLoot(final ServerLevel level, final DamageSource source, final boolean killedByPlayer) {
 		super.dropCustomDeathLoot(level, source, killedByPlayer);
+		if (life.shizune.mistinn.duel.DuelService.practice(level)) {
+			// a practice fight: nothing to carry away, nothing remembered
+			this.bar.removeAllPlayers();
+			return;
+		}
 		this.spawnAtLocation(level, new ItemStack(MistinnItems.RUST_GOD_SALT));
 		this.spawnAtLocation(level, new ItemStack(MistinnItems.RUST_RIM));
 		for (ServerPlayer near : level.getPlayers(p -> p.isAlive() && p.distanceTo(this) <= BAR_RANGE)) {

@@ -325,6 +325,11 @@ public abstract class Keeper extends Monster {
 		this.syncMove();
 	}
 
+	/** Makes the room round {@code centre} its own, wherever in it the keeper has been stood. */
+	public void settle(final Vec3 centre) {
+		this.leash(centre, this.roomRadius() * Planner.ROOM_REACH);
+	}
+
 	/** Keeps what its moves carry inside a room (the room it first stood in, unless told otherwise). */
 	public void leash(final Vec3 centre, final double radius) {
 		this.home = centre;

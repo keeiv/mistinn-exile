@@ -92,7 +92,8 @@ public final class LedgerService {
 
 	/** Tells the hunter's ledger that this happened to them here; {@code once}: it counts once for this world. */
 	public static void tell(final ServerPlayer player, final String event, final boolean once) {
-		if (ServerPlayNetworking.canSend(player, EventPayload.TYPE)) {
+		// nothing that happens in a practice fight is the ledger's to keep
+		if (!life.shizune.mistinn.duel.DuelService.practice(player.level()) && ServerPlayNetworking.canSend(player, EventPayload.TYPE)) {
 			ServerPlayNetworking.send(player, new EventPayload(world(player.level().getServer()), event, once));
 		}
 	}
@@ -126,7 +127,8 @@ public final class LedgerService {
 		// each world a hunter comes into is a drop in their ledger, of the world's kind
 		ServerPlayerEvents.JOIN.register(player -> {
 			MinecraftServer server = player.level().getServer();
-			if (ServerPlayNetworking.canSend(player, WorldPayload.TYPE)) {
+			// a world of practice fights is no drop: the ledger is not told of it
+			if (WorldMode.of(server) != WorldMode.DUEL && ServerPlayNetworking.canSend(player, WorldPayload.TYPE)) {
 				ServerPlayNetworking.send(player, new WorldPayload(world(server), WorldMode.of(server).id));
 			}
 		});

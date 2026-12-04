@@ -163,7 +163,7 @@ public final class TideService {
 	}
 
 	private static boolean allowed(final ServerLevel level, final long night) {
-		return night >= FIRST_NIGHT && level.getDifficulty() != Difficulty.PEACEFUL && WorldMode.of(level.getServer()) != WorldMode.TRAINING;
+		return night >= FIRST_NIGHT && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill();
 	}
 
 	/** The fog comes in: a bell, a title, and everyone in the overworld now is a witness. */

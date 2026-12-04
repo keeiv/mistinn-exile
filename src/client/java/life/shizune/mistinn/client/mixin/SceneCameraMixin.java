@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** During a story scene the view is the scene's: placed by it and turned on what it watches. */
 @Mixin(Camera.class)
@@ -39,9 +40,23 @@ public abstract class SceneCameraMixin {
 		}
 	}
 
+	/** A fight's opening has its own lens, whatever the hunter's is set to: every screen sees the same picture. */
+	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
+	private void mistinn$lens(final float partial, final CallbackInfoReturnable<Float> cir) {
+		life.shizune.mistinn.client.duel.DuelCutscene opening = life.shizune.mistinn.client.duel.DuelCutscene.current();
+		if (opening != null) {
+			cir.setReturnValue(opening.fov(partial));
+		}
+	}
+
 	@Inject(method = "update", at = @At("TAIL"))
 	private void mistinn$scene(final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
+		life.shizune.mistinn.client.duel.DuelCutscene opening = life.shizune.mistinn.client.duel.DuelCutscene.current();
+		if (opening != null) {
+			this.mistinn$aim(opening.eye(partial), opening.look(partial));
+			return;
+		}
 		life.shizune.mistinn.client.naval.NavalIntro intro = life.shizune.mistinn.client.naval.NavalIntro.current();
 		if (intro != null) {
 			Vec3 eye = intro.eye(partial);

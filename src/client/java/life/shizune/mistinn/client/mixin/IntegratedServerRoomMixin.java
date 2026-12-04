@@ -32,7 +32,7 @@ public abstract class IntegratedServerRoomMixin implements RoomHosting {
 
 	@Inject(method = "publishServer(Lnet/minecraft/server/MinecraftServer$MultiplayerScope;I)Z", at = @At("HEAD"), cancellable = true)
 	private void mistinn$blockTrainingPublish(final MultiplayerScope scope, final int port, final CallbackInfoReturnable<Boolean> cir) {
-		if (scope != MultiplayerScope.OFF && WorldMode.of((IntegratedServer) (Object) this) == WorldMode.TRAINING) {
+		if (scope != MultiplayerScope.OFF && WorldMode.of((IntegratedServer) (Object) this).drill()) {
 			cir.setReturnValue(false);
 		}
 	}
