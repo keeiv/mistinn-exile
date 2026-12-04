@@ -47,8 +47,12 @@ public final class Laid {
 		});
 		PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, entity) -> {
 			if (world instanceof ServerLevel level && laid(level, pos)) {
-				// broken before it crumbled: it falls apart in the hand and leaves nothing
 				forget(level, pos);
+				// a hunter's own block set down where one of theirs once stood breaks as any other, and gives itself back
+				if (!Arming.laidBlock(state.getBlock()) || level.getBlockEntity(pos) != null) {
+					return true;
+				}
+				// broken before it crumbled: it falls apart in the hand and leaves nothing
 				level.levelEvent(2001, pos, Block.getId(state));
 				level.removeBlock(pos, false);
 				return false;
@@ -93,14 +97,19 @@ public final class Laid {
 		long now = level.getGameTime();
 		List<Stone> left = new ArrayList<>();
 		for (Stone stone : laid) {
-			if (!(all || now >= stone.until()) || !level.isLoaded(stone.pos())) {
+			if (!level.isLoaded(stone.pos())) {
 				left.add(stone);
 				continue;
 			}
-			// only what the dead lay crumbles: a hunter's own block put there since stands
-			if (Arming.laidBlock(level.getBlockState(stone.pos()).getBlock())) {
-				level.destroyBlock(stone.pos(), false);
+			if (!Arming.laidBlock(level.getBlockState(stone.pos()).getBlock())) {
+				// already gone (blown apart, washed out): forgotten, so a block put there since is left alone
+				continue;
 			}
+			if (!(all || now >= stone.until())) {
+				left.add(stone);
+				continue;
+			}
+			level.destroyBlock(stone.pos(), false);
 		}
 		if (left.isEmpty()) {
 			level.removeAttached(LAID);
