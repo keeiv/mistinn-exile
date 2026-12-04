@@ -5,6 +5,7 @@ import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.tool.ThrowService;
+import life.shizune.mistinn.tool.ThrowableToolItem;
 import life.shizune.mistinn.tool.ThrownTool;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -51,7 +52,9 @@ public final class MistinnThrowablesTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.SALT_BOMB, 3));
-				MistinnItems.SALT_BOMB.use(server.overworld(), player, InteractionHand.MAIN_HAND);
+				// held until the pin is out and the arm drawn back, then let go
+				MistinnItems.SALT_BOMB.releaseUsing(player.getMainHandItem(), server.overworld(), player,
+					ThrowableToolItem.HELD - ThrowableToolItem.FULL);
 				check(player.getMainHandItem().getCount() == 2, "one bomb leaves the hand");
 				check(!server.overworld().getEntitiesOfClass(ThrownTool.class, player.getBoundingBox().inflate(4.0)).isEmpty(), "and flies");
 				check(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "and the next waits a second");

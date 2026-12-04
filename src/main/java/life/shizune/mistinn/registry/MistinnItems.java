@@ -62,11 +62,15 @@ public final class MistinnItems {
 		.durability(120).rarity(Rarity.RARE).enchantable(10));
 	public static final Item PAPER_CARTRIDGE = register("paper_cartridge", Item::new, new Item.Properties());
 	public static final Item CANNONBALL = register("cannonball", Item::new, new Item.Properties().stacksTo(16));
-	/** 鹽彈, 信號焰, 響鈴誘餌: thrown, they burst, burn or ring where they come down ({@link life.shizune.mistinn.tool.ThrowService}). */
-	public static final Item SALT_BOMB = register("salt_bomb", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(8));
-	public static final Item FLARE = register("flare", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(8));
-	public static final Item FLASHBANG = register("flashbang", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(8));
-	public static final Item BELL_LURE = register("bell_lure", life.shizune.mistinn.tool.ThrowableToolItem::new, new Item.Properties().stacksTo(4));
+	/**
+	 * 鹽彈, 信號焰, 響鈴誘餌, 閃光彈, 環型煙霧彈: held ready, then thrown; they burst, burn, ring, flash or smoke where they
+	 * come down ({@link life.shizune.mistinn.tool.ThrowService}).
+	 */
+	public static final Item SALT_BOMB = register("salt_bomb", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(8));
+	public static final Item FLARE = register("flare", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(8));
+	public static final Item FLASHBANG = register("flashbang", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(8));
+	public static final Item BELL_LURE = register("bell_lure", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(4));
+	public static final Item RING_SMOKE = register("ring_smoke", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(8));
 	public static final Item RUST_GOD_SALT = register("rust_god_salt", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
 
 	/** The named weapons: each a branch's own, with sounds made for it. */
@@ -507,6 +511,11 @@ public final class MistinnItems {
 			// charging a heavy blow: no sprinting, a slow step
 			.component(DataComponents.USE_EFFECTS, new UseEffects(false, true, 0.45F))
 			.enchantable(14);
+	}
+
+	/** Something thrown: while it is held ready the hunter walks, though not at a run. */
+	private static Item.Properties throwable(final int stack) {
+		return new Item.Properties().stacksTo(stack).component(DataComponents.USE_EFFECTS, new UseEffects(false, true, 0.6F));
 	}
 
 	private static Item block(final String name, final Block block, final Item.Properties properties) {

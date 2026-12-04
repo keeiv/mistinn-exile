@@ -56,6 +56,8 @@ public final class Moves {
 	/** How near a heavy blow drawn back, or an arrow, must be before it rolls from it. */
 	public static final double HEAVY_NEAR = 4.5;
 	public static final double ARROW_NEAR = 5.0;
+	/** How near something thrown must come before it rolls clear. */
+	public static final double THROWN_NEAR = 4.0;
 	/** The chance a blow is drawn back for a charge, early on and at the height. */
 	public static final float CHARGE_LEAST = 0.1F;
 	public static final float CHARGE_MOST = 0.3F;
@@ -222,8 +224,8 @@ public final class Moves {
 
 	/**
 	 * Something the creature would roll from, named so it is weighed once: a heavy blow drawn back at it (by when it
-	 * began), an arrow coming at it (by the arrow), or the blow that just hurt it (by when). Null when there is none,
-	 * or the creature has not had time to take it in.
+	 * began), an arrow or something thrown coming at it (by the arrow or the throw), or the blow that just hurt it (by
+	 * when). Null when there is none, or the creature has not had time to take it in.
 	 */
 	private static @Nullable Long threat(final Mob mob, final ServerPlayer hunter, final long now) {
 		int reaction = Cunning.reaction(Cunning.level(mob.level()));
@@ -236,6 +238,15 @@ public final class Moves {
 			Vec3 to = mob.getBoundingBox().getCenter().subtract(arrow.position()).normalize();
 			if (arrow.getDeltaMovement().normalize().dot(to) > 0.9) {
 				return -1L - arrow.getId();
+			}
+		}
+		// something thrown by the hunter coming down near it: it rolls clear of where it will land
+		for (life.shizune.mistinn.tool.ThrownTool thrown : mob.level().getEntitiesOfClass(life.shizune.mistinn.tool.ThrownTool.class,
+			mob.getBoundingBox().inflate(THROWN_NEAR), t -> t.getOwner() == hunter)) {
+			Vec3 to = mob.position().subtract(thrown.position()).multiply(1.0, 0.0, 1.0);
+			Vec3 going = thrown.getDeltaMovement().multiply(1.0, 0.0, 1.0);
+			if (going.lengthSqr() > 1.0E-4 && to.lengthSqr() > 1.0E-4 && going.normalize().dot(to.normalize()) > 0.7) {
+				return -1L - thrown.getId();
 			}
 		}
 		if (mob.hurtTime == 10 - reaction / 2 && mob.getLastHurtByMob() == hunter) {

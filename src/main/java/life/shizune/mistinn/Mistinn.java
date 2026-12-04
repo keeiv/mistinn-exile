@@ -66,6 +66,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.enemy.Hunted.register();
 		life.shizune.mistinn.gear.FlashBlind.register();
 		life.shizune.mistinn.gear.Flashbang.register();
+		life.shizune.mistinn.gear.SmokeRing.register();
 		life.shizune.mistinn.weapon.SkeletonAmmo.register();
 		life.shizune.mistinn.weapon.ElementArrow.register();
 		// the mist pine's signs keep their words as any sign does

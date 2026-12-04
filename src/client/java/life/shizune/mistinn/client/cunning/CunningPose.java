@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The poses of a cunning creature's tricks, laid over whatever else it is doing so each trick reads from across a
  * field: the shield brought up across the chest, a blow drawn back high over the head for a charge, the rod lifted
- * over the shoulder before a cast, and the crouch and tumble of a roll. Only humanoid bodies are posed; the rest show
+ * over the shoulder before a cast, an arm across the eyes against a flash, and the crouch and tumble of a roll. Only humanoid bodies are posed; the rest show
  * their tricks by sound and stance alone.
  */
 public final class CunningPose {
@@ -36,6 +36,9 @@ public final class CunningPose {
 	/** Arms raised over the head for a charge, and the rod arm for a cast. */
 	private static final float CHARGE_PITCH = -2.8F;
 	private static final float CAST_PITCH = -2.9F;
+	/** The arm across the eyes against a flash. */
+	private static final float COVER_PITCH = -2.2F;
+	private static final float COVER_YAW = 0.7F;
 	/** Half the body's height in model units: the roll turns about the middle of the body. */
 	private static final float MIDDLE = 12.0F;
 
@@ -95,6 +98,15 @@ public final class CunningPose {
 				off.zRot = shown.leftOff() ? 0.25F * ease : -0.25F * ease;
 			}
 			case Tell.ROLL -> roll(body, shown);
+			case Tell.COVER -> {
+				// an arm thrown across the eyes, the head turned down and away from the flash
+				ModelPart cover = shown.shield() ? main : off;
+				cover.xRot = Mth.lerp(ease, cover.xRot, COVER_PITCH);
+				cover.yRot = Mth.lerp(ease, cover.yRot, cover == body.rightArm ? -COVER_YAW : COVER_YAW);
+				cover.zRot = 0.0F;
+				body.head.xRot = Mth.lerp(ease, body.head.xRot, 0.5F);
+				body.head.yRot = Mth.lerp(ease, body.head.yRot, cover == body.rightArm ? -0.4F : 0.4F);
+			}
 			default -> {
 			}
 		}

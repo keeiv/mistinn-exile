@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": "minecraft:iron_nugget",
+    "C": "minecraft:charcoal",
+    "D": "minecraft:gunpowder",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    " I ",
+    "CDC",
+    " P "
+  ],
+  "result": {
+    "id": "mistinn:ring_smoke",
+    "count": 2
+  }
+}
