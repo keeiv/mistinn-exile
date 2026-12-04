@@ -23,7 +23,17 @@ public abstract class MobWindupMixin {
 			cir.setReturnValue(false);
 			return;
 		}
-		if (WindupService.intercept((Mob) (Object) this, level, target)) {
+		Mob mob = (Mob) (Object) this;
+		if (!WindupService.releasing()) {
+			if (life.shizune.mistinn.cunning.Moves.holding(mob)) {
+				// mid-roll, or just up from one: no blow yet
+				cir.setReturnValue(false);
+				return;
+			}
+			// a shield comes down before the blow is wound up
+			life.shizune.mistinn.cunning.Guard.lower(mob, life.shizune.mistinn.cunning.Guard.REST);
+		}
+		if (WindupService.intercept(mob, level, target)) {
 			cir.setReturnValue(false);
 		}
 	}
@@ -32,5 +42,7 @@ public abstract class MobWindupMixin {
 	private void mistinn$holdStance(final CallbackInfo ci) {
 		WindupService.holdStance((Mob) (Object) this);
 		life.shizune.mistinn.enemy.StaggerService.holdStance((Mob) (Object) this);
+		life.shizune.mistinn.cunning.Moves.holdStance((Mob) (Object) this);
+		life.shizune.mistinn.cunning.Rod.holdStance((Mob) (Object) this);
 	}
 }

@@ -339,6 +339,8 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.path.RustApostleRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.THROWN_TOOL,
 			net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.ROD_HOOK,
+			life.shizune.mistinn.client.cunning.RodHookRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CANNON_SHOT,
 			context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.4F, false));
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SAILING_SHIP,

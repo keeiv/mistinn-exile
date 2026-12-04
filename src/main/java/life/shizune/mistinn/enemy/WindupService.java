@@ -120,6 +120,9 @@ public final class WindupService {
 			FEINTING.add(mob);
 		} else if (kind == Kind.HELD) {
 			length += 3 + mob.getRandom().nextInt(5);
+		} else {
+			// the walking dead of later days now and then draw a plain blow back for a charge
+			length = life.shizune.mistinn.cunning.Moves.charge(mob, hunter, length);
 		}
 		mob.setAttached(WINDUP, new Windup(level.getGameTime(), length, hunter.getId(), false));
 		// a blow wound up at the hunter: they have met this creature now
@@ -135,14 +138,17 @@ public final class WindupService {
 		if (kind != null) {
 			return kind;
 		}
-		if (ferocity.feint() <= 0.0F && ferocity.hold() <= 0.0F) {
+		// the days teach a normal world's creatures to feint and hold too, never more than the world's ferocity already does
+		float feint = life.shizune.mistinn.cunning.Wits.feint(mob.level(), ferocity.feint());
+		float hold = life.shizune.mistinn.cunning.Wits.hold(mob.level(), ferocity.hold());
+		if (feint <= 0.0F && hold <= 0.0F) {
 			return Kind.PLAIN;
 		}
 		float roll = mob.getRandom().nextFloat();
-		if (roll < ferocity.feint()) {
+		if (roll < feint) {
 			return Kind.FEINT;
 		}
-		return roll < ferocity.feint() + ferocity.hold() ? Kind.HELD : Kind.PLAIN;
+		return roll < feint + hold ? Kind.HELD : Kind.PLAIN;
 	}
 
 	/**
@@ -271,7 +277,9 @@ public final class WindupService {
 		boolean inReach = ((MobAttackBoxInvoker) mob).mistinn$attackBox(MELEE_REACH + reach).intersects(hunter.getBoundingBox())
 			&& EnemyRig.perceives(mob, hunter);
 		if (inReach) {
-			land(level, mob, hunter);
+			life.shizune.mistinn.cunning.Moves.strike(level, mob, hunter);
+		} else {
+			life.shizune.mistinn.cunning.Moves.forgetCharge(mob);
 		}
 	}
 
@@ -286,6 +294,7 @@ public final class WindupService {
 	}
 
 	private static void clear(final Mob mob) {
+		life.shizune.mistinn.cunning.Moves.forgetCharge(mob);
 		mob.removeAttached(WINDUP);
 		START_DISTANCE.remove(mob);
 		FEINTING.remove(mob);
