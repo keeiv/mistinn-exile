@@ -358,8 +358,9 @@ public class DuelSelectScreen extends Screen {
 			}
 			g.blit(RenderPipelines.GUI_TEXTURED, Mistinn.id("textures/gui/duel/icon_" + each.id + ".png"), x + 3 + push, y + 5, 0.0F, 0.0F, 16, 16, 16, 16,
 				alpha(mine * (on ? 1.0F : 0.55F)) | 0xFFFFFF);
-			g.text(this.font, each.foe().getDescription(), x + 25 + push, y + 4, alpha(mine) | (on ? PAPER : ASH), true);
-			g.text(this.font, Component.translatable("duel.mistinn." + each.id + ".pretext"), x + 25 + push, y + 15, alpha(mine * (on ? 0.9F : 0.6F)) | (on ? metal(each) : FADED), false);
+			int room = wide - 31 - push;
+			this.fitted(g, each.foe().getDescription(), x + 25 + push, y + 4, room, alpha(mine) | (on ? PAPER : ASH), true);
+			this.fitted(g, Component.translatable("duel.mistinn." + each.id + ".pretext"), x + 25 + push, y + 15, room, alpha(mine * (on ? 0.9F : 0.6F)) | (on ? metal(each) : FADED), false);
 		}
 	}
 
@@ -451,6 +452,21 @@ public class DuelSelectScreen extends Screen {
 		return this.model;
 	}
 
+	/** A line drawn at its own size where it fits the room given, and narrowed to that room where it does not. */
+	private void fitted(final GuiGraphicsExtractor g, final Component words, final int x, final int y, final int room, final int colour, final boolean shadow) {
+		int wide = this.font.width(words);
+		if (wide <= room) {
+			g.text(this.font, words, x, y, colour, shadow);
+			return;
+		}
+		float squeeze = room / (float) wide;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y + (1.0F - squeeze) * 4.0F);
+		g.pose().scale(squeeze, squeeze);
+		g.text(this.font, words, 0, 0, colour, shadow);
+		g.pose().popMatrix();
+	}
+
 	private List<FormattedCharSequence> described(final Duel duel) {
 		return this.font.split(Component.translatable("duel.mistinn." + duel.id + ".desc"), this.width - this.width * 2 / 5 - 20);
 	}
@@ -464,8 +480,9 @@ public class DuelSelectScreen extends Screen {
 	private void words(final GuiGraphicsExtractor g, final Duel duel, final float turned) {
 		int left = this.width * 2 / 5;
 		Component name = duel.foe().getDescription();
-		float scale = 2.0F;
 		int x = left + 8 - Math.round((1.0F - turned) * 10.0F);
+		// a long name is drawn smaller, never off the page
+		float scale = Math.min(2.0F, (this.width - left - 22) / (float) Math.max(1, this.font.width(name)));
 		int floor = this.floor(duel);
 		g.text(this.font, Component.translatable("duel.mistinn." + duel.id + ".epithet"), x, floor - 32, alpha(turned * 0.9F) | metal(duel), true);
 		g.pose().pushMatrix();
