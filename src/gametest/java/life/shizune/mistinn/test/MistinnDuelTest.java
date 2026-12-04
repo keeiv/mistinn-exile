@@ -25,6 +25,8 @@ import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.test.mixin.SoundEngineAccessor;
+import life.shizune.mistinn.test.mixin.SoundManagerAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -34,6 +36,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -90,6 +93,8 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		context.waitTicks(50);
 		shot(context, "duel-" + duel.id + "-01-list");
 		context.runOnClient(mc -> check(DuelMusic.current() != null && !DuelMusic.leading(), "the list has its own tune and no lead-in"));
+		// whatever the last fight left behind, the list's tune plays alone
+		context.runOnClient(mc -> check(playing(mc) == 1, "one tune on the list, not " + playing(mc)));
 		context.waitTicks(17);
 		shot(context, "duel-" + duel.id + "-02-list-later");
 
@@ -176,6 +181,8 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		handedOver(context, duel, "skipped");
 		shot(context, "duel-" + duel.id + "-05-skipped");
+		context.waitTicks(30);
+		context.runOnClient(mc -> check(playing(mc) == 1, "one tune in the fight, not " + playing(mc)));
 		onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			Body body = BodyService.get(player);
@@ -288,6 +295,12 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		// the server only runs while the game does: waited for through the game's own ticks
 		context.waitFor(mc -> done.isDone(), 400);
 		return done.join();
+	}
+
+	/** How many tunes are sounding now: each one started and not yet stopped. */
+	private static int playing(final Minecraft mc) {
+		net.minecraft.client.sounds.SoundEngine engine = ((SoundManagerAccessor) mc.getSoundManager()).mistinn$engine();
+		return ((SoundEngineAccessor) engine).mistinn$bySource().get(SoundSource.MUSIC).size();
 	}
 
 	private static void shot(final ClientGameTestContext context, final String name) {

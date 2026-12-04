@@ -59,7 +59,7 @@ public final class DuelMusic {
 		};
 	}
 
-	/** Follows the phase: the lead-in starts with the opening and stops if it is skipped; every change of phase stops the last tune. */
+	/** Follows the phase: the lead-in starts with the opening and stops if it is skipped; a change to a phase without a tune stops the last one. */
 	public static void tick(final Minecraft mc) {
 		if (!active() || mc.player == null) {
 			if (lastPhase != -1) {
@@ -85,7 +85,12 @@ public final class DuelMusic {
 			}
 		} else {
 			stopLeadIn(mc);
-			mc.getMusicManager().stopPlaying();
+			// a phase with a tune of its own (the list) lets the game change over to it; stopping here could catch
+			// that tune in the tick it starts, while it is still loading, and a stop then is lost: it would play on,
+			// no longer the game's to stop, under every fight after
+			if (current() == null) {
+				mc.getMusicManager().stopPlaying();
+			}
 		}
 		lastPhase = state.phase();
 	}
