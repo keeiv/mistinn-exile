@@ -67,7 +67,7 @@ public final class ApostleService {
 	/** Whether the hunter has walked the anchor's whole road. */
 	public static boolean worthy(final ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
-		return server != null && Hardship.of(server) == Hardship.RUST_ANCHOR && WorldMode.of(server) != WorldMode.TRAINING
+		return server != null && Hardship.of(server) == Hardship.RUST_ANCHOR && !WorldMode.of(server).drill()
 			&& AchievementService.has(player, Achievement.SNUFFER) && AchievementService.has(player, Achievement.SUNKEN_BELL)
 			&& AchievementService.has(player, Achievement.RUST_WHEEL)
 			&& player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)) == 0;

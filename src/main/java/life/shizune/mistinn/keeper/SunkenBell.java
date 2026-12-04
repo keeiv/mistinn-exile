@@ -262,6 +262,11 @@ public class SunkenBell extends Keeper {
 	@Override
 	protected void dropCustomDeathLoot(final ServerLevel level, final DamageSource source, final boolean killedByPlayer) {
 		super.dropCustomDeathLoot(level, source, killedByPlayer);
+		if (life.shizune.mistinn.duel.DuelService.practice(level)) {
+			// a practice fight: nothing to carry away, nothing remembered
+			this.bar.removeAllPlayers();
+			return;
+		}
 		this.spawnAtLocation(level, new ItemStack(MistinnItems.RUST_GOD_SALT));
 		// its clapper, for a hunter strong enough to swing it
 		this.spawnAtLocation(level, new ItemStack(MistinnItems.BELL_CLAPPER));

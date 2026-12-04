@@ -163,6 +163,8 @@ public class MistinnClient implements ClientModInitializer {
 			(payload, context) -> life.shizune.mistinn.client.terra.CommissionScreen.received(payload));
 		life.shizune.mistinn.client.path.PathClient.init();
 		HudElementRegistry.addLast(Mistinn.id("training"), TrainingClient::draw);
+		HudElementRegistry.addLast(Mistinn.id("duel"), life.shizune.mistinn.client.duel.DuelClient::draw);
+		life.shizune.mistinn.client.duel.DuelClient.init();
 		LevelExtractionEvents.END_EXTRACTION.register(TrainingGuide::extract);
 		LevelExtractionEvents.END_EXTRACTION.register(SwordQi::extract);
 		LevelRenderEvents.COLLECT_SUBMITS.register(TrainingGuide::submit);
@@ -204,6 +206,7 @@ public class MistinnClient implements ClientModInitializer {
 					net.minecraft.client.model.player.PlayerModel>) avatar;
 				helper.register(new life.shizune.mistinn.client.gear.MaskLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.GearLayer(parent, context));
+				helper.register(new life.shizune.mistinn.client.duel.SheathLayer(parent));
 			}
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.keeper.SnufferModel.LAYER,
@@ -420,6 +423,7 @@ public class MistinnClient implements ClientModInitializer {
 			}
 			life.shizune.mistinn.client.story.StoryClient.tick(minecraft);
 			TrainingClient.tick(minecraft);
+			life.shizune.mistinn.client.duel.DuelClient.tick(minecraft);
 			life.shizune.mistinn.client.grid.QuickWheel.tick(minecraft);
 			life.shizune.mistinn.client.team.PingClient.tick(minecraft);
 			while (guide.consumeClick()) {

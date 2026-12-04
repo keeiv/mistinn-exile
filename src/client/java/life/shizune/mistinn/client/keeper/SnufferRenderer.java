@@ -77,12 +77,31 @@ public class SnufferRenderer extends HumanoidMobRenderer<Snuffer, SnufferRenderS
 		} else {
 			state.watch = 0.0F;
 		}
+		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
+		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
+		if (staged != null) {
+			state.move = null;
+			state.idle = null;
+			state.watch = 0.0F;
+			state.turnSpeed = 0.0F;
+			state.walkAnimationSpeed = 0.0F;
+			state.hasRedOverlay = false;
+			state.bodyRot = staged.yaw();
+			state.yRot = 0.0F;
+			state.xRot = 0.0F;
+		}
 	}
 
 	/** The whole body sinks into the slam's crouch and the stagger's hunch. */
 	@Override
 	protected void setupRotations(final SnufferRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
 		super.setupRotations(state, poseStack, bodyRot, entityScale);
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null) {
+			Poser.root(staged.clip(), staged.p(), poseStack, 1, entityScale);
+			return;
+		}
 		Clip clip = SnufferModel.clip(state);
 		if (clip != null) {
 			Poser.root(clip, SnufferModel.progress(state), poseStack, 1, entityScale);

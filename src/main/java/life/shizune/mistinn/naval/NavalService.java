@@ -298,7 +298,7 @@ public final class NavalService {
 	/** Whether a hunter is out at sea in a boat, in a world and a moment where pirates may come. */
 	public static boolean atSea(final ServerLevel level, final ServerPlayer player) {
 		if (!player.isAlive() || player.isCreative() || player.isSpectator() || level.getDifficulty() == Difficulty.PEACEFUL
-			|| !level.dimension().equals(Level.OVERWORLD) || player.level() != level || WorldMode.of(level.getServer()) == WorldMode.TRAINING
+			|| !level.dimension().equals(Level.OVERWORLD) || player.level() != level || WorldMode.of(level.getServer()).drill()
 			|| !(player.getVehicle() instanceof AbstractBoat boat) || !boat.isInWater()) {
 			return false;
 		}

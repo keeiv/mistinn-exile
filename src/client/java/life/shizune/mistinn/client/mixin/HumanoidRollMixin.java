@@ -25,6 +25,12 @@ public abstract class HumanoidRollMixin {
 	@Inject(method = "setupAnim", at = @At("TAIL"))
 	private void mistinn$rollLimbs(final HumanoidRenderState state, final CallbackInfo ci) {
 		HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null) {
+			// a fight's opening, or the list's portrait: the clip is the whole pose
+			Poser.limbs(staged.clip(), staged.p(), model, 1, 1.0F);
+			return;
+		}
 		ExecutionView.Pose execution = state.getData(ExecutionView.KEY);
 		if (execution != null) {
 			ExecutionView.limbs(execution, model);

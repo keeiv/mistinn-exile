@@ -95,6 +95,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.story.StoryDeep.init();
 		life.shizune.mistinn.epic.EpicService.register();
 		TrainingService.init();
+		life.shizune.mistinn.duel.DuelService.init();
 		life.shizune.mistinn.station.StationTalk.init();
 		life.shizune.mistinn.station.StationBroadcast.init();
 

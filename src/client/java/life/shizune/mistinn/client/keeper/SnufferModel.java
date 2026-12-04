@@ -170,13 +170,16 @@ public class SnufferModel extends HumanoidModel<SnufferRenderState> {
 	@Override
 	public void setupAnim(final SnufferRenderState state) {
 		super.setupAnim(state);
-		this.stalk(state);
-		Clip clip = clip(state);
-		if (clip != null) {
-			float p = progress(state);
-			Poser.limbs(clip, p, this, 1, clip.weight(p));
+		// staged, the clip has already posed every part (the humanoid's own hook): no stalk, no swing of the lantern
+		if (state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY) == null) {
+			this.stalk(state);
+			Clip clip = clip(state);
+			if (clip != null) {
+				float p = progress(state);
+				Poser.limbs(clip, p, this, 1, clip.weight(p));
+			}
+			this.lantern(state);
 		}
-		this.lantern(state);
 		// the skirt follows the leading leg out and drags behind the trailing one
 		float forward = Math.min(this.rightLeg.xRot, this.leftLeg.xRot);
 		float back = Math.max(this.rightLeg.xRot, this.leftLeg.xRot);

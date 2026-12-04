@@ -113,6 +113,10 @@ public final class BodyService {
 		// a lost limb stays at nothing, whatever tried to mend it
 		Body body = LostLimbs.hold(player, mended);
 		Body before = get(player);
+		if (body.lethal() && life.shizune.mistinn.duel.DuelService.spares(player)) {
+			// a practice fight is lost, not died in: the hunter is whole again on the quay
+			return;
+		}
 		if (body.lethal()) {
 			// with a teammate on their feet the hunter goes down instead; once down, nothing here kills them
 			boolean down = life.shizune.mistinn.team.DownService.isDown(player);
@@ -449,10 +453,7 @@ public final class BodyService {
 		set(player, body);
 	}
 
-	/**
-	 * Strain spread evenly over every living part: a roll on destroyed parts the hunter
-	 * cannot feel under painkillers.
-	 */
+	/** Strain spread evenly over every living part: a roll on destroyed parts the hunter cannot feel under painkillers. */
 	public static void strainWhole(final ServerPlayer player, final float amount) {
 		Body body = get(player);
 		java.util.List<BodyPart> living = new java.util.ArrayList<>();

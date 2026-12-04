@@ -1,0 +1,99 @@
+package life.shizune.mistinn.client.duel;
+
+import java.util.EnumMap;
+import java.util.Map;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.duel.Duel;
+import life.shizune.mistinn.duel.DuelGround;
+import life.shizune.mistinn.duel.DuelService;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.Holder;
+import net.minecraft.sounds.Music;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * 對戰的音樂: in the duel ground the music is the duel's alone. Each fight has a short lead-in, cut to end on the
+ * tick its opening hands the fight over, and a loop that takes up from it; on the quay the list has a quiet tune of
+ * its own. An opening skipped drops the lead-in where it is and the loop starts at once.
+ */
+public final class DuelMusic {
+	private static final Map<Duel, Music> LOOPS = new EnumMap<>(Duel.class);
+	private static final Music LIST = loop("music.duel.list");
+	private static @Nullable SoundInstance leadIn;
+	private static int lastPhase = -1;
+
+	private DuelMusic() {
+	}
+
+	private static Music loop(final String name) {
+		return new Music(Holder.direct(SoundEvent.createVariableRangeEvent(Mistinn.id(name))), 0, 0, true);
+	}
+
+	/** Whether the duel ground has the music now. */
+	public static boolean active() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.level != null && mc.player != null && mc.level.dimension().equals(DuelGround.KEY);
+	}
+
+	/** Whether a fight's lead-in has been set playing and not stopped since. */
+	public static boolean leading() {
+		return leadIn != null;
+	}
+
+	/** The music the duel ground wants now; null for none (the lead-in is playing, or the breath after a fight). */
+	public static @Nullable Music current() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) {
+			return null;
+		}
+		DuelService.State state = mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING);
+		Duel duel = Duel.byIndex(state.duel());
+		return switch (state.phase()) {
+			case DuelService.SELECT -> LIST;
+			case DuelService.FIGHT -> duel == null ? null : LOOPS.computeIfAbsent(duel, each -> loop("music.duel." + each.id));
+			default -> null;
+		};
+	}
+
+	/** Follows the phase: the lead-in starts with the opening and stops if it is skipped; every change of phase stops the last tune. */
+	public static void tick(final Minecraft mc) {
+		if (!active() || mc.player == null) {
+			if (lastPhase != -1) {
+				stopLeadIn(mc);
+				lastPhase = -1;
+			}
+			return;
+		}
+		DuelService.State state = mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING);
+		if (state.phase() == lastPhase) {
+			return;
+		}
+		Duel duel = Duel.byIndex(state.duel());
+		if (state.phase() == DuelService.INTRO && duel != null) {
+			mc.getMusicManager().stopPlaying();
+			leadIn = new SimpleSoundInstance(Mistinn.id("music.duel." + duel.id + ".intro"), SoundSource.MUSIC, 1.0F, 1.0F,
+				SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
+			mc.getSoundManager().play(leadIn);
+		} else if (state.phase() == DuelService.FIGHT) {
+			// played through, the lead-in's last note rings on over the loop's first bar; skipped, it is cut
+			if (lastPhase == DuelService.INTRO && DuelCutscene.skipped()) {
+				stopLeadIn(mc);
+			}
+		} else {
+			stopLeadIn(mc);
+			mc.getMusicManager().stopPlaying();
+		}
+		lastPhase = state.phase();
+	}
+
+	private static void stopLeadIn(final Minecraft mc) {
+		if (leadIn != null) {
+			mc.getSoundManager().stop(leadIn);
+			leadIn = null;
+		}
+	}
+}

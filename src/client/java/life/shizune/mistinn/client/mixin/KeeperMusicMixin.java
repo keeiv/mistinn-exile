@@ -23,6 +23,11 @@ public abstract class KeeperMusicMixin {
 			cir.setReturnValue(null);
 			return;
 		}
+		// the duel ground's music is the duel's alone, and its silences too
+		if (life.shizune.mistinn.client.duel.DuelMusic.active()) {
+			cir.setReturnValue(life.shizune.mistinn.client.duel.DuelMusic.current());
+			return;
+		}
 		Music fight = life.shizune.mistinn.client.title.ContentWarningScreen.music();
 		if (fight == null) {
 			fight = life.shizune.mistinn.client.music.MenuMusic.current();

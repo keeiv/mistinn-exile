@@ -118,6 +118,51 @@ public abstract class AvatarRollMixin {
 				}
 			}
 		}
+		mistinn$stage(entity, state, partialTicks);
+	}
+
+	/** A body staged by a fight's opening is the clip's alone: nothing of its own moves it, and its hands hold what the clip says. */
+	private static void mistinn$stage(final Avatar entity, final AvatarRenderState state, final float partialTicks) {
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
+		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
+		state.setData(life.shizune.mistinn.client.duel.SheathLayer.KEY, null);
+		if (staged == null) {
+			return;
+		}
+		state.setData(RollClient.KEY, null);
+		state.setData(life.shizune.mistinn.client.combat.ParryClient.KEY, null);
+		state.setData(life.shizune.mistinn.client.view.RunPose.KEY, null);
+		state.setData(life.shizune.mistinn.client.team.DragPose.KEY, null);
+		state.isCrouching = false;
+		state.swimAmount = 0.0F;
+		state.walkAnimationSpeed = 0.0F;
+		state.isUsingItem = false;
+		state.isVisuallySwimming = false;
+		state.hasRedOverlay = false;
+		state.pose = net.minecraft.world.entity.Pose.STANDING;
+		state.bodyRot = staged.yaw();
+		state.yRot = 0.0F;
+		state.xRot = 0.0F;
+		state.rightArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+		state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
+		net.minecraft.client.renderer.item.ItemModelResolver items = net.minecraft.client.Minecraft.getInstance().getItemModelResolver();
+		if (staged.blade()) {
+			items.updateForLiving(state.rightHandItemState, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.ANCHOR_BLADE),
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
+		} else {
+			state.rightHandItemState.clear();
+			// not yet drawn: it is on the back
+			net.minecraft.client.renderer.item.ItemStackRenderState sheathed = new net.minecraft.client.renderer.item.ItemStackRenderState();
+			items.updateForLiving(sheathed, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.ANCHOR_BLADE),
+				net.minecraft.world.item.ItemDisplayContext.FIXED, entity);
+			state.setData(life.shizune.mistinn.client.duel.SheathLayer.KEY, sheathed);
+		}
+		if (staged.oil()) {
+			items.updateForLiving(state.leftHandItemState, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.LAMP_OIL),
+				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity);
+		} else {
+			state.leftHandItemState.clear();
+		}
 	}
 
 	/**
@@ -141,6 +186,10 @@ public abstract class AvatarRollMixin {
 
 	@ModifyVariable(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private float mistinn$faceTheRoll(final float bodyRot, final AvatarRenderState state) {
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null) {
+			return staged.yaw();
+		}
 		ExecutionView.Pose execution = state.getData(ExecutionView.KEY);
 		if (execution != null) {
 			return execution.yaw();
@@ -151,6 +200,11 @@ public abstract class AvatarRollMixin {
 
 	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))
 	private void mistinn$tumble(final AvatarRenderState state, final PoseStack pose, final float bodyRot, final float entityScale, final CallbackInfo ci) {
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null) {
+			Poser.root(staged.clip(), staged.p(), pose, 1, entityScale);
+			return;
+		}
 		life.shizune.mistinn.client.death.DeathScene.Pose death = state.getData(life.shizune.mistinn.client.death.DeathScene.KEY);
 		ExecutionView.Pose execution = state.getData(ExecutionView.KEY);
 		if (execution != null && (death == null || death.seconds() < life.shizune.mistinn.client.death.DeathScene.GONE)) {

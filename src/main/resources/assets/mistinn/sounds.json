@@ -1839,5 +1839,13 @@
   "weather.aftershock.rumble": {
     "subtitle": "subtitles.mistinn.weather.aftershock.rumble",
     "sounds": [{"name": "mistinn:weather/aftershock/rumble_1", "attenuation_distance": 64}, {"name": "mistinn:weather/aftershock/rumble_2", "attenuation_distance": 64}, {"name": "mistinn:weather/aftershock/rumble_3", "attenuation_distance": 64}]
-  }
+  },
+  "music.duel.list": {"sounds": [{"name": "mistinn:music/duel/list", "stream": true}]},
+  "music.duel.snuffer.intro": {"sounds": [{"name": "mistinn:music/duel/snuffer_intro", "stream": true}]},
+  "music.duel.snuffer": {"sounds": [{"name": "mistinn:music/duel/snuffer", "stream": true}]},
+  "ui.duel.move": {"sounds": [{"name": "mistinn:ui/duel/move", "volume": 0.5}]},
+  "ui.duel.pick": {"sounds": [{"name": "mistinn:ui/duel/pick", "volume": 0.8}]},
+  "ui.duel.name": {"sounds": [{"name": "mistinn:ui/duel/name", "volume": 0.9}]},
+  "ui.duel.won": {"sounds": [{"name": "mistinn:ui/duel/won", "volume": 0.9}]},
+  "ui.duel.lost": {"sounds": [{"name": "mistinn:ui/duel/lost", "volume": 0.9}]}
 }

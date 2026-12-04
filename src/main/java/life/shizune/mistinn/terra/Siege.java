@@ -195,7 +195,7 @@ public final class Siege {
 	}
 
 	private static boolean allowed(final ServerLevel level, final Settlements.Settlement home) {
-		return level.getDifficulty() != Difficulty.PEACEFUL && WorldMode.of(level.getServer()) != WorldMode.TRAINING
+		return level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill()
 			&& level.getGameTime() - home.litAt() >= SETTLING;
 	}
 

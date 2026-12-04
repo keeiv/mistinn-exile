@@ -12,14 +12,17 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * How a world is played. Training gives way to the story or free exploration in the same save. The story has three
- * roads: the road of rust (STORY), the path of longing (PATH) and the epic (EPIC), each a world of its own.
+ * roads: the road of rust (STORY), the path of longing (PATH) and the epic (EPIC), each a world of its own. Head-on
+ * (DUEL) is a world of its own too, and stays what it is.
  */
 public enum WorldMode {
 	STORY("story"),
 	FREE("free"),
 	TRAINING("training"),
 	PATH("path"),
-	EPIC("epic");
+	EPIC("epic"),
+	/** Head-on: a world of nothing but practice fights against the road of rust's great ones. */
+	DUEL("duel");
 
 	public final String id;
 
@@ -46,8 +49,17 @@ public enum WorldMode {
 			case "training" -> TRAINING;
 			case "path" -> PATH;
 			case "epic" -> EPIC;
+			case "duel" -> DUEL;
 			default -> FREE;
 		};
+	}
+
+	/**
+	 * Whether this is a world of practice only (the station's course, the head-on fights): nothing of the wider world
+	 * happens in it, no tide, raid, bounty or rift, and it is not opened to other hunters.
+	 */
+	public boolean drill() {
+		return this == TRAINING || this == DUEL;
 	}
 
 	public static void choose(final @Nullable WorldMode mode) {
@@ -64,7 +76,9 @@ public enum WorldMode {
 			boolean fresh = !overworld.hasAttached(ATTACHMENT);
 			life.shizune.mistinn.hardship.Hardship.settle(server, fresh);
 			if (fresh) {
-				WorldMode chosen = server.getLevel(TrainingGround.KEY) == null ? pending : TRAINING;
+				// a world made with one of the practice grounds' data packs is that ground's, whatever was pending
+				WorldMode chosen = server.getLevel(TrainingGround.KEY) != null ? TRAINING
+					: server.getLevel(life.shizune.mistinn.duel.DuelGround.KEY) != null ? DUEL : pending;
 				overworld.setAttached(ATTACHMENT, chosen == null ? FREE : chosen);
 				Mistinn.LOGGER.info("New world, mode {}", overworld.getAttachedOrElse(ATTACHMENT, FREE).id);
 			}

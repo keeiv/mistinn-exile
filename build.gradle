@@ -193,6 +193,15 @@ if (project.hasProperty("bossReel")) {
 	}
 }
 
+// Head-on reel (-PduelReel): each tick of a fight's opening as a picture, beside the rows the test always writes.
+if (project.hasProperty("duelReel")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.duelreel=true"
+		}
+	}
+}
+
 // Keeper sheet (-PkeeperSheet, or -PkeeperSheet=snuffer / =bell for one keeper): every keeper clip frozen at its beats,
 // side and front, to judge its body and moves.
 if (project.hasProperty("keeperSheet")) {

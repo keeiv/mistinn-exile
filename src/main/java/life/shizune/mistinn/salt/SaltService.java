@@ -25,6 +25,10 @@ public final class SaltService {
 	}
 
 	public static void add(final ServerPlayer player, final int amount) {
+		if (life.shizune.mistinn.duel.DuelService.practice(player.level())) {
+			// a practice fight pays nothing
+			return;
+		}
 		set(player, (int) Math.min((long) get(player) + amount, MAX));
 		life.shizune.mistinn.achievement.AchievementService.salt(player);
 	}

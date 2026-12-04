@@ -1,0 +1,100 @@
+package life.shizune.mistinn.client.duel;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+
+/**
+ * The screen up while an opening plays: it takes the hunter's hands off the game, draws the black bars and the
+ * words over the world, and ends the opening early on Esc.
+ */
+public class DuelCutsceneScreen extends Screen {
+	/** Height of each black bar when fully in, as a share of the screen. */
+	private static final float BAR = 0.125F;
+	private static final int GOLD = 0xE0AF63;
+	private static final int PAPER = 0xECE3D2;
+
+	private final DuelCutscene scene;
+
+	public DuelCutsceneScreen(final DuelCutscene scene) {
+		super(Component.empty());
+		this.scene = scene;
+	}
+
+	@Override
+	public boolean isPauseScreen() {
+		return false;
+	}
+
+	@Override
+	public void removed() {
+		// closed by anything but its own end: the opening is skipped, never left half played
+		DuelCutscene.skip(Minecraft.getInstance());
+	}
+
+	@Override
+	public void onClose() {
+		DuelCutscene.skip(Minecraft.getInstance());
+	}
+
+	@Override
+	public void extractBackground(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
+		// the world shows through: no blur, no dimming
+	}
+
+	@Override
+	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
+		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		float time = this.scene.time(partial);
+		int bar = Math.round(this.height * BAR * this.scene.bars(partial));
+		g.fill(0, 0, this.width, bar, 0xFF000000);
+		g.fill(0, this.height - bar, this.width, this.height, 0xFF000000);
+		for (DuelScript.Card card : this.scene.script.cards) {
+			if (time >= card.from() && time <= card.to()) {
+				float in = Mth.clamp((time - card.from()) / 8.0F, 0.0F, 1.0F);
+				float out = Mth.clamp((card.to() - time) / 10.0F, 0.0F, 1.0F);
+				this.card(g, card, in, Math.min(in, out), bar);
+			}
+		}
+		int dark = (int) (this.scene.dark(partial) * 255.0F);
+		if (dark > 0) {
+			g.fill(0, 0, this.width, this.height, dark << 24);
+		}
+		if (time > 30.0F && time < this.scene.script.length - 20.0F) {
+			Component hint = Component.translatable("duel.mistinn.skip");
+			g.text(this.font, hint, this.width - this.font.width(hint) - 8, this.height - Math.max(bar, 14) + (Math.max(bar, 14) - 8) / 2, 0x66FFFFFF, false);
+		}
+	}
+
+	/** A card's words: the pretext small at the lower left, the other's name large with a rule drawn out under it. */
+	private void card(final GuiGraphicsExtractor g, final DuelScript.Card card, final float in, final float alpha, final int bar) {
+		Font font = this.font;
+		int a = Math.max(4, (int) (alpha * 255.0F));
+		Component text = Component.translatable(card.key());
+		if (card.style().equals("name")) {
+			float scale = 3.0F;
+			float ease = 1.0F - (1.0F - in) * (1.0F - in) * (1.0F - in);
+			int wide = (int) (font.width(text) * scale);
+			int x = this.width / 10;
+			int y = this.height - bar - 20 - (int) (9 * scale);
+			g.pose().pushMatrix();
+			g.pose().translate(x - (1.0F - ease) * 18.0F, y);
+			g.pose().scale(scale, scale);
+			g.text(font, text, 0, 0, a << 24 | PAPER, true);
+			g.pose().popMatrix();
+			int rule = (int) ((wide + 24) * ease);
+			g.fill(x, y + (int) (9 * scale) + 3, x + rule, y + (int) (9 * scale) + 4, a << 24 | GOLD);
+			Component under = Component.translatable(card.key() + ".under");
+			g.text(font, under, x, y + (int) (9 * scale) + 8, a << 24 | GOLD, true);
+		} else {
+			int x = this.width / 10;
+			int y = this.height - bar - 30;
+			g.fill(x, y - 4, x + 2, y + 21, a << 24 | GOLD);
+			g.text(font, text, x + 8, y, a << 24 | PAPER, true);
+			g.text(font, Component.translatable(card.key() + ".under"), x + 8, y + 11, a << 24 | 0xB8B0A0, true);
+		}
+	}
+}
