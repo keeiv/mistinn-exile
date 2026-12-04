@@ -160,6 +160,25 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 			});
 			context.waitTicks(5);
 			context.takeScreenshot(TestScreenshotOptions.of("guide-supply").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("guide")));
+			// more offers than a spread holds: the arrow turns to the rest, each row clear of the order's status below
+			if (SupplyService.OFFERS.size() > 14) {
+				click(context, context.computeOnClient(mc -> screen.nextPage()));
+				context.waitTicks(2);
+				check(context.computeOnClient(mc -> life.shizune.mistinn.client.guide.GuideSupplyPage.spread()) == 1, "the arrow turns to the rest of the list");
+				double foot = context.computeOnClient(mc -> screen.previousPage()[1]) - 40.0;
+				double rightPage = context.computeOnClient(mc -> screen.previousPage()[0]) + 140.0;
+				for (int i = 0; i < SupplyService.OFFERS.size(); i++) {
+					int index = i;
+					double[] centre = context.computeOnClient(mc -> screen.offerCentre(index));
+					double bottom = centre[1] + 8.0;
+					// the status stands under the right-hand page only
+					check(centre[0] < rightPage || bottom <= foot, "offer " + SupplyService.OFFERS.get(i).id() + " ends above the status line: " + bottom + " > " + foot);
+				}
+				context.takeScreenshot(TestScreenshotOptions.of("guide-supply-more").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("guide")));
+				click(context, context.computeOnClient(mc -> screen.previousPage()));
+				context.waitTicks(2);
+				check(context.computeOnClient(mc -> life.shizune.mistinn.client.guide.GuideSupplyPage.spread()) == 0, "and the other back");
+			}
 			context.runOnClient(mc -> mc.gui.setScreen(null));
 
 			// the flares' spot walled in, eight high: nowhere to stand, so they land loose

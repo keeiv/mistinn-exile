@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -17,14 +18,19 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The guide's supply page: what the anchor station sells, five offers on each page, with what
- * the hunter has to spend and how their last order stands. An offer is chosen with one click
- * and ordered with the second, like a skill.
+ * The guide's supply page: what the anchor station sells, seven offers on each page and the arrows at the foot to turn to
+ * the rest, with what the hunter has to spend and how their last order stands. An offer is chosen with one click and
+ * ordered with the second, like a skill.
  */
-final class GuideSupplyPage {
+public final class GuideSupplyPage {
 	private static final int PER_PAGE = 7;
 	private static final int ROW = 19;
 	private static final int RIGHT_ROW = 18;
+	/** Offers on one spread: seven to each page. */
+	private static final int PER_SPREAD = PER_PAGE * 2;
+
+	/** Which spread of offers is open. */
+	private static int spread;
 
 	private static @Nullable String armed;
 	private static @Nullable Component notice;
@@ -34,16 +40,32 @@ final class GuideSupplyPage {
 	private GuideSupplyPage() {
 	}
 
-	/** Top-left of an offer's row, relative to the spread. */
+	/** Top-left of an offer's row on its spread, relative to the spread. */
 	private static int[] rowAt(final int index) {
+		int place = index % PER_SPREAD;
 		// seven to a page; the right-hand page's are a little closer, to end above the order's status
-		return index < PER_PAGE ? new int[] {20, 46 + index * ROW} : new int[] {172, 12 + (index - PER_PAGE) * RIGHT_ROW};
+		return place < PER_PAGE ? new int[] {20, 46 + place * ROW} : new int[] {172, 12 + (place - PER_PAGE) * RIGHT_ROW};
 	}
 
-	/** Centre of an offer's row, in GUI pixels. */
+	/** Centre of an offer's row (its spread open), in GUI pixels. */
 	static double[] rowCentre(final int left, final int top, final int index) {
 		int[] at = rowAt(index);
 		return new double[] {left + at[0] + 64.0, top + at[1] + 10.0};
+	}
+
+	private static int spreads() {
+		return (SupplyService.OFFERS.size() + PER_SPREAD - 1) / PER_SPREAD;
+	}
+
+	/** Which spread of offers is open (0: the first). */
+	public static int spread() {
+		return Math.min(spread, spreads() - 1);
+	}
+
+	/** The offers on the open spread, from and to (exclusive). */
+	private static int[] shown() {
+		int from = spread() * PER_SPREAD;
+		return new int[] {from, Math.min(SupplyService.OFFERS.size(), from + PER_SPREAD)};
 	}
 
 	static void disarm() {
@@ -51,7 +73,17 @@ final class GuideSupplyPage {
 	}
 
 	static boolean clicked(final int left, final int top, final double mx, final double my) {
-		for (int i = 0; i < SupplyService.OFFERS.size(); i++) {
+		int open = spread();
+		int turn = open > 0 && HunterGuideScreen.inside(mx, my, left + 16, top + 176, 18, 12) ? -1
+			: open < spreads() - 1 && HunterGuideScreen.inside(mx, my, left + HunterGuideScreen.W - 34, top + 176, 18, 12) ? 1 : 0;
+		if (turn != 0) {
+			spread = open + turn;
+			armed = null;
+			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
+			return true;
+		}
+		int[] shown = shown();
+		for (int i = shown[0]; i < shown[1]; i++) {
 			int[] at = rowAt(i);
 			if (HunterGuideScreen.inside(mx, my, left + at[0] - 2, top + at[1], 132, RIGHT_ROW - 1)) {
 				String id = SupplyService.OFFERS.get(i).id();
@@ -92,9 +124,11 @@ final class GuideSupplyPage {
 		g.text(font, Component.translatable("gui.mistinn.guide.salt", salt), x + 20, y + 30, HunterGuideScreen.FADED, false);
 		g.fill(x + 20, y + 41, x + 148, y + 42, HunterGuideScreen.LINE_DARK);
 		boolean pending = player.hasAttached(SupplyService.ORDER);
-		for (int i = 0; i < SupplyService.OFFERS.size(); i++) {
+		int[] shown = shown();
+		for (int i = shown[0]; i < shown[1]; i++) {
 			row(g, font, SupplyService.OFFERS.get(i), x + rowAt(i)[0], y + rowAt(i)[1], salt, pending, mouseX, mouseY);
 		}
+		arrows(g, x, y, mouseX, mouseY);
 		// how the last order stands, or the answer just given
 		g.fill(x + 172, y + 142, x + 300, y + 143, HunterGuideScreen.LINE_DARK);
 		Component status;
@@ -109,6 +143,20 @@ final class GuideSupplyPage {
 		List<FormattedCharSequence> rows = font.split(status, HunterGuideScreen.PAGE_WIDTH);
 		for (int i = 0; i < Math.min(4, rows.size()); i++) {
 			g.text(font, rows.get(i), x + 172, sy + i * 10, colour, false);
+		}
+	}
+
+	/** The arrows at the foot of the spread, each only where there are more offers that way. */
+	private static void arrows(final GuiGraphicsExtractor g, final int x, final int y, final int mouseX, final int mouseY) {
+		int open = spread();
+		if (open > 0) {
+			boolean hover = HunterGuideScreen.inside(mouseX, mouseY, x + 16, y + 176, 18, 12);
+			g.blit(RenderPipelines.GUI_TEXTURED, HunterGuideScreen.ARROWS, x + 16, y + 176, 0.0F, hover ? 12 : 0, 18, 12, 36, 24);
+		}
+		if (open < spreads() - 1) {
+			int ax = x + HunterGuideScreen.W - 34;
+			boolean hover = HunterGuideScreen.inside(mouseX, mouseY, ax, y + 176, 18, 12);
+			g.blit(RenderPipelines.GUI_TEXTURED, HunterGuideScreen.ARROWS, ax, y + 176, 18.0F, hover ? 12 : 0, 18, 12, 36, 24);
 		}
 	}
 
