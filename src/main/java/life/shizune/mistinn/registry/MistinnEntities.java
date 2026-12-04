@@ -262,6 +262,14 @@ public final class MistinnEntities {
 		.clientTrackingRange(4)
 		.updateInterval(10));
 
+	/** The hook a cunning creature's rod throws at a hunter. */
+	public static final EntityType<life.shizune.mistinn.cunning.RodHook> ROD_HOOK = register("rod_hook",
+		EntityType.Builder.<life.shizune.mistinn.cunning.RodHook>of(life.shizune.mistinn.cunning.RodHook::new, MobCategory.MISC)
+		.sized(0.25F, 0.25F)
+		.noSave()
+		.clientTrackingRange(4)
+		.updateInterval(2));
+
 	/** A round shot from a ship's gun. */
 	public static final EntityType<life.shizune.mistinn.naval.CannonShot> CANNON_SHOT = register("cannon_shot",
 		EntityType.Builder.<life.shizune.mistinn.naval.CannonShot>of(life.shizune.mistinn.naval.CannonShot::new, MobCategory.MISC)

@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.cunning.CunningPose;
 import life.shizune.mistinn.client.enemy.EnemyMotion;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
@@ -18,6 +19,7 @@ public abstract class EnemyStateMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void mistinn$enemyState(final LivingEntity entity, final LivingEntityRenderState state, final float partialTicks, final CallbackInfo ci) {
 		EnemyMotion.extract(entity, state, partialTicks);
+		CunningPose.extract(entity, state, partialTicks);
 	}
 
 	@Redirect(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;"
@@ -27,5 +29,6 @@ public abstract class EnemyStateMixin {
 	private <S> void mistinn$enemyLayers(final EntityModel<?> model, final S state) {
 		((Model<S>) model).setupAnim(state);
 		EnemyMotion.apply(model, state);
+		CunningPose.apply(model, state);
 	}
 }
