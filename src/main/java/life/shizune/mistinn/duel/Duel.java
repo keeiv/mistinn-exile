@@ -24,7 +24,7 @@ public enum Duel {
 	/** A sack of salt carried into the dead salt works; the wheel in the yard is not dead, and the gate comes down. */
 	RUST_WHEEL("wheel", () -> MistinnEntities.RUST_WHEEL, new BlockPos(-200, 63, 0), 210, new Vec3(0.0, 1.0, 11.2),
 		new Vec3(-0.9, 1.0, 5.8), 102.0F, new Vec3(-4.59, 1.0, 5.018), -78.0F, 86),
-	/** A nap beside a golden bell: behind closed eyes, the hunter as they were trained is waiting, and both draw at once. */
+	/** A nap beside a golden bell: behind closed eyes, the 3412 no hand has held is there first, blade in hand; the hunter's draw meets their cut. */
 	RUST_APOSTLE("apostle", () -> MistinnEntities.RUST_APOSTLE, new BlockPos(0, 180, 240), 200, new Vec3(0.0, 1.0, 6.5),
 		new Vec3(0.0, 1.0, 3.1), 180.0F, new Vec3(0.0, 1.0, -2.6), 0.0F, 166);
 

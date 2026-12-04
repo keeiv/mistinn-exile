@@ -24,9 +24,9 @@ import net.minecraft.world.level.block.Blocks;
  * 首領動作的逐刻底片: every clip of a great one's fight held at each of its ticks and shot, two bodies in the picture
  * (one seen from its weapon side, one from three quarters in front), so a move can be gone through frame by frame
  * for a limb through the body, a foot under the floor or a jump between two ticks. Not a pass or fail: the pictures
- * are the result. Runs only with -Dmistinn.bossframes=<who>[,<who>] (build.gradle: -PbossFrames), who being
- * apostle, snuffer, bell, wheel or grip (熄燈人's fist on its pole, close); -PbossFramesClips=<clip>[,<clip>] keeps it to
- * some clips and -PbossFramesStep=<ticks> thins the frames. Writes to bossframes/<who>/.
+ * are the result. Runs only with -Dmistinn.bossframes=who[,who] (build.gradle: -PbossFrames), who being
+ * apostle, snuffer, bell, wheel or grip (熄燈人's fist on its pole, close); -PbossFramesClips=clip[,clip] keeps it to
+ * some clips and -PbossFramesStep=ticks thins the frames. Writes to bossframes/who/.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnBossFramesTest implements FabricClientGameTest {

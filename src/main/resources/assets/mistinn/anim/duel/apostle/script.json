@@ -125,52 +125,60 @@
 			"tick": 113,
 			"kind": "sound",
 			"what": "minecraft:block.calcite.step",
-			"at": "0.11,0.05,-5.85",
+			"at": "0.11,0.05,-5.86",
 			"volume": 0.6,
 			"pitch": 0.8
 		},
 		{
-			"tick": 119,
+			"tick": 118,
 			"kind": "sound",
 			"what": "minecraft:block.calcite.step",
-			"at": "-0.11,0.05,-5.20",
+			"at": "-0.11,0.05,-5.22",
 			"volume": 0.6,
 			"pitch": 0.8
 		},
 		{
-			"tick": 123,
+			"tick": 121,
 			"kind": "sound",
 			"what": "minecraft:block.calcite.step",
-			"at": "0.11,0.05,-4.55",
+			"at": "0.11,0.05,-4.58",
 			"volume": 0.6,
 			"pitch": 0.8
 		},
 		{
-			"tick": 126,
+			"tick": 124,
 			"kind": "sound",
 			"what": "minecraft:block.calcite.step",
-			"at": "-0.11,0.05,-3.90",
+			"at": "-0.11,0.05,-3.94",
 			"volume": 0.6,
 			"pitch": 0.8
 		},
 		{
-			"tick": 130,
+			"tick": 129,
 			"kind": "sound",
 			"what": "minecraft:block.calcite.step",
-			"at": "0.11,0.05,-3.25",
+			"at": "0.11,0.05,-3.30",
 			"volume": 0.6,
 			"pitch": 0.8
 		},
 		{
-			"tick": 135,
+			"tick": 138,
+			"kind": "sound",
+			"what": "minecraft:item.armor.equip_leather",
+			"at": "foe",
+			"volume": 0.6,
+			"pitch": 0.7
+		},
+		{
+			"tick": 144,
 			"kind": "sound",
 			"what": "minecraft:block.calcite.step",
-			"at": "-0.11,0.05,-2.60",
-			"volume": 0.6,
-			"pitch": 0.8
+			"at": "foe",
+			"volume": 0.7,
+			"pitch": 0.7
 		},
 		{
-			"tick": 155,
+			"tick": 159,
 			"kind": "sound",
 			"what": "minecraft:block.calcite.step",
 			"at": "hunter",
@@ -178,27 +186,19 @@
 			"pitch": 0.7
 		},
 		{
-			"tick": 157,
+			"tick": 165,
 			"kind": "sound",
 			"what": "minecraft:entity.player.attack.sweep",
 			"at": "foe",
-			"volume": 0.7,
-			"pitch": 1.3
+			"volume": 1.0,
+			"pitch": 1.4
 		},
 		{
-			"tick": 161,
+			"tick": 165,
 			"kind": "sound",
-			"what": "minecraft:item.armor.equip_chain",
-			"at": "hunter",
-			"volume": 0.6,
-			"pitch": 1.1
-		},
-		{
-			"tick": 162,
-			"kind": "sound",
-			"what": "minecraft:item.trident.return",
+			"what": "minecraft:item.trident.riptide_1",
 			"at": "foe",
-			"volume": 0.6,
+			"volume": 0.45,
 			"pitch": 1.5
 		},
 		{
@@ -218,12 +218,84 @@
 			"pitch": 1.0
 		},
 		{
-			"tick": 170,
+			"tick": 168,
 			"kind": "sound",
 			"what": "minecraft:entity.player.attack.sweep",
 			"at": "hunter",
-			"volume": 0.8,
+			"volume": 0.9,
 			"pitch": 0.8
+		},
+		{
+			"tick": 169,
+			"kind": "sound",
+			"what": "minecraft:block.anvil.place",
+			"at": "0.18,1.40,0.83",
+			"volume": 1.0,
+			"pitch": 1.5
+		},
+		{
+			"tick": 169,
+			"kind": "sound",
+			"what": "minecraft:item.shield.block",
+			"at": "0.18,1.40,0.83",
+			"volume": 0.9,
+			"pitch": 0.7
+		},
+		{
+			"tick": 169,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.18,1.40,0.83"
+		},
+		{
+			"tick": 170,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.18,1.40,0.83"
+		},
+		{
+			"tick": 173,
+			"kind": "sound",
+			"what": "minecraft:block.anvil.place",
+			"at": "-0.17,1.72,0.46",
+			"volume": 1.0,
+			"pitch": 1.2
+		},
+		{
+			"tick": 173,
+			"kind": "sound",
+			"what": "minecraft:item.shield.block",
+			"at": "-0.17,1.72,0.46",
+			"volume": 0.9,
+			"pitch": 0.7
+		},
+		{
+			"tick": 173,
+			"kind": "sparks",
+			"what": "",
+			"at": "-0.17,1.72,0.46"
+		},
+		{
+			"tick": 174,
+			"kind": "sparks",
+			"what": "",
+			"at": "-0.17,1.72,0.46"
+		},
+		{
+			"tick": 174,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.knockback",
+			"at": "hunter",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 175,
+			"kind": "sound",
+			"what": "minecraft:block.grindstone.use",
+			"at": "hunter",
+			"volume": 0.45,
+			"pitch": 1.5
 		},
 		{
 			"tick": 176,
@@ -232,6 +304,40 @@
 			"at": "ui",
 			"volume": 0.9,
 			"pitch": 1.0
+		},
+		{
+			"tick": 177,
+			"kind": "sound",
+			"what": "minecraft:block.calcite.break",
+			"at": "hunter",
+			"volume": 0.8,
+			"pitch": 0.7
+		},
+		{
+			"tick": 177,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.53,0.05,2.60"
+		},
+		{
+			"tick": 179,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.45,0.05,2.81"
+		},
+		{
+			"tick": 181,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.42,0.05,2.91"
+		},
+		{
+			"tick": 183,
+			"kind": "sound",
+			"what": "minecraft:block.calcite.step",
+			"at": "foe",
+			"volume": 0.45,
+			"pitch": 0.8
 		}
 	]
 }

@@ -331,11 +331,11 @@
 			"pitch": 0.75
 		},
 		{
-			"tick": 154,
+			"tick": 152,
 			"kind": "sound",
 			"what": "minecraft:entity.player.attack.sweep",
 			"at": "hunter",
-			"volume": 0.8,
+			"volume": 0.9,
 			"pitch": 0.8
 		},
 		{
