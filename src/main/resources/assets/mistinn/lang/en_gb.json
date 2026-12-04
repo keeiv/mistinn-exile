@@ -3641,7 +3641,7 @@
   "notice.mistinn.editions": "Gilded and Frostsilver: Mistinn now comes as a pair of editions (Gilded on Fabric, Frostsilver on NeoForge) that connect to each other. Only a Gilded hunter can make the Sunken Bell Greatsword, the Anchor Blade, the Bell Lure and the Shock Arrow; only a Frostsilver hunter the Tide-Bell Maul, the Mistwalker Spear, the Salt Fang and the Frost Arrow. In a world made in Frostsilver, the bells are frostsilver; round a Frostsilver hunter the mist gives up more Mist Shades and fewer Lamp Thralls.",
   "notice.mistinn.cunning": "The creatures learn: from the tenth day they slowly grow cleverer, and by the hundredth they are at their height. Weapons from the fifteenth; the walking dead roll and charge their blows from the twentieth; shields, rods and blocks in their other hand from the twenty-fifth. Every move shows itself first, and a pack uses one trick at a time.",
   "notice.mistinn.throwing": "Throwing: hold the use key to pull the pin and draw back, let go to throw, further the longer you held; crouch to lob it short. New: the ring smoke grenade, among the station's supply orders.",
-  "notice.mistinn.duel": "Head-On: a new choice when creating a world. Pick one of the story's keepers from the list, watch the opening and fight; the kit is laid out afresh each time, nothing is recorded, and no achievements or salt are earned: it is practice. The Snuffer and the Sunken Bell so far.",
+  "notice.mistinn.duel": "Head-On: a new choice when creating a world. Pick one of the story's keepers from the list, watch the opening and fight; the kit is laid out afresh each time, nothing is recorded, and no achievements or salt are earned: it is practice. The Snuffer, the Sunken Bell and the Rust Wheel so far.",
   "gui.mistinn.guide.recipes.edition_own": "%1$s only: yours to make",
   "gui.mistinn.guide.recipes.edition_other": "%1$s only: your edition cannot make it; trade with a %1$s hunter",
   "block.mistinn.fen_peat": "Fen Peat",
@@ -3685,5 +3685,10 @@
   "duel.mistinn.bell.pretext.under": "The fog-bell station. The rope was not yet tied when the bell rang",
   "duel.mistinn.bell.epithet": "The Second Keeper",
   "duel.mistinn.bell.desc": "Every toll thickens the mist by a layer. A full heavy blow on the bell rings it thin again; three in a row and it loses its footing. The tongue hauled overhead means the smash; the body wrenched round, the sweep.",
-  "entity.mistinn.sunken_bell.under": "The Second Keeper"
+  "entity.mistinn.sunken_bell.under": "The Second Keeper",
+  "duel.mistinn.wheel.pretext": "The Salt Delivery",
+  "duel.mistinn.wheel.pretext.under": "The dead salt works. The grate came down behind, and the wheel turned round by itself",
+  "duel.mistinn.wheel.epithet": "The Third Keeper",
+  "duel.mistinn.wheel.desc": "Its iron front turns a blow aside; the axle and the man at its back are soft. After spinning on the spot it rolls straight at you: draw it into a pillar, then land a full heavy blow while it is stuck. Linger at its back and the man swings the chain.",
+  "entity.mistinn.rust_wheel.under": "The Third Keeper"
 }

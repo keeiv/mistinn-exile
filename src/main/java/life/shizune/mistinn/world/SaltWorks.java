@@ -27,6 +27,17 @@ public final class SaltWorks {
 
 	/** Builds the salt works and returns where the wheel stands: the middle of the yard, one above the floor. */
 	public static BlockPos build(final Builder b) {
+		shell(b);
+		b.spawn(MistinnEntities.RUST_WHEEL, 0, 1, 0, 0.0F);
+		dead(b);
+		b.settle();
+		// the mist gathers round it as round every dead keeper's place on this coast
+		ShoreMist.remember(b.level(), b.at(0, 1, 0));
+		return b.at(0, 1, 0);
+	}
+
+	/** The works as they stand, without the wheel or the dead: the yard and its wall, the pillars, and what lies outside the gate. */
+	public static void shell(final Builder b) {
 		b.clear(-YARD - 3, 1, -YARD - 3, YARD + 3, 9, YARD + 11);
 		yard(b);
 		wall(b);
@@ -34,12 +45,6 @@ public final class SaltWorks {
 		shrine(b);
 		boilingHouse(b);
 		pans(b);
-		b.spawn(MistinnEntities.RUST_WHEEL, 0, 1, 0, 0.0F);
-		dead(b);
-		b.settle();
-		// the mist gathers round it as round every dead keeper's place on this coast
-		ShoreMist.remember(b.level(), b.at(0, 1, 0));
-		return b.at(0, 1, 0);
 	}
 
 	/** The yard's floor: worn stone, salt crusted in patches, the dry channel round the edge. */

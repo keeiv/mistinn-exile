@@ -1,0 +1,366 @@
+{
+	"length": 210,
+	"draw": 150,
+	"drop": 96,
+	"turn": 86,
+	"carry": "mistinn:salt",
+	"cuts": [
+		34,
+		62,
+		80,
+		94,
+		114,
+		134,
+		166
+	],
+	"cards": [
+		{
+			"from": 6,
+			"to": 32,
+			"key": "duel.mistinn.wheel.pretext",
+			"style": "caption"
+		},
+		{
+			"from": 94,
+			"to": 113,
+			"key": "entity.mistinn.rust_wheel",
+			"style": "name"
+		}
+	],
+	"cues": [
+		{
+			"tick": 6,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.33,0.05,10.51",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 12,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.40,0.05,9.73",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 18,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.98,0.05,9.18",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 22,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-1.16,0.05,8.42",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 26,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-1.68,0.05,7.83",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 30,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-1.75,0.05,7.05",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 34,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-2.23,0.05,6.42",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 38,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-2.31,0.05,5.64",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 43,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-2.80,0.05,5.03",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 48,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-2.90,0.05,4.25",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 55,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-3.40,0.05,3.64",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 58,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.chain",
+			"at": "foe",
+			"volume": 0.7,
+			"pitch": 0.8
+		},
+		{
+			"tick": 64,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.creak",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 72,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.grind",
+			"at": "foe",
+			"volume": 0.8,
+			"pitch": 0.8
+		},
+		{
+			"tick": 86,
+			"kind": "sound",
+			"what": "minecraft:block.iron_door.close",
+			"at": "0,2.0,14.0",
+			"volume": 1.0,
+			"pitch": 0.5
+		},
+		{
+			"tick": 87,
+			"kind": "sound",
+			"what": "minecraft:block.anvil.land",
+			"at": "0,1.0,14.0",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 90,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.tilt",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.9
+		},
+		{
+			"tick": 94,
+			"kind": "sound",
+			"what": "mistinn:ui.duel.name",
+			"at": "ui",
+			"volume": 0.9,
+			"pitch": 1.0
+		},
+		{
+			"tick": 96,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.spin",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.85
+		},
+		{
+			"tick": 98,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.00,0.05,0.00"
+		},
+		{
+			"tick": 99,
+			"kind": "sound",
+			"what": "minecraft:block.sand.fall",
+			"at": "-3.3,0.1,3.6",
+			"volume": 0.8,
+			"pitch": 0.7
+		},
+		{
+			"tick": 101,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.00,0.05,0.00"
+		},
+		{
+			"tick": 104,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.00,0.05,0.00"
+		},
+		{
+			"tick": 107,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.00,0.05,0.00"
+		},
+		{
+			"tick": 110,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.00,0.05,0.00"
+		},
+		{
+			"tick": 113,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.00,0.05,0.00"
+		},
+		{
+			"tick": 116,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.screech",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 1.0
+		},
+		{
+			"tick": 116,
+			"kind": "sparks",
+			"what": "",
+			"at": "0.00,0.05,0.00"
+		},
+		{
+			"tick": 121,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.weak",
+			"at": "hunter",
+			"volume": 0.5,
+			"pitch": 0.7
+		},
+		{
+			"tick": 125,
+			"kind": "sound",
+			"what": "minecraft:block.stone.fall",
+			"at": "hunter",
+			"volume": 0.8,
+			"pitch": 0.9
+		},
+		{
+			"tick": 132,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.crash",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.9
+		},
+		{
+			"tick": 132,
+			"kind": "sparks",
+			"what": "",
+			"at": "-6.20,1.50,7.00"
+		},
+		{
+			"tick": 133,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.clang",
+			"at": "foe",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 133,
+			"kind": "sound",
+			"what": "minecraft:block.grindstone.use",
+			"at": "hunter",
+			"volume": 0.4,
+			"pitch": 1.5
+		},
+		{
+			"tick": 133,
+			"kind": "sparks",
+			"what": "",
+			"at": "-6.20,1.50,7.00"
+		},
+		{
+			"tick": 133,
+			"kind": "sparks",
+			"what": "",
+			"at": "-1.02,0.05,5.95"
+		},
+		{
+			"tick": 134,
+			"kind": "sparks",
+			"what": "",
+			"at": "-6.20,1.50,7.00"
+		},
+		{
+			"tick": 135,
+			"kind": "sparks",
+			"what": "",
+			"at": "-1.12,0.05,6.17"
+		},
+		{
+			"tick": 137,
+			"kind": "sparks",
+			"what": "",
+			"at": "-1.39,0.05,6.10"
+		},
+		{
+			"tick": 140,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.chain",
+			"at": "foe",
+			"volume": 0.8,
+			"pitch": 0.7
+		},
+		{
+			"tick": 150,
+			"kind": "sound",
+			"what": "minecraft:item.trident.return",
+			"at": "hunter",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 154,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.sweep",
+			"at": "hunter",
+			"volume": 0.8,
+			"pitch": 0.8
+		},
+		{
+			"tick": 158,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.grind",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.7
+		},
+		{
+			"tick": 172,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.creak",
+			"at": "foe",
+			"volume": 0.9,
+			"pitch": 0.9
+		},
+		{
+			"tick": 192,
+			"kind": "sound",
+			"what": "mistinn:entity.rust_wheel.ambient",
+			"at": "foe",
+			"volume": 0.9,
+			"pitch": 0.85
+		}
+	]
+}
