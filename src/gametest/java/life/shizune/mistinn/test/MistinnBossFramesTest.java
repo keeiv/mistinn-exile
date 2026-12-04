@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Blocks;
  * (one seen from its weapon side, one from three quarters in front), so a move can be gone through frame by frame
  * for a limb through the body, a foot under the floor or a jump between two ticks. Not a pass or fail: the pictures
  * are the result. Runs only with -Dmistinn.bossframes=<who>[,<who>] (build.gradle: -PbossFrames), who being
- * apostle, snuffer, bell or grip (熄燈人's fist on its pole, close); -PbossFramesClips=<clip>[,<clip>] keeps it to
+ * apostle, snuffer, bell, wheel or grip (熄燈人's fist on its pole, close); -PbossFramesClips=<clip>[,<clip>] keeps it to
  * some clips and -PbossFramesStep=<ticks> thins the frames. Writes to bossframes/<who>/.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -77,6 +77,9 @@ public final class MistinnBossFramesTest implements FabricClientGameTest {
 			}
 			if (wanted.contains("bell")) {
 				keeper(context, world, "bell", x, y, z, clips, step);
+			}
+			if (wanted.contains("wheel")) {
+				wheel(context, world, x, y, z, clips, step);
 			}
 			if (wanted.contains("grip")) {
 				grip(context, world, x, y, z);
@@ -188,6 +191,40 @@ public final class MistinnBossFramesTest implements FabricClientGameTest {
 			}
 		}
 		preview(context, bell, null, 0.0F);
+		world.getServer().runCommand("kill @e[tag=frames]");
+	}
+
+	/** 鏽輪 through every move's clip: one side on, one turned so the man behind it shows. */
+	private static void wheel(final ClientGameTestContext context, final TestSingleplayerContext world, final double x, final double y, final double z,
+		final List<String> clips, final int step) {
+		world.getServer().runCommand("kill @e[tag=frames]");
+		// the man is behind it: one side on with him in the picture, one seen from behind its shoulder
+		String summon = "summon mistinn:rust_wheel %.2f %.2f %.2f {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Rotation:[%.1ff,0.0f],Tags:[\"frames\"]}";
+		world.getServer().runCommand(String.format(Locale.ROOT, summon, x + 15.0, y, z - 2.0, 0.0F));
+		world.getServer().runCommand(String.format(Locale.ROOT, summon, x + 15.0, y, z + 3.6, 140.0F));
+		view(world, x, y + 0.3, z + 0.2, 0.0F);
+		context.waitTicks(30);
+		for (BossMove move : life.shizune.mistinn.keeper.WheelMoves.SET.moves()) {
+			String name = move.id();
+			if (!clips.isEmpty() && !clips.contains(name)) {
+				continue;
+			}
+			Clip clip = context.computeOnClient(mc -> Clip.find("wheel/" + name));
+			if (clip == null) {
+				continue;
+			}
+			int length = Math.round(clip.number("length", 40.0F));
+			for (int t = 0; t <= length; t += step) {
+				float at = (float) t / length;
+				context.runOnClient(mc -> {
+					life.shizune.mistinn.client.keeper.RustWheelModel.previewClip = name;
+					life.shizune.mistinn.client.keeper.RustWheelModel.previewProgress = at;
+				});
+				context.waitTicks(1);
+				shot(context, "wheel", name, t);
+			}
+		}
+		context.runOnClient(mc -> life.shizune.mistinn.client.keeper.RustWheelModel.previewClip = null);
 		world.getServer().runCommand("kill @e[tag=frames]");
 	}
 

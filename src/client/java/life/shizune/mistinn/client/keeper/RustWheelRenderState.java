@@ -9,6 +9,7 @@ public class RustWheelRenderState extends LivingEntityRenderState {
 	public @Nullable String move;
 	public float moveTicks;
 	public int moveWindup;
+	public int moveLength;
 	public boolean stuck;
 	public boolean broken;
 	public int momentum;
