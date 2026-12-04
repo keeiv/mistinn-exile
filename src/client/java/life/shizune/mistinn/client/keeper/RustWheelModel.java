@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.keeper;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.Clip;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,21 +11,35 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 鏽輪的模型: an iron-shod brine wheel some three blocks high, two rims with plates across the face and wooden buckets
  * between, spokes to a heavy hub; a yoke from the axle ends back to a crossbar; and bent over the bar, wrists chained to
  * it, a man whose legs drag behind. The wheel turns as far as it has rolled; the man jerks as it goes, and once he has
- * torn his left hand free it swings loose. The boxes are generated together with the 128x64 texture layout; boxes that
+ * torn his left hand free it swings loose. Each move has a clip ({@code anim/wheel}): the yoke pitched about the axle,
+ * the man carried up and down with its bar, and how he hangs from it or heaves at it. The boxes are generated together with the 128x64 texture layout; boxes that
  * look alike share one area of it.
  */
 public class RustWheelModel extends EntityModel<RustWheelRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("rust_wheel"), "main");
 	/** The rim segments that lose their plates when the wheel breaks. */
 	private static final int[] SHED = {0, 4, 10};
+	/** How far behind the axle the yoke's bar is, in pixels. */
+	private static final float BAR = 29.5F;
+	/** Ticks of the loop he hangs through between moves ({@code anim/wheel/rest}). */
+	private static final float REST_LENGTH = 60.0F;
+	private static final String[] AXES = {"_x", "_y", "_z"};
+
+	/** A clip to show instead of the move's own, and how far through it: for the frame-by-frame pictures. */
+	public static @Nullable String previewClip;
+	public static float previewProgress;
 
 	private final ModelPart wheel;
+	private final ModelPart yoke;
+	private final ModelPart man;
 	private final ModelPart body;
+	private final ModelPart head;
 	private final ModelPart leftArm;
 	private final ModelPart rightArm;
 	private final ModelPart leftChain;
@@ -35,8 +50,11 @@ public class RustWheelModel extends EntityModel<RustWheelRenderState> {
 	public RustWheelModel(final ModelPart root) {
 		super(root);
 		this.wheel = root.getChild("wheel");
-		ModelPart man = root.getChild("man");
+		this.yoke = root.getChild("yoke");
+		this.man = root.getChild("man");
+		ModelPart man = this.man;
 		this.body = man.getChild("body");
+		this.head = this.body.getChild("head");
 		this.leftArm = this.body.getChild("left_arm");
 		this.rightArm = this.body.getChild("right_arm");
 		this.leftChain = this.leftArm.getChild("left_chain");
@@ -200,11 +218,6 @@ public class RustWheelModel extends EntityModel<RustWheelRenderState> {
 		super.setupAnim(state);
 		// forward along its facing turns the top of the wheel forward
 		this.wheel.xRot = state.turned;
-		float jerk = Mth.sin(state.turned * 2.0F);
-		this.body.xRot += 0.08F * jerk + (state.stuck ? 0.12F * Mth.sin(state.ageInTicks * 1.7F) : 0.0F);
-		this.rightArm.xRot += 0.1F * jerk;
-		this.leftLeg.xRot += 0.15F * Mth.sin(state.turned);
-		this.rightLeg.xRot -= 0.15F * Mth.sin(state.turned);
 		for (ModelPart plate : this.shed) {
 			plate.visible = !state.broken;
 		}
@@ -213,8 +226,83 @@ public class RustWheelModel extends EntityModel<RustWheelRenderState> {
 			// the torn-free arm hangs and swings
 			this.leftArm.xRot = -0.4F + 0.5F * Mth.sin(state.ageInTicks * 0.15F);
 			this.leftArm.zRot = -0.3F;
-		} else {
-			this.leftArm.xRot += 0.1F * jerk;
 		}
+		// how he is when the wheel is doing nothing with him: hung from the bar by the wrists, his legs trailing
+		float drop = 0.0F;
+		float back = 0.0F;
+		Clip rest = Clip.find("wheel/rest");
+		if (rest != null) {
+			float at = (state.ageInTicks % REST_LENGTH) / REST_LENGTH;
+			drop = rest.at("man.drop", at);
+			back = rest.at("man.back", at);
+			this.limbs(rest, at, 1.0F, state.broken);
+		}
+		// staged by a fight's opening or stood on the list's right, the staged clip has what it names of him whole
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		Clip clip = staged != null ? staged.clip() : clip(state);
+		float pitch = 0.0F;
+		if (clip != null) {
+			float p = staged != null ? staged.p() : progress(state);
+			float weight = staged != null ? 1.0F : clip.weight(p);
+			if (clip.has("man.drop")) {
+				drop = Mth.lerp(weight, drop, clip.at("man.drop", p));
+				back = Mth.lerp(weight, back, clip.at("man.back", p));
+			}
+			pitch = clip.rad("yoke.pitch", p);
+			this.limbs(clip, p, weight, state.broken);
+		}
+		// the yoke about the axle; the man hangs from its bar, and goes up and round with it
+		this.yoke.xRot = pitch;
+		this.man.y += drop - BAR * Mth.sin(pitch);
+		this.man.z += back - BAR * (1.0F - Mth.cos(pitch));
+		// and over whatever he is doing, the wheel's turning jerks him along
+		float jerk = Mth.sin(state.turned * 2.0F);
+		this.body.xRot += 0.05F * jerk + (state.stuck ? 0.06F * Mth.sin(state.ageInTicks * 1.7F) : 0.0F);
+		this.head.xRot += 0.08F * jerk;
+		this.leftLeg.xRot += 0.15F * Mth.sin(state.turned);
+		this.rightLeg.xRot -= 0.15F * Mth.sin(state.turned);
+	}
+
+	private void limbs(final Clip clip, final float p, final float weight, final boolean broken) {
+		turn(clip, p, weight, "man.body", this.body);
+		turn(clip, p, weight, "man.head", this.head);
+		turn(clip, p, weight, "man.right_arm", this.rightArm);
+		turn(clip, p, weight, "man.right_leg", this.rightLeg);
+		turn(clip, p, weight, "man.left_leg", this.leftLeg);
+		// the hand he tore free is his own: a clip has it only where it says so
+		turn(clip, p, weight, broken ? "man.free_arm" : "man.left_arm", this.leftArm);
+	}
+
+	private static void turn(final Clip clip, final float p, final float weight, final String prefix, final ModelPart part) {
+		for (int axis = 0; axis < AXES.length; axis++) {
+			String track = prefix + AXES[axis];
+			if (!clip.has(track)) {
+				continue;
+			}
+			float to = clip.rad(track, p);
+			if (axis == 0) {
+				part.xRot = Mth.lerp(weight, part.xRot, to);
+			} else if (axis == 1) {
+				part.yRot = Mth.lerp(weight, part.yRot, to);
+			} else {
+				part.zRot = Mth.lerp(weight, part.zRot, to);
+			}
+		}
+	}
+
+	/** The clip of the move the wheel is in, or null. */
+	public static @Nullable Clip clip(final RustWheelRenderState state) {
+		if (previewClip != null) {
+			return Clip.find("wheel/" + previewClip);
+		}
+		return state.move == null ? null : Clip.find("wheel/" + state.move);
+	}
+
+	/** Progress through the move's clip. */
+	public static float progress(final RustWheelRenderState state) {
+		if (previewClip != null) {
+			return previewProgress;
+		}
+		return state.moveLength <= 0 ? 0.0F : Mth.clamp(state.moveTicks / state.moveLength, 0.0F, 1.0F);
 	}
 }

@@ -1,8 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
-import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.client.keeper.SnufferModel;
 import life.shizune.mistinn.client.keeper.SnufferRenderState;
@@ -41,12 +39,9 @@ public abstract class ThirdPersonItemSwingMixin {
 		final CallbackInfo ci
 	) {
 		if (state instanceof SnufferRenderState keeper && arm == keeper.mainArm) {
-			Clip clip = SnufferModel.clip(keeper);
-			if (clip != null) {
-				// the keeper's move owns its pole, whatever swing runs underneath
-				poseStack.rotateDegrees(Axis.XP, clip.at("item.x", SnufferModel.progress(keeper)));
-				return;
-			}
+			// the keeper's move owns its pole, whatever swing runs underneath; with no move it is carried upright
+			WeaponSwings.turnInHand(poseStack, SnufferModel.pole(keeper));
+			return;
 		}
 		if (state instanceof life.shizune.mistinn.client.path.ApostleRenderState apostle && arm == apostle.mainArm) {
 			// 3412's move (or stance) owns how the weapon sits in the hand: turned, levelled, spun

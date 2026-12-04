@@ -32,8 +32,10 @@ public class SnufferModel extends HumanoidModel<SnufferRenderState> {
 	public static final String[] IDLES = {"idle_tilt", "idle_pace", "idle_breathe"};
 	public static final int IDLE_PERIOD = 90;
 	public static final int IDLE_LENGTH = 60;
-	/** How far the held spear sits below the shoulder, past where a man's hand would be. */
-	private static final float HAND_DROP = 3.0F / 16.0F;
+	/** How far the held spear sits past where a man's hand would be: in the claws, the very end of the long arm. */
+	private static final float HAND_DROP = 6.0F / 16.0F;
+	/** The pole as it is carried: head up and forward, its butt down by the foot, as a lamplighter carries one. */
+	private static final float REST_POLE = 55.0F;
 	/** For the pose sheet: every keeper holds this clip at this progress (null: off). */
 	public static @Nullable String previewClip;
 	public static float previewProgress;
@@ -127,6 +129,24 @@ public class SnufferModel extends HumanoidModel<SnufferRenderState> {
 			return Clip.find("keeper/" + state.move);
 		}
 		return state.idle == null ? null : Clip.find("keeper/" + state.idle);
+	}
+
+	/**
+	 * How far the pole is turned in the fist, in degrees: carried upright and a little forward when no move turns it,
+	 * and through a move as its clip has it, eased out of the carry and back into it with the rest of the body.
+	 */
+	public static float pole(final SnufferRenderState state) {
+		// staged by a fight's opening or stood on the list's right, the staged clip may turn it
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null && staged.clip().has("item.x")) {
+			return staged.clip().at("item.x", staged.p());
+		}
+		Clip clip = clip(state);
+		if (clip == null || !clip.has("item.x")) {
+			return REST_POLE;
+		}
+		float p = progress(state);
+		return clip.at("item.x", p) + REST_POLE * (1.0F - clip.weight(p));
 	}
 
 	/** Progress through the clip: a move's spans the whole move, an idle's its own length. */

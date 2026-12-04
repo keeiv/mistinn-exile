@@ -51,6 +51,17 @@ final class ClipProbe {
 			return new Box(path, center, axes, half);
 		}
 
+		/** How far apart the two are along the line between their middles; nothing or less when they touch. */
+		float apart(final Box other) {
+			Vector3f line = new Vector3f(other.center).sub(this.center);
+			float distance = line.length();
+			if (distance < 1.0E-4F) {
+				return 0.0F;
+			}
+			line.div(distance);
+			return distance - this.radius(line) - other.radius(line);
+		}
+
 		private float radius(final Vector3f axis) {
 			return this.half[0] * Math.abs(this.axes[0].dot(axis)) + this.half[1] * Math.abs(this.axes[1].dot(axis)) + this.half[2] * Math.abs(this.axes[2].dot(axis));
 		}
