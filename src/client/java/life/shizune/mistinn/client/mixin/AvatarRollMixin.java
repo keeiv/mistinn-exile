@@ -158,7 +158,10 @@ public abstract class AvatarRollMixin {
 			state.setData(life.shizune.mistinn.client.duel.SheathLayer.KEY, sheathed);
 		}
 		if (staged.oil()) {
-			items.updateForLiving(state.leftHandItemState, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.LAMP_OIL),
+			life.shizune.mistinn.client.duel.DuelCutscene scene = life.shizune.mistinn.client.duel.DuelCutscene.current();
+			net.minecraft.world.item.Item carried = scene == null ? life.shizune.mistinn.registry.MistinnItems.LAMP_OIL
+				: net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(scene.script.carry));
+			items.updateForLiving(state.leftHandItemState, new net.minecraft.world.item.ItemStack(carried),
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity);
 		} else {
 			state.leftHandItemState.clear();

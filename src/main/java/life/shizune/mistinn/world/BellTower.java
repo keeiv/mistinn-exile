@@ -30,13 +30,7 @@ public final class BellTower {
 
 	/** Builds the fog-bell station and returns the middle of its belfry floor, where the keeper stands. */
 	public static BlockPos build(final Builder b) {
-		b.clear(-9, 1, -9, 9, ROOF + 2, 12);
-		reef(b);
-		tower(b);
-		stair(b);
-		belfry(b);
-		greatBell(b);
-		jetty(b);
+		shell(b);
 		stores(b);
 		b.spawn(MistinnEntities.SUNKEN_BELL, 0, DECK + 1, 0, 270.0F);
 		dead(b);
@@ -44,6 +38,17 @@ public final class BellTower {
 		// the mist gathers round it as round every dead light on this coast
 		ShoreMist.remember(b.level(), b.at(0, DECK + 1, 0));
 		return b.at(0, DECK + 1, 0);
+	}
+
+	/** The station's stone, timber and bronze alone: no stores, nobody living or dead, no mist remembered. */
+	public static void shell(final Builder b) {
+		b.clear(-9, 1, -9, 9, ROOF + 2, 12);
+		reef(b);
+		tower(b);
+		stair(b);
+		belfry(b);
+		greatBell(b);
+		jetty(b);
 	}
 
 	/** Sea-worn rock just above the water, propped down to the sea floor, green and salt-white at its edges. */

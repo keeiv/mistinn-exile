@@ -1,0 +1,255 @@
+{
+	"length": 200,
+	"draw": 171,
+	"drop": 138,
+	"turn": 84,
+	"carry": "minecraft:lead",
+	"cuts": [
+		40,
+		84,
+		104,
+		134,
+		152,
+		176
+	],
+	"cards": [
+		{
+			"from": 6,
+			"to": 38,
+			"key": "duel.mistinn.bell.pretext",
+			"style": "caption"
+		},
+		{
+			"from": 112,
+			"to": 133,
+			"key": "entity.mistinn.sunken_bell",
+			"style": "name"
+		}
+	],
+	"cues": [
+		{
+			"tick": 49,
+			"kind": "sound",
+			"what": "minecraft:block.wood.step",
+			"at": "4.19,0.05,3.08",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 55,
+			"kind": "sound",
+			"what": "minecraft:block.wood.step",
+			"at": "3.40,0.05,3.43",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 60,
+			"kind": "sound",
+			"what": "minecraft:block.wood.step",
+			"at": "2.69,0.05,3.90",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 64,
+			"kind": "sound",
+			"what": "minecraft:block.wood.step",
+			"at": "1.82,0.05,3.80",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 70,
+			"kind": "sound",
+			"what": "minecraft:block.wood.step",
+			"at": "1.01,0.05,4.11",
+			"volume": 0.55,
+			"pitch": 0.9
+		},
+		{
+			"tick": 84,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.ring",
+			"at": "0,4.5,0",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 87,
+			"kind": "sound",
+			"what": "minecraft:block.wooden_trapdoor.close",
+			"at": "3.5,0.5,0",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 88,
+			"kind": "sound",
+			"what": "minecraft:block.chain.step",
+			"at": "0,6.0,0",
+			"volume": 0.8,
+			"pitch": 0.5
+		},
+		{
+			"tick": 108,
+			"kind": "sound",
+			"what": "minecraft:block.chain.step",
+			"at": "foe",
+			"volume": 0.9,
+			"pitch": 0.5
+		},
+		{
+			"tick": 110,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.step",
+			"at": "foe",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 112,
+			"kind": "sound",
+			"what": "mistinn:ui.duel.name",
+			"at": "ui",
+			"volume": 0.9,
+			"pitch": 1.0
+		},
+		{
+			"tick": 114,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.step",
+			"at": "foe",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 118,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.step",
+			"at": "foe",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 123,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.step",
+			"at": "0.35,0.05,0.44",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 124,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.ambient",
+			"at": "foe",
+			"volume": 0.8,
+			"pitch": 0.85
+		},
+		{
+			"tick": 126,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.step",
+			"at": "-0.02,0.05,1.02",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 128,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.step",
+			"at": "0.50,0.05,1.48",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 131,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.step",
+			"at": "0.06,0.05,2.01",
+			"volume": 0.9,
+			"pitch": 0.8
+		},
+		{
+			"tick": 139,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.weak",
+			"at": "hunter",
+			"volume": 0.5,
+			"pitch": 0.7
+		},
+		{
+			"tick": 141,
+			"kind": "sound",
+			"what": "minecraft:item.lead.break",
+			"at": "1.0,0.1,4.0",
+			"volume": 0.7,
+			"pitch": 0.8
+		},
+		{
+			"tick": 141,
+			"kind": "sound",
+			"what": "mistinn:entity.sunken_bell.clapper_sweep",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.9
+		},
+		{
+			"tick": 150,
+			"kind": "sound",
+			"what": "minecraft:block.wood.fall",
+			"at": "hunter",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 151,
+			"kind": "sound",
+			"what": "minecraft:block.grindstone.use",
+			"at": "hunter",
+			"volume": 0.4,
+			"pitch": 1.5
+		},
+		{
+			"tick": 151,
+			"kind": "sparks",
+			"what": "",
+			"at": "-2.79,0.05,5.14"
+		},
+		{
+			"tick": 153,
+			"kind": "sparks",
+			"what": "",
+			"at": "-2.85,0.05,5.05"
+		},
+		{
+			"tick": 155,
+			"kind": "sparks",
+			"what": "",
+			"at": "-2.86,0.05,4.90"
+		},
+		{
+			"tick": 157,
+			"kind": "sparks",
+			"what": "",
+			"at": "-2.85,0.05,4.77"
+		},
+		{
+			"tick": 171,
+			"kind": "sound",
+			"what": "minecraft:item.trident.return",
+			"at": "hunter",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 175,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.sweep",
+			"at": "hunter",
+			"volume": 0.8,
+			"pitch": 0.8
+		}
+	]
+}

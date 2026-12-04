@@ -3641,7 +3641,7 @@
   "notice.mistinn.editions": "鎏金與霜銀：霧宿分成兩個成對的版本（Fabric 是鎏金，NeoForge 是霜銀），可以互相連線。沉鐘大劍、錨刃、響鈴誘餌、電箭只有鎏金的獵人做得出來，潮鐘巨鎚、霧行長槍、鹽牙、冰凍箭只有霜銀的獵人做得出來；霜銀建立的世界裏，鐘是霜銀鐘；霜銀的獵人身邊，霧裏浮起的霧影比較多、燈奴比較少。",
   "notice.mistinn.cunning": "怪物會學習：第十天起慢慢變聰明，第一百天到達巔峯。第十五天起拿武器；第二十天起行屍會翻滾、蓄力；第二十五天起副手會拿盾、釣竿或方塊。每一招出手前都有預兆，一羣怪一次只出一招。",
   "notice.mistinn.throwing": "投擲：按住使用鍵拔銷、往後拉，放開丟出，按越久丟越遠；蹲着放開是低手輕拋。新道具：環型煙霧彈，可在站內補給訂購。",
-  "notice.mistinn.duel": "正面交鋒：建立世界時的新選項。從清單挑一位主線的燈守，看完開場就直接開打；裝備每場都備齊，輸贏不留紀錄，也拿不到成就與鹽，純粹練招。目前有熄燈人。",
+  "notice.mistinn.duel": "正面交鋒：建立世界時的新選項。從清單挑一位主線的燈守，看完開場就直接開打；裝備每場都備齊，輸贏不留紀錄，也拿不到成就與鹽，純粹練招。目前有熄燈人與沉鐘。",
   "gui.mistinn.guide.recipes.edition_own": "%1$s限定：你做得出來",
   "gui.mistinn.guide.recipes.edition_other": "%1$s限定：你的版本做不出來，可以跟%1$s的獵人換",
   "block.mistinn.fen_peat": "泥炭",
@@ -3680,5 +3680,10 @@
   "duel.mistinn.snuffer.pretext.under": "海上燈室　添油的時候，燈熄了",
   "duel.mistinn.snuffer.epithet": "第一位燈守",
   "duel.mistinn.snuffer.desc": "燈一熄，它就從燈罩後面繞出來。鎖鏈繃直是鈎鎖，身體壓低是撲擊；點亮四角的燈台，它會站不穩。",
-  "entity.mistinn.snuffer.under": "第一位燈守"
+  "entity.mistinn.snuffer.under": "第一位燈守",
+  "duel.mistinn.bell.pretext": "交還鐘繩",
+  "duel.mistinn.bell.pretext.under": "霧鐘台　繩還沒繫上，鐘自己響了",
+  "duel.mistinn.bell.epithet": "第二位燈守",
+  "duel.mistinn.bell.desc": "每一聲鐘響，霧就厚一層。蓄滿力打在鐘上，可以把霧震薄。連中三下，它會站不穩。鐘舌舉過頭是砸，身體一擰是橫掃。",
+  "entity.mistinn.sunken_bell.under": "第二位燈守"
 }

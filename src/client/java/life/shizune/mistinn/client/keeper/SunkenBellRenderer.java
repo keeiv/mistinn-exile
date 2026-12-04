@@ -34,12 +34,29 @@ public class SunkenBellRenderer extends HumanoidMobRenderer<SunkenBell, SunkenBe
 		state.idleTicks = SunkenBellModel.idleTicks(state.ageInTicks);
 		state.cracked = entity.cracked();
 		state.headItem.clear();
+		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
+		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
+		if (staged != null) {
+			state.move = null;
+			state.idle = null;
+			state.walkAnimationSpeed = 0.0F;
+			state.hasRedOverlay = false;
+			state.bodyRot = staged.yaw();
+			state.yRot = 0.0F;
+			state.xRot = 0.0F;
+		}
 	}
 
 	/** The whole body sinks into the toll's lift and the stagger's sag. */
 	@Override
 	protected void setupRotations(final SunkenBellRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
 		super.setupRotations(state, poseStack, bodyRot, entityScale);
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null) {
+			Poser.root(staged.clip(), staged.p(), poseStack, 1, entityScale);
+			return;
+		}
 		Clip clip = SunkenBellModel.clip(state);
 		if (clip != null) {
 			Poser.root(clip, SunkenBellModel.progress(state), poseStack, 1, entityScale);

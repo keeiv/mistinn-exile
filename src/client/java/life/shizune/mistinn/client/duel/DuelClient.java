@@ -105,7 +105,8 @@ public final class DuelClient {
 		}
 		if (phase == DuelService.SELECT && mc.gui.screen() == null) {
 			mc.gui.setScreen(new DuelSelectScreen());
-		} else if (phase != DuelService.SELECT && mc.gui.screen() instanceof DuelSelectScreen) {
+		} else if (phase != DuelService.SELECT && phase != DuelService.ARRIVE && mc.gui.screen() instanceof DuelSelectScreen) {
+			// the list stays dark over the place while it wakes
 			mc.gui.setScreen(null);
 		}
 		if (phase == DuelService.RESULT) {
