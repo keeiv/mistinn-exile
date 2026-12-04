@@ -3641,7 +3641,7 @@
   "notice.mistinn.editions": "鎏金与霜银：雾宿分成两个成对的版本（Fabric 是鎏金，NeoForge 是霜银），可以互相连接。沉钟大剑、锚刃、响铃诱饵、电箭只有鎏金的猎人做得出来，潮钟巨锤、雾行长枪、盐牙、冰冻箭只有霜银的猎人做得出来；霜银创建的世界里，钟是霜银钟；霜银的猎人身边，雾里浮起的雾影比较多、灯奴比较少。",
   "notice.mistinn.cunning": "怪物会学习：第十天起慢慢变聪明，第一百天到达巅峰。第十五天起拿武器；第二十天起行尸会翻滚、蓄力；第二十五天起副手会拿盾、钓竿或方块。每一招出手前都有预兆，一群怪一次只出一招。",
   "notice.mistinn.throwing": "投掷：按住使用键拔销、往后拉，放开丢出，按越久丢越远；蹲着放开是低手轻抛。新道具：环型烟雾弹，可在站内补给订购。",
-  "notice.mistinn.duel": "正面交锋：创建世界时的新选项。从清单挑一位主线的灯守，看完开场就直接开打；装备每场都备齐，输赢不留纪录，也拿不到成就与盐，纯粹练招。目前有熄灯人与沉钟。",
+  "notice.mistinn.duel": "正面交锋：创建世界时的新选项。从清单挑一位主线的灯守，看完开场就直接开打；装备每场都备齐，输赢不留纪录，也拿不到成就与盐，纯粹练招。目前有熄灯人、沉钟与锈轮。",
   "gui.mistinn.guide.recipes.edition_own": "%1$s限定：你做得出来",
   "gui.mistinn.guide.recipes.edition_other": "%1$s限定：你的版本做不出来，可以跟%1$s的猎人换",
   "block.mistinn.fen_peat": "泥炭",
@@ -3685,5 +3685,10 @@
   "duel.mistinn.bell.pretext.under": "雾钟台　绳还没系上，钟自己响了",
   "duel.mistinn.bell.epithet": "第二位灯守",
   "duel.mistinn.bell.desc": "每一声钟响，雾就厚一层。蓄满力打在钟上，可以把雾震薄。连中三下，它会站不稳。钟舌举过头是砸，身体一拧是横扫。",
-  "entity.mistinn.sunken_bell.under": "第二位灯守"
+  "entity.mistinn.sunken_bell.under": "第二位灯守",
+  "duel.mistinn.wheel.pretext": "送盐入场",
+  "duel.mistinn.wheel.pretext.under": "废弃的盐坊　栅门在身后落下，轮子自己转了过来",
+  "duel.mistinn.wheel.epithet": "第三位灯守",
+  "duel.mistinn.wheel.desc": "正面包着铁，打不太动；背后的轮轴和那个人才是软的。空转之后它会直直滚过来，引它撞上柱子，卡住时一记蓄满的重击让它失衡。在背后待太久，那个人会甩链。",
+  "entity.mistinn.rust_wheel.under": "第三位灯守"
 }

@@ -37,11 +37,29 @@ public class RustWheelRenderer extends MobRenderer<RustWheel, RustWheelRenderSta
 		state.stuck = move != null && "stuck".equals(move.id());
 		state.broken = entity.broken();
 		state.momentum = entity.momentum();
+		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
+		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
+		if (staged != null) {
+			state.move = null;
+			state.stuck = false;
+			state.broken = false;
+			state.hasRedOverlay = false;
+			state.turned = staged.clip().rad("wheel.turn", staged.p());
+			state.bodyRot = staged.yaw();
+			state.yRot = 0.0F;
+			state.xRot = 0.0F;
+		}
 	}
 
 	@Override
 	protected void setupRotations(final RustWheelRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
 		super.setupRotations(state, poseStack, bodyRot, entityScale);
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null) {
+			life.shizune.mistinn.client.anim.Poser.root(staged.clip(), staged.p(), poseStack, 1, entityScale);
+			return;
+		}
 		if (state.move == null) {
 			return;
 		}

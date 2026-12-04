@@ -1845,6 +1845,8 @@
   "music.duel.snuffer": {"sounds": [{"name": "mistinn:music/duel/snuffer", "stream": true}]},
   "music.duel.bell.intro": {"sounds": [{"name": "mistinn:music/duel/bell_intro", "stream": true}]},
   "music.duel.bell": {"sounds": [{"name": "mistinn:music/duel/bell", "stream": true}]},
+  "music.duel.wheel.intro": {"sounds": [{"name": "mistinn:music/duel/wheel_intro", "stream": true}]},
+  "music.duel.wheel": {"sounds": [{"name": "mistinn:music/duel/wheel", "stream": true}]},
   "ui.duel.move": {"sounds": [{"name": "mistinn:ui/duel/move", "volume": 0.5}]},
   "ui.duel.pick": {"sounds": [{"name": "mistinn:ui/duel/pick", "volume": 0.8}]},
   "ui.duel.name": {"sounds": [{"name": "mistinn:ui/duel/name", "volume": 0.9}]},

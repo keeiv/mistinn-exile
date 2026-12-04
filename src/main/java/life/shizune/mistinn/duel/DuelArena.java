@@ -3,12 +3,14 @@ package life.shizune.mistinn.duel;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.world.BellTower;
 import life.shizune.mistinn.world.Builder;
+import life.shizune.mistinn.world.SaltWorks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -37,10 +39,11 @@ public final class DuelArena {
 		switch (duel) {
 			case SNUFFER -> lampRoom(new Builder(level, duel.origin, random));
 			case SUNKEN_BELL -> belfry(new Builder(level, duel.origin.below(BellTower.DECK), random));
+			case RUST_WHEEL -> saltYard(new Builder(level, duel.origin, random));
 		}
 	}
 
-	/** The place changes as its opening turns: the great lamp dies. */
+	/** The place changes as its opening turns: the great lamp dies, the hatch falls shut, the grate comes down. */
 	public static void turn(final ServerLevel level, final Duel duel) {
 		switch (duel) {
 			case SNUFFER -> {
@@ -59,7 +62,39 @@ public final class DuelArena {
 					}
 				}
 			}
+			case RUST_WHEEL -> {
+				BlockState bars = Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true);
+				for (int x = -SaltWorks.GATE; x <= SaltWorks.GATE; x++) {
+					for (int y = 1; y <= GRATE; y++) {
+						level.setBlockAndUpdate(duel.origin.offset(x, y, SaltWorks.YARD + 1), bars);
+					}
+				}
+			}
 		}
+	}
+
+	// ── 鹽場: the dead salt works' yard ──────────────────────────────
+
+	/** How high the grate in the gate stands. */
+	private static final int GRATE = 3;
+
+	/**
+	 * The story's salt works as they stand, without the dead: the round yard inside its wall, the four pillars a
+	 * rolling wheel is made to run into, the gate to the south standing open. A grate comes down in the gate as the
+	 * wheel wakes, and the yard is shut for the fight. Lanterns hang on the gate posts and on two pillars.
+	 */
+	private static void saltYard(final Builder b) {
+		SaltWorks.shell(b);
+		for (int x = -SaltWorks.GATE; x <= SaltWorks.GATE; x++) {
+			for (int y = 1; y <= GRATE; y++) {
+				b.set(x, y, SaltWorks.YARD + 1, Blocks.AIR);
+			}
+		}
+		b.set(-SaltWorks.GATE - 1, 5, SaltWorks.YARD + 1, Blocks.LANTERN);
+		b.set(SaltWorks.GATE + 1, 5, SaltWorks.YARD + 1, Blocks.LANTERN);
+		b.set(7, 5, -7, Blocks.LANTERN);
+		b.set(-7, 5, 7, Blocks.LANTERN);
+		b.settle();
 	}
 
 	// ── 鐘樓: the fog-bell station's belfry ─────────────────────────
