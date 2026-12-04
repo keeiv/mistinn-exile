@@ -47,7 +47,7 @@ public class DuelSelectScreen extends Screen {
 	/** Ticks the picture takes to go dark once a fight is picked, before it is asked for. */
 	private static final int LEAVE = 12;
 	/** Ticks to wait for the fight before giving the list back. */
-	private static final int PATIENCE = 60;
+	private static final int PATIENCE = DuelService.ARRIVE_TICKS + DuelService.LEAD + 20;
 	private static final int EMBERS = 34;
 
 	/** The one metal of each emblem, lit: the colour of its light and its embers. */
@@ -55,6 +55,7 @@ public class DuelSelectScreen extends Screen {
 
 	static {
 		METAL.put(Duel.SNUFFER, 0xE8B45A);
+		METAL.put(Duel.SUNKEN_BELL, 0x7FCDB0);
 	}
 
 	private final long opened = System.nanoTime();
@@ -99,7 +100,8 @@ public class DuelSelectScreen extends Screen {
 		}
 	}
 
-	private Duel duel() {
+	/** The fight the list is on. */
+	public Duel duel() {
 		return Duel.values()[Mth.clamp(this.selected, 0, Duel.values().length - 1)];
 	}
 

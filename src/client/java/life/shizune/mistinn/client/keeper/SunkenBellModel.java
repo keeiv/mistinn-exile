@@ -214,6 +214,11 @@ public class SunkenBellModel extends HumanoidModel<SunkenBellRenderState> {
 	@Override
 	public void setupAnim(final SunkenBellRenderState state) {
 		super.setupAnim(state);
+		// staged, the clip has already posed every part (the humanoid's own hook): no wade
+		if (state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY) != null) {
+			this.clapper.xRot = CLAPPER_REST;
+			return;
+		}
 		this.wade(state);
 		Clip clip = clip(state);
 		if (clip != null) {

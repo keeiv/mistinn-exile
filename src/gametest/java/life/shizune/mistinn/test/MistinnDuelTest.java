@@ -42,7 +42,7 @@ import org.joml.Vector3fc;
 /**
  * 正面交鋒: a head-on world from its card to a fight won and a fight lost. The list comes up on the quay; the
  * Snuffer's opening is played through, each tick's bodies and view written down beside what its clips say (and,
- * with -Dmistinn.duelreel=true, each tick's picture beside them: build.gradle -PduelReel, to duelreel/); the
+ * with -Dmistinn.duelreel=true, each tick's picture beside them: build.gradle -PduelReel, to duelreel/, a folder to each fight; -PduelPick=bell for one fight alone); the
  * fight is handed over on the marks. A fight won and a blow that would have killed both end back on the quay with
  * nothing kept. An opening skipped ends exactly where one played through does.
  */
@@ -76,20 +76,29 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(DuelService.state(player).phase() == DuelService.SELECT, "on the quay a fight is yet to be picked");
 			return new int[] {AchievementService.earned(player), SaltService.get(player)};
 		});
+		for (Duel duel : picks()) {
+			this.fight(context, duel, before, reel);
+		}
+		closeWorld(context);
+	}
+
+	/** One fight from the list to the list again: its opening played through and won, then skipped and lost. */
+	private void fight(final ClientGameTestContext context, final Duel duel, final int[] before, final boolean reel) {
+		Path out = OUT.resolve(duel.id);
+		pick(context, duel);
 		// the list, with the one picked standing on its right
 		context.waitTicks(50);
-		shot(context, "duel-01-list");
+		shot(context, "duel-" + duel.id + "-01-list");
 		context.runOnClient(mc -> check(DuelMusic.current() != null && !DuelMusic.leading(), "the list has its own tune and no lead-in"));
 		context.waitTicks(17);
-		shot(context, "duel-02-list-later");
+		shot(context, "duel-" + duel.id + "-02-list-later");
 
 		// ── the opening, played through ──
 		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		context.waitTicks(2);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list && list.leaving()), "Enter on the list picks the fight");
-		context.waitFor(mc -> DuelCutscene.current() != null, 100);
+		context.waitFor(mc -> DuelCutscene.current() != null, 600);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelCutsceneScreen), "the opening has the screen");
-		Duel duel = Duel.SNUFFER;
 		int length = context.computeOnClient(mc -> DuelScript.get(duel.id).length);
 		check(length == duel.opening, "the opening's clips run as long as the server waits: " + length + " and " + duel.opening);
 		List<Row> rows = new ArrayList<>();
@@ -99,26 +108,32 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			if (row != null && row.tick() >= 0) {
 				rows.add(row);
 				if (reel) {
-					context.takeScreenshot(TestScreenshotOptions.of(String.format("f_%04d", row.tick())).withSize(1280, 720).disableCounterPrefix().withDestinationDir(OUT));
+					context.takeScreenshot(TestScreenshotOptions.of(String.format("f_%04d", row.tick())).withSize(1280, 720).disableCounterPrefix().withDestinationDir(out));
 					continue;
 				}
 			}
 			// a picture taken is a tick gone by: only without one is the tick waited for
 			context.waitTick();
 		}
-		write(rows);
+		write(rows, duel, out);
 		// a picture taken can cost the tick after it
+		// the hunter is stood where the clip has them first, or the server fetches them back there a tick into the opening
+		for (Row row : rows) {
+			if (row.tick() <= 2) {
+				check(row.hunter().distanceTo(duel.hunterFrom()) < 0.3, "the opening finds the hunter where it has them first, tick " + row.tick() + ": " + row.hunter());
+			}
+		}
 		check(rows.size() >= (reel ? length * 3 / 4 : length - 2), "the opening was seen through: " + rows.size() + " of " + length + " ticks");
 		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.FIGHT, 100);
 		context.waitTicks(3);
 		handedOver(context, duel, "played through");
 		if (reel) {
 			for (int i = 0; i < 30; i++) {
-				context.takeScreenshot(TestScreenshotOptions.of(String.format("f_%04d", length + 1 + i)).withSize(1280, 720).disableCounterPrefix().withDestinationDir(OUT));
+				context.takeScreenshot(TestScreenshotOptions.of(String.format("f_%04d", length + 1 + i)).withSize(1280, 720).disableCounterPrefix().withDestinationDir(out));
 				context.waitTick();
 			}
 		}
-		shot(context, "duel-03-fight");
+		shot(context, "duel-" + duel.id + "-03-fight");
 
 		// ── won: the other brought down ──
 		context.waitTicks(DuelService.BREATH + 2);
@@ -134,12 +149,13 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).outcome()) == DuelService.WON,
 			"bringing the other down wins the fight");
 		context.waitTicks(30);
-		shot(context, "duel-04-won");
+		shot(context, "duel-" + duel.id + "-04-won");
 		context.waitForScreen(DuelSelectScreen.class);
 		kept(context, before, "a fight won");
 
 		// ── an opening skipped, then a blow that would have killed ──
 		context.waitTicks(20);
+		pick(context, duel);
 		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		context.waitFor(mc -> DuelCutscene.current() != null, 200);
 		context.waitTicks(45);
@@ -148,7 +164,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.FIGHT, 100);
 		context.waitTicks(3);
 		handedOver(context, duel, "skipped");
-		shot(context, "duel-05-skipped");
+		shot(context, "duel-" + duel.id + "-05-skipped");
 		onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			Body body = BodyService.get(player);
@@ -163,10 +179,25 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			return null;
 		});
 		context.waitTicks(30);
-		shot(context, "duel-06-lost");
+		shot(context, "duel-" + duel.id + "-06-lost");
 		context.waitForScreen(DuelSelectScreen.class);
 		kept(context, before, "a fight lost");
-		closeWorld(context);
+	}
+
+	/** The fights this run goes through: the one named by -Dmistinn.duel, or every one. */
+	private static List<Duel> picks() {
+		Duel named = Duel.byId(System.getProperty("mistinn.duel", ""));
+		return named == null ? List.of(Duel.values()) : List.of(named);
+	}
+
+	/** Moves the list's choice to this fight. */
+	private static void pick(final ClientGameTestContext context, final Duel duel) {
+		context.waitForScreen(DuelSelectScreen.class);
+		for (int i = 0; i < Duel.values().length && context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list && list.duel() != duel); i++) {
+			context.getInput().pressKey(InputConstants.KEY_DOWN);
+			context.waitTicks(2);
+		}
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list && list.duel() == duel), "the list comes to " + duel.id);
 	}
 
 	/** What the game has this tick: where the two bodies are, and the view. */
@@ -182,9 +213,9 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			mc.gameRenderer.mainCamera().position(), new Vec3(forward.x(), forward.y(), forward.z()), scene.fov(1.0F));
 	}
 
-	private static void write(final List<Row> rows) {
+	private static void write(final List<Row> rows, final Duel duel, final Path dir) {
 		StringBuilder out = new StringBuilder("tick,hx,hy,hz,hyaw,fx,fy,fz,fyaw,ex,ey,ez,lx,ly,lz,fov\n");
-		Vec3 centre = Duel.SNUFFER.centre().add(0.0, 1.0, 0.0);
+		Vec3 centre = duel.centre().add(0.0, 1.0, 0.0);
 		for (Row row : rows) {
 			Vec3 h = row.hunter().subtract(centre);
 			Vec3 f = row.foe().subtract(centre);
@@ -193,8 +224,8 @@ public class MistinnDuelTest implements FabricClientGameTest {
 				f.x, f.y, f.z, row.foeYaw(), e.x, e.y, e.z, row.forward().x, row.forward().y, row.forward().z, row.fov()));
 		}
 		try {
-			Files.createDirectories(OUT);
-			Files.writeString(OUT.resolve("rows.csv"), out.toString(), StandardCharsets.UTF_8);
+			Files.createDirectories(dir);
+			Files.writeString(dir.resolve("rows.csv"), out.toString(), StandardCharsets.UTF_8);
 		} catch (IOException e) {
 			throw new AssertionError("could not write the opening's rows", e);
 		}

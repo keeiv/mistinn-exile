@@ -17,7 +17,7 @@ import life.shizune.mistinn.Mistinn;
 
 /**
  * 分鏡表: what an opening does beside its clips, read from {@code assets/mistinn/anim/duel/<id>/script.json}:
- * how long it runs, when the hunter's blade is drawn and the oil let go, the sounds and puffs of smoke on their
+ * how long it runs, when the hunter's blade is drawn and what they carried let go, the sounds and puffs of smoke on their
  * ticks, and the words that come up. Written by the same take that bakes the clips, so every time agrees.
  */
 public final class DuelScript {
@@ -29,22 +29,25 @@ public final class DuelScript {
 	public record Card(int from, int to, String key, String style) {
 	}
 
-	private static final DuelScript EMPTY = new DuelScript(1, 0, 0, List.of(), List.of(), List.of());
+	private static final DuelScript EMPTY = new DuelScript(1, 0, 0, "mistinn:lamp_oil", List.of(), List.of(), List.of());
 	private static final Map<String, DuelScript> CACHE = new ConcurrentHashMap<>();
 
 	public final int length;
-	/** The tick the blade is in the hunter's hand from, and the tick the oil leaves the other hand. */
+	/** The tick the blade is in the hunter's hand from, and the tick what they carried leaves the other hand. */
 	public final int draw;
 	public final int drop;
+	/** What the hunter carries in the other hand until then: an item's id. */
+	public final String carry;
 	public final List<Cue> cues;
 	public final List<Card> cards;
 	/** The ticks on which the view cuts: the camera does not glide across them. */
 	public final List<Integer> cuts;
 
-	private DuelScript(final int length, final int draw, final int drop, final List<Cue> cues, final List<Card> cards, final List<Integer> cuts) {
+	private DuelScript(final int length, final int draw, final int drop, final String carry, final List<Cue> cues, final List<Card> cards, final List<Integer> cuts) {
 		this.length = length;
 		this.draw = draw;
 		this.drop = drop;
+		this.carry = carry;
 		this.cues = cues;
 		this.cards = cards;
 		this.cuts = cuts;
@@ -79,7 +82,7 @@ public final class DuelScript {
 					cuts.add(each.getAsInt());
 				}
 				return new DuelScript(json.get("length").getAsInt(), json.get("draw").getAsInt(), json.get("drop").getAsInt(),
-					List.copyOf(cues), List.copyOf(cards), List.copyOf(cuts));
+					json.has("carry") ? json.get("carry").getAsString() : EMPTY.carry, List.copyOf(cues), List.copyOf(cards), List.copyOf(cuts));
 			}
 		} catch (IOException | RuntimeException e) {
 			Mistinn.LOGGER.error("Broken opening script {}", path, e);

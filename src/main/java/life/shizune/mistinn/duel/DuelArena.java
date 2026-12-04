@@ -1,6 +1,7 @@
 package life.shizune.mistinn.duel;
 
 import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.world.BellTower;
 import life.shizune.mistinn.world.Builder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -32,9 +33,10 @@ public final class DuelArena {
 
 	/** Builds the fight's place as new. */
 	public static void build(final ServerLevel level, final Duel duel) {
-		Builder b = new Builder(level, duel.origin, RandomSource.create(0x4455454CL + duel.ordinal()));
+		RandomSource random = RandomSource.create(0x4455454CL + duel.ordinal());
 		switch (duel) {
-			case SNUFFER -> lampRoom(b);
+			case SNUFFER -> lampRoom(new Builder(level, duel.origin, random));
+			case SUNKEN_BELL -> belfry(new Builder(level, duel.origin.below(BellTower.DECK), random));
 		}
 	}
 
@@ -48,7 +50,39 @@ public final class DuelArena {
 					level.setBlockAndUpdate(bulb, state.setValue(BlockStateProperties.LIT, false));
 				}
 			}
+			case SUNKEN_BELL -> {
+				for (int z = -1; z <= 1; z++) {
+					BlockPos leaf = duel.origin.offset(HATCH_X, 0, z);
+					BlockState state = level.getBlockState(leaf);
+					if (state.hasProperty(TrapDoorBlock.OPEN) && state.getValue(TrapDoorBlock.OPEN)) {
+						level.setBlockAndUpdate(leaf, state.setValue(TrapDoorBlock.OPEN, false));
+					}
+				}
+			}
 		}
+	}
+
+	// ── 鐘樓: the fog-bell station's belfry ─────────────────────────
+
+	/** Where the stair's hatch lies in the belfry's deck, east of its middle. */
+	private static final int HATCH_X = 3;
+
+	/**
+	 * The story's fog-bell station as it stands, without its stores or its dead: the round deck under the green roof,
+	 * the great bell over the middle. The hatch the hunter came up by has its leaves standing open; they fall shut
+	 * as the bell tolls, and the deck is whole for the fight.
+	 */
+	private static void belfry(final Builder b) {
+		BellTower.shell(b);
+		BlockState leaf = Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.HALF, Half.TOP)
+			.setValue(TrapDoorBlock.FACING, Direction.EAST).setValue(TrapDoorBlock.OPEN, true);
+		for (int z = -1; z <= 1; z++) {
+			b.set(HATCH_X, BellTower.DECK, z, leaf);
+		}
+		// lanterns on two of the posts: the deck is seen by
+		b.hanging(-5, BellTower.DECK + 6, 4, Blocks.LANTERN);
+		b.hanging(5, BellTower.DECK + 6, -4, Blocks.LANTERN);
+		b.settle();
 	}
 
 	// ── 燈室: the head of a lighthouse standing alone in the sea ─────

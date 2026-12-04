@@ -646,6 +646,8 @@
   "gear.night_vision.stalk_end",
   "item.guide.open",
   "music.content_warning",
+  "music.duel.bell",
+  "music.duel.bell.intro",
   "music.duel.list",
   "music.duel.snuffer",
   "music.duel.snuffer.intro",

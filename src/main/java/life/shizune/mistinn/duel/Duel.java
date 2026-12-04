@@ -16,8 +16,11 @@ import org.jspecify.annotations.Nullable;
  */
 public enum Duel {
 	/** Lamp oil carried up the lighthouse; the great lamp dies as the hunter reaches it. */
-	SNUFFER("snuffer", () -> MistinnEntities.SNUFFER, new BlockPos(0, 100, 0), 190,
-		new Vec3(-1.6, 1.0, 5.0), -126.9F, new Vec3(1.6, 1.0, 2.6), 53.1F, 86);
+	SNUFFER("snuffer", () -> MistinnEntities.SNUFFER, new BlockPos(0, 100, 0), 190, new Vec3(-0.5, 1.0, 5.2),
+		new Vec3(-1.6, 1.0, 5.0), -126.9F, new Vec3(1.6, 1.0, 2.6), 53.1F, 86),
+	/** A new bell rope carried up the fog-bell station; the great bell tolls by itself and the hatch falls shut. */
+	SUNKEN_BELL("bell", () -> MistinnEntities.SUNKEN_BELL, new BlockPos(200, 78, 0), 200, new Vec3(4.7, 1.0, 2.4),
+		new Vec3(-2.4, 1.0, 5.2), -139.8F, new Vec3(0.3, 1.0, 2.0), 40.2F, 84);
 
 	public final String id;
 	private final Supplier<EntityType<? extends Mob>> foe;
@@ -25,20 +28,23 @@ public enum Duel {
 	public final BlockPos origin;
 	/** How long the opening runs, in ticks: the same as its clips, which the game test holds it to. */
 	public final int opening;
+	/** Where the hunter stands as the opening begins, from the origin: its clip's first place, so that the body is not seen fetched there. */
+	private final Vec3 hunterFrom;
 	/** Where the hunter and the other stand as the fight begins, from the origin, and which way each faces. */
 	private final Vec3 hunterMark;
 	public final float hunterYaw;
 	private final Vec3 foeMark;
 	public final float foeYaw;
-	/** The tick of the opening on which the place itself changes (the great lamp dies). */
+	/** The tick of the opening on which the place itself changes (the great lamp dies, the hatch falls shut). */
 	public final int turn;
 
-	Duel(final String id, final Supplier<EntityType<? extends Mob>> foe, final BlockPos origin, final int opening,
+	Duel(final String id, final Supplier<EntityType<? extends Mob>> foe, final BlockPos origin, final int opening, final Vec3 hunterFrom,
 		final Vec3 hunterMark, final float hunterYaw, final Vec3 foeMark, final float foeYaw, final int turn) {
 		this.id = id;
 		this.foe = foe;
 		this.origin = origin;
 		this.opening = opening;
+		this.hunterFrom = hunterFrom;
 		this.hunterMark = hunterMark;
 		this.hunterYaw = hunterYaw;
 		this.foeMark = foeMark;
@@ -53,6 +59,11 @@ public enum Duel {
 	/** The middle of the floor, in the world: the point the opening's clips are measured from. */
 	public Vec3 centre() {
 		return new Vec3(this.origin.getX() + 0.5, this.origin.getY(), this.origin.getZ() + 0.5);
+	}
+
+	/** Where the hunter stands as the opening begins. */
+	public Vec3 hunterFrom() {
+		return this.centre().add(this.hunterFrom);
 	}
 
 	/** Where the hunter stands as the fight begins. */

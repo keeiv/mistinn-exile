@@ -201,6 +201,14 @@ if (project.hasProperty("duelReel")) {
 		}
 	}
 }
+// One head-on fight alone (-PduelPick=<fight>): the test goes through that one, not every one.
+if (project.hasProperty("duelPick")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.duel=${project.duelPick}"
+		}
+	}
+}
 
 // Keeper sheet (-PkeeperSheet, or -PkeeperSheet=snuffer / =bell for one keeper): every keeper clip frozen at its beats,
 // side and front, to judge its body and moves.

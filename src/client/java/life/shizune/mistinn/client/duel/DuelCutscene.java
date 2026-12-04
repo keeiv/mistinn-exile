@@ -70,6 +70,8 @@ public final class DuelCutscene {
 		}
 		DuelCutscene scene = new DuelCutscene(duel, foeId, (int) Math.max(-40L, Math.min(0L, mc.level.getGameTime() - start)));
 		current = scene;
+		// a new opening is not yet cut short, whatever the last one was
+		lastSkipped = false;
 		scene.cameraBefore = mc.options.getCameraType();
 		// third person: the hunter's body is drawn, and no hand hangs in the picture
 		mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);

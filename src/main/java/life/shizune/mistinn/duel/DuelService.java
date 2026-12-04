@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -47,6 +48,10 @@ public final class DuelService {
 	/** How long the other stands still once the fight is on, in ticks, so that the hunter is not struck as the view comes back. */
 	public static final int BREATH = 24;
 	public static final int RESULT = 3;
+	/** Picked, and the hunter stood in the place, but the place is not awake yet: the other is not called until it is. */
+	public static final int ARRIVE = 4;
+	/** How long a place may take to wake before the fight is called off. */
+	public static final int ARRIVE_TICKS = 100;
 	/** How a fight ended. */
 	public static final int WON = 1;
 	public static final int LOST = 2;
@@ -214,6 +219,21 @@ public final class DuelService {
 					finish(player, ground, state, LOST);
 				}
 			}
+			case ARRIVE -> {
+				// a place far from the quay wakes some ticks after the hunter lands in it; anything put into it before
+				// then is put away with it and comes back as another, so the other is called only once it is awake
+				if (ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
+					sweep(ground);
+					Mob foe = summon(ground, duel);
+					if (foe == null) {
+						toQuay(player, ground);
+					} else {
+						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0));
+					}
+				} else if (now - state.start() > ARRIVE_TICKS) {
+					toQuay(player, ground);
+				}
+			}
 			case RESULT -> {
 				if (now - state.start() >= RESULT_TICKS) {
 					toQuay(player, ground);
@@ -230,7 +250,7 @@ public final class DuelService {
 
 	// ── The fight's course ────────────────────────────────────────
 
-	/** Picks a fight from the quay: the place is built as new, the hunter kitted and stood on their mark, and the opening begins. */
+	/** Picks a fight from the quay: the place is built as new, the hunter kitted and stood where the opening has them first; the other is called and the opening begins once the place is awake. */
 	public static void pick(final ServerPlayer player, final @Nullable Duel duel) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel ground = server == null ? null : server.getLevel(DuelGround.KEY);
@@ -240,9 +260,16 @@ public final class DuelService {
 		sweep(ground);
 		DuelArena.build(ground, duel);
 		DuelKit.equip(player);
+		Vec3 stand = duel.hunterFrom();
+		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
+		player.setAttached(STATE, new State(ARRIVE, duel.ordinal(), ground.getGameTime(), -1, 0));
+	}
+
+	/** Stands the other on its mark, as the opening leaves it. */
+	private static @Nullable Mob summon(final ServerLevel ground, final Duel duel) {
 		Mob foe = duel.foe().create(ground, EntitySpawnReason.EVENT);
 		if (foe == null) {
-			return;
+			return null;
 		}
 		Vec3 mark = duel.foeMark();
 		foe.snapTo(mark.x, mark.y, mark.z, duel.foeYaw, 0.0F);
@@ -256,9 +283,7 @@ public final class DuelService {
 			keeper.settle(duel.centre().add(0.0, 1.0, 0.0));
 		}
 		ground.addFreshEntity(foe);
-		Vec3 stand = duel.hunterMark();
-		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
-		player.setAttached(STATE, new State(INTRO, duel.ordinal(), ground.getGameTime() + LEAD, foe.getId(), 0));
+		return foe;
 	}
 
 	/** The hunter asks to be past the opening or the fight. */
