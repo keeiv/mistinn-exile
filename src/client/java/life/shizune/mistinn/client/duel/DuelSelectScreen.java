@@ -7,6 +7,7 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.duel.Duel;
+import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -33,8 +34,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 正面交鋒的清單: who to meet head on. The list is on the left; on the right the one chosen stands in its pose, its
- * emblem turning slowly behind it in its own light, embers rising past. Up and down (or the pointer) choose, Enter
- * begins, Esc opens the game's own menu.
+ * emblem turning slowly behind it in its own light, embers rising past. Up and down (or the pointer) choose, left
+ * and right say how hard (試手, 切磋, 夢魘), Enter begins, Esc opens the game's own menu.
  */
 public class DuelSelectScreen extends Screen {
 	private static final int GOLD = 0xE0AF63;
@@ -49,6 +50,9 @@ public class DuelSelectScreen extends Screen {
 	/** Ticks to wait for the fight before giving the list back. */
 	private static final int PATIENCE = DuelService.ARRIVE_TICKS + DuelService.LEAD + 20;
 	private static final int EMBERS = 34;
+	private static final int LEVEL_GAP = 14;
+	/** The level last chosen: the list comes back to it after a fight. */
+	private static DuelLevel remembered = DuelLevel.SPAR;
 
 	/** The one metal of each emblem, lit: the colour of its light and its embers. */
 	private static final Map<Duel, Integer> METAL = new EnumMap<>(Duel.class);
@@ -63,6 +67,8 @@ public class DuelSelectScreen extends Screen {
 	private final long opened = System.nanoTime();
 	private int selected;
 	private long chosenAt = System.nanoTime();
+	private DuelLevel level = remembered;
+	private long levelAt = System.nanoTime();
 	private int ticks;
 	/** Ticks since a fight was picked, or -1. */
 	private int leaving = -1;
@@ -95,7 +101,7 @@ public class DuelSelectScreen extends Screen {
 		if (this.leaving >= 0) {
 			this.leaving++;
 			if (this.leaving == LEAVE) {
-				ClientPlayNetworking.send(new DuelService.PickPayload(this.duel().ordinal()));
+				ClientPlayNetworking.send(new DuelService.PickPayload(this.duel().ordinal(), this.level().ordinal()));
 			} else if (this.leaving > LEAVE + PATIENCE) {
 				this.leaving = -1;
 			}
@@ -149,6 +155,10 @@ public class DuelSelectScreen extends Screen {
 			this.choose(this.selected - 1);
 		} else if (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_S) {
 			this.choose(this.selected + 1);
+		} else if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_A) {
+			this.harder(-1);
+		} else if (key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_D) {
+			this.harder(1);
 		} else if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_SPACE) {
 			this.begin();
 		} else if (key == InputConstants.KEY_ESCAPE) {
@@ -190,7 +200,101 @@ public class DuelSelectScreen extends Screen {
 			this.begin();
 			return true;
 		}
+		DuelLevel pointed = this.levelAt(event.x(), event.y());
+		if (pointed != null && event.button() == 0) {
+			this.level(pointed);
+			return true;
+		}
 		return super.mouseClicked(event, doubleClick);
+	}
+
+	// ── How hard ─────────────────────────────────────────────────
+
+	/** How hard the fight the list is on would be fought: the level chosen, or the lowest that fight allows. */
+	public DuelLevel level() {
+		return this.level.fit(this.duel());
+	}
+
+	private void harder(final int by) {
+		this.level(DuelLevel.values()[Mth.clamp(this.level().ordinal() + by, 0, DuelLevel.values().length - 1)]);
+	}
+
+	/** Chooses a level, if the fight the list is on allows it. */
+	public void level(final DuelLevel to) {
+		if (this.leaving >= 0 || to == this.level() && to == this.level) {
+			return;
+		}
+		if (!to.allows(this.duel())) {
+			play(MistinnSounds.DUEL_MOVE, 0.6F);
+			return;
+		}
+		this.level = to;
+		remembered = to;
+		this.levelAt = System.nanoTime();
+		play(MistinnSounds.DUEL_MOVE, 1.2F);
+	}
+
+	private static Component name(final DuelLevel level) {
+		return Component.translatable("duel.mistinn.level." + level.id);
+	}
+
+	private int levelsTop() {
+		return LIST_TOP + Duel.values().length * ROW_H + 4;
+	}
+
+	/** The left edge of a level's name in the row under the list. */
+	private int levelX(final int index) {
+		int x = LIST_X;
+		for (int i = 0; i < index; i++) {
+			x += this.font.width(name(DuelLevel.values()[i])) + LEVEL_GAP;
+		}
+		return x;
+	}
+
+	/** The level whose name is under a point, or null. */
+	private @Nullable DuelLevel levelAt(final double x, final double y) {
+		int top = this.levelsTop();
+		if (y < top - 3 || y > top + 12) {
+			return null;
+		}
+		for (DuelLevel each : DuelLevel.values()) {
+			int left = this.levelX(each.ordinal());
+			if (x >= left - 4 && x <= left + this.font.width(name(each)) + 4) {
+				return each;
+			}
+		}
+		return null;
+	}
+
+	/** Under the list: the three levels, the one chosen lit and one the fight does not allow struck through, and what the choice means. */
+	private void levels(final GuiGraphicsExtractor g, final float in) {
+		Duel duel = this.duel();
+		DuelLevel chosen = this.level();
+		int y = this.levelsTop();
+		float mine = in * ease(Mth.clamp((this.seconds() - 0.12F - Duel.values().length * 0.07F) / 0.35F, 0.0F, 1.0F));
+		for (DuelLevel each : DuelLevel.values()) {
+			Component name = name(each);
+			int x = this.levelX(each.ordinal());
+			int wide = this.font.width(name);
+			if (!each.allows(duel)) {
+				g.text(this.font, name, x, y, alpha(mine * 0.45F) | FADED, false);
+				g.fill(x - 1, y + 4, x + wide + 1, y + 5, alpha(mine * 0.6F) | FADED);
+			} else if (each == chosen) {
+				float lit = ease(Mth.clamp((System.nanoTime() - this.levelAt) / 0.18E9F, 0.0F, 1.0F));
+				g.text(this.font, name, x, y, alpha(mine) | PAPER, true);
+				g.fill(x, y + 10, x + Math.round(wide * lit), y + 11, alpha(mine) | metal(duel));
+			} else {
+				g.text(this.font, name, x, y, alpha(mine * 0.7F) | ASH, false);
+			}
+		}
+		// a fight asked for below what it allows says so, and is fought at the lowest it does
+		boolean barred = !this.level.allows(duel);
+		Component under = Component.translatable(barred ? "duel.mistinn.level.barred" : "duel.mistinn.level." + chosen.id + ".under");
+		int line = y + 15;
+		for (FormattedCharSequence row : this.font.split(under, this.listWidth() + 6)) {
+			g.text(this.font, row, LIST_X, line, alpha(mine * 0.85F) | (barred ? metal(duel) : FADED), false);
+			line += 10;
+		}
 	}
 
 	// ── The picture ──────────────────────────────────────────────
@@ -213,6 +317,7 @@ public class DuelSelectScreen extends Screen {
 		this.stage(g, duel, t, in, turned, a);
 		this.heading(g, in);
 		this.list(g, in);
+		this.levels(g, in);
 		this.words(g, duel, turned);
 		Component hint = Component.translatable("duel.mistinn.hint");
 		g.text(this.font, hint, LIST_X, this.height - 20, alpha(in * 0.8F) | FADED, false);

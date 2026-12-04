@@ -25,11 +25,14 @@ final class ApostleTerms {
 	float taken = RustApostle.TAKEN;
 	private String voice = "apostle";
 	private int lines = RustApostle.MUTTERINGS;
+	/** The share of their health under which they fight in earnest. */
+	float earnest = 0.5F;
 	private final List<Integer> order = new ArrayList<>();
 
-	/** Changes the terms to ones on which they can fall. */
-	void fair(final float share, final String speaker, final int said) {
+	/** Changes the terms to ones on which they can fall, in earnest once their health is under this share of it. */
+	void fair(final float share, final String speaker, final int said, final float inEarnest) {
 		this.mortal = true;
+		this.earnest = inEarnest;
 		this.taken = share;
 		this.voice = speaker;
 		this.lines = said;

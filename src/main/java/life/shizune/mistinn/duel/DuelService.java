@@ -26,7 +26,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -64,17 +67,18 @@ public final class DuelService {
 
 	/**
 	 * Where the hunter's head-on world stands: the phase, which fight, the game time the phase began (the opening's
-	 * first tick, the result's first), the other's entity id, and how the last fight ended.
+	 * first tick, the result's first), the other's entity id, how the last fight ended, and how hard it was fought.
 	 */
-	public record State(int phase, int duel, long start, int foe, int outcome) {
+	public record State(int phase, int duel, long start, int foe, int outcome, int level) {
 		public static final StreamCodec<ByteBuf, State> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, State::phase,
 			ByteBufCodecs.VAR_INT, State::duel,
 			ByteBufCodecs.VAR_LONG, State::start,
 			ByteBufCodecs.VAR_INT, State::foe,
 			ByteBufCodecs.VAR_INT, State::outcome,
+			ByteBufCodecs.VAR_INT, State::level,
 			State::new);
-		public static final State WAITING = new State(SELECT, 0, 0L, -1, 0);
+		public static final State WAITING = new State(SELECT, 0, 0L, -1, 0, DuelLevel.SPAR.ordinal());
 	}
 
 	/** Kept in memory only: a world closed mid-fight opens on the quay. */
@@ -82,10 +86,13 @@ public final class DuelService {
 		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 		.buildAndRegister(Mistinn.id("duel_state")), State.STREAM_CODEC, Synced.Reach.SELF);
 
-	/** The hunter picks a fight from the list. */
-	public record PickPayload(int duel) implements CustomPacketPayload {
+	/** The hunter picks a fight from the list, and how hard it is to be fought. */
+	public record PickPayload(int duel, int level) implements CustomPacketPayload {
 		public static final Type<PickPayload> TYPE = new Type<>(Mistinn.id("duel_pick"));
-		public static final StreamCodec<ByteBuf, PickPayload> CODEC = ByteBufCodecs.VAR_INT.map(PickPayload::new, PickPayload::duel);
+		public static final StreamCodec<ByteBuf, PickPayload> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, PickPayload::duel,
+			ByteBufCodecs.VAR_INT, PickPayload::level,
+			PickPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
@@ -114,7 +121,8 @@ public final class DuelService {
 		DuelGround.init();
 		PayloadTypeRegistry.serverboundPlay().register(PickPayload.TYPE, PickPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PassPayload.TYPE, PassPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> pick(context.player(), Duel.byIndex(payload.duel())));
+		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> pick(context.player(), Duel.byIndex(payload.duel()),
+			payload.level() >= 0 && payload.level() < DuelLevel.values().length ? DuelLevel.values()[payload.level()] : null));
 		ServerPlayNetworking.registerGlobalReceiver(PassPayload.TYPE, (payload, context) -> pass(context.player(), payload.phase()));
 		ServerTickEvents.END_SERVER_TICK.register(DuelService::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> quayBuilt = false);
@@ -165,6 +173,21 @@ public final class DuelService {
 		return player.getAttachedOrElse(STATE, State.WAITING);
 	}
 
+	/** How hard this world's fights are fought just now: its one hunter's pick, or as made. */
+	public static DuelLevel level(final MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (server.isSingleplayerOwner(player.nameAndId())) {
+				return DuelLevel.byIndex(state(player).level());
+			}
+		}
+		return DuelLevel.SPAR;
+	}
+
+	/** What a blow takes from this hunter, times: the level's share in a practice fight, the whole of it anywhere else. */
+	public static float taken(final Player player) {
+		return player instanceof ServerPlayer hunter && practice(hunter.level()) ? DuelLevel.byIndex(state(hunter).level()).taken : 1.0F;
+	}
+
 	// ── Every tick ────────────────────────────────────────────────
 
 	private static void tick(final MinecraftServer server) {
@@ -213,7 +236,7 @@ public final class DuelService {
 				Mob foe = foe(ground, state);
 				if (foe == null || !foe.isAlive()) {
 					finish(player, ground, state, WON);
-				} else if (foe.isNoAi() && now - state.start() >= BREATH) {
+				} else if (foe.isNoAi() && now - state.start() >= DuelLevel.byIndex(state.level()).breath) {
 					foe.setNoAi(false);
 				} else if (player.getY() < duel.origin.getY() - 6) {
 					// over the rail and into the sea
@@ -225,14 +248,15 @@ public final class DuelService {
 				// then is put away with it and comes back as another, so the other is called only once it is awake
 				if (ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
 					sweep(ground);
-					Mob foe = summon(ground, duel);
+					DuelLevel level = DuelLevel.byIndex(state.level());
+					Mob foe = summon(ground, duel, level);
 					if (foe == null) {
 						toQuay(player, ground);
 					} else {
 						if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
-							apostle.spar(player);
+							apostle.spar(player, level.apostleTaken, level.apostleEarnest);
 						}
-						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0));
+						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0, state.level()));
 					}
 				} else if (now - state.start() > ARRIVE_TICKS) {
 					toQuay(player, ground);
@@ -254,11 +278,15 @@ public final class DuelService {
 
 	// ── The fight's course ────────────────────────────────────────
 
-	/** Picks a fight from the quay: the place is built as new, the hunter kitted and stood where the opening has them first; the other is called and the opening begins once the place is awake. */
-	public static void pick(final ServerPlayer player, final @Nullable Duel duel) {
+	/**
+	 * Picks a fight from the quay, and how hard: the place is built as new, the hunter kitted and stood where the opening
+	 * has them first; the other is called and the opening begins once the place is awake. A fight asked for at a level it
+	 * does not allow is not begun.
+	 */
+	public static void pick(final ServerPlayer player, final @Nullable Duel duel, final @Nullable DuelLevel level) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel ground = server == null ? null : server.getLevel(DuelGround.KEY);
-		if (duel == null || ground == null || !practice(server) || !server.isSingleplayerOwner(player.nameAndId()) || state(player).phase() != SELECT) {
+		if (duel == null || level == null || !level.allows(duel) || ground == null || !practice(server) || !server.isSingleplayerOwner(player.nameAndId()) || state(player).phase() != SELECT) {
 			return;
 		}
 		sweep(ground);
@@ -266,11 +294,11 @@ public final class DuelService {
 		DuelKit.equip(player);
 		Vec3 stand = duel.hunterFrom();
 		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
-		player.setAttached(STATE, new State(ARRIVE, duel.ordinal(), ground.getGameTime(), -1, 0));
+		player.setAttached(STATE, new State(ARRIVE, duel.ordinal(), ground.getGameTime(), -1, 0, level.ordinal()));
 	}
 
-	/** Stands the other on its mark, as the opening leaves it. */
-	private static @Nullable Mob summon(final ServerLevel ground, final Duel duel) {
+	/** Stands the other on its mark, as the opening leaves it, with the health the level gives it. */
+	private static @Nullable Mob summon(final ServerLevel ground, final Duel duel, final DuelLevel level) {
 		Mob foe = duel.foe().create(ground, EntitySpawnReason.EVENT);
 		if (foe == null) {
 			return null;
@@ -283,6 +311,11 @@ public final class DuelService {
 		foe.setNoAi(true);
 		foe.setSilent(true);
 		foe.addTag(FOE);
+		AttributeInstance health = foe.getAttribute(Attributes.MAX_HEALTH);
+		if (health != null && level.health != 1.0F) {
+			health.setBaseValue(health.getBaseValue() * level.health);
+			foe.setHealth(foe.getMaxHealth());
+		}
 		if (foe instanceof Keeper keeper) {
 			keeper.settle(duel.centre().add(0.0, 1.0, 0.0));
 		}
@@ -320,7 +353,7 @@ public final class DuelService {
 		Vec3 stand = duel.hunterMark();
 		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
 		player.getInventory().setSelectedSlot(DuelKit.BLADE_SLOT);
-		player.setAttached(STATE, new State(FIGHT, duel.ordinal(), ground.getGameTime(), foe.getId(), 0));
+		player.setAttached(STATE, new State(FIGHT, duel.ordinal(), ground.getGameTime(), foe.getId(), 0, state(player).level()));
 	}
 
 	/** A blow that would have killed: the fight is lost, and the hunter is whole. */
@@ -340,7 +373,7 @@ public final class DuelService {
 			foe.setTarget(null);
 		}
 		DuelKit.mend(player);
-		player.setAttached(STATE, new State(RESULT, state.duel(), ground.getGameTime(), state.foe(), outcome));
+		player.setAttached(STATE, new State(RESULT, state.duel(), ground.getGameTime(), state.foe(), outcome, state.level()));
 	}
 
 	/** Back to the quay, whole, with every place emptied; the list opens again. */
@@ -354,7 +387,7 @@ public final class DuelService {
 		DuelKit.mend(player);
 		player.teleportTo(ground, DuelGround.QUAY.getX() + 0.5, DuelGround.QUAY.getY(), DuelGround.QUAY.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
 		// the last fight and how it went stay on the state for the list to show
-		player.setAttached(STATE, new State(SELECT, before.duel(), ground.getGameTime(), -1, before.outcome()));
+		player.setAttached(STATE, new State(SELECT, before.duel(), ground.getGameTime(), -1, before.outcome(), before.level()));
 	}
 
 	/** Empties every place of what a fight left in it: the other and anything it called up, what was dropped, what was thrown. */

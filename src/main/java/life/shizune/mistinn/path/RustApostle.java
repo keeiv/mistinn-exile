@@ -146,7 +146,7 @@ public class RustApostle extends PathfinderMob {
 	 */
 	public void becomeHelm() {
 		this.entityData.set(DATA_HELM, true);
-		this.terms.fair(HELM_TAKEN, "epic_helm", HELM_MUTTERINGS);
+		this.terms.fair(HELM_TAKEN, "epic_helm", HELM_MUTTERINGS, 0.5F);
 		net.minecraft.world.entity.ai.attributes.AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
 			health.setBaseValue(HELM_HEALTH);
@@ -217,11 +217,11 @@ public class RustApostle extends PathfinderMob {
 	}
 
 	/**
-	 * Makes this a practice fight between equals, met in a hunter's own head: they take blows nearly whole, can be
-	 * brought down, say their own few things, and stand with the blade already out.
+	 * Makes this a practice fight between equals, met in a hunter's own head: they take this share of a blow, can be
+	 * brought down, turn earnest under this share of their health, say their own few things, and stand blade out.
 	 */
-	public void spar(final ServerPlayer hunter) {
-		this.terms.fair(SPAR_TAKEN, "apostle_duel", SPAR_MUTTERINGS);
+	public void spar(final ServerPlayer hunter, final float share, final float earnest) {
+		this.terms.fair(share, "apostle_duel", SPAR_MUTTERINGS, earnest);
 		this.hunt(hunter);
 		this.draw();
 	}
@@ -280,7 +280,7 @@ public class RustApostle extends PathfinderMob {
 		if (!this.terms.mortal && this.getHealth() < this.getMaxHealth() * FLOOR) {
 			this.setHealth(this.getMaxHealth() * FLOOR);
 		}
-		if (!this.serious && this.isAlive() && this.getHealth() < this.getMaxHealth() * 0.5F) {
+		if (!this.serious && this.isAlive() && this.getHealth() < this.getMaxHealth() * this.terms.earnest) {
 			this.serious = true;
 			this.say(this.terms.serious());
 		}
