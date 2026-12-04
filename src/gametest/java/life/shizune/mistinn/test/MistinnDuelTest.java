@@ -142,9 +142,20 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(player.getMainHandItem().is(MistinnItems.ANCHOR_BLADE), "the fight begins blade in hand");
 			Mob foe = foe(server, player);
 			check(foe != null && !foe.isNoAi(), "the other is its own again once the fight is on");
-			foe.hurtServer((ServerLevel) foe.level(), foe.damageSources().playerAttack(player), 10000.0F);
 			return null;
 		});
+		// one that rolls through a blow or turns it aside is struck until a blow lands
+		for (int i = 0; i < 200 && context.computeOnClient(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase()) != DuelService.RESULT; i++) {
+			onServer(context, server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				Mob foe = foe(server, player);
+				if (foe != null && foe.isAlive()) {
+					foe.hurtServer((ServerLevel) foe.level(), foe.damageSources().playerAttack(player), 10000.0F);
+				}
+				return null;
+			});
+			context.waitTick();
+		}
 		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.RESULT, 200);
 		check(context.computeOnClient(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).outcome()) == DuelService.WON,
 			"bringing the other down wins the fight");

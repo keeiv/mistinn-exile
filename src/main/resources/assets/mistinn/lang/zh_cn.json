@@ -1313,6 +1313,13 @@
   "story.mistinn.radio.apostle_mutter_10.0": "要不要带花回去？高地上那种会发光的。……会不会太刻意。",
   "story.mistinn.radio.apostle_mutter_11.0": "说的时候要看着她。不要看地板。",
   "story.mistinn.radio.apostle_mutter_12.0": "老板娘问我叫什么名字。我说还在想。……已经想很久了。",
+  "story.mistinn.radio.apostle_duel_serious.0": "……好，那我也认真一点。",
+  "story.mistinn.radio.apostle_duel_mutter_0.0": "架势没错。再低一点就更好了。",
+  "story.mistinn.radio.apostle_duel_mutter_1.0": "别急。我又不会跑掉。",
+  "story.mistinn.radio.apostle_duel_mutter_2.0": "刚刚那一下很漂亮。再来一次？",
+  "story.mistinn.radio.apostle_duel_mutter_3.0": "累了就说。这里的时间是你的。",
+  "story.mistinn.radio.apostle_duel_mutter_4.0": "打完记得醒过来。汤要凉了。",
+  "story.mistinn.radio.apostle_duel_mutter_5.0": "你比上次来的时候稳多了。",
   "story.mistinn.card.epic_wake.0": "雾宿的早晨。汤还热着，窗外的雾和昨天一样。",
   "story.mistinn.card.epic_wake.1": "第3412号举起手。手套在晨光里，亮了一下。",
   "story.mistinn.card.epic_wake.2": "很久以前也有过这种感觉：身体里，多了一个人。",
@@ -3690,5 +3697,10 @@
   "duel.mistinn.wheel.pretext.under": "废弃的盐坊　栅门在身后落下，轮子自己转了过来",
   "duel.mistinn.wheel.epithet": "第三位灯守",
   "duel.mistinn.wheel.desc": "正面包着铁，打不太动；背后的轮轴和那个人才是软的。空转之后它会直直滚过来，引它撞上柱子，卡住时一记蓄满的重击让它失衡。在背后待太久，那个人会甩链。",
-  "entity.mistinn.rust_wheel.under": "第三位灯守"
+  "entity.mistinn.rust_wheel.under": "第三位灯守",
+  "duel.mistinn.apostle.pretext": "金钟旁的午睡",
+  "duel.mistinn.apostle.pretext.under": "闭上眼睛的地方　里面有人在等，和你一起把剑拿出来",
+  "duel.mistinn.apostle.epithet": "受过完整训练的你",
+  "duel.mistinn.apostle.desc": "和你学的是同一套：会翻滚、会侧步，举起架势时打上去会被架开再还一刀。离得远换长的，贴得近换短的。打到一半以下，对方才会认真。这里没有东西会坏，放心练。",
+  "entity.mistinn.rust_apostle.under": "受过完整训练的你"
 }

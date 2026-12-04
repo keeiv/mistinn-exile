@@ -75,6 +75,9 @@ public class RustApostle extends PathfinderMob {
 	public static final double HELM_SCALE = 1.15;
 	/** How many things the Helm says as it fights. */
 	public static final int HELM_MUTTERINGS = 8;
+	/** What a blow takes from them in a practice fight, of what it would take, and how many things they say in one. */
+	public static final float SPAR_TAKEN = 0.8F;
+	public static final int SPAR_MUTTERINGS = 6;
 	/** How far the Helm looks for a hunter to fight. */
 	private static final double HELM_SEES = 48.0;
 
@@ -93,8 +96,8 @@ public class RustApostle extends PathfinderMob {
 	private boolean serious;
 	private boolean finishing;
 	private int nextMutter = MUTTER;
-	private final List<Integer> mutterOrder = new ArrayList<>();
 	private @Nullable UUID quarry;
+	final ApostleTerms terms = new ApostleTerms();
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.mistinn.rust_apostle"),
@@ -143,6 +146,7 @@ public class RustApostle extends PathfinderMob {
 	 */
 	public void becomeHelm() {
 		this.entityData.set(DATA_HELM, true);
+		this.terms.fair(HELM_TAKEN, "epic_helm", HELM_MUTTERINGS);
 		net.minecraft.world.entity.ai.attributes.AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
 			health.setBaseValue(HELM_HEALTH);
@@ -212,6 +216,16 @@ public class RustApostle extends PathfinderMob {
 		this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 	}
 
+	/**
+	 * Makes this a practice fight between equals, met in a hunter's own head: they take blows nearly whole, can be
+	 * brought down, say their own few things, and stand with the blade already out.
+	 */
+	public void spar(final ServerPlayer hunter) {
+		this.terms.fair(SPAR_TAKEN, "apostle_duel", SPAR_MUTTERINGS);
+		this.hunt(hunter);
+		this.draw();
+	}
+
 	/** The thing they were sent for. */
 	public void hunt(final ServerPlayer target) {
 		this.quarry = target.getUUID();
@@ -252,38 +266,23 @@ public class RustApostle extends PathfinderMob {
 		}
 		// a raised guard turns a blow from in front aside, and they answer at once
 		if (this.move == ApostleMove.GUARD && source.getEntity() instanceof ServerPlayer hitter && this.inFront(hitter)) {
-			level.playSound(null, this.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 1.0F, 1.5F);
-			level.playSound(null, this.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.4F, 1.9F);
-			Vec3 at = this.getEyePosition().add(Vec3.directionFromRotation(0.0F, this.getYRot()).scale(0.8));
-			level.sendParticles(ParticleTypes.CRIT, at.x, at.y - 0.3, at.z, 14, 0.15, 0.15, 0.15, 0.4);
-			hitter.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 24, 3));
-			Vec3 push = hitter.position().subtract(this.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.7);
-			hitter.setDeltaMovement(push.x, 0.2, push.z);
-			hitter.syncVelocity = true;
+			ApostleTerms.turnedAside(level, this, hitter);
 			this.begin(ApostleMove.RIPOSTE);
 			return false;
 		}
-		// the Helm means to win, and can be brought down
-		if (this.helm()) {
-			boolean struck = super.hurtServer(level, source, amount * HELM_TAKEN);
-			if (!this.serious && this.getHealth() < this.getMaxHealth() * 0.5F) {
-				this.serious = true;
-				this.say("epic_helm_serious");
-			}
-			return struck;
-		}
-		// they do not go down: no blow takes them below a floor of their strength, whatever the thing does
-		float room = this.getHealth() - this.getMaxHealth() * FLOOR;
+		// on the Helm's terms or a practice fight's they can be brought down; sent for the thing they do not go down:
+		// no blow takes them below a floor of their strength, whatever it does
+		float room = this.terms.mortal ? Float.MAX_VALUE : this.getHealth() - this.getMaxHealth() * FLOOR;
 		if (room <= 0.0F) {
 			return false;
 		}
-		boolean hit = super.hurtServer(level, source, Math.min(amount * TAKEN, room));
-		if (this.getHealth() < this.getMaxHealth() * FLOOR) {
+		boolean hit = super.hurtServer(level, source, Math.min(amount * this.terms.taken, room));
+		if (!this.terms.mortal && this.getHealth() < this.getMaxHealth() * FLOOR) {
 			this.setHealth(this.getMaxHealth() * FLOOR);
 		}
-		if (!this.serious && this.getHealth() < this.getMaxHealth() * 0.5F) {
+		if (!this.serious && this.isAlive() && this.getHealth() < this.getMaxHealth() * 0.5F) {
 			this.serious = true;
-			this.say("apostle_serious");
+			this.say(this.terms.serious());
 		}
 		return hit;
 	}
@@ -338,12 +337,12 @@ public class RustApostle extends PathfinderMob {
 			this.nextMutter = MUTTER + this.random.nextInt(80);
 			this.mutter();
 		}
-		if (this.fightTicks % 20 == 0 && !this.helm()) {
+		if (this.fightTicks % 20 == 0 && !this.terms.mortal) {
 			this.heal(MENDS);
 		}
 		this.getLookControl().setLookAt(target, 60.0F, 30.0F);
 		// enough is enough
-		if (!this.helm() && this.drawn && !this.finishing && (this.fightTicks >= FIGHT || Thirteenth.spent(target))) {
+		if (!this.terms.mortal && this.drawn && !this.finishing && (this.fightTicks >= FIGHT || Thirteenth.spent(target))) {
 			this.finishing = true;
 			this.queued = null;
 			this.say("apostle_finish");
@@ -645,8 +644,8 @@ public class RustApostle extends PathfinderMob {
 			level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.4F, 0.6F);
 			level.playSound(null, target.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.HOSTILE, 0.9F, 1.4F);
 		}
-		if (t == ApostleMove.IAI_FALLS && this.helm()) {
-			// the Helm's draw-cut is a blow like the rest: a hard one
+		if (t == ApostleMove.IAI_FALLS && this.terms.mortal) {
+			// between those who can both fall the draw-cut is a blow like the rest: a hard one
 			if (target != null) {
 				this.land(level, target, 26.0F, 1.2, 0.0);
 			}
@@ -690,14 +689,7 @@ public class RustApostle extends PathfinderMob {
 
 	/** One more thing they say to themself; all of them before any again. */
 	private void mutter() {
-		if (this.mutterOrder.isEmpty()) {
-			for (int i = 0; i < MUTTERINGS; i++) {
-				this.mutterOrder.add(i);
-			}
-			java.util.Collections.shuffle(this.mutterOrder, new java.util.Random(this.random.nextLong()));
-		}
-		int line = this.mutterOrder.removeFirst();
-		this.say(this.helm() ? "epic_helm_mutter_" + line % HELM_MUTTERINGS : "apostle_mutter_" + line);
+		this.say(this.terms.mutter(this.random));
 		this.muttered++;
 	}
 

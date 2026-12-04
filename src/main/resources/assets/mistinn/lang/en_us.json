@@ -1313,6 +1313,13 @@
   "story.mistinn.radio.apostle_mutter_10.0": "Should I bring flowers back? The glowing ones up here. ...Is that too much?",
   "story.mistinn.radio.apostle_mutter_11.0": "Look at her when I say it. Not at the floor.",
   "story.mistinn.radio.apostle_mutter_12.0": "The innkeeper asked my name. I said I was still thinking. ...I've been thinking a long time.",
+  "story.mistinn.radio.apostle_duel_serious.0": "...All right. Then I'll mean it too.",
+  "story.mistinn.radio.apostle_duel_mutter_0.0": "Your stance is right. A little lower and it's better.",
+  "story.mistinn.radio.apostle_duel_mutter_1.0": "No hurry. I'm not going anywhere.",
+  "story.mistinn.radio.apostle_duel_mutter_2.0": "That last one was lovely. Again?",
+  "story.mistinn.radio.apostle_duel_mutter_3.0": "Say so when you're tired. The time in here is yours.",
+  "story.mistinn.radio.apostle_duel_mutter_4.0": "Remember to wake up afterwards. The soup's going cold.",
+  "story.mistinn.radio.apostle_duel_mutter_5.0": "You're steadier than the last time you came.",
   "story.mistinn.card.epic_wake.0": "Morning at the Mist Inn. The soup is still warm; the fog outside is as it was yesterday.",
   "story.mistinn.card.epic_wake.1": "No. 3412 raises a hand. The gauntlet catches the morning light, just for a moment.",
   "story.mistinn.card.epic_wake.2": "They have felt this once before, long ago: someone else in the body, besides them.",
@@ -3690,5 +3697,10 @@
   "duel.mistinn.wheel.pretext.under": "The dead salt works. The grate came down behind, and the wheel turned round by itself",
   "duel.mistinn.wheel.epithet": "The Third Keeper",
   "duel.mistinn.wheel.desc": "Its iron front turns a blow aside; the axle and the man at its back are soft. After spinning on the spot it rolls straight at you: draw it into a pillar, then land a full heavy blow while it is stuck. Linger at its back and the man swings the chain.",
-  "entity.mistinn.rust_wheel.under": "The Third Keeper"
+  "entity.mistinn.rust_wheel.under": "The Third Keeper",
+  "duel.mistinn.apostle.pretext": "A Nap by the Golden Bell",
+  "duel.mistinn.apostle.pretext.under": "Behind closed eyes. Someone is waiting there, and draws when you do",
+  "duel.mistinn.apostle.epithet": "You, Fully Trained",
+  "duel.mistinn.apostle.desc": "Taught what you were taught: they roll, they sidestep, and a blow into a raised guard is turned aside and paid back. Far off they take the long blade, close in the short one. Below half they start to mean it. Nothing here can break, so practise.",
+  "entity.mistinn.rust_apostle.under": "You, Fully Trained"
 }

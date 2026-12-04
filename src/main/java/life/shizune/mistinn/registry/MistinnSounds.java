@@ -223,6 +223,8 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_DUEL_BELL = register("music.duel.bell");
 	public static final SoundEvent MUSIC_DUEL_WHEEL_INTRO = register("music.duel.wheel.intro");
 	public static final SoundEvent MUSIC_DUEL_WHEEL = register("music.duel.wheel");
+	public static final SoundEvent MUSIC_DUEL_APOSTLE_INTRO = register("music.duel.apostle.intro");
+	public static final SoundEvent MUSIC_DUEL_APOSTLE = register("music.duel.apostle");
 	/** Head-on's own few sounds: the list's row chosen, a fight picked, the name card struck, a fight won, a fight lost. */
 	public static final SoundEvent DUEL_MOVE = register("ui.duel.move");
 	public static final SoundEvent DUEL_PICK = register("ui.duel.pick");

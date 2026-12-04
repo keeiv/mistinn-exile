@@ -355,6 +355,8 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `music/duel/bell.ogg` | `synth:pulse-wave leads and arpeggio`; `synth:triangle bass`; `synth:struck bars`; `synth:filtered saw pad`; `synth:drum kit of noise and falling sines` | project synthesis |
 | `music/duel/wheel_intro.ogg` | `synth:struck bars`; `synth:pulse-wave lead`; `synth:sine drone`; `synth:filtered noise grind`; `synth:drum kit of noise and falling sines` | project synthesis |
 | `music/duel/wheel.ogg` | `synth:pulse-wave leads and arpeggio`; `synth:triangle bass`; `synth:struck bars`; `synth:filtered saw pad`; `synth:drum kit of noise and falling sines` | project synthesis |
+| `music/duel/apostle_intro.ogg` | `synth:struck bars`; `synth:pulse-wave leads`; `synth:sine drone`; `synth:drum kit of noise and falling sines` | project synthesis |
+| `music/duel/apostle.ogg` | `synth:pulse-wave leads and arpeggio`; `synth:triangle bass`; `synth:struck bars`; `synth:filtered saw pad`; `synth:drum kit of noise and falling sines` | project synthesis |
 | `ui/duel/move.ogg`, `ui/duel/pick.ogg`, `ui/duel/won.ogg`, `ui/duel/lost.ogg` | `synth:pulse-wave blips`; `synth:struck bars`; `synth:falling-sine drum` | project synthesis |
 | `ui/duel/name.ogg` | `synth:low struck bar`; `synth:falling-sine drum`; `synth:filtered noise` | project synthesis |
 | `music/epic_helm.ogg` | `vsco_ce:violin section (susVib)`; `vsco_ce:cello section (susvib)`; `vsco_ce:cello section (spic)`; `vsco_ce:F horn (sus)`; `vsco_ce:tenor trombone (sus)`; `vsco_ce:trumpet (sus)`; `vsco_ce:timpani`; `vsco_ce:bass drum`; `vsco_ce:snare`; `vsco_ce:gong`; `vsco_ce:crash cymbal`; `synth:bronze bells, struck bars of six detuned partials, darkened` | CC0 1.0 sources + project synthesis |
