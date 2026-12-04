@@ -193,6 +193,7 @@ public final class DuelService {
 			player.setGameMode(GameType.SURVIVAL);
 		}
 		long now = ground.getGameTime();
+		DuelArena.air(ground, duel, now);
 		switch (state.phase()) {
 			case INTRO -> {
 				Mob foe = foe(ground, state);
@@ -228,6 +229,9 @@ public final class DuelService {
 					if (foe == null) {
 						toQuay(player, ground);
 					} else {
+						if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
+							apostle.spar(player);
+						}
 						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0));
 					}
 				} else if (now - state.start() > ARRIVE_TICKS) {

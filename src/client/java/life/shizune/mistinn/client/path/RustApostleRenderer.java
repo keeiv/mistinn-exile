@@ -91,12 +91,30 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			state.posed = true;
 			state.twoHanded = false;
 		}
+		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
+		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
+		if (staged != null) {
+			state.move = null;
+			state.posed = false;
+			// the blade hangs point down and back until the clip says it comes up, then turns over into the stance's hold
+			float up = net.minecraft.util.Mth.clamp((staged.tick() - staged.clip().number("raise", -6.0F)) / 6.0F, 0.0F, 1.0F);
+			state.arms[ApostleRenderState.ITEM] = net.minecraft.util.Mth.lerp(up, 200.0F, -24.0F);
+			state.walkAnimationSpeed = 0.0F;
+			state.hasRedOverlay = false;
+			state.bodyRot = staged.yaw();
+			state.yRot = 0.0F;
+			state.xRot = 0.0F;
+		}
 	}
 
 	@Override
 	protected void setupRotations(final ApostleRenderState state, final PoseStack pose, final float bodyRot, final float entityScale) {
 		super.setupRotations(state, pose, bodyRot, entityScale);
-		if (state.move != null) {
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
+		if (staged != null) {
+			Poser.root(staged.clip(), staged.p(), pose, 1, entityScale);
+		} else if (state.move != null) {
 			float[] r = state.root;
 			Poser.root(r[0], r[1], r[2], r[3], r[4], r[5], state.pivot, pose, 1, entityScale);
 		}

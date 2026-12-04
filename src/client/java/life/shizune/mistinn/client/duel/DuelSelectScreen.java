@@ -57,6 +57,7 @@ public class DuelSelectScreen extends Screen {
 		METAL.put(Duel.SNUFFER, 0xE8B45A);
 		METAL.put(Duel.SUNKEN_BELL, 0x7FCDB0);
 		METAL.put(Duel.RUST_WHEEL, 0xD27A45);
+		METAL.put(Duel.RUST_APOSTLE, 0xCFD6E6);
 	}
 
 	private final long opened = System.nanoTime();

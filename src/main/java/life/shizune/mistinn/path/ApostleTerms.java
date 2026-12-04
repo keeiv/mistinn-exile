@@ -1,0 +1,66 @@
+package life.shizune.mistinn.path;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The terms {@link RustApostle} fights on: sent for the thing that cannot win, as the Helm who means to and can be
+ * brought down, or in a practice fight between equals. They decide whether a blow can bring them down, how much of
+ * it they take, and whose lines they say to themself, each once round before any comes again.
+ */
+final class ApostleTerms {
+	/** Whether they can be brought down, and what a blow takes from them of what it would take. */
+	boolean mortal;
+	float taken = RustApostle.TAKEN;
+	private String voice = "apostle";
+	private int lines = RustApostle.MUTTERINGS;
+	private final List<Integer> order = new ArrayList<>();
+
+	/** Changes the terms to ones on which they can fall. */
+	void fair(final float share, final String speaker, final int said) {
+		this.mortal = true;
+		this.taken = share;
+		this.voice = speaker;
+		this.lines = said;
+		this.order.clear();
+	}
+
+	/** The line said when the fight turns in earnest. */
+	String serious() {
+		return this.voice + "_serious";
+	}
+
+	/** The next thing they say to themself: every one of them in a shuffled round, then round again. */
+	String mutter(final RandomSource random) {
+		if (this.order.isEmpty()) {
+			for (int i = 0; i < this.lines; i++) {
+				this.order.add(i);
+			}
+			Collections.shuffle(this.order, new Random(random.nextLong()));
+		}
+		return this.voice + "_mutter_" + this.order.removeFirst();
+	}
+
+	/** A raised guard turns a blow aside: the ring of it, the sparks, and the one who struck slowed and pushed off. */
+	static void turnedAside(final ServerLevel level, final RustApostle apostle, final ServerPlayer hitter) {
+		level.playSound(null, apostle.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 1.0F, 1.5F);
+		level.playSound(null, apostle.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.4F, 1.9F);
+		Vec3 at = apostle.getEyePosition().add(Vec3.directionFromRotation(0.0F, apostle.getYRot()).scale(0.8));
+		level.sendParticles(ParticleTypes.CRIT, at.x, at.y - 0.3, at.z, 14, 0.15, 0.15, 0.15, 0.4);
+		hitter.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 24, 3));
+		Vec3 push = hitter.position().subtract(apostle.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.7);
+		hitter.setDeltaMovement(push.x, 0.2, push.z);
+		hitter.syncVelocity = true;
+	}
+}

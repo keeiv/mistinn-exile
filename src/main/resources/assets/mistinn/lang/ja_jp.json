@@ -1313,6 +1313,13 @@
   "story.mistinn.radio.apostle_mutter_10.0": "花でも持って帰ろうか。高地に咲いてる、光るやつ。……わざとらしすぎるかな。",
   "story.mistinn.radio.apostle_mutter_11.0": "言うときは、ちゃんと顔を見る。床じゃなくて。",
   "story.mistinn.radio.apostle_mutter_12.0": "女将に名前を聞かれた。まだ考えてるって答えた。……もう、ずいぶん考えてる。",
+  "story.mistinn.radio.apostle_duel_serious.0": "……うん。じゃあ、こっちもちゃんとやる。",
+  "story.mistinn.radio.apostle_duel_mutter_0.0": "構えは合ってる。もう少し低いと、もっといい。",
+  "story.mistinn.radio.apostle_duel_mutter_1.0": "急がなくていい。どこにも行かないから。",
+  "story.mistinn.radio.apostle_duel_mutter_2.0": "今のはきれいだった。もう一回？",
+  "story.mistinn.radio.apostle_duel_mutter_3.0": "疲れたら言って。ここの時間はあなたのものだから。",
+  "story.mistinn.radio.apostle_duel_mutter_4.0": "終わったらちゃんと起きて。スープが冷める。",
+  "story.mistinn.radio.apostle_duel_mutter_5.0": "前に来たときより、ずっと落ち着いてる。",
   "story.mistinn.card.epic_wake.0": "霧宿の朝。汁物はまだ温かく、窓の外の霧は昨日と変わらない。",
   "story.mistinn.card.epic_wake.1": "第3412号が手を上げる。籠手が朝の光を受けて、一瞬だけ光った。",
   "story.mistinn.card.epic_wake.2": "ずっと前にも、一度こんな感じがあった。体の中に、自分のほかにもうひとり。",
@@ -3690,5 +3697,10 @@
   "duel.mistinn.wheel.pretext.under": "廃れた塩坊　背後で格子が落ち、輪がひとりでにこちらを向いた",
   "duel.mistinn.wheel.epithet": "三人目の灯守",
   "duel.mistinn.wheel.desc": "正面は鉄で刃が通りにくい。柔らかいのは背の車軸と、繋がれた男。空回りのあとはまっすぐ転がってくる。柱にぶつけて止め、溜めた一撃で体勢を崩せ。背後に長居すれば鎖が飛ぶ。",
-  "entity.mistinn.rust_wheel.under": "三人目の灯守"
+  "entity.mistinn.rust_wheel.under": "三人目の灯守",
+  "duel.mistinn.apostle.pretext": "金の鐘のそばの昼寝",
+  "duel.mistinn.apostle.pretext.under": "目を閉じた先　誰かが待っていて、同じときに剣を抜く",
+  "duel.mistinn.apostle.epithet": "訓練を終えたあなた",
+  "duel.mistinn.apostle.desc": "あなたと同じ型を習っている。転がり、横へ踏み、構えに打ち込めば弾かれて返される。遠ければ長い刃、近ければ短い刃。半分を切ると本気になる。ここでは何も壊れない。安心して稽古を。",
+  "entity.mistinn.rust_apostle.under": "訓練を終えたあなた"
 }

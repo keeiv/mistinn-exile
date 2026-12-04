@@ -201,8 +201,8 @@ public final class Thirteenth {
 		});
 		// it does not fall to anything but the hunter's last blow: what would have killed it brings that blow on
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
-			// nor does the hunter fall, to anything short of the world itself
-			if (entity instanceof RustApostle hunter && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			// nor does the hunter sent for it fall, to anything short of the world itself
+			if (entity instanceof RustApostle hunter && !hunter.terms.mortal && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 				hunter.setHealth(hunter.getMaxHealth() * RustApostle.FLOOR);
 				return false;
 			}

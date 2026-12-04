@@ -40,6 +40,15 @@ public final class DuelArena {
 			case SNUFFER -> lampRoom(new Builder(level, duel.origin, random));
 			case SUNKEN_BELL -> belfry(new Builder(level, duel.origin.below(BellTower.DECK), random));
 			case RUST_WHEEL -> saltYard(new Builder(level, duel.origin, random));
+			case RUST_APOSTLE -> innerFloor(new Builder(level, duel.origin, random));
+		}
+	}
+
+	/** What hangs in a place's air, tick by tick: behind closed eyes, slow motes of light rising past the floor. */
+	public static void air(final ServerLevel level, final Duel duel, final long now) {
+		if (duel == Duel.RUST_APOSTLE && now % 3L == 0L) {
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, duel.origin.getX() + 0.5, duel.origin.getY() + 3.0,
+				duel.origin.getZ() + 0.5, 2, 9.0, 3.5, 9.0, 0.004);
 		}
 	}
 
@@ -70,7 +79,57 @@ public final class DuelArena {
 					}
 				}
 			}
+			case RUST_APOSTLE -> {
+				for (int[] chain : CHAINS) {
+					level.setBlockAndUpdate(duel.origin.offset(chain[0], CHAIN_END - 1, chain[1]),
+						Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
+				}
+			}
 		}
+	}
+
+	// ── 裡面: the floor behind closed eyes ───────────────────────────
+
+	/** How far the floor inside reaches, where the chains hang over its rim, and how low they come. */
+	private static final int INNER = 11;
+	private static final int[][] CHAINS = {{0, 10}, {7, 7}, {10, 0}, {7, -7}, {0, -10}, {-7, -7}, {-10, 0}, {-7, 7}};
+	private static final int CHAIN_END = 6;
+
+	/**
+	 * Nowhere that stands in the world: a round floor of salt hanging in the dark, a ring of black stone set into
+	 * it, a golden bell on a plinth at its north edge, and eight chains coming down out of nothing round its
+	 * rim. The chains carry no light until both blades are out; then a lantern burns at the end of each. Nothing
+	 * shows at the edge, but nobody is pushed over it: a rail that cannot be seen stands round the rim.
+	 */
+	private static void innerFloor(final Builder b) {
+		b.clear(-INNER - 2, -2, -INNER - 2, INNER + 2, 24, INNER + 2);
+		for (int x = -INNER; x <= INNER; x++) {
+			for (int z = -INNER; z <= INNER; z++) {
+				double r = Math.sqrt(x * x + z * z);
+				if (r > INNER + 0.5) {
+					continue;
+				}
+				if (r > INNER - 0.5) {
+					for (int y = 1; y <= 4; y++) {
+						b.set(x, y, z, Blocks.BARRIER);
+					}
+				}
+				boolean ring = Math.abs(r - 7.0) < 0.5 || r > INNER - 0.5;
+				b.set(x, 0, z, ring ? Blocks.POLISHED_BLACKSTONE : life.shizune.mistinn.registry.MistinnBlocks.SALT_CRUST);
+				if (r <= INNER - 1.5) {
+					b.set(x, -1, z, Blocks.CALCITE);
+				}
+			}
+		}
+		b.set(0, 1, -9, Blocks.POLISHED_BLACKSTONE);
+		b.set(0, 2, -9, Blocks.POLISHED_BLACKSTONE);
+		b.set(0, 3, -9, b.bell());
+		for (int[] chain : CHAINS) {
+			for (int y = CHAIN_END; y <= 22; y++) {
+				b.set(chain[0], y, chain[1], Blocks.IRON_CHAIN);
+			}
+		}
+		b.settle();
 	}
 
 	// ── 鹽場: the dead salt works' yard ──────────────────────────────
