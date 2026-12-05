@@ -138,7 +138,8 @@ public final class Wits {
 				return false;
 			}
 			if (mob.level() == level || mob.isRemoved()) {
-				pace(mob, 0.0F);
+				// taken off here, not through pace(): that would take the creature out of the set being gone through
+				unpace(mob);
 				return true;
 			}
 			return false;
@@ -152,6 +153,14 @@ public final class Wits {
 		}
 		Vec3 away = hunter.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0).normalize();
 		return hunter.getKnownMovement().multiply(1.0, 0.0, 1.0).dot(away) > 0.05;
+	}
+
+	/** Gives a creature its own pace back, leaving the list of paced creatures alone. */
+	private static void unpace(final Mob mob) {
+		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed != null) {
+			speed.removeModifier(PACE);
+		}
 	}
 
 	/** Sets how much faster than its own pace the creature goes now: 0 takes the change off. */
