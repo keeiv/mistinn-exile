@@ -4,10 +4,8 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.registry.MistinnItems;
-import life.shizune.mistinn.story.StoryService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -151,15 +149,7 @@ public class RustApostle extends PathfinderMob {
 	public void becomeHelm() {
 		this.entityData.set(DATA_HELM, true);
 		this.terms.fair(HELM_TAKEN, "epic_helm", HELM_MUTTERINGS, 0.5F);
-		net.minecraft.world.entity.ai.attributes.AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
-		if (health != null) {
-			health.setBaseValue(HELM_HEALTH);
-		}
-		this.setHealth(this.getMaxHealth());
-		net.minecraft.world.entity.ai.attributes.AttributeInstance scale = this.getAttribute(Attributes.SCALE);
-		if (scale != null) {
-			scale.setBaseValue(HELM_SCALE);
-		}
+		ApostleActs.grown(this, HELM_HEALTH, HELM_SCALE);
 		this.bar.setName(Component.translatable("entity.mistinn.helm"));
 		this.bar.setColor(BossEvent.BossBarColor.RED);
 	}
@@ -524,15 +514,7 @@ public class RustApostle extends PathfinderMob {
 
 	boolean land(final ServerLevel level, final ServerPlayer target, final float damage, final double knockback, final double pull) {
 		boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F) * this.flesh.hurt().power());
-		Vec3 away = target.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
-		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, this.getYRot()) : away.normalize();
-		if (knockback > 0.0) {
-			target.setDeltaMovement(away.x * knockback, 0.3, away.z * knockback);
-			target.syncVelocity = true;
-		} else if (pull > 0.0) {
-			target.setDeltaMovement(-away.x * pull, 0.1, -away.z * pull);
-			target.syncVelocity = true;
-		}
+		ApostleActs.sent(this, target, knockback, pull);
 		return hurt;
 	}
 
@@ -546,11 +528,7 @@ public class RustApostle extends PathfinderMob {
 
 	/** Says a line, under the screen, to everyone near. */
 	public void say(final String sequence) {
-		if (this.level() instanceof ServerLevel level) {
-			for (ServerPlayer player : level.getPlayers(p -> p.distanceToSqr(this) < 64.0 * 64.0)) {
-				ServerPlayNetworking.send(player, new StoryService.LinesPayload(sequence, -1, ""));
-			}
-		}
+		ApostleActs.say(this, sequence);
 	}
 
 	// ── The bar ───────────────────────────────────────────────────
