@@ -1,5 +1,7 @@
 package life.shizune.mistinn.test;
 
+import com.mojang.authlib.GameProfile;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.room.Identity;
@@ -27,6 +29,11 @@ final class IdentityChecks {
 		check("Old_Hunter".equals(Identity.name("  Old_Hunter ")), "a name is taken without its spaces");
 		check(Identity.name("ab") == null && Identity.name("a name with spaces") == null && Identity.name("seventeen_letters") == null
 			&& Identity.name(null) == null, "what is not a player's name is no claim");
+		// a guest carrying on from "Old_Hunter" is here as "Signed_In": nobody else comes in as either
+		List<GameProfile> here = List.of(new GameProfile(before, "Signed_In"), new GameProfile(now, "Host"));
+		check(Identity.clashes("signed_in", here) && Identity.clashes("Host", here), "a name someone here has is taken, however it is capitalised");
+		check(Identity.clashes("Old_Hunter", here), "and so is the name whose id someone here is known by");
+		check(!Identity.clashes("New_Hunter", here), "anybody else may come in");
 		String kept = System.getProperty(Identity.ID_PROPERTY);
 		try {
 			System.setProperty(Identity.ID_PROPERTY, "98eab69680184507934b685ffb0b50aa");
