@@ -23,14 +23,14 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.TeamColor;
 
 /**
- * Hunters play together, three at most. Each one gets a colour of their own (a scoreboard team, so
+ * Hunters play together, six at most. Each one gets a colour of their own (a scoreboard team, so
  * the name tag, the chat and the player list all show it, and the minimap's dot matches), hunters
  * do not hurt each other unless the host turns that back on, and every hunter is told where the
  * others are.
  */
 public final class TeamService {
-	/** Hunters a world takes at once: the station's rules and its balance are made for three. */
-	public static final int MAX_HUNTERS = 3;
+	/** Hunters a world takes at once: one for each colour in the palette. */
+	public static final int MAX_HUNTERS = 6;
 	/** The hunters' colours, in the order they are handed out. */
 	public static final List<TeamColor> PALETTE = List.of(TeamColor.AQUA, TeamColor.GREEN, TeamColor.LIGHT_PURPLE,
 		TeamColor.YELLOW, TeamColor.GOLD, TeamColor.BLUE);
@@ -74,7 +74,7 @@ public final class TeamService {
 	/** What a hunter turned away by {@link #refuses} reads. */
 	public static Component fullReason() {
 		return Component.translatableWithFallback("room.mistinn.login.full",
-			"房間已滿，最多三位追獵者。 / The room is full: three hunters at most.", MAX_HUNTERS);
+			"房間已滿，最多六位追獵者。 / The room is full: six hunters at most.", MAX_HUNTERS);
 	}
 
 	// ── Friendly fire ─────────────────────────────────────────────
