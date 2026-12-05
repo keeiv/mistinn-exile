@@ -76,6 +76,11 @@ final class ApostleMind {
 		this.study.sight(this.sight);
 	}
 
+	/** The other as last seen, null before anything has been. */
+	ApostleChoice.@Nullable Situation seen() {
+		return this.seen;
+	}
+
 	/** Holds off choosing a blow for a while. */
 	void rest(final int ticks) {
 		this.pause = ticks;
@@ -174,6 +179,15 @@ final class ApostleMind {
 				this.reactCooldown = serious ? 16 : 24;
 				return away;
 			}
+		}
+		ApostleMove tend = this.self.medic.next(target, s);
+		if (tend != null) {
+			return tend;
+		}
+		if (Floored.is(target)) {
+			// on their back: nothing is cut that cannot stand
+			this.footwork(target, s);
+			return null;
 		}
 		// their arm out for nothing, a wound being tended, no breath left to roll with: no waiting
 		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
@@ -283,6 +297,8 @@ final class ApostleMind {
 		if (move == ApostleMove.GUARD) {
 			this.guardedAt = now;
 			this.guardMet = false;
+		} else if (move == ApostleMove.ROLL_LEFT || move == ApostleMove.ROLL_RIGHT) {
+			this.self.flesh.rolled(this.self, now);
 		}
 		if (!move.blow() || move == ApostleMove.IAI) {
 			return;

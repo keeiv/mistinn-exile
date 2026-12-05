@@ -6,6 +6,7 @@ import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.HitPlace;
 import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.medical.InjectorItem;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
@@ -46,6 +47,8 @@ public final class ApostleBody {
 	/** The game time a strap went on each part, 0 for none. */
 	private final long[] tied = new long[BodyPart.values().length];
 	private long numbUntil;
+	/** Part health a needle's dose has still to give. */
+	private float mending;
 	private ApostleHurt hurt = ApostleHurt.WHOLE;
 	/** The part the last blow fell on, for tests and for what they do about it. */
 	private BodyPart last = BodyPart.TORSO;
@@ -62,6 +65,7 @@ public final class ApostleBody {
 		java.util.Arrays.fill(this.bleeding, false);
 		java.util.Arrays.fill(this.tied, 0L);
 		this.numbUntil = 0L;
+		this.mending = 0.0F;
 		this.feel(self);
 	}
 
@@ -96,6 +100,16 @@ public final class ApostleBody {
 
 	public boolean numb(final long now) {
 		return this.numbUntil > now;
+	}
+
+	/** Ticks of numbness left. */
+	public long numbLeft(final long now) {
+		return Math.max(0L, this.numbUntil - now);
+	}
+
+	/** Ticks a strap has been on this part, 0 for none. */
+	public long tiedFor(final BodyPart part, final long now) {
+		return this.tied(part) ? now - this.tied[part.ordinal()] : 0L;
 	}
 
 	// ── Pure reckoning ─────────────────────────────────────────────
@@ -203,6 +217,17 @@ public final class ApostleBody {
 			return;
 		}
 		this.settle(self);
+		if (this.mending > 0.0F) {
+			// the dose goes in over a few seconds, as it does for anyone
+			float drip = Math.min(this.mending, InjectorItem.HEAL / InjectorItem.HEAL_TICKS);
+			this.mending -= drip;
+			this.dose(self, drip);
+		}
+		if (this.numbUntil != 0L && this.numbUntil <= now) {
+			// the pills wear off: all of it is felt again
+			this.numbUntil = 0L;
+			this.feel(self);
+		}
 		if (now % 20L != 0L) {
 			return;
 		}
@@ -276,8 +301,13 @@ public final class ApostleBody {
 		this.feel(self);
 	}
 
-	/** A dose: {@code amount} of part health to the living parts, the most hurt first. */
-	void dose(final LivingEntity self, final float amount) {
+	/** A needle: {@code amount} of part health, given over the seconds a dose takes. */
+	void inject(final float amount) {
+		this.mending += amount;
+	}
+
+	/** {@code amount} of part health to the living parts, the most hurt first. */
+	private void dose(final LivingEntity self, final float amount) {
 		this.body = BodyService.mend(this.body, amount);
 		self.setHealth(Math.min(self.getMaxHealth(), this.body.total() / perHealth(self)));
 		this.feel(self);
@@ -288,8 +318,15 @@ public final class ApostleBody {
 		this.feel(self);
 	}
 
-	/** Strain taken by the whole body, as a numbed hunter's roll on dead legs costs: never the last of them. */
-	void strain(final LivingEntity self, final float amount) {
+	/** A roll: numbed, with a part gone, the body pays for it what any hunter's does. */
+	void rolled(final LivingEntity self, final long now) {
+		if (this.awake && this.numb(now) && this.body.destroyedCount() > 0) {
+			this.strain(self, life.shizune.mistinn.medical.TreatmentService.NUMB_STRAIN);
+		}
+	}
+
+	/** Strain taken by the whole body: never the last of them. */
+	private void strain(final LivingEntity self, final float amount) {
 		float room = this.body.total() - perHealth(self);
 		if (room <= 0.0F) {
 			return;

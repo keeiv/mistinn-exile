@@ -123,7 +123,7 @@ public final class QuickUse {
 
 	/** The hunter picked {@code spot} on the wheel. */
 	public static void request(final ServerPlayer player, final Spot spot) {
-		if (!REACH.contains(spot.area()) || !player.isAlive() || life.shizune.mistinn.team.DownService.isDown(player)
+		if (!REACH.contains(spot.area()) || !player.isAlive() || life.shizune.mistinn.path.Floored.is(player) || life.shizune.mistinn.team.DownService.isDown(player)
 			|| TreatmentService.active(player) || EATING.containsKey(player.getUUID()) || player.isUsingItem()) {
 			return;
 		}
