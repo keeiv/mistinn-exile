@@ -53,6 +53,8 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public float pivot = 0.9F;
 	/** Whether they stand on a hunter they have brought down: what they do there has its own take ({@code <move>_on}). */
 	public boolean over;
+	/** Whether a hunter they knocked over lies near them: what they do, they do with their eyes and their point down at that one. */
+	public boolean beside;
 	/** Whether the move plants the feet itself: nothing of a walk is laid under it. */
 	public boolean planted;
 
@@ -60,9 +62,9 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public void pose() {
 		Clip stance = this.style == null ? null : Clip.find(this.drawn ? folder + "ready_" + this.style.id : folder + "carry");
 		Clip clip = this.move == null ? null : Clip.find(folder + this.move.id);
-		if (clip != null && this.over) {
-			Clip on = Clip.find(folder + this.move.id + "_on");
-			clip = on != null ? on : clip;
+		if (clip != null && (this.over || this.beside)) {
+			Clip there = Clip.find(folder + this.move.id + (this.over ? "_on" : "_by"));
+			clip = there != null ? there : clip;
 		}
 		this.planted = clip != null && clip.flag("planted");
 		this.posed = stance != null || clip != null;

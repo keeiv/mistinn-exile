@@ -168,7 +168,13 @@ final class ApostleMedicChecks {
 			if (move.treats() || move.floors() || move == ApostleMove.TREAT_BROKEN) {
 				Clip clip = Clip.find("apostle/" + move.id);
 				check(clip != null, move.id + " has its clip");
-				check(clip.number("length", 0.0F) == move.length, move.id + " is as long drawn as it is done: " + clip.number("length", 0.0F));
+					check(clip.number("length", 0.0F) == move.length, move.id + " is as long drawn as it is done: " + clip.number("length", 0.0F));
+				// tending themself, they do it differently on a hunter they brought down, and beside one they knocked over
+				for (String where : move.floors() ? new String[0] : move.treats() ? new String[] {"_on", "_by"} : new String[] {"_on"}) {
+					Clip there = Clip.find("apostle/" + move.id + where);
+					check(there != null && there.number("length", 0.0F) == move.length, move.id + where + " has its clip, as long as it is done");
+					check(there.flag("planted"), move.id + where + " stands on its own feet");
+				}
 			}
 		}
 	}
