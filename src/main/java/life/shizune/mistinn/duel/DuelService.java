@@ -254,7 +254,7 @@ public final class DuelService {
 						toQuay(player, ground);
 					} else {
 						if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
-							apostle.spar(player, level.apostleTaken, level.apostleEarnest);
+							apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity);
 						}
 						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0, state.level()));
 					}
