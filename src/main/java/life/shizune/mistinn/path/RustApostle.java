@@ -205,12 +205,6 @@ public class RustApostle extends PathfinderMob {
 		return this.entityData.get(DATA_MOVE_START);
 	}
 
-	/** Bringing a hunter down, and tending themself on or beside one, they shove nobody aside: the hunter lies where they fell. */
-	@Override
-	public boolean isPushable() {
-		return (this.move() == null || !this.move().floors() && !this.move().treats()) && super.isPushable();
-	}
-
 	@Override
 	public void onSyncedDataUpdated(final EntityDataAccessor<?> key) {
 		super.onSyncedDataUpdated(key);
