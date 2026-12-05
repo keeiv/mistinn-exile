@@ -13,19 +13,37 @@ import org.jspecify.annotations.Nullable;
 /**
  * One tick of a hunter as a boss sees them: where they are and how fast they go (blocks per tick, from
  * where they were last seen, since a player's own motion is the client's), which way they face, what they
- * are doing, how much stamina is left, whether both legs are gone, and how far their weapon reaches.
+ * are doing, how much stamina is left, whether both legs are gone, and how far their weapon reaches; whether
+ * their feet are off the ground, how far into a swing their arm is (hundredths of the swing; {@link #NO_SWING} when it is still), and how
+ * much of their health is left.
  */
-public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerAction action, float stamina, boolean legsGone, double reach) {
+public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerAction action, float stamina, boolean legsGone, double reach,
+	boolean airborne, int swing, float health) {
+	/** {@link #swing} while the arm is not swinging. */
+	public static final int NO_SWING = -9;
 	/** Faster than this, flat, is a sprint; slower than {@link #STILL} is standing. */
 	private static final double SPRINTING = 0.2;
 	private static final double STILL = 0.02;
+
+	/** A hunter on their feet with a still arm and nothing wrong with them. */
+	public Observation(final long time, final Vec3 pos, final Vec3 velocity, final float yaw, final PlayerAction action, final float stamina,
+		final boolean legsGone, final double reach) {
+		this(time, pos, velocity, yaw, action, stamina, legsGone, reach, false, NO_SWING, 1.0F);
+	}
+
+	/** Whether a swing began between {@code last} and this sighting: the arm was still, or was further into an older swing. */
+	public boolean swingBegan(final @Nullable Observation last) {
+		return this.swing != NO_SWING && (last == null || last.swing == NO_SWING || this.swing < last.swing);
+	}
 
 	public static Observation of(final ServerPlayer player, final long time, final @Nullable Observation last) {
 		Vec3 pos = player.position();
 		Vec3 velocity = last == null || time <= last.time() ? Vec3.ZERO : pos.subtract(last.pos()).scale(1.0 / (time - last.time()));
 		Body body = BodyService.get(player);
 		return new Observation(time, pos, velocity, player.getYRot(), action(player, velocity), StaminaService.get(player),
-			body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG), player.entityInteractionRange());
+			body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG), player.entityInteractionRange(),
+			!player.onGround() && !player.isInWater() && !player.onClimbable(), player.isSwinging() ? Math.round(player.getSwingAnimation(0.0F) * 100.0F) : NO_SWING,
+			player.getHealth() / Math.max(1.0F, player.getMaxHealth()));
 	}
 
 	private static PlayerAction action(final ServerPlayer player, final Vec3 velocity) {

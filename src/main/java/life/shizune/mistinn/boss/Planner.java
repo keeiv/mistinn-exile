@@ -24,10 +24,6 @@ public final class Planner {
 	public static final int MAX_DEPTH = 6;
 	/** What a step is worth shrinks by this much for every second further away it begins: the future is a guess, and slow is bad. */
 	private static final double DISCOUNT = 0.85;
-	/** How far a roll carries a hunter, in blocks. */
-	private static final double ROLL_DISTANCE = 3.2;
-	/** How far a hunter walks back during a tell, at most. */
-	private static final double BACK_OFF = 2.5;
 	/** Ticks of dodge a roll gives on whole legs. */
 	private static final int ROLL_IFRAMES = 10;
 	/** Ticks a hunter who just rolled cannot roll again (the roll and its cooldown). */
@@ -344,7 +340,7 @@ public final class Planner {
 				lastStrike = start + move.windup() + delay;
 				readyAfter = 1.0 - ready * outcome.rolled();
 				shift = shift.add(flat(hunter.subtract(node.boss)).normalize().scale(outcome.push()));
-				value -= this.risk(now, move, bossAfter, this.hunterAt(now, node, start + length));
+				value -= this.risk(now, move, bossAfter, this.hunterAt(now, node, start + length), outcome);
 			} else if (move.kind() == BossMove.Kind.SIGNAL) {
 				// a promise it keeps: worth showing from a distance it can follow up from, while the hunter is not pressing it
 				value += distance >= 3.0 && distance <= 10.0 && now.hunterAction() != PlayerAction.SWING ? 2.6 : 0.05;
@@ -442,52 +438,64 @@ public final class Planner {
 		}
 		Vec3 stay = this.hunterAt(now, node, start + strikeTick);
 		Vec3 boss = node.boss.add(turn(move.motion().at(Math.min(strikeTick, move.length())), facing));
-		double still = strike != null && this.landsAlong(now, node, move, along, facing, start, delay, Vec3.ZERO) ? 1.0 : 0.0;
+		double still = strike != null && this.landsAlong(now, node, move, along, facing, start, delay, Vec3.ZERO, true) ? 1.0 : 0.0;
 		Vec3 away = flat(stay.subtract(boss));
 		double from = away.length();
 		Vec3 back = from < 1.0E-4 ? facing : away.scale(1.0 / from);
 		// the hunter faces the boss: their left is to the right of the line running away from it
 		Vec3 left = new Vec3(-back.z, 0.0, back.x);
 		String family = this.family(move);
-		double dodge = now.hunter().dodge(family, delay, ROLL_IFRAMES);
+		double dodge = now.hunter().dodge(family, strikeTick - delay, delay, ROLL_IFRAMES);
 		double reacting = 0.0;
 		double push = 0.0;
 		double rolled = 0.0;
-		for (Map.Entry<Response, Double> r : now.hunter().responses(family).entrySet()) {
-			Vec3 offset = switch (r.getKey()) {
-				case ROLL_LEFT -> left.scale(ROLL_DISTANCE);
-				case ROLL_RIGHT -> left.scale(-ROLL_DISTANCE);
-				case ROLL_BACK -> back.scale(ROLL_DISTANCE);
-				case BACK_OFF -> back.scale(Math.min(BACK_OFF, 0.12 * (move.windup() + delay)));
-				case COUNTER, STAY -> Vec3.ZERO;
-			};
-			double p = r.getValue();
-			push += p * (flat(stay.add(offset).subtract(boss)).length() - from);
-			if (r.getKey().roll()) {
-				rolled += p;
+		for (Habits.Answer likely : now.hunter().likeliest(family, from)) {
+			Response answer = likely.response();
+			double p = likely.chance();
+			Vec3 offset = answer.offset(left, back, strikeTick);
+			boolean moved = offset != Vec3.ZERO;
+			push += moved ? p * (flat(stay.add(offset).subtract(boss)).length() - from) : 0.0;
+			rolled += answer.roll() ? p : 0.0;
+			if (strike == null) {
+				continue;
 			}
-			if (strike != null && this.landsAlong(now, node, move, along, facing, start, delay, offset)) {
-				reacting += p * (r.getKey().roll() ? 1.0 - dodge : 1.0);
+			double hit = moved ? this.landsAlong(now, node, move, along, facing, start, delay, offset, true) ? 1.0 : 0.0 : still;
+			if (answer.roll()) {
+				hit *= 1.0 - dodge;
+			} else if (!answer.grounded()) {
+				// a jump in time takes the feet off the floor: a blow along the ground passes under, any other still finds them
+				double clears = now.hunter().clears(family, strikeTick - delay, delay);
+				hit = hit * (1.0 - clears) + clears * (this.landsAlong(now, node, move, along, facing, start, delay, offset, false) ? 1.0 : 0.0);
 			}
+			reacting += p * hit;
 		}
 		return new Outcome((1.0 - ready) * still + ready * reacting, ready * push, rolled);
 	}
 
 	/** The chance a move begun now lands its blow, over what the hunter may do once its tell begins. */
 	public double landing(final Situation now, final BossMove move) {
+		return this.begun(now, move).chance();
+	}
+
+	/** What a move begun now risks from this hunter, as a plan weighs it. */
+	public double exposure(final Situation now, final BossMove move) {
+		return this.risk(now, move, now.bossPos(), now.hunterPos(), this.begun(now, move));
+	}
+
+	private Outcome begun(final Situation now, final BossMove move) {
 		Node root = new Node(null, null, 0, 0, now.bossPos(), Vec3.ZERO, 0, 0, new int[this.set.size()], 1.0, null, 0, 0.0, -100);
 		Vec3 toHunter = flat(now.hunterPos().subtract(now.bossPos()));
 		Vec3 facing = toHunter.lengthSqr() < 1.0E-8 ? forward(now.bossYaw()) : toHunter.normalize();
-		return this.outcome(now, root, move, facing, 0, 0, 1.0).chance();
+		return this.outcome(now, root, move, facing, 0, 0, 1.0);
 	}
 
 	/** Whether any of the blows reaches the hunter, moved by {@code offset} from where they are believed to be by then. */
 	private boolean landsAlong(final Situation now, final Node node, final BossMove move, final List<BossMove.Strike> along, final Vec3 facing,
-		final int start, final int delay, final Vec3 offset) {
+		final int start, final int delay, final Vec3 offset, final boolean grounded) {
 		for (BossMove.Strike strike : along) {
 			int tick = (strike.tick() == BossMove.Strike.SCRIPTED ? move.windup() : strike.tick()) + delay;
 			Vec3 boss = this.inRoom(now, node.boss.add(turn(move.motion().at(Math.min(tick, move.length())), facing)));
-			if (this.lands(move, strike, boss, facing, this.hunterAt(now, node, start + tick).add(offset))) {
+			if (this.lands(move, strike, boss, facing, this.hunterAt(now, node, start + tick).add(offset), grounded)) {
 				return true;
 			}
 		}
@@ -495,11 +503,11 @@ public final class Planner {
 	}
 
 	/** Whether a strike from {@code boss} facing {@code facing} reaches a hunter standing at {@code at}. */
-	private boolean lands(final BossMove move, final BossMove.Strike strike, final Vec3 boss, final Vec3 facing, final Vec3 at) {
+	private boolean lands(final BossMove move, final BossMove.Strike strike, final Vec3 boss, final Vec3 facing, final Vec3 at, final boolean grounded) {
 		if (strike.tick() == BossMove.Strike.SCRIPTED) {
 			return move.range().contains(flat(at.subtract(boss)).length());
 		}
-		return strike.shape().reaches(boss, facing, at, 0.3, true);
+		return strike.shape().reaches(boss, facing, grounded ? at : at.add(0.0, Response.JUMP_HEIGHT, 0.0), 0.3, grounded);
 	}
 
 	/** A feint lands nothing itself; it is worth what it baits: a hunter who rolls or backs off at its tell has spent it. */
@@ -507,15 +515,23 @@ public final class Planner {
 		return this.weights.bait * ready * (outcome.rolled() + Math.max(0.0, outcome.push()) * 0.1) * 2.0 - 0.6;
 	}
 
-	/** The opening a move leaves: a hunter close enough to hit back during its recovery, and inclined to. */
-	private double risk(final Situation now, final BossMove move, final Vec3 boss, final Vec3 hunter) {
+	/**
+	 * What a move risks from this hunter: the recovery taken (how often they take this family's, how soon, and for how
+	 * many swings), a swing put in before the blow by one who trades, and a roll that comes out swinging.
+	 */
+	private double risk(final Situation now, final BossMove move, final Vec3 boss, final Vec3 hunter, final Outcome outcome) {
 		double reach = 3.0 + 0.7;
 		if (flat(hunter.subtract(boss)).length() > reach) {
 			return 0.0;
 		}
-		double counter = now.hunter().responses(this.family(move)).get(Response.COUNTER) + 0.15;
-		int open = Math.max(0, move.recovery() - now.hunter().counterDelay());
-		return this.weights.risk * counter * open / 10.0;
+		String family = this.family(move);
+		PlayerModel mind = now.hunter();
+		int open = Math.max(0, move.recovery() - mind.counterDelay(family));
+		double after = (mind.punishes(family) + 0.02) * open / 10.0 * (0.6 + 0.4 * Math.min(3.0, mind.greed(family)));
+		double early = Math.clamp((move.windup() - mind.tradeLead()) / 10.0, 0.0, 1.0);
+		double trade = (mind.responses(family).get(Response.TRADE) - 0.1) * (0.3 + 0.5 * early);
+		double rollOut = outcome.rolled() * (mind.rollAttack() - 0.25) * Math.min(move.recovery(), 20) / 10.0;
+		return this.weights.risk * (after + trade + rollOut);
 	}
 
 	/** Standing well: near the distance its moves like, and with the hunter backed toward the wall. */
@@ -539,10 +555,11 @@ public final class Planner {
 		return shown.families().isEmpty() ? shown.id() : shown.families().iterator().next();
 	}
 
-	/** Where the hunter is believed to be {@code ticks} from now: running on for up to a second, pushed by the tells so far. */
+	/** Where the hunter is believed to be {@code ticks} from now: running on for up to a second, pushed by the tells so far, then drifting to the distance they keep. */
 	private Vec3 hunterAt(final Situation now, final Node node, final int ticks) {
 		int carried = Math.min(Math.max(0, ticks), 20);
-		return now.hunterPos().add(now.hunterVelocity().x * carried, 0.0, now.hunterVelocity().z * carried).add(node.shift);
+		Vec3 at = now.hunterPos().add(now.hunterVelocity().x * carried, 0.0, now.hunterVelocity().z * carried).add(node.shift);
+		return now.hunter().drift(node.boss, at, ticks);
 	}
 
 	/** Where a move carries the body, held inside its room as the move runner holds it (walking is not held). */

@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
  * {@link PlayerTrace} does), picks which one to go after, and at each decision point (no move running, the
  * window where a move may hand over to the next, or every few ticks of a movement) thinks ahead with the
  * {@link Planner} and takes the first step only. Whenever a tell begins it watches what the hunter does about
- * it and learns: which way they roll and when, whether they back off, hit back or take it. A signal it shows
+ * it, through the blow and the recovery after ({@link Lesson}), and learns ({@link PlayerModel}). A signal it shows
  * binds its next attack. When its room has had no living hunter for {@link #FIGHT_END} ticks, the fight is
  * over and everything it learned is forgotten. Each boss has its own brain; nothing is shared.
  */
@@ -30,10 +30,12 @@ public final class BossBrain {
 	private static final long BUDGET = 3_000_000L;
 	/** How long a blow taken is held against the hunter who dealt it, when choosing whom to go after. */
 	private static final int GRUDGE = 60;
-	/** Flat speed past which a hunter is taken to be rolling or diving, blocks per tick. */
-	private static final double ROLL_SPEED = 0.35;
-	/** Ticks a roll is given to carry the hunter before it is read for its direction. */
-	private static final int ROLL_SETTLE = 6;
+	/** Stamina and health under which a hunter is hard pressed, and how long a blow taken keeps them so. */
+	private static final float WINDED = 30.0F;
+	private static final float HURT = 0.35F;
+	private static final int SHAKEN = 40;
+	/** The sight past which a boss makes nothing of what it learns: one that sees a tick late makes nearly all of it. */
+	private static final double BLIND = 14.0;
 	/** How often the distance a hunter keeps is noted, while the boss is not attacking. */
 	private static final int DISTANCE_EVERY = 20;
 
@@ -47,30 +49,7 @@ public final class BossBrain {
 		final PlayerModel model = new PlayerModel();
 		@Nullable Observation latest;
 		long struckUs = Long.MIN_VALUE;
-	}
-
-	/** One tell being watched: whom, from where, and what they have done so far. */
-	private static final class Watch {
-		final String family;
-		final UUID hunter;
-		final Vec3 boss;
-		final long strike;
-		final long recovery;
-		final long end;
-		@Nullable Vec3 from;
-		long rolledAt = -1;
-		boolean swung;
-		boolean answered;
-		boolean countered;
-
-		Watch(final String family, final UUID hunter, final Vec3 boss, final long strike, final long recovery, final long end) {
-			this.family = family;
-			this.hunter = hunter;
-			this.boss = boss;
-			this.strike = strike;
-			this.recovery = recovery;
-			this.end = end;
-		}
+		long hurtAt = Long.MIN_VALUE;
 	}
 
 	private final MoveSet set;
@@ -83,7 +62,7 @@ public final class BossBrain {
 	private @Nullable String signal;
 	private long signalUntil;
 	private int empty;
-	private @Nullable Watch watch;
+	private @Nullable Lesson watch;
 	private Vec3 centre = Vec3.ZERO;
 	private double radius;
 
@@ -106,6 +85,7 @@ public final class BossBrain {
 		this.planner.temper(fierce.weights(), fierce.longHold());
 		for (Hunter hunter : this.hunters.values()) {
 			hunter.trace.sight(fierce.sight());
+			hunter.model.insight(this.insight());
 		}
 	}
 
@@ -117,7 +97,13 @@ public final class BossBrain {
 	private Hunter newHunter() {
 		Hunter hunter = new Hunter();
 		hunter.trace.sight(this.ferocity.sight());
+		hunter.model.insight(this.insight());
 		return hunter;
+	}
+
+	/** How much of what it learns this boss can use: the later it sees, the less. */
+	private double insight() {
+		return Math.clamp(1.0 - this.ferocity.sight() / BLIND, 0.3, 1.0);
 	}
 
 	/** Ticks a move takes as it really runs (at the runner's tempo). */
@@ -165,11 +151,21 @@ public final class BossBrain {
 	/** One sighting of a hunter: kept for prediction, and read against the tell being watched. */
 	public void see(final UUID id, final Observation observation, final Vec3 boss, final long now) {
 		Hunter hunter = this.hunters.computeIfAbsent(id, key -> this.newHunter());
+		Observation last = hunter.latest;
 		hunter.trace.record(observation);
 		hunter.latest = observation;
-		this.read(id, hunter, observation);
+		if (last != null && observation.health() < last.health()) {
+			hunter.hurtAt = now;
+		}
+		boolean pressed = observation.stamina() < WINDED || observation.health() < HURT || now - hunter.hurtAt < SHAKEN;
+		Lesson lesson = this.watch;
+		if (lesson != null && lesson.hunter.equals(id) && lesson.read(hunter.model, observation, last, boss, pressed)) {
+			this.watch = null;
+		}
+		double distance = observation.pos().subtract(boss).horizontalDistance();
+		hunter.model.at(distance, pressed);
 		if (this.watch == null && id.equals(this.target) && now % DISTANCE_EVERY == 0) {
-			hunter.model.noteDistance(observation.pos().subtract(boss).horizontalDistance());
+			hunter.model.noteDistance(distance);
 		}
 	}
 
@@ -199,67 +195,6 @@ public final class BossBrain {
 		return best;
 	}
 
-	// ── Learning ──────────────────────────────────────────────────
-
-	/** Reads one sighting against the tell being watched: a roll and its direction, a swing, or a step back. */
-	private void read(final UUID id, final Hunter hunter, final Observation o) {
-		Watch w = this.watch;
-		if (w == null || !w.hunter.equals(id)) {
-			return;
-		}
-		if (w.from == null) {
-			w.from = o.pos();
-		}
-		if (!w.answered) {
-			boolean rolling = o.action() == PlayerAction.ROLL || o.velocity().horizontalDistance() > ROLL_SPEED;
-			if (rolling && w.rolledAt < 0) {
-				w.rolledAt = o.time();
-			}
-			if (o.action() == PlayerAction.SWING) {
-				w.swung = true;
-			}
-			boolean settled = w.rolledAt >= 0 && o.time() >= w.rolledAt + ROLL_SETTLE;
-			if (settled || o.time() >= w.strike + 2) {
-				w.answered = true;
-				this.learn(hunter.model, w, o);
-			}
-		}
-		if (!w.countered && o.time() >= w.recovery && o.action() == PlayerAction.SWING) {
-			w.countered = true;
-			hunter.model.noteCounter((int) (o.time() - w.recovery));
-		}
-		if (o.time() >= w.end) {
-			this.watch = null;
-		}
-	}
-
-	private void learn(final PlayerModel model, final Watch w, final Observation o) {
-		Vec3 from = w.from == null ? o.pos() : w.from;
-		Vec3 away = new Vec3(from.x - w.boss.x, 0.0, from.z - w.boss.z);
-		away = away.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : away.normalize();
-		// facing the boss, the hunter's left is to the right of the line running away from it
-		Vec3 left = new Vec3(-away.z, 0.0, away.x);
-		Vec3 moved = new Vec3(o.pos().x - from.x, 0.0, o.pos().z - from.z);
-		double lateral = moved.dot(left);
-		double radial = moved.dot(away);
-		Response response;
-		if (w.rolledAt >= 0) {
-			if (Math.abs(radial) > Math.abs(lateral)) {
-				response = radial > 0.0 ? Response.ROLL_BACK : Response.COUNTER;
-			} else {
-				response = lateral > 0.0 ? Response.ROLL_LEFT : Response.ROLL_RIGHT;
-			}
-			model.learnRoll(w.family, (int) (w.strike - w.rolledAt));
-		} else if (w.swung) {
-			response = Response.COUNTER;
-		} else if (radial > 1.0) {
-			response = Response.BACK_OFF;
-		} else {
-			response = Response.STAY;
-		}
-		model.learn(w.family, response);
-	}
-
 	/**
 	 * A move has begun (chosen by this brain, or forced): its cooldown starts, a signal it shows binds the next
 	 * attack, and a tell it shows is watched against the hunter it was aimed at.
@@ -281,8 +216,19 @@ public final class BossBrain {
 			int tell = this.real(move, move.windup());
 			long strike = now + tell + delay;
 			int swing = this.real(move, move.windup() + move.active()) - tell;
-			this.watch = new Watch(this.planner.family(move), aimedAt, boss, strike, strike + swing, now + length + delay);
+			this.endLesson();
+			this.watch = new Lesson(this.planner.family(move), aimedAt, boss, now, strike, strike + swing, now + length + delay);
 		}
+	}
+
+	/** A lesson cut short by the next move still counts what it saw. */
+	private void endLesson() {
+		Lesson lesson = this.watch;
+		Hunter hunter = lesson == null ? null : this.hunters.get(lesson.hunter);
+		if (lesson != null && hunter != null) {
+			lesson.finish(hunter.model);
+		}
+		this.watch = null;
 	}
 
 	// ── Deciding ──────────────────────────────────────────────────
