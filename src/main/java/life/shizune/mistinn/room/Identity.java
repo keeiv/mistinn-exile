@@ -1,5 +1,6 @@
 package life.shizune.mistinn.room;
 
+import com.mojang.authlib.GameProfile;
 import java.nio.file.Files;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -80,5 +81,20 @@ public final class Identity {
 	/** Whether this world has a player's things kept under {@code id}. */
 	public static boolean kept(final MinecraftServer server, final UUID id) {
 		return Files.exists(server.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(id + ".dat"));
+	}
+
+	/**
+	 * Whether a guest asking to come in as {@code name} would be somebody already here: someone with that name, or
+	 * someone the world knows by the id that name stands for, which a player carrying on from an earlier name holds
+	 * under another name.
+	 */
+	public static boolean clashes(final String name, final Iterable<GameProfile> here) {
+		UUID id = guestId(name);
+		for (GameProfile other : here) {
+			if (other.name().equalsIgnoreCase(name) || other.id().equals(id)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

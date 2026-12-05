@@ -1,6 +1,8 @@
 package life.shizune.mistinn.client.mixin;
 
 import com.mojang.authlib.GameProfile;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import life.shizune.mistinn.client.multiplayer.RoomHosting;
 import life.shizune.mistinn.room.Identity;
@@ -55,10 +57,14 @@ public abstract class RoomLoginMixin implements RoomHosting.Login {
 
 	@Override
 	public boolean mistinn$nameTaken() {
-		String name = mistinn$requestedName();
+		// by name, and by the id the name stands for: a guest carrying on from that name holds its id under another
+		List<GameProfile> here = new ArrayList<>();
 		GameProfile host = this.server.getSingleplayerProfile();
-		return host != null && host.name().equalsIgnoreCase(name)
-			|| this.server.getPlayerList().getPlayers().stream().anyMatch(p -> p.getGameProfile().name().equalsIgnoreCase(name));
+		if (host != null) {
+			here.add(host);
+		}
+		this.server.getPlayerList().getPlayers().forEach(p -> here.add(p.getGameProfile()));
+		return Identity.clashes(mistinn$requestedName(), here);
 	}
 
 	@Override
