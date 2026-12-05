@@ -138,4 +138,39 @@ final class ApostleActs {
 		}
 		return yaw;
 	}
+
+	/** Made greater than a hunter: this much health, all of it there, and this many times the size. */
+	static void grown(final RustApostle self, final double health, final double scale) {
+		net.minecraft.world.entity.ai.attributes.AttributeInstance most = self.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+		if (most != null) {
+			most.setBaseValue(health);
+		}
+		self.setHealth(self.getMaxHealth());
+		net.minecraft.world.entity.ai.attributes.AttributeInstance size = self.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+		if (size != null) {
+			size.setBaseValue(scale);
+		}
+	}
+
+	/** Says a line, under the screen, to everyone near. */
+	static void say(final RustApostle self, final String sequence) {
+		if (self.level() instanceof net.minecraft.server.level.ServerLevel level) {
+			for (net.minecraft.server.level.ServerPlayer player : level.getPlayers(p -> p.distanceToSqr(self) < 64.0 * 64.0)) {
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new life.shizune.mistinn.story.StoryService.LinesPayload(sequence, -1, ""));
+			}
+		}
+	}
+
+	/** What a blow that has landed does to where the other stands: sent back from them, or drawn in toward them. */
+	static void sent(final RustApostle self, final net.minecraft.server.level.ServerPlayer target, final double knockback, final double pull) {
+		net.minecraft.world.phys.Vec3 away = target.position().subtract(self.position()).multiply(1.0, 0.0, 1.0);
+		away = away.lengthSqr() < 1.0E-4 ? net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, self.getYRot()) : away.normalize();
+		if (knockback > 0.0) {
+			target.setDeltaMovement(away.x * knockback, 0.3, away.z * knockback);
+			target.syncVelocity = true;
+		} else if (pull > 0.0) {
+			target.setDeltaMovement(-away.x * pull, 0.1, -away.z * pull);
+			target.syncVelocity = true;
+		}
+	}
 }
