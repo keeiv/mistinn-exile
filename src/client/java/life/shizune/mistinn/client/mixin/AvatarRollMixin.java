@@ -62,6 +62,17 @@ public abstract class AvatarRollMixin {
 		life.shizune.mistinn.client.team.DownPose.State down = death == null && execution == null
 			? life.shizune.mistinn.client.team.DownPose.sample(entity, partialTicks) : null;
 		state.setData(life.shizune.mistinn.client.team.DownPose.KEY, down);
+		// their blade held, they stand as the holding has them, squared to the one who holds it
+		life.shizune.mistinn.client.path.FlooredPose.Shown bound = death == null && execution == null && entity instanceof net.minecraft.world.entity.player.Player held
+			? life.shizune.mistinn.client.path.BoundPose.sample(held, partialTicks) : null;
+		state.setData(life.shizune.mistinn.client.path.BoundPose.KEY, bound);
+		if (bound != null && down == null) {
+			state.bodyRot = life.shizune.mistinn.path.BladeBind.get((net.minecraft.world.entity.player.Player) entity).yaw();
+			state.yRot = 0.0F;
+			state.xRot = 0.0F;
+			state.isCrouching = false;
+			state.walkAnimationSpeed = 0.0F;
+		}
 		if (down != null) {
 			state.swimAmount = 0.0F;
 			state.isCrouching = false;
@@ -234,6 +245,11 @@ public abstract class AvatarRollMixin {
 		life.shizune.mistinn.client.team.DownPose.State down = state.getData(life.shizune.mistinn.client.team.DownPose.KEY);
 		if (down != null) {
 			life.shizune.mistinn.client.team.DownPose.root(down, pose, entityScale);
+			return;
+		}
+		life.shizune.mistinn.client.path.FlooredPose.Shown bound = state.getData(life.shizune.mistinn.client.path.BoundPose.KEY);
+		if (bound != null) {
+			life.shizune.mistinn.client.path.FlooredPose.root(bound, pose, entityScale);
 			return;
 		}
 		life.shizune.mistinn.client.team.AidPose.State aid = state.getData(life.shizune.mistinn.client.team.AidPose.KEY);

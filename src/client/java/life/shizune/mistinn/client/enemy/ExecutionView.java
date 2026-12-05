@@ -61,7 +61,8 @@ public final class ExecutionView {
 		LocalPlayer hunter = minecraft.player;
 		if (hunter != null && hunter.isAlive() && !DeathScene.active() && sample(hunter, 0) != null) {
 			if (savedCamera == null) {
-				savedCamera = minecraft.options.getCameraType();
+				CameraType held = life.shizune.mistinn.client.path.BindClient.takeCamera();
+				savedCamera = held != null ? held : minecraft.options.getCameraType();
 				minecraft.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			}
 		} else if (savedCamera != null && (hunter == null || hunter.isAlive())) {

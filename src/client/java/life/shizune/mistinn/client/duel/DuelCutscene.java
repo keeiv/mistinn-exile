@@ -72,7 +72,8 @@ public final class DuelCutscene {
 		current = scene;
 		// a new opening is not yet cut short, whatever the last one was
 		lastSkipped = false;
-		scene.cameraBefore = mc.options.getCameraType();
+		CameraType held = life.shizune.mistinn.client.path.BindClient.takeCamera();
+		scene.cameraBefore = held != null ? held : mc.options.getCameraType();
 		// third person: the hunter's body is drawn, and no hand hangs in the picture
 		mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 		scene.hudWasHidden = mc.gui.hud.isHidden();

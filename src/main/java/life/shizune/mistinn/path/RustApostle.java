@@ -98,6 +98,7 @@ public class RustApostle extends PathfinderMob {
 	/** Their six parts, kept in a fight between equals. */
 	public final ApostleBody flesh = new ApostleBody();
 	public final ApostleMedic medic = new ApostleMedic(this);
+	public final ApostleBind bind = new ApostleBind(this);
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.mistinn.rust_apostle"),
@@ -227,11 +228,13 @@ public class RustApostle extends PathfinderMob {
 	 * Makes this a practice fight between equals, met in a hunter's own head: they take this share of a blow, can be
 	 * brought down, turn earnest under this share of their health, say their own few things, and stand blade out.
 	 */
-	public void spar(final ServerPlayer hunter, final float share, final float earnest, final life.shizune.mistinn.hardship.Ferocity fierce) {
+	public void spar(final ServerPlayer hunter, final float share, final float earnest, final life.shizune.mistinn.hardship.Ferocity fierce,
+		final BladeBind.@Nullable Terms binds) {
 		this.terms.fair(share, "apostle_duel", SPAR_MUTTERINGS, earnest);
 		this.mind.temper(fierce);
 		this.flesh.wake(this);
 		this.medic.wake(share);
+		this.bind.wake(binds);
 		this.hunt(hunter);
 		this.draw();
 	}
@@ -401,7 +404,7 @@ public class RustApostle extends PathfinderMob {
 		this.begin(next);
 	}
 
-	private void begin(final ApostleMove next) {
+	void begin(final ApostleMove next) {
 		this.move = next;
 		this.moveTicks = 0;
 		this.entityData.set(DATA_MOVE, (byte) (next.ordinal() + 1));
@@ -457,6 +460,9 @@ public class RustApostle extends PathfinderMob {
 		}
 		if (this.medic.run(target, current, t, this.mind.seen())) {
 			this.begin(ApostleMove.TREAT_BROKEN);
+			return;
+		}
+		if (this.bind.run(level, target, current, t, forward)) {
 			return;
 		}
 		ApostleActs.sounds(level, this, current, t);

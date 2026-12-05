@@ -36,9 +36,17 @@ public abstract class HumanoidRollMixin {
 			ExecutionView.limbs(execution, model);
 			return;
 		}
+		// their blade held: laid first, so that borne over out of it they go over from how it had them
+		life.shizune.mistinn.client.path.FlooredPose.Shown bound = state.getData(life.shizune.mistinn.client.path.BoundPose.KEY);
+		if (bound != null && state.getData(DeathScene.KEY) == null) {
+			life.shizune.mistinn.client.path.FlooredPose.limbs(bound, model);
+		}
 		life.shizune.mistinn.client.team.DownPose.State down = state.getData(life.shizune.mistinn.client.team.DownPose.KEY);
 		if (down != null && state.getData(DeathScene.KEY) == null) {
 			life.shizune.mistinn.client.team.DownPose.limbs(down, model);
+			return;
+		}
+		if (bound != null && state.getData(DeathScene.KEY) == null) {
 			return;
 		}
 		DeathScene.Pose death = state.getData(DeathScene.KEY);

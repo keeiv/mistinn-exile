@@ -47,6 +47,10 @@ public abstract class SceneCameraMixin {
 		if (opening != null) {
 			cir.setReturnValue(opening.fov(partial));
 		}
+		// held still, a hunter's speed is nothing, and the game would narrow the lens for it: the two of them are seen as set
+		if (opening == null && life.shizune.mistinn.client.path.BindClient.lensKept()) {
+			cir.setReturnValue((float) Minecraft.getInstance().options.fov().get().intValue());
+		}
 	}
 
 	@Inject(method = "update", at = @At("TAIL"))
@@ -70,6 +74,11 @@ public abstract class SceneCameraMixin {
 			ExecutionView.Shot shot = ExecutionView.shot(Minecraft.getInstance(), partial);
 			if (shot != null) {
 				this.mistinn$aim(shot.eye(), shot.lookAt());
+				return;
+			}
+			Vec3[] held = life.shizune.mistinn.client.path.BindClient.shot(Minecraft.getInstance(), partial);
+			if (held != null) {
+				this.mistinn$aim(held[0], held[1]);
 				return;
 			}
 			// on their back the eye is where the head lies; where it looks is still the hunter's own

@@ -82,6 +82,7 @@ public class MistinnClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			life.shizune.mistinn.client.anim.HeavyClient.forgetAll();
 			life.shizune.mistinn.client.combat.ParryClient.forgetAll();
+			life.shizune.mistinn.client.path.BindClient.forget();
 			life.shizune.mistinn.client.gear.SmokeRingClient.forgetAll();
 		});
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.gear.SmokeRing.RingPayload.TYPE,
@@ -100,6 +101,9 @@ public class MistinnClient implements ClientModInitializer {
 		KeyMapping parry = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.parry", InputConstants.KEY_Z, CATEGORY)
 		);
+		// a held blade takes the keys that strike, guard and roll before anything else reads them
+		ClientTickEvents.START_CLIENT_TICK.register(mc -> life.shizune.mistinn.client.path.BindClient.tick(mc, parry, roll));
+		HudElementRegistry.addLast(Mistinn.id("blade_bind"), new life.shizune.mistinn.client.path.BindClient());
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.weapon.ParryService.GuardPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.combat.ParryClient.received(payload));
 		KeyMapping journal = KeyMappingHelper.registerKeyMapping(

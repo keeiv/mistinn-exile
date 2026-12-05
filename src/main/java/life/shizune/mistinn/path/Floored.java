@@ -77,15 +77,20 @@ public final class Floored {
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Floored::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ROSE.remove(handler.getPlayer().getUUID()));
-		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> is(player) ? InteractionResult.FAIL : InteractionResult.PASS);
-		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> is(player) ? InteractionResult.FAIL : InteractionResult.PASS);
-		UseItemCallback.EVENT.register((player, level, hand) -> is(player) ? InteractionResult.FAIL : InteractionResult.PASS);
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> is(player) ? InteractionResult.FAIL : InteractionResult.PASS);
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> is(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> helpless(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> helpless(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		UseItemCallback.EVENT.register((player, level, hand) -> helpless(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> helpless(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> helpless(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 	}
 
 	public static boolean is(final @Nullable Entity entity) {
 		return entity instanceof Player player && player.hasAttached(STATE);
+	}
+
+	/** Whether they can do nothing of their own now: on their back, or their blade held. */
+	public static boolean helpless(final @Nullable Entity entity) {
+		return is(entity) || BladeBind.is(entity);
 	}
 
 	public static @Nullable State get(final Player player) {
