@@ -1,0 +1,141 @@
+package life.shizune.mistinn.path;
+
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What only one of {@link RustApostle}'s moves does, at the ticks {@link ApostleMove} names: the sounds of the arms
+ * being drawn, changed and wiped, the leap's arc, the draw-cut's step through and its falling, and the cut a blow
+ * leaves in the air. Kept apart from the hunter so that what they are and what a move looks like can each be read
+ * alone.
+ */
+final class ApostleActs {
+	private ApostleActs() {
+	}
+
+	/** The sounds of the moves that are not blows: the arms changed, drawn, wiped. */
+	static void sounds(final ServerLevel level, final RustApostle self, final ApostleMove move, final int t) {
+		switch (move) {
+			case SWAP -> {
+				if (t == 1) {
+					level.playSound(null, self.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.HOSTILE, 0.7F, 1.4F);
+				}
+				if (t == ApostleMove.SWAP_AT) {
+					level.playSound(null, self.blockPosition(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.HOSTILE, 0.8F, 1.6F);
+				}
+			}
+			case DRAW -> {
+				if (t == 2) {
+					level.playSound(null, self.blockPosition(), SoundEvents.TRIDENT_RETURN, SoundSource.HOSTILE, 0.7F, 1.6F);
+				}
+				if (t == 8 || t == 14) {
+					level.playSound(null, self.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 0.45F, 1.8F);
+				}
+				if (t == 24) {
+					level.playSound(null, self.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.HOSTILE, 0.8F, 1.2F);
+				}
+			}
+			case FLICK -> {
+				if (t == 6) {
+					level.playSound(null, self.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 0.5F, 2.0F);
+				}
+			}
+			default -> {
+			}
+		}
+	}
+
+	/** The cut a blow leaves in the air: a sweep in front, or all round for a turn. */
+	static void sweep(final ServerLevel level, final RustApostle self, final float arc, final Vec3 forward) {
+		int sweeps = arc >= 360.0F ? 6 : 2;
+		for (int i = 0; i < sweeps; i++) {
+			float angle = arc >= 360.0F ? i * 60.0F : (i - 0.5F) * 30.0F;
+			Vec3 dir = forward.yRot((float) Math.toRadians(angle));
+			level.sendParticles(ParticleTypes.SWEEP_ATTACK, self.getX() + dir.x * 1.7, self.getY() + 1.0, self.getZ() + dir.z * 1.7, 1, 0.0, 0.0, 0.0, 0.0);
+		}
+	}
+
+	/** Whether a blow reaching this far and this wide about the facing finds the other. */
+	static boolean covers(final RustApostle self, final LivingEntity target, final double reach, final float arc, final Vec3 forward) {
+		Vec3 to = target.position().subtract(self.position()).multiply(1.0, 0.0, 1.0);
+		double distance = to.length() - target.getBbWidth() / 2.0;
+		if (distance > reach || Math.abs(target.getY() - self.getY()) > 2.5) {
+			return false;
+		}
+		if (arc >= 360.0F || to.length() < 0.8) {
+			return true;
+		}
+		return to.normalize().dot(forward) >= Math.cos(Math.toRadians(arc / 2.0));
+	}
+
+	/** 大劍・飛び込み: off the ground toward the thing in one long low bound, and down through it. */
+	static void leap(final ServerLevel level, final RustApostle self, final @Nullable ServerPlayer target, final int t, final Vec3 forward) {
+		if (t == 2) {
+			level.playSound(null, self.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.HOSTILE, 0.8F, 0.7F);
+		}
+		if (t == ApostleMove.LEAP_OFF && target != null) {
+			Vec3 to = target.position().subtract(self.position()).multiply(1.0, 0.0, 1.0);
+			double reach = Math.min(Math.max(to.length() - 1.6, 0.0), 9.0);
+			Vec3 run = forward.scale(reach / (ApostleMove.LEAP_DOWN - ApostleMove.LEAP_OFF) * 1.18);
+			self.setDeltaMovement(run.x, 0.56, run.z);
+			self.syncVelocity = true;
+			level.playSound(null, self.blockPosition(), SoundEvents.BREEZE_JUMP, SoundSource.HOSTILE, 1.0F, 0.8F);
+			level.sendParticles(ParticleTypes.CLOUD, self.getX(), self.getY() + 0.1, self.getZ(), 10, 0.3, 0.05, 0.3, 0.02);
+		}
+		if (t == ApostleMove.LEAP_DOWN + 2) {
+			level.playSound(null, self.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.HOSTILE, 1.0F, 1.1F);
+			Vec3 at = self.position().add(forward.scale(1.8));
+			level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.1, at.z, 18, 0.7, 0.05, 0.7, 0.04);
+		}
+	}
+
+	/**
+	 * 居合: still and low, then through and past; a breath; it falls. Returns the way they face from here on: turned
+	 * the way the cut carried them once they are through, as they were before it.
+	 */
+	static float iai(final ServerLevel level, final RustApostle self, final ServerPlayer target, final int t, final float facing) {
+		float yaw = facing;
+		if (t == 1) {
+			level.playSound(null, self.blockPosition(), SoundEvents.TRIDENT_RETURN, SoundSource.HOSTILE, 0.8F, 0.6F);
+		}
+		if (t == 20) {
+			level.playSound(null, self.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.HOSTILE, 0.6F, 0.6F);
+		}
+		if (t == ApostleMove.IAI_THROUGH) {
+			// through the thing and past it, already turned the way the cut carried them
+			Vec3 from = self.position();
+			Vec3 dir = target.position().subtract(from).multiply(1.0, 0.0, 1.0);
+			dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : dir.normalize();
+			Vec3 past = target.position().add(dir.scale(2.4));
+			for (int i = 0; i <= 10; i++) {
+				Vec3 p = from.lerp(past, i / 10.0);
+				level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y + 1.1, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+				level.sendParticles(ParticleTypes.CLOUD, p.x, p.y + 0.6, p.z, 2, 0.1, 0.2, 0.1, 0.01);
+			}
+			self.teleportTo(past.x, target.getY(), past.z);
+			yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+			self.hold(yaw);
+			level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.4F, 0.6F);
+			level.playSound(null, target.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.HOSTILE, 0.9F, 1.4F);
+		}
+		if (t == ApostleMove.IAI_FALLS && self.terms.mortal) {
+			// between those who can both fall the draw-cut is a blow like the rest: a hard one
+			self.land(level, target, 26.0F, 1.2, 0.0);
+		} else if (t == ApostleMove.IAI_FALLS) {
+			// no thing walks on after this
+			level.playSound(null, self.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.HOSTILE, 1.0F, 1.5F);
+			Thirteenth.finishing(target);
+			target.hurtServer(level, self.damageSources().mobAttack(self), 4000.0F);
+			if (target.isAlive()) {
+				target.kill(level);
+			}
+		}
+		return yaw;
+	}
+}

@@ -17,7 +17,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
@@ -249,29 +248,7 @@ public final class BodyService {
 
 	/** Picks the part from where on the body (0 feet, 1 crown) and from which side the hit came. */
 	public static Hit locate(final ServerPlayer player, final double heightShare, final Vec3 origin, final RandomSource random) {
-		double dx = origin.x - player.getX();
-		double dz = origin.z - player.getZ();
-		double length = Math.sqrt(dx * dx + dz * dz);
-		double side = 0.0;
-		double front = 1.0;
-		if (length > 1.0E-4) {
-			float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-			// facing (-sin, cos); the right hand points to (-cos, -sin)
-			front = (dx * -Mth.sin(yaw) + dz * Mth.cos(yaw)) / length;
-			side = (dx * -Mth.cos(yaw) + dz * -Mth.sin(yaw)) / length;
-		}
-		boolean right = Math.abs(side) < 0.15 ? random.nextBoolean() : side > 0.0;
-		if (heightShare >= 0.8) {
-			return front > 0.4 ? Hit.face(heightShare < LOWER_FACE) : Hit.on(BodyPart.HEAD, false);
-		}
-		if (heightShare >= 0.45) {
-			double armChance = 0.25 + 0.35 * Math.abs(side);
-			if (random.nextDouble() < armChance) {
-				return Hit.on(right ? BodyPart.RIGHT_ARM : BodyPart.LEFT_ARM, false);
-			}
-			return Hit.on(BodyPart.TORSO, false);
-		}
-		return Hit.on(right ? BodyPart.RIGHT_LEG : BodyPart.LEFT_LEG, false);
+		return HitPlace.locate(player.getX(), player.getZ(), player.getYRot(), heightShare, origin, random);
 	}
 
 	// ── Taking damage ─────────────────────────────────────────────
