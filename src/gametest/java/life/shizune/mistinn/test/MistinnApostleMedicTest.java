@@ -206,6 +206,28 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 
 			met(context, server);
 
+			// beside one they only knocked over, what they do has its own take: the eyes and the point down at that one
+			context.waitTicks(Floored.GRACE + 10);
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			server.runOnServer(s -> {
+				ServerPlayer player = player(s);
+				RustApostle apostle = sparring(s, 2.0, false);
+				apostle.rest(400);
+				check(Floored.floor(player, apostle, 90, false), "knocked over, and left lying");
+				apostle.perform(ApostleMove.STRAP);
+			});
+			context.waitTicks(9);
+			context.takeScreenshot("mistinn-apostle-strap-beside-pull");
+			context.waitTicks(8);
+			context.takeScreenshot("mistinn-apostle-strap-beside-lock");
+			server.runOnServer(s -> {
+				RustApostle apostle = s.overworld().getEntitiesOfClass(RustApostle.class, player(s).getBoundingBox().inflate(64.0)).getFirst();
+				check(apostle.done.contains(ApostleMove.STRAP) && Floored.is(player(s)), "they bind themself beside the one on the floor");
+				apostle.discard();
+				Floored.release(player(s));
+			});
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+
 			// struck with their hands full
 			int near = server.computeOnServer(s -> {
 				RustApostle apostle = sparring(s, 16.0, false);
