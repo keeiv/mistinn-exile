@@ -22,7 +22,7 @@ public final class ApostleBind {
 	/** Ticks into a fight before it is first tried, and how near and far the hunter may stand for it to be. */
 	public static final int FIRST = 160;
 	public static final double NEAR = 1.2;
-	public static final double FAR = 3.6;
+	public static final double FAR = 4.0;
 	/** What the same cut takes from a hunter with nothing in hand to catch. */
 	public static final float PLAIN = 8.0F;
 	/** The tick the wrench's cut lands, the tick they are borne over, and how long they lie. */

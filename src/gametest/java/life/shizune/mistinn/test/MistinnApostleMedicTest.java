@@ -228,6 +228,30 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 			});
 			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 
+			// a leg gone slows them; it does not root them
+			for (boolean lamed : new boolean[] {false, true}) {
+				double from = server.computeOnServer(s -> {
+					RustApostle apostle = sparring(s, 14.0, false);
+					if (lamed) {
+						apostle.flesh.set(apostle, BodyPart.LEFT_LEG, 0.0F);
+					}
+					return (double) apostle.distanceTo(player(s));
+				});
+				context.waitTicks(100);
+				server.runOnServer(s -> {
+					BodyService.restoreAll(player(s));
+					RustApostle apostle = s.overworld().getEntitiesOfClass(RustApostle.class, player(s).getBoundingBox().inflate(64.0)).getFirst();
+					double pace = apostle.flesh.hurt().pace();
+					double speed = apostle.getAttributeValue(Attributes.MOVEMENT_SPEED);
+					double closed = from - apostle.distanceTo(player(s));
+					System.out.println("[mistinn apostle medic] lamed " + lamed + " pace " + pace + " speed " + speed + " closed " + closed + " done " + apostle.done);
+					check(speed > 0.0 && closed > 2.0, (lamed ? "a leg gone" : "whole") + ", they come on across the gap: " + closed + " at speed " + speed);
+					apostle.discard();
+					Floored.release(player(s));
+				});
+				context.waitTicks(Floored.GRACE + 5);
+			}
+
 			// struck with their hands full
 			int near = server.computeOnServer(s -> {
 				RustApostle apostle = sparring(s, 16.0, false);

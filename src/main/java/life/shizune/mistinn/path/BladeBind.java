@@ -297,6 +297,14 @@ public final class BladeBind {
 			}
 			long now = player.level().getGameTime();
 			RustApostle holder = player.level().getEntity(state.by()) instanceof RustApostle apostle && apostle.isAlive() ? apostle : null;
+			// a practice fight that is over holds nobody, however it stood
+			if (life.shizune.mistinn.duel.DuelService.practice(player.level())
+				&& life.shizune.mistinn.duel.DuelService.state(player).phase() != life.shizune.mistinn.duel.DuelService.FIGHT) {
+				if (!settle(player, LET_GO)) {
+					free(player);
+				}
+				continue;
+			}
 			if (state.outcome() != HELD) {
 				// what came of it, played out: their cut lands on the tick it lands, and then nothing holds them
 				if (state.outcome() == BROKEN && now - state.since() == COUNTER_AT && holder != null && player.isAlive()) {

@@ -39,7 +39,7 @@ public enum ApostleMove {
 	POUNCE("pounce", 30, null, 8, List.of(new Hit(15, 1.7, 80.0F, 4.0F, 0.0, 0.0)), List.of(new Impulse(9, 1.25, 0.0, 0.32)), -1, -1),
 	// ── 鎖刃 ───────────────────────────────────────────────────────────
 	/** 鎖刃・入り: the blade shown, high and slow, then one step in behind it laid across theirs: not a cut, a catching. */
-	BIND("bind", 22, WeaponStyle.SLASH, 10, List.of(), List.of(new Impulse(9, 0.7, 0.0, 0.0)), -1, -1),
+	BIND("bind", 22, WeaponStyle.SLASH, 10, List.of(), List.of(new Impulse(9, 0.85, 0.0, 0.0)), -1, -1),
 	/** 鎖刃・鍔迫り: edge on edge, the weight of both of them on the one point; it lasts as long as it is not answered. */
 	BIND_HOLD("bind_hold", 96, WeaponStyle.SLASH, 96, List.of(), List.of(), -1, -1),
 	/** 鎖刃・捲き: answered wrongly, their blade is wound off to the outside and the cut comes back along the same line. */

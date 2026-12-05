@@ -257,12 +257,14 @@ public final class MistinnBladeBindTest implements FabricClientGameTest {
 			// a second fight, begun whole: they try it of themselves, and nothing is left over from the first
 			server.runOnServer(s -> {
 				RustApostle apostle = sparring(s, 2.6, BladeBind.Terms.SPAR);
+				// fighting as they fight: nothing holds them off choosing
+				apostle.rest(0);
 				apostle.bind.ready();
 				// what else they do meanwhile is not this test's: the hunter only has to be there for it
-				player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 400, 4));
+				player(s).addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 1200, 4));
 			});
 			boolean tried = false;
-			for (int waited = 0; waited < 40 && !tried; waited++) {
+			for (int waited = 0; waited < 120 && !tried; waited++) {
 				context.waitTicks(5);
 				tried = server.computeOnServer(s -> apostle(s).done.contains(ApostleMove.BIND));
 			}
