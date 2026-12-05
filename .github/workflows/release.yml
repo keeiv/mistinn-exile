@@ -84,14 +84,14 @@ jobs:
             --generate-notes \
             --verify-tag
       # The launcher (keeiv/mistinn-launcher) embeds this release. It looks for new releases every
-      # hour by itself; with a LAUNCHER_DISPATCH_TOKEN secret (a token that may run that
+      # five minutes by itself; with a LAUNCHER_DISPATCH_TOKEN secret (a token that may run that
       # repository's workflows) it is told at once instead.
       - name: Tell the launcher
         env:
           TOKEN: ${{ secrets.LAUNCHER_DISPATCH_TOKEN }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "no LAUNCHER_DISPATCH_TOKEN: the launcher picks this release up on its hourly check"
+            echo "no LAUNCHER_DISPATCH_TOKEN: the launcher picks this release up on its next check, within five minutes or so"
             exit 0
           fi
           curl -fsS -X POST \
