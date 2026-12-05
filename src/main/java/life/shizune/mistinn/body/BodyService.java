@@ -111,7 +111,7 @@ public final class BodyService {
 	/** Stores the body and brings vanilla health and the part penalties in line with it. */
 	public static void set(final ServerPlayer player, final Body mended) {
 		// a lost limb stays at nothing, whatever tried to mend it
-		Body body = LostLimbs.hold(player, mended);
+		Body body = life.shizune.mistinn.path.Thirteenth.held(player, LostLimbs.hold(player, mended));
 		Body before = get(player);
 		if (body.lethal() && life.shizune.mistinn.duel.DuelService.spares(player)) {
 			// a practice fight is lost, not died in: the hunter is whole again on the quay

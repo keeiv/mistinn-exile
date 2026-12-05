@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
@@ -47,6 +48,8 @@ public final class MistinnThirteenTest implements FabricClientGameTest {
 	private static final int FIGHT_TICKS = 900;
 	/** The most the thirteenth is left to stand, untended, before they are told to finish it. */
 	private static final int STAND_TICKS = 2400;
+	/** When, left to it, three of its parts are made to give out at once. */
+	private static final int GIVES_OUT = 800;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -176,10 +179,23 @@ public final class MistinnThirteenTest implements FabricClientGameTest {
 			while (stood < STAND_TICKS && now != ApostleMove.IAI) {
 				float left = step(context, world, hunterId, false);
 				stood += 4;
+				if (stood == GIVES_OUT) {
+					// three parts give out between blows: that is death for anything else, and for it the last blow coming
+					world.getServer().runOnServer(server -> {
+						ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+						life.shizune.mistinn.body.Body body = life.shizune.mistinn.body.BodyService.get(player);
+						for (life.shizune.mistinn.body.BodyPart part : List.of(life.shizune.mistinn.body.BodyPart.LEFT_ARM,
+							life.shizune.mistinn.body.BodyPart.RIGHT_ARM, life.shizune.mistinn.body.BodyPart.LEFT_LEG)) {
+							body = body.with(part, 0.0F);
+						}
+						life.shizune.mistinn.body.BodyService.set(player, body);
+						check(player.isAlive() && !life.shizune.mistinn.body.BodyService.get(player).lethal(), "its body giving out between blows does not kill it");
+					});
+				}
 				ApostleMove last = now;
 				now = act(world, hunterId);
 				if (!alive(world, hunterId)) {
-					throw new AssertionError("failed: it does not fall before the last blow (fell after " + stood + " ticks, to " + last + ", with " + left
+					throw new AssertionError("failed: it does not fall before the last blow (gone after " + stood + " ticks, to " + last + ", with " + left
 						+ " of its strength a moment before)");
 				}
 			}
