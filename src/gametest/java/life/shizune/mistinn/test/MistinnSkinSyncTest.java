@@ -38,14 +38,35 @@ public final class MistinnSkinSyncTest implements FabricClientGameTest {
 		check(!SkinSync.valid(fake), "something that is not a PNG is refused");
 		check(!SkinSync.valid(new byte[SkinSync.MAX_BYTES + 1]), "an oversized file is refused");
 
+		byte[] cape = png(64, 32, 0xFF7A1F2B);
+		check(SkinSync.validCape(cape), "a 64x32 PNG is a cape");
+		check(!SkinSync.validCape(skin), "a skin is not a cape");
+		check(!SkinSync.validCape(new byte[SkinSync.MAX_CAPE_BYTES + 1]), "an oversized cape is refused");
+		IdentityChecks.run();
+
 		SyncedSkins.setLocal(skin, true);
+		SyncedSkins.setLocalCape(cape);
+		// the launcher's word on who this player was before signing in: their own world knows them by it
+		UUID before = UUID.fromString("5a1d0c3e-7b2f-4e68-9a41-c0ffee3412ab");
+		System.setProperty(life.shizune.mistinn.room.Identity.ID_PROPERTY, before.toString().replace("-", ""));
 		try (net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			UUID me = context.computeOnClient(mc -> mc.player.getUUID());
+			System.clearProperty(life.shizune.mistinn.room.Identity.ID_PROPERTY);
+			check(me.equals(before), "a player's own world knows them by the id they had before: " + me);
+			check(context.computeOnClient(mc -> mc.getSingleplayerServer().getPlayerList().getPlayer(before) != null
+				&& mc.getSingleplayerServer().getPlayerList().getPlayer(before).getGameProfile().name().equals(mc.getUser().getName())),
+				"and by the name they have now");
+			check(context.computeOnClient(mc -> mc.getSingleplayerServer().isSingleplayerOwner(
+				mc.getSingleplayerServer().getPlayerList().getPlayer(before).nameAndId())), "still the owner of their world");
 			context.waitFor(mc -> SyncedSkins.get(me) != null, 100);
 			check(context.computeOnClient(mc -> mc.player.getSkin().body().texturePath().equals(SyncedSkins.textureOf(me))),
 				"the player wears the skin sent back by the server");
 			check(context.computeOnClient(mc -> mc.player.getSkin().model() == PlayerModelType.SLIM), "the skin keeps its slim arms");
+			context.waitFor(mc -> SyncedSkins.cape(me) != null, 100);
+			check(context.computeOnClient(mc -> mc.player.getSkin().cape() != null
+				&& mc.player.getSkin().cape().texturePath().equals(SyncedSkins.capeTextureOf(me))), "the player wears the cape sent back by the server");
+			check(context.computeOnClient(mc -> mc.player.getSkin().elytra() != null), "and wings would carry it too");
 			int pixel = context.computeOnClient(mc -> ((DynamicTexture) mc.getTextureManager().getTexture(SyncedSkins.textureOf(me)))
 				.getPixels().getPixel(20, 20));
 			check((pixel & 0x00FFFFFF) == 0x2E7D6B, "the texture holds the sent pixels: " + Integer.toHexString(pixel));
@@ -60,6 +81,7 @@ public final class MistinnSkinSyncTest implements FabricClientGameTest {
 		}
 		check(context.computeOnClient(mc -> SyncedSkins.get(UUID.randomUUID()) == null), "unknown players keep their usual skin");
 		SyncedSkins.setLocal(null, false);
+		SyncedSkins.setLocalCape(null);
 	}
 
 	/** A plain image of one colour, as PNG bytes. {@code argb} is 0xAARRGGBB. */

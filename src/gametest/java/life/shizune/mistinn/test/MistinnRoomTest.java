@@ -18,6 +18,7 @@ import life.shizune.mistinn.client.multiplayer.InviteJoinScreen;
 import life.shizune.mistinn.client.multiplayer.Invites;
 import life.shizune.mistinn.client.multiplayer.RelayWatch;
 import life.shizune.mistinn.client.multiplayer.RoomHosting;
+import life.shizune.mistinn.room.Identity;
 import life.shizune.mistinn.room.Invite;
 import life.shizune.mistinn.room.RoomKey;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -35,6 +36,9 @@ import net.minecraft.network.chat.Component;
  */
 public final class MistinnRoomTest implements FabricClientGameTest {
 	private static final String KEY_CHANNEL = "mistinn:room_key";
+	private static final String IDENTITY_CHANNEL = "mistinn:room_identity";
+	/** The name the next raw guest says they played under before; null for a guest whose mod is too old to be asked. */
+	private static volatile String earlier;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -117,7 +121,15 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 			check(login(context, host, to, "Stranger", new byte[Invite.KEY_LENGTH], true).contains("room.mistinn.login.wrong_invite"),
 				"a guest with another room's key is turned away");
 			check(login(context, host, to, hostName, key, true).contains("room.mistinn.login.same_name"), "a guest cannot take the host's name");
-			check(login(context, host, to, "Friend", key, true).equals("finished"), "a guest with the invite gets through the login, offline account and all");
+			check(login(context, host, to, "Friend", key, true).equals("finished " + Identity.guestId("Friend")),
+				"a guest with the invite gets through the login, offline account and all, known by their name, older mod or not");
+			earlier = "Old_Hunter";
+			check(login(context, host, to, "Signed_In", key, true).equals("finished " + Identity.guestId("Old_Hunter")),
+				"a guest who says who they were before is known to the world by that, under their new name");
+			earlier = "no";
+			check(login(context, host, to, "Signed_In", key, true).equals("finished " + Identity.guestId("Signed_In")),
+				"what is not a player's name is no claim");
+			earlier = null;
 
 			if (!relay) {
 				check(context.computeOnClient(mc -> RelayWatch.onChat(
@@ -258,7 +270,8 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 					}
 					case 0x01 -> throw new AssertionError("a guest was asked to prove a Microsoft account");
 					case 0x02 -> {
-						return "finished";
+						// the profile the world will know this guest by: its id comes first
+						return "finished " + new UUID(in.readLong(), in.readLong());
 					}
 					case 0x03 -> wire.threshold = readVarInt(in);
 					case 0x04 -> {
@@ -274,6 +287,9 @@ public final class MistinnRoomTest implements FabricClientGameTest {
 								byte[] challenge = Arrays.copyOf(data, RoomKey.CHALLENGE_LENGTH);
 								reply.writeBytes(RoomKey.answer(key, challenge, name));
 							}
+						} else if (channel.equals(IDENTITY_CHANNEL) && earlier != null) {
+							reply.write(1);
+							writeString(reply, earlier);
 						} else {
 							reply.write(0);
 						}

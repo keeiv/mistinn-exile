@@ -28,7 +28,16 @@ public abstract class PlayerInfoSkinMixin {
 		}
 		PlayerSkin sent = SyncedSkins.get(getProfile().id());
 		if (sent != null) {
-			cir.setReturnValue(sent);
+			cir.setReturnValue(SyncedSkins.caped(getProfile().id(), sent));
+		}
+	}
+
+	@Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
+	private void mistinn$sentCape(final CallbackInfoReturnable<PlayerSkin> cir) {
+		// a cape sent without a skin goes over whatever skin the player has
+		if (SyncedSkins.cape(getProfile().id()) != null && SyncedSkins.get(getProfile().id()) == null
+			&& life.shizune.mistinn.client.path.PathSkins.skin(getProfile().id()) == null) {
+			cir.setReturnValue(SyncedSkins.caped(getProfile().id(), cir.getReturnValue()));
 		}
 	}
 }
