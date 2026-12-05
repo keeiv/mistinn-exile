@@ -92,6 +92,8 @@ public class RustApostle extends PathfinderMob {
 	private int nextMutter = MUTTER;
 	private @Nullable UUID quarry;
 	final ApostleTerms terms = new ApostleTerms();
+	/** Their six parts, kept in a fight between equals. */
+	public final ApostleBody flesh = new ApostleBody();
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.mistinn.rust_apostle"),
@@ -217,6 +219,7 @@ public class RustApostle extends PathfinderMob {
 	public void spar(final ServerPlayer hunter, final float share, final float earnest, final life.shizune.mistinn.hardship.Ferocity fierce) {
 		this.terms.fair(share, "apostle_duel", SPAR_MUTTERINGS, earnest);
 		this.mind.temper(fierce);
+		this.flesh.wake(this);
 		this.hunt(hunter);
 		this.draw();
 	}
@@ -283,6 +286,14 @@ public class RustApostle extends PathfinderMob {
 	}
 
 	@Override
+	protected void actuallyHurt(final ServerLevel level, final DamageSource source, final float amount) {
+		float before = this.getHealth();
+		super.actuallyHurt(level, source, amount);
+		// what the blow took from them is taken from the body, where it fell
+		this.flesh.took(this, source, before - this.getHealth());
+	}
+
+	@Override
 	public boolean isInvulnerableTo(final ServerLevel level, final DamageSource source) {
 		return source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) || source.is(net.minecraft.tags.DamageTypeTags.IS_DROWNING) || super.isInvulnerableTo(level, source);
 	}
@@ -299,6 +310,7 @@ public class RustApostle extends PathfinderMob {
 	protected void customServerAiStep(final ServerLevel level) {
 		super.customServerAiStep(level);
 		ServerPlayer target = this.quarry();
+		this.flesh.tick(this, level.getGameTime());
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		if (target == null) {
 			// the work done: the move in hand finished, then home, walking (the Helm stays on its crown)
@@ -475,7 +487,7 @@ public class RustApostle extends PathfinderMob {
 	}
 
 	boolean land(final ServerLevel level, final ServerPlayer target, final float damage, final double knockback, final double pull) {
-		boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F));
+		boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F) * this.flesh.hurt().power());
 		Vec3 away = target.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, this.getYRot()) : away.normalize();
 		if (knockback > 0.0) {
