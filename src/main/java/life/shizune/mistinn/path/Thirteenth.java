@@ -83,6 +83,31 @@ public final class Thirteenth {
 		return strength(player) <= RustApostle.SPENT;
 	}
 
+	/**
+	 * Whether what would kill the thirteenth is turned aside: while the hunter sent for it is about, it is, and the
+	 * last blow is brought on instead. Asked wherever it could die, a blow or a body giving out between blows.
+	 */
+	public static boolean endures(final ServerPlayer player) {
+		if (!stitched(player) || FINISHED.contains(player.getUUID())) {
+			return false;
+		}
+		java.util.List<RustApostle> hunters = player.level().getEntitiesOfClass(RustApostle.class, player.getBoundingBox().inflate(128.0),
+			hunter -> hunter.hunts(player));
+		if (hunters.isEmpty()) {
+			return false;
+		}
+		hunters.getFirst().finishNow();
+		return true;
+	}
+
+	/**
+	 * The body the thirteenth is left with when this one would kill it: it falls to the last blow alone, so what
+	 * gave out is held at the last of its strength. Anyone else's body comes back as it was.
+	 */
+	public static life.shizune.mistinn.body.Body held(final ServerPlayer player, final life.shizune.mistinn.body.Body body) {
+		return body.lethal() && endures(player) ? life.shizune.mistinn.team.DownService.held(player, body) : body;
+	}
+
 	/** The hunter's last blow reaches it: this time it may fall. */
 	public static void finishing(final ServerPlayer player) {
 		FINISHED.add(player.getUUID());
@@ -206,16 +231,10 @@ public final class Thirteenth {
 				hunter.setHealth(hunter.getMaxHealth() * RustApostle.FLOOR);
 				return false;
 			}
-			if (!(entity instanceof ServerPlayer player) || !stitched(player) || FINISHED.contains(player.getUUID())) {
-				return true;
-			}
-			java.util.List<RustApostle> hunters = player.level().getEntitiesOfClass(RustApostle.class, player.getBoundingBox().inflate(128.0),
-				hunter -> hunter.hunts(player));
-			if (hunters.isEmpty()) {
+			if (!(entity instanceof ServerPlayer player) || !endures(player)) {
 				return true;
 			}
 			player.setHealth(1.0F);
-			hunters.getFirst().finishNow();
 			return false;
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
