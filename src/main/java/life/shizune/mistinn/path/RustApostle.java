@@ -485,11 +485,13 @@ public class RustApostle extends PathfinderMob {
 	/** A blow lands, or misses: the sound and the cut in the air either way. */
 	private void strike(final ServerLevel level, final @Nullable ServerPlayer target, final ApostleMove.Hit hit, final Vec3 forward) {
 		WeaponStyle style = this.held();
-		if (style != null) {
+		if (style != null && (this.move == null || !this.move.floors())) {
 			this.struckWith.add(style);
 			level.playSound(null, this.blockPosition(), style.swingSound(), SoundSource.HOSTILE, 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
 		}
-		ApostleActs.sweep(level, this, hit.arc(), forward);
+		if (this.move == null || !this.move.floors()) {
+			ApostleActs.sweep(level, this, hit.arc(), forward);
+		}
 		boolean found = target != null && ApostleActs.covers(this, target, hit.reach(), hit.arc(), forward)
 			&& this.land(level, target, hit.damage(), hit.knockback(), hit.pull());
 		this.mind.cut(found);

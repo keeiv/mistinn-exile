@@ -8,6 +8,7 @@ import life.shizune.mistinn.path.ApostleMove;
 import life.shizune.mistinn.path.Floored;
 import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -17,6 +18,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
@@ -75,15 +77,27 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				return apostle.getId();
 			});
 			boolean numbed = false;
+			boolean[] inHand = {false};
+			boolean pictured = false;
 			for (int i = 0; i < 120 && !numbed; i++) {
 				context.waitTicks(1);
+				if (inHand[0] && !pictured) {
+					pictured = true;
+					context.takeScreenshot("mistinn-apostle-pills");
+				}
 				numbed = server.computeOnServer(s -> {
 					BodyService.restoreAll(player(s));
 					RustApostle apostle = (RustApostle) s.overworld().getEntity(far);
+					inHand[0] |= apostle != null && apostle.move() == ApostleMove.PILLS
+						&& apostle.getItemBySlot(EquipmentSlot.OFFHAND).is(MistinnItems.PAINKILLERS);
 					return apostle != null && apostle.flesh.numb(s.overworld().getGameTime());
 				});
 			}
 			check(numbed, "with the hunter far off they take pills where they stand");
+			check(inHand[0], "the bottle itself in their free hand while they do");
+			context.waitTicks(8);
+			server.runOnServer(s -> check(((RustApostle) s.overworld().getEntity(far)).getItemBySlot(EquipmentSlot.OFFHAND).isEmpty(),
+				"and put away again when it is done"));
 			server.runOnServer(s -> {
 				RustApostle apostle = (RustApostle) s.overworld().getEntity(far);
 				check(apostle.done.contains(ApostleMove.PILLS) && apostle.medic.treated == 1, "one treatment, done: " + apostle.medic.treated);
@@ -178,6 +192,7 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				check(apostle.medic.brokenOff == 1 && apostle.medic.treated == 0, "it is broken off: " + apostle.medic.brokenOff);
 				check(!apostle.flesh.numb(s.overworld().getGameTime()), "and nothing is numbed");
 				check(apostle.done.contains(ApostleMove.TREAT_BROKEN), "what they held is dropped");
+				check(apostle.getItemBySlot(EquipmentSlot.OFFHAND).isEmpty(), "and is not in their hand any more");
 				apostle.discard();
 			});
 

@@ -298,9 +298,12 @@ public final class ApostleMedic {
 		this.chain = 0;
 		if (move == ApostleMove.BARGE) {
 			// long enough on their back for what the hands are wanted for, and no longer
-			Floored.floor(target, this.self, Math.max(BARGED, move.length - tick + hands + Floored.RISE_TICKS + 4), false);
+			if (Floored.floor(target, this.self, Math.max(BARGED, move.length - tick + hands + Floored.RISE_TICKS + 4), false)) {
+				ApostleKit.brought(this.self, target);
+			}
 		} else if (Floored.floor(target, this.self, move.length - tick + hands + AWAY, true)) {
 			this.pinned = target.getUUID();
+			ApostleKit.brought(this.self, target);
 		}
 	}
 
@@ -309,6 +312,7 @@ public final class ApostleMedic {
 	 * full, or the other on them before it could take hold.
 	 */
 	boolean run(final @Nullable ServerPlayer target, final ApostleMove move, final int tick, final ApostleChoice.@Nullable Situation s) {
+		ApostleKit.tick(this.self, move, tick);
 		if (target != null && target.getUUID().equals(this.pinned)) {
 			if (Floored.is(target) && (move.treats() || move == ApostleMove.POUNCE)) {
 				// a foot on them: where they lie is where this is done

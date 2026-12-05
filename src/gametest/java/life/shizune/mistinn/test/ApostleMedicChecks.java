@@ -4,9 +4,11 @@ import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.boss.PlayerAction;
+import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.path.ApostleBody;
 import life.shizune.mistinn.path.ApostleChoice.Situation;
 import life.shizune.mistinn.path.ApostleHurt;
+import life.shizune.mistinn.path.ApostleKit;
 import life.shizune.mistinn.path.ApostleMedic;
 import life.shizune.mistinn.path.ApostleMedic.Ledger;
 import life.shizune.mistinn.path.ApostleMedic.Need;
@@ -36,6 +38,7 @@ final class ApostleMedicChecks {
 		whatIsGivenBackComesToAnEnd();
 		theyAreQuickerThanAnyHunter();
 		aFloorIsOverLyingAndUp();
+		whatIsSeenAndHeardOfIt();
 	}
 
 	private static Ledger spar() {
@@ -150,6 +153,23 @@ final class ApostleMedicChecks {
 		check(Floored.lying(0.0F, 60) == 0.0F && Floored.lying(Floored.FALL_TICKS, 60) == 1.0F, "over in a moment");
 		check(Floored.lying(30.0F, 60) == 1.0F, "lying while it lasts");
 		check(Floored.lying(60.0F - Floored.RISE_TICKS / 2.0F, 60) == 0.5F && Floored.lying(60.0F, 60) == 0.0F, "and up again at the end of it");
+	}
+
+	private static void whatIsSeenAndHeardOfIt() {
+		for (ApostleMove move : ApostleMove.values()) {
+			if (move.treats()) {
+				check(ApostleKit.held(move) != null, move.id + " is done with the thing itself in the free hand");
+				check(ApostleKit.OUT < move.treated(), move.id + " has it out before it is used");
+				check(ApostleKit.heard(move, move.treated()) != null, move.id + " is heard as it takes hold");
+			} else {
+				check(ApostleKit.held(move) == null, move.id + " fills no hand");
+			}
+			if (move.treats() || move.floors() || move == ApostleMove.TREAT_BROKEN) {
+				Clip clip = Clip.find("apostle/" + move.id);
+				check(clip != null, move.id + " has its clip");
+				check(clip.number("length", 0.0F) == move.length, move.id + " is as long drawn as it is done: " + clip.number("length", 0.0F));
+			}
+		}
 	}
 
 	private static void check(final boolean condition, final String what) {
