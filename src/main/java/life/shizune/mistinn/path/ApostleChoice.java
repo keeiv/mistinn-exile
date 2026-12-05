@@ -101,12 +101,17 @@ public final class ApostleChoice {
 	 * {@code heavy} whether the other is drawing back for a heavy blow, which a guard does not hold.
 	 */
 	public static Answer answer(final Situation s, final double guardWorth, final boolean heavy, final RandomSource random) {
+		return answer(s, guardWorth, heavy, ApostleHurt.WHOLE, random);
+	}
+
+	/** The same, with the body they have left to do it with: hurt arms guard less surely, hurt legs roll less far. */
+	public static Answer answer(final Situation s, final double guardWorth, final boolean heavy, final ApostleHurt hurt, final RandomSource random) {
 		if (threat(s) < ALARM) {
 			return Answer.NONE;
 		}
 		double[] worth = new double[Answer.values().length];
-		worth[Answer.GUARD.ordinal()] = guardWorth * (heavy ? 0.1 : 1.0);
-		worth[Answer.ROLL.ordinal()] = heavy ? 1.5 : 0.7;
+		worth[Answer.GUARD.ordinal()] = guardWorth * (heavy ? 0.1 : 1.0) * hurt.guard();
+		worth[Answer.ROLL.ordinal()] = (heavy ? 1.5 : 0.7) * hurt.roll();
 		worth[Answer.STEP.ordinal()] = heavy ? 0.3 : 0.5;
 		// at the very edge of their reach a step back is all it takes, and leaves their arm out
 		worth[Answer.OUT.ordinal()] = s.distance() > s.reach() - 0.8 ? 0.7 : 0.15;
@@ -229,9 +234,15 @@ public final class ApostleChoice {
 	 */
 	public static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
 		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final RandomSource random) {
+		return blow(s, answers, rate, recent, grounded, ApostleHurt.WHOLE, random);
+	}
+
+	/** The same, among the blows the body they have left can still make. */
+	public static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
+		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final ApostleHurt hurt, final RandomSource random) {
 		List<ApostleMove> options = new ArrayList<>();
 		for (ApostleMove move : BLOWS) {
-			if (move != ApostleMove.LEAP_CLEAVE || grounded) {
+			if ((move != ApostleMove.LEAP_CLEAVE || grounded) && hurt.allows(move)) {
 				options.add(move);
 			}
 		}

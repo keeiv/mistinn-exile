@@ -37,6 +37,7 @@ final class ApostleMind {
 	private @Nullable UUID studied;
 	private boolean tempered;
 	private int sight = Ferocity.MADE.sight();
+	private int late;
 	private double sharp = 0.6;
 	private ApostleChoice.@Nullable Situation seen;
 	private int sinceSwing = 200;
@@ -88,7 +89,7 @@ final class ApostleMind {
 		if (!target.getUUID().equals(this.studied)) {
 			// someone else: nothing learned of the last one is true of this one
 			this.study = new Study();
-			this.study.sight(this.sight);
+			this.study.sight(this.sight + this.late);
 			this.studied = target.getUUID();
 			this.swingSeen = -1;
 			this.beat = 0.0;
@@ -97,6 +98,12 @@ final class ApostleMind {
 		long now = level.getGameTime();
 		if (this.reactCooldown > 0) {
 			this.reactCooldown--;
+		}
+		int late = this.self.flesh.hurt().late();
+		if (late != this.late) {
+			// a head that has been struck sees everything a little later
+			this.late = late;
+			this.study.sight(this.sight + late);
 		}
 		if (this.opening > 0) {
 			this.opening--;
@@ -161,7 +168,7 @@ final class ApostleMind {
 		}
 		if (this.reactCooldown == 0) {
 			// the same answer twice running is one they can count on: a guard just made is worth less now
-			ApostleMove away = this.defence(ApostleChoice.answer(s, this.guardWorth * (this.guardedLast ? 0.4 : 1.0), target.isUsingItem(), random));
+			ApostleMove away = this.defence(ApostleChoice.answer(s, this.guardWorth * (this.guardedLast ? 0.4 : 1.0), target.isUsingItem(), this.self.flesh.hurt(), random));
 			if (away != null) {
 				this.guardedLast = away == ApostleMove.GUARD;
 				this.reactCooldown = serious ? 16 : 24;
@@ -176,7 +183,7 @@ final class ApostleMind {
 			return null;
 		}
 		ApostleMove blow = ApostleChoice.blow(s, move -> this.study.model().responses(move.id, s.distance()), move -> this.rate[move.ordinal()],
-			this.recent, this.self.onGround(), random);
+			this.recent, this.self.onGround(), this.self.flesh.hurt(), random);
 		if (blow == null) {
 			this.footwork(target, s);
 			return null;
@@ -210,6 +217,10 @@ final class ApostleMind {
 			}
 			default -> {
 			}
+		}
+		if (this.self.flesh.hurt().roll() <= 0.15) {
+			// no legs to roll on: stand and take it on the guard
+			return ApostleMove.GUARD;
 		}
 		// a roll goes to the side and a little back
 		int side = this.side(right.scale(0.85).add(back.scale(0.45)).normalize(), right.scale(-0.85).add(back.scale(0.45)).normalize(), ROLL_FAR);
@@ -321,16 +332,22 @@ final class ApostleMind {
 		switch (then) {
 			case ON -> this.pause = serious ? 1 + random.nextInt(3) : 2 + random.nextInt(5);
 			case OUT -> {
-				this.pause = 8 + random.nextInt(12);
+				this.pause = this.breath(8 + random.nextInt(12));
 				Vec3 back = Vec3.directionFromRotation(0.0F, this.self.getYRot()).scale(-1.0);
 				return this.free(back, BACK_FAR) ? ApostleMove.BACKSTEP : null;
 			}
 			case FLICK -> {
-				this.pause = 6 + random.nextInt(10);
+				this.pause = this.breath(6 + random.nextInt(10));
 				return ApostleMove.FLICK;
 			}
 			case REST -> this.pause = serious ? 8 + random.nextInt(12) : 16 + random.nextInt(24);
 		}
+		this.pause = this.breath(this.pause);
 		return null;
+	}
+
+	/** A chest that has been struck takes longer over each breath. */
+	private int breath(final int ticks) {
+		return (int) Math.round(ticks * this.self.flesh.hurt().breath());
 	}
 }

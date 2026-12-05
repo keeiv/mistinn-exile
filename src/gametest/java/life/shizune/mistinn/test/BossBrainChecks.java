@@ -57,6 +57,7 @@ public final class BossBrainChecks {
 		distanceMovesLand();
 		BossMemoryChecks.run();
 		ApostleChoiceChecks.run();
+		ApostleBodyChecks.run();
 	}
 
 	/** Every move the keeper can make is announced: a sound, a windup no shorter than its weight allows, and a clip. */
