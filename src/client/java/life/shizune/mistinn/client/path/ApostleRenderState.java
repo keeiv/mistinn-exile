@@ -53,6 +53,8 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public float pivot = 0.9F;
 	/** Whether they stand on a hunter they have brought down: what they do there has its own take ({@code <move>_on}). */
 	public boolean over;
+	/** How much of each part is felt, 0 to 1, by the part's place among the body's parts ({@link ApostleWounds}). */
+	public final float[] wounds = new float[6];
 	/** Whether a hunter they knocked over lies near them: what they do, they do with their eyes and their point down at that one. */
 	public boolean beside;
 	/** Whether the move plants the feet itself: nothing of a walk is laid under it. */
@@ -115,6 +117,7 @@ public class ApostleRenderState extends HumanoidRenderState {
 		// the other hand stays on the grip unless a clip lets it off
 		float held = stance != null && stance.has("third_person.grip") ? stance.at("third_person.grip", breath) : 1.0F;
 		this.arms[GRIP] = clip != null && clip.has("third_person.grip") ? Mth.lerp(w, held, clip.at("third_person.grip", p)) : held;
+		ApostleWounds.lay(this);
 	}
 
 	private static float blend(final @Nullable Clip stance, final float breath, final @Nullable Clip clip, final float p, final float w, final String track) {

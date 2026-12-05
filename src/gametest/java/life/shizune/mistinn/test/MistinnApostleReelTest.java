@@ -95,6 +95,18 @@ public final class MistinnApostleReelTest implements FabricClientGameTest {
 					});
 					context.waitTicks(3);
 					shot(context, prefix + "ready_" + style.id + "_00");
+					if (style == WeaponStyle.SLASH && prefix.isEmpty()) {
+						// how each wound is carried, one at a time and then all of them
+						for (life.shizune.mistinn.body.BodyPart part : life.shizune.mistinn.body.BodyPart.values()) {
+							context.runOnClient(mc -> life.shizune.mistinn.client.path.ApostleWounds.preview = 1 << part.ordinal() + 6);
+							context.waitTicks(2);
+							shot(context, "wound_" + part.name().toLowerCase(java.util.Locale.ROOT));
+						}
+						context.runOnClient(mc -> life.shizune.mistinn.client.path.ApostleWounds.preview = 0xFC0);
+						context.waitTicks(2);
+						shot(context, "wound_all");
+						context.runOnClient(mc -> life.shizune.mistinn.client.path.ApostleWounds.preview = -1);
+					}
 				}
 				for (ApostleMove move : ApostleMove.values()) {
 					WeaponStyle style = move.style != null ? move.style : WeaponStyle.SLASH;

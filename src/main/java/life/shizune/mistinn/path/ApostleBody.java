@@ -270,6 +270,21 @@ public final class ApostleBody {
 		this.feel(self);
 	}
 
+	/**
+	 * What is felt of each part, for those who watch: a bit for each that is badly hurt, and six bits up a bit for
+	 * each that has given out. Numbed, or not yet awake to it, nothing.
+	 */
+	public int felt(final long now) {
+		if (!this.awake || this.numb(now)) {
+			return 0;
+		}
+		int out = 0;
+		for (BodyPart part : BodyPart.values()) {
+			out |= this.body.destroyed(part) ? 1 << part.ordinal() + 6 : this.body.get(part) < BodyPart.MAX * ApostleHurt.BAD ? 1 << part.ordinal() : 0;
+		}
+		return out;
+	}
+
 	/** What the wounds take now, and the legs' share of it laid on their pace. */
 	private void feel(final LivingEntity self) {
 		this.hurt = this.awake ? ApostleHurt.of(this.body, this.numb(self.level().getGameTime())) : ApostleHurt.WHOLE;

@@ -43,6 +43,9 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 		if (apostle.twoHanded) {
 			WeaponSwings.grip(this, this.rightArm, this.leftArm, 1, Mth.clamp(a[ApostleRenderState.GRIP], 0.0F, 1.0F));
 		}
+		// a leg that is felt is not swung as far
+		this.leftLeg.xRot *= 1.0F - 0.5F * apostle.wounds[life.shizune.mistinn.body.BodyPart.LEFT_LEG.ordinal()];
+		this.rightLeg.xRot *= 1.0F - 0.5F * apostle.wounds[life.shizune.mistinn.body.BodyPart.RIGHT_LEG.ordinal()];
 		// the left leg steps into the blow, the right braces
 		this.leftLeg.xRot += a[8] * D;
 		this.rightLeg.xRot += a[9] * D;

@@ -141,6 +141,7 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			state.style = previewStyle;
 			state.drawn = true;
 		}
+		ApostleWounds.feel(entity.getId(), entity.felt(), state.ageInTicks, state.wounds);
 		state.over = false;
 		state.beside = false;
 		if (previewMove == null) {
