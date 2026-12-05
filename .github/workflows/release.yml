@@ -83,20 +83,12 @@ jobs:
             --title "Mistinn: Exile $VERSION" \
             --generate-notes \
             --verify-tag
-      # The launcher (keeiv/mistinn-launcher) embeds this release. It looks for new releases every
-      # five minutes by itself; with a LAUNCHER_DISPATCH_TOKEN secret it is told at once instead. The token
-      # needs one permission on that repository and no more: Actions, read and write, which lets it start
-      # the release workflow and nothing that changes the repository's contents.
-      - name: Tell the launcher
-        env:
-          TOKEN: ${{ secrets.LAUNCHER_DISPATCH_TOKEN }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "no LAUNCHER_DISPATCH_TOKEN: the launcher picks this release up on its next check, within five minutes or so"
-            exit 0
-          fi
-          curl -fsS -X POST \
-            -H "Authorization: Bearer $TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            https://api.github.com/repos/keeiv/mistinn-launcher/actions/workflows/release.yml/dispatches \
-            -d '{"ref":"main"}'
+
+  # The launcher (keeiv/mistinn-launcher) embeds this release: it is told at once, and finds the release on its
+  # own schedule if it cannot be (see tell-launcher.yml).
+  tell:
+    name: Tell the launcher
+    needs: publish
+    uses: ./.github/workflows/tell-launcher.yml
+    secrets:
+      LAUNCHER_DISPATCH_TOKEN: ${{ secrets.LAUNCHER_DISPATCH_TOKEN }}

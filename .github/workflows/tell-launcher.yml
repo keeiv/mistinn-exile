@@ -1,0 +1,43 @@
+name: Tell the launcher
+
+# The launcher (keeiv/mistinn-launcher) embeds the mod's latest release. It looks for one every five minutes by
+# itself; this starts its release workflow at once instead. Release runs it after publishing, and it can be run by
+# hand to see that the token still works: the launcher then finds nothing new and builds nothing.
+#
+# It needs the LAUNCHER_DISPATCH_TOKEN secret: a token with one permission on that repository and no more, Actions
+# read and write, which lets it start the workflow and nothing that changes the repository's contents. Without the
+# secret this does nothing and says so.
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      LAUNCHER_DISPATCH_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  tell:
+    name: Tell the launcher
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Start the launcher's release workflow
+        env:
+          TOKEN: ${{ secrets.LAUNCHER_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "no LAUNCHER_DISPATCH_TOKEN: the launcher picks the release up on its next check, within five minutes or so"
+            exit 0
+          fi
+          status="$(curl -sS -o reply.txt -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/keeiv/mistinn-launcher/actions/workflows/release.yml/dispatches \
+            -d '{"ref":"main"}')"
+          if [ "$status" != "204" ]; then
+            echo "::error::The launcher answered HTTP $status, not 204, so it was not told. A 401 means LAUNCHER_DISPATCH_TOKEN is not a token GitHub knows (expired, or pasted wrong); a 403 or 404 means it lacks Actions read and write on keeiv/mistinn-launcher. The launcher still finds the release on its own schedule. Its reply:"
+            cat reply.txt
+            exit 1
+          fi
+          echo "the launcher's release workflow was started"
