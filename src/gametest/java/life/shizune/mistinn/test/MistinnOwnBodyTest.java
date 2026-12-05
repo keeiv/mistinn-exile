@@ -31,9 +31,6 @@ import net.minecraft.world.level.block.Blocks;
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnOwnBodyTest implements FabricClientGameTest {
-	/** The lowest a working fist may be on the screen (-1 is its bottom edge): above the hotbar and the bars over it. */
-	private static final float HAND_FLOOR = -0.82F;
-
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		if (TestFilter.skip(getClass())) {
@@ -81,7 +78,7 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			context.runOnClient(mc -> check(OwnBody.raised(1.0F) == 0.0F, "and they hang at the sides again afterwards: " + OwnBody.raised(1.0F)));
 
-			// with a torch in the off hand, a swing brings that arm up too: the body's own arm, holding the torch up in view
+			// with a torch in the off hand a swing is still the body's own motion: neither arm reaches up before the eye
 			context.runOnClient(mc -> check(OwnHand.seen(InteractionHand.OFF_HAND, aspect(mc)) == null, "hanging, no hand is at work"));
 			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
 				.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.TORCH)));
@@ -90,15 +87,12 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 			context.runOnClient(mc -> {
 				mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);
 			});
-			// the body's arms follow what the hand pass found a frame behind: a few ticks for both to be up
 			context.waitTicks(2);
-			for (int i = 0; i < 5 && context.computeOnClient(mc -> OwnHand.seen(InteractionHand.OFF_HAND, aspect(mc)) == null); i++) {
-				context.waitTicks(1);
-			}
 			context.runOnClient(mc -> {
 				check(OwnBody.handsUp(mc.player, 1.0F) == null, "the body's own arms do it, none is left off it");
-				OwnHand.Seen off = OwnHand.seen(InteractionHand.OFF_HAND, aspect(mc));
-				check(off != null && OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) != null, "a swing with a torch in the off hand brings both arms up: " + off);
+				check(OwnBody.raised(1.0F) == 1.0F && !OwnBody.reaching(), "a swing with a torch in the off hand is swung, not reached for");
+				check(OwnHand.seen(InteractionHand.OFF_HAND, aspect(mc)) == null && OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) == null,
+					"so neither the torch nor the blade is held up before the eye");
 			});
 			context.takeScreenshot("ownbody-05-offhand-swing");
 			context.waitTicks(40);
@@ -110,12 +104,10 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 				mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);
 			});
 			context.waitTicks(2);
-			for (int i = 0; i < 5 && context.computeOnClient(mc -> OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) == null); i++) {
-				context.waitTicks(1);
-			}
 			context.runOnClient(mc -> {
-				check(OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) != null, "the swing brings the main hand up");
-				check(OwnHand.seen(InteractionHand.OFF_HAND, aspect(mc)) == null, "an empty off hand stays at the side");
+				check(OwnBody.raised(1.0F) == 1.0F, "the swing brings the hands up");
+				check(OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) == null && OwnHand.seen(InteractionHand.OFF_HAND, aspect(mc)) == null,
+					"and neither is reached up before the eye");
 			});
 			context.waitTicks(40);
 
@@ -169,9 +161,9 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 	}
 
 	/**
-	 * A swing is the hunter's own hand at work: through every branch's swing the fist that holds the weapon stays inside
-	 * the view above the bars, and the arm runs out of the view before it ends, so no cut-off arm is seen. Held in the
-	 * left hand, the same is seen on the left.
+	 * A swing is the body's own motion, as it is seen from outside: through every branch's swing the arms are up and
+	 * the body's own, but none reaches before the eye, so the blade comes in at the edge of the view, cuts across and is
+	 * gone, and is never held up in the middle of it. Held in the left hand, the same holds on the left.
 	 */
 	private static void handsHoldWhatTheySwing(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos stage) {
 		look(context, world, stage, 0.0F);
@@ -183,22 +175,16 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 				check(OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) == null, style + ": hanging at the side, no hand is drawn before the eye");
 				mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getAttackAnimation(), true);
 			});
-			// the first two ticks carry the hand up from the side
-			context.waitTicks(3);
-			int inView = 0;
-			int ticks = style.swingTicks - 3;
-			for (int i = 0; i < ticks; i++) {
-				context.waitTicks(1);
-				int tick = i + 3;
-				inView += context.computeOnClient(mc -> {
-					OwnHand.Seen seen = OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc));
-					check(seen != null, style + ": the hand is drawn through the swing, tick " + tick);
-					check(seen.whole(), style + ": the arm runs out of the view, tick " + tick + ": " + seen);
-					check(OwnBody.handsUp(mc.player, 1.0F) == null, style + ": and it is the body's own arm, tick " + tick);
-					return seen.fistInView() && seen.fistY() > HAND_FLOOR ? 1 : 0;
+			context.waitTicks(1);
+			for (int i = 1; i < style.swingTicks; i++) {
+				int tick = i;
+				context.runOnClient(mc -> {
+					check(OwnBody.raised(1.0F) == 1.0F && !OwnBody.reaching(), style + ": the swing is the body's own, tick " + tick);
+					check(OwnBody.handsUp(mc.player, 1.0F) == null, style + ": no arm is left off the body, tick " + tick);
+					check(OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) == null, style + ": the blade is never held up before the eye, tick " + tick);
 				});
+				context.waitTicks(1);
 			}
-			check(inView == ticks, style + ": the fist stays in view through the swing: " + inView + " of " + ticks + " ticks");
 			context.waitTicks(20);
 		}
 
@@ -214,11 +200,8 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		for (int i = 3; i < WeaponStyle.SLASH.swingTicks; i++) {
 			int tick = i;
-			context.runOnClient(mc -> {
-				OwnHand.Seen seen = OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc));
-				check(seen != null && seen.fistInView() && seen.whole(), "left-handed, the hand is drawn whole through a swing, tick " + tick + ": " + seen);
-				check(seen.fistX() < 0.0F || seen.endX() < 0.0F, "and its arm comes in from the left, tick " + tick + ": " + seen);
-			});
+			context.runOnClient(mc -> check(OwnBody.raised(1.0F) == 1.0F && OwnHand.seen(InteractionHand.MAIN_HAND, aspect(mc)) == null,
+				"left-handed, the swing is the body's own as well, tick " + tick));
 			if (i == 4) {
 				context.takeScreenshot("ownbody-07-left-handed-swing");
 			}
