@@ -28,7 +28,7 @@ public final class DownPose {
 	 * A downed hunter as drawn: seconds since they went down, how far into being dragged (0 to 1), the
 	 * way a drag turns them, and where the head turns to a teammate kneeling to help (radians, NaN when none is).
 	 */
-	public record State(float seconds, float drag, float facing, float look) {
+	public record State(float seconds, float drag, float facing, float look, life.shizune.mistinn.client.path.FlooredPose.@Nullable Shown floored) {
 	}
 
 	public static final RenderStateDataKey<State> KEY = RenderStateDataKey.create(() -> "mistinn:down");
@@ -97,7 +97,7 @@ public final class DownPose {
 			Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
 			look = helper.position().subtract(entity.position()).dot(right) >= 0.0 ? LOOK : -LOOK;
 		}
-		return new State(seconds, dragged ? t : 1.0F - t, track.facing, look);
+		return new State(seconds, dragged ? t : 1.0F - t, track.facing, look, null);
 	}
 
 	/** One put on their back in a fight: the same fall, quickly, lying while it lasts, and the same way up again. */
@@ -109,7 +109,8 @@ public final class DownPose {
 		float at = Math.max(0.0F, player.level().getGameTime() - floored.since() + partialTicks);
 		float lying = life.shizune.mistinn.path.Floored.lying(at, floored.ticks());
 		float seconds = lying < 1.0F ? FALL * lying : FALL + (at - life.shizune.mistinn.path.Floored.FALL_TICKS) / 20.0F;
-		return new State(seconds, 0.0F, player.getVisualRotationYInDegrees(), Float.NaN);
+		return new State(seconds, 0.0F, player.getVisualRotationYInDegrees(), Float.NaN,
+			life.shizune.mistinn.client.path.FlooredPose.sample(player, floored, partialTicks));
 	}
 
 	private static float progress(final float seconds) {
@@ -123,6 +124,10 @@ public final class DownPose {
 
 	/** The whole body's drop and turn, the fall's blended into the drag's. */
 	public static void root(final State state, final PoseStack pose, final float scale) {
+		if (state.floored() != null) {
+			life.shizune.mistinn.client.path.FlooredPose.root(state.floored(), pose, scale);
+			return;
+		}
 		Clip fall = Clip.get(FALL_CLIP);
 		float p = progress(state.seconds());
 		float w = state.drag();
@@ -142,6 +147,10 @@ public final class DownPose {
 
 	/** The limbs: the fall, then lying there alive, and the drag over both as it takes them. */
 	public static void limbs(final State state, final HumanoidModel<?> model) {
+		if (state.floored() != null) {
+			life.shizune.mistinn.client.path.FlooredPose.limbs(state.floored(), model);
+			return;
+		}
 		Clip fall = Clip.get(FALL_CLIP);
 		float p = progress(state.seconds());
 		Poser.limbs(fall, p, model, 1, fall.weightIn(p));

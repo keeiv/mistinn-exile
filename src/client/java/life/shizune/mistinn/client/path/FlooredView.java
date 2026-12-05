@@ -22,6 +22,8 @@ public final class FlooredView {
 	/** How far the head is lifted toward the chest, and how far a neck turns to either side, in degrees. */
 	public static final float CHIN = 16.0F;
 	public static final float NECK = 70.0F;
+	/** How long the back is from the hips to the eye: what the eye rides up on when they lift themself off the ground. */
+	private static final float BACK = 0.7F;
 
 	private FlooredView() {
 	}
@@ -47,8 +49,10 @@ public final class FlooredView {
 		float eased = lying * lying * (3.0F - 2.0F * lying);
 		Vec3 feet = player.getPosition(partial);
 		float angle = state.yaw() * Mth.DEG_TO_RAD;
-		double back = Mth.sin(eased * Mth.HALF_PI) * HEAD;
-		double up = Mth.lerp(Mth.sin(eased * Mth.HALF_PI), STANDING, HEIGHT);
+		// heaving up against what holds them, the eye goes up and forward with their shoulders: it is not left in the ground behind them
+		float heaved = FlooredPose.heaved(player, state, partial) * Mth.DEG_TO_RAD;
+		double back = Mth.sin(eased * Mth.HALF_PI) * HEAD - BACK * (1.0F - Mth.cos(heaved));
+		double up = Mth.lerp(Mth.sin(eased * Mth.HALF_PI), STANDING, HEIGHT) + BACK * Mth.sin(heaved);
 		Vec3 from = feet.add(0.0, Math.max(up, HEIGHT), 0.0);
 		Vec3 eye = feet.add(Mth.sin(angle) * back, up, -Mth.cos(angle) * back);
 		HitResult wall = mc.level.clip(new ClipContext(from, eye, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -70,6 +74,6 @@ public final class FlooredView {
 		float turned = Mth.wrapDegrees(player.getViewYRot(partial) - state.yaw());
 		float pitch = player.getViewXRot(partial);
 		return new float[] {state.yaw() + Mth.lerp(eased, turned, Mth.clamp(turned, -NECK, NECK)),
-			Mth.lerp(eased, pitch, Mth.clamp(pitch, -30.0F, 40.0F) * 0.6F + CHIN)};
+			Mth.lerp(eased, pitch, Mth.clamp(pitch, -30.0F, 40.0F) * 0.6F + CHIN) + FlooredPose.heaved(player, state, partial) * 0.5F};
 	}
 }

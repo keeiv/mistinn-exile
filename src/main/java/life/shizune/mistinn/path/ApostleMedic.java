@@ -299,13 +299,28 @@ public final class ApostleMedic {
 		if (move == ApostleMove.BARGE) {
 			// long enough on their back for what the hands are wanted for, and no longer
 			if (Floored.floor(target, this.self, Math.max(BARGED, move.length - tick + hands + Floored.RISE_TICKS + 4), false)) {
+				// a shoulder through them: they do not fall where they stood
+				Floored.thrown(target, SHOVED);
 				ApostleKit.brought(this.self, target);
 			}
 		} else if (Floored.floor(target, this.self, move.length - tick + hands + AWAY, true)) {
+			// taken down where they stood: the blow itself knocks them nowhere
+			Floored.thrown(target, 0.0);
 			this.pinned = target.getUUID();
 			ApostleKit.brought(this.self, target);
 		}
 	}
+
+	/** How fast a barge sends them back along the floor, in blocks a tick: a little over a block before they lie still. */
+	public static final double SHOVED = 0.9;
+	/** How far a pounce and a barge carry at most, in blocks. */
+	static final double FAR_POUNCE = 6.5;
+	static final double FAR_BARGE = 2.6;
+	/** How high a pounce passes over the ground at the middle of its way, in blocks. */
+	public static final double ARC = 0.55;
+	/** Where the body was thrown from and to, while it is on its way. */
+	private net.minecraft.world.phys.@Nullable Vec3 from;
+	private net.minecraft.world.phys.@Nullable Vec3 to;
 
 	/**
 	 * One tick of the move in hand. Returns true when a treatment is to be broken off: struck with their hands
@@ -327,15 +342,30 @@ public final class ApostleMedic {
 				this.pinned = null;
 			}
 		}
-		if (move.floors() && target != null && tick == move.impulses.getFirst().tick()) {
-			// the body is thrown as far as they stand off and no further: it arrives on them, not past them
-			net.minecraft.world.phys.Vec3 to = target.position().subtract(this.self.position()).multiply(1.0, 0.0, 1.0);
-			double far = to.length();
-			double speed = move == ApostleMove.POUNCE ? Math.clamp((far - 1.2) / 5.0, 0.3, 1.3) : Math.clamp((far - 1.0) * 0.45, 0.1, 0.85);
-			if (far > 1.0E-3) {
-				this.self.setDeltaMovement(to.x / far * speed, this.self.getDeltaMovement().y, to.z / far * speed);
-				this.self.syncVelocity = true;
-			}
+		int thrown = move.floors() ? move.impulses.getFirst().tick() : -1;
+		int lands = move.floors() ? move.hits.getFirst().tick() : -1;
+		if (move.floors() && target != null && tick == thrown) {
+			// thrown at where they stand now, to arrive against the front of them and no further: one who has moved
+			// by the time it lands is not there, and one who has not is met exactly
+			net.minecraft.world.phys.Vec3 gap = target.position().subtract(this.self.position()).multiply(1.0, 0.0, 1.0);
+			double far = gap.length();
+			double most = move == ApostleMove.POUNCE ? FAR_POUNCE : FAR_BARGE;
+			double go = Math.clamp(far - Floored.REACHED, 0.0, most);
+			this.from = this.self.position();
+			this.to = far > 1.0E-3 ? this.from.add(gap.scale(go / far)) : this.from;
+			this.self.getEntityData().set(RustApostle.DATA_LUNGE, this.to.subtract(this.from).toVector3f());
+		}
+		if (move.floors() && this.to != null && tick >= thrown && tick < lands) {
+			// carried along the way it was thrown, quick out of the feet and slowing into them
+			double next = (double) (tick + 1 - thrown) / (lands - thrown);
+			double eased = 1.0 - (1.0 - next) * (1.0 - next);
+			net.minecraft.world.phys.Vec3 want = this.from.lerp(this.to, eased).subtract(this.self.position());
+			// a pounce leaves the ground and comes down onto them; a barge stays on its feet
+			double rise = move == ApostleMove.POUNCE ? this.from.y + 4.0 * ARC * next * (1.0 - next) - this.self.getY() : this.self.getDeltaMovement().y;
+			this.self.setDeltaMovement(want.x, rise, want.z);
+			this.self.syncVelocity = true;
+		} else if (tick >= lands) {
+			this.to = null;
 		}
 		if (!move.treats()) {
 			this.broken = false;

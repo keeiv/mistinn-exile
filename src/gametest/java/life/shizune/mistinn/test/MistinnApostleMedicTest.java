@@ -45,22 +45,33 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 			TestServerContext server = world.getServer();
 
 			// put down, lying, and up again
-			server.runOnServer(s -> {
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			double stood = server.computeOnServer(s -> {
 				ServerPlayer player = player(s);
 				RustApostle apostle = sparring(s, 12.0, true);
 				double pace = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
 				check(Floored.floor(player, apostle, 40, false), "a hunter on their feet can be put on their back");
 				check(Floored.is(player) && player.getAttributeValue(Attributes.MOVEMENT_SPEED) == 0.0 && pace > 0.0, "and lies where they fell");
 				check(!Floored.floor(player, apostle, 40, false), "not twice over");
+				Floored.thrown(player, 0.4);
+				return apostle.distanceTo(player);
 			});
-			context.waitTicks(20);
+			context.waitTicks(4);
+			context.takeScreenshot("mistinn-apostle-felled-going-over");
+			context.waitTicks(16);
 			context.takeScreenshot("mistinn-apostle-floored");
+			double slid = server.computeOnServer(s -> (double) ((RustApostle) s.overworld().getEntitiesOfClass(RustApostle.class,
+				player(s).getBoundingBox().inflate(64.0)).getFirst()).distanceTo(player(s))) - stood;
+			check(slid > 0.5 && slid < 1.8, "thrown back along the floor by it, a block or so: " + slid);
 			server.runOnServer(s -> {
 				ServerPlayer player = player(s);
 				check(Floored.is(player) && player.getPose() == Pose.SWIMMING, "low on the ground while it lasts: " + player.getPose());
 				check(Floored.left(player) > 0 && Floored.left(player) <= 25, "with the time left counted down: " + Floored.left(player));
 			});
-			context.waitTicks(24);
+			context.waitTicks(15);
+			context.takeScreenshot("mistinn-apostle-felled-getting-up");
+			context.waitTicks(9);
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 			server.runOnServer(s -> {
 				ServerPlayer player = player(s);
 				check(!Floored.is(player) && player.getAttributeValue(Attributes.MOVEMENT_SPEED) > 0.0, "then they are up, of themselves");
@@ -161,6 +172,15 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 					context.waitTicks(2);
 					context.takeScreenshot("mistinn-apostle-stands-over-outside");
 					context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+					// and again at the top of their own heave against it, when their shoulders are nearest their eye
+					for (int wait = 0; wait < 60; wait++) {
+						long lain = context.computeOnClient(mc -> Floored.get(mc.player) == null ? -1L : mc.level.getGameTime() - Floored.get(mc.player).since());
+						if (lain < 0L || lain % 40L == 28L) {
+							break;
+						}
+						context.waitTicks(1);
+					}
+					context.takeScreenshot("mistinn-apostle-stands-over-heaving");
 				}
 			}
 			String did = server.computeOnServer(s -> {
@@ -180,6 +200,8 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				check(apostle.medic.ledger().budget() < BodyPart.MAX * 6.0F * 0.4F, "and what it gave is counted against the fight's whole: " + apostle.medic.ledger().budget());
 				apostle.discard();
 			});
+
+			met(context, server);
 
 			// struck with their hands full
 			int near = server.computeOnServer(s -> {
@@ -225,6 +247,55 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				Floored.release(player);
 			});
 		}
+	}
+
+	/**
+	 * A blow meant to put them down, from near and from far: as it is drawn, it meets them where they stand, neither
+	 * short of them nor through them; and a shoulder sends them back along the floor.
+	 */
+	private static void met(final ClientGameTestContext context, final TestServerContext server) {
+		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+		for (ApostleMove blow : new ApostleMove[] {ApostleMove.BARGE, ApostleMove.POUNCE}) {
+			for (double off : blow == ApostleMove.BARGE ? new double[] {2.0, 3.0} : new double[] {3.5, 5.0, 7.0}) {
+				server.runOnServer(s -> Floored.release(player(s)));
+				context.waitTicks(Floored.GRACE + 6);
+				double[] from = server.computeOnServer(s -> {
+					RustApostle apostle = sparring(s, off, false);
+					apostle.perform(blow);
+					return new double[] {apostle.getId(), player(s).getX(), player(s).getZ()};
+				});
+				int id = (int) from[0];
+				double drawn = -1.0;
+				for (int i = 0; i < 40 && drawn < 0.0; i++) {
+					context.waitTicks(1);
+					server.runOnServer(s -> BodyService.restoreAll(player(s)));
+					drawn = context.computeOnClient(mc -> {
+						net.minecraft.world.entity.Entity seen = mc.level.getEntity(id);
+						if (seen == null || !Floored.is(mc.player)) {
+							return -1.0;
+						}
+						RustApostle one = (RustApostle) seen;
+						return life.shizune.mistinn.client.path.RustApostleRenderer.thrown(one, one.move(), mc.level.getGameTime() - one.moveStart(), one.getPosition(1.0F))
+							.subtract(mc.player.getPosition(1.0F)).horizontalDistance();
+					});
+				}
+				String what = blow.id + " from " + off;
+				context.takeScreenshot("mistinn-apostle-" + blow.id + "-lands-" + (int) (off * 10.0));
+				check(drawn >= 0.0, what + " puts them down");
+				check(Math.abs(drawn - Floored.REACHED) < 0.45, what + " is drawn against the front of them as it lands, not short and not through: " + drawn);
+				context.waitTicks(14);
+				double slid = server.computeOnServer(s -> Math.hypot(player(s).getX() - from[1], player(s).getZ() - from[2]));
+				if (blow == ApostleMove.BARGE) {
+					check(slid > 0.8 && slid < 1.5, what + " sends them back along the floor, a block or so: " + slid);
+				} else {
+					check(slid < 0.45, what + " takes them down all but where they stood: " + slid);
+				}
+				server.runOnServer(s -> s.overworld().getEntity(id).discard());
+			}
+		}
+		server.runOnServer(s -> Floored.release(player(s)));
+		context.waitTicks(Floored.GRACE + 6);
+		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 	}
 
 	private static ServerPlayer player(final MinecraftServer server) {
