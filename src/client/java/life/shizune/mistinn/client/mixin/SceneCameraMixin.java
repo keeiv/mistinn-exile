@@ -70,6 +70,14 @@ public abstract class SceneCameraMixin {
 			ExecutionView.Shot shot = ExecutionView.shot(Minecraft.getInstance(), partial);
 			if (shot != null) {
 				this.mistinn$aim(shot.eye(), shot.lookAt());
+				return;
+			}
+			// on their back the eye is where the head lies; where it looks is still the hunter's own
+			Vec3 lying = life.shizune.mistinn.client.path.FlooredView.eye(Minecraft.getInstance(), partial);
+			if (lying != null) {
+				float[] look = life.shizune.mistinn.client.path.FlooredView.look(Minecraft.getInstance(), partial);
+				this.setPosition(lying);
+				this.setRotation(look[0], look[1]);
 			}
 			return;
 		}

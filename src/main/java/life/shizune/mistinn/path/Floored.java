@@ -43,13 +43,23 @@ public final class Floored {
 	public static final int GRACE = 30;
 	private static final Identifier HOLD = Mistinn.id("floored");
 
-	/** Since when (game time), for how long, who did it (an entity id), and whether that one is standing over them. */
-	public record State(long since, int ticks, int by, boolean pinned) {
+	/** How far behind their feet the middle of a hunter lying on their back is, in blocks: where one who stands on them stands. */
+	public static final double MIDDLE = 0.2;
+	/** How far in front of them one who brings them down is as it lands, and how high one stood on them stands. */
+	public static final double REACHED = 0.9;
+	public static final double ON_THEM = 0.35;
+
+	/**
+	 * Since when (game time), for how long, who did it (an entity id), whether that one is standing over them, and
+	 * the way they faced as they went over: they lie back from their feet along it, whichever way they look after.
+	 */
+	public record State(long since, int ticks, int by, boolean pinned, float yaw) {
 		public static final StreamCodec<ByteBuf, State> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, State::since,
 			ByteBufCodecs.VAR_INT, State::ticks,
 			ByteBufCodecs.VAR_INT, State::by,
 			ByteBufCodecs.BOOL, State::pinned,
+			ByteBufCodecs.FLOAT, State::yaw,
 			State::new);
 	}
 
@@ -94,7 +104,11 @@ public final class Floored {
 		if (!can(player)) {
 			return false;
 		}
-		player.setAttached(STATE, new State(player.level().getGameTime(), Math.max(FALL_TICKS + RISE_TICKS, ticks), by.getId(), pinned));
+		// they go over backwards, away from the one who did it
+		double dx = by.getX() - player.getX();
+		double dz = by.getZ() - player.getZ();
+		float yaw = dx * dx + dz * dz < 1.0E-4 ? player.getYRot() : (float) Math.toDegrees(Math.atan2(-dx, dz));
+		player.setAttached(STATE, new State(player.level().getGameTime(), Math.max(FALL_TICKS + RISE_TICKS, ticks), by.getId(), pinned, yaw));
 		hold(player, true);
 		player.setSprinting(false);
 		player.stopUsingItem();
@@ -110,8 +124,27 @@ public final class Floored {
 		}
 		int until = (int) (player.level().getGameTime() - state.since()) + ticks;
 		if (until > state.ticks()) {
-			player.setAttached(STATE, new State(state.since(), until, state.by(), state.pinned()));
+			player.setAttached(STATE, new State(state.since(), until, state.by(), state.pinned(), state.yaw()));
 		}
+	}
+
+	/** Where the middle of them lies: on the ground behind their feet, where one standing on them puts a foot. */
+	public static net.minecraft.world.phys.Vec3 middle(final Player player, final State state) {
+		return behind(player, state, MIDDLE, 0.0);
+	}
+
+	/**
+	 * Where one who brought them down is, tick by tick: against the front of them as it lands, riding them down as
+	 * they go over, and then stood on the middle of them, that much higher than the ground.
+	 */
+	public static net.minecraft.world.phys.Vec3 over(final Player player, final State state) {
+		float down = lying(Math.min(player.level().getGameTime() - state.since(), FALL_TICKS), state.ticks());
+		return behind(player, state, -REACHED + (REACHED + MIDDLE) * down, ON_THEM * down);
+	}
+
+	private static net.minecraft.world.phys.Vec3 behind(final Player player, final State state, final double back, final double up) {
+		float angle = state.yaw() * ((float) Math.PI / 180.0F);
+		return player.position().add(Math.sin(angle) * back, up, -Math.cos(angle) * back);
 	}
 
 	/** Ticks until they are on their feet again, 0 when they are. */

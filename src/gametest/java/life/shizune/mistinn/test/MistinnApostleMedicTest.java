@@ -133,7 +133,8 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 						float yaw = (float) Math.toDegrees(Math.atan2(ahead.x, -ahead.z));
 						player.teleportTo(s.overworld(), apostle.getX() + ahead.x, apostle.getY(), apostle.getZ() + ahead.z, Set.of(), yaw, 0.0F, true);
 					}
-					return new double[] {state == null ? 0.0 : 1.0, state != null && state.pinned() && apostle.distanceTo(player) < 0.5 ? 1.0 : 0.0,
+					boolean on = state != null && state.pinned() && apostle.move() != null && apostle.move().treats() && apostle.distanceTo(player) < 0.8;
+					return new double[] {state == null ? 0.0 : 1.0, on ? 1.0 : 0.0,
 						apostle.flesh.body().get(BodyPart.RIGHT_ARM), apostle.distanceTo(player)};
 				});
 				if (floored && seen[0] == 0.0 && mended) {
@@ -144,7 +145,22 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				mended |= seen[2] > 0.0;
 				if (seen[1] == 1.0 && !shot) {
 					shot = true;
+					// through their own eyes, looking where they were looking when they went over: nothing is turned for the picture
+					context.waitTicks(6);
+					boolean[] own = context.computeOnClient(mc -> new boolean[] {
+						life.shizune.mistinn.client.path.FlooredView.eye(mc, 1.0F) != null, life.shizune.mistinn.client.view.OwnBody.active(),
+						mc.player != null && life.shizune.mistinn.client.path.FlooredView.eye(mc, 1.0F) != null
+							&& life.shizune.mistinn.client.path.FlooredView.eye(mc, 1.0F).y - mc.player.getY() < 0.8});
+					String view = context.computeOnClient(mc -> "floored " + Floored.is(mc.player) + " first " + mc.options.getCameraType().isFirstPerson()
+						+ " camera " + (mc.getCameraEntity() == mc.player) + " eye " + life.shizune.mistinn.client.path.FlooredView.eye(mc, 1.0F)
+						+ " at " + mc.player.position());
+					check(own[0] && own[2], "lying, the hunter's eye is down where their head lies: " + view);
+					check(own[1], "and they see their own body under the one who stands on it");
 					context.takeScreenshot("mistinn-apostle-stands-over");
+					context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+					context.waitTicks(2);
+					context.takeScreenshot("mistinn-apostle-stands-over-outside");
+					context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 				}
 			}
 			String did = server.computeOnServer(s -> {
