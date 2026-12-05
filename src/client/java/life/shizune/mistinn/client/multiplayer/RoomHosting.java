@@ -20,5 +20,8 @@ public interface RoomHosting {
 
 		/** Whether that name is the host's or already in the world (asked on the server thread). */
 		boolean mistinn$nameTaken();
+
+		/** Notes the name this guest says they played under before; the world knows them by it from then on. */
+		void mistinn$claim(String earlierName);
 	}
 }
