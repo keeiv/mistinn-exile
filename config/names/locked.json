@@ -1961,6 +1961,7 @@
   "life.shizune.mistinn.client.net.MnpClient",
   "life.shizune.mistinn.client.path.ApostleModel",
   "life.shizune.mistinn.client.path.ApostleRenderState",
+  "life.shizune.mistinn.client.path.FlooredView",
   "life.shizune.mistinn.client.path.InnerVoice",
   "life.shizune.mistinn.client.path.PathClient",
   "life.shizune.mistinn.client.path.PathEndScreen",

@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.path;
 
+import java.util.List;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.HumanoidModel;
@@ -49,5 +50,21 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 		this.leftLeg.zRot = apostle.limbs[4] * D;
 		this.head.xRot += apostle.limbs[0] * D;
 		this.head.yRot += apostle.limbs[1] * D;
+		// the torso leans about the hips, not the neck: the neck, and the head and shoulders on it, go where that puts
+		// them, and the legs stay under the body
+		float[] neck = hips(this.body.xRot, this.body.yRot, this.body.zRot);
+		for (ModelPart part : List.of(this.body, this.head, this.rightArm, this.leftArm)) {
+			part.x += neck[0] * apostle.ageScale;
+			part.y += neck[1] * apostle.ageScale;
+			part.z += neck[2] * apostle.ageScale;
+		}
+	}
+
+	/** How far the neck is carried, in pixels, when a torso twelve high turns about its hips by these angles (radians). */
+	public static float[] hips(final float x, final float y, final float z) {
+		float x1 = -12.0F * Mth.sin(x) * Mth.sin(y);
+		float y1 = -12.0F * Mth.cos(x);
+		float z1 = -12.0F * Mth.sin(x) * Mth.cos(y);
+		return new float[] {x1 * Mth.cos(z) - y1 * Mth.sin(z), 12.0F + x1 * Mth.sin(z) + y1 * Mth.cos(z), z1};
 	}
 }

@@ -84,7 +84,9 @@ public final class OwnBody {
 			return false;
 		}
 		// lying, swimming, gliding or tumbling, the eye would be inside the body: it is left out
-		if ((player.getPose() != Pose.STANDING && player.getPose() != Pose.CROUCHING) || RollClient.sample(player.getId()) != null) {
+		// (put on their back in a fight the eye goes with the head, and looks down the body: it is drawn)
+		boolean floored = life.shizune.mistinn.client.path.FlooredView.active();
+		if ((!floored && player.getPose() != Pose.STANDING && player.getPose() != Pose.CROUCHING) || RollClient.sample(player.getId()) != null) {
 			return false;
 		}
 		return life.shizune.mistinn.client.story.SceneScreen.current() == null

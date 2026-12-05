@@ -315,9 +315,14 @@ public final class ApostleMedic {
 		ApostleKit.tick(this.self, move, tick);
 		if (target != null && target.getUUID().equals(this.pinned)) {
 			if (Floored.is(target) && (move.treats() || move == ApostleMove.POUNCE)) {
-				// a foot on them: where they lie is where this is done
-				this.self.setPos(target.getX(), target.getY(), target.getZ());
+				// a foot on them: the middle of where they lie is where this is done, looking down at their face
+				Floored.State down = Floored.get(target);
+				net.minecraft.world.phys.Vec3 on = Floored.over(target, down);
+				this.self.setPos(on.x, on.y, on.z);
 				this.self.setDeltaMovement(0.0, 0.0, 0.0);
+				this.self.setYRot(down.yaw() + 180.0F);
+				this.self.setYBodyRot(down.yaw() + 180.0F);
+				this.self.setYHeadRot(down.yaw() + 180.0F);
 			} else {
 				this.pinned = null;
 			}

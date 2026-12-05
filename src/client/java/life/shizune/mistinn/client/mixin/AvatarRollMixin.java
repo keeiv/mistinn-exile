@@ -67,6 +67,19 @@ public abstract class AvatarRollMixin {
 			state.isCrouching = false;
 			// dragged, they turn to lie head toward the rescuer
 			state.bodyRot = life.shizune.mistinn.client.team.DownPose.facing(down, state.bodyRot);
+			// put on their back in a fight they lie the way they went over, wherever they look
+			life.shizune.mistinn.path.Floored.State floored = entity instanceof net.minecraft.world.entity.player.Player lying
+				&& !life.shizune.mistinn.team.DownService.isDown(lying) ? life.shizune.mistinn.path.Floored.get(lying) : null;
+			if (floored != null) {
+				state.bodyRot = floored.yaw();
+				state.yRot = 0.0F;
+				state.xRot = 0.0F;
+				if (entity == net.minecraft.client.Minecraft.getInstance().player && life.shizune.mistinn.client.path.FlooredView.active()) {
+					// through their own eyes the hand lying on their chest would hold what it carries up against the eye
+					state.rightHandItemState.clear();
+					state.leftHandItemState.clear();
+				}
+			}
 		}
 		// a rescuer dragging someone bends into the pull
 		boolean dragging = down == null && death == null && execution == null && life.shizune.mistinn.client.team.DragPose.dragging(entity);
@@ -174,7 +187,7 @@ public abstract class AvatarRollMixin {
 	 */
 	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))
 	private void mistinn$standBack(final AvatarRenderState state, final PoseStack pose, final float bodyRot, final float entityScale, final CallbackInfo ci) {
-		if (Boolean.TRUE.equals(state.getData(OwnBody.KEY))) {
+		if (Boolean.TRUE.equals(state.getData(OwnBody.KEY)) && state.getData(life.shizune.mistinn.client.team.DownPose.KEY) == null) {
 			Float raised = state.getData(OwnBody.RAISED);
 			pose.translate(0.0F, 0.0F, OwnBody.back(raised == null ? 0.0F : raised, state.xRot) * entityScale);
 		}
