@@ -228,7 +228,7 @@ The host enters a Story or Free exploration world, presses Esc, and chooses **Wo
 - **Offline accounts can join**: only people with the invite get in. Each time the room opens it gets a new invite, and old ones stop working once it closes. A guest whose name is already in the room is turned away.
 - **Same version**: everyone needs the same Mistinn version; the join screen says so when they differ.
 - **Skins**: the skin set in the launcher is shown to everyone in the room.
-- **Three at most**: a world takes three hunters at most; a fourth is turned away at the door with a message saying so.
+- **Six at most**: a world takes six hunters at most; a seventh is turned away at the door with a message saying so.
 - **Growing together**: major skills (the ones a rust god salt unlocks, such as the slide) belong to the whole team: when one hunter learns one, everyone has it, those who join later included. Minor skills and salt are still each hunter's own. Major skills already learned in an old world are handed to the others the next time they arrive.
 - **No friendly fire**: the first time a world is loaded, friendly fire is turned off (old worlds too); the host can turn it back on with `/gamerule pvp true`.
 - **Knowing who is who**: every hunter's name has a colour of its own (name tag, chat, player list), and the minimap marks the others in the same colour, pinned to its edge when they are far.

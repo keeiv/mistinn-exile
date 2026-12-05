@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** A world takes three hunters at most, on any server: the fourth is turned away at the door. */
+/** A world takes six hunters at most, on any server: the seventh is turned away at the door. */
 @Mixin(PlayerList.class)
 public abstract class PlayerListCapMixin {
 	@Inject(method = "canPlayerLogin", at = @At("RETURN"), cancellable = true)

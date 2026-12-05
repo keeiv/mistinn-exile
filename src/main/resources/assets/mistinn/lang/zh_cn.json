@@ -2029,7 +2029,7 @@
   "room.mistinn.login.full": "房间已满，一个世界最多 %s 位追猎者。",
   "message.mistinn.team.shared": "%s 学会了“%s”，全队都学会了。",
   "notice.mistinn.heading": "以上是 %s 则雾宿更新：按 T 打开聊天可以往上卷动看完，详情见 README 或手册。",
-  "notice.mistinn.coop": "大技能全队共用；队友缺省不互相伤害（/gamerule pvp true 可开）；名字有颜色、小地图看得到队友；一个世界最多三人。",
+  "notice.mistinn.coop": "大技能全队共用；队友缺省不互相伤害（/gamerule pvp true 可开）；名字有颜色、小地图看得到队友；一个世界最多六人。",
   "notice.mistinn.downed": "有队友站着时，致命一击改成倒地：一分钟内队友按住 F 原地救、或按 H 拖着走，十秒救起。",
   "notice.mistinn.beacons": "添加标记信标（火把、铁锭、木棒），以及会自己长红石的红石息壤：地表草地上有草红石息壤、泥土层里有泥红石息壤（只在新生成的区块），也能用四块泥土、骨粉、铁粒合成。",
   "notice.mistinn.quick": "按住 R 开轮盘，直接用口袋与胸挂里的东西；按 B 打开手册。",

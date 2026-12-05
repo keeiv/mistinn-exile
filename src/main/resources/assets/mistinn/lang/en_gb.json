@@ -2029,7 +2029,7 @@
   "room.mistinn.login.full": "The room is full: a world takes %s hunters at most.",
   "message.mistinn.team.shared": "%s learned %s, and so has the whole team.",
   "notice.mistinn.heading": "Above: %s Mistinn updates. Press T and scroll up to read them all; the README and the guide tell more.",
-  "notice.mistinn.coop": "Major skills are the team's; hunters no longer hurt each other (/gamerule pvp true turns it back on); names have colours and the minimap shows teammates; three hunters at most.",
+  "notice.mistinn.coop": "Major skills are the team's; hunters no longer hurt each other (/gamerule pvp true turns it back on); names have colours and the minimap shows teammates; six hunters at most.",
   "notice.mistinn.downed": "With a teammate standing, a killing blow puts you down: within a minute they hold F beside you or press H to drag you, ten seconds to bring you back.",
   "notice.mistinn.beacons": "New: marker beacons (torch, iron ingot, stick), and redstone soil that breeds redstone: grassy patches on the surface and veins in the dirt (in newly generated chunks only), or craft it from four dirt, bone meal and an iron nugget.",
   "notice.mistinn.quick": "Hold R for a wheel of what your pockets and rig hold, used where it lies; B opens the guide.",
