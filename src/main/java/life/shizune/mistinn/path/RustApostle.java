@@ -63,6 +63,10 @@ public class RustApostle extends PathfinderMob {
 	/** The move being run, as its index plus one (0: none), and the game time it began, for the client. */
 	private static final EntityDataAccessor<Byte> DATA_MOVE = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.BYTE);
 	private static final EntityDataAccessor<Integer> DATA_MOVE_START = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.INT);
+	/** How far the body is thrown by the move in hand: told to those who watch, who draw it on its way themselves. */
+	public static final EntityDataAccessor<org.joml.Vector3fc> DATA_LUNGE = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.VECTOR3);
+	/** Where a lunge was thrown from, as those who watch saw it; null when none is on its way. */
+	public @Nullable Vec3 lungeFrom;
 	/** Whether the blade is out, for the client: before it they carry it low. */
 	private static final EntityDataAccessor<Boolean> DATA_DRAWN = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.BOOLEAN);
 	/** Whether this is the Helm, hunter No. 0001, the epic's last opponent, rather than 3412 (on either side). */
@@ -128,6 +132,7 @@ public class RustApostle extends PathfinderMob {
 		super.defineSynchedData(builder);
 		builder.define(DATA_MOVE, (byte) 0);
 		builder.define(DATA_MOVE_START, 0);
+		builder.define(DATA_LUNGE, new org.joml.Vector3f());
 		builder.define(DATA_DRAWN, false);
 		builder.define(DATA_HELM, false);
 	}
@@ -198,6 +203,20 @@ public class RustApostle extends PathfinderMob {
 	/** The game time the move began, as the client was told. */
 	public int moveStart() {
 		return this.entityData.get(DATA_MOVE_START);
+	}
+
+	/** Bringing a hunter down, and tending themself on or beside one, they shove nobody aside: the hunter lies where they fell. */
+	@Override
+	public boolean isPushable() {
+		return (this.move() == null || !this.move().floors() && !this.move().treats()) && super.isPushable();
+	}
+
+	@Override
+	public void onSyncedDataUpdated(final EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (DATA_LUNGE.equals(key)) {
+			this.lungeFrom = this.entityData.get(DATA_LUNGE).lengthSquared() > 0.0F ? this.position() : null;
+		}
 	}
 
 	/** The branch in hand. */
@@ -395,6 +414,7 @@ public class RustApostle extends PathfinderMob {
 		this.moveTicks = 0;
 		this.entityData.set(DATA_MOVE, (byte) (next.ordinal() + 1));
 		this.entityData.set(DATA_MOVE_START, (int) this.level().getGameTime());
+		this.entityData.set(DATA_LUNGE, new org.joml.Vector3f());
 		this.lockedYaw = this.getYRot();
 		this.getNavigation().stop();
 		this.getMoveControl().strafe(0.0F, 0.0F);

@@ -116,6 +116,20 @@ public final class Floored {
 		return true;
 	}
 
+	/**
+	 * Sends one already going over back along the floor, away from whoever did it, at {@code speed} blocks a tick; the
+	 * ground takes it off them again within a little more than that many blocks.
+	 */
+	public static void thrown(final ServerPlayer player, final double speed) {
+		State state = get(player);
+		if (state == null) {
+			return;
+		}
+		float angle = state.yaw() * net.minecraft.util.Mth.DEG_TO_RAD;
+		player.setDeltaMovement(net.minecraft.util.Mth.sin(angle) * speed, 0.0, -net.minecraft.util.Mth.cos(angle) * speed);
+		player.syncVelocity = true;
+	}
+
 	/** Leaves them lying for at least {@code ticks} more from now, when whoever stands over them needs longer. */
 	public static void keep(final ServerPlayer player, final int ticks) {
 		State state = get(player);
@@ -130,7 +144,7 @@ public final class Floored {
 
 	/** Where the middle of them lies: on the ground behind their feet, where one standing on them puts a foot. */
 	public static net.minecraft.world.phys.Vec3 middle(final Player player, final State state) {
-		return behind(player, state, MIDDLE, 0.0);
+		return behind(player.position(), state, MIDDLE, 0.0);
 	}
 
 	/**
@@ -138,13 +152,18 @@ public final class Floored {
 	 * they go over, and then stood on the middle of them, that much higher than the ground.
 	 */
 	public static net.minecraft.world.phys.Vec3 over(final Player player, final State state) {
-		float down = lying(Math.min(player.level().getGameTime() - state.since(), FALL_TICKS), state.ticks());
-		return behind(player, state, -REACHED + (REACHED + MIDDLE) * down, ON_THEM * down);
+		return over(player.position(), state, player.level().getGameTime() - state.since());
 	}
 
-	private static net.minecraft.world.phys.Vec3 behind(final Player player, final State state, final double back, final double up) {
+	/** {@link #over(Player, State)} for a hunter whose feet are here, this many ticks after they were brought down. */
+	public static net.minecraft.world.phys.Vec3 over(final net.minecraft.world.phys.Vec3 feet, final State state, final float elapsed) {
+		float down = Math.clamp(elapsed / FALL_TICKS, 0.0F, 1.0F);
+		return behind(feet, state, -REACHED + (REACHED + MIDDLE) * down, ON_THEM * down);
+	}
+
+	private static net.minecraft.world.phys.Vec3 behind(final net.minecraft.world.phys.Vec3 feet, final State state, final double back, final double up) {
 		float angle = state.yaw() * ((float) Math.PI / 180.0F);
-		return player.position().add(Math.sin(angle) * back, up, -Math.cos(angle) * back);
+		return feet.add(Math.sin(angle) * back, up, -Math.cos(angle) * back);
 	}
 
 	/** Ticks until they are on their feet again, 0 when they are. */

@@ -48,8 +48,11 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 		this.rightLeg.xRot += a[9] * D;
 		this.rightLeg.zRot = apostle.limbs[3] * D;
 		this.leftLeg.zRot = apostle.limbs[4] * D;
+		this.rightLeg.yRot = apostle.limbs[6] * D;
+		this.leftLeg.yRot = apostle.limbs[7] * D;
 		this.head.xRot += apostle.limbs[0] * D;
 		this.head.yRot += apostle.limbs[1] * D;
+		this.head.zRot = apostle.limbs[5] * D;
 		// the torso leans about the hips, not the neck: the neck, and the head and shoulders on it, go where that puts
 		// them, and the legs stay under the body
 		float[] neck = hips(this.body.xRot, this.body.yRot, this.body.zRot);

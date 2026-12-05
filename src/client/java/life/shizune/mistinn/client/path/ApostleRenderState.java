@@ -29,7 +29,7 @@ public class ApostleRenderState extends HumanoidRenderState {
 	/** The weapon turned about its own length, so a cut leads with the edge rather than the flat. */
 	public static final int ROLL = 12;
 	/** The rest of the body ({@code limbs.*}). */
-	public static final String[] LIMBS = {"head_x", "head_y", "body_z", "right_leg_z", "left_leg_z"};
+	public static final String[] LIMBS = {"head_x", "head_y", "body_z", "right_leg_z", "left_leg_z", "head_z", "right_leg_y", "left_leg_y"};
 	/** The whole body ({@code root.*}). */
 	public static final String[] ROOT = {"x", "y", "z", "yaw", "roll", "pitch"};
 
@@ -51,11 +51,20 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public final float[] limbs = new float[LIMBS.length];
 	public final float[] root = new float[ROOT.length];
 	public float pivot = 0.9F;
+	/** Whether they stand on a hunter they have brought down: what they do there has its own take ({@code <move>_on}). */
+	public boolean over;
+	/** Whether the move plants the feet itself: nothing of a walk is laid under it. */
+	public boolean planted;
 
 	/** Works the pose out: the stance, breathing, with the move over it. */
 	public void pose() {
 		Clip stance = this.style == null ? null : Clip.find(this.drawn ? folder + "ready_" + this.style.id : folder + "carry");
 		Clip clip = this.move == null ? null : Clip.find(folder + this.move.id);
+		if (clip != null && this.over) {
+			Clip on = Clip.find(folder + this.move.id + "_on");
+			clip = on != null ? on : clip;
+		}
+		this.planted = clip != null && clip.flag("planted");
 		this.posed = stance != null || clip != null;
 		java.util.Arrays.fill(this.root, 0.0F);
 		if (!this.posed) {

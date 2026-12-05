@@ -39,6 +39,7 @@ final class ApostleMedicChecks {
 		theyAreQuickerThanAnyHunter();
 		aFloorIsOverLyingAndUp();
 		whatIsSeenAndHeardOfIt();
+		whatIsSeenOfTheOnePutDown();
 	}
 
 	private static Ledger spar() {
@@ -168,6 +169,26 @@ final class ApostleMedicChecks {
 				Clip clip = Clip.find("apostle/" + move.id);
 				check(clip != null, move.id + " has its clip");
 				check(clip.number("length", 0.0F) == move.length, move.id + " is as long drawn as it is done: " + clip.number("length", 0.0F));
+			}
+		}
+	}
+
+	private static void whatIsSeenOfTheOnePutDown() {
+		for (String how : new String[] {"floored/pinned", "floored/felled"}) {
+			Clip fall = Clip.find(how + "_fall");
+			Clip held = Clip.find(how + "_held");
+			Clip rise = Clip.find(how + "_rise");
+			check(fall != null && held != null && rise != null, how + " has its going over, its lying and its getting up");
+			check(fall.number("length", 0.0F) >= Floored.FALL_TICKS, how + " goes over for as long as the fall is: " + fall.number("length", 0.0F));
+			check(rise.number("length", 0.0F) == Floored.RISE_TICKS, how + " gets up in the time there is for it: " + rise.number("length", 0.0F));
+			// cut from the tick the blow lands: still on their feet, already struck
+			check(Math.abs(fall.at("root.pitch", 0.0F)) < 20.0F && Math.abs(fall.at("root.pitch", 1.0F) + 90.0F) < 1.0F, how + " begins on their feet and ends on their back");
+			check(Math.abs(rise.at("root.pitch", 0.0F) + 90.0F) < 1.0F && Math.abs(rise.at("root.pitch", 1.0F)) < 8.0F, how + " gets up from their back onto their feet");
+			for (String track : new String[] {"root.pitch", "root.y", "root.z", "limbs.head_x", "limbs.right_arm_x", "limbs.left_arm_x", "limbs.right_leg_x", "limbs.left_leg_x"}) {
+				check(Math.abs(held.at(track, 0.0F) - held.at(track, 1.0F)) < 0.01F, how + " lies in a loop without a seam: " + track);
+				float step = track.startsWith("root.") && !track.equals("root.pitch") ? 0.03F : 3.0F;
+				check(Math.abs(fall.at(track, 1.0F) - held.at(track, 0.0F)) < step, how + " lies as the fall left them: " + track + " " + fall.at(track, 1.0F) + " to "
+					+ held.at(track, 0.0F));
 			}
 		}
 	}
