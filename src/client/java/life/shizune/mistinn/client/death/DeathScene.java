@@ -85,7 +85,8 @@ public final class DeathScene {
 		side = player.getRandom().nextBoolean() ? 1 : -1;
 		ticks = 0;
 		active = true;
-		CameraType entryCamera = ExecutionView.takeCamera();
+		CameraType executed = ExecutionView.takeCamera();
+		CameraType entryCamera = executed != null ? executed : life.shizune.mistinn.client.path.BindClient.takeCamera();
 		camera = entryCamera != null ? entryCamera : mc.options.getCameraType();
 		mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
 		yaw = player.yBodyRot;

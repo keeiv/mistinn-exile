@@ -69,7 +69,7 @@ public final class TreatmentService {
 
 	/** Begins a use; the item has already agreed it can be used. */
 	public static void start(final ServerPlayer player, final InteractionHand hand, final ItemStack stack, final TreatmentItem item) {
-		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.is(player)) {
+		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player)) {
 			return;
 		}
 		// intellect shortens every treatment and repair
@@ -84,7 +84,7 @@ public final class TreatmentService {
 	 * stays there until the use is done, and is spent there.
 	 */
 	public static void startFrom(final ServerPlayer player, final life.shizune.mistinn.grid.QuickUse.Spot spot, final ItemStack stack, final TreatmentItem item) {
-		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.is(player)) {
+		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player)) {
 			return;
 		}
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));

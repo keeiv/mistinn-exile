@@ -189,6 +189,10 @@ final class ApostleMind {
 			this.footwork(target, s);
 			return null;
 		}
+		ApostleMove caught = this.self.bind.next(target);
+		if (caught != null) {
+			return caught;
+		}
 		// their arm out for nothing, a wound being tended, no breath left to roll with: no waiting
 		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
 		if (this.pause > 0 && !chance) {

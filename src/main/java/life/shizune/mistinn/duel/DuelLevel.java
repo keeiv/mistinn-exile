@@ -1,7 +1,9 @@
 package life.shizune.mistinn.duel;
 
 import life.shizune.mistinn.hardship.Ferocity;
+import life.shizune.mistinn.path.BladeBind;
 import life.shizune.mistinn.path.RustApostle;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 正面交鋒的難度: how hard a practice fight is fought, picked beside the fight itself. 切磋 is the fight as it was
@@ -11,11 +13,11 @@ import life.shizune.mistinn.path.RustApostle;
  */
 public enum DuelLevel {
 	/** 試手. */
-	TRIAL("trial", 0.6F, 0.75F, Ferocity.GENTLE, 40, 1.0F, 0.5F),
+	TRIAL("trial", 0.6F, 0.75F, Ferocity.GENTLE, 40, 1.0F, 0.5F, null),
 	/** 切磋. */
-	SPAR("spar", 1.0F, 1.0F, Ferocity.MADE, DuelService.BREATH, RustApostle.SPAR_TAKEN, 0.5F),
+	SPAR("spar", 1.0F, 1.0F, Ferocity.MADE, DuelService.BREATH, RustApostle.SPAR_TAKEN, 0.5F, BladeBind.Terms.SPAR),
 	/** 夢魘. */
-	NIGHTMARE("nightmare", 1.5F, 1.3F, Ferocity.MERCILESS, 10, 0.6F, 1.01F);
+	NIGHTMARE("nightmare", 1.5F, 1.3F, Ferocity.MERCILESS, 10, 0.6F, 1.01F, BladeBind.Terms.NIGHTMARE);
 
 	public final String id;
 	/** What a blow takes from the hunter, times. */
@@ -30,9 +32,11 @@ public enum DuelLevel {
 	public final float apostleTaken;
 	/** The share of their health under which the one who was trained whole fights in earnest: above 1, from the first blow. */
 	public final float apostleEarnest;
+	/** The terms the one who was trained whole catches a blade on, null where they do not. */
+	public final BladeBind.@Nullable Terms apostleBind;
 
 	DuelLevel(final String id, final float taken, final float health, final Ferocity ferocity, final int breath, final float apostleTaken,
-		final float apostleEarnest) {
+		final float apostleEarnest, final BladeBind.@Nullable Terms apostleBind) {
 		this.id = id;
 		this.taken = taken;
 		this.health = health;
@@ -40,6 +44,7 @@ public enum DuelLevel {
 		this.breath = breath;
 		this.apostleTaken = apostleTaken;
 		this.apostleEarnest = apostleEarnest;
+		this.apostleBind = apostleBind;
 	}
 
 	/** Whether this fight can be asked for at this level. */

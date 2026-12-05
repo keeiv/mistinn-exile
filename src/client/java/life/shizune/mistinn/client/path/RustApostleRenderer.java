@@ -124,6 +124,40 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		return thrown(entity, move, moveTicks, heard);
 	}
 
+	/**
+	 * Holding a hunter's blade, they are drawn by that hunter's clock: the take of what is asked now at how far its time
+	 * has run, come into out of the one before; and how it went, come into out of where the asking stood.
+	 */
+	private static void bound(final RustApostle entity, final ApostleRenderState state, final float partialTicks) {
+		if (state.move == null || !state.move.binds() || state.move == ApostleMove.BIND) {
+			return;
+		}
+		for (net.minecraft.world.entity.player.Player player : entity.level().players()) {
+			life.shizune.mistinn.path.BladeBind.State held = life.shizune.mistinn.path.BladeBind.get(player);
+			if (held == null || held.by() != entity.getId()) {
+				continue;
+			}
+			String folder = ApostleRenderState.folder + "bind_";
+			life.shizune.mistinn.client.anim.Clip asked = life.shizune.mistinn.client.anim.Clip.find(folder + BoundPose.ASKED[held.wanted() % BoundPose.ASKED.length]);
+			float now = entity.level().getGameTime() + partialTicks;
+			if (held.outcome() != life.shizune.mistinn.path.BladeBind.HELD) {
+				if (state.move != ApostleMove.BIND_HOLD) {
+					state.before = asked;
+					state.beforeAt = BoundPose.settledAt(held);
+					state.carried = net.minecraft.util.Mth.clamp(state.moveTicks / BoundPose.CROSS, 0.0F, 1.0F);
+				}
+			} else if (state.move == ApostleMove.BIND_HOLD && asked != null) {
+				state.take = asked;
+				state.takeAt = BoundPose.pressed(held, now);
+				state.before = held.index() > 0 ? life.shizune.mistinn.client.anim.Clip.find(folder + BoundPose.ASKED[held.key(held.index() - 1) % BoundPose.ASKED.length])
+					: life.shizune.mistinn.client.anim.Clip.find(ApostleRenderState.folder + ApostleMove.BIND.id);
+				state.beforeAt = held.index() > 0 ? BoundPose.answeredAt(held) : (float) life.shizune.mistinn.path.ApostleBind.CATCH / ApostleMove.BIND.length;
+				state.carried = net.minecraft.util.Mth.clamp((now - held.asked()) / BoundPose.CROSS, 0.0F, 1.0F);
+			}
+			return;
+		}
+	}
+
 	@Override
 	public void extractRenderState(final RustApostle entity, final ApostleRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
@@ -144,11 +178,15 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		ApostleWounds.feel(entity.getId(), entity.felt(), state.ageInTicks, state.wounds);
 		state.over = false;
 		state.beside = false;
+		state.take = null;
+		state.before = null;
+		state.carried = 1.0F;
 		if (previewMove == null) {
 			for (net.minecraft.world.entity.player.Player player : entity.level().players()) {
 				life.shizune.mistinn.path.Floored.State lying = life.shizune.mistinn.path.Floored.get(player);
 				state.beside |= lying != null && !lying.pinned() && lying.by() == entity.getId() && player.distanceToSqr(entity) < 16.0;
 			}
+			bound(entity, state, partialTicks);
 			life.shizune.mistinn.path.Floored.State under = stoodOn(entity);
 			net.minecraft.world.phys.Vec3 at = drawn(entity, state.move, state.moveTicks, new net.minecraft.world.phys.Vec3(state.x, state.y, state.z), partialTicks);
 			state.x = at.x;
