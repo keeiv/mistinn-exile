@@ -55,6 +55,7 @@ public final class BossBrainChecks {
 		feintsBorrowTheirTell();
 		eachSignalIsKept();
 		distanceMovesLand();
+		BossMemoryChecks.run();
 	}
 
 	/** Every move the keeper can make is announced: a sound, a windup no shorter than its weight allows, and a clip. */

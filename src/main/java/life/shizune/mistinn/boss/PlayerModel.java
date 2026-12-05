@@ -1,39 +1,74 @@
 package life.shizune.mistinn.boss;
 
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a boss believes about one hunter, learned over one fight: where they will be, what they do when a
- * tell of each family begins (counted per family, from a small even prior, so the first few fights' worth
- * of habits matter quickly), the distance they like to keep, and how long after a blow they hit back.
+ * What a boss believes about one hunter, learned over one fight and gone with it.
+ *
+ * <p>What they do when a tell begins ({@link Habits}): eleven answers, counted by the tell's family and by where
+ * the tell found them (near, at a blade's length or far; fresh or hard pressed). When they dodge ({@link Timings}):
+ * on the tell or on the blow, for rolls and for jumps apart. What they do with an opening: whether they take a
+ * family's recovery at all, how many ticks into it, and how many swings they stay for. Whether they swing before a
+ * blow has fallen, and how early. Whether a roll of theirs comes out swinging. And the distance they drift back to
+ * when nothing is happening.
+ *
+ * <p>How much of all that a boss can use is its {@link #insight}: a boss met at the lightest level counts the same
+ * things and believes little of them.
  */
 public final class PlayerModel {
-	/** Pseudo-counts each response starts with: every response stays possible, and a handful of tells outweigh it. */
-	private static final double PRIOR = 0.5;
 	/** How far ahead a run is carried on, at most, in ticks: past a second a player has changed their mind. */
 	private static final int HORIZON = 20;
 	/** How many ticks of a run its speed is read from. */
 	private static final int SPEED_WINDOW = 6;
 	/** A roll carries on for about this many ticks past where it is seen, then stops. */
 	private static final int ROLL_CARRY = 6;
-	/** How quickly the habits below follow the latest sighting. */
+	/** How quickly the slow habits follow the latest sighting. */
 	private static final double HABIT_RATE = 0.1;
+	/** How quickly what is done with an opening follows the latest one. */
+	private static final double OPENING_RATE = 0.3;
+	/** Ticks a jump keeps a hunter's feet off the ground. */
+	private static final int JUMP_AIR = 10;
+	/** Ticks a hunter stands their ground before drifting back to the distance they like, and how fast they drift. */
+	private static final int DRIFT_AFTER = 10;
+	private static final double DRIFT_SPEED = 0.1;
+	/** Sightings of the distance kept before the drift is believed in full. */
+	private static final double DRIFT_KNOWN = 6.0;
 
-	/** How many roll timings are kept per family. */
-	private static final int LEADS = 12;
-	/** Before anything is seen: rolls spread over the tell, most of them in time. */
-	private static final int[] PRIOR_LEADS = {2, 5, 8, 11};
-	private static final double PRIOR_LEAD_WEIGHT = 0.5;
+	/** What is done with one family's recovery: how often it is taken, how late, and for how many swings. */
+	private static final class Opening {
+		double taken = 0.3;
+		double delay = 10.0;
+		double swings = 1.0;
+	}
 
-	private final Map<String, EnumMap<Response, Double>> counts = new HashMap<>();
-	/** The last few roll timings per family, and (in the last slot) how many were ever seen. */
-	private final Map<String, int[]> leads = new HashMap<>();
+	private final Habits habits = new Habits();
+	private final Timings rolls = new Timings();
+	private final Timings jumps = new Timings();
+	private final Opening anyOpening = new Opening();
+	private final Map<String, Opening> openings = new HashMap<>();
+	private Habits.Place place = new Habits.Place(Habits.Band.MID, false);
+	private double insight = 1.0;
 	private double preferredDistance = 4.0;
-	private double counterDelay = 10.0;
+	private double tradeLead = 6.0;
+	private double rollAttack = 0.25;
+	private int distancesSeen;
+
+	/** How much of what is learned the boss can make use of, 0 to 1. */
+	public void insight(final double share) {
+		this.insight = Math.clamp(share, 0.0, 1.0);
+	}
+
+	public double insight() {
+		return this.insight;
+	}
+
+	/** Where the hunter stands now, and whether they are hard pressed: what is learned and asked next is for here. */
+	public void at(final double distance, final boolean pressed) {
+		this.place = new Habits.Place(Habits.Band.of(distance), pressed);
+	}
 
 	/** Where the hunter will be {@code ahead} ticks after {@code now}, read from what the boss has seen. */
 	public Vec3 predict(final PlayerTrace trace, final long now, final int ahead) {
@@ -54,80 +89,144 @@ public final class PlayerModel {
 		return seen.pos().add(velocity.x * span, 0.0, velocity.z * span);
 	}
 
-	/** Counts what the hunter did when a tell of {@code family} began. */
+	// ── At the tell ───────────────────────────────────────────────
+
+	/** Counts what the hunter did when a tell of {@code family} began, where they stand now. */
 	public void learn(final String family, final Response response) {
-		this.counts.computeIfAbsent(family, f -> new EnumMap<>(Response.class)).merge(response, 1.0, Double::sum);
+		this.habits.learn(family, this.place, response);
 	}
 
-	/** How likely each response is to a tell of {@code family}; they add up to one. */
+	/** How likely each answer is to a tell of {@code family}, where the hunter stands now; they add up to one. */
 	public Map<Response, Double> responses(final String family) {
-		EnumMap<Response, Double> seen = this.counts.get(family);
-		double total = Response.values().length * PRIOR;
-		if (seen != null) {
-			for (double n : seen.values()) {
-				total += n;
-			}
-		}
-		EnumMap<Response, Double> out = new EnumMap<>(Response.class);
-		for (Response response : Response.values()) {
-			double n = seen == null ? 0.0 : seen.getOrDefault(response, 0.0);
-			out.put(response, (n + PRIOR) / total);
-		}
-		return out;
+		return this.habits.likely(family, this.place, this.insight);
 	}
 
-	/**
-	 * Notes when a roll in answer to a tell of {@code family} began: {@code lead} ticks before the blow was due
-	 * (negative: after it). An early roller's dodge is spent before a held blow lands.
-	 */
+	/** The same, were the tell to find them {@code distance} off. */
+	public Map<Response, Double> responses(final String family, final double distance) {
+		return this.habits.likely(family, new Habits.Place(Habits.Band.of(distance), this.place.pressed()), this.insight);
+	}
+
+	/** The few likeliest answers to a tell of {@code family} met {@code distance} off, for a planner to play out; they add up to one. */
+	Habits.Answer[] likeliest(final String family, final double distance) {
+		return this.habits.likeliest(family, new Habits.Place(Habits.Band.of(distance), this.place.pressed()), this.insight);
+	}
+
+	/** Notes when a roll in answer to a tell of {@code family} began: ticks since the tell began, and ticks before the blow was due. */
+	public void learnRoll(final String family, final int sinceTell, final int beforeBlow) {
+		this.rolls.learn(family, sinceTell, beforeBlow);
+	}
+
+	/** Notes a roll begun {@code lead} ticks before the blow, at a tell of the usual length. */
 	public void learnRoll(final String family, final int lead) {
-		int[] seen = this.leads.computeIfAbsent(family, f -> new int[LEADS + 1]);
-		int count = seen[LEADS];
-		seen[count % LEADS] = lead;
-		seen[LEADS] = count + 1;
+		this.rolls.learn(family, Math.max(0, 16 - lead), lead);
+	}
+
+	/** Notes when a jump in answer to a tell of {@code family} began. */
+	public void learnJump(final String family, final int sinceTell, final int beforeBlow) {
+		this.jumps.learn(family, sinceTell, beforeBlow);
 	}
 
 	/**
-	 * The chance a roll in answer to a tell of {@code family} still covers the blow when it is held {@code delay}
-	 * ticks past its tell, for a dodge lasting {@code iframes} ticks. Starts from a few rolls spread over the tell.
+	 * The chance a roll in answer to a tell of {@code family} still covers the blow, when the tell runs
+	 * {@code windup} ticks and the blow is held {@code delay} more, for a dodge lasting {@code iframes} ticks.
 	 */
-	public double dodge(final String family, final int delay, final int iframes) {
-		double covered = 0.0;
-		double total = 0.0;
-		for (int lead : PRIOR_LEADS) {
-			total += PRIOR_LEAD_WEIGHT;
-			covered += covers(lead, delay, iframes) ? PRIOR_LEAD_WEIGHT : 0.0;
-		}
-		int[] seen = this.leads.get(family);
-		if (seen != null) {
-			for (int i = 0; i < Math.min(seen[LEADS], LEADS); i++) {
-				total += 1.0;
-				covered += covers(seen[i], delay, iframes) ? 1.0 : 0.0;
-			}
-		}
-		return covered / total;
+	public double dodge(final String family, final int windup, final int delay, final int iframes) {
+		return this.rolls.covers(family, windup + delay, delay, iframes, this.insight);
 	}
 
-	/** A roll begun {@code lead} ticks before the blow was due dodges it if the blow, held {@code delay}, falls in its dodge. */
-	private static boolean covers(final int lead, final int delay, final int iframes) {
-		return lead >= -delay && lead + delay <= iframes;
+	/** The chance a jump in answer to such a tell has the hunter's feet off the ground as the blow falls. */
+	public double clears(final String family, final int windup, final int delay) {
+		return this.jumps.covers(family, windup + delay, delay, JUMP_AIR, this.insight);
 	}
+
+	/** How far this hunter rolls on the tell's first movement rather than on the blow, 0 to 1. */
+	public double rollsOnTheTell() {
+		return this.rolls.byTheTell();
+	}
+
+	// ── Before and after the blow ─────────────────────────────────
+
+	/** Notes a swing begun {@code lead} ticks before a blow was due: a hunter who trades. */
+	public void noteTrade(final int lead) {
+		this.tradeLead += (lead - this.tradeLead) * OPENING_RATE;
+	}
+
+	/** How many ticks before a blow this hunter's trading swing begins: a tell longer than this gives them one free. */
+	public double tradeLead() {
+		return this.tradeLead;
+	}
+
+	/** Notes whether a roll came out swinging. */
+	public void noteRollAttack(final boolean swung) {
+		this.rollAttack += ((swung ? 1.0 : 0.0) - this.rollAttack) * OPENING_RATE;
+	}
+
+	/** How often this hunter's roll comes out swinging, as far as the boss can tell. */
+	public double rollAttack() {
+		return 0.25 + (this.rollAttack - 0.25) * this.insight;
+	}
+
+	/**
+	 * Notes what the hunter did with the recovery of a move of {@code family} they were near enough to punish:
+	 * whether they struck, how many ticks into it, and how many swings they got in.
+	 */
+	public void learnOpening(final String family, final boolean struck, final int delay, final int swings) {
+		for (Opening opening : new Opening[] {this.anyOpening, this.openings.computeIfAbsent(family, f -> new Opening())}) {
+			opening.taken += ((struck ? 1.0 : 0.0) - opening.taken) * OPENING_RATE;
+			if (struck) {
+				opening.delay += (delay - opening.delay) * OPENING_RATE;
+				opening.swings += (swings - opening.swings) * OPENING_RATE;
+			}
+		}
+	}
+
+	private Opening opening(final String family) {
+		return this.openings.getOrDefault(family, this.anyOpening);
+	}
+
+	/** How often this hunter takes the recovery of a move of {@code family}. */
+	public double punishes(final String family) {
+		return 0.3 + (this.opening(family).taken - 0.3) * this.insight;
+	}
+
+	/** How many ticks into such a recovery their first swing begins. */
+	public int counterDelay(final String family) {
+		return (int) Math.round(10.0 + (this.opening(family).delay - 10.0) * this.insight);
+	}
+
+	/** How many swings they stay for: a hunter who takes one and leaves is a different risk from one who takes three. */
+	public double greed(final String family) {
+		return 1.0 + (this.opening(family).swings - 1.0) * this.insight;
+	}
+
+	// ── Between blows ─────────────────────────────────────────────
 
 	/** Notes how far from the boss the hunter stood while it was not attacking. */
 	public void noteDistance(final double distance) {
-		this.preferredDistance += (distance - this.preferredDistance) * HABIT_RATE;
-	}
-
-	/** Notes how many ticks after a blow's recovery began the hunter struck back. */
-	public void noteCounter(final int ticks) {
-		this.counterDelay += (ticks - this.counterDelay) * HABIT_RATE * 3.0;
+		// the first sighting is taken whole: the guess a fight starts with is nobody's habit
+		this.preferredDistance += (distance - this.preferredDistance) * (this.distancesSeen++ == 0 ? 1.0 : HABIT_RATE * 2.0);
 	}
 
 	public double preferredDistance() {
 		return this.preferredDistance;
 	}
 
-	public int counterDelay() {
-		return (int) Math.round(this.counterDelay);
+	/**
+	 * Where a hunter believed to be at {@code at} has drifted to after {@code ticks}, the boss at {@code boss}:
+	 * left alone past a moment, they make for the distance they like to keep.
+	 */
+	public Vec3 drift(final Vec3 boss, final Vec3 at, final int ticks) {
+		if (ticks <= DRIFT_AFTER) {
+			return at;
+		}
+		Vec3 away = new Vec3(at.x - boss.x, 0.0, at.z - boss.z);
+		double distance = away.length();
+		if (distance < 1.0E-4) {
+			return at;
+		}
+		// believed only once it has been watched a while
+		double gap = (this.preferredDistance - distance) * this.insight * Math.min(1.0, this.distancesSeen / DRIFT_KNOWN);
+		double moved = Math.clamp(gap, -DRIFT_SPEED * (ticks - DRIFT_AFTER), DRIFT_SPEED * (ticks - DRIFT_AFTER));
+		return at.add(away.scale(moved / distance));
 	}
 }
