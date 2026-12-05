@@ -174,11 +174,13 @@ public final class MistinnThirteenTest implements FabricClientGameTest {
 			int stood = 0;
 			ApostleMove now = act(world, hunterId);
 			while (stood < STAND_TICKS && now != ApostleMove.IAI) {
-				step(context, world, hunterId, false);
+				float left = step(context, world, hunterId, false);
 				stood += 4;
+				ApostleMove last = now;
 				now = act(world, hunterId);
 				if (!alive(world, hunterId)) {
-					throw new AssertionError("failed: it does not fall before the last blow (fell after " + stood + " ticks)");
+					throw new AssertionError("failed: it does not fall before the last blow (fell after " + stood + " ticks, to " + last + ", with " + left
+						+ " of its strength a moment before)");
 				}
 			}
 			System.out.println("[mistinn thirteen] the thirteenth stood " + stood + " ticks before they finished it");

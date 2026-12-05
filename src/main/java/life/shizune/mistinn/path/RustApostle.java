@@ -1,8 +1,6 @@
 package life.shizune.mistinn.path;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.registry.MistinnItems;
@@ -42,8 +40,10 @@ import org.jspecify.annotations.Nullable;
  * down a stitched thing that walks; to them it is a day's work. They fight the way they were taught: in a stance,
  * never still, circling at the edge of reach; in when there is an opening, with a string of blows done with whichever
  * branch of the station's arms fits the distance (changed in the hand without a pause), and out again; a swing at
- * them is rolled from, stepped past, or turned aside and answered. Every move is a piece of choreography timed to the
- * tick ({@link ApostleMove}). They talk to themself the whole time about dinner and the girl they mean to speak to.
+ * them is rolled from, stepped past, or turned aside and answered. What they do next they decide as a hunter does,
+ * from what they see and what they have learned of the one in front of them ({@link ApostleMind}). Every move is a
+ * piece of choreography timed to the tick ({@link ApostleMove}). They talk to themself the whole time about dinner
+ * and the girl they mean to speak to.
  * The thirteenth cannot win: what reaches them is a tenth of a blow, they never fall below a floor of their strength,
  * and when enough is enough they finish it with a draw-cut it does not see.
  */
@@ -85,12 +85,8 @@ public class RustApostle extends PathfinderMob {
 	private int moveTicks;
 	/** The blow waiting on a change of arms. */
 	private @Nullable ApostleMove queued;
-	private @Nullable ApostleMove lastBlow;
 	private float lockedYaw;
-	private int pause = 20;
-	private int reactCooldown;
-	private int strafeSide = 1;
-	private int strafeTicks;
+	private final ApostleMind mind = new ApostleMind(this);
 	private int fightTicks;
 	private boolean drawn;
 	private boolean serious;
@@ -220,8 +216,9 @@ public class RustApostle extends PathfinderMob {
 	 * Makes this a practice fight between equals, met in a hunter's own head: they take this share of a blow, can be
 	 * brought down, turn earnest under this share of their health, say their own few things, and stand blade out.
 	 */
-	public void spar(final ServerPlayer hunter, final float share, final float earnest) {
+	public void spar(final ServerPlayer hunter, final float share, final float earnest, final life.shizune.mistinn.hardship.Ferocity fierce) {
 		this.terms.fair(share, "apostle_duel", SPAR_MUTTERINGS, earnest);
+		this.mind.temper(fierce);
 		this.hunt(hunter);
 		this.draw();
 	}
@@ -330,9 +327,7 @@ public class RustApostle extends PathfinderMob {
 			return;
 		}
 		this.fightTicks++;
-		if (this.reactCooldown > 0) {
-			this.reactCooldown--;
-		}
+		this.mind.watch(level, target, this.serious);
 		if (this.drawn && --this.nextMutter <= 0) {
 			this.nextMutter = MUTTER + this.random.nextInt(80);
 			this.mutter();
@@ -365,87 +360,11 @@ public class RustApostle extends PathfinderMob {
 			}
 			return;
 		}
-		// a swing at them: rolled from, stepped past, or turned aside
-		if (this.reactCooldown == 0 && distance < 4.8 && this.swinging(target)) {
-			this.reactCooldown = this.serious ? 18 : 28;
-			this.react(target);
-			return;
+		// out of the way of a swing, a blow of their own, or the feet kept moving: as they read it
+		ApostleMove next = this.mind.next(target, this.serious);
+		if (next != null) {
+			this.start(next);
 		}
-		if (this.pause > 0) {
-			this.pause--;
-			this.footwork(target, distance);
-			return;
-		}
-		ApostleMove next = this.choose(distance);
-		if (next == null) {
-			this.footwork(target, distance);
-			return;
-		}
-		this.start(next);
-	}
-
-	/** Whether the thing is swinging at them, or has just swung. */
-	private boolean swinging(final ServerPlayer target) {
-		return target.isSwinging() || target.getAttackStrengthScale(0.0F) < 0.5F;
-	}
-
-	private void react(final ServerPlayer target) {
-		boolean heavy = target.isUsingItem();
-		float roll = this.random.nextFloat();
-		boolean right = this.random.nextBoolean();
-		if (heavy || roll < 0.35F) {
-			this.begin(right ? ApostleMove.ROLL_RIGHT : ApostleMove.ROLL_LEFT);
-		} else if (roll < 0.62F) {
-			this.begin(ApostleMove.GUARD);
-		} else {
-			this.begin(right ? ApostleMove.STEP_RIGHT : ApostleMove.STEP_LEFT);
-		}
-	}
-
-	/** Between moves: in the stance, circling at the edge of reach, never standing still. */
-	private void footwork(final ServerPlayer target, final double distance) {
-		if (distance > 9.0) {
-			this.getNavigation().moveTo(target, 1.25);
-			return;
-		}
-		this.getNavigation().stop();
-		if (--this.strafeTicks <= 0) {
-			this.strafeTicks = 25 + this.random.nextInt(40);
-			this.strafeSide = this.random.nextBoolean() ? 1 : -1;
-		}
-		float forward = distance > 6.0 ? 0.55F : distance < 3.2 ? -0.5F : 0.0F;
-		this.getMoveControl().strafe(forward, 0.42F * this.strafeSide);
-	}
-
-	/** What fits the distance: never the same blow twice running. */
-	private @Nullable ApostleMove choose(final double distance) {
-		List<ApostleMove> options = new ArrayList<>();
-		if (distance > 9.5) {
-			if (distance < 16.0 && this.onGround()) {
-				options.add(ApostleMove.LEAP_CLEAVE);
-			}
-			if (distance < 11.0) {
-				options.add(ApostleMove.SPEAR_LUNGE);
-			}
-		} else if (distance > 6.5) {
-			options.add(ApostleMove.SPEAR_LUNGE);
-			options.add(ApostleMove.LEAP_CLEAVE);
-		} else if (distance > 4.2) {
-			options.add(ApostleMove.SPEAR_TRIPLE);
-			options.add(ApostleMove.REAPER_SPIN);
-			options.add(ApostleMove.BLADE_STRING);
-		} else if (distance > 2.2) {
-			options.add(ApostleMove.BLADE_STRING);
-			options.add(ApostleMove.SPIN_CLEAVE);
-			options.add(ApostleMove.DAGGER_DANCE);
-			options.add(ApostleMove.CROSS_CUT);
-		} else {
-			options.add(ApostleMove.HILT_CHECK);
-			options.add(ApostleMove.CROSS_CUT);
-			options.add(ApostleMove.DAGGER_DANCE);
-		}
-		options.remove(this.lastBlow);
-		return options.isEmpty() ? null : options.get(this.random.nextInt(options.size()));
 	}
 
 	/** Begins a move, changing arms first if it is done with another branch. */
@@ -470,9 +389,7 @@ public class RustApostle extends PathfinderMob {
 		if (next.style != null) {
 			this.arm(next.style);
 		}
-		if (next.blow()) {
-			this.lastBlow = next;
-		}
+		this.mind.began(next, this.level().getGameTime());
 		switch (next) {
 			case ROLL_LEFT, ROLL_RIGHT -> this.rolled++;
 			case GUARD -> this.guarded++;
@@ -567,15 +484,10 @@ public class RustApostle extends PathfinderMob {
 			this.begin(next);
 			return;
 		}
-		this.pause = this.serious ? 6 + this.random.nextInt(10) : 14 + this.random.nextInt(22);
-		if (finished.blow() && finished != ApostleMove.IAI) {
-			// out again, or a flick of the blade, as they were taught
-			float after = this.random.nextFloat();
-			if (after < 0.3F) {
-				this.begin(ApostleMove.BACKSTEP);
-			} else if (after < 0.5F && this.held() == WeaponStyle.SLASH) {
-				this.begin(ApostleMove.FLICK);
-			}
+		// on them again, out again, or a flick of the blade: by how the blow went
+		ApostleMove then = this.mind.after(finished, this.serious, this.held() == WeaponStyle.SLASH);
+		if (then != null) {
+			this.begin(then);
 		}
 	}
 
@@ -593,9 +505,8 @@ public class RustApostle extends PathfinderMob {
 			Vec3 dir = forward.yRot((float) Math.toRadians(angle));
 			level.sendParticles(ParticleTypes.SWEEP_ATTACK, this.getX() + dir.x * 1.7, this.getY() + 1.0, this.getZ() + dir.z * 1.7, 1, 0.0, 0.0, 0.0, 0.0);
 		}
-		if (target != null && this.covers(target, hit.reach(), hit.arc(), forward)) {
-			this.land(level, target, hit.damage(), hit.knockback(), hit.pull());
-		}
+		this.mind.cut(target != null && this.covers(target, hit.reach(), hit.arc(), forward)
+			&& this.land(level, target, hit.damage(), hit.knockback(), hit.pull()));
 	}
 
 	/** 大劍・飛び込み: off the ground toward the thing in one long low bound, and down through it. */
@@ -672,8 +583,8 @@ public class RustApostle extends PathfinderMob {
 		return to.normalize().dot(forward) >= Math.cos(Math.toRadians(arc / 2.0));
 	}
 
-	private void land(final ServerLevel level, final ServerPlayer target, final float damage, final double knockback, final double pull) {
-		target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F));
+	private boolean land(final ServerLevel level, final ServerPlayer target, final float damage, final double knockback, final double pull) {
+		boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F));
 		Vec3 away = target.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, this.getYRot()) : away.normalize();
 		if (knockback > 0.0) {
@@ -683,6 +594,7 @@ public class RustApostle extends PathfinderMob {
 			target.setDeltaMovement(-away.x * pull, 0.1, -away.z * pull);
 			target.syncVelocity = true;
 		}
+		return hurt;
 	}
 
 	// ── Words ─────────────────────────────────────────────────────
@@ -743,6 +655,6 @@ public class RustApostle extends PathfinderMob {
 
 	/** Test hook: hold off choosing anything for a while. */
 	public void rest(final int ticks) {
-		this.pause = ticks;
+		this.mind.rest(ticks);
 	}
 }
