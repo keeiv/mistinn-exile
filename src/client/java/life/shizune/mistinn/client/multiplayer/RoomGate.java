@@ -64,7 +64,9 @@ public final class RoomGate {
 		});
 		ClientLoginNetworking.registerGlobalReceiver(Identity.CHANNEL, (client, handler, buf, listenerAdder) -> {
 			FriendlyByteBuf answer = new FriendlyByteBuf(Unpooled.buffer());
-			@Nullable String earlier = Identity.hiddenName();
+			// only a room this player holds an invite to is told: any other server asking gets nothing
+			ServerData target = ((HandshakeServerDataAccessor) handler).mistinn$serverData();
+			@Nullable String earlier = target == null || Invites.forAddress(target.ip) == null ? null : Identity.hiddenName();
 			if (earlier != null) {
 				answer.writeUtf(earlier, 16);
 			}
