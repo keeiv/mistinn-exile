@@ -85,6 +85,8 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				RustApostle apostle = sparring(s, 16.0, false);
 				apostle.flesh.set(apostle, BodyPart.RIGHT_ARM, 0.0F);
 				check(!apostle.flesh.hurt().bothHands(), "an arm gone is felt");
+				check(apostle.flesh.felt(s.overworld().getGameTime()) == 1 << BodyPart.RIGHT_ARM.ordinal() + 6, "and those who watch are told which: "
+					+ apostle.flesh.felt(s.overworld().getGameTime()));
 				return apostle.getId();
 			});
 			boolean numbed = false;
@@ -113,6 +115,7 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				RustApostle apostle = (RustApostle) s.overworld().getEntity(far);
 				check(apostle.done.contains(ApostleMove.PILLS) && apostle.medic.treated == 1, "one treatment, done: " + apostle.medic.treated);
 				check(apostle.flesh.hurt().bothHands(), "and numbed, the arm is not felt");
+				check(apostle.felt() == 0, "nor carried as if it were: " + apostle.felt());
 			});
 
 			server.runOnServer(s -> s.overworld().getEntity(far).discard());

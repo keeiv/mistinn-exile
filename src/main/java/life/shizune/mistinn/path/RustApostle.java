@@ -71,6 +71,7 @@ public class RustApostle extends PathfinderMob {
 	private static final EntityDataAccessor<Boolean> DATA_DRAWN = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.BOOLEAN);
 	/** Whether this is the Helm, hunter No. 0001, the epic's last opponent, rather than 3412 (on either side). */
 	private static final EntityDataAccessor<Boolean> DATA_HELM = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> DATA_FELT = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.INT);
 	/** What a blow takes from the Helm, of what it would take; the Helm's strength; how much bigger the Helm stands. */
 	public static final float HELM_TAKEN = 0.6F;
 	public static final double HELM_HEALTH = 1000.0;
@@ -135,6 +136,7 @@ public class RustApostle extends PathfinderMob {
 		builder.define(DATA_LUNGE, new org.joml.Vector3f());
 		builder.define(DATA_DRAWN, false);
 		builder.define(DATA_HELM, false);
+		builder.define(DATA_FELT, 0);
 	}
 
 	/** Whether this is the Helm (on either side). */
@@ -203,6 +205,11 @@ public class RustApostle extends PathfinderMob {
 	/** The game time the move began, as the client was told. */
 	public int moveStart() {
 		return this.entityData.get(DATA_MOVE_START);
+	}
+
+	/** Which of their wounds they feel, as the client was told ({@link ApostleBody#felt}). */
+	public int felt() {
+		return this.entityData.get(DATA_FELT);
 	}
 
 	@Override
@@ -327,6 +334,7 @@ public class RustApostle extends PathfinderMob {
 		super.customServerAiStep(level);
 		ServerPlayer target = this.quarry();
 		this.flesh.tick(this, level.getGameTime());
+		this.entityData.set(DATA_FELT, this.flesh.felt(level.getGameTime()));
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		if (target == null) {
 			// the work done: the move in hand finished, then home, walking (the Helm stays on its crown)
