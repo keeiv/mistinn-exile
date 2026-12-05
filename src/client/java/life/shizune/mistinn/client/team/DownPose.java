@@ -63,7 +63,7 @@ public final class DownPose {
 		DownService.Down down = DownService.get(player);
 		if (down == null) {
 			TRACKS.remove(entity.getId());
-			return null;
+			return floored(player, partialTicks);
 		}
 		long now = entity.level().getGameTime();
 		// a hunter seen going down falls; one who was already lying when they came into view just lies there, alive
@@ -98,6 +98,18 @@ public final class DownPose {
 			look = helper.position().subtract(entity.position()).dot(right) >= 0.0 ? LOOK : -LOOK;
 		}
 		return new State(seconds, dragged ? t : 1.0F - t, track.facing, look);
+	}
+
+	/** One put on their back in a fight: the same fall, quickly, lying while it lasts, and the same way up again. */
+	private static @Nullable State floored(final Player player, final float partialTicks) {
+		life.shizune.mistinn.path.Floored.State floored = life.shizune.mistinn.path.Floored.get(player);
+		if (floored == null) {
+			return null;
+		}
+		float at = Math.max(0.0F, player.level().getGameTime() - floored.since() + partialTicks);
+		float lying = life.shizune.mistinn.path.Floored.lying(at, floored.ticks());
+		float seconds = lying < 1.0F ? FALL * lying : FALL + (at - life.shizune.mistinn.path.Floored.FALL_TICKS) / 20.0F;
+		return new State(seconds, 0.0F, player.getVisualRotationYInDegrees(), Float.NaN);
 	}
 
 	private static float progress(final float seconds) {

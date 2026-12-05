@@ -32,6 +32,22 @@ public enum ApostleMove {
 	/** 柄當て: crowded, they give no ground: the butt of whatever is in hand driven straight out, and the thing sent back to arm's length. */
 	HILT_CHECK("hilt_check", 14, null, 3, List.of(new Hit(5, 2.6, 80.0F, 4.0F, 1.6, 0.0)), List.of(new Impulse(3, 0.3, 0.0, 0.0)), -1, -1),
 
+	// ── Putting the other down ─────────────────────────────────────────
+	/** 体当たり: the weapon drawn in out of the way and the shoulder put through them, the whole weight behind it; they go over. */
+	BARGE("barge", 26, null, 8, List.of(new Hit(10, 2.6, 70.0F, 6.0F, 1.5, 0.0)), List.of(new Impulse(7, 0.85, 0.0, 0.0)), -1, -1),
+	/** 組み伏せ: low across the gap, an arm round them and the weight carried through; they come down under it, and a foot stays on them. */
+	POUNCE("pounce", 30, null, 8, List.of(new Hit(15, 2.4, 80.0F, 4.0F, 0.0, 0.0)), List.of(new Impulse(9, 1.25, 0.0, 0.32)), -1, -1),
+	// ── Tending their own wounds ───────────────────────────────────────
+	/** 服薬: the weapon to the hip, two pills from the breast pocket thrown back dry, the weapon in hand again. */
+	PILLS("pills", 24, null, 24, List.of(), List.of(), -1, -1),
+	/** 注射: the cap off with the teeth, the needle into the forearm of the weapon arm, held, thrown away. */
+	INJECT("inject", 32, null, 32, List.of(), List.of(), -1, -1),
+	/** 止血帯: a strap round the limb above the wound, one end in the teeth, wrenched tight. */
+	STRAP("strap", 26, null, 26, List.of(), List.of(), -1, -1),
+	/** 縫合: down on one knee, the kit open on the ground, the part bound and stitched with no wasted motion. */
+	SURGERY("surgery", 62, null, 62, List.of(), List.of(), -1, -1),
+	/** 中断: struck while their hands were full: what they held is dropped, a step is lost, the weapon comes back up. */
+	TREAT_BROKEN("treat_broken", 12, null, 12, List.of(), List.of(), -1, -1),
 	// ── Blows ────────────────────────────────────────────────────────────
 	/** 小手落とし: off the turned blow, a step off its line and the blade let fall, short, on the arm that swung. */
 	RIPOSTE("riposte", 14, WeaponStyle.SLASH, 4,
@@ -112,6 +128,24 @@ public enum ApostleMove {
 	/** Whether nothing reaches them at this tick of the move. */
 	public boolean immune(final int tick) {
 		return this.immuneFrom >= 0 && tick >= this.immuneFrom && tick <= this.immuneTo;
+	}
+
+	/** Ticks from a treatment's end at which what it does is done: the hands are already coming away. */
+	public static final int TREATED_BEFORE_END = 6;
+
+	/** Whether this move tends their own wounds. */
+	public boolean treats() {
+		return this == PILLS || this == INJECT || this == STRAP || this == SURGERY;
+	}
+
+	/** The tick a treatment takes hold. */
+	public int treated() {
+		return this.length - TREATED_BEFORE_END;
+	}
+
+	/** Whether this move is meant to put the other on their back. */
+	public boolean floors() {
+		return this == BARGE || this == POUNCE;
 	}
 
 	/** Whether this move is a blow (rather than footwork, a flourish or the guard). */

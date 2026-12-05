@@ -82,7 +82,7 @@ public final class ParryService {
 
 	/** Raises the hunter's guard: returns whether it went up. */
 	public static boolean raise(final ServerPlayer player) {
-		if (!StaminaService.applies(player) || player.isDeadOrDying() || life.shizune.mistinn.team.DownService.isDown(player)
+		if (!StaminaService.applies(player) || player.isDeadOrDying() || life.shizune.mistinn.path.Floored.is(player) || life.shizune.mistinn.team.DownService.isDown(player)
 			|| WeaponStyle.of(player.getMainHandItem()) == null) {
 			return false;
 		}

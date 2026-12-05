@@ -94,6 +94,7 @@ public class RustApostle extends PathfinderMob {
 	final ApostleTerms terms = new ApostleTerms();
 	/** Their six parts, kept in a fight between equals. */
 	public final ApostleBody flesh = new ApostleBody();
+	public final ApostleMedic medic = new ApostleMedic(this);
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.mistinn.rust_apostle"),
@@ -220,6 +221,7 @@ public class RustApostle extends PathfinderMob {
 		this.terms.fair(share, "apostle_duel", SPAR_MUTTERINGS, earnest);
 		this.mind.temper(fierce);
 		this.flesh.wake(this);
+		this.medic.wake(share);
 		this.hunt(hunter);
 		this.draw();
 	}
@@ -291,6 +293,7 @@ public class RustApostle extends PathfinderMob {
 		super.actuallyHurt(level, source, amount);
 		// what the blow took from them is taken from the body, where it fell
 		this.flesh.took(this, source, before - this.getHealth());
+		this.medic.struck(before - this.getHealth());
 	}
 
 	@Override
@@ -440,6 +443,10 @@ public class RustApostle extends PathfinderMob {
 				this.syncVelocity = true;
 			}
 		}
+		if (this.medic.run(target, current, t, this.mind.seen())) {
+			this.begin(ApostleMove.TREAT_BROKEN);
+			return;
+		}
 		ApostleActs.sounds(level, this, current, t);
 		if (current == ApostleMove.SWAP && t == ApostleMove.SWAP_AT && this.queued != null && this.queued.style != null) {
 			this.arm(this.queued.style);
@@ -468,7 +475,8 @@ public class RustApostle extends PathfinderMob {
 			return;
 		}
 		// on them again, out again, or a flick of the blade: by how the blow went
-		ApostleMove then = this.mind.after(finished, this.serious, this.held() == WeaponStyle.SLASH);
+		ApostleMove tended = this.medic.then(finished, this.quarry());
+		ApostleMove then = tended != null ? tended : this.mind.after(finished, this.serious, this.held() == WeaponStyle.SLASH);
 		if (then != null) {
 			this.begin(then);
 		}
@@ -482,8 +490,12 @@ public class RustApostle extends PathfinderMob {
 			level.playSound(null, this.blockPosition(), style.swingSound(), SoundSource.HOSTILE, 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
 		}
 		ApostleActs.sweep(level, this, hit.arc(), forward);
-		this.mind.cut(target != null && ApostleActs.covers(this, target, hit.reach(), hit.arc(), forward)
-			&& this.land(level, target, hit.damage(), hit.knockback(), hit.pull()));
+		boolean found = target != null && ApostleActs.covers(this, target, hit.reach(), hit.arc(), forward)
+			&& this.land(level, target, hit.damage(), hit.knockback(), hit.pull());
+		this.mind.cut(found);
+		if (found && this.move != null) {
+			this.medic.landed(target, this.move, this.moveTicks);
+		}
 	}
 
 	boolean land(final ServerLevel level, final ServerPlayer target, final float damage, final double knockback, final double pull) {

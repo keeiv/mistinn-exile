@@ -81,7 +81,7 @@ public final class HeavyNumbers {
 			return Refusal.NOT_A_WEAPON;
 		}
 		// a hunter on the ground cannot swing at all
-		if (life.shizune.mistinn.team.DownService.isDown(player)) {
+		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.is(player)) {
 			return Refusal.BUSY;
 		}
 		SpecialWeapon special = SpecialWeapon.of(stack);

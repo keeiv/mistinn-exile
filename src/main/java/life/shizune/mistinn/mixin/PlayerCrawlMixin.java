@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * A hunter with both legs lost cannot stand: they crawl, on either side. A downed hunter lies as low
+ * A hunter with both legs lost cannot stand: they crawl, on either side. A downed hunter, or one put on their back, lies as low
  * (their own pose is drawn over it), and the creatures stop seeing them as prey.
  */
 @Mixin(Player.class)
@@ -19,7 +19,7 @@ public abstract class PlayerCrawlMixin {
 	@Inject(method = "updatePlayerPose", at = @At("TAIL"))
 	private void mistinn$crawl(final CallbackInfo ci) {
 		Player self = (Player) (Object) this;
-		if ((LostLimbs.legs(self) == 2 || DownService.isDown(self)) && !self.isPassenger() && !self.isSleeping() && !self.isFallFlying()
+		if ((LostLimbs.legs(self) == 2 || DownService.isDown(self) || life.shizune.mistinn.path.Floored.is(self)) && !self.isPassenger() && !self.isSleeping() && !self.isFallFlying()
 			&& !self.getAbilities().flying && !self.isSpectator()) {
 			self.setPose(Pose.SWIMMING);
 		}
