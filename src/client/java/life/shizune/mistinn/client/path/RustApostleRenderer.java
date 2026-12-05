@@ -93,6 +93,37 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		return at.lerp(heard, net.minecraft.util.Mth.clamp((moveTicks - 1.0F - lands) / 4.0F, 0.0F, 1.0F));
 	}
 
+	/** The hunter this one stands on, having brought them down; null when there is none. */
+	private static net.minecraft.world.entity.player.@Nullable Player pinned(final RustApostle entity) {
+		for (net.minecraft.world.entity.player.Player player : entity.level().players()) {
+			life.shizune.mistinn.path.Floored.State lying = life.shizune.mistinn.path.Floored.get(player);
+			if (lying != null && lying.pinned() && lying.by() == entity.getId()) {
+				return player;
+			}
+		}
+		return null;
+	}
+
+	private static life.shizune.mistinn.path.Floored.@Nullable State stoodOn(final RustApostle entity) {
+		net.minecraft.world.entity.player.Player player = pinned(entity);
+		return player == null ? null : life.shizune.mistinn.path.Floored.get(player);
+	}
+
+	/**
+	 * Where they are drawn. Stood on a hunter they brought down, they are where that hunter is seen to be, so that
+	 * nothing lags between the two; thrown at one, along the way they were thrown ({@link #thrown}); otherwise where
+	 * they are {@code heard} to be.
+	 */
+	public static net.minecraft.world.phys.Vec3 drawn(final RustApostle entity, final @Nullable ApostleMove move, final float moveTicks,
+		final net.minecraft.world.phys.Vec3 heard, final float partialTicks) {
+		net.minecraft.world.entity.player.Player player = pinned(entity);
+		if (player != null) {
+			life.shizune.mistinn.path.Floored.State lying = life.shizune.mistinn.path.Floored.get(player);
+			return life.shizune.mistinn.path.Floored.over(player.getPosition(partialTicks), lying, entity.level().getGameTime() - lying.since() + partialTicks);
+		}
+		return thrown(entity, move, moveTicks, heard);
+	}
+
 	@Override
 	public void extractRenderState(final RustApostle entity, final ApostleRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
@@ -110,27 +141,18 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			state.style = previewStyle;
 			state.drawn = true;
 		}
-		// stood on a hunter they brought down, they are where that hunter is seen to be: nothing lags between the two
 		state.over = false;
-		for (net.minecraft.world.entity.player.Player player : entity.level().players()) {
-			life.shizune.mistinn.path.Floored.State lying = life.shizune.mistinn.path.Floored.get(player);
-			if (lying != null && lying.pinned() && lying.by() == entity.getId() && previewMove == null) {
-				net.minecraft.world.phys.Vec3 on = life.shizune.mistinn.path.Floored.over(player.getPosition(partialTicks), lying,
-					entity.level().getGameTime() - lying.since() + partialTicks);
-				state.x = on.x;
-				state.y = on.y;
-				state.z = on.z;
-				state.bodyRot = lying.yaw() + 180.0F;
-				state.yRot = 0.0F;
-				state.over = true;
-				break;
-			}
-		}
-		if (!state.over && previewMove == null) {
-			net.minecraft.world.phys.Vec3 at = thrown(entity, state.move, state.moveTicks, new net.minecraft.world.phys.Vec3(state.x, state.y, state.z));
+		if (previewMove == null) {
+			life.shizune.mistinn.path.Floored.State under = stoodOn(entity);
+			net.minecraft.world.phys.Vec3 at = drawn(entity, state.move, state.moveTicks, new net.minecraft.world.phys.Vec3(state.x, state.y, state.z), partialTicks);
 			state.x = at.x;
 			state.y = at.y;
 			state.z = at.z;
+			if (under != null) {
+				state.bodyRot = under.yaw() + 180.0F;
+				state.yRot = 0.0F;
+				state.over = true;
+			}
 		}
 		state.pose();
 		if (state.planted) {

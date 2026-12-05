@@ -34,9 +34,9 @@ public enum ApostleMove {
 
 	// ── Putting the other down ─────────────────────────────────────────
 	/** 体当たり: the weapon drawn in out of the way and the shoulder put through them, the whole weight behind it; they go over. */
-	BARGE("barge", 26, null, 8, List.of(new Hit(10, 2.6, 70.0F, 6.0F, 1.5, 0.0)), List.of(new Impulse(7, 0.85, 0.0, 0.0)), -1, -1),
+	BARGE("barge", 26, null, 8, List.of(new Hit(10, 1.7, 70.0F, 6.0F, 1.5, 0.0)), List.of(new Impulse(7, 0.85, 0.0, 0.0)), -1, -1),
 	/** 組み伏せ: low across the gap, an arm round them and the weight carried through; they come down under it, and a foot stays on them. */
-	POUNCE("pounce", 30, null, 8, List.of(new Hit(15, 2.4, 80.0F, 4.0F, 0.0, 0.0)), List.of(new Impulse(9, 1.25, 0.0, 0.32)), -1, -1),
+	POUNCE("pounce", 30, null, 8, List.of(new Hit(15, 1.7, 80.0F, 4.0F, 0.0, 0.0)), List.of(new Impulse(9, 1.25, 0.0, 0.32)), -1, -1),
 	// ── Tending their own wounds ───────────────────────────────────────
 	/** 服薬: the weapon to the hip, two pills from the breast pocket thrown back dry, the weapon in hand again. */
 	PILLS("pills", 24, null, 24, List.of(), List.of(), -1, -1),

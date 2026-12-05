@@ -65,11 +65,15 @@ public final class FlooredPose {
 	 */
 	public static float heaved(final Player player, final Floored.State state, final float partial) {
 		Shown shown = sample(player, state, partial);
-		float at = Math.max(0.0F, player.level().getGameTime() - state.since() + partial);
-		if (shown == null || state.ticks() - at <= Floored.RISE_TICKS || shown.from() == shown.to()) {
+		Clip held = Clip.find((state.pinned() ? "floored/pinned" : "floored/felled") + "_held");
+		if (shown == null || held == null || shown.from() == shown.to()) {
 			return 0.0F;
 		}
-		return Mth.clamp(shown.to().at("root.pitch", shown.toAt()) + 90.0F, 0.0F, 60.0F) * shown.weight();
+		// lying, as far as lying has taken over from the fall; getting up out of a heave, as far as it has not yet been left
+		if (shown.to() == held) {
+			return Mth.clamp(held.at("root.pitch", shown.toAt()) + 90.0F, 0.0F, 60.0F) * shown.weight();
+		}
+		return shown.from() == held ? Mth.clamp(held.at("root.pitch", shown.fromAt()) + 90.0F, 0.0F, 60.0F) * (1.0F - shown.weight()) : 0.0F;
 	}
 
 	public static void root(final Shown shown, final PoseStack pose, final float scale) {

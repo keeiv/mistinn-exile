@@ -256,6 +256,9 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 	private static void met(final ClientGameTestContext context, final TestServerContext server) {
 		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
 		for (ApostleMove blow : new ApostleMove[] {ApostleMove.BARGE, ApostleMove.POUNCE}) {
+			// a pounce comes in low, behind the hunter's own body from behind them: seen from in front
+			context.runOnClient(mc -> mc.options.setCameraType(blow == ApostleMove.POUNCE ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT
+				: net.minecraft.client.CameraType.THIRD_PERSON_BACK));
 			for (double off : blow == ApostleMove.BARGE ? new double[] {2.0, 3.0} : new double[] {3.5, 5.0, 7.0}) {
 				server.runOnServer(s -> Floored.release(player(s)));
 				context.waitTicks(Floored.GRACE + 6);
@@ -266,23 +269,30 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				});
 				int id = (int) from[0];
 				double drawn = -1.0;
+				double before = -1.0;
 				for (int i = 0; i < 40 && drawn < 0.0; i++) {
 					context.waitTicks(1);
 					server.runOnServer(s -> BodyService.restoreAll(player(s)));
-					drawn = context.computeOnClient(mc -> {
-						net.minecraft.world.entity.Entity seen = mc.level.getEntity(id);
-						if (seen == null || !Floored.is(mc.player)) {
-							return -1.0;
+					// where they are drawn, by the same reckoning the picture is made with; negative until the hunter is seen to go over
+					double seenAt = context.computeOnClient(mc -> {
+						if (!(mc.level.getEntity(id) instanceof RustApostle one)) {
+							return 0.0;
 						}
-						RustApostle one = (RustApostle) seen;
-						return life.shizune.mistinn.client.path.RustApostleRenderer.thrown(one, one.move(), mc.level.getGameTime() - one.moveStart(), one.getPosition(1.0F))
-							.subtract(mc.player.getPosition(1.0F)).horizontalDistance();
+						double gap = life.shizune.mistinn.client.path.RustApostleRenderer.drawn(one, one.move(), mc.level.getGameTime() - one.moveStart(),
+							one.getPosition(1.0F), 1.0F).subtract(mc.player.getPosition(1.0F)).horizontalDistance();
+						return Floored.is(mc.player) ? gap : -gap;
 					});
+					if (seenAt > 0.0) {
+						drawn = seenAt;
+					} else {
+						before = -seenAt;
+					}
 				}
 				String what = blow.id + " from " + off;
 				context.takeScreenshot("mistinn-apostle-" + blow.id + "-lands-" + (int) (off * 10.0));
 				check(drawn >= 0.0, what + " puts them down");
 				check(Math.abs(drawn - Floored.REACHED) < 0.45, what + " is drawn against the front of them as it lands, not short and not through: " + drawn);
+				check(Math.abs(drawn - before) < 0.3, what + " is drawn without a jump from the tick before it lands: " + before + " to " + drawn);
 				context.waitTicks(14);
 				double slid = server.computeOnServer(s -> Math.hypot(player(s).getX() - from[1], player(s).getZ() - from[2]));
 				if (blow == ApostleMove.BARGE) {
