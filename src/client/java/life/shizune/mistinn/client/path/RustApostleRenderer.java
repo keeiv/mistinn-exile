@@ -142,7 +142,12 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			state.drawn = true;
 		}
 		state.over = false;
+		state.beside = false;
 		if (previewMove == null) {
+			for (net.minecraft.world.entity.player.Player player : entity.level().players()) {
+				life.shizune.mistinn.path.Floored.State lying = life.shizune.mistinn.path.Floored.get(player);
+				state.beside |= lying != null && !lying.pinned() && lying.by() == entity.getId() && player.distanceToSqr(entity) < 16.0;
+			}
 			life.shizune.mistinn.path.Floored.State under = stoodOn(entity);
 			net.minecraft.world.phys.Vec3 at = drawn(entity, state.move, state.moveTicks, new net.minecraft.world.phys.Vec3(state.x, state.y, state.z), partialTicks);
 			state.x = at.x;
