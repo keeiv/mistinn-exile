@@ -1,0 +1,198 @@
+package life.shizune.mistinn.duel;
+
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.weapon.Weapons;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * 配裝: what a hunter would rather carry into a head-on fight. Four weapons on the hotbar and seven places on the
+ * body, each either left as the kit has it, left bare where that is allowed, or given any piece the mod has for
+ * that place. Nothing chosen is the kit as it always was. A head-on world is made new each visit, so the choice is
+ * the client's to keep: it is told again before each fight, checked here, and held in memory only.
+ */
+public final class DuelLoadout {
+	/** A place told as this is left as the kit has it. */
+	public static final String STANDARD = "";
+	/** A place told as this is left bare, where the place allows it. */
+	public static final String BARE = "none";
+
+	/** The places a hunter may fill: the four weapons first, as they lie on the hotbar, then what is worn. */
+	public enum Slot {
+		BLADE("blade", false),
+		SECOND("second", true),
+		THIRD("third", true),
+		FOURTH("fourth", true),
+		HEAD("head", true),
+		CHEST("chest", true),
+		// bare is what the kit has here already
+		LEGS("legs", false),
+		FEET("feet", false),
+		MASK("mask", true),
+		// what is stowed for the fight has to lie somewhere
+		RIG("rig", false),
+		BACKPACK("backpack", false);
+
+		public final String id;
+		/** Whether the place may be left with nothing in it. */
+		public final boolean bare;
+
+		Slot(final String id, final boolean bare) {
+			this.id = id;
+			this.bare = bare;
+		}
+
+		public boolean weapon() {
+			return this.ordinal() <= FOURTH.ordinal();
+		}
+	}
+
+	/** Every place as the hunter would have it, in the order of {@link Slot}; see {@link #STANDARD} and {@link #BARE}. */
+	public record Payload(List<String> picks) implements CustomPacketPayload {
+		public static final Type<Payload> TYPE = new Type<>(Mistinn.id("duel_loadout"));
+		public static final StreamCodec<ByteBuf, Payload> CODEC = ByteBufCodecs.stringUtf8(96)
+			.apply(ByteBufCodecs.list(Slot.values().length)).map(Payload::new, Payload::picks);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** What each hunter last asked for; a place not in the map is as the kit has it, one holding air is bare. */
+	private static final Map<UUID, Map<Slot, Item>> CHOSEN = new HashMap<>();
+	private static @Nullable List<Item> weapons;
+
+	private DuelLoadout() {
+	}
+
+	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Payload.TYPE, Payload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Payload.TYPE, (payload, context) -> accept(context.player(), payload.picks()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CHOSEN.remove(handler.getPlayer().getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CHOSEN.clear());
+	}
+
+	/** Every weapon the mod adds, in the order they were registered. */
+	private static List<Item> weapons() {
+		if (weapons == null) {
+			List<Item> found = new ArrayList<>();
+			for (Item item : BuiltInRegistries.ITEM) {
+				if (Weapons.profile(item) != null && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Mistinn.MOD_ID)) {
+					found.add(item);
+				}
+			}
+			weapons = List.copyOf(found);
+		}
+		return weapons;
+	}
+
+	/** Everything a place may be given. */
+	public static List<Item> options(final Slot slot) {
+		return switch (slot) {
+			case BLADE, SECOND, THIRD, FOURTH -> weapons();
+			case HEAD -> MistinnItems.HELMETS;
+			case CHEST -> MistinnItems.ARMORS;
+			case LEGS -> MistinnItems.LEGGINGS;
+			case FEET -> MistinnItems.BOOTS;
+			case MASK -> MistinnItems.MASKS;
+			case RIG -> MistinnItems.RIGS;
+			case BACKPACK -> MistinnItems.BACKPACKS;
+		};
+	}
+
+	/** What the kit has in a place when nothing is chosen, or null where it has nothing. */
+	public static @Nullable Item standard(final Slot slot) {
+		return switch (slot) {
+			case BLADE -> MistinnItems.ANCHOR_BLADE;
+			case SECOND -> MistinnItems.BELL_GREATSWORD;
+			case THIRD -> MistinnItems.MIST_SPEAR;
+			case FOURTH -> MistinnItems.SALT_FANG;
+			case HEAD -> MistinnItems.HELMETS.get(3);
+			case CHEST -> MistinnItems.ARMORS.get(3);
+			case LEGS, FEET -> null;
+			case MASK -> MistinnItems.MASKS.get(4);
+			case RIG -> MistinnItems.RIGS.get(2);
+			case BACKPACK -> MistinnItems.BACKPACKS.get(2);
+		};
+	}
+
+	/** How a piece is told from one side to the other. */
+	public static String id(final Item item) {
+		return BuiltInRegistries.ITEM.getKey(item).toString();
+	}
+
+	/**
+	 * What a telling means for a place: the piece, air for bare, or null for the kit's own. Anything the place does not
+	 * allow (a piece of another place, something not the mod's, bare where bare is not allowed) is the kit's own.
+	 */
+	public static @Nullable Item read(final Slot slot, final @Nullable String pick) {
+		if (pick == null || pick.isEmpty()) {
+			return null;
+		}
+		if (pick.equals(BARE)) {
+			return slot.bare ? Items.AIR : null;
+		}
+		for (Item item : options(slot)) {
+			if (id(item).equals(pick)) {
+				return item;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A hunter on the quay of their own head-on world says what they would carry, and is dressed in it there; said
+	 * anywhere else it is not heard.
+	 */
+	public static void accept(final ServerPlayer player, final List<String> picks) {
+		MinecraftServer server = player.level().getServer();
+		if (!DuelService.practice(server) || !server.isSingleplayerOwner(player.nameAndId()) || DuelService.state(player).phase() != DuelService.SELECT) {
+			return;
+		}
+		Map<Slot, Item> chosen = new EnumMap<>(Slot.class);
+		for (Slot slot : Slot.values()) {
+			Item item = read(slot, slot.ordinal() < picks.size() ? picks.get(slot.ordinal()) : null);
+			if (item != null) {
+				chosen.put(slot, item);
+			}
+		}
+		if (chosen.isEmpty()) {
+			CHOSEN.remove(player.getUUID());
+		} else {
+			CHOSEN.put(player.getUUID(), chosen);
+		}
+		// worn at once, there on the quay: the hunter sees what they chose before they carry it in
+		DuelKit.equip(player);
+	}
+
+	/** What goes into a place for this hunter: their own choice, or the kit's; empty where it is bare. */
+	public static ItemStack stack(final ServerPlayer player, final Slot slot) {
+		Map<Slot, Item> chosen = CHOSEN.get(player.getUUID());
+		Item item = chosen == null ? null : chosen.get(slot);
+		if (item == null) {
+			item = standard(slot);
+		}
+		return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+	}
+}

@@ -119,6 +119,7 @@ public final class DuelService {
 
 	public static void init() {
 		DuelGround.init();
+		DuelLoadout.init();
 		PayloadTypeRegistry.serverboundPlay().register(PickPayload.TYPE, PickPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PassPayload.TYPE, PassPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> pick(context.player(), Duel.byIndex(payload.duel()),

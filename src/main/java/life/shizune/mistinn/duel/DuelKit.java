@@ -18,7 +18,8 @@ import net.minecraft.world.item.Items;
 /**
  * What a hunter is handed before every head-on fight: the same kit each time, whole and full, whatever the last
  * fight cost. The anchor blade is in hand (it is the blade drawn in the openings); the other three named weapons
- * ride on the hotbar for a hunter who would rather practise with them.
+ * ride on the hotbar for a hunter who would rather practise with them. A hunter who has said otherwise carries
+ * what they chose in those places instead ({@link DuelLoadout}); what heals and what is thrown is always the same.
  */
 public final class DuelKit {
 	/** The hotbar slot the anchor blade is in, and the one a fight begins on. */
@@ -34,15 +35,17 @@ public final class DuelKit {
 		inventory.clearContent();
 		player.containerMenu.setCarried(ItemStack.EMPTY);
 		GridService.set(player, GridInventory.EMPTY
-			.withBackpack(new ItemStack(MistinnItems.BACKPACKS.get(2)))
-			.withRig(new ItemStack(MistinnItems.RIGS.get(2)))
-			.withMask(new ItemStack(MistinnItems.MASKS.get(4))));
-		player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(MistinnItems.HELMETS.get(3)));
-		player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(MistinnItems.ARMORS.get(3)));
-		inventory.setItem(BLADE_SLOT, new ItemStack(MistinnItems.ANCHOR_BLADE));
-		inventory.setItem(1, new ItemStack(MistinnItems.BELL_GREATSWORD));
-		inventory.setItem(2, new ItemStack(MistinnItems.MIST_SPEAR));
-		inventory.setItem(3, new ItemStack(MistinnItems.SALT_FANG));
+			.withBackpack(DuelLoadout.stack(player, DuelLoadout.Slot.BACKPACK))
+			.withRig(DuelLoadout.stack(player, DuelLoadout.Slot.RIG))
+			.withMask(DuelLoadout.stack(player, DuelLoadout.Slot.MASK)));
+		player.setItemSlot(EquipmentSlot.HEAD, DuelLoadout.stack(player, DuelLoadout.Slot.HEAD));
+		player.setItemSlot(EquipmentSlot.CHEST, DuelLoadout.stack(player, DuelLoadout.Slot.CHEST));
+		player.setItemSlot(EquipmentSlot.LEGS, DuelLoadout.stack(player, DuelLoadout.Slot.LEGS));
+		player.setItemSlot(EquipmentSlot.FEET, DuelLoadout.stack(player, DuelLoadout.Slot.FEET));
+		inventory.setItem(BLADE_SLOT, DuelLoadout.stack(player, DuelLoadout.Slot.BLADE));
+		inventory.setItem(1, DuelLoadout.stack(player, DuelLoadout.Slot.SECOND));
+		inventory.setItem(2, DuelLoadout.stack(player, DuelLoadout.Slot.THIRD));
+		inventory.setItem(3, DuelLoadout.stack(player, DuelLoadout.Slot.FOURTH));
 		inventory.setItem(4, new ItemStack(MistinnItems.POTENT_INJECTOR, 3));
 		inventory.setItem(5, new ItemStack(MistinnItems.PAINKILLERS, 2));
 		inventory.setItem(6, new ItemStack(MistinnItems.FLASHBANG, 4));
