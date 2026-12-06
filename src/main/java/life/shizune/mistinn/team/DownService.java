@@ -1,6 +1,7 @@
 package life.shizune.mistinn.team;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.function.ToIntFunction;
@@ -57,8 +58,15 @@ import org.jspecify.annotations.Nullable;
  * and {@code /kill} kill outright.
  */
 public final class DownService {
-	/** Ticks a downed hunter lasts with no help. */
+	/** Ticks a downed hunter lasts with no help on the first, second and third recent downings. */
 	public static final int BLEED_TICKS = 60 * 20;
+	public static final int BLEED_SECOND = 35 * 20;
+	public static final int BLEED_THIRD = 15 * 20;
+	/** How long recent downings count toward bleed-out strain, and how many downs before outright death. */
+	public static final long STRAIN_WINDOW = 6000L;
+	public static final int STRAIN_LIMIT = 3;
+	/** Distance within which a standing teammate in the same dimension counts as able to rescue. */
+	public static final double RESCUE_RANGE = 64.0;
 	/** Ticks a rescue takes, either way: fixed, nothing shortens it. */
 	public static final int RESCUE_TICKS = 10 * 20;
 	/** What one hit takes off the time a downed hunter has left. */
@@ -110,6 +118,19 @@ public final class DownService {
 		.syncWith(Down.STREAM_CODEC, AttachmentSyncPredicate.all())
 		.buildAndRegister(Mistinn.id("down")), Down.STREAM_CODEC, Synced.Reach.ALL);
 
+	/** Recent downing strain: how many times downed within {@link #STRAIN_WINDOW} ticks and when last downed. */
+	public record Strain(int count, long lastAt) {
+		public static final Codec<Strain> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("count").forGetter(Strain::count),
+			Codec.LONG.fieldOf("last_at").forGetter(Strain::lastAt)
+		).apply(i, Strain::new));
+	}
+
+	/** Tracks repeated downings within {@link #STRAIN_WINDOW} so bleed-out shortens and a fourth kills outright. */
+	public static final AttachmentType<Strain> STRAIN = AttachmentRegistry.<Strain>builder()
+		.persistent(Strain.CODEC)
+		.buildAndRegister(Mistinn.id("down_strain"));
+
 	/** How many other hunters are on their feet, counted from the player list. */
 	public static final ToIntFunction<ServerPlayer> STANDING = DownService::othersStanding;
 	/** What {@link #goesDown} counts with; tests put a teammate here that the player list cannot hold. */
@@ -135,13 +156,34 @@ public final class DownService {
 
 	/** Whether a blow (or a drain, with no source) that would kill this hunter puts them down instead. */
 	public static boolean goesDown(final ServerPlayer player, final @Nullable DamageSource source) {
-		return BodyService.applies(player) && !isDown(player) && !killsOutright(source) && standing.applyAsInt(player) > 0;
+		return BodyService.applies(player) && !isDown(player) && !killsOutright(source)
+			&& strainCount(player, player.level().getGameTime()) < STRAIN_LIMIT
+			&& standing.applyAsInt(player) > 0;
+	}
+
+	/** Recent downing count still inside {@link #STRAIN_WINDOW}, or zero when recovered. */
+	public static int strainCount(final ServerPlayer player, final long now) {
+		Strain strain = player.getAttached(STRAIN);
+		if (strain == null || now - strain.lastAt() > STRAIN_WINDOW) {
+			return 0;
+		}
+		return Math.max(0, strain.count());
+	}
+
+	private static int bleedFor(final int previousDowns) {
+		return switch (previousDowns) {
+			case 0 -> BLEED_TICKS;
+			case 1 -> BLEED_SECOND;
+			default -> BLEED_THIRD;
+		};
 	}
 
 	private static int othersStanding(final ServerPlayer player) {
+		double rangeSq = RESCUE_RANGE * RESCUE_RANGE;
 		int count = 0;
-		for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {
-			if (other != player && other.isAlive() && !other.isSpectator() && BodyService.applies(other) && !isDown(other)) {
+		for (ServerPlayer other : player.level().players()) {
+			if (other != player && other.isAlive() && !other.isSpectator() && BodyService.applies(other) && !isDown(other)
+				&& other.distanceToSqr(player) <= rangeSq) {
 				count++;
 			}
 		}
@@ -170,7 +212,10 @@ public final class DownService {
 	/** Puts the hunter on the ground. Called by {@link BodyService#set} for the blow that would have killed them. */
 	public static void knockDown(final ServerPlayer player) {
 		long now = player.level().getGameTime();
-		player.setAttached(DOWN, new Down(BLEED_TICKS, now, now, -1, 0, false));
+		int previous = strainCount(player, now);
+		int bleed = bleedFor(previous);
+		player.setAttached(STRAIN, new Strain(previous + 1, now));
+		player.setAttached(DOWN, new Down(bleed, now, now, -1, 0, false));
 		hold(player);
 		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
@@ -222,6 +267,7 @@ public final class DownService {
 			player.removeAttached(DOWN);
 			unhold(player);
 		}
+		player.removeAttached(STRAIN);
 		player.setHealth(0.0F);
 		player.die(source);
 	}
@@ -334,6 +380,7 @@ public final class DownService {
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			newPlayer.removeAttached(DOWN);
+			newPlayer.removeAttached(STRAIN);
 			unhold(newPlayer);
 		});
 		// a downed hunter cannot fight or use anything; a rescuer who swings lets go

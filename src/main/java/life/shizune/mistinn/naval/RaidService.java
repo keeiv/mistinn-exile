@@ -9,6 +9,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.team.PartyScale;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -52,6 +53,8 @@ public final class RaidService {
 	public static final int FAR = 36;
 	/** A raid that has gone on this long ends: the rest go back to the sea. */
 	public static final int LONGEST = 4800;
+	/** Distance within which hunters share one landing party and its cooldown. */
+	public static final double PARTY_RANGE = 48.0;
 
 	/** When the next raid may come for this hunter. */
 	public static final AttachmentType<Long> NEXT = AttachmentRegistry.<Long>builder()
@@ -59,16 +62,18 @@ public final class RaidService {
 		.copyOnDeath()
 		.buildAndRegister(Mistinn.id("raid_next"));
 
-	/** A landing party: who it came for, who is in it, when it landed, how many of it are dead and whether any fell to a hunter. */
+	/** A landing party: who it came for, where it landed, who is in it, when it landed, how many of it are dead and whether any fell to a hunter. */
 	private static final class Raid {
 		final UUID target;
+		final BlockPos land;
 		final List<UUID> crew = new ArrayList<>();
 		final long landed;
 		int fallen;
 		boolean blooded;
 
-		Raid(final UUID target, final long landed) {
+		Raid(final UUID target, final BlockPos land, final long landed) {
 			this.target = target;
+			this.land = land;
 			this.landed = landed;
 		}
 	}
@@ -139,8 +144,9 @@ public final class RaidService {
 			|| level.getGameTime() < player.getAttachedOrElse(NEXT, 0L)) {
 			return false;
 		}
+		double rangeSq = PARTY_RANGE * PARTY_RANGE;
 		for (Raid raid : RAIDS.values()) {
-			if (raid.target.equals(player.getUUID())) {
+			if (raid.target.equals(player.getUUID()) || player.position().distanceToSqr(Vec3.atCenterOf(raid.land)) <= rangeSq) {
 				return false;
 			}
 		}
@@ -203,13 +209,18 @@ public final class RaidService {
 			return -1;
 		}
 		int id = next++;
-		Raid raid = new Raid(player.getUUID(), level.getGameTime());
 		BlockPos land = beach[1];
+		Raid raid = new Raid(player.getUUID(), land, level.getGameTime());
+		Vec3 landPos = Vec3.atCenterOf(land);
+		int party = PartyScale.nearby(level, landPos, PARTY_RANGE);
+		List<ServerPlayer> defenders = defenders(level, landPos, player);
 		int notoriety = Math.min(NavalService.MAX_NOTORIETY, NavalService.sea(level.getServer()).taken());
-		int boarders = 2 + Math.min(2, notoriety / 2);
+		int boarders = Math.min(6, 2 + Math.min(2, notoriety / 2) + Math.max(0, party - 1) / 2);
+		int marksmen = party >= 4 ? 2 : 1;
+		int total = boarders + marksmen;
 		PirateLook[] looks = {PirateLook.CUTLASS_1, PirateLook.CUTLASS_2, PirateLook.DECKHAND};
-		for (int i = 0; i <= boarders; i++) {
-			boolean marksman = i == boarders;
+		for (int i = 0; i < total; i++) {
+			boolean marksman = i >= boarders;
 			Pirate pirate = MistinnEntities.PIRATE.create(level, EntitySpawnReason.EVENT);
 			int dx = i % 3 - 1;
 			int dz = i / 3 - 1;
@@ -218,13 +229,14 @@ public final class RaidService {
 			if (!level.getFluidState(at.below()).isEmpty() || Math.abs(ground - land.getY()) > 2) {
 				at = land;
 			}
-			float yaw = (float) Math.toDegrees(Math.atan2(player.getZ() - at.getZ(), player.getX() - at.getX())) - 90.0F;
+			ServerPlayer foe = defenders.get(i % defenders.size());
+			float yaw = (float) Math.toDegrees(Math.atan2(foe.getZ() - at.getZ(), foe.getX() - at.getX())) - 90.0F;
 			pirate.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
 			pirate.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
 			pirate.enlist(-1, marksman ? PirateRole.MARKSMAN : PirateRole.BOARDER, marksman ? PirateLook.MUSKETEER : looks[(i + id) % looks.length],
 				at, notoriety);
 			pirate.raid(id);
-			pirate.setTarget(player);
+			pirate.setTarget(foe);
 			level.addFreshEntity(pirate);
 			raid.crew.add(pirate.getUUID());
 		}
@@ -236,14 +248,32 @@ public final class RaidService {
 			level.addFreshEntity(boat);
 		}
 		RAIDS.put(id, raid);
-		player.setAttached(NEXT, level.getGameTime() + COOLDOWN);
+		long until = level.getGameTime() + COOLDOWN;
+		player.setAttached(NEXT, until);
+		for (ServerPlayer defender : defenders) {
+			defender.setAttached(NEXT, until);
+		}
 		level.playSound(null, land.getX() + 0.5, land.getY() + 2.0, land.getZ() + 0.5, SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 24.0F, 1.1F);
 		for (ServerPlayer near : level.players()) {
-			if (near.distanceToSqr(Vec3.atCenterOf(land)) < 96.0 * 96.0) {
+			if (near.distanceToSqr(landPos) < 96.0 * 96.0) {
 				near.sendSystemMessage(Component.translatable("message.mistinn.raid.landing"));
 			}
 		}
 		return id;
+	}
+
+	private static List<ServerPlayer> defenders(final ServerLevel level, final Vec3 landPos, final ServerPlayer primary) {
+		double rangeSq = PARTY_RANGE * PARTY_RANGE;
+		List<ServerPlayer> list = new ArrayList<>();
+		for (ServerPlayer near : level.players()) {
+			if (near.isAlive() && !near.isCreative() && !near.isSpectator() && near.position().distanceToSqr(landPos) <= rangeSq) {
+				list.add(near);
+			}
+		}
+		if (list.isEmpty()) {
+			list.add(primary);
+		}
+		return list;
 	}
 
 	/**
@@ -262,8 +292,11 @@ public final class RaidService {
 			RAIDS.remove(id);
 			if (raid.blooded && raid.fallen >= raid.crew.size()) {
 				ServerPlayer target = level.getServer().getPlayerList().getPlayer(raid.target);
+				Vec3 landPos = Vec3.atCenterOf(raid.land);
 				for (ServerPlayer hunter : level.players()) {
-					boolean near = target != null && hunter.distanceToSqr(target) < 64.0 * 64.0 || hunter.getUUID().equals(raid.target);
+					boolean near = hunter.distanceToSqr(landPos) < 64.0 * 64.0
+						|| (target != null && hunter.distanceToSqr(target) < 64.0 * 64.0)
+						|| hunter.getUUID().equals(raid.target);
 					if (near) {
 						hunter.sendSystemMessage(Component.translatable("message.mistinn.raid.held"));
 						life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.AchievementService.SHORE_HELD);
