@@ -111,6 +111,9 @@ public final class Wits {
 
 	private static void tick(final ServerLevel level) {
 		float cunning = Cunning.level(level);
+		if (cunning <= 0.0F && PACED.isEmpty()) {
+			return;
+		}
 		Set<Mob> seen = new HashSet<>();
 		if (cunning > 0.0F) {
 			long now = level.getGameTime();
