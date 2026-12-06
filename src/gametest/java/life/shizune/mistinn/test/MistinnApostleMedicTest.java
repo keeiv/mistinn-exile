@@ -347,7 +347,7 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 				if (blow == ApostleMove.BARGE) {
 					check(slid > 0.8 && slid < 1.5, what + " sends them back along the floor, a block or so: " + slid);
 				} else {
-					check(slid < 0.45, what + " takes them down all but where they stood: " + slid);
+					check(slid < 0.15, what + " takes them down where they stood, not shouldered off it after: " + slid);
 				}
 				server.runOnServer(s -> s.overworld().getEntity(id).discard());
 			}
