@@ -34,8 +34,10 @@ import org.jspecify.annotations.Nullable;
  * and comes through deafened ears after a blast, like every other sound.
  */
 public final class Wind {
-	/** How loud the wind is at its strongest. */
-	private static final float LOUDEST = 0.6F;
+	/** How loud the wind is at its strongest: it is the air of a place, under everything else that is heard there. */
+	public static final float LOUDEST = 0.34F;
+	/** The middle the gusts swell about. */
+	private static final float STEADY = 0.88F;
 	/** Below this the wind is not played at all. */
 	private static final float HEARD = 0.01F;
 	/** How often the place is looked at again, and how much of the way to what was found the wind goes each tick. */
@@ -221,12 +223,12 @@ public final class Wind {
 				this.stop();
 				return;
 			}
-			// gusts: slow swells over each other, wider in a storm
+			// gusts: two slow swells over each other, wider in a storm; nothing quick enough to be heard as a flutter
 			float t = this.age / 20.0F;
 			float storm = Minecraft.getInstance().level == null ? 0.0F : Minecraft.getInstance().level.getThunderLevel(1.0F);
-			float gust = 0.82F + (0.14F + 0.1F * storm) * Mth.sin(t * 0.37F) + 0.08F * Mth.sin(t * 0.91F + 1.3F) + 0.05F * Mth.sin(t * 2.3F + 0.4F);
+			float gust = STEADY + (0.08F + 0.08F * storm) * Mth.sin(t * 0.37F) + 0.04F * Mth.sin(t * 0.91F + 1.3F);
 			this.volume = Math.max(0.001F, this.level * gust * LOUDEST);
-			this.pitch = 0.95F + 0.12F * (gust - 0.82F) + 0.04F * storm;
+			this.pitch = 0.95F + 0.08F * (gust - STEADY) + 0.03F * storm;
 			this.muffle();
 		}
 

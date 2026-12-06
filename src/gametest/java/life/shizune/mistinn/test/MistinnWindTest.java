@@ -55,7 +55,7 @@ public final class MistinnWindTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> Wind.sky()) > 0.99F, "the platform high up is open to the sky: " + context.computeOnClient(mc -> Wind.sky()));
 			float strong = context.computeOnClient(mc -> Wind.target());
 			check(strong > 0.8F, "high and open, the wind blows strong: " + strong);
-			check(eventually(context, () -> context.computeOnClient(mc -> Wind.playing() && Wind.volume() > 0.25F), 200),
+			check(eventually(context, () -> context.computeOnClient(mc -> Wind.playing() && Wind.volume() > Wind.LOUDEST * 0.5F), 200),
 				"and is heard, rising to it: " + context.computeOnClient(mc -> Wind.volume()));
 			check(context.computeOnClient(mc -> Wind.depth()) == 0.0F, "with nothing between");
 
