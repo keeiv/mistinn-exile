@@ -2,6 +2,7 @@ package life.shizune.mistinn.domain;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
 import java.util.ArrayList;
@@ -89,6 +90,8 @@ public final class DomainService {
 
 	private static final Map<Domain.Kind, Shaper> SHAPERS = new EnumMap<>(Domain.Kind.class);
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
+	private static final Long2ObjectOpenHashMap<Map<Integer, Done>> DONE_INDEX = new Long2ObjectOpenHashMap<>();
+	private static @Nullable List<Done> indexedDone;
 
 	private DomainService() {
 	}
@@ -100,7 +103,11 @@ public final class DomainService {
 				WAITING.add(chunk.getPos().pack());
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WAITING.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			WAITING.clear();
+			DONE_INDEX.clear();
+			indexedDone = null;
+		});
 		// the clients' view is not kept with the world: it is drawn again from the book each time the world opens
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> show(server.overworld(), book(server)));
 	}
@@ -319,17 +326,25 @@ public final class DomainService {
 		work(level, chunk);
 	}
 
+	/** Returns the chunk-keyed index of completed domain work, rebuilding only when the book's list changes. */
+	private static Long2ObjectOpenHashMap<Map<Integer, Done>> doneIndex(final Book book) {
+		List<Done> list = book.done();
+		if (indexedDone != list) {
+			DONE_INDEX.clear();
+			for (Done entry : list) {
+				DONE_INDEX.computeIfAbsent(entry.chunk(), k -> new HashMap<>()).put(entry.domain(), entry);
+			}
+			indexedDone = list;
+		}
+		return DONE_INDEX;
+	}
+
 	/** Brings one chunk up to date with every domain over it. */
 	private static void work(final ServerLevel level, final LevelChunk chunk) {
 		MinecraftServer server = level.getServer();
 		Book book = book(server);
 		long packed = chunk.getPos().pack();
-		Map<Integer, Done> done = new HashMap<>();
-		for (Done d : book.done()) {
-			if (d.chunk() == packed) {
-				done.put(d.domain(), d);
-			}
-		}
+		Map<Integer, Done> done = doneIndex(book).get(packed);
 		List<Done> changed = new ArrayList<>();
 		boolean biomes = false;
 		for (Domain domain : book.domains()) {
@@ -337,7 +352,7 @@ public final class DomainService {
 			if (shaper == null || !overlaps(domain, chunk.getPos(), domain.radius() + EDGE)) {
 				continue;
 			}
-			Done before = done.get(domain.id());
+			Done before = done == null ? null : done.get(domain.id());
 			int from = before == null ? -1 : before.reached();
 			int phase = before == null ? -1 : before.phase();
 			if (domain.spread() > from) {
@@ -361,6 +376,13 @@ public final class DomainService {
 			}
 			all.addAll(changed);
 			level.setAttached(BOOK, new Book(book.next(), book.domains(), all));
+			Map<Integer, Done> bucket = DONE_INDEX.computeIfAbsent(packed, k -> new HashMap<>());
+			for (Done c : changed) {
+				bucket.put(c.domain(), c);
+			}
+			indexedDone = all;
+			life.shizune.mistinn.terra.TerraFauna.consider(level, chunk);
+			life.shizune.mistinn.terra.TerraLake.consider(level, chunk);
 		}
 		if (biomes) {
 			chunk.markUnsaved();
@@ -432,14 +454,13 @@ public final class DomainService {
 	 * least past all of this chunk, so that nothing more of the spread will come to it.
 	 */
 	public static boolean worked(final MinecraftServer server, final int domain, final ChunkPos pos) {
-		Domain found = get(server, domain);
-		long packed = pos.pack();
-		for (Done done : book(server).done()) {
-			if (done.domain() == domain && done.chunk() == packed) {
-				return found == null || done.reached() >= found.spread() || done.reached() >= farthest(found, pos);
-			}
+		Map<Integer, Done> bucket = doneIndex(book(server)).get(pos.pack());
+		Done done = bucket == null ? null : bucket.get(domain);
+		if (done == null) {
+			return false;
 		}
-		return false;
+		Domain found = get(server, domain);
+		return found == null || done.reached() >= found.spread() || done.reached() >= farthest(found, pos);
 	}
 
 	/** For tests: how many chunks are waiting to be worked through. */
