@@ -270,6 +270,24 @@ public final class ApostleChoice {
 		return After.values()[pick(worth, s.sharp(), random)];
 	}
 
+	/** Ticks of the fight before the first flashbang and between one and the next; how near and how far one is thrown. */
+	public static final int FLASH_EVERY = 500;
+	public static final double FLASH_NEAR = 5.0;
+	public static final double FLASH_FAR = 13.0;
+
+	/**
+	 * Whether to throw a flashbang now: one left, long enough since the last, the other in throwing range and looking
+	 * this way (it does nothing to a turned back), and either holding off or with their hands on a wound. Not every
+	 * time it could be: sooner in earnest. {@code left} is how many they carry, {@code since} the ticks since the last.
+	 */
+	public static boolean flash(final Situation s, final int left, final int since, final RandomSource random) {
+		if (left <= 0 || since < FLASH_EVERY || !s.facing() || s.distance() < FLASH_NEAR || s.distance() > FLASH_FAR) {
+			return false;
+		}
+		boolean holdsOff = s.closing() <= 0.02 || s.action() == PlayerAction.TREAT;
+		return holdsOff && random.nextInt(s.serious() ? 20 : 40) == 0;
+	}
+
 	/** The distance they stand off at between blows: just past where the other's weapon ends, and never crowded. */
 	public static double keep(final Situation s) {
 		return Math.max(3.0, s.reach() + 0.9);

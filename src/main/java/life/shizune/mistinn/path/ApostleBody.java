@@ -170,6 +170,9 @@ public final class ApostleBody {
 
 	/** A blow has taken {@code lost} of their health: the same is taken from the body, where it fell. */
 	void took(final LivingEntity self, final DamageSource source, final float lost) {
+		if (self instanceof RustApostle apostle && source.getEntity() != null) {
+			apostle.eyes.felt(source.getEntity());
+		}
 		if (!this.awake || lost <= 0.0F) {
 			return;
 		}

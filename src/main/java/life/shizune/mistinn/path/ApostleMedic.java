@@ -155,6 +155,7 @@ public final class ApostleMedic {
 		this.away = 0;
 		this.pinned = null;
 		this.punished = 0.0;
+		this.self.eyes.supply();
 	}
 
 	public Ledger ledger() {

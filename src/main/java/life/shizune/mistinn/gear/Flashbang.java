@@ -7,6 +7,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
+import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.terra.CrystalLizard;
@@ -46,7 +47,8 @@ import org.jspecify.annotations.Nullable;
  * dazzled, the more the nearer and the more squarely they look at it: a hunter's view goes white and comes back over a
  * few seconds, ears ringing. A hunter whose night-vision goggles are on is spared most of it ({@link #SUPPRESSED}): the
  * tube clamps down on the glare (強光抑制). Thrown by a hunter, it also rocks back the creatures that see it and makes
- * them lose who they were after.
+ * them lose who they were after. 3412 is a hunter and sees as one: a flash in their sight blinds them as it would
+ * a hunter, whoever threw it but themself ({@link life.shizune.mistinn.path.ApostleEyes}).
  *
  * <p>Some of the walking dead carry one (it shows in the off hand). Close enough, with the hunter in sight, one lifts it,
  * strikes it with a hiss and throws it: a hunter who hears the hiss has a moment to look away.
@@ -124,6 +126,7 @@ public final class Flashbang {
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.3, at.z, 20, 0.3, 0.3, 0.3, 0.4);
 		level.playSound(null, at.x, at.y, at.z, MistinnSounds.FLASHBANG_BANG, SoundSource.PLAYERS, 2.0F, 0.95F + level.getRandom().nextFloat() * 0.1F);
 		Vec3 light = at.add(0.0, 0.3, 0.0);
+		float strongest = 0.0F;
 		for (ServerPlayer player : level.players()) {
 			if (!player.isAlive() || player.isSpectator()) {
 				continue;
@@ -146,6 +149,15 @@ public final class Flashbang {
 			}
 			int ticks = Math.max(10, Math.round(LONGEST * strength));
 			ServerPlayNetworking.send(player, new FlashPayload(strength, ticks, suppressed));
+			strongest = Math.max(strongest, strength);
+		}
+		// 3412 has a hunter's eyes: anyone's flash but their own takes them, and their own tells them what it took
+		for (RustApostle hunter : level.getEntitiesOfClass(RustApostle.class, new AABB(at, at).inflate(REACH), Entity::isAlive)) {
+			if (hunter == thrower) {
+				hunter.eyes.threw(strongest > SCORCH ? Math.round(LONGEST * strongest) : 0);
+			} else {
+				hunter.eyes.flashed(level, strength(level, hunter, light, REACH));
+			}
 		}
 		if (thrower instanceof ServerPlayer) {
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(MOB_REACH),
