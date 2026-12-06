@@ -205,7 +205,7 @@ Photos for the README and the website are staged in the game with photo mode:
 
 To reshoot only some scenes, add `-PphotoSet=`, for example `-PphotoSet=death,executions` (choices: `title`, `places`, `hunter`, `structures`, `lighthouse`, `death`, `executions`, `story`, `inventory`).
 
-Photo mode adds Sodium and Iris and shoots each scene at 1920×1080 on the highest settings into `build/run/clientGameTest/photos`. The shader pack is not shipped; put Complementary Reimagined r5.9.3 in `build/run/clientGameTest/shaderpacks` and enable it in `config/iris.properties` in the same run folder.
+Photo mode adds Sodium and Iris and shoots each scene at 1920×1080 on the highest settings into `build/run/clientGameTest/photos`. The shader pack is not shipped; put Meridian or Complementary Reimagined r5.9.3 in `build/run/clientGameTest/shaderpacks` and enable it in `config/iris.properties` in the same run folder.
 
 ## Checks
 
