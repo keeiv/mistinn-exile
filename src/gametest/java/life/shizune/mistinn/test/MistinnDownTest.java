@@ -167,10 +167,12 @@ public final class MistinnDownTest implements FabricClientGameTest {
 		ServerPlayer player = player(server);
 		Mate mate = down(server, player, 1.5, 0.0);
 		check(DownService.startRescue(player, mate, false), "a teammate beside them starts the rescue");
+		int held = DownService.get(mate).left();
 		for (int i = 0; i < DownService.RESCUE_TICKS - 1; i++) {
 			DownService.tick(mate);
 		}
 		check(DownService.isDown(mate) && DownService.get(mate).progress() == DownService.RESCUE_TICKS - 1, "not a tick early");
+		check(DownService.get(mate).left() == held, "with a teammate's hands on them, the time they have left does not run: " + DownService.get(mate).left());
 		DownService.tick(mate);
 		check(!DownService.isDown(mate), "ten seconds bring them back");
 		check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.RESCUE), "and the one who helped them up is remembered for it");

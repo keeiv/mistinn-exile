@@ -407,7 +407,7 @@ public final class DownService {
 		}
 	}
 
-	/** One tick of a downed hunter: the time runs down, and a rescue goes on, or breaks off. */
+	/** One tick of a downed hunter: the time runs down, or a rescue goes on and holds it, or breaks off. */
 	public static void tick(final ServerPlayer casualty) {
 		Down down = get(casualty);
 		if (down == null) {
@@ -446,7 +446,10 @@ public final class DownService {
 				return;
 			}
 		}
-		casualty.setAttached(DOWN, new Down(down.left() - 1, down.since(), down.lastHit(), by, progress, dragging));
+		// with a teammate's hands on them the time does not run: what is left is for getting to them, not for the ten
+		// seconds the rescue itself takes (a third downing leaves less than that)
+		int left = rescuer != null ? down.left() : down.left() - 1;
+		casualty.setAttached(DOWN, new Down(left, down.since(), down.lastHit(), by, progress, dragging));
 	}
 
 	/** The dragged hunter is pulled along to a point just behind the rescuer, by their own motion so it stays smooth. */
