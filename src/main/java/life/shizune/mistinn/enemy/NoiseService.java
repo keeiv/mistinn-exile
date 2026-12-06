@@ -165,13 +165,16 @@ public final class NoiseService {
 
 	/** Whether a noise at a point carries to a creature's ears, by its reach and whatever stands between. */
 	public static boolean carries(final ServerLevel level, final Vec3 at, final double radius, final Mob mob) {
-		// how far is measured as it always was, from where the creature stands; the ear is only where the line ends
-		Vec3 ear = mob.getEyePosition();
 		double far = mob.position().distanceTo(at);
 		if (far > radius) {
 			return false;
 		}
-		LoadedBlocks blocks = new LoadedBlocks(level);
+		return carries(new LoadedBlocks(level), at, radius, far, mob);
+	}
+
+	private static boolean carries(final LoadedBlocks blocks, final Vec3 at, final double radius, final double far, final Mob mob) {
+		// how far is measured as it always was, from where the creature stands; the ear is only where the line ends
+		Vec3 ear = mob.getEyePosition();
 		// straight through first: most noises are heard or not without looking round any corner
 		if (far <= radius * carry(RAYS.through(blocks, at, ear))) {
 			return true;
@@ -181,12 +184,16 @@ public final class NoiseService {
 
 	private static int reach(final ServerLevel level, final Vec3 at, final double radius, final boolean walls, final java.util.function.@Nullable Consumer<Mob> each) {
 		long now = level.getGameTime();
+		double radiusSq = radius * radius;
+		LoadedBlocks blocks = walls ? new LoadedBlocks(level) : null;
 		int heard = 0;
-		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(radius), m -> m.isAlive() && !m.isNoAi() && listens(m))) {
-			if (mob.getTarget() != null || ExecutionService.holdsMob(mob) || mob.position().distanceTo(at) > radius) {
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(radius),
+			m -> m.isAlive() && !m.isNoAi() && m.getTarget() == null && listens(m))) {
+			double distSq = mob.position().distanceToSqr(at);
+			if (distSq > radiusSq || ExecutionService.holdsMob(mob)) {
 				continue;
 			}
-			if (walls && !carries(level, at, radius, mob)) {
+			if (blocks != null && !carries(blocks, at, radius, Math.sqrt(distSq), mob)) {
 				continue;
 			}
 			// not exactly the spot: an ear gives a direction and a rough distance
