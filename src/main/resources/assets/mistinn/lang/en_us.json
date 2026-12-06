@@ -3712,5 +3712,7 @@
   "duel.mistinn.apostle.pretext.under": "Behind closed eyes. Someone got there first, blade already in hand",
   "duel.mistinn.apostle.epithet": "The One No Hand Has Held",
   "duel.mistinn.apostle.desc": "You held one No. 3412, and walked a road with them to its end. Nobody has held this one. They live at the inn in the mist; their left boot lets in water; the innkeeper asked their name and they said they were still thinking. They have come to weigh that hand for themselves.",
-  "entity.mistinn.rust_apostle.under": "The One No Hand Has Held"
+  "entity.mistinn.rust_apostle.under": "The One No Hand Has Held",
+  "message.mistinn.party.scale": "More footsteps in the fog: %s hunters walk together, and the keepers and tides grow heavier.",
+  "message.mistinn.party.solo": "The fog falls quiet again: you walk alone."
 }

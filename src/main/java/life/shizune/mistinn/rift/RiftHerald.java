@@ -158,6 +158,9 @@ public class RiftHerald extends Monster implements RiftTouched {
 		super.customServerAiStep(level);
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		LivingEntity target = this.getTarget();
+		if (target != null) {
+			life.shizune.mistinn.team.PartyScale.engage(this, level, 48.0, life.shizune.mistinn.team.PartyScale.HERALD_HP);
+		}
 		if (--this.drag <= 0 && target != null) {
 			double distance = this.distanceTo(target);
 			if (distance >= 6.0 && distance <= 18.0 && this.hasLineOfSight(target)) {
