@@ -551,6 +551,21 @@ public class RustApostle extends PathfinderMob {
 		this.bar.removePlayer(player);
 	}
 
+	/** Stood on one who is down, neither body shoulders the other off its place: they stay where they went over. */
+	@Override
+	public void push(final net.minecraft.world.entity.Entity entity) {
+		if (!Floored.is(entity)) {
+			super.push(entity);
+		}
+	}
+
+	@Override
+	protected void doPush(final net.minecraft.world.entity.Entity entity) {
+		if (!Floored.is(entity)) {
+			super.doPush(entity);
+		}
+	}
+
 	@Override
 	public boolean removeWhenFarAway(final double distance) {
 		return false;
