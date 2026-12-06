@@ -3712,5 +3712,7 @@
   "duel.mistinn.apostle.pretext.under": "閉上眼睛的地方　有人先到了，劍已經在手上",
   "duel.mistinn.apostle.epithet": "沒有人握過的那一個",
   "duel.mistinn.apostle.desc": "你握過一個第3412號，陪他走完了一條路。這一位，沒有人握過。他住在霧宿，靴子左腳進水；老闆娘問他叫什麼名字，他説還在想。他來，是要親手量一量那隻手有多重。",
-  "entity.mistinn.rust_apostle.under": "沒有人握過的那一個"
+  "entity.mistinn.rust_apostle.under": "沒有人握過的那一個",
+  "message.mistinn.party.scale": "霧裏多了腳步聲：目前 %s 位追獵者同行，燈守與羣潮隨之更沉。",
+  "message.mistinn.party.solo": "霧又靜了下來：如今只剩你一人獨行。"
 }

@@ -212,7 +212,8 @@ public abstract class Keeper extends Monster {
 		}
 		this.poise++;
 		this.poiseTimer = POISE_WINDOW;
-		if (this.poise >= this.ferocity.poise()) {
+		int needed = life.shizune.mistinn.team.PartyScale.poise(this.ferocity.poise(), life.shizune.mistinn.team.PartyScale.locked(this));
+		if (this.poise >= needed) {
 			this.poise = 0;
 			this.poiseTimer = 0;
 			this.stagger(level, "message.mistinn." + this.key() + ".stagger_blows");
@@ -228,7 +229,8 @@ public abstract class Keeper extends Monster {
 		super.customServerAiStep(level);
 		// a Rust Anchor keeper sees sooner, thinks more often, holds longer and runs its moves faster
 		this.ferocity = life.shizune.mistinn.hardship.Ferocity.of(level);
-		this.runner.tempo(this.ferocity.tell(), this.ferocity.swing(), this.ferocity.recover());
+		int hunters = life.shizune.mistinn.team.PartyScale.locked(this);
+		this.runner.tempo(this.ferocity.tell(), this.ferocity.swing(), this.ferocity.recover() * life.shizune.mistinn.team.PartyScale.recoverScale(hunters));
 		this.brain.temper(this.ferocity, this.runner);
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		this.updateBarViewers(level);
@@ -244,6 +246,9 @@ public abstract class Keeper extends Monster {
 		Player hunter = chosen == null ? null : level.getPlayerByUUID(chosen);
 		this.setTarget(hunter);
 		LivingEntity target = hunter;
+		if (target != null) {
+			life.shizune.mistinn.team.PartyScale.engage(this, level, BAR_RANGE, life.shizune.mistinn.team.PartyScale.KEEPER_HP);
+		}
 		if (this.poiseTimer > 0 && --this.poiseTimer == 0) {
 			this.poise = 0;
 		}

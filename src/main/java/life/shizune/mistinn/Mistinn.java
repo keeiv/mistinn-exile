@@ -104,6 +104,7 @@ public class Mistinn implements ModInitializer {
 
 		life.shizune.mistinn.team.UpdateNotice.register();
 		life.shizune.mistinn.team.TeamService.register();
+		life.shizune.mistinn.team.PartyScale.register();
 		life.shizune.mistinn.team.DownService.register();
 		life.shizune.mistinn.team.MarkerService.register();
 		life.shizune.mistinn.team.PingService.register();

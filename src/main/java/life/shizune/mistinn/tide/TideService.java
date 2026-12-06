@@ -205,8 +205,9 @@ public final class TideService {
 			if (!player.isAlive() || player.isSpectator() || player.isCreative()) {
 				continue;
 			}
+			int nearby = life.shizune.mistinn.team.PartyScale.nearby(level, player.position(), CROWD_RANGE);
 			if (level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player.getBoundingBox().inflate(CROWD_RANGE),
-				mob -> mob instanceof Enemy && !CrystalLizard.companion(mob)).size() >= CROWD) {
+				mob -> mob instanceof Enemy && !CrystalLizard.companion(mob)).size() >= life.shizune.mistinn.team.PartyScale.tideCrowd(CROWD, nearby)) {
 				continue;
 			}
 			int count = 1 + random.nextInt(3);

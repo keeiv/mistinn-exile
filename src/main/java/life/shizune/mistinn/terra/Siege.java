@@ -268,7 +268,12 @@ public final class Siege {
 	}
 
 	public static int drakes(final int wave) {
-		return wave - 1;
+		return drakes(wave, 1);
+	}
+
+	/** Drakes called in a siege wave, adding extra fliers for larger parties. */
+	public static int drakes(final int wave, final int hunters) {
+		return wave - 1 + (wave >= 2 ? Math.max(0, hunters - 1) / 2 : 0);
 	}
 
 	/** A wave comes up out of the ground round the hub. */
@@ -292,7 +297,7 @@ public final class Siege {
 				level.playSound(null, at, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.2F, 0.7F);
 			}
 		}
-		for (int i = 0; i < drakes(wave); i++) {
+		for (int i = 0; i < drakes(wave, hunters.size()); i++) {
 			BlockPos at = ground(level, hub, random);
 			CrystalDrake drake = MistinnEntities.CRYSTAL_DRAKE.create(level, EntitySpawnReason.EVENT);
 			if (at != null && drake != null) {

@@ -3712,5 +3712,7 @@
   "duel.mistinn.apostle.pretext.under": "目を閉じた先　先に来ていた者がいる。剣はもう、その手にある",
   "duel.mistinn.apostle.epithet": "誰の手にも握られなかった者",
   "duel.mistinn.apostle.desc": "あなたは一人の3412号を握り、ひとつの道を終わりまで歩いた。この人は、誰にも握られたことがない。霧宿に住み、左の靴には水が入る。女将に名前を聞かれて、まだ考えていると答えた。ここへ来たのは、その手の重さを、自分で量るためだ。",
-  "entity.mistinn.rust_apostle.under": "誰の手にも握られなかった者"
+  "entity.mistinn.rust_apostle.under": "誰の手にも握られなかった者",
+  "message.mistinn.party.scale": "霧の中に足音が増えた：%s 人の狩人が同行し、灯守と群潮も重みを増す。",
+  "message.mistinn.party.solo": "霧は再び静まり、今はひとりだけになった。"
 }

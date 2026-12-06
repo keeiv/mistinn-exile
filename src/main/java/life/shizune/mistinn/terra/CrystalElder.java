@@ -435,6 +435,9 @@ public class CrystalElder extends CrystalDrake {
 
 	@Override
 	protected void abilities(final ServerLevel level, final @Nullable LivingEntity target) {
+		if (target != null) {
+			life.shizune.mistinn.team.PartyScale.engage(this, level, 64.0, life.shizune.mistinn.team.PartyScale.ELDER_HP);
+		}
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		if (!this.called && this.getHealth() < this.getMaxHealth() * 0.5F) {
 			this.called = true;
@@ -488,13 +491,15 @@ public class CrystalElder extends CrystalDrake {
 		this.rings.clear();
 	}
 
-	/** Badly hurt, it calls two drakes out of the crown to it. */
+	/** Badly hurt, it calls drakes out of the crown to it (more when several hunters beset it). */
 	private void call(final ServerLevel level, final @Nullable LivingEntity target) {
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 3.0F, 1.4F);
-		for (int i = 0; i < 2; i++) {
+		int count = life.shizune.mistinn.team.PartyScale.elderDrakes(life.shizune.mistinn.team.PartyScale.locked(this));
+		for (int i = 0; i < count; i++) {
+			double angle = (i / (double) count) * Math.PI * 2.0;
 			CrystalDrake drake = MistinnEntities.CRYSTAL_DRAKE.create(level, EntitySpawnReason.MOB_SUMMONED);
 			if (drake != null) {
-				drake.snapTo(this.getX() + (i == 0 ? 6.0 : -6.0), this.getY() + 2.0, this.getZ(), this.getYRot(), 0.0F);
+				drake.snapTo(this.getX() + Math.cos(angle) * 6.0, this.getY() + 2.0, this.getZ() + Math.sin(angle) * 6.0, this.getYRot(), 0.0F);
 				drake.setTarget(target);
 				level.addFreshEntity(drake);
 				level.sendParticles(ParticleTypes.END_ROD, drake.getX(), drake.getY() + 1.0, drake.getZ(), 30, 1.0, 0.6, 1.0, 0.08);
