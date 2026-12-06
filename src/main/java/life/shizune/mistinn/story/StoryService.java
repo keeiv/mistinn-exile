@@ -513,6 +513,7 @@ public final class StoryService {
 					life.shizune.mistinn.achievement.AchievementService.grant(player, achievement(ending));
 					life.shizune.mistinn.ledger.LedgerService.tell(player, "ending." + ending.name().toLowerCase(java.util.Locale.ROOT), true);
 					ServerPlayNetworking.send(player, new CardPayload(card(ending).id()));
+					catchUp(player);
 				}
 			}
 			default -> StoryDeep.check(server, player, progress);
@@ -540,7 +541,9 @@ public final class StoryService {
 		if (progress != null) {
 			player.setAttached(PROGRESS, progress.hear(sequence));
 		}
-		ServerPlayNetworking.send(player, new LinesPayload(sequence, focus, cardAfter));
+		if (!player.hasDisconnected()) {
+			ServerPlayNetworking.send(player, new LinesPayload(sequence, focus, cardAfter));
+		}
 	}
 
 	// ── Later: steps the story takes a few ticks on ──────────────────

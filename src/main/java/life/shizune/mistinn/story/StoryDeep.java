@@ -247,6 +247,9 @@ public final class StoryDeep {
 			BlockPos stronghold = ensureStronghold(server);
 			List<ServerPlayer> team = advanceTeam(player, StoryStep.STRONGHOLD);
 			AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.VEIN);
+			for (ServerPlayer mate : team) {
+				AchievementService.grant(mate, life.shizune.mistinn.achievement.Achievement.VEIN);
+			}
 			play(player, team, StoryScript.VEIN_HEART, -1, StoryScript.CHAIN.id());
 			Mistinn.LOGGER.info("Story stronghold: {}", stronghold);
 			return true;

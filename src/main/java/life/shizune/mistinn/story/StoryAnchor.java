@@ -40,8 +40,13 @@ public final class StoryAnchor {
 
 	/** Shows a card to the one who did it, and to the teammates moved with them (later, for one who is fighting far off). */
 	static void card(final ServerPlayer actor, final List<ServerPlayer> team, final String card) {
-		ServerPlayNetworking.send(actor, new CardPayload(card));
+		if (!actor.hasDisconnected()) {
+			ServerPlayNetworking.send(actor, new CardPayload(card));
+		}
 		for (ServerPlayer mate : team) {
+			if (mate.hasDisconnected()) {
+				continue;
+			}
 			if (nearby(mate, actor)) {
 				ServerPlayNetworking.send(mate, new CardPayload(card));
 			} else {
