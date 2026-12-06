@@ -6,7 +6,9 @@ import life.shizune.mistinn.cunning.Cunning;
 import life.shizune.mistinn.cunning.Tell;
 import life.shizune.mistinn.gear.Flashbang;
 import life.shizune.mistinn.gear.SmokeRing;
+import life.shizune.mistinn.client.anim.ThrowClient;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.tool.ThrowService;
 import life.shizune.mistinn.tool.ThrowableToolItem;
 import life.shizune.mistinn.tool.ThrownTool;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -31,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Throwing as a hunter throws a grenade: let go before the pin is out and nothing leaves the hand; the longer the arm is
  * drawn the faster it flies, and crouched it is lobbed slow; held by the use key it is posed in both views and thrown on
- * letting go. A ring of smoke hides a hunter in its middle from a creature outside, which loses them sooner or later
+ * letting go. A flashbang and a ring of smoke are each held ready in a way of their own, and the body carries on for a
+ * moment after either has left the hand. A ring of smoke hides a hunter in its middle from a creature outside, which loses them sooner or later
  * by how much it has learnt; a flash through the wall is dulled; a creature shields its eyes in its own pose.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -53,6 +56,7 @@ public final class MistinnThrowingTest implements FabricClientGameTest {
 			world.getConnection().waitForChunksRender();
 
 			throwsByHolding(world);
+			flashbangHeld(context, world);
 			heldByTheKey(context, world);
 			smokeHides(context, world, floor[0]);
 			flashThroughSmoke(world, floor[0]);
@@ -101,6 +105,49 @@ public final class MistinnThrowingTest implements FabricClientGameTest {
 		return speed;
 	}
 
+	/** The pose the hunter is drawn in now, as their own client has it. */
+	private static ThrowClient.Pose pose(final ClientGameTestContext context) {
+		return context.computeOnClient(mc -> ThrowClient.sample(mc.player, 0.0F));
+	}
+
+	private static void flashbangHeld(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(new ItemStack(MistinnItems.FLASHBANG)));
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.FLASHBANG, 3));
+			// up and far, so that it goes off well away
+			player.teleportTo(server.overworld(), player.getX(), player.getY(), player.getZ(), Set.of(), 0.0F, -35.0F, true);
+		});
+		context.waitTicks(5);
+		check(pose(context) == null, "nothing in hand is being thrown yet");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+		context.getInput().holdKey(options -> options.keyUse);
+		context.waitTicks(ThrowableToolItem.READY - 2);
+		ThrowClient.Pose ring = pose(context);
+		check(ring != null && ring.kind() == ThrowService.Kind.FLASHBANG && !ring.thrown() && ring.drawn() == 0.0F, "held, a flashbang is known for one, its ring not yet out");
+		context.takeScreenshot("throw-flash-ring");
+		context.waitTicks(ThrowableToolItem.FULL);
+		ThrowClient.Pose cocked = pose(context);
+		check(cocked != null && cocked.drawn() == 1.0F && !cocked.thrown(), "held on, the arm is all the way back");
+		context.takeScreenshot("throw-flash-cocked");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		context.waitTicks(2);
+		context.takeScreenshot("throw-flash-cocked-behind");
+		// from behind: from in front the canister itself flies at the lens
+		context.getInput().releaseKey(options -> options.keyUse);
+		context.waitTicks(4);
+		ThrowClient.Pose after = pose(context);
+		check(after != null && after.thrown() && after.kind() == ThrowService.Kind.FLASHBANG, "let go, the body carries on: the eyes are covered");
+		context.takeScreenshot("throw-flash-covered");
+		int left = world.getServer().computeOnServer(server -> player(server).getMainHandItem().getCount());
+		check(left == 2, "and it was thrown: " + left + " left");
+		context.waitTicks((int) ThrowClient.FOLLOW + 2);
+		check(pose(context) == null, "and then it is over");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		// the white of it out of the eyes before anything else is looked at
+		context.waitTicks(Flashbang.LONGEST + 40);
+	}
+
 	private static void heldByTheKey(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
@@ -115,6 +162,8 @@ public final class MistinnThrowingTest implements FabricClientGameTest {
 		context.waitTicks(ThrowableToolItem.FULL);
 		boolean primed = world.getServer().computeOnServer(server -> ThrowableToolItem.primed(player(server)));
 		check(primed, "held by the key, the pin comes out");
+		ThrowClient.Pose swung = pose(context);
+		check(swung != null && swung.kind() == ThrowService.Kind.RING_SMOKE && swung.drawn() == 1.0F, "a ring of smoke is known for one, the arm swung all the way back");
 		context.takeScreenshot("throw-drawn");
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(2);
@@ -124,6 +173,9 @@ public final class MistinnThrowingTest implements FabricClientGameTest {
 		context.takeScreenshot("throw-drawn-behind");
 		context.getInput().releaseKey(options -> options.keyUse);
 		context.waitTicks(3);
+		ThrowClient.Pose bowled = pose(context);
+		check(bowled != null && bowled.thrown() && bowled.kind() == ThrowService.Kind.RING_SMOKE, "let go, the arm comes through underneath");
+		context.takeScreenshot("throw-smoke-bowled");
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		int left = world.getServer().computeOnServer(server -> player(server).getMainHandItem().getCount());
 		check(left == 2, "let go, it is thrown: " + left + " left");
