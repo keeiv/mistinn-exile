@@ -221,7 +221,16 @@ public final class DownService {
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		player.stopUsingItem();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.LIMB_DESTROYED, SoundSource.PLAYERS, 1.0F, 0.8F);
-		tellEveryone(player.level().getServer(), Component.translatable("message.mistinn.down.fell", player.getDisplayName()).withStyle(ChatFormatting.RED));
+		tellEveryone(player.level().getServer(), Component.translatable(fellKey(previous), player.getDisplayName()).withStyle(ChatFormatting.RED));
+	}
+
+	/** The line for a hunter going down who has been down {@code previous} times already inside the window: it says how little time is left. */
+	public static String fellKey(final int previous) {
+		return switch (previous) {
+			case 0 -> "message.mistinn.down.fell";
+			case 1 -> "message.mistinn.down.fell_second";
+			default -> "message.mistinn.down.fell_third";
+		};
 	}
 
 	/** Back on their feet: every part under a quarter of its ceiling comes back to a quarter. */

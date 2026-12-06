@@ -2065,6 +2065,8 @@
   "key.mistinn.rescue": "その場で仲間を助け起こす",
   "key.mistinn.drag": "仲間を引きずる",
   "message.mistinn.down.fell": "%s が倒れた！　そばで F を長押ししてその場で助け起こすか、H で引きずって運ぶ。",
+  "message.mistinn.down.fell_second": "%s がまた倒れた。今度は三十五秒しかない。そばで F を押し続けて助け起こすか、H で引きずる。",
+  "message.mistinn.down.fell_third": "%s が三度目に倒れた。十五秒。四度目は、もう倒れない。",
   "message.mistinn.down.up": "%s が立ち上がった。",
   "message.mistinn.down.rescued": "%s が %s を助け起こした。",
   "hud.mistinn.down.title": "倒れ伏している",

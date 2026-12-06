@@ -98,6 +98,11 @@ public final class MistinnPartyScaleTest implements FabricClientGameTest {
 		DownService.standing = hunter -> 1;
 		player.removeAttached(DownService.STRAIN);
 		check(DownService.strainCount(player, now) == 0 && DownService.goesDown(player, null), "fresh, a hunter with a teammate near goes down");
+		check(!DownService.fellKey(0).equals(DownService.fellKey(1)) && !DownService.fellKey(1).equals(DownService.fellKey(2)) && DownService.fellKey(2).equals(DownService.fellKey(3)),
+			"the team is told which time it is: the first, the second, and the last");
+		for (int times = 0; times < 3; times++) {
+			check(net.minecraft.locale.Language.getInstance().has(DownService.fellKey(times)), "in words: " + DownService.fellKey(times));
+		}
 
 		DownService.knockDown(player);
 		check(DownService.get(player).left() == DownService.BLEED_TICKS && DownService.strainCount(player, now) == 1, "the first time, a minute");

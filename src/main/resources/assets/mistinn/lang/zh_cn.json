@@ -2065,6 +2065,8 @@
   "key.mistinn.rescue": "原地救援队友",
   "key.mistinn.drag": "拖着队友走",
   "message.mistinn.down.fell": "%s 倒下了！靠近按住 F 原地救援，或按 H 拖着走。",
+  "message.mistinn.down.fell_second": "%s 又倒下了，这次只有三十五秒。靠近按住 F 救援，或按 H 拖着走。",
+  "message.mistinn.down.fell_third": "%s 第三次倒下，只有十五秒。再一次，就不会倒下了。",
   "message.mistinn.down.up": "%s 重新站起来了。",
   "message.mistinn.down.rescued": "%s 把 %s 救起来了。",
   "hud.mistinn.down.title": "你倒下了",
