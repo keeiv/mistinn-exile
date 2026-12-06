@@ -52,15 +52,20 @@ public final class ThrowClient {
 		}
 	}
 
-	/** The last frame someone was seen holding one ready: the pose, when, and whether the arm has been seen to swing since. */
+	/**
+	 * The last frame someone was seen holding one ready: the pose, when (the tick, and how far into it: kept apart, since a
+	 * world's clock runs far past what a float can count ticks in), and whether the arm has been seen to swing since.
+	 */
 	private static final class Held {
 		private final Pose pose;
-		private final float at;
+		private final long tick;
+		private final float partial;
 		private boolean swung;
 
-		private Held(final Pose pose, final float at) {
+		private Held(final Pose pose, final long tick, final float partial) {
 			this.pose = pose;
-			this.at = at;
+			this.tick = tick;
+			this.partial = partial;
 		}
 	}
 
@@ -77,21 +82,21 @@ public final class ThrowClient {
 		if (!(entity instanceof LivingEntity living)) {
 			return null;
 		}
-		float now = living.level().getGameTime() + partial;
+		long now = living.level().getGameTime();
 		if (living.isUsingItem() && living.getUseItem().getItem() instanceof ThrowableToolItem) {
 			float held = living.getTicksUsingItem() + partial;
 			float pin = ease(Mth.clamp(held / ThrowableToolItem.READY, 0.0F, 1.0F));
 			float drawn = ease(ThrowableToolItem.drawn(held));
 			Pose pose = new Pose(pin, drawn, living.isCrouching(), held, living.getUsedItemHand() == InteractionHand.OFF_HAND,
 				ThrowService.Kind.of(living.getUseItem()), -1.0F);
-			HELD.put(entity, new Held(pose, now));
+			HELD.put(entity, new Held(pose, now, partial));
 			return pose;
 		}
 		Held last = HELD.get(entity);
 		if (last == null) {
 			return null;
 		}
-		float gone = now - last.at;
+		float gone = (now - last.tick) + (partial - last.partial);
 		last.swung |= living.isSwinging();
 		// only what was thrown is followed through: the pin out, the arm seen to swing, and one of the two that have an after
 		boolean follows = last.pose.held() >= ThrowableToolItem.READY && !last.pose.lob() && own(last.pose.kind()) && (last.swung || gone <= 2.0F);
