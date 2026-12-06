@@ -54,9 +54,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 屍骸之路: on quiet nights after the fourth day, a silent column of salt corpses and armoured
- * escorts may cross the road ahead of a hunter. Keeping low and holding back lets the procession
- * fade into the mist with a quiet boon; breaking their march turns the column to battle, with
- * escorts holding the formation together and richer spoils for clearing the road.
+ * escorts may cross the road ahead of a hunter. A hunter who creeps near enough to watch it by, and is
+ * not noticed, has a quiet boon when it fades into the mist; one who only keeps away has nothing. Breaking
+ * their march turns the column to battle, with escorts holding the formation together and richer spoils
+ * for clearing the road.
  */
 public final class CorpseRoad {
 	/** Nightly chance on a normal world when no fog tide is up. */
@@ -72,7 +73,9 @@ public final class CorpseRoad {
 	/** Alert radii: upright hunters are noticed further out than crouched ones. */
 	public static final double ALERT_UPRIGHT = 12.0;
 	public static final double ALERT_CROUCH = 6.0;
-	/** Radius within which hunters count as witnesses or participants for rewards. */
+	/** How near a hunter comes to the marching column to have watched it by: nearer than this, and not noticed. */
+	public static final double WITNESS_RANGE = 24.0;
+	/** Radius within which hunters are told of the column, and share in a road cleared. */
 	public static final double REWARD_RANGE = 64.0;
 	/** Base salt for clearing the column (plus extra per additional hunter) and for letting it pass. */
 	public static final int CLEAR_SALT_BASE = 180;
@@ -350,6 +353,7 @@ public final class CorpseRoad {
 				alert(level, proc, intruder);
 				return;
 			}
+			watched(level, proc, living);
 			steerColumn(level, living, proc.end, now);
 		} else if (!level.isDarkOutside() && now - proc.startedAt >= MARCH_TICKS + 600) {
 			dissipate(level, living);
@@ -411,6 +415,22 @@ public final class CorpseRoad {
 			}
 		}
 		return null;
+	}
+
+	/** Hunters near enough to the column now to see it go by are remembered for it. */
+	private static void watched(final ServerLevel level, final Procession proc, final List<SaltCorpse> living) {
+		double nearSq = WITNESS_RANGE * WITNESS_RANGE;
+		for (ServerPlayer player : level.players()) {
+			if (!eligibleHunter(player) || proc.witnesses.contains(player.getUUID())) {
+				continue;
+			}
+			for (SaltCorpse corpse : living) {
+				if (corpse.distanceToSqr(player) <= nearSq) {
+					proc.witnesses.add(player.getUUID());
+					break;
+				}
+			}
+		}
 	}
 
 	private static void steerColumn(final ServerLevel level, final List<SaltCorpse> living, final Vec3 end, final int now) {
@@ -491,6 +511,10 @@ public final class CorpseRoad {
 	private static void rewardPassed(final ServerLevel level, final Procession proc) {
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : nearbyHunters(level, proc.centre, REWARD_RANGE)) {
+			if (!proc.witnesses.contains(player.getUUID())) {
+				// kept away from it altogether: it went by unseen, and left them nothing
+				continue;
+			}
 			SaltService.add(player, PASS_SALT);
 			giveSupply(player, pickQuietSupply(random));
 			player.addEffect(new MobEffectInstance(MobEffects.SPEED, PASS_SPEED_TICKS, 0));
@@ -538,6 +562,8 @@ public final class CorpseRoad {
 		private final int hunters;
 		private final Set<UUID> members;
 		private final Set<UUID> escorts;
+		/** Hunters who came near enough to watch the march, unnoticed. */
+		private final Set<UUID> witnesses = new HashSet<>();
 		private int startedAt;
 		private boolean alerted;
 

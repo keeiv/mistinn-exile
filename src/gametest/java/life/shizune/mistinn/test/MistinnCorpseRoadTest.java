@@ -19,9 +19,10 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 屍骸之路: a column of salt corpses crosses the road ahead by night. Left alone it marches to its end and is gone, and
- * the hunter who let it pass has a little salt for it; left behind, it is gone and pays nothing. A hunter who creeps up
- * on it crouched is not noticed where one walking is; noticed, the column turns to fight, and the road cleared pays more.
+ * 屍骸之路: a column of salt corpses crosses the road ahead by night. Left alone it marches to its end and is gone. A
+ * hunter who only kept away has nothing for it; one who came near enough to watch it by, unnoticed, has a little salt.
+ * Left behind, it is gone and pays nothing. A hunter who creeps up on it crouched is not noticed where one walking is;
+ * noticed, the column turns to fight, and the road cleared pays more.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnCorpseRoadTest implements FabricClientGameTest {
@@ -61,7 +62,25 @@ public final class MistinnCorpseRoadTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				check(!CorpseRoad.active(), "its march over, it is gone into the mist");
 				check(left(server) == 0, "every one of it");
-				check(SaltService.get(player) == CorpseRoad.PASS_SALT, "the hunter who let it pass has a little salt for it: " + SaltService.get(player));
+				check(SaltService.get(player) == 0 && !player.hasEffect(MobEffects.SPEED), "a hunter who never came near it has nothing for it: " + SaltService.get(player));
+			});
+
+			// watched by, from near
+			check(summon(context, world, home), "another column");
+			world.getServer().runOnServer(server -> {
+				// off to one side of it, nearer than a witness has to be and further than it notices a hunter on their feet
+				SaltCorpse near = living(server).getFirst();
+				double off = (CorpseRoad.ALERT_UPRIGHT + CorpseRoad.WITNESS_RANGE) / 2.0;
+				player(server).teleportTo(server.overworld(), near.getX(), near.getY(), near.getZ() - off, Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(20);
+			check(world.getServer().computeOnServer(server -> CorpseRoad.active() && !CorpseRoad.alerted()), "a hunter standing off to watch is not noticed");
+			world.getServer().runOnServer(server -> CorpseRoad.hasten());
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(!CorpseRoad.active(), "it goes by");
+				check(SaltService.get(player) == CorpseRoad.PASS_SALT, "the hunter who watched it by has a little salt for it: " + SaltService.get(player));
 				check(player.hasEffect(MobEffects.SPEED), "and a lighter step");
 				SaltService.set(player, 0);
 				player.removeAllEffects();
