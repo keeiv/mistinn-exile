@@ -5,7 +5,9 @@ import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -46,6 +48,15 @@ public final class FenGas {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(FenGas::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			UUID id = handler.getPlayer().getUUID();
+			HISSING.remove(id);
+			RESTING.remove(id);
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			HISSING.clear();
+			RESTING.clear();
+		});
 	}
 
 	/** Whether a thing held is a bare flame: a torch (not a redstone one), a campfire, a flare, or lava. */

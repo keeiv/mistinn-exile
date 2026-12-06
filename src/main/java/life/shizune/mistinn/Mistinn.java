@@ -52,7 +52,10 @@ public class Mistinn implements ModInitializer {
 			life.shizune.mistinn.edition.Edition.remember(server);
 			life.shizune.mistinn.net.Atlas.dump();
 		});
-		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> life.shizune.mistinn.edition.Edition.forget());
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			life.shizune.mistinn.edition.Edition.forget();
+			BellService.clear();
+		});
 		GridActionPayload.register();
 		life.shizune.mistinn.grid.GridAmmo.register();
 		life.shizune.mistinn.stamina.RollService.register();

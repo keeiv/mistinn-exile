@@ -9,7 +9,9 @@ import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.wild.WildWeather;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -78,6 +80,11 @@ public final class Aftershock {
 	public static void start() {
 		WEATHER.start();
 		ServerTickEvents.END_SERVER_TICK.register(Aftershock::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MET.remove(handler.getPlayer().getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			RINGS_BURNING.clear();
+			MET.clear();
+		});
 	}
 
 	private static void tick(final MinecraftServer server) {

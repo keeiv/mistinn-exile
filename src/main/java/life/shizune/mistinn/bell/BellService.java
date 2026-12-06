@@ -97,6 +97,11 @@ public final class BellService {
 		PENDING.put(player.getUUID(), RESPAWN_DELAY_TICKS);
 	}
 
+	/** Clears any pending bell respawns when a world closes. */
+	public static void clear() {
+		PENDING.clear();
+	}
+
 	/** Called at the end of every server tick. */
 	public static void tick(final MinecraftServer server) {
 		if (PENDING.isEmpty()) {

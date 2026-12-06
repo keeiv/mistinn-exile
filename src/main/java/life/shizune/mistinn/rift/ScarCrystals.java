@@ -6,6 +6,7 @@ import java.util.Map;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -48,6 +49,10 @@ public final class ScarCrystals {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(ScarCrystals::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			HUMMING.clear();
+			RESTING.clear();
+		});
 	}
 
 	private static void tick(final MinecraftServer server) {
@@ -57,8 +62,8 @@ public final class ScarCrystals {
 		for (Iterator<Map.Entry<BlockPos, Integer>> it = HUMMING.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<BlockPos, Integer> humming = it.next();
 			BlockPos pos = humming.getKey();
-			if (!crystal(level.getBlockState(pos))) {
-				// broken while it hummed: nothing to burst
+			if (!level.isLoaded(pos) || !crystal(level.getBlockState(pos))) {
+				// unloaded or broken while it hummed: nothing to burst
 				it.remove();
 				continue;
 			}
