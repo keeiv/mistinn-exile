@@ -4,7 +4,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.registry.MistinnBlocks;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -51,6 +53,15 @@ public final class DustGusts {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(DustGusts::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			UUID id = handler.getPlayer().getUUID();
+			COMING.remove(id);
+			RESTING.remove(id);
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			COMING.clear();
+			RESTING.clear();
+		});
 	}
 
 	private static void tick(final MinecraftServer server) {

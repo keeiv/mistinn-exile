@@ -9,6 +9,7 @@ import java.util.UUID;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -54,25 +55,32 @@ public final class ChalkFall {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(ChalkFall::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			TRICKLING.clear();
+			FALLING.clear();
+			RESTING.clear();
+		});
 	}
 
 	private static void tick(final MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		RESTING.replaceAll((id, left) -> left - 1);
 		RESTING.values().removeIf(left -> left <= 0);
-		List<BlockPos> loose = new ArrayList<>();
-		for (Iterator<Map.Entry<BlockPos, Integer>> it = TRICKLING.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<BlockPos, Integer> trickle = it.next();
-			trickle(level, trickle.getKey());
-			int left = trickle.getValue() - 1;
-			if (left <= 0) {
-				it.remove();
-				loose.add(trickle.getKey());
-			} else {
-				trickle.setValue(left);
+		if (!TRICKLING.isEmpty()) {
+			List<BlockPos> loose = new ArrayList<>();
+			for (Iterator<Map.Entry<BlockPos, Integer>> it = TRICKLING.entrySet().iterator(); it.hasNext();) {
+				Map.Entry<BlockPos, Integer> trickle = it.next();
+				trickle(level, trickle.getKey());
+				int left = trickle.getValue() - 1;
+				if (left <= 0) {
+					it.remove();
+					loose.add(trickle.getKey());
+				} else {
+					trickle.setValue(left);
+				}
 			}
+			loose.forEach(spot -> drop(level, spot));
 		}
-		loose.forEach(spot -> drop(level, spot));
 		land(level);
 		if (server.getTickCount() % 20 != 0) {
 			return;
@@ -125,7 +133,7 @@ public final class ChalkFall {
 	/** The lump comes loose and falls. */
 	private static void drop(final ServerLevel level, final BlockPos spot) {
 		BlockPos from = spot.above(HIGH);
-		if (!level.getBlockState(from).isAir()) {
+		if (!level.isLoaded(from) || !level.getBlockState(from).isAir()) {
 			return;
 		}
 		FallingBlockEntity lump = FallingBlockEntity.fall(level, from, MistinnBlocks.CHALK_STONE.defaultBlockState());
@@ -143,6 +151,9 @@ public final class ChalkFall {
 			}
 			it.remove();
 			BlockPos spot = falling.getValue();
+			if (!level.isLoaded(spot)) {
+				continue;
+			}
 			// the lump set itself down as a block where the hunter stood: it bursts there (one caught higher up stays)
 			for (int y = 1; y >= -2; y--) {
 				BlockPos at = spot.above(y);

@@ -10,8 +10,10 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnSounds;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -268,6 +270,15 @@ public final class TreatmentService {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(TreatmentPayload.TYPE, TreatmentPayload.CODEC);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			reset(handler.getPlayer());
+			NUMB.remove(handler.getPlayer().getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			CHANNELS.clear();
+			MENDING.clear();
+			NUMB.clear();
+		});
 	}
 
 	/**

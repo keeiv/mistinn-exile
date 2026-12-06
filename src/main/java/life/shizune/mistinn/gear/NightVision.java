@@ -14,9 +14,11 @@ import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -111,6 +113,8 @@ public final class NightVision {
 		PayloadTypeRegistry.serverboundPlay().register(StalkPayload.TYPE, StalkPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(StalkPayload.TYPE, (payload, context) -> stalk(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(NightVision::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STALKERS.remove(handler.getPlayer().getUUID()));
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STALKERS.clear());
 	}
 
 	public static boolean is(final ItemStack stack) {
