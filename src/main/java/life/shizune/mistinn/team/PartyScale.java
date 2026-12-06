@@ -97,20 +97,33 @@ public final class PartyScale {
 		return Math.max(1, Math.min(TeamService.MAX_HUNTERS, count));
 	}
 
-	/** Locks the party size onto a boss when it first engages a hunter, scaling max health once. */
+	/**
+	 * Locks the party size onto a boss when it first engages a hunter, scaling max health. The lock only grows:
+	 * looked at again once a second, hunters who come up after the first blow are counted (the boss keeps the share
+	 * of its health it had), and a party that thins, or sends one hunter ahead to start the fight, gets no lighter one.
+	 */
 	public static int engage(final Mob boss, final ServerLevel level, final double range, final double hpPerExtra) {
 		if (boss instanceof RustApostle || WorldMode.of(level.getServer()).drill()) {
 			return 1;
 		}
-		if (boss.hasAttached(HUNTERS)) {
-			return locked(boss);
+		boolean first = !boss.hasAttached(HUNTERS);
+		int held = first ? 0 : locked(boss);
+		if (!first && boss.tickCount % 20 != 0) {
+			return held;
 		}
 		int count = nearby(level, boss.position(), range);
-		boss.setAttached(HUNTERS, count);
-		if (count > 1) {
-			applyHealth(boss, count, hpPerExtra, true);
+		if (count <= held) {
+			return held;
 		}
+		lock(boss, count, hpPerExtra);
 		return count;
+	}
+
+	/** Sets the party size a creature is scaled for, its health kept at the share it had (for {@link #engage} and tests). */
+	public static void lock(final Mob mob, final int hunters, final double hpPerExtra) {
+		int count = Math.max(1, Math.min(TeamService.MAX_HUNTERS, hunters));
+		mob.setAttached(HUNTERS, count);
+		applyHealth(mob, count, hpPerExtra, true);
 	}
 
 	/** Party size locked onto this creature (1 when solo or not yet engaged). */
@@ -161,7 +174,8 @@ public final class PartyScale {
 		}
 		float ratio = mob.getMaxHealth() > 0.0F ? mob.getHealth() / mob.getMaxHealth() : 1.0F;
 		double bonus = hpPerExtra * (hunters - 1);
-		maxHealth.addOrUpdateTransientModifier(new AttributeModifier(HEALTH_ID, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+		// saved with the creature: its health is read back after its attributes, and would be cut to the unscaled most otherwise
+		maxHealth.addOrReplacePermanentModifier(new AttributeModifier(HEALTH_ID, bonus, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		if (healUp) {
 			mob.setHealth(Math.max(1.0F, mob.getMaxHealth() * ratio));
 		}

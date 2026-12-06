@@ -130,6 +130,23 @@ public final class CorpseRoad {
 		return active != null;
 	}
 
+	/** Whether the procession has been disturbed and turned to fight. */
+	public static boolean alerted() {
+		return active != null && active.alerted;
+	}
+
+	/** Who marches in the procession now, by id (for tests). */
+	public static Set<UUID> members() {
+		return active == null ? Set.of() : Set.copyOf(active.members);
+	}
+
+	/** Test hook: the march has gone on as long as it goes on; the next look at it sees it out. */
+	public static void hasten() {
+		if (active != null) {
+			active.startedAt -= MARCH_TICKS;
+		}
+	}
+
 	/** Nightly trigger chance scaled by world hardship. */
 	public static float chance(final MinecraftServer server) {
 		return switch (Hardship.of(server)) {
@@ -521,7 +538,7 @@ public final class CorpseRoad {
 		private final int hunters;
 		private final Set<UUID> members;
 		private final Set<UUID> escorts;
-		private final int startedAt;
+		private int startedAt;
 		private boolean alerted;
 
 		private Procession(final Vec3 centre, final Vec3 end, final int hunters, final Set<UUID> members, final Set<UUID> escorts, final int startedAt) {
