@@ -57,10 +57,7 @@ import org.jspecify.annotations.Nullable;
  * never spills when the ground round it is next disturbed.
  */
 public final class TerraLake {
-	/**
-	 * How wide the lake is (before its shore wavers) as a part of its highland's reach, the least reach a highland holds a
-	 * lake at all, how deep it is in the middle, and how far out along the highland it lies.
-	 */
+	/** Lake geometry constants: width share, minimum highland radius, centre depth, and distance out along the highland. */
 	public static final double WIDTH = 0.2;
 	public static final int HOLDS_ONE = 150;
 	public static final int DEEPEST = 11;
@@ -113,11 +110,10 @@ public final class TerraLake {
 		// what the highland's own turning of the ground set there (an older world's land was turned before the lake came)
 		MistinnBlocks.VEIN_STONE_BRICKS, MistinnBlocks.VEIN_STONE_POLISHED);
 	/** What the land grows that is not ground: plants and crystal, which make no roof over the air under them. */
-	private static final Set<Block> GROWTH = Set.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.VINE, Blocks.SUGAR_CANE,
-		Blocks.SWEET_BERRY_BUSH, Blocks.DEAD_BUSH, Blocks.SNOW, Blocks.LILY_PAD, Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BAMBOO, Blocks.CACTUS,
-		Blocks.GLOW_LICHEN, MistinnBlocks.JADE_GRASS, MistinnBlocks.JADE_FERN, MistinnBlocks.MIST_REED, MistinnBlocks.CRYSTAL_SPROUT, MistinnBlocks.LATTICE_CRYSTAL,
-		MistinnBlocks.TERRA_CRYSTAL_CLUSTER, MistinnBlocks.TERRA_CRYSTAL_LARGE_BUD, MistinnBlocks.TERRA_CRYSTAL_MEDIUM_BUD,
-		MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, MistinnBlocks.TERRA_CRYSTAL_BLOCK);
+	private static final Set<Block> GROWTH = Set.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.VINE, Blocks.SUGAR_CANE, Blocks.SWEET_BERRY_BUSH,
+		Blocks.DEAD_BUSH, Blocks.SNOW, Blocks.LILY_PAD, Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BAMBOO, Blocks.CACTUS, Blocks.GLOW_LICHEN, MistinnBlocks.JADE_GRASS,
+		MistinnBlocks.JADE_FERN, MistinnBlocks.MIST_REED, MistinnBlocks.CRYSTAL_SPROUT, MistinnBlocks.LATTICE_CRYSTAL, MistinnBlocks.TERRA_CRYSTAL_CLUSTER,
+		MistinnBlocks.TERRA_CRYSTAL_LARGE_BUD, MistinnBlocks.TERRA_CRYSTAL_MEDIUM_BUD, MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, MistinnBlocks.TERRA_CRYSTAL_BLOCK);
 
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
 	/**
@@ -131,13 +127,19 @@ public final class TerraLake {
 	}
 
 	public static void register() {
-		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-			if (level.dimension() == Level.OVERWORLD && chunk.getAttachedOrElse(DUG, 0) < VERSION) {
-				WAITING.add(chunk.getPos().pack());
-			}
-		});
+		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> consider(level, chunk));
 		ServerTickEvents.END_SERVER_TICK.register(TerraLake::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WAITING.clear());
+	}
+
+	/** Queues an overworld chunk for lake digging only when it lies near a highland's lake. */
+	public static void consider(final ServerLevel level, final LevelChunk chunk) {
+		ChunkPos pos = chunk.getPos();
+		Domain domain = level.dimension() == Level.OVERWORLD && chunk.getAttachedOrElse(DUG, 0) < VERSION
+			? DomainService.at(level, pos.getMiddleBlockX(), pos.getMiddleBlockZ()) : null;
+		if (domain != null && domain.kind() == Domain.Kind.TERRA && holds(domain) && near(of(level, domain), pos)) {
+			WAITING.add(pos.pack());
+		}
 	}
 
 	// ── Where it lies ─────────────────────────────────────────────
@@ -176,11 +178,8 @@ public final class TerraLake {
 	/** A highland's lake: as placed, or (not placed yet) where it will lie, its level not yet found. */
 	public static Lake of(final ServerLevel level, final Domain domain) {
 		Lake placed = placed(level, domain.id());
-		if (placed != null) {
-			return placed;
-		}
-		BlockPos middle = middle(domain);
-		return new Lake(domain.id(), middle.getX(), middle.getZ(), Integer.MIN_VALUE, reach(domain));
+		BlockPos middle = placed == null ? middle(domain) : BlockPos.ZERO;
+		return placed != null ? placed : new Lake(domain.id(), middle.getX(), middle.getZ(), Integer.MIN_VALUE, reach(domain));
 	}
 
 	/**

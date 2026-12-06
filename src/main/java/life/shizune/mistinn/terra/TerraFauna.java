@@ -62,13 +62,21 @@ public final class TerraFauna {
 	}
 
 	public static void register() {
-		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
-			if (level.dimension() == Level.OVERWORLD && chunk.getAttachedOrElse(STOCKED, 0) < VERSION) {
-				WAITING.add(chunk.getPos().pack());
-			}
-		});
+		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> consider(level, chunk));
 		ServerTickEvents.END_SERVER_TICK.register(TerraFauna::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WAITING.clear());
+	}
+
+	/** Queues an overworld chunk for stocking only when it lies inside a domain that keeps animals. */
+	public static void consider(final ServerLevel level, final LevelChunk chunk) {
+		if (level.dimension() != Level.OVERWORLD || chunk.getAttachedOrElse(STOCKED, 0) >= VERSION) {
+			return;
+		}
+		ChunkPos pos = chunk.getPos();
+		Domain domain = DomainService.at(level, pos.getMiddleBlockX(), pos.getMiddleBlockZ());
+		if (domain != null && stocked(domain.kind())) {
+			WAITING.add(pos.pack());
+		}
 	}
 
 	private static void tick(final MinecraftServer server) {

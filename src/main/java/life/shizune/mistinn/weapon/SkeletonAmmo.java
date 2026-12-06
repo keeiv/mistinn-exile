@@ -32,14 +32,18 @@ public final class SkeletonAmmo {
 		.persistent(Codec.STRING)
 		.buildAndRegister(Mistinn.id("skeleton_ammo"));
 
+	/** Arrow kinds a skeleton may draw, cached once instead of built on every load. */
+	private static final ElementArrow.Kind[] SKELETON_KINDS = java.util.Arrays.stream(ElementArrow.Kind.values())
+		.filter(ElementArrow.Kind::skeletons)
+		.toArray(ElementArrow.Kind[]::new);
+
 	private SkeletonAmmo() {
 	}
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof AbstractSkeleton skeleton && !skeleton.hasAttached(AMMO)) {
-				ElementArrow.Kind[] kinds = java.util.Arrays.stream(ElementArrow.Kind.values()).filter(ElementArrow.Kind::skeletons).toArray(ElementArrow.Kind[]::new);
-				skeleton.setAttached(AMMO, skeleton.getRandom().nextInt(ODDS) == 0 ? kinds[skeleton.getRandom().nextInt(kinds.length)].name() : "");
+				skeleton.setAttached(AMMO, skeleton.getRandom().nextInt(ODDS) == 0 ? SKELETON_KINDS[skeleton.getRandom().nextInt(SKELETON_KINDS.length)].name() : "");
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
