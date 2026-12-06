@@ -99,6 +99,7 @@ public class RustApostle extends PathfinderMob {
 	public final ApostleBody flesh = new ApostleBody();
 	public final ApostleMedic medic = new ApostleMedic(this);
 	public final ApostleBind bind = new ApostleBind(this);
+	public final ApostleEyes eyes = new ApostleEyes(this);
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.mistinn.rust_apostle"),
@@ -362,7 +363,7 @@ public class RustApostle extends PathfinderMob {
 		if (this.fightTicks % 20 == 0 && !this.terms.mortal) {
 			this.heal(MENDS);
 		}
-		this.getLookControl().setLookAt(target, 60.0F, 30.0F);
+		this.eyes.look(target);
 		// enough is enough
 		if (!this.terms.mortal && this.drawn && !this.finishing && (this.fightTicks >= FIGHT || Thirteenth.spent(target))) {
 			this.finishing = true;
@@ -428,8 +429,7 @@ public class RustApostle extends PathfinderMob {
 
 	/** Turns toward the thing, no faster than {@code step} degrees a tick. */
 	private void face(final LivingEntity target, final float step) {
-		float yaw = (float) Math.toDegrees(Math.atan2(-(target.getX() - this.getX()), target.getZ() - this.getZ()));
-		this.hold(Mth.approachDegrees(this.getYRot(), yaw, step));
+		this.hold(Mth.approachDegrees(this.getYRot(), this.eyes.yaw(target), step));
 	}
 
 	void hold(final float yaw) {

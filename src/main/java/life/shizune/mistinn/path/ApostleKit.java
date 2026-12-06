@@ -35,8 +35,10 @@ public final class ApostleKit {
 
 	/** One tick of a move: the free hand filled and emptied, and what is heard. */
 	static void tick(final RustApostle self, final ApostleMove move, final int tick) {
-		Item item = held(move);
-		boolean holding = item != null && tick >= OUT && tick < move.treated() + 2;
+		// a flashbang is in the hand from the belt to the throw
+		Item item = move == ApostleMove.FLASH ? MistinnItems.FLASHBANG : held(move);
+		boolean holding = item != null && tick >= OUT && tick < (move == ApostleMove.FLASH ? ApostleEyes.THROWN : move.treated() + 2);
+		self.eyes.run(move, tick);
 		ItemStack inHand = self.getItemBySlot(EquipmentSlot.OFFHAND);
 		if (holding && !inHand.is(item)) {
 			self.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(item));
@@ -83,6 +85,8 @@ public final class ApostleKit {
 				case 56 -> MistinnSounds.SURGERY_FINISH;
 				default -> null;
 			};
+			// the pin, and the fuse: the same hiss the walking dead give a hunter to look away by
+			case FLASH -> tick == 8 ? SoundEvents.TRIPWIRE_CLICK_ON : tick == 10 ? SoundEvents.TNT_PRIMED : null;
 			// the thing they held, on the ground
 			case TREAT_BROKEN -> tick == 1 ? MistinnSounds.PILLS_RATTLE : null;
 			// cloth and weight, no blade

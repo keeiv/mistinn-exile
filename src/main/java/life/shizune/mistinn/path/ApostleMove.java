@@ -59,6 +59,11 @@ public enum ApostleMove {
 	SURGERY("surgery", 62, null, 62, List.of(), List.of(), -1, -1),
 	/** 中断: struck while their hands were full: what they held is dropped, a step is lost, the weapon comes back up. */
 	TREAT_BROKEN("treat_broken", 12, null, 12, List.of(), List.of(), -1, -1),
+	// ── Light ────────────────────────────────────────────────────────────
+	/** 閃光: the canister off the belt, the pin out against the guard of the weapon (heard), thrown low from the hip; the face already turned away behind the weapon arm as it goes off. */
+	FLASH("flash", 30, null, 14, List.of(), List.of(), -1, -1),
+	/** 目眩: a flash in the eyes. The forearm thrown up too late, the head wrenched round, driven back a step and bent over it; the blade held out at nothing. */
+	DAZZLED("dazzled", 26, null, 0, List.of(), List.of(new Impulse(1, -0.4, 0.0, 0.0)), -1, -1),
 	// ── Blows ────────────────────────────────────────────────────────────
 	/** 小手落とし: off the turned blow, a step off its line and the blade let fall, short, on the arm that swung. */
 	RIPOSTE("riposte", 14, WeaponStyle.SLASH, 4,

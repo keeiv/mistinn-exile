@@ -104,6 +104,12 @@ final class ApostleMind {
 		if (this.reactCooldown > 0) {
 			this.reactCooldown--;
 		}
+		if (!this.self.eyes.watch(level, target)) {
+			// white-blind or smoke between: nothing new of them is seen, and what was last seen grows old
+			this.sinceSwing = Math.min(this.sinceSwing + 1, 200);
+			this.opening = 0;
+			return;
+		}
 		int late = this.self.flesh.hurt().late();
 		if (late != this.late) {
 			// a head that has been struck sees everything a little later
@@ -166,6 +172,9 @@ final class ApostleMind {
 	@Nullable ApostleMove next(final ServerPlayer target, final boolean serious) {
 		ApostleChoice.Situation s = this.seen;
 		RandomSource random = this.self.getRandom();
+		if (this.self.eyes.blind()) {
+			return this.self.eyes.grope(this.self.flesh.hurt());
+		}
 		if (s == null) {
 			// nothing seen of them yet: walk up
 			this.self.getNavigation().moveTo(target, 1.0);
@@ -193,8 +202,11 @@ final class ApostleMind {
 		if (caught != null) {
 			return caught;
 		}
-		// their arm out for nothing, a wound being tended, no breath left to roll with: no waiting
-		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
+		if (this.self.eyes.throwsNow(s)) {
+			return ApostleMove.FLASH;
+		}
+		// their arm out for nothing, their eyes gone to the flash, a wound being tended, no breath left to roll with: no waiting
+		boolean chance = this.opening > 0 || this.self.eyes.struck() || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
 		if (this.pause > 0 && !chance) {
 			this.pause--;
 			this.footwork(target, s);
