@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.Stat;
 import net.minecraft.network.chat.Component;
@@ -95,6 +96,10 @@ public enum SpecialWeapon {
 	}
 
 	public boolean fits(final Player player) {
+		if (player.level().dimension() == DuelGround.KEY) {
+			// head on, every weapon answers whoever holds it: it is there to be tried
+			return true;
+		}
 		for (Requirement requirement : this.requirements) {
 			if (!requirement.met(player)) {
 				return false;
@@ -105,6 +110,9 @@ public enum SpecialWeapon {
 
 	/** The first requirement this hunter falls short of, or null. */
 	public @Nullable Requirement lacking(final Player player) {
+		if (this.fits(player)) {
+			return null;
+		}
 		for (Requirement requirement : this.requirements) {
 			if (!requirement.met(player)) {
 				return requirement;

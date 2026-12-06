@@ -8,6 +8,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelLevel;
+import life.shizune.mistinn.duel.DuelLoadout;
 import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -35,7 +36,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * 正面交鋒的清單: who to meet head on. The list is on the left; on the right the one chosen stands in its pose, its
  * emblem turning slowly behind it in its own light, embers rising past. Up and down (or the pointer) choose, left
- * and right say how hard (試手, 切磋, 夢魘), Enter begins, Esc opens the game's own menu.
+ * and right say how hard (試手, 切磋, 夢魘), Enter begins, Tab goes on to what is carried ({@link DuelLoadoutScreen}),
+ * Esc opens the game's own menu.
  */
 public class DuelSelectScreen extends Screen {
 	private static final int GOLD = 0xE0AF63;
@@ -101,6 +103,8 @@ public class DuelSelectScreen extends Screen {
 		if (this.leaving >= 0) {
 			this.leaving++;
 			if (this.leaving == LEAVE) {
+				// what is carried is told first: the kit is laid out as the fight is picked
+				ClientPlayNetworking.send(new DuelLoadout.Payload(DuelLoadoutStore.get().told()));
 				ClientPlayNetworking.send(new DuelService.PickPayload(this.duel().ordinal(), this.level().ordinal()));
 			} else if (this.leaving > LEAVE + PATIENCE) {
 				this.leaving = -1;
@@ -137,7 +141,8 @@ public class DuelSelectScreen extends Screen {
 		return this.leaving >= 0;
 	}
 
-	private void begin() {
+	/** Picks the fight the list is on. */
+	void begin() {
 		if (this.leaving < 0) {
 			this.leaving = 0;
 			play(MistinnSounds.DUEL_PICK, 1.0F);
@@ -151,7 +156,10 @@ public class DuelSelectScreen extends Screen {
 	@Override
 	public boolean keyPressed(final KeyEvent event) {
 		int key = event.key();
-		if (key == InputConstants.KEY_UP || key == InputConstants.KEY_W) {
+		if (key == InputConstants.KEY_TAB) {
+			// before the game takes it to move between buttons
+			this.loadout(DuelSteps.WEAPONS);
+		} else if (key == InputConstants.KEY_UP || key == InputConstants.KEY_W) {
 			this.choose(this.selected - 1);
 		} else if (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_S) {
 			this.choose(this.selected + 1);
@@ -169,6 +177,19 @@ public class DuelSelectScreen extends Screen {
 			return super.keyPressed(event);
 		}
 		return true;
+	}
+
+	/** Goes on to a page of what is carried; the list is come back to as it was left. */
+	private void loadout(final int step) {
+		if (this.leaving < 0 && this.minecraft != null) {
+			play(MistinnSounds.DUEL_MOVE, 1.2F);
+			this.minecraft.gui.setScreen(new DuelLoadoutScreen(this, step));
+		}
+	}
+
+	/** Which of the steps at the top right is under a point; see {@link DuelSteps#at}. */
+	private int stepAt(final double x, final double y) {
+		return DuelSteps.at(this.width - 14, 6, x, y);
 	}
 
 	/** The row under a point, or -1. */
@@ -198,6 +219,11 @@ public class DuelSelectScreen extends Screen {
 		if (row >= 0 && event.button() == 0) {
 			this.choose(row);
 			this.begin();
+			return true;
+		}
+		int step = this.stepAt(event.x(), event.y());
+		if (event.button() == 0 && step > DuelSteps.FOE) {
+			this.loadout(step == DuelSteps.GEAR ? DuelSteps.GEAR : DuelSteps.WEAPONS);
 			return true;
 		}
 		DuelLevel pointed = this.levelAt(event.x(), event.y());
@@ -321,6 +347,7 @@ public class DuelSelectScreen extends Screen {
 		this.words(g, duel, turned);
 		Component hint = Component.translatable("duel.mistinn.hint");
 		g.text(this.font, hint, LIST_X, this.height - 20, alpha(in * 0.8F) | FADED, false);
+		DuelSteps.draw(g, this.font, this.width - 14, 6, DuelSteps.FOE, this.stepAt(mouseX, mouseY), Component.translatable("duel.mistinn.loadout.next"), in);
 		if (this.leaving >= 0) {
 			float gone = Mth.clamp((this.leaving + a) / LEAVE, 0.0F, 1.0F);
 			g.fill(0, 0, this.width, this.height, alpha(gone));
