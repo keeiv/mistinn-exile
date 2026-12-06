@@ -78,6 +78,18 @@ public final class MistinnPartyScaleTest implements FabricClientGameTest {
 		check(Math.abs(one.getMaxHealth() - five) < 0.01F, "two more come up: it grows again, once, not on top of the last: " + one.getMaxHealth());
 		check(Math.abs(one.getHealth() - five / 2.0F) < 0.01F, "half spent before, half spent after: " + one.getHealth());
 
+		// saved and read back, as a world closed and opened again does it: half of the grown health is more than a creature alone ever has
+		check(one.getHealth() > base, "what it has left is more than its health alone: " + one.getHealth() + " over " + base);
+		net.minecraft.world.level.storage.TagValueOutput out = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+			net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+		one.saveWithoutId(out);
+		SaltCorpse again = MistinnEntities.SALT_CORPSE.create(level, EntitySpawnReason.LOAD);
+		again.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
+		check(Math.abs(again.getMaxHealth() - five) < 0.01F, "read back, it is as grown as it was: " + again.getMaxHealth());
+		check(Math.abs(again.getHealth() - five / 2.0F) < 0.01F, "and has the health it had, not cut back to a creature's alone: " + again.getHealth());
+		check(PartyScale.locked(again) == 5, "and is still locked to five");
+		again.discard();
+
 		// the one hunter here is fewer than it is locked to
 		for (int i = 0; i < 21; i++) {
 			one.tickCount++;
