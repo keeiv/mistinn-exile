@@ -2065,6 +2065,8 @@
   "key.mistinn.rescue": "Rescue a teammate in place",
   "key.mistinn.drag": "Drag a teammate",
   "message.mistinn.down.fell": "%s is down! Get close and hold F to bring them back where they lie, or press H to drag them along.",
+  "message.mistinn.down.fell_second": "%s is down again: thirty-five seconds, this time. Hold F beside them to help them up, or H to drag them.",
+  "message.mistinn.down.fell_third": "%s is down a third time: fifteen seconds. There will be no fourth.",
   "message.mistinn.down.up": "%s is back on their feet.",
   "message.mistinn.down.rescued": "%s brought %s back.",
   "hud.mistinn.down.title": "You are down",
