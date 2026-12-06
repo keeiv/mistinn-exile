@@ -20,7 +20,9 @@ import org.jspecify.annotations.Nullable;
  * ringing for the first of it, and a ring of smoke between hides the other from them as it hides them from the
  * other. Blind, they do not follow what they cannot see: they turn to where the other last was, or to where a step,
  * a run, a swing or a blow of the other's was last heard or felt, and cut wide at a sound close by; with nothing to
- * go by they stand behind their guard, which covers the front and nothing else. Someone crouched makes no sound.
+ * go by they stand behind their guard, which covers the front and nothing else. Someone crouched makes no sound,
+ * and hands busy with a wound are not heard from outside a ring of smoke: what smoke gives is the time it takes
+ * them to walk, warily, to where the other last was, and all of it to one who has moved off quietly by then.
  *
  * <p>They carry flashbangs of their own and use them as a hunter does, on someone who holds off and looks their
  * way: the canister from the belt, the pin (heard), the throw, the face turned away behind the weapon arm before
@@ -40,7 +42,9 @@ public final class ApostleEyes {
 	public static final double HEARS_STEP = 7.0;
 	public static final double HEARS_RUN = 12.0;
 	public static final double HEARS_SWING = 8.0;
-	public static final double HEARS_HANDS = 5.0;
+	public static final double HEARS_HANDS = 3.0;
+	/** How fast they go, unseeing, to where the other last was, of their own pace: a hunter does not hurry into smoke. */
+	public static final double WARY = 0.6;
 	/** A sound nearer than this is cut at; ticks before the next such cut; ticks between guards raised at nothing. */
 	public static final double CUTS_AT = 4.2;
 	private static final int CUT_EVERY = 40;
@@ -204,7 +208,7 @@ public final class ApostleEyes {
 			return null;
 		}
 		if (this.last != null && off > 1.5) {
-			this.self.getNavigation().moveTo(this.last.x, this.last.y, this.last.z, 0.85);
+			this.self.getNavigation().moveTo(this.last.x, this.last.y, this.last.z, WARY);
 		} else {
 			this.self.getNavigation().stop();
 		}

@@ -173,7 +173,9 @@ final class ApostleMind {
 		ApostleChoice.Situation s = this.seen;
 		RandomSource random = this.self.getRandom();
 		if (this.self.eyes.blind()) {
-			return this.self.eyes.grope(this.self.flesh.hurt());
+			ApostleMove groped = this.self.eyes.grope(this.self.flesh.hurt());
+			// nothing is cut that cannot stand, seen or not
+			return groped != null && groped.blow() && Floored.is(target) ? null : groped;
 		}
 		if (s == null) {
 			// nothing seen of them yet: walk up

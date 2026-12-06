@@ -151,6 +151,7 @@ public class RustApostle extends PathfinderMob {
 	public void becomeHelm() {
 		this.entityData.set(DATA_HELM, true);
 		this.terms.fair(HELM_TAKEN, "epic_helm", HELM_MUTTERINGS, 0.5F);
+		this.eyes.supply();
 		ApostleActs.grown(this, HELM_HEALTH, HELM_SCALE);
 		this.bar.setName(Component.translatable("entity.mistinn.helm"));
 		this.bar.setColor(BossEvent.BossBarColor.RED);
