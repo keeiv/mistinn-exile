@@ -81,6 +81,16 @@ public enum WorldMode {
 					: server.getLevel(life.shizune.mistinn.duel.DuelGround.KEY) != null ? DUEL : pending;
 				overworld.setAttached(ATTACHMENT, chosen == null ? FREE : chosen);
 				Mistinn.LOGGER.info("New world, mode {}", overworld.getAttachedOrElse(ATTACHMENT, FREE).id);
+			} else {
+				// a world marked as a practice ground's without that ground in it was never one: an older NeoForge build
+				// put both grounds' data into every new world, and so marked them all
+				WorldMode kept = overworld.getAttachedOrElse(ATTACHMENT, FREE);
+				boolean groundless = kept == TRAINING && server.getLevel(TrainingGround.KEY) == null
+					|| kept == DUEL && server.getLevel(life.shizune.mistinn.duel.DuelGround.KEY) == null;
+				if (groundless) {
+					overworld.setAttached(ATTACHMENT, FREE);
+					Mistinn.LOGGER.info("World marked {} without its ground: free roaming from now on", kept.id);
+				}
 			}
 			pending = null;
 		});
