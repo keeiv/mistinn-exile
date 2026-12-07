@@ -15,6 +15,8 @@ import org.jspecify.annotations.Nullable;
  * they have seen of the one they fight ({@link Situation}), what they have learned of them, and a roll of the dice,
  * and from nothing else. They fight as a hunter does. A swing that cannot reach is let pass and answered while the
  * arm is still out; one that can is guarded, rolled from, stepped past or simply walked out of, by what has worked.
+ * A move that carries them across the floor is thrown as far as the other stands and no further, and not thrown at
+ * all at one it can no longer find; one who keeps them off with a long weapon is gone in on each time it is out.
  * A blow is picked for the distance, for what the other is doing this moment (tending a wound, rolling, out of
  * breath, arm still out), and for how they have answered it before; never the same one twice running, and not the
  * best one every time: the less they see, the more often they read it wrong.
@@ -120,18 +122,69 @@ public final class ApostleChoice {
 
 	// ── A blow of their own ──────────────────────────────────────────
 
+	/** The farthest off the lunge and the leap find the other: measured on a flat floor, not hoped for. */
+	public static final double LUNGE_FAR = 9.0;
+	public static final double LEAP_FAR = 10.0;
+	/** How far the lunge carries the body by its second cut, and the riposte by its one, thrown as {@link ApostleMove} has them. */
+	private static final double LUNGE_CARRIES = 4.3;
+	private static final double RIPOSTE_CARRIES = 1.0;
+	/** How fast they go in on foot, in blocks a tick, and how near they mean to be when they get there. */
+	public static final double RUSH = 0.26;
+	private static final double INSIDE = 3.2;
+
+	/**
+	 * How hard a move that throws the body forward is thrown, as a share of what {@link ApostleMove} names, for the
+	 * other this far off along the way they face: enough to bring the point to them and no more. The lunge is not
+	 * driven past one who stands close nor left short of one who stands far; the riposte follows a long weapon back
+	 * along its own length. Every other move is thrown as written.
+	 */
+	public static double drive(final ApostleMove move, final double ahead) {
+		return switch (move) {
+			case SPEAR_LUNGE -> Math.clamp((ahead - 2.0) / LUNGE_CARRIES, 0.45, 1.65);
+			case RIPOSTE -> Math.clamp((ahead - 2.8) / RIPOSTE_CARRIES, 0.5, 2.2);
+			default -> 1.0;
+		};
+	}
+
+	/**
+	 * Whether a move that crosses ground can still find the other as it is about to be thrown: {@code distance} flat
+	 * and {@code rise} how far above them the other stands, both as they are now and not as they were when it was
+	 * chosen. One that cannot is not thrown at all.
+	 */
+	public static boolean reaches(final ApostleMove move, final double distance, final double rise) {
+		return switch (move) {
+			case SPEAR_LUNGE -> distance >= 2.0 && distance <= LUNGE_FAR + 0.5 && Math.abs(rise) <= 1.6;
+			case LEAP_CLEAVE -> distance >= 4.0 && distance <= LEAP_FAR + 0.5 && rise <= 2.5 && rise >= -5.0;
+			default -> true;
+		};
+	}
+
+	/**
+	 * Whether to go in on foot this moment: the other's arm is out, they stand beyond every quick blow, and there
+	 * is time to be inside their weapon and cutting before it is ready again. It is what a long weapon costs: each
+	 * thrust is a step given away. Read dully, more time is wanted than there is, and the chance is let go.
+	 */
+	public static boolean rush(final Situation s) {
+		if (!s.open() || s.distance() <= INSIDE + 0.4) {
+			return false;
+		}
+		double left = s.cooldown() - s.sinceSwing();
+		double walk = (s.distance() - INSIDE) / RUSH;
+		return walk + (1.0 - s.sharp()) * 8.0 <= left - 2.0;
+	}
+
 	/** The nearest and farthest a blow finds the other from where it begins, flat, in blocks. */
 	private static double[] band(final ApostleMove move) {
 		return switch (move) {
 			case HILT_CHECK -> new double[] {0.0, 2.6};
-			case CROSS_CUT -> new double[] {1.2, 3.8};
+			case CROSS_CUT -> new double[] {1.2, 4.2};
 			case DAGGER_DANCE -> new double[] {1.0, 3.6};
 			case BLADE_STRING -> new double[] {1.8, 4.6};
 			case SPIN_CLEAVE -> new double[] {1.5, 4.6};
 			case REAPER_SPIN -> new double[] {2.6, 5.0};
-			case SPEAR_TRIPLE -> new double[] {3.0, 5.6};
-			case SPEAR_LUNGE -> new double[] {5.0, 11.0};
-			case LEAP_CLEAVE -> new double[] {6.0, 16.0};
+			case SPEAR_TRIPLE -> new double[] {3.0, 5.0};
+			case SPEAR_LUNGE -> new double[] {4.5, LUNGE_FAR};
+			case LEAP_CLEAVE -> new double[] {6.0, LEAP_FAR};
 			default -> new double[] {0.0, 0.0};
 		};
 	}

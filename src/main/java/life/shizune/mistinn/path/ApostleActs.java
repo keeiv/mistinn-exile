@@ -16,6 +16,9 @@ import org.jspecify.annotations.Nullable;
  * alone.
  */
 final class ApostleActs {
+	/** How far above or below them the other may stand and still be found by a blow, in blocks. */
+	static final double HIGH = 2.5;
+
 	private ApostleActs() {
 	}
 
@@ -65,7 +68,7 @@ final class ApostleActs {
 	static boolean covers(final RustApostle self, final LivingEntity target, final double reach, final float arc, final Vec3 forward) {
 		Vec3 to = target.position().subtract(self.position()).multiply(1.0, 0.0, 1.0);
 		double distance = to.length() - target.getBbWidth() / 2.0;
-		if (distance > reach || Math.abs(target.getY() - self.getY()) > 2.5) {
+		if (distance > reach || Math.abs(target.getY() - self.getY()) > HIGH) {
 			return false;
 		}
 		if (arc >= 360.0F || to.length() < 0.8) {
@@ -74,15 +77,47 @@ final class ApostleActs {
 		return to.normalize().dot(forward) >= Math.cos(Math.toRadians(arc / 2.0));
 	}
 
+	/**
+	 * One tick of what throws the body: forward, to the side and up at the ticks the move names, a move that carries
+	 * them at the other thrown as hard as the gap asks ({@link ApostleChoice#drive}). True when a move that crosses
+	 * ground is broken off as it was about to commit, the other no longer where it could find them.
+	 */
+	static boolean thrown(final RustApostle self, final ApostleMove move, final int t, final @Nullable ServerPlayer target, final Vec3 forward) {
+		Vec3 gap = target == null ? Vec3.ZERO : target.position().subtract(self.position());
+		if (target != null && t == move.lock && self.mind.letsGo(move, gap, forward)) {
+			return true;
+		}
+		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
+		for (ApostleMove.Impulse impulse : move.impulses) {
+			if (impulse.tick() == t) {
+				double hard = target == null ? 1.0 : ApostleChoice.drive(move, gap.multiply(1.0, 0.0, 1.0).dot(forward));
+				Vec3 push = forward.scale(impulse.forward() * hard).add(right.scale(impulse.side()));
+				self.setDeltaMovement(push.x, impulse.up() > 0.0 ? impulse.up() : self.getDeltaMovement().y, push.z);
+				self.syncVelocity = true;
+			}
+		}
+		return false;
+	}
+
+	/** What the air leaves of a body's going each tick. */
+	private static final double AIR = 0.91;
+	/** They are down a few ticks before the cut, and the floor takes the rest of the going: thrown this much harder for it, as measured. */
+	private static final double LANDS_EARLY = 1.3;
+	/** Ticks of the other's own going the leap is aimed ahead by: most of its time in the air. */
+	private static final double LEAP_LEADS = 9.0;
+
 	/** 大劍・飛び込み: off the ground toward the thing in one long low bound, and down through it. */
 	static void leap(final ServerLevel level, final RustApostle self, final @Nullable ServerPlayer target, final int t, final Vec3 forward) {
 		if (t == 2) {
 			level.playSound(null, self.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.HOSTILE, 0.8F, 0.7F);
 		}
 		if (t == ApostleMove.LEAP_OFF && target != null) {
-			Vec3 to = target.position().subtract(self.position()).multiply(1.0, 0.0, 1.0);
-			double reach = Math.min(Math.max(to.length() - 1.6, 0.0), 9.0);
-			Vec3 run = forward.scale(reach / (ApostleMove.LEAP_DOWN - ApostleMove.LEAP_OFF) * 1.18);
+			// at where they will be when it comes down, as they are going now: one who only walks back is still under it
+			Vec3 to = target.position().add(target.getKnownMovement().scale(LEAP_LEADS)).subtract(self.position()).multiply(1.0, 0.0, 1.0);
+			double reach = Math.min(Math.max(to.dot(forward) - 1.6, 0.0), 7.4);
+			// the air takes a little of the going each tick: thrown hard enough that what is left adds up to the gap
+			int ticks = ApostleMove.LEAP_DOWN - ApostleMove.LEAP_OFF;
+			Vec3 run = forward.scale(reach * LANDS_EARLY * (1.0 - AIR) / (1.0 - Math.pow(AIR, ticks)));
 			self.setDeltaMovement(run.x, 0.56, run.z);
 			self.syncVelocity = true;
 			level.playSound(null, self.blockPosition(), SoundEvents.BREEZE_JUMP, SoundSource.HOSTILE, 1.0F, 0.8F);

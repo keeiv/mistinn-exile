@@ -17,7 +17,8 @@ import net.minecraft.util.RandomSource;
  * How 3412 decides ({@link ApostleChoice}), checked on paper: that they fight as a hunter would. What cannot reach
  * is left alone and what can is answered; an arm left out, a wound being tended and a hunter who keeps rolling the
  * same way each change the blow that comes; a blow that lands is followed and one that misses is not; and the less
- * they see, the more often they read it wrong.
+ * they see, the more often they read it wrong. A move that crosses the floor is thrown as far as the other stands, and
+ * not at one it cannot find; a longer weapon is gone in on while it is out.
  */
 final class ApostleChoiceChecks {
 	private static final int DRAWS = 400;
@@ -35,6 +36,8 @@ final class ApostleChoiceChecks {
 		neverTheSameBlowTwiceRunning();
 		aHitIsFollowedAndAMissIsNot();
 		theLessSeenTheWiderTheChoice();
+		whatCrossesGroundReachesOrIsNotThrown();
+		aLongWeaponIsGoneInOn();
 	}
 
 	/** A hunter with a blade, standing ready and turned this way, {@code distance} off. */
@@ -149,6 +152,45 @@ final class ApostleChoiceChecks {
 		double sharp = blows(out, STANDS, List.of(), best);
 		double wide = blows(dull, STANDS, List.of(), best);
 		check(sharp > wide && wide < 0.97, "read dully, the wrong blow is sometimes made: " + sharp + " against " + wide);
+	}
+
+	private static void whatCrossesGroundReachesOrIsNotThrown() {
+		for (double off : new double[] {3.5, 5.0, 7.0, ApostleChoice.LUNGE_FAR}) {
+			// 4.3 is what the lunge carries thrown as written, 3.1 how far its point finds a body from there
+			double carried = ApostleChoice.drive(ApostleMove.SPEAR_LUNGE, off) * 4.3;
+			check(carried <= off - 0.6 && off - carried <= 3.1, "a lunge at " + off + " arrives before them and in reach, not short and not through: carried " + carried);
+		}
+		check(ApostleChoice.fit(ApostleMove.SPEAR_LUNGE, ApostleChoice.LUNGE_FAR + 1.0) == 0.0 && ApostleChoice.fit(ApostleMove.LEAP_CLEAVE, ApostleChoice.LEAP_FAR + 1.0) == 0.0,
+			"neither is chosen for one it could not cross to");
+		check(ApostleChoice.reaches(ApostleMove.SPEAR_LUNGE, 6.0, 0.0) && !ApostleChoice.reaches(ApostleMove.SPEAR_LUNGE, 11.0, 0.0),
+			"a lunge at one gone out of its length is not thrown");
+		check(!ApostleChoice.reaches(ApostleMove.SPEAR_LUNGE, 6.0, 3.0) && !ApostleChoice.reaches(ApostleMove.LEAP_CLEAVE, 9.0, 4.0),
+			"nor is either at one standing well above them");
+		check(!ApostleChoice.reaches(ApostleMove.LEAP_CLEAVE, 15.0, 0.0) && ApostleChoice.reaches(ApostleMove.LEAP_CLEAVE, 10.0, -2.0), "a leap goes down to one below, and not past its length");
+		check(ApostleChoice.reaches(ApostleMove.CROSS_CUT, 9.0, 0.0), "a short cut is thrown all the same: one who backed out of it has earned the opening");
+		// the riposte carries a block thrown as written, and its cut finds a body 3.9 from there
+		for (double off : new double[] {2.0, 4.0, 5.4}) {
+			check(off - ApostleChoice.drive(ApostleMove.RIPOSTE, off) * 1.0 <= 3.9, "a riposte reaches back along a weapon " + off + " long");
+		}
+		check(ApostleChoice.drive(ApostleMove.CROSS_CUT, 9.0) == 1.0, "every other move is thrown as written");
+	}
+
+	private static void aLongWeaponIsGoneInOn() {
+		// a spear: reach 4.8 to the body's side, eighteen ticks from one thrust to the next
+		Situation thrust = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.6);
+		Situation readyAgain = new Situation(5.5, 4.8, true, PlayerAction.IDLE, 100.0F, 17, 18, 0.0, 0, false, 0.6);
+		Situation late = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 9, 18, 0.0, 0, false, 0.6);
+		check(ApostleChoice.rush(thrust), "a spear just thrust from beyond their blows is gone in on");
+		check(!ApostleChoice.rush(readyAgain) && !ApostleChoice.rush(late), "but not once it is ready again, nor with too little of the time left");
+		Situation far = new Situation(9.0, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.6);
+		check(!ApostleChoice.rush(far), "nor from further off than can be walked in that time");
+		Situation near = new Situation(3.0, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.6);
+		check(!ApostleChoice.rush(near), "inside it already there is nothing to walk");
+		Situation blade = new Situation(4.4, 3.5, true, PlayerAction.SWING, 100.0F, 3, 12, 0.0, 0, false, 0.6);
+		check(!ApostleChoice.rush(blade), "a quick blade is back before they could be there");
+		Situation dull = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.2);
+		Situation sharp = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 4, 18, 0.0, 0, false, 0.95);
+		check(!ApostleChoice.rush(dull) && ApostleChoice.rush(sharp), "read dully the chance is let go; read sharply it is taken even a little late");
 	}
 
 	private static void check(final boolean condition, final String what) {
