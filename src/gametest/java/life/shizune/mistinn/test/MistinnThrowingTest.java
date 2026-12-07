@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.client.gear.SmokeRingClient;
 import life.shizune.mistinn.cunning.Cunning;
 import life.shizune.mistinn.cunning.Tell;
 import life.shizune.mistinn.gear.Flashbang;
@@ -55,6 +56,7 @@ public final class MistinnThrowingTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			world.getConnection().waitForChunksRender();
 
+			smokeDispersal(context, world, floor[0]);
 			throwsByHolding(world);
 			flashbangHeld(context, world);
 			heldByTheKey(context, world);
@@ -227,6 +229,44 @@ public final class MistinnThrowingTest implements FabricClientGameTest {
 			mob(server, ids[1]).discard();
 			Cunning.force(null);
 		});
+	}
+
+	private static void smokeDispersal(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos floor) {
+		Vec3 centre = Vec3.atBottomCenterOf(floor);
+		Vec3 farCentre = centre.add(11.0, 0.0, 0.0);
+		Vec3 from = centre.add(-6.0, 1.5, 0.0);
+		Vec3 toward = farCentre.add(0.0, 1.5, 0.0);
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			SmokeRing.start(level, farCentre);
+			SmokeRing.start(level, centre);
+		});
+		context.waitTicks(SmokeRing.RISES + 5);
+		check(context.computeOnClient(mc -> SmokeRingClient.drawing()) == 2, "the client draws both standing rings");
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			check(!SmokeRing.canDisperse(level, from, toward, 1.0), "a smoke wall beyond the sweep's reach does not invite a strike");
+			check(!SmokeRing.disperse(level, from, from.add(1.0, 0.0, 0.0), 18.0), "a sweep ends at its stated endpoint");
+			Vec3 corner = centre.add(-6.0, 1.5, 4.0);
+			check(!SmokeRing.disperse(level, corner, corner.add(2.0, 0.0, 0.0), 18.0), "passing through the corner of a ring's box misses the smoke");
+			check(!SmokeRing.disperse(level, centre.add(0.0, 1.5, 0.0), centre.add(1.0, 1.5, 0.0), 18.0), "a sweep inside the hollow misses the wall");
+			BlockPos stone = floor.offset(-5, 1, 0);
+			level.setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+			try {
+				check(!SmokeRing.disperse(level, from, toward, 18.0), "a solid block stops the sweep before it reaches the smoke");
+			} finally {
+				level.removeBlock(stone, false);
+			}
+			check(SmokeRing.canDisperse(level, from, toward, 18.0) && SmokeRing.standing() == 2, "checking the reach leaves the smoke standing");
+			check(SmokeRing.disperse(level, from, toward, 18.0), "the sweep reaches the first wall");
+			check(!SmokeRing.hides(level, from, centre.add(0.0, 1.5, 0.0)), "the near wall stops hiding the hunter as soon as the sweep lands");
+			check(SmokeRing.hides(level, centre.add(5.0, 1.5, 0.0), toward), "the farther wall still hides the hunter");
+		});
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> SmokeRingClient.drawing()) == 1, "the client stops drawing only the wall that was swept away");
+		world.getServer().runOnServer(server -> check(SmokeRing.disperse(server.overworld(), from, toward, 18.0), "the next sweep reaches the farther wall"));
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> SmokeRingClient.drawing()) == 0, "the client stops drawing the farther wall after its own sweep");
 	}
 
 	private static void flashThroughSmoke(final TestSingleplayerContext world, final BlockPos floor) {

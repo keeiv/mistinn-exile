@@ -23,9 +23,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * 環型煙霧彈: a canister that, where it lands, pours out a wall of smoke in a ring round itself, a few blocks out and
@@ -39,6 +43,7 @@ public final class SmokeRing {
 	public static final double INNER = 3.0;
 	public static final double OUTER = 4.5;
 	public static final double HEIGHT = 3.5;
+	private static final double BOTTOM = -0.5;
 	/** Ticks it takes to rise, how long it stands in all, and the last ticks it thins over. */
 	public static final int RISES = 20;
 	public static final int LASTS = 400;
@@ -66,7 +71,7 @@ public final class SmokeRing {
 		}
 
 		AABB box() {
-			return new AABB(this.centre.x - OUTER, this.centre.y - 0.5, this.centre.z - OUTER, this.centre.x + OUTER, this.centre.y + HEIGHT,
+			return new AABB(this.centre.x - OUTER, this.centre.y + BOTTOM, this.centre.z - OUTER, this.centre.x + OUTER, this.centre.y + HEIGHT,
 				this.centre.z + OUTER);
 		}
 
@@ -75,7 +80,53 @@ public final class SmokeRing {
 			double dx = at.x - this.centre.x;
 			double dz = at.z - this.centre.z;
 			double across = Math.sqrt(dx * dx + dz * dz);
-			return across >= INNER && across <= OUTER && at.y >= this.centre.y - 0.5 && at.y <= this.centre.y + HEIGHT;
+			return across >= INNER && across <= OUTER && at.y >= this.centre.y + BOTTOM && at.y <= this.centre.y + HEIGHT;
+		}
+
+		private RingPayload payload() {
+			return new RingPayload(this.centre.x, this.centre.y, this.centre.z, this.start);
+		}
+
+		/** The first fraction of a sweep that touches the wall. */
+		private double contact(final Vec3 from, final Vec3 sweep) {
+			double floor = this.centre.y + BOTTOM;
+			double ceiling = this.centre.y + HEIGHT;
+			double first = 0.0;
+			double last = 1.0;
+			if (sweep.y != 0.0) {
+				double floorCrossing = (floor - from.y) / sweep.y;
+				double ceilingCrossing = (ceiling - from.y) / sweep.y;
+				first = Math.max(first, Math.min(floorCrossing, ceilingCrossing));
+				last = Math.min(last, Math.max(floorCrossing, ceilingCrossing));
+				if (first > last) {
+					return Double.POSITIVE_INFINITY;
+				}
+			} else if (from.y < floor || from.y > ceiling) {
+				return Double.POSITIVE_INFINITY;
+			}
+
+			// the first point at smoke height may already lie between the two edges
+			double dx = from.x - this.centre.x + sweep.x * first;
+			double dz = from.z - this.centre.z + sweep.z * first;
+			double radiusSquared = dx * dx + dz * dz;
+			if (radiusSquared >= INNER * INNER && radiusSquared <= OUTER * OUTER) {
+				return first;
+			}
+			double horizontalSquared = sweep.horizontalDistanceSqr();
+			if (horizontalSquared == 0.0) {
+				return Double.POSITIVE_INFINITY;
+			}
+			// a sweep in the hollow leaves the inner circle, while one outside enters the outer circle
+			boolean hollow = radiusSquared < INNER * INNER;
+			double edge = hollow ? INNER : OUTER;
+			double along = dx * sweep.x + dz * sweep.z;
+			double discriminant = along * along - horizontalSquared * (radiusSquared - edge * edge);
+			if (discriminant < 0.0) {
+				return Double.POSITIVE_INFINITY;
+			}
+			double root = Math.sqrt(discriminant);
+			double contact = (-along + (hollow ? root : -root)) / horizontalSquared;
+			return contact >= 0.0 && contact <= last - first ? first + contact : Double.POSITIVE_INFINITY;
 		}
 	}
 
@@ -89,6 +140,7 @@ public final class SmokeRing {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(RingPayload.TYPE, RingPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(DispersePayload.TYPE, DispersePayload.CODEC);
 		ServerTickEvents.END_LEVEL_TICK.register(SmokeRing::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> forgetAll());
 	}
@@ -100,12 +152,65 @@ public final class SmokeRing {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.4F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.8F, 0.5F);
 		NoiseService.hear(level, at, HEARD);
-		RingPayload payload = new RingPayload(at.x, at.y, at.z, ring.start());
+		RingPayload payload = ring.payload();
 		for (ServerPlayer player : level.players()) {
 			if (player.position().distanceToSqr(at) < 160.0 * 160.0) {
 				ServerPlayNetworking.send(player, payload);
 			}
 		}
+	}
+
+	/** Whether a sweep from {@code from} to {@code toward} can reach a standing wall within {@code reach}. */
+	public static boolean canDisperse(final ServerLevel level, final Vec3 from, final Vec3 toward, final double reach) {
+		return nearestReachable(level, from, toward, reach) != null;
+	}
+
+	/** A sweep disperses the first wall it reaches along the bounded path. */
+	public static boolean disperse(final ServerLevel level, final Vec3 from, final Vec3 toward, final double reach) {
+		Ring ring = nearestReachable(level, from, toward, reach);
+		if (ring == null) {
+			return false;
+		}
+		RINGS.remove(ring);
+		DispersePayload payload = new DispersePayload(ring.payload());
+		for (ServerPlayer player : level.players()) {
+			if (ServerPlayNetworking.canSend(player, DispersePayload.TYPE)) {
+				ServerPlayNetworking.send(player, payload);
+			}
+		}
+		return true;
+	}
+
+	private static Ring nearestReachable(final ServerLevel level, final Vec3 from, final Vec3 toward, final double reach) {
+		if (RINGS.isEmpty() || !(reach > 0.0)) {
+			return null;
+		}
+		Vec3 sweep = toward.subtract(from);
+		double distance = sweep.length();
+		if (distance == 0.0 || !Double.isFinite(distance)) {
+			return null;
+		}
+		if (distance > reach) {
+			sweep = sweep.scale(reach / distance);
+		}
+		Ring nearest = null;
+		double closest = Double.POSITIVE_INFINITY;
+		long now = level.getGameTime();
+		for (Ring ring : RINGS) {
+			if (!ring.dimension().equals(level.dimension()) || ring.thickness(now) <= 0.0F) {
+				continue;
+			}
+			double contact = ring.contact(from, sweep);
+			if (contact < closest) {
+				nearest = ring;
+				closest = contact;
+			}
+		}
+		if (nearest == null) {
+			return null;
+		}
+		BlockHitResult block = level.clip(new ClipContext(from, from.add(sweep), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+		return block.getType() == HitResult.Type.MISS || from.distanceToSqr(block.getLocation()) > sweep.scale(closest).lengthSqr() ? nearest : null;
 	}
 
 	/** How many blocks of smoke lie between two points in this level now, thickness counted in. */
@@ -222,6 +327,17 @@ public final class SmokeRing {
 			ByteBufCodecs.DOUBLE, RingPayload::z,
 			ByteBufCodecs.VAR_LONG, RingPayload::start,
 			RingPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** The smoke of one ring was swept away. */
+	public record DispersePayload(RingPayload ring) implements CustomPacketPayload {
+		public static final Type<DispersePayload> TYPE = new Type<>(Mistinn.id("smoke_dispersed"));
+		public static final StreamCodec<ByteBuf, DispersePayload> CODEC = StreamCodec.composite(RingPayload.CODEC, DispersePayload::ring, DispersePayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
