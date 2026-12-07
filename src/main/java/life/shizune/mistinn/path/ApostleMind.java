@@ -31,6 +31,10 @@ final class ApostleMind {
 	private static final double ROLL_FAR = 3.0;
 	private static final double STEP_FAR = 1.8;
 	private static final double BACK_FAR = 2.4;
+	/** How fast they go in under a weapon that is out, as the walk is told it. */
+	private static final double WALKS_IN = 1.9;
+	/** Ticks a wall found on the way of a lunge is kept in mind. */
+	private static final int WALL_KEPT = 80;
 
 	private final RustApostle self;
 	private Study study = new Study();
@@ -64,6 +68,10 @@ final class ApostleMind {
 	private int exchanges;
 	/** The blow in hand was let go before it was thrown: it is neither a hit nor a miss. */
 	private boolean letGo;
+	/** Ticks left of going in on foot under a weapon that is out. */
+	private int inside;
+	/** Ticks left of knowing there is a wall on the way: the lunge is not begun again for nothing. */
+	private int walled;
 
 	ApostleMind(final RustApostle self) {
 		this.self = self;
@@ -121,6 +129,8 @@ final class ApostleMind {
 		if (this.opening > 0) {
 			this.opening--;
 		}
+		this.inside = Math.max(0, this.inside - 1);
+		this.walled = Math.max(0, this.walled - 1);
 		this.sinceSwing = Math.min(this.sinceSwing + 1, 200);
 		Observation o = this.study.watch(target, now, this.self.position(), target.getHealth() < target.getMaxHealth() * 0.4F);
 		if (o == null) {
@@ -184,12 +194,8 @@ final class ApostleMind {
 			this.self.getNavigation().moveTo(target, 1.0);
 			return null;
 		}
-		if (Math.abs(target.getY() - this.self.getY()) > ApostleActs.HIGH) {
-			// above or below where any blow of theirs goes: the way round is walked, and nothing is cut at the air
-			this.self.getNavigation().moveTo(target, 1.2);
-			return null;
-		}
-		if (this.reactCooldown == 0) {
+		// going in under an arm that is out, their own closing is not the other's: nothing is answered until that arm is ready
+		if (this.reactCooldown == 0 && (this.inside == 0 || s.ready())) {
 			// the same answer twice running is one they can count on: a guard just made is worth less now
 			ApostleMove away = this.defence(ApostleChoice.answer(s, this.guardWorth * (this.guardedLast ? 0.4 : 1.0), target.isUsingItem(), this.self.flesh.hurt(), random));
 			if (away != null) {
@@ -207,6 +213,18 @@ final class ApostleMind {
 			this.footwork(target, s);
 			return null;
 		}
+		double rise = target.getY() - this.self.getY();
+		if (Math.abs(rise) > ApostleActs.HIGH) {
+			// above or below where any blow of theirs goes: nothing is cut at the air. One below is leapt down on; else the way round is walked
+			if (this.pause > 0) {
+				this.pause--;
+			} else if (this.self.onGround() && this.self.flesh.hurt().allows(ApostleMove.LEAP_CLEAVE) && ApostleChoice.fit(ApostleMove.LEAP_CLEAVE, s.distance()) > 0.0
+				&& ApostleChoice.reaches(ApostleMove.LEAP_CLEAVE, s.distance(), rise)) {
+				return ApostleMove.LEAP_CLEAVE;
+			}
+			this.self.getNavigation().moveTo(target, 1.2);
+			return null;
+		}
 		ApostleMove caught = this.self.bind.next(target);
 		if (caught != null) {
 			return caught;
@@ -214,9 +232,18 @@ final class ApostleMind {
 		if (this.self.eyes.throwsNow(s)) {
 			return ApostleMove.FLASH;
 		}
-		if (ApostleChoice.rush(s) && this.self.flesh.hurt().roll() > 0.15) {
-			// kept off by a longer weapon, and it is out: inside it on foot before it is back
-			this.self.getNavigation().moveTo(target, ApostleChoice.RUSH / 0.165);
+		if (this.inside == 0 && ApostleChoice.rush(s) && this.self.flesh.hurt().roll() > 0.15) {
+			// kept off by a longer weapon, and it is out: inside it on foot, for as long as it takes to come back and a little over
+			this.inside = s.cooldown() - s.sinceSwing() + 3;
+		}
+		if (this.inside > 0) {
+			ApostleMove quick = this.inHand(this.self.distanceTo(target));
+			if (quick != null) {
+				this.inside = 0;
+				this.opening = 0;
+				return quick;
+			}
+			this.self.getNavigation().moveTo(target, WALKS_IN);
 			this.pause = 0;
 			return null;
 		}
@@ -229,7 +256,8 @@ final class ApostleMind {
 		}
 		ApostleMove blow = ApostleChoice.blow(s, move -> this.study.model().responses(move.id, s.distance()), move -> this.rate[move.ordinal()],
 			this.recent, this.self.onGround(), this.self.flesh.hurt(), random);
-		if (blow == null) {
+		if (blow == null || blow == ApostleMove.SPEAR_LUNGE && this.walled > 0) {
+			// nothing fits, or the one that does was let go at a wall a moment ago: the feet, not the same wind-up again
 			this.footwork(target, s);
 			return null;
 		}
@@ -247,7 +275,11 @@ final class ApostleMind {
 		}
 		double flat = gap.multiply(1.0, 0.0, 1.0).length();
 		double goes = Math.max(0.5, Math.min(flat, ApostleChoice.LUNGE_FAR) - 2.0);
-		this.letGo = !ApostleChoice.reaches(move, flat, gap.y) || move == ApostleMove.SPEAR_LUNGE && !this.clear(forward, goes);
+		boolean shut = move == ApostleMove.SPEAR_LUNGE && !this.clear(forward, goes);
+		if (shut) {
+			this.walled = WALL_KEPT;
+		}
+		this.letGo = shut || !ApostleChoice.reaches(move, flat, gap.y);
 		return this.letGo;
 	}
 
@@ -262,6 +294,22 @@ final class ApostleMind {
 			this.pause = 2;
 		}
 		return fits;
+	}
+
+	/**
+	 * Gone in under a weapon that is out: the quick blow that needs no change of arms and reaches from here, or null
+	 * while there is still ground to cover. The blade's own cross, the short blades' dance, or the butt of whatever
+	 * is in hand.
+	 */
+	private @Nullable ApostleMove inHand(final double distance) {
+		WeaponStyle held = this.self.held();
+		if (held == WeaponStyle.SLASH && distance <= 3.8) {
+			return ApostleMove.CROSS_CUT;
+		}
+		if (held == WeaponStyle.FLURRY && distance <= 3.4) {
+			return ApostleMove.DAGGER_DANCE;
+		}
+		return distance <= ApostleChoice.INSIDE ? ApostleMove.HILT_CHECK : null;
 	}
 
 	/** The move that carries out an answer, by where there is room to go; null for none. */
@@ -363,6 +411,7 @@ final class ApostleMind {
 
 	/** A move begins: a blow is remembered and what the other does about it watched; a guard waits for its blow. */
 	void began(final ApostleMove move, final long now) {
+		this.letGo = false;
 		if (move == ApostleMove.GUARD) {
 			this.guardedAt = now;
 			this.guardMet = false;

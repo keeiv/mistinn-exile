@@ -129,8 +129,11 @@ public final class ApostleChoice {
 	private static final double LUNGE_CARRIES = 4.3;
 	private static final double RIPOSTE_CARRIES = 1.0;
 	/** How fast they go in on foot, in blocks a tick, and how near they mean to be when they get there. */
-	public static final double RUSH = 0.26;
-	private static final double INSIDE = 3.2;
+	public static final double RUSH = 0.22;
+	public static final double INSIDE = 3.0;
+	/** Ticks from being there to the cut of what is already in hand, and how long past ready the other takes to use it. */
+	private static final double CUTS_IN = 6.0;
+	private static final double GRACE = 3.0;
 
 	/**
 	 * How hard a move that throws the body forward is thrown, as a share of what {@link ApostleMove} names, for the
@@ -161,7 +164,7 @@ public final class ApostleChoice {
 
 	/**
 	 * Whether to go in on foot this moment: the other's arm is out, they stand beyond every quick blow, and there
-	 * is time to be inside their weapon and cutting before it is ready again. It is what a long weapon costs: each
+	 * is time to be inside their weapon and cutting, with what is already in hand, about as it is ready again. It is what a long weapon costs: each
 	 * thrust is a step given away. Read dully, more time is wanted than there is, and the chance is let go.
 	 */
 	public static boolean rush(final Situation s) {
@@ -170,7 +173,7 @@ public final class ApostleChoice {
 		}
 		double left = s.cooldown() - s.sinceSwing();
 		double walk = (s.distance() - INSIDE) / RUSH;
-		return walk + (1.0 - s.sharp()) * 8.0 <= left - 2.0;
+		return walk + CUTS_IN + (1.0 - s.sharp()) * 8.0 <= left + GRACE;
 	}
 
 	/** The nearest and farthest a blow finds the other from where it begins, flat, in blocks. */
