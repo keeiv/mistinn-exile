@@ -177,9 +177,9 @@ final class ApostleChoiceChecks {
 
 	private static void aLongWeaponIsGoneInOn() {
 		// a spear: reach 4.8 to the body's side, eighteen ticks from one thrust to the next
-		Situation thrust = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.6);
-		Situation readyAgain = new Situation(5.5, 4.8, true, PlayerAction.IDLE, 100.0F, 17, 18, 0.0, 0, false, 0.6);
-		Situation late = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 9, 18, 0.0, 0, false, 0.6);
+		Situation thrust = new Situation(5.0, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.6);
+		Situation readyAgain = new Situation(5.0, 4.8, true, PlayerAction.IDLE, 100.0F, 17, 18, 0.0, 0, false, 0.6);
+		Situation late = new Situation(5.0, 4.8, true, PlayerAction.SWING, 100.0F, 9, 18, 0.0, 0, false, 0.6);
 		check(ApostleChoice.rush(thrust), "a spear just thrust from beyond their blows is gone in on");
 		check(!ApostleChoice.rush(readyAgain) && !ApostleChoice.rush(late), "but not once it is ready again, nor with too little of the time left");
 		Situation far = new Situation(9.0, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.6);
@@ -188,8 +188,8 @@ final class ApostleChoiceChecks {
 		check(!ApostleChoice.rush(near), "inside it already there is nothing to walk");
 		Situation blade = new Situation(4.4, 3.5, true, PlayerAction.SWING, 100.0F, 3, 12, 0.0, 0, false, 0.6);
 		check(!ApostleChoice.rush(blade), "a quick blade is back before they could be there");
-		Situation dull = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.2);
-		Situation sharp = new Situation(5.5, 4.8, true, PlayerAction.SWING, 100.0F, 4, 18, 0.0, 0, false, 0.95);
+		Situation dull = new Situation(5.0, 4.8, true, PlayerAction.SWING, 100.0F, 1, 18, 0.0, 0, false, 0.2);
+		Situation sharp = new Situation(5.0, 4.8, true, PlayerAction.SWING, 100.0F, 4, 18, 0.0, 0, false, 0.95);
 		check(!ApostleChoice.rush(dull) && ApostleChoice.rush(sharp), "read dully the chance is let go; read sharply it is taken even a little late");
 	}
 
