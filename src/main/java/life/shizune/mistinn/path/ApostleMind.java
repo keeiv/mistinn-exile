@@ -62,6 +62,8 @@ final class ApostleMind {
 	private boolean landed;
 	/** Blows made on end without a breath. */
 	private int exchanges;
+	/** The blow in hand was let go before it was thrown: it is neither a hit nor a miss. */
+	private boolean letGo;
 
 	ApostleMind(final RustApostle self) {
 		this.self = self;
@@ -182,6 +184,11 @@ final class ApostleMind {
 			this.self.getNavigation().moveTo(target, 1.0);
 			return null;
 		}
+		if (Math.abs(target.getY() - this.self.getY()) > ApostleActs.HIGH) {
+			// above or below where any blow of theirs goes: the way round is walked, and nothing is cut at the air
+			this.self.getNavigation().moveTo(target, 1.2);
+			return null;
+		}
 		if (this.reactCooldown == 0) {
 			// the same answer twice running is one they can count on: a guard just made is worth less now
 			ApostleMove away = this.defence(ApostleChoice.answer(s, this.guardWorth * (this.guardedLast ? 0.4 : 1.0), target.isUsingItem(), this.self.flesh.hurt(), random));
@@ -207,6 +214,12 @@ final class ApostleMind {
 		if (this.self.eyes.throwsNow(s)) {
 			return ApostleMove.FLASH;
 		}
+		if (ApostleChoice.rush(s) && this.self.flesh.hurt().roll() > 0.15) {
+			// kept off by a longer weapon, and it is out: inside it on foot before it is back
+			this.self.getNavigation().moveTo(target, ApostleChoice.RUSH / 0.165);
+			this.pause = 0;
+			return null;
+		}
 		// their arm out for nothing, their eyes gone to the flash, a wound being tended, no breath left to roll with: no waiting
 		boolean chance = this.opening > 0 || this.self.eyes.struck() || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
 		if (this.pause > 0 && !chance) {
@@ -222,6 +235,33 @@ final class ApostleMind {
 		}
 		this.opening = 0;
 		return blow;
+	}
+
+	/**
+	 * Whether a move that crosses ground is let go as it was about to be thrown: the other is no longer where it
+	 * could find them ({@code gap} is from here to them now), or there is a wall or no floor on the way.
+	 */
+	boolean letsGo(final ApostleMove move, final Vec3 gap, final Vec3 forward) {
+		if (move != ApostleMove.SPEAR_LUNGE && move != ApostleMove.LEAP_CLEAVE) {
+			return false;
+		}
+		double flat = gap.multiply(1.0, 0.0, 1.0).length();
+		double goes = Math.max(0.5, Math.min(flat, ApostleChoice.LUNGE_FAR) - 2.0);
+		this.letGo = !ApostleChoice.reaches(move, flat, gap.y) || move == ApostleMove.SPEAR_LUNGE && !this.clear(forward, goes);
+		return this.letGo;
+	}
+
+	/** Whether a blow waited for while the arms were changed still fits where the other is now; one that does not is not begun. */
+	boolean still(final ApostleMove move, final @Nullable ServerPlayer target) {
+		if (target == null || !ApostleChoice.BLOWS.contains(move)) {
+			return true;
+		}
+		Vec3 gap = target.position().subtract(this.self.position());
+		boolean fits = ApostleChoice.fit(move, gap.multiply(1.0, 0.0, 1.0).length()) > 0.0 && Math.abs(gap.y) <= ApostleActs.HIGH;
+		if (!fits) {
+			this.pause = 2;
+		}
+		return fits;
 	}
 
 	/** The move that carries out an answer, by where there is room to go; null for none. */
@@ -272,6 +312,17 @@ final class ApostleMind {
 			}
 		}
 		return 0;
+	}
+
+	/** Whether the whole of the way is open, {@code far} that way: nothing standing anywhere along it, and a floor at the end of it. */
+	private boolean clear(final Vec3 way, final double far) {
+		AABB body = this.self.getBoundingBox().deflate(0.05);
+		for (double gone = 0.5; gone < far; gone += 0.5) {
+			if (!this.self.level().noCollision(this.self, body.move(way.scale(gone)))) {
+				return false;
+			}
+		}
+		return this.free(way, far);
 	}
 
 	/** Whether there is room to go {@code far} that way: nothing in the way there or half way, and a floor at the end of it. */
@@ -343,6 +394,12 @@ final class ApostleMind {
 	 */
 	@Nullable ApostleMove after(final ApostleMove finished, final boolean serious, final boolean slash) {
 		RandomSource random = this.self.getRandom();
+		if (this.letGo) {
+			// not thrown: back in the stance, and what fits now is chosen at once
+			this.letGo = false;
+			this.pause = 3;
+			return null;
+		}
 		if (!finished.blow() || finished == ApostleMove.IAI) {
 			// out of the way of a swing: back in while their arm is still out
 			this.pause = this.opening > 0 ? 1 + random.nextInt(4) : 4 + random.nextInt(8);

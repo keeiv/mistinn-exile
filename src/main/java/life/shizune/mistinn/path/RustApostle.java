@@ -87,7 +87,7 @@ public class RustApostle extends PathfinderMob {
 	/** The blow waiting on a change of arms. */
 	private @Nullable ApostleMove queued;
 	private float lockedYaw;
-	private final ApostleMind mind = new ApostleMind(this);
+	final ApostleMind mind = new ApostleMind(this);
 	private int fightTicks;
 	private boolean drawn;
 	private boolean serious;
@@ -451,13 +451,9 @@ public class RustApostle extends PathfinderMob {
 			this.hold(this.lockedYaw);
 		}
 		Vec3 forward = Vec3.directionFromRotation(0.0F, this.lockedYaw);
-		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
-		for (ApostleMove.Impulse impulse : current.impulses) {
-			if (impulse.tick() == t) {
-				Vec3 push = forward.scale(impulse.forward()).add(right.scale(impulse.side()));
-				this.setDeltaMovement(push.x, impulse.up() > 0.0 ? impulse.up() : this.getDeltaMovement().y, push.z);
-				this.syncVelocity = true;
-			}
+		if (ApostleActs.thrown(this, current, t, target, forward)) {
+			this.end(current);
+			return;
 		}
 		if (this.medic.run(target, current, t, this.mind.seen())) {
 			this.begin(ApostleMove.TREAT_BROKEN);
@@ -490,7 +486,9 @@ public class RustApostle extends PathfinderMob {
 		if (this.queued != null && finished == ApostleMove.SWAP) {
 			ApostleMove next = this.queued;
 			this.queued = null;
-			this.begin(next);
+			if (this.mind.still(next, this.quarry())) {
+				this.begin(next);
+			}
 			return;
 		}
 		// on them again, out again, or a flick of the blade: by how the blow went
