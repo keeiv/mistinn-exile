@@ -509,7 +509,8 @@ public class RustApostle extends PathfinderMob {
 		if (this.move == null || !this.move.floors()) {
 			ApostleActs.sweep(level, this, hit.arc(), forward);
 		}
-		boolean found = target != null && ApostleActs.covers(this, target, hit.reach(), hit.arc(), forward)
+		boolean sweep = this.eyes.sweepsSmoke(level, this.move, hit, forward);
+		boolean found = !sweep && target != null && this.eyes.canStrike(level, target) && ApostleActs.covers(this, target, hit.reach(), hit.arc(), forward)
 			&& this.land(level, target, hit.damage(), hit.knockback(), hit.pull());
 		this.mind.cut(found);
 		if (found && this.move != null) {

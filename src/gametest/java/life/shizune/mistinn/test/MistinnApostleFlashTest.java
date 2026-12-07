@@ -1,11 +1,16 @@
 package life.shizune.mistinn.test;
 
+import com.mojang.authlib.GameProfile;
 import java.util.Set;
+import java.util.UUID;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.boss.PlayerAction;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.gear.FlashbangClient;
 import life.shizune.mistinn.gear.Flashbang;
+import life.shizune.mistinn.gear.NightVision;
 import life.shizune.mistinn.gear.SmokeRing;
+import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.path.ApostleChoice;
 import life.shizune.mistinn.path.ApostleEyes;
@@ -21,11 +26,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -110,6 +117,8 @@ public final class MistinnApostleFlashTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			server.runOnServer(s -> check(!apostle(s).eyes.blind(), "the smoke gone, they see again"));
 
+			ownGlare(context, server);
+
 			// one of their own
 			server.runOnServer(s -> sparring(s, 9.0));
 			context.waitTicks(5);
@@ -142,6 +151,74 @@ public final class MistinnApostleFlashTest implements FabricClientGameTest {
 				}
 			});
 		}
+	}
+
+	/** What the hunter sees when one of 3412's canisters lands near their feet, or away from them. */
+	private static void ownGlare(final ClientGameTestContext context, final TestServerContext server) {
+		context.waitTicks(Flashbang.LONGEST + 5);
+		server.runOnServer(s -> {
+			RustApostle apostle = sparring(s, 9.0);
+			ServerLevel level = s.overworld();
+			ServerPlayer hunter = player(s);
+			BlockPos wall = hunter.blockPosition().south(2);
+			level.setBlockAndUpdate(wall, Blocks.STONE.defaultBlockState());
+			level.setBlockAndUpdate(wall.above(), Blocks.STONE.defaultBlockState());
+			Flashbang.burst(level, hunter.position().add(0.0, 0.0, 4.0), null, apostle);
+			check(!apostle.eyes.struck(), "a wall keeps the flash from their opponent");
+			level.removeBlock(wall, false);
+			level.removeBlock(wall.above(), false);
+		});
+		context.waitTicks(2);
+		check(context.computeOnClient(mc -> FlashbangClient.now(mc, 0.0F)) == 0.0F, "behind the wall the opponent sees no flash");
+
+		server.runOnServer(s -> {
+			RustApostle apostle = apostle(s);
+			Flashbang.burst(s.overworld(), player(s).position().add(0.0, 0.0, -3.0), null, apostle);
+			check(!apostle.eyes.struck(), "a flash at a turned back gives them no opening");
+		});
+		context.waitTicks(2);
+		float behind = context.computeOnClient(mc -> FlashbangClient.now(mc, 0.0F));
+		check(behind > 0.0F && behind < 0.3F, "a turned back sees only a little glare: " + behind);
+
+		server.runOnServer(s -> {
+			ServerPlayer hunter = player(s);
+			RustApostle apostle = apostle(s);
+			GridService.set(hunter, GridService.get(hunter).withMask(new ItemStack(MistinnItems.NIGHT_VISION)));
+			hunter.setAttached(NightVision.ON, true);
+			Flashbang.burst(s.overworld(), hunter.position().add(0.0, 0.0, 0.8), null, apostle);
+			check(!apostle.eyes.struck(), "goggles keep the flash from giving them an opening");
+		});
+		context.waitTicks(2);
+		float clamped = context.computeOnClient(mc -> FlashbangClient.now(mc, 0.0F));
+		check(context.computeOnClient(mc -> FlashbangClient.suppressed()) && clamped > 0.0F && clamped <= 0.3F, "goggles keep at most a little glare: " + clamped);
+
+		server.runOnServer(s -> {
+			ServerPlayer hunter = player(s);
+			hunter.removeAttached(NightVision.ON);
+			GridService.set(hunter, GridService.get(hunter).withMask(ItemStack.EMPTY));
+			Flashbang.burst(s.overworld(), hunter.position().add(0.0, 0.0, 12.0), null, apostle(s));
+		});
+		context.waitTicks(2);
+		float distant = context.computeOnClient(mc -> FlashbangClient.now(mc, 0.0F));
+		check(distant > 0.3F && distant < 0.9F, "a distant flash reaches the eye with less glare: " + distant);
+
+		server.runOnServer(s -> {
+			RustApostle apostle = sparring(s, 9.0);
+			ServerLevel level = s.overworld();
+			ServerPlayer hunter = player(s);
+			ServerPlayer quarry = new ServerPlayer(s, level, new GameProfile(UUID.randomUUID(), "Quarry"), ClientInformation.createDefault());
+			Vec3 at = hunter.position().add(0.0, 0.0, 0.8);
+			apostle.hunt(quarry);
+			Flashbang.burst(level, at, null, apostle);
+			check(!apostle.eyes.struck(), "a flash in a bystander's face gives no opening against the opponent");
+			apostle.hunt(hunter);
+			Flashbang.burst(level, at, null, apostle);
+			check(apostle.eyes.struck() && !apostle.eyes.dazzled(), "they know their own flash took the opponent's sight without taking their own");
+		});
+		context.waitTicks(2);
+		float white = context.computeOnClient(mc -> FlashbangClient.now(mc, 0.0F));
+		check(white == 1.0F && !context.computeOnClient(mc -> FlashbangClient.suppressed()), "a clear flash at the hunter's feet in front of them turns their view fully white: " + white);
+		context.waitTicks(Flashbang.LONGEST + 5);
 	}
 
 	/** The choice to throw, on paper. */

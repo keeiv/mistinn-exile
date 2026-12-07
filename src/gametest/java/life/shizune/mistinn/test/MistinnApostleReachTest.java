@@ -2,6 +2,8 @@ package life.shizune.mistinn.test;
 
 import java.util.Set;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.gear.Flashbang;
+import life.shizune.mistinn.gear.SmokeRing;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.path.ApostleMove;
 import life.shizune.mistinn.path.RustApostle;
@@ -55,6 +57,9 @@ public final class MistinnApostleReachTest implements FabricClientGameTest {
 			letGo(context, server, ApostleMove.SPEAR_LUNGE, 6.0, 4, false, "standing four blocks above");
 			letGo(context, server, ApostleMove.LEAP_CLEAVE, 9.0, 4, false, "standing four blocks above");
 			letGo(context, server, ApostleMove.SPEAR_LUNGE, 7.0, 0, true, "behind a wall");
+			leapBait(context, server);
+			goesInOnFlash(context, server);
+			clearsAndReadsSmoke(context, server);
 			// a thrust they chose to step back from is their own good answer, and not what is asked here: again, until they did not
 			boolean went = false;
 			for (int tries = 0; tries < 6 && !went; tries++) {
@@ -62,6 +67,73 @@ public final class MistinnApostleReachTest implements FabricClientGameTest {
 			}
 			check(went, "in six thrusts there is one they did not simply step back from");
 		}
+	}
+
+	/** A hunter returns to the very edge of reach as soon as a baited leap is let go. */
+	private static void leapBait(final ClientGameTestContext context, final TestServerContext server) {
+		server.runOnServer(s -> sparring(s, 9.5).perform(ApostleMove.LEAP_CLEAVE));
+		context.waitTicks(4);
+		server.runOnServer(s -> putAt(s, 12.0));
+		context.waitTicks(ApostleMove.LEAP_OFF + 1);
+		check(server.computeOnServer(s -> apostle(s).move()) != ApostleMove.LEAP_CLEAVE, "the hunter stepped out and the leap was let go");
+		for (int tick = 0; tick < 15; tick++) {
+			server.runOnServer(s -> putAt(s, 10.1));
+			context.waitTicks(1);
+			check(server.computeOnServer(s -> apostle(s).move()) != ApostleMove.LEAP_CLEAVE, "returning to the edge does not draw the same leap again");
+		}
+	}
+
+	/** Puts the hunter exactly this far in front of 3412. */
+	private static void putAt(final MinecraftServer server, final double distance) {
+		RustApostle apostle = apostle(server);
+		player(server).teleportTo(server.overworld(), apostle.getX(), 200.0, apostle.getZ() - distance, Set.of(), 0.0F, 0.0F, true);
+	}
+
+	/** The fighter uses the full flash window to cross ground and make a close strike. */
+	private static void goesInOnFlash(final ClientGameTestContext context, final TestServerContext server) {
+		server.runOnServer(s -> sparring(s, 7.0));
+		context.waitTicks(6);
+		server.runOnServer(s -> {
+			ServerPlayer player = player(s);
+			RustApostle apostle = apostle(s);
+			Flashbang.burst(s.overworld(), player.position().add(0.0, 0.0, 1.0), null, apostle);
+			check(apostle.eyes.struck(), "their own flash took the quarry's sight");
+		});
+		for (int tick = 0; tick < 50; tick++) {
+			context.waitTicks(1);
+			boolean close = server.computeOnServer(s -> {
+				RustApostle apostle = apostle(s);
+				return apostle.distanceTo(player(s)) <= 4.0 && (apostle.move() == ApostleMove.CROSS_CUT || apostle.move() == ApostleMove.HILT_CHECK);
+			});
+			if (close) {
+				return;
+			}
+		}
+		throw new AssertionError("3412 did not close and use their weapon during the flash");
+	}
+
+	/** A silent hunter behind smoke gives 3412 the wall to cut, then a new sighting to read. */
+	private static void clearsAndReadsSmoke(final ClientGameTestContext context, final TestServerContext server) {
+		server.runOnServer(s -> sparring(s, 7.0));
+		context.waitTicks(6);
+		server.runOnServer(s -> {
+			ServerPlayer player = player(s);
+			player.teleportTo(s.overworld(), player.getX(), player.getY(), player.getZ(), Set.of(), 180.0F, 0.0F, true);
+			SmokeRing.risen(s.overworld(), player.position());
+		});
+		int cleared = -1;
+		for (int tick = 1; tick <= 64; tick++) {
+			context.waitTicks(1);
+			if (cleared < 0 && server.computeOnServer(s -> SmokeRing.standing() == 0)) {
+				cleared = tick;
+			}
+			ApostleMove move = server.computeOnServer(s -> apostle(s).move());
+			if (move == ApostleMove.BARGE || move == ApostleMove.SPEAR_LUNGE || move == ApostleMove.LEAP_CLEAVE) {
+				check(cleared >= 0 && tick >= cleared + 4, "the approach comes only after a deliberate, clear sighting");
+				return;
+			}
+		}
+		throw new AssertionError("3412 did not sweep the smoke and follow up on an exposed hunter, clear at " + cleared);
 	}
 
 	/** Begun {@code off} blocks from one who stands still, the move brings them to within {@code reach} of the other after {@code ticks}, and not past. */

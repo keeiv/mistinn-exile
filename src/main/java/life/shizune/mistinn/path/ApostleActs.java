@@ -84,7 +84,8 @@ final class ApostleActs {
 	 */
 	static boolean thrown(final RustApostle self, final ApostleMove move, final int t, final @Nullable ServerPlayer target, final Vec3 forward) {
 		Vec3 gap = target == null ? Vec3.ZERO : target.position().subtract(self.position());
-		if (target != null && t == move.lock && self.mind.letsGo(move, gap, forward)) {
+		double leapTravel = target != null && move == ApostleMove.LEAP_CLEAVE && t == move.lock ? leapTravel(gap, target.getKnownMovement(), forward) : 0.0;
+		if (target != null && self.mind.letsGo(move, t, gap, forward, leapTravel)) {
 			return true;
 		}
 		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
@@ -106,6 +107,12 @@ final class ApostleActs {
 	/** Ticks of the other's own going the leap is aimed ahead by: most of its time in the air. */
 	private static final double LEAP_LEADS = 9.0;
 
+	/** Where the bound is aimed, used by both the check of the landing and the push off the floor. */
+	static double leapTravel(final Vec3 gap, final Vec3 movement, final Vec3 forward) {
+		Vec3 lead = gap.add(movement.scale(LEAP_LEADS)).multiply(1.0, 0.0, 1.0);
+		return Math.clamp(lead.dot(forward) - 1.6, 0.0, 7.4);
+	}
+
 	/** 大劍・飛び込み: off the ground toward the thing in one long low bound, and down through it. */
 	static void leap(final ServerLevel level, final RustApostle self, final @Nullable ServerPlayer target, final int t, final Vec3 forward) {
 		if (t == 2) {
@@ -113,8 +120,7 @@ final class ApostleActs {
 		}
 		if (t == ApostleMove.LEAP_OFF && target != null) {
 			// at where they will be when it comes down, as they are going now: one who only walks back is still under it
-			Vec3 to = target.position().add(target.getKnownMovement().scale(LEAP_LEADS)).subtract(self.position()).multiply(1.0, 0.0, 1.0);
-			double reach = Math.min(Math.max(to.dot(forward) - 1.6, 0.0), 7.4);
+			double reach = leapTravel(target.position().subtract(self.position()), target.getKnownMovement(), forward);
 			// the air takes a little of the going each tick: thrown hard enough that what is left adds up to the gap
 			int ticks = ApostleMove.LEAP_DOWN - ApostleMove.LEAP_OFF;
 			Vec3 run = forward.scale(reach * LANDS_EARLY * (1.0 - AIR) / (1.0 - Math.pow(AIR, ticks)));

@@ -11,6 +11,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -49,6 +51,9 @@ public final class ApostleEyes {
 	public static final double CUTS_AT = 4.2;
 	private static final int CUT_EVERY = 40;
 	private static final int GUARD_EVERY = 34;
+	private static final int HEARD_FOR = 12;
+	private static final int SEARCH_FOR = 42;
+	private static final int HEAR_FIRST = 10;
 	/** The share of the other's blindness they make use of before it is taken to be over. */
 	private static final float USED = 0.6F;
 
@@ -57,7 +62,12 @@ public final class ApostleEyes {
 	private long deafUntil = -1;
 	private boolean hidden;
 	private boolean blind;
-	private boolean heard;
+	private boolean lostInSmoke;
+	private boolean cutAtSound;
+	private long smokeSince = -1;
+	private long clearAt = -1;
+	private long heardAt = -1;
+	private long lastAt = -1;
 	/** Where they take the other to be: seen, or last seen, heard or felt. */
 	private @Nullable Vec3 last;
 	/** Where the other stood a tick ago, to tell a step by. */
@@ -68,6 +78,9 @@ public final class ApostleEyes {
 	private int chance;
 	private int cutWait;
 	private int guardWait;
+	private @Nullable ApostleMove sweepNext;
+	private @Nullable ApostleMove clearing;
+	private boolean dispersed;
 	/** The tick of the throw they are at, -1 when they are not throwing. */
 	private int throwTick = -1;
 
@@ -110,6 +123,31 @@ public final class ApostleEyes {
 		return this.chance > 0;
 	}
 
+	int flashLeft() {
+		return this.chance;
+	}
+
+	long reacquired() {
+		return this.clearAt;
+	}
+
+	void readAgain() {
+		this.clearAt = -1;
+	}
+
+	/** A new quarry's whereabouts and reactions cannot be taken from the last one. */
+	void changedQuarry() {
+		this.was = null;
+		this.last = null;
+		this.heardAt = -1;
+		this.lastAt = -1;
+		this.smokeSince = -1;
+		this.clearAt = -1;
+		this.lostInSmoke = false;
+		this.cutAtSound = false;
+		this.chance = 0;
+	}
+
 	/** One tick of looking for the other. Returns whether they are seen. */
 	boolean watch(final ServerLevel level, final ServerPlayer target) {
 		this.sinceFlash++;
@@ -122,17 +160,34 @@ public final class ApostleEyes {
 		// how far they went this tick, over the ground: a step, unless it is further than feet carry anyone
 		double went = this.was == null ? 0.0 : target.position().subtract(this.was).multiply(1.0, 0.0, 1.0).length();
 		this.was = target.position();
+		long now = level.getGameTime();
 		this.hidden = SmokeRing.hides(level, this.self.getEyePosition(), target.getEyePosition());
-		this.blind = this.hidden || this.dazzled();
+		if (this.hidden) {
+			if (this.smokeSince < 0) {
+				this.smokeSince = now;
+				this.cutAtSound = false;
+			}
+			this.lostInSmoke = true;
+			this.clearAt = -1;
+		} else {
+			this.smokeSince = -1;
+		}
+		this.blind = this.hidden || this.dazzled() || !this.seesWallFree(level, target);
 		if (!this.blind) {
-			this.heard = false;
+			if (this.lostInSmoke) {
+				this.clearAt = now;
+				this.lostInSmoke = false;
+			}
+			this.heardAt = -1;
 			this.last = target.position();
+			this.lastAt = now;
 			return true;
 		}
 		Vec3 sound = this.hears(target, went);
-		this.heard = sound != null;
 		if (sound != null) {
 			this.last = sound;
+			this.heardAt = now;
+			this.lastAt = now;
 		}
 		return false;
 	}
@@ -165,7 +220,8 @@ public final class ApostleEyes {
 	void felt(final Entity from) {
 		if (this.blind) {
 			this.last = from.position();
-			this.heard = true;
+			this.heardAt = this.self.level().getGameTime();
+			this.lastAt = this.heardAt;
 			this.cutWait = 0;
 		}
 	}
@@ -192,11 +248,12 @@ public final class ApostleEyes {
 	 * What they do between moves, unable to see: a wide cut at a sound close by; white-blind with nothing to go by,
 	 * the guard, again and again; in smoke, a walk to where the other last was. Null for no move.
 	 */
-	@Nullable ApostleMove grope(final ApostleHurt hurt) {
+	@Nullable ApostleMove grope(final ApostleHurt hurt, final boolean standing) {
+		long now = this.self.level().getGameTime();
 		double off = this.last == null ? Double.MAX_VALUE : this.last.subtract(this.self.position()).multiply(1.0, 0.0, 1.0).length();
-		if (this.heard && off <= CUTS_AT && this.cutWait <= 0) {
-			this.cutWait = CUT_EVERY;
-			return off > 3.0 && hurt.allows(ApostleMove.SPIN_CLEAVE) ? ApostleMove.SPIN_CLEAVE : ApostleMove.CROSS_CUT;
+		boolean soundInReach = standing && this.heardAt >= 0 && now - this.heardAt <= HEARD_FOR && off <= CUTS_AT && this.cutWait <= 0;
+		if (soundInReach && (!this.hidden || !this.cutAtSound)) {
+			return this.cutSound(hurt, off);
 		}
 		this.self.getMoveControl().strafe(0.0F, 0.0F);
 		if (this.dazzled()) {
@@ -207,12 +264,71 @@ public final class ApostleEyes {
 			}
 			return null;
 		}
-		if (this.last != null && off > 1.5) {
+		if (standing && this.hidden && this.last != null && now - this.lastAt <= SEARCH_FOR && now - this.smokeSince >= HEAR_FIRST && this.cutWait <= 0
+			&& this.self.level() instanceof ServerLevel level) {
+			ApostleMove sweep = this.sweepInHand(hurt);
+			Vec3 eye = this.self.getEyePosition();
+			Vec3 toward = this.last.subtract(this.self.position()).multiply(1.0, 0.0, 1.0).normalize();
+			double reach = sweep.hits.getFirst().reach();
+			if (SmokeRing.canDisperse(level, eye, eye.add(toward.scale(reach)), reach)) {
+				this.sweepNext = sweep;
+				this.cutWait = CUT_EVERY;
+				return sweep;
+			}
+		}
+		if (soundInReach) {
+			return this.cutSound(hurt, off);
+		}
+		if (this.last != null && now - this.lastAt <= SEARCH_FOR && off > 1.5) {
 			this.self.getNavigation().moveTo(this.last.x, this.last.y, this.last.z, WARY);
 		} else {
 			this.self.getNavigation().stop();
 		}
 		return null;
+	}
+
+	private ApostleMove cutSound(final ApostleHurt hurt, final double off) {
+		this.cutAtSound = true;
+		this.cutWait = CUT_EVERY;
+		return off > 3.0 && hurt.allows(ApostleMove.SPIN_CLEAVE) ? ApostleMove.SPIN_CLEAVE : ApostleMove.CROSS_CUT;
+	}
+
+	private ApostleMove sweepInHand(final ApostleHurt hurt) {
+		for (ApostleMove move : new ApostleMove[] {ApostleMove.CROSS_CUT, ApostleMove.SPIN_CLEAVE, ApostleMove.REAPER_SPIN, ApostleMove.DAGGER_DANCE}) {
+			if (move.style == this.self.held() && hurt.allows(move)) {
+				return move;
+			}
+		}
+		return ApostleMove.HILT_CHECK;
+	}
+
+	void began(final ApostleMove move) {
+		this.clearing = this.sweepNext == move ? move : null;
+		this.sweepNext = null;
+		this.dispersed = false;
+	}
+
+	/** A sweep meant for smoke goes along the direction the weapon actually went. */
+	boolean sweepsSmoke(final ServerLevel level, final @Nullable ApostleMove move, final ApostleMove.Hit hit, final Vec3 forward) {
+		if (this.clearing == null || move != this.clearing) {
+			return false;
+		}
+		if (!this.dispersed) {
+			Vec3 from = this.self.getEyePosition();
+			this.dispersed = SmokeRing.disperse(level, from, from.add(forward.scale(hit.reach())), hit.reach());
+		}
+		return true;
+	}
+
+	/** A sound guides a swing while blind, within the error of where it was last heard. */
+	boolean canStrike(final ServerLevel level, final ServerPlayer target) {
+		return this.seesWallFree(level, target) && (!this.blind || this.last != null && this.heardAt >= 0
+			&& level.getGameTime() - this.heardAt <= HEARD_FOR && this.last.distanceToSqr(target.position()) <= 2.25);
+	}
+
+	private boolean seesWallFree(final ServerLevel level, final ServerPlayer target) {
+		return level.clip(new ClipContext(this.self.getEyePosition(), target.getEyePosition(), ClipContext.Block.COLLIDER,
+			ClipContext.Fluid.NONE, this.self)).getType() == HitResult.Type.MISS;
 	}
 
 	/** A flash went off in their sight, this strong (0 to 1) before anything of theirs was in its way. */
@@ -264,8 +380,10 @@ public final class ApostleEyes {
 		level.playSound(null, this.self.getX(), this.self.getY(), this.self.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.HOSTILE, 0.7F, 0.5F);
 	}
 
-	/** Their own flash went off, and took the other's sight for this many ticks (0: it took nothing). */
-	public void threw(final int ticks) {
-		this.chance = Math.round(ticks * USED);
+	/** Their own flash went off, and took this hunter's sight for this many ticks. */
+	public void threw(final ServerPlayer player, final int ticks) {
+		if (this.self.hunts(player)) {
+			this.chance = Math.max(this.chance, Math.round(ticks * USED));
+		}
 	}
 }

@@ -86,7 +86,9 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.gear.SmokeRingClient.forgetAll();
 		});
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.gear.SmokeRing.RingPayload.TYPE,
-			(payload, context) -> life.shizune.mistinn.client.gear.SmokeRingClient.received(payload));
+			(payload, context) -> life.shizune.mistinn.client.gear.SmokeRingClient.received(payload, context.client().level));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.gear.SmokeRing.DispersePayload.TYPE,
+			(payload, context) -> life.shizune.mistinn.client.gear.SmokeRingClient.dispersed(payload, context.client().level));
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.gear.SmokeRingClient::tick);
 		life.shizune.mistinn.achievement.AchievementService.clientHas = life.shizune.mistinn.client.achievement.ClientAchievements::has;
 		life.shizune.mistinn.weapon.HeavyService.clientBusy = life.shizune.mistinn.client.move.RollClient::busy;

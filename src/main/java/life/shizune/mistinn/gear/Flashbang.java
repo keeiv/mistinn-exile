@@ -57,6 +57,8 @@ public final class Flashbang {
 	/** How far the flash reaches a hunter, and a creature. */
 	public static final double REACH = 16.0;
 	public static final double MOB_REACH = 8.0;
+	/** How close a clear flash from 3412 must be to take the whole view. */
+	private static final double APOSTLE_FULL_REACH = 4.0;
 	/** The longest a hunter's view stays white, looking straight at it from close by. */
 	public static final int LONGEST = 110;
 	/** What is left of the flash, in strength and in length, through goggles switched on. */
@@ -126,12 +128,12 @@ public final class Flashbang {
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.3, at.z, 20, 0.3, 0.3, 0.3, 0.4);
 		level.playSound(null, at.x, at.y, at.z, MistinnSounds.FLASHBANG_BANG, SoundSource.PLAYERS, 2.0F, 0.95F + level.getRandom().nextFloat() * 0.1F);
 		Vec3 light = at.add(0.0, 0.3, 0.0);
-		float strongest = 0.0F;
+		RustApostle apostle = thrower instanceof RustApostle hunter ? hunter : null;
 		for (ServerPlayer player : level.players()) {
 			if (!player.isAlive() || player.isSpectator()) {
 				continue;
 			}
-			float strength = strength(level, player, light, REACH);
+			float strength = strength(level, player, light, REACH, apostle != null);
 			if (strength <= 0.0F) {
 				continue;
 			}
@@ -149,13 +151,13 @@ public final class Flashbang {
 			}
 			int ticks = Math.max(10, Math.round(LONGEST * strength));
 			ServerPlayNetworking.send(player, new FlashPayload(strength, ticks, suppressed));
-			strongest = Math.max(strongest, strength);
+			if (apostle != null && !suppressed && strength > SCORCH) {
+				apostle.eyes.threw(player, ticks);
+			}
 		}
-		// 3412 has a hunter's eyes: anyone's flash but their own takes them, and their own tells them what it took
+		// 3412 covers their eyes for their own throw, but anyone else's flash can still take them
 		for (RustApostle hunter : level.getEntitiesOfClass(RustApostle.class, new AABB(at, at).inflate(REACH), Entity::isAlive)) {
-			if (hunter == thrower) {
-				hunter.eyes.threw(strongest > SCORCH ? Math.round(LONGEST * strongest) : 0);
-			} else {
+			if (hunter != thrower) {
 				hunter.eyes.flashed(level, strength(level, hunter, light, REACH));
 			}
 		}
@@ -195,6 +197,10 @@ public final class Flashbang {
 	 * is, and the more squarely they face it (looking away still leaves a little).
 	 */
 	public static float strength(final ServerLevel level, final LivingEntity who, final Vec3 light, final double reach) {
+		return strength(level, who, light, reach, false);
+	}
+
+	private static float strength(final ServerLevel level, final LivingEntity who, final Vec3 light, final double reach, final boolean fromApostle) {
 		Vec3 eye = who.getEyePosition();
 		double distance = eye.distanceTo(light);
 		if (distance > reach) {
@@ -204,13 +210,26 @@ public final class Flashbang {
 		if (wall.getType() != HitResult.Type.MISS && wall.getLocation().distanceToSqr(light) > 0.6 * 0.6) {
 			return 0.0F;
 		}
-		double near = 1.0 - distance / reach;
+		double near = Math.sqrt(1.0 - distance / reach);
 		// smoke between takes its share off what reaches the eye, whatever the distance
 		double smoke = Math.min(1.0, SmokeRing.between(level, eye, light) / SmokeRing.BLINDS);
 		double through = 1.0 - (1.0 - THROUGH_SMOKE) * smoke;
-		double facing = distance < 0.5 ? 1.0 : who.getLookAngle().dot(light.subtract(eye).normalize());
+		Vec3 offset = light.subtract(eye);
+		Vec3 aim = who.getLookAngle();
+		double facing = distance < 0.5 ? 1.0 : aim.dot(offset.normalize());
 		double look = facing > 0.5 ? 1.0 : facing > 0.0 ? 0.55 + 0.9 * facing : 0.2 + 0.35 * (1.0 + facing);
-		return (float) Math.min(1.0, Math.sqrt(near) * look * through);
+		double seen = near * look;
+		if (fromApostle) {
+			// a canister at the hunter's feet also fills their view while they are looking at 3412 beyond it
+			double flat = offset.horizontalDistance();
+			if (offset.y < 0.0 && offset.y >= -2.0 && flat > 0.0) {
+				facing = Math.max(facing, (aim.x * offset.x + aim.z * offset.z) / flat);
+			}
+			double centred = Mth.clamp((facing - 0.5) / 0.4, 0.0, 1.0);
+			double direct = Math.sqrt(Math.min(1.0, (reach - distance) / (reach - APOSTLE_FULL_REACH)));
+			seen = Mth.lerp(centred, seen, direct);
+		}
+		return (float) Math.min(1.0, seen * through);
 	}
 
 	/** Thrown by a creature, at its target. */

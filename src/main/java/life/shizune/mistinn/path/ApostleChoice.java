@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import life.shizune.mistinn.boss.PlayerAction;
 import life.shizune.mistinn.boss.Response;
@@ -296,9 +297,16 @@ public final class ApostleChoice {
 	/** The same, among the blows the body they have left can still make. */
 	public static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
 		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final ApostleHurt hurt, final RandomSource random) {
+		return blow(s, answers, rate, recent, grounded, hurt, random, move -> true);
+	}
+
+	/** The same, when the fighter can rule out blows whose way is not open. */
+	static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
+		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final ApostleHurt hurt, final RandomSource random,
+		final Predicate<ApostleMove> permitted) {
 		List<ApostleMove> options = new ArrayList<>();
 		for (ApostleMove move : BLOWS) {
-			if ((move != ApostleMove.LEAP_CLEAVE || grounded) && hurt.allows(move)) {
+			if ((move != ApostleMove.LEAP_CLEAVE || grounded) && hurt.allows(move) && fit(move, s.distance()) > 0.0 && permitted.test(move)) {
 				options.add(move);
 			}
 		}
