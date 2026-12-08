@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * A key pressed a moment too early is answered, with the real keys: the dodge pressed in the air rolls on landing, and
- * the guard pressed at the end of a roll goes up after it, on the server too. Pressed long before, it is not.
+ * the guard or a swing pressed at the end of a roll comes after it (the guard on the server too). Pressed long before, it is not.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnEarlyPressTest implements FabricClientGameTest {
@@ -46,12 +46,7 @@ public final class MistinnEarlyPressTest implements FabricClientGameTest {
 			check(rolls(context, 10), "pressed just before landing, it rolls as the feet touch down");
 
 			// near the end of the roll, the guard
-			for (int t = 0; t < 20 && context.computeOnClient(mc -> {
-				RollClient.Pose pose = RollClient.sample(mc.player.getId());
-				return pose != null && pose.t() < 0.75F;
-			}); t++) {
-				context.waitTick();
-			}
+			until(context, 0.75F);
 			context.getInput().pressKey(InputConstants.KEY_Z);
 			boolean up = false;
 			boolean known = false;
@@ -61,12 +56,37 @@ public final class MistinnEarlyPressTest implements FabricClientGameTest {
 				known |= world.getServer().computeOnServer(server -> ParryService.guarding(player(server)));
 			}
 			check(up && known, "pressed at the end of a roll, the guard goes up after it: seen " + up + ", on the server " + known);
+
+			// a roll, and the swing pressed before it is over
+			context.waitTicks(30);
+			context.runOnClient(mc -> mc.player.setXRot(-30.0F));
+			context.getInput().pressKey(InputConstants.KEY_LALT);
+			check(rolls(context, 4), "a roll");
+			until(context, 0.75F);
+			context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			check(context.computeOnClient(mc -> !mc.player.isSwinging()), "no swing in the roll itself");
+			boolean swung = false;
+			for (int t = 0; t < 8; t++) {
+				context.waitTick();
+				swung |= context.computeOnClient(mc -> mc.player.isSwinging() && RollClient.sample(mc.player.getId()) == null);
+			}
+			check(swung, "pressed at the end of a roll, the swing comes straight out of it");
 		}
 	}
 
 	private static void drop(final ClientGameTestContext context, final TestSingleplayerContext world, final double height) {
 		world.getServer().runOnServer(server -> player(server).teleportTo(player(server).getX(), 200.0 + height, player(server).getZ()));
 		context.waitTicks(2);
+	}
+
+	/** Waits until the roll is this far through. */
+	private static void until(final ClientGameTestContext context, final float through) {
+		for (int t = 0; t < 20 && context.computeOnClient(mc -> {
+			RollClient.Pose pose = RollClient.sample(mc.player.getId());
+			return pose != null && pose.t() < through;
+		}); t++) {
+			context.waitTick();
+		}
 	}
 
 	private static boolean rolls(final ClientGameTestContext context, final int ticks) {
