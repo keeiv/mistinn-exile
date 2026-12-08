@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.team;
 
 import java.util.Locale;
+import life.shizune.mistinn.faction.StationAid;
 import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
@@ -9,6 +10,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -81,25 +83,28 @@ public final class RescueHud implements HudElement {
 		g.pose().popMatrix();
 		Component seconds = Component.translatable(RescueClient.key("left"), String.format(Locale.ROOT, "%.0f", Math.max(0.0F, down.left() / 20.0F)));
 		g.text(font, seconds, (w - font.width(seconds)) / 2, y + 20, TEXT, true);
-		if (down.rescuer() >= 0 && mc.level.getEntity(down.rescuer()) instanceof Player rescuer) {
+		if (down.rescuer() >= 0 && mc.level.getEntity(down.rescuer()) instanceof LivingEntity rescuer) {
 			Component by = Component.translatable(RescueClient.key(down.dragging() ? "dragged_by" : "helped_by"), rescuer.getDisplayName());
 			this.bar(g, font, (w - WIDTH) / 2, y + 34, by, down.progress() / (float) DownService.RESCUE_TICKS,
 				(DownService.RESCUE_TICKS - down.progress()) / 20.0F, HELP);
 		} else {
-			Component wait = Component.translatable(RescueClient.key("wait"));
+			Component wait = Component.translatable(RescueClient.key(StationAid.near(mc.player) ? "wait_station" : mc.level.players().size() > 1 ? "wait" : "wait_alone"));
 			g.text(font, wait, (w - font.width(wait)) / 2, y + 34, HINT, true);
 		}
 	}
 
-	private void bar(final GuiGraphicsExtractor g, final Font font, final int x, final int y, final Component label, final float share,
+	private void bar(final GuiGraphicsExtractor g, final Font font, final int left, final int y, final Component label, final float share,
 		final float secondsLeft, final int colour) {
-		g.fill(x, y, x + WIDTH, y + 27, 0x8F080A0E);
+		// as wide as a long name needs, about the same middle
+		int width = Math.max(WIDTH, font.width(label) + 14);
+		int x = left - (width - WIDTH) / 2;
+		g.fill(x, y, x + width, y + 27, 0x8F080A0E);
 		g.fill(x, y, x + 2, y + 27, colour);
 		g.text(font, label, x + 7, y + 4, TEXT, true);
 		Component seconds = Component.translatable("hud.mistinn.seconds", String.format(Locale.ROOT, "%.1f", Math.max(0.0F, secondsLeft)));
 		int barX = x + 7;
 		int barY = y + 17;
-		int barW = WIDTH - 14 - font.width(seconds) - 5;
+		int barW = width - 14 - font.width(seconds) - 5;
 		g.fill(barX - 1, barY - 1, barX + barW + 1, barY + 4, 0xD9000000);
 		g.fill(barX, barY, barX + barW, barY + 3, TRACK);
 		g.fill(barX, barY, barX + Math.round(barW * Mth.clamp(share, 0.0F, 1.0F)), barY + 3, colour);

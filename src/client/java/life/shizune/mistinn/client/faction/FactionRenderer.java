@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.faction;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;
 import java.util.Map;
+import life.shizune.mistinn.client.team.AidPose;
 import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.faction.FactionLook;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -54,6 +56,14 @@ public class FactionRenderer extends HumanoidMobRenderer<FactionFighter, AvatarR
 		if (state instanceof State fighter) {
 			fighter.look = entity.look();
 		}
+		AidPose.State aid = AidPose.sample(entity, partialTicks);
+		state.setData(AidPose.KEY, aid);
+		if (aid != null) {
+			// on their knees over a hunter, with both hands free for it
+			state.bodyRot = Mth.rotLerp(aid.weight(), state.bodyRot, aid.facing());
+			state.rightHandItemState.clear();
+			state.leftHandItemState.clear();
+		}
 		state.skin = skin(entity.look());
 		state.showHat = true;
 		state.showJacket = true;
@@ -61,6 +71,15 @@ public class FactionRenderer extends HumanoidMobRenderer<FactionFighter, AvatarR
 		state.showRightPants = true;
 		state.showLeftSleeve = true;
 		state.showRightSleeve = true;
+	}
+
+	@Override
+	protected void setupRotations(final AvatarRenderState state, final PoseStack pose, final float bodyRot, final float entityScale) {
+		super.setupRotations(state, pose, bodyRot, entityScale);
+		AidPose.State aid = state.getData(AidPose.KEY);
+		if (aid != null) {
+			AidPose.root(aid, pose, entityScale);
+		}
 	}
 
 	@Override

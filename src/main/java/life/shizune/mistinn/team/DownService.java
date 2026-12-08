@@ -10,6 +10,8 @@ import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.LostLimbs;
+import life.shizune.mistinn.faction.FactionFighter;
+import life.shizune.mistinn.faction.StationAid;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -42,6 +44,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -54,8 +57,8 @@ import org.jspecify.annotations.Nullable;
  * ground instead. They cannot get up, fight or use anything, the creatures leave them be, and they
  * have a minute before they bleed out; every hit they take meanwhile costs them ten seconds of it.
  * A teammate brings them back in ten seconds, kneeling beside them (F) or dragging them along (H).
- * Alone, or with everyone down, a hunter dies as they always did; a finisher's last blow, the void
- * and {@code /kill} kill outright.
+ * Alone, or with everyone down, a hunter dies as they always did, unless one of the station's patrol is
+ * near ({@link StationAid}); a finisher's last blow, the void and {@code /kill} kill outright.
  */
 public final class DownService {
 	/** Ticks a downed hunter lasts with no help on the first, second and third recent downings. */
@@ -157,8 +160,7 @@ public final class DownService {
 	/** Whether a blow (or a drain, with no source) that would kill this hunter puts them down instead. */
 	public static boolean goesDown(final ServerPlayer player, final @Nullable DamageSource source) {
 		return BodyService.applies(player) && !isDown(player) && !killsOutright(source)
-			&& strainCount(player, player.level().getGameTime()) < STRAIN_LIMIT
-			&& standing.applyAsInt(player) > 0;
+			&& (strainCount(player, player.level().getGameTime()) < STRAIN_LIMIT && standing.applyAsInt(player) > 0 || StationAid.near(player));
 	}
 
 	/** Recent downing count still inside {@link #STRAIN_WINDOW}, or zero when recovered. */
@@ -216,12 +218,15 @@ public final class DownService {
 		int bleed = bleedFor(previous);
 		player.setAttached(STRAIN, new Strain(previous + 1, now));
 		player.setAttached(DOWN, new Down(bleed, now, now, -1, 0, false));
+		// with the limit of downings behind them no teammate could have kept them: that is the station's doing too
+		boolean lone = previous >= STRAIN_LIMIT || standing.applyAsInt(player) <= 0;
+		player.setAttached(StationAid.LONE, lone ? Boolean.TRUE : null);
 		hold(player);
 		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		player.stopUsingItem();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.LIMB_DESTROYED, SoundSource.PLAYERS, 1.0F, 0.8F);
-		tellEveryone(player.level().getServer(), Component.translatable(fellKey(previous), player.getDisplayName()).withStyle(ChatFormatting.RED));
+		tellEveryone(player.level().getServer(), Component.translatable(lone ? "message.mistinn.down.fell_station" : fellKey(previous), player.getDisplayName()).withStyle(ChatFormatting.RED));
 	}
 
 	/** The line for a hunter going down who has been down {@code previous} times already inside the window: it says how little time is left. */
@@ -234,10 +239,11 @@ public final class DownService {
 	}
 
 	/** Back on their feet: every part under a quarter of its ceiling comes back to a quarter. */
-	public static void revive(final ServerPlayer player, final @Nullable ServerPlayer by) {
+	public static void revive(final ServerPlayer player, final @Nullable LivingEntity helper) {
 		if (!isDown(player)) {
 			return;
 		}
+		ServerPlayer by = helper instanceof ServerPlayer hunter ? hunter : null;
 		if (by != null && by != player) {
 			life.shizune.mistinn.ledger.LedgerService.tell(by, "revive", false);
 			life.shizune.mistinn.achievement.AchievementService.grant(by, life.shizune.mistinn.achievement.Achievement.RESCUE);
@@ -256,9 +262,12 @@ public final class DownService {
 			stopDragging(by);
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 0.7F);
-		tellEveryone(player.level().getServer(), by == null
+		if (helper instanceof FactionFighter) {
+			StationAid.bind(player);
+		}
+		tellEveryone(player.level().getServer(), helper == null
 			? Component.translatable("message.mistinn.down.up", player.getDisplayName())
-			: Component.translatable("message.mistinn.down.rescued", by.getDisplayName(), player.getDisplayName()));
+			: Component.translatable("message.mistinn.down.rescued", helper.getDisplayName(), player.getDisplayName()));
 	}
 
 	/** Out of time, or no one left to help: the hunter dies of it. */
@@ -288,7 +297,8 @@ public final class DownService {
 			return;
 		}
 		long now = player.level().getGameTime();
-		if (now - down.lastHit() < HIT_GAP) {
+		if (now - down.lastHit() < HIT_GAP || player.hasAttached(StationAid.LONE) && StationAid.near(player) && !player.isInLava() && !player.isInWall() && !player.isUnderWater()) {
+			// under the patrol's eyes only what nobody can pull them out of costs anything
 			return;
 		}
 		player.setAttached(DOWN, new Down(down.left() - HIT_PENALTY, down.since(), now, down.rescuer(), down.progress(), down.dragging()));
@@ -316,6 +326,14 @@ public final class DownService {
 			stopDragging(rescuer);
 		}
 		return true;
+	}
+
+	/** One of the station's patrol beside a downed hunter nobody else is seeing to. */
+	public static void aid(final FactionFighter helper, final ServerPlayer casualty) {
+		Down down = get(casualty);
+		if (down != null && down.rescuer() < 0) {
+			casualty.setAttached(DOWN, down.helped(helper.getId(), 0, false));
+		}
 	}
 
 	/**
@@ -427,37 +445,44 @@ public final class DownService {
 			unhold(casualty);
 			return;
 		}
-		if (down.left() <= 0 || standing.applyAsInt(casualty) <= 0) {
+		boolean station = StationAid.near(casualty);
+		boolean stranded = standing.applyAsInt(casualty) <= 0;
+		if (stranded && station) {
+			casualty.setAttached(StationAid.LONE, true);
+		}
+		boolean lone = casualty.hasAttached(StationAid.LONE);
+		if (down.left() <= 0 || stranded && !lone) {
 			bleedOut(casualty);
 			return;
 		}
-		ServerPlayer rescuer = down.rescuer() >= 0 && casualty.level().getEntity(down.rescuer()) instanceof ServerPlayer p ? p : null;
+		LivingEntity helper = down.rescuer() >= 0 && casualty.level().getEntity(down.rescuer()) instanceof LivingEntity living ? living : null;
+		ServerPlayer rescuer = helper instanceof ServerPlayer hunter ? hunter : null;
 		int progress = down.progress();
 		int by = down.rescuer();
 		boolean dragging = down.dragging();
-		if (by >= 0 && (rescuer == null || !rescuer.isAlive() || isDown(rescuer) || rescuer.isSpectator()
-			|| rescuer.distanceTo(casualty) > (dragging ? DRAG_BREAK : REACH))) {
+		if (by >= 0 && (helper == null || !helper.isAlive() || isDown(helper) || helper.isSpectator()
+			|| helper.distanceTo(casualty) > (dragging ? DRAG_BREAK : REACH))) {
 			if (rescuer != null) {
 				stopDragging(rescuer);
 			}
-			rescuer = null;
+			helper = null;
 			by = -1;
 			progress = 0;
 			dragging = false;
 		}
-		if (rescuer != null) {
+		if (helper != null) {
 			progress++;
-			if (dragging) {
+			if (dragging && rescuer != null) {
 				drag(rescuer, casualty);
 			}
 			if (progress >= RESCUE_TICKS) {
-				revive(casualty, rescuer);
+				revive(casualty, helper);
 				return;
 			}
 		}
 		// with a teammate's hands on them the time does not run: what is left is for getting to them, not for the ten
 		// seconds the rescue itself takes (a third downing leaves less than that)
-		int left = rescuer != null ? down.left() : down.left() - 1;
+		int left = helper != null || lone && station ? down.left() : down.left() - 1;
 		casualty.setAttached(DOWN, new Down(left, down.since(), down.lastHit(), by, progress, dragging));
 	}
 

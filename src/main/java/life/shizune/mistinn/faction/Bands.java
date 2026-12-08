@@ -331,6 +331,10 @@ public final class Bands {
 		if (band.clash == null) {
 			stay(level, band, leader);
 		}
+		if (band.people.stream().anyMatch(mob -> mob instanceof FactionFighter fighter && StationAid.patient(fighter) != null)) {
+			// one of them is seeing to a hunter: the rest stand guard
+			return;
+		}
 		for (Mob mob : band.people) {
 			// the one in front waits for the ones behind
 			boolean ahead = mob == leader && band.people.stream().anyMatch(other -> other.distanceTo(mob) > 12.0F);
