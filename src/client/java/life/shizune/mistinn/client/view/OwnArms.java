@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.view;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.gear.LanternArm;
 import life.shizune.mistinn.client.mixin.ItemLayerAccessor;
 import life.shizune.mistinn.client.mixin.ItemLayersAccessor;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -188,6 +189,9 @@ public final class OwnArms {
 				continue;
 			}
 			HumanoidArm arm = arm(state, hand);
+			if (LanternArm.holds(state, arm)) {
+				continue;
+			}
 			ModelPart part = model.getArm(arm);
 			int sign = arm == HumanoidArm.RIGHT ? 1 : -1;
 			Vector3f shoulderView = toView.transformPosition(shoulder(part));

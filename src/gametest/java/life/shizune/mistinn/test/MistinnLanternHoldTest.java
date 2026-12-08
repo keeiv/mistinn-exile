@@ -96,6 +96,7 @@ public final class MistinnLanternHoldTest implements FabricClientGameTest {
 			context.getInput().releaseKey(options -> options.keyUp);
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 			still(context, world, p);
+			extremes(context, world, p);
 
 			// the use key on the floor in front: nothing is set down, on either side, and it is still in the hand
 			for (ItemStack kind : new ItemStack[] {new ItemStack(Items.LANTERN), new ItemStack(Items.SOUL_LANTERN), copper("waxed_copper_lantern")}) {
@@ -175,6 +176,89 @@ public final class MistinnLanternHoldTest implements FabricClientGameTest {
 		}
 		context.getInput().releaseKey(options -> options.keyUp);
 		context.getInput().releaseKey(options -> options.keySprint);
+	}
+
+	/** Through their own eyes, the far ends of what a hunter does with one carried: looks, sights, blows, food, water, a tight tunnel. */
+	private static void extremes(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos p) {
+		world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD)));
+		for (int pitch : new int[] {-90, -45, 89}) {
+			look(context, world, p, pitch, "far-look" + pitch);
+		}
+		int plain = context.computeOnClient(mc -> mc.options.fov().get());
+		for (int fov : new int[] {30, 110}) {
+			context.runOnClient(mc -> mc.options.fov().set(fov));
+			look(context, world, p, 5, "far-fov" + fov);
+		}
+		context.runOnClient(mc -> mc.options.fov().set(plain));
+		context.runOnClient(mc -> mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.LEFT));
+		context.runOnClient(mc -> mc.options.broadcastOptions());
+		look(context, world, p, 5, "far-left-handed");
+		context.runOnClient(mc -> mc.options.mainHand().set(net.minecraft.world.entity.HumanoidArm.RIGHT));
+		context.runOnClient(mc -> mc.options.broadcastOptions());
+		context.getInput().holdKey(options -> options.keyShift);
+		look(context, world, p, 5, "far-crouch");
+		look(context, world, p, 70, "far-crouch-down");
+		context.getInput().releaseKey(options -> options.keyShift);
+		look(context, world, p, 5, "far-before-blow");
+		context.getInput().pressKey(options -> options.keyAttack);
+		for (int i = 0; i < 6; i++) {
+			picture(context, "far-blow-" + i);
+			context.waitTicks(2);
+		}
+		for (String weapon : new String[] {"iron_axe", "bow", "cooked_beef", "shield", "crossbow"}) {
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				player.getFoodData().setFoodLevel(8);
+				player.getInventory().add(new ItemStack(Items.ARROW, 8));
+				player.setItemInHand(InteractionHand.MAIN_HAND, copper(weapon));
+			});
+			look(context, world, p, 5, "far-" + weapon);
+			context.getInput().holdKey(options -> options.keyUse);
+			context.waitTicks(14);
+			picture(context, "far-" + weapon + "-used");
+			context.getInput().releaseKey(options -> options.keyUse);
+			context.waitTicks(4);
+		}
+		// a tunnel one wide and two high, nose to the end of it
+		world.getServer().runOnServer(server -> {
+			fill(server.overworld(), p, -2, 0, -2, 2, 3, 2, Blocks.STONE);
+			fill(server.overworld(), p, 0, 0, -2, 0, 1, 0, Blocks.AIR);
+			player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+		});
+		look(context, world, p, 5, "far-tunnel");
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTicks(10);
+		context.getInput().releaseKey(options -> options.keyUp);
+		picture(context, "far-tunnel-nose");
+		// deep water, standing in it and swimming
+		world.getServer().runOnServer(server -> {
+			fill(server.overworld(), p, -4, -1, -6, 4, 5, 20, Blocks.GLASS);
+			fill(server.overworld(), p, -3, 0, -5, 3, 4, 19, Blocks.WATER);
+		});
+		look(context, world, p.offset(0, 0, -4), 5, "far-water");
+		context.getInput().holdKey(options -> options.keySprint);
+		context.getInput().holdKey(options -> options.keyUp);
+		for (int i = 0; i < 4; i++) {
+			context.waitTicks(7);
+			picture(context, "far-swim-" + i);
+		}
+		shot(context, CameraType.THIRD_PERSON_BACK, "far-swim-outside");
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.getInput().releaseKey(options -> options.keySprint);
+		world.getServer().runOnServer(server -> fill(server.overworld(), p, -6, 0, -6, 6, 6, 20, Blocks.AIR));
+		world.getServer().runOnServer(server -> stand(player(server), p, 5.0F));
+		context.waitTicks(10);
+	}
+
+	private static void look(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos p, final int pitch, final String name) {
+		world.getServer().runOnServer(server -> stand(player(server), p, pitch));
+		context.waitTicks(12);
+		picture(context, name);
+	}
+
+	private static void picture(final ClientGameTestContext context, final String name) {
+		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withDestinationDir(DIR));
 	}
 
 	private static ItemStack copper(final String name) {
