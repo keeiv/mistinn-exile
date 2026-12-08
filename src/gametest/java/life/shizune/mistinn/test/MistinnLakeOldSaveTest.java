@@ -4,7 +4,6 @@ import java.util.Set;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.terra.ResearchShip;
-import life.shizune.mistinn.terra.TerraGrowth;
 import life.shizune.mistinn.terra.TerraLake;
 import life.shizune.mistinn.terra.TerraService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -113,10 +112,9 @@ public final class MistinnLakeOldSaveTest implements FabricClientGameTest {
 							net.minecraft.world.level.block.state.BlockState here = level.getBlockState(at);
 							if (here.is(Blocks.WATER)) {
 								water++;
-							} else if (!here.is(Blocks.SAND) && !someonesNear(level, lake, at)) {
+							} else if (!here.is(Blocks.SAND) && TerraLake.why(level, domain, at.getX(), at.getZ()) == null) {
 								unexplained++;
-								System.out.println("[mistinn old lake] dry with nothing near: " + dx + "," + dz + " (" + TerraLake.why(level,
-									DomainService.of(server, Domain.Kind.TERRA).stream().filter(d -> d.id() == id[0]).findFirst().orElseThrow(), at.getX(), at.getZ()) + ")");
+								System.out.println("[mistinn old lake] dry with nothing near: " + dx + "," + dz + "");
 							}
 						}
 					}
@@ -124,6 +122,19 @@ public final class MistinnLakeOldSaveTest implements FabricClientGameTest {
 					check(unexplained <= 2, "and where it is not, someone's work is near: " + unexplained + " columns dry with nothing near");
 					ResearchShip.Ship ship = ResearchShip.of(level, id[0]);
 					check(ship != null, "its ship is settled: " + (ship == null ? "not" : ship.present() ? "it came" : "none (something in the water)"));
+					int posts = 0;
+					for (int dx = -40; dx <= 40; dx++) {
+						for (int dz = -40; dz <= 40; dz++) {
+							BlockPos at = new BlockPos(lake.x() + dx, lake.level(), lake.z() + dz);
+							boolean alone = TerraLake.depthPart(lake, at.getX(), at.getZ()) < 0.95 && level.getBlockState(at).is(Blocks.SAND);
+							for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+								alone &= level.getBlockState(at.relative(side)).is(Blocks.WATER);
+							}
+							posts += alone ? 1 : 0;
+						}
+					}
+					check(posts <= 2, "no posts of sand stand about in the water: " + posts);
+					check(lake.level() >= level.getSeaLevel() - 1, "and it lies no lower than the sea: " + lake.level());
 					check(TerraLake.waiting() < 40, "and nothing is left waiting for ever: " + TerraLake.waiting());
 					ServerPlayer player = player(server);
 					player.teleportTo(level, lake.x() + 0.5, lake.level() + 24, lake.z() - 60.5, Set.of(), 0.0F, 18.0F, true);
@@ -139,26 +150,6 @@ public final class MistinnLakeOldSaveTest implements FabricClientGameTest {
 				});
 			}
 		}
-	}
-
-	/** Whether there is anything near a column the land did not grow (a structure, someone's things), or a block entity. */
-	private static boolean someonesNear(final ServerLevel level, final TerraLake.Lake lake, final BlockPos at) {
-		for (int dx = -TerraLake.KEEP_CLEAR; dx <= TerraLake.KEEP_CLEAR; dx++) {
-			for (int dz = -TerraLake.KEEP_CLEAR; dz <= TerraLake.KEEP_CLEAR; dz++) {
-				for (int y = lake.level() - 17; y <= lake.level() + 40; y++) {
-					BlockPos near = new BlockPos(at.getX() + dx, y, at.getZ() + dz);
-					net.minecraft.world.level.block.state.BlockState state = level.getBlockState(near);
-					if (level.getBlockEntity(near) != null) {
-						return true;
-					}
-					if (Math.abs(dx) <= TerraLake.MARGIN && Math.abs(dz) <= TerraLake.MARGIN && !state.isAir() && !state.is(net.minecraft.tags.BlockTags.LOGS)
-						&& !(state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) && !TerraGrowth.natural(state)) {
-						return true;
-					}
-				}
-			}
-		}
-		return false;
 	}
 
 	private static ServerPlayer player(final MinecraftServer server) {

@@ -29,6 +29,10 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class MistinnTerraLakeTest implements FabricClientGameTest {
 	private static final int Y = 250;
 	private static final int SPAN = 88;
+	private static final int HILL_X = 8;
+	private static final int HILL_Z = -33;
+	private static final int MOUND_X = 30;
+	private static final int MOUND_Z = 22;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -80,6 +84,25 @@ public final class MistinnTerraLakeTest implements FabricClientGameTest {
 				}
 				// a little cave at the water's level, in ground kept for the log wall: the water beside it is sealed
 				level.setBlock(m.offset(-8, -2, -14), Blocks.AIR.defaultBlockState(), 2);
+				// a hill of stone with a dungeon's spawner in it
+				for (int x = -11; x <= 11; x++) {
+					for (int z = -11; z <= 11; z++) {
+						for (int y = 0; y < 14 && Math.hypot(x, z) <= 11.0; y++) {
+							level.setBlock(m.offset(HILL_X + x, y, HILL_Z + z), (y == 13 ? Blocks.GRASS_BLOCK : Blocks.STONE).defaultBlockState(), 2);
+						}
+					}
+				}
+				level.setBlock(m.offset(HILL_X, 1, HILL_Z), Blocks.SPAWNER.defaultBlockState(), 2);
+				// and a lower one a hunter has been at, with a chest in it
+				for (int x = -8; x <= 8; x++) {
+					for (int z = -8; z <= 8; z++) {
+						for (int y = 0; y < 8 && Math.hypot(x, z) <= 8.0; y++) {
+							level.setBlock(m.offset(MOUND_X + x, y, MOUND_Z + z), (y == 7 ? Blocks.GRASS_BLOCK : Blocks.STONE).defaultBlockState(), 2);
+						}
+						level.getChunkAt(m.offset(MOUND_X + x, 0, MOUND_Z + z)).setInhabitedTime(2000L);
+					}
+				}
+				level.setBlock(m.offset(MOUND_X, 0, MOUND_Z), Blocks.CHEST.defaultBlockState(), 2);
 				// a tree, as trees grow: the land's own
 				for (int y = 0; y < 4; y++) {
 					level.setBlock(m.offset(8, y, 12), Blocks.OAK_LOG.defaultBlockState(), 2);
@@ -135,11 +158,11 @@ public final class MistinnTerraLakeTest implements FabricClientGameTest {
 				// ore is the land's own: dug
 				check(level.getBlockState(m.offset(5, -2, -5)).is(Blocks.WATER), "a column with ore in it is the land's, and dug");
 				// someone's work, left exactly as it is
-				check(level.getBlockState(m.offset(14, 0, 0)).is(Blocks.COBBLESTONE) && level.getBlockState(m.offset(14, -1, 0)).is(Blocks.GRASS_BLOCK),
+				check(level.getBlockState(m.offset(14, 0, 0)).is(Blocks.COBBLESTONE) && turned(level, m.offset(14, -1, 0)),
 					"a column with a block the land did not grow is left");
-				check(level.getBlockState(m.offset(10, -1, 0)).is(Blocks.GRASS_BLOCK) && level.getBlockState(m.offset(9, -2, 0)).is(Blocks.WATER),
-					"and the ground for some blocks round it");
-				check(level.getBlockState(m.offset(-12, 1, -14)).is(Blocks.OAK_LOG) && level.getBlockState(m.offset(-12, -1, -14)).is(Blocks.GRASS_BLOCK),
+				check(turned(level, m.offset(10, -1, 0)) && level.getBlockState(m.offset(9, -2, 0)).is(Blocks.WATER),
+					"and the ground for some blocks round it, turned like the rest of the highland");
+				check(level.getBlockState(m.offset(-12, 1, -14)).is(Blocks.OAK_LOG) && turned(level, m.offset(-12, -1, -14)),
 					"a wall of bare logs (no crown on it) is someone's: left");
 				check(level.getBlockState(m.offset(8, -2, 12)).is(Blocks.WATER) && level.getBlockState(m.offset(8, 2, 12)).isAir(),
 					"a tree with its crown is the land's: dug");
@@ -147,12 +170,34 @@ public final class MistinnTerraLakeTest implements FabricClientGameTest {
 					"water beside open air (a little cave) is sealed with sand");
 				check(level.getBlockState(m.offset(-24, -5, -19)).isAir() && !level.getBlockState(m.offset(-18, -2, -19)).is(Blocks.WATER)
 					&& level.getBlockState(m.offset(-17, -2, -19)).is(Blocks.WATER), "a cellar below the water's level stays dry, the ground round it kept");
-				check(level.getBlockState(m.offset(-20, 0, 6)).is(Blocks.CHEST) && level.getBlockState(m.offset(-17, -1, 9)).is(Blocks.GRASS_BLOCK),
+				check(level.getBlockState(m.offset(-20, 0, 6)).is(Blocks.CHEST) && turned(level, m.offset(-17, -1, 9)),
 					"the ground near a chest is left");
 				check(level.getBlockState(m.offset(-12, -2, 6)).is(Blocks.WATER), "and farther from it, dug");
-				check(level.getBlockState(m.offset(1, 3, 27)).is(Blocks.DIRT) && level.getBlockState(under).is(Blocks.GRASS_BLOCK),
+				check(level.getBlockState(m.offset(1, 0, 28)).is(Blocks.TORCH) && turned(level, m.offset(1, 3, 27)) && level.getBlockState(under).is(Blocks.GRASS_BLOCK),
 					"an earthen hut with a torch in it is someone's: left");
 				check(level.getBlockState(lived.below()).is(Blocks.GRASS_BLOCK), "a chunk someone has lived in is left");
+				// the hill with the spawner in it: as much as covers the spawner, and down to the water on every side with no wall
+				int cover = bare(level, m.getX() + HILL_X, m.getZ() + HILL_Z) - Y;
+				check(level.getBlockState(m.offset(HILL_X, 1, HILL_Z)).is(Blocks.SPAWNER) && cover == 5 && turned(level, m.offset(HILL_X, 5, HILL_Z)),
+					"a hill no one has been at is cut down to what covers the spawner in it, and turned: " + cover);
+				check(level.getBlockState(m.offset(MOUND_X, 0, MOUND_Z)).is(Blocks.CHEST) && turned(level, m.offset(MOUND_X, 7, MOUND_Z)) && turned(level, m.offset(MOUND_X + 4, 7, MOUND_Z + 4)),
+					"one a hunter has been at keeps its top");
+				int steepest = 0;
+				for (int i = 0; i < 32; i++) {
+					double angle = i * Math.PI / 16.0;
+					int last = Y + 5;
+					for (int out = 1; out <= 17; out++) {
+						int x = m.getX() + HILL_X + (int) Math.round(Math.cos(angle) * out);
+						int z = m.getZ() + HILL_Z + (int) Math.round(Math.sin(angle) * out);
+						int here = Math.max(lake.level(), bare(level, x, z));
+						steepest = Math.max(steepest, last - here);
+						last = here;
+					}
+					if (TerraLake.depthPart(lake, m.getX() + HILL_X + (int) Math.round(Math.cos(angle) * 17), m.getZ() + HILL_Z + (int) Math.round(Math.sin(angle) * 17)) < 0.95) {
+						check(last == lake.level(), "and the hill comes down to the water, " + i * 360 / 32 + " degrees round: " + last);
+					}
+				}
+				check(steepest <= 3, "with no wall anywhere on its side: the greatest drop is " + steepest);
 				// the knoll by the shore cut down to a bank
 				BlockPos knoll = m.offset(shore + 5, 0, 0);
 				check(level.getBlockState(knoll.above(9)).isAir() && level.getBlockState(knoll.above(7)).isAir(), "the knoll past the shore is cut down");
@@ -161,8 +206,8 @@ public final class MistinnTerraLakeTest implements FabricClientGameTest {
 					face--;
 				}
 				BlockState cut = level.getBlockState(knoll.atY(face));
-				check(face > Y && face < Y + 7 && (cut.is(Blocks.SAND) || cut.is(life.shizune.mistinn.registry.MistinnBlocks.JADE_TURF)),
-					"to a bank sloping up from the water, faced with turf: " + (face - Y) + " " + cut);
+				check(face > Y && face < Y + 7 && (cut.is(Blocks.SAND) || cut.is(life.shizune.mistinn.registry.MistinnBlocks.VEIN_STONE) || turned(level, knoll.atY(face))),
+					"to a bank sloping up from the water, faced with turf or rock: " + (face - Y) + " " + cut);
 				// a ship comes once the lake's middle is all dug, and only on open water: the cobblestone post (and the ground
 				// kept round it) stands in its way when it would lie east and west
 				ResearchShip.consider(level, domain);
@@ -197,7 +242,30 @@ public final class MistinnTerraLakeTest implements FabricClientGameTest {
 			context.waitTicks(80);
 			world.getConnection().waitForChunksRender();
 			context.takeScreenshot(TestScreenshotOptions.of("lake").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("lake")));
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+				player.teleportTo(server.overworld(), middle[0].getX() + HILL_X - 24.5, Y + 16, middle[0].getZ() + HILL_Z + 24.5, Set.of(), -135.0F, 24.0F, true);
+			});
+			context.waitTicks(60);
+			context.takeScreenshot(TestScreenshotOptions.of("lake-hill").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("lake")));
 		}
+	}
+
+	/** Whether the ground here is the highland's own now. */
+	private static boolean turned(final ServerLevel level, final BlockPos at) {
+		BlockState state = level.getBlockState(at);
+		return state.is(life.shizune.mistinn.registry.MistinnBlocks.JADE_TURF) || state.is(life.shizune.mistinn.registry.MistinnBlocks.VEIN_SOIL);
+	}
+
+	/** The height of the ground in a column, past what grows on it. */
+	private static int bare(final ServerLevel level, final int x, final int z) {
+		int y = Y + 40;
+		while (level.getBlockState(new BlockPos(x, y, z)).getBlock() instanceof net.minecraft.world.level.block.LeavesBlock
+			|| level.getBlockState(new BlockPos(x, y, z)).is(net.minecraft.tags.BlockTags.LOGS) || !level.getBlockState(new BlockPos(x, y, z)).isSolid()) {
+			y--;
+		}
+		return y;
 	}
 
 	private static ServerPlayer player(final MinecraftServer server) {

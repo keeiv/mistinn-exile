@@ -66,6 +66,18 @@ public final class MistinnTerraWholeTest implements FabricClientGameTest {
 			});
 			context.waitTicks(60);
 			context.takeScreenshot(TestScreenshotOptions.of("terra-whole-above").disableCounterPrefix());
+			// the lake's banks, as seen from a boat on it
+			for (int i = 0; i < 4; i++) {
+				float yaw = i * 90.0F;
+				world.getServer().runOnServer(server -> {
+					ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+					life.shizune.mistinn.terra.TerraLake.Lake lake = life.shizune.mistinn.terra.TerraLake.placed(player.level(), terra.id());
+					net.minecraft.world.phys.Vec3 back = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, yaw).scale(-12.0);
+					player.teleportTo(player.level(), lake.x() + back.x, lake.level() + 9.0, lake.z() + back.z, Set.of(), yaw, -4.0F, true);
+				});
+				context.waitTicks(40);
+				context.takeScreenshot(TestScreenshotOptions.of("terra-bank-" + i).disableCounterPrefix());
+			}
 		} finally {
 			context.runOnClient(mc -> mc.options.renderDistance().set(view));
 		}
