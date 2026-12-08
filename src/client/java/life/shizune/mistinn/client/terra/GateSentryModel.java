@@ -2,6 +2,8 @@ package life.shizune.mistinn.client.terra;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.PoseCarry;
+import life.shizune.mistinn.client.enemy.Dying;
+import life.shizune.mistinn.enemy.GreatDeath;
 import life.shizune.mistinn.terra.GateSentry;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -264,15 +266,25 @@ public class GateSentryModel extends EntityModel<GateSentryRenderState> {
 		this.legLeft.y += kneel * 7.0F;
 		this.shinRight.xRot += kneel * 1.5F;
 		this.shinLeft.xRot += kneel * 1.5F;
-		this.armRight.xRot -= kneel * 0.45F;
-		this.armLeft.xRot -= kneel * 0.45F;
-		this.forearmRight.xRot -= kneel * 0.3F;
-		this.forearmLeft.xRot -= kneel * 0.3F;
+		this.armRight.xRot -= kneel * 0.85F;
+		this.armLeft.xRot -= kneel * 0.85F;
+		this.forearmRight.xRot -= kneel * 0.17F;
+		this.forearmLeft.xRot -= kneel * 0.17F;
 		this.head.xRot += kneel * 0.4F;
 
 		// the head follows its gaze, as far as its collar lets it
 		this.head.yRot += state.yRot * Mth.DEG_TO_RAD * awake;
 		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F * awake;
+		// dead: a jolt as the power goes, and once on its knees it folds over them
+		float jolt = state.deathTime > 0.0F ? Math.max(0.0F, 1.0F - state.deathTime / 10.0F) : 0.0F;
+		this.body.zRot += Mth.sin(state.deathTime * 2.4F) * 0.1F * jolt;
+		float fold = Dying.drop(state, GreatDeath.SENTRY_DOWN + 4.0F, 14.0F);
+		this.body.xRot += fold * 0.4F;
+		this.head.xRot += fold * 0.4F;
+		this.armRight.xRot -= fold * 0.55F;
+		this.armLeft.xRot -= fold * 0.55F;
+		this.armRight.zRot += fold * 0.12F;
+		this.armLeft.zRot -= fold * 0.12F;
 		PoseCarry.limbs(state.id, state.taken, this.all);
 	}
 }

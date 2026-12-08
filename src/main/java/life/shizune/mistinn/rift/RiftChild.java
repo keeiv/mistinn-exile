@@ -419,6 +419,7 @@ public class RiftChild extends Monster implements RiftTouched {
 	@Override
 	public void die(final DamageSource source) {
 		super.die(source);
+		this.bar.removeAllPlayers();
 		if (this.level() instanceof ServerLevel) {
 			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player
 				: this.getLastHurtByPlayer() instanceof ServerPlayer striker ? striker : null;

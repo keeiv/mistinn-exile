@@ -1,6 +1,8 @@
 package life.shizune.mistinn.client.rift;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.enemy.Dying;
+import life.shizune.mistinn.enemy.GreatDeath;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -290,5 +292,38 @@ public class RiftHeraldModel extends EntityModel<RiftHeraldRenderState> {
 		this.robeBack.xRot += flare * 0.8F + Mth.sin(age * 0.08F + 1.1F) * 0.04F;
 		this.robeRight.zRot += flare * 0.5F + Mth.sin(age * 0.1F + 2.0F) * 0.03F;
 		this.robeLeft.zRot -= flare * 0.5F + Mth.sin(age * 0.1F + 0.5F) * 0.03F;
+		this.fall(state);
+	}
+
+	/** Dead: the ring drops and breaks, its knees give, the robe pools round it, and it bows down over its hands. */
+	private void fall(final RiftHeraldRenderState state) {
+		this.halo.visible = state.deathTime < GreatDeath.HERALD_RING;
+		if (state.deathTime <= 0.0F) {
+			return;
+		}
+		this.halo.y += Dying.drop(state, 2.0F, GreatDeath.HERALD_RING - 2.0F) * 18.0F;
+		float down = Dying.drop(state, 6.0F, GreatDeath.HERALD_DOWN - 6.0F);
+		float bow = Dying.share(state, GreatDeath.HERALD_DOWN + 4.0F, 18.0F);
+		float lean = 0.75F * bow;
+		this.body.y += down * 9.5F;
+		this.legRight.y += down * 9.5F;
+		this.legLeft.y += down * 9.5F;
+		this.shinRight.xRot += down * 1.5F;
+		this.shinLeft.xRot += down * 1.5F;
+		this.body.xRot += lean;
+		this.head.xRot = Mth.lerp(down, this.head.xRot, 0.25F + 0.35F * bow);
+		// its hands come to rest on the ground before it
+		this.armRight.xRot = Mth.lerp(down, this.armRight.xRot, -0.5F - 0.85F * bow);
+		this.armLeft.xRot = Mth.lerp(down, this.armLeft.xRot, -0.45F - 0.9F * bow);
+		this.armRight.zRot = Mth.lerp(down, this.armRight.zRot, 0.1F);
+		this.armLeft.zRot = Mth.lerp(down, this.armLeft.zRot, -0.1F);
+		this.forearmRight.xRot = Mth.lerp(down, this.forearmRight.xRot, -0.35F);
+		this.forearmLeft.xRot = Mth.lerp(down, this.forearmLeft.xRot, -0.35F);
+		this.robeFront.xRot = Mth.lerp(down, this.robeFront.xRot, -0.85F - lean);
+		this.robeBack.xRot = Mth.lerp(down, this.robeBack.xRot, 0.95F - lean);
+		this.robeRight.xRot -= lean;
+		this.robeLeft.xRot -= lean;
+		this.robeRight.zRot = Mth.lerp(down, this.robeRight.zRot, 0.8F);
+		this.robeLeft.zRot = Mth.lerp(down, this.robeLeft.zRot, -0.8F);
 	}
 }

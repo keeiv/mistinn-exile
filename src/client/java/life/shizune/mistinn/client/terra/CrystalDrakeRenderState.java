@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 public class CrystalDrakeRenderState extends LivingEntityRenderState {
 	/** 0 on the ground, 1 in the air. */
 	public float aloft;
+	/** Dead and not yet down. */
+	public float falling;
 	/** 0 flying level, 1 swept back into a dive. */
 	public float swoop;
 	/** How far its body is pitched nose-down, in radians (negative: climbing). */

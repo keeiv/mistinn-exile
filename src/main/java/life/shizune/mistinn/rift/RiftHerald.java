@@ -383,6 +383,12 @@ public class RiftHerald extends Monster implements RiftTouched {
 	}
 
 	@Override
+	public void die(final DamageSource source) {
+		super.die(source);
+		this.bar.removeAllPlayers();
+	}
+
+	@Override
 	public void remove(final RemovalReason reason) {
 		this.bar.removeAllPlayers();
 		super.remove(reason);

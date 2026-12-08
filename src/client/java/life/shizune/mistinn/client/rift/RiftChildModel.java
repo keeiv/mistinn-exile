@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.rift;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.PoseCarry;
+import life.shizune.mistinn.client.enemy.Dying;
 import life.shizune.mistinn.rift.RiftChild;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -219,6 +220,18 @@ public class RiftChildModel extends EntityModel<RiftChildRenderState> {
 		this.armRight.yRot += sweep * 0.9F;
 		this.armRight.xRot -= Math.abs(sweep) * 0.9F;
 		this.body.yRot += sweep * 0.3F;
+		// dead: the strands give one after the other, and it hangs slack and open
+		float first = Dying.share(state, 8.0F, 5.0F);
+		float slack = Dying.share(state, 18.0F, 8.0F);
+		float swing = state.deathTime > 8.0F ? Mth.sin((state.deathTime - 8.0F) * 0.45F) * Math.max(0.0F, 1.0F - (state.deathTime - 8.0F) / 30.0F) : 0.0F;
+		this.body.zRot += 0.3F * first - 0.12F * slack + 0.2F * swing;
+		this.body.xRot += 0.2F * slack;
+		this.head.xRot += 0.8F * slack;
+		this.head.zRot += 0.3F * first;
+		this.armRight.xRot += 0.15F * first - 0.3F * swing * first;
+		this.armLeft.xRot += 0.15F * slack - 0.25F * swing * slack;
+		this.ribRight.yRot -= 1.2F * first;
+		this.ribLeft.yRot += 1.2F * slack;
 		PoseCarry.limbs(state.id, state.taken, this.all);
 	}
 }

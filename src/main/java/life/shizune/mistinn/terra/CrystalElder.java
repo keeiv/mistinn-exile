@@ -524,6 +524,7 @@ public class CrystalElder extends CrystalDrake {
 	@Override
 	public void die(final DamageSource source) {
 		super.die(source);
+		this.bar.removeAllPlayers();
 		if (this.level() instanceof ServerLevel level) {
 			Elders.died(level, this);
 			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player

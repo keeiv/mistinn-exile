@@ -2,6 +2,8 @@ package life.shizune.mistinn.client.terra;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.PoseCarry;
+import life.shizune.mistinn.client.enemy.Dying;
+import life.shizune.mistinn.enemy.GreatDeath;
 import life.shizune.mistinn.terra.CrystalElder;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -41,6 +43,8 @@ public class CrystalDrakeModel extends EntityModel<CrystalDrakeRenderState> {
 	private final ModelPart legUpperLeft;
 	private final ModelPart legLowerRight;
 	private final ModelPart legLowerLeft;
+	private final ModelPart footRight;
+	private final ModelPart footLeft;
 	private final ModelPart wingUpperRight;
 	private final ModelPart wingUpperLeft;
 	private final ModelPart wingLowerRight;
@@ -65,6 +69,8 @@ public class CrystalDrakeModel extends EntityModel<CrystalDrakeRenderState> {
 		this.legUpperLeft = this.body.getChild("leg_upper_left");
 		this.legLowerRight = this.legUpperRight.getChild("leg_lower_right");
 		this.legLowerLeft = this.legUpperLeft.getChild("leg_lower_left");
+		this.footRight = this.legLowerRight.getChild("foot_right");
+		this.footLeft = this.legLowerLeft.getChild("foot_left");
 		this.wingUpperRight = this.body.getChild("wing_upper_right");
 		this.wingUpperLeft = this.body.getChild("wing_upper_left");
 		this.wingLowerRight = this.wingUpperRight.getChild("wing_lower_right");
@@ -380,7 +386,64 @@ public class CrystalDrakeModel extends EntityModel<CrystalDrakeRenderState> {
 			this.tail[i].xRot += (Mth.sin(age * 0.33F - 1.6F - i * 0.5F) * 0.06F - 0.05F) * aloft - state.dive * 0.15F;
 		}
 		this.move(state);
+		this.fall(state);
 		PoseCarry.limbs(state.id, state.taken, this.all);
+	}
+
+	/** Dead: dragged down out of the air, wings, neck and tail streaming up behind it; then its legs give, and neck, tail and wings come down after the body and lie along the ground. */
+	private void fall(final CrystalDrakeRenderState state) {
+		if (state.deathTime <= 0.0F) {
+			return;
+		}
+		float air = state.falling;
+		lay(this.wingUpperRight, air, 0.0F, 0.35F, 0.95F);
+		lay(this.wingUpperLeft, air, 0.0F, -0.35F, -0.95F);
+		lay(this.wingLowerRight, air, 0.0F, 0.2F, 0.3F);
+		lay(this.wingLowerLeft, air, 0.0F, -0.2F, -0.3F);
+		lay(this.neckLower, air, -0.95F, 0.1F, 0.0F);
+		lay(this.neckUpper, air, -0.2F, 0.1F, 0.0F);
+		for (ModelPart segment : this.tail) {
+			segment.xRot += 0.22F * air;
+		}
+
+		float body = Dying.drop(state, GreatDeath.LANDS, 6.0F);
+		this.body.y = Mth.lerp(body, this.body.y, 16.4F);
+		lay(this.body, body, 0.0F, 0.0F, 0.2F);
+		lay(this.legUpperRight, body, 1.15F, -0.3F, 0.0F);
+		lay(this.legUpperLeft, body, 1.2F, 0.45F, 0.0F);
+		lay(this.legLowerRight, body, 0.3F, 0.0F, 0.0F);
+		lay(this.legLowerLeft, body, 0.15F, 0.0F, 0.0F);
+		lay(this.footRight, body, 1.4F, 0.0F, 0.0F);
+		lay(this.footLeft, body, 1.4F, 0.0F, 0.0F);
+
+		float neck = Dying.drop(state, GreatDeath.LANDS + 2.0F, 8.0F);
+		lay(this.neckLower, neck, 0.48F, 0.3F, 0.0F);
+		lay(this.neckUpper, neck, -0.1F, 0.35F, 0.0F);
+		lay(this.head, neck, -0.35F, 0.2F, 0.45F);
+		lay(this.jaw, neck, 0.2F, 0.0F, 0.0F);
+
+		float tail = Dying.drop(state, GreatDeath.LANDS + 1.0F, 9.0F);
+		lay(this.tail[0], tail, -0.22F, -0.15F, 0.0F);
+		lay(this.tail[1], tail, 0.0F, -0.25F, 0.0F);
+		lay(this.tail[2], tail, 0.2F, -0.3F, 0.0F);
+		lay(this.tail[3], tail, 0.0F, -0.3F, 1.2F);
+
+		float wings = Dying.drop(state, GreatDeath.LANDS + 1.0F, 10.0F);
+		lay(this.wingUpperRight, wings, 0.0F, 0.0F, -1.03F);
+		lay(this.wingUpperLeft, wings, 0.0F, 0.0F, 0.4F);
+		lay(this.wingLowerRight, wings, 0.0F, 0.9F, 0.83F);
+		lay(this.wingLowerLeft, wings, 0.0F, -0.6F, -0.6F);
+		for (int i = 0; i < 3; i++) {
+			float spread = 0.1F + 0.4F * i;
+			lay(this.fingersRight[i], wings, 0.0F, spread, 0.0F);
+			lay(this.fingersLeft[i], wings, 0.0F, -spread, 0.0F);
+		}
+	}
+
+	private static void lay(final ModelPart part, final float share, final float x, final float y, final float z) {
+		part.xRot = Mth.lerp(share, part.xRot, x);
+		part.yRot = Mth.lerp(share, part.yRot, y);
+		part.zRot = Mth.lerp(share, part.zRot, z);
 	}
 
 	/** The crown elder's moves on the ground, over its standing pose. */
