@@ -91,6 +91,11 @@ public final class ApostleGuile {
 		return true;
 	}
 
+	/** Whether the blow chosen is only to be shown. */
+	boolean bluffing() {
+		return this.showing != null;
+	}
+
 	/** Whether the last thing done was a feint, this many ticks ago or fewer. */
 	boolean justFeinted(final long now, final int ticks) {
 		return now - this.feinted <= ticks;

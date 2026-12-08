@@ -105,6 +105,7 @@ public class MistinnClient implements ClientModInitializer {
 		);
 		// a held blade takes the keys that strike, guard and roll before anything else reads them
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> life.shizune.mistinn.client.path.BindClient.tick(mc, parry, roll));
+		life.shizune.mistinn.client.path.ThoughtClient.register(CATEGORY);
 		HudElementRegistry.addLast(Mistinn.id("blade_bind"), new life.shizune.mistinn.client.path.BindClient());
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.weapon.ParryService.GuardPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.combat.ParryClient.received(payload));

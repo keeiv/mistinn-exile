@@ -149,6 +149,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.path.Thirteenth.register();
 		life.shizune.mistinn.path.Floored.register();
 		life.shizune.mistinn.path.BladeBind.register();
+		life.shizune.mistinn.path.ApostleThoughts.register();
 		life.shizune.mistinn.ledger.LedgerService.register();
 		life.shizune.mistinn.bestiary.BestiaryService.register();
 		life.shizune.mistinn.terra.TerraShaper.watchRuins();
