@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.domain.ChunkGate;
 import life.shizune.mistinn.terra.TerraLake;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -39,8 +40,8 @@ public final class DeepService {
 		.buildAndRegister(Mistinn.id("deep_shaped"));
 
 	private static final int KEEP_CLEAR = 6;
-	private static final int PER_TICK = 3;
-	private static final long BUDGET = 4_000_000L;
+	private static final int PER_TICK = 6;
+	private static final long BUDGET = 8_000_000L;
 	private static final Map<ResourceKey<Level>, LongLinkedOpenHashSet> WAITING = new HashMap<>();
 
 	private DeepService() {
@@ -53,6 +54,17 @@ public final class DeepService {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(DeepService::tick);
+		ChunkGate.register(new ChunkGate.Work() {
+			@Override
+			public boolean waits(final ServerLevel level, final LevelChunk chunk) {
+				return !shaped(chunk) && touches(level, chunk.getPos());
+			}
+
+			@Override
+			public void hurry(final ServerLevel level, final LevelChunk chunk) {
+				WAITING.computeIfAbsent(level.dimension(), d -> new LongLinkedOpenHashSet()).addAndMoveToFirst(chunk.getPos().pack());
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WAITING.clear());
 	}
 
@@ -77,11 +89,13 @@ public final class DeepService {
 		for (Map.Entry<ResourceKey<Level>, LongLinkedOpenHashSet> entry : WAITING.entrySet()) {
 			ServerLevel level = server.getLevel(entry.getKey());
 			LongLinkedOpenHashSet queue = entry.getValue();
-			for (int i = 0; level != null && i < PER_TICK && !queue.isEmpty() && (i == 0 || System.nanoTime() - start < BUDGET); i++) {
+			for (int i = 0; level != null && i < PER_TICK && !queue.isEmpty() && (i == 0 || System.nanoTime() - start < BUDGET);) {
 				long packed = queue.removeFirstLong();
 				LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(packed), ChunkPos.getZ(packed));
-				if (chunk != null && !shaped(chunk)) {
+				// (one let go here is asked after again when it is next to be seen)
+				if (chunk != null && !shaped(chunk) && ChunkGate.surrounded(level, chunk.getPos())) {
 					shape(level, chunk);
+					i++;
 				}
 			}
 		}

@@ -4,6 +4,7 @@ import java.util.Set;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.terra.ResearchShip;
+import life.shizune.mistinn.terra.TerraGrowth;
 import life.shizune.mistinn.terra.TerraLake;
 import life.shizune.mistinn.terra.TerraService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -151,7 +152,7 @@ public final class MistinnLakeOldSaveTest implements FabricClientGameTest {
 						return true;
 					}
 					if (Math.abs(dx) <= TerraLake.MARGIN && Math.abs(dz) <= TerraLake.MARGIN && !state.isAir() && !state.is(net.minecraft.tags.BlockTags.LOGS)
-						&& !(state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) && !TerraLake.natural(state)) {
+						&& !(state.getBlock() instanceof net.minecraft.world.level.block.LeavesBlock) && !TerraGrowth.natural(state)) {
 						return true;
 					}
 				}

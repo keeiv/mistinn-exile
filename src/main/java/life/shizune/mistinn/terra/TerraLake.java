@@ -7,8 +7,8 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.domain.ChunkGate;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
@@ -27,7 +27,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -97,25 +96,10 @@ public final class TerraLake {
 		.persistent(Codec.INT)
 		.buildAndRegister(Mistinn.id("terra_lake_dug"));
 
-	/** What the land grows (besides logs and leaves, looked at on their own). */
-	private static final Set<Block> GROWN = Set.of(Blocks.GRASS_BLOCK, Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PODZOL, Blocks.MYCELIUM,
-		Blocks.MOSS_BLOCK, Blocks.MUD, Blocks.CLAY, Blocks.GRAVEL, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.POWDER_SNOW, Blocks.ICE, Blocks.WATER,
-		Blocks.STONE, Blocks.GRANITE, Blocks.DIORITE, Blocks.ANDESITE, Blocks.TUFF, Blocks.CALCITE, Blocks.DEEPSLATE, Blocks.SANDSTONE,
-		Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.VINE, Blocks.SUGAR_CANE, Blocks.SWEET_BERRY_BUSH, Blocks.DEAD_BUSH,
-		MistinnBlocks.JADE_TURF, MistinnBlocks.VEIN_SOIL, MistinnBlocks.VEIN_STONE, MistinnBlocks.VEIN_CRYSTAL_ORE, MistinnBlocks.JADE_GRASS,
-		MistinnBlocks.JADE_FERN, MistinnBlocks.MIST_REED, MistinnBlocks.CRYSTAL_SPROUT,
-		MistinnBlocks.LATTICE_CRYSTAL, MistinnBlocks.TERRA_CRYSTAL_CLUSTER, MistinnBlocks.TERRA_CRYSTAL_LARGE_BUD, MistinnBlocks.TERRA_CRYSTAL_MEDIUM_BUD,
-		MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, MistinnBlocks.TERRA_CRYSTAL_BLOCK, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP, Blocks.KELP_PLANT,
-		Blocks.LILY_PAD, Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BAMBOO, Blocks.CACTUS, Blocks.SMOOTH_BASALT, Blocks.MAGMA_BLOCK, Blocks.GLOW_LICHEN,
-		// what the highland's own turning of the ground set there (an older world's land was turned before the lake came)
-		MistinnBlocks.VEIN_STONE_BRICKS, MistinnBlocks.VEIN_STONE_POLISHED);
-	/** What the land grows that is not ground: plants and crystal, which make no roof over the air under them. */
-	private static final Set<Block> GROWTH = Set.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.VINE, Blocks.SUGAR_CANE, Blocks.SWEET_BERRY_BUSH,
-		Blocks.DEAD_BUSH, Blocks.SNOW, Blocks.LILY_PAD, Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BAMBOO, Blocks.CACTUS, Blocks.GLOW_LICHEN, MistinnBlocks.JADE_GRASS,
-		MistinnBlocks.JADE_FERN, MistinnBlocks.MIST_REED, MistinnBlocks.CRYSTAL_SPROUT, MistinnBlocks.LATTICE_CRYSTAL, MistinnBlocks.TERRA_CRYSTAL_CLUSTER,
-		MistinnBlocks.TERRA_CRYSTAL_LARGE_BUD, MistinnBlocks.TERRA_CRYSTAL_MEDIUM_BUD, MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, MistinnBlocks.TERRA_CRYSTAL_BLOCK);
-
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
+	/** How many chunks are dug in a tick at the most, and for how long, in nanoseconds, once the first is done. */
+	private static final int PER_TICK = 4;
+	private static final long BUDGET = 6_000_000L;
 	/**
 	 * Has the ground round a lake's shore made, a little at a time off the game's thread, before its level is found from
 	 * it; lets go by itself after a minute. Never saved.
@@ -129,17 +113,33 @@ public final class TerraLake {
 	public static void register() {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> consider(level, chunk));
 		ServerTickEvents.END_SERVER_TICK.register(TerraLake::tick);
+		ChunkGate.register(new ChunkGate.Work() {
+			@Override
+			public boolean waits(final ServerLevel level, final LevelChunk chunk) {
+				return !dormant && undug(level, chunk);
+			}
+
+			@Override
+			public void hurry(final ServerLevel level, final LevelChunk chunk) {
+				WAITING.addAndMoveToFirst(chunk.getPos().pack());
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> WAITING.clear());
 	}
 
 	/** Queues an overworld chunk for lake digging only when it lies near a highland's lake. */
 	public static void consider(final ServerLevel level, final LevelChunk chunk) {
+		if (undug(level, chunk)) {
+			WAITING.add(chunk.getPos().pack());
+		}
+	}
+
+	/** Whether a chunk lies near a highland's lake and has not had its part of it dug. */
+	private static boolean undug(final ServerLevel level, final LevelChunk chunk) {
 		ChunkPos pos = chunk.getPos();
 		Domain domain = level.dimension() == Level.OVERWORLD && chunk.getAttachedOrElse(DUG, 0) < VERSION
 			? DomainService.at(level, pos.getMiddleBlockX(), pos.getMiddleBlockZ()) : null;
-		if (domain != null && domain.kind() == Domain.Kind.TERRA && holds(domain) && near(of(level, domain), pos)) {
-			WAITING.add(pos.pack());
-		}
+		return domain != null && domain.kind() == Domain.Kind.TERRA && holds(domain) && near(of(level, domain), pos);
 	}
 
 	// ── Where it lies ─────────────────────────────────────────────
@@ -230,14 +230,16 @@ public final class TerraLake {
 			return;
 		}
 		ServerLevel level = server.overworld();
+		long start = System.nanoTime();
 		int looked = 0;
 		int dug = 0;
-		while (!WAITING.isEmpty() && dug < 1 && looked < 64) {
+		while (!WAITING.isEmpty() && dug < PER_TICK && looked < 64 && (dug == 0 || System.nanoTime() - start < BUDGET)) {
 			long packed = WAITING.removeFirstLong();
 			looked++;
 			ChunkPos pos = ChunkPos.unpack(packed);
 			LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
-			if (chunk == null || chunk.getAttachedOrElse(DUG, 0) >= VERSION) {
+			// (one let go here is asked after again when it is next to be seen)
+			if (chunk == null || chunk.getAttachedOrElse(DUG, 0) >= VERSION || !ChunkGate.surrounded(level, pos)) {
 				continue;
 			}
 			Domain domain = DomainService.at(level, pos.getMiddleBlockX(), pos.getMiddleBlockZ());
@@ -378,7 +380,7 @@ public final class TerraLake {
 			level.setBlock(at.set(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
 		}
 		BlockState face = chunk.getBlockState(at.set(x, slope, z));
-		if (!face.isAir() && !GROWTH.contains(face.getBlock()) && face.getFluidState().isEmpty()) {
+		if (!face.isAir() && !TerraGrowth.GROWTH.contains(face.getBlock()) && face.getFluidState().isEmpty()) {
 			level.setBlock(at, (slope <= lake.level() + 2 ? Blocks.SAND : MistinnBlocks.JADE_TURF).defaultBlockState(), FLAGS);
 		}
 		return true;
@@ -419,7 +421,7 @@ public final class TerraLake {
 				trunk = true;
 				continue;
 			}
-			if (!natural(state)) {
+			if (!TerraGrowth.natural(state)) {
 				return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + " at " + y;
 			}
 		}
@@ -445,15 +447,6 @@ public final class TerraLake {
 			}
 		}
 		return false;
-	}
-
-	/** Whether a block (not a log or leaves) is one the land grows, or the highland's turning set there. */
-	public static boolean natural(final BlockState state) {
-		return GROWN.contains(state.getBlock()) || state.is(BlockTags.SAND) || state.is(BlockTags.FLOWERS)
-			|| state.is(BlockTags.DIRT) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockItemTags.COAL_ORES.block())
-			|| state.is(BlockItemTags.COPPER_ORES.block()) || state.is(BlockItemTags.IRON_ORES.block()) || state.is(BlockItemTags.GOLD_ORES.block())
-			|| state.is(BlockItemTags.LAPIS_ORES.block()) || state.is(BlockItemTags.REDSTONE_ORES.block()) || state.is(BlockItemTags.EMERALD_ORES.block())
-			|| state.is(BlockItemTags.DIAMOND_ORES.block());
 	}
 
 	private static boolean near(final List<BlockPos> things, final int x, final int z, final int clear) {

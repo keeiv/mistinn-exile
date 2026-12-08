@@ -26,9 +26,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -80,10 +82,15 @@ public final class DomainService {
 	public static final int EDGE = 7;
 	/** How far from a block entity (someone's chest, bed, furnace) the land is never reshaped. */
 	private static final int KEEP_CLEAR = 6;
+	/** How far under the top of the ground a block entity lies before nothing done up there comes near it. */
+	private static final int BURIED = 12;
 	/** How many waiting chunks are worked through each tick. */
 	private static final int PER_TICK = 4;
 	/** How long one tick may go on changing chunks, in nanoseconds, once it has changed its first. */
 	private static final long BUDGET = 4_000_000L;
+	/** The same while someone is waiting to be shown them ({@link ChunkGate}). */
+	private static final int PER_TICK_HURRIED = 32;
+	private static final long BUDGET_HURRIED = 15_000_000L;
 
 	/** How many blocks the change spreads each half second; for tests, faster. */
 	public static int pace = 1;
@@ -92,12 +99,25 @@ public final class DomainService {
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
 	private static final Long2ObjectOpenHashMap<Map<Integer, Done>> DONE_INDEX = new Long2ObjectOpenHashMap<>();
 	private static @Nullable List<Done> indexedDone;
+	private static boolean hurried;
 
 	private DomainService() {
 	}
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(DomainService::tick);
+		ChunkGate.register(new ChunkGate.Work() {
+			@Override
+			public boolean waits(final ServerLevel level, final LevelChunk chunk) {
+				return level.dimension() == Level.OVERWORLD && unturned(level, chunk.getPos());
+			}
+
+			@Override
+			public void hurry(final ServerLevel level, final LevelChunk chunk) {
+				WAITING.addAndMoveToFirst(chunk.getPos().pack());
+				hurried = true;
+			}
+		});
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
 			if (level.dimension() == Level.OVERWORLD && touches(level, chunk.getPos())) {
 				WAITING.add(chunk.getPos().pack());
@@ -259,14 +279,34 @@ public final class DomainService {
 			}
 		}
 		long start = System.nanoTime();
+		int most = hurried ? PER_TICK_HURRIED : PER_TICK;
+		long budget = hurried ? BUDGET_HURRIED : BUDGET;
+		hurried = false;
 		// a few chunks a tick, and no more than a small share of it once the first is done: some chunks take far longer
-		for (int i = 0; i < PER_TICK && !WAITING.isEmpty() && (i == 0 || System.nanoTime() - start < BUDGET); i++) {
+		for (int i = 0; i < most && !WAITING.isEmpty() && (i == 0 || System.nanoTime() - start < budget);) {
 			long packed = WAITING.removeFirstLong();
 			LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(packed), ChunkPos.getZ(packed));
-			if (chunk != null) {
+			// one let go here (gone again, or at the edge of what is loaded) is asked after when it is next to be seen
+			if (chunk != null && ChunkGate.surrounded(level, chunk.getPos())) {
 				work(level, chunk);
+				i++;
 			}
 		}
+	}
+
+	/** Whether a domain's change has spread over some of this chunk and not been brought to it yet. */
+	private static boolean unturned(final ServerLevel level, final ChunkPos pos) {
+		Book book = book(level.getServer());
+		for (Domain domain : book.domains()) {
+			if (SHAPERS.containsKey(domain.kind()) && overlaps(domain, pos, Math.min(domain.spread(), domain.radius() + EDGE))) {
+				Map<Integer, Done> bucket = doneIndex(book).get(pos.pack());
+				Done done = bucket == null ? null : bucket.get(domain.id());
+				if (done == null || done.reached() < domain.spread() && done.reached() < farthest(domain, pos)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	private static boolean touches(final ServerLevel level, final ChunkPos pos) {
@@ -398,7 +438,12 @@ public final class DomainService {
 				LevelChunk near = level.getChunkSource().getChunkNow(chunk.getPos().x() + dx, chunk.getPos().z() + dz);
 				if (near != null) {
 					for (BlockEntity entity : near.getBlockEntities().values()) {
-						kept.add(entity.getBlockPos().asLong());
+						BlockPos at = entity.getBlockPos();
+						// a dungeon or a mine far down, or bees in a tree, are no one's things up here
+						if (at.getY() >= near.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX() & 15, at.getZ() & 15) - BURIED
+							&& !entity.getBlockState().is(Blocks.BEE_NEST)) {
+							kept.add(at.asLong());
+						}
 					}
 				}
 			}
@@ -421,7 +466,8 @@ public final class DomainService {
 	private static boolean nearKept(final LongArrayList kept, final int x, final int z) {
 		for (int i = 0; i < kept.size(); i++) {
 			long at = kept.getLong(i);
-			if (Math.abs(BlockPos.getX(at) - x) <= KEEP_CLEAR && Math.abs(BlockPos.getZ(at) - z) <= KEEP_CLEAR) {
+			// rounded, so that what is left as it was is not a square
+			if (Math.hypot(BlockPos.getX(at) - x, BlockPos.getZ(at) - z) <= KEEP_CLEAR + 0.5) {
 				return true;
 			}
 		}
