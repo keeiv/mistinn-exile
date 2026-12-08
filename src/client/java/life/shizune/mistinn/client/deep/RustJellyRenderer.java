@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.deep;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.Ease;
 import life.shizune.mistinn.deep.RustJelly;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -32,7 +33,7 @@ public class RustJellyRenderer extends MobRenderer<RustJelly, RustJellyRenderSta
 	@Override
 	public void extractRenderState(final RustJelly entity, final RustJellyRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
-		state.holding = entity.holding() > 0;
+		state.hold = Ease.toward(entity, 0, entity.holding() > 0 ? 1.0F : 0.0F, partialTicks, 0.2F);
 	}
 
 	@Override

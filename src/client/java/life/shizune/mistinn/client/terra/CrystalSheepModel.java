@@ -101,6 +101,6 @@ public class CrystalSheepModel extends EntityModel<CrystalSheepRenderState> {
 		this.hindRight.xRot -= step;
 		this.crystals.visible = !state.shorn;
 		this.head.yRot += state.yRot * Mth.DEG_TO_RAD * 0.6F;
-		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F + (state.angry ? 0.45F : 0.0F);
+		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F + state.angry * 0.45F;
 	}
 }

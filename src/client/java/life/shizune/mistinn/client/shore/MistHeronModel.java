@@ -108,34 +108,32 @@ public class MistHeronModel extends EntityModel<MistHeronRenderState> {
 	@Override
 	public void setupAnim(final MistHeronRenderState state) {
 		super.setupAnim(state);
-		boolean flying = state.flying;
-		this.foldRight.visible = !flying;
-		this.foldLeft.visible = !flying;
-		this.wingRight.visible = flying;
-		this.wingLeft.visible = flying;
-		if (flying) {
-			float t = state.ageInTicks * 0.45F;
-			// slow deep beats, the downstroke a little quicker than the lift
-			float flap = Mth.sin(t) * 0.75F + Mth.sin(t * 2.0F) * 0.12F;
-			this.wingRight.zRot = flap;
-			this.wingLeft.zRot = -flap;
-			this.body.xRot = 0.0F;
-			this.body.y += Mth.cos(t) * 0.5F;
-			this.neck.xRot += 0.7F;
-			this.neckUpper.xRot -= 0.5F;
-			this.legRight.xRot = 1.35F;
-			this.legLeft.xRot = 1.35F;
-			return;
-		}
-		float look = state.yRot * Mth.DEG_TO_RAD;
+		// the wings open out of their folds as it goes up, and the legs swing back behind
+		float flying = state.flying;
+		float ground = 1.0F - flying;
+		this.foldRight.visible = flying < 0.5F;
+		this.foldLeft.visible = flying < 0.5F;
+		this.wingRight.visible = flying > 0.0F;
+		this.wingLeft.visible = flying > 0.0F;
+		this.wingRight.xScale = flying;
+		this.wingLeft.xScale = flying;
+		float t = state.ageInTicks * 0.45F;
+		// slow deep beats, the downstroke a little quicker than the lift
+		float flap = (Mth.sin(t) * 0.75F + Mth.sin(t * 2.0F) * 0.12F) * flying;
+		this.wingRight.zRot = flap;
+		this.wingLeft.zRot = -flap;
+		this.body.xRot *= ground;
+		this.body.y += Mth.cos(t) * 0.5F * flying;
+		float look = state.yRot * Mth.DEG_TO_RAD * ground;
 		this.neck.yRot = look * 0.4F;
 		this.head.yRot = look * 0.4F;
-		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F;
+		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F * ground;
 		float step = state.walkAnimationPos * 0.6662F;
-		float swing = Math.min(1.0F, state.walkAnimationSpeed) * 0.9F;
-		this.legRight.xRot = Mth.cos(step) * swing;
-		this.legLeft.xRot = Mth.cos(step + Mth.PI) * swing;
+		float swing = Math.min(1.0F, state.walkAnimationSpeed) * 0.9F * ground;
+		this.legRight.xRot = Mth.cos(step) * swing + 1.35F * flying;
+		this.legLeft.xRot = Mth.cos(step + Mth.PI) * swing + 1.35F * flying;
+		this.neck.xRot += 0.7F * flying;
 		// a heron's walk nods its head with each step
-		this.neckUpper.xRot += Mth.sin(step * 2.0F) * 0.12F * swing;
+		this.neckUpper.xRot += Mth.sin(step * 2.0F) * 0.12F * swing - 0.5F * flying;
 	}
 }

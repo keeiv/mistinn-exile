@@ -580,8 +580,8 @@ public class ChalkScorpion extends Monster {
 	}
 
 	/** How far along a pincer blow (0 to 1) or the sting (0 to 1) is, for the model. */
-	public float strikeProgress() {
+	public float strikeProgress(final float partial) {
 		int strike = this.strike();
-		return strike > 0 ? 1.0F - strike / 6.0F : strike < 0 ? 1.0F - -strike / 8.0F : 0.0F;
+		return strike == 0 ? 0.0F : Math.min(1.0F, 1.0F - (Math.abs(strike) - partial) / (strike > 0 ? 6.0F : 8.0F));
 	}
 }

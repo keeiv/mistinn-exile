@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.shore;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.Ease;
 import life.shizune.mistinn.shore.MistHeron;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -22,7 +23,7 @@ public class MistHeronRenderer extends MobRenderer<MistHeron, MistHeronRenderSta
 	@Override
 	public void extractRenderState(final MistHeron entity, final MistHeronRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
-		state.flying = entity.flying();
+		state.flying = Ease.toward(entity, 0, entity.flying() ? 1.0F : 0.0F, partialTicks, 0.2F);
 	}
 
 	@Override
