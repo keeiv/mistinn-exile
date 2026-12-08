@@ -1799,6 +1799,7 @@
   "life.shizune.mistinn.client.enemy.ExecutionView",
   "life.shizune.mistinn.client.enemy.HeadshotArrowLayer",
   "life.shizune.mistinn.client.enemy.Pressure",
+  "life.shizune.mistinn.client.enemy.WindupPose",
   "life.shizune.mistinn.client.epic.EpicClient",
   "life.shizune.mistinn.client.epic.EpicHud",
   "life.shizune.mistinn.client.epic.EpicMap",

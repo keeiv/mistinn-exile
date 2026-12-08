@@ -24,8 +24,8 @@ import net.minecraft.world.level.block.Blocks;
 /** A keeper staggered in the middle of a blow goes over from that blow into its reeling: no arm of it is in two places in two ticks. */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnKeeperCutOffTest implements FabricClientGameTest {
-	/** The most an arm may turn from one look to the next (a tick or two) as the blow is knocked out of it, in degrees. */
-	private static final float MOST = 62.0F;
+	/** The most an arm may turn in a tick as the blow is knocked out of it, in degrees. */
+	private static final float MOST = 36.0F;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -72,19 +72,26 @@ public final class MistinnKeeperCutOffTest implements FabricClientGameTest {
 		context.waitTicks(world.getServer().computeOnServer(server -> Math.max(4, one[0].currentMove().windup() - 2)));
 		float[] before = arms(context, one[0].getId());
 		world.getServer().runOnServer(server -> one[0].perform("stagger"));
+		int age = age(context, one[0].getId());
 		float most = 0.0F;
 		for (int t = 0; t < 12; t++) {
 			context.takeScreenshot(TestScreenshotOptions.of("cutoff-" + name + "-" + (t < 10 ? "0" : "") + t).disableCounterPrefix());
 			context.waitTick();
 			float[] now = arms(context, one[0].getId());
+			int then = age;
+			age = age(context, one[0].getId());
 			for (int i = 0; i < now.length; i++) {
-				most = Math.max(most, Math.abs(Mth.wrapDegrees((now[i] - before[i]) * Mth.RAD_TO_DEG)));
+				most = Math.max(most, Math.abs(Mth.wrapDegrees((now[i] - before[i]) * Mth.RAD_TO_DEG)) / Math.max(1, age - then));
 			}
 			before = now;
 		}
 		world.getServer().runOnServer(server -> one[0].discard());
-		check(most <= MOST, name + " knocked out of its " + blow + ": no arm turns more than " + most + " degrees from one look to the next");
+		check(most <= MOST, name + " knocked out of its " + blow + ": no arm turns more than " + most + " degrees a tick");
 		context.waitTicks(5);
+	}
+
+	private static int age(final ClientGameTestContext context, final int id) {
+		return context.computeOnClient(mc -> mc.level.getEntity(id).tickCount);
 	}
 
 	/** How the keeper's arms are turned as it is drawn this tick. */

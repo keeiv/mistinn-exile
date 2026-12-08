@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.enemy.EnemyMotion;
+import life.shizune.mistinn.client.enemy.WindupPose;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
@@ -21,6 +22,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -62,6 +64,7 @@ public final class MistinnStaggerTest implements FabricClientGameTest {
 			keeperKeepsItsFeet(context, world, arena);
 			leansAwayFromTheBlow(context, world, arena);
 			sideView(context, world, arena);
+			armsComeDown(context, world, arena);
 			everyRigLeansAboveTheGround(context);
 		}
 	}
@@ -112,6 +115,53 @@ public final class MistinnStaggerTest implements FabricClientGameTest {
 			check(mob.getHealth() < mob.getMaxHealth(), "the full blow lands on the keeper");
 			check(!StaggerService.staggered(mob), "a keeper keeps its feet: it has its own balance to break");
 			mob.discard();
+		});
+	}
+
+	/** Knocked out of a blow it was winding up, its arms come down over some ticks; a feint's second windup starts from the first one's arms. */
+	private static void armsComeDown(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
+		stand(context, world, arena);
+		int husk = spawn(world, arena, EntityTypes.HUSK, 90.0F);
+		context.waitTicks(5);
+		for (boolean feint : new boolean[] {false, true}) {
+			world.getServer().runOnServer(server -> {
+				Mob mob = mob(server, husk);
+				mob.setNoAi(true);
+				mob.setAttached(WindupService.WINDUP, new WindupService.Windup(server.overworld().getGameTime(), 20, player(server).getId(), false));
+			});
+			context.waitTicks(18);
+			check(left(context, husk) == 0.0F, "nothing is let go while it winds up");
+			world.getServer().runOnServer(server -> {
+				if (feint) {
+					mob(server, husk).setAttached(WindupService.WINDUP, new WindupService.Windup(server.overworld().getGameTime(), 12, player(server).getId(), false));
+				} else {
+					mob(server, husk).removeAttached(WindupService.WINDUP);
+				}
+			});
+			float most = 0.0F;
+			float last = 1.0F;
+			int seen = 0;
+			for (int t = 0; t < 8; t++) {
+				context.takeScreenshot("stagger-let-go-" + (feint ? "feint-" : "") + t);
+				context.waitTick();
+				float now = left(context, husk);
+				seen += now > 0.0F && now < 1.0F ? 1 : 0;
+				most = Math.max(most, now - last);
+				last = now;
+			}
+			check(seen >= 2 && most <= 0.0F && last == 0.0F, "let go, the arms come down a little at a time: seen on the way " + seen + " times, " + last + " left");
+			world.getServer().runOnServer(server -> mob(server, husk).removeAttached(WindupService.WINDUP));
+			context.waitTicks(12);
+		}
+		world.getServer().runOnServer(server -> mob(server, husk).discard());
+	}
+
+	private static float left(final ClientGameTestContext context, final int id) {
+		return context.computeOnClient(mc -> {
+			Entity entity = mc.level.getEntity(id);
+			WindupPose.Cut cut = mc.getEntityRenderDispatcher().getRenderer(entity).createRenderState(entity, 1.0F)
+				.getData(WindupPose.KEY);
+			return cut == null ? 0.0F : cut.left();
 		});
 	}
 
