@@ -91,7 +91,7 @@ public final class ParryService {
 		}
 		int now = player.level().getServer().getTickCount();
 		Integer up = UP.get(player.getUUID());
-		if (up != null && now - up < COOLDOWN || !StaminaService.has(player, COST)) {
+		if (up != null && now - up < COOLDOWN - life.shizune.mistinn.stamina.RollService.SLACK || !StaminaService.has(player, COST)) {
 			return false;
 		}
 		StaminaService.spend(player, COST);

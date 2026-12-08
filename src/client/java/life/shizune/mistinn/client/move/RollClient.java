@@ -47,6 +47,8 @@ public final class RollClient {
 	public static float preview = -1.0F;
 
 	private static final Map<Integer, Anim> ANIMS = new HashMap<>();
+	/** The roll key, pressed and not yet answered. */
+	private static final EarlyPress WANTED = new EarlyPress();
 	private static @Nullable Vec3 push;
 	private static long lastRoll;
 	private static long lastSlide;
@@ -91,13 +93,13 @@ public final class RollClient {
 	public static void tick(final Minecraft mc, final KeyMapping key) {
 		LocalPlayer player = mc.player;
 		while (key.consumeClick()) {
-			if (player != null) {
-				tryRoll(player);
-			}
+			WANTED.press();
 		}
 		if (player == null) {
+			WANTED.forget();
 			return;
 		}
+		WANTED.tick(() -> tryRoll(player));
 		// 滑鏟: crouch pressed while running (the run ends the moment crouch goes down, so it is last tick's)
 		boolean crouching = mc.options.keyShift.isDown();
 		if (crouching && !wasCrouching && wasSprinting) {
@@ -117,18 +119,18 @@ public final class RollClient {
 		}
 	}
 
-	private static void tryRoll(final LocalPlayer player) {
-		if (!StaminaService.applies(player) || !player.onGround() || busy() || player.isPassenger()) {
-			return;
+	private static EarlyPress.Answer tryRoll(final LocalPlayer player) {
+		if (!StaminaService.applies(player) || player.isPassenger()) {
+			return EarlyPress.Answer.SPENT;
 		}
-		if (System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
-			return;
+		if (!player.onGround() || busy() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
+			return EarlyPress.Answer.LATER;
 		}
 		Body body = BodyService.get(player);
 		RollService.Kind kind = RollService.kind(player);
 		if (!StaminaService.has(player, RollService.cost(kind))) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.no_stamina"));
-			return;
+			return EarlyPress.Answer.SPENT;
 		}
 		// the movement keys choose the way; with none held it is a step back
 		Vec2 move = player.input.getMoveVector();
@@ -145,6 +147,7 @@ public final class RollClient {
 		ANIMS.put(player.getId(), new Anim(kind, System.nanoTime(), yaw, Math.min(1.0F, body.get(BodyPart.LEFT_ARM) / BodyService.max(player)), Math.min(1.0F,
 			body.get(BodyPart.RIGHT_ARM) / BodyService.max(player))));
 		ClientPlayNetworking.send(new RollService.RollPayload(yaw));
+		return EarlyPress.Answer.SPENT;
 	}
 
 	/**

@@ -1954,6 +1954,7 @@
   "life.shizune.mistinn.client.mixin.TutorialToastLookMixin",
   "life.shizune.mistinn.client.mixin.WindowIconMixin",
   "life.shizune.mistinn.client.mixin.WindowTitleMixin",
+  "life.shizune.mistinn.client.move.EarlyPress",
   "life.shizune.mistinn.client.move.RollClient",
   "life.shizune.mistinn.client.multiplayer.HostRoomScreen",
   "life.shizune.mistinn.client.multiplayer.InviteJoinScreen",
