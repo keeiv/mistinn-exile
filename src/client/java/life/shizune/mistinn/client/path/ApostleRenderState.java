@@ -66,6 +66,8 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public @Nullable Clip before;
 	public float beforeAt;
 	public float carried = 1.0F;
+	/** Whether they are still coming out of a move that was cut off ({@link ApostleCarry}). */
+	public boolean carrying;
 
 	/** Works the pose out: the stance, breathing, with the move over it. */
 	public void pose() {
