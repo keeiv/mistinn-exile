@@ -1,9 +1,13 @@
 package life.shizune.mistinn.client.terra;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.Ease;
 import life.shizune.mistinn.client.anim.PoseCarry;
+import life.shizune.mistinn.client.enemy.Dying;
 import life.shizune.mistinn.terra.CrystalDrake;
 import life.shizune.mistinn.terra.CrystalElder;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
@@ -30,6 +34,13 @@ public class CrystalDrakeRenderer<T extends CrystalDrake> extends MobRenderer<T,
 			public RenderType renderType() {
 				return glow;
 			}
+
+			@Override
+			public void submit(final PoseStack poseStack, final SubmitNodeCollector collector, final int light, final CrystalDrakeRenderState state, final float yRot, final float xRot) {
+				if (Dying.lit(state, 30.0F)) {
+					super.submit(poseStack, collector, light, state, yRot, xRot);
+				}
+			}
 		});
 	}
 
@@ -42,7 +53,7 @@ public class CrystalDrakeRenderer<T extends CrystalDrake> extends MobRenderer<T,
 	}
 
 	@Override
-	protected void scale(final CrystalDrakeRenderState state, final com.mojang.blaze3d.vertex.PoseStack poseStack) {
+	protected void scale(final CrystalDrakeRenderState state, final PoseStack poseStack) {
 		poseStack.scale(this.size, this.size, this.size);
 	}
 
@@ -64,6 +75,16 @@ public class CrystalDrakeRenderer<T extends CrystalDrake> extends MobRenderer<T,
 			state.move = CrystalElder.Move.NONE;
 			state.moveAge = 0.0F;
 		}
+		if (state.deathTime > 0.0F) {
+			// dropped out of the air, it lies as a charge into stone leaves it, and worse
+			state.move = CrystalElder.Move.STUNNED;
+			state.moveAge = state.deathTime;
+			state.swoop = 0.0F;
+			state.bite = 0.0F;
+			Dying.settle(state);
+		}
+		state.falling = Ease.toward(entity, 1, state.deathTime > 0.0F && !entity.onGround() ? 1.0F : 0.0F, partialTicks, 0.2F);
+		state.aloft = Ease.toward(entity, 0, state.deathTime > 0.0F ? 0.0F : state.aloft, partialTicks, state.deathTime > 0.0F ? 0.12F : 1.0F);
 		state.id = entity.getId();
 		state.taken = PoseCarry.follow(state.id, state.move, null, state.ageInTicks, lasts(state.move));
 		// pitched along its flight: nose down into a dive, up as it climbs
@@ -80,6 +101,12 @@ public class CrystalDrakeRenderer<T extends CrystalDrake> extends MobRenderer<T,
 			case NONE -> 10.0F;
 			default -> 8.0F;
 		};
+	}
+
+	/** It does not tip over; its model goes down by itself. */
+	@Override
+	protected float getFlipDegrees() {
+		return 0.0F;
 	}
 
 	@Override

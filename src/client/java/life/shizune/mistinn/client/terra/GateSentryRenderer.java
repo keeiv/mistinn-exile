@@ -3,6 +3,8 @@ package life.shizune.mistinn.client.terra;
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.PoseCarry;
+import life.shizune.mistinn.client.enemy.Dying;
+import life.shizune.mistinn.enemy.GreatDeath;
 import life.shizune.mistinn.terra.GateSentry;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -33,8 +35,10 @@ public class GateSentryRenderer extends MobRenderer<GateSentry, GateSentryRender
 	@Override
 	public void extractRenderState(final GateSentry entity, final GateSentryRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
-		state.kneel = entity.kneel(partialTicks);
-		state.move = entity.shownMove();
+		// its power gone, it goes down on its knees
+		state.kneel = Math.max(entity.kneel(partialTicks), Dying.drop(state, 6.0F, GreatDeath.SENTRY_DOWN - 6.0F));
+		state.move = state.deathTime > 0.0F ? GateSentry.Move.NONE : entity.shownMove();
+		Dying.settle(state);
 		state.moveAge = entity.moveAge(partialTicks);
 		state.id = entity.getId();
 		state.taken = PoseCarry.follow(state.id, state.move, after(state.move), state.ageInTicks, lasts(state.move));
@@ -55,6 +59,12 @@ public class GateSentryRenderer extends MobRenderer<GateSentry, GateSentryRender
 			case SLAM, RUSH, STUCK -> 3.0F;
 			default -> 8.0F;
 		};
+	}
+
+	/** It does not tip over; its model goes down by itself. */
+	@Override
+	protected float getFlipDegrees() {
+		return 0.0F;
 	}
 
 	@Override
