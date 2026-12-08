@@ -1,0 +1,79 @@
+package life.shizune.mistinn.client.faction;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import life.shizune.mistinn.client.worldmap.ExploredMap;
+import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
+import life.shizune.mistinn.faction.Faction;
+import life.shizune.mistinn.faction.Hold;
+import life.shizune.mistinn.faction.Territory;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.Level;
+
+/** The factions' ground on the hunter's map: each square that has been seen, washed in its holder's colour, with a line where it meets another's. */
+public final class TerritoryMap {
+	private static final int WASH = 0x38000000;
+	private static final int LINE = 0xC0000000;
+
+	private TerritoryMap() {
+	}
+
+	public static void draw(final GuiGraphicsExtractor g, final ExploredMapScreen map) {
+		Minecraft mc = Minecraft.getInstance();
+		List<Hold> view = mc.level == null || mc.level.dimension() != Level.OVERWORLD ? null : mc.level.getAttached(Territory.VIEW);
+		if (view == null) {
+			return;
+		}
+		Map<Long, Faction> held = new HashMap<>();
+		for (Hold hold : view) {
+			if (hold.owner().isPresent() && seen(hold)) {
+				held.put(hold.key(), hold.owner().get());
+			}
+		}
+		Font font = mc.font;
+		for (Hold hold : view) {
+			Faction whose = held.get(hold.key());
+			if (whose == null) {
+				continue;
+			}
+			double[] from = map.toScreen(hold.x() * (double) Hold.SIDE, hold.z() * (double) Hold.SIDE);
+			double[] to = map.toScreen((hold.x() + 1.0) * Hold.SIDE, (hold.z() + 1.0) * Hold.SIDE);
+			int x0 = (int) Math.floor(from[0]);
+			int y0 = (int) Math.floor(from[1]);
+			int x1 = (int) Math.floor(to[0]);
+			int y1 = (int) Math.floor(to[1]);
+			g.fill(x0, y0, x1, y1, WASH | whose.colour);
+			int line = LINE | whose.colour;
+			boolean west = held.get(Hold.key(hold.x() - 1, hold.z())) != whose;
+			if (west) {
+				g.fill(x0, y0, x0 + 1, y1, line);
+			}
+			if (held.get(Hold.key(hold.x() + 1, hold.z())) != whose) {
+				g.fill(x1 - 1, y0, x1, y1, line);
+			}
+			if (held.get(Hold.key(hold.x(), hold.z() - 1)) != whose) {
+				g.fill(x0, y0, x1, y0 + 1, line);
+			}
+			if (held.get(Hold.key(hold.x(), hold.z() + 1)) != whose) {
+				g.fill(x0, y1 - 1, x1, y1, line);
+			}
+			// named once along a run of squares, and only with room for it
+			Component name = whose.title();
+			if (west && font.width(name) + 6 < x1 - x0) {
+				g.text(font, name, x0 + 4, y0 + 4, 0xFFFFFFFF, true);
+			}
+		}
+	}
+
+	/** Whether some of the square has been seen: its middle, or halfway out to a corner. */
+	private static boolean seen(final Hold hold) {
+		int out = Hold.SIDE / 4;
+		return ExploredMap.seen(hold.middleX(), hold.middleZ()) || ExploredMap.seen(hold.middleX() - out, hold.middleZ() - out)
+			|| ExploredMap.seen(hold.middleX() + out, hold.middleZ() - out) || ExploredMap.seen(hold.middleX() - out, hold.middleZ() + out)
+			|| ExploredMap.seen(hold.middleX() + out, hold.middleZ() + out);
+	}
+}
