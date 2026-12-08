@@ -8,8 +8,10 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.rift.RiftChild;
 import life.shizune.mistinn.rift.RiftHerald;
 import life.shizune.mistinn.rift.RiftWalker;
+import life.shizune.mistinn.shore.MistHeron;
 import life.shizune.mistinn.terra.CrystalElder;
 import life.shizune.mistinn.terra.GateSentry;
+import life.shizune.mistinn.wild.OchreVulture;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -32,7 +34,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * The great creatures of the rift and of Terra go from each move into the next without a jump: each is taken through its
+ * The great creatures of the rift and of Terra, the vulture and the heron go from each move into the next without a jump: each is taken through its
  * moves as long as they last in a fight, and no arm, wing or neck turns faster than it would in a blow. A rift
  * walker's leap shows to those who watch it. Pictures of the start of each move.
  */
@@ -44,7 +46,13 @@ public final class MistinnMovesJoinTest implements FabricClientGameTest {
 	/** Blows, quick in themselves. */
 	private static final Set<Enum<?>> QUICK = Set.of(RiftChild.Move.SWEEP, GateSentry.Move.SLAM);
 	/** What is watched of a body: its legs run. */
-	private static final List<String> LIMBS = List.of("body", "head", "arm_right", "arm_left", "rib_right", "neck_lower", "wing_upper_right", "wing_upper_left");
+	private static final List<String> LIMBS = List.of("body", "head", "arm_right", "arm_left", "rib_right", "neck_lower", "wing_upper_right", "wing_upper_left", "wing_right",
+		"wing_left", "neck", "tail");
+
+	/** A heron's wings. */
+	private enum Wings {
+		FOLDED, SPREAD
+	}
 
 	/** One move and how long it lasts. */
 	private record Step(Enum<?> move, int ticks) {
@@ -77,6 +85,9 @@ public final class MistinnMovesJoinTest implements FabricClientGameTest {
 				new Step(CrystalElder.Move.CHARGE_WINDUP, CrystalElder.CHARGE_WINDUP), new Step(CrystalElder.Move.CHARGE, 12), new Step(CrystalElder.Move.RECOVER, 14)));
 			through(context, world, MistinnEntities.RIFT_HERALD, RiftHerald.class, "DATA_CAST", 6.0, List.of(new Step(RiftHerald.Cast.DRAG, 12), new Step(RiftHerald.Cast.MARK, 12),
 				new Step(RiftHerald.Cast.NONE, 12)));
+			through(context, world, MistinnEntities.OCHRE_VULTURE, OchreVulture.class, "DATA_MODE", 4.0, List.of(new Step(OchreVulture.Mode.PERCH, 14), new Step(OchreVulture.Mode.SOAR, 14),
+				new Step(OchreVulture.Mode.DIVE, 12), new Step(OchreVulture.Mode.SOAR, 14), new Step(OchreVulture.Mode.PERCH, 14)));
+			through(context, world, MistinnEntities.MIST_HERON, MistHeron.class, "FLYING", 4.0, List.of(new Step(Wings.SPREAD, 14), new Step(Wings.FOLDED, 14)));
 			leap(context, world);
 		}
 	}
@@ -186,7 +197,9 @@ public final class MistinnMovesJoinTest implements FabricClientGameTest {
 		try {
 			Field field = owner.getDeclaredField(data);
 			field.setAccessible(true);
-			if (to instanceof RiftHerald.Cast) {
+			if (to instanceof Wings) {
+				mob.getEntityData().set((EntityDataAccessor<Boolean>) field.get(null), to == Wings.SPREAD);
+			} else if (to instanceof RiftHerald.Cast) {
 				mob.getEntityData().set((EntityDataAccessor<Byte>) field.get(null), (byte) to.ordinal());
 			} else {
 				mob.getEntityData().set((EntityDataAccessor<Integer>) field.get(null), to.ordinal());

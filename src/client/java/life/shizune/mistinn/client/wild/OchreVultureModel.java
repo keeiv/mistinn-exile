@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.wild;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -27,6 +28,7 @@ public class OchreVultureModel extends EntityModel<OchreVultureRenderState> {
 	/** How short the folded hands are drawn, as the long primaries lie stacked under one another. */
 	private static final float FOLDED = 0.45F;
 
+	private final ModelPart[] all;
 	private final ModelPart body;
 	private final ModelPart neck;
 	private final ModelPart head;
@@ -40,6 +42,7 @@ public class OchreVultureModel extends EntityModel<OchreVultureRenderState> {
 
 	public OchreVultureModel(final ModelPart root) {
 		super(root);
+		this.all = root.getAllParts().toArray(ModelPart[]::new);
 		this.body = root.getChild("body");
 		this.neck = this.body.getChild("neck");
 		this.head = this.neck.getChild("head");
@@ -124,6 +127,10 @@ public class OchreVultureModel extends EntityModel<OchreVultureRenderState> {
 			case DIVE -> this.stoop(t);
 			default -> this.fly(t, state.flap);
 		}
+		float hand = Mth.lerp(state.fold, 1.0F, FOLDED);
+		this.wingRightTip.xScale = hand;
+		this.wingLeftTip.xScale = hand;
+		PoseCarry.limbs(state.id, state.taken, this.all);
 	}
 
 	/** Wings out, the tips flexing; beating in deep slow strokes as much as it labours. */
@@ -141,8 +148,6 @@ public class OchreVultureModel extends EntityModel<OchreVultureRenderState> {
 		this.wingLeft.yRot = 0.0F;
 		this.wingRightTip.yRot = 0.0F;
 		this.wingLeftTip.yRot = 0.0F;
-		this.wingRightTip.xScale = 1.0F;
-		this.wingLeftTip.xScale = 1.0F;
 		this.tail.xRot = Mth.sin(t * 0.05F) * 0.08F;
 		this.legRight.xRot = 1.3F;
 		this.legLeft.xRot = 1.3F;
@@ -162,8 +167,6 @@ public class OchreVultureModel extends EntityModel<OchreVultureRenderState> {
 		this.wingLeftTip.zRot = -0.1F;
 		this.wingRightTip.yRot = 0.7F;
 		this.wingLeftTip.yRot = -0.7F;
-		this.wingRightTip.xScale = 1.0F;
-		this.wingLeftTip.xScale = 1.0F;
 		this.tail.xRot = -0.2F;
 		this.legRight.xRot = 0.5F;
 		this.legLeft.xRot = 0.5F;
@@ -186,8 +189,6 @@ public class OchreVultureModel extends EntityModel<OchreVultureRenderState> {
 		this.wingLeftTip.yRot = 0.0F;
 		this.wingRightTip.zRot = 0.0F;
 		this.wingLeftTip.zRot = 0.0F;
-		this.wingRightTip.xScale = FOLDED;
-		this.wingLeftTip.xScale = FOLDED;
 		this.tail.xRot = 0.35F;
 		this.legRight.xRot = 0.0F;
 		this.legLeft.xRot = 0.0F;

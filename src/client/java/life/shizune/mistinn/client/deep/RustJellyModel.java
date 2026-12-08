@@ -127,7 +127,7 @@ public class RustJellyModel extends EntityModel<RustJellyRenderState> {
 		this.bell.xScale = 1.0F + pulse * 0.06F;
 		this.bell.zScale = 1.0F + pulse * 0.06F;
 		this.bell.yScale = 1.0F - pulse * 0.05F;
-		float hold = state.holding ? 1.0F : 0.0F;
+		float hold = state.hold;
 		for (int i = 0; i < 4; i++) {
 			float lag = i * 0.9F;
 			// front corners lean back and the back ones forward to draw in; right and left likewise
