@@ -1758,6 +1758,7 @@
   "hud.mistinn.numb": "鎮痛中 %s秒",
   "message.mistinn.treatment.interrupted": "手当てが中断された。",
   "message.mistinn.repair.no_armor": "直せる鎧を着ていない。",
+  "message.mistinn.helm.off_deck": "錨がその一撃を受け止めた。戦うなら、上がってこい。",
   "message.mistinn.repair.no_helmet": "直せる兜をかぶっていない。",
   "message.mistinn.repair.whole": "その装備は無傷だ。直すところはない。",
   "message.mistinn.repair.done": "%s を直した：耐久値 %s / %s",

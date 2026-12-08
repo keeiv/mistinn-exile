@@ -88,6 +88,40 @@ public final class MistinnEpicCrownTest implements FabricClientGameTest {
 				}
 				check(helm.getHealth() < before, "a blow lands on the Helm: " + before + " to " + helm.getHealth());
 			});
+			// a hunter off the deck is not followed down: the Helm goes back to the middle, and the anchor takes their blows
+			world.getServer().runOnServer(server -> {
+				net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				BlockPos ledge = new BlockPos(UdasruPlaces.ANCHOR_CROWN.getX(), floorY[0] - 6, UdasruPlaces.ANCHOR_CROWN.getZ() - 16);
+				for (int x = -1; x <= 1; x++) {
+					for (int z = -1; z <= 1; z++) {
+						server.overworld().setBlockAndUpdate(ledge.offset(x, 0, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+						for (int y = 1; y <= 3; y++) {
+							server.overworld().setBlockAndUpdate(ledge.offset(x, y, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+						}
+					}
+				}
+				player.teleportTo(server.overworld(), ledge.getX() + 0.5, ledge.getY() + 1, ledge.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+			});
+			fight(context, 16);
+			world.getServer().runOnServer(server -> {
+				life.shizune.mistinn.path.RustApostle helm = helm(server);
+				double out = Math.hypot(helm.getX() - UdasruPlaces.ANCHOR_CROWN.getX() - 0.5, helm.getZ() - UdasruPlaces.ANCHOR_CROWN.getZ() - 0.5);
+				check(out < 3.0 && helm.getY() >= floorY[0], "with the hunter off the deck it waits in the middle, " + out + " out at " + helm.getY());
+				net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				helm.damageCooldownTime = 0;
+				float before = helm.getHealth();
+				helm.hurtServer(server.overworld(), helm.damageSources().playerAttack(player), 100.0F);
+				float took = before - helm.getHealth();
+				check(took > 0.0F && took <= 100.0F * life.shizune.mistinn.path.RustApostle.HELM_TAKEN * 0.11F, "and the anchor takes most of a blow from there: " + took + " of 100");
+				// off the deck itself, the chain hauls it back
+				helm.teleportTo(player.getX(), player.getY(), player.getZ());
+			});
+			fight(context, 8);
+			world.getServer().runOnServer(server -> {
+				life.shizune.mistinn.path.RustApostle helm = helm(server);
+				check(helm.getY() >= floorY[0] && Math.abs(helm.getZ() - UdasruPlaces.ANCHOR_CROWN.getZ()) < 8.0, "come off the deck, it is hauled back: " + helm.position());
+				check(server.overworld().noCollision(helm), "and stands free there");
+			});
 		}
 		WorldMode.choose(null);
 		Hardship.choose(null);
@@ -105,6 +139,19 @@ public final class MistinnEpicCrownTest implements FabricClientGameTest {
 			quiet = clear ? quiet + 1 : 0;
 			context.waitTicks(1);
 		}
+	}
+
+	/** Lets the fight go on for this many half seconds, with any card that comes up put away. */
+	private static void fight(final ClientGameTestContext context, final int halves) {
+		for (int i = 0; i < halves; i++) {
+			closeScreens(context);
+			context.waitTicks(10);
+		}
+	}
+
+	private static life.shizune.mistinn.path.RustApostle helm(final net.minecraft.server.MinecraftServer server) {
+		return server.overworld().getEntitiesOfClass(life.shizune.mistinn.path.RustApostle.class,
+			new net.minecraft.world.phys.AABB(UdasruPlaces.ANCHOR_CROWN).inflate(60.0, 200.0, 60.0), a -> a.isAlive() && a.helm()).getFirst();
 	}
 
 	/** Where a hunter stands in this column, the highest such place over the chain or deck. */

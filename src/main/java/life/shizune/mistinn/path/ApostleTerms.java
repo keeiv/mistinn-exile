@@ -66,4 +66,11 @@ final class ApostleTerms {
 		hitter.setDeltaMovement(push.x, 0.2, push.z);
 		hitter.syncVelocity = true;
 	}
+
+	/** Whether another stands in front of them, where a guard would meet their blow. */
+	static boolean inFront(final RustApostle apostle, final net.minecraft.world.entity.LivingEntity other) {
+		Vec3 look = Vec3.directionFromRotation(0.0F, apostle.getYRot());
+		Vec3 to = other.position().subtract(apostle.position()).multiply(1.0, 0.0, 1.0);
+		return to.lengthSqr() > 1.0E-6 && look.dot(to.normalize()) > 0.2;
+	}
 }

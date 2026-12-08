@@ -64,11 +64,11 @@ public final class UdasruCrown {
 			}
 			b.set(c[0], DECK + 6, c[1], Blocks.LANTERN);
 		}
-		// the ring, standing over the deck's north edge: an arch the chain's walkers pass under, its foot clear of their heads
+		// the ring, standing over the deck's north edge: an arch the chain's walkers pass under, its foot clear of the Helm's head too
 		for (int a = 0; a < 64; a++) {
 			double angle = a * Math.PI * 2.0 / 64.0;
 			int x = (int) Math.round(Math.cos(angle) * 7.0);
-			int y = (int) Math.round(Math.sin(angle) * 7.0) + DECK + 11;
+			int y = (int) Math.round(Math.sin(angle) * 7.0) + DECK + 12;
 			if (y > DECK + 1) {
 				b.set(x, y, -6, rust(b));
 				b.set(x, y, -5, rust(b));

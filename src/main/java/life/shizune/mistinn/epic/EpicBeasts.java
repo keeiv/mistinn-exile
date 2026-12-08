@@ -120,7 +120,7 @@ public final class EpicBeasts {
 	}
 
 	/** Where the crown's deck is, if its chunk is loaded. */
-	static @Nullable BlockPos crownDeck(final ServerLevel level) {
+	public static @Nullable BlockPos crownDeck(final ServerLevel level) {
 		BlockPos crown = UdasruPlaces.ANCHOR_CROWN;
 		if (!level.isLoaded(crown) || !UdasruSites.built(level.getServer()).contains("crown")) {
 			return null;

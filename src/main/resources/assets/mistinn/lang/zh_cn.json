@@ -1758,6 +1758,7 @@
   "hud.mistinn.numb": "止痛中 %s秒",
   "message.mistinn.treatment.interrupted": "处置被打断了。",
   "message.mistinn.repair.no_armor": "身上没有可以修的护甲。",
+  "message.mistinn.helm.off_deck": "锚替它挡下了。要打它，就上来。",
   "message.mistinn.repair.no_helmet": "头上没有可以修的头盔。",
   "message.mistinn.repair.whole": "这件装备完好无缺，不用修。",
   "message.mistinn.repair.done": "%s 修好了：耐久 %s / %s",
