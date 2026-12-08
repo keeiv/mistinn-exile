@@ -199,6 +199,9 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			}
 		}
 		state.pose();
+		if (previewMove == null && previewStyle == null) {
+			ApostleCarry.over(entity.getId(), state);
+		}
 		if (state.planted) {
 			state.walkAnimationSpeed = 0.0F;
 			state.yRot = 0.0F;
@@ -232,7 +235,7 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = state.getData(life.shizune.mistinn.client.duel.DuelStage.KEY);
 		if (staged != null) {
 			Poser.root(staged.clip(), staged.p(), pose, 1, entityScale);
-		} else if (state.move != null) {
+		} else if (state.move != null || state.carrying) {
 			float[] r = state.root;
 			Poser.root(r[0], r[1], r[2], r[3], r[4], r[5], state.pivot, pose, 1, entityScale);
 		}

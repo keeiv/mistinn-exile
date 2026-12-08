@@ -1969,6 +1969,7 @@
   "life.shizune.mistinn.client.naval.PirateRenderer",
   "life.shizune.mistinn.client.naval.SailingShipRenderer",
   "life.shizune.mistinn.client.net.MnpClient",
+  "life.shizune.mistinn.client.path.ApostleCarry",
   "life.shizune.mistinn.client.path.ApostleModel",
   "life.shizune.mistinn.client.path.ApostleRenderState",
   "life.shizune.mistinn.client.path.ApostleWounds",
