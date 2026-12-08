@@ -1758,6 +1758,7 @@
   "hud.mistinn.numb": "Painkillers %ss",
   "message.mistinn.treatment.interrupted": "The treatment was interrupted.",
   "message.mistinn.repair.no_armor": "You are not wearing body armour to mend.",
+  "message.mistinn.helm.off_deck": "The anchor takes the blow. Come up here and fight.",
   "message.mistinn.repair.no_helmet": "You are not wearing a helmet to mend.",
   "message.mistinn.repair.whole": "That piece is whole; there is nothing to mend.",
   "message.mistinn.repair.done": "%s mended: durability %s / %s",

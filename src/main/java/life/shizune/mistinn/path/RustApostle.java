@@ -100,6 +100,7 @@ public class RustApostle extends PathfinderMob {
 	public final ApostleMedic medic = new ApostleMedic(this);
 	public final ApostleBind bind = new ApostleBind(this);
 	public final ApostleEyes eyes = new ApostleEyes(this);
+	private final HelmPost post = new HelmPost(this);
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), Component.translatable("entity.mistinn.rust_apostle"),
@@ -280,7 +281,7 @@ public class RustApostle extends PathfinderMob {
 			return false;
 		}
 		// a raised guard turns a blow from in front aside, and they answer at once
-		if (this.move == ApostleMove.GUARD && source.getEntity() instanceof ServerPlayer hitter && this.inFront(hitter)) {
+		if (this.move == ApostleMove.GUARD && source.getEntity() instanceof ServerPlayer hitter && ApostleTerms.inFront(this, hitter)) {
 			ApostleTerms.turnedAside(level, this, hitter);
 			this.begin(ApostleMove.RIPOSTE);
 			return false;
@@ -291,7 +292,7 @@ public class RustApostle extends PathfinderMob {
 		if (room <= 0.0F) {
 			return false;
 		}
-		boolean hit = super.hurtServer(level, source, Math.min(amount * this.terms.taken, room));
+		boolean hit = super.hurtServer(level, source, Math.min(amount * this.terms.taken * this.post.share(level, source.getEntity()), room));
 		if (!this.terms.mortal && this.getHealth() < this.getMaxHealth() * FLOOR) {
 			this.setHealth(this.getMaxHealth() * FLOOR);
 		}
@@ -314,12 +315,6 @@ public class RustApostle extends PathfinderMob {
 	@Override
 	public boolean isInvulnerableTo(final ServerLevel level, final DamageSource source) {
 		return source.is(net.minecraft.tags.DamageTypeTags.IS_FALL) || source.is(net.minecraft.tags.DamageTypeTags.IS_DROWNING) || super.isInvulnerableTo(level, source);
-	}
-
-	private boolean inFront(final LivingEntity other) {
-		Vec3 look = Vec3.directionFromRotation(0.0F, this.getYRot());
-		Vec3 to = other.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
-		return to.lengthSqr() > 1.0E-6 && look.dot(to.normalize()) > 0.2;
 	}
 
 	// ── Each tick ─────────────────────────────────────────────────
@@ -353,6 +348,9 @@ public class RustApostle extends PathfinderMob {
 			} else {
 				this.getNavigation().stop();
 			}
+			return;
+		}
+		if (this.post.keeps(level, target)) {
 			return;
 		}
 		this.fightTicks++;
