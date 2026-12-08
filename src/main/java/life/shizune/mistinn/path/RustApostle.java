@@ -83,7 +83,7 @@ public class RustApostle extends PathfinderMob {
 	private static final double HELM_SEES = 48.0;
 
 	private @Nullable ApostleMove move;
-	private int moveTicks;
+	int moveTicks;
 	/** The blow waiting on a change of arms. */
 	private @Nullable ApostleMove queued;
 	private float lockedYaw;

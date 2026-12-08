@@ -3,6 +3,7 @@ package life.shizune.mistinn.path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
@@ -109,16 +110,18 @@ public final class ApostleChoice {
 
 	/** The same, with the body they have left to do it with: hurt arms guard less surely, hurt legs roll less far. */
 	public static Answer answer(final Situation s, final double guardWorth, final boolean heavy, final ApostleHurt hurt, final RandomSource random) {
-		if (threat(s) < ALARM) {
-			return Answer.NONE;
-		}
+		return threat(s) < ALARM ? Answer.NONE : Answer.values()[pick(answers(s, guardWorth, heavy, hurt), s.sharp(), random)];
+	}
+
+	/** What each answer is worth against a swing that is coming, by its place in {@link Answer}. */
+	static double[] answers(final Situation s, final double guardWorth, final boolean heavy, final ApostleHurt hurt) {
 		double[] worth = new double[Answer.values().length];
 		worth[Answer.GUARD.ordinal()] = guardWorth * (heavy ? 0.1 : 1.0) * hurt.guard();
 		worth[Answer.ROLL.ordinal()] = (heavy ? 1.5 : 0.7) * hurt.roll();
 		worth[Answer.STEP.ordinal()] = heavy ? 0.3 : 0.5;
 		// at the very edge of their reach a step back is all it takes, and leaves their arm out
 		worth[Answer.OUT.ordinal()] = s.distance() > s.reach() - 0.8 ? 0.7 : 0.15;
-		return Answer.values()[pick(worth, s.sharp(), random)];
+		return worth;
 	}
 
 	// ── A blow of their own ──────────────────────────────────────────
@@ -297,13 +300,13 @@ public final class ApostleChoice {
 	/** The same, among the blows the body they have left can still make. */
 	public static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
 		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final ApostleHurt hurt, final RandomSource random) {
-		return blow(s, answers, rate, recent, grounded, hurt, random, move -> true);
+		return blow(s, answers, rate, recent, grounded, hurt, random, move -> true, (moves, worth) -> { });
 	}
 
-	/** The same, when the fighter can rule out blows whose way is not open. */
+	/** The same, when the fighter can rule out blows whose way is not open; {@code told} hears what each of the rest was worth. */
 	static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
 		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final ApostleHurt hurt, final RandomSource random,
-		final Predicate<ApostleMove> permitted) {
+		final Predicate<ApostleMove> permitted, final BiConsumer<List<ApostleMove>, double[]> told) {
 		List<ApostleMove> options = new ArrayList<>();
 		for (ApostleMove move : BLOWS) {
 			if ((move != ApostleMove.LEAP_CLEAVE || grounded) && hurt.allows(move) && fit(move, s.distance()) > 0.0 && permitted.test(move)) {
@@ -317,6 +320,7 @@ public final class ApostleChoice {
 			worth[i] = worth(move, s, answers.apply(move), rate.applyAsDouble(move), recent);
 			any += worth[i];
 		}
+		told.accept(options, worth);
 		return any <= 0.0 ? null : options.get(pick(worth, s.sharp(), random));
 	}
 
@@ -355,6 +359,21 @@ public final class ApostleChoice {
 	/** The distance they stand off at between blows: just past where the other's weapon ends, and never crowded. */
 	public static double keep(final Situation s) {
 		return Math.max(3.0, s.reach() + 0.9);
+	}
+
+	/** How likely {@link #pick} is to take each choice, 0 to 1. */
+	static double[] odds(final double[] worth, final double sharp) {
+		double power = 1.0 + 3.0 * Math.clamp(sharp, 0.0, 1.0);
+		double all = 0.0;
+		double[] odds = new double[worth.length];
+		for (int i = 0; i < worth.length; i++) {
+			odds[i] = worth[i] <= 0.0 ? 0.0 : Math.pow(worth[i], power);
+			all += odds[i];
+		}
+		for (int i = 0; i < odds.length && all > 0.0; i++) {
+			odds[i] /= all;
+		}
+		return odds;
 	}
 
 	/**

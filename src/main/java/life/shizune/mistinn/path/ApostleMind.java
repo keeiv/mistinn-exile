@@ -41,6 +41,7 @@ final class ApostleMind {
 	private final ApostleApproach approach;
 	private final ApostleFeet feet;
 	private final ApostleGuile guile = new ApostleGuile();
+	private final ApostleThoughts thoughts;
 	private Study study = new Study();
 	private @Nullable UUID studied;
 	private boolean tempered;
@@ -78,6 +79,7 @@ final class ApostleMind {
 		this.self = self;
 		this.approach = new ApostleApproach(self);
 		this.feet = new ApostleFeet(self);
+		this.thoughts = new ApostleThoughts(self);
 		Arrays.fill(this.rate, 0.5);
 	}
 
@@ -101,6 +103,7 @@ final class ApostleMind {
 
 	/** One tick of watching the other: what is seen of them now, their beat, and whether their arm is out for nothing. */
 	void watch(final ServerLevel level, final ServerPlayer target, final boolean serious) {
+		this.thoughts.turn(level, this.seen, new ThoughtPayload.Counts((float) this.guardWorth, this.pause, this.opening, this.inside, this.reactCooldown));
 		if (!this.tempered) {
 			this.temper(Ferocity.of(level));
 		}
@@ -191,69 +194,75 @@ final class ApostleMind {
 		if (this.self.eyes.blind()) {
 			ApostleMove groped = this.self.eyes.grope(this.self.flesh.hurt(), !Floored.is(target));
 			// nothing is cut that cannot stand, seen or not
-			return groped != null && groped.blow() && Floored.is(target) ? null : groped;
+			return this.thoughts.at(Thought.BLIND, groped != null && groped.blow() && Floored.is(target) ? null : groped);
 		}
 		if (s == null) {
 			// nothing seen of them yet: walk up
 			this.self.getNavigation().moveTo(target, 1.0);
-			return null;
+			return this.thoughts.at(Thought.UNSEEN, null);
 		}
 		// going in under an arm that is out, their own closing is not the other's: nothing is answered until that arm is ready
 		boolean flashed = this.self.eyes.struck();
+		boolean lapsed = false;
 		if (this.reactCooldown == 0 && (!flashed || s.action() == PlayerAction.SWING) && (this.inside == 0 || s.ready())) {
 			// the same answer twice running is one they can count on: a guard just made is worth less now
-			ApostleMove away = this.defence(ApostleChoice.answer(s, this.guardWorth * (this.guardedLast ? 0.4 : 1.0), target.isUsingItem(), this.self.flesh.hurt(), random));
+			double guard = this.guardWorth * (this.guardedLast ? 0.4 : 1.0);
+			ApostleMove away = this.defence(ApostleChoice.answer(s, guard, target.isUsingItem(), this.self.flesh.hurt(), random));
+			if (away != null) {
+				this.thoughts.answers(ApostleChoice.answers(s, guard, target.isUsingItem(), this.self.flesh.hurt()), s.sharp());
+			}
 			if (away != null && ApostleGuile.lapse(s.sharp(), random)) {
 				// misjudged: by the time it is seen again it may have fallen
 				this.reactCooldown = 4 + random.nextInt(6);
+				lapsed = true;
 			} else if (away != null) {
 				this.guardedLast = away == ApostleMove.GUARD;
 				this.reactCooldown = (serious ? 12 : 18) + random.nextInt(11);
-				return away;
+				return this.thoughts.at(Thought.ANSWER, away);
 			}
 		}
 		ApostleMove tend = this.self.medic.next(target, s);
 		if (tend != null) {
-			return tend;
+			return this.thoughts.at(Thought.TEND, tend);
 		}
 		if (Floored.is(target)) {
 			// on their back: nothing is cut that cannot stand
 			this.feet.walk(target, s);
-			return null;
+			return this.thoughts.at(Thought.FLOORED, null);
 		}
 		Vec3 gap = target.position().subtract(this.self.position());
 		double rise = gap.y;
 		long now = this.self.level().getGameTime();
 		long visible = this.self.eyes.reacquired();
 		if (flashed) {
-			return this.afterFlash(target, s, gap);
+			return this.thoughts.at(Thought.AFTER_FLASH, this.afterFlash(target, s, gap));
 		}
 		if (visible >= 0 && now - visible < AFTER_SMOKE) {
 			ApostleMove press = now - visible >= READ_AGAIN && this.sawAt >= visible ? this.afterSmoke(s, gap) : null;
 			if (press != null) {
 				this.self.eyes.readAgain();
 				this.pressing = press;
-				return press;
+				return this.thoughts.at(Thought.AFTER_SMOKE, press);
 			}
 			this.watchFromHere(target, s, gap);
-			return null;
+			return this.thoughts.at(Thought.AFTER_SMOKE, null);
 		}
 		if (Math.abs(rise) > ApostleActs.HIGH) {
 			// above or below where any blow of theirs goes: nothing is cut at the air. One below is leapt down on; else the way round is walked
 			if (this.pause > 0) {
 				this.pause--;
 			} else if (ApostleChoice.fit(ApostleMove.LEAP_CLEAVE, s.distance()) > 0.0 && this.willing(ApostleMove.LEAP_CLEAVE, gap)) {
-				return ApostleMove.LEAP_CLEAVE;
+				return this.thoughts.at(Thought.BLOW, ApostleMove.LEAP_CLEAVE);
 			}
 			this.self.getNavigation().moveTo(target, 1.2);
-			return null;
+			return this.thoughts.at(Thought.HIGH, null);
 		}
 		ApostleMove caught = this.self.bind.next(target);
 		if (caught != null) {
-			return caught;
+			return this.thoughts.at(Thought.BIND, caught);
 		}
 		if (this.self.eyes.throwsNow(s)) {
-			return ApostleMove.FLASH;
+			return this.thoughts.at(Thought.FLASH, ApostleMove.FLASH);
 		}
 		if (this.inside == 0 && ApostleChoice.rush(s) && this.self.flesh.hurt().roll() > 0.15) {
 			// kept off by a longer weapon, and it is out: inside it on foot, for as long as it takes to come back and a little over
@@ -264,29 +273,30 @@ final class ApostleMind {
 			if (quick != null) {
 				this.inside = 0;
 				this.opening = 0;
-				return quick;
+				return this.thoughts.at(Thought.BLOW, quick);
 			}
 			this.self.getNavigation().moveTo(target, WALKS_IN);
 			this.pause = 0;
-			return null;
+			return this.thoughts.at(Thought.RUSH, null);
 		}
 		// their arm out for nothing, their eyes gone to the flash, a wound being tended, no breath left to roll with: no waiting
 		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
 		if (this.pause > 0 && !chance) {
 			this.pause--;
 			this.feet.walk(target, s);
-			return null;
+			return this.thoughts.at(lapsed ? Thought.LAPSE : Thought.WAIT, null);
 		}
 		ApostleMove blow = ApostleChoice.blow(s, move -> this.study.model().responses(move.id, s.distance()), move -> this.rate[move.ordinal()] * this.inTime(move, s),
-			this.recent, this.self.onGround(), this.self.flesh.hurt(), random, move -> !ApostleApproach.crosses(move) || this.willing(move, gap));
+			this.recent, this.self.onGround(), this.self.flesh.hurt(), random, move -> !ApostleApproach.crosses(move) || this.willing(move, gap),
+			(moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
 		if (blow == null) {
 			// nothing fits today: the feet, not the same wind-up again
 			this.feet.walk(target, s);
-			return null;
+			return this.thoughts.at(Thought.NO_FIT, null);
 		}
 		this.opening = 0;
 		this.guile.choose(blow, s, this.study.model().responses(blow.id, s.distance()), now, random);
-		return blow;
+		return this.thoughts.at(this.guile.bluffing() ? Thought.BLUFF : Thought.BLOW, blow);
 	}
 
 	/** What changing arms costs a blow: much of it while the other's arm is out, since that is over by the time the new one is up. */
@@ -359,6 +369,7 @@ final class ApostleMind {
 	boolean letsGo(final ApostleMove move, final int tick, final Vec3 gap, final Vec3 forward, final double leapTravel) {
 		if (this.guile.drops(move, tick, this.self.level().getGameTime())) {
 			this.letGo = true;
+			this.thoughts.at(Thought.FEINTED, null);
 			// the same wind-up may come again at once, and this time fall
 			this.recent.remove(move);
 			// and it was shown to be followed up: nothing short of that is answered meanwhile
@@ -374,6 +385,9 @@ final class ApostleMind {
 		boolean fails = barge ? gap.horizontalDistance() > 4.6 || Math.abs(gap.y) > 0.75 || !this.approach.feet(gap, 2.8)
 			: !this.approach.crossing(move, gap, forward, leapTravel);
 		this.letGo = this.self.eyes.blind() || unsafe || fails;
+		if (this.letGo) {
+			this.thoughts.at(Thought.LET_GO, null);
+		}
 		if (crossing && this.letGo) {
 			this.approach.refused(move);
 		} else if (crossing) {
@@ -523,6 +537,7 @@ final class ApostleMind {
 		if (then != ApostleChoice.After.ON) {
 			this.exchanges = 0;
 		}
+		this.thoughts.at(Thought.valueOf(then.name()), null);
 		switch (then) {
 			case ON -> this.pause = serious ? 1 + random.nextInt(3) : 2 + random.nextInt(5);
 			case OUT -> {
