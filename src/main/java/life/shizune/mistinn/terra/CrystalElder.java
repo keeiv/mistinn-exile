@@ -168,6 +168,11 @@ public class CrystalElder extends CrystalDrake {
 		return Move.values()[this.entityData.get(DATA_MOVE)];
 	}
 
+	/** The move its age ({@code moveAge}) counts. News of a new move can come between ticks, and would be drawn at the old one's age. */
+	public Move shownMove() {
+		return this.shownMove;
+	}
+
 	/** How long its present move has gone on, as its client has seen it. */
 	public float moveAge(final float partial) {
 		return this.shownAge + partial;

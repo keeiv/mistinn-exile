@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -36,8 +37,12 @@ import org.jspecify.annotations.Nullable;
  */
 public class RiftWalker extends Monster implements RiftTouched {
 	private static final EntityDataAccessor<Byte> DATA_LOOK = SynchedEntityData.defineId(RiftWalker.class, EntityDataSerializers.BYTE);
+	private static final EntityDataAccessor<Boolean> DATA_LEAP = SynchedEntityData.defineId(RiftWalker.class, EntityDataSerializers.BOOLEAN);
 	/** How many looks there are. */
 	public static final int LOOKS = 2;
+
+	private float leapO;
+	private float leap;
 
 	public RiftWalker(final EntityType<? extends RiftWalker> type, final Level level) {
 		super(type, level);
@@ -58,12 +63,13 @@ public class RiftWalker extends Monster implements RiftTouched {
 	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_LOOK, (byte) 0);
+		builder.define(DATA_LEAP, false);
 	}
 
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
-		this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.42F));
+		this.goalSelector.addGoal(2, new Leap(this));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.25, false));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.9));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16.0F));
@@ -82,6 +88,19 @@ public class RiftWalker extends Monster implements RiftTouched {
 	/** Which of the walkers' looks it wears. */
 	public int look() {
 		return this.entityData.get(DATA_LOOK);
+	}
+
+	/** 0 on its feet, 1 stretched out in a leap at its quarry. */
+	public float leap(final float partial) {
+		return Mth.lerp(partial, this.leapO, this.leap);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		this.leapO = this.leap;
+		boolean leaping = this.entityData.get(DATA_LEAP);
+		this.leap = Mth.approach(this.leap, leaping ? 1.0F : 0.0F, leaping ? 0.4F : 0.25F);
 	}
 
 	@Override
@@ -127,5 +146,27 @@ public class RiftWalker extends Monster implements RiftTouched {
 	protected void readAdditionalSaveData(final ValueInput input) {
 		super.readAdditionalSaveData(input);
 		this.entityData.set(DATA_LOOK, (byte) Math.floorMod(input.getIntOr("look", 0), LOOKS));
+	}
+
+	/** Its leap, shown to those who watch it: only the server knows who it hunts. */
+	private static final class Leap extends LeapAtTargetGoal {
+		private final RiftWalker walker;
+
+		Leap(final RiftWalker walker) {
+			super(walker, 0.42F);
+			this.walker = walker;
+		}
+
+		@Override
+		public void start() {
+			super.start();
+			this.walker.entityData.set(DATA_LEAP, true);
+		}
+
+		@Override
+		public void stop() {
+			super.stop();
+			this.walker.entityData.set(DATA_LEAP, false);
+		}
 	}
 }

@@ -2,10 +2,12 @@ package life.shizune.mistinn.client.rift;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.rift.RiftChild;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /** Draws the rift's child, half again as large as its model, the rift's light burning in its cracks, its core and its tether. */
 public class RiftChildRenderer extends MobRenderer<RiftChild, RiftChildRenderState, RiftChildModel> {
@@ -27,8 +29,27 @@ public class RiftChildRenderer extends MobRenderer<RiftChild, RiftChildRenderSta
 	@Override
 	public void extractRenderState(final RiftChild entity, final RiftChildRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
-		state.move = entity.move();
+		state.move = entity.shownMove();
 		state.moveAge = entity.moveAge() + partialTicks;
+		state.id = entity.getId();
+		state.taken = PoseCarry.follow(state.id, state.move, after(state.move), state.ageInTicks, lasts(state.move));
+	}
+
+	/** The move this one goes straight on from. */
+	private static RiftChild.@Nullable Move after(final RiftChild.Move move) {
+		return switch (move) {
+			case PULL -> RiftChild.Move.PULL_WINDUP;
+			case SWEEP -> RiftChild.Move.SWEEP_WINDUP;
+			default -> null;
+		};
+	}
+
+	/** Ticks it takes to go over into a move from the one before. */
+	private static float lasts(final RiftChild.Move move) {
+		return switch (move) {
+			case SPENT, NONE -> 8.0F;
+			default -> 6.0F;
+		};
 	}
 
 	@Override

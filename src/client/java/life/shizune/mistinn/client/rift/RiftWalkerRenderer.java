@@ -33,7 +33,7 @@ public class RiftWalkerRenderer extends MobRenderer<RiftWalker, RiftWalkerRender
 		super.extractRenderState(entity, state, partialTicks);
 		state.look = Math.floorMod(entity.look(), RiftWalker.LOOKS);
 		state.attack = entity.isSwinging() ? entity.getSwingAnimation(partialTicks) : 0.0F;
-		state.aloft = !entity.onGround() && entity.getTarget() != null;
+		state.leap = entity.leap(partialTicks);
 		state.twitch = entity.getId() * 7.3F;
 	}
 

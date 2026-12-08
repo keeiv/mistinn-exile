@@ -32,8 +32,8 @@ public class RiftHeraldRenderer extends MobRenderer<RiftHerald, RiftHeraldRender
 	@Override
 	public void extractRenderState(final RiftHerald entity, final RiftHeraldRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
-		state.castKind = entity.cast();
-		state.cast = entity.casting(partialTicks);
+		state.drag = entity.dragging(partialTicks);
+		state.mark = entity.marking(partialTicks);
 		state.attack = entity.isSwinging() ? entity.getSwingAnimation(partialTicks) : 0.0F;
 	}
 

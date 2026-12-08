@@ -172,6 +172,11 @@ public class GateSentry extends Monster {
 		return this.entityData.get(DATA_DORMANT);
 	}
 
+	/** The move its age ({@code moveAge}) counts. News of a new move can come between ticks, and would be drawn at the old one's age. */
+	public Move shownMove() {
+		return this.shownMove;
+	}
+
 	/** How long its present move has gone on, as its client has seen it. */
 	public float moveAge(final float partial) {
 		return this.shownAge + partial;
@@ -415,17 +420,12 @@ public class GateSentry extends Monster {
 	public void tick() {
 		super.tick();
 		Move now = this.move();
-		if (now != this.shownMove) {
-			this.shownMove = now;
-			this.shownAge = 0;
-		} else {
-			this.shownAge++;
-		}
+		this.shownAge = now == this.shownMove ? this.shownAge + 1 : 0;
+		this.shownMove = now;
 		this.dormantO = this.dormant;
 		// it kneels at once, but rises as slowly as it wakes
 		this.dormant = Mth.approach(this.dormant, this.dormant() ? 1.0F : 0.0F, this.dormant() ? 0.1F : 1.0F / WAKE);
-		if (this.level().isClientSide() && !this.dormant() && (now == Move.RECOVER || now == Move.RUSH_WINDUP || now == Move.STUCK)
-			&& this.random.nextInt(2) == 0) {
+		if (this.level().isClientSide() && !this.dormant() && (now == Move.RECOVER || now == Move.RUSH_WINDUP || now == Move.STUCK) && this.random.nextInt(2) == 0) {
 			Vec3 back = this.facing().scale(-0.45);
 			this.level().addParticle(ParticleTypes.CLOUD, this.getX() + back.x + (this.random.nextFloat() - 0.5) * 0.4,
 				this.getY() + this.getBbHeight() * 0.95, this.getZ() + back.z, 0.0, 0.06, 0.0);

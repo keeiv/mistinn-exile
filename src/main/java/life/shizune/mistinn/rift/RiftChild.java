@@ -134,6 +134,11 @@ public class RiftChild extends Monster implements RiftTouched {
 		return Move.values()[Mth.clamp(this.entityData.get(DATA_MOVE), 0, Move.values().length - 1)];
 	}
 
+	/** The move its age ({@code moveAge}) counts. News of a new move can come between ticks, and would be drawn at the old one's age. */
+	public Move shownMove() {
+		return this.shownMove;
+	}
+
 	/** Ticks since the move it is in began, as this side has seen it. */
 	public int moveAge() {
 		return this.shownAge;

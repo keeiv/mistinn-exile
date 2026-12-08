@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.terra;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.terra.GateSentry;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /** Draws a gate sentry: its visor and its crystal lit while it is awake, dark while it kneels, flickering as it rises. */
 public class GateSentryRenderer extends MobRenderer<GateSentry, GateSentryRenderState, GateSentryModel> {
@@ -32,8 +34,27 @@ public class GateSentryRenderer extends MobRenderer<GateSentry, GateSentryRender
 	public void extractRenderState(final GateSentry entity, final GateSentryRenderState state, final float partialTicks) {
 		super.extractRenderState(entity, state, partialTicks);
 		state.kneel = entity.kneel(partialTicks);
-		state.move = entity.move();
+		state.move = entity.shownMove();
 		state.moveAge = entity.moveAge(partialTicks);
+		state.id = entity.getId();
+		state.taken = PoseCarry.follow(state.id, state.move, after(state.move), state.ageInTicks, lasts(state.move));
+	}
+
+	/** The move this one goes straight on from. */
+	private static GateSentry.@Nullable Move after(final GateSentry.Move move) {
+		return switch (move) {
+			case SLAM -> GateSentry.Move.SLAM_WINDUP;
+			case RECOVER -> GateSentry.Move.SLAM;
+			default -> null;
+		};
+	}
+
+	/** Ticks it takes to go over into a move from the one before. A wall stops it dead. */
+	private static float lasts(final GateSentry.Move move) {
+		return switch (move) {
+			case SLAM, RUSH, STUCK -> 3.0F;
+			default -> 8.0F;
+		};
 	}
 
 	@Override

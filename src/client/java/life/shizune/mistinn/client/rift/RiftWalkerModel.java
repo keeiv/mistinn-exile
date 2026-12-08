@@ -142,7 +142,7 @@ public class RiftWalkerModel extends EntityModel<RiftWalkerRenderState> {
 		float age = state.ageInTicks;
 		float pos = state.walkAnimationPos * 0.62F;
 		float speed = Math.min(1.0F, state.walkAnimationSpeed);
-		float leap = state.aloft ? 1.0F : 0.0F;
+		float leap = state.leap;
 
 		// a lurching stride: stiff legs, the body rolling over each step
 		float stride = Mth.cos(pos) * 0.9F * speed * (1.0F - leap);
@@ -171,8 +171,8 @@ public class RiftWalkerModel extends EntityModel<RiftWalkerRenderState> {
 		this.body.xRot -= leap * 0.25F;
 
 		// a rake with both claws, the right a moment ahead
-		float rakeRight = Mth.sin(state.attack * Mth.PI);
-		float rakeLeft = Mth.sin(Math.max(0.0F, state.attack - 0.15F) / 0.85F * Mth.PI);
+		float rakeRight = Mth.sin(state.attack * Mth.PI) * (1.0F - leap * 0.55F);
+		float rakeLeft = Mth.sin(Math.max(0.0F, state.attack - 0.15F) / 0.85F * Mth.PI) * (1.0F - leap * 0.55F);
 		this.armRight.xRot -= rakeRight * 1.5F;
 		this.armLeft.xRot -= rakeLeft * 1.4F;
 		this.armRight.zRot -= rakeRight * 0.3F;

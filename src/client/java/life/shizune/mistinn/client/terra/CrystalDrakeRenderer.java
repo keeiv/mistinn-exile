@@ -1,7 +1,9 @@
 package life.shizune.mistinn.client.terra;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.terra.CrystalDrake;
+import life.shizune.mistinn.terra.CrystalElder;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.EyesLayer;
@@ -35,7 +37,7 @@ public class CrystalDrakeRenderer<T extends CrystalDrake> extends MobRenderer<T,
 		return new CrystalDrakeRenderer<>(context, "crystal_drake", 1.0F);
 	}
 
-	public static CrystalDrakeRenderer<life.shizune.mistinn.terra.CrystalElder> elder(final EntityRendererProvider.Context context) {
+	public static CrystalDrakeRenderer<CrystalElder> elder(final EntityRendererProvider.Context context) {
 		return new CrystalDrakeRenderer<>(context, "crystal_elder", 2.2F);
 	}
 
@@ -55,17 +57,29 @@ public class CrystalDrakeRenderer<T extends CrystalDrake> extends MobRenderer<T,
 		state.aloft = entity.aloft(partialTicks);
 		state.swoop = entity.swoop(partialTicks);
 		state.bite = entity.bite(partialTicks);
-		if (entity instanceof life.shizune.mistinn.terra.CrystalElder elder) {
-			state.move = elder.move();
+		if (entity instanceof CrystalElder elder) {
+			state.move = elder.shownMove();
 			state.moveAge = elder.moveAge(partialTicks);
 		} else {
-			state.move = life.shizune.mistinn.terra.CrystalElder.Move.NONE;
+			state.move = CrystalElder.Move.NONE;
 			state.moveAge = 0.0F;
 		}
+		state.id = entity.getId();
+		state.taken = PoseCarry.follow(state.id, state.move, null, state.ageInTicks, lasts(state.move));
 		// pitched along its flight: nose down into a dive, up as it climbs
 		double rise = entity.getDeltaMovement().y;
 		double across = entity.getDeltaMovement().horizontalDistance();
 		state.dive = state.aloft * Mth.clamp((float) -Math.atan2(rise, Math.max(0.05, across)), -0.6F, 0.9F);
+	}
+
+	/** Ticks the elder takes to go over into a move from the one before: hardly any into a blow, its time about getting up from a stun. */
+	private static float lasts(final CrystalElder.Move move) {
+		return switch (move) {
+			case SWEEP -> 2.0F;
+			case CHARGE, STUNNED -> 4.0F;
+			case NONE -> 10.0F;
+			default -> 8.0F;
+		};
 	}
 
 	@Override
