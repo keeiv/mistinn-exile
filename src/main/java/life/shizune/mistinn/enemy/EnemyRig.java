@@ -50,7 +50,8 @@ public enum EnemyRig {
 		if (id.equals(life.shizune.mistinn.Mistinn.id("salt_corpse"))) {
 			return Identifier.withDefaultNamespace("husk");
 		}
-		if (id.equals(life.shizune.mistinn.Mistinn.id("pirate"))) {
+		if (id.equals(life.shizune.mistinn.Mistinn.id("pirate")) || id.equals(life.shizune.mistinn.Mistinn.id("bandit"))
+			|| id.equals(life.shizune.mistinn.Mistinn.id("militia")) || id.equals(life.shizune.mistinn.Mistinn.id("station_patrol"))) {
 			// people with blades: they wind up, strike and finish as a vindicator does
 			return Identifier.withDefaultNamespace("vindicator");
 		}
