@@ -1,5 +1,5 @@
 {
-  "src/client/java/life/shizune/mistinn/client/enemy/EnemyMotion.java": 684,
+  "src/client/java/life/shizune/mistinn/client/enemy/EnemyMotion.java": 674,
   "src/client/java/life/shizune/mistinn/client/grid/GridPanel.java": 776,
   "src/client/java/life/shizune/mistinn/client/guide/HunterGuideScreen.java": 693,
   "src/client/java/life/shizune/mistinn/client/worldmap/WorldMapScreen.java": 862,

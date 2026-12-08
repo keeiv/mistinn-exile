@@ -10,7 +10,6 @@ import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.enemy.ExecutionMove;
 import life.shizune.mistinn.enemy.ExecutionService;
 import life.shizune.mistinn.enemy.StaggerService;
-import life.shizune.mistinn.enemy.WindupService;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
@@ -154,19 +153,6 @@ public final class EnemyMotion {
 		return Mth.lerp(ease(age, state[1], state[1] + HUNT_EASE), state[2], state[0]);
 	}
 
-	/** Progress through the windup clip, or -1 when the creature is not winding up. */
-	static float windup(final LivingEntity entity, final float partialTicks) {
-		WindupService.Windup windup = entity.getAttached(WindupService.WINDUP);
-		if (windup == null) {
-			return -1.0F;
-		}
-		float elapsed = entity.level().getGameTime() - windup.start() + partialTicks;
-		if (!windup.released() && elapsed < windup.length()) {
-			return RELEASE_KEY * Math.max(0.0F, elapsed) / windup.length();
-		}
-		return RELEASE_KEY + (1.0F - RELEASE_KEY) * Mth.clamp((elapsed - windup.length()) / WindupService.FOLLOW_THROUGH, 0.0F, 1.0F);
-	}
-
 	/**
 	 * The same jerk for every viewer: one per window of time (longer at rest, shorter while hunting),
 	 * at a point in the window and of a kind picked from the entity id and the window.
@@ -247,7 +233,7 @@ public final class EnemyMotion {
 			entity.isSwinging() ? entity.getSwingAnimation(partialTicks) : 0.0F,
 			Mth.clamp((entity.hurtTime - partialTicks) / 10.0F, 0.0F, 1.0F),
 			(float) entity.getKnownMovement().y, entity.onGround(), entity instanceof Mob mob && mob.isAggressive(),
-			entity.isPassenger(), finishing, entity.getId(), hunting, windup(entity, partialTicks), twitchy,
+			entity.isPassenger(), finishing, entity.getId(), hunting, WindupPose.follow(entity, state, partialTicks), twitchy,
 			execution != null && execution.striker() ? execution.finisher() : null,
 			drawnSize(entity),
 			execution != null && execution.striker() ? finisherClip(execution.finisher(), entity.getType()) : null,
@@ -324,6 +310,10 @@ public final class EnemyMotion {
 			twitch(bones, twitch(motion.id, state.ageInTicks, motion.hunting > 0.5F));
 		}
 		String windup = windupClip(motion.rig);
+		WindupPose.Cut cut = WindupPose.cut(living);
+		if (windup != null && cut != null) {
+			bones.clip(Clip.get(windup), cut.at(), Clip.get(windup).weight(cut.at()) * cut.left(), motion.size, 0.0F);
+		}
 		if (windup != null && motion.windup >= 0.0F) {
 			Clip clip = Clip.get(windup);
 			bones.clip(clip, motion.windup, clip.weight(motion.windup), motion.size, 0.0F);
