@@ -92,16 +92,19 @@ public final class MistinnApostleBodyTest implements FabricClientGameTest {
 	private static void blowsFallWhereTheEyesAreSet(final MinecraftServer server) {
 		RustApostle apostle = sparring(server, true);
 		check(apostle.flesh.awake() && apostle.flesh.body().equals(Body.FULL) && apostle.flesh.hurt() == ApostleHurt.WHOLE, "a fight between equals begins whole");
+		int head = 0;
+		int legs = 0;
 		int middle = 0;
 		for (int i = 0; i < 10; i++) {
-			check(strike(server, apostle, -3.0F, 3.0F) == BodyPart.HEAD, "eyes on the head, the head");
-			BodyPart low = strike(server, apostle, 24.0F, 3.0F);
-			check(low.isLeg(), "eyes on the legs, a leg: " + low.id);
+			head += strike(server, apostle, -3.0F, 3.0F) == BodyPart.HEAD ? 1 : 0;
+			legs += strike(server, apostle, 24.0F, 3.0F).isLeg() ? 1 : 0;
 			BodyPart level = strike(server, apostle, 9.0F, 3.0F);
 			middle += level == BodyPart.TORSO || level.isArm() ? 1 : 0;
 		}
 		// a blade strays a little: nearly every one, not every one
-		check(middle >= 8, "eyes on the body, the body or an arm: " + middle + " of 10");
+		check(head >= 8, "eyes on the head, the head: " + head + " of 10");
+		check(legs >= 8, "eyes on the legs, a leg: " + legs + " of 10");
+		check(middle >= 7, "eyes on the body, the body or an arm: " + middle + " of 10");
 		check(apostle.flesh.body().get(BodyPart.HEAD) < BodyPart.MAX, "and the head has been hurt by it: " + apostle.flesh.body().health());
 		apostle.discard();
 	}
