@@ -95,6 +95,7 @@ public final class MistinnLanternHoldTest implements FabricClientGameTest {
 			shot(context, CameraType.THIRD_PERSON_BACK, "walking");
 			context.getInput().releaseKey(options -> options.keyUp);
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+			still(context, world, p);
 
 			// the use key on the floor in front: nothing is set down, on either side, and it is still in the hand
 			for (ItemStack kind : new ItemStack[] {new ItemStack(Items.LANTERN), new ItemStack(Items.SOUL_LANTERN), copper("waxed_copper_lantern")}) {
@@ -144,6 +145,36 @@ public final class MistinnLanternHoldTest implements FabricClientGameTest {
 			check(eventually(context, () -> world.getServer().computeOnServer(server -> lanternNear(server.overworld(), p))), "from the working hand a lantern is set down");
 			check(world.getServer().computeOnServer(server -> player(server).getMainHandItem().isEmpty()), "and it has left the hand");
 		}
+	}
+
+	/** Through their own eyes, a picture every few ticks: turning about fast, looking up and down, and at a run. */
+	private static void still(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos p) {
+		world.getServer().runOnServer(server -> {
+			fill(server.overworld(), p, -6, -1, -6, 6, -1, 60, Blocks.SMOOTH_STONE);
+			fill(server.overworld(), p, -6, 0, 6, 6, 4, 6, Blocks.AIR);
+			player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			player(server).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
+			stand(player(server), p.offset(0, 0, -4), 10.0F);
+		});
+		context.waitTicks(20);
+		for (int i = 0; i < 24; i++) {
+			int step = i;
+			context.runOnClient(mc -> mc.player.turn(step < 8 ? 160.0 : step < 16 ? -160.0 : 0.0, step < 16 ? 0.0 : step < 20 ? 110.0 : -190.0));
+			context.waitTick();
+			if (i % 2 == 1) {
+				context.takeScreenshot(TestScreenshotOptions.of("still-turn-" + (char) ('a' + i / 2)).disableCounterPrefix().withDestinationDir(DIR));
+			}
+		}
+		world.getServer().runOnServer(server -> stand(player(server), p.offset(0, 0, -4), 5.0F));
+		context.waitTicks(10);
+		context.getInput().holdKey(options -> options.keySprint);
+		context.getInput().holdKey(options -> options.keyUp);
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(i == 0 ? 8 : 2);
+			context.takeScreenshot(TestScreenshotOptions.of("still-run-" + (char) ('a' + i)).disableCounterPrefix().withDestinationDir(DIR));
+		}
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.getInput().releaseKey(options -> options.keySprint);
 	}
 
 	private static ItemStack copper(final String name) {

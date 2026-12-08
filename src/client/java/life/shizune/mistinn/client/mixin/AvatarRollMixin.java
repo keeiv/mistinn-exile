@@ -119,10 +119,10 @@ public abstract class AvatarRollMixin {
 		state.setData(OwnBody.HANDS_UP, null);
 		float raised = own ? OwnBody.raised(partialTicks) : 0.0F;
 		state.setData(OwnBody.RAISED, own ? raised : null);
-		if (raised > 0.0F) {
-			// working in front of the eye, the body turns square to where the hunter looks
-			state.bodyRot += state.yRot * raised;
-			state.yRot *= 1.0F - raised;
+		if (own && down == null && bound == null) {
+			// square to where the hunter looks: left to lag behind their eye, a turned shoulder would come up against it as they look down
+			state.bodyRot += state.yRot;
+			state.yRot = 0.0F;
 		}
 		if (own) {
 			state.headEquipment = net.minecraft.world.item.ItemStack.EMPTY;
