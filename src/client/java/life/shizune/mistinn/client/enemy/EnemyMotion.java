@@ -270,7 +270,7 @@ public final class EnemyMotion {
 			return;
 		}
 		Sample motion = state.getData(KEY);
-		if (motion == null || living.deathTime > 0.0F || living.bedOrientation != null) {
+		if (motion == null || FallPose.apply(model, living) || living.bedOrientation != null) {
 			return;
 		}
 		Bones bones = BONES.computeIfAbsent(model, Bones::new);

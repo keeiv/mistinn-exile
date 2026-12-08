@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.cunning.CunningPose;
 import life.shizune.mistinn.client.enemy.EnemyMotion;
+import life.shizune.mistinn.client.enemy.FallPose;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -19,6 +20,7 @@ public abstract class EnemyStateMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V", at = @At("TAIL"))
 	private void mistinn$enemyState(final LivingEntity entity, final LivingEntityRenderState state, final float partialTicks, final CallbackInfo ci) {
 		EnemyMotion.extract(entity, state, partialTicks);
+		FallPose.extract(entity, state);
 		CunningPose.extract(entity, state, partialTicks);
 	}
 
