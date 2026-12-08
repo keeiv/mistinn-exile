@@ -9,4 +9,7 @@ public class RiftChildRenderState extends LivingEntityRenderState {
 	public RiftChild.Move move = RiftChild.Move.NONE;
 	/** Ticks since the work began. */
 	public float moveAge;
+	/** How far its move has taken over from the one before ({@link life.shizune.mistinn.client.anim.PoseCarry}), and whose body it is. */
+	public float taken = 1.0F;
+	public int id;
 }

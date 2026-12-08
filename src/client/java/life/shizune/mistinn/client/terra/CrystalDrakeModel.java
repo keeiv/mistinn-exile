@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.terra;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.terra.CrystalElder;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -29,6 +30,7 @@ import net.minecraft.util.Mth;
 public class CrystalDrakeModel extends EntityModel<CrystalDrakeRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("crystal_drake"), "main");
 
+	private final ModelPart[] all;
 	private final ModelPart body;
 	private final ModelPart neckLower;
 	private final ModelPart neckUpper;
@@ -48,6 +50,7 @@ public class CrystalDrakeModel extends EntityModel<CrystalDrakeRenderState> {
 
 	public CrystalDrakeModel(final ModelPart root) {
 		super(root);
+		this.all = root.getAllParts().toArray(ModelPart[]::new);
 		this.body = root.getChild("body");
 		this.neckLower = this.body.getChild("neck_lower");
 		this.neckUpper = this.neckLower.getChild("neck_upper");
@@ -377,6 +380,7 @@ public class CrystalDrakeModel extends EntityModel<CrystalDrakeRenderState> {
 			this.tail[i].xRot += (Mth.sin(age * 0.33F - 1.6F - i * 0.5F) * 0.06F - 0.05F) * aloft - state.dive * 0.15F;
 		}
 		this.move(state);
+		PoseCarry.limbs(state.id, state.taken, this.all);
 	}
 
 	/** The crown elder's moves on the ground, over its standing pose. */

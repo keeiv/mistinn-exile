@@ -191,7 +191,9 @@ public final class MistinnCrystalElderTest implements FabricClientGameTest {
 				});
 			}
 		}
-		check(lowered, "it lowers its head before it charges");
+		check(lowered, "it lowers its head before it charges" + world.getServer().computeOnServer(server -> ": " + elder.move() + ", hunting " + elder.getTarget()
+			+ ", aloft " + elder.aloft(1.0F) + ", at " + elder.position() + ", the hunter at "
+			+ player(server).position()));
 		check(stunned, "a charge that ends against stone stuns it");
 		check(world.getServer().computeOnServer(server -> AchievementService.has(player(server), Achievement.ELDER_STUNNED)), "and the hunter who saw it remembers it");
 		context.waitTicks(8);

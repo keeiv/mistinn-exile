@@ -1,7 +1,6 @@
 package life.shizune.mistinn.client.rift;
 
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.rift.RiftHerald;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -234,8 +233,8 @@ public class RiftHeraldModel extends EntityModel<RiftHeraldRenderState> {
 		float age = state.ageInTicks;
 		float pos = state.walkAnimationPos * 0.6F;
 		float speed = Math.min(1.0F, state.walkAnimationSpeed);
-		float drag = state.castKind == RiftHerald.Cast.DRAG ? state.cast : 0.0F;
-		float mark = state.castKind == RiftHerald.Cast.MARK ? state.cast : 0.0F;
+		float drag = state.drag;
+		float mark = state.mark;
 
 		// a slow stride: the knees bend as each leg comes through
 		float stride = Mth.cos(pos) * 0.85F * speed;

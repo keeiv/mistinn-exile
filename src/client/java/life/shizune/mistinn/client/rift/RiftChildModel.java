@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.rift;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.rift.RiftChild;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -26,6 +27,7 @@ import net.minecraft.util.Mth;
 public class RiftChildModel extends EntityModel<RiftChildRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("rift_child"), "main");
 
+	private final ModelPart[] all;
 	private final ModelPart body;
 	private final ModelPart head;
 	private final ModelPart core;
@@ -39,6 +41,7 @@ public class RiftChildModel extends EntityModel<RiftChildRenderState> {
 
 	public RiftChildModel(final ModelPart root) {
 		super(root);
+		this.all = root.getAllParts().toArray(ModelPart[]::new);
 		this.body = root.getChild("body");
 		this.head = this.body.getChild("head");
 		this.core = this.body.getChild("core");
@@ -216,5 +219,6 @@ public class RiftChildModel extends EntityModel<RiftChildRenderState> {
 		this.armRight.yRot += sweep * 0.9F;
 		this.armRight.xRot -= Math.abs(sweep) * 0.9F;
 		this.body.yRot += sweep * 0.3F;
+		PoseCarry.limbs(state.id, state.taken, this.all);
 	}
 }

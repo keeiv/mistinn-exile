@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.terra;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.terra.GateSentry;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -25,6 +26,7 @@ import net.minecraft.util.Mth;
 public class GateSentryModel extends EntityModel<GateSentryRenderState> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("gate_sentry"), "main");
 
+	private final ModelPart[] all;
 	private final ModelPart body;
 	private final ModelPart head;
 	private final ModelPart core;
@@ -39,6 +41,7 @@ public class GateSentryModel extends EntityModel<GateSentryRenderState> {
 
 	public GateSentryModel(final ModelPart root) {
 		super(root);
+		this.all = root.getAllParts().toArray(ModelPart[]::new);
 		this.body = root.getChild("body");
 		this.head = this.body.getChild("head");
 		this.core = this.body.getChild("core");
@@ -270,5 +273,6 @@ public class GateSentryModel extends EntityModel<GateSentryRenderState> {
 		// the head follows its gaze, as far as its collar lets it
 		this.head.yRot += state.yRot * Mth.DEG_TO_RAD * awake;
 		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F * awake;
+		PoseCarry.limbs(state.id, state.taken, this.all);
 	}
 }

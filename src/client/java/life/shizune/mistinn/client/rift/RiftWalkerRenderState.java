@@ -7,8 +7,8 @@ public class RiftWalkerRenderState extends LivingEntityRenderState {
 	public int look;
 	/** How far through a blow, 0 to 1. */
 	public float attack;
-	/** In the air at its quarry. */
-	public boolean aloft;
+	/** 0 on its feet, 1 stretched out in a leap at its quarry. */
+	public float leap;
 	/** Its own offset for the twitches of its head, so a pack does not jerk as one. */
 	public float twitch;
 }

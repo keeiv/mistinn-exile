@@ -92,8 +92,10 @@ public class RiftHerald extends Monster implements RiftTouched {
 	private int stepping;
 	private @Nullable Vec3 way;
 	private int casting;
-	private float castO;
-	private float castAmount;
+	private float dragO;
+	private float dragAmount;
+	private float markO;
+	private float markAmount;
 
 	public RiftHerald(final EntityType<? extends RiftHerald> type, final Level level) {
 		super(type, level);
@@ -127,16 +129,23 @@ public class RiftHerald extends Monster implements RiftTouched {
 		this.casting = what == Cast.NONE ? 0 : CAST_SHOWN;
 	}
 
-	/** How far into a cast its pose is, 0 to 1. */
-	public float casting(final float partial) {
-		return Mth.lerp(partial, this.castO, this.castAmount);
+	/** How far its hand is out to drag a hunter in, 0 to 1. */
+	public float dragging(final float partial) {
+		return Mth.lerp(partial, this.dragO, this.dragAmount);
+	}
+
+	/** How far its hands are up to call the rift down, 0 to 1. */
+	public float marking(final float partial) {
+		return Mth.lerp(partial, this.markO, this.markAmount);
 	}
 
 	@Override
 	public void tick() {
 		super.tick();
-		this.castO = this.castAmount;
-		this.castAmount = Mth.approach(this.castAmount, this.cast() != Cast.NONE ? 1.0F : 0.0F, 0.18F);
+		this.dragO = this.dragAmount;
+		this.dragAmount = Mth.approach(this.dragAmount, this.cast() == Cast.DRAG ? 1.0F : 0.0F, 0.14F);
+		this.markO = this.markAmount;
+		this.markAmount = Mth.approach(this.markAmount, this.cast() == Cast.MARK ? 1.0F : 0.0F, 0.14F);
 		if (!this.level().isClientSide() && this.casting > 0 && --this.casting == 0) {
 			this.cast(Cast.NONE);
 		}

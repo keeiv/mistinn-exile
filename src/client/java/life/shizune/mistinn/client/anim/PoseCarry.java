@@ -66,6 +66,34 @@ public final class PoseCarry {
 		seen.ticks = ticks;
 		seen.length = length;
 		seen.age = age;
+		return taken(seen, age);
+	}
+
+	/**
+	 * Follows a body whose moves are posed by hand rather than by clips. Each time it turns to something else it goes on from
+	 * where it was over {@code lasts} ticks, but for a move that picks up where the one before ({@code after}) ends.
+	 * Returns the same as the other.
+	 */
+	public static float follow(final int id, final Enum<?> move, final @Nullable Enum<?> after, final float age, final float lasts) {
+		if (SEEN.size() > 64 && !SEEN.containsKey(id)) {
+			SEEN.clear();
+		}
+		Seen seen = SEEN.computeIfAbsent(id, i -> new Seen());
+		if (age < seen.age - 2.0F || age - seen.age > 10.0F) {
+			seen.doing = null;
+			seen.lasts = 0.0F;
+		}
+		if (seen.doing != null && !seen.doing.equals(move.name()) && !(after != null && seen.doing.equals(after.name()))) {
+			seen.lasts = lasts;
+			seen.cutAt = seen.age;
+			seen.limbsThen = seen.limbs;
+		}
+		seen.doing = move.name();
+		seen.age = age;
+		return taken(seen, age);
+	}
+
+	private static float taken(final Seen seen, final float age) {
 		if (seen.lasts <= 0.0F || age - seen.cutAt >= seen.lasts) {
 			return 1.0F;
 		}
