@@ -1,0 +1,91 @@
+name: Auto release
+
+# A new version for every twenty commits on main (EVERY in config/release/plan_release.py). Each time main moves, the
+# commits since the last release are counted. At twenty a pull request 「chore: 版本 X.Y.Z」 is opened, which merges
+# itself once its checks pass; that moves main again, the version it set is tagged, and the tag starts release.yml,
+# which tests, publishes and writes the notes as ever. A version merged by hand is tagged the same way.
+#
+# It needs the RELEASE_TOKEN secret: a fine-grained token of the owner's for this repository alone, with Contents and
+# Pull requests read and write. GitHub starts no checks for what a workflow does with its own token, so a pull request
+# opened with that could never be merged, and a tag pushed with it would release nothing.
+#
+# Run by hand it does the same; with "now" ticked it does not wait for twenty.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      now:
+        description: Release what there is, without waiting for twenty commits
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# one at a time: two of these side by side would open the same pull request twice
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Next version
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Count
+        id: plan
+        env:
+          NOW: ${{ inputs.now && '--now' || '' }}
+        run: |
+          # a version already proposed is kept level with main, however few commits it was asked for at
+          if [ -n "$(git ls-remote --heads origin 'release/v*')" ]; then
+            NOW=--now
+          fi
+          python3 config/release/plan_release.py $NOW
+      - name: Check the token
+        if: steps.plan.outputs.action != 'none'
+        env:
+          ACTION: ${{ steps.plan.outputs.action }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Version $VERSION is due (next step: $ACTION), and there is no RELEASE_TOKEN secret to do it with. Make a fine-grained token for this repository with Contents and Pull requests read and write, save it as RELEASE_TOKEN under Settings, Secrets and variables, Actions, and run this workflow again. The commits will wait."
+            exit 1
+          fi
+      - name: Tag the version main carries
+        if: steps.plan.outputs.action == 'tag'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          COMMIT: ${{ steps.plan.outputs.commit }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$VERSION" -f "sha=$COMMIT" --silent
+          echo "v$VERSION is tagged at $COMMIT; release.yml takes it from here"
+      - name: Open the version's pull request, or bring it up to date
+        if: steps.plan.outputs.action == 'open'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          COUNT: ${{ steps.plan.outputs.count }}
+        run: |
+          branch="release/v$VERSION"
+          open="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --base main --state open --json number --jq '.[0].number // empty')"
+          git switch -c "$branch"
+          sed -i "s/^version=.*/version=$VERSION/" gradle.properties
+          git -c user.name=keeiv -c user.email=234966047+keeiv@users.noreply.github.com commit -m "chore: 版本 $VERSION" gradle.properties
+          # made afresh on main each time: main moved, and only a branch level with it may be merged
+          gh auth setup-git
+          git push --force origin "$branch"
+          if [ -z "$open" ]; then
+            printf '## 做了什麼\n\n距離上一版已有 %s 個提交，版本號改為 %s。合併後會自動打標籤並發布。\n' "$COUNT" "$VERSION" > "$RUNNER_TEMP/body.md"
+            gh pr create --repo "$GITHUB_REPOSITORY" --head "$branch" --base main --title "chore: 版本 $VERSION" --body-file "$RUNNER_TEMP/body.md"
+          fi
+          gh pr merge "$branch" --repo "$GITHUB_REPOSITORY" --auto --rebase --delete-branch
