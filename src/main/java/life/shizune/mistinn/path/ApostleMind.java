@@ -12,7 +12,6 @@ import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -40,6 +39,8 @@ final class ApostleMind {
 
 	private final RustApostle self;
 	private final ApostleApproach approach;
+	private final ApostleFeet feet;
+	private final ApostleGuile guile = new ApostleGuile();
 	private Study study = new Study();
 	private @Nullable UUID studied;
 	private boolean tempered;
@@ -51,16 +52,14 @@ final class ApostleMind {
 	private long swingSeen = -1;
 	private double beat;
 	private double closing;
+	/** The share of their health the other has left, as last seen. */
+	private double theirs = 1.0;
 	private long sawAt;
 	/** Ticks left of the moment their arm is out for nothing. */
 	private int opening;
 	private int pause = 20;
 	private int reactCooldown;
 	private boolean guardedLast;
-	private int strafeSide = 1;
-	private int strafeTicks;
-	/** Ticks left of a step in to the edge of their reach, to draw the swing that falls short. */
-	private int bait;
 	private final List<ApostleMove> recent = new ArrayList<>();
 	private final double[] rate = new double[ApostleMove.values().length];
 	private double guardWorth = 0.8;
@@ -78,6 +77,7 @@ final class ApostleMind {
 	ApostleMind(final RustApostle self) {
 		this.self = self;
 		this.approach = new ApostleApproach(self);
+		this.feet = new ApostleFeet(self);
 		Arrays.fill(this.rate, 0.5);
 	}
 
@@ -174,7 +174,10 @@ final class ApostleMind {
 		}
 		Vec3 look = Vec3.directionFromRotation(0.0F, o.yaw());
 		boolean facing = to.lengthSqr() > 1.0E-6 && look.dot(to.normalize()) > 0.5;
-		this.seen = new ApostleChoice.Situation(distance, reach, facing, o.action(), o.stamina(), this.sinceSwing, cooldown, this.closing,
+		this.theirs = o.health();
+		// food or a bottle in their hands is the same chance a wound being tended is
+		PlayerAction doing = ApostleGuile.handsFull(target, this.sight + late) ? PlayerAction.TREAT : o.action();
+		this.seen = new ApostleChoice.Situation(distance, reach, facing, doing, o.stamina(), this.sinceSwing, cooldown, this.closing,
 			(int) Math.round(this.beat), serious, this.sharp);
 	}
 
@@ -200,9 +203,12 @@ final class ApostleMind {
 		if (this.reactCooldown == 0 && (!flashed || s.action() == PlayerAction.SWING) && (this.inside == 0 || s.ready())) {
 			// the same answer twice running is one they can count on: a guard just made is worth less now
 			ApostleMove away = this.defence(ApostleChoice.answer(s, this.guardWorth * (this.guardedLast ? 0.4 : 1.0), target.isUsingItem(), this.self.flesh.hurt(), random));
-			if (away != null) {
+			if (away != null && ApostleGuile.lapse(s.sharp(), random)) {
+				// misjudged: by the time it is seen again it may have fallen
+				this.reactCooldown = 4 + random.nextInt(6);
+			} else if (away != null) {
 				this.guardedLast = away == ApostleMove.GUARD;
-				this.reactCooldown = serious ? 16 : 24;
+				this.reactCooldown = (serious ? 12 : 18) + random.nextInt(11);
 				return away;
 			}
 		}
@@ -212,7 +218,7 @@ final class ApostleMind {
 		}
 		if (Floored.is(target)) {
 			// on their back: nothing is cut that cannot stand
-			this.footwork(target, s);
+			this.feet.walk(target, s);
 			return null;
 		}
 		Vec3 gap = target.position().subtract(this.self.position());
@@ -268,18 +274,24 @@ final class ApostleMind {
 		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
 		if (this.pause > 0 && !chance) {
 			this.pause--;
-			this.footwork(target, s);
+			this.feet.walk(target, s);
 			return null;
 		}
-		ApostleMove blow = ApostleChoice.blow(s, move -> this.study.model().responses(move.id, s.distance()), move -> this.rate[move.ordinal()],
+		ApostleMove blow = ApostleChoice.blow(s, move -> this.study.model().responses(move.id, s.distance()), move -> this.rate[move.ordinal()] * this.inTime(move, s),
 			this.recent, this.self.onGround(), this.self.flesh.hurt(), random, move -> !ApostleApproach.crosses(move) || this.willing(move, gap));
 		if (blow == null) {
 			// nothing fits today: the feet, not the same wind-up again
-			this.footwork(target, s);
+			this.feet.walk(target, s);
 			return null;
 		}
 		this.opening = 0;
+		this.guile.choose(blow, s, this.study.model().responses(blow.id, s.distance()), now, random);
 		return blow;
+	}
+
+	/** What changing arms costs a blow: much of it while the other's arm is out, since that is over by the time the new one is up. */
+	private double inTime(final ApostleMove move, final ApostleChoice.Situation s) {
+		return move.style == null || move.style == this.self.held() ? 1.0 : s.open() ? 0.5 : 0.85;
 	}
 
 	/** Fills the gap on foot while the flash lasts, then cuts with the weapon already in hand. */
@@ -302,7 +314,7 @@ final class ApostleMind {
 	/** Keep reading the opening, staying on this footing if the way ahead has no safe step. */
 	private void watchFromHere(final ServerPlayer target, final ApostleChoice.Situation s, final Vec3 gap) {
 		if (this.approach.feet(gap, 1.0)) {
-			this.footwork(target, s);
+			this.feet.walk(target, s);
 		} else {
 			this.self.getNavigation().stop();
 			this.self.getMoveControl().strafe(0.0F, 0.0F);
@@ -341,10 +353,18 @@ final class ApostleMind {
 	}
 
 	/**
-	 * Whether a move that crosses ground is let go as it was about to be thrown: the other is no longer where it
+	 * Whether a move is let go before it is thrown: a feint at the end of its wind-up, or one that crosses ground when the other is no longer where it
 	 * could find them ({@code gap} is from here to them now), or there is a wall or no floor on the way.
 	 */
 	boolean letsGo(final ApostleMove move, final int tick, final Vec3 gap, final Vec3 forward, final double leapTravel) {
+		if (this.guile.drops(move, tick, this.self.level().getGameTime())) {
+			this.letGo = true;
+			// the same wind-up may come again at once, and this time fall
+			this.recent.remove(move);
+			// and it was shown to be followed up: nothing short of that is answered meanwhile
+			this.reactCooldown = 16;
+			return true;
+		}
 		boolean crossing = ApostleApproach.crosses(move) && tick == move.lock;
 		boolean barge = move == ApostleMove.BARGE && move == this.pressing && tick == move.impulses.getFirst().tick();
 		if (!crossing && !barge) {
@@ -411,12 +431,12 @@ final class ApostleMind {
 				return ApostleMove.GUARD;
 			}
 			case OUT -> {
-				if (this.free(back, BACK_FAR)) {
+				if (this.feet.free(back, BACK_FAR)) {
 					return ApostleMove.BACKSTEP;
 				}
 			}
 			case STEP -> {
-				int side = this.side(right, right.scale(-1.0), STEP_FAR);
+				int side = this.feet.side(right, right.scale(-1.0), STEP_FAR);
 				if (side != 0) {
 					return side > 0 ? ApostleMove.STEP_RIGHT : ApostleMove.STEP_LEFT;
 				}
@@ -429,59 +449,12 @@ final class ApostleMind {
 			return ApostleMove.GUARD;
 		}
 		// a roll goes to the side and a little back
-		int side = this.side(right.scale(0.85).add(back.scale(0.45)).normalize(), right.scale(-0.85).add(back.scale(0.45)).normalize(), ROLL_FAR);
+		int side = this.feet.side(right.scale(0.85).add(back.scale(0.45)).normalize(), right.scale(-0.85).add(back.scale(0.45)).normalize(), ROLL_FAR);
 		if (side != 0) {
 			return side > 0 ? ApostleMove.ROLL_RIGHT : ApostleMove.ROLL_LEFT;
 		}
 		// no room either way: stand and take it on the guard
 		return ApostleMove.GUARD;
-	}
-
-	/** Which side to go to, 1 for the right and -1 for the left, the way they are circling first; 0 when neither has room. */
-	private int side(final Vec3 toRight, final Vec3 toLeft, final double far) {
-		int first = this.self.getRandom().nextFloat() < 0.65F ? this.strafeSide : -this.strafeSide;
-		for (int side : new int[] {first, -first}) {
-			if (this.free(side > 0 ? toRight : toLeft, far)) {
-				return side;
-			}
-		}
-		return 0;
-	}
-
-	/** Whether there is room to go {@code far} that way: nothing in the way there or half way, and a floor at the end of it. */
-	private boolean free(final Vec3 way, final double far) {
-		AABB body = this.self.getBoundingBox();
-		AABB there = body.move(way.scale(far));
-		return this.self.level().noCollision(this.self, body.move(way.scale(far / 2.0)).deflate(0.05)) && this.self.level().noCollision(this.self, there.deflate(0.05))
-			&& !this.self.level().noCollision(this.self, there.move(0.0, -1.2, 0.0));
-	}
-
-	/** Between moves: in the stance, circling just past the other's reach, never standing still and never into a wall. */
-	private void footwork(final ServerPlayer target, final ApostleChoice.Situation s) {
-		double distance = this.self.distanceTo(target);
-		if (distance > 9.0) {
-			this.self.getNavigation().moveTo(target, 1.25);
-			return;
-		}
-		this.self.getNavigation().stop();
-		RandomSource random = this.self.getRandom();
-		Vec3 forward = Vec3.directionFromRotation(0.0F, this.self.getYRot());
-		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
-		if (--this.strafeTicks <= 0) {
-			this.strafeTicks = 25 + random.nextInt(40);
-			this.strafeSide = random.nextBoolean() ? 1 : -1;
-		}
-		if (!this.free(right.scale(this.strafeSide), 1.0)) {
-			this.strafeSide = -this.strafeSide;
-		}
-		if (this.bait > 0) {
-			this.bait--;
-		} else if (this.pause > 8 && !s.ready() && random.nextInt(160) == 0) {
-			this.bait = 14;
-		}
-		double keep = this.bait > 0 ? s.reach() + 0.1 : ApostleChoice.keep(s);
-		float advance = (float) Math.clamp((distance - keep) * 0.5, -0.6, 0.6);
-		this.self.getMoveControl().strafe(advance, 0.42F * this.strafeSide);
 	}
 
 	/** A move begins: a blow is remembered and what the other does about it watched; a guard waits for its blow. */
@@ -491,6 +464,7 @@ final class ApostleMind {
 			this.pressing = null;
 		}
 		this.self.eyes.began(move);
+		this.guile.began(move);
 		if (move == ApostleMove.GUARD) {
 			this.guardedAt = now;
 			this.guardMet = false;
@@ -526,7 +500,7 @@ final class ApostleMind {
 		if (this.letGo) {
 			// not thrown: back in the stance, and what fits now is chosen at once
 			this.letGo = false;
-			this.pause = 3;
+			this.pause = this.guile.justFeinted(this.self.level().getGameTime(), 2) ? 2 + random.nextInt(6) : 3;
 			return null;
 		}
 		if (!finished.blow() || finished == ApostleMove.IAI) {
@@ -554,7 +528,7 @@ final class ApostleMind {
 			case OUT -> {
 				this.pause = this.breath(8 + random.nextInt(12));
 				Vec3 back = Vec3.directionFromRotation(0.0F, this.self.getYRot()).scale(-1.0);
-				return this.free(back, BACK_FAR) ? ApostleMove.BACKSTEP : null;
+				return this.feet.free(back, BACK_FAR) ? ApostleMove.BACKSTEP : null;
 			}
 			case FLICK -> {
 				this.pause = this.breath(6 + random.nextInt(10));
@@ -566,8 +540,9 @@ final class ApostleMind {
 		return null;
 	}
 
-	/** A chest that has been struck takes longer over each breath. */
+	/** A chest that has been struck takes longer over each breath; how the fight goes, and no habit, settles the rest. */
 	private int breath(final int ticks) {
-		return (int) Math.round(ticks * this.self.flesh.hurt().breath());
+		return (int) Math.round(ticks * this.self.flesh.hurt().breath()
+			* ApostleGuile.breath(this.self.getHealth() / this.self.getMaxHealth(), this.theirs) * ApostleGuile.uneven(this.self.getRandom()));
 	}
 }

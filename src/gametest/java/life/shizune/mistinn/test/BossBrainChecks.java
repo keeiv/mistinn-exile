@@ -57,6 +57,7 @@ public final class BossBrainChecks {
 		distanceMovesLand();
 		BossMemoryChecks.run();
 		ApostleChoiceChecks.run();
+		ApostleGuileChecks.run();
 		ApostleBodyChecks.run();
 		ApostleMedicChecks.run();
 	}
