@@ -114,6 +114,27 @@ public final class MistinnEntities {
 		.eyeHeight(1.62F)
 		.clientTrackingRange(10));
 
+	/** 土匪: they live off whoever walks past. */
+	public static final EntityType<life.shizune.mistinn.faction.Bandit> BANDIT = register("bandit",
+		EntityType.Builder.<life.shizune.mistinn.faction.Bandit>of(life.shizune.mistinn.faction.Bandit::new, MobCategory.MISC)
+		.sized(0.6F, 1.8F)
+		.eyeHeight(1.62F)
+		.clientTrackingRange(10));
+
+	/** 村民民兵: farmers and craftsfolk with what they had to hand. */
+	public static final EntityType<life.shizune.mistinn.faction.FactionFighter> MILITIA = register("militia",
+		EntityType.Builder.<life.shizune.mistinn.faction.FactionFighter>of(life.shizune.mistinn.faction.FactionFighter::new, MobCategory.MISC)
+		.sized(0.6F, 1.8F)
+		.eyeHeight(1.62F)
+		.clientTrackingRange(10));
+
+	/** 鏽錨站巡邏隊: the station's own people walking the land, who bring the fallen home. */
+	public static final EntityType<life.shizune.mistinn.faction.FactionFighter> STATION_PATROL = register("station_patrol",
+		EntityType.Builder.<life.shizune.mistinn.faction.FactionFighter>of(life.shizune.mistinn.faction.FactionFighter::new, MobCategory.MISC)
+		.sized(0.6F, 1.8F)
+		.eyeHeight(1.62F)
+		.clientTrackingRange(10));
+
 	/** 裂隙行者: a husk held together by a sky rift's light. */
 	public static final EntityType<life.shizune.mistinn.rift.RiftWalker> RIFT_WALKER = register("rift_walker",
 		EntityType.Builder.<life.shizune.mistinn.rift.RiftWalker>of(life.shizune.mistinn.rift.RiftWalker::new, MobCategory.MONSTER)
@@ -311,6 +332,9 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(MIST_HERON, life.shizune.mistinn.shore.MistHeron.createAttributes());
 		FabricDefaultAttributeRegistry.register(SALT_MIMIC, life.shizune.mistinn.deep.SaltMimic.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_JELLY, life.shizune.mistinn.deep.RustJelly.createAttributes());
+		FabricDefaultAttributeRegistry.register(BANDIT, life.shizune.mistinn.faction.FactionFighter.createAttributes());
+		FabricDefaultAttributeRegistry.register(MILITIA, life.shizune.mistinn.faction.FactionFighter.createAttributes());
+		FabricDefaultAttributeRegistry.register(STATION_PATROL, life.shizune.mistinn.faction.FactionFighter.createPatrolAttributes());
 		FabricDefaultAttributeRegistry.register(PIRATE, life.shizune.mistinn.naval.Pirate.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_APOSTLE, life.shizune.mistinn.path.RustApostle.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIFT_WALKER, life.shizune.mistinn.rift.RiftWalker.createAttributes());

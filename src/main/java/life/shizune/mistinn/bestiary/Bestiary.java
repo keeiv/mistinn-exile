@@ -57,6 +57,7 @@ public final class Bestiary {
 		new Entry(MistinnEntities.SUNKEN_BELL, true),
 		new Entry(MistinnEntities.RUST_WHEEL, true),
 		new Entry(MistinnEntities.PIRATE, false),
+		new Entry(MistinnEntities.BANDIT, false),
 		new Entry(MistinnEntities.RIFT_HOUND, false),
 		new Entry(MistinnEntities.RIFT_WALKER, false),
 		new Entry(MistinnEntities.RIFT_HERALD, true),
