@@ -1,9 +1,12 @@
 package life.shizune.mistinn.client.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.client.body.LostLimbsView;
 import life.shizune.mistinn.client.view.OwnArms;
 import life.shizune.mistinn.client.view.OwnBody;
+import life.shizune.mistinn.client.view.OwnNear;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.HumanoidArm;
@@ -19,6 +22,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PlayerModel.class)
 public abstract class OwnBodyModelMixin {
+	/** A slim arm's held thing is half a pixel over: half of the arm's own pixels, however small it is drawn. */
+	@ModifyExpressionValue(method = "translateToHand(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lnet/minecraft/world/entity/HumanoidArm;"
+		+ "Lcom/mojang/blaze3d/vertex/PoseStack;)V", at = @At(value = "CONSTANT", args = "floatValue=0.5F"))
+	private float mistinn$slim(final float half, @Local(argsOnly = true) final HumanoidArm arm) {
+		return half * ((PlayerModel) (Object) this).getArm(arm).xScale;
+	}
+
 	@Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;)V", at = @At("TAIL"))
 	private void mistinn$ownBody(final AvatarRenderState state, final CallbackInfo ci) {
 		PlayerModel model = (PlayerModel) (Object) this;
@@ -44,6 +54,7 @@ public abstract class OwnBodyModelMixin {
 		Float raised = state.getData(OwnBody.RAISED);
 		if (own && up == null && raised != null) {
 			OwnArms.pose(model, state, raised);
+			OwnNear.draw(model, state);
 		}
 	}
 }

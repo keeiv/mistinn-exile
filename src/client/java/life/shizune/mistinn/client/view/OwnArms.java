@@ -238,7 +238,7 @@ public final class OwnArms {
 		// the item will be set in the hand as it is when seen from outside: that is undone, and its own place taken
 		PoseStack.Pose display = new PoseStack.Pose();
 		((ItemLayerAccessor) layers.mistinn$layers()[0]).mistinn$applyTransform(display);
-		Matrix4f there = new Matrix4f(fromView).mul(placed).mul(new Matrix4f(display.pose()).invert());
+		Matrix4f there = new Matrix4f(fromView).scale(OwnNear.arms(state)).mul(placed).mul(new Matrix4f(display.pose()).invert());
 		Matrix4f here = poseStack.last().pose();
 		Matrix4f wanted = blend(here, there, placedWeight);
 		poseStack.mulPose(new Matrix4f(here).invert().mul(wanted));
