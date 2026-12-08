@@ -124,6 +124,11 @@ public final class TerraShaper implements DomainService.Shaper {
 		if (chunk.getInhabitedTime() > TerraLake.LIVED_IN || TerraLake.inLake(level, domain, x, z)) {
 			return;
 		}
+		turn(level, chunk, domain, x, z, distance, true);
+	}
+
+	/** Turns one column, and, unless it is ground the lake left standing, steps it into the valley's terraces. */
+	static void turn(final ServerLevel level, final LevelChunk chunk, final Domain domain, final int x, final int z, final double distance, final boolean steps) {
 		Zone zone = zone(domain, x, z, distance);
 		int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
@@ -201,7 +206,7 @@ public final class TerraShaper implements DomainService.Shaper {
 				surface |= depth == 0;
 			}
 		}
-		if (surface && zone == Zone.TERRACES) {
+		if (surface && steps && zone == Zone.TERRACES) {
 			ground = terrace(level, chunk, domain, x, ground, z);
 			if (chunk.getBlockState(new BlockPos(x, ground, z)).is(Blocks.WATER)) {
 				return;
@@ -273,7 +278,7 @@ public final class TerraShaper implements DomainService.Shaper {
 	}
 
 	/** The ground under a column, looking past trees, crystal and growth. */
-	private static int groundAt(final ServerLevel level, final int x, final int z) {
+	static int groundAt(final ServerLevel level, final int x, final int z) {
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1, z);
 		for (int i = 0; i < TREE; i++, at.move(Direction.DOWN)) {
 			BlockState state = level.getBlockState(at);

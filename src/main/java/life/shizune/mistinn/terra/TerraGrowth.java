@@ -4,6 +4,7 @@ import java.util.Set;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
@@ -29,6 +30,9 @@ public final class TerraGrowth {
 		MistinnBlocks.TERRA_CRYSTAL_SMALL_BUD, MistinnBlocks.TERRA_CRYSTAL_BLOCK, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.KELP, Blocks.KELP_PLANT,
 		Blocks.LILY_PAD, Blocks.BROWN_MUSHROOM, Blocks.RED_MUSHROOM, Blocks.BROWN_MUSHROOM_BLOCK, Blocks.RED_MUSHROOM_BLOCK, Blocks.MUSHROOM_STEM,
 		Blocks.LEAF_LITTER, Blocks.BUSH, Blocks.BAMBOO, Blocks.CACTUS, Blocks.SMOOTH_BASALT, Blocks.MAGMA_BLOCK, Blocks.GLOW_LICHEN,
+		// what lies in the rock: no one's work, though it is neither stone nor ore
+		Blocks.LAVA, Blocks.DRIPSTONE_BLOCK, Blocks.POINTED_DRIPSTONE, Blocks.INFESTED_STONE, Blocks.INFESTED_DEEPSLATE, Blocks.CAVE_VINES, Blocks.CAVE_VINES_PLANT,
+		Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM, Blocks.SMALL_DRIPLEAF, Blocks.HANGING_ROOTS, Blocks.SPORE_BLOSSOM, Blocks.BUDDING_AMETHYST,
 		// what the highland's own turning of the ground set there (an older world's land was turned before the lake came)
 		MistinnBlocks.VEIN_STONE_BRICKS, MistinnBlocks.VEIN_STONE_POLISHED);
 	/** What the land grows that is not ground: plants and crystal, which make no roof over the air under them. */
@@ -43,6 +47,9 @@ public final class TerraGrowth {
 	private static final int PADDY = 10;
 	private static final double PADDY_OVER = 0.66;
 
+	/** How many of the places where water stands beside a fresh cut are left to fall. */
+	private static final double FALLS = 0.03;
+
 	private TerraGrowth() {
 	}
 
@@ -52,7 +59,7 @@ public final class TerraGrowth {
 	}
 
 	/** A number in [0, 1) that rises and falls smoothly over the ground, a hill or a hollow every {@code cell} blocks or so. */
-	private static double swell(final int x, final int z, final int cell, final int salt) {
+	static double swell(final int x, final int z, final int cell, final int salt) {
 		int cx = Math.floorDiv(x, cell);
 		int cz = Math.floorDiv(z, cell);
 		double fx = Math.floorMod(x, cell) / (double) cell;
@@ -107,6 +114,34 @@ public final class TerraGrowth {
 			}
 		}
 		return true;
+	}
+
+	/** Ground laid open in the side of a cut: earth and stone as the highland has them, and no lava left to run out of it. */
+	static void rock(final ServerLevel level, final LevelChunk chunk, final BlockPos at) {
+		BlockState state = chunk.getBlockState(at);
+		if (state.is(Blocks.LAVA) || state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(Blocks.GRAVEL)) {
+			level.setBlock(at, MistinnBlocks.VEIN_STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+		} else if (state.is(BlockTags.DIRT) && !state.is(MistinnBlocks.JADE_TURF) && !state.is(Blocks.GRASS_BLOCK)) {
+			level.setBlock(at, MistinnBlocks.VEIN_SOIL.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+	}
+
+	/**
+	 * What stands beside a place just cut open is dressed the same; and a paddy or a stream cut into is banked up with turf,
+	 * but for one block here and there, where a thread of water falls.
+	 */
+	static void dress(final ServerLevel level, final int x, final int y, final int z) {
+		for (Direction side : Direction.Plane.HORIZONTAL) {
+			BlockPos by = new BlockPos(x + side.getStepX(), y, z + side.getStepZ());
+			LevelChunk chunk = level.getChunkSource().getChunkNow(by.getX() >> 4, by.getZ() >> 4);
+			if (chunk != null) {
+				rock(level, chunk, by);
+				BlockState state = chunk.getBlockState(by);
+				if (state.is(Blocks.WATER) && TerraShaper.hash(by.getX(), by.getZ(), 167) >= FALLS) {
+					level.setBlock(by, (state.getFluidState().isSource() ? MistinnBlocks.JADE_TURF : Blocks.AIR).defaultBlockState(), Block.UPDATE_CLIENTS);
+				}
+			}
+		}
 	}
 
 	/** Whether a block (not a log or leaves) is one the land grows, or the highland's turning set there. */

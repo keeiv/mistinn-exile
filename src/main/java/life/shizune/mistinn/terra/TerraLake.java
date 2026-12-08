@@ -3,8 +3,6 @@ package life.shizune.mistinn.terra;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
@@ -27,14 +25,12 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -44,15 +40,17 @@ import org.jspecify.annotations.Nullable;
 /**
  * 霧鏡湖: each Terra highland holds one great lake in its valleys, on the side away from its tillers' settlement. Its
  * water lies at one level, a little below the lowest of the ground round its shore, and it is deepest in the middle; what
- * ground stands higher round it slopes down to it as a bank.
+ * ground stands higher round it slopes down to it as a bank, steeper the farther up it.
  * <p>
  * The lake is dug into land as it is, old worlds' land too: a chunk over it is dug once, after the highland has turned its
  * ground, and remembers that it was. And it is dug strictly round anyone's work. Nothing is dug in a chunk a hunter has
  * lived in (half an hour near it), nor near a block entity; and a column with anything in it the land did not grow (any
  * block but earth, stone, ore, sand, the highland's own ground, plants and trees as they grow: no stripped wood, no log
  * standing bare with nothing growing on it) keeps the ground for some blocks round it as it is too: a dug-out or an
- * earthen hut keeps its ground by the torch, bench, bed or door in it. Last, the water is sealed in: wherever it would stand against
- * open air (a cave, a low gap in the shore, anything left as it was), that column of it is filled with sand instead, so it
+ * earthen hut keeps its ground by the torch, bench, bed or door in it. What is kept stands as a hill, its sides falling
+ * away into the water ({@link TerraKeep}). Last, the water is sealed in: wherever it would stand against
+ * open air (a low gap in the shore, anything left as it was), that column of it is filled with sand instead, and a cave
+ * breaking through under the bed is stopped with clay, so it
  * never spills when the ground round it is next disturbed.
  */
 public final class TerraLake {
@@ -61,9 +59,15 @@ public final class TerraLake {
 	public static final int HOLDS_ONE = 150;
 	public static final int DEEPEST = 11;
 	public static final double OUT = 0.55;
-	/** How far out past the shore (as a part of its reach) the bank slopes, and how steeply (blocks up for each out). */
+	/**
+	 * How far out past the shore (as a part of its reach) the bank slopes; how steeply by the water (blocks up for each out),
+	 * and how much steeper with every block out, so that it meets a mountain's side instead of stopping under a wall.
+	 */
 	public static final double BANK = 1.3;
 	public static final double BANK_RISE = 0.8;
+	private static final double BANK_CURVE = 0.16;
+	/** How deep under a cut the rock is turned: what shows in the side of the steps. */
+	private static final int FACE = 8;
 	/** The version of the lake's digging, raised if it is ever changed, so old land is dug again once. */
 	public static final int VERSION = 1;
 	/** A chunk a hunter has been near this long (ticks; it counts while one is within 128 blocks) is theirs: no lake there. */
@@ -192,7 +196,7 @@ public final class TerraLake {
 			return placed;
 		}
 		Lake where = of(level, domain);
-		// a little below the lowest ground round its shore, so it does not spill
+		// a little below the lowest ground round its shore, so it does not spill; out at sea, level with the sea
 		int lowest = Integer.MAX_VALUE;
 		boolean missing = false;
 		for (int i = 0; i < 16; i++) {
@@ -211,7 +215,7 @@ public final class TerraLake {
 		if (missing) {
 			return null;
 		}
-		Lake lake = new Lake(domain.id(), where.x(), where.z(), Math.max(level.getSeaLevel(), lowest - 1), where.reach());
+		Lake lake = new Lake(domain.id(), where.x(), where.z(), Math.max(level.getSeaLevel() - 1, lowest - 1), where.reach());
 		List<Lake> next = new ArrayList<>(level.getAttachedOrElse(LAKES, List.of()));
 		next.add(lake);
 		level.setAttached(LAKES, List.copyOf(next));
@@ -287,30 +291,57 @@ public final class TerraLake {
 		ChunkPos pos = chunk.getPos();
 		int dug = 0;
 		if (chunk.getInhabitedTime() <= LIVED_IN) {
-			List<BlockPos> things = things(level, chunk, lake);
-			LongSet marks = marks(level, lake, pos);
+			TerraKeep keep = TerraKeep.round(level, lake, pos);
 			BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+			// the columns whose ground is laid bare, to be grown over again at the end
+			boolean[] bare = new boolean[256];
 			for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
 				for (int z = pos.getMinBlockZ(); z <= pos.getMaxBlockZ(); z++) {
 					double part = depthPart(lake, x, z);
-					if (part >= BANK || near(things, x, z, KEEP_CLEAR) || near(marks, x, z)) {
+					// the ground falls away from what is left as it was, and no lower than that is dug
+					int hill = part >= BANK + 0.2 ? Integer.MAX_VALUE : keep.hill(x, z);
+					if (hill == Integer.MAX_VALUE) {
 						continue;
 					}
 					int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
+					// no lava in the hillside (or just behind it) to run out of a cave that is cut open
+					for (int y = lake.level(); y <= top; y++) {
+						if (chunk.getBlockState(at.set(x, y, z)).is(Blocks.LAVA)) {
+							TerraGrowth.rock(level, chunk, at);
+						}
+					}
+					if (part >= BANK) {
+						continue;
+					}
 					if (part >= 1.0) {
-						dug += bank(level, chunk, lake, at, x, z, part, top) ? 1 : 0;
+						boolean cut = bank(level, chunk, lake, at, x, z, part, top, hill);
+						bare[(x & 15) << 4 | z & 15] = cut;
+						dug += cut ? 1 : 0;
 						continue;
 					}
 					int floor = lake.level() - Math.max(1, (int) Math.round(DEEPEST * (1.0 - part * part)));
+					if (hill > floor) {
+						int ground = TerraShaper.groundAt(level, x, z);
+						if (ground <= hill && ground >= lake.level()) {
+							continue;
+						}
+						floor = Math.max(floor, Math.min(ground, hill));
+					}
 					for (int y = floor + 1; y <= Math.max(top, lake.level()); y++) {
 						level.setBlock(at.set(x, y, z), y <= lake.level() ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(), FLAGS);
 					}
 					BlockState bed = part > 0.85 ? Blocks.SAND.defaultBlockState() : (x * 31 + z * 17) % 5 == 0 ? Blocks.GRAVEL.defaultBlockState()
 						: Blocks.CLAY.defaultBlockState();
-					level.setBlock(at.set(x, floor, z), bed, FLAGS);
+					// (a hill's foot standing out of the water is turned with the rest of it, below)
+					if (floor < lake.level()) {
+						level.setBlock(at.set(x, floor, z), bed, FLAGS);
+					} else if (chunk.getBlockState(at.set(x, floor, z)).getFluidState().isEmpty()) {
+						level.setBlock(at, (floor <= lake.level() + 1 ? Blocks.SAND : MistinnBlocks.JADE_TURF).defaultBlockState(), FLAGS);
+					}
 					dug++;
 				}
 			}
+			turn(level, chunk, domain, lake, bare);
 		}
 		seal(level, chunk, lake);
 		if (dug > 0) {
@@ -322,47 +353,16 @@ public final class TerraLake {
 		return dug;
 	}
 
-	/**
-	 * Anyone's things (block entities) here and in the chunks round it (a chest just over the line keeps its ground too),
-	 * from a little under the lake's bed up: a dungeon far down in the rock is no one's work the lake comes near.
-	 */
-	private static List<BlockPos> things(final ServerLevel level, final LevelChunk chunk, final Lake lake) {
-		List<BlockPos> things = new ArrayList<>();
-		int deep = lake.level() - DEEPEST - KEEP_CLEAR;
-		for (int dx = -1; dx <= 1; dx++) {
-			for (int dz = -1; dz <= 1; dz++) {
-				LevelChunk near = dx == 0 && dz == 0 ? chunk : level.getChunkSource().getChunkNow(chunk.getPos().x() + dx, chunk.getPos().z() + dz);
-				if (near != null) {
-					for (BlockPos thing : near.getBlockEntitiesPos()) {
-						if (thing.getY() >= deep) {
-							things.add(thing);
-						}
-					}
+	/** What ground is left standing in the lake, and the bank cut round it, is the highland's like any other: its turf, its stone, its pines. */
+	private static void turn(final ServerLevel level, final LevelChunk chunk, final Domain domain, final Lake lake, final boolean[] bare) {
+		ChunkPos pos = chunk.getPos();
+		for (int x = pos.getMinBlockX(); x <= pos.getMaxBlockX(); x++) {
+			for (int z = pos.getMinBlockZ(); z <= pos.getMaxBlockZ(); z++) {
+				if (bare[(x & 15) << 4 | z & 15] || depthPart(lake, x, z) < 1.0) {
+					TerraShaper.turn(level, chunk, domain, x, z, domain.distance(x + 0.5, z + 0.5), false);
 				}
 			}
 		}
-		return things;
-	}
-
-	/** Every column in and round a chunk with anyone's work in it: a block the land did not grow, or ground roofing air. */
-	private static LongSet marks(final ServerLevel level, final Lake lake, final ChunkPos pos) {
-		LongSet marks = new LongOpenHashSet();
-		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-		int low = lake.level() - DEEPEST - 1;
-		for (int x = pos.getMinBlockX() - MARGIN; x <= pos.getMaxBlockX() + MARGIN; x++) {
-			for (int z = pos.getMinBlockZ() - MARGIN; z <= pos.getMaxBlockZ() + MARGIN; z++) {
-				LevelChunk chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
-				// (a little past the bank too: someone's house just beyond it keeps the ground beside it)
-				if (chunk == null || depthPart(lake, x, z) >= BANK + 0.25) {
-					continue;
-				}
-				int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
-				if (!grown(chunk, at, x, z, low, Math.max(top, lake.level()))) {
-					marks.add(BlockPos.asLong(x, 0, z));
-				}
-			}
-		}
-		return marks;
 	}
 
 	/**
@@ -370,103 +370,28 @@ public final class TerraLake {
 	 * (sand by the water). Ground already under the slope is left as it is. True if the column was cut.
 	 */
 	private static boolean bank(final ServerLevel level, final LevelChunk chunk, final Lake lake, final BlockPos.MutableBlockPos at,
-		final int x, final int z, final double part, final int top) {
+		final int x, final int z, final double part, final int top, final int hill) {
 		double past = (part - 1.0) * shore(lake, Math.atan2(z + 0.5 - lake.z(), x + 0.5 - lake.x()));
-		int slope = lake.level() + 1 + (int) Math.floor(past * BANK_RISE);
-		if (top <= slope || !grown(chunk, at, x, z, slope, top)) {
+		// (swelling a little from place to place, so it is no bowl turned on a wheel)
+		double steep = past * BANK_RISE + past * past * BANK_CURVE * (0.4 + 1.2 * TerraGrowth.swell(x, z, 11, lake.domain() + 157));
+		int slope = Math.max(hill, lake.level() + 1 + (int) Math.floor(steep));
+		if (top <= slope || !TerraKeep.grown(chunk, at, x, z, slope, top)) {
 			return false;
 		}
 		for (int y = slope + 1; y <= top; y++) {
 			level.setBlock(at.set(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
+			TerraGrowth.dress(level, x, y, z);
+		}
+		for (int y = slope - 1; y >= slope - FACE; y--) {
+			TerraGrowth.rock(level, chunk, at.set(x, y, z));
 		}
 		BlockState face = chunk.getBlockState(at.set(x, slope, z));
 		if (!face.isAir() && !TerraGrowth.GROWTH.contains(face.getBlock()) && face.getFluidState().isEmpty()) {
-			level.setBlock(at, (slope <= lake.level() + 2 ? Blocks.SAND : MistinnBlocks.JADE_TURF).defaultBlockState(), FLAGS);
+			// turf, with the rock coming through it in patches where it is steep
+			boolean rock = TerraGrowth.swell(x, z, 5, lake.domain() + 163) < Math.min(0.42, past * 0.03);
+			level.setBlock(at, (slope <= lake.level() + 2 ? Blocks.SAND : rock ? MistinnBlocks.VEIN_STONE : MistinnBlocks.JADE_TURF).defaultBlockState(), FLAGS);
 		}
 		return true;
-	}
-
-	/**
-	 * Whether every block of a column, from {@code floor} up, is one the land grew. (A cave is the land's too, even under a
-	 * thin roof: a dug-out or an earthen hut has someone's things in it, a torch, a bench, a bed or a door, and those
-	 * keep it.)
-	 */
-	private static boolean grown(final LevelChunk chunk, final BlockPos.MutableBlockPos at, final int x, final int z, final int floor, final int top) {
-		return unnatural(chunk, at, x, z, floor, top) == null;
-	}
-
-	/** What in a column is someone's work (see {@link #grown}), or null if nothing is. */
-	private static @Nullable String unnatural(final LevelChunk chunk, final BlockPos.MutableBlockPos at, final int x, final int z, final int floor,
-		final int top) {
-		boolean trunk = false;
-		for (int y = top; y >= floor; y--) {
-			BlockState state = chunk.getBlockState(at.set(x, y, z));
-			if (state.isAir()) {
-				continue;
-			}
-			if (state.getBlock() instanceof LeavesBlock) {
-				if (state.getValue(LeavesBlock.PERSISTENT)) {
-					return "set leaves at " + y;
-				}
-				continue;
-			}
-			if (state.is(BlockTags.LOGS)) {
-				// wood as a tree grows it: never stripped, and a standing trunk crowned with its leaves
-				if (BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().startsWith("stripped_")) {
-					return "stripped wood at " + y;
-				}
-				if (!trunk && state.hasProperty(RotatedPillarBlock.AXIS) && state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y && !crowned(chunk, x, y, z)) {
-					return "a bare log at " + y;
-				}
-				trunk = true;
-				continue;
-			}
-			if (!TerraGrowth.natural(state)) {
-				return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath() + " at " + y;
-			}
-		}
-		return null;
-	}
-
-	/**
-	 * Whether the top of a standing trunk has a crown: leaves as a tree grows them (not set down by hand, which keep), or
-	 * vines, on it or round it within two blocks (a giant's trunk may end in the middle of its crown, under open air).
-	 */
-	private static boolean crowned(final LevelChunk chunk, final int x, final int y, final int z) {
-		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-		for (int dy = 0; dy <= 2; dy++) {
-			for (int dx = -2; dx <= 2; dx++) {
-				for (int dz = -2; dz <= 2; dz++) {
-					if ((dx != 0 || dz != 0 || dy != 0) && ((x + dx) >> 4) == chunk.getPos().x() && ((z + dz) >> 4) == chunk.getPos().z()) {
-						BlockState crown = chunk.getBlockState(at.set(x + dx, y + dy, z + dz));
-						if (crown.getBlock() instanceof LeavesBlock ? !crown.getValue(LeavesBlock.PERSISTENT) : crown.is(Blocks.VINE)) {
-							return true;
-						}
-					}
-				}
-			}
-		}
-		return false;
-	}
-
-	private static boolean near(final List<BlockPos> things, final int x, final int z, final int clear) {
-		for (BlockPos thing : things) {
-			if (Math.abs(thing.getX() - x) <= clear && Math.abs(thing.getZ() - z) <= clear) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	private static boolean near(final LongSet marks, final int x, final int z) {
-		for (int dx = -MARGIN; dx <= MARGIN; dx++) {
-			for (int dz = -MARGIN; dz <= MARGIN; dz++) {
-				if (marks.contains(BlockPos.asLong(x + dx, 0, z + dz))) {
-					return true;
-				}
-			}
-		}
-		return false;
 	}
 
 	// ── Sealing it in ─────────────────────────────────────────────
@@ -497,12 +422,12 @@ public final class TerraLake {
 						}
 						BlockState there = other.getBlockState(by.set(nx, y, nz));
 						// open air here beside the lake's water there: fill that water in
-						if (leaky(here) && isLake(lake, there, nx, nz)) {
+						if (leaky(here) && isLake(lake, there, nx, nz) && !plug(level, lake, at)) {
 							sand(level, lake, nx, nz);
 						}
 						// the lake's water here beside open air in a chunk already dug, or out past the shore: fill this in
 						boolean settled = other == chunk || other.getAttachedOrElse(DUG, 0) >= VERSION || depthPart(lake, nx, nz) >= 1.0;
-						if (water && settled && other != chunk && isLake(lake, here, x, z) && leaky(there)) {
+						if (water && settled && other != chunk && isLake(lake, here, x, z) && leaky(there) && !plug(level, lake, by)) {
 							sand(level, lake, x, z);
 							here = level.getBlockState(at);
 						}
@@ -519,6 +444,11 @@ public final class TerraLake {
 
 	private static boolean isLake(final Lake lake, final BlockState state, final int x, final int z) {
 		return state.is(Blocks.WATER) && state.getFluidState().isSource() && depthPart(lake, x, z) < 1.0;
+	}
+
+	/** A cave open just under the lake's own bed, with water over it, is stopped with clay. False if it is not that. */
+	private static boolean plug(final ServerLevel level, final Lake lake, final BlockPos hole) {
+		return isLake(lake, level.getBlockState(hole.atY(lake.level())), hole.getX(), hole.getZ()) && level.setBlock(hole, Blocks.CLAY.defaultBlockState(), FLAGS);
 	}
 
 	/** Fills a column of the lake's water with sand, from its surface down. */
@@ -573,30 +503,9 @@ public final class TerraLake {
 		}
 	}
 
-	/** For tests: why a column of a placed lake was not dug (null if nothing stands in the way). */
+	/** For tests: why a column of a placed lake was not dug, or not all the way down (null if nothing is near). */
 	public static @Nullable String why(final ServerLevel level, final Domain domain, final int x, final int z) {
-		Lake lake = lake(level, domain);
-		LevelChunk chunk = level.getChunk(x >> 4, z >> 4);
-		if (chunk.getInhabitedTime() > LIVED_IN) {
-			return "lived in";
-		}
-		for (BlockPos thing : things(level, chunk, lake)) {
-			if (Math.abs(thing.getX() - x) <= KEEP_CLEAR && Math.abs(thing.getZ() - z) <= KEEP_CLEAR) {
-				return "a block entity at " + thing.toShortString();
-			}
-		}
-		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
-		for (int dx = -MARGIN; dx <= MARGIN; dx++) {
-			for (int dz = -MARGIN; dz <= MARGIN; dz++) {
-				LevelChunk near = level.getChunk((x + dx) >> 4, (z + dz) >> 4);
-				int top = near.getHeight(Heightmap.Types.WORLD_SURFACE, (x + dx) & 15, (z + dz) & 15);
-				String what = unnatural(near, at, x + dx, z + dz, lake.level() - DEEPEST - 1, Math.max(top, lake.level()));
-				if (what != null) {
-					return "near " + dx + "," + dz + ": " + what;
-				}
-			}
-		}
-		return null;
+		return TerraKeep.why(level, of(level, domain), x, z);
 	}
 
 	/** For tests: how many chunks wait to be dug. */
