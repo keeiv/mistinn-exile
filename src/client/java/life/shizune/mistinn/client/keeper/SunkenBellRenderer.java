@@ -5,6 +5,8 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.client.anim.Poser;
+import life.shizune.mistinn.client.enemy.Dying;
+import life.shizune.mistinn.enemy.GreatDeath;
 import life.shizune.mistinn.keeper.SunkenBell;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -35,12 +37,20 @@ public class SunkenBellRenderer extends HumanoidMobRenderer<SunkenBell, SunkenBe
 		state.idleTicks = SunkenBellModel.idleTicks(state.ageInTicks);
 		state.cracked = entity.cracked();
 		state.headItem.clear();
+		if (state.deathTime > 0.0F) {
+			state.move = "death";
+			state.moveLength = 60;
+			state.moveTicks = Math.min(state.deathTime, GreatDeath.KEEPER_POSED);
+			state.idle = null;
+			state.walkAnimationSpeed = 0.0F;
+			Dying.settle(state);
+		}
 		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
 		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
 		state.id = entity.getId();
-		state.taken = staged != null ? 1.0F : PoseCarry.follow(state.id, move != null ? state.move : state.idle,
-			move != null ? state.moveTicks : state.idleTicks, move != null ? state.moveLength : SunkenBellModel.IDLE_LENGTH, state.ageInTicks);
+		state.taken = staged != null ? 1.0F : PoseCarry.follow(state.id, state.move != null ? state.move : state.idle,
+			state.move != null ? state.moveTicks : state.idleTicks, state.move != null ? state.moveLength : SunkenBellModel.IDLE_LENGTH, state.ageInTicks);
 		if (staged != null) {
 			state.move = null;
 			state.idle = null;
@@ -64,6 +74,12 @@ public class SunkenBellRenderer extends HumanoidMobRenderer<SunkenBell, SunkenBe
 		Clip clip = SunkenBellModel.clip(state);
 		float[] r = PoseCarry.root(state.id, state.taken, clip, SunkenBellModel.progress(state));
 		Poser.root(r[0], r[1], r[2], r[3], r[4], r[5], r[6], poseStack, 1, entityScale);
+	}
+
+	/** It does not tip over; its death is a clip. */
+	@Override
+	protected float getFlipDegrees() {
+		return 0.0F;
 	}
 
 	@Override

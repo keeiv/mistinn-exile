@@ -242,6 +242,7 @@ public class Snuffer extends Keeper {
 			return;
 		}
 		this.deathTime++;
+		life.shizune.mistinn.enemy.GreatDeath.heard(level, this, this.deathTime);
 		if (this.deathTime >= STORY_DEATH_TICKS && !this.isRemoved()) {
 			level.broadcastEntityEvent(this, (byte) 60);
 			this.remove(RemovalReason.KILLED);

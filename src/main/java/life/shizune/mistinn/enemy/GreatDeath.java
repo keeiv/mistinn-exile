@@ -1,5 +1,8 @@
 package life.shizune.mistinn.enemy;
 
+import life.shizune.mistinn.keeper.RustWheel;
+import life.shizune.mistinn.keeper.Snuffer;
+import life.shizune.mistinn.keeper.SunkenBell;
 import life.shizune.mistinn.rift.RiftChild;
 import life.shizune.mistinn.rift.RiftHerald;
 import life.shizune.mistinn.terra.CrystalDrake;
@@ -21,7 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 大型生物的死: a great creature does not tip over and vanish in a second as a chicken does. It takes its time, each in its
  * own way (the models pose it by {@code deathTime}): the drake and the elder drop out of the air and lie with their wings
  * slack, the gate sentry loses its power and kneels, the herald sinks down and comes apart in ash, and the rift takes its
- * child back. What it leaves and who is thanked for it is settled the moment it dies, as ever.
+ * child back. The Snuffer dies on its knees, leaning on its staff; the bell is pulled over by its own weight and tolls once
+ * more; the wheel goes over on its side, and the man chained to it with it. What it leaves and who is thanked for it is settled the moment it dies, as ever.
  */
 public final class GreatDeath {
 	public static final int ELDER = 74;
@@ -29,6 +33,17 @@ public final class GreatDeath {
 	public static final int SENTRY = 60;
 	public static final int HERALD = 60;
 	public static final int CHILD = 64;
+	public static final int SNUFFER = 76;
+	public static final int BELL = 72;
+	public static final int WHEEL = 72;
+	/** The keepers' deaths are clips ({@code death}), played this far and held: the last ticks of one hand the body back. */
+	public static final int SNUFFER_POSED = 60;
+	public static final int KEEPER_POSED = 56;
+	/** When the Snuffer's knees go, and its flame; when the bell meets the floor, and when the wheel does. */
+	public static final int SNUFFER_DOWN = 28;
+	public static final int SNUFFER_OUT = 50;
+	public static final int BELL_DOWN = 34;
+	public static final int WHEEL_DOWN = 36;
 	/** When the sentry's knees meet the ground, when the herald's do, and when the rift begins to draw its child in. */
 	public static final int SENTRY_DOWN = 22;
 	public static final int HERALD_DOWN = 20;
@@ -49,6 +64,9 @@ public final class GreatDeath {
 			case GateSentry sentry -> SENTRY;
 			case RiftHerald herald -> HERALD;
 			case RiftChild child -> CHILD;
+			case Snuffer snuffer -> SNUFFER;
+			case SunkenBell bell -> BELL;
+			case RustWheel wheel -> WHEEL;
 			default -> 0;
 		};
 	}
@@ -76,7 +94,8 @@ public final class GreatDeath {
 		return true;
 	}
 
-	private static void heard(final ServerLevel level, final LivingEntity entity, final int t) {
+	/** What is heard and thrown up on one tick of its dying. */
+	public static void heard(final ServerLevel level, final LivingEntity entity, final int t) {
 		switch (entity) {
 			case CrystalDrake drake -> {
 				if (t == 1) {
@@ -123,6 +142,35 @@ public final class GreatDeath {
 					sound(level, entity, SoundEvents.CHAIN_BREAK, 1.8F, 0.5F);
 				} else if (t == CHILD_TAKEN) {
 					sound(level, entity, SoundEvents.WARDEN_SONIC_CHARGE, 2.0F, 0.7F);
+				}
+			}
+			case Snuffer snuffer -> {
+				if (t == SNUFFER_DOWN) {
+					sound(level, entity, SoundEvents.CHAIN_HIT, 1.4F, 0.5F);
+					sound(level, entity, SoundEvents.MACE_SMASH_GROUND, 0.8F, 0.7F);
+				} else if (t == SNUFFER_OUT) {
+					sound(level, entity, SoundEvents.CANDLE_EXTINGUISH, 1.8F, 0.6F);
+					level.sendParticles(ParticleTypes.SMOKE, entity.getX(), entity.getY(0.6), entity.getZ(), 12, 0.15, 0.1, 0.15, 0.01);
+				}
+			}
+			case SunkenBell bell -> {
+				if (t == BELL_DOWN) {
+					// the last toll
+					sound(level, entity, SoundEvents.BELL_BLOCK, 3.0F, 0.5F);
+					sound(level, entity, SoundEvents.BELL_RESONATE, 2.0F, 0.5F);
+					sound(level, entity, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1.6F, 0.6F);
+					dust(level, entity, 50);
+				}
+			}
+			case RustWheel wheel -> {
+				if (t == 12 || t == 20) {
+					sound(level, entity, SoundEvents.CHAIN_PLACE, 1.6F, 0.5F);
+				} else if (t == WHEEL_DOWN) {
+					sound(level, entity, SoundEvents.ANVIL_LAND, 1.4F, 0.5F);
+					sound(level, entity, SoundEvents.MACE_SMASH_GROUND_HEAVY, 2.2F, 0.6F);
+					dust(level, entity, 90);
+				} else if (t == WHEEL_DOWN + 7) {
+					sound(level, entity, SoundEvents.ANVIL_LAND, 0.6F, 0.7F);
 				}
 			}
 			default -> {

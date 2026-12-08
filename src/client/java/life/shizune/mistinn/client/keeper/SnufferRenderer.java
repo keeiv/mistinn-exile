@@ -5,6 +5,8 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.client.anim.Poser;
+import life.shizune.mistinn.client.enemy.Dying;
+import life.shizune.mistinn.enemy.GreatDeath;
 import life.shizune.mistinn.keeper.Snuffer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -78,12 +80,20 @@ public class SnufferRenderer extends HumanoidMobRenderer<Snuffer, SnufferRenderS
 		} else {
 			state.watch = 0.0F;
 		}
+		if (state.deathTime > 0.0F) {
+			state.move = "death";
+			state.moveLength = 64;
+			state.moveTicks = Math.min(state.deathTime, GreatDeath.SNUFFER_POSED);
+			state.idle = null;
+			state.walkAnimationSpeed = 0.0F;
+			Dying.settle(state);
+		}
 		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
 		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
 		state.id = entity.getId();
-		state.taken = staged != null ? 1.0F : PoseCarry.follow(state.id, move != null ? state.move : state.idle,
-			move != null ? state.moveTicks : state.idleTicks, move != null ? state.moveLength : SnufferModel.IDLE_LENGTH, state.ageInTicks);
+		state.taken = staged != null ? 1.0F : PoseCarry.follow(state.id, state.move != null ? state.move : state.idle,
+			state.move != null ? state.moveTicks : state.idleTicks, state.move != null ? state.moveLength : SnufferModel.IDLE_LENGTH, state.ageInTicks);
 		if (staged != null) {
 			state.move = null;
 			state.idle = null;
@@ -111,6 +121,12 @@ public class SnufferRenderer extends HumanoidMobRenderer<Snuffer, SnufferRenderS
 		Poser.root(r[0], r[1], r[2], r[3], r[4], r[5], r[6], poseStack, 1, entityScale);
 	}
 
+	/** It does not tip over; its death is a clip. */
+	@Override
+	protected float getFlipDegrees() {
+		return 0.0F;
+	}
+
 	@Override
 	public Identifier getTextureLocation(final SnufferRenderState state) {
 		return TEXTURE;
@@ -130,6 +146,9 @@ public class SnufferRenderer extends HumanoidMobRenderer<Snuffer, SnufferRenderS
 
 		@Override
 		public void submit(final PoseStack poseStack, final SubmitNodeCollector collector, final int light, final SnufferRenderState state, final float yRot, final float xRot) {
+			if (!Dying.lit(state, GreatDeath.SNUFFER_OUT)) {
+				return;
+			}
 			collector.order(1).submitModel(this.getParentModel(), state, poseStack, state.soulFlame ? SOUL_FLAME : FLAME, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 		}
 	}
