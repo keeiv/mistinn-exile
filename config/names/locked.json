@@ -2097,6 +2097,7 @@
   "life.shizune.mistinn.client.view.OwnArms",
   "life.shizune.mistinn.client.view.OwnBody",
   "life.shizune.mistinn.client.view.OwnHand",
+  "life.shizune.mistinn.client.view.OwnNear",
   "life.shizune.mistinn.client.view.RunPose",
   "life.shizune.mistinn.client.view.ViewMotion",
   "life.shizune.mistinn.client.voice.VoiceClient",

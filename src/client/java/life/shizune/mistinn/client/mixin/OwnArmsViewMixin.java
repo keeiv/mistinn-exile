@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.gear.LanternArm;
 import life.shizune.mistinn.client.view.OwnArms;
 import life.shizune.mistinn.client.view.OwnBody;
+import life.shizune.mistinn.client.view.OwnNear;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -32,7 +33,9 @@ public abstract class OwnArmsViewMixin {
 			return;
 		}
 		state.setData(OwnArms.TO_VIEW, new Matrix4f(camera.viewRotationMatrix).mul(poseStack.last().pose()));
-		state.setData(LanternArm.STEADY, LanternArm.Steady.of(camera, state.getData(OwnArms.TO_VIEW)));
+		float room = OwnNear.room(camera.pos);
+		state.setData(OwnNear.ROOM, room);
+		state.setData(LanternArm.STEADY, LanternArm.Steady.of(camera, state.getData(OwnArms.TO_VIEW), room));
 		state.setData(OwnArms.FROM_VIEW, new Matrix4f(camera.viewRotationMatrix).invert());
 	}
 }

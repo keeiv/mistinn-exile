@@ -7,6 +7,7 @@ import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.medical.TreatmentClient;
 import life.shizune.mistinn.client.view.OwnArms;
 import life.shizune.mistinn.client.view.OwnBody;
+import life.shizune.mistinn.client.view.OwnNear;
 import life.shizune.mistinn.gear.LanternHold;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -21,18 +22,14 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
@@ -65,17 +62,9 @@ public final class LanternArm {
 	/** How far round the lantern is turned in their own view, so two of its sides are seen, and how much less it swings there. */
 	private static final float OWN_TURN = 0.45F;
 	private static final float OWN_SWING = 0.35F;
-	/**
-	 * How far around the eye a block is in the way of the arm, in blocks, across and down and up; and how far off the nearest
-	 * one can be, the hunter up against it. With one that near, arm and lantern are drawn small and close to the eye instead: they
-	 * look no different from there, and are out of the wall.
-	 */
-	private static final double CLEAR = 1.45;
-	private static final double CLEAR_DOWN = 0.7;
-	private static final double CLEAR_UP = 0.3;
-	private static final float WALL = 0.28F;
-	/** How far in front of the fist the lantern's own front is, in their own view. */
+	/** How far in front of the fist the lantern's own front is in their own view, and how far to the side the arm is seen, in blocks. */
 	private static final float DEEP = 0.2F;
+	private static final float WIDE = 1.0F;
 	/** How much of the stride still shows in the raised arm. */
 	private static final float STRIDE = 0.06F;
 	/** How far the lantern swings at a full walk, in radians each way. */
@@ -96,12 +85,12 @@ public final class LanternArm {
 	 * The place in front of a hunter to hold something still in: from the space of their eye turned as it is but looking
 	 * level, the bob of their walk taken out, to their body model's; and how much nearer the eye a thing is held to look as large and as far to the side as it would
 	 * at a field of view of 70 degrees, so the widening of a sprint does not move it. {@code near} is how small and how close to the
-	 * eye it is all drawn, against its own size and place: 1 in the open, less with a block in the way.
+	 * eye it is all drawn, against its own size and place: 1 in the open, less with a block near ({@link OwnNear}).
 	 */
 	public record Steady(Matrix4f toModel, float depth, float near) {
 		private static final float PLAIN = 1.428148F;
 
-		public static Steady of(final CameraRenderState camera, final Matrix4fc toView) {
+		public static Steady of(final CameraRenderState camera, final Matrix4fc toView, final float room) {
 			Matrix4f toModel = new Matrix4f(toView).invert();
 			if (Minecraft.getInstance().options.bobView().get() && camera.entityRenderState.isPlayer) {
 				// as the game sways the view with each step, undone
@@ -115,22 +104,7 @@ public final class LanternArm {
 			Vector3f ahead = new Matrix4f(camera.viewRotationMatrix).invert().transformDirection(new Vector3f(0.0F, 0.0F, -1.0F));
 			toModel.rotateX((float) -Math.asin(Mth.clamp(ahead.y, -1.0F, 1.0F)));
 			float depth = Mth.clamp(Math.abs(camera.projectionMatrix.m11()) / PLAIN, 0.5F, 1.5F);
-			return new Steady(toModel, depth, blocked(camera.pos) ? Math.min(WALL, WALL / (DEEP - OWN_FIST.z() * depth)) : 1.0F);
-		}
-
-		/** Whether any block with a shape to it is where the arm or the lantern could be. */
-		private static boolean blocked(final Vec3 eye) {
-			Level level = Minecraft.getInstance().level;
-			if (level == null) {
-				return false;
-			}
-			for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(eye.x - CLEAR, eye.y - CLEAR_DOWN, eye.z - CLEAR),
-				BlockPos.containing(eye.x + CLEAR, eye.y + CLEAR_UP, eye.z + CLEAR))) {
-				if (!level.getBlockState(pos).getShape(level, pos).isEmpty()) {
-					return true;
-				}
-			}
-			return false;
+			return new Steady(toModel, depth, OwnNear.scale(room, Math.max(WIDE, DEEP - OWN_FIST.z() * depth)));
 		}
 	}
 
@@ -247,10 +221,6 @@ public final class LanternArm {
 		// the arm's own turn is taken out again: it hangs by its weight, not by the wrist
 		poseStack.rotate(new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot).rotateX(-Mth.HALF_PI).rotateY(Mth.PI).invert());
 		Steady steady = steady(state);
-		if (steady != null && steady.near() != 1.0F && state instanceof AvatarRenderState body && body.skin.model() == PlayerModelType.SLIM) {
-			// the game moves a slim arm's held thing half a pixel over, full size whatever the arm's
-			poseStack.translate((arm == HumanoidArm.RIGHT ? 0.5F : -0.5F) / 16.0F * (1.0F - 1.0F / steady.near()), 0.0F, 0.0F);
-		}
 		float swing = SWING * Math.min(state.walkAnimationSpeed, 1.0F) * (steady == null ? 1.0F : OWN_SWING);
 		Quaternionf sway = new Quaternionf().rotationX(Mth.sin(state.walkAnimationPos * 0.6662F) * swing).rotateZ(Mth.cos(state.walkAnimationPos * 0.3331F) * swing * 0.4F);
 		if (steady != null) {
