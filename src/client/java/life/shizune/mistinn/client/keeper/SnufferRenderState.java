@@ -14,6 +14,9 @@ public class SnufferRenderState extends HumanoidRenderState {
 	/** The idle it plays while standing with no move (null: none now), and how far into it. */
 	public @Nullable String idle;
 	public float idleTicks;
+	/** How far what it does now has taken over from what it was cut off in ({@link life.shizune.mistinn.client.anim.PoseCarry}), and whose body it is. */
+	public float taken = 1.0F;
+	public int id;
 	/** How fast the body is turning, degrees per tick: the lantern swings out against it. */
 	public float turnSpeed;
 	/** How far its head has turned to the view (0 to 1), and to where: yaw from its body and pitch, in degrees. */

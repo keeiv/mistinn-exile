@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.keeper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.client.anim.Poser;
 import life.shizune.mistinn.keeper.Snuffer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -80,6 +81,9 @@ public class SnufferRenderer extends HumanoidMobRenderer<Snuffer, SnufferRenderS
 		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
 		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
+		state.id = entity.getId();
+		state.taken = staged != null ? 1.0F : PoseCarry.follow(state.id, move != null ? state.move : state.idle,
+			move != null ? state.moveTicks : state.idleTicks, move != null ? state.moveLength : SnufferModel.IDLE_LENGTH, state.ageInTicks);
 		if (staged != null) {
 			state.move = null;
 			state.idle = null;
@@ -103,9 +107,8 @@ public class SnufferRenderer extends HumanoidMobRenderer<Snuffer, SnufferRenderS
 			return;
 		}
 		Clip clip = SnufferModel.clip(state);
-		if (clip != null) {
-			Poser.root(clip, SnufferModel.progress(state), poseStack, 1, entityScale);
-		}
+		float[] r = PoseCarry.root(state.id, state.taken, clip, SnufferModel.progress(state));
+		Poser.root(r[0], r[1], r[2], r[3], r[4], r[5], r[6], poseStack, 1, entityScale);
 	}
 
 	@Override

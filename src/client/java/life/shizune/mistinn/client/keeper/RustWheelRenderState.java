@@ -13,4 +13,7 @@ public class RustWheelRenderState extends LivingEntityRenderState {
 	public boolean stuck;
 	public boolean broken;
 	public int momentum;
+	/** How far what it does now has taken over from what it was cut off in ({@link life.shizune.mistinn.client.anim.PoseCarry}), and whose body it is. */
+	public float taken = 1.0F;
+	public int id;
 }

@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.keeper;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.client.anim.Poser;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -225,6 +226,7 @@ public class SunkenBellModel extends HumanoidModel<SunkenBellRenderState> {
 			float p = progress(state);
 			Poser.limbs(clip, p, this, 1, clip.weight(p));
 		}
+		PoseCarry.limbs(state.id, state.taken, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
 		// the clapper's bulb drags a little behind the fist as the arm swings
 		this.clapper.xRot = CLAPPER_REST + Mth.sin(state.walkAnimationPos * 0.6662F * 0.6F) * 0.08F * Math.min(state.walkAnimationSpeed, 1.0F);
 	}

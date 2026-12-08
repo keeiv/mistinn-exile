@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.keeper;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -255,6 +256,9 @@ public class RustWheelModel extends EntityModel<RustWheelRenderState> {
 		this.yoke.xRot = pitch;
 		this.man.y += drop - BAR * Mth.sin(pitch);
 		this.man.z += back - BAR * (1.0F - Mth.cos(pitch));
+		if (staged == null) {
+			PoseCarry.limbs(state.id, state.taken, this.yoke, this.man, this.body, this.head, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
+		}
 		// and over whatever he is doing, the wheel's turning jerks him along
 		float jerk = Mth.sin(state.turned * 2.0F);
 		this.body.xRot += 0.05F * jerk + (state.stuck ? 0.06F * Mth.sin(state.ageInTicks * 1.7F) : 0.0F);

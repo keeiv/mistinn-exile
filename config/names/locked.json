@@ -1757,6 +1757,7 @@
   "life.shizune.mistinn.client.anim.HeavyClient",
   "life.shizune.mistinn.client.anim.HitStop",
   "life.shizune.mistinn.client.anim.Motion",
+  "life.shizune.mistinn.client.anim.PoseCarry",
   "life.shizune.mistinn.client.anim.Poser",
   "life.shizune.mistinn.client.anim.SwingWhoosh",
   "life.shizune.mistinn.client.anim.SwordQi",
