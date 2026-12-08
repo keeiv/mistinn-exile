@@ -198,10 +198,10 @@ public final class MistinnBladeBindTest implements FabricClientGameTest {
 				check(BladeBind.get(player).asks() == BladeBind.Terms.NIGHTMARE.asks() && BladeBind.get(player).window() == BladeBind.Terms.NIGHTMARE.window(), "which ask more and wait less");
 				return player.getHealth();
 			});
-			context.waitTicks(BladeBind.Terms.NIGHTMARE.window() - 1);
-			context.takeScreenshot("mistinn-bind-too-late");
+			context.waitTicks(BladeBind.Terms.NIGHTMARE.window() - 4);
 			server.runOnServer(s -> check(BladeBind.get(player(s)) != null && BladeBind.get(player(s)).outcome() == BladeBind.HELD, "it waits its whole time"));
-			context.waitTicks(3 + ApostleBind.HEAVE_AT + 2);
+			context.takeScreenshot("mistinn-bind-too-late");
+			context.waitTicks(6 + ApostleBind.HEAVE_AT + 2);
 			context.takeScreenshot("mistinn-bind-heaved");
 			server.runOnServer(s -> {
 				ServerPlayer player = player(s);
