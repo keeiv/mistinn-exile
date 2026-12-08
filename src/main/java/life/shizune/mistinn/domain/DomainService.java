@@ -48,6 +48,11 @@ public final class DomainService {
 
 		/** Changes one column the spread has just reached. */
 		void column(ServerLevel level, LevelChunk chunk, Domain domain, int x, int z, double distance);
+
+		/** Whether this is a thing the change itself set down: no one's, and the land round it is still to be changed. */
+		default boolean own(final BlockEntity thing) {
+			return false;
+		}
 	}
 
 	/** What has been done to one chunk for one domain: reshaped out to {@code reached}, its biome set for {@code phase}. */
@@ -441,7 +446,7 @@ public final class DomainService {
 						BlockPos at = entity.getBlockPos();
 						// a dungeon or a mine far down, or bees in a tree, are no one's things up here
 						if (at.getY() >= near.getHeight(Heightmap.Types.OCEAN_FLOOR, at.getX() & 15, at.getZ() & 15) - BURIED
-							&& !entity.getBlockState().is(Blocks.BEE_NEST)) {
+							&& !entity.getBlockState().is(Blocks.BEE_NEST) && !shaper.own(entity)) {
 							kept.add(at.asLong());
 						}
 					}

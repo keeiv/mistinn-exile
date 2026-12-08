@@ -21,6 +21,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -118,6 +121,15 @@ public final class RiftShaper implements DomainService.Shaper {
 		}
 	}
 
+	/** A taken camp's pack, until it is opened, and the cold fire beside it. */
+	@Override
+	public boolean own(final BlockEntity thing) {
+		if (thing instanceof CampfireBlockEntity && thing.getLevel() != null && !thing.getBlockState().getValue(CampfireBlock.LIT)) {
+			return thing.getLevel().getBlockEntity(thing.getBlockPos().offset(1, 0, -1)) instanceof BarrelBlockEntity pack && this.own(pack);
+		}
+		return thing instanceof BarrelBlockEntity pack && CAMP_LOOT.equals(pack.getLootTable());
+	}
+
 	/** What grows on the seared ground: crystal, thorn and moss, and in the inner ground pools. */
 	private static void decorate(final ServerLevel level, final LevelChunk chunk, final Domain domain, final int x, final int ground, final int z, final double distance) {
 		BlockPos surface = new BlockPos(x, ground, z);
@@ -129,7 +141,7 @@ public final class RiftShaper implements DomainService.Shaper {
 		if (camp(level, chunk, domain, x, ground, z)) {
 			return;
 		}
-		if (pool(domain, x, z, distance) && chunk.getBlockState(surface).is(MistinnBlocks.RIFT_TURF) && flat(chunk, x, ground, z)) {
+		if (pool(domain, x, z, distance) && chunk.getBlockState(surface).is(MistinnBlocks.RIFT_TURF) && flat(level, x, ground, z)) {
 			level.setBlock(surface, Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 			return;
 		}
@@ -234,14 +246,14 @@ public final class RiftShaper implements DomainService.Shaper {
 	}
 
 	/** Whether the ground round a column stands level with it, so a pool there holds its water. */
-	private static boolean flat(final LevelChunk chunk, final int x, final int ground, final int z) {
+	private static boolean flat(final ServerLevel level, final int x, final int ground, final int z) {
 		for (Direction side : Direction.Plane.HORIZONTAL) {
 			int nx = x + side.getStepX();
 			int nz = z + side.getStepZ();
-			if ((nx >> 4) != (x >> 4) || (nz >> 4) != (z >> 4)) {
+			if (!level.hasChunk(nx >> 4, nz >> 4)) {
 				return false;
 			}
-			BlockState beside = chunk.getBlockState(new BlockPos(nx, ground, nz));
+			BlockState beside = level.getBlockState(new BlockPos(nx, ground, nz));
 			if (!beside.isSolid() && beside.getFluidState().isEmpty()) {
 				return false;
 			}

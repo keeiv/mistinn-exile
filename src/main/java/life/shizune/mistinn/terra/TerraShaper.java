@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -84,7 +86,7 @@ public final class TerraShaper implements DomainService.Shaper {
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (player instanceof net.minecraft.server.level.ServerPlayer hunter
 				&& level.getBlockEntity(hit.getBlockPos()) instanceof net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity box) {
-				if (box instanceof net.minecraft.world.level.block.entity.ChestBlockEntity && RUIN_LOOT.equals(box.getLootTable())) {
+				if (box instanceof ChestBlockEntity && RUIN_LOOT.equals(box.getLootTable())) {
 					life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.AchievementService.RUIN_OPENED);
 				}
 				if (box instanceof net.minecraft.world.level.block.entity.BarrelBlockEntity
@@ -125,6 +127,12 @@ public final class TerraShaper implements DomainService.Shaper {
 			return;
 		}
 		turn(level, chunk, domain, x, z, distance, true);
+	}
+
+	/** A vein ruin's chest, until it is opened. */
+	@Override
+	public boolean own(final BlockEntity thing) {
+		return thing instanceof ChestBlockEntity chest && RUIN_LOOT.equals(chest.getLootTable());
 	}
 
 	/** Turns one column, and, unless it is ground the lake left standing, steps it into the valley's terraces. */
