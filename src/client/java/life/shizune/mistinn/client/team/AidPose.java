@@ -5,11 +5,12 @@ import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.Poser;
+import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -43,8 +44,8 @@ public final class AidPose {
 	}
 
 	/** The downed teammate this hunter is bringing back where they lie, or null. */
-	private static @Nullable Player casualty(final Avatar entity) {
-		if (!(entity instanceof Player)) {
+	private static @Nullable Player casualty(final LivingEntity entity) {
+		if (!(entity instanceof Player) && !(entity instanceof FactionFighter)) {
 			return null;
 		}
 		for (Player other : entity.level().players()) {
@@ -60,7 +61,7 @@ public final class AidPose {
 	}
 
 	/** The pose of a rescuer kneeling by a teammate, or null when this hunter is not one. */
-	public static @Nullable State sample(final Avatar entity, final float partialTicks) {
+	public static @Nullable State sample(final LivingEntity entity, final float partialTicks) {
 		Player casualty = casualty(entity);
 		if (casualty == null) {
 			SINCE.remove(entity.getId());

@@ -97,6 +97,7 @@ public class FactionFighter extends PathfinderMob implements Voiced {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+		this.goalSelector.addGoal(1, new StationAid.AidGoal(this));
 		this.goalSelector.addGoal(2, new ShootGoal(this));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.15, false));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
