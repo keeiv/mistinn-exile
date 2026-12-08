@@ -36,6 +36,11 @@ public final class RollService {
 	public static final int ROLL_TICKS = 12;
 	public static final int DIVE_TICKS = 16;
 	public static final int COOLDOWN = 14;
+	/**
+	 * Ticks a hunter's own clock may run ahead of the server's. The hunter's game keeps the cooldown and rolls the moment it is
+	 * over; turned down for a tick of difference, they would be seen to roll and be struck all the same.
+	 */
+	public static final int SLACK = 3;
 	/** Part health the dive's landing costs, shared over the upper body. */
 	public static final float DIVE_IMPACT = 12.0F;
 	/** Ticks from the dive to its landing. */
@@ -113,7 +118,7 @@ public final class RollService {
 		}
 		// the server's clock, not the player's: a respawned player is a new entity counting from zero
 		int now = player.level().getServer().getTickCount();
-		if (now - LAST.getOrDefault(player.getUUID(), -COOLDOWN) < COOLDOWN) {
+		if (now - LAST.getOrDefault(player.getUUID(), -COOLDOWN) < COOLDOWN - SLACK) {
 			return;
 		}
 		Body body = BodyService.get(player);

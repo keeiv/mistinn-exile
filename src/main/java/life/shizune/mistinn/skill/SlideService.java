@@ -84,7 +84,7 @@ public final class SlideService {
 			return false;
 		}
 		int now = player.level().getServer().getTickCount();
-		if (now - LAST.getOrDefault(player.getUUID(), -COOLDOWN) < COOLDOWN || !StaminaService.has(player, COST)) {
+		if (now - LAST.getOrDefault(player.getUUID(), -COOLDOWN) < COOLDOWN - life.shizune.mistinn.stamina.RollService.SLACK || !StaminaService.has(player, COST)) {
 			return false;
 		}
 		StaminaService.spend(player, COST);

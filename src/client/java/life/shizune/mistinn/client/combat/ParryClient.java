@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.HashMap;
 import java.util.Map;
+import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.HeavyService;
@@ -46,6 +47,8 @@ public final class ParryClient {
 	public static float preview = -1.0F;
 
 	private static final Map<Integer, Anim> ANIMS = new HashMap<>();
+	/** The guard key, pressed and not yet answered. */
+	private static final EarlyPress WANTED = new EarlyPress();
 	private static long last = Long.MIN_VALUE / 2;
 
 	private ParryClient() {
@@ -76,27 +79,32 @@ public final class ParryClient {
 	/** Called every client tick with the guard key. */
 	public static void tick(final Minecraft mc, final KeyMapping key) {
 		while (key.consumeClick()) {
-			if (mc.player != null && mc.gui.screen() == null) {
-				raise(mc.player);
-			}
+			WANTED.press();
 		}
+		LocalPlayer player = mc.player;
+		if (player == null || mc.gui.screen() != null) {
+			WANTED.forget();
+			return;
+		}
+		WANTED.tick(() -> raise(player));
 	}
 
-	private static void raise(final LocalPlayer player) {
-		if (!StaminaService.applies(player) || WeaponStyle.of(player.getMainHandItem()) == null || RollClient.busy() || player.isPassenger()) {
-			return;
+	private static EarlyPress.Answer raise(final LocalPlayer player) {
+		if (!StaminaService.applies(player) || WeaponStyle.of(player.getMainHandItem()) == null || player.isPassenger()) {
+			return EarlyPress.Answer.SPENT;
 		}
-		if (System.nanoTime() - last < ParryService.COOLDOWN * 50_000_000L) {
-			return;
+		if (RollClient.busy() || System.nanoTime() - last < ParryService.COOLDOWN * 50_000_000L) {
+			return EarlyPress.Answer.LATER;
 		}
 		if (!StaminaService.has(player, ParryService.COST)) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.no_stamina"));
-			return;
+			return EarlyPress.Answer.SPENT;
 		}
 		last = System.nanoTime();
 		HeavyService.breakCharge(player);
 		ANIMS.put(player.getId(), new Anim(ParryService.RAISED, System.nanoTime(), 0L));
 		ClientPlayNetworking.send(new ParryService.RaisePayload());
+		return EarlyPress.Answer.SPENT;
 	}
 
 	/** The server showed a guard: raised (the player's own, or another hunter's), or what it met. */
