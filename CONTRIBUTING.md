@@ -300,11 +300,17 @@ PR 說明照模板填寫：問題與變更後的行為、相關 Issue、AI 輔�
 
 ## 發布
 
+`main` 每累積 20 個提交就自動發布一版（`.github/workflows/auto-release.yml`）：自動開一個只改版本號的 PR「chore: 版本 X.Y.Z」，檢查通過後自己合併，接著打上 tag 並發布。手動合併的版本號也會自動打 tag。不想等滿 20 個，可以在 Actions 手動執行 Auto release 並勾選 `now`。
+
+這需要在本倉庫設定 `RELEASE_TOKEN` 這個 secret：一個只限本倉庫、Contents 與 Pull requests 可讀寫的 fine-grained token。GitHub 不會替工作流程內建權杖開的 PR 跑檢查，所以不能用內建的。
+
 推送 `vX.Y.Z` 的 tag 會自動建置該提交，並把模組 JAR 發布成 GitHub Release，附上自上一版以來的變更清單。發布前會在同一個提交上重跑名稱檢查、建置、伺服器與客戶端開機測試，並確認 JAR 內寫的版本與 tag 一致；任何一項沒過就不發布，啟動器也就不會抓到壞掉的版本。
 
+要自己發布時：
+
 1. 把 `gradle.properties` 的 `version` 改成要發布的版本，經 PR 合併進 `main`。
-2. 在本機跑完整的客戶端遊戲測試（發布流程只跑短的開機測試，不跑整套）。
-3. 在 `main` 上打 tag 並推送，tag 必須與 `version` 相符，否則發布會失敗：
+2. 合併前先在本機跑完整的客戶端遊戲測試（發布流程只跑短的開機測試，不跑整套）。
+3. 合併後會自動打 tag。沒有設定 `RELEASE_TOKEN` 時，在 `main` 上自己打 tag 並推送，tag 必須與 `version` 相符，否則發布會失敗：
 
 ```powershell
 git tag v0.1.1
