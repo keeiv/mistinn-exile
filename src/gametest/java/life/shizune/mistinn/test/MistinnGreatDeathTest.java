@@ -29,7 +29,10 @@ public final class MistinnGreatDeathTest implements FabricClientGameTest {
 		new Case("elder", MistinnEntities.CRYSTAL_ELDER, 5.0, 7.0),
 		new Case("sentry", MistinnEntities.GATE_SENTRY, 0.0, 3.8),
 		new Case("herald", MistinnEntities.RIFT_HERALD, 0.0, 3.0),
-		new Case("child", MistinnEntities.RIFT_CHILD, 0.0, 9.0));
+		new Case("child", MistinnEntities.RIFT_CHILD, 0.0, 9.0),
+		new Case("snuffer", MistinnEntities.SNUFFER, 0.0, 4.5),
+		new Case("bell", MistinnEntities.SUNKEN_BELL, 0.0, 4.5),
+		new Case("wheel", MistinnEntities.RUST_WHEEL, 0.0, 5.5));
 	private static BlockPos floor;
 
 	@Override

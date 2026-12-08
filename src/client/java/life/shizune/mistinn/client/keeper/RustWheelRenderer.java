@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.PoseCarry;
+import life.shizune.mistinn.client.enemy.Dying;
+import life.shizune.mistinn.enemy.GreatDeath;
 import life.shizune.mistinn.keeper.RustWheel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -37,6 +39,13 @@ public class RustWheelRenderer extends MobRenderer<RustWheel, RustWheelRenderSta
 		state.stuck = move != null && "stuck".equals(move.id());
 		state.broken = entity.broken();
 		state.momentum = entity.momentum();
+		if (state.deathTime > 0.0F) {
+			state.move = "death";
+			state.moveLength = 60;
+			state.moveTicks = Math.min(state.deathTime, GreatDeath.KEEPER_POSED);
+			state.stuck = false;
+			Dying.settle(state);
+		}
 		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
 		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
@@ -68,6 +77,12 @@ public class RustWheelRenderer extends MobRenderer<RustWheel, RustWheelRenderSta
 		if (state.stuck) {
 			poseStack.rotateDegrees(Axis.ZP, (2.5F * Mth.sin(state.ageInTicks * 2.3F)));
 		}
+	}
+
+	/** It does not tip over; its death is a clip. */
+	@Override
+	protected float getFlipDegrees() {
+		return 0.0F;
 	}
 
 	@Override
