@@ -244,7 +244,7 @@ public final class OwnArms {
 	 * Turns an arm from its shoulder toward {@code target} (in the model's space), its own {@code local} axis turned as
 	 * near {@code toward} as it goes, as far as {@code weight} from the pose it had. Returns where its fist is now.
 	 */
-	private static Vector3f aim(final ModelPart part, final int sign, final Vector3fc target, final Vector3fc local, final Vector3fc toward, final float weight) {
+	public static Vector3f aim(final ModelPart part, final int sign, final Vector3fc target, final Vector3fc local, final Vector3fc toward, final float weight) {
 		Vector3f shoulder = shoulder(part);
 		Quaternionf pose = new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
 		Vector3f down = new Vector3f(target).sub(shoulder);
