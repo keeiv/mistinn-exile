@@ -59,8 +59,6 @@ public final class TerraShaper implements DomainService.Shaper {
 	private static final int FLAGS = Block.UPDATE_CLIENTS;
 	/** Crown spires stand on a grid of cells this wide, one in some of them. */
 	private static final int SPIRE_CELL = 9;
-	/** New mist pines stand on a grid of cells this wide, one in some of them. */
-	private static final int PINE_CELL = 8;
 	/** How high a terrace step is. */
 	private static final int TERRACE = 3;
 	/** How likely a step's face is to have a spring in it, for every step it drops; and the most it can be. */
@@ -151,6 +149,16 @@ public final class TerraShaper implements DomainService.Shaper {
 				if (tree && !state.is(MistinnBlocks.MIST_PINE_LOG) && state.hasProperty(RotatedPillarBlock.AXIS)) {
 					level.setBlock(at, MistinnBlocks.MIST_PINE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS)), FLAGS);
 				}
+				continue;
+			}
+			if (state.is(Blocks.RED_MUSHROOM_BLOCK) || state.is(Blocks.BROWN_MUSHROOM_BLOCK)) {
+				// a giant mushroom's cap is a pine's crown here too, and its stem a trunk
+				level.setBlock(at, MistinnBlocks.MIST_PINE_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1), FLAGS);
+				tree = true;
+				continue;
+			}
+			if (tree && state.is(Blocks.MUSHROOM_STEM)) {
+				level.setBlock(at, MistinnBlocks.MIST_PINE_LOG.defaultBlockState(), FLAGS);
 				continue;
 			}
 			if (state.is(Blocks.SNOW) || state.is(Blocks.VINE)) {
@@ -249,7 +257,7 @@ public final class TerraShaper implements DomainService.Shaper {
 		for (int y = Math.max(lowest + 1, step - TERRACE * 3); y < step; y++) {
 			level.setBlock(at.set(x, y, z), MistinnBlocks.VEIN_STONE_BRICKS.defaultBlockState(), FLAGS);
 		}
-		if (lowest == step && paddy(domain, x, z, step)) {
+		if (lowest == step && TerraGrowth.paddy(domain, x, z, step)) {
 			level.setBlock(at.set(x, step, z), Blocks.WATER.defaultBlockState(), Block.UPDATE_ALL);
 		}
 		if (step - lowest >= TERRACE && hash(x, z, domain.id() + 131) < Math.min(SPRING_MOST, SPRING * ((step - lowest) / TERRACE)) * springs) {
@@ -282,11 +290,6 @@ public final class TerraShaper implements DomainService.Shaper {
 		return at.getY();
 	}
 
-	/** Whether a level stretch of a terrace is flooded as a paddy: some of the 9-block cells on each step. */
-	private static boolean paddy(final Domain domain, final int x, final int z, final int step) {
-		return hash(Math.floorDiv(x, 9) * 7 + step, Math.floorDiv(z, 9) * 13 - step, domain.id() + 97) < 0.18;
-	}
-
 	/** What grows on the changed ground, by ring. */
 	private static void decorate(final ServerLevel level, final LevelChunk chunk, final Domain domain, final Zone zone, final int x, final int ground, final int z,
 		final double distance) {
@@ -316,7 +319,7 @@ public final class TerraShaper implements DomainService.Shaper {
 				}
 			}
 			case TERRACES -> {
-				if (pine(level, chunk, domain, x, ground, z)) {
+				if (TerraGrowth.pine(level, chunk, domain, x, ground, z)) {
 					return;
 				}
 				if (roll < 0.3) {
@@ -337,7 +340,7 @@ public final class TerraShaper implements DomainService.Shaper {
 				if (ruin(level, chunk, domain, x, ground, z)) {
 					return;
 				}
-				if (hash(x / PINE_CELL, z / PINE_CELL, domain.id() + 79) < 0.45 && pine(level, chunk, domain, x, ground, z)) {
+				if (hash(x, z, domain.id() + 79) < 0.45 && TerraGrowth.pine(level, chunk, domain, x, ground, z)) {
 					return;
 				}
 				if (roll < 0.004 && chunk.getBlockState(surface).is(MistinnBlocks.VEIN_STONE)) {
@@ -540,54 +543,6 @@ public final class TerraShaper implements DomainService.Shaper {
 	private static boolean free(final LevelChunk chunk, final BlockPos at) {
 		BlockState state = chunk.getBlockState(at);
 		return state.isAir() || state.canBeReplaced() && state.getFluidState().isEmpty();
-	}
-
-	/**
-	 * If this column is where a new mist pine stands, grows it whole and says so. Pines stand in
-	 * some of a grid's cells, never so near the chunk's edge that their crowns would reach out of it.
-	 */
-	private static boolean pine(final ServerLevel level, final LevelChunk chunk, final Domain domain, final int x, final int ground, final int z) {
-		int cx = Math.floorDiv(x, PINE_CELL);
-		int cz = Math.floorDiv(z, PINE_CELL);
-		if (hash(cx * 17, cz * 23, domain.id() + 61) > 0.32) {
-			return false;
-		}
-		int px = cx * PINE_CELL + 3 + (int) (hash(cx, cz, domain.id() + 67) * 2);
-		int pz = cz * PINE_CELL + 3 + (int) (hash(cz, cx, domain.id() + 71) * 2);
-		int lx = x & 15;
-		int lz = z & 15;
-		if (x != px || z != pz || lx < 3 || lx > 12 || lz < 3 || lz > 12 || !chunk.getBlockState(new BlockPos(x, ground, z)).is(MistinnBlocks.JADE_TURF)) {
-			return false;
-		}
-		int height = 7 + (int) (hash(x, z, domain.id() + 73) * 5);
-		BlockPos base = new BlockPos(x, ground + 1, z);
-		for (int i = 0; i < height; i++) {
-			if (!chunk.getBlockState(base.above(i)).isAir()) {
-				return false;
-			}
-		}
-		for (int i = 0; i < height; i++) {
-			level.setBlock(base.above(i), MistinnBlocks.MIST_PINE_LOG.defaultBlockState(), FLAGS);
-		}
-		// a narrow cone of needles: ring by ring from the top down, two wide then one, as pines grow
-		BlockState needles = MistinnBlocks.MIST_PINE_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1);
-		level.setBlock(base.above(height), needles, FLAGS);
-		for (int layer = 1; layer < height - 2; layer++) {
-			int y = height - layer;
-			int reach = layer < 2 ? 1 : (layer % 2 == 0 ? 2 : 1);
-			for (int dx = -reach; dx <= reach; dx++) {
-				for (int dz = -reach; dz <= reach; dz++) {
-					if ((dx == 0 && dz == 0) || Math.abs(dx) + Math.abs(dz) > reach + 1 || (reach == 2 && Math.abs(dx) == 2 && Math.abs(dz) == 2)) {
-						continue;
-					}
-					BlockPos leaf = base.offset(dx, y, dz);
-					if (chunk.getBlockState(leaf).isAir()) {
-						level.setBlock(leaf, needles, FLAGS);
-					}
-				}
-			}
-		}
-		return true;
 	}
 
 	private static boolean nearWater(final LevelChunk chunk, final int x, final int ground, final int z) {
