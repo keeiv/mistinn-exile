@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.keeper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.client.anim.Poser;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -142,11 +143,8 @@ public class SnufferModel extends HumanoidModel<SnufferRenderState> {
 			return staged.clip().at("item.x", staged.p());
 		}
 		Clip clip = clip(state);
-		if (clip == null || !clip.has("item.x")) {
-			return REST_POLE;
-		}
 		float p = progress(state);
-		return clip.at("item.x", p) + REST_POLE * (1.0F - clip.weight(p));
+		return PoseCarry.held(state.id, state.taken, clip == null || !clip.has("item.x") ? REST_POLE : clip.at("item.x", p) + REST_POLE * (1.0F - clip.weight(p)));
 	}
 
 	/** Progress through the clip: a move's spans the whole move, an idle's its own length. */
@@ -199,6 +197,7 @@ public class SnufferModel extends HumanoidModel<SnufferRenderState> {
 				Poser.limbs(clip, p, this, 1, clip.weight(p));
 			}
 			this.lantern(state);
+			PoseCarry.limbs(state.id, state.taken, this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg);
 		}
 		// the skirt follows the leading leg out and drags behind the trailing one
 		float forward = Math.min(this.rightLeg.xRot, this.leftLeg.xRot);

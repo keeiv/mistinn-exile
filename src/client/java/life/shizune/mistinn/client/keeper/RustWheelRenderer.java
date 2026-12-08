@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.keeper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PoseCarry;
 import life.shizune.mistinn.keeper.RustWheel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -39,6 +40,8 @@ public class RustWheelRenderer extends MobRenderer<RustWheel, RustWheelRenderSta
 		// staged by a fight's opening or stood on the list's right, the clip is the whole of it
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
 		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
+		state.id = entity.getId();
+		state.taken = staged != null ? 1.0F : PoseCarry.follow(state.id, state.move, state.moveTicks, state.moveLength, state.ageInTicks);
 		if (staged != null) {
 			state.move = null;
 			state.stuck = false;
@@ -60,9 +63,8 @@ public class RustWheelRenderer extends MobRenderer<RustWheel, RustWheelRenderSta
 			return;
 		}
 		life.shizune.mistinn.client.anim.Clip clip = RustWheelModel.clip(state);
-		if (clip != null) {
-			life.shizune.mistinn.client.anim.Poser.root(clip, RustWheelModel.progress(state), poseStack, 1, entityScale);
-		}
+		float[] r = PoseCarry.root(state.id, state.taken, clip, RustWheelModel.progress(state));
+		life.shizune.mistinn.client.anim.Poser.root(r[0], r[1], r[2], r[3], r[4], r[5], r[6], poseStack, 1, entityScale);
 		if (state.stuck) {
 			poseStack.rotateDegrees(Axis.ZP, (2.5F * Mth.sin(state.ageInTicks * 2.3F)));
 		}

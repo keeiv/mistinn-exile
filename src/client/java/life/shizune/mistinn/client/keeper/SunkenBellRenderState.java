@@ -14,4 +14,7 @@ public class SunkenBellRenderState extends HumanoidRenderState {
 	public float idleTicks;
 	/** 裂鐘: below half health its bell is cracked through. */
 	public boolean cracked;
+	/** How far what it does now has taken over from what it was cut off in ({@link life.shizune.mistinn.client.anim.PoseCarry}), and whose body it is. */
+	public float taken = 1.0F;
+	public int id;
 }
