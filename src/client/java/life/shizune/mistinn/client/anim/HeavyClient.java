@@ -20,16 +20,17 @@ import life.shizune.mistinn.weapon.HeavyNumbers;
 /**
  * 蓄力重擊, as drawn: while the use key is held the weapon is drawn back into the branch's charge
  * stance ({@code anim/heavy/<branch>_charge.json}, trembling once full); on letting go the strike
- * ({@code anim/heavy/<branch>.json}) plays from that stance. The charge is read from the hunter's
+ * ({@code anim/heavy/<branch>.json}) plays from as far into that stance as the weapon was drawn. A charge
+ * given up (let go too soon, broken by a guard or a stagger) is let down again. The charge is read from the hunter's
  * item use, which every client sees; the strike starts at once for the hunter who let go and on
  * the server's word for everyone watching.
  */
 public final class HeavyClient {
 	public static final RenderStateDataKey<Pose> KEY = RenderStateDataKey.create(() -> "Mistinn heavy blow");
 
-	/** Drawing the blow back, or bringing it down. */
+	/** Drawing the blow back, bringing it down, or letting it down unstruck. */
 	public enum Phase {
-		CHARGE, STRIKE
+		CHARGE, STRIKE, LOWER
 	}
 
 	/**
@@ -42,7 +43,15 @@ public final class HeavyClient {
 	private record Strike(WeaponStyle style, float charge, long start) {
 	}
 
+	/** A weapon drawn back, as it was last seen: how far, and when. */
+	private record Drawn(WeaponStyle style, float progress, double at) {
+	}
+
+	/** How finely a strike's start is told apart by how far the weapon was drawn. */
+	private static final int STARTS = 24;
 	private static final Map<Integer, Strike> STRIKES = new HashMap<>();
+	private static final Map<Integer, Drawn> DRAWN = new HashMap<>();
+	private static final Map<Integer, Clip> PART_DRAWN = new HashMap<>();
 
 	/** For the frame sheets only: when set, the local hunter is drawn frozen in this pose. */
 	public static @Nullable Pose preview;
@@ -59,7 +68,12 @@ public final class HeavyClient {
 	}
 
 	public static Clip clip(final Pose pose) {
-		return pose.phase() == Phase.CHARGE ? chargeClip(pose.style()) : strikeClip(pose.style());
+		if (pose.phase() != Phase.STRIKE) {
+			return chargeClip(pose.style());
+		}
+		int start = Math.round(pose.charge() * STARTS);
+		return start >= STARTS ? strikeClip(pose.style())
+			: PART_DRAWN.computeIfAbsent(pose.style().ordinal() * STARTS + start, key -> strikeClip(pose.style()).from(chargeClip(pose.style()), start / (float) STARTS));
 	}
 
 	public static int strikeTicks(final WeaponStyle style) {
@@ -98,6 +112,7 @@ public final class HeavyClient {
 	/** Leaving a world: no strike carries over to whoever has the same id in the next. */
 	public static void forgetAll() {
 		STRIKES.clear();
+		DRAWN.clear();
 		preview = null;
 	}
 
@@ -117,6 +132,7 @@ public final class HeavyClient {
 			float t = (now - strike.start() + partial) / strikeTicks(strike.style());
 			if (t >= 0.0F && t < 1.0F) {
 				// the local hunter's blow catches a moment in what it meets
+				DRAWN.remove(entity.getId());
 				float drawn = entity == Minecraft.getInstance().player ? HitStop.progress(t) : t;
 				return new Pose(Phase.STRIKE, strike.style(), drawn, strike.charge(), now + partial);
 			}
@@ -130,10 +146,27 @@ public final class HeavyClient {
 				float held = living.getTicksUsingItem() + partial;
 				int full = entity instanceof Player player ? HeavyNumbers.chargeTicks(player, style) : style.chargeTicks;
 				float charge = Mth.clamp(held / full, 0.0F, 1.0F);
+				DRAWN.put(entity.getId(), new Drawn(style, charge, now + (double) partial));
 				return new Pose(Phase.CHARGE, style, charge, charge, now + partial);
 			}
 		}
-		return null;
+		return lowered(entity, now, partial);
+	}
+
+	/** What is left of a charge given up: the stance run back to rest, sooner the less it was drawn; a blow or another weapon in hand ends it. */
+	private static @Nullable Pose lowered(final Entity entity, final long now, final float partial) {
+		Drawn drawn = DRAWN.get(entity.getId());
+		if (drawn == null) {
+			return null;
+		}
+		float t = (float) (now + (double) partial - drawn.at()) / (4.0F + 5.0F * drawn.progress());
+		if (t >= 1.0F || t < -1.0F || !(entity instanceof LivingEntity living) || !living.isAlive() || living.isSwinging() || WeaponStyle.of(living.getMainHandItem()) != drawn.style()) {
+			DRAWN.remove(entity.getId());
+			return null;
+		}
+		float c = Math.max(0.0F, t);
+		float left = drawn.progress() * (1.0F - c * c * (3.0F - 2.0F * c));
+		return new Pose(Phase.LOWER, drawn.style(), left, left, now + partial);
 	}
 
 	/** Seconds of tremble once the charge is full: a few hundredths of a radian. */
@@ -146,7 +179,7 @@ public final class HeavyClient {
 
 	public static void thirdPerson(final Pose pose, final HumanoidModel<?> model, final ModelPart arm, final ModelPart other, final int side, final float ageScale) {
 		Clip clip = clip(pose);
-		float w = pose.phase() == Phase.CHARGE ? clip.weightIn(pose.progress()) : clip.weightOut(pose.progress());
+		float w = pose.phase() == Phase.STRIKE ? clip.weightOut(pose.progress()) : clip.weightIn(pose.progress());
 		WeaponSwings.thirdPerson(clip, pose.progress(), w, model, arm, other, side, ageScale);
 		arm.xRot += tremble(pose);
 	}

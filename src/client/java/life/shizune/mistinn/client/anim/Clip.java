@@ -159,6 +159,19 @@ public final class Clip {
 		return out;
 	}
 
+	/** This clip, but starting from where another one is at {@code p}: for one that follows on from a pose only part of the way there. */
+	public Clip from(final Clip before, final float p) {
+		Map<String, float[]> started = new HashMap<>();
+		this.tracks.forEach((track, values) -> {
+			float[] own = values.clone();
+			if (before.has(track)) {
+				own[0] = before.at(track, p);
+			}
+			started.put(track, own);
+		});
+		return new Clip(this.keys, this.eases, started, this.meta);
+	}
+
 	/** One track at progress {@code p} (clamped to 0..1); 0 for a track the clip lacks. */
 	public float at(final String track, final float p) {
 		float[] values = this.tracks.get(track);
