@@ -220,6 +220,7 @@ public class ExploredMapScreen extends Screen {
 		g.enableScissor(0, TOP, this.width, this.height - BOTTOM);
 		life.shizune.mistinn.client.epic.EpicMap.base(g, this);
 		this.land(g);
+		life.shizune.mistinn.client.faction.TerritoryMap.draw(g, this);
 		MapChrome.grid(g, this.font, this, this.scale());
 		this.domains(g);
 		this.marks(g);

@@ -33,7 +33,7 @@ public final class UpdateNotice {
 		new Notice("achievement_tabs"), new Notice("commissions"), new Notice("expeditions"),
 		new Notice("station"), new Notice("dam_vents"), new Notice("counters"), new Notice("senses"), new Notice("pressure"),
 		new Notice("rift_edge"), new Notice("light"), new Notice("editions"), new Notice("cunning"), new Notice("throwing"),
-		new Notice("duel"), new Notice("company"), new Notice("blinded"));
+		new Notice("duel"), new Notice("company"), new Notice("blinded"), new Notice("factions"));
 
 	/** The notices this hunter has read. */
 	public static final AttachmentType<List<String>> SEEN = AttachmentRegistry.<List<String>>builder()
