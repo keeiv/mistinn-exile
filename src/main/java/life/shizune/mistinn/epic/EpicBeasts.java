@@ -138,7 +138,8 @@ public final class EpicBeasts {
 		}
 		helm.addTag(HELM_TAG);
 		helm.becomeHelm();
-		helm.snapTo(deck.getX() + 0.5, deck.getY(), deck.getZ() - 4.5, 0.0F, 0.0F);
+		// in the middle of the deck, facing where the chain comes up: under the anchor's ring there is no room for its head
+		helm.snapTo(deck.getX() + 0.5, deck.getY(), deck.getZ() + 0.5, 180.0F, 0.0F);
 		level.addFreshEntity(helm);
 		set(server, state(server).with(EpicState.HELM_RISEN, true));
 		advance(server, EpicStep.HELM);
