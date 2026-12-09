@@ -26,7 +26,8 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * A hunter standing in a village, with the 窳民 and the bandits holding the ground round it: their bands do not come into the
- * village, a fight for the village's square is not fought among its houses, and the villagers are all still there afterwards.
+ * village, a fight for the village's square is not fought among its houses, a band sent from one side of it to the other goes
+ * round, and the villagers are all still there afterwards.
  * The village's own militia still walks in, so it is the village that is kept, not the hunter.
  */
 public final class MistinnBandsVillageTest implements FabricClientGameTest {
@@ -116,6 +117,53 @@ public final class MistinnBandsVillageTest implements FabricClientGameTest {
 			int after = server.computeOnServer(s -> villagers(s, stand));
 			check(after >= villagers, "the villagers are all still there, " + after + " of " + villagers);
 
+			// ── a band of the 窳民 sent from one side of the village to the other goes round it, not through ──
+			BlockPos[] ends = server.computeOnServer(s -> {
+				people(s).forEach(Mob::discard);
+				Bands.forget();
+				ServerLevel level = s.overworld();
+				// over the middle, where both ends are in reach and the hunter is nobody's quarry
+				player(s).teleportTo(level, stand.getX() + 0.5, stand.getY() + 12.0, stand.getZ() + 0.5, Set.of(), 0.0F, 60.0F, true);
+				for (int out = 76; out <= 100; out += 6) {
+					for (int[] way : new int[][] {{1, 0}, {0, 1}, {1, 1}, {1, -1}}) {
+						BlockPos from = ground(level, stand.getX() - way[0] * out, stand.getZ() - way[1] * out);
+						BlockPos to = ground(level, stand.getX() + way[0] * out, stand.getZ() + way[1] * out);
+						if (from != null && to != null && !level.isCloseToVillage(from, 2) && !level.isCloseToVillage(to, 2)) {
+							return new BlockPos[] {from, to};
+						}
+					}
+				}
+				return null;
+			});
+			check(ends != null, "there is open ground on both sides of the village");
+			server.runOnServer(s -> Bands.raise(s.overworld(), Faction.ILLAGER, ends[0], ends[1], 4));
+			int crossed = 0;
+			double began = ends[0].distManhattan(ends[1]);
+			double nearest = began;
+			for (int i = 0; i < 80; i++) {
+				context.waitTicks(20);
+				int[] seen = server.computeOnServer(s -> {
+					List<Mob> band = people(s).stream().filter(mob -> Faction.of(mob) == Faction.ILLAGER).toList();
+					int inside = (int) band.stream().filter(mob -> s.overworld().isVillage(mob.blockPosition())).count();
+					int off = band.stream().mapToInt(mob -> mob.blockPosition().distManhattan(ends[1])).min().orElse(9999);
+					return new int[] {inside, off, band.size()};
+				});
+				crossed = Math.max(crossed, seen[0]);
+				nearest = Math.min(nearest, seen[1]);
+			}
+			System.out.println("[mistinn village] a band sent across from " + ends[0].toShortString() + " to " + ends[1].toShortString() + ": got from " + (int) began
+				+ " to " + (int) nearest + " off, the most inside at once " + crossed);
+			check(crossed == 0, "a band of the 窳民 sent across the village goes round it, none of them in among the houses (" + crossed + " at most)");
+			check(nearest < began - 20, "and it does go, " + (int) (began - nearest) + " blocks nearer");
+			int afterCrossing = server.computeOnServer(s -> villagers(s, stand));
+			check(afterCrossing >= villagers, "and the villagers are all still there, " + afterCrossing + " of " + villagers);
+			server.runOnServer(s -> {
+				people(s).forEach(Mob::discard);
+				Bands.forget();
+				player(s).teleportTo(s.overworld(), stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, Set.of(), 0.0F, 30.0F, true);
+			});
+			context.waitTicks(20);
+
 			// ── the village's own still come ──
 			int militia = server.computeOnServer(s -> {
 				int came = 0;
@@ -140,6 +188,15 @@ public final class MistinnBandsVillageTest implements FabricClientGameTest {
 				Territory.set(server.overworld(), new Hold(Hold.square(player.getX()) + dx, Hold.square(player.getZ()) + dz, Optional.of(faction), Optional.of(faction), 3));
 			}
 		}
+	}
+
+	/** The land's own top in this column, if it is loaded and dry. */
+	private static @org.jspecify.annotations.Nullable BlockPos ground(final ServerLevel level, final int x, final int z) {
+		if (!level.hasChunk(x >> 4, z >> 4)) {
+			return null;
+		}
+		BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+		return level.getFluidState(at.below()).isEmpty() ? at : null;
 	}
 
 	private static int villagers(final MinecraftServer server, final BlockPos at) {

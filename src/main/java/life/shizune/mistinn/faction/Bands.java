@@ -399,7 +399,7 @@ public final class Bands {
 			// the one in front waits for the ones behind
 			boolean ahead = mob == leader && band.people.stream().anyMatch(other -> other.distanceTo(mob) > 12.0F);
 			if (mob.getTarget() == null && !ahead && mob.distanceToSqr(Vec3.atCenterOf(band.bound)) > 25.0) {
-				walk(level, mob, band.bound);
+				walk(level, mob, band.bound, band.faction);
 			}
 		}
 	}
@@ -468,8 +468,11 @@ public final class Bands {
 		band.unseen = 0;
 	}
 
-	/** A dozen blocks on toward the place, over the ground: straight if there is ground that way, else round by whichever side has. */
-	private static void walk(final ServerLevel level, final Mob mob, final BlockPos bound) {
+	/**
+	 * A dozen blocks on toward the place, over the ground: straight if there is ground that way, else round by whichever side has;
+	 * round a village too, for those who would fight its people.
+	 */
+	private static void walk(final ServerLevel level, final Mob mob, final BlockPos bound, final Faction faction) {
 		double dx = bound.getX() + 0.5 - mob.getX();
 		double dz = bound.getZ() + 0.5 - mob.getZ();
 		double far = Math.max(1.0, Math.hypot(dx, dz));
@@ -479,7 +482,7 @@ public final class Bands {
 			double x = (dx * Math.cos(angle) - dz * Math.sin(angle)) / far * step;
 			double z = (dx * Math.sin(angle) + dz * Math.cos(angle)) / far * step;
 			BlockPos next = ground(level, Mth.floor(mob.getX() + x), Mth.floor(mob.getZ() + z));
-			if (next != null && Math.abs(next.getY() - mob.getBlockY()) < 12) {
+			if (next != null && Math.abs(next.getY() - mob.getBlockY()) < 12 && !keepsOff(level, next, faction)) {
 				mob.getNavigation().moveTo(next.getX() + 0.5, next.getY(), next.getZ() + 0.5, 0.95);
 				return;
 			}
