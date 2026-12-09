@@ -72,15 +72,20 @@ public final class MistinnApostleLetGoTest implements FabricClientGameTest {
 				context.waitTicks(move.lock);
 				float[] before = pose(context);
 				world.getServer().runOnServer(server -> drop(one[0]));
+				// timed from the last tick the move is still drawn: a strike tick the client hears of late is the move's own, not the letting go
+				for (int wait = 0; wait < 5 && drawn(context); wait++) {
+					before = pose(context);
+					context.waitTick();
+				}
 				float most = 0.0F;
 				for (int t = 0; t < 12; t++) {
 					context.takeScreenshot(TestScreenshotOptions.of("letgo-" + move.id + "-" + (t < 10 ? "0" : "") + t).disableCounterPrefix());
-					context.waitTick();
 					float[] now = pose(context);
 					for (int i = 0; i < 3; i++) {
 						most = Math.max(most, Math.abs(Mth.wrapDegrees(now[i] - before[i])));
 					}
 					before = now;
+					context.waitTick();
 				}
 				check(most <= MOST, move.id + " let go at its height: the arm never turns more than " + most + " degrees in a tick");
 				context.waitTicks(20);
@@ -143,6 +148,18 @@ public final class MistinnApostleLetGoTest implements FabricClientGameTest {
 				if (entity instanceof RustApostle apostle) {
 					ApostleRenderState state = (ApostleRenderState) mc.getEntityRenderDispatcher().getRenderer(apostle).createRenderState(apostle, 1.0F);
 					return state.arms.clone();
+				}
+			}
+			throw new AssertionError("no apostle to be seen");
+		});
+	}
+
+	/** Whether the apostle is still drawn in a move. */
+	private static boolean drawn(final ClientGameTestContext context) {
+		return context.computeOnClient(mc -> {
+			for (Entity entity : mc.level.entitiesForRendering()) {
+				if (entity instanceof RustApostle apostle) {
+					return ((ApostleRenderState) mc.getEntityRenderDispatcher().getRenderer(apostle).createRenderState(apostle, 1.0F)).move != null;
 				}
 			}
 			throw new AssertionError("no apostle to be seen");
