@@ -15,7 +15,11 @@ import org.jspecify.annotations.Nullable;
  * leaves in the air. Kept apart from the hunter so that what they are and what a move looks like can each be read
  * alone.
  */
-final class ApostleActs {
+public final class ApostleActs {
+	/** How far past them the draw-cut carries, and the most it may drop on the far side. */
+	private static final double IAI_PAST = 2.4;
+	private static final double IAI_DROP = 3.0;
+
 	/** How far above or below them the other may stand and still be found by a blow, in blocks. */
 	static final double HIGH = 2.5;
 
@@ -153,13 +157,13 @@ final class ApostleActs {
 			Vec3 from = self.position();
 			Vec3 dir = target.position().subtract(from).multiply(1.0, 0.0, 1.0);
 			dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : dir.normalize();
-			Vec3 past = target.position().add(dir.scale(2.4));
+			Vec3 past = through(level, self, target.position(), dir);
 			for (int i = 0; i <= 10; i++) {
 				Vec3 p = from.lerp(past, i / 10.0);
 				level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y + 1.1, p.z, 1, 0.0, 0.0, 0.0, 0.0);
 				level.sendParticles(ParticleTypes.CLOUD, p.x, p.y + 0.6, p.z, 2, 0.1, 0.2, 0.1, 0.01);
 			}
-			self.teleportTo(past.x, target.getY(), past.z);
+			self.teleportTo(past.x, past.y, past.z);
 			yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
 			self.hold(yaw);
 			level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.4F, 0.6F);
@@ -178,6 +182,24 @@ final class ApostleActs {
 			}
 		}
 		return yaw;
+	}
+
+	/**
+	 * Where a cut through someone at {@code at} carries the one who makes it: as far past them as there is room to stand, a
+	 * step up or down allowed, never into a wall and never out over a drop; with nowhere past them, it stops short in front.
+	 */
+	public static Vec3 through(final ServerLevel level, final net.minecraft.world.entity.Entity self, final Vec3 at, final Vec3 dir) {
+		for (double past = IAI_PAST; past > 0.7; past -= 0.4) {
+			for (int step : new int[] {0, 1, -1}) {
+				Vec3 spot = at.add(dir.x * past, step, dir.z * past);
+				net.minecraft.world.phys.AABB body = self.getBoundingBox().move(spot.subtract(self.position()));
+				// room for the body, and something under it within a short fall
+				if (level.noCollision(self, body) && !level.noCollision(self, body.expandTowards(0.0, -IAI_DROP, 0.0))) {
+					return spot;
+				}
+			}
+		}
+		return at.subtract(dir.x * 1.2, 0.0, dir.z * 1.2);
 	}
 
 	/** Made greater than a hunter: this much health, all of it there, and this many times the size. */
