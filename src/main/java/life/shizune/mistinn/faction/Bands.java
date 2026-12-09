@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.terra.Settlements;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -13,6 +14,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -54,6 +58,8 @@ public final class Bands {
 	private static final int[] ROUND = {0, 35, -35, 70, -70, 105, -105};
 	/** How far from a hunter's bed or a homestead's hub they keep. */
 	private static final double HOMES = 48.0;
+	/** How loud a band's call is: a sound carries sixteen blocks for each one of it, so this is heard from where bands come in. */
+	private static final float CARRIES = 4.5F;
 
 	/** A band: whose, who is in it, where it is bound, and the square it is fighting for, if any. */
 	private static final class Band {
@@ -140,6 +146,25 @@ public final class Bands {
 			case ILLAGER -> index == 1 ? EntityTypes.VINDICATOR : EntityTypes.PILLAGER;
 			case STATION -> MistinnEntities.STATION_PATROL;
 		};
+	}
+
+	/**
+	 * What is heard of a faction's band before it is seen: the rift's hound, the bandits' horn, the village bell, the 窳民's
+	 * raid horn, the crackle of the station's radio.
+	 */
+	public static SoundEvent call(final Faction faction) {
+		return switch (faction) {
+			case RIFT -> MistinnSounds.RIFT_HOUND_HOWL;
+			case BANDIT -> SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(2).value();
+			case VILLAGE -> SoundEvents.BELL_BLOCK;
+			case ILLAGER -> SoundEvents.RAID_HORN.value();
+			case STATION -> MistinnSounds.RADIO_STATIC;
+		};
+	}
+
+	/** A band come into the world is heard from where it stands, as far off as it was set down: heard first, then looked for. */
+	private static void heard(final ServerLevel level, final Band band, final BlockPos at) {
+		level.playSound(null, at, call(band.faction), SoundSource.HOSTILE, CARRIES, 0.9F + level.getRandom().nextFloat() * 0.15F);
 	}
 
 	/** A band of {@code size} set down at {@code at}, bound for {@code bound}; returns its people. */
@@ -244,6 +269,8 @@ public final class Bands {
 		Faction defence = hold.owner().orElseThrow();
 		Band first = raised(level, attack, one, middle, 4);
 		Band second = raised(level, defence, other, middle, hold.strength() >= 4 ? 4 : 3);
+		heard(level, first, one);
+		heard(level, second, other);
 		Clash clash = new Clash(hold.x(), hold.z(), first, second, level.getGameTime());
 		first.clash = clash;
 		second.clash = clash;
@@ -270,7 +297,7 @@ public final class Bands {
 			if (at != null) {
 				// bound for ground by the hunter: a hunter in a boat or on a roof is not somewhere a band can walk to
 				BlockPos by = spot(level, player, 0.0, 10.0, null);
-				raised(level, whose.owner().get(), at, by != null ? by : player.blockPosition(), 3 + random.nextInt(2));
+				heard(level, raised(level, whose.owner().get(), at, by != null ? by : player.blockPosition(), 3 + random.nextInt(2)), at);
 				return true;
 			}
 		}

@@ -185,6 +185,10 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 
 	/** Nothing in the first day; after it they come by themselves, out of arm's reach. */
 	private static void wander(final ClientGameTestContext context, final TestServerContext server) {
+		check(java.util.Arrays.stream(Faction.values()).map(Bands::call).distinct().count() == Faction.values().length, "each faction's band has a call of its own");
+		List<String> heard = new java.util.concurrent.CopyOnWriteArrayList<>();
+		net.minecraft.client.sounds.SoundEventListener listener = (sound, events, range) -> heard.add(sound.getIdentifier().toString());
+		context.runOnClient(mc -> mc.getSoundManager().addListener(listener));
 		server.runOnServer(s -> {
 			Bands.forget();
 			for (Hold hold : Territory.all(s.overworld()).values()) {
@@ -204,6 +208,9 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 			check(near > 24.0, "and none in a hunter's face: " + (int) near + " blocks off");
 		});
 		context.waitTicks(100);
+		context.runOnClient(mc -> mc.getSoundManager().removeListener(listener));
+		long bells = heard.stream().filter(id -> id.equals("minecraft:block.bell.use")).count();
+		check(bells == 2, "each band that comes is heard from where the hunter stands, before it is seen: " + bells + " village bells");
 		server.runOnServer(s -> player(s).teleportTo(s.overworld(), 600.5, -50.0, 600.5, Set.of(), 0.0F, 0.0F, true));
 		context.waitTicks(60);
 		check(server.computeOnServer(s -> people(s).stream().noneMatch(mob -> mob.distanceTo(player(s)) > 200.0F)), "left behind, they are not kept");
