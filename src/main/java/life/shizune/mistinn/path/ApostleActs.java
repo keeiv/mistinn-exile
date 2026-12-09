@@ -1,11 +1,14 @@
 package life.shizune.mistinn.path;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -51,6 +54,20 @@ public final class ApostleActs {
 			case FLICK -> {
 				if (t == 6) {
 					level.playSound(null, self.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 0.5F, 2.0F);
+				}
+			}
+			case LET_GO -> {
+				if (t == 2) {
+					// the weight that was to go stamped into the floor: heard, and the floor's dust thrown up
+					BlockPos under = self.blockPosition().below();
+					BlockState floor = level.getBlockState(under);
+					level.playSound(null, self.blockPosition(), floor.getSoundType().getStepSound(), SoundSource.HOSTILE, 1.4F, 0.6F);
+					level.playSound(null, self.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.HOSTILE, 0.6F, 0.7F);
+					if (!floor.isAir()) {
+						Vec3 front = Vec3.directionFromRotation(0.0F, self.getYRot()).scale(0.6);
+						level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), self.getX() + front.x, self.getY() + 0.05, self.getZ() + front.z,
+							14, 0.3, 0.02, 0.3, 0.12);
+					}
 				}
 			}
 			default -> {

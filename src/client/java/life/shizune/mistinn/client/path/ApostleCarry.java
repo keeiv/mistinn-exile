@@ -24,8 +24,8 @@ public final class ApostleCarry {
 	private record Seen(@Nullable ApostleMove move, float ticks, float age, float[] arms, float[] limbs, float[] root, float pivot, @Nullable Cut cut) {
 	}
 
-	/** The pose a move was cut off in, and when. */
-	private record Cut(float[] arms, float[] limbs, float[] root, float pivot, float at, float lasts) {
+	/** The pose a move was cut off in, and when; the arms may take longer to come back than the rest. */
+	private record Cut(float[] arms, float[] limbs, float[] root, float pivot, float at, float lasts, float armsLast) {
 	}
 
 	private static final Map<Integer, Seen> SEEN = new HashMap<>();
@@ -50,20 +50,22 @@ public final class ApostleCarry {
 		boolean held = s.over || s.move != null && (s.move.binds() || s.move.floors());
 		if (last != null && last.move != null && (last.move != s.move || s.moveTicks < last.ticks - 1.5F)) {
 			boolean whole = last.ticks >= last.move.length - DONE || last.move.binds() || last.move.floors();
-			cut = whole ? null : new Cut(last.arms, last.limbs, last.root, last.pivot, last.age, s.move == null ? BACK : OVER);
+			// a move stopped with the feet (踏み止め) takes the body at once, and the arms come down as they would to the stance
+			float lasts = s.move == null ? BACK : OVER;
+			cut = whole ? null : new Cut(last.arms, last.limbs, last.root, last.pivot, last.age, lasts, s.move == ApostleMove.LET_GO ? BACK : lasts);
 		}
-		if (held || cut != null && age - cut.at >= cut.lasts) {
+		if (held || cut != null && age - cut.at >= Math.max(cut.lasts, cut.armsLast)) {
 			cut = null;
 		}
 		if (cut != null) {
-			float t = Math.max(0.0F, age - cut.at) / cut.lasts;
-			float now = t * t * (3.0F - 2.0F * t);
+			float now = smooth(Math.max(0.0F, age - cut.at) / cut.lasts);
+			float arms = smooth(Math.max(0.0F, age - cut.at) / cut.armsLast);
 			if (s.move == null) {
 				// between moves the body's root is let be
 				Arrays.fill(s.root, 0.0F);
 				s.pivot = cut.pivot;
 			}
-			ease(cut.arms, s.arms, now);
+			ease(cut.arms, s.arms, arms);
 			ease(cut.limbs, s.limbs, now);
 			for (int i = 0; i < s.root.length; i++) {
 				// the first three are where the body is, the rest how it is turned
@@ -75,6 +77,11 @@ public final class ApostleCarry {
 		}
 		float[] root = s.move != null || s.carrying ? s.root.clone() : new float[s.root.length];
 		SEEN.put(id, new Seen(s.move, s.moveTicks, age, s.arms.clone(), s.limbs.clone(), root, s.pivot, cut));
+	}
+
+	private static float smooth(final float t) {
+		float clamped = Math.min(1.0F, t);
+		return clamped * clamped * (3.0F - 2.0F * clamped);
 	}
 
 	/** Each angle goes the short way round; how far the hand is on the grip is no angle, and small enough not to mind. */
