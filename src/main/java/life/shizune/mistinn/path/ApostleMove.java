@@ -98,7 +98,13 @@ public enum ApostleMove {
 		List.of(new Hit(13, 4.2, 360.0F, 10.0F, 0.0, 0.6), new Hit(21, 4.2, 360.0F, 12.0F, 0.0, 0.6), new Hit(29, 4.0, 90.0F, 12.0F, 0.0, 1.1)),
 		List.of(new Impulse(10, 0.25, 0.0, 0.0), new Impulse(27, -0.3, 0.0, 0.0)), -1, -1),
 	/** 居合: the last one. Low and still, the blade laid back at the hip; then through, and past; it is put away without a look back, and the thing falls. */
-	IAI("iai", 72, WeaponStyle.SLASH, 38, List.of(), List.of(), 38, 56);
+	IAI("iai", 72, WeaponStyle.SLASH, 38, List.of(), List.of(), 38, 56),
+	/**
+	 * 踏み止め: a bound or a lunge given up at the moment it was to go, the other no longer there. The weight already sent
+	 * forward has to go somewhere: the front foot stamps it into the floor, it is held, and pushed back into the stance.
+	 * Eyes on the other all through; nothing reaches out.
+	 */
+	LET_GO("let_go", 12, null, 12, List.of(), List.of(), -1, -1);
 
 	/** A blow: when it lands, how far and how wide it reaches (degrees, about the facing), what it takes, and how it throws. */
 	public record Hit(int tick, double reach, float arc, float damage, double knockback, double pull) {

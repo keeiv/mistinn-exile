@@ -71,6 +71,8 @@ final class ApostleMind {
 	private int exchanges;
 	/** The blow in hand was let go before it was thrown: it is neither a hit nor a miss. */
 	private boolean letGo;
+	/** And it was let go only because the other was no longer where it could find them: the weight it had sent has to be stopped. */
+	private boolean stopped;
 	private @Nullable ApostleMove pressing;
 	/** Ticks left of going in on foot under a weapon that is out. */
 	private int inside;
@@ -369,6 +371,7 @@ final class ApostleMind {
 	boolean letsGo(final ApostleMove move, final int tick, final Vec3 gap, final Vec3 forward, final double leapTravel) {
 		if (this.guile.drops(move, tick, this.self.level().getGameTime())) {
 			this.letGo = true;
+			this.stopped = false;
 			this.thoughts.at(Thought.FEINTED, null);
 			// the same wind-up may come again at once, and this time fall
 			this.recent.remove(move);
@@ -385,6 +388,8 @@ final class ApostleMind {
 		boolean fails = barge ? gap.horizontalDistance() > 4.6 || Math.abs(gap.y) > 0.75 || !this.approach.feet(gap, 2.8)
 			: !this.approach.crossing(move, gap, forward, leapTravel);
 		this.letGo = this.self.eyes.blind() || unsafe || fails;
+		// blind, or answering a hunter set to meet it, it is back in the stance at once; a reach that finds nobody costs its weight
+		this.stopped = fails && !this.self.eyes.blind() && !unsafe;
 		if (this.letGo) {
 			this.thoughts.at(Thought.LET_GO, null);
 		}
@@ -514,7 +519,16 @@ final class ApostleMind {
 		if (this.letGo) {
 			// not thrown: back in the stance, and what fits now is chosen at once
 			this.letGo = false;
+			if (this.stopped) {
+				this.stopped = false;
+				return ApostleMove.LET_GO;
+			}
 			this.pause = this.guile.justFeinted(this.self.level().getGameTime(), 2) ? 2 + random.nextInt(6) : 3;
+			return null;
+		}
+		if (finished == ApostleMove.LET_GO) {
+			// stopped and set again: what fits is chosen as soon as the feet are under them
+			this.pause = 1 + random.nextInt(3);
 			return null;
 		}
 		if (!finished.blow() || finished == ApostleMove.IAI) {
