@@ -25,7 +25,7 @@ Mistinn: Exile is AGPL-3.0-only. Its textures and models are original. Its sound
 
 Licence text: CC0 1.0 Universal, <https://creativecommons.org/publicdomain/zero/1.0/>. Kenney's packs carry the same notice in their `License.txt`; the OpenGameArt pages list "CC0" as the licence of "Various Scissors" and of each `oga_` creature pack (checked 2026-11-20). A `#n` after a recording names the n-th call in a recording of several.
 
-The opening's marks are the studio's own: the MoriTeahouse emblem (drawn from the studio site's emblem) and the mark of NULL MERIDIAN, its studio, in `textures/gui/intro/`. The teahouse's name, `teahouse_wordmark.png`, is set in `geist`; NULL MERIDIAN's letters are drawn for it from plain shapes, with no typeface.
+The opening's marks are the studio's own: the MoriTeahouse emblem (drawn from the studio site's emblem) and the mark of Hydrogen, its studio, in `textures/gui/intro/`. The teahouse's name, `teahouse_wordmark.png`, is set in `geist`; Hydrogen's letters are drawn for it from plain shapes, with no typeface.
 
 ## Files
 
