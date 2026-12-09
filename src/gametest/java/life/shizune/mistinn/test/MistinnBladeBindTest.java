@@ -198,10 +198,12 @@ public final class MistinnBladeBindTest implements FabricClientGameTest {
 				check(BladeBind.get(player).asks() == BladeBind.Terms.NIGHTMARE.asks() && BladeBind.get(player).window() == BladeBind.Terms.NIGHTMARE.window(), "which ask more and wait less");
 				return player.getHealth();
 			});
-			context.waitTicks(BladeBind.Terms.NIGHTMARE.window() - 4);
+			// by the server's own count: the window is the server's, and the two clocks drift a few ticks apart
+			int caught = server.computeOnServer(MinecraftServer::getTickCount);
+			until(context, server, caught + BladeBind.Terms.NIGHTMARE.window() - 4);
 			server.runOnServer(s -> check(BladeBind.get(player(s)) != null && BladeBind.get(player(s)).outcome() == BladeBind.HELD, "it waits its whole time"));
 			context.takeScreenshot("mistinn-bind-too-late");
-			context.waitTicks(6 + ApostleBind.HEAVE_AT + 2);
+			until(context, server, caught + BladeBind.Terms.NIGHTMARE.window() + 2 + ApostleBind.HEAVE_AT + 2);
 			context.takeScreenshot("mistinn-bind-heaved");
 			server.runOnServer(s -> {
 				ServerPlayer player = player(s);
@@ -355,5 +357,12 @@ public final class MistinnBladeBindTest implements FabricClientGameTest {
 			throw new AssertionError(what);
 		}
 		System.out.println("[mistinn blade bind] ok: " + what.split(":")[0]);
+	}
+
+	/** Waits until the server has counted to this tick. */
+	private static void until(final ClientGameTestContext context, final TestServerContext server, final int tick) {
+		for (int i = 0; i < 2000 && server.computeOnServer(MinecraftServer::getTickCount) < tick; i++) {
+			context.waitTick();
+		}
 	}
 }
