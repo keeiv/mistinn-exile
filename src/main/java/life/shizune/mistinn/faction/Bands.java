@@ -48,6 +48,10 @@ public final class Bands {
 	/** Ticks on ground that is not theirs before it counts for something, and before a fight for a square is called off. */
 	private static final int STAYS = 1200;
 	private static final int LONGEST = 2400;
+	/** Seconds without getting nearer before a band gives a place up for somewhere it can reach. */
+	private static final int HALTED = 15;
+	/** The ways round tried, in degrees off the straight line, when the straight line has nothing to stand on. */
+	private static final int[] ROUND = {0, 35, -35, 70, -70, 105, -105};
 	/** How far from a hunter's bed or a homestead's hub they keep. */
 	private static final double HOMES = 48.0;
 
@@ -58,6 +62,9 @@ public final class Bands {
 		BlockPos bound;
 		@Nullable Clash clash;
 		int stood;
+		/** The nearest its leader has been to where it is bound, and the seconds gone since it last got nearer. */
+		double nearest = Double.MAX_VALUE;
+		int halted;
 
 		Band(final Faction faction, final BlockPos bound) {
 			this.faction = faction;
@@ -261,7 +268,9 @@ public final class Bands {
 		if (whose != null && whose.owner().isPresent()) {
 			BlockPos at = spot(level, player, NEAR, FAR, null);
 			if (at != null) {
-				raised(level, whose.owner().get(), at, player.blockPosition(), 3 + random.nextInt(2));
+				// bound for ground by the hunter: a hunter in a boat or on a roof is not somewhere a band can walk to
+				BlockPos by = spot(level, player, 0.0, 10.0, null);
+				raised(level, whose.owner().get(), at, by != null ? by : player.blockPosition(), 3 + random.nextInt(2));
 				return true;
 			}
 		}
@@ -331,6 +340,7 @@ public final class Bands {
 		if (band.clash == null) {
 			stay(level, band, leader);
 		}
+		halted(level, band, leader);
 		if (band.people.stream().anyMatch(mob -> mob instanceof FactionFighter fighter && StationAid.patient(fighter) != null)) {
 			// one of them is seeing to a hunter: the rest stand guard
 			return;
@@ -363,14 +373,50 @@ public final class Bands {
 		}
 	}
 
-	/** A dozen blocks on toward the place, over the ground. */
+	/**
+	 * A band that gets no nearer to where it is bound, with nobody to fight, cannot reach it (water in the way, or a cliff):
+	 * it is bound for somewhere near that it can stand on instead, and a band fighting for a square for the ground it stands on.
+	 */
+	private static void halted(final ServerLevel level, final Band band, final Mob leader) {
+		// all of them together: the one in front waits for the rest, and is not halted by that
+		Vec3 bound = Vec3.atCenterOf(band.bound);
+		double off = band.people.stream().mapToDouble(mob -> Math.sqrt(mob.distanceToSqr(bound))).average().orElse(0.0);
+		if (off < band.nearest - 1.5 || off < 8.0 || band.people.stream().anyMatch(mob -> mob.getTarget() != null)) {
+			band.nearest = Math.min(band.nearest, off);
+			band.halted = 0;
+			return;
+		}
+		if (++band.halted < HALTED) {
+			return;
+		}
+		band.halted = 0;
+		band.nearest = Double.MAX_VALUE;
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < 8; i++) {
+			BlockPos next = ground(level, leader.getBlockX() + random.nextInt(49) - 24, leader.getBlockZ() + random.nextInt(49) - 24);
+			if (next != null && Math.abs(next.getY() - leader.getBlockY()) < 8 && !home(level, next)) {
+				band.bound = next;
+				return;
+			}
+		}
+		band.bound = leader.blockPosition();
+	}
+
+	/** A dozen blocks on toward the place, over the ground: straight if there is ground that way, else round by whichever side has. */
 	private static void walk(final ServerLevel level, final Mob mob, final BlockPos bound) {
 		double dx = bound.getX() + 0.5 - mob.getX();
 		double dz = bound.getZ() + 0.5 - mob.getZ();
-		double step = Math.min(1.0, 12.0 / Math.max(1.0, Math.hypot(dx, dz)));
-		BlockPos next = ground(level, Mth.floor(mob.getX() + dx * step), Mth.floor(mob.getZ() + dz * step));
-		if (next != null) {
-			mob.getNavigation().moveTo(next.getX() + 0.5, next.getY(), next.getZ() + 0.5, 0.95);
+		double far = Math.max(1.0, Math.hypot(dx, dz));
+		double step = Math.min(far, 12.0);
+		for (int turn : ROUND) {
+			double angle = Math.toRadians(turn);
+			double x = (dx * Math.cos(angle) - dz * Math.sin(angle)) / far * step;
+			double z = (dx * Math.sin(angle) + dz * Math.cos(angle)) / far * step;
+			BlockPos next = ground(level, Mth.floor(mob.getX() + x), Mth.floor(mob.getZ() + z));
+			if (next != null && Math.abs(next.getY() - mob.getBlockY()) < 12) {
+				mob.getNavigation().moveTo(next.getX() + 0.5, next.getY(), next.getZ() + 0.5, 0.95);
+				return;
+			}
 		}
 	}
 }
