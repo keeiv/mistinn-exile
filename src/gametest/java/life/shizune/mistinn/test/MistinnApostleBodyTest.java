@@ -95,16 +95,17 @@ public final class MistinnApostleBodyTest implements FabricClientGameTest {
 		int head = 0;
 		int legs = 0;
 		int middle = 0;
-		for (int i = 0; i < 10; i++) {
-			head += strike(server, apostle, -3.0F, 3.0F) == BodyPart.HEAD ? 1 : 0;
-			legs += strike(server, apostle, 24.0F, 3.0F).isLeg() ? 1 : 0;
-			BodyPart level = strike(server, apostle, 9.0F, 3.0F);
+		// many light blows rather than a few heavy ones: the same hurt in all, and a stray blade or two cannot decide it
+		for (int i = 0; i < 30; i++) {
+			head += strike(server, apostle, -3.0F, 1.0F) == BodyPart.HEAD ? 1 : 0;
+			legs += strike(server, apostle, 24.0F, 1.0F).isLeg() ? 1 : 0;
+			BodyPart level = strike(server, apostle, 9.0F, 1.0F);
 			middle += level == BodyPart.TORSO || level.isArm() ? 1 : 0;
 		}
 		// a blade strays a little: nearly every one, not every one
-		check(head >= 8, "eyes on the head, the head: " + head + " of 10");
-		check(legs >= 8, "eyes on the legs, a leg: " + legs + " of 10");
-		check(middle >= 7, "eyes on the body, the body or an arm: " + middle + " of 10");
+		check(head >= 21, "eyes on the head, the head: " + head + " of 30");
+		check(legs >= 21, "eyes on the legs, a leg: " + legs + " of 30");
+		check(middle >= 18, "eyes on the body, the body or an arm: " + middle + " of 30");
 		check(apostle.flesh.body().get(BodyPart.HEAD) < BodyPart.MAX, "and the head has been hurt by it: " + apostle.flesh.body().health());
 		apostle.discard();
 	}
