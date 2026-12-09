@@ -60,6 +60,8 @@ public final class Bands {
 	private static final double HOMES = 48.0;
 	/** How loud a band's call is: a sound carries sixteen blocks for each one of it, so this is heard from where bands come in. */
 	private static final float CARRIES = 4.5F;
+	/** Seconds without a hunter in sight before sighting one is called out again. */
+	private static final int QUIET = 30;
 
 	/** A band: whose, who is in it, where it is bound, and the square it is fighting for, if any. */
 	private static final class Band {
@@ -71,6 +73,8 @@ public final class Bands {
 		/** The nearest its leader has been to where it is bound, and the seconds gone since it last got nearer. */
 		double nearest = Double.MAX_VALUE;
 		int halted;
+		/** Seconds since any of them had a hunter in their eye; they call out when one comes into it after a while without. */
+		int unseen = QUIET;
 
 		Band(final Faction faction, final BlockPos bound) {
 			this.faction = faction;
@@ -368,6 +372,7 @@ public final class Bands {
 			stay(level, band, leader);
 		}
 		halted(level, band, leader);
+		sighted(level, band);
 		if (band.people.stream().anyMatch(mob -> mob instanceof FactionFighter fighter && StationAid.patient(fighter) != null)) {
 			// one of them is seeing to a hunter: the rest stand guard
 			return;
@@ -427,6 +432,22 @@ public final class Bands {
 			}
 		}
 		band.bound = leader.blockPosition();
+	}
+
+	/**
+	 * A band that fights hunters calls out when one of them first has a hunter in their eye: the same call as when they came,
+	 * higher and nearer, so that a hunter knows the moment they have been seen.
+	 */
+	private static void sighted(final ServerLevel level, final Band band) {
+		Mob hunting = band.faction.kind() ? null : band.people.stream().filter(mob -> mob.getTarget() instanceof ServerPlayer).findFirst().orElse(null);
+		if (hunting == null) {
+			band.unseen = Math.min(QUIET, band.unseen + 1);
+			return;
+		}
+		if (band.unseen >= QUIET) {
+			level.playSound(null, hunting.blockPosition(), call(band.faction), SoundSource.HOSTILE, 2.5F, 1.3F);
+		}
+		band.unseen = 0;
 	}
 
 	/** A dozen blocks on toward the place, over the ground: straight if there is ground that way, else round by whichever side has. */

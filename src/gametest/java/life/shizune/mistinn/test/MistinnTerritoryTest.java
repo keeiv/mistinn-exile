@@ -52,6 +52,7 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 			fight(context, server);
 			claim(context, server);
 			lost(context, server);
+			sighted(context, server);
 			wander(context, server);
 		}
 		WorldMode.choose(WorldMode.DUEL);
@@ -181,6 +182,39 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 		});
 		context.waitTicks(30);
 		check(server.computeOnServer(s -> Territory.at(s.overworld(), player(s).getX(), player(s).getZ()).owner().isEmpty()), "a band wiped out on its own ground loses it");
+	}
+
+	/** A band that hunts calls out the moment one of them has the hunter in their eye; a kind one never does. */
+	private static void sighted(final ClientGameTestContext context, final TestServerContext server) {
+		List<String> heard = new java.util.concurrent.CopyOnWriteArrayList<>();
+		net.minecraft.client.sounds.SoundEventListener listener = (sound, events, range) -> heard.add(sound.getIdentifier().toString());
+		context.runOnClient(mc -> mc.getSoundManager().addListener(listener));
+		server.runCommand("effect give @a minecraft:resistance 60 255 true");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			Bands.forget();
+			BlockPos at = player(s).blockPosition().offset(9, 0, 0).atY(-60);
+			Bands.raise(s.overworld(), Faction.STATION, at, at, 3);
+		});
+		context.waitTicks(120);
+		check(heard.stream().noneMatch(id -> id.contains("radio")), "a patrol that sees a hunter says nothing of it");
+		server.runOnServer(s -> {
+			people(s).forEach(Mob::discard);
+			Bands.forget();
+			BlockPos at = player(s).blockPosition().offset(9, 0, 0).atY(-60);
+			Bands.raise(s.overworld(), Faction.BANDIT, at, at, 3);
+		});
+		int ticks = 0;
+		while (ticks < 300 && heard.stream().noneMatch(id -> id.contains("goat_horn"))) {
+			context.waitTicks(10);
+			ticks += 10;
+		}
+		context.waitTicks(100);
+		long horns = heard.stream().filter(id -> id.contains("goat_horn")).count();
+		check(horns == 1, "bandits who catch sight of a hunter sound their horn, once: " + horns + " after " + ticks + " ticks");
+		context.runOnClient(mc -> mc.getSoundManager().removeListener(listener));
+		server.runCommand("gamemode creative @a");
+		server.runOnServer(s -> people(s).forEach(Mob::discard));
 	}
 
 	/** Nothing in the first day; after it they come by themselves, out of arm's reach. */
