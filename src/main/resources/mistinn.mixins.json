@@ -3,6 +3,7 @@
 	"package": "life.shizune.mistinn.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"DrillRecipeBookMixin",
 		"CaveSpiderSoundMixin", "ChunkSendMixin", "DarkHidesMixin", "EditionCrafterMixin", "EditionCraftingMixin", "RegistrySyncPassMixin",
 		"FoodDataMixin", "StalkUnseenMixin", "StalkStepMixin", "StalkStrikeMixin",
 		"GiantSoundMixin",

@@ -125,6 +125,9 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		context.waitTicks(20);
 		shot(context, "loadout-3-gear");
+		// what is handed over on the quay is not news: no card calls out new recipes over the pages
+		check(context.computeOnClient(mc -> mc.gui.toastManager().getToast(net.minecraft.client.gui.components.toasts.RecipeToast.class,
+			net.minecraft.client.gui.components.toasts.Toast.NO_TOKEN) == null), "no new-recipe card shows while the kit is changed");
 		// back, and the list is as it was left
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);

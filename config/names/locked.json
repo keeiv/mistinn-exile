@@ -2296,6 +2296,7 @@
   "life.shizune.mistinn.mixin.CaveSpiderSoundMixin",
   "life.shizune.mistinn.mixin.ChunkSendMixin",
   "life.shizune.mistinn.mixin.DarkHidesMixin",
+  "life.shizune.mistinn.mixin.DrillRecipeBookMixin",
   "life.shizune.mistinn.mixin.EditionCrafterMixin",
   "life.shizune.mistinn.mixin.EditionCraftingMixin",
   "life.shizune.mistinn.mixin.FoodDataMixin",
