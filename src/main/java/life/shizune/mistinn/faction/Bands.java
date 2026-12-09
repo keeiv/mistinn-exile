@@ -58,6 +58,8 @@ public final class Bands {
 	private static final int[] ROUND = {0, 35, -35, 70, -70, 105, -105};
 	/** How far from a hunter's bed or a homestead's hub they keep. */
 	private static final double HOMES = 48.0;
+	/** How many sections off a village's houses and work places those who would fight its people keep. */
+	private static final int VILLAGE_SECTIONS = 2;
 	/** How loud a band's call is: a sound carries sixteen blocks for each one of it, so this is heard from where bands come in. */
 	private static final float CARRIES = 4.5F;
 	/** Seconds without a hunter in sight before sighting one is called out again. */
@@ -219,15 +221,18 @@ public final class Bands {
 			&& level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty() ? at : null;
 	}
 
-	/** Open ground round a hunter, between {@code near} and {@code far} off, out of everyone's way and everyone's home, and in this square if one is given; or null. */
-	private static @Nullable BlockPos spot(final ServerLevel level, final ServerPlayer player, final double near, final double far, final @Nullable Hold in) {
+	/**
+	 * Open ground round a hunter, between {@code near} and {@code far} off, out of everyone's way and everyone's home (and out of the
+	 * villages, for a faction that would fight their people), and in this square if one is given; or null.
+	 */
+	private static @Nullable BlockPos spot(final ServerLevel level, final ServerPlayer player, final double near, final double far, final @Nullable Hold in, final Faction faction) {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 32; i++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double out = near + random.nextDouble() * (far - near);
 			BlockPos at = ground(level, Mth.floor(player.getX() + Math.cos(angle) * out), Mth.floor(player.getZ() + Math.sin(angle) * out));
 			if (at != null && Math.abs(at.getY() - player.getBlockY()) < 24 && level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), near * 0.8, false) == null
-				&& (in == null || Hold.square(at.getX()) == in.x() && Hold.square(at.getZ()) == in.z()) && !home(level, at)) {
+				&& (in == null || Hold.square(at.getX()) == in.x() && Hold.square(at.getZ()) == in.z()) && !keepsOff(level, at, faction)) {
 				return at;
 			}
 		}
@@ -245,6 +250,14 @@ public final class Bands {
 		return Settlements.homesteads(level.getServer()).stream().anyMatch(home -> home.hub().closerThan(at, HOMES));
 	}
 
+	/**
+	 * Whether a band of this faction keeps off this place: everyone keeps off where people live, and those who would fight a
+	 * village's people keep off the village too, so that the villagers a hunter trades with are not caught in someone else's war.
+	 */
+	public static boolean keepsOff(final ServerLevel level, final BlockPos at, final Faction faction) {
+		return home(level, at) || faction.hostile(Faction.VILLAGE) && level.isCloseToVillage(at, VILLAGE_SECTIONS);
+	}
+
 	/** An attack on {@code hold}, if a hunter is on it to see: two bands sent to one place. False when nobody is, or there is no room. */
 	static boolean clash(final ServerLevel level, final Faction attack, final Hold hold) {
 		for (ServerPlayer player : level.players()) {
@@ -257,8 +270,9 @@ public final class Bands {
 
 	/** The same, before this hunter. */
 	public static boolean clash(final ServerLevel level, final Faction attack, final Hold hold, final ServerPlayer witness) {
-		BlockPos middle = spot(level, witness, 24.0, 34.0, hold);
-		if (middle == null) {
+		BlockPos middle = spot(level, witness, 24.0, 34.0, hold, attack);
+		Faction defence = hold.owner().orElseThrow();
+		if (middle == null || keepsOff(level, middle, defence)) {
 			return false;
 		}
 		// across the hunter's view of it, not over their head
@@ -267,10 +281,9 @@ public final class Bands {
 		double out = Math.max(1.0, Math.hypot(dx, dz));
 		BlockPos one = ground(level, Mth.floor(middle.getX() - dz / out * 18.0), Mth.floor(middle.getZ() + dx / out * 18.0));
 		BlockPos other = ground(level, Mth.floor(middle.getX() + dz / out * 18.0), Mth.floor(middle.getZ() - dx / out * 18.0));
-		if (one == null || other == null) {
+		if (one == null || other == null || keepsOff(level, one, attack) || keepsOff(level, other, defence)) {
 			return false;
 		}
-		Faction defence = hold.owner().orElseThrow();
 		Band first = raised(level, attack, one, middle, 4);
 		Band second = raised(level, defence, other, middle, hold.strength() >= 4 ? 4 : 3);
 		heard(level, first, one);
@@ -297,11 +310,16 @@ public final class Bands {
 		int aside = random.nextInt(3) == 0 ? Hold.SIDE : 0;
 		Hold whose = Territory.at(level, player.getX() + (random.nextBoolean() ? aside : -aside), player.getZ() + (random.nextBoolean() ? aside : -aside));
 		if (whose != null && whose.owner().isPresent()) {
-			BlockPos at = spot(level, player, NEAR, FAR, null);
+			Faction faction = whose.owner().get();
+			BlockPos at = spot(level, player, NEAR, FAR, null, faction);
+			// bound for ground by the hunter: a hunter in a boat or on a roof is not somewhere a band can walk to
+			BlockPos by = spot(level, player, 0.0, 10.0, null, faction);
+			if (by == null && keepsOff(level, player.blockPosition(), faction)) {
+				// a hunter among villagers is not walked to by those who would fight them
+				return false;
+			}
 			if (at != null) {
-				// bound for ground by the hunter: a hunter in a boat or on a roof is not somewhere a band can walk to
-				BlockPos by = spot(level, player, 0.0, 10.0, null);
-				heard(level, raised(level, whose.owner().get(), at, by != null ? by : player.blockPosition(), 3 + random.nextInt(2)), at);
+				heard(level, raised(level, faction, at, by != null ? by : player.blockPosition(), 3 + random.nextInt(2)), at);
 				return true;
 			}
 		}
@@ -399,7 +417,7 @@ public final class Bands {
 		RandomSource random = level.getRandom();
 		if (leader.distanceToSqr(Vec3.atCenterOf(band.bound)) < 64.0 || random.nextInt(45) == 0) {
 			BlockPos next = ground(level, leader.getBlockX() + random.nextInt(81) - 40, leader.getBlockZ() + random.nextInt(81) - 40);
-			if (next != null && !home(level, next)) {
+			if (next != null && !keepsOff(level, next, band.faction)) {
 				band.bound = next;
 			}
 		}
@@ -426,7 +444,7 @@ public final class Bands {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 8; i++) {
 			BlockPos next = ground(level, leader.getBlockX() + random.nextInt(49) - 24, leader.getBlockZ() + random.nextInt(49) - 24);
-			if (next != null && Math.abs(next.getY() - leader.getBlockY()) < 8 && !home(level, next)) {
+			if (next != null && Math.abs(next.getY() - leader.getBlockY()) < 8 && !keepsOff(level, next, band.faction)) {
 				band.bound = next;
 				return;
 			}
