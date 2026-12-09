@@ -46,6 +46,9 @@ public final class MistinnTillerRoutineTest implements FabricClientGameTest {
 			world.getServer().runCommand("gamerule spawn_mobs false");
 			world.getServer().runCommand("gamerule advance_time false");
 			world.getServer().runCommand("time set 1000");
+			// away from where the world begins: what stands there is in a settlement's way, and it would not be built
+			world.getServer().runCommand("tp @a 300 -60 0");
+			context.waitTicks(60);
 			context.waitTicks(20);
 			int[] id = new int[1];
 			world.getServer().runOnServer(server -> {
@@ -131,7 +134,18 @@ public final class MistinnTillerRoutineTest implements FabricClientGameTest {
 		String where = world.getServer().computeOnServer(server -> {
 			StringBuilder out = new StringBuilder();
 			for (Tiller t : people(server, Settlements.ledger(server).built().getFirst().hub())) {
-				out.append(' ').append(t.role()).append(t.blockPosition().toShortString()).append("->").append(TillerRoutine.spot(t) == null ? "none" : TillerRoutine.spot(t).toShortString());
+				out.append(' ').append(t.role()).append(t.blockPosition().toShortString()).append("->").append(TillerRoutine.spot(t) == null ? "none" : TillerRoutine.spot(t).toShortString())
+					.append(" on ").append(server.overworld().getBlockState(t.blockPosition().below()).getBlock().getDescriptionId())
+					.append(t.getNavigation().isDone() ? " (standing)" : " (walking)");
+				if (t.getNavigation().isStuck() || !t.getNavigation().isDone()) {
+					// what it is caught on: the blocks round it at its feet and its middle
+					for (BlockPos round : BlockPos.betweenClosed(t.blockPosition().offset(-1, -1, -1), t.blockPosition().offset(1, 0, 1))) {
+						net.minecraft.world.level.block.state.BlockState state = server.overworld().getBlockState(round);
+						if (!state.isAir()) {
+							out.append(" [").append(round.toShortString()).append(' ').append(state.getBlock().getDescriptionId()).append(']');
+						}
+					}
+				}
 			}
 			return out.toString();
 		});

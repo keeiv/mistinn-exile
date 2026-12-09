@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,11 +37,16 @@ public final class TillerRoutine extends Goal {
 	/** How far round the deck's edge the warden walks, and at how many points. */
 	private static final int PATROL = 9;
 	private static final int POINTS = 6;
+	/** Ticks walking without getting anywhere before a tiller hops toward where it is going: off the hub's core, say, where the others pushed it at dusk. */
+	private static final int CAUGHT = 60;
 
 	private final Tiller tiller;
 	private @Nullable BlockPos going;
 	private int idle;
 	private int stuck;
+	/** Where it stood when it last got anywhere, and the ticks since. */
+	private @Nullable Vec3 last;
+	private int caught;
 
 	public TillerRoutine(final Tiller tiller) {
 		this.tiller = tiller;
@@ -159,6 +165,8 @@ public final class TillerRoutine extends Goal {
 	public void start() {
 		this.idle = 0;
 		this.stuck = 0;
+		this.last = null;
+		this.caught = 0;
 		this.walk();
 	}
 
@@ -183,11 +191,12 @@ public final class TillerRoutine extends Goal {
 			this.going = now;
 			this.walk();
 		}
-		double distance = this.tiller.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(this.going));
+		double distance = this.tiller.position().distanceTo(Vec3.atBottomCenterOf(this.going));
 		if (distance > THERE) {
 			if (this.tiller.getNavigation().isDone() && ++this.stuck % 40 == 0) {
 				this.walk();
 			}
+			this.unstick();
 			return;
 		}
 		this.tiller.getNavigation().stop();
@@ -208,6 +217,27 @@ public final class TillerRoutine extends Goal {
 					x, this.tiller.getY() + 0.3, z, 6, 0.3, 0.1, 0.3, 0.02);
 			}
 		}
+	}
+
+	/** A tiller walking and getting nowhere for a few seconds hops a step toward where it is going, and walks on from there. */
+	private void unstick() {
+		Vec3 now = this.tiller.position();
+		if (this.last == null || now.distanceToSqr(this.last) > 0.25 * 0.25) {
+			this.last = now;
+			this.caught = 0;
+			return;
+		}
+		if (++this.caught < CAUGHT || !this.tiller.onGround() || this.going == null) {
+			return;
+		}
+		this.caught = 0;
+		Vec3 toward = Vec3.atBottomCenterOf(this.going).subtract(now).multiply(1.0, 0.0, 1.0);
+		if (toward.lengthSqr() > 1.0E-4) {
+			toward = toward.normalize().scale(0.3);
+			this.tiller.setDeltaMovement(toward.x, 0.42, toward.z);
+			this.tiller.needsSync = true;
+		}
+		this.walk();
 	}
 
 	private void walk() {
