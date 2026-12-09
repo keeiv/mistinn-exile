@@ -38,6 +38,9 @@ public final class MistinnHomesteadDefenceTest implements FabricClientGameTest {
 			world.getServer().runCommand("gamemode creative @a");
 			world.getServer().runCommand("gamerule spawn_mobs false");
 			world.getServer().runCommand("difficulty normal");
+			// away from where the world begins: what stands there is in a settlement's way, and it would not be built
+			world.getServer().runCommand("tp @a 300 -60 0");
+			context.waitTicks(60);
 			context.waitTicks(20);
 			int[] id = new int[1];
 			world.getServer().runOnServer(server -> {
