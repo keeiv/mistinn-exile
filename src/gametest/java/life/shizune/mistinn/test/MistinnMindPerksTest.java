@@ -5,6 +5,7 @@ import java.util.Set;
 import life.shizune.mistinn.medical.RepairKitItem;
 import life.shizune.mistinn.medical.RepairRules;
 import life.shizune.mistinn.medical.Treatment;
+import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.skill.MindPerks;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SkillTree;
@@ -54,6 +55,34 @@ public final class MistinnMindPerksTest {
 		helper.assertTrue(!player.hasEffect(MobEffects.REGENERATION), "a repair is not a treatment");
 		MindPerks.treated(player, Treatment.PILLS);
 		helper.assertTrue(player.hasEffect(MobEffects.REGENERATION), "戰地醫師: a treatment done leaves a moment's mending");
+		helper.succeed();
+	}
+
+	/** 穩手 and 戰地醫師 through a real treatment: which hits and rolls break it off. */
+	@GameTest(maxTicks = 20)
+	public void steadyHandsKeepTreating(final GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ItemStack pills = new ItemStack(life.shizune.mistinn.registry.MistinnItems.PAINKILLERS, 4);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pills);
+		life.shizune.mistinn.medical.TreatmentItem item = (life.shizune.mistinn.medical.TreatmentItem) pills.getItem();
+
+		SkillService.set(player, with(MindPerks.STEADY));
+		TreatmentService.start(player, net.minecraft.world.InteractionHand.MAIN_HAND, pills, item);
+		TreatmentService.hurt(player, 5.0F);
+		helper.assertTrue(TreatmentService.active(player), "穩手: the first heavy hit lets the treatment go on");
+		TreatmentService.hurt(player, 5.0F);
+		helper.assertTrue(!TreatmentService.active(player), "and the second breaks it off");
+		TreatmentService.start(player, net.minecraft.world.InteractionHand.MAIN_HAND, pills, item);
+		TreatmentService.moved(player);
+		helper.assertTrue(!TreatmentService.active(player), "a roll still breaks it off");
+
+		SkillService.set(player, with(MindPerks.FIELD));
+		TreatmentService.start(player, net.minecraft.world.InteractionHand.MAIN_HAND, pills, item);
+		TreatmentService.moved(player);
+		TreatmentService.hurt(player, 5.0F);
+		TreatmentService.hurt(player, 5.0F);
+		helper.assertTrue(TreatmentService.active(player), "戰地醫師: rolls and hits leave the treatment running");
+		TreatmentService.interrupt(player);
 		helper.succeed();
 	}
 
