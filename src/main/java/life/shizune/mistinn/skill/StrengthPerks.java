@@ -142,6 +142,8 @@ public final class StrengthPerks {
 		}
 		// 後手, from the footwork road: the cut after a slipped blow
 		bonus += SpeedPerks.counter(player);
+		// 熱血, from the blood road: with the body nearly spent
+		bonus += BodyPerks.fury(player);
 		return amount * (1.0F + bonus);
 	}
 

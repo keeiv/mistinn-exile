@@ -12,6 +12,6 @@ public abstract class PlayerHungerMixin {
 	@ModifyVariable(method = "causeFoodExhaustion", at = @At("HEAD"), argsOnly = true)
 	private float mistinn$hardshipHunger(final float exhaustion) {
 		Player player = (Player) (Object) this;
-		return player.level().isClientSide() ? exhaustion : exhaustion * Hardship.of(player).hunger;
+		return player.level().isClientSide() ? exhaustion : life.shizune.mistinn.skill.BodyPerks.hunger(player, exhaustion * Hardship.of(player).hunger);
 	}
 }

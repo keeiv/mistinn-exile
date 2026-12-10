@@ -116,6 +116,8 @@ public final class BodyService {
 			// a practice fight is lost, not died in: the hunter is whole again on the quay
 			return;
 		}
+		// 不屈: once in ten minutes the blow that would kill leaves the hunter on the last of their strength
+		body = life.shizune.mistinn.skill.BodyPerks.unyielding(player, body);
 		if (body.lethal()) {
 			// with a teammate on their feet the hunter goes down instead; once down, nothing here kills them
 			boolean down = life.shizune.mistinn.team.DownService.isDown(player);
@@ -308,6 +310,8 @@ public final class BodyService {
 		// and softer for one hardened by many fights
 		damage *= life.shizune.mistinn.skill.Masteries.hardened(player);
 		damage *= life.shizune.mistinn.path.Thirteenth.taken(player);
+		// the constitution roads: a thick hide against falls and blasts, a guarded heart against blows to the head and chest
+		damage *= life.shizune.mistinn.skill.BodyPerks.taken(player, source, hit.part());
 		player.causeFoodExhaustion(source.getFoodExhaustion());
 		// a heavy blow breaks off whatever the hunter was treating or mending
 		TreatmentService.hurt(player, damage);
@@ -516,7 +520,7 @@ public final class BodyService {
 					float value = mended.get(part);
 					// an open wound or a starved limb does not mend by itself
 					if (value > 0.0F && value < max && !WoundService.drains(player, part)) {
-						mended = mended.with(part, Math.min(max, value + 1.0F));
+						mended = mended.with(part, Math.min(max, value + life.shizune.mistinn.skill.BodyPerks.mending(player)));
 						player.causeFoodExhaustion(0.05F);
 					}
 				}
@@ -544,8 +548,10 @@ public final class BodyService {
 	public static void applyPenalties(final ServerPlayer player, final Body body) {
 		boolean numb = TreatmentService.numb(player);
 		int lost = LostLimbs.mask(player);
-		int legs = felt(body, numb, lost, BodyPart.LEFT_LEG) + felt(body, numb, lost, BodyPart.RIGHT_LEG)
-			+ (WoundService.broken(player, BodyPart.LEFT_LEG) ? 1 : 0) + (WoundService.broken(player, BodyPart.RIGHT_LEG) ? 1 : 0);
+		// 忍痛: one who bears the pain limps less on a broken leg
+		double broken = life.shizune.mistinn.skill.BodyPerks.brokenLeg(player);
+		double legs = felt(body, numb, lost, BodyPart.LEFT_LEG) + felt(body, numb, lost, BodyPart.RIGHT_LEG)
+			+ (WoundService.broken(player, BodyPart.LEFT_LEG) ? broken : 0) + (WoundService.broken(player, BodyPart.RIGHT_LEG) ? broken : 0);
 		int arms = felt(body, numb, lost, BodyPart.LEFT_ARM) + felt(body, numb, lost, BodyPart.RIGHT_ARM)
 			+ (WoundService.broken(player, BodyPart.LEFT_ARM) ? 1 : 0) + (WoundService.broken(player, BodyPart.RIGHT_ARM) ? 1 : 0);
 		int lostLegs = (LostLimbs.lost(lost, BodyPart.LEFT_LEG) ? 1 : 0) + (LostLimbs.lost(lost, BodyPart.RIGHT_LEG) ? 1 : 0);

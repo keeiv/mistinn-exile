@@ -150,7 +150,8 @@ public final class WoundService {
 			}
 			boolean limb = part.isArm() || part.isLeg();
 			float breakChance = crush ? (each - BREAK_FROM) / 30.0F : (each - 30.0F) / 60.0F;
-			if (limb && !wound.fractured() && random.nextFloat() < hardship * life.shizune.mistinn.skill.SkillService.woundChance(player, Math.min(0.7F, breakChance))) {
+			float chance = life.shizune.mistinn.skill.BodyPerks.breakChance(player, Math.min(0.7F, breakChance), blow);
+			if (limb && !wound.fractured() && random.nextFloat() < hardship * life.shizune.mistinn.skill.SkillService.woundChance(player, chance)) {
 				wound = wound.fractured(true);
 				news.add(Component.translatable("message.mistinn.wound.fracture", partName(part)));
 				broke = true;
@@ -189,7 +190,7 @@ public final class WoundService {
 			long now = player.level().getGameTime();
 			Body body = BodyService.get(player);
 			Body hurt = body;
-			float bleed = BLEED_PER_SECOND * life.shizune.mistinn.hardship.Hardship.of(player).bleeding;
+			float bleed = life.shizune.mistinn.skill.BodyPerks.bleed(player, BLEED_PER_SECOND * life.shizune.mistinn.hardship.Hardship.of(player).bleeding);
 			for (BodyPart part : BodyPart.values()) {
 				Wounds.Wound wound = wounds.get(part);
 				if (body.destroyed(part)) {
