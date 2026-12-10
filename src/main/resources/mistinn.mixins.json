@@ -4,7 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"DrillRecipeBookMixin",
-		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "ChunkSendMixin", "DarkHidesMixin", "EditionCrafterMixin", "EditionCraftingMixin", "RegistrySyncPassMixin",
+		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "ChunkSendMixin", "DarkHidesMixin", "EditionCrafterMixin", "EditionCraftingMixin", "RegistrySyncPassMixin",
 		"FoodDataMixin", "StalkUnseenMixin", "StalkStepMixin", "StalkStrikeMixin",
 		"GiantSoundMixin",
 		"HoglinWindupMixin",
