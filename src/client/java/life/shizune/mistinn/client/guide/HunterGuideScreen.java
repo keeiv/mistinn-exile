@@ -255,7 +255,7 @@ public class HunterGuideScreen extends Screen {
 
 	/** The major node closing a stat's row, or null while that place is still kept for a later one. */
 	private static SkillTree.@Nullable Node closing(final Stat stat) {
-		for (SkillTree.Node node : SkillTree.NODES) {
+		for (SkillTree.Node node : SkillTree.LEGACY) {
 			if (node.major() && node.stat() == stat) {
 				return node;
 			}
@@ -401,7 +401,7 @@ public class HunterGuideScreen extends Screen {
 	}
 
 	private SkillTree.@Nullable Node nodeUnder(final double mx, final double my) {
-		for (SkillTree.Node node : SkillTree.NODES) {
+		for (SkillTree.Node node : SkillTree.LEGACY) {
 			int[] at = nodeAt(node);
 			int size = node.major() ? MAJOR : MINOR;
 			if (inside(mx, my, this.left() + at[0], this.top() + at[1], size, size)) {
@@ -537,7 +537,7 @@ public class HunterGuideScreen extends Screen {
 		g.text(this.font, Component.translatable("gui.mistinn.guide.rust_salt", rustSalt(player)), rx + 20, ry + 4, INK, false);
 		ry += 28;
 		Skills skills = SkillService.get(player);
-		int total = (int) SkillTree.NODES.stream().filter(node -> !node.major()).count();
+		int total = (int) SkillTree.NODES.stream().filter(node -> node.kind() == SkillTree.Kind.MINOR).count();
 		g.text(this.font, Component.translatable("gui.mistinn.guide.minor_count", skills.minorCount(), total), rx, ry, INK, false);
 		ry += 12;
 		if (skills.minorCount() < total) {
@@ -599,13 +599,13 @@ public class HunterGuideScreen extends Screen {
 			hLine(g, x + last[0] + MINOR, x + reservedAt(stat.ordinal())[0], rowCy, closing != null && skills.has(closing.id()) ? AMBER : LINE_DARK);
 		}
 		SkillTree.Node hovered = null;
-		for (SkillTree.Node node : SkillTree.NODES) {
+		for (SkillTree.Node node : SkillTree.LEGACY) {
 			int[] at = nodeAt(node);
 			int size = node.major() ? MAJOR : MINOR;
 			int nx = x + at[0];
 			int ny = y + at[1];
 			boolean has = skills.has(node.id());
-			boolean open = node.parent() == null || skills.has(node.parent());
+			boolean open = SkillTree.open(skills, node);
 			int state = has ? 2 : open ? 1 : 0;
 			if (node.id().equals(this.armed) && (now / 250) % 2 == 0) {
 				state = 2;
@@ -655,7 +655,7 @@ public class HunterGuideScreen extends Screen {
 			lines.add(Component.translatable("gui.mistinn.guide.node.learned").withColor(0xFF9ACD70));
 			return lines;
 		}
-		if (node.parent() != null && !skills.has(node.parent())) {
+		if (!SkillTree.open(skills, node)) {
 			lines.add(Component.translatable("gui.mistinn.guide.node.locked", Component.translatable(nodeKey(node.parent()))).withColor(0xFFC06050));
 			return lines;
 		}

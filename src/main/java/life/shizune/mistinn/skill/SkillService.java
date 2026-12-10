@@ -45,7 +45,14 @@ public final class SkillService {
 
 	/** The first minor node's price in salt; each one bought makes the next dearer by {@link #MINOR_STEP}. */
 	public static final int MINOR_PRICE = 200;
-	public static final int MINOR_STEP = 100;
+	public static final int MINOR_STEP = 50;
+	/** The first notable's price in salt, and what each one bought adds to the next. */
+	public static final int NOTABLE_PRICE = 1200;
+	public static final int NOTABLE_STEP = 300;
+	/** A road's capstone, in salt. */
+	public static final int CAPSTONE_PRICE = 12000;
+	/** Of a node's price, what forgetting it gives back. */
+	public static final float REFUND = 0.5F;
 
 	private static final Identifier STRENGTH_ID = Mistinn.id("skill_strength");
 	private static final Identifier SPEED_ID = Mistinn.id("skill_speed");
@@ -102,13 +109,15 @@ public final class SkillService {
 		});
 		PayloadTypeRegistry.serverboundPlay().register(UnlockPayload.TYPE, UnlockPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(UnlockResultPayload.TYPE, UnlockResultPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(UnlockPayload.TYPE, (payload, context) -> {
-			ServerPlayer player = context.player();
-			Result result = unlock(player, payload.id());
-			if (ServerPlayNetworking.canSend(player, UnlockResultPayload.TYPE)) {
-				ServerPlayNetworking.send(player, new UnlockResultPayload(payload.id(), result.ordinal()));
-			}
-		});
+		PayloadTypeRegistry.serverboundPlay().register(ForgetPayload.TYPE, ForgetPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(UnlockPayload.TYPE, (payload, context) -> answer(context.player(), payload.id(), unlock(context.player(), payload.id())));
+		ServerPlayNetworking.registerGlobalReceiver(ForgetPayload.TYPE, (payload, context) -> answer(context.player(), payload.id(), forget(context.player(), payload.id())));
+	}
+
+	private static void answer(final ServerPlayer player, final String id, final Result result) {
+		if (ServerPlayNetworking.canSend(player, UnlockResultPayload.TYPE)) {
+			ServerPlayNetworking.send(player, new UnlockResultPayload(id, result.ordinal()));
+		}
 	}
 
 	// ── Unlocking ─────────────────────────────────────────────────
@@ -124,6 +133,14 @@ public final class SkillService {
 		NO_RUST_SALT,
 		/** A minor node, and not enough salt. */
 		NO_SALT,
+		/** A capstone, and some node of its road is not learned yet. */
+		ROAD_UNFINISHED,
+		/** Forgotten, and half its price given back. */
+		FORGOTTEN,
+		/** Not forgotten: another learned node is reached only through it. */
+		HOLDS_OTHERS,
+		/** Not forgotten: the slide, the majors and anything not learned cannot be. */
+		CANNOT_FORGET,
 		/** No such node. */
 		UNKNOWN;
 
@@ -133,17 +150,37 @@ public final class SkillService {
 		}
 	}
 
-	/** Salt the node costs this hunter now: minor nodes grow dearer the more are bought; major nodes take a rust god salt instead. */
+	/**
+	 * Salt the node costs this hunter now: minor nodes and notables grow dearer the more of their kind are bought, a
+	 * capstone costs the same always; the slide and the old majors take a rust god salt instead, and no salt.
+	 */
 	public static int price(final Player player, final String id) {
 		return price(get(player), id);
 	}
 
 	public static int price(final Skills skills, final String id) {
 		SkillTree.Node node = SkillTree.node(id);
-		if (node == null || node.major()) {
+		return node == null ? 0 : price(node, skills.minorCount(), skills.notableCount());
+	}
+
+	private static int price(final SkillTree.Node node, final int minors, final int notables) {
+		return switch (node.kind()) {
+			case ROOT -> 0;
+			case MINOR -> MINOR_PRICE + MINOR_STEP * minors;
+			case NOTABLE -> NOTABLE_PRICE + NOTABLE_STEP * notables;
+			case MAJOR -> node.rustSalt() ? 0 : CAPSTONE_PRICE;
+		};
+	}
+
+	/** Salt forgetting a learned node gives back: half of what the last of its kind costs now. */
+	public static int refund(final Skills skills, final String id) {
+		SkillTree.Node node = SkillTree.node(id);
+		if (node == null || !skills.has(id)) {
 			return 0;
 		}
-		return MINOR_PRICE + MINOR_STEP * skills.minorCount();
+		int minors = skills.minorCount() - (node.kind() == SkillTree.Kind.MINOR ? 1 : 0);
+		int notables = skills.notableCount() - (node.kind() == SkillTree.Kind.NOTABLE ? 1 : 0);
+		return Math.round(price(node, minors, notables) * REFUND);
 	}
 
 	/**
@@ -160,10 +197,13 @@ public final class SkillService {
 		if (skills.has(id)) {
 			return Result.ALREADY;
 		}
-		if (node.parent() != null && !skills.has(node.parent())) {
+		if (!SkillTree.open(skills, node)) {
 			return Result.LOCKED_PARENT;
 		}
-		if (node.major()) {
+		if (node.capstone() && node.road() != null && !SkillTree.road(node.road()).stream().allMatch(n -> skills.has(n.id()))) {
+			return Result.ROAD_UNFINISHED;
+		}
+		if (node.rustSalt()) {
 			if (!takeRustSalt(player)) {
 				return Result.NO_RUST_SALT;
 			}
@@ -176,11 +216,62 @@ public final class SkillService {
 		}
 		set(player, skills.with(id));
 		life.shizune.mistinn.achievement.AchievementService.learned(player);
-		if (node.major()) {
-			// a major skill is the whole team's: everyone here learns it, and those who come later
+		if (node.rustSalt()) {
+			// a rust god salt's skill is the whole team's: everyone here learns it, and those who come later
 			life.shizune.mistinn.team.TeamSkills.share(player, id);
 		}
 		return Result.UNLOCKED;
+	}
+
+	/**
+	 * Forgets a minor node or a notable and gives back half its price, unless something else learned is reached only
+	 * through it. What was reachable from the slide before is compared with what is after: a node learned some other way
+	 * (taught by the team, lent at the drill yard, from an old save) never stops a hunter forgetting what lies elsewhere.
+	 * A node on a road whose capstone is learned stays, since the capstone took the whole road.
+	 */
+	public static Result forget(final ServerPlayer player, final String id) {
+		SkillTree.Node node = SkillTree.node(id);
+		if (node == null) {
+			return Result.UNKNOWN;
+		}
+		Skills skills = get(player);
+		if (!skills.has(id) || (node.kind() != SkillTree.Kind.MINOR && node.kind() != SkillTree.Kind.NOTABLE)) {
+			return Result.CANNOT_FORGET;
+		}
+		if (node.road() != null && skills.has(node.road().capstone())) {
+			return Result.HOLDS_OTHERS;
+		}
+		Skills after = skills.without(id);
+		java.util.Set<String> before = reachable(skills);
+		java.util.Set<String> still = reachable(after);
+		for (String reached : before) {
+			if (!reached.equals(id) && !still.contains(reached)) {
+				return Result.HOLDS_OTHERS;
+			}
+		}
+		int refund = refund(skills, id);
+		set(player, after);
+		SaltService.add(player, refund);
+		return Result.FORGOTTEN;
+	}
+
+	/** The learned nodes reachable from the slide through learned nodes. */
+	static java.util.Set<String> reachable(final Skills skills) {
+		java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+		if (!skills.has(SkillTree.ROOT)) {
+			return seen;
+		}
+		java.util.ArrayDeque<String> queue = new java.util.ArrayDeque<>();
+		seen.add(SkillTree.ROOT);
+		queue.add(SkillTree.ROOT);
+		while (!queue.isEmpty()) {
+			for (SkillTree.Node child : SkillTree.children(queue.poll())) {
+				if (skills.has(child.id()) && seen.add(child.id())) {
+					queue.add(child.id());
+				}
+			}
+		}
+		return seen;
 	}
 
 	/** Takes one rust god salt: from the main hand, the off hand, the hotbar, then the grid. */
@@ -235,7 +326,18 @@ public final class SkillService {
 		}
 	}
 
-	/** The answer to an {@link UnlockPayload}: a {@link Result} by ordinal. */
+	/** The hunter asks to forget a node (from the chart). */
+	public record ForgetPayload(String id) implements CustomPacketPayload {
+		public static final Type<ForgetPayload> TYPE = new Type<>(Mistinn.id("forget_skill"));
+		public static final StreamCodec<ByteBuf, ForgetPayload> CODEC = ByteBufCodecs.stringUtf8(64).map(ForgetPayload::new, ForgetPayload::id);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** The answer to an {@link UnlockPayload} or a {@link ForgetPayload}: a {@link Result} by ordinal. */
 	public record UnlockResultPayload(String id, int result) implements CustomPacketPayload {
 		public static final Type<UnlockResultPayload> TYPE = new Type<>(Mistinn.id("unlock_skill_result"));
 		public static final StreamCodec<ByteBuf, UnlockResultPayload> CODEC = StreamCodec.composite(
@@ -251,29 +353,37 @@ public final class SkillService {
 
 	// ── Each stat, per point ──────────────────────────────────────
 
-	/** Strength: melee damage, 3% per point. */
+	/** Points that count in full; past them each counts half, so twenty points do not make another body. */
+	public static final int FULL_POINTS = 5;
+
+	/** What {@code points} come to at {@code each} for the first {@link #FULL_POINTS} and half that after. */
+	public static double curve(final int points, final double each) {
+		return each * Math.min(points, FULL_POINTS) + each * 0.5 * Math.max(0, points - FULL_POINTS);
+	}
+
+	/** Strength: melee damage, 3% per point, then 1.5%. */
 	public static double damageScale(final int strength) {
-		return 1.0 + 0.03 * strength;
+		return 1.0 + curve(strength, 0.03);
 	}
 
-	/** Speed: walking and running, 1% per point. */
+	/** Speed: walking and running, 1% per point, then 0.5%. */
 	public static double moveScale(final int speed) {
-		return 1.0 + 0.01 * speed;
+		return 1.0 + curve(speed, 0.01);
 	}
 
-	/** Speed: swings, 1.5% per point. */
+	/** Speed: swings, 1.5% per point, then 0.75%. */
 	public static double swingScale(final int speed) {
-		return 1.0 + 0.015 * speed;
+		return 1.0 + curve(speed, 0.015);
 	}
 
-	/** Speed: the speed a roll starts with, 1.5% per point. */
+	/** Speed: the speed a roll starts with, 1.5% per point, then 0.75%. */
 	public static float rollScale(final int speed) {
-		return 1.0F + 0.015F * speed;
+		return (float) (1.0 + curve(speed, 0.015));
 	}
 
-	/** Speed: a tick more dodge for every five points. */
+	/** Speed: a tick more dodge at five points and at ten, and one more at twenty. */
 	public static int dodgeBonus(final int speed) {
-		return speed / 5;
+		return Math.min(2, speed / 5) + (speed >= Stat.CAP ? 1 : 0);
 	}
 
 	/** Constitution: each part holds 2 more per point, up to {@link BodyPart#CEILING}. */
@@ -286,19 +396,19 @@ public final class SkillService {
 		return Math.min(STAMINA_CEILING, BASE_STAMINA + 3.0F * constitution);
 	}
 
-	/** Constitution: what is left of the chance that a hit opens a wound or breaks a bone, 3% less per point. */
+	/** Constitution: what is left of the chance that a hit opens a wound or breaks a bone, 3% less per point, then 1.5%. */
 	public static float woundScale(final int constitution) {
-		return Math.max(0.0F, 1.0F - 0.03F * constitution);
+		return (float) Math.max(0.0, 1.0 - curve(constitution, 0.03));
 	}
 
-	/** Intellect: treatment and repair take 2.5% less time per point, never less than half. */
+	/** Intellect: treatment and repair take 2.5% less time per point, then 1.25%, never less than half. */
 	public static float treatmentScale(final int intellect) {
-		return Math.max(0.5F, 1.0F - 0.025F * intellect);
+		return (float) Math.max(0.5, 1.0 - curve(intellect, 0.025));
 	}
 
-	/** Intellect: treatment heals 3% more per point. */
+	/** Intellect: treatment heals 3% more per point, then 1.5%. */
 	public static float healScale(final int intellect) {
-		return 1.0F + 0.03F * intellect;
+		return (float) (1.0 + curve(intellect, 0.03));
 	}
 
 	// ── On a hunter ───────────────────────────────────────────────

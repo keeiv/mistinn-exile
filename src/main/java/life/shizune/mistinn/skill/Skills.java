@@ -35,12 +35,12 @@ public record Skills(Set<String> unlocked) {
 		return this.unlocked.contains(id);
 	}
 
-	/** The stat's value: one per unlocked minor node of its branch, up to {@link Stat#CAP}. */
+	/** The stat's value: one per unlocked minor node of its roads, up to {@link Stat#CAP}. */
 	public int stat(final Stat stat) {
 		int points = 0;
 		for (String id : this.unlocked) {
 			SkillTree.Node node = SkillTree.node(id);
-			if (node != null && !node.major() && node.stat() == stat) {
+			if (node != null && node.kind() == SkillTree.Kind.MINOR && node.stat() == stat) {
 				points++;
 			}
 		}
@@ -49,10 +49,19 @@ public record Skills(Set<String> unlocked) {
 
 	/** Minor nodes unlocked so far, which sets the price of the next one. */
 	public int minorCount() {
+		return this.count(SkillTree.Kind.MINOR);
+	}
+
+	/** Notables unlocked so far, which sets the price of the next one. */
+	public int notableCount() {
+		return this.count(SkillTree.Kind.NOTABLE);
+	}
+
+	private int count(final SkillTree.Kind kind) {
 		int count = 0;
 		for (String id : this.unlocked) {
 			SkillTree.Node node = SkillTree.node(id);
-			if (node != null && !node.major()) {
+			if (node != null && node.kind() == kind) {
 				count++;
 			}
 		}
@@ -62,6 +71,12 @@ public record Skills(Set<String> unlocked) {
 	public Skills with(final String id) {
 		Set<String> next = new LinkedHashSet<>(this.unlocked);
 		next.add(id);
+		return new Skills(next);
+	}
+
+	public Skills without(final String id) {
+		Set<String> next = new LinkedHashSet<>(this.unlocked);
+		next.remove(id);
 		return new Skills(next);
 	}
 }

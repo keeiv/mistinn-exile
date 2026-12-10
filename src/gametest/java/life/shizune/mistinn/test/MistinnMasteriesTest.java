@@ -54,7 +54,7 @@ public final class MistinnMasteriesTest implements FabricClientGameTest {
 				Set<String> all = new HashSet<>();
 				SkillTree.NODES.forEach(node -> all.add(node.id()));
 				Skills everything = new Skills(all);
-				check(everything.stat(Stat.SPEED) == SkillTree.BRANCH && everything.minorCount() == SkillTree.BRANCH * Stat.values().length,
+				check(everything.stat(Stat.SPEED) == Stat.CAP && everything.minorCount() == SkillTree.SPINE * SkillTree.Road.values().length,
 					"a major node adds no point to its row's stat");
 				SkillService.set(player, new Skills(Set.of(SkillTree.ROOT)));
 				check(SkillService.unlock(player, SkillTree.BATTLE_HARDENED) == SkillService.Result.LOCKED_PARENT, "not before the row's last minor node");
