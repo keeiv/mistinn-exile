@@ -193,7 +193,7 @@ public final class RollService {
 		ServerPlayNetworking.registerGlobalReceiver(SwingPayload.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
 			if (StaminaService.applies(player) && !player.isDeadOrDying()) {
-				StaminaService.spend(player, StaminaService.swingCost(player.getMainHandItem()));
+				StaminaService.spend(player, life.shizune.mistinn.skill.StrengthPerks.swingCost(player, StaminaService.swingCost(player.getMainHandItem())));
 				life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SWING);
 			}
 		});
