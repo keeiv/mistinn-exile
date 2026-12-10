@@ -28,6 +28,12 @@ public final class MistinnAttachments {
 		.copyOnDeath()
 		.buildAndRegister(Mistinn.id("death_mark")), DeathMark.STREAM_CODEC, Synced.Reach.SELF);
 
+	/** When 不屈 last held the hunter up, in game time; it comes again ten minutes after, death and leaving included. */
+	public static final AttachmentType<Long> UNYIELDING = AttachmentRegistry.<Long>builder()
+		.persistent(Codec.LONG)
+		.copyOnDeath()
+		.buildAndRegister(Mistinn.id("unyielding"));
+
 	/** Counts deaths so that only the latest gravestone can be opened. */
 	public static final AttachmentType<Integer> RESIDUE_SERIAL = AttachmentRegistry.<Integer>builder()
 		.persistent(Codec.INT)

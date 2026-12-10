@@ -132,7 +132,7 @@ public final class SkillTree {
 	}
 
 	/** The roads whose notables and capstone are in the game; the others show their spine only. */
-	private static final Set<Road> READY = EnumSet.of(Road.HEAVY, Road.BLADE, Road.FOOTWORK, Road.STRIDE);
+	private static final Set<Road> READY = EnumSet.of(Road.HEAVY, Road.BLADE, Road.FOOTWORK, Road.STRIDE, Road.BONE, Road.BLOOD);
 	private static final Map<Road, List<Notable>> NOTABLES = new EnumMap<>(Map.of(
 		Road.HEAVY, List.of(new Notable(StrengthPerks.WIND_UP, 2), new Notable(StrengthPerks.REBOUND, 5),
 			new Notable(StrengthPerks.AVALANCHE, 7), new Notable(StrengthPerks.ARMOUR_BREAK, 9)),
@@ -141,7 +141,11 @@ public final class SkillTree {
 		Road.FOOTWORK, List.of(new Notable(SpeedPerks.LIGHT, 2), new Notable(SpeedPerks.READ, 5),
 			new Notable(SpeedPerks.SLIDE, 7), new Notable(SpeedPerks.COUNTER, 9)),
 		Road.STRIDE, List.of(new Notable(SpeedPerks.LONG_RUN, 2), new Notable(SpeedPerks.BREATH, 5),
-			new Notable(SpeedPerks.SOFT, 7), new Notable(SpeedPerks.MIST, 9))));
+			new Notable(SpeedPerks.SOFT, 7), new Notable(SpeedPerks.MIST, 9)),
+		Road.BONE, List.of(new Notable(BodyPerks.HARD, 2), new Notable(BodyPerks.GRIT, 5),
+			new Notable(BodyPerks.THICK, 7), new Notable(BodyPerks.HEART, 9)),
+		Road.BLOOD, List.of(new Notable(BodyPerks.CLOT, 2), new Notable(BodyPerks.FAST, 5),
+			new Notable(BodyPerks.MEND, 7), new Notable(BodyPerks.FURY, 9))));
 
 	/** Every node, the slide first, then each road in turn. */
 	public static final List<Node> NODES;

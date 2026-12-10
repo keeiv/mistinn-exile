@@ -64,6 +64,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.skill.Masteries.register();
 		life.shizune.mistinn.skill.StrengthPerks.register();
 		life.shizune.mistinn.skill.SpeedPerks.register();
+		life.shizune.mistinn.skill.BodyPerks.register();
 		life.shizune.mistinn.terra.TerraFauna.register();
 		life.shizune.mistinn.gear.Detector.register();
 		life.shizune.mistinn.gear.NightVision.register();
