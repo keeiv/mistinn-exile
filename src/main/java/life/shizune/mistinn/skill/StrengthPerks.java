@@ -29,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
  * lands gives breath back), 崩山 (a full charge staggers longer), 破甲 (heavy blows go past some armour) and the capstone
  * 斷嶽 (a full charge rocks the foes round the one it hits).
  *
- * The bonuses to damage share one bucket and add, so they never multiply into each other.
+ * The bonuses to damage share one bucket and add, so they never multiply into each other; 後手 from the footwork road
+ * joins the same bucket.
  */
 public final class StrengthPerks {
 	public static final String QUICK = "blade_quick";
@@ -139,6 +140,8 @@ public final class StrengthPerks {
 		if (!HEAVY.get() && has(player, CHAIN)) {
 			bonus += chain(player, target);
 		}
+		// 後手, from the footwork road: the cut after a slipped blow
+		bonus += SpeedPerks.counter(player);
 		return amount * (1.0F + bonus);
 	}
 

@@ -122,7 +122,8 @@ public final class NoiseService {
 			return (noise.radius + SCENT_PER_DEAD_PART * BodyService.get(hunter).destroyedCount()) * ears;
 		}
 		// what the hunter wears rattles or keeps quiet
-		return (noise.muffled && hunter.isShiftKeyDown() ? noise.radius / 2.0 : noise.radius) * ears * life.shizune.mistinn.gear.GearBurden.noise(hunter);
+		return (noise.muffled && hunter.isShiftKeyDown() ? noise.radius / 2.0 : noise.radius) * ears * life.shizune.mistinn.gear.GearBurden.noise(hunter)
+			* life.shizune.mistinn.skill.SpeedPerks.noise(hunter, noise);
 	}
 
 	/** The hunter made this noise where they stand. */
