@@ -194,7 +194,7 @@ public class DuelLoadoutScreen extends Screen {
 	/** Every place on the page back to the kit's own. */
 	private void reset() {
 		for (DuelLoadout.Slot slot : this.places) {
-			this.store.choose(slot, null);
+			this.store.restore(slot);
 		}
 		this.cursor = 0;
 		this.tell();

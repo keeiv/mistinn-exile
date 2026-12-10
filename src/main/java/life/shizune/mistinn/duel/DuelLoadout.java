@@ -72,6 +72,11 @@ public final class DuelLoadout {
 			return this.ordinal() <= FOURTH.ordinal();
 		}
 
+		/** Whether the place is one of the four pouches. */
+		public boolean pouch() {
+			return this.ordinal() >= POUCH_ONE.ordinal() && this.ordinal() <= POUCH_FOUR.ordinal();
+		}
+
 		/** Whether the place lies on the hotbar. */
 		public boolean hotbar() {
 			return this.ordinal() <= POUCH_FOUR.ordinal();
@@ -90,7 +95,7 @@ public final class DuelLoadout {
 		}
 	}
 
-	/** What a pouch may hold, and how many of it the kit gives. */
+	/** What a pouch may hold, and how many of it the kit gives: one pouch to a kind, so no hunter goes in with a dozen injectors. */
 	private static final Map<Item, Integer> POUCHES = new LinkedHashMap<>();
 
 	static {
@@ -210,6 +215,7 @@ public final class DuelLoadout {
 				chosen.put(slot, item);
 			}
 		}
+		apart(chosen);
 		if (chosen.isEmpty()) {
 			CHOSEN.remove(player.getUUID());
 		} else {
@@ -217,6 +223,25 @@ public final class DuelLoadout {
 		}
 		// worn at once, there on the quay: the hunter sees what they chose before they carry it in
 		DuelKit.equip(player);
+	}
+
+	/**
+	 * One pouch to a kind: a kind chosen keeps the first pouch it was chosen for, and is not carried again in another;
+	 * a pouch left as the kit has it is left empty instead of carrying a kind chosen elsewhere.
+	 */
+	private static void apart(final Map<Slot, Item> chosen) {
+		java.util.Set<Item> carried = new java.util.HashSet<>();
+		for (Slot slot : Slot.values()) {
+			Item item = chosen.get(slot);
+			if (slot.pouch() && item != null && item != Items.AIR && !carried.add(item)) {
+				chosen.put(slot, Items.AIR);
+			}
+		}
+		for (Slot slot : Slot.values()) {
+			if (slot.pouch() && chosen.get(slot) == null && !carried.add(standard(slot))) {
+				chosen.put(slot, Items.AIR);
+			}
+		}
 	}
 
 	/** What goes into a place for this hunter: their own choice, or the kit's; empty where it is bare. */
