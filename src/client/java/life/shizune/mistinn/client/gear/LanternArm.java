@@ -75,6 +75,8 @@ public final class LanternArm {
 	private static final float SIZE = 0.8F;
 	/** How much more it swings carried at the side, where the arm swings with the stride under it. */
 	private static final float SIDE_SWING = 1.6F;
+	/** How large it is drawn carried at the side: smaller, so a hunter who crouches does not stand it in the floor. */
+	private static final float SIDE_SIZE = 0.62F;
 	/** Where the fist closes on it, up from its foot, in a block's sixteenths: the ring of the chain it hangs by. */
 	private static final float RING = 14.5F / 16.0F;
 
@@ -236,7 +238,8 @@ public final class LanternArm {
 		} else {
 			poseStack.rotate(sway);
 			// a body's model has its feet up: turned over, the ring at the fist
-			poseStack.scale(-SIZE, -SIZE, SIZE);
+			float size = side ? SIDE_SIZE : SIZE;
+			poseStack.scale(-size, -size, size);
 		}
 		poseStack.translate(-0.5F, steady == null ? -RING : -OWN_RING, -0.5F);
 		lantern.submit(poseStack, collector, LightCoordsUtil.max(light, lantern.blockLightCoords), OverlayTexture.NO_OVERLAY, state.outlineColor);

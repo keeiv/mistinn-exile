@@ -261,7 +261,15 @@ public final class MistinnLanternHoldTest implements FabricClientGameTest {
 			context.waitTicks(4);
 			context.takeScreenshot(TestScreenshotOptions.of("side-walk-" + i).disableCounterPrefix().withDestinationDir(DIR));
 		}
+		context.getInput().holdKey(options -> options.keySprint);
+		context.waitTicks(6);
+		context.takeScreenshot(TestScreenshotOptions.of("side-sprint").disableCounterPrefix().withDestinationDir(DIR));
+		context.getInput().releaseKey(options -> options.keySprint);
 		context.getInput().releaseKey(options -> options.keyUp);
+		world.getServer().runOnServer(server -> stand(player(server), p, 5.0F));
+		context.getInput().holdKey(options -> options.keyShift);
+		shot(context, CameraType.THIRD_PERSON_FRONT, "side-crouch");
+		context.getInput().releaseKey(options -> options.keyShift);
 		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
 		look(context, world, p, 5, "side-own");
 		world.getServer().runOnServer(server -> {
