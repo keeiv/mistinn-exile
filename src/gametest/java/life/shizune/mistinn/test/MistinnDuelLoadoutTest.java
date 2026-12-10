@@ -77,6 +77,7 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 					DuelLoadout.accept(player, told(slot, pick));
 					ItemStack has = worn(player, slot);
 					check(pick.equals(DuelLoadout.BARE) ? has.isEmpty() : DuelLoadout.id(has.getItem()).equals(pick), slot.id + " is given " + pick + ", has " + has);
+					check(has.isEmpty() || has.getCount() == DuelLoadout.piece(has.getItem()).getCount(), slot.id + " holds as many as the kit gives: " + has);
 					stowed(player, slot.id + " as " + pick);
 					tried++;
 				}
@@ -91,6 +92,12 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 			standard(player, "asked for an empty hand");
 			DuelLoadout.accept(player, told(DuelLoadout.Slot.RIG, DuelLoadout.BARE));
 			standard(player, "asked for no rig");
+			DuelLoadout.accept(player, told(DuelLoadout.Slot.POUCH_ONE, DuelLoadout.id(MistinnItems.ANCHOR_BLADE)));
+			standard(player, "asked for a blade in a pouch");
+			// a pouch chosen is what the hunter reaches for: four flashbangs where the injectors were
+			DuelLoadout.accept(player, told(DuelLoadout.Slot.POUCH_ONE, DuelLoadout.id(MistinnItems.FLASHBANG)));
+			check(player.getInventory().getItem(4).is(MistinnItems.FLASHBANG) && player.getInventory().getItem(4).getCount() == 4
+				&& player.getInventory().getItem(6).is(MistinnItems.FLASHBANG), "flashbangs in the first pouch, and still in the third: " + player.getInventory().getItem(4));
 			for (SpecialWeapon special : SpecialWeapon.values()) {
 				check(special.fits(player) && special.lacking(player) == null, special.id + " answers anyone head on");
 				check(DuelLoadout.options(DuelLoadout.Slot.BLADE).contains(special.item()), special.id + " may be carried");
@@ -169,6 +176,7 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		GridInventory grid = GridService.get(player);
 		return switch (slot) {
 			case BLADE, SECOND, THIRD, FOURTH -> player.getInventory().getItem(slot.ordinal());
+			case POUCH_ONE, POUCH_TWO, POUCH_THREE, POUCH_FOUR -> player.getInventory().getItem(4 + slot.ordinal() - DuelLoadout.Slot.POUCH_ONE.ordinal());
 			case HEAD -> player.getItemBySlot(EquipmentSlot.HEAD);
 			case CHEST -> player.getItemBySlot(EquipmentSlot.CHEST);
 			case LEGS -> player.getItemBySlot(EquipmentSlot.LEGS);
@@ -191,9 +199,20 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 
 	/** What is stowed for the fight is carried, wherever it found room. */
 	private static void stowed(final ServerPlayer player, final String when) {
-		check(count(player, MistinnItems.TOURNIQUET) == 2 && count(player, MistinnItems.SPLINT) == 2 && count(player, MistinnItems.SURGERY_KIT) == 1,
-			when + ", the tourniquets, splints and surgery kit are carried: " + count(player, MistinnItems.TOURNIQUET) + " " + count(player, MistinnItems.SPLINT)
-				+ " " + count(player, MistinnItems.SURGERY_KIT));
+		int tourniquets = count(player, MistinnItems.TOURNIQUET) - pouched(player, MistinnItems.TOURNIQUET);
+		int splints = count(player, MistinnItems.SPLINT) - pouched(player, MistinnItems.SPLINT);
+		check(tourniquets == 2 && splints == 2 && count(player, MistinnItems.SURGERY_KIT) == 1,
+			when + ", the tourniquets, splints and surgery kit are carried: " + tourniquets + " " + splints + " " + count(player, MistinnItems.SURGERY_KIT));
+	}
+
+	/** How many of a thing lie in the pouches on the hotbar, over what is stowed. */
+	private static int pouched(final ServerPlayer player, final Item item) {
+		int count = 0;
+		for (int i = 4; i < 8; i++) {
+			ItemStack stack = player.getInventory().getItem(i);
+			count += stack.is(item) ? stack.getCount() : 0;
+		}
+		return count;
 	}
 
 	private static int count(final ServerPlayer player, final Item item) {

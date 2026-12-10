@@ -46,10 +46,10 @@ public final class DuelKit {
 		inventory.setItem(1, DuelLoadout.stack(player, DuelLoadout.Slot.SECOND));
 		inventory.setItem(2, DuelLoadout.stack(player, DuelLoadout.Slot.THIRD));
 		inventory.setItem(3, DuelLoadout.stack(player, DuelLoadout.Slot.FOURTH));
-		inventory.setItem(4, new ItemStack(MistinnItems.POTENT_INJECTOR, 3));
-		inventory.setItem(5, new ItemStack(MistinnItems.PAINKILLERS, 2));
-		inventory.setItem(6, new ItemStack(MistinnItems.FLASHBANG, 4));
-		inventory.setItem(7, new ItemStack(MistinnItems.RING_SMOKE, 4));
+		inventory.setItem(4, DuelLoadout.stack(player, DuelLoadout.Slot.POUCH_ONE));
+		inventory.setItem(5, DuelLoadout.stack(player, DuelLoadout.Slot.POUCH_TWO));
+		inventory.setItem(6, DuelLoadout.stack(player, DuelLoadout.Slot.POUCH_THREE));
+		inventory.setItem(7, DuelLoadout.stack(player, DuelLoadout.Slot.POUCH_FOUR));
 		inventory.setItem(8, new ItemStack(Items.COOKED_BEEF, 16));
 		stow(player, MistinnItems.TOURNIQUET, 2);
 		stow(player, MistinnItems.SPLINT, 2);
