@@ -1,7 +1,7 @@
 {
   "src/client/java/life/shizune/mistinn/client/enemy/EnemyMotion.java": 674,
   "src/client/java/life/shizune/mistinn/client/grid/GridPanel.java": 776,
-  "src/client/java/life/shizune/mistinn/client/guide/HunterGuideScreen.java": 693,
+  "src/client/java/life/shizune/mistinn/client/guide/HunterGuideScreen.java": 687,
   "src/client/java/life/shizune/mistinn/client/worldmap/WorldMapScreen.java": 862,
   "src/gametest/java/life/shizune/mistinn/test/MistinnBossTest.java": 610,
   "src/gametest/java/life/shizune/mistinn/test/MistinnCombatTest.java": 624,

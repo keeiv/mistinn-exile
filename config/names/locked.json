@@ -1846,6 +1846,8 @@
   "life.shizune.mistinn.client.guide.GuideRecipes",
   "life.shizune.mistinn.client.guide.GuideSupplyPage",
   "life.shizune.mistinn.client.guide.HunterGuideScreen",
+  "life.shizune.mistinn.client.guide.SkillChartScreen",
+  "life.shizune.mistinn.client.guide.SkillText",
   "life.shizune.mistinn.client.irismixin.IrisBlockIdsMixin",
   "life.shizune.mistinn.client.irismixin.IrisNamedIdsMixin",
   "life.shizune.mistinn.client.keeper.RustWheelModel",
