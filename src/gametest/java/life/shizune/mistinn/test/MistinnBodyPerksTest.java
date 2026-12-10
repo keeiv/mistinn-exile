@@ -79,4 +79,19 @@ public final class MistinnBodyPerksTest {
 		helper.assertTrue(BodyPerks.unyielding(player, dying).lethal() && BodyPerks.unyieldingIn(player) > 0, "and only once in ten minutes");
 		helper.succeed();
 	}
+
+	/** 不屈 through the body itself: the hunter lives, and the resistance it leaves takes the edge off the next blows. */
+	@GameTest(maxTicks = 20)
+	public void unyieldingHoldsTheBody(final GameTestHelper helper) {
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+		SkillService.set(player, with(BodyPerks.UNYIELDING));
+		BodyService.set(player, Body.FULL.with(BodyPart.LEFT_ARM, 0.0F).with(BodyPart.RIGHT_ARM, 0.0F).with(BodyPart.LEFT_LEG, 0.0F));
+		helper.assertTrue(player.isAlive() && !BodyService.get(player).lethal(), "不屈: the hunter is alive on the last of their strength");
+		// the same step the body's own hurt takes after armour
+		float lost = ((life.shizune.mistinn.mixin.LivingEntityInvoker) player).mistinn$getDamageAfterMagicAbsorb(player.damageSources().generic(), 4.0F);
+		float plainLost = ((life.shizune.mistinn.mixin.LivingEntityInvoker) plain).mistinn$getDamageAfterMagicAbsorb(plain.damageSources().generic(), 4.0F);
+		helper.assertTrue(lost < plainLost * 0.5F, "the resistance after it softens a blow: " + lost + " against " + plainLost);
+		helper.succeed();
+	}
 }

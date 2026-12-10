@@ -116,8 +116,12 @@ public final class BodyService {
 			// a practice fight is lost, not died in: the hunter is whole again on the quay
 			return;
 		}
-		// 不屈: once in ten minutes the blow that would kill leaves the hunter on the last of their strength
-		body = life.shizune.mistinn.skill.BodyPerks.unyielding(player, body);
+		// 不屈: once in ten minutes the blow that would kill leaves the hunter on the last of their strength;
+		// not for one already down (going down holds them anyway), and not against a finisher's last blow
+		boolean finisher = hurting && hurtingSource != null && hurtingSource.is(ExecutionService.DAMAGE);
+		if (!finisher && !life.shizune.mistinn.team.DownService.isDown(player)) {
+			body = life.shizune.mistinn.skill.BodyPerks.unyielding(player, body);
+		}
 		if (body.lethal()) {
 			// with a teammate on their feet the hunter goes down instead; once down, nothing here kills them
 			boolean down = life.shizune.mistinn.team.DownService.isDown(player);

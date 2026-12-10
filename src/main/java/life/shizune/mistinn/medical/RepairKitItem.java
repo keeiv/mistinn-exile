@@ -67,7 +67,10 @@ public class RepairKitItem extends TreatmentItem {
 		// the pouch buckled shut; the heavier kits of the higher tiers sit a little lower
 		float pitch = 1.08F - 0.03F * this.tier.ordinal();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.REPAIR_FINISH, SoundSource.PLAYERS, 0.8F, pitch);
-		String key = this.tier == Tier.VI ? "message.mistinn.repair.red" : plan.poor() ? "message.mistinn.repair.poor" : "message.mistinn.repair.done";
+		// with 百工 nothing was worn down, so the plain words are the true ones
+		boolean kept = life.shizune.mistinn.skill.MindPerks.keepsMax(player);
+		String key = kept ? "message.mistinn.repair.done"
+			: this.tier == Tier.VI ? "message.mistinn.repair.red" : plan.poor() ? "message.mistinn.repair.poor" : "message.mistinn.repair.done";
 		player.sendSystemMessage(Component.translatable(key, worn.getHoverName(), worn.getMaxDamage() - worn.getDamageValue(), worn.getMaxDamage()), true);
 		stack.consume(1, player);
 	}

@@ -44,6 +44,37 @@ public final class MistinnSkillChartTest {
 		helper.succeed();
 	}
 
+	/** Every knack and capstone the perk classes know is a node on the chart, with a name and words in en_gb. */
+	@GameTest(maxTicks = 20)
+	public void everyKnackIsOnTheChart(final GameTestHelper helper) {
+		Set<String> perks = new HashSet<>();
+		for (Class<?> type : java.util.List.of(life.shizune.mistinn.skill.StrengthPerks.class, life.shizune.mistinn.skill.SpeedPerks.class,
+			life.shizune.mistinn.skill.BodyPerks.class, life.shizune.mistinn.skill.MindPerks.class)) {
+			for (java.lang.reflect.Field field : type.getFields()) {
+				if (field.getType() == String.class && java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+					try {
+						perks.add((String) field.get(null));
+					} catch (IllegalAccessException e) {
+						throw new IllegalStateException(e);
+					}
+				}
+			}
+		}
+		Set<String> chart = new HashSet<>();
+		SkillTree.NODES.stream().filter(node -> node.kind() == SkillTree.Kind.NOTABLE || node.capstone()).forEach(node -> chart.add(node.id()));
+		helper.assertTrue(perks.equals(chart), "the perk classes and the chart name the same knacks: " + perks.size() + " against " + chart.size());
+		com.google.gson.JsonObject lang;
+		try (java.io.InputStream in = MistinnSkillChartTest.class.getResourceAsStream("/assets/mistinn/lang/en_gb.json")) {
+			lang = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+		} catch (java.io.IOException e) {
+			throw new IllegalStateException(e);
+		}
+		for (String id : perks) {
+			helper.assertTrue(lang.has("skill.mistinn." + id) && lang.has("skill.mistinn." + id + ".desc"), id + " has a name and words");
+		}
+		helper.succeed();
+	}
+
 	/** A road can be entered from its neighbour's ring, and nodes are bought at the new prices. */
 	@GameTest(maxTicks = 20)
 	public void ringsCrossBetweenRoads(final GameTestHelper helper) {
