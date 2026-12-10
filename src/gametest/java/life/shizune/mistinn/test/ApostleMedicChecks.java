@@ -43,7 +43,7 @@ final class ApostleMedicChecks {
 	}
 
 	private static Ledger spar() {
-		return new Ledger(2, WHOLE * 0.4F);
+		return new Ledger(2, 2, WHOLE * 0.4F);
 	}
 
 	private static Situation seen(final double distance, final boolean ready) {
@@ -52,7 +52,7 @@ final class ApostleMedicChecks {
 
 	private static void nothingIsWantedWhole() {
 		check(ApostleMedic.want(Body.FULL, 0L, 0, false, spar()) == null, "a whole body wants nothing");
-		check(ApostleMedic.want(Body.FULL, 0L, 0, false, new Ledger(9, WHOLE)) == null, "however much they carry");
+		check(ApostleMedic.want(Body.FULL, 0L, 0, false, new Ledger(9, 9, WHOLE)) == null, "however much they carry");
 		Body grazed = Body.FULL.with(BodyPart.TORSO, 60.0F).with(BodyPart.LEFT_LEG, 55.0F);
 		check(ApostleMedic.want(grazed, 0L, 1, false, spar()) == null, "nor does one only grazed, with one small wound bleeding");
 	}
@@ -61,7 +61,14 @@ final class ApostleMedicChecks {
 		Body leg = Body.FULL.with(BodyPart.LEFT_LEG, 0.0F);
 		check(ApostleMedic.want(leg, 0L, 0, false, spar()) == Need.PILLS, "a leg gone: pills first");
 		check(ApostleMedic.want(leg, 1500L, 0, false, spar()) == Need.SURGERY, "numbed already, the kit, and no more pills");
-		check(ApostleMedic.want(leg, 1500L, 0, false, new Ledger(0, 0.0F)) == null, "and with nothing left to give, nothing");
+		check(ApostleMedic.want(leg, 1500L, 0, false, new Ledger(0, 2, 0.0F)) == null, "and with nothing left to give, nothing");
+		Ledger taken = spar();
+		taken.swallow();
+		taken.swallow();
+		taken.swallow();
+		check(taken.pills() == 0, "two pills carried are two taken, and no more: " + taken.pills());
+		check(ApostleMedic.want(leg, 0L, 0, false, taken) == Need.SURGERY, "the pills gone, the leg is felt and the kit is what is left");
+		check(ApostleMedic.want(leg, 0L, 0, false, new Ledger(0, 0, 0.0F)) == null, "and with neither, they go on on it as it is");
 	}
 
 	private static void theKitGoesWhereItCountsMost() {
@@ -75,11 +82,11 @@ final class ApostleMedicChecks {
 
 	private static void theLastNeedleIsKept() {
 		Body half = BodyService.mend(ApostleBody.apply(Body.FULL, BodyService.Hit.WHOLE, WHOLE * 0.5F), 0.0F);
-		check(ApostleMedic.want(half, 1500L, 0, false, new Ledger(2, WHOLE)) == Need.INJECT, "at half, with two needles, one is used");
-		check(ApostleMedic.want(half, 1500L, 0, false, new Ledger(1, WHOLE)) == null, "with one, it is kept");
+		check(ApostleMedic.want(half, 1500L, 0, false, new Ledger(2, 2, WHOLE)) == Need.INJECT, "at half, with two needles, one is used");
+		check(ApostleMedic.want(half, 1500L, 0, false, new Ledger(1, 1, WHOLE)) == null, "with one, it is kept");
 		Body low = ApostleBody.apply(Body.FULL, BodyService.Hit.WHOLE, WHOLE * 0.75F);
-		check(ApostleMedic.want(low, 1500L, 0, false, new Ledger(1, WHOLE)) == Need.INJECT, "until it is badly needed");
-		check(ApostleMedic.want(low, 1500L, 0, false, new Ledger(0, WHOLE)) == null, "and none is none");
+		check(ApostleMedic.want(low, 1500L, 0, false, new Ledger(1, 1, WHOLE)) == Need.INJECT, "until it is badly needed");
+		check(ApostleMedic.want(low, 1500L, 0, false, new Ledger(0, 2, WHOLE)) == null, "and none is none");
 	}
 
 	private static void theTimeIsFoundMadeOrDoneWithout() {
@@ -101,7 +108,7 @@ final class ApostleMedicChecks {
 
 	private static void whatIsGivenBackComesToAnEnd() {
 		for (float share : new float[] {0.4F, 0.6F}) {
-			Ledger ledger = new Ledger(share > 0.5F ? 3 : 2, WHOLE * share);
+			Ledger ledger = new Ledger(share > 0.5F ? 3 : 2, share > 0.5F ? 3 : 2, WHOLE * share);
 			RandomSource random = RandomSource.create(41L);
 			Body body = Body.FULL;
 			float given = 0.0F;
@@ -132,7 +139,7 @@ final class ApostleMedicChecks {
 			check(mends <= 24, "and in no more than a handful of mendings: " + mends);
 			check(ApostleMedic.want(Body.FULL.with(BodyPart.RIGHT_ARM, 0.0F), 1500L, 0, false, ledger) == null, "after which the kit and the needle are done");
 		}
-		Ledger ledger = new Ledger(0, WHOLE);
+		Ledger ledger = new Ledger(0, 2, WHOLE);
 		float first = ledger.revive(BodyPart.LEFT_LEG);
 		float second = ledger.revive(BodyPart.LEFT_LEG);
 		float third = ledger.revive(BodyPart.LEFT_LEG);

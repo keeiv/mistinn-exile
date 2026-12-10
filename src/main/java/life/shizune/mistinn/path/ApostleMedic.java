@@ -67,8 +67,9 @@ public final class ApostleMedic {
 	}
 
 	/**
-	 * What one fight's supplies come to: needles carried, and how much part health the needle and the kit may give
-	 * back between them before they can give no more. Every part's revivals are counted, each weaker than the last.
+	 * What one fight's supplies come to: needles and pills carried, and how much part health the needle and the kit
+	 * may give back between them before they can give no more. Every part's revivals are counted, each weaker than the
+	 * last. When the pills are gone, what has given out is felt again, and stays felt.
 	 */
 	public static final class Ledger {
 		/** What each revival of the same part is worth beside the one before. */
@@ -76,16 +77,27 @@ public final class ApostleMedic {
 		/** Under this a revival is not worth the kit: the part stays as it is. */
 		public static final float LEAST = 8.0F;
 		private int needles;
+		private int pills;
 		private float budget;
 		private final int[] revived = new int[BodyPart.values().length];
 
-		public Ledger(final int needles, final float budget) {
+		public Ledger(final int needles, final int pills, final float budget) {
 			this.needles = needles;
+			this.pills = pills;
 			this.budget = budget;
 		}
 
 		public int needles() {
 			return this.needles;
+		}
+
+		public int pills() {
+			return this.pills;
+		}
+
+		/** A pill taken. */
+		public void swallow() {
+			this.pills = Math.max(0, this.pills - 1);
 		}
 
 		public float budget() {
@@ -123,7 +135,7 @@ public final class ApostleMedic {
 	}
 
 	private final RustApostle self;
-	private Ledger ledger = new Ledger(0, 0.0F);
+	private Ledger ledger = new Ledger(0, 0, 0.0F);
 	private long readyAt;
 	private long floorAt;
 	private boolean broken;
@@ -146,7 +158,7 @@ public final class ApostleMedic {
 	void wake(final float share) {
 		boolean hard = share < 0.7F;
 		float whole = BodyPart.MAX * BodyPart.values().length;
-		this.ledger = new Ledger(hard ? 3 : 2, whole * (hard ? 0.6F : 0.4F));
+		this.ledger = new Ledger(hard ? 3 : 2, hard ? 3 : 2, whole * (hard ? 0.6F : 0.4F));
 		this.readyAt = 0L;
 		this.floorAt = 0L;
 		this.broken = false;
@@ -187,8 +199,8 @@ public final class ApostleMedic {
 		}
 		ApostleHurt felt = ApostleHurt.of(body, false);
 		boolean gone = body.destroyedCount() > 0;
-		// pills first: quick, and they hide all of it. Not again while the last still hold
-		if (felt != ApostleHurt.WHOLE && numbLeft < 200 && (gone || felt.pace() < 0.85 || felt.power() < 0.85F)) {
+		// pills first: quick, and they hide all of it. Not again while the last still hold, and not once they are gone
+		if (felt != ApostleHurt.WHOLE && numbLeft < 200 && ledger.pills() > 0 && (gone || felt.pace() < 0.85 || felt.power() < 0.85F)) {
 			return Need.PILLS;
 		}
 		if (worst(body, ledger) != null) {
@@ -392,7 +404,10 @@ public final class ApostleMedic {
 	private void finish(final ApostleMove move, final long now) {
 		ApostleBody flesh = this.self.flesh;
 		switch (move) {
-			case PILLS -> flesh.numbFor(this.self, now + PainkillerItem.NUMB_TICKS);
+			case PILLS -> {
+				this.ledger.swallow();
+				flesh.numbFor(this.self, now + PainkillerItem.NUMB_TICKS);
+			}
 			case INJECT -> flesh.inject(this.ledger.inject());
 			case STRAP -> {
 				BodyPart worst = null;
