@@ -249,6 +249,26 @@ public final class MistinnLanternHoldTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> fill(server.overworld(), p, -6, 0, -6, 6, 6, 20, Blocks.AIR));
 		world.getServer().runOnServer(server -> stand(player(server), p, 5.0F));
 		context.waitTicks(10);
+		// in the working hand: hanging at the side as others see it, standing and walking, and the hunter's own view as the game has it
+		world.getServer().runOnServer(server -> {
+			player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LANTERN));
+			player(server).setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		});
+		shot(context, CameraType.THIRD_PERSON_FRONT, "side-stand");
+		shot(context, CameraType.THIRD_PERSON_BACK, "side-stand-back");
+		context.getInput().holdKey(options -> options.keyUp);
+		for (int i = 0; i < 3; i++) {
+			context.waitTicks(4);
+			context.takeScreenshot(TestScreenshotOptions.of("side-walk-" + i).disableCounterPrefix().withDestinationDir(DIR));
+		}
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+		look(context, world, p, 5, "side-own");
+		world.getServer().runOnServer(server -> {
+			player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			player(server).setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
+		});
+		context.waitTicks(5);
 	}
 
 	private static void look(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos p, final int pitch, final String name) {
