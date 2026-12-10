@@ -19,6 +19,7 @@ public abstract class PlayerDodgeMixin {
 			if (source.getEntity() != null && (Object) this instanceof net.minecraft.server.level.ServerPlayer hunter) {
 				life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.PERFECT_ROLL);
 				life.shizune.mistinn.training.TrainingService.dodged(hunter);
+				life.shizune.mistinn.skill.SpeedPerks.slipped(hunter);
 			}
 			cir.setReturnValue(false);
 			return;

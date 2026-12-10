@@ -81,7 +81,7 @@ public final class StaminaService {
 	public static void spend(final ServerPlayer player, final float cost) {
 		float left = get(player) - cost;
 		set(player, left);
-		DELAY.put(player.getUUID(), left <= 0.0F ? SPENT_DELAY : REGEN_DELAY);
+		DELAY.put(player.getUUID(), life.shizune.mistinn.skill.SpeedPerks.breathDelay(player, left <= 0.0F ? SPENT_DELAY : REGEN_DELAY));
 	}
 
 	/** Gives back {@code amount}, up to the ceiling; unlike spending, it does not hold recovery back. */
@@ -102,7 +102,7 @@ public final class StaminaService {
 				continue;
 			}
 			if (player.isSprinting()) {
-				spend(player, SPRINT * legStrain(player));
+				spend(player, life.shizune.mistinn.skill.SpeedPerks.sprintCost(player, SPRINT * legStrain(player)));
 				// running feet carry; the service lets one through every half second
 				life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SPRINT);
 				if (get(player) <= 0.0F) {
@@ -140,7 +140,7 @@ public final class StaminaService {
 		if (player.level().dimension() == life.shizune.mistinn.expedition.Grounds.STATION) {
 			rate *= life.shizune.mistinn.expedition.StationGround.THIN_AIR;
 		}
-		return rate;
+		return life.shizune.mistinn.skill.SpeedPerks.breath(player, rate);
 	}
 
 	/** Sprinting on a destroyed leg costs half again as much per dead leg. */

@@ -128,7 +128,7 @@ public final class RollClient {
 		}
 		Body body = BodyService.get(player);
 		RollService.Kind kind = RollService.kind(player);
-		if (!StaminaService.has(player, RollService.cost(kind))) {
+		if (!StaminaService.has(player, RollService.cost(player, kind))) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.no_stamina"));
 			return EarlyPress.Answer.SPENT;
 		}
@@ -168,7 +168,7 @@ public final class RollClient {
 		float yaw = moving.horizontalDistanceSqr() > 1.0E-3 ? (float) Math.toDegrees(Math.atan2(-moving.x, moving.z)) : player.getYRot();
 		float rad = yaw * Mth.DEG_TO_RAD;
 		// the fading push carries it DISTANCE blocks: the sum of 1 - i/n over the n travelling ticks is (n + 1) / 2
-		double speed = SlideService.DISTANCE / ((SlideService.TICKS + 1) / 2.0);
+		double speed = SlideService.DISTANCE * life.shizune.mistinn.skill.SpeedPerks.slideReach(player) / ((SlideService.TICKS + 1) / 2.0);
 		push = new Vec3(-Mth.sin(rad) * speed, 0.0, Mth.cos(rad) * speed);
 		player.setDeltaMovement(push.x, player.getDeltaMovement().y, push.z);
 		player.setSprinting(false);

@@ -106,10 +106,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		check(WeaponSwings.clip(WeaponStyle.REAP).flag("two_handed"), "the scythe is held in both hands");
 	}
 
-	/**
-	 * Poses the hunter's model through every heavy blow and every swing, frame by frame, and measures
-	 * it: nothing sinks into the floor, and neither arm runs into the head or the torso.
-	 */
+	/** Poses the hunter's model through every heavy blow and swing, frame by frame: nothing sinks into the floor, and neither arm runs into the head or torso. */
 	private static void poseSandbox(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		List<String> faults = new ArrayList<>();
 		for (WeaponStyle style : WeaponStyle.values()) {
@@ -273,10 +270,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		context.waitTicks(14);
 	}
 
-	/**
-	 * Lets a heavy blow go and waits just past its landing. The husks here have no AI, so they keep the
-	 * push they were given without moving: the push is what is measured.
-	 */
+	/** Lets a heavy blow go and waits just past its landing; the husks here have no AI, so the push they were given is what is measured. */
 	static void heavyLanded(final ClientGameTestContext context, final TestSingleplayerContext world, final float charge) {
 		int[] land = {0};
 		world.getServer().runOnServer(server -> {
@@ -430,6 +424,8 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		int far = world.getServer().computeOnServer(server -> {
 			net.minecraft.server.level.ServerLevel nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
 			BlockPos at = new BlockPos(arena.getX(), 100, arena.getZ());
+			// held loaded, so the husk is not saved away and read back while the test looks for it
+			nether.setChunkForced(at.getX() >> 4, at.getZ() >> 4, true);
 			for (BlockPos floor : BlockPos.betweenClosed(at.offset(-3, -1, -3), at.offset(3, -1, 6))) {
 				nether.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
 			}
@@ -453,6 +449,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			LivingEntity mob = (LivingEntity) nether.getEntity(far);
 			check(mob.getHealth() == 200.0F, "the blow let go in the overworld does not land in the nether: " + mob.getHealth());
 			mob.discard();
+			nether.setChunkForced(arena.getX() >> 4, arena.getZ() >> 4, false);
 			ServerPlayer player = player(server);
 			player.teleportTo(server.overworld(), arena.getX() + 0.5, arena.getY(), arena.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 		});
