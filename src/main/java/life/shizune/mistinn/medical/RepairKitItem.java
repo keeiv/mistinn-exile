@@ -63,7 +63,7 @@ public class RepairKitItem extends TreatmentItem {
 	@Override
 	public void finish(final ServerPlayer player, final ItemStack stack, final InteractionHand hand) {
 		ItemStack worn = this.target(player);
-		RepairRules.Plan plan = apply(this.tier, worn);
+		RepairRules.Plan plan = apply(this.tier, worn, player);
 		// the pouch buckled shut; the heavier kits of the higher tiers sit a little lower
 		float pitch = 1.08F - 0.03F * this.tier.ordinal();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.REPAIR_FINISH, SoundSource.PLAYERS, 0.8F, pitch);
@@ -74,8 +74,16 @@ public class RepairKitItem extends TreatmentItem {
 
 	/** Mends {@code worn} with a kit of {@code kit}'s tier, wearing its maximum down where the rules say. */
 	public static RepairRules.Plan apply(final Tier kit, final ItemStack worn) {
+		return apply(kit, worn, null);
+	}
+
+	/** As {@link #apply(Tier, ItemStack)}, by a hunter whose craft knacks (巧手, 百工) count. */
+	public static RepairRules.Plan apply(final Tier kit, final ItemStack worn, final @Nullable ServerPlayer player) {
 		int base = baseMax(worn);
-		RepairRules.Plan plan = RepairRules.plan(kit, Tiers.of(worn), base, worn.getMaxDamage());
+		boolean keeps = player != null && life.shizune.mistinn.skill.MindPerks.keepsMax(player);
+		RepairRules.Plan plain = RepairRules.plan(kit, Tiers.of(worn), base, worn.getMaxDamage(), keeps);
+		int restore = player == null ? plain.restore() : life.shizune.mistinn.skill.MindPerks.mends(player, plain.restore());
+		RepairRules.Plan plan = new RepairRules.Plan(plain.ticks(), restore, plain.newMax(), plain.poor(), plain.wears());
 		if (plan.newMax() != worn.getMaxDamage()) {
 			worn.set(DataComponents.MAX_DAMAGE, plan.newMax());
 			worn.set(MistinnComponents.REPAIR_WEAR, base - plan.newMax());

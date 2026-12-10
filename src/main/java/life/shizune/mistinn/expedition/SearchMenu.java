@@ -86,6 +86,7 @@ public final class SearchMenu extends AbstractContainerMenu {
 	private final View view;
 	private final ContainerData data;
 	private final @Nullable BlockEntity source;
+	private final net.minecraft.world.entity.player.Player hunter;
 
 	/** On the hunter's side. */
 	public SearchMenu(final int id, final Inventory inventory, final View view) {
@@ -98,6 +99,7 @@ public final class SearchMenu extends AbstractContainerMenu {
 		this.view = view;
 		this.data = data;
 		this.source = source;
+		this.hunter = inventory.player;
 		for (int i = 0; i < view.footprints().size(); i++) {
 			Footprint at = view.footprints().get(i);
 			this.addSlot(new CacheSlot(items, i, LEFT + at.x() * CELL, TOP + at.y() * CELL, source == null));
@@ -148,7 +150,7 @@ public final class SearchMenu extends AbstractContainerMenu {
 		if (this.source != null && this.source.getLevel() instanceof ServerLevel level) {
 			Cache before = this.source.getAttached(Cache.CACHE);
 			if (before != null) {
-				Cache after = before.advanced(level.getGameTime());
+				Cache after = before.advanced(level.getGameTime(), life.shizune.mistinn.skill.MindPerks.search(this.hunter, level.getGameTime()));
 				if (after != before) {
 					this.source.setAttached(Cache.CACHE, after);
 					this.source.setChanged();

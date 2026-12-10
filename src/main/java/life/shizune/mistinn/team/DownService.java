@@ -471,7 +471,8 @@ public final class DownService {
 			dragging = false;
 		}
 		if (helper != null) {
-			progress++;
+			// 急救: a medic gets a mate up a quarter sooner
+			progress += helper instanceof net.minecraft.world.entity.player.Player hand ? life.shizune.mistinn.skill.MindPerks.rescue(hand, casualty.level().getGameTime()) : 1;
 			if (dragging && rescuer != null) {
 				drag(rescuer, casualty);
 			}

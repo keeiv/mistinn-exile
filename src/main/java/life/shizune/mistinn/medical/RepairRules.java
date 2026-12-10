@@ -64,9 +64,14 @@ public final class RepairRules {
 	 * (after earlier wear). The restore is worked out on the new maximum.
 	 */
 	public static Plan plan(final Tier kit, final Tier target, final int baseMax, final int currentMax) {
+		return plan(kit, target, baseMax, currentMax, false);
+	}
+
+	/** As {@link #plan(Tier, Tier, int, int)}; with {@code keepsMax} (百工) the piece is not worn down. */
+	public static Plan plan(final Tier kit, final Tier target, final int baseMax, final int currentMax, final boolean keepsMax) {
 		boolean red = kit == Tier.VI;
 		boolean poor = poor(kit, target);
-		float wearShare = red ? RED_WEAR : poor ? POOR_WEAR : 0.0F;
+		float wearShare = keepsMax ? 0.0F : red ? RED_WEAR : poor ? POOR_WEAR : 0.0F;
 		int floor = Math.max(1, Mth.ceil(baseMax * FLOOR));
 		int newMax = currentMax;
 		if (wearShare > 0.0F) {
