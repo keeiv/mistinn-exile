@@ -16,6 +16,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.duel.DuelLoadout;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -62,8 +63,36 @@ public final class DuelLoadoutStore {
 		return DuelLoadout.read(slot, this.picks.get(slot.id));
 	}
 
-	/** Gives a place a piece, leaves it bare ({@link DuelLoadout#BARE}), or hands it back to the kit (null). */
+	/**
+	 * Gives a place a piece, leaves it bare ({@link DuelLoadout#BARE}), or hands it back to the kit (null). A pouch given
+	 * a kind another pouch carries trades with it: that one takes what this one had, as one pouch to a kind allows.
+	 */
 	public void choose(final DuelLoadout.Slot slot, final @Nullable String pick) {
+		Item before = this.carried(slot);
+		this.set(slot, pick);
+		Item now = this.carried(slot);
+		if (!slot.pouch() || now == null || now == Items.AIR || now == before) {
+			return;
+		}
+		for (DuelLoadout.Slot other : DuelLoadout.Slot.values()) {
+			if (other != slot && other.pouch() && this.carried(other) == now) {
+				this.set(other, before == null || before == Items.AIR ? DuelLoadout.BARE : before == DuelLoadout.standard(other) ? null : DuelLoadout.id(before));
+			}
+		}
+	}
+
+	/** Hands a place back to the kit, trading with nothing. */
+	public void restore(final DuelLoadout.Slot slot) {
+		this.picks.remove(slot.id);
+	}
+
+	/** What a place carries as it is told now: its own choice, or the kit's; air where it is bare. */
+	public @Nullable Item carried(final DuelLoadout.Slot slot) {
+		Item chosen = this.chosen(slot);
+		return chosen == null ? DuelLoadout.standard(slot) : chosen;
+	}
+
+	private void set(final DuelLoadout.Slot slot, final @Nullable String pick) {
 		if (pick == null || pick.isEmpty() || DuelLoadout.read(slot, pick) == null) {
 			this.picks.remove(slot.id);
 		} else {

@@ -94,10 +94,14 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 			standard(player, "asked for no rig");
 			DuelLoadout.accept(player, told(DuelLoadout.Slot.POUCH_ONE, DuelLoadout.id(MistinnItems.ANCHOR_BLADE)));
 			standard(player, "asked for a blade in a pouch");
-			// a pouch chosen is what the hunter reaches for: four flashbangs where the injectors were
+			// a pouch chosen is what the hunter reaches for: four flashbangs where the injectors were, and one pouch to a kind
 			DuelLoadout.accept(player, told(DuelLoadout.Slot.POUCH_ONE, DuelLoadout.id(MistinnItems.FLASHBANG)));
 			check(player.getInventory().getItem(4).is(MistinnItems.FLASHBANG) && player.getInventory().getItem(4).getCount() == 4
-				&& player.getInventory().getItem(6).is(MistinnItems.FLASHBANG), "flashbangs in the first pouch, and still in the third: " + player.getInventory().getItem(4));
+				&& player.getInventory().getItem(6).isEmpty(), "flashbangs in the first pouch, and the third, left as the kit, gives them up: " + player.getInventory().getItem(6));
+			List<String> twice = told(DuelLoadout.Slot.POUCH_TWO, DuelLoadout.id(MistinnItems.POTENT_INJECTOR));
+			twice.set(DuelLoadout.Slot.POUCH_FOUR.ordinal(), DuelLoadout.id(MistinnItems.POTENT_INJECTOR));
+			DuelLoadout.accept(player, twice);
+			check(count(player, MistinnItems.POTENT_INJECTOR) == 3, "injectors asked for in three pouches are carried in one: " + count(player, MistinnItems.POTENT_INJECTOR));
 			for (SpecialWeapon special : SpecialWeapon.values()) {
 				check(special.fits(player) && special.lacking(player) == null, special.id + " answers anyone head on");
 				check(DuelLoadout.options(DuelLoadout.Slot.BLADE).contains(special.item()), special.id + " may be carried");
@@ -110,6 +114,12 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		context.waitForScreen(DuelLoadoutScreen.class);
 		context.waitTicks(20);
 		shot(context, "loadout-1-weapons");
+		// the page with its eight places, on the smallest window it is played in
+		context.getInput().resizeWindow(854, 480);
+		context.waitTicks(5);
+		context.takeScreenshot(TestScreenshotOptions.of("loadout-1-weapons-small"));
+		context.getInput().resizeWindow(1280, 720);
+		context.waitTicks(5);
 		context.getInput().pressKey(InputConstants.KEY_RIGHT);
 		context.getInput().pressKey(InputConstants.KEY_RIGHT);
 		context.getInput().pressKey(InputConstants.KEY_RIGHT);
@@ -119,6 +129,15 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		Item blade = DuelLoadout.options(DuelLoadout.Slot.BLADE).get(1);
 		check(context.computeOnClient(mc -> DuelLoadoutStore.get().chosen(DuelLoadout.Slot.BLADE)) == blade, "the piece the keys were on is the one kept");
 		check(context.computeOnClient(mc -> mc.player.getInventory().getItem(DuelKit.BLADE_SLOT).is(blade)), "and is in hand on the quay at once");
+		// a pouch given what another carries trades with it
+		check(context.computeOnClient(mc -> {
+			DuelLoadoutStore store = DuelLoadoutStore.get();
+			store.choose(DuelLoadout.Slot.POUCH_ONE, DuelLoadout.id(MistinnItems.RING_SMOKE));
+			boolean traded = store.carried(DuelLoadout.Slot.POUCH_ONE) == MistinnItems.RING_SMOKE && store.carried(DuelLoadout.Slot.POUCH_FOUR) == MistinnItems.POTENT_INJECTOR;
+			store.restore(DuelLoadout.Slot.POUCH_ONE);
+			store.restore(DuelLoadout.Slot.POUCH_FOUR);
+			return traded;
+		}), "smoke put in the first pouch sends its injectors to the fourth, where the smoke was");
 		shot(context, "loadout-2-taken");
 		// on to what is worn, and a place further down
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
