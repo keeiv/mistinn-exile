@@ -30,6 +30,8 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 	public static @Nullable WeaponStyle previewStyle;
 	/** For the reel's calibration: the arms' tracks set outright. */
 	public static float @Nullable [] previewArms;
+	/** For the reel: when not negative, every apostle walks at this pace, {@link #previewTicks} far into the stride. */
+	public static float previewWalk = -1.0F;
 
 	private final ApostleModel wide;
 	private final ApostleModel slim;
@@ -175,7 +177,12 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			state.style = previewStyle;
 			state.drawn = true;
 		}
+		if (previewWalk >= 0.0F) {
+			state.walkAnimationSpeed = previewWalk;
+			state.walkAnimationPos = previewTicks;
+		}
 		ApostleWounds.feel(entity.getId(), entity.felt(), state.ageInTicks, state.wounds);
+		state.walkAnimationPos = ApostleWounds.stride(state.walkAnimationPos, state.wounds);
 		state.over = false;
 		state.beside = false;
 		state.take = null;

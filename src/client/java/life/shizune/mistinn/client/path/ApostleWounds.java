@@ -18,6 +18,10 @@ public final class ApostleWounds {
 	private static final float IN_A_MOVE = 0.35F;
 	/** How much a part that is badly hurt shows beside one that has given out. */
 	private static final float BAD = 0.55F;
+	/** The walk animation's turn of the stride for each step of its position, as the game's own legs swing. */
+	private static final float CYCLE = 0.6662F;
+	/** How far the stride is hurried through the time on a leg that has given out, in radians: under one, or it turns back. */
+	private static final float HURRY = 0.7F;
 
 	/** For the pictures in the tests only: when not negative, every one of them is drawn feeling this. */
 	public static int preview = -1;
@@ -47,6 +51,20 @@ public final class ApostleWounds {
 			into[i] = before == null ? want : Mth.lerp(step, before.weights()[i], want);
 		}
 		SEEN.put(id, new Eased(into.clone(), age));
+	}
+
+	/**
+	 * Where in the stride a body on these legs is: the walk animation's position bent so that the time stood on a leg
+	 * that is felt is cut short and the time on the other drawn out, as a limp is. The left leg is stood on while the
+	 * stride's sine is above nought, the right while it is below; the bend keeps every stride the same length.
+	 */
+	public static float stride(final float pos, final float[] w) {
+		float bend = HURRY * (w[BodyPart.LEFT_LEG.ordinal()] - w[BodyPart.RIGHT_LEG.ordinal()]);
+		if (bend == 0.0F) {
+			return pos;
+		}
+		float p = pos * CYCLE;
+		return (p + bend * (1.0F - Mth.cos(p))) / CYCLE;
 	}
 
 	/** Lays the wounds over a pose already worked out. */
@@ -87,13 +105,15 @@ public final class ApostleWounds {
 		s.root[1] -= 0.04F * (left + right);
 		s.limbs[3] += 7.0F * right;
 		s.limbs[4] -= 7.0F * left;
-		// and walked on, it gives: the body drops onto it and off it again at every step that leg takes
+		// and walked on, it gives: the body drops onto it and off it again at every step that leg takes, hurried off it
+		// ({@link #stride}) onto the other
 		float pace = Math.min(1.0F, s.walkAnimationSpeed * 1.5F);
-		float phase = s.walkAnimationPos * 0.6662F;
-		float hitch = (right * Math.max(0.0F, Mth.sin(phase)) + left * Math.max(0.0F, Mth.sin(phase + Mth.PI))) * pace;
-		s.root[1] -= 0.055F * hitch;
-		s.root[4] += 5.0F * hitch * (right >= left ? 1.0F : -1.0F);
-		s.arms[7] += 6.0F * hitch;
-		s.limbs[0] += 3.0F * hitch;
+		float phase = s.walkAnimationPos * CYCLE;
+		float hitch = (left * Math.max(0.0F, Mth.sin(phase)) + right * Math.max(0.0F, -Mth.sin(phase))) * pace;
+		s.root[1] -= 0.085F * hitch;
+		// it gives toward that side, against the way the body is held off it the rest of the time
+		s.root[4] -= 8.0F * hitch * (right >= left ? 1.0F : -1.0F);
+		s.arms[7] += 8.0F * hitch;
+		s.limbs[0] += 4.0F * hitch;
 	}
 }
