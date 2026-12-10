@@ -5,6 +5,7 @@ import java.util.Locale;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.client.path.ApostleWounds;
 import life.shizune.mistinn.client.path.RustApostleRenderer;
+import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.path.ApostleHurt;
 import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -28,6 +29,8 @@ import net.minecraft.world.level.block.Blocks;
  * 3412 walking on their wounds, frame by frame through one stride: whole, a leg badly hurt, a leg given out, and both
  * legs given out, each at the pace those legs still give. Two of them on a platform in the sky, one seen from the side
  * and one from the front. Not a pass or fail: the pictures are the result, laid side by side for the limp to be judged on.
+ * Then one with a leg badly hurt comes at the hunter for real, and is seen to walk on it with the leg felt. (One given
+ * out is numbed with pills at once, and a numbed leg is not limped on: badly hurt is what a fight shows.)
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnApostleLimpTest implements FabricClientGameTest {
@@ -93,10 +96,60 @@ public final class MistinnApostleLimpTest implements FabricClientGameTest {
 				RustApostleRenderer.previewWalk = -1.0F;
 				RustApostleRenderer.previewTicks = 0.0F;
 				RustApostleRenderer.previewStyle = null;
+			});
+			comesOn(context, world);
+			context.runOnClient(mc -> {
 				if (mc.gui.hud.isHidden()) {
 					mc.gui.hud.toggle();
 				}
 			});
+		}
+	}
+
+	/** One whose left leg is badly hurt, set on the hunter from twelve blocks: walked, not stood, with the leg felt. */
+	private static void comesOn(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			for (RustApostle old : level.getEntitiesOfClass(RustApostle.class, player.getBoundingBox().inflate(32.0))) {
+				old.discard();
+			}
+			player.setGameMode(GameType.CREATIVE);
+			BlockPos floor = player.blockPosition();
+			for (BlockPos stone : BlockPos.betweenClosed(floor.offset(-2, -1, -6), floor.offset(16, -1, 6))) {
+				level.setBlockAndUpdate(stone, Blocks.SMOOTH_STONE.defaultBlockState());
+			}
+			RustApostle apostle = MistinnEntities.RUST_APOSTLE.create(level, EntitySpawnReason.COMMAND);
+			apostle.snapTo(floor.getX() + 12.5, floor.getY(), floor.getZ() + 0.5, 90.0F, 0.0F);
+			level.addFreshEntity(apostle);
+			apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null);
+			apostle.flesh.set(apostle, BodyPart.LEFT_LEG, BodyPart.MAX * ApostleHurt.BAD * 0.5F);
+		});
+		float fastest = 0.0F;
+		int walked = 0;
+		boolean felt = false;
+		for (int tick = 0; tick < 80; tick++) {
+			context.waitTick();
+			float[] seen = context.computeOnClient(mc -> {
+				for (net.minecraft.world.entity.Entity each : mc.level.entitiesForRendering()) {
+					if (each instanceof RustApostle one) {
+						return new float[] {one.walkAnimation.speed(), one.felt() >> BodyPart.LEFT_LEG.ordinal() & 1};
+					}
+				}
+				return new float[] {0.0F, 0.0F};
+			});
+			fastest = Math.max(fastest, seen[0]);
+			felt |= seen[1] > 0.0F;
+			if (seen[0] > 0.2F && seen[1] > 0.0F) {
+				walked++;
+				if (walked % 3 == 1 && walked < 30) {
+					shot(context, "fight_" + String.format(Locale.ROOT, "%02d", tick));
+				}
+			}
+		}
+		System.out.println("[mistinn limp] in the fight: fastest stride " + String.format(Locale.ROOT, "%.2f", fastest) + ", ticks walked on it felt " + walked);
+		if (!felt || walked < 5) {
+			throw new AssertionError("a 3412 with a leg badly hurt walks on it, felt, in a fight: felt " + felt + ", ticks walked on it " + walked);
 		}
 	}
 
