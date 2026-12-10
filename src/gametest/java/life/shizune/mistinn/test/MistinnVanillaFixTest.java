@@ -9,16 +9,20 @@ import life.shizune.mistinn.fix.DeathSnapshot;
 import life.shizune.mistinn.fix.HolderCycles;
 import life.shizune.mistinn.mixin.ServerLevelEntitiesAccessor;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderOwner;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.levelgen.material.condition.ConditionEvaluator;
 import net.minecraft.world.level.levelgen.material.condition.MaterialCondition;
 import net.minecraft.world.level.levelgen.material.condition.NotCondition;
@@ -31,7 +35,8 @@ import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
 /**
- * Vanilla's own faults the mod mends, checked on a dedicated server. Accepting a code of conduct waits for the server
+ * Vanilla's own faults the mod mends, checked on a dedicated server. A furnace that remembers a recipe that is no
+ * cooking recipe no longer throws when it pays out (MC-313398). Accepting a code of conduct waits for the server
  * thread (MC-312695). A data pack's material rule that names itself
  * (MC-313752) used to overflow the stack the moment a chunk generated; now the loop is cut where it closes, a rule that
  * merely names another twice still compiles whole, and the guard is left empty for the next chunk.
@@ -142,6 +147,26 @@ public final class MistinnVanillaFixTest {
 				Runtime.getRuntime().halt(0);
 			});
 		});
+	}
+
+	/** A furnace that remembers a crafting recipe pays out its smelting and lets the stranger go (MC-313398). */
+	@GameTest(maxTicks = 20)
+	public void furnaceLetsStrangeRecipesGo(final GameTestHelper helper) {
+		BlockPos at = new BlockPos(1, 2, 1);
+		helper.setBlock(at, Blocks.FURNACE);
+		AbstractFurnaceBlockEntity furnace = helper.getBlockEntity(at, AbstractFurnaceBlockEntity.class);
+		RecipeHolder<?> crafting = recipe(helper, "crafting_table");
+		RecipeHolder<?> smelting = recipe(helper, "iron_ingot_from_smelting_raw_iron");
+		furnace.setRecipeUsed(crafting);
+		furnace.setRecipeUsed(smelting);
+		List<RecipeHolder<?>> paid = furnace.getRecipesToAwardAndPopExperience(helper.getLevel(), helper.absoluteVec(new Vec3(1.5, 2.5, 1.5)));
+		helper.assertTrue(paid.size() == 1 && paid.getFirst() == smelting, "only the smelting recipe is paid out: " + paid);
+		helper.succeed();
+	}
+
+	private static RecipeHolder<?> recipe(final GameTestHelper helper, final String name) {
+		return helper.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, Identifier.withDefaultNamespace(name)))
+			.orElseThrow(() -> new IllegalStateException("no recipe " + name));
 	}
 
 	private static Holder.Reference<MaterialRule> rule(final String name) {
