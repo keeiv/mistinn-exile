@@ -275,6 +275,9 @@ public final class HeavyService {
 				farthest = target;
 			}
 		}
+		if (struck > 0) {
+			life.shizune.mistinn.skill.StrengthPerks.landed(player);
+		}
 		if (struck >= 3) {
 			life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.HEAVY_THREE);
 		}
@@ -440,7 +443,8 @@ public final class HeavyService {
 		ItemStack weapon = player.getMainHandItem();
 		// the weapon's enchantments count as they do for a light hit: sharpness adds, fire aspect sets alight
 		float dealt = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) amount);
-		if (!target.hurtServer(level, source, dealt)) {
+		float through = life.shizune.mistinn.skill.StrengthPerks.armourBreak(player, target, source, dealt);
+		if (!life.shizune.mistinn.skill.StrengthPerks.heavy(() -> target.hurtServer(level, source, through))) {
 			return false;
 		}
 		EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, weapon);
@@ -470,8 +474,10 @@ public final class HeavyService {
 			}
 			// a full charge rocks it back on its heels, away from the blow
 			Vec3 from = shape.kind() == Kind.RING ? flat(target.position().subtract(player.position())) : flatLook(player);
-			life.shizune.mistinn.enemy.StaggerService.stagger(mob, life.shizune.mistinn.enemy.StaggerService.TICKS,
+			life.shizune.mistinn.enemy.StaggerService.stagger(mob,
+				life.shizune.mistinn.skill.StrengthPerks.staggerTicks(player, life.shizune.mistinn.enemy.StaggerService.TICKS),
 				from.lengthSqr() < 1.0E-4 ? flatLook(player) : from.normalize());
+			life.shizune.mistinn.skill.StrengthPerks.split(player, target);
 		}
 		Weapons.Profile profile = Weapons.profile(player.getMainHandItem());
 		if (profile != null) {

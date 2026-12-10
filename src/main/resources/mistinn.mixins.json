@@ -36,6 +36,7 @@
 		"PlayerVoiceMixin",
 		"PunchSoundMixin",
 		"RiposteMixin",
+		"StrengthBlowMixin",
 		"SeizedBlowMixin",
 		"SkeletonAmmoMixin",
 		"SkeletonDrawMixin",

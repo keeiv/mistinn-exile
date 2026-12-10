@@ -21,13 +21,16 @@ public final class MistinnSkillChartTest {
 	/** The chart's shape, and the old ids on it. */
 	@GameTest(maxTicks = 20)
 	public void chartHasItsRoads(final GameTestHelper helper) {
-		helper.assertTrue(SkillTree.NODES.size() == 1 + SkillTree.SPINE * SkillTree.Road.values().length + 4, "the slide, eighty stat nodes and the four old majors: " + SkillTree.NODES.size());
+		int ready = (int) java.util.Arrays.stream(SkillTree.Road.values()).filter(SkillTree::ready).count();
+		helper.assertTrue(SkillTree.NODES.size() == 1 + SkillTree.SPINE * SkillTree.Road.values().length + 4 + ready * 5,
+			"the slide, eighty stat nodes, the four old majors, and four knacks and a capstone on each road that is ready: " + SkillTree.NODES.size());
 		Set<String> all = new HashSet<>();
 		SkillTree.NODES.forEach(node -> all.add(node.id()));
 		Skills everything = new Skills(all);
 		for (Stat stat : Stat.values()) {
 			helper.assertTrue(everything.stat(stat) == Stat.CAP, stat.id + " reaches its cap over its two roads");
 		}
+		helper.assertTrue(everything.minorCount() == SkillTree.SPINE * SkillTree.Road.values().length, "knacks and capstones add no stat point");
 		for (SkillTree.Node node : SkillTree.NODES) {
 			for (String parent : node.parents()) {
 				helper.assertTrue(SkillTree.node(parent) != null, node.id() + " hangs from a node that is there: " + parent);

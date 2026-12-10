@@ -49,7 +49,8 @@ public final class HeavyNumbers {
 
 	/** Ticks to a full charge for this hunter: speed makes it quicker, as it does every swing. */
 	public static int chargeTicks(final Player player, final WeaponStyle style) {
-		return Math.max(4, Math.round(style.chargeTicks / (float) SkillService.swingScale(SkillService.stat(player, Stat.SPEED))));
+		float ticks = style.chargeTicks / (float) SkillService.swingScale(SkillService.stat(player, Stat.SPEED));
+		return Math.max(4, Math.round(life.shizune.mistinn.skill.StrengthPerks.chargeTime(player, ticks)));
 	}
 
 	/** Share of a full charge after holding for {@code ticks}. */

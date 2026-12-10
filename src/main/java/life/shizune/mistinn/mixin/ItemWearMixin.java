@@ -10,15 +10,18 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
-/** In a Rust Anchor world a hunter's weapons wear by their kind ({@link RustAnchorWeapons}). */
+/** In a Rust Anchor world a hunter's weapons wear by their kind ({@link RustAnchorWeapons}), and 斬鐵 wears them slower. */
 @Mixin(ItemStack.class)
 public abstract class ItemWearMixin {
 	@ModifyVariable(method = "hurtAndBreak(ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/server/level/ServerPlayer;Ljava/util/function/Consumer;)V",
 		at = @At("HEAD"), argsOnly = true, ordinal = 0)
 	private int mistinn$rustAnchorWear(final int amount, final int same, final ServerLevel level, final @Nullable ServerPlayer player) {
-		if (player == null || !Hardship.rustAnchor(player)) {
+		if (player == null) {
 			return amount;
 		}
-		return RustAnchorWeapons.wear((ItemStack) (Object) this, amount, level.getRandom());
+		ItemStack stack = (ItemStack) (Object) this;
+		int wear = Hardship.rustAnchor(player) ? RustAnchorWeapons.wear(stack, amount, level.getRandom()) : amount;
+		// 斬鐵: a hunter of the blade road wears their weapons slower
+		return life.shizune.mistinn.skill.StrengthPerks.weaponWear(player, stack, wear);
 	}
 }
