@@ -184,6 +184,15 @@ public final class HeavyClient {
 		arm.xRot += tremble(pose);
 	}
 
+	/**
+	 * How far the hips are turned under the blow, in degrees: the whole body goes round on its feet by this much while
+	 * the torso ({@code body_y}) carries the rest of the twist. {@code side} is 1 for a right-handed hunter.
+	 */
+	public static float hips(final Pose pose, final int side) {
+		Clip clip = clip(pose);
+		return clip.has("third_person.hips") ? side * clip.at("third_person.hips", pose.progress()) : 0.0F;
+	}
+
 	public static void thirdPersonItem(final Pose pose, final PoseStack stack) {
 		WeaponSwings.thirdPersonItem(clip(pose), pose.progress(), stack);
 	}
