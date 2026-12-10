@@ -92,14 +92,16 @@ public final class MistinnSkillTest implements FabricClientGameTest {
 	/** Each stat's effect per point, up to the cap of 20, as the design gives it. */
 	private static void statsScaleAsWritten() {
 		check(near(SkillService.damageScale(5), 1.15), "five strength hit 15% harder");
-		check(near(SkillService.moveScale(10), 1.10) && near(SkillService.swingScale(10), 1.15) && near(SkillService.rollScale(10), 1.15),
-			"ten speed: 10% faster on foot, 15% faster swings and rolls");
-		check(SkillService.dodgeBonus(4) == 0 && SkillService.dodgeBonus(5) == 1 && SkillService.dodgeBonus(20) == 4, "a tick more dodge for every five speed");
+		check(near(SkillService.moveScale(10), 1.075) && near(SkillService.swingScale(10), 1.1125) && near(SkillService.rollScale(10), 1.1125),
+			"ten speed: five points in full, five at half, on foot, in swings and in rolls");
+		check(SkillService.dodgeBonus(4) == 0 && SkillService.dodgeBonus(5) == 1 && SkillService.dodgeBonus(10) == 2 && SkillService.dodgeBonus(20) == 3,
+			"a tick more dodge at five, ten and twenty speed");
 		check(near(SkillService.partCeiling(10), 100.0) && near(SkillService.partCeiling(20), 120.0) && BodyPart.CEILING == 120.0F, "constitution raises each part by 2, to 120 at most");
 		check(near(SkillService.staminaCeiling(10), 130.0) && near(SkillService.staminaCeiling(20), 160.0), "and stamina by 3, to 160");
-		check(near(SkillService.woundScale(10), 0.7), "ten constitution leave 70% of the chance of a wound");
-		check(near(SkillService.treatmentScale(10), 0.75) && near(SkillService.treatmentScale(20), 0.5) && SkillService.treatmentScale(40) >= 0.5, "intellect shortens treatment, never below half");
-		check(near(SkillService.healScale(10), 1.30), "and heals 3% more per point");
+		check(near(SkillService.woundScale(10), 0.775), "ten constitution leave 77.5% of the chance of a wound");
+		check(near(SkillService.treatmentScale(10), 0.8125) && near(SkillService.treatmentScale(20), 0.6875) && SkillService.treatmentScale(40) >= 0.5,
+			"intellect shortens treatment, never below half");
+		check(near(SkillService.healScale(10), 1.225), "and heals 3% more for the first five points, 1.5% after");
 		check(Stat.STRENGTH.key().equals("stat.mistinn.strength"), "stats have their own names");
 	}
 
@@ -252,8 +254,8 @@ public final class MistinnSkillTest implements FabricClientGameTest {
 			SaltService.set(player, 1000);
 			check(SkillService.price(player, "strength_1") == 200, "the first minor node costs 200");
 			check(SkillService.unlock(player, "strength_1") == SkillService.Result.UNLOCKED && SaltService.get(player) == 800, "and takes 200 salt, " + SaltService.get(player) + " left");
-			check(SkillService.price(player, "speed_1") == 300, "the second costs 300");
-			check(SkillService.unlock(player, "speed_1") == SkillService.Result.UNLOCKED && SaltService.get(player) == 500, "and takes 300, " + SaltService.get(player) + " left");
+			check(SkillService.price(player, "speed_1") == 250, "the second costs 250");
+			check(SkillService.unlock(player, "speed_1") == SkillService.Result.UNLOCKED && SaltService.get(player) == 550, "and takes 250, " + SaltService.get(player) + " left");
 			SaltService.set(player, 100);
 			check(SkillService.unlock(player, "constitution_1") == SkillService.Result.NO_SALT, "without enough salt a node stays locked");
 			check(SaltService.get(player) == 100 && !SkillService.get(player).has("constitution_1"), "and nothing is taken");

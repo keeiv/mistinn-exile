@@ -67,7 +67,7 @@ public final class TeamSkills {
 		Set<String> brought = new LinkedHashSet<>();
 		for (String id : SkillService.get(player).unlocked()) {
 			SkillTree.Node node = SkillTree.node(id);
-			if (node != null && node.major() && majors.add(id)) {
+			if (node != null && node.rustSalt() && majors.add(id)) {
 				brought.add(id);
 			}
 		}
