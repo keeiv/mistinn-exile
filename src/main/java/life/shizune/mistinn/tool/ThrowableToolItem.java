@@ -80,15 +80,18 @@ public class ThrowableToolItem extends Item {
 		player.swing(hand, SwingAnimation.DEFAULT, false);
 		if (level instanceof ServerLevel server) {
 			boolean lob = player.isCrouching();
-			float speed = lob ? LOB : Mth.lerp(drawn(held), LEAST, MOST);
+			float speed = life.shizune.mistinn.skill.MindPerks.throwSpeed(player, lob ? LOB : Mth.lerp(drawn(held), LEAST, MOST));
 			// a lob leaves the hand low and rising a little; a throw where the hunter looks
 			float lift = lob ? -8.0F : 0.0F;
 			Projectile.spawnProjectileFromRotation(ThrownTool::new, server, stack, player, lift, speed, 1.0F);
 			server.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS, 0.6F,
 				lob ? 0.5F : 0.35F + 0.2F * drawn(held));
+			// 省料: now and then the throw costs nothing; spent on the server only, so the count never runs ahead of it
+			if (!life.shizune.mistinn.skill.MindPerks.spares(player)) {
+				stack.consume(1, player);
+			}
 		}
 		player.getCooldowns().addCooldown(stack, COOLDOWN);
-		stack.consume(1, player);
 		return true;
 	}
 

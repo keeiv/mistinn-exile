@@ -45,7 +45,7 @@ public class PainkillerItem extends TreatmentItem {
 	public void finish(final ServerPlayer player, final ItemStack stack, final InteractionHand hand) {
 		TreatmentService.numb(player, NUMB_TICKS);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.PILLS_FINISH, SoundSource.PLAYERS, 0.7F, 1.0F);
-		player.sendSystemMessage(Component.translatable("message.mistinn.painkillers.used", NUMB_TICKS / 20), true);
+		player.sendSystemMessage(Component.translatable("message.mistinn.painkillers.used", life.shizune.mistinn.skill.MindPerks.lasting(player, NUMB_TICKS) / 20), true);
 		stack.hurtAndBreak(1, player, hand);
 	}
 }

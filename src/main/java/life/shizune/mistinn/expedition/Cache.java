@@ -92,16 +92,21 @@ public record Cache(int width, int height, List<Entry> entries, int progress, lo
 
 	/** A tick of searching at game time {@code now} (at most one a tick, however many have it open). */
 	public Cache advanced(final long now) {
+		return this.advanced(now, 1);
+	}
+
+	/** A tick of searching worth {@code steps} ticks, for a hunter quick at it. */
+	public Cache advanced(final long now, final int steps) {
 		int next = this.next();
 		if (now == this.last || next < 0) {
 			return this;
 		}
-		if (this.progress + 1 >= this.needed()) {
+		if (this.progress + steps >= this.needed()) {
 			List<Entry> after = new ArrayList<>(this.entries);
 			after.set(next, after.get(next).found());
 			return new Cache(this.width, this.height, List.copyOf(after), 0, now);
 		}
-		return new Cache(this.width, this.height, this.entries, this.progress + 1, now);
+		return new Cache(this.width, this.height, this.entries, this.progress + steps, now);
 	}
 
 	/** The same, with the {@code index}th thing now {@code stack} (part or all of it taken). */

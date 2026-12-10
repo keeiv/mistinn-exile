@@ -51,7 +51,7 @@ public final class TreatmentService {
 
 	/** 引導中: one use in progress; {@code source} is the grid spot of an item used from the pouch, null for one in hand. */
 	private record Channel(Item item, InteractionHand hand, int slot, ItemStack target, Treatment treatment, int ticks, int[] elapsed,
-		life.shizune.mistinn.grid.QuickUse.@org.jspecify.annotations.Nullable Spot source) {
+		int[] shrugged, life.shizune.mistinn.grid.QuickUse.@org.jspecify.annotations.Nullable Spot source) {
 	}
 
 	private static final Map<UUID, Channel> CHANNELS = new HashMap<>();
@@ -78,7 +78,7 @@ public final class TreatmentService {
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
 		Treatment treatment = item.treatment(player, stack);
 		int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : -1;
-		begin(player, new Channel(item, hand, slot, item.target(player), treatment, ticks, new int[] {0}, null));
+		begin(player, new Channel(item, hand, slot, item.target(player), treatment, ticks, new int[] {0}, new int[] {0}, null));
 	}
 
 	/**
@@ -90,7 +90,7 @@ public final class TreatmentService {
 			return;
 		}
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
-		begin(player, new Channel(item, InteractionHand.MAIN_HAND, -1, item.target(player), item.treatment(player, stack), ticks, new int[] {0}, spot));
+		begin(player, new Channel(item, InteractionHand.MAIN_HAND, -1, item.target(player), item.treatment(player, stack), ticks, new int[] {0}, new int[] {0}, spot));
 	}
 
 	private static void begin(final ServerPlayer player, final Channel channel) {
@@ -104,6 +104,13 @@ public final class TreatmentService {
 		broadcast(player, new TreatmentPayload(player.getId(), treatment.ordinal(), ticks, Item.getId(item), RESULT_RUNNING));
 	}
 
+	/** A roll or a slide: it breaks the use off, unless the hunter is a field medic. */
+	public static void moved(final ServerPlayer player) {
+		if (!life.shizune.mistinn.skill.MindPerks.keepsTreating(player)) {
+			interrupt(player);
+		}
+	}
+
 	/** Breaks off the hunter's use, if one runs. */
 	public static void interrupt(final ServerPlayer player) {
 		if (CHANNELS.remove(player.getUUID()) != null) {
@@ -113,10 +120,15 @@ public final class TreatmentService {
 		}
 	}
 
-	/** A hit landed: a heavy one breaks the use off. */
+	/** A hit landed: a heavy one breaks the use off, unless a steady hand keeps it going. */
 	public static void hurt(final ServerPlayer player, final float vanillaDamage) {
 		if (vanillaDamage >= FLINCH) {
-			interrupt(player);
+			Channel channel = CHANNELS.get(player.getUUID());
+			if (channel != null && life.shizune.mistinn.skill.MindPerks.steady(player, channel.shrugged()[0])) {
+				channel.shrugged()[0]++;
+			} else {
+				interrupt(player);
+			}
 			life.shizune.mistinn.grid.QuickUse.stopEating(player);
 		}
 	}
@@ -186,6 +198,7 @@ public final class TreatmentService {
 		slow(player, 0.0);
 		((TreatmentItem) channel.item()).finish(player, held, channel.hand());
 		life.shizune.mistinn.training.TrainingKit.treated(player, channel.treatment());
+		life.shizune.mistinn.skill.MindPerks.treated(player, channel.treatment());
 		broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_DONE));
 	}
 
@@ -206,6 +219,7 @@ public final class TreatmentService {
 		((TreatmentItem) channel.item()).finish(player, used, channel.hand());
 		life.shizune.mistinn.grid.QuickUse.put(player, channel.source(), used);
 		life.shizune.mistinn.training.TrainingKit.treated(player, channel.treatment());
+		life.shizune.mistinn.skill.MindPerks.treated(player, channel.treatment());
 		broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_DONE));
 	}
 
@@ -232,12 +246,12 @@ public final class TreatmentService {
 
 	/** The injector's dose starts mending. */
 	public static void inject(final ServerPlayer player) {
-		MENDING.put(player.getUUID(), InjectorItem.HEAL_TICKS);
+		MENDING.put(player.getUUID(), life.shizune.mistinn.skill.MindPerks.lasting(player, InjectorItem.HEAL_TICKS));
 	}
 
 	/** Painkillers taken: numb for {@code ticks} from now (a second dose restarts the clock). */
 	public static void numb(final ServerPlayer player, final int ticks) {
-		player.setAttached(MistinnAttachments.PAINKILLER, player.level().getGameTime() + ticks);
+		player.setAttached(MistinnAttachments.PAINKILLER, player.level().getGameTime() + life.shizune.mistinn.skill.MindPerks.lasting(player, ticks));
 		NUMB.add(player.getUUID());
 		BodyService.applyPenalties(player, BodyService.get(player));
 	}

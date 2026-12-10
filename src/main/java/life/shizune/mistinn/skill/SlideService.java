@@ -89,7 +89,7 @@ public final class SlideService {
 		}
 		StaminaService.spend(player, COST);
 		LAST.put(player.getUUID(), now);
-		TreatmentService.interrupt(player);
+		TreatmentService.moved(player);
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SLIDE);
 		SLIDES.put(player.getUUID(), new Slide(TICKS, Mth.wrapDegrees(yaw), new HashSet<>()));

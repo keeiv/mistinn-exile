@@ -136,7 +136,7 @@ public final class RollService {
 		StaminaService.spend(player, cost(player, kind));
 		LAST.put(player.getUUID(), now);
 		// a roll breaks off any treatment in hand, and a heavy blow being charged
-		TreatmentService.interrupt(player);
+		TreatmentService.moved(player);
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);
 		if (kind == Kind.ROLL) {
