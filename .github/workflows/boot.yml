@@ -34,7 +34,8 @@ jobs:
 
   client:
     name: Client boot
-    runs-on: ubuntu-latest
+    # pinned: the 26.04 images from 2026-12-07 ship without the Ubuntu archive in apt, so Mesa cannot be installed
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
