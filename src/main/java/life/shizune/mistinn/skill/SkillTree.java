@@ -143,9 +143,9 @@ public final class SkillTree {
 	private static final Map<String, List<Node>> CHILDREN = new LinkedHashMap<>();
 
 	/** Chart units from the slide to a road's first node, and between spine nodes; how far spurs stand off. */
-	private static final float START = 70.0F;
-	private static final float STEP = 34.0F;
-	private static final float SIDE = 30.0F;
+	private static final float START = 84.0F;
+	private static final float STEP = 42.0F;
+	private static final float SIDE = 34.0F;
 
 	static {
 		List<Node> nodes = new ArrayList<>();

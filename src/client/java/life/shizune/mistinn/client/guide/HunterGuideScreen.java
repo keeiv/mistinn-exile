@@ -1,6 +1,5 @@
 package life.shizune.mistinn.client.guide;
 
-import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.grid.Area;
@@ -367,6 +366,11 @@ public class HunterGuideScreen extends Screen {
 			}
 		}
 		if (this.tab == Tab.SKILLS) {
+			if (this.overChartLink(mx, my)) {
+				click(SoundEvents.BOOK_PAGE_TURN);
+				this.minecraft.gui.setScreen(new SkillChartScreen());
+				return true;
+			}
 			SkillTree.Node node = this.nodeUnder(mx, my);
 			if (node != null) {
 				Skills skills = SkillService.get(this.minecraft.player);
@@ -637,42 +641,32 @@ public class HunterGuideScreen extends Screen {
 		if (notice != null && now - noticeAt < 4000) {
 			g.text(this.font, notice, x + 172, y + 182, INK, false);
 		}
+		boolean link = this.overChartLink(mouseX, mouseY);
+		g.text(this.font, Component.translatable("gui.mistinn.guide.open_chart").withStyle(style -> style.withUnderlined(link)), x + 20, y + 182,
+			link ? AMBER : INK, false);
 		if (hovered != null) {
 			g.setTooltipForNextFrame(this.font, this.describe(hovered, skills), java.util.Optional.empty(), mouseX, mouseY);
 		}
 	}
 
-	/** The node's name, what it gives, its price and whether a second click buys it. */
-	private List<Component> describe(final SkillTree.Node node, final Skills skills) {
-		List<Component> lines = new ArrayList<>();
-		lines.add(Component.translatable(nodeKey(node.id())).withColor(0xFFE8C070));
-		if (node.major()) {
-			lines.add(Component.translatable("skill.mistinn." + node.id() + ".desc"));
-		} else {
-			lines.add(Component.translatable("gui.mistinn.guide.node.minor", Component.translatable(node.stat().key())));
-		}
-		if (skills.has(node.id())) {
-			lines.add(Component.translatable("gui.mistinn.guide.node.learned").withColor(0xFF9ACD70));
-			return lines;
-		}
-		if (!SkillTree.open(skills, node)) {
-			lines.add(Component.translatable("gui.mistinn.guide.node.locked", Component.translatable(nodeKey(node.parent()))).withColor(0xFFC06050));
-			return lines;
-		}
-		lines.add(node.major()
-			? Component.translatable("gui.mistinn.guide.node.price_rust")
-			: Component.translatable("gui.mistinn.guide.node.price", SkillService.price(skills, node.id())));
-		lines.add(Component.translatable(node.id().equals(this.armed) ? "gui.mistinn.guide.node.confirm" : "gui.mistinn.guide.node.click").withColor(0xFFA0A0A0));
-		return lines;
+	/** Whether the pointer is on the skills page's way to the chart. */
+	private boolean overChartLink(final double mx, final double my) {
+		return inside(mx, my, this.left() + 20, this.top() + 180, this.font.width(Component.translatable("gui.mistinn.guide.open_chart")), 12);
 	}
 
-	/** Translation key of a node's name: majors have their own, minors are their stat and a numeral. */
+	/** Centre of the skills page's way to the chart, in GUI pixels (for tests). */
+	public double[] chartLinkCentre() {
+		return new double[] {this.left() + 20 + this.font.width(Component.translatable("gui.mistinn.guide.open_chart")) / 2.0, this.top() + 186};
+	}
+
+	/** The node's name, what it gives, its price and whether a second click buys it. */
+	private List<Component> describe(final SkillTree.Node node, final Skills skills) {
+		return SkillText.describe(node, skills, node.id().equals(this.armed), false, false);
+	}
+
+	/** Translation key of a node's name. */
 	public static String nodeKey(final String id) {
-		SkillTree.Node node = SkillTree.node(id);
-		if (node == null || node.major()) {
-			return "skill.mistinn." + id;
-		}
-		return "skill.mistinn.minor." + id;
+		return SkillText.nodeKey(id);
 	}
 
 	private static void icon(final GuiGraphicsExtractor g, final int index, final int x, final int y) {

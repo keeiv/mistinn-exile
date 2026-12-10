@@ -52,6 +52,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.registry.MistinnBlocks.GRASS_REDSTONE_SOIL);
 		life.shizune.mistinn.client.grid.QuickWheel.register(CATEGORY);
 		life.shizune.mistinn.client.team.PingClient.register(CATEGORY);
+		life.shizune.mistinn.client.guide.SkillChartScreen.register(CATEGORY);
 		KeyMapping guide = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.guide", InputConstants.KEY_B, CATEGORY)
 		);
@@ -73,7 +74,13 @@ public class MistinnClient implements ClientModInitializer {
 		// the guide opens its own screen, and hears back from the server about skills it bought
 		life.shizune.mistinn.story.HunterGuideItem.opener = () -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new life.shizune.mistinn.client.guide.HunterGuideScreen());
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.skill.SkillService.UnlockResultPayload.TYPE,
-			(payload, context) -> life.shizune.mistinn.client.guide.HunterGuideScreen.answered(payload));
+			(payload, context) -> {
+				if (net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof life.shizune.mistinn.client.guide.SkillChartScreen) {
+					life.shizune.mistinn.client.guide.SkillChartScreen.answered(payload);
+				} else {
+					life.shizune.mistinn.client.guide.HunterGuideScreen.answered(payload);
+				}
+			});
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.supply.SupplyService.OrderResultPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.guide.HunterGuideScreen.supplied(payload));
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.weapon.HeavyService.HeavyAnimPayload.TYPE,
