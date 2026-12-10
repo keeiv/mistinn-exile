@@ -57,6 +57,7 @@ public final class MistinnApostleReachTest implements FabricClientGameTest {
 			letGo(context, server, ApostleMove.SPEAR_LUNGE, 6.0, 4, false, "standing four blocks above");
 			letGo(context, server, ApostleMove.LEAP_CLEAVE, 9.0, 4, false, "standing four blocks above");
 			letGo(context, server, ApostleMove.SPEAR_LUNGE, 7.0, 0, true, "behind a wall");
+			steps(context, server);
 			leapBait(context, server);
 			goesInOnFlash(context, server);
 			clearsAndReadsSmoke(context, server);
@@ -134,6 +135,36 @@ public final class MistinnApostleReachTest implements FabricClientGameTest {
 			}
 		}
 		throw new AssertionError("3412 did not sweep the smoke and follow up on an exposed hunter, clear at " + cleared);
+	}
+
+	/**
+	 * The ways out, measured from a cross-cut's distance: a backstep ends out of a sword's reach, a step goes aside by
+	 * more than a body's width without closing or opening the gap much, and a roll goes aside and back.
+	 */
+	private static void steps(final ClientGameTestContext context, final TestServerContext server) {
+		for (ApostleMove move : new ApostleMove[] {ApostleMove.BACKSTEP, ApostleMove.STEP_LEFT, ApostleMove.STEP_RIGHT, ApostleMove.ROLL_LEFT, ApostleMove.ROLL_RIGHT}) {
+			double[] from = server.computeOnServer(s -> {
+				RustApostle apostle = sparring(s, 2.6);
+				return new double[] {apostle.getX(), apostle.getZ()};
+			});
+			context.waitTicks(5);
+			server.runOnServer(s -> apostle(s).perform(move));
+			context.waitTicks(move.length + 1);
+			server.runOnServer(s -> {
+				RustApostle apostle = apostle(s);
+				double aside = Math.abs(apostle.getX() - from[0]);
+				double gap = apostle.getZ() - player(s).getZ();
+				System.out.println("[mistinn reach] " + move.id + ": aside " + String.format("%.2f", aside) + ", gap " + String.format("%.2f", gap)
+					+ " (from 2.60), on the ground " + apostle.onGround());
+				if (move == ApostleMove.BACKSTEP) {
+					check(gap >= 4.0 && aside < 0.5, "a backstep from 2.6 ends out of a sword's reach, straight back: gap " + String.format("%.2f", gap));
+				} else if (move == ApostleMove.STEP_LEFT || move == ApostleMove.STEP_RIGHT) {
+					check(aside >= 1.0 && Math.abs(gap - 2.6) < 1.0, move.id + " goes aside by more than a body: aside " + String.format("%.2f", aside) + ", gap " + String.format("%.2f", gap));
+				} else {
+					check(aside >= 1.2 && gap >= 3.0, move.id + " goes aside and back: aside " + String.format("%.2f", aside) + ", gap " + String.format("%.2f", gap));
+				}
+			});
+		}
 	}
 
 	/** Begun {@code off} blocks from one who stands still, the move brings them to within {@code reach} of the other after {@code ticks}, and not past. */
