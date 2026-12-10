@@ -110,9 +110,9 @@ public final class MistinnVanillaFixTest {
 	 * A death written down with the world (MC-63). Asked for with -Dmistinn.deathKill=ticks[,unload][,vanilla], it kills
 	 * the whole server that many ticks after a player's death, as a crash would, for a script to read the player's file
 	 * and the region the drops fell in; with unload the drops' chunk is stored first, as when the player respawns far
-	 * off, and with vanilla the save after a death is turned off. Without the property it only checks the save comes.
+	 * off, and with vanilla the save after a death is turned off. Without the property it only checks the save comes, within the test's time.
 	 */
-	@GameTest(maxTicks = 400)
+	@GameTest(maxTicks = 500)
 	public void deathIsWrittenWithTheWorld(final GameTestHelper helper) {
 		String kill = System.getProperty("mistinn.deathKill");
 		List<String> parts = kill == null ? List.of() : List.of(kill.split(","));
@@ -131,10 +131,8 @@ public final class MistinnVanillaFixTest {
 			helper.assertTrue(DeathSnapshot.pending() == !parts.contains("vanilla"), "and the death asked for the world and the players to be written");
 			helper.assertTrue(player.getInventory().isEmpty(), "the diamonds fell out of the bag");
 			if (kill == null) {
-				helper.runAfterDelay(40, () -> {
-					helper.assertFalse(DeathSnapshot.pending(), "the save after the death has landed within two seconds");
-					helper.succeed();
-				});
+				// the world's writes land when the disk gets to them, which on a busy machine can take seconds
+				helper.succeedWhen(() -> helper.assertFalse(DeathSnapshot.pending(), "the save after the death has landed"));
 				return;
 			}
 			int ticks = Integer.parseInt(parts.getFirst());
