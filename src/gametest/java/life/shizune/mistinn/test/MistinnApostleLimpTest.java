@@ -167,6 +167,15 @@ public final class MistinnApostleLimpTest implements FabricClientGameTest {
 		if (!felt || walked < 5) {
 			throw new AssertionError("a 3412 with a leg " + name + " walks on it, felt, in a fight: felt " + felt + ", ticks walked on it " + walked);
 		}
+		boolean said = world.getServer().computeOnServer(server -> {
+			for (RustApostle one : server.overworld().getEntitiesOfClass(RustApostle.class, server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(32.0))) {
+				return one.medic.dry;
+			}
+			return false;
+		});
+		if (said != spent) {
+			throw new AssertionError("the empty pocket is said when the pills are spent, and only then: said " + said + ", spent " + spent);
+		}
 	}
 
 	private static void spawn(final ServerLevel level, final double x, final double y, final double z, final float yaw) {

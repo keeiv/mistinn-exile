@@ -149,6 +149,8 @@ public final class ApostleMedic {
 	/** For tests: treatments finished and broken off. */
 	public int treated;
 	public int brokenOff;
+	/** Reached for pills this fight and found none: said once, and then it is only felt. */
+	public boolean dry;
 
 	ApostleMedic(final RustApostle self) {
 		this.self = self;
@@ -167,6 +169,7 @@ public final class ApostleMedic {
 		this.away = 0;
 		this.pinned = null;
 		this.punished = 0.0;
+		this.dry = false;
 		this.self.eyes.supply();
 	}
 
@@ -187,6 +190,12 @@ public final class ApostleMedic {
 		return null;
 	}
 
+	/** Hurt enough to reach for pills, with none holding now: a part given out, or what is felt slowing or weakening them. */
+	public static boolean pained(final Body body, final long numbLeft) {
+		ApostleHurt felt = ApostleHurt.of(body, false);
+		return felt != ApostleHurt.WHOLE && numbLeft < 200 && (body.destroyedCount() > 0 || felt.pace() < 0.85 || felt.power() < 0.85F);
+	}
+
 	/**
 	 * What their hands are wanted for, or null for nothing: always null for a whole body. {@code numbLeft} is the
 	 * ticks of numbness left, {@code bleeding} how many parts bleed, and {@code starving} whether a strap has been
@@ -197,10 +206,8 @@ public final class ApostleMedic {
 		if (starving) {
 			return Need.SURGERY;
 		}
-		ApostleHurt felt = ApostleHurt.of(body, false);
-		boolean gone = body.destroyedCount() > 0;
 		// pills first: quick, and they hide all of it. Not again while the last still hold, and not once they are gone
-		if (felt != ApostleHurt.WHOLE && numbLeft < 200 && ledger.pills() > 0 && (gone || felt.pace() < 0.85 || felt.power() < 0.85F)) {
+		if (ledger.pills() > 0 && pained(body, numbLeft)) {
 			return Need.PILLS;
 		}
 		if (worst(body, ledger) != null) {
@@ -257,7 +264,13 @@ public final class ApostleMedic {
 			bleeding += flesh.bleeding(part) ? 1 : 0;
 			starving |= flesh.tiedFor(part, now) > life.shizune.mistinn.body.WoundService.TOURNIQUET_SAFE - 600;
 		}
-		return want(flesh.body(), flesh.numbLeft(now), bleeding, starving, this.ledger);
+		long numbLeft = flesh.numbLeft(now);
+		// the hand goes to the pocket and comes back with nothing: once, out loud
+		if (!this.dry && this.ledger.pills() <= 0 && numbLeft <= 0L && pained(flesh.body(), numbLeft)) {
+			this.dry = true;
+			this.self.say("apostle_duel_dry");
+		}
+		return want(flesh.body(), numbLeft, bleeding, starving, this.ledger);
 	}
 
 	/**
