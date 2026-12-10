@@ -42,6 +42,8 @@ import org.jspecify.annotations.Nullable;
  * thing itself, hanging straight down from the fist however the arm is turned, swinging a little as they walk. The arm
  * gives way to anything else that wants it (not to what the other hand does alone: eating, a shield raised): a swim, a glide,
  * sleep, a weapon that takes both hands, a heavy blow, a wound being treated, and (posed after this) a roll, a fall or being carried.
+ * One in the working hand is there to be set down, and the arm is left to its own swing; seen from outside it still hangs
+ * from the fist by its ring, carried at the side.
  */
 public final class LanternArm {
 	/** How far the arm is raised: level, and a touch below it so the fist is not in front of the eye. */
@@ -71,6 +73,8 @@ public final class LanternArm {
 	private static final float SWING = 0.16F;
 	/** How large it is drawn against one set down. */
 	private static final float SIZE = 0.8F;
+	/** How much more it swings carried at the side, where the arm swings with the stride under it. */
+	private static final float SIDE_SWING = 1.6F;
 	/** Where the fist closes on it, up from its foot, in a block's sixteenths: the ring of the chain it hangs by. */
 	private static final float RING = 14.5F / 16.0F;
 
@@ -207,7 +211,9 @@ public final class LanternArm {
 		final SubmitNodeCollector collector,
 		final int light
 	) {
-		if (!carries(state, arm, stack) || !(stack.getItem() instanceof BlockItem item) || state instanceof HumanoidRenderState body && !upright(body)) {
+		// carried at the side in the working hand: only as others see it, the hunter's own view keeps the thing to set down
+		boolean side = arm == state.mainArm && state instanceof AvatarRenderState && LanternHold.lantern(stack) && steady(state) == null;
+		if (!carries(state, arm, stack) && !side || !(stack.getItem() instanceof BlockItem item) || state instanceof HumanoidRenderState body && !upright(body)) {
 			return false;
 		}
 		BlockModelRenderState lantern = model(item.getBlock());
@@ -221,7 +227,7 @@ public final class LanternArm {
 		// the arm's own turn is taken out again: it hangs by its weight, not by the wrist
 		poseStack.rotate(new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot).rotateX(-Mth.HALF_PI).rotateY(Mth.PI).invert());
 		Steady steady = steady(state);
-		float swing = SWING * Math.min(state.walkAnimationSpeed, 1.0F) * (steady == null ? 1.0F : OWN_SWING);
+		float swing = SWING * Math.min(state.walkAnimationSpeed, 1.0F) * (steady == null ? side ? SIDE_SWING : 1.0F : OWN_SWING);
 		Quaternionf sway = new Quaternionf().rotationX(Mth.sin(state.walkAnimationPos * 0.6662F) * swing).rotateZ(Mth.cos(state.walkAnimationPos * 0.3331F) * swing * 0.4F);
 		if (steady != null) {
 			// turned about with the eye, not with the body under it
