@@ -27,7 +27,8 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * 正面交鋒的配裝: what to carry head on, in two pages after the list of fights: the four weapons, then what is worn.
+ * 正面交鋒的配裝: what to carry head on, in two pages after the list of fights: what lies on the hotbar (four weapons
+ * and four pouches), then what is worn.
  * On the left a card to each place; in the middle the piece the page is on and every piece the place may be given,
  * the kit's own first; on the right the hunter as they stand on the quay, wearing what has been chosen; at the lower
  * right the three steps and the key that goes on. Up and down choose a place, right or Enter goes among its pieces,
@@ -69,7 +70,7 @@ public class DuelLoadoutScreen extends Screen {
 		this.list = list;
 		this.step = step;
 		for (DuelLoadout.Slot slot : DuelLoadout.Slot.values()) {
-			if (slot.weapon() == (step == DuelSteps.WEAPONS)) {
+			if (slot.hotbar() == (step == DuelSteps.WEAPONS)) {
 				this.places.add(slot);
 			}
 		}
@@ -137,13 +138,13 @@ public class DuelLoadoutScreen extends Screen {
 		DuelLoadout.Slot slot = this.slot();
 		List<Piece> laid = new ArrayList<>();
 		Item standard = DuelLoadout.standard(slot);
-		laid.add(new Piece(DuelLoadout.STANDARD, standard == null ? ItemStack.EMPTY : new ItemStack(standard),
+		laid.add(new Piece(DuelLoadout.STANDARD, standard == null ? ItemStack.EMPTY : DuelLoadout.piece(standard),
 			Component.translatable("duel.mistinn.loadout.standard.of", standard == null ? bare() : new ItemStack(standard).getHoverName())));
 		if (slot.bare) {
 			laid.add(new Piece(DuelLoadout.BARE, ItemStack.EMPTY, bare()));
 		}
 		for (Item item : DuelLoadout.options(slot)) {
-			ItemStack stack = new ItemStack(item);
+			ItemStack stack = DuelLoadout.piece(item);
 			laid.add(new Piece(DuelLoadout.id(item), stack, stack.getHoverName()));
 		}
 		this.pieces = laid;
@@ -406,7 +407,9 @@ public class DuelLoadoutScreen extends Screen {
 			Item shown = chosen == null ? DuelLoadout.standard(each) : chosen;
 			boolean none = shown == null || shown == Items.AIR;
 			if (!none) {
-				g.item(new ItemStack(shown), LIST_X, y + (tall - 2 - 16) / 2);
+				ItemStack carried = DuelLoadout.piece(shown);
+				g.item(carried, LIST_X, y + (tall - 2 - 16) / 2);
+				g.itemDecorations(this.font, carried, LIST_X, y + (tall - 2 - 16) / 2);
 			}
 			Component name = Component.translatable("duel.mistinn.loadout.slot." + each.id);
 			Component has = none ? bare() : new ItemStack(shown).getHoverName();
@@ -458,6 +461,7 @@ public class DuelLoadoutScreen extends Screen {
 			}
 			if (!each.icon().isEmpty()) {
 				g.item(each.icon(), x + 2, y + 2);
+				g.itemDecorations(this.font, each.icon(), x + 2, y + 2);
 			} else {
 				// nothing here: a short stroke where the piece would lie
 				g.fill(x + 6, y + 9, x + CELL - 6, y + 11, alpha(in * 0.8F) | FADED);

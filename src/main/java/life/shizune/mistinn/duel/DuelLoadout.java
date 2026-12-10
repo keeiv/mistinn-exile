@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -26,8 +27,8 @@ import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 配裝: what a hunter would rather carry into a head-on fight. Four weapons on the hotbar and seven places on the
- * body, each either left as the kit has it, left bare where that is allowed, or given any piece the mod has for
+ * 配裝: what a hunter would rather carry into a head-on fight. Four weapons and four pouches on the hotbar and seven
+ * places on the body, each either left as the kit has it, left bare where that is allowed, or given any piece the mod has for
  * that place. Nothing chosen is the kit as it always was. A head-on world is made new each visit, so the choice is
  * the client's to keep: it is told again before each fight, checked here, and held in memory only.
  */
@@ -43,6 +44,11 @@ public final class DuelLoadout {
 		SECOND("second", true),
 		THIRD("third", true),
 		FOURTH("fourth", true),
+		// what is reached for in the middle of it: a medicine or something thrown, in the count the kit gives of it
+		POUCH_ONE("pouch1", true),
+		POUCH_TWO("pouch2", true),
+		POUCH_THREE("pouch3", true),
+		POUCH_FOUR("pouch4", true),
 		HEAD("head", true),
 		CHEST("chest", true),
 		// bare is what the kit has here already
@@ -65,6 +71,11 @@ public final class DuelLoadout {
 		public boolean weapon() {
 			return this.ordinal() <= FOURTH.ordinal();
 		}
+
+		/** Whether the place lies on the hotbar. */
+		public boolean hotbar() {
+			return this.ordinal() <= POUCH_FOUR.ordinal();
+		}
 	}
 
 	/** Every place as the hunter would have it, in the order of {@link Slot}; see {@link #STANDARD} and {@link #BARE}. */
@@ -77,6 +88,18 @@ public final class DuelLoadout {
 		public Type<? extends CustomPacketPayload> type() {
 			return TYPE;
 		}
+	}
+
+	/** What a pouch may hold, and how many of it the kit gives. */
+	private static final Map<Item, Integer> POUCHES = new LinkedHashMap<>();
+
+	static {
+		POUCHES.put(MistinnItems.POTENT_INJECTOR, 3);
+		POUCHES.put(MistinnItems.PAINKILLERS, 2);
+		POUCHES.put(MistinnItems.FLASHBANG, 4);
+		POUCHES.put(MistinnItems.RING_SMOKE, 4);
+		POUCHES.put(MistinnItems.TOURNIQUET, 2);
+		POUCHES.put(MistinnItems.SPLINT, 2);
 	}
 
 	/** What each hunter last asked for; a place not in the map is as the kit has it, one holding air is bare. */
@@ -111,6 +134,7 @@ public final class DuelLoadout {
 	public static List<Item> options(final Slot slot) {
 		return switch (slot) {
 			case BLADE, SECOND, THIRD, FOURTH -> weapons();
+			case POUCH_ONE, POUCH_TWO, POUCH_THREE, POUCH_FOUR -> List.copyOf(POUCHES.keySet());
 			case HEAD -> MistinnItems.HELMETS;
 			case CHEST -> MistinnItems.ARMORS;
 			case LEGS -> MistinnItems.LEGGINGS;
@@ -128,6 +152,10 @@ public final class DuelLoadout {
 			case SECOND -> MistinnItems.BELL_GREATSWORD;
 			case THIRD -> MistinnItems.MIST_SPEAR;
 			case FOURTH -> MistinnItems.SALT_FANG;
+			case POUCH_ONE -> MistinnItems.POTENT_INJECTOR;
+			case POUCH_TWO -> MistinnItems.PAINKILLERS;
+			case POUCH_THREE -> MistinnItems.FLASHBANG;
+			case POUCH_FOUR -> MistinnItems.RING_SMOKE;
 			case HEAD -> MistinnItems.HELMETS.get(3);
 			case CHEST -> MistinnItems.ARMORS.get(3);
 			case LEGS, FEET -> null;
@@ -135,6 +163,11 @@ public final class DuelLoadout {
 			case RIG -> MistinnItems.RIGS.get(2);
 			case BACKPACK -> MistinnItems.BACKPACKS.get(2);
 		};
+	}
+
+	/** A piece as it is carried: one of anything, and of what a pouch holds as many as the kit gives. */
+	public static ItemStack piece(final Item item) {
+		return new ItemStack(item, POUCHES.getOrDefault(item, 1));
 	}
 
 	/** How a piece is told from one side to the other. */
@@ -193,6 +226,6 @@ public final class DuelLoadout {
 		if (item == null) {
 			item = standard(slot);
 		}
-		return item == null || item == Items.AIR ? ItemStack.EMPTY : new ItemStack(item);
+		return item == null || item == Items.AIR ? ItemStack.EMPTY : piece(item);
 	}
 }
