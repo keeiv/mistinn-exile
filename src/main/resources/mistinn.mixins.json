@@ -34,7 +34,7 @@
 		"PlayerListCapMixin",
 		"PlayerResidueMixin",
 		"PlayerVoiceMixin",
-		"PunchSoundMixin", "PlayerHeldAccessor", "AttributeSwapMixin",
+		"PunchSoundMixin", "PlayerHeldAccessor", "AttributeSwapMixin", "HealthReloadMixin",
 		"RiposteMixin",
 		"StrengthBlowMixin",
 		"SeizedBlowMixin",
