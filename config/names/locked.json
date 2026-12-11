@@ -2317,6 +2317,7 @@
   "life.shizune.mistinn.mixin.FurnaceRecipesMixin",
   "life.shizune.mistinn.mixin.GiantSoundMixin",
   "life.shizune.mistinn.mixin.GreatDeathMixin",
+  "life.shizune.mistinn.mixin.HealthReloadMixin",
   "life.shizune.mistinn.mixin.HoglinWindupMixin",
   "life.shizune.mistinn.mixin.InventoryCraftingMixin",
   "life.shizune.mistinn.mixin.InventoryMixin",

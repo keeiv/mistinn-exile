@@ -23,8 +23,11 @@ public final class VanillaFixes {
 	/** An attack uses the item in the hand when it lands, not the one held a moment before. */
 	public static final String ATTRIBUTE_SWAP = "MC-28289";
 
+	/** Health saved above the bare maximum comes back once worn and held items have raised the maximum again. */
+	public static final String HEALTH_RELOAD = "MC-17876";
+
 	/** Every switch, in the order the file lists them. */
-	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP);
+	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD);
 
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mistinn-fixes.properties");
