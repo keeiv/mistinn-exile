@@ -41,6 +41,8 @@ public final class BoardOrders {
 		public static final int SKILL = 4;
 		/** The first game's lesson has got as far as fighting: the pawns may come. */
 		public static final int TAUGHT = 7;
+		/** The first game's lesson has been gone through to its end. */
+		public static final int LEARNT = 8;
 		public static final Type<OrderPayload> TYPE = new Type<>(Mistinn.id("board_order"));
 		public static final StreamCodec<ByteBuf, OrderPayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, OrderPayload::what,
@@ -119,6 +121,7 @@ public final class BoardOrders {
 	public static final int HOMING = 80;
 	/** The longest the pawns are held back for a first game's lesson. */
 	private static final int HOLD = 1500;
+	private static final java.util.Set<java.util.UUID> LEARNT = new java.util.HashSet<>();
 	private static int won;
 	private static long heldUntil;
 
@@ -133,6 +136,7 @@ public final class BoardOrders {
 	/** A game begins: nobody has won it, and a hunter alone at their first game is given time before the pawns come. */
 	static void begin(final BoardGame game, final @Nullable ServerPlayer host, final long now) {
 		won = 0;
+		LEARNT.clear();
 		boolean first = game.mode == Board.Mode.ALONE && host != null && host.getAttachedOrElse(GAMES, 0) == 0;
 		heldUntil = first ? now + HOLD : 0L;
 	}
@@ -148,9 +152,14 @@ public final class BoardOrders {
 		show(board);
 	}
 
-	/** A hunter got up from a game: it counts as one played. */
+	/**
+	 * A hunter got up from a game. It counts as one played if it was decided, or if they went through the whole
+	 * lesson: someone who sat down and got straight up again is taught from the start next time.
+	 */
 	static void played(final ServerPlayer player) {
-		player.setAttached(GAMES, player.getAttachedOrElse(GAMES, 0) + 1);
+		if (won != 0 || LEARNT.remove(player.getUUID())) {
+			player.setAttached(GAMES, player.getAttachedOrElse(GAMES, 0) + 1);
+		}
 	}
 
 	private static void order(final ServerPlayer player, final OrderPayload asked) {
@@ -160,6 +169,10 @@ public final class BoardOrders {
 		}
 		if (asked.what() == OrderPayload.TAUGHT) {
 			heldUntil = 0L;
+			return;
+		}
+		if (asked.what() == OrderPayload.LEARNT) {
+			LEARNT.add(player.getUUID());
 			return;
 		}
 		if (BoardService.pressed(player)) {
@@ -184,6 +197,40 @@ public final class BoardOrders {
 		}
 	}
 
+	/** A blow lands on a hunter's place: less for its coat and for what was laid on it. Gives whether the place is worn to nothing. */
+	static boolean struck(final ServerPlayer player, final net.minecraft.world.damagesource.DamageSource source, final float amount) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		if (slot == null || !(player.level() instanceof ServerLevel board)) {
+			return false;
+		}
+		double coat = Math.min(20.0, slot.kind.armour + 2.5 * slot.bought[BoardSlot.Buy.COAT.ordinal()]);
+		// a hunter is one against a board that never tires: their place gives a quarter less than a piece would
+		// and a pawn's blow on a hunter is half a blow: a hunter learning the board stands in the middle of a wave more than a piece would
+		slot.life -= amount * (source.getEntity() instanceof BoardPawn ? 0.5F : 1.0F) * 0.75F * (float) (1.0 - coat * 0.04) * BoardSkill.ward(player);
+		slot.struckAt = BoardPlay.now();
+		BoardPlay.struck(player, source.getEntity());
+		board.broadcastDamageEvent(player, source);
+		if (slot.life > 0.0F) {
+			BoardTable.tell(board, player, slot);
+			return false;
+		}
+		slot.life = slot.lifeMost();
+		slot.target = -1;
+		return true;
+	}
+
+	/**
+	 * A hunter's blow on something of the other side. On another hunter it goes straight to their place: hunters
+	 * cannot hurt one another anywhere else in the world, and the world's rule for that would stop it here too.
+	 */
+	static void hit(final ServerLevel board, final ServerPlayer by, final LivingEntity foe, final float amount) {
+		if (foe instanceof ServerPlayer hunter) {
+			BoardService.wear(hunter, by.damageSources().playerAttack(by), amount);
+		} else {
+			foe.hurtServer(board, by.damageSources().playerAttack(by), amount);
+		}
+	}
+
 	/** One tick of a hunter's place: the blow they asked for, if it is in reach and rested; the way home, if they stand for it. */
 	static void tick(final ServerLevel board, final ServerPlayer player, final BoardSlot slot) {
 		if (BoardService.pressed(player) || !player.isAlive()) {
@@ -193,7 +240,7 @@ public final class BoardOrders {
 		}
 		long now = BoardPlay.now();
 		if (slot.homeAt != 0L) {
-			if (player.position().distanceToSqr(slot.homeFrom) > 0.5 || player.hurtTime > 0) {
+			if (player.position().distanceToSqr(slot.homeFrom) > 0.5 || now - slot.struckAt < 10) {
 				slot.homeAt = 0L;
 			} else if (now >= slot.homeAt) {
 				slot.homeAt = 0L;
@@ -225,7 +272,7 @@ public final class BoardOrders {
 		} else {
 			board.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8F, 1.0F);
 		}
-		foe.hurtServer(board, player.damageSources().playerAttack(player), BoardSkill.blow(player, slot));
+		hit(board, player, foe, BoardSkill.blow(player, slot));
 	}
 
 	/** Tells every hunter at the board how the whole field stands. */
@@ -245,7 +292,7 @@ public final class BoardOrders {
 			numbers.add(body == null ? -1 : body.getId());
 			numbers.add(body == null ? 0 : (int) Math.round(body.getX()));
 			numbers.add(body == null ? 0 : (int) Math.round(body.getZ()));
-			numbers.add(stands ? Math.round(100.0F * body.getHealth() / Math.max(1.0F, body.getMaxHealth())) : -1);
+			numbers.add(stands ? Math.round(100.0F * BoardSlot.life(body) / Math.max(1.0F, BoardSlot.most(body))) : -1);
 			numbers.add(slot.hunter != null ? 1 : 0);
 			numbers.add(slot.worth());
 		}

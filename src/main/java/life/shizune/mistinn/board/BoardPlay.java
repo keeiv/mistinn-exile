@@ -124,6 +124,7 @@ final class BoardPlay {
 					press(board, slot);
 				} else {
 					ServerPlayer player = board.getServer().getPlayerList().getPlayer(slot.hunter);
+					slot.life = slot.lifeMost();
 					if (player != null) {
 						BoardKind.equip(player, slot);
 					}
@@ -505,6 +506,11 @@ final class BoardPlay {
 		}
 	}
 
+	/** For tests: as if the game had begun this much earlier. */
+	static void age(final long ticks) {
+		began -= ticks;
+	}
+
 	/** What a blow takes from a post, times: salt left standing in the damp goes soft, twice as soft every five minutes or so. */
 	static float wear() {
 		return 1.0F + (now - began) / 6000.0F;
@@ -527,11 +533,6 @@ final class BoardPlay {
 
 	static long wait(final BoardSlot slot, final int base) {
 		return Math.min(base + 40L * (slot.grown - 1), base * 5L);
-	}
-
-	/** A hunter crumbled: whoever brought them down is paid for it. */
-	static void crumbled(final BoardGame game, final ServerPlayer player) {
-		BoardSpoils.fell(player, player.getLastDamageSource() == null ? null : player.getLastDamageSource().getEntity());
 	}
 
 	static void tell(final ServerLevel board, final Component word) {

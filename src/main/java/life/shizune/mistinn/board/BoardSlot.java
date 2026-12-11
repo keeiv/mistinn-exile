@@ -107,6 +107,9 @@ public final class BoardSlot {
 	/** For a place a hunter plays: what they asked it to strike (an entity's id, or -1), when its next blow may fall, and the way home if they stand for it. */
 	public int target = -1;
 	public long nextBlow;
+	/** For a place a hunter plays: how much of it is left. Their own body is never touched on the board; the place is what is worn down. */
+	public float life;
+	public long struckAt;
 	public long homeAt;
 	public net.minecraft.world.phys.Vec3 homeFrom = net.minecraft.world.phys.Vec3.ZERO;
 
@@ -114,6 +117,32 @@ public final class BoardSlot {
 		this.side = side;
 		this.index = index;
 		this.kind = kind;
+	}
+
+	/** How much a hunter's place holds when whole: what a piece of its kind the board plays would. */
+	public float lifeMost() {
+		return (float) (this.kind.life * (1.0 + 0.10 * (this.grown - 1)) * (1.0 + 0.12 * this.bought[Buy.BODY.ordinal()]));
+	}
+
+	/** How much is left of a body on the board, and how much it holds whole: a hunter's by their place, anything else's its own. */
+	static float life(final LivingEntity body) {
+		BoardSlot slot = body instanceof net.minecraft.server.level.ServerPlayer ? BoardPlay.slotOf(body) : null;
+		return slot == null ? body.getHealth() : slot.life;
+	}
+
+	static float most(final LivingEntity body) {
+		BoardSlot slot = body instanceof net.minecraft.server.level.ServerPlayer ? BoardPlay.slotOf(body) : null;
+		return slot == null ? body.getMaxHealth() : slot.lifeMost();
+	}
+
+	/** Gives a body back a share of itself. */
+	static void mend(final LivingEntity body, final float share) {
+		BoardSlot slot = body instanceof net.minecraft.server.level.ServerPlayer ? BoardPlay.slotOf(body) : null;
+		if (slot == null) {
+			body.heal(body.getMaxHealth() * share);
+		} else {
+			slot.life = Math.min(slot.lifeMost(), slot.life + slot.lifeMost() * share);
+		}
 	}
 
 	/** What it takes to grow from {@code grown} to the next. */
@@ -124,12 +153,14 @@ public final class BoardSlot {
 	/** Takes in what was learnt; gives whether the piece grew. */
 	public boolean learn(final int amount) {
 		boolean grew = false;
+		float share = this.life / this.lifeMost();
 		this.learnt += amount;
 		while (this.grown < TOP && this.learnt >= toGrow(this.grown)) {
 			this.learnt -= toGrow(this.grown);
 			this.grown++;
 			grew = true;
 		}
+		this.life = share * this.lifeMost();
 		return grew;
 	}
 
@@ -139,8 +170,10 @@ public final class BoardSlot {
 		if (have >= Buy.TIERS || this.salt < Buy.cost(have)) {
 			return false;
 		}
+		float share = this.life / this.lifeMost();
 		this.salt -= Buy.cost(have);
 		this.bought[what.ordinal()] = have + 1;
+		this.life = share * this.lifeMost();
 		return true;
 	}
 
@@ -185,13 +218,12 @@ public final class BoardSlot {
 			// a hunter walks as fast as a piece of their kind the board plays would
 			double pace = this.kind.pace * 1.1;
 			set(body, Attributes.MOVEMENT_SPEED, GROWN, pace * pace / 0.1 - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-			// a hunter's body is their own, part by part: more of themselves is a tougher coat instead
-			set(body, Attributes.ARMOR_TOUGHNESS, BOUGHT, 2.0 * this.bought[Buy.BODY.ordinal()] + 0.5 * (this.grown - 1), AttributeModifier.Operation.ADD_VALUE);
 		}
 	}
 
 	/** Takes everything the board gave a body off it again. */
 	public static void strip(final LivingEntity body) {
+		BoardSkill.unmark(body);
 		for (Holder<Attribute> attribute : java.util.List.of(Attributes.ATTACK_DAMAGE, Attributes.ARMOR, Attributes.MOVEMENT_SPEED, Attributes.MAX_HEALTH, Attributes.ARMOR_TOUGHNESS)) {
 			AttributeInstance instance = body.getAttribute(attribute);
 			if (instance != null) {

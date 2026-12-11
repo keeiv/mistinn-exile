@@ -131,6 +131,7 @@ public final class BoardLesson {
 				}
 				if (step >= Step.values().length) {
 					teaching = false;
+					ClientPlayNetworking.send(new BoardOrders.OrderPayload(BoardOrders.OrderPayload.LEARNT, -1, 0.0, 0.0));
 				}
 			}
 			return;
@@ -139,7 +140,7 @@ public final class BoardLesson {
 			return;
 		}
 		long ran = mc.level.getGameTime() - score.began();
-		float whole = mc.player.getHealth() / Math.max(1.0F, mc.player.getMaxHealth());
+		float whole = BoardHud.whole(mc);
 		boolean home = atHome(mc);
 		int cheapest = Integer.MAX_VALUE;
 		for (BoardSlot.Buy buy : BoardSlot.Buy.values()) {

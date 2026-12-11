@@ -155,7 +155,7 @@ public final class BoardTable {
 			slot.bought[0], slot.bought[1], slot.bought[2], slot.bought[3], slot.felled, slot.fallen, slot.helped, slot.kind.ordinal(),
 			BoardPlay.standing(Board.Side.LAMP), BoardPlay.standing(Board.Side.BELL), BoardPlay.felled(Board.Side.LAMP), BoardPlay.felled(Board.Side.BELL),
 			well(0), well(1), (int) Math.max(0L, pressed), left(slot.ready[0]), left(slot.ready[1]), left(slot.ready[2]),
-			slot.homeAt == 0L ? 0 : (int) Math.max(1L, slot.homeAt - BoardPlay.now()), Math.round(player.getHealth() * 10.0F), Math.round(player.getMaxHealth() * 10.0F),
+			slot.homeAt == 0L ? 0 : (int) Math.max(1L, slot.homeAt - BoardPlay.now()), Math.round(slot.life * 10.0F), Math.round(slot.lifeMost() * 10.0F),
 			(int) (BoardPlay.now() - BoardPlay.began())), BoardPlay.began()));
 	}
 

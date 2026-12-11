@@ -5,7 +5,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.body.BodyService;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -97,6 +96,14 @@ public final class BoardSkill {
 
 	public static Skill of(final BoardSlot.Kind kind, final int which) {
 		return SKILLS[kind.ordinal()][Math.floorMod(which, COUNT)];
+	}
+
+	/** Takes off a body whatever the skills left on how fast it goes. */
+	static void unmark(final LivingEntity body) {
+		pace(body, SLOWED, 0.0);
+		pace(body, QUICK, 0.0);
+		MARKS.remove(body.getId());
+		SPEED_UNTIL.remove(body.getId());
 	}
 
 	static void clear() {
@@ -225,7 +232,11 @@ public final class BoardSkill {
 		}
 		for (LivingEntity foe : struck) {
 			if (blow > 0.0F) {
-				foe.hurtServer(level, self instanceof ServerPlayer player ? self.damageSources().playerAttack(player) : self.damageSources().mobAttack(self), blow);
+				if (self instanceof ServerPlayer player) {
+					BoardOrders.hit(level, player, foe, blow);
+				} else {
+					foe.hurtServer(level, self.damageSources().mobAttack(self), blow);
+				}
 			}
 			if (skill.slow() > 0.0) {
 				quicken(foe, SLOWED, -skill.slow(), skill.lasts());
@@ -246,11 +257,7 @@ public final class BoardSkill {
 			quicken(own, QUICK, skill.haste(), skill.lasts());
 		}
 		if (skill.mends() > 0.0) {
-			if (own instanceof ServerPlayer player) {
-				BodyService.heal(player, (float) (BodyService.max(player) * skill.mends()));
-			} else {
-				own.heal((float) (own.getMaxHealth() * skill.mends()));
-			}
+			BoardSlot.mend(own, (float) skill.mends());
 		}
 	}
 
@@ -314,7 +321,7 @@ public final class BoardSkill {
 	 * when the foe is in it, what guards when it is hurt itself, what mends when someone near is.
 	 */
 	static void auto(final ServerLevel level, final LivingEntity self, final BoardSlot slot, final @Nullable LivingEntity foe) {
-		float share = self.getHealth() / self.getMaxHealth();
+		float share = BoardSlot.life(self) / BoardSlot.most(self);
 		for (int which = 0; which < COUNT; which++) {
 			if (!ready(slot, which)) {
 				continue;
@@ -336,7 +343,7 @@ public final class BoardSkill {
 
 	private static boolean hurtNear(final LivingEntity self, final BoardSlot slot, final double radius) {
 		for (LivingEntity own : BoardPlay.near(self.position(), slot.side, radius, unit -> !(unit instanceof BoardPost) && !(unit instanceof BoardPawn))) {
-			if (own.getHealth() < own.getMaxHealth() * 0.6F) {
+			if (BoardSlot.life(own) < BoardSlot.most(own) * 0.6F) {
 				return true;
 			}
 		}
