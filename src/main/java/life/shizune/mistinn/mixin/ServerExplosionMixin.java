@@ -19,7 +19,7 @@ public abstract class ServerExplosionMixin {
 
 	@Inject(method = "interactsWithBlocks", at = @At("HEAD"), cancellable = true)
 	private void mistinn$groundHolds(final CallbackInfoReturnable<Boolean> cir) {
-		if (Grounds.is(this.level)) {
+		if ((Grounds.is(this.level) || life.shizune.mistinn.board.Board.is(this.level))) {
 			cir.setReturnValue(false);
 		}
 	}
