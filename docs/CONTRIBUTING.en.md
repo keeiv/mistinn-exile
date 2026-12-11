@@ -176,7 +176,7 @@ Code is written to the **[Mistinn Code Style](CODE_STYLE.en.md)** shared by ever
 
 ### Review
 
-- **Every piece of art from contributors outside the developers and the core team is reviewed by hand by the developers and the core team.** When a pull request carries art, CI labels it `needs-art-review` and blocks the merge until a team member approves the pull request at its latest commit; anything pushed after the approval needs approving again.
+- **Every piece of art from contributors outside the developers and the core team is reviewed by hand by the developers and the core team.** When a pull request carries art, the Art review check blocks the merge until a team member approves the pull request at its latest commit; anything pushed after the approval needs approving again.
 - Attach in-game screenshots of the art to the pull request; for a facility that lights up, one lit and one dark.
 - **Approved:** the code and the art are merged together.
 - **Not approved:** if the code passes review, the code alone is merged. A developer takes the art out of the pull request; it is then left to the core team, or you may send a fix in a new pull request within 14 days. Keep "Allow edits by maintainers" ticked on your pull request so the art can be taken out.
@@ -216,8 +216,6 @@ Every pull request also has three checks that must pass:
 - **Art review**: art from contributors outside the developers and the core team passes only once a team member has approved the pull request at its latest commit. A change touching more files than can be listed always goes to a person.
 - **AI disclosure**: for contributors outside the developers and the core team, one box under "AI assistance" in the description is ticked.
 - **Co-authors**: every co-author named in the commit messages is a person's GitHub account.
-
-An outside pull request linked to no issue is labelled `no-linked-issue` and looked at later; it is not blocked.
 
 `build` also runs the code and comment style check (Checkstyle; the rules are in `config/checkstyle/checkstyle.xml`), and any one broken rule fails it: tabs for indentation, braces on every block, one statement a line, at most 200 columns; `final` parameters, no unused imports or locals; a Javadoc on every type whose first sentence ends in a full stop or a colon, a space after `//` and no full stop at the end of a line comment, comments in British English (colour, behaviour, centre, grey) and never in the first person (we, our, us), and no TODO left in a comment. To run only the style check: `.\build.ps1 checkstyleMain checkstyleClient checkstyleGametest`.
 
