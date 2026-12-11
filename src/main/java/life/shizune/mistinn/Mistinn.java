@@ -151,11 +151,14 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.path.PathService.register();
 		life.shizune.mistinn.path.Thirteenth.register();
 		life.shizune.mistinn.path.Floored.register();
+		// after every refusal of a held item (a lost hand, a downed or floored hunter), so those still stop it
+		GridWear.register();
 		life.shizune.mistinn.path.BladeBind.register();
 		life.shizune.mistinn.path.ApostleThoughts.register();
 		life.shizune.mistinn.faction.Rivals.register();
 		life.shizune.mistinn.faction.Territory.register();
 		life.shizune.mistinn.faction.Bands.register();
+		life.shizune.mistinn.faction.TerraTruce.register();
 		life.shizune.mistinn.ledger.LedgerService.register();
 		life.shizune.mistinn.bestiary.BestiaryService.register();
 		life.shizune.mistinn.terra.TerraShaper.watchRuins();

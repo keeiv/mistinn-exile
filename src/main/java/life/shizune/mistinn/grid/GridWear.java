@@ -2,9 +2,12 @@ package life.shizune.mistinn.grid;
 
 import life.shizune.mistinn.gear.Gear;
 import life.shizune.mistinn.registry.MistinnSounds;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -21,6 +24,70 @@ import static life.shizune.mistinn.grid.GridService.unnest;
 /** What a hunter wears out of the grid: the backpack, the rig and the two halves of the face, put on from the cursor or a slot and taken off again, and the slots the grid hides swept clean. */
 public final class GridWear {
 	private GridWear() {
+	}
+
+	/** Lets a backpack, a rig or a piece for the face held in the hand be put on with the use key, as armour is. */
+	public static void register() {
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			if (!wearable(player.getItemInHand(hand)) || !GridRules.usesGrid(player)) {
+				return InteractionResult.PASS;
+			}
+			if (player instanceof ServerPlayer server) {
+				return wearFromHand(server, hand) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
+			}
+			return InteractionResult.SUCCESS;
+		});
+	}
+
+	/** Whether this is worn out of the grid: a backpack, a rig, or something for either half of the face. */
+	public static boolean wearable(final ItemStack stack) {
+		return GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.faceOf(stack) != null;
+	}
+
+	/**
+	 * Puts on what is held in this hand, and hands back what was worn there before, as swapping armour does. A whole-face mask
+	 * waits for the mouth to be bare, and nothing goes over the mouth under one. Returns true when it was put on.
+	 */
+	public static boolean wearFromHand(final ServerPlayer player, final InteractionHand hand) {
+		ItemStack held = player.getItemInHand(hand);
+		GridInventory inv = get(player);
+		ItemStack worn;
+		if (GridInventory.backpackOf(held) != null) {
+			worn = inv.backpack();
+			set(player, inv.withBackpack(held.copyWithCount(1)));
+			gear(player, MistinnSounds.EQUIP_BACKPACK);
+		} else if (GridInventory.rigOf(held) != null) {
+			worn = inv.rig();
+			set(player, inv.withRig(held.copyWithCount(1)));
+			gear(player, MistinnSounds.EQUIP_RIG);
+		} else {
+			Gear.Face face = GridInventory.faceOf(held);
+			if (face == null) {
+				return false;
+			}
+			boolean lower = face == Gear.Face.LOWER;
+			if (!fitsFace(inv, held, lower)) {
+				cue(player, MistinnSounds.GRID_REJECT);
+				player.sendOverlayMessage(Component.translatable(lower ? "message.mistinn.face.full_mask" : "message.mistinn.face.mouth_first"));
+				return false;
+			}
+			worn = lower ? inv.mouth() : inv.mask();
+			set(player, lower ? inv.withMouth(held.copyWithCount(1)) : inv.withMask(held.copyWithCount(1)));
+			gear(player, MistinnSounds.EQUIP_MASK);
+		}
+		held.shrink(1);
+		if (!worn.isEmpty()) {
+			if (held.isEmpty()) {
+				player.setItemInHand(hand, worn.copy());
+			} else if (!insert(player, worn.copy())) {
+				player.drop(worn.copy(), false, Prediction.SERVER_ONLY);
+			}
+		}
+		applyWeight(player);
+		// a bag from an old save may hold another
+		unnest(player);
+		player.containerMenu.broadcastChanges();
+		return true;
 	}
 
 	/** Clicking the backpack slot: equip the backpack on the cursor, or take the worn one off. */
