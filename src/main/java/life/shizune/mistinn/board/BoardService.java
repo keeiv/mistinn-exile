@@ -3,8 +3,6 @@ package life.shizune.mistinn.board;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,24 +58,6 @@ public final class BoardService {
 	public static final int PLAY = 2;
 	public static final int DONE = 3;
 
-	/** What someone who would open or join a game is told. */
-	public enum Result {
-		/** Sat: the count has begun, or goes on. */
-		SEATED,
-		/** Not somewhere a game can be sat down to: not the overworld, or a world of practice. */
-		ELSEWHERE,
-		/** Nothing fights anywhere on Peaceful. */
-		PEACEFUL,
-		/** Down, or out on an expedition. */
-		UNFIT,
-		/** A game is already being played. */
-		BUSY,
-		/** That side is full. */
-		FULL,
-		/** No game is open to sit down to. */
-		NONE
-	}
-
 	/** What a hunter's own client is told of the game: its stage, how it is played, their side, and the time the stage turns. */
 	public record View(int stage, int mode, int side, long turns) {
 		public static final View NONE = new View(IDLE, 0, 0, 0L);
@@ -110,35 +90,10 @@ public final class BoardService {
 	/** How long a crumbled hunter waits to be pressed again; tests make it shorter. */
 	public static int pressTicks = 120;
 	private static final long BUDGET_NANOS = 20_000_000L;
+	/** How far round each of the board's chunks is kept loaded: far enough that what lives in it goes on, not only its blocks. */
+	private static final int AWAKE = 3;
 
-	/** One game: how it is played, where it has got to, who sat down on which side, and who is being pressed again. */
-	static final class Game {
-		final Mode mode;
-		final UUID host;
-		final Map<UUID, Side> seats = new LinkedHashMap<>();
-		final Map<UUID, Long> pressing = new HashMap<>();
-		int stage = SEATING;
-		long turns;
-		@Nullable Side won;
-
-		Game(final Mode mode, final UUID host, final long turns) {
-			this.mode = mode;
-			this.host = host;
-			this.turns = turns;
-		}
-
-		int count(final Side side) {
-			int count = 0;
-			for (Side seat : this.seats.values()) {
-				if (seat == side) {
-					count++;
-				}
-			}
-			return count;
-		}
-	}
-
-	private static @Nullable Game game;
+	private static @Nullable BoardGame game;
 	private static @Nullable List<Consumer<ServerLevel>> laying;
 	private static int laid;
 	private static boolean held;
@@ -148,6 +103,7 @@ public final class BoardService {
 
 	public static void register() {
 		Seat.init();
+		BoardTable.register();
 		ServerTickEvents.END_SERVER_TICK.register(BoardService::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			game = null;
@@ -169,7 +125,16 @@ public final class BoardService {
 			if (game == null || game.stage != PLAY || game.pressing.containsKey(player.getUUID())) {
 				return false;
 			}
-			return !(source.getEntity() instanceof ServerPlayer other) || side(other) != side(player);
+			if (BoardUnit.of(source.getEntity()) == side(player)) {
+				return false;
+			}
+			BoardPlay.struck(player, source.getEntity());
+			return true;
+		});
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof BoardUnit && Board.is(entity.level())) {
+				BoardSpoils.fell(entity, source.getEntity());
+			}
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !spares(player));
 	}
@@ -191,6 +156,29 @@ public final class BoardService {
 		return player instanceof ServerPlayer hunter && Board.is(hunter.level()) && Seat.taken(hunter);
 	}
 
+	/** Whether a hunter is being pressed again just now: out of the game for a moment, and not to be touched. */
+	public static boolean pressed(final Player player) {
+		return game != null && game.pressing.containsKey(player.getUUID());
+	}
+
+	/** How many ticks until a hunter being pressed again is set, or 0. */
+	static long pressedFor(final ServerPlayer player) {
+		Long until = game == null ? null : game.pressing.get(player.getUUID());
+		return until == null ? 0L : until - player.level().getServer().overworld().getGameTime();
+	}
+
+	/** What a blow takes from this hunter, times: less on the board, the whole of it anywhere else. */
+	public static float taken(final Player player) {
+		return player instanceof ServerPlayer hunter && playing(hunter) ? BoardPlay.taken(hunter) : 1.0F;
+	}
+
+	/** A hunter still sitting down says which kind of piece they will play. */
+	public static void choose(final ServerPlayer player, final BoardSlot.Kind kind) {
+		if (game != null && game.stage == SEATING && game.seats.containsKey(player.getUUID())) {
+			game.kinds.put(player.getUUID(), new BoardKind.Choice(kind));
+		}
+	}
+
 	/**
 	 * Asked when a blow would kill: on the board it does not. The hunter crumbles and is pressed again on their own
 	 * side. Returns whether they were spared.
@@ -203,45 +191,45 @@ public final class BoardService {
 		return true;
 	}
 
-	private static Result fit(final ServerPlayer player) {
+	private static BoardResult fit(final ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		if (WorldMode.of(server).drill() || player.level().dimension() != Level.OVERWORLD) {
-			return Result.ELSEWHERE;
+			return BoardResult.ELSEWHERE;
 		}
 		if (server.overworld().getDifficulty() == Difficulty.PEACEFUL) {
-			return Result.PEACEFUL;
+			return BoardResult.PEACEFUL;
 		}
 		if (!player.isAlive() || player.isSpectator() || DownService.isDown(player) || player.hasAttached(Expedition.AWAY) || Seat.taken(player)) {
-			return Result.UNFIT;
+			return BoardResult.UNFIT;
 		}
-		return Result.SEATED;
+		return BoardResult.SEATED;
 	}
 
 	// ── Sitting down ─────────────────────────────────────────────
 
 	/** {@code host} opens a game, to be played {@code mode}; the others in the world are told, and have a while to sit down. */
-	public static Result open(final ServerPlayer host, final Mode mode) {
+	public static BoardResult open(final ServerPlayer host, final Mode mode) {
 		if (game != null) {
-			return game.stage == SEATING ? join(host) : Result.BUSY;
+			return game.stage == SEATING ? join(host) : BoardResult.BUSY;
 		}
-		Result fit = fit(host);
-		if (fit != Result.SEATED) {
+		BoardResult fit = fit(host);
+		if (fit != BoardResult.SEATED) {
 			return fit;
 		}
 		MinecraftServer server = host.level().getServer();
 		ServerLevel board = server.getLevel(Board.KEY);
 		if (board == null) {
-			return Result.ELSEWHERE;
+			return BoardResult.ELSEWHERE;
 		}
 		long now = server.overworld().getGameTime();
 		List<ServerPlayer> others = new ArrayList<>();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (player != host && fit(player) == Result.SEATED) {
+			if (player != host && fit(player) == BoardResult.SEATED) {
 				others.add(player);
 			}
 		}
 		boolean alone = mode == Mode.ALONE || others.isEmpty();
-		game = new Game(mode, host.getUUID(), now + (alone ? aloneTicks : seatingTicks));
+		game = new BoardGame(mode, host.getUUID(), now + (alone ? aloneTicks : seatingTicks));
 		game.seats.put(host.getUUID(), Side.LAMP);
 		lay(server);
 		hold(board, true);
@@ -253,27 +241,27 @@ public final class BoardService {
 				player.sendSystemMessage(word);
 			}
 		}
-		return Result.SEATED;
+		return BoardResult.SEATED;
 	}
 
 	/** {@code player} sits down to the game being opened: beside the host, or in a game played across, on the side with fewer. */
-	public static Result join(final ServerPlayer player) {
+	public static BoardResult join(final ServerPlayer player) {
 		if (game == null) {
-			return Result.NONE;
+			return BoardResult.NONE;
 		}
 		if (game.stage != SEATING || game.mode == Mode.ALONE && !game.seats.containsKey(player.getUUID())) {
-			return Result.BUSY;
+			return BoardResult.BUSY;
 		}
 		if (game.seats.containsKey(player.getUUID())) {
-			return Result.SEATED;
+			return BoardResult.SEATED;
 		}
-		Result fit = fit(player);
-		if (fit != Result.SEATED) {
+		BoardResult fit = fit(player);
+		if (fit != BoardResult.SEATED) {
 			return fit;
 		}
 		Side side = game.mode == Mode.ACROSS && game.count(Side.BELL) < game.count(Side.LAMP) ? Side.BELL : Side.LAMP;
 		if (game.count(side) >= Board.PIECES) {
-			return Result.FULL;
+			return BoardResult.FULL;
 		}
 		game.seats.put(player.getUUID(), side);
 		show(player);
@@ -284,24 +272,24 @@ public final class BoardService {
 				other.sendSystemMessage(word);
 			}
 		}
-		return Result.SEATED;
+		return BoardResult.SEATED;
 	}
 
 	/** Moves a hunter still sitting down to the other side, in a game played across, if it has room. */
-	public static Result cross(final ServerPlayer player) {
+	public static BoardResult cross(final ServerPlayer player) {
 		if (game == null || game.stage != SEATING || game.mode != Mode.ACROSS) {
-			return Result.NONE;
+			return BoardResult.NONE;
 		}
 		Side side = game.seats.get(player.getUUID());
 		if (side == null) {
-			return Result.NONE;
+			return BoardResult.NONE;
 		}
 		if (game.count(side.other()) >= Board.PIECES) {
-			return Result.FULL;
+			return BoardResult.FULL;
 		}
 		game.seats.put(player.getUUID(), side.other());
 		show(player);
-		return Result.SEATED;
+		return BoardResult.SEATED;
 	}
 
 	private static void show(final ServerPlayer player) {
@@ -330,9 +318,9 @@ public final class BoardService {
 		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
 			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
 				if (on) {
-					board.getChunkSource().addTicketWithRadius(TICKET, new ChunkPos(cx, cz), 1);
+					board.getChunkSource().addTicketWithRadius(TICKET, new ChunkPos(cx, cz), AWAKE);
 				} else {
-					board.getChunkSource().removeTicketWithRadius(TICKET, new ChunkPos(cx, cz), 1);
+					board.getChunkSource().removeTicketWithRadius(TICKET, new ChunkPos(cx, cz), AWAKE);
 				}
 			}
 		}
@@ -371,7 +359,7 @@ public final class BoardService {
 		if (game == null) {
 			return;
 		}
-		if (game.seats.isEmpty()) {
+		if (game.seats.isEmpty() && !game.unattended) {
 			// everyone got up, or left: the board is cleared for the next game
 			close(board);
 			return;
@@ -435,7 +423,7 @@ public final class BoardService {
 		int[] placed = new int[2];
 		for (Map.Entry<UUID, Side> seat : List.copyOf(game.seats.entrySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(seat.getKey());
-			if (player == null || fit(player) != Result.SEATED) {
+			if (player == null || fit(player) != BoardResult.SEATED) {
 				game.seats.remove(seat.getKey());
 				if (player != null) {
 					player.removeAttached(VIEW);
@@ -451,6 +439,7 @@ public final class BoardService {
 			player.sendSystemMessage(Component.translatable("message.mistinn.board.begin", side.title()).withStyle(ChatFormatting.GOLD));
 		}
 		if (!game.seats.isEmpty()) {
+			BoardOrders.begin(game, server.getPlayerList().getPlayer(game.host), now);
 			BoardPlay.begin(board, game, now);
 		}
 	}
@@ -517,6 +506,9 @@ public final class BoardService {
 		}
 		game.stage = DONE;
 		game.won = won;
+		if (server.getLevel(Board.KEY) instanceof ServerLevel board) {
+			BoardOrders.decided(board, won);
+		}
 		game.turns = server.overworld().getGameTime() + doneTicks;
 		game.pressing.clear();
 		for (Map.Entry<UUID, Side> seat : game.seats.entrySet()) {
@@ -543,12 +535,18 @@ public final class BoardService {
 
 	private static void rise(final ServerPlayer player) {
 		player.removeAttached(VIEW);
+		player.removeAttached(BoardTable.SCORE);
+		player.removeAttached(BoardOrders.FIELD);
+		BoardSlot.strip(player);
 		if (Seat.give(player)) {
+			// counted after the hunter is themselves again: what is written on them during a game goes with the game
+			BoardOrders.played(player);
 			player.sendSystemMessage(Component.translatable("message.mistinn.board.risen").withStyle(ChatFormatting.GRAY));
 		}
 	}
 
 	private static void close(final ServerLevel board) {
+		BoardPlay.end(board);
 		sweep(board);
 		hold(board, false);
 		game = null;
@@ -563,6 +561,27 @@ public final class BoardService {
 		}
 		laying = null;
 		board.getServer().overworld().setAttached(LAID, LAYING);
+	}
+
+	/** For tests: the board plays a game against itself, both sides all its own pieces. */
+	public static void playItself(final MinecraftServer server) {
+		ServerLevel board = server.getLevel(Board.KEY);
+		if (game != null) {
+			close(board);
+		}
+		layNow(board);
+		long now = server.overworld().getGameTime();
+		game = new BoardGame(Mode.ALONE, new UUID(0L, 0L), now);
+		game.unattended = true;
+		game.stage = PLAY;
+		hold(board, true);
+		sweep(board);
+		BoardPlay.begin(board, game, now);
+	}
+
+	/** For tests: which side won the game just done, or null. */
+	public static @Nullable Side won() {
+		return game == null ? null : game.won;
 	}
 
 	/** For tests: ends the game for {@code won}. */

@@ -47,6 +47,11 @@ public abstract class SceneCameraMixin {
 		if (opening != null) {
 			cir.setReturnValue(opening.fov(partial));
 		}
+		// the board is seen through one lens by everyone: where the pointer lands is worked out from it
+		if (opening == null && life.shizune.mistinn.client.board.BoardView.active()) {
+			cir.setReturnValue(life.shizune.mistinn.client.board.BoardView.LENS);
+			return;
+		}
 		// held still, a hunter's speed is nothing, and the game would narrow the lens for it: the two of them are seen as set
 		if (opening == null && life.shizune.mistinn.client.path.BindClient.lensKept()) {
 			cir.setReturnValue((float) Minecraft.getInstance().options.fov().get().intValue());
@@ -56,6 +61,11 @@ public abstract class SceneCameraMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void mistinn$scene(final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
+		if (life.shizune.mistinn.client.board.BoardView.hung()) {
+			this.setPosition(life.shizune.mistinn.client.board.BoardView.eye(partial));
+			this.setRotation(life.shizune.mistinn.client.board.BoardView.turn(), life.shizune.mistinn.client.board.BoardView.TILT);
+			return;
+		}
 		life.shizune.mistinn.client.duel.DuelCutscene opening = life.shizune.mistinn.client.duel.DuelCutscene.current();
 		if (opening != null) {
 			this.mistinn$aim(opening.eye(partial), opening.look(partial));

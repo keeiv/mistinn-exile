@@ -93,7 +93,7 @@ public final class LedgerService {
 	/** Tells the hunter's ledger that this happened to them here; {@code once}: it counts once for this world. */
 	public static void tell(final ServerPlayer player, final String event, final boolean once) {
 		// nothing that happens in a practice fight is the ledger's to keep
-		if (!life.shizune.mistinn.duel.DuelService.practice(player.level()) && ServerPlayNetworking.canSend(player, EventPayload.TYPE)) {
+		if (!(life.shizune.mistinn.duel.DuelService.practice(player.level()) || life.shizune.mistinn.board.Board.is(player.level())) && ServerPlayNetworking.canSend(player, EventPayload.TYPE)) {
 			ServerPlayNetworking.send(player, new EventPayload(world(player.level().getServer()), event, once));
 		}
 	}

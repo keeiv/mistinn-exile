@@ -1853,5 +1853,10 @@
   "ui.duel.pick": {"sounds": [{"name": "mistinn:ui/duel/pick", "volume": 0.8}]},
   "ui.duel.name": {"sounds": [{"name": "mistinn:ui/duel/name", "volume": 0.9}]},
   "ui.duel.won": {"sounds": [{"name": "mistinn:ui/duel/won", "volume": 0.9}]},
-  "ui.duel.lost": {"sounds": [{"name": "mistinn:ui/duel/lost", "volume": 0.9}]}
+  "ui.duel.lost": {"sounds": [{"name": "mistinn:ui/duel/lost", "volume": 0.9}]},
+  "music.board": {"sounds": [{"name": "mistinn:music/board/board", "stream": true}]},
+  "music.board.siege": {"sounds": [{"name": "mistinn:music/board/siege", "stream": true}]},
+  "ui.board.open": {"sounds": [{"name": "mistinn:music/board/open", "volume": 0.9}]},
+  "ui.board.won": {"sounds": [{"name": "mistinn:music/board/won", "volume": 0.9}]},
+  "ui.board.lost": {"sounds": [{"name": "mistinn:music/board/lost", "volume": 0.9}]}
 }

@@ -47,7 +47,8 @@ public final class BestiaryService {
 	/** A creature of the guide crossed the hunter's path. */
 	public static void met(final ServerPlayer player, final Entity creature) {
 		Bestiary.Entry entry = Bestiary.of(creature.getType());
-		if (entry == null || get(player).seen(entry.id()) || player.isSpectator() || life.shizune.mistinn.duel.DuelService.practice(player.level())) {
+		if (entry == null || get(player).seen(entry.id()) || player.isSpectator()
+			|| (life.shizune.mistinn.duel.DuelService.practice(player.level()) || life.shizune.mistinn.board.Board.is(player.level()))) {
 			return;
 		}
 		record(player, entry, get(player).with(entry.id(), 0));
@@ -56,7 +57,7 @@ public final class BestiaryService {
 	/** A hunter brought a creature down: it counts for them, and for every hunter near enough to have shared the hunt. */
 	public static void killed(final ServerPlayer killer, final LivingEntity creature) {
 		Bestiary.Entry entry = Bestiary.of(creature.getType());
-		if (entry == null || life.shizune.mistinn.duel.DuelService.practice(killer.level())) {
+		if (entry == null || (life.shizune.mistinn.duel.DuelService.practice(killer.level()) || life.shizune.mistinn.board.Board.is(killer.level()))) {
 			return;
 		}
 		for (ServerPlayer player : killer.level().getServer().getPlayerList().getPlayers()) {

@@ -377,6 +377,8 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `ambient/station_cable_3.ogg` | `synth:copper plate ticking as it cools; short knocks of band-limited noise in a short room` | project synthesis |
 | `ambient/station_cable_4.ogg` | `synth:copper plate ticking as it cools; short knocks of band-limited noise in a short room` | project synthesis |
 | `music/extract.ogg` | `vsco_ce:trumpet (sus)`; `vsco_ce:F horn (sus)`; `vsco_ce:tenor trombone (sus)`; `vsco_ce:cello section (spic)`; `vsco_ce:violin section (susVib)`; `vsco_ce:timpani`; `vsco_ce:bass drum`; `vsco_ce:snare`; `vsco_ce:anvil`; `vsco_ce:crash cymbals` | CC0 1.0 sources |
+| `music/board/board.ogg`, `music/board/siege.ogg` | `vsco_ce:trumpet (sus)`; `vsco_ce:F horn (sus)`; `vsco_ce:tenor trombone (sus)`; `vsco_ce:cello section (spic, susvib)`; `vsco_ce:violin section (susVib)`; `vsco_ce:viola section (spic)`; `vsco_ce:solo contrabass (pizz)`; `vsco_ce:timpani`; `vsco_ce:bass drum`; `vsco_ce:snare`; `vsco_ce:anvil`; `vsco_ce:crash cymbal` | CC0 1.0 sources |
+| `music/board/open.ogg`, `music/board/won.ogg`, `music/board/lost.ogg` | `vsco_ce:F horn (sus)`; `vsco_ce:trumpet (sus)`; `vsco_ce:tenor trombone (sus)`; `vsco_ce:timpani`; `vsco_ce:bass drum`; `vsco_ce:crash cymbal` | CC0 1.0 sources |
 | `music/shore.ogg` | `vsco_ce:cello section (susvib)`; `kenney_impact:impactBell_heavy_002` | CC0 1.0 sources |
 | `player/dive_1.ogg` | `kenney_rpg:cloth`; `synth:moving-band noise whoosh` | CC0 1.0 sources + project synthesis |
 | `player/dive_2.ogg` | `kenney_rpg:cloth`; `synth:moving-band noise whoosh` | CC0 1.0 sources + project synthesis |

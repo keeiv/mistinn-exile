@@ -178,7 +178,7 @@ public final class AchievementService {
 	 * a session, when what they already have is sent without one.
 	 */
 	private static boolean grant(final ServerPlayer player, final String id, final boolean reward) {
-		if (life.shizune.mistinn.duel.DuelService.practice(player.level())) {
+		if ((life.shizune.mistinn.duel.DuelService.practice(player.level()) || life.shizune.mistinn.board.Board.is(player.level()))) {
 			// nothing done in a practice fight is an achievement
 			return false;
 		}

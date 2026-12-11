@@ -304,7 +304,7 @@ public final class BodyService {
 			return;
 		}
 		// the world's hardship: softer blows when easy, harder ones at Rust Anchor; in a practice fight, the level picked for it
-		damage *= Hardship.of(player).damageTaken * life.shizune.mistinn.duel.DuelService.taken(player);
+		damage *= Hardship.of(player).damageTaken * life.shizune.mistinn.duel.DuelService.taken(player) * life.shizune.mistinn.board.BoardService.taken(player);
 		// a creature's blow lands twice as hard on a hunter in the night-vision goggles' stalking mode
 		if (source.getEntity() instanceof net.minecraft.world.entity.monster.Enemy && life.shizune.mistinn.gear.NightVision.stalking(player)) {
 			damage *= life.shizune.mistinn.gear.NightVision.STALK_DAMAGE;
