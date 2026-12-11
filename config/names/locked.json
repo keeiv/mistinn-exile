@@ -1959,6 +1959,7 @@
   "life.shizune.mistinn.client.mixin.ShoreMistFogMixin",
   "life.shizune.mistinn.client.mixin.ShorePanoramaMixin",
   "life.shizune.mistinn.client.mixin.SoundEngineAccessor",
+  "life.shizune.mistinn.client.mixin.SoundLimitMixin",
   "life.shizune.mistinn.client.mixin.SoundManagerAccessor",
   "life.shizune.mistinn.client.mixin.StaminaInputMixin",
   "life.shizune.mistinn.client.mixin.StaminaSprintMixin",
