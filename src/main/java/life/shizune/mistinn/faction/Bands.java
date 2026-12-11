@@ -252,10 +252,11 @@ public final class Bands {
 
 	/**
 	 * Whether a band of this faction keeps off this place: everyone keeps off where people live, and those who would fight a
-	 * village's people keep off the village too, so that the villagers a hunter trades with are not caught in someone else's war.
+	 * village's people keep off the village too, so that the villagers a hunter trades with are not caught in someone else's war; and
+	 * nobody but the station sets foot in the Terra highlands ({@link TerraTruce}).
 	 */
 	public static boolean keepsOff(final ServerLevel level, final BlockPos at, final Faction faction) {
-		return home(level, at) || faction.hostile(Faction.VILLAGE) && level.isCloseToVillage(at, VILLAGE_SECTIONS);
+		return home(level, at) || faction.hostile(Faction.VILLAGE) && level.isCloseToVillage(at, VILLAGE_SECTIONS) || TerraTruce.closed(level, at.getX(), at.getZ(), faction);
 	}
 
 	/** An attack on {@code hold}, if a hunter is on it to see: two bands sent to one place. False when nobody is, or there is no room. */

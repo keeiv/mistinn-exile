@@ -92,7 +92,7 @@ public final class Territory {
 		return all;
 	}
 
-	private static void keep(final ServerLevel level, final Map<Long, Hold> all) {
+	static void keep(final ServerLevel level, final Map<Long, Hold> all) {
 		List<Hold> book = List.copyOf(all.values());
 		if (!book.equals(level.getAttached(BOOK))) {
 			level.setAttached(BOOK, book);
@@ -160,7 +160,7 @@ public final class Territory {
 			}
 		}
 		Hold here = all.get(Hold.key(px, pz));
-		if (here.home().orElse(null) != Faction.VILLAGE && level.isVillage(player.blockPosition())) {
+		if (here.home().orElse(null) != Faction.VILLAGE && level.isVillage(player.blockPosition()) && !TerraTruce.closed(level, here, Faction.VILLAGE)) {
 			// a village come upon: it was theirs all along
 			all.put(here.key(), new Hold(px, pz, Optional.of(Faction.VILLAGE), Optional.of(Faction.VILLAGE), 4));
 		}
@@ -200,7 +200,8 @@ public final class Territory {
 		Faction mine = from.owner().orElseThrow();
 		int side = random.nextInt(4);
 		Hold to = all.get(Hold.key(from.x() + (side == 0 ? 1 : side == 1 ? -1 : 0), from.z() + (side == 2 ? 1 : side == 3 ? -1 : 0)));
-		if (to == null || to.owner().isPresent() && !mine.hostile(to.owner().get())) {
+		// the highlands are nobody's to take, nor anybody's to be fought for there, but the station's
+		if (to == null || to.owner().isPresent() && !mine.hostile(to.owner().get()) || TerraTruce.closed(level, to, mine)) {
 			all.put(from.key(), from.firmer(1));
 			return;
 		}
@@ -234,7 +235,7 @@ public final class Territory {
 	/** A band has fought for a square, or stood on it long enough: it goes over to them if hardly held, or is held less firmly. */
 	static void pressed(final ServerLevel level, final int x, final int z, final Faction by, final int hard) {
 		Hold hold = all(level).get(Hold.key(x, z));
-		if (hold == null || hold.owner().isPresent() && !by.hostile(hold.owner().get())) {
+		if (hold == null || hold.owner().isPresent() && !by.hostile(hold.owner().get()) || TerraTruce.closed(level, hold, by)) {
 			return;
 		}
 		if (hold.owner().isPresent() && hold.strength() > hard) {
