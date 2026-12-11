@@ -112,7 +112,7 @@ public final class BodyService {
 		// a lost limb stays at nothing, whatever tried to mend it
 		Body body = life.shizune.mistinn.path.Thirteenth.held(player, LostLimbs.hold(player, mended));
 		Body before = get(player);
-		if (body.lethal() && life.shizune.mistinn.duel.DuelService.spares(player)) {
+		if (body.lethal() && (life.shizune.mistinn.duel.DuelService.spares(player) || life.shizune.mistinn.board.BoardService.spares(player))) {
 			// a practice fight is lost, not died in: the hunter is whole again on the quay
 			return;
 		}

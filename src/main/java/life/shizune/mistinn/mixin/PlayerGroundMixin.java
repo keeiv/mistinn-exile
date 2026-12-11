@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PlayerGroundMixin {
 	@Inject(method = "blockActionRestricted", at = @At("HEAD"), cancellable = true)
 	private void mistinn$groundHolds(final Level level, final BlockPos pos, final GameType mode, final CallbackInfoReturnable<Boolean> cir) {
-		if (mode == GameType.SURVIVAL && Grounds.is(level)) {
+		if (mode == GameType.SURVIVAL && (Grounds.is(level) || life.shizune.mistinn.board.Board.is(level))) {
 			cir.setReturnValue(true);
 		}
 	}
