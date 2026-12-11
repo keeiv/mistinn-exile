@@ -2373,6 +2373,7 @@
   "life.shizune.mistinn.mixin.StalkUnseenMixin",
   "life.shizune.mistinn.mixin.StrengthBlowMixin",
   "life.shizune.mistinn.mixin.TotemBodyMixin",
+  "life.shizune.mistinn.mixin.TotemTickMixin",
   "life.shizune.mistinn.naval.CannonShot",
   "life.shizune.mistinn.naval.FlintlockItem",
   "life.shizune.mistinn.naval.GunShot",

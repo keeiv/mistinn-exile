@@ -8,13 +8,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
 /**
  * The switches for vanilla's faults the mod mends, one per Mojira report, kept in {@code config/mistinn-fixes.properties}
- * on whichever side runs the mend. Every mend is on unless its report is set to {@code false}; the file is written with
- * every switch the first time it is missing, so a server owner sees what can be turned off.
+ * on whichever side runs the mend. Every mend is on unless its report is set to {@code false}, but for the few that change
+ * how the game plays, which stay off until set to {@code true}; the file is written with every switch the first time it
+ * is missing, so a server owner sees what can be turned on and off.
  */
 public final class VanillaFixes {
 	/** A spear's charge only remembers a target it actually reached: knocked, dismounted or hurt. */
@@ -35,8 +37,17 @@ public final class VanillaFixes {
 	/** Saved data is written beside its file and moved into place, so a cut save leaves the last good file. */
 	public static final String ATOMIC_SAVE = "MC-312008";
 
+	/**
+	 * One totem a tick: a killing blow in the tick a totem was used leaves the holder on its last point of health instead
+	 * of spending another. Off unless switched on, as it changes how fights end.
+	 */
+	public static final String TOTEM_TICK = "MC-309606";
+
 	/** Every switch, in the order the file lists them. */
-	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM, SOUND_LIMIT, ATOMIC_SAVE);
+	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM, SOUND_LIMIT, ATOMIC_SAVE, TOTEM_TICK);
+
+	/** The mends that change how the game plays more than they mend, off until a server owner turns them on. */
+	private static final Set<String> OFF_UNLESS_ASKED = Set.of(TOTEM_TICK);
 
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mistinn-fixes.properties");
@@ -45,9 +56,13 @@ public final class VanillaFixes {
 	private VanillaFixes() {
 	}
 
-	/** Whether the mend for this report runs: on unless the file sets it to false. */
+	/** Whether the mend for this report runs: as the file sets it, else on, or off for one that changes how the game plays. */
 	public static boolean on(final String report) {
-		return !"false".equalsIgnoreCase(load().getProperty(report, "true").trim());
+		String set = load().getProperty(report);
+		if (OFF_UNLESS_ASKED.contains(report)) {
+			return set != null && "true".equalsIgnoreCase(set.trim());
+		}
+		return set == null || !"false".equalsIgnoreCase(set.trim());
 	}
 
 	/** Turns a mend on or off for this session only, as a test does to see vanilla's own behaviour; the file is left alone. */
@@ -83,9 +98,9 @@ public final class VanillaFixes {
 			Files.createDirectories(FILE.getParent());
 			try (BufferedWriter out = Files.newBufferedWriter(FILE)) {
 				out.write("# Mistinn: vanilla faults the mod mends, by Mojira report (https://bugs.mojang.com/browse/<report>).\n");
-				out.write("# Set one to false to keep vanilla's own behaviour.\n");
+				out.write("# Set one to false to keep vanilla's own behaviour, or to true to turn on one that ships off.\n");
 				for (String report : ALL) {
-					out.write(report + "=true\n");
+					out.write(report + "=" + !OFF_UNLESS_ASKED.contains(report) + "\n");
 				}
 			}
 		} catch (IOException e) {
