@@ -11,12 +11,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 
 /**
  * 泰拉休戰: the Terra highlands keep out of the factions' quarrel. Their squares are nobody's to take or fight over, and the only
  * people of a faction who walk there are the station's, who go everywhere to bring the fallen home. Anyone else's found there (a
  * band that strayed, a patrol, a rift's hound, or whoever stood there before the truce) is gone from the highlands at once; the
- * 晶耕族, the great creatures and the beasts belong to no faction and are left as they are.
+ * 晶耕族, the great creatures and the beasts belong to no faction and are left as they are, and so are villagers and travelling
+ * traders, who cannot fight: only the villages' fighters (their militia and golems) are sent off.
  */
 public final class TerraTruce {
 	/** Ticks between two sweeps of the highlands round each hunter, and how far round them a sweep reaches. */
@@ -51,10 +53,11 @@ public final class TerraTruce {
 		return closed(level, hold.middleX(), hold.middleZ(), faction);
 	}
 
-	/** Whether this creature is of a faction the highlands are closed to, and stands in them. */
+	/** Whether this creature is a fighter of a faction the highlands are closed to, and stands in them. */
 	public static boolean outsider(final ServerLevel level, final Mob mob) {
 		Faction faction = Faction.of(mob);
-		return faction != null && mob.isAlive() && closed(level, mob.getX(), mob.getZ(), faction);
+		// a villager or a trader carries no weapon and takes no side in a fight
+		return faction != null && !(mob instanceof AbstractVillager) && mob.isAlive() && closed(level, mob.getX(), mob.getZ(), faction);
 	}
 
 	/** Every highland square anyone but the station held, or called home, is let go: for worlds from before the truce. */
