@@ -506,12 +506,7 @@ public final class BodyService {
 			Body body = get(player);
 			if (body.lethal()) {
 				// alive with three dead parts: a totem caught the fall
-				for (BodyPart part : BodyPart.values()) {
-					if (body.destroyed(part)) {
-						body = body.with(part, TOTEM_REVIVE);
-					}
-				}
-				set(player, body);
+				set(player, TotemCatch.revived(body));
 				continue;
 			}
 			if (body.destroyed(BodyPart.TORSO) && !TreatmentService.numb(player)) {
