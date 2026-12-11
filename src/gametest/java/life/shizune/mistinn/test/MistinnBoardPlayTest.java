@@ -51,6 +51,16 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 		BoardService.aloneTicks = 10;
 		BoardService.pressTicks = 40;
 		BoardFieldScreen.driven = true;
+		// as most hunters see it: the size a full screen comes out at, and the words the game is written in first
+		context.runOnClient(mc -> {
+			mc.getWindow().setWindowed(960, 540);
+			mc.options.guiScale().set(2);
+			mc.resizeGui();
+			mc.getLanguageManager().setSelected("zh_tw");
+			mc.reloadResourcePacks();
+		});
+		context.waitTicks(20);
+		context.waitFor(mc -> mc.gui.overlay() == null, 1200);
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			world.getServer().runOnServer(server -> {
@@ -60,9 +70,12 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 				player.getInventory().setItem(0, new ItemStack(MistinnItems.SALT_PIECE));
 				player.getInventory().setItem(1, new ItemStack(MistinnItems.LAMP_OIL, 3));
 				BoardService.layNow(server.getLevel(Board.KEY));
+				check(server.getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+					life.shizune.mistinn.Mistinn.id("salt_piece"))).isPresent(), "a salt piece can be made");
 			});
 			context.waitTicks(5);
-			context.runOnClient(mc -> mc.gui.setScreen(new BoardTableScreen()));
+			// the piece turned over in the hand, as the right button does
+			context.runOnClient(mc -> mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND));
 			context.waitTicks(3);
 			context.takeScreenshot("board-01-table");
 			context.runOnClient(mc -> {
@@ -128,7 +141,7 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 			context.waitFor(mc -> pawn(mc) != null, 1200);
 			context.waitTicks(20);
 			context.takeScreenshot("board-04-pawns");
-			for (int blow = 0; blow < 6; blow++) {
+			for (int blow = 0; blow < 8; blow++) {
 				context.runOnClient(mc -> {
 					Entity pawn = pawn(mc);
 					if (pawn == null) {
@@ -183,7 +196,7 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			context.runOnClient(mc -> {
 				check(!BoardView.active() && mc.gui.screen() == null && mc.options.getCameraType() == CameraType.FIRST_PERSON, "up from the board, the view is their own again");
-				check(mc.player.getAttachedOrElse(BoardOrders.GAMES, 0) == 1, "and the game counts as one played");
+				check(mc.player.getAttachedOrElse(BoardOrders.GAMES, 0) == 0, "a first game got up from half taught is taught again next time");
 			});
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = hunter(server);
@@ -193,6 +206,14 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 			});
 		} finally {
 			BoardFieldScreen.driven = false;
+			context.runOnClient(mc -> {
+				mc.options.guiScale().set(0);
+				mc.resizeGui();
+				mc.getLanguageManager().setSelected("en_us");
+				mc.reloadResourcePacks();
+			});
+			context.waitTicks(20);
+			context.waitFor(mc -> mc.gui.overlay() == null, 1200);
 		}
 	}
 
@@ -204,7 +225,7 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 	private static Entity pawn(final Minecraft mc) {
 		Entity best = null;
 		for (Entity entity : mc.level.entitiesForRendering()) {
-			if (entity instanceof BoardPawn pawn && pawn.isAlive() && pawn.side() == Board.Side.BELL && pawn.distanceTo(mc.player) < 14.0
+			if (entity instanceof BoardPawn pawn && pawn.isAlive() && pawn.side() == Board.Side.BELL && pawn.distanceTo(mc.player) < 24.0
 				&& (best == null || pawn.distanceTo(mc.player) < best.distanceTo(mc.player))) {
 				best = pawn;
 			}

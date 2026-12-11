@@ -141,6 +141,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.LAUNCH_KEY);
 				output.accept(MistinnItems.SHIDA_NOTEBOOK);
 				output.accept(MistinnItems.SALT);
+				output.accept(MistinnItems.SALT_PIECE);
 				output.accept(MistinnItems.RUST_GOD_SALT);
 				output.accept(MistinnItems.LAMP_OIL);
 				output.accept(MistinnItems.GILT_DUST);

@@ -35,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
@@ -117,26 +118,28 @@ public final class BoardService {
 				game.pressing.remove(handler.player.getUUID());
 			}
 		});
-		// on the board a hunter is hurt only while the game is played, never by their own side, never while being pressed again
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-			if (!(entity instanceof ServerPlayer player) || !Board.is(player.level()) || !Seat.taken(player)) {
-				return true;
-			}
-			if (game == null || game.stage != PLAY || game.pressing.containsKey(player.getUUID())) {
-				return false;
-			}
-			if (BoardUnit.of(source.getEntity()) == side(player)) {
-				return false;
-			}
-			BoardPlay.struck(player, source.getEntity());
-			return true;
-		});
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+			!(entity instanceof ServerPlayer player) || !Board.is(player.level()) || !Seat.taken(player) || wear(player, source, amount));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof BoardUnit && Board.is(entity.level())) {
 				BoardSpoils.fell(entity, source.getEntity());
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !spares(player));
+	}
+
+	/**
+	 * A blow on a hunter at the board. It lands only while the game is played, never from their own side, never
+	 * while they are being pressed again; and it never touches their own body: it wears down their place, and a
+	 * place worn to nothing crumbles. Always false, for whoever asks whether the blow may go on to the body.
+	 */
+	static boolean wear(final ServerPlayer player, final DamageSource source, final float amount) {
+		if (game != null && game.stage == PLAY && !game.pressing.containsKey(player.getUUID()) && BoardUnit.of(source.getEntity()) != side(player)
+			&& BoardOrders.struck(player, source, amount)) {
+			crumble(player);
+			BoardSpoils.fell(player, source.getEntity());
+		}
+		return false;
 	}
 
 	// ── What everything else asks ────────────────────────────────
@@ -495,7 +498,6 @@ public final class BoardService {
 		player.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 		player.setDeltaMovement(0.0, 0.0, 0.0);
 		player.syncVelocity = true;
-		BoardPlay.crumbled(game, player);
 		player.sendSystemMessage(Component.translatable("message.mistinn.board.crumbled", Math.max(1L, wait / 20L)).withStyle(ChatFormatting.GRAY));
 	}
 

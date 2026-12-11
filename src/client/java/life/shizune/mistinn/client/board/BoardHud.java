@@ -91,6 +91,28 @@ public final class BoardHud {
 		return Math.max(0, score.get(BoardTable.Score.READY + which) - since(mc, score));
 	}
 
+	/** How whole the hunter's own place is, from nothing to one. */
+	static float whole(final Minecraft mc) {
+		BoardTable.Score score = score(mc);
+		return Mth.clamp(score.get(BoardTable.Score.WHOLE) / (float) Math.max(1, score.get(BoardTable.Score.WHOLE_MOST)), 0.0F, 1.0F);
+	}
+
+	/** How whole something on the board is: a hunter's by their place, as the board tells it; anything else's its own. */
+	private static float whole(final Minecraft mc, final LivingEntity living, final BoardOrders.Field field) {
+		if (living == mc.player) {
+			return whole(mc);
+		}
+		if (living instanceof net.minecraft.world.entity.player.Player) {
+			for (int place = 0; place < Board.PIECES * 2; place++) {
+				int at = BoardOrders.Field.PLACES + place * BoardOrders.Field.PLACE;
+				if (field.numbers().size() > at + 9 && field.get(at + 6) == living.getId()) {
+					return Mth.clamp(field.get(at + 9) / 100.0F, 0.0F, 1.0F);
+				}
+			}
+		}
+		return Mth.clamp(living.getHealth() / Math.max(1.0F, living.getMaxHealth()), 0.0F, 1.0F);
+	}
+
 	static Board.Side side(final Minecraft mc) {
 		return Board.Side.byIndex(mc.player == null ? 0 : mc.player.getAttachedOrElse(BoardService.VIEW, BoardService.View.NONE).side());
 	}
@@ -241,7 +263,7 @@ public final class BoardHud {
 			int tall = pawn ? 2 : 4;
 			int x = (int) head[0] - half;
 			int y = (int) head[1] - tall;
-			float share = Mth.clamp(living.getHealth() / Math.max(1.0F, living.getMaxHealth()), 0.0F, 1.0F);
+			float share = whole(mc, living, field(mc));
 			g.fill(x - 1, y - 1, x + half * 2 + 1, y + tall + 1, entity == hovered || entity.getId() == BoardHand.target() ? 0xFFFFFFFF : 0xFF000000);
 			g.fill(x, y, x + half * 2, y + tall, 0xFF1A1C20);
 			g.fill(x, y, x + Math.round(half * 2 * share), y + tall, entity == mc.player ? WHOLE : 0xFF000000 | theirs.colour);
@@ -365,11 +387,10 @@ public final class BoardHud {
 		// how whole, and how near the next growing
 		int barX = x + 48;
 		int barW = PANEL_W - 54;
-		float whole = score.get(BoardTable.Score.WHOLE_MOST) <= 0 ? mc.player.getHealth() / Math.max(1.0F, mc.player.getMaxHealth())
-			: Mth.clamp(mc.player.getHealth() / Math.max(1.0F, mc.player.getMaxHealth()), 0.0F, 1.0F);
+		float whole = whole(mc);
 		g.fill(barX, y + 4, barX + barW, y + 14, 0xFF1A1C20);
 		g.fill(barX, y + 4, barX + Math.round(barW * Mth.clamp(whole, 0.0F, 1.0F)), y + 14, whole < 0.3F ? FOE : WHOLE);
-		g.centeredText(font, Math.round(mc.player.getHealth()) + " / " + Math.round(mc.player.getMaxHealth()), barX + barW / 2, y + 5, 0xFFFFFFFF);
+		g.centeredText(font, Math.round(score.get(BoardTable.Score.WHOLE) / 10.0F) + " / " + Math.round(score.get(BoardTable.Score.WHOLE_MOST) / 10.0F), barX + barW / 2, y + 5, 0xFFFFFFFF);
 		float learnt = grown >= BoardSlot.TOP ? 1.0F : score.get(BoardTable.Score.LEARNT) / (float) Math.max(1, score.get(BoardTable.Score.TO_GROW));
 		g.fill(barX, y + 16, barX + barW, y + 19, 0xFF1A1C20);
 		g.fill(barX, y + 16, barX + Math.round(barW * Mth.clamp(learnt, 0.0F, 1.0F)), y + 19, 0xFF8C7BD8);

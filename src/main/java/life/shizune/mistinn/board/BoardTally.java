@@ -110,4 +110,66 @@ public final class BoardTally {
 		}
 		return null;
 	}
+
+	/** For tests: how many of a side's places hunters play. */
+	public static int hunters(final Board.Side side) {
+		int hunters = 0;
+		for (BoardSlot slot : BoardPlay.slots(side)) {
+			if (slot.hunter != null) {
+				hunters++;
+			}
+		}
+		return hunters;
+	}
+
+	/** For tests: how much is left of a hunter's place, and how many pieces it has felled. */
+	public static float life(final net.minecraft.server.level.ServerPlayer player) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		return slot == null ? -1.0F : slot.life;
+	}
+
+	public static int felledBy(final net.minecraft.server.level.ServerPlayer player) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		return slot == null ? -1 : slot.felled;
+	}
+
+	/** For tests: every post of a side's on one road and both its court posts fall, leaving its heart open by that road. */
+	public static void breach(final net.minecraft.server.level.ServerLevel board, final Board.Side side, final int road) {
+		for (BoardPost post : java.util.List.copyOf(BoardPlay.POSTS)) {
+			if (post.isAlive() && post.side() == side && post.kind() != BoardPost.Kind.HEART && (post.road() == road || post.kind() == BoardPost.Kind.GUARD)) {
+				post.kill(board);
+			}
+		}
+	}
+
+	/** For tests: the game has gone on this much longer than it has. */
+	public static void age(final long ticks) {
+		BoardPlay.age(ticks);
+	}
+
+	public static boolean heartStands(final Board.Side side) {
+		for (BoardPost post : BoardPlay.POSTS) {
+			if (post.side() == side && post.kind() == BoardPost.Kind.HEART) {
+				return post.isAlive();
+			}
+		}
+		return false;
+	}
+
+	/** For tests: how much a hunter's place holds whole; a hunter's place set on something, as their order would; one hunter's blow on another. */
+	public static float most(final net.minecraft.server.level.ServerPlayer player) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		return slot == null ? -1.0F : slot.lifeMost();
+	}
+
+	public static void set(final net.minecraft.server.level.ServerPlayer player, final LivingEntity on) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		if (slot != null) {
+			slot.target = on.getId();
+		}
+	}
+
+	public static void wear(final net.minecraft.server.level.ServerPlayer victim, final net.minecraft.server.level.ServerPlayer by, final float amount) {
+		BoardOrders.hit((net.minecraft.server.level.ServerLevel) victim.level(), by, victim, amount);
+	}
 }

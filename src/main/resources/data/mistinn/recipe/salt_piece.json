@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mistinn:salt",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "mistinn:salt_piece"
+  }
+}

@@ -91,6 +91,8 @@ final class BoardMind {
 		if (--this.think <= 0) {
 			this.think = 5;
 			this.decide();
+			// what guards or mends is done whenever it is wanted, not only between blows
+			BoardSkill.auto(level, this.self, this.slot, this.foe != null && this.foe.isAlive() ? this.foe : null);
 		}
 		this.act(level);
 	}
@@ -102,7 +104,7 @@ final class BoardMind {
 	}
 
 	private static float share(final LivingEntity unit) {
-		return unit.getHealth() / unit.getMaxHealth();
+		return BoardSlot.life(unit) / BoardSlot.most(unit);
 	}
 
 	/** How much fight a handful of pieces has in it: what each has left, times how hard and how often it strikes. */
@@ -206,7 +208,7 @@ final class BoardMind {
 			}
 			BoardPost theirPost = this.postNear(other.position(), them, BoardPost.REACH);
 			boolean guarded = theirPost != null && BoardPlay.pawnsNear(theirPost, me, BoardPost.REACH) == 0;
-			boolean finish = other.getHealth() <= this.self.getAttributeValue(Attributes.ATTACK_DAMAGE) * 3.0 && health > 0.6F;
+			boolean finish = BoardSlot.life(other) <= this.self.getAttributeValue(Attributes.ATTACK_DAMAGE) * 3.0 && health > 0.6F;
 			if (guarded && !finish) {
 				continue;
 			}
@@ -228,7 +230,7 @@ final class BoardMind {
 		}
 		// a heart or a court's post with the road open and nobody to stop it
 		for (BoardPost last : BoardPlay.POSTS) {
-			if (last.side() == them && last.kind() == BoardPost.Kind.HEART && BoardPlay.open(last) && last.distanceToSqr(this.self) < 14.0 * 14.0
+			if (last.side() == them && last.kind() == BoardPost.Kind.HEART && BoardPlay.open(last) && last.distanceToSqr(this.self) < 22.0 * 22.0
 				&& this.postNear(last.position(), them, BoardPost.REACH + 6.0) == null) {
 				this.settle(Plan.POST, last, null);
 				return;
@@ -241,8 +243,8 @@ final class BoardMind {
 			if (theirPost != null && BoardPlay.pawnsNear(theirPost, me, BoardPost.REACH) == 0) {
 				continue;
 			}
-			boolean last = other.getHealth() <= blow;
-			if (pawn == null || last && pawn.getHealth() > blow || last == pawn.getHealth() <= blow && other.getHealth() < pawn.getHealth()) {
+			boolean last = BoardSlot.life(other) <= blow;
+			if (pawn == null || last && pawn.getHealth() > blow || last == pawn.getHealth() <= blow && BoardSlot.life(other) < pawn.getHealth()) {
 				pawn = other;
 			}
 		}
@@ -256,7 +258,7 @@ final class BoardMind {
 	/** Whether one of these could be finished by a few blows: reason enough to step under a post for a moment. */
 	private boolean finishing(final List<LivingEntity> foes) {
 		for (LivingEntity other : foes) {
-			if (other.getHealth() <= this.self.getAttributeValue(Attributes.ATTACK_DAMAGE) * 3.0 && share(this.self) > 0.6F
+			if (BoardSlot.life(other) <= this.self.getAttributeValue(Attributes.ATTACK_DAMAGE) * 3.0 && share(this.self) > 0.6F
 				&& other.distanceToSqr(this.self) < 36.0) {
 				return true;
 			}
@@ -280,7 +282,7 @@ final class BoardMind {
 				// with its own wave, a few paces behind the foremost; never past the other side's standing post without one
 				double front = BoardPlay.front(me, road);
 				BoardPost theirs = BoardPlay.outermost(me.other(), road);
-				double limit = theirs == null ? 0.93 : BoardRoutes.share(way, me, theirs.position()) - 0.075;
+				double limit = theirs == null ? 0.97 : BoardRoutes.share(way, me, theirs.position()) - 0.075;
 				boolean wave = !BoardPlay.near(BoardRoutes.along(way, me, front), me, 10.0, unit -> unit instanceof BoardPawn).isEmpty();
 				double keeps = this.slot.kind.ranged() || this.slot.kind == BoardSlot.Kind.MENDER ? 0.035 : 0.015;
 				yield BoardRoutes.along(way, me, wave ? Math.min(front - keeps, limit + 0.06) : Math.min(front, limit));
@@ -474,7 +476,7 @@ final class BoardMind {
 		if (friend instanceof ServerPlayer) {
 			friend.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 60, 1));
 		} else {
-			friend.heal(friend.getMaxHealth() * MENDS);
+			BoardSlot.mend(friend, MENDS);
 		}
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, friend.getX(), friend.getY() + 1.0, friend.getZ(), 8, 0.4, 0.6, 0.4, 0.0);
 		level.playSound(null, friend.getX(), friend.getY(), friend.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 0.8F, 1.4F);
