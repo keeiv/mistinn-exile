@@ -36,7 +36,8 @@ public final class MistinnTotemTickTest {
 			VanillaFixes.set(VanillaFixes.TOTEM_TICK, true);
 			try {
 				blow(helper, zombie, 2000.0F);
-				helper.assertTrue(zombie.isAlive() && totems(zombie) == 0, "a tick later the next killing blow spends the other totem (" + totems(zombie) + " left)");
+				helper.assertTrue(zombie.isAlive() && totems(zombie) == 0, "a tick later the next killing blow spends the other totem (" + totems(zombie) + " left, "
+					+ (zombie.isRemoved() ? "removed " + zombie.getRemovalReason() : "health " + zombie.getHealth()) + ")");
 			} finally {
 				VanillaFixes.set(VanillaFixes.TOTEM_TICK, false);
 			}
@@ -60,6 +61,8 @@ public final class MistinnTotemTickTest {
 		Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
 		zombie.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
 		zombie.setNoAi(true);
+		// kept: another test's mock player anywhere in the level otherwise despawns it between the ticks
+		zombie.setPersistenceRequired();
 		zombie.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
 		zombie.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
 		level.addFreshEntity(zombie);
