@@ -247,6 +247,11 @@ public final class MistinnSounds {
 	/** Out on the transit station: colder and higher than the dam's. */
 	public static final SoundEvent MUSIC_EXPEDITION_STATION = register("music.expedition_station");
 	public static final SoundEvent MUSIC_EXTRACT = register("music.extract");
+	public static final SoundEvent MUSIC_BOARD = register("music.board");
+	public static final SoundEvent MUSIC_BOARD_SIEGE = register("music.board.siege");
+	public static final SoundEvent BOARD_OPEN = register("ui.board.open");
+	public static final SoundEvent BOARD_WON = register("ui.board.won");
+	public static final SoundEvent BOARD_LOST = register("ui.board.lost");
 	/** Under the path of longing's end, seen or cut. */
 	public static final SoundEvent MUSIC_PATH_END = register("music.path_end");
 	/** Under the Mist Inn ending's last pages: the morning. */

@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.board.Board;
+import life.shizune.mistinn.board.BoardResult;
 import life.shizune.mistinn.board.BoardService;
 import life.shizune.mistinn.board.Seat;
 import life.shizune.mistinn.grid.GridInventory;
@@ -56,7 +57,7 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 				BoardService.layNow(server.getLevel(Board.KEY));
 				remember(player);
 				check(grid.contains("tourniquet"), "the hunter carries something in their pockets to begin with");
-				check(BoardService.open(player, Board.Mode.ALONE) == BoardService.Result.SEATED, "a hunter alone sits down to the board");
+				check(BoardService.open(player, Board.Mode.ALONE) == BoardResult.SEATED, "a hunter alone sits down to the board");
 			});
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Board.KEY && mc.player != null, 400);
 			context.waitTicks(10);
@@ -88,7 +89,7 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 			});
 
 			// sat again, and the world is closed under the game
-			world.getServer().runOnServer(server -> check(BoardService.open(hunter(server), Board.Mode.ALONE) == BoardService.Result.SEATED, "they sit down again"));
+			world.getServer().runOnServer(server -> check(BoardService.open(hunter(server), Board.Mode.ALONE) == BoardResult.SEATED, "they sit down again"));
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Board.KEY && mc.player != null, 400);
 			context.waitTicks(10);
 			world.getServer().runOnServer(server -> check(hunter(server).getInventory().isEmpty(), "empty-handed again"));

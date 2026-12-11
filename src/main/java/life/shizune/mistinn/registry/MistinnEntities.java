@@ -306,6 +306,30 @@ public final class MistinnEntities {
 		.updateInterval(1)
 		.noSave());
 
+	/** 鹽棋的哨與主燈: what stands on the board and does not move; only the part of it that can be struck. */
+	public static final EntityType<life.shizune.mistinn.board.BoardPost> BOARD_POST = register("board_post",
+		EntityType.Builder.<life.shizune.mistinn.board.BoardPost>of(life.shizune.mistinn.board.BoardPost::new, MobCategory.MISC)
+		.sized(1.6F, 5.0F)
+		.eyeHeight(1.0F)
+		.clientTrackingRange(12)
+		.noSave());
+
+	/** 鹽卒: the small pieces, sent down a road a handful at a time. */
+	public static final EntityType<life.shizune.mistinn.board.BoardPawn> BOARD_PAWN = register("board_pawn",
+		EntityType.Builder.<life.shizune.mistinn.board.BoardPawn>of(life.shizune.mistinn.board.BoardPawn::new, MobCategory.MISC)
+		.sized(0.55F, 1.25F)
+		.eyeHeight(1.0F)
+		.clientTrackingRange(10)
+		.noSave());
+
+	/** 棋: one of the board's own pieces, in the player model. */
+	public static final EntityType<life.shizune.mistinn.board.BoardPiece> BOARD_PIECE = register("board_piece",
+		EntityType.Builder.<life.shizune.mistinn.board.BoardPiece>of(life.shizune.mistinn.board.BoardPiece::new, MobCategory.MISC)
+		.sized(0.6F, 1.8F)
+		.eyeHeight(1.62F)
+		.clientTrackingRange(12)
+		.noSave());
+
 	private MistinnEntities() {
 	}
 
@@ -321,6 +345,9 @@ public final class MistinnEntities {
 
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(SNUFFER, Snuffer.createAttributes());
+		FabricDefaultAttributeRegistry.register(BOARD_POST, life.shizune.mistinn.board.BoardPost.createAttributes());
+		FabricDefaultAttributeRegistry.register(BOARD_PAWN, life.shizune.mistinn.board.BoardPawn.createAttributes());
+		FabricDefaultAttributeRegistry.register(BOARD_PIECE, life.shizune.mistinn.board.BoardPiece.createAttributes());
 		FabricDefaultAttributeRegistry.register(SUNKEN_BELL, life.shizune.mistinn.keeper.SunkenBell.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_WHEEL, life.shizune.mistinn.keeper.RustWheel.createAttributes());
 		FabricDefaultAttributeRegistry.register(STATION_HAND, StationHand.createAttributes());

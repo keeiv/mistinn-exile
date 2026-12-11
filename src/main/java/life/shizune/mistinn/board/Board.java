@@ -71,4 +71,13 @@ public final class Board {
 	public static boolean is(final Level level) {
 		return level.dimension() == KEY;
 	}
+
+	/** Nothing walks the board but what the board put there: whatever else the world would send after a hunter is turned away at the edge. */
+	static void keepOthersOut() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (is(level) && entity instanceof net.minecraft.world.entity.Mob && !(entity instanceof BoardUnit)) {
+				entity.discard();
+			}
+		});
+	}
 }

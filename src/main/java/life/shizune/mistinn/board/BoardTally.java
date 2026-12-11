@@ -1,0 +1,113 @@
+package life.shizune.mistinn.board;
+
+import java.util.EnumMap;
+import java.util.Map;
+import net.minecraft.world.entity.LivingEntity;
+
+/** The state of a game in numbers, for tests and for whoever tunes the board. */
+public final class BoardTally {
+	private BoardTally() {
+	}
+
+	/** How many posts (the heart among them) a side has standing. */
+	public static int standing(final Board.Side side) {
+		return BoardPlay.standing(side);
+	}
+
+	/** How many pieces a side has felled. */
+	public static int felled(final Board.Side side) {
+		return BoardPlay.felled(side);
+	}
+
+	/** How many of a side's pawns stand. */
+	public static int pawns(final Board.Side side) {
+		return BoardPlay.count(side, unit -> unit instanceof BoardPawn);
+	}
+
+	/** Everything a side's places are worth, and how far they have grown, added up. */
+	public static int worth(final Board.Side side) {
+		int worth = 0;
+		for (BoardSlot slot : BoardPlay.slots(side)) {
+			worth += slot.worth();
+		}
+		return worth;
+	}
+
+	public static int grown(final Board.Side side) {
+		int grown = 0;
+		for (BoardSlot slot : BoardPlay.slots(side)) {
+			grown += slot.grown;
+		}
+		return grown;
+	}
+
+	/** The longest any of the board's pieces has stood with nothing to do, in ticks. */
+	public static int idlest() {
+		int idlest = 0;
+		for (BoardSlot slot : BoardPlay.SLOTS) {
+			if (slot.piece != null && slot.piece.isAlive() && slot.piece.mind() != null) {
+				idlest = Math.max(idlest, slot.piece.mind().idle);
+			}
+		}
+		return idlest;
+	}
+
+	/** What the board's pieces are doing just now, counted by what each has settled on. */
+	public static Map<String, Integer> doing() {
+		Map<BoardMind.Plan, Integer> doing = new EnumMap<>(BoardMind.Plan.class);
+		for (BoardSlot slot : BoardPlay.SLOTS) {
+			if (slot.piece != null && slot.piece.isAlive() && slot.piece.mind() != null) {
+				doing.merge(slot.piece.mind().plan(), 1, Integer::sum);
+			}
+		}
+		Map<String, Integer> named = new java.util.TreeMap<>();
+		doing.forEach((plan, count) -> named.put(plan.name(), count));
+		return named;
+	}
+
+	/** For tests: salt into a hunter's box. */
+	public static void grant(final net.minecraft.server.level.ServerPlayer player, final int salt) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		if (slot != null) {
+			slot.salt += salt;
+		}
+	}
+
+	/** For tests: the salt in a hunter's box, and whether the board has struck a blow for them yet. */
+	public static int salt(final net.minecraft.server.level.ServerPlayer player) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		return slot == null ? 0 : slot.salt;
+	}
+
+	public static boolean struck(final net.minecraft.server.level.ServerPlayer player) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		return slot != null && slot.nextBlow > 0L;
+	}
+
+	/** Every place of a side in a line: its kind, what it has settled on, where it is sent and where it stands. */
+	public static String places(final Board.Side side) {
+		StringBuilder line = new StringBuilder();
+		for (BoardSlot slot : BoardPlay.slots(side)) {
+			BoardPiece piece = slot.piece;
+			line.append(slot.kind.id).append(' ');
+			if (piece == null || !piece.isAlive() || piece.mind() == null) {
+				line.append("pressed; ");
+				continue;
+			}
+			line.append(piece.mind().plan()).append(' ').append(slot.duty).append(slot.dutyRoad)
+				.append(String.format(java.util.Locale.ROOT, " (%.0f,%.0f) %.0f/%.0f g%d s%d; ", piece.getX(), piece.getZ(), piece.getHealth(), piece.getMaxHealth(), slot.grown, slot.salt));
+		}
+		return line.toString();
+	}
+
+	/** Where a place's body stands, or null while it is being pressed. */
+	public static net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 at(final Board.Side side, final int index) {
+		for (BoardSlot slot : BoardPlay.slots(side)) {
+			if (slot.index == index) {
+				LivingEntity body = slot.piece;
+				return body != null && body.isAlive() ? body.position() : null;
+			}
+		}
+		return null;
+	}
+}

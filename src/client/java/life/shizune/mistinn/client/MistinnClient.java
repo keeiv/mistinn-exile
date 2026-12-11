@@ -172,6 +172,7 @@ public class MistinnClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Mistinn.id("commission"), new life.shizune.mistinn.client.terra.CommissionHud());
 		HudElementRegistry.addLast(Mistinn.id("expedition"), new life.shizune.mistinn.client.expedition.ExpeditionHud());
 		life.shizune.mistinn.client.expedition.ExpeditionHud.register();
+		life.shizune.mistinn.client.board.BoardClient.register();
 		net.minecraft.client.gui.screens.MenuScreens.register(life.shizune.mistinn.expedition.SearchMenu.TYPE, life.shizune.mistinn.client.expedition.SearchScreen::new);
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.terra.Commissions.BoardPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.terra.CommissionScreen.received(payload));
@@ -259,6 +260,14 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.shore.RimeHermitModel::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIME_HERMIT,
 			life.shizune.mistinn.client.shore.RimeHermitRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.board.BoardPawnModel.LAYER,
+			life.shizune.mistinn.client.board.BoardPawnModel::definition);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_PAWN,
+			life.shizune.mistinn.client.board.BoardPawnRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_PIECE,
+			life.shizune.mistinn.client.board.BoardPieceRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_POST,
+			net.minecraft.client.renderer.entity.NoopRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.deep.SaltMimicModel.LAYER,
 			life.shizune.mistinn.client.deep.SaltMimicModel::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SALT_MIMIC,
