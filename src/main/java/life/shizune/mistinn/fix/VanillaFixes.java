@@ -29,8 +29,11 @@ public final class VanillaFixes {
 	/** A drop no longer tells the server the client already knows the hand, so a swap in the same tick is sent. */
 	public static final String GHOST_ITEM = "MC-240720";
 
+	/** The client's sound pool holds many more sounds at once than vanilla's two hundred and fifty or so. */
+	public static final String SOUND_LIMIT = "MC-1538";
+
 	/** Every switch, in the order the file lists them. */
-	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM);
+	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM, SOUND_LIMIT);
 
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mistinn-fixes.properties");
