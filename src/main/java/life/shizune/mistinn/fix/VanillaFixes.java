@@ -32,8 +32,11 @@ public final class VanillaFixes {
 	/** The client's sound pool holds many more sounds at once than vanilla's two hundred and fifty or so. */
 	public static final String SOUND_LIMIT = "MC-1538";
 
+	/** Saved data is written beside its file and moved into place, so a cut save leaves the last good file. */
+	public static final String ATOMIC_SAVE = "MC-312008";
+
 	/** Every switch, in the order the file lists them. */
-	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM, SOUND_LIMIT);
+	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM, SOUND_LIMIT, ATOMIC_SAVE);
 
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mistinn-fixes.properties");
