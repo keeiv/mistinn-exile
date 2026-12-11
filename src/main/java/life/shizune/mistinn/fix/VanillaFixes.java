@@ -26,8 +26,11 @@ public final class VanillaFixes {
 	/** Health saved above the bare maximum comes back once worn and held items have raised the maximum again. */
 	public static final String HEALTH_RELOAD = "MC-17876";
 
+	/** A drop no longer tells the server the client already knows the hand, so a swap in the same tick is sent. */
+	public static final String GHOST_ITEM = "MC-240720";
+
 	/** Every switch, in the order the file lists them. */
-	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD);
+	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM);
 
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mistinn-fixes.properties");

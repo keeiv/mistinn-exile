@@ -2315,6 +2315,7 @@
   "life.shizune.mistinn.mixin.EntityStorageAccessor",
   "life.shizune.mistinn.mixin.FoodDataMixin",
   "life.shizune.mistinn.mixin.FurnaceRecipesMixin",
+  "life.shizune.mistinn.mixin.GhostItemMixin",
   "life.shizune.mistinn.mixin.GiantSoundMixin",
   "life.shizune.mistinn.mixin.GreatDeathMixin",
   "life.shizune.mistinn.mixin.HealthReloadMixin",
