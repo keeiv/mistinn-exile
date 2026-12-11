@@ -20,8 +20,11 @@ public final class VanillaFixes {
 	/** A spear's charge only remembers a target it actually reached: knocked, dismounted or hurt. */
 	public static final String SPEAR_CONTACT = "MC-310858";
 
+	/** An attack uses the item in the hand when it lands, not the one held a moment before. */
+	public static final String ATTRIBUTE_SWAP = "MC-28289";
+
 	/** Every switch, in the order the file lists them. */
-	private static final List<String> ALL = List.of(SPEAR_CONTACT);
+	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP);
 
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mistinn-fixes.properties");

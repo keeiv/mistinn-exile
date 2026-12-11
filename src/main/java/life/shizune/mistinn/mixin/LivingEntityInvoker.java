@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** Vanilla's protected damage steps, reused by the body-part damage that replaces them. */
+/** Vanilla's protected damage steps, reused by the body-part damage that replaces them, and its equipment check. */
 @Mixin(LivingEntity.class)
 public interface LivingEntityInvoker {
 	@Invoker("getDamageAfterMagicAbsorb")
@@ -14,4 +14,8 @@ public interface LivingEntityInvoker {
 
 	@Invoker("doHurtEquipment")
 	void mistinn$doHurtEquipment(DamageSource source, float damage, EquipmentSlot... slots);
+
+	/** Brings the attribute modifiers of worn and held items up to what is in the slots now, as each tick does. */
+	@Invoker("detectEquipmentUpdates")
+	void mistinn$detectEquipmentUpdates();
 }
