@@ -27,7 +27,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 /**
  * 泰拉休戰: the Terra highlands keep out of the factions' quarrel. A square there held by a faction in an old save is let go, unless it
  * is the station's; no faction but the station takes a highland square or sends a band into the highlands; and anyone of a faction
- * standing there but the station's people is gone at once, while the 晶耕族, the drakes and the beasts are left as they are.
+ * standing there but the station's people is gone at once, while the 晶耕族, the drakes, the beasts and the villagers and traders, who
+ * cannot fight, are left as they are.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnTerraTruceTest implements FabricClientGameTest {
@@ -96,11 +97,14 @@ public final class MistinnTerraTruceTest implements FabricClientGameTest {
 		put(level, MistinnEntities.STATION_PATROL, player, -4);
 		put(level, MistinnEntities.TILLER, player, -6);
 		put(level, EntityTypes.SHEEP, player, -8);
+		put(level, EntityTypes.IRON_GOLEM, player, 12);
+		put(level, EntityTypes.WANDERING_TRADER, player, -10);
 	}
 
 	private static void swept(final MinecraftServer server) {
 		check(PUT.get(0).isRemoved() && PUT.get(1).isRemoved(), "a bandit and a pillager in the highlands are gone");
-		check(PUT.get(2).isRemoved() && PUT.get(3).isRemoved(), "and the villages' people too");
+		check(PUT.get(3).isRemoved() && PUT.get(7).isRemoved(), "and the villages' fighters, their militia and golems");
+		check(!PUT.get(2).isRemoved() && !PUT.get(8).isRemoved(), "but a villager and a trader, who cannot fight, stay");
 		check(!PUT.get(4).isRemoved(), "the station's patrol stays");
 		check(!PUT.get(5).isRemoved() && !PUT.get(6).isRemoved(), "the 晶耕族 and the beasts are left as they are");
 		PUT.forEach(Mob::discard);
