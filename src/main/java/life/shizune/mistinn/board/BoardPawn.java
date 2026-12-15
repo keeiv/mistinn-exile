@@ -71,6 +71,7 @@ public class BoardPawn extends PathfinderMob implements BoardUnit {
 	public static AttributeSupplier.Builder createAttributes() {
 		return PathfinderMob.createMobAttributes()
 			.add(Attributes.MAX_HEALTH, 24.0)
+			.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
 			.add(Attributes.ATTACK_DAMAGE, 3.0)
 			.add(Attributes.MOVEMENT_SPEED, 0.27)
 			.add(Attributes.FOLLOW_RANGE, 16.0);
@@ -171,6 +172,11 @@ public class BoardPawn extends PathfinderMob implements BoardUnit {
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
 		if (BoardUnit.of(source.getEntity()) == this.side()) {
 			return false;
+		}
+		// every blow from the other side counts in full, as it does on a hunter's place: none is lost to the one just
+		// before it (a wall or a fire keeps the game's own pace)
+		if (BoardUnit.foes(this, source.getEntity())) {
+			this.damageCooldownTime = 0;
 		}
 		return super.hurtServer(level, source, amount);
 	}

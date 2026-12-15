@@ -309,10 +309,16 @@ final class BoardMind {
 
 	/** A place just out of a post's reach, on its own side of it. */
 	private Vec3 outOf(final BoardPost post) {
-		int road = post.road() >= 0 ? post.road() : BoardDirector.roadOf(this.self.position());
-		if (road < 0) {
-			return this.safe();
+		if (post.road() < 0) {
+			// a post of the court stands on no road: straight out from under it and towards home, never along whichever
+			// road happens to be nearest, which near the gate runs on past the post's own foot
+			Vec3 from = post.position();
+			Vec3 away = this.self.position().subtract(from).multiply(1.0, 0.0, 1.0);
+			Vec3 homeward = BoardRoutes.home(this.slot.side).subtract(from).multiply(1.0, 0.0, 1.0);
+			Vec3 way = (away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize()).add(homeward.lengthSqr() < 1.0E-4 ? Vec3.ZERO : homeward.normalize());
+			return way.lengthSqr() < 1.0E-4 ? this.safe() : from.add(way.normalize().scale(BoardPost.REACH + 3.0));
 		}
+		int road = post.road();
 		BoardGround.Road way = BoardGround.ROADS.get(road);
 		double at = BoardRoutes.share(way, this.slot.side, post.position());
 		return BoardRoutes.along(way, this.slot.side, at - 0.09);

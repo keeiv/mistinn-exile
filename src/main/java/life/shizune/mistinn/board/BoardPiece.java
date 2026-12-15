@@ -45,6 +45,8 @@ public class BoardPiece extends PathfinderMob implements BoardUnit {
 	public static AttributeSupplier.Builder createAttributes() {
 		return PathfinderMob.createMobAttributes()
 			.add(Attributes.MAX_HEALTH, 60.0)
+			// a blow costs life, not ground, as on a hunter's place
+			.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
 			.add(Attributes.ATTACK_DAMAGE, 5.0)
 			.add(Attributes.MOVEMENT_SPEED, 0.3)
 			.add(Attributes.FOLLOW_RANGE, 32.0)
@@ -149,6 +151,11 @@ public class BoardPiece extends PathfinderMob implements BoardUnit {
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
 		if (BoardUnit.of(source.getEntity()) == this.side()) {
 			return false;
+		}
+		// every blow from the other side counts in full, as it does on a hunter's place: none is lost to the one just
+		// before it (a wall or a fire keeps the game's own pace)
+		if (BoardUnit.foes(this, source.getEntity())) {
+			this.damageCooldownTime = 0;
 		}
 		boolean hurt = super.hurtServer(level, source, amount * BoardSkill.ward(this));
 		if (hurt) {

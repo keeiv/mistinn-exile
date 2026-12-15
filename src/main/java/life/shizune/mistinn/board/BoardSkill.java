@@ -53,6 +53,8 @@ public final class BoardSkill {
 	public static final int COUNT = 3;
 	private static final Identifier SLOWED = Mistinn.id("board_slowed");
 	private static final Identifier QUICK = Mistinn.id("board_quick");
+	/** How hard the shove sends a piece or pawn back, a little more than a blow once did. */
+	private static final double SHOVE = 0.6;
 
 	private static final Skill[][] SKILLS = {
 		// blade: a wide cut, a leap in, an edge that bites harder for a while
@@ -242,6 +244,15 @@ public final class BoardSkill {
 			}
 			if (skill.slow() > 0.0) {
 				quicken(foe, SLOWED, -skill.slow(), skill.lasts());
+			}
+			// the shove moves what it strikes: pieces and pawns shrug off a blow's own push, so this one is its own
+			if (skill.id().equals("shove") && (foe instanceof BoardPiece || foe instanceof BoardPawn)) {
+				Vec3 back = foe.position().subtract(from).multiply(1.0, 0.0, 1.0);
+				if (back.lengthSqr() > 1.0E-4) {
+					back = back.normalize().scale(SHOVE);
+					foe.setDeltaMovement(foe.getDeltaMovement().add(back.x, 0.2, back.z));
+					foe.needsSync = true;
+				}
 			}
 		}
 		slot.ready[which] = BoardPlay.now() + skill.rest();
