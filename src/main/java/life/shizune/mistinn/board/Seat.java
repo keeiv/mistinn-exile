@@ -12,6 +12,8 @@ import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.skill.SkillService;
+import life.shizune.mistinn.story.StoryProgress;
+import life.shizune.mistinn.story.StoryService;
 import life.shizune.mistinn.supply.SupplyService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -98,6 +100,8 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		// while they sit), so it is kept as it is now, not put back as it was
 		SupplyService.Order order = player.getAttached(SupplyService.ORDER);
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
+		// and so is the story: whatever the team reached while they sat is theirs, not taken back by the hand-back
+		StoryProgress story = player.getAttached(StoryService.PROGRESS);
 		// and what their own client was last told of each kind it sees, so that whatever the hand-back takes away is told too
 		Map<AttachmentType<?>, Object> told = new HashMap<>();
 		for (Synced.Kind<?> kind : Synced.kinds()) {
@@ -122,6 +126,7 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		player.removeAttached(SEAT);
 		keep(player, SupplyService.ORDER, order);
 		keep(player, SupplyService.DROP, drop);
+		keep(player, StoryService.PROGRESS, story);
 		player.setDeltaMovement(0.0, 0.0, 0.0);
 		player.fallDistance = 0.0;
 		ServerLevel home = server.getLevel(seat.from());
