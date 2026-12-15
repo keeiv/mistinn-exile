@@ -153,11 +153,11 @@ public final class BoardOrders {
 	}
 
 	/**
-	 * A hunter got up from a game. It counts as one played if it was decided, or if they went through the whole
-	 * lesson: someone who sat down and got straight up again is taught from the start next time.
+	 * A hunter got up from a game. It counts as one played if they were sat at it when it was decided, or if they went
+	 * through the whole lesson: someone who sat down and got straight up again is taught from the start next time.
 	 */
-	static void played(final ServerPlayer player) {
-		if (won != 0 || LEARNT.remove(player.getUUID())) {
+	static void played(final ServerPlayer player, final boolean decided) {
+		if (decided || LEARNT.remove(player.getUUID())) {
 			player.setAttached(GAMES, player.getAttachedOrElse(GAMES, 0) + 1);
 		}
 	}

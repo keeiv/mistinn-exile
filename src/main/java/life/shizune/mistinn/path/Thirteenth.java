@@ -127,6 +127,8 @@ public final class Thirteenth {
 	public static void begin(final MinecraftServer server, final BlockPos at) {
 		ServerLevel level = server.overworld();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			// one sat at the salt board gets up from it first: handed back later, they would be handed back out of this
+			life.shizune.mistinn.board.BoardService.resign(player);
 			player.setGameMode(GameType.SURVIVAL);
 			player.setAttached(STITCHED, true);
 			player.teleportTo(level, at.getX() + 0.5, at.getY(), at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), 0.0F, true);

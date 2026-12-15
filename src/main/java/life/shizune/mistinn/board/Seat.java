@@ -2,12 +2,17 @@ package life.shizune.mistinn.board;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.duel.DuelKit;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.skill.SkillService;
+import life.shizune.mistinn.supply.SupplyService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -88,6 +94,18 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 			return false;
 		}
 		MinecraftServer server = player.level().getServer();
+		// what the station has under way for the hunter went on while they played (a crate already falling lands
+		// while they sit), so it is kept as it is now, not put back as it was
+		SupplyService.Order order = player.getAttached(SupplyService.ORDER);
+		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
+		// and what their own client was last told of each kind it sees, so that whatever the hand-back takes away is told too
+		Map<AttachmentType<?>, Object> told = new HashMap<>();
+		for (Synced.Kind<?> kind : Synced.kinds()) {
+			Object value = player.getAttached(kind.type());
+			if (value != null) {
+				told.put(kind.type(), value);
+			}
+		}
 		try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
 			player.stopRiding();
 			player.closeContainer();
@@ -102,6 +120,8 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 			return false;
 		}
 		player.removeAttached(SEAT);
+		keep(player, SupplyService.ORDER, order);
+		keep(player, SupplyService.DROP, drop);
 		player.setDeltaMovement(0.0, 0.0, 0.0);
 		player.fallDistance = 0.0;
 		ServerLevel home = server.getLevel(seat.from());
@@ -111,19 +131,39 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		player.teleportTo(home, player.getX(), player.getY(), player.getZ(), Set.of(), player.getYRot(), player.getXRot(), true);
 		player.onUpdateAbilities();
 		player.inventoryMenu.broadcastFullState();
+		// the rig on their back is shown from their own pockets again, not the board's
+		GridService.showWorn(player, GridService.get(player));
 		for (Synced.Kind<?> kind : Synced.kinds()) {
-			tell(player, kind.type());
+			tell(player, kind.type(), told.get(kind.type()));
 		}
 		GridService.applyWeight(player);
+		// what the body and the skills lay on the hunter is never written down, only worked out from them: worked out again
+		BodyService.applyPenalties(player, BodyService.get(player));
+		SkillService.refresh(player);
 		return true;
 	}
 
-	/** What was put back went in without a word to the hunter's own client: each kind it sees is told again. */
-	private static <A> void tell(final ServerPlayer player, final AttachmentType<A> type) {
+	private static <A> void keep(final ServerPlayer player, final AttachmentType<A> type, final @Nullable A value) {
+		if (value == null) {
+			player.removeAttached(type);
+		} else {
+			player.setAttached(type, value);
+		}
+	}
+
+	/**
+	 * What was put back went in without a word to the hunter's own client: each kind it sees is told again, and a kind
+	 * the hand-back took away (it was written on them during the game, and is gone with it) is told to be gone.
+	 */
+	@SuppressWarnings("unchecked")
+	private static <A> void tell(final ServerPlayer player, final AttachmentType<A> type, final @Nullable Object before) {
 		A value = player.getAttached(type);
 		if (value != null) {
 			player.removeAttached(type);
 			player.setAttached(type, value);
+		} else if (before != null) {
+			player.setAttached(type, (A) before);
+			player.removeAttached(type);
 		}
 	}
 }

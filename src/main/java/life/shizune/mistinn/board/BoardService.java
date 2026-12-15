@@ -525,15 +525,16 @@ public final class BoardService {
 		}
 	}
 
-	/** A hunter gets up from the game of their own accord. */
+	/** A hunter gets up from the game of their own accord, or is called away from it: handed back whole, at once. */
 	public static void resign(final ServerPlayer player) {
-		if (game != null && game.seats.remove(player.getUUID()) != null) {
+		boolean seated = game != null && game.seats.remove(player.getUUID()) != null;
+		if (seated) {
 			game.pressing.remove(player.getUUID());
-			if (Seat.taken(player)) {
-				rise(player);
-			} else {
-				player.removeAttached(VIEW);
-			}
+		}
+		if (Seat.taken(player)) {
+			rise(player);
+		} else if (seated) {
+			player.removeAttached(VIEW);
 		}
 	}
 
@@ -544,8 +545,7 @@ public final class BoardService {
 		BoardSlot.strip(player);
 		if (Seat.give(player)) {
 			// counted after the hunter is themselves again: what is written on them during a game goes with the game
-			BoardOrders.played(player);
-			BoardFeats.pay(player);
+			BoardOrders.played(player, BoardFeats.pay(player));
 			player.sendSystemMessage(Component.translatable("message.mistinn.board.risen").withStyle(ChatFormatting.GRAY));
 		}
 	}
