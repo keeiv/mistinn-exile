@@ -80,7 +80,7 @@ public final class MistinnHunterMapTest implements FabricClientGameTest {
 			context.runOnClient(mc -> {
 				ExploredMapScreen map = (ExploredMapScreen) mc.gui.screen();
 				map.mouseDragged(new net.minecraft.client.input.MouseButtonEvent(map.width / 2.0, map.height / 2.0,
-					new net.minecraft.client.input.MouseButtonInfo(0, 0)), 120.0, 60.0);
+					new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), 120.0, 60.0);
 			});
 			check(this.offCentre(context) > 60.0, "a drag moves the map off the hunter: " + this.offCentre(context));
 			context.getInput().pressKey(InputConstants.KEY_SPACE);

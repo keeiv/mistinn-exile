@@ -284,6 +284,11 @@ public class DuelLoadoutScreen extends Screen {
 		return this.height - 8 - DuelSteps.TALL;
 	}
 
+	/** Where the middle of a step's row at the bottom right is, for a pointer sent there: 0 the fights, 1 the weapons, 2 what is worn. */
+	public double[] stepCentre(final int step) {
+		return DuelSteps.centre(this.width - 14, this.stepsTop(), step);
+	}
+
 	/** The place whose card is under a point, or -1. */
 	private int rowAt(final double x, final double y) {
 		if (x < LIST_X - 6 || x > this.listRight() || y < TOP) {
@@ -323,7 +328,7 @@ public class DuelLoadoutScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-		if (event.button() != 0) {
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
 			return super.mouseClicked(event, doubleClick);
 		}
 		int row = this.rowAt(event.x(), event.y());

@@ -169,6 +169,9 @@ public final class MistinnSearchTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				check(GridService.get(player).items(Area.POCKETS).stream().anyMatch(p -> p.section() == 3 && p.stack().is(dragged))
 					&& player.containerMenu.getCarried().isEmpty(), "dragged out of the cache, it lands in a pocket");
+				// the left button takes the whole stack, not the half the right one would
+				check(cache(server, barrel[0]).entries().get(small).stack().isEmpty(), "all of it, none left behind: "
+					+ cache(server, barrel[0]).entries().get(small).stack());
 				player.closeContainer();
 			});
 			// the chunk unloads; what was searched stays searched

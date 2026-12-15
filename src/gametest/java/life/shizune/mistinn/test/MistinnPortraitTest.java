@@ -75,7 +75,7 @@ public final class MistinnPortraitTest implements FabricClientGameTest {
 			PortraitLayer.Placed at = PortraitLayer.place(p, screen.width, screen.height, 0.0F, 0.0F);
 			double x = at.x() + at.w() / 2.0;
 			double y = at.y() + at.h() / 2.0;
-			MouseButtonInfo left = new MouseButtonInfo(0, 0);
+			MouseButtonInfo left = new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0);
 			screen.mouseClicked(new MouseButtonEvent(x, y, left), false);
 			screen.mouseDragged(new MouseButtonEvent(x - screen.width * 0.1, y, left), -screen.width * 0.1, 0.0);
 			screen.mouseReleased(new MouseButtonEvent(x - screen.width * 0.1, y, left));

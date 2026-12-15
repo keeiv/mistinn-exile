@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.title.portrait;
 
 import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -260,7 +261,7 @@ public final class PortraitScreen extends Screen {
 			return true;
 		}
 		PortraitLayer.Placed placed = this.placed();
-		if (event.button() == 0 && placed != null && overScene(event.x()) && placed.contains(event.x(), event.y())) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && placed != null && overScene(event.x()) && placed.contains(event.x(), event.y())) {
 			this.dragging = true;
 			this.grabX = event.x() - this.portrait.x() * this.width;
 			this.grabY = event.y() - this.portrait.y() * this.height;
