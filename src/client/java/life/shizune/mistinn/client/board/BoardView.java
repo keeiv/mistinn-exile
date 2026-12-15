@@ -96,6 +96,10 @@ public final class BoardView {
 			z = mc.player.getZ();
 			return;
 		}
+		// a pointer left at the edge of a window nobody is looking at pushes nothing
+		if (!mc.getWindow().isFocused() && !BoardFieldScreen.driven) {
+			return;
+		}
 		double right = pointerX <= EDGE ? -1.0 : pointerX >= width - EDGE ? 1.0 : 0.0;
 		double up = pointerY <= EDGE ? 1.0 : pointerY >= height - EDGE ? -1.0 : 0.0;
 		if (right != 0.0 || up != 0.0) {
@@ -107,6 +111,17 @@ public final class BoardView {
 		}
 		x = Mth.clamp(x, -BoardGround.HALF_X, BoardGround.HALF_X);
 		z = Mth.clamp(z, -BoardGround.HALF_Z, BoardGround.HALF_Z);
+	}
+
+	/** A tick of the view with something other than the field on the screen: no pointer pushes it, but it keeps after the hunter. */
+	static void follow(final Minecraft mc) {
+		oldX = x;
+		oldZ = z;
+		oldBack = back;
+		if (mc.player != null && locked) {
+			x = mc.player.getX();
+			z = mc.player.getZ();
+		}
 	}
 
 	/** Puts the view over a point on the board, and lets go of the hunter. */

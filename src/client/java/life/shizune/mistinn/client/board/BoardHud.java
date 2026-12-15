@@ -40,6 +40,7 @@ public final class BoardHud {
 	private static final String[] KEYS = {"Q", "W", "E"};
 	private static final int PANEL_W = 244;
 	private static final int PANEL_H = 48;
+	private static final int FEED_LINES = 8;
 	private static final float MAP_SCALE = 0.42F;
 	private static final int MAP_W = Math.round(BoardGround.HALF_X * 2 * MAP_SCALE);
 	private static final int MAP_H = Math.round(BoardGround.HALF_Z * 2 * MAP_SCALE);
@@ -297,13 +298,19 @@ public final class BoardHud {
 	private static void feed(final GuiGraphicsExtractor g, final Minecraft mc, final Font font, final int height) {
 		long now = mc.level.getGameTime();
 		FEED.removeIf(said -> now - said.when() > 160L);
-		int y = (panelX(g.guiWidth()) < 204 ? panelY(height) - 6 : height - 4) - FEED.size() * 11;
+		// counted in lines, not in things said: one long enough to wrap takes two or three, and the newest is kept
+		java.util.List<FormattedCharSequence> lines = new java.util.ArrayList<>();
 		for (Said said : FEED) {
-			for (FormattedCharSequence line : font.split(said.what(), 190)) {
-				g.fill(4, y - 1, 8 + font.width(line) + 4, y + 9, 0x80080A0E);
-				g.text(font, line, 8, y, TEXT);
-				y += 11;
-			}
+			lines.addAll(font.split(said.what(), 190));
+		}
+		while (lines.size() > FEED_LINES) {
+			lines.removeFirst();
+		}
+		int y = (panelX(g.guiWidth()) < 204 ? panelY(height) - 6 : height - 4) - lines.size() * 11;
+		for (FormattedCharSequence line : lines) {
+			g.fill(4, y - 1, 8 + font.width(line) + 4, y + 9, 0x80080A0E);
+			g.text(font, line, 8, y, TEXT);
+			y += 11;
 		}
 	}
 
@@ -353,14 +360,27 @@ public final class BoardHud {
 			g.fill(px - 2, py - 2, px + 3, py + 3, self ? 0xFFFFFFFF : 0xFF000000);
 			g.fill(px - 1, py - 1, px + 2, py + 2, 0xFF000000 | Board.Side.byIndex(field.get(at)).colour);
 		}
-		Vec3 a = BoardView.ground(0, 0, width, height, partial);
-		Vec3 b = BoardView.ground(width, height, width, height, partial);
-		if (a != null && b != null) {
-			int x0 = Mth.clamp(Math.min(onMapX(mc, a.x, width), onMapX(mc, b.x, width)), x, x + MAP_W);
-			int x1 = Mth.clamp(Math.max(onMapX(mc, a.x, width), onMapX(mc, b.x, width)), x, x + MAP_W);
-			int y0 = Mth.clamp(Math.min(onMapY(mc, a.z, height), onMapY(mc, b.z, height)), y, y + MAP_H);
-			int y1 = Mth.clamp(Math.max(onMapY(mc, a.z, height), onMapY(mc, b.z, height)), y, y + MAP_H);
-			g.outline(x0, y0, Math.max(2, x1 - x0), Math.max(2, y1 - y0), 0xC0FFFFFF);
+		// the ground the screen sees, corner to corner: wider at the far edge than at the near, so all four are drawn
+		Vec3[] seen = {BoardView.ground(0, 0, width, height, partial), BoardView.ground(width, 0, width, height, partial),
+			BoardView.ground(width, height, width, height, partial), BoardView.ground(0, height, width, height, partial)};
+		for (int i = 0; i < seen.length; i++) {
+			Vec3 from = seen[i];
+			Vec3 to = seen[(i + 1) % seen.length];
+			if (from == null || to == null) {
+				continue;
+			}
+			int ax = onMapX(mc, from.x, width);
+			int ay = onMapY(mc, from.z, height);
+			int bx = onMapX(mc, to.x, width);
+			int by = onMapY(mc, to.z, height);
+			int steps = Mth.clamp(Math.max(Math.abs(bx - ax), Math.abs(by - ay)), 1, 400);
+			for (int step = 0; step <= steps; step++) {
+				int px = ax + Math.round((bx - ax) * step / (float) steps);
+				int py = ay + Math.round((by - ay) * step / (float) steps);
+				if (px >= x && px < x + MAP_W && py >= y && py < y + MAP_H) {
+					g.fill(px, py, px + 1, py + 1, 0xC0FFFFFF);
+				}
+			}
 		}
 	}
 
@@ -417,8 +437,16 @@ public final class BoardHud {
 		}
 		Component salt = Component.translatable("board.mistinn.salt", score.get(BoardTable.Score.SALT));
 		g.text(font, salt, x + PANEL_W - 6 - font.width(salt), y + 24, SALT);
-		Component tally = Component.literal(score.get(BoardTable.Score.FELLED) + " / " + score.get(BoardTable.Score.FALLEN) + " / " + score.get(BoardTable.Score.HELPED));
-		g.text(font, tally, x + PANEL_W - 6 - font.width(tally), y + 35, DIM);
+		Component tally = Component.literal(score.get(BoardTable.Score.FELLED) + "/" + score.get(BoardTable.Score.FALLEN) + "/" + score.get(BoardTable.Score.HELPED));
+		// right of the bought tiers, however large the numbers grow: drawn smaller rather than over them
+		int right = x + PANEL_W - 6;
+		int room = right - (barX + 108 + (BoardSlot.Buy.values().length - 1) * 9 + 7) - 3;
+		float small = Math.min(1.0F, room / (float) Math.max(1, font.width(tally)));
+		g.pose().pushMatrix();
+		g.pose().translate(right - font.width(tally) * small, y + 35.0F + 8.0F * (1.0F - small));
+		g.pose().scale(small, small);
+		g.text(font, tally, 0, 0, DIM);
+		g.pose().popMatrix();
 		for (BoardSlot.Buy buy : BoardSlot.Buy.values()) {
 			int have = score.get(BoardTable.Score.BOUGHT + buy.ordinal());
 			int left = barX + 108 + buy.ordinal() * 9;

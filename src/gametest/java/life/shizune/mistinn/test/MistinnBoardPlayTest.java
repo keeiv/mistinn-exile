@@ -41,6 +41,7 @@ import net.minecraft.world.phys.Vec3;
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnBoardPlayTest implements FabricClientGameTest {
 	private static Vec3 sent = Vec3.ZERO;
+	private static Vec3 from = Vec3.ZERO;
 	private static int set;
 
 	@Override
@@ -201,6 +202,22 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 			context.runOnClient(mc -> screen(mc).keyPressed(new KeyEvent(InputConstants.KEY_TAB, 0, 0)));
 			context.waitTicks(3);
 			context.takeScreenshot("board-08-places");
+			// the place sent off and the box opened over the board at once: the view keeps after the walking hunter all the same
+			context.runOnClient(mc -> {
+				screen(mc).keyReleased(new KeyEvent(InputConstants.KEY_TAB, 0, 0));
+				screen(mc).order(mc.getWindow().getGuiScaledWidth() * 0.5, mc.getWindow().getGuiScaledHeight() * 0.2);
+				from = mc.player.position();
+				screen(mc).keyPressed(new KeyEvent(InputConstants.KEY_P, 0, 0));
+			});
+			context.waitTicks(30);
+			context.runOnClient(mc -> {
+				Vec3 over = BoardView.over(1.0F);
+				check(mc.gui.screen() instanceof BoardBoxScreen && mc.player.position().distanceTo(from) > 2.0
+					&& Math.hypot(over.x - mc.player.getX(), over.z - mc.player.getZ()) < 0.5,
+					"with the box open over the board, the view still keeps after the hunter walking under it: " + from + " " + mc.player.position() + " " + over);
+				mc.gui.setScreen(null);
+			});
+			context.waitTicks(3);
 			world.getServer().runOnServer(server -> BoardService.resign(hunter(server)));
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 400);
 			context.waitTicks(20);

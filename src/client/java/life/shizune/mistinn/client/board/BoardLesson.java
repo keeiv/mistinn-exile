@@ -116,7 +116,8 @@ public final class BoardLesson {
 	}
 
 	static void tick(final Minecraft mc) {
-		if (mc.player == null || mc.level == null) {
+		// a game played alone and paused waits for the hunter, and so does the lesson
+		if (mc.player == null || mc.level == null || mc.isPaused()) {
 			return;
 		}
 		BoardTable.Score score = BoardHud.score(mc);
@@ -150,25 +151,30 @@ public final class BoardLesson {
 			}
 		}
 		idleSkill = BoardHand.skills == 0 && BoardHud.rests(mc, 0) == 0 ? idleSkill + 1 : 0;
-		if (score.get(BoardTable.Score.PRESSED) > 0) {
+		// the first that holds and has not been given yet: one already given steps aside for those after it
+		if (score.get(BoardTable.Score.PRESSED) > 0 && fresh("pressed")) {
 			hint(mc, "pressed");
-		} else if (whole < 0.35F && !home) {
+		} else if (whole < 0.35F && !home && fresh("low")) {
 			hint(mc, "low");
-		} else if (underPostAlone(mc)) {
+		} else if (fresh("post") && underPostAlone(mc)) {
 			hint(mc, "post");
-		} else if (!home && score.get(BoardTable.Score.SALT) >= cheapest + 120) {
+		} else if (!home && score.get(BoardTable.Score.SALT) >= cheapest + 120 && fresh("rich")) {
 			hint(mc, "rich");
-		} else if (home && score.get(BoardTable.Score.SALT) >= cheapest) {
+		} else if (home && score.get(BoardTable.Score.SALT) >= cheapest && fresh("box")) {
 			hint(mc, "box");
-		} else if (idleSkill > 45) {
+		} else if (idleSkill > 45 && fresh("skill")) {
 			hint(mc, "skill");
-		} else if (ran > 2400L && BoardView.pushed < 4.0) {
+		} else if (ran > 2400L && BoardView.pushed < 4.0 && fresh("view")) {
 			hint(mc, "view");
-		} else if (ran > 3600L) {
+		} else if (ran > 3600L && fresh("well")) {
 			hint(mc, "well");
-		} else if (ran > 6000L) {
+		} else if (ran > 6000L && fresh("table")) {
 			hint(mc, "table");
 		}
+	}
+
+	private static boolean fresh(final String which) {
+		return !HINTED.contains(which);
 	}
 
 	/** Stood within reach of a post of the other side with none of one's own pawns under it. */
