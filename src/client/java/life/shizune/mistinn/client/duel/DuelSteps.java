@@ -40,6 +40,11 @@ final class DuelSteps {
 		return row < 3 ? row : y >= top + 3 * ROW + 3 ? ON : -1;
 	}
 
+	/** Where the middle of a step's row is, for a list with its right edge at {@code right}. */
+	static double[] centre(final int right, final int top, final int step) {
+		return new double[] {right - WIDE / 2.0, top + step * ROW + ROW / 2.0};
+	}
+
 	/** Draws the list with its right edge at {@code right}: the step the hunter is on lit, the one pointed at brighter. */
 	static void draw(final GuiGraphicsExtractor g, final Font font, final int right, final int top, final int current, final int pointed, final Component on, final float in) {
 		int left = right - WIDE;

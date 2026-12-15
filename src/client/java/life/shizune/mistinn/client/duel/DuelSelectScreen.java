@@ -187,6 +187,11 @@ public class DuelSelectScreen extends Screen {
 		}
 	}
 
+	/** Where the middle of a step's row at the top right is, for a pointer sent there: 1 the weapons, 2 what is worn. */
+	public double[] stepCentre(final int step) {
+		return DuelSteps.centre(this.width - 14, 6, step);
+	}
+
 	/** Which of the steps at the top right is under a point; see {@link DuelSteps#at}. */
 	private int stepAt(final double x, final double y) {
 		return DuelSteps.at(this.width - 14, 6, x, y);
@@ -216,18 +221,18 @@ public class DuelSelectScreen extends Screen {
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
 		int row = this.rowAt(event.x(), event.y());
-		if (row >= 0 && event.button() == 0) {
+		if (row >= 0 && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			this.choose(row);
 			this.begin();
 			return true;
 		}
 		int step = this.stepAt(event.x(), event.y());
-		if (event.button() == 0 && step > DuelSteps.FOE) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && step > DuelSteps.FOE) {
 			this.loadout(step == DuelSteps.GEAR ? DuelSteps.GEAR : DuelSteps.WEAPONS);
 			return true;
 		}
 		DuelLevel pointed = this.levelAt(event.x(), event.y());
-		if (pointed != null && event.button() == 0) {
+		if (pointed != null && event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
 			this.level(pointed);
 			return true;
 		}

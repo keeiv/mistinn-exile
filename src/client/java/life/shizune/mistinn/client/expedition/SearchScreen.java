@@ -141,10 +141,16 @@ public final class SearchScreen extends AbstractContainerScreen<SearchMenu> {
 			return super.mouseClicked(event, doubleClick);
 		}
 		Slot slot = this.menu.slots.get(i);
-		if (this.menu.searched(i) && slot.hasItem() && this.menu.getCarried().isEmpty()) {
+		// the menu counts its buttons the old way, the whole stack as 0 and half of it as 1
+		int button = switch (event.button()) {
+			case InputConstants.MOUSE_BUTTON_LEFT -> 0;
+			case InputConstants.MOUSE_BUTTON_RIGHT -> 1;
+			default -> -1;
+		};
+		if (button >= 0 && this.menu.searched(i) && slot.hasItem() && this.menu.getCarried().isEmpty()) {
 			// shift as the event has it, or as the keyboard does (a click put together by hand may not carry it)
 			boolean shift = event.hasShiftDown() || InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
-			this.slotClicked(slot, slot.index, event.button(), shift ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP);
+			this.slotClicked(slot, slot.index, button, shift ? ContainerInput.QUICK_MOVE : ContainerInput.PICKUP);
 		}
 		// nothing goes into a cache, and nothing unsearched comes out
 		return true;

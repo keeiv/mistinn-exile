@@ -160,6 +160,13 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(5);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen), "Esc goes back to the list of fights");
+		// the steps answer the real left button, not only the keys: to what is worn, back to the weapons, back to the list
+		click(context, mc -> ((DuelSelectScreen) mc.gui.screen()).stepCentre(2));
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelLoadoutScreen page && !page.slot().hotbar()), "the left button on a step goes to what is worn");
+		click(context, mc -> ((DuelLoadoutScreen) mc.gui.screen()).stepCentre(1));
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelLoadoutScreen page && page.slot().hotbar()), "and on the step above, back to the weapons");
+		click(context, mc -> ((DuelLoadoutScreen) mc.gui.screen()).stepCentre(0));
+		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen), "and on the first, back to the list of fights");
 		// through both pages again and into the fight from the last
 		context.getInput().pressKey(InputConstants.KEY_TAB);
 		context.getInput().pressKey(InputConstants.KEY_TAB);
@@ -253,6 +260,18 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		// the server only runs while the game does: waited for through the game's own ticks
 		context.waitFor(mc -> done.isDone(), 400);
 		return done.join();
+	}
+
+	/** Sends the real pointer to a spot on the open screen, in the screen's own measure, and presses the left button there. */
+	private static void click(final ClientGameTestContext context, final java.util.function.Function<Minecraft, double[]> where) {
+		double[] spot = context.computeOnClient(mc -> {
+			double[] at = where.apply(mc);
+			double scale = mc.getWindow().getGuiScale();
+			return new double[] {at[0] * scale, at[1] * scale};
+		});
+		context.getInput().setCursorPos(spot[0], spot[1]);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(5);
 	}
 
 	private static void shot(final ClientGameTestContext context, final String name) {
