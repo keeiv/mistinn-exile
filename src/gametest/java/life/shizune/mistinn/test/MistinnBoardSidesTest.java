@@ -5,6 +5,7 @@ import java.util.UUID;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.board.Board;
+import life.shizune.mistinn.board.BoardGround;
 import life.shizune.mistinn.board.BoardOrders;
 import life.shizune.mistinn.board.BoardResult;
 import life.shizune.mistinn.board.BoardService;
@@ -29,7 +30,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * Two hunters at one board, the second one the server's own (nobody plays them): first sat on one side together
- * against the board, where neither can hurt the other and a hunter who gets up leaves their place to the board;
+ * against the board, where neither can hurt the other, a hunter who gets up leaves their place to the board, and one
+ * who stays is still pressed in their own place;
  * then sat across from each other, where a blow lands, a place worn to nothing crumbles and pays whoever did it,
  * and the game once decided counts as one played and leaves nothing of the board on anyone; then on one side again,
  * to the end. What a decided game earns is remembered once each hunter is back where they sat down, and a game got
@@ -80,15 +82,22 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 				float before = BoardTally.life(mate);
 				mate.hurtServer(board, host.damageSources().playerAttack(host), 8.0F);
 				check(BoardTally.life(mate) == before && before > 0.0F, "one's own side cannot be hurt: " + before + " " + BoardTally.life(mate));
+				// the first to sit down gets up first
+				BoardService.resign(host);
+			});
+			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 400);
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer mate = mate(server);
+				check(BoardTally.hunters(Board.Side.LAMP) == 1 && BoardService.stage() == BoardService.PLAY, "the first hunter gets up, and the board plays their place on");
+				check(BoardService.spares(mate) && BoardService.pressed(mate), "the second hunter crumbles and is pressed again");
+				net.minecraft.core.BlockPos own = BoardGround.press(Board.Side.LAMP, 1);
+				check(mate.blockPosition().distSqr(own) <= 2, "in their own place, not the one left by whoever got up first: " + mate.blockPosition() + " / " + own);
 				BoardService.resign(mate);
 			});
 			context.waitTicks(20);
-			world.getServer().runOnServer(server -> {
-				check(!Seat.taken(mate(server)) && mate(server).level().dimension() == Level.OVERWORLD, "the second hunter gets up and is back where they were");
-				check(BoardTally.hunters(Board.Side.LAMP) == 1 && BoardService.stage() == BoardService.PLAY, "and the board plays their place on");
-				BoardService.resign(host(server));
-			});
-			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 400);
+			world.getServer().runOnServer(server -> check(!Seat.taken(mate(server)) && mate(server).level().dimension() == Level.OVERWORLD,
+				"the second hunter gets up and is back where they were"));
 			context.waitTicks(30);
 			world.getServer().runOnServer(server -> {
 				check(BoardService.stage() == BoardService.IDLE, "with nobody sat at it the game is put away: " + BoardService.stage());

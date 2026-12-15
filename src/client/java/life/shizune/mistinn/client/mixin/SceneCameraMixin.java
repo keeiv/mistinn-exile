@@ -58,12 +58,24 @@ public abstract class SceneCameraMixin {
 		}
 	}
 
+	/**
+	 * Over the board the eye is put in place as soon as the game has set it on the hunter, before it works out what
+	 * is in view: what the world leaves undrawn is decided from where the eye really is, not from behind the hunter.
+	 */
+	@Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
+	private void mistinn$overTheBoard(final DeltaTracker deltaTracker, final CallbackInfo ci) {
+		if (life.shizune.mistinn.client.board.BoardView.hung()) {
+			float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
+			this.setPosition(life.shizune.mistinn.client.board.BoardView.eye(partial));
+			this.setRotation(life.shizune.mistinn.client.board.BoardView.turn(), life.shizune.mistinn.client.board.BoardView.TILT);
+		}
+	}
+
 	@Inject(method = "update", at = @At("TAIL"))
 	private void mistinn$scene(final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
 		if (life.shizune.mistinn.client.board.BoardView.hung()) {
-			this.setPosition(life.shizune.mistinn.client.board.BoardView.eye(partial));
-			this.setRotation(life.shizune.mistinn.client.board.BoardView.turn(), life.shizune.mistinn.client.board.BoardView.TILT);
+			// already over the board (above): no other shot takes the eye from it
 			return;
 		}
 		life.shizune.mistinn.client.duel.DuelCutscene opening = life.shizune.mistinn.client.duel.DuelCutscene.current();

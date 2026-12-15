@@ -48,6 +48,8 @@ final class BoardPlay {
 	/** Which side holds each of the two wells (west, east), or null, and how far along taking it the side standing on it is. */
 	static final Side[] WELLS = new Side[2];
 	private static final int[] WELL_HELD = new int[2];
+	/** Which side is taking each well just now: a side that steps in after another starts from nothing. */
+	private static final Side[] WELL_BY = new Side[2];
 	private static boolean playing;
 	private static long began;
 	private static long now;
@@ -154,6 +156,8 @@ final class BoardPlay {
 		WELLS[1] = null;
 		WELL_HELD[0] = 0;
 		WELL_HELD[1] = 0;
+		WELL_BY[0] = null;
+		WELL_BY[1] = null;
 	}
 
 	/** Presses one of the board's own pieces at its side's row. */
@@ -214,9 +218,7 @@ final class BoardPlay {
 			}
 		}
 		if (ran >= LIMIT) {
-			int lamp = standing(Side.LAMP) * 1000 + felled(Side.LAMP);
-			int bell = standing(Side.BELL) * 1000 + felled(Side.BELL);
-			return lamp >= bell ? Side.LAMP : Side.BELL;
+			return ahead();
 		}
 		return null;
 	}
@@ -296,6 +298,10 @@ final class BoardPlay {
 			}
 			Side there = lamp > 0 && bell == 0 ? Side.LAMP : bell > 0 && lamp == 0 ? Side.BELL : null;
 			if (there != null && there != WELLS[well]) {
+				if (there != WELL_BY[well]) {
+					WELL_BY[well] = there;
+					WELL_HELD[well] = 0;
+				}
 				if (++WELL_HELD[well] >= 6) {
 					WELLS[well] = there;
 					WELL_HELD[well] = 0;
@@ -435,6 +441,42 @@ final class BoardPlay {
 			}
 		}
 		return best;
+	}
+
+	/**
+	 * Who a game out of time goes to: the side with more posts standing, then more pieces felled, then more of its
+	 * heart left, then more in its places. A game even in all four (which the board has never seen) is the lamp's.
+	 */
+	private static Side ahead() {
+		int by = Integer.compare(standing(Side.LAMP), standing(Side.BELL));
+		if (by == 0) {
+			by = Integer.compare(felled(Side.LAMP), felled(Side.BELL));
+		}
+		if (by == 0) {
+			by = Float.compare(heartLeft(Side.LAMP), heartLeft(Side.BELL));
+		}
+		if (by == 0) {
+			int lamp = 0;
+			int bell = 0;
+			for (BoardSlot slot : SLOTS) {
+				if (slot.side == Side.LAMP) {
+					lamp += slot.worth();
+				} else {
+					bell += slot.worth();
+				}
+			}
+			by = Integer.compare(lamp, bell);
+		}
+		return by >= 0 ? Side.LAMP : Side.BELL;
+	}
+
+	static float heartLeft(final Side side) {
+		for (BoardPost post : POSTS) {
+			if (post.side() == side && post.kind() == BoardPost.Kind.HEART && post.isAlive()) {
+				return post.getHealth() / post.getMaxHealth();
+			}
+		}
+		return 0.0F;
 	}
 
 	static int standing(final Side side) {

@@ -160,12 +160,22 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 			check(set >= 3, "the right button on something of the other side sets the place on it: " + set);
 			world.getServer().runOnServer(server -> check(BoardTally.salt(hunter(server)) > 100 || BoardTally.struck(hunter(server)),
 				"and the board strikes for them: salt " + BoardTally.salt(hunter(server))));
+			// a point no pointer on the board could give (once enough to strike everything of the other side) is no point at all
+			context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+				new BoardOrders.OrderPayload(BoardOrders.OrderPayload.SKILL, -1, 1.0E200, 0.0)));
+			context.waitTicks(10);
 			context.runOnClient(mc -> {
+				check(mc.player.getAttached(BoardTable.SCORE).get(BoardTable.Score.READY) == 0, "a skill asked for off the edge of everything is not done");
 				check(BoardLesson.step() == BoardLesson.Step.SKILL, "three strikes asked for, and the lesson is at the skills: " + BoardLesson.step());
 				check(screen(mc).skill(0), "Q is done towards the pointer");
+				// two quick starts after the pointer would be the double tap that sprints, anywhere else
+				mc.player.setSprinting(true);
 			});
 			context.waitTicks(25);
-			context.runOnClient(mc -> check(mc.player.getAttached(BoardTable.SCORE).get(BoardTable.Score.READY) > 0, "and rests before it can be done again"));
+			context.runOnClient(mc -> {
+				check(mc.player.getAttached(BoardTable.SCORE).get(BoardTable.Score.READY) > 0, "and rests before it can be done again");
+				check(!mc.player.isSprinting(), "and nobody sprints at the board: a place goes at its own pace");
+			});
 			world.getServer().runOnServer(server -> hunter(server).hurtServer(hunter(server).level(), hunter(server).damageSources().generic(), 1000.0F));
 			context.waitTicks(25);
 			context.takeScreenshot("board-06-pressed");

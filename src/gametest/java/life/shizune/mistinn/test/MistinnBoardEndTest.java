@@ -41,6 +41,14 @@ public final class MistinnBoardEndTest implements FabricClientGameTest {
 				BoardTally.breach(server.getLevel(Board.KEY), Board.Side.BELL, 2);
 				check(BoardTally.heartStands(Board.Side.BELL) && BoardTally.standing(Board.Side.BELL) == 9, "the bell's middle road and court lie open: " + BoardTally.standing(Board.Side.BELL));
 			});
+			// pawns that have come all the way down the road strike the heart they find open, as the board's pieces do
+			float heart = world.getServer().computeOnServer(server -> {
+				BoardTally.pawnsAtHeart(server.getLevel(Board.KEY), Board.Side.LAMP, 2, 3);
+				return BoardTally.heartLeft(Board.Side.BELL);
+			});
+			context.waitTicks(60);
+			float struck = world.getServer().computeOnServer(server -> BoardTally.heartLeft(Board.Side.BELL));
+			check(struck < heart, "pawns through the gate strike the open heart: " + heart + " -> " + struck);
 			int ran = 0;
 			while (ran < LONGEST) {
 				context.waitTicks(20);

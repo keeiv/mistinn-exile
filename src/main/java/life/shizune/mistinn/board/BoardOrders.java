@@ -9,6 +9,7 @@ import life.shizune.mistinn.net.Synced;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -124,6 +126,8 @@ public final class BoardOrders {
 	private static final java.util.Set<java.util.UUID> LEARNT = new java.util.HashSet<>();
 	private static int won;
 	private static long heldUntil;
+	/** Nothing on the board is further from a hunter than this: a point asked for beyond it is not a point on the board. */
+	private static final double ASKED_REACH = 256.0;
 
 	private BoardOrders() {
 	}
@@ -131,6 +135,8 @@ public final class BoardOrders {
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(OrderPayload.TYPE, OrderPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(OrderPayload.TYPE, (payload, context) -> order(context.player(), payload));
+		// at the board a hunter strikes only through their place, at its own reach and pace; a swing of their own lands nothing
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> BoardService.playing(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 	}
 
 	/** A game begins: nobody has won it, and a hunter alone at their first game is given time before the pawns come. */
@@ -189,12 +195,18 @@ public final class BoardOrders {
 			}
 			default -> {
 				int which = asked.what() - OrderPayload.SKILL;
-				if (which >= 0 && which < BoardSkill.COUNT && Double.isFinite(asked.x()) && Double.isFinite(asked.z())
+				if (which >= 0 && which < BoardSkill.COUNT && onBoard(player, asked)
 					&& BoardSkill.cast(board, player, slot, which, new Vec3(asked.x(), player.getY(), asked.z()))) {
 					BoardTable.tell(board, player, slot);
 				}
 			}
 		}
+	}
+
+	/** Whether a point asked for is somewhere a hunter on the board could be pointing. */
+	private static boolean onBoard(final ServerPlayer player, final OrderPayload asked) {
+		return Double.isFinite(asked.x()) && Double.isFinite(asked.z())
+			&& Math.abs(asked.x() - player.getX()) <= ASKED_REACH && Math.abs(asked.z() - player.getZ()) <= ASKED_REACH;
 	}
 
 	/** A blow lands on a hunter's place: less for its coat and for what was laid on it. Gives whether the place is worn to nothing. */

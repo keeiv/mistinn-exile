@@ -193,7 +193,8 @@ public final class BoardSkill {
 		Vec3 from = self.position();
 		Vec3 flat = new Vec3(asked.x - from.x, 0.0, asked.z - from.z);
 		double away = flat.length();
-		Vec3 heading = away < 0.01 ? Vec3.directionFromRotation(0.0F, self.getYRot()) : flat.scale(1.0 / away);
+		// a point too near to say which way (or too far to measure) is taken as wherever the one doing it faces
+		Vec3 heading = away < 0.01 || !Double.isFinite(away) ? Vec3.directionFromRotation(0.0F, self.getYRot()) : flat.scale(1.0 / away);
 		Vec3 at = from.add(heading.scale(Math.min(away, skill.range())));
 		float blow = blow(self, slot) * (float) skill.blows();
 		List<LivingEntity> struck = List.of();
@@ -220,7 +221,8 @@ public final class BoardSkill {
 			case SELF -> at = from;
 			case OWN -> {
 				at = from;
-				for (LivingEntity own : BoardPlay.near(from, side, skill.radius(), unit -> !(unit instanceof BoardPost))) {
+				// the one who does it is blessed once, below, like any skill laid on oneself
+				for (LivingEntity own : BoardPlay.near(from, side, skill.radius(), unit -> unit != self && !(unit instanceof BoardPost))) {
 					bless(own, skill);
 				}
 			}
