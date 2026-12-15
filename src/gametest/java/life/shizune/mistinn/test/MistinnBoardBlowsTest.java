@@ -2,6 +2,8 @@ package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.board.Board;
 import life.shizune.mistinn.board.BoardPawn;
+import life.shizune.mistinn.board.BoardSkill;
+import life.shizune.mistinn.board.BoardSlot;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -26,6 +28,18 @@ public final class MistinnBoardBlowsTest {
 		helper.assertTrue(Math.abs(whole - struck.getHealth() - 4.0F) < 1.0E-3F,
 			"the second blow in the same tick counts as the first did: " + whole + " to " + struck.getHealth());
 		helper.assertTrue(struck.getDeltaMovement().horizontalDistanceSqr() < 1.0E-8, "and neither pushes it back: " + struck.getDeltaMovement());
+		helper.succeed();
+	}
+
+	/** A hunter's place hits with its kind's weapon as a piece of that kind does: the weapon's own blow, none for bow and gun. */
+	@GameTest(maxTicks = 20)
+	public void aHuntersPlaceHoldsItsWeapon(final GameTestHelper helper) {
+		double[] want = {6.0, 11.0, 0.0, 0.0, 7.0, 4.0};
+		BoardSlot.Kind[] kinds = {BoardSlot.Kind.BLADE, BoardSlot.Kind.SHIELD, BoardSlot.Kind.BOW, BoardSlot.Kind.GUN, BoardSlot.Kind.MENDER, BoardSlot.Kind.SCOUT};
+		for (int i = 0; i < kinds.length; i++) {
+			double got = BoardSkill.weaponBlow(kinds[i]);
+			helper.assertTrue(Math.abs(got - want[i]) < 1.0E-6, kinds[i] + "'s weapon adds " + want[i] + " to a blow: " + got);
+		}
 		helper.succeed();
 	}
 
