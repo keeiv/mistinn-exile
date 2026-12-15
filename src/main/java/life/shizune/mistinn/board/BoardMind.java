@@ -92,7 +92,8 @@ final class BoardMind {
 			this.think = 5;
 			this.decide();
 			// what guards or mends is done whenever it is wanted, not only between blows
-			BoardSkill.auto(level, this.self, this.slot, this.foe != null && this.foe.isAlive() ? this.foe : null);
+			// while mending, the one held is a friend, not a foe to aim at
+			BoardSkill.auto(level, this.self, this.slot, this.plan != Plan.MEND && this.foe != null && this.foe.isAlive() ? this.foe : null);
 		}
 		this.act(level);
 	}

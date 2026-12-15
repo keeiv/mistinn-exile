@@ -178,7 +178,7 @@ public class BoardPawn extends PathfinderMob implements BoardUnit {
 		if (BoardUnit.foes(this, source.getEntity())) {
 			this.damageCooldownTime = 0;
 		}
-		return super.hurtServer(level, source, amount);
+		return super.hurtServer(level, source, amount * BoardSkill.ward(this));
 	}
 
 	@Override

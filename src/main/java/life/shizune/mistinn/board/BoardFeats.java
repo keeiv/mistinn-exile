@@ -32,7 +32,7 @@ final class BoardFeats {
 				if (slot != null && slot.fallen == 0) {
 					owed.add(Achievement.BOARD_WHOLE);
 				}
-				if (game.mode == Board.Mode.TOGETHER && game.count(won) > 1) {
+				if (game.count(won) > 1) {
 					owed.add(Achievement.BOARD_LAMP);
 				}
 				if (faced) {

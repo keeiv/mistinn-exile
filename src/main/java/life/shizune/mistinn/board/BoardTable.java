@@ -139,6 +139,10 @@ public final class BoardTable {
 			player.sendSystemMessage(Component.translatable("message.mistinn.board.box.far").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
+		if (slot.bought[what] >= BoardSlot.Buy.TIERS) {
+			player.sendSystemMessage(Component.translatable("board.mistinn.buy.top").withStyle(ChatFormatting.GRAY), true);
+			return;
+		}
 		if (slot.buy(BoardSlot.Buy.values()[what])) {
 			slot.fit(player, false);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.9F, 1.0F);
