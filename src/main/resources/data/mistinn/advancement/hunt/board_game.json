@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/tab_shore",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.board_game.desc"
+    },
+    "icon": {
+      "id": "mistinn:salt_piece"
+    },
+    "title": {
+      "translate": "achievement.mistinn.board_game"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
