@@ -4187,7 +4187,7 @@
   "board.mistinn.lesson.map": "The small board in the corner",
   "board.mistinn.lesson.map.body": "Bottom right is the whole board: squares are posts, bright dots are pieces, the white one is yours. Left button there to look, right button to walk there. Hold a salt well east or west and your whole side earns more salt every second. Hold Tab to see how all twelve pieces are doing.",
   "board.mistinn.lesson.end": "Put the other seat out",
-  "board.mistinn.lesson.end.body": "The outer and inner posts of a road must fall before the court post can be struck, and the court post before the seat. The side that puts the other's seat out first wins. Crumbling costs little: you are pressed again in a moment.",
+  "board.mistinn.lesson.end.body": "Once the outer and inner posts of any one road have fallen, the court posts and the seat behind them can all be struck. The side that puts the other's seat out first wins. Crumbling costs little: you are pressed again in a moment.",
   "board.mistinn.hint.pressed": "The view still moves while you are pressed again. Look at the small board and pick the road to take.",
   "board.mistinn.hint.low": "Badly hurt. Get clear and press B to go home.",
   "board.mistinn.hint.post": "None of your pawns are inside the red ring, and the post is striking you. Step out.",

@@ -4187,7 +4187,7 @@
   "board.mistinn.lesson.map": "右下角的小棋盤",
   "board.mistinn.lesson.map.body": "右下角是整張棋盤：方塊是哨，亮點是棋，白框是你的那顆。在上面按左鍵看那裡，按右鍵走過去。東西兩口鹽井站住了，整邊每秒多拿鹽。按住 Tab 看十二顆棋各自打得怎麼樣。",
   "board.mistinn.lesson.end": "把對面的主座熄掉",
-  "board.mistinn.lesson.end.body": "一條路上的外哨、內哨倒了，才打得到庭哨；庭哨倒了，主座才露出來。先把對面主座熄掉的一邊贏。碎掉不要緊，過一會兒就壓回來。",
+  "board.mistinn.lesson.end.body": "任何一條路的外哨、內哨都倒了，庭哨和後面的主座就都打得到。先把對面主座熄掉的一邊贏。碎掉不要緊，過一會兒就壓回來。",
   "board.mistinn.hint.pressed": "碎掉的時候畫面可以照樣移動。看看小棋盤，想好壓回來之後走哪條路。",
   "board.mistinn.hint.low": "傷重了。離開對手，按 B 回庭。",
   "board.mistinn.hint.post": "紅圈裡沒有你們的鹽卒，哨正在打你。先退出去。",
