@@ -433,7 +433,7 @@ public final class BoardHud {
 		}
 	}
 
-	private static int mix(final int a, final int b, final float towardsB) {
+	static int mix(final int a, final int b, final float towardsB) {
 		int red = (int) Mth.lerp(towardsB, a >> 16 & 0xFF, b >> 16 & 0xFF);
 		int green = (int) Mth.lerp(towardsB, a >> 8 & 0xFF, b >> 8 & 0xFF);
 		int blue = (int) Mth.lerp(towardsB, a & 0xFF, b & 0xFF);
