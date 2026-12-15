@@ -107,6 +107,12 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 				screen(mc).point(mc.getWindow().getGuiScaledWidth() / 2.0, mc.getWindow().getGuiScaledHeight() / 2.0);
 			});
 			context.takeScreenshot("board-02-court");
+			// the wheel brings the view down as near as it goes, over the court where the side's pieces still stand together
+			context.getInput().scroll(12.0);
+			context.waitTicks(10);
+			context.takeScreenshot("board-02-near");
+			context.getInput().scroll(-5.5);
+			context.waitTicks(5);
 			// the view let go, pushed about at the screen's edge, and brought back
 			context.runOnClient(mc -> {
 				screen(mc).keyPressed(new KeyEvent(InputConstants.KEY_Y, 0, 0));

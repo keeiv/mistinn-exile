@@ -12,6 +12,7 @@ import life.shizune.mistinn.board.BoardService;
 import life.shizune.mistinn.board.BoardSlot;
 import life.shizune.mistinn.board.BoardTally;
 import life.shizune.mistinn.board.Seat;
+import life.shizune.mistinn.client.board.BoardView;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -27,6 +28,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Two hunters at one board, the second one the server's own (nobody plays them): first sat on one side together
@@ -34,8 +36,9 @@ import net.minecraft.world.level.Level;
  * who stays is still pressed in their own place;
  * then sat across from each other, where a blow lands, a place worn to nothing crumbles and pays whoever did it,
  * and the game once decided counts as one played and leaves nothing of the board on anyone; then on one side again,
- * to the end. What a decided game earns is remembered once each hunter is back where they sat down, and a game got
- * up from earns nothing.
+ * to the end; then across once more, the one at the screen sitting for the bell this time, whose view and small field
+ * are both turned so that their own heart is at the bottom. What a decided game earns is remembered once each hunter
+ * is back where they sat down, and a game got up from earns nothing.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnBoardSidesTest implements FabricClientGameTest {
@@ -163,8 +166,30 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 				check(AchievementService.has(host(server), Achievement.BOARD_LAMP) && AchievementService.has(mate, Achievement.BOARD_LAMP),
 					"and winning it, both remember sitting under one lamp");
 				check(AchievementService.has(mate, Achievement.BOARD_WHOLE), "the second hunter too has now won without crumbling");
-				server.getPlayerList().remove(mate);
+				// the second hunter opens this one, so the one at the screen sits down for the bell
+				check(BoardService.open(mate, Board.Mode.ACROSS) == BoardResult.SEATED && BoardService.join(host(server)) == BoardResult.SEATED,
+					"a game across is opened by the second hunter, and the first sits down opposite");
 			});
+			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Board.KEY && mc.player != null && BoardView.active(), 600);
+			context.waitTicks(40);
+			context.runOnClient(mc -> {
+				check(mc.player.getAttachedOrElse(BoardService.VIEW, BoardService.View.NONE).side() == Board.Side.BELL.ordinal(),
+					"the hunter at the screen sits for the bell");
+				check(BoardView.turn() == 0.0F, "and the view is turned round from the lamp's: " + BoardView.turn());
+				int width = mc.getWindow().getGuiScaledWidth();
+				int height = mc.getWindow().getGuiScaledHeight();
+				Vec3 here = mc.player.position();
+				Vec3 ahead = Vec3.atCenterOf(BoardGround.heart(Board.Side.LAMP)).subtract(here).multiply(1.0, 0.0, 1.0).normalize().scale(6.0);
+				float[] at = BoardView.screen(here, width, height, 1.0F);
+				float[] toward = BoardView.screen(here.add(ahead), width, height, 1.0F);
+				check(at != null && toward != null && toward[1] < at[1], "the lamp's heart lies up the screen from the bell's court: "
+					+ java.util.Arrays.toString(at) + " " + java.util.Arrays.toString(toward));
+			});
+			context.takeScreenshot("board-sides-bell");
+			world.getServer().runOnServer(server -> BoardService.end(server, Board.Side.BELL));
+			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 600);
+			context.waitTicks(30);
+			world.getServer().runOnServer(server -> server.getPlayerList().remove(mate(server)));
 		}
 	}
 
