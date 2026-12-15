@@ -27,6 +27,7 @@ public class BoardFieldScreen extends Screen {
 	private boolean looking;
 	private boolean holding;
 	private int held;
+	private int away;
 
 	public BoardFieldScreen() {
 		super(Component.translatable("ground.mistinn.salt_board"));
@@ -58,6 +59,15 @@ public class BoardFieldScreen extends Screen {
 
 	@Override
 	public void tick() {
+		// the field is a screen, so the game's own pause for a window left behind never comes: it is done here instead
+		if (this.minecraft.options.pauseOnLostFocus && !this.minecraft.getWindow().isFocused() && !driven) {
+			if (++this.away > 10) {
+				this.minecraft.gui.setScreen(new PauseScreen(true));
+				return;
+			}
+		} else {
+			this.away = 0;
+		}
 		BoardView.tick(this.minecraft, this.pointerX, this.pointerY, this.width, this.height, this.holding);
 		// the button held down: the place keeps after the pointer, the small field keeps the view under it
 		if (this.walking && ++this.held % 4 == 0) {
@@ -174,6 +184,12 @@ public class BoardFieldScreen extends Screen {
 			}
 		}
 		return true;
+	}
+
+	/** Whatever took the screen took the Tab key's letting go with it: the table is not left held open. */
+	@Override
+	public void removed() {
+		BoardHud.table = false;
 	}
 
 	@Override

@@ -51,6 +51,12 @@ public final class BoardClient {
 				BoardHud.say(message);
 			}
 		});
+		// and what other hunters say: the game's own chat is not drawn over the board, so it goes down the same column
+		ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, received) -> {
+			if (BoardView.active()) {
+				BoardHud.say(message);
+			}
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.player == null) {
 				stage = BoardService.IDLE;
@@ -67,6 +73,10 @@ public final class BoardClient {
 				}
 			}
 			if (BoardView.active()) {
+				if (!(mc.gui.screen() instanceof BoardFieldScreen)) {
+					// the box, the chat or the pause menu over the board: the view still keeps after the hunter, who may be walking
+					BoardView.follow(mc);
+				}
 				if (mc.gui.screen() == null) {
 					mc.gui.setScreen(new BoardFieldScreen());
 				}
