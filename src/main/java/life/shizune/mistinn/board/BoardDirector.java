@@ -2,7 +2,9 @@ package life.shizune.mistinn.board;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import life.shizune.mistinn.board.Board.Side;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -43,12 +45,23 @@ final class BoardDirector {
 		return unit instanceof BoardPiece || unit instanceof ServerPlayer;
 	}
 
+	/** Whether a slot's piece has gone home to mend, or is waiting to come back, and so is on its way to no post. */
+	private static boolean away(final BoardSlot slot) {
+		BoardMind mind = slot.piece == null ? null : slot.piece.mind();
+		return mind == null || mind.plan() == BoardMind.Plan.HOME || mind.plan() == BoardMind.Plan.REST;
+	}
+
 	static void think(final ServerLevel board, final Side side, final BoardGame game) {
 		Side other = side.other();
 		List<BoardSlot> mine = BoardPlay.slots(side);
 		List<BoardSlot> free = new ArrayList<>();
+		// who was sent to hold a post the last time, and to which road's
+		Map<BoardSlot, Integer> sent = new HashMap<>();
 		for (BoardSlot slot : mine) {
 			if (slot.hunter == null) {
+				if (slot.duty == Duty.DEFEND) {
+					sent.put(slot, slot.dutyRoad);
+				}
 				slot.duty = Duty.HOLD;
 				slot.dutyRoad = slot.road;
 				if (BoardPlay.body(board, slot) != null) {
@@ -83,6 +96,35 @@ final class BoardDirector {
 			boolean pressed = BoardPlay.sinceStruck(post) < 100L;
 			int need = theirs > 0 ? theirs - ours + (pressed ? 1 : 0) : pressed && ours == 0 ? 1 : 0;
 			int wanted = road;
+			// one sent here before stays while the post is still pressed and it is still wanted: once there it is among
+			// those holding it, and still on the way it fills one of the places wanted, so it is neither sent back nor
+			// sent for twice; one more than is wanted goes back to its road, and one gone home to mend is not on the way
+			if (theirs > 0 || pressed) {
+				List<BoardSlot> before = new ArrayList<>();
+				for (BoardSlot slot : free) {
+					Integer was = sent.get(slot);
+					if (was != null && was == wanted && slot.duty == Duty.HOLD && !away(slot)) {
+						before.add(slot);
+					}
+				}
+				before.sort(Comparator.comparingDouble(slot -> BoardPlay.body(board, slot).distanceToSqr(post)));
+				for (BoardSlot slot : before) {
+					boolean there = BoardPlay.body(board, slot).distanceToSqr(post) <= 16.0 * 16.0;
+					if (there ? need < 0 : need <= 0) {
+						// let go: one already there that leaves makes the side one fewer than too many
+						if (there) {
+							need++;
+						}
+						continue;
+					}
+					slot.duty = Duty.DEFEND;
+					slot.dutyRoad = wanted;
+					free.remove(slot);
+					if (!there) {
+						need--;
+					}
+				}
+			}
 			free.sort(Comparator.comparingDouble(slot -> BoardPlay.body(board, slot).distanceToSqr(post)));
 			for (BoardSlot slot : List.copyOf(free)) {
 				if (need <= 0) {

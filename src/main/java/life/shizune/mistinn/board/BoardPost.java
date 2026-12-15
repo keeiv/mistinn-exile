@@ -170,6 +170,8 @@ public class BoardPost extends Mob implements BoardUnit {
 		// a pawn chips at it; a piece with no pawn of its own under the post hardly marks it
 		float taken = source.getEntity() instanceof BoardPawn ? amount * 0.6F
 			: BoardPlay.pawnsNear(this, this.side().other(), REACH) > 0 ? amount : amount * (this.kind() == Kind.HEART ? 0.6F : 0.25F);
+		// every blow on the board counts in full, as it does on a hunter's place: none is lost to the one just before it
+		this.damageCooldownTime = 0;
 		boolean hurt = super.hurtServer(level, source, taken * BoardPlay.wear());
 		if (hurt) {
 			BoardPlay.struck(this, source.getEntity());

@@ -137,8 +137,9 @@ public final class BoardService {
 	static boolean wear(final ServerPlayer player, final DamageSource source, final float amount) {
 		if (game != null && game.stage == PLAY && !game.pressing.containsKey(player.getUUID()) && BoardUnit.of(source.getEntity()) != side(player)
 			&& BoardOrders.struck(player, source, amount)) {
-			crumble(player);
+			// paid from where the place fell, before the press carries it off
 			BoardSpoils.fell(player, source.getEntity());
+			crumble(player);
 		}
 		return false;
 	}
