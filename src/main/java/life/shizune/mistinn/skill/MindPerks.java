@@ -37,6 +37,8 @@ public final class MindPerks {
 	public static final float THROW_SPEED = 1.2F;
 	/** 省料: the chance a throw costs nothing. */
 	public static final float SPARE_CHANCE = 0.2F;
+	/** 急救 and 搜刮: how much faster a work a quarter shorter goes, four steps in every three ticks. */
+	public static final float QUARTER_SHORTER_PACE = 4.0F / 3.0F;
 
 	private MindPerks() {
 	}
@@ -85,6 +87,11 @@ public final class MindPerks {
 	/** 急救: steps of progress this tick on getting a downed mate up. */
 	public static int rescue(final Player helper, final long now) {
 		return quarterShorter(has(helper, AID), now);
+	}
+
+	/** 急救: whether this hunter's hands get a downed mate up a quarter sooner. */
+	public static boolean quickHands(final Player helper) {
+		return has(helper, AID);
 	}
 
 	// ── Craft ──────────────────────────────────────────────────────

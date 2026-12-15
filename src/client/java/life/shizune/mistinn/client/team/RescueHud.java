@@ -51,7 +51,7 @@ public final class RescueHud implements HudElement {
 			if (down != null) {
 				Component label = Component.translatable(RescueClient.key(down.dragging() ? "dragging" : "helping"), helped.getDisplayName());
 				this.bar(g, font, (g.guiWidth() - WIDTH) / 2, g.guiHeight() - LIFT - 27, label, down.progress() / (float) DownService.RESCUE_TICKS,
-					(DownService.RESCUE_TICKS - down.progress()) / 20.0F, HELP);
+					down.secondsToUp(), HELP);
 			}
 			return;
 		}
@@ -86,7 +86,7 @@ public final class RescueHud implements HudElement {
 		if (down.rescuer() >= 0 && mc.level.getEntity(down.rescuer()) instanceof LivingEntity rescuer) {
 			Component by = Component.translatable(RescueClient.key(down.dragging() ? "dragged_by" : "helped_by"), rescuer.getDisplayName());
 			this.bar(g, font, (w - WIDTH) / 2, y + 34, by, down.progress() / (float) DownService.RESCUE_TICKS,
-				(DownService.RESCUE_TICKS - down.progress()) / 20.0F, HELP);
+				down.secondsToUp(), HELP);
 		} else {
 			Component wait = Component.translatable(RescueClient.key(StationAid.near(mc.player) ? "wait_station" : mc.level.players().size() > 1 ? "wait" : "wait_alone"));
 			g.text(font, wait, (w - font.width(wait)) / 2, y + 34, HINT, true);
