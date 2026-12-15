@@ -147,6 +147,24 @@ public final class BoardTally {
 		BoardPlay.age(ticks);
 	}
 
+	/** For tests: how much of a side's heart is left, 0 once it is out. */
+	public static float heartLeft(final Board.Side side) {
+		return BoardPlay.heartLeft(side);
+	}
+
+	/** For tests: pawns of {@code side} that have walked {@code road} to its end, a few steps short of the other side's heart. */
+	public static void pawnsAtHeart(final net.minecraft.server.level.ServerLevel board, final Board.Side side, final int road, final int count) {
+		net.minecraft.core.BlockPos heart = BoardGround.heart(side.other());
+		double short3 = side == Board.Side.LAMP ? 3.0 : -3.0;
+		for (int i = 0; i < count; i++) {
+			BoardPawn pawn = life.shizune.mistinn.registry.MistinnEntities.BOARD_PAWN.create(board, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			pawn.snapTo(heart.getX() + 0.5 + (i - count / 2) * 1.2, heart.getY(), heart.getZ() + 0.5 + short3, side == Board.Side.LAMP ? 180.0F : 0.0F, 0.0F);
+			pawn.become(side, BoardPawn.Kind.FOOT, road, 1);
+			pawn.walked();
+			board.addFreshEntity(pawn);
+		}
+	}
+
 	public static boolean heartStands(final Board.Side side) {
 		for (BoardPost post : BoardPlay.POSTS) {
 			if (post.side() == side && post.kind() == BoardPost.Kind.HEART) {

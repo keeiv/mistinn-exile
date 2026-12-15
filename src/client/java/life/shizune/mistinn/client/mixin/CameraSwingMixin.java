@@ -16,6 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(GameRenderer.class)
 public abstract class CameraSwingMixin {
+	/** Over the board the view is held still: a blow on the hunter's place, or their walking, does not move it. */
+	@Inject(method = {"bobHurt", "bobView"}, at = @At("HEAD"), cancellable = true)
+	private void mistinn$boardHeldStill(final CameraRenderState cameraState, final PoseStack poseStack, final CallbackInfo ci) {
+		if (life.shizune.mistinn.client.board.BoardView.hung()) {
+			ci.cancel();
+		}
+	}
+
 	@Inject(method = "bobHurt", at = @At("RETURN"))
 	private void mistinn$swingView(final CameraRenderState cameraState, final PoseStack poseStack, final CallbackInfo ci) {
 		CameraSwing.apply(poseStack, Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));

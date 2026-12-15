@@ -473,11 +473,8 @@ final class BoardMind {
 		}
 		this.mendRest = MEND_REST;
 		this.self.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-		if (friend instanceof ServerPlayer) {
-			friend.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION, 60, 1));
-		} else {
-			BoardSlot.mend(friend, MENDS);
-		}
+		// a hunter's place is mended as a piece's is: what a blow takes on the board is taken from the place, not the body
+		BoardSlot.mend(friend, MENDS);
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, friend.getX(), friend.getY() + 1.0, friend.getZ(), 8, 0.4, 0.6, 0.4, 0.0);
 		level.playSound(null, friend.getX(), friend.getY(), friend.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.HOSTILE, 0.8F, 1.4F);
 	}

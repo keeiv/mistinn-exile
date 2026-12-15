@@ -455,7 +455,7 @@ public final class BoardService {
 				game.pressing.remove(pressed.getKey());
 				continue;
 			}
-			BlockPos at = BoardGround.press(game.seats.getOrDefault(pressed.getKey(), Side.LAMP), slot(pressed.getKey()));
+			BlockPos at = BoardGround.press(game.seats.getOrDefault(pressed.getKey(), Side.LAMP), slot(player));
 			if (now >= pressed.getValue()) {
 				game.pressing.remove(pressed.getKey());
 				player.sendSystemMessage(Component.translatable("message.mistinn.board.pressed").withStyle(ChatFormatting.GRAY), true);
@@ -471,18 +471,10 @@ public final class BoardService {
 		}
 	}
 
-	private static int slot(final UUID hunter) {
-		int slot = 0;
-		Side side = game.seats.get(hunter);
-		for (Map.Entry<UUID, Side> seat : game.seats.entrySet()) {
-			if (seat.getKey().equals(hunter)) {
-				break;
-			}
-			if (seat.getValue() == side) {
-				slot++;
-			}
-		}
-		return slot;
+	/** Where a hunter is pressed: the place they were given when the game began, however many have got up since. */
+	private static int slot(final ServerPlayer hunter) {
+		BoardSlot held = BoardPlay.slotOf(hunter);
+		return held == null ? 0 : held.index;
 	}
 
 	/** A hunter who would have died crumbles instead: whole again, in the press on their own side, for a while. */
@@ -492,7 +484,7 @@ public final class BoardService {
 			return;
 		}
 		Side side = game.seats.get(player.getUUID());
-		BlockPos at = BoardGround.press(side, slot(player.getUUID()));
+		BlockPos at = BoardGround.press(side, slot(player));
 		long now = player.level().getServer().overworld().getGameTime();
 		long wait = BoardPlay.pressTicks(game, player, pressTicks);
 		game.pressing.put(player.getUUID(), now + wait);
