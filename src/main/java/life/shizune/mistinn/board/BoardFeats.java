@@ -43,14 +43,19 @@ final class BoardFeats {
 		}
 	}
 
-	/** A hunter who has got up, and is back where they sat down, is handed what the game owed them. */
-	static void pay(final ServerPlayer player) {
+	/**
+	 * A hunter who has got up, and is back where they sat down, is handed what the game owed them. Gives whether they
+	 * were sat at it when it was decided: a game left before then (got up from, or gone from with the connection) owes nothing.
+	 */
+	static boolean pay(final ServerPlayer player) {
 		List<Achievement> owed = OWED.remove(player.getUUID());
-		if (owed != null) {
-			for (Achievement achievement : owed) {
-				AchievementService.grant(player, achievement);
-			}
+		if (owed == null) {
+			return false;
 		}
+		for (Achievement achievement : owed) {
+			AchievementService.grant(player, achievement);
+		}
+		return true;
 	}
 
 	/** The world is closed: whatever was still owed in it goes with it. */

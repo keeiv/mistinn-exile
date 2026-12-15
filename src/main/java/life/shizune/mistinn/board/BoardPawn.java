@@ -155,6 +155,12 @@ public class BoardPawn extends PathfinderMob implements BoardUnit {
 		this.getMoveControl().setWantedPosition(next.x, next.y, next.z, 1.0);
 	}
 
+	/** A game does not outlast the world it is played in, so nothing of it is kept with the board's ground. */
+	@Override
+	public boolean shouldBeSaved() {
+		return false;
+	}
+
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
 		if (BoardUnit.of(source.getEntity()) == this.side()) {

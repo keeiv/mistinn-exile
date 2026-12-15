@@ -153,6 +153,12 @@ public class BoardPost extends Mob implements BoardUnit {
 		return SoundEvents.DEEPSLATE_BRICKS_BREAK;
 	}
 
+	/** A game does not outlast the world it is played in, so nothing of it is kept with the board's ground. */
+	@Override
+	public boolean shouldBeSaved() {
+		return false;
+	}
+
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
 		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
