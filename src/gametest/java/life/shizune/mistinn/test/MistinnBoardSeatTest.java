@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import life.shizune.mistinn.board.Board;
 import life.shizune.mistinn.board.BoardResult;
 import life.shizune.mistinn.board.BoardService;
@@ -13,6 +14,9 @@ import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.story.StoryProgress;
+import life.shizune.mistinn.story.StoryService;
+import life.shizune.mistinn.story.StoryStep;
 import life.shizune.mistinn.supply.SupplyService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -99,12 +103,16 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				// winded at the very end: their own client is told so, and must be told it is over once they are up
 				StaminaService.spend(hunter(server), 1000.0F);
+				// and the story went on outside while they sat: it is not taken back when they get up
+				hunter(server).setAttached(StoryService.PROGRESS, new StoryProgress(StoryStep.RADIO, Optional.empty(), List.of(), true));
 				BoardService.end(server, Board.Side.LAMP);
 			});
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 400);
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
 				same(hunter(server), "after the game");
+				StoryProgress story = StoryService.get(hunter(server));
+				check(story != null && story.step() == StoryStep.RADIO, "and the story where it had got to while they sat: " + story);
 				int barrels = 0;
 				for (BlockPos at : BlockPos.betweenClosed(crate.offset(-2, -3, -2), crate.offset(2, 8, 2))) {
 					if (server.overworld().getBlockState(at).is(Blocks.BARREL)) {
