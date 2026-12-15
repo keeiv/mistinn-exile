@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -13,10 +14,13 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -125,12 +129,19 @@ public final class BoardSkill {
 		return mark == null || mark.until < BoardPlay.now() ? 1.0F : (float) (1.0 + mark.keen);
 	}
 
-	/** What a place's plain blow takes: its kind's, more for each step grown and each edge bought, and what was laid on it. */
+	/** What the kind's weapon adds to a blow in the hand, as it adds to a piece holding it. */
+	public static double weaponBlow(final BoardSlot.Kind kind) {
+		return new ItemStack(BoardKind.weapon(kind)).getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY)
+			.compute(Attributes.ATTACK_DAMAGE, 0.0, EquipmentSlot.MAINHAND);
+	}
+
+	/** What a place's plain blow takes: its kind's and its weapon's, more for each step grown and each edge bought, and what was laid on it. */
 	static float blow(final LivingEntity body, final BoardSlot slot) {
 		if (!(body instanceof ServerPlayer)) {
 			return (float) body.getAttributeValue(Attributes.ATTACK_DAMAGE) * keen(body);
 		}
-		return (float) (slot.kind.blow * (1.0 + 0.08 * (slot.grown - 1)) * (1.0 + 0.12 * slot.bought[BoardSlot.Buy.EDGE.ordinal()])) * keen(body);
+		// the kind's weapon counts for a hunter's place as it does in a piece's hand
+		return (float) ((slot.kind.blow + weaponBlow(slot.kind)) * (1.0 + 0.08 * (slot.grown - 1)) * (1.0 + 0.12 * slot.bought[BoardSlot.Buy.EDGE.ordinal()])) * keen(body);
 	}
 
 	/** Lets what has run out fall away. */
