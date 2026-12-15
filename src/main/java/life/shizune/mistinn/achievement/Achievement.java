@@ -114,6 +114,15 @@ public enum Achievement {
 	SEEN_THROUGH("seen_through", 200),
 	/** 斷鍊: a rust jelly brought down while its tendrils held the hunter. */
 	CHAIN_CUT("chain_cut", 300),
+	// 鹽棋: none of them pays salt, since nothing on the board may be worth playing it for
+	/** 再來一盤: a game at the salt board played until it was decided, won or lost. */
+	BOARD_GAME("board_game", 0),
+	/** 完好如初: a game won without the hunter's own piece crumbling once. */
+	BOARD_WHOLE("board_whole", 0),
+	/** 同一盞燈: a game won sat on one side with another hunter, everyone at the lamp. */
+	BOARD_LAMP("board_lamp", 0),
+	/** 隔著棋盤: a game won against a hunter sat across the board. */
+	BOARD_ACROSS("board_across", 0),
 	// 史詩成篇: the epic's own tab; they travel in the epic's pack to another world, as its gear does
 	/** 篇首: woken in Udasru, the epic begun. */
 	EPIC_WAKE("epic_wake", 300),

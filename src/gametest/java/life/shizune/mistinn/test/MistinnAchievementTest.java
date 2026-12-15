@@ -437,9 +437,11 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 			// the mist heron (MistinnHeronTest earns it as the game does)
 			Achievement.SILENT_HERON.id,
 			// the deep places' creatures (MistinnDeepCreaturesTest earns them as the game does)
-			Achievement.SEEN_THROUGH.id, Achievement.CHAIN_CUT.id};
+			Achievement.SEEN_THROUGH.id, Achievement.CHAIN_CUT.id,
+			// the salt board's (MistinnBoardSidesTest earns them as the game does); none of them pays
+			Achievement.BOARD_GAME.id, Achievement.BOARD_WHOLE.id, Achievement.BOARD_LAMP.id, Achievement.BOARD_ACROSS.id};
 		int[] pays = {300, 600, 400, 200, 300, 300, 2000, 12, 13, 3000, 1500, 200, 200, 800, 300, 150, 300, 200, 800, 200, 300, 0, 0, 0,
-			200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300, 200, 200, 300};
+			200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300, 200, 200, 300, 0, 0, 0, 0};
 		for (int i = 0; i < terra.length; i++) {
 			String id = terra[i];
 			int beforeEach = world.getServer().computeOnServer(server -> SaltService.get(player(server)));

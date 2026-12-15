@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/board_game",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.board_whole.desc"
+    },
+    "icon": {
+      "id": "mistinn:salt"
+    },
+    "title": {
+      "translate": "achievement.mistinn.board_whole"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

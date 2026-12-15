@@ -2,6 +2,8 @@ package life.shizune.mistinn.test;
 
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.board.Board;
 import life.shizune.mistinn.board.BoardOrders;
 import life.shizune.mistinn.board.BoardResult;
@@ -29,7 +31,9 @@ import net.minecraft.world.level.Level;
  * Two hunters at one board, the second one the server's own (nobody plays them): first sat on one side together
  * against the board, where neither can hurt the other and a hunter who gets up leaves their place to the board;
  * then sat across from each other, where a blow lands, a place worn to nothing crumbles and pays whoever did it,
- * and the game once decided counts as one played and leaves nothing of the board on anyone.
+ * and the game once decided counts as one played and leaves nothing of the board on anyone; then on one side again,
+ * to the end. What a decided game earns is remembered once each hunter is back where they sat down, and a game got
+ * up from earns nothing.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnBoardSidesTest implements FabricClientGameTest {
@@ -89,6 +93,8 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				check(BoardService.stage() == BoardService.IDLE, "with nobody sat at it the game is put away: " + BoardService.stage());
 				check(host(server).getAttachedOrElse(BoardOrders.GAMES, 0) == 0, "a game got up from undecided, its lesson unfinished, does not count as played");
+				check(!AchievementService.has(host(server), Achievement.BOARD_GAME) && !AchievementService.has(mate(server), Achievement.BOARD_GAME),
+					"nor is anything of it remembered");
 				check(BoardService.open(host(server), Board.Mode.ACROSS) == BoardResult.SEATED, "a game is opened to be played across");
 				check(BoardService.join(mate(server)) == BoardResult.SEATED, "and the second hunter sits down");
 			});
@@ -129,6 +135,25 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 					"and both have back what they sat down with");
 				check(host.getAttribute(Attributes.MOVEMENT_SPEED).getModifiers().stream().noneMatch(modifier -> modifier.id().getPath().startsWith("board_")),
 					"nothing of the board is left on how fast they go: " + host.getAttribute(Attributes.MOVEMENT_SPEED).getModifiers());
+				check(AchievementService.has(host, Achievement.BOARD_GAME) && AchievementService.has(mate, Achievement.BOARD_GAME),
+					"a game played to its end is remembered by both, won or lost");
+				check(AchievementService.has(host, Achievement.BOARD_WHOLE) && AchievementService.has(host, Achievement.BOARD_ACROSS),
+					"the winner, never crumbled, beat a hunter sat across the board");
+				check(!AchievementService.has(mate, Achievement.BOARD_WHOLE) && !AchievementService.has(mate, Achievement.BOARD_ACROSS)
+					&& !AchievementService.has(host, Achievement.BOARD_LAMP), "the loser earns only the game, and nobody sat on one side with another");
+				check(BoardService.open(host, Board.Mode.TOGETHER) == BoardResult.SEATED && BoardService.join(mate) == BoardResult.SEATED,
+					"they sit down on one side together once more");
+			});
+			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Board.KEY && mc.player != null, 600);
+			context.waitTicks(40);
+			world.getServer().runOnServer(server -> BoardService.end(server, Board.Side.LAMP));
+			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 600);
+			context.waitTicks(30);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer mate = mate(server);
+				check(AchievementService.has(host(server), Achievement.BOARD_LAMP) && AchievementService.has(mate, Achievement.BOARD_LAMP),
+					"and winning it, both remember sitting under one lamp");
+				check(AchievementService.has(mate, Achievement.BOARD_WHOLE), "the second hunter too has now won without crumbling");
 				server.getPlayerList().remove(mate);
 			});
 		}

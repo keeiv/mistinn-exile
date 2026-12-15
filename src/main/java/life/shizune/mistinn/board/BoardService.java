@@ -110,6 +110,7 @@ public final class BoardService {
 			game = null;
 			laying = null;
 			held = false;
+			BoardFeats.clear();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (game != null) {
@@ -508,6 +509,7 @@ public final class BoardService {
 		}
 		game.stage = DONE;
 		game.won = won;
+		BoardFeats.decided(game, won);
 		if (server.getLevel(Board.KEY) instanceof ServerLevel board) {
 			BoardOrders.decided(board, won);
 		}
@@ -543,6 +545,7 @@ public final class BoardService {
 		if (Seat.give(player)) {
 			// counted after the hunter is themselves again: what is written on them during a game goes with the game
 			BoardOrders.played(player);
+			BoardFeats.pay(player);
 			player.sendSystemMessage(Component.translatable("message.mistinn.board.risen").withStyle(ChatFormatting.GRAY));
 		}
 	}
