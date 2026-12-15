@@ -14,6 +14,7 @@ import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.faction.StationAid;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnSounds;
+import life.shizune.mistinn.skill.MindPerks;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -92,9 +93,10 @@ public final class DownService {
 
 	/**
 	 * A downed hunter: the ticks they have left, the game time they went down, the last game time a
-	 * hit cost them time, who is rescuing them (an entity id, -1 for no one) and how far along.
+	 * hit cost them time, who is rescuing them (an entity id, -1 for no one), how far along, and whether the hands
+	 * on them are a medic's that get a mate up a quarter sooner (急救).
 	 */
-	public record Down(int left, long since, long lastHit, int rescuer, int progress, boolean dragging) {
+	public record Down(int left, long since, long lastHit, int rescuer, int progress, boolean dragging, boolean quick) {
 		/** Only the time left is saved: a hunter who comes back is still down, and no one is helping yet. */
 		public static final Codec<Down> CODEC = Codec.INT.xmap(left -> new Down(left, 0L, 0L, -1, 0, false), Down::left);
 		public static final StreamCodec<ByteBuf, Down> STREAM_CODEC = StreamCodec.composite(
@@ -104,14 +106,29 @@ public final class DownService {
 			ByteBufCodecs.VAR_INT, Down::rescuer,
 			ByteBufCodecs.VAR_INT, Down::progress,
 			ByteBufCodecs.BOOL, Down::dragging,
+			ByteBufCodecs.BOOL, Down::quick,
 			Down::new);
 
+		/** Down with no medic's hands on them. */
+		public Down(final int left, final long since, final long lastHit, final int rescuer, final int progress, final boolean dragging) {
+			this(left, since, lastHit, rescuer, progress, dragging, false);
+		}
+
+		/** Seconds until the hands on them have them up, at the pace those hands go. */
+		public float secondsToUp() {
+			return (RESCUE_TICKS - this.progress) / (this.quick ? MindPerks.QUARTER_SHORTER_PACE : 1.0F) / 20.0F;
+		}
+
 		Down left(final int value) {
-			return new Down(value, this.since, this.lastHit, this.rescuer, this.progress, this.dragging);
+			return new Down(value, this.since, this.lastHit, this.rescuer, this.progress, this.dragging, this.quick);
 		}
 
 		Down helped(final int by, final int done, final boolean drag) {
-			return new Down(this.left, this.since, this.lastHit, by, done, drag);
+			return this.helped(by, done, drag, false);
+		}
+
+		Down helped(final int by, final int done, final boolean drag, final boolean quicker) {
+			return new Down(this.left, this.since, this.lastHit, by, done, drag, quicker);
 		}
 	}
 
@@ -301,7 +318,7 @@ public final class DownService {
 			// under the patrol's eyes only what nobody can pull them out of costs anything
 			return;
 		}
-		player.setAttached(DOWN, new Down(down.left() - HIT_PENALTY, down.since(), now, down.rescuer(), down.progress(), down.dragging()));
+		player.setAttached(DOWN, new Down(down.left() - HIT_PENALTY, down.since(), now, down.rescuer(), down.progress(), down.dragging(), down.quick()));
 	}
 
 	// ── Rescuing ──────────────────────────────────────────────────
@@ -319,7 +336,7 @@ public final class DownService {
 		if (down.rescuer() >= 0 && down.rescuer() != rescuer.getId()) {
 			return false;
 		}
-		casualty.setAttached(DOWN, down.helped(rescuer.getId(), down.rescuer() == rescuer.getId() ? down.progress() : 0, drag));
+		casualty.setAttached(DOWN, down.helped(rescuer.getId(), down.rescuer() == rescuer.getId() ? down.progress() : 0, drag, MindPerks.quickHands(rescuer)));
 		if (drag) {
 			slowDragging(rescuer);
 		} else {
@@ -472,7 +489,7 @@ public final class DownService {
 		}
 		if (helper != null) {
 			// 急救: a medic gets a mate up a quarter sooner
-			progress += helper instanceof net.minecraft.world.entity.player.Player hand ? life.shizune.mistinn.skill.MindPerks.rescue(hand, casualty.level().getGameTime()) : 1;
+			progress += helper instanceof net.minecraft.world.entity.player.Player hand ? MindPerks.rescue(hand, casualty.level().getGameTime()) : 1;
 			if (dragging && rescuer != null) {
 				drag(rescuer, casualty);
 			}
@@ -484,7 +501,8 @@ public final class DownService {
 		// with a teammate's hands on them the time does not run: what is left is for getting to them, not for the ten
 		// seconds the rescue itself takes (a third downing leaves less than that)
 		int left = helper != null || lone && station ? down.left() : down.left() - 1;
-		casualty.setAttached(DOWN, new Down(left, down.since(), down.lastHit(), by, progress, dragging));
+		boolean quick = helper instanceof net.minecraft.world.entity.player.Player hand && MindPerks.quickHands(hand);
+		casualty.setAttached(DOWN, new Down(left, down.since(), down.lastHit(), by, progress, dragging, quick));
 	}
 
 	/** The dragged hunter is pulled along to a point just behind the rescuer, by their own motion so it stays smooth. */

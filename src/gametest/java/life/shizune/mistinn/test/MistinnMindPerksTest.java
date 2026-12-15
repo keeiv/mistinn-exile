@@ -10,6 +10,7 @@ import life.shizune.mistinn.skill.MindPerks;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SkillTree;
 import life.shizune.mistinn.skill.Skills;
+import life.shizune.mistinn.team.DownService;
 import life.shizune.mistinn.tier.Tier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -36,7 +37,9 @@ public final class MistinnMindPerksTest {
 		SkillService.set(player, with());
 		int plain = SkillService.treatmentTicks(player, 100);
 		helper.assertTrue(MindPerks.lasting(player, 100) == 100 && !MindPerks.steady(player, 0) && !MindPerks.keepsTreating(player)
-			&& MindPerks.rescue(player, 3L) == 1, "without the road nothing changes");
+			&& MindPerks.rescue(player, 3L) == 1 && !MindPerks.quickHands(player), "without the road nothing changes");
+		helper.assertTrue(new DownService.Down(1200, 0L, 0L, player.getId(), 0, false, false).secondsToUp() == 10.0F,
+			"and the rescue bar counts down the plain ten seconds");
 
 		SkillService.set(player, with(MindPerks.QUICK, MindPerks.DOSE, MindPerks.STEADY, MindPerks.AID));
 		helper.assertTrue(SkillService.treatmentTicks(player, 100) == Math.round(plain * MindPerks.QUICK_TIME), "熟手: treatments go 15% quicker");
@@ -48,6 +51,13 @@ public final class MistinnMindPerksTest {
 			steps += MindPerks.rescue(player, tick);
 		}
 		helper.assertTrue(steps == 80, "急救: a mate is got up a quarter sooner (" + steps + " steps in 60 ticks)");
+		// the bar counts down at the hands' own pace: what it shows at the start is how long the rescue really takes
+		int ticks = 0;
+		for (int done = 0; done < DownService.RESCUE_TICKS; ticks++) {
+			done += MindPerks.rescue(player, ticks);
+		}
+		float shown = new DownService.Down(1200, 0L, 0L, player.getId(), 0, false, MindPerks.quickHands(player)).secondsToUp();
+		helper.assertTrue(Math.abs(shown - ticks / 20.0F) < 0.1F, "急救: the rescue bar shows the time it really takes: " + shown + " s shown, " + ticks / 20.0F + " s taken");
 
 		SkillService.set(player, with(MindPerks.FIELD));
 		helper.assertTrue(MindPerks.steady(player, 5) && MindPerks.keepsTreating(player), "戰地醫師: no hit, roll or slide breaks a treatment off");
