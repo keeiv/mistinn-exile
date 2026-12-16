@@ -340,14 +340,23 @@ public final class BoardSkill {
 		return first && found.size() > 1 ? List.of(found.getFirst()) : found;
 	}
 
-	/** Where a leap ends: as far as asked, or as far as the board is open. */
-	private static Vec3 land(final Vec3 from, final Vec3 heading, final double far) {
+	/**
+	 * Where a leap ends: as far as asked, or as far as the board is open. One leaping from where nobody could stand
+	 * (the kerb's edge, hard by a heart it is striking) is not stopped by that: the leap carries on to open ground,
+	 * and only stops once it has reached it and leaves it again.
+	 */
+	public static Vec3 land(final Vec3 from, final Vec3 heading, final double far) {
 		Vec3 best = from;
-		for (double d = 1.0; d <= far + 0.01; d += 0.5) {
+		boolean reached = BoardRoutes.free(from);
+		for (double d = 0.5; d <= far + 0.01; d += 0.5) {
 			Vec3 at = from.add(heading.scale(Math.min(d, far)));
-			if (!BoardGround.open((int) Math.floor(at.x), (int) Math.floor(at.z)) || !BoardRoutes.clear(from, at)) {
-				break;
+			if (!BoardRoutes.free(at)) {
+				if (reached) {
+					break;
+				}
+				continue;
 			}
+			reached = true;
 			best = at;
 		}
 		return best;

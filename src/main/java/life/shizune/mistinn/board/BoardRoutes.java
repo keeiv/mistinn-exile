@@ -147,12 +147,18 @@ public final class BoardRoutes {
 		int steps = Math.max(1, (int) Math.ceil(length / 1.5));
 		for (int i = 0; i <= steps; i++) {
 			Vec3 at = from.lerp(to, i / (double) steps);
-			// a heart stands in the middle of its court: nothing walks through it
-			if (!BoardGround.open((int) Math.floor(at.x), (int) Math.floor(at.z)) || Math.abs(at.x - 0.5) < 2.6 && Math.abs(Math.abs(at.z - 0.5) - BoardGround.HEART_Z) < 2.6) {
+			if (!free(at)) {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	/** Whether a place is open ground a body can stand on: on the board's open cells, and not inside a heart. */
+	public static boolean free(final Vec3 at) {
+		// a heart stands in the middle of its court: nothing walks through it
+		return BoardGround.open((int) Math.floor(at.x), (int) Math.floor(at.z))
+			&& !(Math.abs(at.x - 0.5) < 2.6 && Math.abs(Math.abs(at.z - 0.5) - BoardGround.HEART_Z) < 2.6);
 	}
 
 	/** The place a given share of the way along a road, as {@code side} walks it from its own gate. */
