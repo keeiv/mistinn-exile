@@ -1,5 +1,7 @@
 package life.shizune.mistinn.hunt;
 
+import java.util.ArrayList;
+import java.util.List;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.wild.SpireShaper;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -23,9 +25,11 @@ import life.shizune.mistinn.Mistinn;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Where the great beasts are met. Every so often, for each hunter out in the world, one may come: a cinderback out on
- * the badlands and the salt embers, some way off, or a grindmaw deep under the ground, digging up toward the hunter.
- * Only hunters who could stand a blow are sought out, and never with another of the same kind already near.
+ * Where the great beasts are met. Every so often, for each hunter out in the world, one may come: each kind has its
+ * rule ({@link Rule}), saying where a hunter must be standing for it, and whether it walks in over the open ground some
+ * way off ({@link Arrival#ROAM}) or digs up through the rock toward the hunter ({@link Arrival#DIG}). Of the kinds whose
+ * rule fits, one is chosen. Only hunters who could stand a blow are sought out, and never with another of the same kind
+ * already near.
  */
 public final class HuntSpawns {
 	/** How often each hunter is weighed, and the chance each time. */
@@ -34,18 +38,55 @@ public final class HuntSpawns {
 	/** Nothing of the same kind within this far, and no more than this many in the world. */
 	public static final double APART = 128.0;
 	public static final int MOST = 6;
-	/** How far off a cinderback is put, and how far a grindmaw digs from. */
+	/** How far off a roaming beast is put, and how far a digging one digs from. */
 	public static final int NEAREST = 40;
 	public static final int FARTHEST = 60;
 	public static final int DIG_FROM = 14;
-	/** Below this height a hunter is deep enough for a grindmaw. */
+	/** Below this height a hunter is deep enough for the diggers. */
 	public static final int DEEP = 16;
 	/** Armour a hunter needs on before the beasts come for them. */
 	public static final int SEASONED = 12;
 
 	public static final ResourceKey<Biome> SALT_EMBERS = ResourceKey.create(Registries.BIOME, Mistinn.id("salt_embers"));
 
+	/** How a beast comes to a hunter. */
+	public enum Arrival {
+		/** Out on the open ground, some way off. */
+		ROAM,
+		/** Up through the rock, at the hunter. */
+		DIG
+	}
+
+	/** Whether a hunter standing here is where a kind is met. */
+	@FunctionalInterface
+	public interface Where {
+		boolean test(ServerLevel level, ServerPlayer hunter);
+	}
+
+	/** One kind's rule: where it is met, and how it comes. */
+	public record Rule(EntityType<? extends GreatBeast> type, Where where, Arrival arrival) {
+	}
+
+	private static final List<Rule> RULES = new ArrayList<>(List.of(
+		new Rule(HuntEntities.GRINDMAW, (level, hunter) -> hunter.getBlockY() < DEEP, Arrival.DIG),
+		new Rule(HuntEntities.CINDERBACK, (level, hunter) -> hunter.getBlockY() >= DEEP && badlands(level.getBiome(hunter.blockPosition()))
+			&& level.canSeeSky(hunter.blockPosition().above()), Arrival.ROAM)));
+
 	private HuntSpawns() {
+	}
+
+	/** Adds a kind's rule. */
+	public static void rule(final Rule rule) {
+		RULES.add(rule);
+	}
+
+	/** Every kind's rule, in the order they were added. */
+	public static List<Rule> rules() {
+		return List.copyOf(RULES);
+	}
+
+	private static boolean badlands(final Holder<Biome> biome) {
+		return biome.is(BiomeTags.IS_BADLANDS) || biome.is(SpireShaper.SPIRES) || biome.is(SALT_EMBERS);
 	}
 
 	public static void register() {
@@ -67,17 +108,20 @@ public final class HuntSpawns {
 	}
 
 	private static void weigh(final ServerLevel level, final ServerPlayer player) {
-		if (player.getBlockY() < DEEP) {
-			if (room(level, player, HuntEntities.GRINDMAW)) {
-				digUp(level, player);
+		List<Rule> fit = new ArrayList<>();
+		for (Rule rule : RULES) {
+			if (rule.where().test(level, player) && room(level, player, rule.type())) {
+				fit.add(rule);
 			}
-			return;
 		}
-		Holder<Biome> biome = level.getBiome(player.blockPosition());
-		boolean badlands = biome.is(BiomeTags.IS_BADLANDS) || biome.is(SpireShaper.SPIRES) || biome.is(SALT_EMBERS);
-		if (badlands && level.canSeeSky(player.blockPosition().above()) && room(level, player, HuntEntities.CINDERBACK)) {
-			roam(level, player);
+		if (!fit.isEmpty()) {
+			bring(level, player, fit.get(level.getRandom().nextInt(fit.size())));
 		}
+	}
+
+	/** Brings one of this rule's kind to the hunter, the way it comes; null if there was nowhere for it. */
+	public static @Nullable GreatBeast bring(final ServerLevel level, final ServerPlayer player, final Rule rule) {
+		return rule.arrival() == Arrival.DIG ? digUp(level, player, rule.type()) : roam(level, player, rule.type());
 	}
 
 	/** Whether another of this kind may come near this hunter. */
@@ -91,8 +135,8 @@ public final class HuntSpawns {
 		return true;
 	}
 
-	/** A cinderback is out on the open ground some way off. */
-	public static @Nullable Cinderback roam(final ServerLevel level, final ServerPlayer player) {
+	/** A beast of this kind is out on the open ground some way off. */
+	public static @Nullable GreatBeast roam(final ServerLevel level, final ServerPlayer player, final EntityType<? extends GreatBeast> type) {
 		RandomSource random = level.getRandom();
 		for (int tries = 0; tries < 8; tries++) {
 			float angle = random.nextFloat() * Mth.TWO_PI;
@@ -102,31 +146,31 @@ public final class HuntSpawns {
 				continue;
 			}
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-			if (!level.getFluidState(ground.below()).isEmpty() || !level.noCollision(HuntEntities.CINDERBACK.getSpawnAABB(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5))) {
+			if (!level.getFluidState(ground.below()).isEmpty() || !level.noCollision(type.getSpawnAABB(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5))) {
 				continue;
 			}
-			Cinderback beast = HuntEntities.CINDERBACK.create(level, EntitySpawnReason.EVENT);
+			GreatBeast beast = type.create(level, EntitySpawnReason.EVENT);
 			if (beast == null) {
 				return null;
 			}
 			beast.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			beast.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), EntitySpawnReason.EVENT, null);
 			level.addFreshEntity(beast);
-			player.sendSystemMessage(Component.translatable("message.mistinn.hunt.cinderback_near").withStyle(ChatFormatting.GOLD));
+			player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));
 			return beast;
 		}
 		return null;
 	}
 
-	/** A grindmaw has heard the hunter's digging, and comes up through the rock at them. */
-	public static @Nullable Grindmaw digUp(final ServerLevel level, final ServerPlayer player) {
+	/** A beast of this kind has heard the hunter's digging, and comes up through the rock at them. */
+	public static @Nullable GreatBeast digUp(final ServerLevel level, final ServerPlayer player, final EntityType<? extends GreatBeast> type) {
 		RandomSource random = level.getRandom();
 		float angle = random.nextFloat() * Mth.TWO_PI;
 		BlockPos from = BlockPos.containing(player.getX() + Mth.cos(angle) * DIG_FROM, player.getY() - 4.0, player.getZ() + Mth.sin(angle) * DIG_FROM);
 		if (!level.isLoaded(from) || from.getY() <= level.getMinY() + 2) {
 			return null;
 		}
-		Grindmaw beast = HuntEntities.GRINDMAW.create(level, EntitySpawnReason.EVENT);
+		GreatBeast beast = type.create(level, EntitySpawnReason.EVENT);
 		if (beast == null) {
 			return null;
 		}
@@ -134,7 +178,7 @@ public final class HuntSpawns {
 		beast.finalizeSpawn(level, level.getCurrentDifficultyAt(from), EntitySpawnReason.EVENT, null);
 		level.addFreshEntity(beast);
 		beast.dig(player);
-		player.sendSystemMessage(Component.translatable("message.mistinn.hunt.grindmaw_near").withStyle(ChatFormatting.GOLD));
+		player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));
 		return beast;
 	}
 }

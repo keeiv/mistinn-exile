@@ -1,9 +1,6 @@
 package life.shizune.mistinn.hunt;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.HuntSounds;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -99,7 +96,6 @@ public class Grindmaw extends GreatBeast {
 		new HuntRewards.Reward(Items.RAW_GOLD, 6, 4),
 		new HuntRewards.Reward(HuntItems.GRINDMAW_GEM, 1, 3));
 
-	private final Set<UUID> struck = new HashSet<>();
 	private Vec3 rush = Vec3.ZERO;
 	private @Nullable Vec3 spot;
 	private boolean roared;
@@ -121,6 +117,17 @@ public class Grindmaw extends GreatBeast {
 			.add(Attributes.FOLLOW_RANGE, 40.0)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
 			.add(Attributes.STEP_HEIGHT, 1.1);
+	}
+
+	@Override
+	public float tremor(final int move) {
+		return switch (move) {
+			case EMERGE -> 1.0F;
+			case STUNNED -> 0.6F;
+			case ROAR -> 0.5F;
+			case BURROW -> 0.3F;
+			default -> 0.0F;
+		};
 	}
 
 	@Override
@@ -182,6 +189,7 @@ public class Grindmaw extends GreatBeast {
 	// ── The fight ──────────────────────────────────────────────────
 
 	/** It starts under the ground, digging toward this hunter, and bursts up under them a while later. */
+	@Override
 	public void dig(final LivingEntity quarry) {
 		this.setTarget(quarry);
 		this.roared = true;
@@ -251,25 +259,6 @@ public class Grindmaw extends GreatBeast {
 		} else {
 			this.begin(roll < 0.5F ? ROLL_WINDUP : BURROW, roll < 0.5F ? this.windup(16) : BURROW_TIME);
 		}
-	}
-
-	private void begin(final int move, final int time) {
-		this.setMove(move);
-		this.moveTimer = time;
-		this.struck.clear();
-	}
-
-	private void end(final int rest) {
-		this.setMove(NONE);
-		this.gap = this.angry() ? rest * 2 / 3 : rest;
-	}
-
-	private void face(final LivingEntity target, final float most) {
-		float want = (float) (Mth.atan2(target.getZ() - this.getZ(), target.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
-		float yaw = Mth.approachDegrees(this.getYRot(), want, most);
-		this.setYRot(yaw);
-		this.yBodyRot = yaw;
-		this.yHeadRot = yaw;
 	}
 
 	private void runMove(final ServerLevel level, final int move, final @Nullable LivingEntity target) {

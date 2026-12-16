@@ -1,9 +1,6 @@
 package life.shizune.mistinn.hunt;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.HuntSounds;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -92,7 +89,6 @@ public class Cinderback extends GreatBeast {
 		new HuntRewards.Reward(HuntItems.CINDER_GEM, 1, 3),
 		new HuntRewards.Reward(Items.NETHERITE_SCRAP, 1, 2));
 
-	private final Set<UUID> struck = new HashSet<>();
 	private Vec3 rush = Vec3.ZERO;
 	private boolean roared;
 
@@ -110,6 +106,16 @@ public class Cinderback extends GreatBeast {
 			.add(Attributes.FOLLOW_RANGE, 48.0)
 			.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
 			.add(Attributes.STEP_HEIGHT, 1.6);
+	}
+
+	@Override
+	public float tremor(final int move) {
+		return switch (move) {
+			case ERUPT -> 1.0F;
+			case STUNNED -> 0.7F;
+			case ROAR -> 0.5F;
+			default -> 0.0F;
+		};
 	}
 
 	@Override
@@ -203,26 +209,6 @@ public class Cinderback extends GreatBeast {
 		} else {
 			this.begin(CHARGE_WINDUP, this.windup(22));
 		}
-	}
-
-	private void begin(final int move, final int time) {
-		this.setMove(move);
-		this.moveTimer = time;
-		this.struck.clear();
-	}
-
-	private void end(final int rest) {
-		this.setMove(NONE);
-		this.gap = this.angry() ? rest * 2 / 3 : rest;
-	}
-
-	/** Turns toward the target, at most this many degrees a tick. */
-	private void face(final LivingEntity target, final float most) {
-		float want = (float) (Mth.atan2(target.getZ() - this.getZ(), target.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
-		float yaw = Mth.approachDegrees(this.getYRot(), want, most);
-		this.setYRot(yaw);
-		this.yBodyRot = yaw;
-		this.yHeadRot = yaw;
 	}
 
 	private void runMove(final ServerLevel level, final int move, final @Nullable LivingEntity target) {
