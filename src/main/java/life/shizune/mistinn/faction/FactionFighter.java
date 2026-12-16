@@ -103,7 +103,7 @@ public class FactionFighter extends PathfinderMob implements Voiced {
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 10.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-		// a stray cut of 3412．鏽錨使徒's is let go by everyone
+		// a stray cut of 3412．鏽錨使徒's is let go by the bandits; the kind ones answer it
 		this.targetSelector.addGoal(1, new StruckGoal(this).setAlertOthers());
 	}
 
@@ -229,7 +229,7 @@ public class FactionFighter extends PathfinderMob implements Voiced {
 		private final FactionFighter self;
 
 		StruckGoal(final FactionFighter self) {
-			super(self, RustApostle.class);
+			super(self, Faction.of(self.getType()).kind() ? new Class<?>[0] : new Class<?>[] {RustApostle.class});
 			this.self = self;
 		}
 

@@ -16,7 +16,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * 勢力: who walks the land and quarrels over it. 裂地者 come out of the sky rifts, 土匪 live off whoever passes, 村民 guard their fields,
  * 窳民 raid them, and the 鏽錨站 sends its people out to bring the fallen home. The villages and the station stand together;
- * any other two fight where they meet. 3412 is nobody's enemy at the station, whichever 3412 it is.
+ * any other two fight where they meet. 3412 belongs to none of them: a hunter playing 3412 is a hunter like any other, and
+ * 3412．鏽錨使徒 is gone for by the kind ones as anything hunting a person is ({@link Rivals}).
  */
 public enum Faction {
 	RIFT("rift", 0xB83A3A),
