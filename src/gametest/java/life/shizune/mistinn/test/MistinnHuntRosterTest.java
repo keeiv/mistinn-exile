@@ -12,6 +12,7 @@ import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.hunt.Longscale;
+import life.shizune.mistinn.hunt.Shellback;
 import life.shizune.mistinn.hunt.Swiftfang;
 import life.shizune.mistinn.hunt.Wingclaw;
 import life.shizune.mistinn.registry.HuntSounds;
@@ -67,6 +68,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			leap(context, world);
 			gather(context, world);
 			burrow(context, world);
+			grab(context, world);
 			boulder(context, world);
 			for (BeastKind kind : HuntKinds.all()) {
 				photos(context, world, kind);
@@ -285,6 +287,45 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			check(!beast[0].under(), "it has come up again");
 			check(beast[0].distanceTo(cow[0]) < 6.0, "under the cow: " + beast[0].distanceTo(cow[0]));
 			check(cow[0].getHealth() < 2000.0F, "and threw it: " + cow[0].getHealth());
+			beast[0].discard();
+			cow[0].discard();
+		});
+	}
+
+	/** A greatpincer seizes a cow in its claw, holds it up off the ground, and flings it away hurt. */
+	private static void grab(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		Shellback[] beast = new Shellback[1];
+		Cow[] cow = new Cow[1];
+		boolean[] lifted = new boolean[1];
+		double[] ground = new double[1];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			beast[0] = (Shellback) HuntKinds.byId("greatpincer").type().create(level, EntitySpawnReason.EVENT);
+			beast[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() - 20.0, 0.0F, 0.0F);
+			level.addFreshEntity(beast[0]);
+			cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+			cow[0].snapTo(player.getX() - 31.0, player.getY(), player.getZ() - 14.0, 0.0F, 0.0F);
+			cow[0].setNoAi(true);
+			cow[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000.0);
+			cow[0].setHealth(2000.0F);
+			level.addFreshEntity(cow[0]);
+			ground[0] = cow[0].getY();
+			beast[0].setTarget(cow[0]);
+		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> beast[0].perform(Shellback.GRAB));
+		context.waitTicks(Shellback.GRAB_AT + 10);
+		world.getServer().runOnServer(server -> {
+			check(beast[0].held() == cow[0], "the greatpincer holds the cow in its claw");
+			lifted[0] = cow[0].getY() > ground[0] + 1.5;
+		});
+		context.waitTicks(Shellback.GRAB_FLING - Shellback.GRAB_AT - 6);
+		world.getServer().runOnServer(server -> {
+			check(lifted[0], "lifted off the ground");
+			check(beast[0].held() == null, "then let go");
+			check(cow[0].getHealth() < 2000.0F, "and hurt it: " + cow[0].getHealth());
+			check(cow[0].distanceTo(beast[0]) > 7.0, "flung away: " + cow[0].distanceTo(beast[0]));
 			beast[0].discard();
 			cow[0].discard();
 		});

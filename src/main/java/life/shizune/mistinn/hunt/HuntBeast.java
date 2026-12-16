@@ -352,9 +352,16 @@ public abstract class HuntBeast extends GreatBeast {
 	 * and a rush that meets a wall ends in a daze (after its first few ticks). Whether it stopped against a wall.
 	 */
 	protected boolean rushing(final ServerLevel level, final float damage, final double throwing, final int began) {
+		return this.rushing(level, damage, throwing, began, true);
+	}
+
+	/** As {@link #rushing(ServerLevel, float, double, int)}, but turned to face the way it goes only if {@code turn}: a crab runs sideways. */
+	protected boolean rushing(final ServerLevel level, final float damage, final double throwing, final int began, final boolean turn) {
 		this.setDeltaMovement(this.rush.x, this.getDeltaMovement().y, this.rush.z);
-		this.setYRot((float) (Mth.atan2(this.rush.z, this.rush.x) * Mth.RAD_TO_DEG) - 90.0F);
-		this.yBodyRot = this.getYRot();
+		if (turn) {
+			this.setYRot((float) (Mth.atan2(this.rush.z, this.rush.x) * Mth.RAD_TO_DEG) - 90.0F);
+			this.yBodyRot = this.getYRot();
+		}
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.8),
 			e -> e != this && e.isAlive() && !(e instanceof GreatBeast) && !this.struck.contains(e.getUUID()))) {
 			this.struck.add(victim.getUUID());
