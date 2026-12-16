@@ -12,6 +12,7 @@ import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.hunt.Jointleg;
+import life.shizune.mistinn.hunt.Leaper;
 import life.shizune.mistinn.hunt.Longscale;
 import life.shizune.mistinn.hunt.Shellback;
 import life.shizune.mistinn.hunt.Swiftfang;
@@ -71,6 +72,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			burrow(context, world);
 			grab(context, world);
 			pounce(context, world);
+			tongue(context, world);
 			boulder(context, world);
 			for (BeastKind kind : HuntKinds.all()) {
 				photos(context, world, kind);
@@ -357,6 +359,47 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> {
 			check(beast[0].distanceTo(cow[0]) < 8.0, "the scytheweaver came down by the cow: " + beast[0].distanceTo(cow[0]));
 			check(cow[0].getHealth() < 2000.0F, "and cut it: " + cow[0].getHealth());
+			beast[0].discard();
+			cow[0].discard();
+		});
+	}
+
+	/**
+	 * A drumbelly's tongue strikes a cow well off and drags it back toward the mouth; its spew leaves a cloud behind. The cow
+	 * keeps its wits, since a mob without them is never moved by a push, but cannot walk.
+	 */
+	private static void tongue(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		Leaper[] beast = new Leaper[1];
+		Cow[] cow = new Cow[1];
+		double[] before = new double[1];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			beast[0] = (Leaper) HuntKinds.byId("drumbelly").type().create(level, EntitySpawnReason.EVENT);
+			beast[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() - 22.0, 0.0F, 0.0F);
+			level.addFreshEntity(beast[0]);
+			cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+			cow[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() - 10.0, 0.0F, 0.0F);
+			cow[0].getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0);
+			cow[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000.0);
+			cow[0].setHealth(2000.0F);
+			level.addFreshEntity(cow[0]);
+			beast[0].setTarget(cow[0]);
+		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> {
+			before[0] = beast[0].distanceTo(cow[0]);
+			beast[0].perform(Leaper.TONGUE);
+		});
+		context.waitTicks(Leaper.TONGUE_AT + 8);
+		world.getServer().runOnServer(server -> {
+			check(cow[0].getHealth() < 2000.0F, "the drumbelly's tongue struck the cow: " + cow[0].getHealth());
+			check(beast[0].distanceTo(cow[0]) < before[0] - 2.0, "and dragged it in: " + before[0] + " to " + beast[0].distanceTo(cow[0]));
+			beast[0].perform(Leaper.SPEW);
+		});
+		context.waitTicks(Leaper.SPEW_FROM + 8);
+		world.getServer().runOnServer(server -> {
+			check(beast[0].clouds() > 0, "its spew left a cloud hanging");
 			beast[0].discard();
 			cow[0].discard();
 		});

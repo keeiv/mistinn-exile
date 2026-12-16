@@ -127,5 +127,19 @@ final class HuntRoster {
 			.element(PARALYSIS, null).strength(880.0, 21.0).speed(0.29).size(4.9F, 5.7F, 10.0)
 			.leaves("chitin", "scythe", HEART)
 			.met(HuntKinds.deep(0), DIG));
+
+		// 蛙躍類: the leaper toads, a drum of a throat and a tongue that reaches across a clearing
+		kinds.add(BeastKind.of("drumbelly", "leaper")
+			.element(POISON, null).strength(980.0, 16.0).speed(0.22).size(6.0F, 4.6F, 10.0)
+			.leaves("hide", "sac", GIZZARD)
+			.met(HuntKinds.open(List.of("lantern_fen"), List.of(HuntKinds.common("is_swamp"), BiomeTags.IS_RIVER)), ROAM));
+		kinds.add(BeastKind.of("drumbelly_blast", "leaper").rank(SUBSPECIES)
+			.element(BLAST, null).strength(980.0, 16.0).speed(0.22).size(6.0F, 4.6F, 10.0)
+			.leaves("hide", "sac", HEART)
+			.met(HuntKinds.open(List.of("udasru_salt_marsh"), List.of(HuntKinds.common("is_swamp"))), ROAM));
+		kinds.add(BeastKind.of("drumbelly_jade", "leaper").rank(RARE)
+			.element(SLEEP, POISON).strength(980.0, 19.0).speed(0.23).size(6.4F, 4.9F, 10.6)
+			.leaves("hide", "sac", HEART)
+			.met(HuntKinds.night(List.of("lantern_fen", "udasru_mist_rim"), List.of(HuntKinds.common("is_swamp"), BiomeTags.IS_JUNGLE)), ROAM));
 	}
 }
