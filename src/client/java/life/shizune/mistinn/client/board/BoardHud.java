@@ -357,8 +357,13 @@ public final class BoardHud {
 			boolean self = field.get(at + 6) == mc.player.getId();
 			int px = onMapX(mc, self ? mc.player.getX() : field.get(at + 7), width);
 			int py = onMapY(mc, self ? mc.player.getZ() : field.get(at + 8), height);
-			g.fill(px - 2, py - 2, px + 3, py + 3, self ? 0xFFFFFFFF : 0xFF000000);
-			g.fill(px - 1, py - 1, px + 2, py + 2, 0xFF000000 | Board.Side.byIndex(field.get(at)).colour);
+			// a place is a cross, never a square, so it is not taken for a post: the hunter's own edged in white
+			int edge = self ? 0xFFFFFFFF : 0xFF000000;
+			int colour = 0xFF000000 | Board.Side.byIndex(field.get(at)).colour;
+			g.fill(px - 3, py - 1, px + 4, py + 2, edge);
+			g.fill(px - 1, py - 3, px + 2, py + 4, edge);
+			g.fill(px - 2, py, px + 3, py + 1, colour);
+			g.fill(px, py - 2, px + 1, py + 3, colour);
 		}
 		// the ground the screen sees, corner to corner: wider at the far edge than at the near, so all four are drawn
 		Vec3[] seen = {BoardView.ground(0, 0, width, height, partial), BoardView.ground(width, 0, width, height, partial),
