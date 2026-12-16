@@ -31,7 +31,7 @@ public final class MistinnSpeedPerksTest {
 	/** 輕身, 見切, 滑壘, 後手 and 流影. */
 	@GameTest(maxTicks = 20)
 	public void footworkRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		SkillService.set(player, with());
 		helper.assertTrue(RollService.cost(player, RollService.Kind.ROLL) == StaminaService.ROLL && SpeedPerks.dodgeTicks(player) == 0
 			&& SpeedPerks.slideReach(player) == 1.0F, "without the road nothing changes");
@@ -55,7 +55,7 @@ public final class MistinnSpeedPerksTest {
 	/** 長跑, 喘息, 躡足, 霧裡人 and 無聲. */
 	@GameTest(maxTicks = 20)
 	public void strideRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		SkillService.set(player, with());
 		helper.assertTrue(SpeedPerks.sprintCost(player, 1.0F) == 1.0F && SpeedPerks.breath(player, 1.0F) == 1.0F && SpeedPerks.breathDelay(player, 20) == 20
 			&& SpeedPerks.noise(player, NoiseService.Noise.SPRINT) == 1.0 && SpeedPerks.sight(player) == 1.0, "without the road nothing changes");

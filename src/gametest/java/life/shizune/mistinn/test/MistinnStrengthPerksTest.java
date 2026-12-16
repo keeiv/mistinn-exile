@@ -37,7 +37,7 @@ public final class MistinnStrengthPerksTest {
 	/** 快刀, 斬鐵, 破綻 and 連刃. */
 	@GameTest(maxTicks = 40)
 	public void bladeRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		Zombie zombie = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		DamageSource cut = player.damageSources().playerAttack(player);
 		SkillService.set(player, with());
@@ -74,7 +74,7 @@ public final class MistinnStrengthPerksTest {
 	/** 蓄勢, 崩山, 破甲, 餘勁 and 斷嶽. */
 	@GameTest(maxTicks = 40)
 	public void heavyRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		Zombie struck = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 2, 1));
 		Zombie near = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
 		Zombie far = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(7, 2, 7));

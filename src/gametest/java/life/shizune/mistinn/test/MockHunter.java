@@ -1,0 +1,37 @@
+package life.shizune.mistinn.test;
+
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.UUID;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.level.GameType;
+
+/**
+ * A stand-in hunter joined to the test's level the way a real one is, through the player list and over a connection
+ * that goes nowhere, so whatever is sent to them is sent and dropped. The game's own helper for this is on its way
+ * out; this keeps the tests that need a hunter in the world from going with it.
+ */
+final class MockHunter {
+	private MockHunter() {
+	}
+
+	/** A new hunter in creative, placed in the test's level. */
+	static ServerPlayer in(final GameTestHelper helper) {
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
+		ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+			@Override
+			public GameType gameMode() {
+				return GameType.CREATIVE;
+			}
+		};
+		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		// the channel only gives the connection somewhere to write; nothing reads it
+		new EmbeddedChannel(connection);
+		helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		return player;
+	}
+}

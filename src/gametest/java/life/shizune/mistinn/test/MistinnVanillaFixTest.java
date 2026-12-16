@@ -143,7 +143,7 @@ public final class MistinnVanillaFixTest {
 		String kill = System.getProperty("mistinn.deathKill");
 		List<String> parts = kill == null ? List.of() : List.of(kill.split(","));
 		DeathSnapshot.enable(!parts.contains("vanilla"));
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		player.snapTo(helper.absoluteVec(new Vec3(1.5, 2, 1.5)));
 		player.getInventory().add(new ItemStack(Items.DIAMOND, 37));
 		MinecraftServer server = helper.getLevel().getServer();
