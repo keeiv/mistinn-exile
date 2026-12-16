@@ -11,6 +11,7 @@ import life.shizune.mistinn.hunt.Furfang;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntSpawns;
+import life.shizune.mistinn.hunt.Longscale;
 import life.shizune.mistinn.hunt.Swiftfang;
 import life.shizune.mistinn.hunt.Wingclaw;
 import life.shizune.mistinn.registry.HuntSounds;
@@ -65,6 +66,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			flight(context, world);
 			leap(context, world);
 			gather(context, world);
+			burrow(context, world);
 			boulder(context, world);
 			for (BeastKind kind : HuntKinds.all()) {
 				photos(context, world, kind);
@@ -244,6 +246,45 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 		world.getServer().runOnServer(server -> {
 			check(cow[0].getHealth() < 2000.0F, "its pounces reached the cow and hurt it: " + cow[0].getHealth());
 			check(beast[0].getHealth() >= beast[0].getMaxHealth() - 1.0F, "unhurt by its own leaps");
+			beast[0].discard();
+			cow[0].discard();
+		});
+	}
+
+	/** A dunecoil dives, cannot be struck under the ground, swims to a cow well off and bursts up under it. */
+	private static void burrow(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		Longscale[] beast = new Longscale[1];
+		Cow[] cow = new Cow[1];
+		boolean[] shrugged = new boolean[1];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			beast[0] = (Longscale) HuntKinds.byId("dunecoil").type().create(level, EntitySpawnReason.EVENT);
+			beast[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() - 24.0, 0.0F, 0.0F);
+			level.addFreshEntity(beast[0]);
+			cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+			cow[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() - 6.0, 0.0F, 0.0F);
+			cow[0].setNoAi(true);
+			cow[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000.0);
+			cow[0].setHealth(2000.0F);
+			level.addFreshEntity(cow[0]);
+			beast[0].setTarget(cow[0]);
+		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> beast[0].perform(Longscale.BURROW));
+		context.waitTicks(Longscale.BURROW_UNDER + 10);
+		world.getServer().runOnServer(server -> {
+			check(beast[0].under(), "the dunecoil is under the ground");
+			float before = beast[0].getHealth();
+			beast[0].hurtServer(server.overworld(), server.overworld().damageSources().playerAttack(player(server)), 50.0F);
+			shrugged[0] = beast[0].getHealth() >= before;
+		});
+		context.waitTicks(Longscale.BURROW_UP - Longscale.BURROW_UNDER);
+		world.getServer().runOnServer(server -> {
+			check(shrugged[0], "and no blow reached it there");
+			check(!beast[0].under(), "it has come up again");
+			check(beast[0].distanceTo(cow[0]) < 6.0, "under the cow: " + beast[0].distanceTo(cow[0]));
+			check(cow[0].getHealth() < 2000.0F, "and threw it: " + cow[0].getHealth());
 			beast[0].discard();
 			cow[0].discard();
 		});
