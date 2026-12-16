@@ -55,6 +55,7 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			server.runOnServer(MistinnFactionTest::floor);
 			line(context, server);
+			village(context, server);
 			meet(context, server, MistinnEntities.BANDIT, MistinnEntities.MILITIA, true);
 			meet(context, server, MistinnEntities.STATION_PATROL, MistinnEntities.RIFT_WALKER, true);
 			meet(context, server, EntityTypes.PILLAGER, MistinnEntities.BANDIT, true);
@@ -88,6 +89,52 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 		context.waitTicks(20);
 		context.takeScreenshot(TestScreenshotOptions.of("faction_line").disableCounterPrefix().withDestinationDir(Path.of("photos", "faction")));
 		server.runOnServer(s -> clear());
+	}
+
+	/** The militia beside a villager and a village's golem: at rest with their arms folded, then with weapons out, then from behind. */
+	private static void village(final ClientGameTestContext context, final TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			still(put(level, EntityTypes.VILLAGER, -2.3, 3.0));
+			for (FactionLook look : FactionLook.of(Faction.VILLAGE)) {
+				FactionFighter fighter = (FactionFighter) still(put(level, MistinnEntities.MILITIA, (look.ordinal() - 4) * 1.3, 3.0));
+				fighter.become(look);
+			}
+			still(put(level, EntityTypes.IRON_GOLEM, 2.6, 3.4));
+			s.getPlayerList().getPlayers().getFirst().teleportTo(level, 0.5, 200.4, -0.8, Set.of(), 0.0F, 8.0F, true);
+		});
+		context.waitTicks(20);
+		shot(context, "militia_rest");
+		server.runOnServer(s -> PUT.stream().filter(FactionFighter.class::isInstance).forEach(mob -> mob.setAggressive(true)));
+		context.waitTicks(5);
+		shot(context, "militia_armed");
+		server.runOnServer(s -> PUT.forEach(mob -> {
+			mob.snapTo(mob.getX(), mob.getY(), mob.getZ(), 0.0F, 0.0F);
+			mob.setYHeadRot(0.0F);
+			mob.setYBodyRot(0.0F);
+		}));
+		context.waitTicks(5);
+		shot(context, "militia_back");
+		server.runOnServer(s -> clear());
+		// a snowy village's militia wear what its villagers wear
+		server.runCommand("fillbiome -8 190 -4 8 215 10 minecraft:snowy_plains");
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			still(put(level, EntityTypes.VILLAGER, -2.3, 3.0));
+			for (FactionLook look : FactionLook.of(Faction.VILLAGE)) {
+				((FactionFighter) still(put(level, MistinnEntities.MILITIA, (look.ordinal() - 4) * 1.3, 3.0))).become(look);
+			}
+		});
+		context.waitTicks(20);
+		shot(context, "militia_snow");
+		server.runOnServer(s -> clear());
+		server.runCommand("fillbiome -8 190 -4 8 215 10 minecraft:plains");
+	}
+
+	private static void shot(final ClientGameTestContext context, final String name) {
+		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+		context.waitTick();
+		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withDestinationDir(Path.of("photos", "faction")));
 	}
 
 	/** Three of each, eight blocks apart: whether anyone goes for anyone. */

@@ -8,6 +8,7 @@ import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.faction.FactionLook;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -23,7 +24,10 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
-/** Draws the factions' people in the player model, wide or slim armed as their skins were painted, the bow drawn or the gun brought up to aim. */
+/**
+ * Draws the bandits and the station's patrol in the player model ({@link MilitiaRenderer} draws the militia as villagers), wide or slim armed as their
+ * skins were painted, the bow drawn or the gun brought up to aim.
+ */
 public class FactionRenderer extends HumanoidMobRenderer<FactionFighter, AvatarRenderState, PlayerModel> {
 	private static final Map<FactionLook, PlayerSkin> SKINS = new EnumMap<>(FactionLook.class);
 	private final PlayerModel wide;
@@ -37,7 +41,8 @@ public class FactionRenderer extends HumanoidMobRenderer<FactionFighter, AvatarR
 
 	public static void register() {
 		EntityRendererRegistry.register(MistinnEntities.BANDIT, FactionRenderer::new);
-		EntityRendererRegistry.register(MistinnEntities.MILITIA, FactionRenderer::new);
+		ModelLayerRegistry.registerModelLayer(MilitiaRenderer.LAYER, MilitiaRenderer::createBodyLayer);
+		EntityRendererRegistry.register(MistinnEntities.MILITIA, MilitiaRenderer::new);
 		EntityRendererRegistry.register(MistinnEntities.STATION_PATROL, FactionRenderer::new);
 	}
 

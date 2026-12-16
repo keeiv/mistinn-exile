@@ -124,7 +124,7 @@ public final class MistinnEntities {
 	/** 村民民兵: farmers and craftsfolk with what they had to hand. */
 	public static final EntityType<life.shizune.mistinn.faction.FactionFighter> MILITIA = register("militia",
 		EntityType.Builder.<life.shizune.mistinn.faction.FactionFighter>of(life.shizune.mistinn.faction.FactionFighter::new, MobCategory.MISC)
-		.sized(0.6F, 1.8F)
+		.sized(0.6F, 1.95F)
 		.eyeHeight(1.62F)
 		.clientTrackingRange(10));
 
