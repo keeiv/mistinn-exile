@@ -73,6 +73,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 	public static GreatBeastRenderer<HuntBeast> kind(final EntityRendererProvider.Context context, final BeastKind kind) {
 		return switch (kind.skeleton) {
 			case "heavyfoot" -> new GreatBeastRenderer<>(context, new HeavyfootModel(context.bakeLayer(HeavyfootModel.LAYER)), kind.id, 3.2F, 2.5F);
+			case "furfang" -> new GreatBeastRenderer<>(context, new FurfangModel(context.bakeLayer(FurfangModel.LAYER)), kind.id, 3.0F, 2.5F);
 			case "wingclaw" -> new GreatBeastRenderer<>(context, new WingclawModel(context.bakeLayer(WingclawModel.LAYER)), kind.id, 2.6F, 2.5F);
 			default -> throw new IllegalStateException("no model for the body " + kind.skeleton);
 		};
