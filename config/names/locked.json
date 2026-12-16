@@ -2296,6 +2296,7 @@
   "life.shizune.mistinn.client.expedition.ExpeditionHud",
   "life.shizune.mistinn.client.expedition.SearchScreen",
   "life.shizune.mistinn.client.faction.FactionRenderer",
+  "life.shizune.mistinn.client.faction.MilitiaRenderer",
   "life.shizune.mistinn.client.faction.TerritoryMap",
   "life.shizune.mistinn.client.forge.CarbonFurnaceScreen",
   "life.shizune.mistinn.client.forge.GoggleBenchScreen",
