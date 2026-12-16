@@ -4523,6 +4523,8 @@
   "message.mistinn.board.crumbled": "你碎了。%s 秒後壓回來。",
   "message.mistinn.board.won": "對面的主座熄了。%s贏了這一盤。",
   "message.mistinn.board.lost": "自己這邊的主座熄了。%s贏了這一盤。",
+  "message.mistinn.board.won.time": "時間到了，這邊領先。%s贏了這一盤。",
+  "message.mistinn.board.lost.time": "時間到了，對面領先。%s贏了這一盤。",
   "message.mistinn.board.risen": "你從棋盤邊站起來。東西都在原來的地方。",
   "message.mistinn.board.well.west": "%s佔住了西邊的鹽井。",
   "message.mistinn.board.well.east": "%s佔住了東邊的鹽井。",

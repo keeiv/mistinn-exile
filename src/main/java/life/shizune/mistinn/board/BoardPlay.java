@@ -51,6 +51,8 @@ final class BoardPlay {
 	/** Which side is taking each well just now: a side that steps in after another starts from nothing. */
 	private static final Side[] WELL_BY = new Side[2];
 	private static boolean playing;
+	/** Whether the game just done ran out of time and went to the side ahead, its heart still lit. */
+	private static boolean outOfTime;
 	private static long began;
 	private static long now;
 	private static int waves;
@@ -60,6 +62,10 @@ final class BoardPlay {
 	static boolean pawns = true;
 
 	private BoardPlay() {
+	}
+
+	static boolean outOfTime() {
+		return outOfTime;
 	}
 
 	static boolean playing() {
@@ -85,6 +91,7 @@ final class BoardPlay {
 	static void begin(final ServerLevel board, final BoardGame game, final long time) {
 		end(board);
 		playing = true;
+		outOfTime = false;
 		began = time;
 		now = time;
 		waves = 0;
@@ -218,6 +225,7 @@ final class BoardPlay {
 			}
 		}
 		if (ran >= LIMIT) {
+			outOfTime = true;
 			return ahead();
 		}
 		return null;

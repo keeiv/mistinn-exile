@@ -4523,6 +4523,8 @@
   "message.mistinn.board.crumbled": "砕けた。%s 秒後に押し固め直される。",
   "message.mistinn.board.won": "向かいの主座の灯が消えた。この一局は%sのもの。",
   "message.mistinn.board.lost": "こちらの主座の灯が消えた。この一局は%sのもの。",
+  "message.mistinn.board.won.time": "時間切れ、こちらが優勢。この一局は%sのもの。",
+  "message.mistinn.board.lost.time": "時間切れ、向こうが優勢。この一局は%sのもの。",
   "message.mistinn.board.risen": "盤のそばから立ち上がる。持ち物はすべて元の場所にある。",
   "message.mistinn.board.well.west": "%sが西の塩の井戸を押さえた。",
   "message.mistinn.board.well.east": "%sが東の塩の井戸を押さえた。",

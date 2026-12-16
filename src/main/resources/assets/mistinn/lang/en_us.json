@@ -4523,6 +4523,8 @@
   "message.mistinn.board.crumbled": "You crumbled. Pressed again in %s s.",
   "message.mistinn.board.won": "The light across the board is out. The %s takes the game.",
   "message.mistinn.board.lost": "The light on your own side is out. The %s takes the game.",
+  "message.mistinn.board.won.time": "The time is up with your side ahead. The %s takes the game.",
+  "message.mistinn.board.lost.time": "The time is up with the other side ahead. The %s takes the game.",
   "message.mistinn.board.risen": "You get up from the board. Everything is where you left it.",
   "message.mistinn.board.well.west": "The %s holds the western salt well.",
   "message.mistinn.board.well.east": "The %s holds the eastern salt well.",
