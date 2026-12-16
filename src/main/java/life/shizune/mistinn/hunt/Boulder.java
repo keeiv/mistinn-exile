@@ -30,8 +30,12 @@ import org.jspecify.annotations.Nullable;
 public class Boulder extends Entity {
 	private static final EntityDataAccessor<Integer> DATA_BLOCK = SynchedEntityData.defineId(Boulder.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Float> DATA_SCALE = SynchedEntityData.defineId(Boulder.class, EntityDataSerializers.FLOAT);
-	/** How hard it falls, blocks a tick each tick. */
+	private static final EntityDataAccessor<Float> DATA_FALL = SynchedEntityData.defineId(Boulder.class, EntityDataSerializers.FLOAT);
+	/** The element it trails, by its place in {@link BeastElement}; -1 for none. */
+	private static final EntityDataAccessor<Integer> DATA_TRAIL = SynchedEntityData.defineId(Boulder.class, EntityDataSerializers.INT);
+	/** How hard a boulder falls, blocks a tick each tick; a breath's orb falls far less. */
 	public static final double GRAVITY = 0.06;
+	public static final double ORB_FALL = 0.012;
 	/** The longest it flies before it bursts wherever it is. */
 	public static final int LONGEST = 120;
 	private static final DustParticleOptions MARK = new DustParticleOptions(0xD03020, 1.6F);
@@ -60,17 +64,43 @@ public class Boulder extends Entity {
 		boulder.landing = at;
 		boulder.damage = damage;
 		boulder.reach = reach;
-		double t = Math.max(6, ticks);
-		Vec3 d = at.subtract(from);
-		boulder.setDeltaMovement(d.x / t, (d.y + 0.5 * GRAVITY * t * t) / t, d.z / t);
+		boulder.launch(from, at, ticks);
 		level.addFreshEntity(boulder);
 		return boulder;
+	}
+
+	/** Spits an orb of a beast's element (fire, ice, a ball of lightning) from a point at a spot, landing in about this many ticks. */
+	public static @Nullable Boulder spit(final ServerLevel level, final HuntBeast by, final Vec3 from, final Vec3 at, final BeastElement element,
+		final float scale, final float damage, final double reach, final int ticks) {
+		Boulder orb = hurl(level, by, from, at, Blocks.AIR.defaultBlockState(), scale, damage, reach, ticks);
+		if (orb != null) {
+			orb.entityData.set(DATA_TRAIL, element.ordinal());
+			orb.entityData.set(DATA_FALL, (float) ORB_FALL);
+			orb.launch(from, at, ticks);
+		}
+		return orb;
+	}
+
+	/** Sets it flying from a point to land on a spot in about this many ticks, as hard as it falls. */
+	private void launch(final Vec3 from, final Vec3 at, final int ticks) {
+		double t = Math.max(6, ticks);
+		double fall = this.entityData.get(DATA_FALL);
+		Vec3 d = at.subtract(from);
+		this.setDeltaMovement(d.x / t, (d.y + 0.5 * fall * t * t) / t, d.z / t);
+	}
+
+	/** The element it trails, or null for a plain stone. */
+	public @Nullable BeastElement trail() {
+		int at = this.entityData.get(DATA_TRAIL);
+		return at < 0 ? null : BeastElement.values()[at];
 	}
 
 	@Override
 	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
 		builder.define(DATA_BLOCK, Block.getId(Blocks.STONE.defaultBlockState()));
 		builder.define(DATA_SCALE, 1.5F);
+		builder.define(DATA_FALL, (float) GRAVITY);
+		builder.define(DATA_TRAIL, -1);
 	}
 
 	/** What it is made of, as it is drawn. */
@@ -87,9 +117,19 @@ public class Boulder extends Entity {
 	public void tick() {
 		super.tick();
 		Vec3 v = this.getDeltaMovement();
-		this.setDeltaMovement(v.x, v.y - GRAVITY, v.z);
+		this.setDeltaMovement(v.x, v.y - this.entityData.get(DATA_FALL), v.z);
 		this.move(MoverType.SELF, this.getDeltaMovement());
 		if (!(this.level() instanceof ServerLevel level)) {
+			BeastElement trail = this.trail();
+			if (trail != null) {
+				// an orb is nothing but its element, streaming behind it
+				float r = this.scale() * 0.5F;
+				for (int i = 0; i < 6; i++) {
+					this.level().addParticle(trail.spark(), this.getX() + (this.random.nextFloat() - 0.5F) * r * 2.0F,
+						this.getY() + r + (this.random.nextFloat() - 0.5F) * r * 2.0F, this.getZ() + (this.random.nextFloat() - 0.5F) * r * 2.0F,
+						-v.x * 0.2, -v.y * 0.2, -v.z * 0.2);
+				}
+			}
 			return;
 		}
 		if (this.tickCount % 2 == 0) {

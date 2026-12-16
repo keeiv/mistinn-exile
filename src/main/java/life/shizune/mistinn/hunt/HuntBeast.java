@@ -263,6 +263,31 @@ public abstract class HuntBeast extends GreatBeast {
 		return 0.0F;
 	}
 
+	/** Starts one of its moves at once, as if it had chosen it (the client game test poses it this way). */
+	public void perform(final int move) {
+		this.reset();
+		if (move == 0) {
+			this.setMove(0);
+		} else if (move == ROAR) {
+			this.roar();
+		} else {
+			this.begin(move, this.lasting(move));
+		}
+	}
+
+	/** Clears whatever a move left half done (a run of charges, say) before another is begun by hand. */
+	protected void reset() {
+	}
+
+	/** How long one of its own moves takes, in ticks. */
+	public abstract int lasting(int move);
+
+	/** Its moves worth seeing, each at the tick it shows most, as pairs of move and tick: only those this kind makes. */
+	public abstract int[][] showing();
+
+	/** Its heaviest moves, for strips of frames that judge their weight and speed. */
+	public abstract int[] heaviest();
+
 	/**
 	 * Brought up from the deep at a quarry: it bursts out of the rock a little way off at the quarry's own depth,
 	 * tearing open a hollow its size (nothing too hard, nothing with contents, no water) and roaring. Where creatures may
@@ -416,7 +441,11 @@ public abstract class HuntBeast extends GreatBeast {
 
 	/** Where one of its boulders came down: a burst of what it was made of, and a ring of its element. */
 	public void landed(final ServerLevel level, final Vec3 at, final BlockState block, final float damage, final double reach) {
-		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block), at.x, at.y + 0.3, at.z, 60, reach * 0.4, 0.4, reach * 0.4, 0.3);
+		if (block.isAir()) {
+			this.beastKind().element().trail(level, at.add(0.0, 0.5, 0.0), 40, reach * 0.4);
+		} else {
+			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block), at.x, at.y + 0.3, at.z, 60, reach * 0.4, 0.4, reach * 0.4, 0.3);
+		}
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 2, reach * 0.3, 0.3, reach * 0.3, 0.0);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.HOSTILE, 2.5F, 0.6F);
 		this.ring(level, at, reach, damage, 1.4, 0.8F);

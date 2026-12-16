@@ -146,16 +146,28 @@ public class Heavyfoot extends HuntBeast {
 		}
 	}
 
-	/** Starts one of its moves at once, as if it had chosen it (the client game test poses it this way). */
-	public void perform(final int move) {
+	@Override
+	protected void reset() {
 		this.charges = 0;
-		if (move == 0) {
-			this.setMove(0);
-		} else if (move == ROAR) {
-			this.roar();
-		} else {
-			this.begin(move, timeOf(move));
-		}
+	}
+
+	@Override
+	public int lasting(final int move) {
+		return timeOf(move);
+	}
+
+	@Override
+	public int[][] showing() {
+		return switch (this.beastKind().rank()) {
+			case BASE -> new int[][] {{ROAR, 14}, {SLAM, 15}, {SLAM, 21}, {CHARGE, 26}, {THROW, 12}, {THROW, 23}, {BITE, 7}, {SPIN, 12}};
+			case SUBSPECIES -> new int[][] {{SLAM, 21}, {BREATH, 26}};
+			default -> new int[][] {{SLAM, 21}, {QUAKE, 16}};
+		};
+	}
+
+	@Override
+	public int[] heaviest() {
+		return new int[] {SLAM, THROW, CHARGE};
 	}
 
 	/** How far into this move it is, in ticks. */

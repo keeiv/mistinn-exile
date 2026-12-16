@@ -7,10 +7,10 @@ import life.shizune.mistinn.forge.CarbonFurnaceRecipes;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.Boulder;
-import life.shizune.mistinn.hunt.Heavyfoot;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntSpawns;
+import life.shizune.mistinn.hunt.Wingclaw;
 import life.shizune.mistinn.registry.HuntSounds;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -60,6 +60,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 				table(server);
 			});
 			fight(context, world);
+			flight(context, world);
 			boulder(context, world);
 			for (BeastKind kind : HuntKinds.all()) {
 				photos(context, world, kind);
@@ -126,6 +127,47 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			check(CarbonFurnaceRecipes.all().stream().anyMatch(recipe -> recipe.catalyst() == kind.trophyItem()), kind.id + "'s trophy works in the furnace");
 			check(kind.gem() == (kind.gemItem() != null), kind.id + " leaves a gem only if it is rare or an elder");
 		}
+	}
+
+	/** A scorchwing set on a cow beats up into the air, spits at it from there, and comes back down to the ground. */
+	private static void flight(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		HuntBeast[] beast = new HuntBeast[1];
+		Cow[] cow = new Cow[1];
+		double[] start = new double[1];
+		double[] rose = new double[1];
+		boolean[] landed = new boolean[1];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			beast[0] = (HuntBeast) HuntKinds.byId("scorchwing").type().create(level, EntitySpawnReason.EVENT);
+			beast[0].snapTo(player.getX() + 30.0, player.getY(), player.getZ() + 20.0, 180.0F, 0.0F);
+			level.addFreshEntity(beast[0]);
+			cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+			cow[0].snapTo(player.getX() + 30.0, player.getY(), player.getZ() + 2.0, 0.0F, 0.0F);
+			cow[0].setNoAi(true);
+			cow[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000.0);
+			cow[0].setHealth(2000.0F);
+			level.addFreshEntity(cow[0]);
+			beast[0].setTarget(cow[0]);
+			start[0] = beast[0].getY();
+		});
+		context.waitTicks(50);
+		world.getServer().runOnServer(server -> beast[0].perform(Wingclaw.TAKEOFF));
+		for (int i = 0; i < 60 && !landed[0]; i++) {
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> {
+				rose[0] = Math.max(rose[0], beast[0].getY() - start[0]);
+				landed[0] = rose[0] > 4.0 && beast[0].onGround() && !Wingclaw.aloft(beast[0].move());
+			});
+		}
+		world.getServer().runOnServer(server -> {
+			check(rose[0] > 4.0, "the scorchwing beat up into the air: " + rose[0]);
+			check(landed[0], "and came back down to the ground");
+			check(beast[0].isAlive() && beast[0].getHealth() >= beast[0].getMaxHealth() - 1.0F, "unhurt by its own landing");
+			check(cow[0].getHealth() < 2000.0F, "and hurt the cow on the way: " + cow[0].getHealth());
+			beast[0].discard();
+			cow[0].discard();
+		});
 	}
 
 	/** A rockjaw set on a cow roars, then hurts it. */
@@ -209,7 +251,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 		});
 	}
 
-	/** Each kind beside a villager, and the heavyfoot's moves at the moments they show most. */
+	/** Each kind beside a villager, and its moves at the moments they show most. */
 	private static void photos(final ClientGameTestContext context, final TestSingleplayerContext world, final BeastKind kind) {
 		HuntBeast[] beast = new HuntBeast[1];
 		Villager[] villager = new Villager[1];
@@ -229,51 +271,28 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 		});
 		shoot(context, world, beast[0], 18.0, 1.5, 0.0, kind.id + "_side");
 		shoot(context, world, beast[0], 11.0, 0.2, 40.0, kind.id + "_low");
-		if (beast[0] instanceof Heavyfoot && kind.rank() == BeastKind.Rank.BASE) {
+		if (kind.rank() == BeastKind.Rank.BASE) {
 			// the ground shakes under a hunter near as it roars, though the client sees the roar a tick late
-			world.getServer().runOnServer(server -> ((Heavyfoot) beast[0]).perform(0));
+			world.getServer().runOnServer(server -> beast[0].perform(0));
 			context.waitTicks(2);
-			world.getServer().runOnServer(server -> ((Heavyfoot) beast[0]).perform(HuntBeast.ROAR));
+			world.getServer().runOnServer(server -> beast[0].perform(HuntBeast.ROAR));
 			context.waitTicks(2);
 			check(context.computeOnClient(client -> life.shizune.mistinn.client.anim.CameraSwing.shaking()), "the ground shook as it roared");
 		}
-		if (beast[0] instanceof Heavyfoot) {
-			int[][] frames = {
-				{HuntBeast.ROAR, 14},
-				{Heavyfoot.SLAM, 15},
-				{Heavyfoot.SLAM, 21},
-				{Heavyfoot.CHARGE, 26},
-				{Heavyfoot.THROW, 12},
-				{Heavyfoot.THROW, 23},
-				{Heavyfoot.BITE, 7},
-				{Heavyfoot.SPIN, 12},
-				{Heavyfoot.BREATH, 26},
-				{Heavyfoot.QUAKE, 16},
-			};
-			for (int[] frame : frames) {
-				int move = frame[0];
-				boolean wanted = switch (kind.rank()) {
-					case BASE -> move != Heavyfoot.BREATH && move != Heavyfoot.QUAKE;
-					case SUBSPECIES -> move == Heavyfoot.SLAM || move == Heavyfoot.BREATH;
-					default -> move == Heavyfoot.SLAM || move == Heavyfoot.QUAKE;
-				};
-				if (!wanted) {
-					continue;
-				}
-				world.getServer().runOnServer(server -> ((Heavyfoot) beast[0]).perform(0));
-				context.waitTicks(2);
-				world.getServer().runOnServer(server -> ((Heavyfoot) beast[0]).perform(frame[0]));
-				context.waitTicks(frame[1] - 1);
-				context.takeScreenshot(TestScreenshotOptions.of(kind.id + "_move" + frame[0] + "_t" + frame[1]).disableCounterPrefix().withDestinationDir(DIR));
-			}
+		for (int[] frame : beast[0].showing()) {
+			world.getServer().runOnServer(server -> beast[0].perform(0));
+			context.waitTicks(2);
+			world.getServer().runOnServer(server -> beast[0].perform(frame[0]));
+			context.waitTicks(frame[1] - 1);
+			context.takeScreenshot(TestScreenshotOptions.of(kind.id + "_move" + frame[0] + "_t" + frame[1]).disableCounterPrefix().withDestinationDir(DIR));
 		}
-		if (beast[0] instanceof Heavyfoot && kind.rank() == BeastKind.Rank.BASE) {
+		if (kind.rank() == BeastKind.Rank.BASE) {
 			// a strip of the heaviest moves, every third tick, to judge their weight and speed
-			for (int move : new int[] {Heavyfoot.SLAM, Heavyfoot.THROW, Heavyfoot.CHARGE}) {
-				world.getServer().runOnServer(server -> ((Heavyfoot) beast[0]).perform(0));
+			for (int move : beast[0].heaviest()) {
+				world.getServer().runOnServer(server -> beast[0].perform(0));
 				context.waitTicks(2);
-				world.getServer().runOnServer(server -> ((Heavyfoot) beast[0]).perform(move));
-				for (int t = STEP; t <= Math.min(Heavyfoot.timeOf(move), STRIP * STEP); t += STEP) {
+				world.getServer().runOnServer(server -> beast[0].perform(move));
+				for (int t = STEP; t <= Math.min(beast[0].lasting(move), STRIP * STEP); t += STEP) {
 					context.waitTicks(STEP);
 					context.takeScreenshot(TestScreenshotOptions.of(kind.id + "_strip" + move + "_" + t).disableCounterPrefix().withDestinationDir(DIR));
 				}
