@@ -155,6 +155,7 @@ public final class HuntSpawns {
 			}
 			beast.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			beast.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), EntitySpawnReason.EVENT, null);
+			beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(ground)));
 			level.addFreshEntity(beast);
 			player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));
 			return beast;
@@ -176,6 +177,7 @@ public final class HuntSpawns {
 		}
 		beast.snapTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 		beast.finalizeSpawn(level, level.getCurrentDifficultyAt(from), EntitySpawnReason.EVENT, null);
+		beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(from)));
 		level.addFreshEntity(beast);
 		beast.dig(player);
 		player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));

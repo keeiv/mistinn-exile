@@ -40,6 +40,8 @@ public final class HuntItems {
 	public static final Item GRINDMAW_SHELL = register("grindmaw_shell", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
 	public static final Item GRINDMAW_GIZZARD = register("grindmaw_gizzard", Item::new, new Item.Properties().rarity(Rarity.RARE));
 	public static final Item GRINDMAW_GEM = register("grindmaw_gem", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
+	/** 霧蝕結晶: what the deep mist leaves in a beast it has eaten into. */
+	public static final Item MIST_CRYSTAL = register("mist_crystal", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
 	/** 高碳金, 提煉鑽, 金碳石模板: what the carbon furnace makes. */
 	public static final Item CARBON_GOLD = register("carbon_gold", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
 	public static final Item REFINED_DIAMOND = register("refined_diamond", Item::new, new Item.Properties().rarity(Rarity.RARE));
@@ -74,7 +76,7 @@ public final class HuntItems {
 	/** Everything here as the creative tab shows it: the silver, the parts, the forge's makings, the armour, the two blocks. */
 	public static List<Item> shown() {
 		List<Item> all = new java.util.ArrayList<>(List.of(SILVER_ORE, DEEPSLATE_SILVER_ORE, RAW_SILVER, RAW_SILVER_BLOCK, SILVER_NUGGET, SILVER_INGOT,
-			SILVER_BLOCK, CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM,
+			SILVER_BLOCK, CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM, MIST_CRYSTAL,
 			CARBON_GOLD, CARBON_SILVER, REFINED_DIAMOND, CARBON_STONE_TEMPLATE, CARBON_SILVER_TEMPLATE));
 		all.addAll(allArmor());
 		all.addAll(HuntTools.all());

@@ -314,7 +314,7 @@ public class Cinderback extends GreatBeast {
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.6),
 			e -> e != this && e.isAlive() && !(e instanceof GreatBeast) && !this.struck.contains(e.getUUID()))) {
 			this.struck.add(victim.getUUID());
-			if (victim.hurtServer(level, this.damageSources().mobAttack(this), CHARGE_DAMAGE)) {
+			if (this.hit(level, victim, CHARGE_DAMAGE)) {
 				victim.push(this.rush.x * 2.4, 0.6, this.rush.z * 2.4);
 				victim.syncVelocity = true;
 			}
@@ -357,7 +357,7 @@ public class Cinderback extends GreatBeast {
 				Vec3 to = victim.position().add(0.0, victim.getBbHeight() * 0.5, 0.0).subtract(mouth);
 				double dist = to.length();
 				if (dist <= reach && dist > 0.01 && to.normalize().dot(forward.normalize()) > 0.82) {
-					victim.hurtServer(level, this.damageSources().mobAttack(this), SPEW_DAMAGE);
+					this.hit(level, victim, SPEW_DAMAGE);
 					victim.igniteForSeconds(4);
 				}
 			}

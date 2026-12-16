@@ -47,7 +47,7 @@ public final class HuntRewards {
 			if (crown != null) {
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.crown." + crown).withStyle(ChatFormatting.YELLOW));
 			}
-			for (int i = 0; i < DRAWS && total > 0; i++) {
+			for (int i = 0; i < DRAWS + beast.mark().draws && total > 0; i++) {
 				Reward reward = draw(table, total, hunter.getRandom());
 				ItemStack stack = new ItemStack(reward.item(), reward.count());
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.reward", stack.getHoverName(), reward.count())
@@ -55,6 +55,15 @@ public final class HuntRewards {
 				GridService.store(hunter, stack);
 				if (!stack.isEmpty()) {
 					hunter.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+				}
+			}
+			if (beast.mark() == BeastMark.MISTBITTEN) {
+				// what the mist left in it
+				ItemStack crystal = new ItemStack(life.shizune.mistinn.registry.HuntItems.MIST_CRYSTAL);
+				hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.reward", crystal.getHoverName(), 1).withStyle(ChatFormatting.LIGHT_PURPLE));
+				GridService.store(hunter, crystal);
+				if (!crystal.isEmpty()) {
+					hunter.drop(crystal, false, net.minecraft.util.Prediction.SERVER_ONLY);
 				}
 			}
 			level.playSound(null, hunter.getX(), hunter.getY(), hunter.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 0.8F);
