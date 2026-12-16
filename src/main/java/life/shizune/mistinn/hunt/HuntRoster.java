@@ -13,6 +13,7 @@ import static life.shizune.mistinn.hunt.BeastElement.POISON;
 import static life.shizune.mistinn.hunt.BeastElement.SLEEP;
 import static life.shizune.mistinn.hunt.BeastElement.THUNDER;
 import static life.shizune.mistinn.hunt.BeastElement.WATER;
+import static life.shizune.mistinn.hunt.BeastKind.Rank.ELDER;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.RARE;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.SUBSPECIES;
 import static life.shizune.mistinn.hunt.BeastKind.Use.GIZZARD;
@@ -141,5 +142,19 @@ final class HuntRoster {
 			.element(SLEEP, POISON).strength(980.0, 19.0).speed(0.23).size(6.4F, 4.9F, 10.6)
 			.leaves("hide", "sac", HEART)
 			.met(HuntKinds.night(List.of("lantern_fen", "udasru_mist_rim"), List.of(HuntKinds.common("is_swamp"), BiomeTags.IS_JUNGLE)), ROAM));
+
+		// 古龍類: the elders, of no line, the oldest and largest things in the mist
+		kinds.add(BeastKind.of("mistcrown", "elder").rank(ELDER)
+			.element(MIST, null).strength(1000.0, 20.0).speed(0.2).size(7.0F, 8.0F, 24.0)
+			.leaves("scale", "horn", HEART)
+			.met(HuntKinds.night(List.of("udasru_mist_rim"), List.of(BiomeTags.IS_MOUNTAIN, HuntKinds.common("is_plateau"))), ROAM));
+		kinds.add(BeastKind.of("blazegale", "elder").rank(ELDER)
+			.element(FIRE, null).strength(1000.0, 22.0).speed(0.2).size(7.0F, 8.0F, 24.0)
+			.leaves("scale", "horn", HEART)
+			.met(HuntKinds.open(List.of("salt_embers"), List.of(HuntKinds.common("is_hot/overworld"), BiomeTags.IS_BADLANDS)), ROAM));
+		kinds.add(BeastKind.of("frostabyss", "elder").rank(ELDER)
+			.element(ICE, null).strength(1000.0, 20.0).speed(0.2).size(7.0F, 8.0F, 24.0)
+			.leaves("scale", "horn", HEART)
+			.met(HuntKinds.storm(List.of("udasru_frost_ridge"), List.of(HuntKinds.common("is_snowy"), BiomeTags.IS_MOUNTAIN)), ROAM));
 	}
 }
