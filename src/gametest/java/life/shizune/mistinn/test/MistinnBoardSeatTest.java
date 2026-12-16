@@ -109,9 +109,11 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 				hunter(server).setAttached(StoryService.PROGRESS, new StoryProgress(StoryStep.RADIO, Optional.empty(), List.of(), true));
 				// and a share of something reached their hands from outside while they sat: it is theirs to keep
 				GridService.store(hunter(server), new ItemStack(Items.EMERALD, 5));
-				// and so did a share of salt
+				// and so did a share of salt; a skill forgotten at the board pays nothing, or it could be learnt again for free
 				salted = SaltService.get(hunter(server)) + 40;
-				SaltService.add(hunter(server), 40);
+				SaltService.share(hunter(server), 40);
+				SaltService.add(hunter(server), 500);
+				check(SaltService.get(hunter(server)) == salted, "nothing is paid in at the board itself: " + SaltService.get(hunter(server)));
 				BoardService.end(server, Board.Side.LAMP);
 			});
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 400);

@@ -23,6 +23,10 @@ public class SaltItem extends Item {
 	@Override
 	public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
+		if (life.shizune.mistinn.board.Board.is(level)) {
+			// nothing is paid in at the salt board: the pouch stays whole, and goes home with the hunter's own things
+			return InteractionResult.FAIL;
+		}
 		if (player instanceof ServerPlayer serverPlayer) {
 			int amount = stack.getCount() * PER_ITEM;
 			SaltService.add(serverPlayer, amount);
