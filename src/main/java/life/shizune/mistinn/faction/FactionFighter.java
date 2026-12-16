@@ -177,9 +177,18 @@ public class FactionFighter extends PathfinderMob implements Voiced {
 
 	// ── The voice ─────────────────────────────────────────────────
 
+	/** Whether this one speaks as the villagers do: the militia are villagers, and sound like them. */
+	private boolean villager() {
+		return this.faction() == Faction.VILLAGE;
+	}
+
 	@Override
 	protected @Nullable SoundEvent getAmbientSound() {
-		return null;
+		// a militiaman murmurs as a villager does at rest, and grumbles once there is a fight on
+		if (!this.villager()) {
+			return null;
+		}
+		return this.isAggressive() ? SoundEvents.VILLAGER_NO : SoundEvents.VILLAGER_AMBIENT;
 	}
 
 	private SoundEvent voice(final SoundEvent man, final SoundEvent woman, final SoundEvent masked) {
@@ -192,17 +201,17 @@ public class FactionFighter extends PathfinderMob implements Voiced {
 
 	@Override
 	protected SoundEvent getHurtSound(final DamageSource source) {
-		return this.voice(MistinnSounds.VOICE_MALE_HURT, MistinnSounds.VOICE_FEMALE_HURT, SoundEvents.PLAYER_HURT);
+		return this.villager() ? SoundEvents.VILLAGER_HURT : this.voice(MistinnSounds.VOICE_MALE_HURT, MistinnSounds.VOICE_FEMALE_HURT, SoundEvents.PLAYER_HURT);
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return this.voice(MistinnSounds.VOICE_MALE_DEATH, MistinnSounds.VOICE_FEMALE_DEATH, SoundEvents.PLAYER_DEATH);
+		return this.villager() ? SoundEvents.VILLAGER_DEATH : this.voice(MistinnSounds.VOICE_MALE_DEATH, MistinnSounds.VOICE_FEMALE_DEATH, SoundEvents.PLAYER_DEATH);
 	}
 
 	@Override
 	public SoundEvent windupCry() {
-		return this.voice(MistinnSounds.VOICE_MALE_EFFORT, MistinnSounds.VOICE_FEMALE_EFFORT, SoundEvents.PLAYER_ATTACK_NODAMAGE);
+		return this.villager() ? SoundEvents.VILLAGER_NO : this.voice(MistinnSounds.VOICE_MALE_EFFORT, MistinnSounds.VOICE_FEMALE_EFFORT, SoundEvents.PLAYER_ATTACK_NODAMAGE);
 	}
 
 	// ── Saving ────────────────────────────────────────────────────
