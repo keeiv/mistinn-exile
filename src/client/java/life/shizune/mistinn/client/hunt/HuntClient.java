@@ -47,6 +47,7 @@ public final class HuntClient {
 		ModelLayerRegistry.registerModelLayer(ShellbackModel.LAYER, ShellbackModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(JointlegModel.LAYER, JointlegModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(LeaperModel.LAYER, LeaperModel::createBodyLayer);
+		ModelLayerRegistry.registerModelLayer(ElderModel.LAYER, ElderModel::createBodyLayer);
 		for (BeastKind kind : HuntKinds.all()) {
 			drawn(kind.type(), kind);
 		}

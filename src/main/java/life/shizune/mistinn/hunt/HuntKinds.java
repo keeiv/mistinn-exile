@@ -48,6 +48,7 @@ public final class HuntKinds {
 		BODIES.put("shellback", Shellback::new);
 		BODIES.put("jointleg", Jointleg::new);
 		BODIES.put("leaper", Leaper::new);
+		BODIES.put("elder", Elder::new);
 		HuntRoster.fill(KINDS);
 	}
 
