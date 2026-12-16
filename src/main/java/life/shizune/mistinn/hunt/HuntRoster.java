@@ -7,6 +7,7 @@ import static life.shizune.mistinn.hunt.BeastElement.EARTH;
 import static life.shizune.mistinn.hunt.BeastElement.FIRE;
 import static life.shizune.mistinn.hunt.BeastElement.BLAST;
 import static life.shizune.mistinn.hunt.BeastElement.ICE;
+import static life.shizune.mistinn.hunt.BeastElement.POISON;
 import static life.shizune.mistinn.hunt.BeastElement.THUNDER;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.RARE;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.SUBSPECIES;
@@ -52,5 +53,19 @@ final class HuntRoster {
 			.element(THUNDER, FIRE).strength(760.0, 12.0).speed(0.25).size(3.7F, 4.8F, 14.0)
 			.leaves("scale", "horn", HEART)
 			.met(HuntKinds.storm(List.of("udasru_crystal_highland"), List.of(BiomeTags.IS_MOUNTAIN)), ROAM));
+
+		// 毛牙類: the furfang apes, on their knuckles, rearing up to bring both fists down
+		kinds.add(BeastKind.of("frostmane", "furfang")
+			.element(ICE, null).strength(820.0, 12.0).speed(0.25).size(4.0F, 5.4F, 8.0)
+			.leaves("pelt", "fist", GIZZARD)
+			.met(HuntKinds.open(List.of("udasru_frost_ridge"), List.of(HuntKinds.common("is_snowy"), BiomeTags.IS_TAIGA)), ROAM));
+		kinds.add(BeastKind.of("frostmane_miasma", "furfang").rank(SUBSPECIES)
+			.element(POISON, null).strength(820.0, 12.0).speed(0.25).size(4.0F, 5.4F, 8.0)
+			.leaves("pelt", "gland", GIZZARD)
+			.met(HuntKinds.open(List.of("lantern_fen", "udasru_salt_marsh"), List.of(HuntKinds.common("is_swamp"))), ROAM));
+		kinds.add(BeastKind.of("frostmane_gold", "furfang").rank(RARE)
+			.element(THUNDER, null).strength(820.0, 14.0).speed(0.26).size(4.2F, 5.6F, 8.5)
+			.leaves("pelt", "fist", HEART)
+			.met(HuntKinds.storm(List.of("udasru_crystal_highland", "udasru_anchor_hills"), List.of(BiomeTags.IS_MOUNTAIN, BiomeTags.IS_HILL)), ROAM));
 	}
 }

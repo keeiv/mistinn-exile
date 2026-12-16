@@ -7,6 +7,7 @@ import life.shizune.mistinn.forge.CarbonFurnaceRecipes;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.Boulder;
+import life.shizune.mistinn.hunt.Furfang;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntSpawns;
@@ -61,6 +62,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			});
 			fight(context, world);
 			flight(context, world);
+			leap(context, world);
 			boulder(context, world);
 			for (BeastKind kind : HuntKinds.all()) {
 				photos(context, world, kind);
@@ -165,6 +167,43 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			check(landed[0], "and came back down to the ground");
 			check(beast[0].isAlive() && beast[0].getHealth() >= beast[0].getMaxHealth() - 1.0F, "unhurt by its own landing");
 			check(cow[0].getHealth() < 2000.0F, "and hurt the cow on the way: " + cow[0].getHealth());
+			beast[0].discard();
+			cow[0].discard();
+		});
+	}
+
+	/** A frostmane leaps from well off and lands on a cow, hard enough to hurt it, and is none the worse for the fall. */
+	private static void leap(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		HuntBeast[] beast = new HuntBeast[1];
+		Cow[] cow = new Cow[1];
+		double[] start = new double[1];
+		double[] rose = new double[1];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			beast[0] = (HuntBeast) HuntKinds.byId("frostmane").type().create(level, EntitySpawnReason.EVENT);
+			beast[0].snapTo(player.getX() + 30.0, player.getY(), player.getZ() - 20.0, 0.0F, 0.0F);
+			level.addFreshEntity(beast[0]);
+			cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+			cow[0].snapTo(player.getX() + 30.0, player.getY(), player.getZ() - 6.0, 0.0F, 0.0F);
+			cow[0].setNoAi(true);
+			cow[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000.0);
+			cow[0].setHealth(2000.0F);
+			level.addFreshEntity(cow[0]);
+			beast[0].setTarget(cow[0]);
+			start[0] = beast[0].getY();
+		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> beast[0].perform(Furfang.LEAP));
+		for (int i = 0; i < Furfang.LEAP_TIME; i++) {
+			context.waitTicks(1);
+			world.getServer().runOnServer(server -> rose[0] = Math.max(rose[0], beast[0].getY() - start[0]));
+		}
+		world.getServer().runOnServer(server -> {
+			check(rose[0] > 3.0, "the frostmane leapt high: " + rose[0]);
+			check(beast[0].distanceTo(cow[0]) < 6.0, "and came down by the cow: " + beast[0].distanceTo(cow[0]));
+			check(cow[0].getHealth() < 2000.0F, "and hurt it: " + cow[0].getHealth());
+			check(beast[0].getHealth() >= beast[0].getMaxHealth() - 1.0F, "unhurt by the fall");
 			beast[0].discard();
 			cow[0].discard();
 		});
