@@ -105,11 +105,21 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 				StaminaService.spend(hunter(server), 1000.0F);
 				// and the story went on outside while they sat: it is not taken back when they get up
 				hunter(server).setAttached(StoryService.PROGRESS, new StoryProgress(StoryStep.RADIO, Optional.empty(), List.of(), true));
+				// and a share of something reached their hands from outside while they sat: it is theirs to keep
+				GridService.store(hunter(server), new ItemStack(Items.EMERALD, 5));
 				BoardService.end(server, Board.Side.LAMP);
 			});
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 400);
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
+				int emeralds = 0;
+				for (int i = 0; i < hunter(server).getInventory().getContainerSize(); i++) {
+					if (hunter(server).getInventory().getItem(i).is(Items.EMERALD)) {
+						emeralds += hunter(server).getInventory().getItem(i).getCount();
+						hunter(server).getInventory().setItem(i, ItemStack.EMPTY);
+					}
+				}
+				check(emeralds == 5, "what reached them while they sat is handed back with their own things, and none of the board's kit: " + emeralds);
 				same(hunter(server), "after the game");
 				StoryProgress story = StoryService.get(hunter(server));
 				check(story != null && story.step() == StoryStep.RADIO, "and the story where it had got to while they sat: " + story);
