@@ -54,6 +54,7 @@ public abstract class GreatBeast extends Monster {
 	private static final EntityDataAccessor<Integer> DATA_BROKEN = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> DATA_ANGRY = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_SLEEP = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Integer> DATA_MARK = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
 
 	/** Under this share of its strength it rages for good; under this it limps home. */
 	public static final float ANGRY_AT = 0.6F;
@@ -72,6 +73,8 @@ public abstract class GreatBeast extends Monster {
 	public static final float LARGEST = 1.22F;
 	public static final float GOLD_LARGE = 1.18F;
 	public static final float GOLD_SMALL = 0.90F;
+
+	private static final net.minecraft.core.particles.DustParticleOptions EYES = new net.minecraft.core.particles.DustParticleOptions(0xE0202A, 1.2F);
 
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED,
 		BossEvent.BossBarOverlay.NOTCHED_12);
@@ -121,6 +124,7 @@ public abstract class GreatBeast extends Monster {
 		builder.define(DATA_BROKEN, 0);
 		builder.define(DATA_ANGRY, false);
 		builder.define(DATA_SLEEP, false);
+		builder.define(DATA_MARK, 0);
 	}
 
 	@Override
@@ -195,8 +199,41 @@ public abstract class GreatBeast extends Monster {
 		return false;
 	}
 
+	/** Raging now (a mistbitten beast always is). */
 	public boolean angry() {
-		return this.entityData.get(DATA_ANGRY);
+		return this.entityData.get(DATA_ANGRY) || this.mark() == BeastMark.MISTBITTEN;
+	}
+
+	/** What this one has been through. */
+	public BeastMark mark() {
+		return BeastMark.of(this.entityData.get(DATA_MARK));
+	}
+
+	/** Marks it with what it has been through, once, as it comes into the world: its strength follows. */
+	public void setMark(final BeastMark mark) {
+		this.entityData.set(DATA_MARK, mark.ordinal());
+		AttributeInstance health = this.getAttribute(Attributes.MAX_HEALTH);
+		if (health != null) {
+			health.setBaseValue(health.getBaseValue() * mark.health);
+			this.setHealth(this.getMaxHealth());
+		}
+		this.named();
+	}
+
+	private void named() {
+		this.bar.setName(this.getDisplayName());
+		this.bar.setColor(this.mark() == BeastMark.MISTBITTEN ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED);
+	}
+
+	@Override
+	protected Component getTypeName() {
+		BeastMark mark = this.mark();
+		return mark == BeastMark.NONE ? super.getTypeName() : Component.translatable("hunt.mistinn.mark." + mark.id(), super.getTypeName());
+	}
+
+	/** Every part that can be struck, in its kind's order (for blows reaching past its box). */
+	public List<BeastPart> boxes() {
+		return this.parts();
 	}
 
 	public boolean sleeping() {
@@ -222,7 +259,13 @@ public abstract class GreatBeast extends Monster {
 	/** Ends the move, and rests this long before the next (a third less in a rage). */
 	protected void end(final int rest) {
 		this.setMove(0);
-		this.gap = this.angry() ? rest * 2 / 3 : rest;
+		int waits = Math.round(rest * this.mark().rest);
+		this.gap = this.angry() ? waits * 2 / 3 : waits;
+	}
+
+	/** Strikes one victim with its own blow, made harder by what it has been through; whether it landed. */
+	protected boolean hit(final ServerLevel level, final LivingEntity victim, final float damage) {
+		return victim.hurtServer(level, this.damageSources().mobAttack(this), damage * this.mark().power);
 	}
 
 	/** Turns toward the target, at most this many degrees a tick. */
@@ -424,7 +467,7 @@ public abstract class GreatBeast extends Monster {
 		int hit = 0;
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(centre, centre).inflate(reach),
 			e -> e != this && e.isAlive() && !(e instanceof GreatBeast) && e.position().distanceTo(centre) <= reach + e.getBbWidth())) {
-			if (victim.hurtServer(level, this.damageSources().mobAttack(this), damage)) {
+			if (this.hit(level, victim, damage)) {
 				Vec3 away = victim.position().subtract(centre).multiply(1.0, 0.0, 1.0);
 				away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(shove);
 				victim.push(away.x, Math.min(0.6, shove * 0.4), away.z);
@@ -477,6 +520,18 @@ public abstract class GreatBeast extends Monster {
 		return false;
 	}
 
+	@Override
+	public void aiStep() {
+		super.aiStep();
+		// a mistbitten beast trails dark mist, and its eyes burn red through it
+		if (this.level().isClientSide() && this.mark() == BeastMark.MISTBITTEN && this.random.nextInt(2) == 0) {
+			double spread = this.getBbWidth() * 0.6;
+			this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(spread), this.getRandomY(), this.getRandomZ(spread), 0.0, 0.02, 0.0);
+			Vec3 eyes = this.ahead(this.length() * 0.45, this.getBbHeight() / this.size() * 0.8);
+			this.level().addParticle(EYES, eyes.x, eyes.y, eyes.z, 0.0, 0.0, 0.0);
+		}
+	}
+
 	/** Its length nose to tail now, in blocks (a block taken as a metre). */
 	public double measured() {
 		return this.length() * this.size();
@@ -497,6 +552,7 @@ public abstract class GreatBeast extends Monster {
 		output.putInt("broken", this.entityData.get(DATA_BROKEN));
 		output.putBoolean("limping", this.limping);
 		output.putBoolean("sleeping", this.sleeping());
+		output.putInt("mark", this.entityData.get(DATA_MARK));
 		for (int i = 0; i < this.wear.length; i++) {
 			output.putFloat("wear_" + i, this.wear[i]);
 		}
@@ -510,6 +566,8 @@ public abstract class GreatBeast extends Monster {
 		this.entityData.set(DATA_BROKEN, input.getIntOr("broken", 0));
 		this.limping = input.getBooleanOr("limping", false);
 		this.entityData.set(DATA_SLEEP, input.getBooleanOr("sleeping", false));
+		this.entityData.set(DATA_MARK, input.getIntOr("mark", 0));
+		this.named();
 		this.wear = new float[this.parts().size()];
 		for (int i = 0; i < this.wear.length; i++) {
 			this.wear[i] = input.getFloatOr("wear_" + i, 0.0F);

@@ -25,6 +25,8 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 	/** Where a curled grindmaw's middle is, in blocks above its feet at its ordinary size, and how fast it turns. */
 	private static final float BALL_MIDDLE = 1.0F;
 	private static final float ROLL_TURN = 28.0F;
+	/** How a mistbitten beast is tinted. */
+	private static final int MISTBITTEN_TINT = 0xFF7E7890;
 
 	private final Identifier texture;
 
@@ -73,6 +75,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		state.angry = entity.angry();
 		state.sleeping = entity.sleeping();
 		state.limping = entity.limping();
+		state.mistbitten = entity.mark() == life.shizune.mistinn.hunt.BeastMark.MISTBITTEN;
 	}
 
 	@Override
@@ -96,6 +99,12 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			poseStack.rotateDegrees(Axis.XP, state.moveAge * ROLL_TURN);
 			poseStack.translate(0.0F, -BALL_MIDDLE, 0.0F);
 		}
+	}
+
+	@Override
+	protected int getModelTint(final GreatBeastRenderState state) {
+		// the mist that ate it has darkened it through
+		return state.mistbitten ? MISTBITTEN_TINT : super.getModelTint(state);
 	}
 
 	@Override

@@ -12,4 +12,6 @@ public class GreatBeastRenderState extends LivingEntityRenderState {
 	public boolean angry;
 	public boolean sleeping;
 	public boolean limping;
+	/** Mistbitten: drawn darker. */
+	public boolean mistbitten;
 }

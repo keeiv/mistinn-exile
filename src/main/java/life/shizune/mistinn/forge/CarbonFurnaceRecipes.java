@@ -57,7 +57,9 @@ public final class CarbonFurnaceRecipes {
 				// a gem stands in for three hearts or three gizzards: three batches' worth in one burn
 				new Recipe(Items.GOLD_BLOCK, 3, HuntItems.CINDER_GEM, Items.COAL_BLOCK, 12, HuntItems.CARBON_GOLD, 3, CARBON_GOLD_TIME, Edition.GOLD),
 				new Recipe(HuntItems.SILVER_BLOCK, 3, HuntItems.CINDER_GEM, Items.COAL_BLOCK, 12, HuntItems.CARBON_SILVER, 3, CARBON_GOLD_TIME, Edition.SILVER),
-				new Recipe(Items.DIAMOND, 6, HuntItems.GRINDMAW_GEM, Items.AMETHYST_SHARD, 24, HuntItems.REFINED_DIAMOND, 3, REFINED_DIAMOND_TIME, null));
+				new Recipe(Items.DIAMOND, 6, HuntItems.GRINDMAW_GEM, Items.AMETHYST_SHARD, 24, HuntItems.REFINED_DIAMOND, 3, REFINED_DIAMOND_TIME, null),
+				// a crystal of the mist that ate a beast draws four diamonds clean in one burn
+				new Recipe(Items.DIAMOND, 4, HuntItems.MIST_CRYSTAL, Items.AMETHYST_SHARD, 16, HuntItems.REFINED_DIAMOND, 4, REFINED_DIAMOND_TIME, null));
 		}
 		return all;
 	}

@@ -49,6 +49,38 @@ public record BeastPart(String id, Vec3 from, Vec3 to, float toughness, List<Dro
 		return new Vec3(d.x * cos + d.z * sin, d.y, -d.x * sin + d.z * cos);
 	}
 
+	/** The first part box a line from {@code eye} along {@code look} meets within {@code reach} blocks; null for none. */
+	public static @Nullable BeastPart reached(final Entity beast, final float scale, final List<BeastPart> parts, final Vec3 eye, final Vec3 look,
+		final double reach) {
+		Vec3 start = toLocal(beast, eye);
+		Vec3 end = toLocal(beast, eye.add(look.normalize().scale(reach)));
+		BeastPart best = null;
+		double nearest = Double.MAX_VALUE;
+		for (BeastPart part : parts) {
+			var hit = part.local(scale).inflate(0.15).clip(start, end);
+			if (hit.isPresent() && hit.get().distanceToSqr(start) < nearest) {
+				nearest = hit.get().distanceToSqr(start);
+				best = part;
+			}
+		}
+		return best;
+	}
+
+	/** How far along a line from {@code eye} the first part box lies, within {@code reach}; past reach for none. */
+	public static double reachedAt(final Entity beast, final float scale, final List<BeastPart> parts, final Vec3 eye, final Vec3 look,
+		final double reach) {
+		Vec3 start = toLocal(beast, eye);
+		Vec3 end = toLocal(beast, eye.add(look.normalize().scale(reach)));
+		double nearest = Double.MAX_VALUE;
+		for (BeastPart part : parts) {
+			var hit = part.local(scale).inflate(0.15).clip(start, end);
+			if (hit.isPresent()) {
+				nearest = Math.min(nearest, hit.get().distanceTo(start));
+			}
+		}
+		return nearest;
+	}
+
 	/**
 	 * Which part a blow from {@code eye} along {@code look} lands on: the first part box the line meets within reach, or
 	 * else the part nearest the point of the blow ({@code at}, such as where a shot struck). Null for none listed.
@@ -56,17 +88,7 @@ public record BeastPart(String id, Vec3 from, Vec3 to, float toughness, List<Dro
 	public static @Nullable BeastPart struck(final Entity beast, final float scale, final List<BeastPart> parts, final @Nullable Vec3 eye,
 		final @Nullable Vec3 look, final Vec3 at) {
 		if (eye != null && look != null) {
-			Vec3 start = toLocal(beast, eye);
-			Vec3 end = toLocal(beast, eye.add(look.scale(8.0)));
-			BeastPart best = null;
-			double nearest = Double.MAX_VALUE;
-			for (BeastPart part : parts) {
-				var hit = part.local(scale).inflate(0.15).clip(start, end);
-				if (hit.isPresent() && hit.get().distanceToSqr(start) < nearest) {
-					nearest = hit.get().distanceToSqr(start);
-					best = part;
-				}
-			}
+			BeastPart best = reached(beast, scale, parts, eye, look, 8.0);
 			if (best != null) {
 				return best;
 			}

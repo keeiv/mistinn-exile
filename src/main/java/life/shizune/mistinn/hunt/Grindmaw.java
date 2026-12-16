@@ -368,7 +368,7 @@ public class Grindmaw extends GreatBeast {
 		this.spot = null;
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(EMERGE_REACH * this.size()),
 			e -> e != this && e.isAlive() && !(e instanceof GreatBeast))) {
-			if (victim.hurtServer(level, this.damageSources().mobAttack(this), EMERGE_DAMAGE)) {
+			if (this.hit(level, victim, EMERGE_DAMAGE)) {
 				victim.push(0.0, 1.1, 0.0);
 				victim.syncVelocity = true;
 			}
@@ -392,7 +392,7 @@ public class Grindmaw extends GreatBeast {
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(0.5),
 			e -> e != this && e.isAlive() && !(e instanceof GreatBeast) && !this.struck.contains(e.getUUID()))) {
 			this.struck.add(victim.getUUID());
-			if (victim.hurtServer(level, this.damageSources().mobAttack(this), ROLL_DAMAGE)) {
+			if (this.hit(level, victim, ROLL_DAMAGE)) {
 				victim.push(this.rush.x * 2.2, 0.5, this.rush.z * 2.2);
 				victim.syncVelocity = true;
 			}
@@ -430,7 +430,7 @@ public class Grindmaw extends GreatBeast {
 				Vec3 to = victim.position().add(0.0, victim.getBbHeight() * 0.5, 0.0).subtract(mouth);
 				double dist = to.length();
 				if (dist <= reach && dist > 0.01 && to.normalize().dot(forward) > 0.8) {
-					victim.hurtServer(level, this.damageSources().mobAttack(this), SPRAY_DAMAGE);
+					this.hit(level, victim, SPRAY_DAMAGE);
 					victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
 				}
 			}

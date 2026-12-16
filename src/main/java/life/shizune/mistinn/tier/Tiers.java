@@ -67,7 +67,7 @@ public final class Tiers {
 			life.shizune.mistinn.registry.HuntItems.CARBON_FURNACE}) {
 			FIXED.put(item, Tier.V);
 		}
-		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_GEM, life.shizune.mistinn.registry.HuntItems.GRINDMAW_GEM,
+		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_GEM, life.shizune.mistinn.registry.HuntItems.GRINDMAW_GEM, life.shizune.mistinn.registry.HuntItems.MIST_CRYSTAL,
 			life.shizune.mistinn.registry.HuntItems.CARBON_GOLD, life.shizune.mistinn.registry.HuntItems.REFINED_DIAMOND,
 			life.shizune.mistinn.registry.HuntItems.CARBON_STONE_TEMPLATE, life.shizune.mistinn.registry.HuntItems.CARBON_SILVER,
 			life.shizune.mistinn.registry.HuntItems.CARBON_SILVER_TEMPLATE}) {
