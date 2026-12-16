@@ -8,6 +8,8 @@ import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.faction.FactionLook;
 import life.shizune.mistinn.faction.Rivals;
+import life.shizune.mistinn.hunt.BeastKind;
+import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -26,7 +28,8 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * The factions where they meet: every two that are not the villages and the station fight; those two stand together; the bandits come for a
- * hunter, and the militia and the patrol never do until struck, and then not for long.
+ * hunter, and the militia and the patrol never do until struck, and then not for long. The kind ones put down the undead and anything
+ * hunting a person, 3412 and the great beasts among them, but never a creeper; the walking dead go for them in turn.
  */
 public final class MistinnFactionTest implements FabricClientGameTest {
 	private static final List<Mob> PUT = new ArrayList<>();
@@ -60,7 +63,12 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 			meet(context, server, MistinnEntities.STATION_PATROL, MistinnEntities.MILITIA, false);
 			meet(context, server, EntityTypes.IRON_GOLEM, MistinnEntities.STATION_PATROL, false);
 			meet(context, server, MistinnEntities.STATION_PATROL, MistinnEntities.RUST_APOSTLE, false);
+			meet(context, server, MistinnEntities.MILITIA, EntityTypes.SKELETON, true);
+			meet(context, server, MistinnEntities.MILITIA, EntityTypes.CREEPER, false);
+			meet(context, server, MistinnEntities.STATION_PATROL, EntityTypes.SPIDER, false);
 			hunter(context, server);
+			threats(server);
+			dead(context, server);
 		}
 	}
 
@@ -139,6 +147,55 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 		check(server.computeOnServer(s -> PUT.getFirst().getTarget() instanceof ServerPlayer), "a bandit needs no reason");
 		check(server.computeOnServer(s -> !Rivals.quarrels(PUT.getFirst(), s.getPlayerList().getPlayers().getFirst())), "though a hunter is of no faction");
 		server.runOnServer(s -> clear());
+	}
+
+	/** What hunts a person is gone for, whoever it is; what minds its own business is not, and never a creeper. */
+	private static void threats(final TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			Mob patrol = still(put(level, MistinnEntities.STATION_PATROL, 1.0, 5.0));
+			Mob golem = still(put(level, EntityTypes.IRON_GOLEM, -3.0, 5.0));
+			Mob villager = still(put(level, EntityTypes.VILLAGER, 5.0, 5.0));
+			BeastKind rockjaw = HuntKinds.byId("rockjaw");
+			check(rockjaw != null, null);
+			Mob beast = still(put(level, rockjaw.type(), 0.0, 16.0));
+			check(!Rivals.quarrels(patrol, beast), "a great beast minding its own business is left be");
+			beast.setTarget(player);
+			check(Rivals.quarrels(patrol, beast) && Rivals.quarrels(golem, beast), "hunting a hunter, the patrol and a village's golem go for it");
+			Mob apostle = still(put(level, MistinnEntities.RUST_APOSTLE, 6.0, 16.0));
+			check(!Rivals.quarrels(patrol, apostle), "3412 at rest is left be");
+			apostle.setTarget(villager);
+			check(Rivals.quarrels(patrol, apostle), "hunting a villager, 3412 is gone for too");
+			Mob creeper = still(put(level, EntityTypes.CREEPER, -6.0, 16.0));
+			creeper.setTarget(player);
+			check(!Rivals.quarrels(patrol, creeper), "never a creeper, hunting or not");
+			Mob piglin = still(put(level, EntityTypes.ZOMBIFIED_PIGLIN, -9.0, 16.0));
+			check(!Rivals.quarrels(patrol, piglin), "the piglins' dead mind their own business");
+			check(Rivals.quarrels(patrol, still(put(level, EntityTypes.SKELETON, 9.0, 16.0))), "the bony dead are put down on sight");
+			clear();
+		});
+	}
+
+	/** The walking dead go for the militia as they go for villagers. */
+	private static void dead(final ClientGameTestContext context, final TestServerContext server) {
+		server.runCommand("gamemode spectator @a");
+		server.runOnServer(s -> {
+			still(put(s.overworld(), MistinnEntities.MILITIA, 1.0, 4.0));
+			put(s.overworld(), EntityTypes.ZOMBIE, 1.0, 12.0);
+		});
+		boolean hunted = false;
+		for (int i = 0; i < 160 && !hunted; i++) {
+			context.waitTick();
+			hunted = server.computeOnServer(s -> PUT.get(1).getTarget() == PUT.getFirst());
+		}
+		check(hunted, "a zombie goes for the militia");
+		server.runOnServer(s -> clear());
+	}
+
+	private static Mob still(final Mob mob) {
+		mob.setNoAi(true);
+		return mob;
 	}
 
 	private static Mob put(final ServerLevel level, final EntityType<? extends Mob> type, final double x, final double z) {
