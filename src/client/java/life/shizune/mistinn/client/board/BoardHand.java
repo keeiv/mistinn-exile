@@ -178,7 +178,7 @@ public final class BoardHand {
 	public static boolean cast(final Minecraft mc, final int which, final Vec3 at) {
 		BoardTable.Score score = score(mc);
 		BoardSkill.Skill skill = BoardSkill.of(kind(mc), which);
-		if (score.get(BoardTable.Score.GROWN) < skill.from() || BoardHud.rests(mc, which) > 0 || score.get(BoardTable.Score.PRESSED) > 0) {
+		if (score.get(BoardTable.Score.GROWN) < skill.from() || BoardHud.rests(mc, which) > 0 || BoardHud.pressed(mc) > 0) {
 			return false;
 		}
 		skills++;
@@ -202,7 +202,7 @@ public final class BoardHand {
 		}
 		float[] still = {0.0F, 0.0F};
 		BoardService.View view = player.getAttachedOrElse(BoardService.VIEW, BoardService.View.NONE);
-		if (view.stage() != BoardService.PLAY || score(mc).get(BoardTable.Score.PRESSED) > 0) {
+		if (view.stage() != BoardService.PLAY || BoardHud.pressed(mc) > 0) {
 			goal = null;
 			target = -1;
 			return still;
