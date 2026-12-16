@@ -250,6 +250,8 @@ Commit only files related to the change. Never commit `build/`, `run/`, `.gradle
 
 ## Releases
 
+Versions are numbered 1.2.x from the nether reactor on: the automatic release only counts the last number up, the first two change only by hand for an update large enough to be named, and `config/release/plan_release.py` refuses anything below 1.2.0.
+
 Every 20 commits on `main` a version is released by itself (`.github/workflows/auto-release.yml`): a pull request "chore: 版本 X.Y.Z" that changes only the version is opened, merges once its checks pass, and is then tagged and released. A version merged by hand is tagged the same way. To release sooner, run Auto release from the Actions tab with `now` ticked. This needs a `RELEASE_TOKEN` secret: a fine-grained token for this repository alone, with Contents and Pull requests read and write (GitHub runs no checks on a pull request opened with a workflow's own token).
 
 Pushing a tag `vX.Y.Z` builds that commit and publishes the mod's JAR as a GitHub Release, with the changes since the last one. Before publishing, the same commit goes through the name check, the build and both boot tests again, and the JAR must carry the tag's version inside; if anything fails, nothing is published, and the launcher never picks up a broken release. To release by hand, run the full client game test locally (the release runs only the short boot tests), then set `version` in `gradle.properties` to the version being released and merge that to `main` through a PR; without a `RELEASE_TOKEN`, tag `main` and push the tag yourself. The tag must match `version`, or the release fails.

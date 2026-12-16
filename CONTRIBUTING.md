@@ -298,6 +298,8 @@ PR 說明照模板填寫：問題與變更後的行為、相關 Issue、AI 輔�
 
 ## 發布
 
+版本號從地獄反應器那一版起是 1.2.x：自動發布只會把最後一位加一，前兩位只在值得取名的大改版時手動改，`config/release/plan_release.py` 不接受低於 1.2.0 的版本。
+
 `main` 每累積 20 個提交就自動發布一版（`.github/workflows/auto-release.yml`）：自動開一個只改版本號的 PR「chore: 版本 X.Y.Z」，檢查通過後自己合併，接著打上 tag 並發布。手動合併的版本號也會自動打 tag。不想等滿 20 個，可以在 Actions 手動執行 Auto release 並勾選 `now`。
 
 這需要在本倉庫設定 `RELEASE_TOKEN` 這個 secret：一個只限本倉庫、Contents 與 Pull requests 可讀寫的 fine-grained token。GitHub 不會替工作流程內建權杖開的 PR 跑檢查，所以不能用內建的。
@@ -311,11 +313,11 @@ PR 說明照模板填寫：問題與變更後的行為、相關 Issue、AI 輔�
 3. 合併後會自動打 tag。沒有設定 `RELEASE_TOKEN` 時，在 `main` 上自己打 tag 並推送，tag 必須與 `version` 相符，否則發布會失敗：
 
 ```powershell
-git tag v0.1.1
+git tag v1.2.0
 ```
 
 ```powershell
-git push origin v0.1.1
+git push origin v1.2.0
 ```
 
 發布後，[霧宿啟動器](https://github.com/keeiv/mistinn-launcher)會在一小時內自動出一個內嵌新版模組的版本。在本倉庫設定 `LAUNCHER_DISPATCH_TOKEN` 這個 secret（一個能執行啟動器倉庫工作流程的金鑰）的話，發布當下就會通知它。
