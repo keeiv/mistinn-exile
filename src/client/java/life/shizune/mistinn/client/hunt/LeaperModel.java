@@ -46,6 +46,8 @@ public class LeaperModel extends EntityModel<GreatBeastRenderState> {
 	private final ModelPart footRight;
 	private final ModelPart legLeft;
 	private final ModelPart footLeft;
+	private final ModelPart spurRight;
+	private final ModelPart spurLeft;
 
 	public LeaperModel(final ModelPart root) {
 		super(root);
@@ -62,6 +64,8 @@ public class LeaperModel extends EntityModel<GreatBeastRenderState> {
 		this.footRight = this.legRight.getChild("foot_right");
 		this.legLeft = root.getChild("leg_left");
 		this.footLeft = this.legLeft.getChild("foot_left");
+		this.spurRight = this.footRight.getChild("spur_right");
+		this.spurLeft = this.footLeft.getChild("spur_left");
 	}
 
 	/** The leaper's boxes and their place on the texture. */
@@ -131,26 +135,30 @@ public class LeaperModel extends EntityModel<GreatBeastRenderState> {
 			// thigh_r
 			.texOffs(121, 0).addBox(-8.0F, -8.0F, -8.0F, 10.0F, 14.0F, 18.0F),
 			PartPose.offsetAndRotation(-14.0F, 10.0F, 8.0F, 0.0F, 0.0F, 0.0F));
-		legRight.addOrReplaceChild("foot_right", CubeListBuilder.create()
+		PartDefinition footRight = legRight.addOrReplaceChild("foot_right", CubeListBuilder.create()
 			// shin_r
 			.texOffs(259, 51).addBox(-4.0F, -4.0F, -4.0F, 6.0F, 8.0F, 12.0F)
 			// foot_r
-			.texOffs(336, 0).addBox(-6.0F, 4.0F, -20.0F, 10.0F, 2.0F, 26.0F)
-			// spur_r
-			.texOffs(107, 79).addBox(-5.0F, -6.0F, 6.0F, 2.0F, 6.0F, 4.0F),
+			.texOffs(336, 0).addBox(-6.0F, 4.0F, -20.0F, 10.0F, 2.0F, 26.0F),
 			PartPose.offsetAndRotation(-4.0F, 8.0F, 6.0F, 0.0F, 0.0F, 0.0F));
+		footRight.addOrReplaceChild("spur_right", CubeListBuilder.create()
+			// spur_r
+			.texOffs(107, 79).addBox(-1.0F, -3.0F, -1.0F, 2.0F, 6.0F, 4.0F),
+			PartPose.offsetAndRotation(-4.0F, -3.0F, 7.0F, 0.0F, 0.0F, 0.0F));
 		PartDefinition legLeft = root.addOrReplaceChild("leg_left", CubeListBuilder.create()
 			// thigh_l
 			.texOffs(178, 0).addBox(-2.0F, -8.0F, -8.0F, 10.0F, 14.0F, 18.0F),
 			PartPose.offsetAndRotation(14.0F, 10.0F, 8.0F, 0.0F, 0.0F, 0.0F));
-		legLeft.addOrReplaceChild("foot_left", CubeListBuilder.create()
+		PartDefinition footLeft = legLeft.addOrReplaceChild("foot_left", CubeListBuilder.create()
 			// shin_l
 			.texOffs(296, 51).addBox(-2.0F, -4.0F, -4.0F, 6.0F, 8.0F, 12.0F)
 			// foot_l
-			.texOffs(409, 0).addBox(-4.0F, 4.0F, -20.0F, 10.0F, 2.0F, 26.0F)
-			// spur_l
-			.texOffs(120, 79).addBox(3.0F, -6.0F, 6.0F, 2.0F, 6.0F, 4.0F),
+			.texOffs(409, 0).addBox(-4.0F, 4.0F, -20.0F, 10.0F, 2.0F, 26.0F),
 			PartPose.offsetAndRotation(4.0F, 8.0F, 6.0F, 0.0F, 0.0F, 0.0F));
+		footLeft.addOrReplaceChild("spur_left", CubeListBuilder.create()
+			// spur_l
+			.texOffs(120, 79).addBox(-1.0F, -3.0F, -1.0F, 2.0F, 6.0F, 4.0F),
+			PartPose.offsetAndRotation(4.0F, -3.0F, 7.0F, 0.0F, 0.0F, 0.0F));
 		return LayerDefinition.create(mesh, 512, 256);
 		// END GENERATED LAYER
 	}
@@ -159,6 +167,8 @@ public class LeaperModel extends EntityModel<GreatBeastRenderState> {
 	public void setupAnim(final GreatBeastRenderState state) {
 		super.setupAnim(state);
 		this.crest.visible = !state.broken[0];
+		this.spurRight.visible = !state.broken[2];
+		this.spurLeft.visible = !state.broken[2];
 		float age = state.ageInTicks;
 		float t = state.moveAge;
 		// the throat sac pulses with its breath, or hangs slack once burst
