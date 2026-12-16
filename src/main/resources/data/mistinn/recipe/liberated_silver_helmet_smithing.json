@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:refined_diamond",
+  "base": "mistinn:carbon_silver_helmet",
+  "result": {
+    "id": "mistinn:liberated_silver_helmet"
+  },
+  "template": "mistinn:carbon_silver_template"
+}

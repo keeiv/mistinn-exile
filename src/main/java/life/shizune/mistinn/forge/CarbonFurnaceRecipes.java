@@ -1,6 +1,7 @@
 package life.shizune.mistinn.forge;
 
 import java.util.List;
+import life.shizune.mistinn.edition.Edition;
 import life.shizune.mistinn.registry.HuntItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -11,12 +12,13 @@ import org.jspecify.annotations.Nullable;
  * What the carbon furnace makes, and how long each takes. A batch lies in three places: the base (the metal or the stone), the
  * catalyst (a hunted part, or what the last stage made), and the additive; nothing starts until all three are there in
  * full and the output has room. Every one of them is slow on purpose: the forge burns for minutes, and its fuel four
- * times as fast as a furnace's.
+ * times as fast as a furnace's. A gilded world's forge makes high-carbon gold and a frostsilver world's high-carbon silver
+ * in its place; refined diamond is made in both.
  */
 public final class CarbonFurnaceRecipes {
-	/** One recipe: how many of each it takes, what comes out, and how many ticks it burns. */
+	/** One recipe: how many of each it takes, what comes out, how many ticks it burns, and the one edition it burns in, if any. */
 	public record Recipe(Item base, int baseCount, Item catalyst, Item additive, int additiveCount, Item result, int resultCount,
-		int time) {
+		int time, @Nullable Edition only) {
 		/** Whether these three stacks hold enough for one batch. */
 		public boolean matches(final ItemStack base, final ItemStack catalyst, final ItemStack additive) {
 			return base.is(this.base) && base.getCount() >= this.baseCount && catalyst.is(this.catalyst)
@@ -45,13 +47,17 @@ public final class CarbonFurnaceRecipes {
 	public static List<Recipe> all() {
 		if (all == null) {
 			all = List.of(
-				new Recipe(Items.GOLD_BLOCK, 1, HuntItems.CINDER_HEART, Items.COAL_BLOCK, 4, HuntItems.CARBON_GOLD, 1, CARBON_GOLD_TIME),
-				new Recipe(Items.DIAMOND, 2, HuntItems.GRINDMAW_GIZZARD, Items.AMETHYST_SHARD, 8, HuntItems.REFINED_DIAMOND, 1, REFINED_DIAMOND_TIME),
+				new Recipe(Items.GOLD_BLOCK, 1, HuntItems.CINDER_HEART, Items.COAL_BLOCK, 4, HuntItems.CARBON_GOLD, 1, CARBON_GOLD_TIME, Edition.GOLD),
+				new Recipe(HuntItems.SILVER_BLOCK, 1, HuntItems.CINDER_HEART, Items.COAL_BLOCK, 4, HuntItems.CARBON_SILVER, 1, CARBON_GOLD_TIME, Edition.SILVER),
+				new Recipe(Items.DIAMOND, 2, HuntItems.GRINDMAW_GIZZARD, Items.AMETHYST_SHARD, 8, HuntItems.REFINED_DIAMOND, 1, REFINED_DIAMOND_TIME, null),
 				new Recipe(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, 1, HuntItems.CARBON_GOLD, HuntItems.REFINED_DIAMOND, 1,
-					HuntItems.CARBON_STONE_TEMPLATE, 1, TEMPLATE_TIME),
+					HuntItems.CARBON_STONE_TEMPLATE, 1, TEMPLATE_TIME, Edition.GOLD),
+				new Recipe(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, 1, HuntItems.CARBON_SILVER, HuntItems.REFINED_DIAMOND, 1,
+					HuntItems.CARBON_SILVER_TEMPLATE, 1, TEMPLATE_TIME, Edition.SILVER),
 				// a gem stands in for three hearts or three gizzards: three batches' worth in one burn
-				new Recipe(Items.GOLD_BLOCK, 3, HuntItems.CINDER_GEM, Items.COAL_BLOCK, 12, HuntItems.CARBON_GOLD, 3, CARBON_GOLD_TIME),
-				new Recipe(Items.DIAMOND, 6, HuntItems.GRINDMAW_GEM, Items.AMETHYST_SHARD, 24, HuntItems.REFINED_DIAMOND, 3, REFINED_DIAMOND_TIME));
+				new Recipe(Items.GOLD_BLOCK, 3, HuntItems.CINDER_GEM, Items.COAL_BLOCK, 12, HuntItems.CARBON_GOLD, 3, CARBON_GOLD_TIME, Edition.GOLD),
+				new Recipe(HuntItems.SILVER_BLOCK, 3, HuntItems.CINDER_GEM, Items.COAL_BLOCK, 12, HuntItems.CARBON_SILVER, 3, CARBON_GOLD_TIME, Edition.SILVER),
+				new Recipe(Items.DIAMOND, 6, HuntItems.GRINDMAW_GEM, Items.AMETHYST_SHARD, 24, HuntItems.REFINED_DIAMOND, 3, REFINED_DIAMOND_TIME, null));
 		}
 		return all;
 	}
@@ -66,10 +72,10 @@ public final class CarbonFurnaceRecipes {
 		return false;
 	}
 
-	/** The recipe these three stacks make, or null. */
-	public static @Nullable Recipe find(final ItemStack base, final ItemStack catalyst, final ItemStack additive) {
+	/** The recipe these three stacks make in a world of this edition, or null. */
+	public static @Nullable Recipe find(final Edition edition, final ItemStack base, final ItemStack catalyst, final ItemStack additive) {
 		for (Recipe recipe : all()) {
-			if (recipe.matches(base, catalyst, additive)) {
+			if ((recipe.only() == null || recipe.only() == edition) && recipe.matches(base, catalyst, additive)) {
 				return recipe;
 			}
 		}

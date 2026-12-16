@@ -14,14 +14,20 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 
-/** The forge's two working blocks, the carbon furnace's block entity, and both windows. */
+/**
+ * The forge's two working blocks, the carbon furnace's block entity and both windows, and the silver the frostsilver
+ * edition's land holds: its ore in stone and in deepslate, raw silver in a block, and silver in a block.
+ */
 public final class HuntBlocks {
 	/** 精煉爐: makes high-carbon gold, refined diamond and the gold-carbon template, slowly. */
 	public static final Block CARBON_FURNACE = register("carbon_furnace", CarbonFurnaceBlock::new, BlockBehaviour.Properties.of()
@@ -38,6 +44,16 @@ public final class HuntBlocks {
 		.strength(2.5F)
 		.sound(SoundType.WOOD)
 		.ignitedByLava());
+
+	/** 銀礦: only a frostsilver world's land holds it (see {@link life.shizune.mistinn.edition.Exclusives#stands}). */
+	public static final Block SILVER_ORE = register("silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
+		BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE));
+	public static final Block DEEPSLATE_SILVER_ORE = register("deepslate_silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
+		BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_GOLD_ORE));
+	public static final Block RAW_SILVER_BLOCK = register("raw_silver_block", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.RAW_GOLD_BLOCK)
+		.mapColor(MapColor.METAL));
+	public static final Block SILVER_BLOCK = register("silver_block", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_BLOCK)
+		.mapColor(MapColor.METAL));
 
 	public static final BlockEntityType<CarbonFurnaceBlockEntity> CARBON_FURNACE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 		Mistinn.id("carbon_furnace"), FabricBlockEntityTypeBuilder.create(CarbonFurnaceBlockEntity::new, CARBON_FURNACE).build());

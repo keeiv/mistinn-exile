@@ -33,11 +33,16 @@ public final class HuntClient {
 
 	/** Liberated gear names its potentials; a helmet with goggles lashed on says so. */
 	private static void decorate(final ItemStack stack, final List<Component> lines) {
-		if (Liberation.weapon(stack)) {
+		if (Liberation.frost(stack)) {
+			lines.add(Component.translatable("tooltip.mistinn.liberated_silver.burst", Liberation.BURST_EVERY).withStyle(ChatFormatting.AQUA));
+		} else if (Liberation.weapon(stack)) {
 			lines.add(Component.translatable("tooltip.mistinn.liberated.burst", Liberation.BURST_EVERY).withStyle(ChatFormatting.GOLD));
 		} else if (HuntItems.LIBERATED_ARMOR.contains(stack.getItem())) {
 			lines.add(Component.translatable("tooltip.mistinn.liberated.temper", Liberation.TEMPER_PIECES).withStyle(ChatFormatting.GOLD));
 			lines.add(Component.translatable("tooltip.mistinn.liberated.unbowed").withStyle(ChatFormatting.GOLD));
+		} else if (HuntItems.LIBERATED_SILVER_ARMOR.contains(stack.getItem())) {
+			lines.add(Component.translatable("tooltip.mistinn.liberated_silver.temper", Liberation.TEMPER_PIECES).withStyle(ChatFormatting.AQUA));
+			lines.add(Component.translatable("tooltip.mistinn.liberated.unbowed").withStyle(ChatFormatting.AQUA));
 		}
 		if (!MountedGoggles.of(stack).isEmpty()) {
 			lines.add(Component.translatable("tooltip.mistinn.mounted_goggles").withStyle(ChatFormatting.DARK_AQUA));

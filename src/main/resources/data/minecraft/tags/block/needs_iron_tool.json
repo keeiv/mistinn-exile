@@ -1,5 +1,9 @@
 {
   "values": [
-    "mistinn:carbon_furnace"
+    "mistinn:carbon_furnace",
+    "mistinn:silver_ore",
+    "mistinn:deepslate_silver_ore",
+    "mistinn:raw_silver_block",
+    "mistinn:silver_block"
   ]
 }

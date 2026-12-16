@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:carbon_silver",
+  "base": "mistinn:netherite_spear",
+  "result": {
+    "id": "mistinn:carbon_silver_spear"
+  },
+  "template": "mistinn:carbon_silver_template"
+}

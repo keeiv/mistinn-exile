@@ -172,6 +172,11 @@ public final class MistinnWorld {
 			placed("salt_works")
 		);
 
+		// silver, as deep as gold and as often, but only in a frostsilver world (SilverOre)
+		Registry.register(BuiltInRegistries.FEATURE_TYPE, Mistinn.id("silver_ore"), SilverOre.CODEC);
+		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed("silver_ore"));
+		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed("silver_ore_lower"));
+
 		// redstone soil, so the radio's redstone is never far: grassy patches on the surface, veins in the dirt beneath
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed("redstone_soil_grass"));
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed("redstone_soil_dirt"));

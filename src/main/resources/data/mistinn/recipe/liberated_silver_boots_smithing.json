@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:refined_diamond",
+  "base": "mistinn:carbon_silver_boots",
+  "result": {
+    "id": "mistinn:liberated_silver_boots"
+  },
+  "template": "mistinn:carbon_silver_template"
+}

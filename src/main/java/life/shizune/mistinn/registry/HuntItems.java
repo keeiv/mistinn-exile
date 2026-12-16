@@ -25,7 +25,10 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * What the great hunts and the forge after them bring: the parts the two great beasts leave, what the carbon furnace makes of
- * them, the two sets past netherite, and the forge's blocks as items. The weapons of the two sets are made with the
+ * them, the sets past netherite, and the forge's blocks as items; and the frostsilver edition's silver, from the ore to
+ * the high-carbon silver its forge makes in place of the gilded edition's high-carbon gold. Both editions carry all of it,
+ * so either can trade with the other; which line a hunter can forge is their edition's
+ * ({@link life.shizune.mistinn.edition.Exclusives}). The weapons of the two sets are made with the
  * other material weapons ({@link life.shizune.mistinn.weapon.WeaponMaterial}).
  */
 public final class HuntItems {
@@ -42,9 +45,25 @@ public final class HuntItems {
 	public static final Item REFINED_DIAMOND = register("refined_diamond", Item::new, new Item.Properties().rarity(Rarity.RARE));
 	public static final Item CARBON_STONE_TEMPLATE = register("carbon_stone_template", Item::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
 
-	/** The two sets, each helmet, chestplate, leggings and boots in that order. */
+	/** 粗銀, 銀粒, 銀錠: silver from the ore, worked the way gold is. */
+	public static final Item RAW_SILVER = register("raw_silver", Item::new, new Item.Properties());
+	public static final Item SILVER_NUGGET = register("silver_nugget", Item::new, new Item.Properties());
+	public static final Item SILVER_INGOT = register("silver_ingot", Item::new, new Item.Properties());
+	/** 高碳銀, 銀碳石模板: the frostsilver forge's high-carbon metal and its template. */
+	public static final Item CARBON_SILVER = register("carbon_silver", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
+	public static final Item CARBON_SILVER_TEMPLATE = register("carbon_silver_template", Item::new,
+		new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+
+	/** The sets, each helmet, chestplate, leggings and boots in that order. */
 	public static final List<Item> CARBON_GOLD_ARMOR = armor(CarbonArmor.Set.CARBON_GOLD, Rarity.RARE, "mistinn:carbon_gold_repair");
 	public static final List<Item> LIBERATED_ARMOR = armor(CarbonArmor.Set.LIBERATED, Rarity.EPIC, "mistinn:liberated_repair");
+	public static final List<Item> CARBON_SILVER_ARMOR = armor(CarbonArmor.Set.CARBON_SILVER, Rarity.RARE, "mistinn:carbon_silver_repair");
+	public static final List<Item> LIBERATED_SILVER_ARMOR = armor(CarbonArmor.Set.LIBERATED_SILVER, Rarity.EPIC, "mistinn:liberated_silver_repair");
+
+	public static final Item SILVER_ORE = block(HuntBlocks.SILVER_ORE, Rarity.COMMON);
+	public static final Item DEEPSLATE_SILVER_ORE = block(HuntBlocks.DEEPSLATE_SILVER_ORE, Rarity.COMMON);
+	public static final Item RAW_SILVER_BLOCK = block(HuntBlocks.RAW_SILVER_BLOCK, Rarity.COMMON);
+	public static final Item SILVER_BLOCK = block(HuntBlocks.SILVER_BLOCK, Rarity.COMMON);
 
 	public static final Item CARBON_FURNACE = block(HuntBlocks.CARBON_FURNACE, Rarity.RARE);
 	public static final Item GOGGLE_BENCH = block(HuntBlocks.GOGGLE_BENCH, Rarity.COMMON);
@@ -52,19 +71,20 @@ public final class HuntItems {
 	private HuntItems() {
 	}
 
-	/** Everything here as the creative tab shows it: the parts, the forge's makings, the armour, the two blocks. */
+	/** Everything here as the creative tab shows it: the silver, the parts, the forge's makings, the armour, the two blocks. */
 	public static List<Item> shown() {
-		List<Item> all = new java.util.ArrayList<>(List.of(CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM,
-			CARBON_GOLD, REFINED_DIAMOND, CARBON_STONE_TEMPLATE));
+		List<Item> all = new java.util.ArrayList<>(List.of(SILVER_ORE, DEEPSLATE_SILVER_ORE, RAW_SILVER, RAW_SILVER_BLOCK, SILVER_NUGGET, SILVER_INGOT,
+			SILVER_BLOCK, CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM,
+			CARBON_GOLD, CARBON_SILVER, REFINED_DIAMOND, CARBON_STONE_TEMPLATE, CARBON_SILVER_TEMPLATE));
 		all.addAll(allArmor());
 		all.add(CARBON_FURNACE);
 		all.add(GOGGLE_BENCH);
 		return all;
 	}
 
-	/** Every piece of both sets. */
+	/** Every piece of every set. */
 	public static List<Item> allArmor() {
-		return java.util.stream.Stream.concat(CARBON_GOLD_ARMOR.stream(), LIBERATED_ARMOR.stream()).toList();
+		return java.util.stream.Stream.of(CARBON_GOLD_ARMOR, LIBERATED_ARMOR, CARBON_SILVER_ARMOR, LIBERATED_SILVER_ARMOR).flatMap(List::stream).toList();
 	}
 
 	private static List<Item> armor(final CarbonArmor.Set set, final Rarity rarity, final String repair) {

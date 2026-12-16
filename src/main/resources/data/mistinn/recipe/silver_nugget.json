@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mistinn:silver_ingot"
+  ],
+  "result": {
+    "count": 9,
+    "id": "mistinn:silver_nugget"
+  }
+}
