@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * the creature through and chills what stands close, and two of its pieces let the cold go off the hunter as fast as
  * it comes. Any four liberated pieces together, of either metal, stand unbowed.
  * <ul>
- * <li>金碳迸裂 (a liberated weapon): each blow that lands on a creature banks heat in the steel, and every
+ * <li>金碳迸裂 (a liberated weapon, or a liberated sword or tool): each blow that lands on a creature banks heat in the steel, and every
  * {@link #BURST_EVERY}th lets it go: the blow bites {@link #BURST_SHARE} deeper, sets the creature alight a moment and
  * scorches whatever else hostile stands close; on a great beast it breaks parts twice as hard.</li>
  * <li>回火 (two liberated pieces worn): fire burns out on the hunter twice as fast.</li>
@@ -69,7 +69,7 @@ public final class Liberation {
 		});
 	}
 
-	/** Whether this is a liberated weapon, of either metal. */
+	/** Whether this is a liberated weapon or tool, of either metal. */
 	public static boolean weapon(final ItemStack stack) {
 		return material(stack) != null;
 	}
@@ -80,11 +80,10 @@ public final class Liberation {
 	}
 
 	private static @Nullable WeaponMaterial material(final ItemStack stack) {
+		// the mod's own weapons, and the vanilla sword and tools forged over
 		Weapons.Profile profile = Weapons.profile(stack.getItem());
-		if (profile == null) {
-			return null;
-		}
-		return profile.material() == WeaponMaterial.LIBERATED || profile.material() == WeaponMaterial.LIBERATED_SILVER ? profile.material() : null;
+		WeaponMaterial material = profile != null ? profile.material() : life.shizune.mistinn.registry.HuntTools.material(stack.getItem());
+		return material == WeaponMaterial.LIBERATED || material == WeaponMaterial.LIBERATED_SILVER ? material : null;
 	}
 
 	/** How many liberated pieces the hunter wears, of either metal. */

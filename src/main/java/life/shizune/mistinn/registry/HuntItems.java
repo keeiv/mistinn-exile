@@ -77,6 +77,7 @@ public final class HuntItems {
 			SILVER_BLOCK, CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM,
 			CARBON_GOLD, CARBON_SILVER, REFINED_DIAMOND, CARBON_STONE_TEMPLATE, CARBON_SILVER_TEMPLATE));
 		all.addAll(allArmor());
+		all.addAll(HuntTools.all());
 		all.add(CARBON_FURNACE);
 		all.add(GOGGLE_BENCH);
 		return all;
@@ -122,6 +123,7 @@ public final class HuntItems {
 	}
 
 	public static void init() {
-		// loading the class registers the fields above
+		// loading the class registers the fields above; the vanilla tools forged over come after the armour
+		HuntTools.init();
 	}
 }

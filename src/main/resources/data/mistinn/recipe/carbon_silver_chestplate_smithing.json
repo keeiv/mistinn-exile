@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "mistinn:carbon_silver",
-  "base": "minecraft:netherite_chestplate",
+  "base": "#mistinn:carbon_bases/chestplate",
   "result": {
     "id": "mistinn:carbon_silver_chestplate"
   },

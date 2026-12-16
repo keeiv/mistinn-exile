@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "mistinn:carbon_silver",
-  "base": "minecraft:netherite_leggings",
+  "base": "#mistinn:carbon_bases/leggings",
   "result": {
     "id": "mistinn:carbon_silver_leggings"
   },

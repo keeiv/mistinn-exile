@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:carbon_gold",
+  "base": "minecraft:netherite_sword",
+  "result": {
+    "id": "mistinn:carbon_gold_sword"
+  },
+  "template": "mistinn:carbon_stone_template"
+}

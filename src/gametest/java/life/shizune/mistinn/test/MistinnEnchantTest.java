@@ -62,7 +62,9 @@ public final class MistinnEnchantTest implements FabricClientGameTest {
 		List<Item> weapons = BuiltInRegistries.ITEM.stream()
 			.filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Mistinn.MOD_ID) && Weapons.profile(item) != null)
 			.toList();
-		check(weapons.size() == 39, "every weapon of the station is counted: " + weapons.size());
+		// every material's weapon of every style, and the nine named weapons
+		int expected = MistinnItems.WEAPONS.values().stream().mapToInt(java.util.Map::size).sum() + 9;
+		check(weapons.size() == expected, "every weapon of the station is counted: " + weapons.size() + " / " + expected);
 		for (Item item : weapons) {
 			ItemStack stack = new ItemStack(item);
 			String name = BuiltInRegistries.ITEM.getKey(item).toString();
@@ -82,6 +84,14 @@ public final class MistinnEnchantTest implements FabricClientGameTest {
 		piece(enchantments, MistinnItems.ARMORS, Enchantments.THORNS);
 		piece(enchantments, MistinnItems.LEGGINGS, Enchantments.SWIFT_SNEAK);
 		piece(enchantments, MistinnItems.BOOTS, Enchantments.FEATHER_FALLING);
+		// and the four sets past netherite, piece by piece
+		for (List<Item> set : List.of(life.shizune.mistinn.registry.HuntItems.CARBON_GOLD_ARMOR, life.shizune.mistinn.registry.HuntItems.LIBERATED_ARMOR,
+			life.shizune.mistinn.registry.HuntItems.CARBON_SILVER_ARMOR, life.shizune.mistinn.registry.HuntItems.LIBERATED_SILVER_ARMOR)) {
+			piece(enchantments, List.of(set.get(0)), Enchantments.RESPIRATION);
+			piece(enchantments, List.of(set.get(1)), Enchantments.THORNS);
+			piece(enchantments, List.of(set.get(2)), Enchantments.SWIFT_SNEAK);
+			piece(enchantments, List.of(set.get(3)), Enchantments.FEATHER_FALLING);
+		}
 		check(!enchantments.getOrThrow(Enchantments.FEATHER_FALLING).value().canEnchant(new ItemStack(MistinnItems.HELMETS.getFirst())),
 			"a helmet takes no feather falling");
 	}
