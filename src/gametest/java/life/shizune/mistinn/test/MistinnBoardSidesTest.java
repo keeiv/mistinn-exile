@@ -110,6 +110,7 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 				check(!AchievementService.has(host(server), Achievement.BOARD_GAME) && !AchievementService.has(mate(server), Achievement.BOARD_GAME),
 					"nor is anything of it remembered");
 				check(BoardService.open(host(server), Board.Mode.ACROSS) == BoardResult.SEATED, "a game is opened to be played across");
+				BoardService.choose(host(server), BoardSlot.Kind.SHIELD);
 				check(BoardService.join(mate(server)) == BoardResult.SEATED, "and the second hunter sits down");
 			});
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Board.KEY && mc.player != null, 600);
@@ -127,6 +128,10 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 				check(hunters == 2, "the field as the board shows it has both hunters: " + hunters);
 				// the first hunter sets their place on the second, the way the right button does, and the board strikes for them
 				mate.teleportTo(host.getX() + 1.5, host.getY(), host.getZ());
+				// a shield's shove sends a hunter of the other side back as it does a piece
+				mate.setDeltaMovement(Vec3.ZERO);
+				check(BoardTally.cast(host, 0) && mate.getDeltaMovement().x > 0.3 && mate.needsSync,
+					"a shove sends the hunter of the other side back, and they are told of it: " + mate.getDeltaMovement());
 				BoardTally.set(host, mate);
 			});
 			context.waitTicks(30);
