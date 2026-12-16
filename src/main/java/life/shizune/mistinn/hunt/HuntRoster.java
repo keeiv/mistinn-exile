@@ -10,6 +10,7 @@ import static life.shizune.mistinn.hunt.BeastElement.ICE;
 import static life.shizune.mistinn.hunt.BeastElement.MIST;
 import static life.shizune.mistinn.hunt.BeastElement.POISON;
 import static life.shizune.mistinn.hunt.BeastElement.THUNDER;
+import static life.shizune.mistinn.hunt.BeastElement.WATER;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.RARE;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.SUBSPECIES;
 import static life.shizune.mistinn.hunt.BeastKind.Use.GIZZARD;
@@ -82,5 +83,19 @@ final class HuntRoster {
 			.element(THUNDER, ICE).strength(680.0, 10.0).speed(0.34).size(3.0F, 4.2F, 13.0)
 			.leaves("hide", "horn", HEART)
 			.met(HuntKinds.storm(List.of("udasru_frost_ridge"), List.of(HuntKinds.common("is_snowy"))), ROAM));
+
+		// 長鱗類: the longscale serpents, swimming through sand and bursting up under their quarry
+		kinds.add(BeastKind.of("dunecoil", "longscale")
+			.element(EARTH, null).strength(1000.0, 12.0).speed(0.24).size(3.5F, 3.0F, 24.0)
+			.leaves("scale", "fang", GIZZARD)
+			.met(HuntKinds.open(List.of("udasru_salt_flats"), List.of(HuntKinds.common("is_desert"), BiomeTags.IS_BADLANDS)), ROAM));
+		kinds.add(BeastKind.of("dunecoil_tide", "longscale").rank(SUBSPECIES)
+			.element(WATER, null).strength(1000.0, 12.0).speed(0.24).size(3.5F, 3.0F, 24.0)
+			.leaves("scale", "fang", GIZZARD)
+			.met(HuntKinds.open(List.of("udasru_bell_bay", "udasru_shore"), List.of(BiomeTags.IS_BEACH)), ROAM));
+		kinds.add(BeastKind.of("dunecoil_magma", "longscale").rank(RARE)
+			.element(FIRE, null).strength(1000.0, 15.0).speed(0.25).size(3.7F, 3.2F, 26.0)
+			.leaves("scale", "core", HEART)
+			.met(HuntKinds.open(List.of("salt_embers"), List.of(HuntKinds.common("is_hot/overworld"))), ROAM));
 	}
 }
