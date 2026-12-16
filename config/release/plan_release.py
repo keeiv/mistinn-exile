@@ -9,6 +9,9 @@ Prints, and writes to GITHUB_OUTPUT when it is set:
   count    commits on main since the last release
 
 Run it with --now to propose a version whatever the count, as long as there is anything to release.
+
+Versions are numbered 1.2.x from the nether reactor on: the automatic release only ever counts the last number up, and
+the first two move only by hand, for an update large enough to be named. Nothing below FLOOR is a version any more.
 """
 import os
 import re
@@ -17,6 +20,7 @@ import sys
 
 EVERY = 20
 VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+FLOOR = "1.2.0"
 
 
 def git(*args):
@@ -33,6 +37,9 @@ def current():
     if not VERSION.match(version):
         sys.exit(f"::error file=gradle.properties::version is '{version}', which is not X.Y.Z. "
                  "There is no next version after a version that is not one. Write it as three numbers.")
+    if number(version) < number(FLOOR):
+        sys.exit(f"::error file=gradle.properties::version is {version}, but versions start at {FLOOR} now. "
+                 f"Set it to {FLOOR} or above through a pull request.")
     return version
 
 
