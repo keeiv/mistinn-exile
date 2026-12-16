@@ -39,6 +39,8 @@
     "mistinn:silver_ore",
     "mistinn:deepslate_silver_ore",
     "mistinn:raw_silver_block",
-    "mistinn:silver_block"
+    "mistinn:silver_block",
+    "mistinn:nether_reactor_core",
+    "mistinn:glowing_obsidian"
   ]
 }
