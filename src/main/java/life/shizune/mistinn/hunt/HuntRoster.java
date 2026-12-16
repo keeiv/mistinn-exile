@@ -7,6 +7,7 @@ import static life.shizune.mistinn.hunt.BeastElement.EARTH;
 import static life.shizune.mistinn.hunt.BeastElement.FIRE;
 import static life.shizune.mistinn.hunt.BeastElement.BLAST;
 import static life.shizune.mistinn.hunt.BeastElement.ICE;
+import static life.shizune.mistinn.hunt.BeastElement.MIST;
 import static life.shizune.mistinn.hunt.BeastElement.POISON;
 import static life.shizune.mistinn.hunt.BeastElement.THUNDER;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.RARE;
@@ -67,5 +68,19 @@ final class HuntRoster {
 			.element(THUNDER, null).strength(820.0, 14.0).speed(0.26).size(4.2F, 5.6F, 8.5)
 			.leaves("pelt", "fist", HEART)
 			.met(HuntKinds.storm(List.of("udasru_crystal_highland", "udasru_anchor_hills"), List.of(BiomeTags.IS_MOUNTAIN, BiomeTags.IS_HILL)), ROAM));
+
+		// 迅牙類: the swiftfang hunters, long-legged and quick, gathering their element into their bodies
+		kinds.add(BeastKind.of("stormhide", "swiftfang")
+			.element(THUNDER, null).strength(680.0, 8.0).speed(0.32).size(2.8F, 4.0F, 12.0)
+			.leaves("hide", "horn", HEART)
+			.met(HuntKinds.open(List.of("udasru_bell_plains"), List.of(HuntKinds.common("is_plains"), BiomeTags.IS_SAVANNA)), ROAM));
+		kinds.add(BeastKind.of("stormhide_mist", "swiftfang").rank(SUBSPECIES)
+			.element(MIST, null).strength(680.0, 8.0).speed(0.32).size(2.8F, 4.0F, 12.0)
+			.leaves("hide", "horn", GIZZARD)
+			.met(HuntKinds.night(List.of("udasru_mist_rim", "udasru_shore"), List.of(BiomeTags.IS_BEACH, BiomeTags.IS_FOREST)), ROAM));
+		kinds.add(BeastKind.of("stormhide_white", "swiftfang").rank(RARE)
+			.element(THUNDER, ICE).strength(680.0, 10.0).speed(0.34).size(3.0F, 4.2F, 13.0)
+			.leaves("hide", "horn", HEART)
+			.met(HuntKinds.storm(List.of("udasru_frost_ridge"), List.of(HuntKinds.common("is_snowy"))), ROAM));
 	}
 }

@@ -11,6 +11,7 @@ import life.shizune.mistinn.hunt.Furfang;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntSpawns;
+import life.shizune.mistinn.hunt.Swiftfang;
 import life.shizune.mistinn.hunt.Wingclaw;
 import life.shizune.mistinn.registry.HuntSounds;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -63,6 +64,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			fight(context, world);
 			flight(context, world);
 			leap(context, world);
+			gather(context, world);
 			boulder(context, world);
 			for (BeastKind kind : HuntKinds.all()) {
 				photos(context, world, kind);
@@ -204,6 +206,44 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			check(beast[0].distanceTo(cow[0]) < 6.0, "and came down by the cow: " + beast[0].distanceTo(cow[0]));
 			check(cow[0].getHealth() < 2000.0F, "and hurt it: " + cow[0].getHealth());
 			check(beast[0].getHealth() >= beast[0].getMaxHealth() - 1.0F, "unhurt by the fall");
+			beast[0].discard();
+			cow[0].discard();
+		});
+	}
+
+	/** A stormhide gathers its element, runs charged, and its run of pounces reaches a cow well off and hurts it. */
+	private static void gather(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		Swiftfang[] beast = new Swiftfang[1];
+		Cow[] cow = new Cow[1];
+		double[] pace = new double[2];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			beast[0] = (Swiftfang) HuntKinds.byId("stormhide").type().create(level, EntitySpawnReason.EVENT);
+			beast[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() + 20.0, 180.0F, 0.0F);
+			level.addFreshEntity(beast[0]);
+			cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+			cow[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() + 8.0, 0.0F, 0.0F);
+			cow[0].setNoAi(true);
+			cow[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000.0);
+			cow[0].setHealth(2000.0F);
+			level.addFreshEntity(cow[0]);
+			beast[0].setTarget(cow[0]);
+			pace[0] = beast[0].getAttributeValue(Attributes.MOVEMENT_SPEED);
+		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> beast[0].perform(Swiftfang.GATHER));
+		context.waitTicks(Swiftfang.GATHER_TIME + 2);
+		world.getServer().runOnServer(server -> {
+			check(beast[0].charged(), "the stormhide is charged once it has gathered");
+			pace[1] = beast[0].getAttributeValue(Attributes.MOVEMENT_SPEED);
+			check(pace[1] > pace[0], "and runs faster for it: " + pace[0] + " to " + pace[1]);
+			beast[0].perform(Swiftfang.POUNCE);
+		});
+		context.waitTicks(Swiftfang.timeOf(Swiftfang.POUNCE) + 4);
+		world.getServer().runOnServer(server -> {
+			check(cow[0].getHealth() < 2000.0F, "its pounces reached the cow and hurt it: " + cow[0].getHealth());
+			check(beast[0].getHealth() >= beast[0].getMaxHealth() - 1.0F, "unhurt by its own leaps");
 			beast[0].discard();
 			cow[0].discard();
 		});

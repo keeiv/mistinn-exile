@@ -43,6 +43,7 @@ public final class HuntKinds {
 		BODIES.put("heavyfoot", Heavyfoot::new);
 		BODIES.put("wingclaw", Wingclaw::new);
 		BODIES.put("furfang", Furfang::new);
+		BODIES.put("swiftfang", Swiftfang::new);
 		HuntRoster.fill(KINDS);
 	}
 
