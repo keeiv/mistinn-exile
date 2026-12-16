@@ -39,6 +39,9 @@ import net.minecraft.world.phys.Vec3;
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnReactorTest implements FabricClientGameTest {
+	/** Where the close shots of the core are taken from: beside the frame's open side, feet on the core's lowest layer. */
+	private static final Vec3 CLOSE = new Vec3(-3.0, -1.5, 0.0);
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		if (TestFilter.skip(getClass())) {
@@ -62,6 +65,7 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 				core[0] = ground.above();
 				refusals(level, player, core[0]);
 			});
+			frame(context, world, core[0], "reactor_core_ready", CLOSE);
 			light(world, core[0]);
 			rise(context, world, core[0]);
 			reload(world, core[0]);
@@ -120,6 +124,7 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 		});
 		frame(context, world, core, "reactor_tower", new Vec3(-60.0, 10.0, -40.0));
 		frame(context, world, core, "reactor_hall", new Vec3(-9.0, 0.0, -9.0));
+		frame(context, world, core, "reactor_core_burning", CLOSE);
 		world.getServer().runOnServer(server -> {
 			ServerLevel level = server.overworld();
 			NetherReactorBlockEntity reactor = reactor(level, core);
@@ -173,6 +178,9 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 				.isEmpty(), "and it pays, ancient debris among it");
 			check(ReactorWaves.alive(level, core, Mob.class).isEmpty(), "nothing it brought is left standing");
 		});
+		// the reaction ends at nightfall; the spent core is shown by day
+		world.getServer().runCommand("time set noon");
+		frame(context, world, core, "reactor_core_spent", CLOSE);
 	}
 
 	/** Lit again, a core crowded by creatures shakes apart: the reaction melts down for nothing and takes them away. */
@@ -265,6 +273,7 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 			player(server).teleportTo(server.overworld(), from.x, from.y, from.z, Set.of(), (float) Math.toDegrees(Math.atan2(-dx, dz)),
 				(float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz))), true);
 		});
+		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
 		context.waitTicks(30);
 		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("reactor")));
 		world.getServer().runOnServer(server -> {
