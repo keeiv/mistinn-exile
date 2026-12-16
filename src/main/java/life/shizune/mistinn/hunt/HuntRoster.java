@@ -8,6 +8,7 @@ import static life.shizune.mistinn.hunt.BeastElement.FIRE;
 import static life.shizune.mistinn.hunt.BeastElement.BLAST;
 import static life.shizune.mistinn.hunt.BeastElement.ICE;
 import static life.shizune.mistinn.hunt.BeastElement.MIST;
+import static life.shizune.mistinn.hunt.BeastElement.PARALYSIS;
 import static life.shizune.mistinn.hunt.BeastElement.POISON;
 import static life.shizune.mistinn.hunt.BeastElement.THUNDER;
 import static life.shizune.mistinn.hunt.BeastElement.WATER;
@@ -97,5 +98,19 @@ final class HuntRoster {
 			.element(FIRE, null).strength(1000.0, 15.0).speed(0.25).size(3.7F, 3.2F, 26.0)
 			.leaves("scale", "core", HEART)
 			.met(HuntKinds.open(List.of("salt_embers"), List.of(HuntKinds.common("is_hot/overworld"))), ROAM));
+
+		// 甲殼類: the shellback crabs, two great pincers under a spiked shell
+		kinds.add(BeastKind.of("greatpincer", "shellback")
+			.element(WATER, null).strength(950.0, 18.0).speed(0.2).size(5.0F, 5.0F, 9.0)
+			.leaves("carapace", "claw", GIZZARD)
+			.met(HuntKinds.open(List.of("rust_reef", "udasru_shore"), List.of(BiomeTags.IS_BEACH)), ROAM));
+		kinds.add(BeastKind.of("greatpincer_salt", "shellback").rank(SUBSPECIES)
+			.element(BLAST, null).strength(950.0, 18.0).speed(0.2).size(5.0F, 5.0F, 9.0)
+			.leaves("carapace", "claw", HEART)
+			.met(HuntKinds.open(List.of("salt_embers", "udasru_salt_flats"), List.of(HuntKinds.common("is_desert"))), ROAM));
+		kinds.add(BeastKind.of("greatpincer_rust", "shellback").rank(RARE)
+			.element(PARALYSIS, null).strength(950.0, 22.0).speed(0.21).size(5.3F, 5.3F, 10.0)
+			.leaves("carapace", "claw", HEART)
+			.met(HuntKinds.open(List.of("udasru_rust_wastes"), List.of(BiomeTags.IS_BADLANDS)), ROAM));
 	}
 }
