@@ -1,6 +1,7 @@
 package life.shizune.mistinn.registry;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.Boulder;
 import life.shizune.mistinn.hunt.Cinderback;
 import life.shizune.mistinn.hunt.Grindmaw;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -27,6 +28,12 @@ public final class HuntEntities {
 		.sized(2.8F, 2.2F)
 		.eyeHeight(1.1F)
 		.clientTrackingRange(12));
+	/** A boulder (or lump of ice, or clot of magma) a great beast has torn up and thrown. */
+	public static final EntityType<Boulder> BOULDER = register("boulder",
+		EntityType.Builder.<Boulder>of(Boulder::new, MobCategory.MISC)
+		.sized(1.0F, 1.0F)
+		.clientTrackingRange(10)
+		.updateInterval(1));
 
 	private HuntEntities() {
 	}
@@ -39,5 +46,6 @@ public final class HuntEntities {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(CINDERBACK, Cinderback.createAttributes());
 		FabricDefaultAttributeRegistry.register(GRINDMAW, Grindmaw.createAttributes());
+		life.shizune.mistinn.hunt.HuntKinds.entities();
 	}
 }

@@ -83,6 +83,14 @@ public final class Tiers {
 		FIXED.put(life.shizune.mistinn.registry.HuntItems.GOGGLE_BENCH, Tier.II);
 		life.shizune.mistinn.registry.HuntItems.allArmor().forEach(item -> FIXED.put(item, Tier.VI));
 		life.shizune.mistinn.registry.HuntTools.all().forEach(item -> FIXED.put(item, life.shizune.mistinn.registry.HuntTools.material(item).tier));
+		// what the great beasts leave: the hide, the trophy, the gem
+		for (life.shizune.mistinn.hunt.BeastKind kind : life.shizune.mistinn.hunt.HuntKinds.all()) {
+			FIXED.put(kind.hideItem(), Tier.IV);
+			FIXED.put(kind.trophyItem(), Tier.V);
+			if (kind.gemItem() != null) {
+				FIXED.put(kind.gemItem(), Tier.VI);
+			}
+		}
 		MistinnItems.WEAPONS.values().forEach(byMaterial -> byMaterial.forEach((material, item) -> FIXED.put(item, material.tier)));
 		// every line's helmets, body armour, packs and rigs, each at its own tier
 		for (int i = 0; i < MistinnItems.HELMETS.size(); i++) {

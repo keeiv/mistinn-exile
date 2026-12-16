@@ -180,6 +180,10 @@ public final class HuntSpawns {
 		beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(from)));
 		level.addFreshEntity(beast);
 		beast.dig(player);
+		if (beast.isRemoved()) {
+			// it found no room to come up in
+			return null;
+		}
 		player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));
 		return beast;
 	}

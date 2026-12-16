@@ -26,6 +26,29 @@ public final class HuntSounds {
 	private HuntSounds() {
 	}
 
+	/** The shared bodies, and the five voices each has (its kinds speak in them, a rarer one deeper). */
+	public static final java.util.List<String> BODIES = java.util.List.of("heavyfoot", "wingclaw", "furfang", "swiftfang", "longscale", "shellback",
+		"jointleg", "leaper", "elder");
+	public static final java.util.List<String> VOICES = java.util.List.of("ambient", "hurt", "death", "step", "roar");
+	private static final java.util.Map<String, SoundEvent> BODY = new java.util.HashMap<>();
+
+	static {
+		for (String body : BODIES) {
+			for (String voice : VOICES) {
+				BODY.put(body + "." + voice, register("entity." + body + "." + voice));
+			}
+		}
+	}
+
+	/** One of a shared body's voices. */
+	public static SoundEvent body(final String body, final String voice) {
+		SoundEvent sound = BODY.get(body + "." + voice);
+		if (sound == null) {
+			throw new IllegalArgumentException("no voice " + voice + " for " + body);
+		}
+		return sound;
+	}
+
 	private static SoundEvent register(final String name) {
 		Identifier id = Mistinn.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));

@@ -46,7 +46,7 @@ public final class Bestiary {
 	}
 
 	/** In the order the guide lists them: the shore, its keepers, the sea, the rift, Terra, the deep places below and beyond, the wilds, and the dead and beasts of everywhere. */
-	public static final List<Entry> ENTRIES = List.of(
+	public static final List<Entry> ENTRIES = withHunts(List.of(
 		new Entry(MistinnEntities.SALT_CORPSE, false),
 		new Entry(MistinnEntities.LAMP_THRALL, false),
 		new Entry(MistinnEntities.MIST_SHADE, false),
@@ -83,7 +83,7 @@ public final class Bestiary {
 		new Entry(EntityTypes.SPIDER, false),
 		new Entry(EntityTypes.CREEPER, false),
 		new Entry(EntityTypes.ENDERMAN, false)
-	);
+	));
 
 	private Bestiary() {
 	}
@@ -170,5 +170,20 @@ public final class Bestiary {
 			next.put(id, kills);
 			return new Record(next);
 		}
+	}
+
+	/** The list with every kind of the great hunts' table set in after the grindmaw, in the table's order. */
+	private static List<Entry> withHunts(final List<Entry> entries) {
+		List<Entry> all = new java.util.ArrayList<>(entries);
+		int after = 0;
+		for (int i = 0; i < all.size(); i++) {
+			if (all.get(i).type() == life.shizune.mistinn.registry.HuntEntities.GRINDMAW) {
+				after = i + 1;
+			}
+		}
+		for (life.shizune.mistinn.hunt.BeastKind kind : life.shizune.mistinn.hunt.HuntKinds.all()) {
+			all.add(after++, new Entry(kind.type(), true));
+		}
+		return List.copyOf(all);
 	}
 }

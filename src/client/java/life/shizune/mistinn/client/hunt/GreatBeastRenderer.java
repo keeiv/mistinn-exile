@@ -3,6 +3,8 @@ package life.shizune.mistinn.client.hunt;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.BeastKind;
+import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.Grindmaw;
 import net.minecraft.client.model.EntityModel;
@@ -29,10 +31,18 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 	private static final int MISTBITTEN_TINT = 0xFF7E7890;
 
 	private final Identifier texture;
+	/** How large each unit of its model is drawn, against a sixteenth of a block. */
+	private final float drawn;
 
 	private GreatBeastRenderer(final EntityRendererProvider.Context context, final EntityModel<GreatBeastRenderState> model, final String kind,
 		final float shadow) {
+		this(context, model, kind, shadow, DRAWN);
+	}
+
+	private GreatBeastRenderer(final EntityRendererProvider.Context context, final EntityModel<GreatBeastRenderState> model, final String kind,
+		final float shadow, final float drawn) {
 		super(context, model, shadow);
+		this.drawn = drawn;
 		this.texture = Mistinn.id("textures/entity/hunt/" + kind + ".png");
 		RenderType glow = RenderTypes.eyes(Mistinn.id("textures/entity/hunt/" + kind + "_glow.png"));
 		this.addLayer(new EyesLayer<>(this) {
@@ -57,6 +67,14 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 
 	public static GreatBeastRenderer<Grindmaw> grindmaw(final EntityRendererProvider.Context context) {
 		return new GreatBeastRenderer<>(context, new GrindmawModel(context.bakeLayer(GrindmawModel.LAYER)), "grindmaw", 2.0F);
+	}
+
+	/** A beast of the table, drawn on its body's model with its own kind's texture. */
+	public static GreatBeastRenderer<HuntBeast> kind(final EntityRendererProvider.Context context, final BeastKind kind) {
+		return switch (kind.skeleton) {
+			case "heavyfoot" -> new GreatBeastRenderer<>(context, new HeavyfootModel(context.bakeLayer(HeavyfootModel.LAYER)), kind.id, 3.2F, 2.5F);
+			default -> throw new IllegalStateException("no model for the body " + kind.skeleton);
+		};
 	}
 
 	@Override
@@ -87,7 +105,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 
 	@Override
 	protected void scale(final GreatBeastRenderState state, final PoseStack poseStack) {
-		poseStack.scale(DRAWN, DRAWN, DRAWN);
+		poseStack.scale(this.drawn, this.drawn, this.drawn);
 	}
 
 	@Override

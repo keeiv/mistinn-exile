@@ -80,6 +80,7 @@ public final class HuntItems {
 			CARBON_GOLD, CARBON_SILVER, REFINED_DIAMOND, CARBON_STONE_TEMPLATE, CARBON_SILVER_TEMPLATE));
 		all.addAll(allArmor());
 		all.addAll(HuntTools.all());
+		all.addAll(life.shizune.mistinn.hunt.HuntKinds.drops());
 		all.add(CARBON_FURNACE);
 		all.add(GOGGLE_BENCH);
 		return all;
@@ -127,5 +128,6 @@ public final class HuntItems {
 	public static void init() {
 		// loading the class registers the fields above; the vanilla tools forged over come after the armour
 		HuntTools.init();
+		life.shizune.mistinn.hunt.HuntKinds.items((name, properties) -> register(name, Item::new, properties));
 	}
 }
