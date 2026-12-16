@@ -215,8 +215,10 @@ public final class BoardSlot {
 			set(body, Attributes.MAX_HEALTH, BOUGHT, 0.12 * this.bought[Buy.BODY.ordinal()], AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 			body.setHealth(share * body.getMaxHealth());
 		} else {
-			// a hunter walks as fast as a piece of their kind the board plays would
-			double pace = this.kind.pace * 1.1;
+			// a hunter walks as fast as a piece of their kind the board plays would, a longer stride bought included: a
+			// hunter's walk goes with the square of a piece's pace, so the stride goes into the pace, not on top of it
+			double pace = this.kind.pace * 1.1 * (1.0 + 0.04 * this.bought[Buy.STRIDE.ordinal()]);
+			set(body, Attributes.MOVEMENT_SPEED, BOUGHT, 0.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 			set(body, Attributes.MOVEMENT_SPEED, GROWN, pace * pace / 0.1 - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 		}
 	}

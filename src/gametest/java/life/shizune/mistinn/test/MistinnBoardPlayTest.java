@@ -26,6 +26,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -42,6 +43,7 @@ import net.minecraft.world.phys.Vec3;
 public final class MistinnBoardPlayTest implements FabricClientGameTest {
 	private static Vec3 sent = Vec3.ZERO;
 	private static Vec3 from = Vec3.ZERO;
+	private static double walked;
 	private static int set;
 
 	@Override
@@ -202,8 +204,16 @@ public final class MistinnBoardPlayTest implements FabricClientGameTest {
 			context.runOnClient(mc -> {
 				BoardTable.Score score = mc.player.getAttached(BoardTable.SCORE);
 				check(score.get(BoardTable.Score.BOUGHT) == 1, "an edge is bought at the box: " + score);
-				mc.gui.setScreen(null);
 			});
+			// and a longer stride: the hunter walks as much quicker for it as a piece of their kind would
+			world.getServer().runOnServer(server -> walked = hunter(server).getAttributeValue(Attributes.MOVEMENT_SPEED));
+			context.runOnClient(mc -> ((BoardBoxScreen) mc.gui.screen()).buy(BoardSlot.Buy.STRIDE));
+			context.waitTicks(25);
+			world.getServer().runOnServer(server -> {
+				double now = hunter(server).getAttributeValue(Attributes.MOVEMENT_SPEED);
+				check(now > walked * 1.06, "a stride bought makes the hunter walk a good deal quicker: " + walked + " -> " + now);
+			});
+			context.runOnClient(mc -> mc.gui.setScreen(null));
 			context.waitTicks(3);
 			context.runOnClient(mc -> screen(mc).keyPressed(new KeyEvent(InputConstants.KEY_TAB, 0, 0)));
 			context.waitTicks(3);
