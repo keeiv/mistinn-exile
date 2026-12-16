@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=normal": {
+      "model": "mistinn:block/nether_reactor_core"
+    },
+    "stage=initialized": {
+      "model": "mistinn:block/nether_reactor_core_initialized"
+    },
+    "stage=finished": {
+      "model": "mistinn:block/nether_reactor_core_finished"
+    }
+  }
+}

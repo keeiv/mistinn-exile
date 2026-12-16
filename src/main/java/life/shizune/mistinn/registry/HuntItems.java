@@ -73,7 +73,7 @@ public final class HuntItems {
 	private HuntItems() {
 	}
 
-	/** Everything here as the creative tab shows it: the silver, the parts, the forge's makings, the armour, the two blocks. */
+	/** Everything here as the creative tab shows it: the silver, the parts, the forge's makings, the armour, the two blocks, the reactor. */
 	public static List<Item> shown() {
 		List<Item> all = new java.util.ArrayList<>(List.of(SILVER_ORE, DEEPSLATE_SILVER_ORE, RAW_SILVER, RAW_SILVER_BLOCK, SILVER_NUGGET, SILVER_INGOT,
 			SILVER_BLOCK, CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM, MIST_CRYSTAL,
@@ -83,6 +83,7 @@ public final class HuntItems {
 		all.addAll(life.shizune.mistinn.hunt.HuntKinds.drops());
 		all.add(CARBON_FURNACE);
 		all.add(GOGGLE_BENCH);
+		all.addAll(ReactorBlocks.all());
 		return all;
 	}
 

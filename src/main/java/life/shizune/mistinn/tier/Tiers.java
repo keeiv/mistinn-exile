@@ -64,7 +64,8 @@ public final class Tiers {
 			FIXED.put(item, Tier.IV);
 		}
 		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_HEART, life.shizune.mistinn.registry.HuntItems.GRINDMAW_GIZZARD,
-			life.shizune.mistinn.registry.HuntItems.CARBON_FURNACE}) {
+			life.shizune.mistinn.registry.HuntItems.CARBON_FURNACE, life.shizune.mistinn.registry.ReactorBlocks.CORE_ITEM,
+			life.shizune.mistinn.registry.ReactorBlocks.GLOWING_OBSIDIAN_ITEM}) {
 			FIXED.put(item, Tier.V);
 		}
 		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_GEM, life.shizune.mistinn.registry.HuntItems.GRINDMAW_GEM, life.shizune.mistinn.registry.HuntItems.MIST_CRYSTAL,

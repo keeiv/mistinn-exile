@@ -66,6 +66,8 @@
     "mistinn:fen_mire",
     "mistinn:ochre_grit",
     "mistinn:chalk_stone",
-    "mistinn:banded_chalk"
+    "mistinn:banded_chalk",
+    "mistinn:nether_reactor_core",
+    "mistinn:glowing_obsidian"
   ]
 }
