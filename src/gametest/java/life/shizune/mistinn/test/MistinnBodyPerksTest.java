@@ -33,7 +33,7 @@ public final class MistinnBodyPerksTest {
 	/** 硬骨, 忍痛, 厚皮, 護心 and 鐵骨. */
 	@GameTest(maxTicks = 20)
 	public void boneRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		DamageSource fall = player.damageSources().fall();
 		DamageSource blow = player.damageSources().generic();
 		SkillService.set(player, with());
@@ -56,7 +56,7 @@ public final class MistinnBodyPerksTest {
 	/** 止血, 耐飢, 回氣, 熱血 and 不屈. */
 	@GameTest(maxTicks = 20)
 	public void bloodRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		Body dying = Body.FULL.with(BodyPart.LEFT_ARM, 0.0F).with(BodyPart.RIGHT_ARM, 0.0F).with(BodyPart.LEFT_LEG, 0.0F);
 		SkillService.set(player, with());
 		helper.assertTrue(BodyPerks.bleed(player, 1.0F) == 1.0F && BodyPerks.hunger(player, 1.0F) == 1.0F && BodyPerks.mending(player) == 1.0F
@@ -83,8 +83,8 @@ public final class MistinnBodyPerksTest {
 	/** 不屈 through the body itself: the hunter lives, and the resistance it leaves takes the edge off the next blows. */
 	@GameTest(maxTicks = 20)
 	public void unyieldingHoldsTheBody(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
-		ServerPlayer plain = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
+		ServerPlayer plain = MockHunter.in(helper);
 		SkillService.set(player, with(BodyPerks.UNYIELDING));
 		BodyService.set(player, Body.FULL.with(BodyPart.LEFT_ARM, 0.0F).with(BodyPart.RIGHT_ARM, 0.0F).with(BodyPart.LEFT_LEG, 0.0F));
 		helper.assertTrue(player.isAlive() && !BodyService.get(player).lethal(), "不屈: the hunter is alive on the last of their strength");

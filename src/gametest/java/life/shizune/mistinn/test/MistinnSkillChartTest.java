@@ -78,7 +78,7 @@ public final class MistinnSkillChartTest {
 	/** A road can be entered from its neighbour's ring, and nodes are bought at the new prices. */
 	@GameTest(maxTicks = 20)
 	public void ringsCrossBetweenRoads(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		// the first skill and five strength pay salt as achievements: earned before counting
 		SkillService.set(player, new Skills(Set.of(SkillTree.ROOT, "strength_1", "strength_2", "strength_3", "strength_4", "strength_5")));
 		AchievementService.learned(player);
@@ -97,7 +97,7 @@ public final class MistinnSkillChartTest {
 	/** Forgetting gives half back, and only what nothing else hangs from. */
 	@GameTest(maxTicks = 20)
 	public void forgettingGivesHalfBack(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		SkillService.set(player, new Skills(Set.of(SkillTree.ROOT, "strength_1", "strength_2", "strength_3")));
 		SaltService.set(player, 0);
 		helper.assertTrue(SkillService.forget(player, "strength_2") == SkillService.Result.HOLDS_OTHERS, "the middle of a road holds the rest");

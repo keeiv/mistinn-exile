@@ -33,7 +33,7 @@ public final class MistinnMindPerksTest {
 	/** 熟手, 藥理, 穩手, 急救 and 戰地醫師. */
 	@GameTest(maxTicks = 20)
 	public void medicRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		SkillService.set(player, with());
 		int plain = SkillService.treatmentTicks(player, 100);
 		helper.assertTrue(MindPerks.lasting(player, 100) == 100 && !MindPerks.steady(player, 0) && !MindPerks.keepsTreating(player)
@@ -71,7 +71,7 @@ public final class MistinnMindPerksTest {
 	/** 穩手 and 戰地醫師 through a real treatment: which hits and rolls break it off. */
 	@GameTest(maxTicks = 20)
 	public void steadyHandsKeepTreating(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		ItemStack pills = new ItemStack(life.shizune.mistinn.registry.MistinnItems.PAINKILLERS, 4);
 		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, pills);
 		life.shizune.mistinn.medical.TreatmentItem item = (life.shizune.mistinn.medical.TreatmentItem) pills.getItem();
@@ -99,7 +99,7 @@ public final class MistinnMindPerksTest {
 	/** 巧手, 遠投, 省料, 搜刮 and 百工. */
 	@GameTest(maxTicks = 20)
 	public void craftRoad(final GameTestHelper helper) {
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		SkillService.set(player, with());
 		helper.assertTrue(MindPerks.mends(player, 100) == 100 && MindPerks.throwSpeed(player, 1.0F) == 1.0F && !MindPerks.spares(player)
 			&& MindPerks.search(player, 3L) == 1 && !MindPerks.keepsMax(player), "without the road nothing changes");

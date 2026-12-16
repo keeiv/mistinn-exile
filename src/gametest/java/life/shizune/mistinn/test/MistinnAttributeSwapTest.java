@@ -65,7 +65,7 @@ public final class MistinnAttributeSwapTest {
 	private static float swing(final GameTestHelper helper, final int lane, final Item first, final Item second, final boolean thrust) {
 		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(lane, 1, 4));
 		golem.setSilent(true);
-		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		ServerPlayer player = MockHunter.in(helper);
 		try {
 			Vec3 at = helper.absoluteVec(new Vec3(lane + 0.5, 1.0, 1.5));
 			player.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
