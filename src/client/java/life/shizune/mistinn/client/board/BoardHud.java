@@ -86,6 +86,15 @@ public final class BoardHud {
 		return mc.level == null ? 0 : (int) Math.max(0L, mc.level.getGameTime() - score.began() - score.get(BoardTable.Score.TOLD));
 	}
 
+	/**
+	 * How many ticks the hunter's place is still pressed for, counted down here: the score is told only once a
+	 * second, and a hunter back on their feet is not kept waiting for the next telling.
+	 */
+	static int pressed(final Minecraft mc) {
+		BoardTable.Score score = score(mc);
+		return Math.max(0, score.get(BoardTable.Score.PRESSED) - since(mc, score));
+	}
+
 	/** How many ticks until one of the three skills may be done again. */
 	static int rests(final Minecraft mc, final int which) {
 		BoardTable.Score score = score(mc);
