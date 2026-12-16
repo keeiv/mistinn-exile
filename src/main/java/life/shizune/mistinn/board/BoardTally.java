@@ -73,6 +73,12 @@ public final class BoardTally {
 		}
 	}
 
+	/** For tests: a hunter does one of their three skills where they stand. */
+	public static boolean cast(final net.minecraft.server.level.ServerPlayer player, final int which) {
+		BoardSlot slot = BoardPlay.slotOf(player);
+		return slot != null && BoardSkill.cast((net.minecraft.server.level.ServerLevel) player.level(), player, slot, which, player.position());
+	}
+
 	/** For tests: the salt in a hunter's box, and whether the board has struck a blow for them yet. */
 	public static int salt(final net.minecraft.server.level.ServerPlayer player) {
 		BoardSlot slot = BoardPlay.slotOf(player);
