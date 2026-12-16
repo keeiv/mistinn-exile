@@ -5,7 +5,6 @@ import java.util.function.Function;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.reactor.NetherReactorBlock;
 import life.shizune.mistinn.reactor.NetherReactorBlockEntity;
-import life.shizune.mistinn.reactor.ReactorStage;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,7 +28,12 @@ public final class ReactorBlocks {
 		.requiresCorrectToolForDrops()
 		.strength(3.0F, 6.0F)
 		.sound(SoundType.METAL)
-		.lightLevel(state -> state.getValue(NetherReactorBlock.STAGE) == ReactorStage.INITIALIZED ? 15 : 0));
+		.lightLevel(state -> switch (state.getValue(NetherReactorBlock.STAGE)) {
+			// ready, the lamp in its heart burns low; spent, nothing does
+			case NORMAL -> 4;
+			case INITIALIZED -> 15;
+			case FINISHED -> 0;
+		}));
 	/** 發光的黑曜石: the frame of a burning reactor; it cools to obsidian, unless the core is broken out first. */
 	public static final Block GLOWING_OBSIDIAN = register("glowing_obsidian", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OBSIDIAN)
 		.mapColor(MapColor.COLOR_RED)

@@ -142,9 +142,9 @@ public final class ShaderIds {
 		map.put(MistinnBlocks.TIDE_MOSS, like(Blocks.MOSS_BLOCK));
 		map.put(MistinnBlocks.CHAIN_KELP, like(Blocks.SHORT_GRASS));
 		map.put(MistinnBlocks.ANCHOR_IRON, like(Blocks.IRON_BLOCK));
-		// the nether reactor: its frame's glow, and the core only while it burns
+		// the nether reactor: its frame's glow, the core while it gives light, and the spent core as plain obsidian
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.GLOWING_OBSIDIAN, glow(Blocks.CRYING_OBSIDIAN, 1));
-		map.put(life.shizune.mistinn.registry.ReactorBlocks.CORE, new Like(Blocks.DIAMOND_BLOCK, true, false, 1, false));
+		map.put(life.shizune.mistinn.registry.ReactorBlocks.CORE, glow(Blocks.OBSIDIAN, 1));
 		likes = map;
 		return map;
 	}
