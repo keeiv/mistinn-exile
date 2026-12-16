@@ -148,8 +148,8 @@ public final class NightVisionLens {
 		if (mc.player == null) {
 			return NightVision.Wear.SOUND;
 		}
-		ItemStack mask = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask();
-		return NightVision.is(mask) ? NightVision.wear(mask) : NightVision.Wear.SOUND;
+		ItemStack tube = NightVision.tube(life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask(), mc.player);
+		return tube.isEmpty() ? NightVision.Wear.SOUND : NightVision.wear(tube);
 	}
 
 	/**
@@ -309,7 +309,7 @@ public final class NightVisionLens {
 
 	/** What is left of the worn goggles' wear, as a percentage. */
 	private static int tube(final Minecraft mc) {
-		ItemStack mask = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask();
+		ItemStack mask = NightVision.tube(life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask(), mc.player);
 		int max = mask.getMaxDamage();
 		return max <= 0 ? 100 : Math.round(100.0F * (max - mask.getDamageValue()) / max);
 	}

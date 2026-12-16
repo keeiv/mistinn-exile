@@ -59,6 +59,21 @@ public final class Tiers {
 		// cheap to make, and still tier VI: the only such piece
 		FIXED.put(MistinnItems.NIGHT_VISION, Tier.VI);
 		FIXED.put(MistinnItems.MOUTH_PLATE, Tier.III);
+		// the great hunts and the forge after them
+		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_SCALE, life.shizune.mistinn.registry.HuntItems.GRINDMAW_SHELL}) {
+			FIXED.put(item, Tier.IV);
+		}
+		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_HEART, life.shizune.mistinn.registry.HuntItems.GRINDMAW_GIZZARD,
+			life.shizune.mistinn.registry.HuntItems.CARBON_FURNACE}) {
+			FIXED.put(item, Tier.V);
+		}
+		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_GEM, life.shizune.mistinn.registry.HuntItems.GRINDMAW_GEM,
+			life.shizune.mistinn.registry.HuntItems.CARBON_GOLD, life.shizune.mistinn.registry.HuntItems.REFINED_DIAMOND,
+			life.shizune.mistinn.registry.HuntItems.CARBON_STONE_TEMPLATE}) {
+			FIXED.put(item, Tier.VI);
+		}
+		FIXED.put(life.shizune.mistinn.registry.HuntItems.GOGGLE_BENCH, Tier.II);
+		life.shizune.mistinn.registry.HuntItems.allArmor().forEach(item -> FIXED.put(item, Tier.VI));
 		MistinnItems.WEAPONS.values().forEach(byMaterial -> byMaterial.forEach((material, item) -> FIXED.put(item, material.tier)));
 		// every line's helmets, body armour, packs and rigs, each at its own tier
 		for (int i = 0; i < MistinnItems.HELMETS.size(); i++) {

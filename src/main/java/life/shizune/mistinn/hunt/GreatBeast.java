@@ -1,0 +1,476 @@
+package life.shizune.mistinn.hunt;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * 大型魔物: a great beast hunted for its parts. Each is born its own size, and a hunter may be lucky enough to meet one
+ * of the largest or smallest ever seen (a gold crown). Its parts ({@link BeastPart}) take blows apart from its life: a
+ * part struck hard enough breaks, drops what it was made of, and takes something from the beast's fighting, and the beast
+ * flies into a rage. Raging (or worn under {@link #ANGRY_AT} of its strength) it winds its moves up faster. Worn under
+ * {@link #LIMP_AT} it limps back to its lair to sleep it off; a sleeping beast takes the first blow twice over. Brought
+ * down, every hunter who did a fair share of the work ({@link #SHARE}) is paid from its reward table, into their pack.
+ */
+public abstract class GreatBeast extends Monster {
+	private static final EntityDataAccessor<Integer> DATA_MOVE = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> DATA_BROKEN = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Boolean> DATA_ANGRY = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_SLEEP = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
+
+	/** Under this share of its strength it rages for good; under this it limps home. */
+	public static final float ANGRY_AT = 0.6F;
+	public static final float LIMP_AT = 0.2F;
+	/** How long a rage from a broken part lasts. */
+	public static final int RAGE_TIME = 600;
+	/** Raging, its windups take this share of their time. */
+	public static final float RAGE_HASTE = 0.75F;
+	/** Sleeping it heals back to this share of its strength, a point every {@link #SLEEP_HEAL_EVERY} ticks. */
+	public static final float WAKES_AT = 0.35F;
+	public static final int SLEEP_HEAL_EVERY = 30;
+	/** The least share of the work that earns a hunter the rewards. */
+	public static final float SHARE = 0.05F;
+	/** The sizes it may be born, and where the gold crowns begin. */
+	public static final float SMALLEST = 0.88F;
+	public static final float LARGEST = 1.22F;
+	public static final float GOLD_LARGE = 1.18F;
+	public static final float GOLD_SMALL = 0.90F;
+
+	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED,
+		BossEvent.BossBarOverlay.NOTCHED_12);
+	private final Map<UUID, Float> dealt = new HashMap<>();
+	private float[] wear;
+	private @Nullable BlockPos home;
+	private int rage;
+	private boolean limping;
+	private boolean firstBlowAsleep;
+	protected int moveTimer;
+	protected int gap = 40;
+	private int moveBegan;
+	/** Its health just before the blow now landing, so the blow that kills it still counts to whoever struck it. */
+	private float blowBefore;
+
+	protected GreatBeast(final EntityType<? extends GreatBeast> type, final Level level) {
+		super(type, level);
+		this.setPersistenceRequired();
+		this.wear = new float[this.parts().size()];
+	}
+
+	/** The parts that can be broken, in a fixed order (the order is how the broken ones are told). */
+	protected abstract List<BeastPart> parts();
+
+	/** How a blow lands, by what struck it and where: 1 for full. */
+	protected abstract float resist(DamageSource source, @Nullable BeastPart part);
+
+	/** The fight itself, each tick while it is awake and not limping home. */
+	protected abstract void fight(ServerLevel level, @Nullable LivingEntity target);
+
+	/** Its length nose to tail at its ordinary size, in blocks, for the size a hunter is told. */
+	protected abstract double length();
+
+	/** What a hunter's share of the hunt is paid from. */
+	protected abstract List<HuntRewards.Reward> rewards();
+
+	/** Called once a part breaks, for what the beast loses by it. */
+	protected void broke(final ServerLevel level, final BeastPart part) {
+	}
+
+	@Override
+	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(DATA_MOVE, 0);
+		builder.define(DATA_BROKEN, 0);
+		builder.define(DATA_ANGRY, false);
+		builder.define(DATA_SLEEP, false);
+	}
+
+	@Override
+	protected void registerGoals() {
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+	}
+
+	@Override
+	public @Nullable SpawnGroupData finalizeSpawn(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason,
+		final @Nullable SpawnGroupData data) {
+		// most are near the middle; one in many is a giant or a runt
+		float roll = (level.getRandom().nextFloat() + level.getRandom().nextFloat()) * 0.5F;
+		this.setSize(SMALLEST + (LARGEST - SMALLEST) * roll);
+		if (level.getRandom().nextInt(30) == 0) {
+			this.setSize(level.getRandom().nextBoolean() ? GOLD_LARGE + level.getRandom().nextFloat() * (LARGEST - GOLD_LARGE)
+				: SMALLEST + level.getRandom().nextFloat() * (GOLD_SMALL - SMALLEST));
+		}
+		return super.finalizeSpawn(level, difficulty, reason, data);
+	}
+
+	/** Sets how big it is (1 is its ordinary size). */
+	public void setSize(final float size) {
+		AttributeInstance scale = this.getAttribute(Attributes.SCALE);
+		if (scale != null) {
+			scale.setBaseValue(size);
+		}
+	}
+
+	/** How big it is (1 is its ordinary size). */
+	public float size() {
+		return this.getScale();
+	}
+
+	// ── State, seen on both sides ──────────────────────────────────
+
+	/** What it is doing now, as its kind numbers its moves (0 is nothing). */
+	public int move() {
+		return this.entityData.get(DATA_MOVE);
+	}
+
+	protected void setMove(final int move) {
+		this.entityData.set(DATA_MOVE, move);
+	}
+
+	/** How long the present move has gone on, in ticks, as this side saw it begin. */
+	public float moveAge(final float partialTicks) {
+		return this.tickCount - this.moveBegan + partialTicks;
+	}
+
+	@Override
+	public void onSyncedDataUpdated(final EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (DATA_MOVE.equals(key)) {
+			this.moveBegan = this.tickCount;
+		}
+	}
+
+	/** Whether the part at this place in its kind's list is broken. */
+	public boolean broken(final int index) {
+		return (this.entityData.get(DATA_BROKEN) >> index & 1) != 0;
+	}
+
+	/** Whether the part with this id is broken. */
+	public boolean broken(final String id) {
+		List<BeastPart> parts = this.parts();
+		for (int i = 0; i < parts.size(); i++) {
+			if (parts.get(i).id().equals(id)) {
+				return (this.entityData.get(DATA_BROKEN) >> i & 1) != 0;
+			}
+		}
+		return false;
+	}
+
+	public boolean angry() {
+		return this.entityData.get(DATA_ANGRY);
+	}
+
+	public boolean sleeping() {
+		return this.entityData.get(DATA_SLEEP);
+	}
+
+	public boolean limping() {
+		return this.limping;
+	}
+
+	/** A windup of this many ticks, quicker in a rage. */
+	protected int windup(final int ticks) {
+		return this.angry() ? Math.round(ticks * RAGE_HASTE) : ticks;
+	}
+
+	// ── Blows ──────────────────────────────────────────────────────
+
+	@Override
+	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
+		Entity by = source.getEntity();
+		BeastPart part = this.struck(source);
+		float landed = amount * this.resist(source, part);
+		if (this.sleeping()) {
+			landed *= 2.0F;
+			this.wake(level);
+		}
+		float before = this.getHealth();
+		this.blowBefore = before;
+		boolean hurt = super.hurtServer(level, source, landed);
+		if (!hurt) {
+			return false;
+		}
+		float done = before - this.getHealth();
+		// the killing blow is counted in die(), which runs inside the blow, before this
+		if (by instanceof ServerPlayer hunter && this.isAlive()) {
+			this.dealt.merge(hunter.getUUID(), done, Float::sum);
+			if (part != null) {
+				this.partBlow(level, part, landed);
+			}
+		}
+		if (this.getHealth() < this.getMaxHealth() * ANGRY_AT) {
+			this.entityData.set(DATA_ANGRY, true);
+		}
+		return true;
+	}
+
+	/** Which part a blow from this source lands on. */
+	private @Nullable BeastPart struck(final DamageSource source) {
+		Entity direct = source.getDirectEntity();
+		Entity by = source.getEntity();
+		Vec3 at = direct != null ? direct.position().add(0.0, direct.getBbHeight() * 0.5, 0.0) : this.position();
+		if (direct != null && direct == by && by instanceof LivingEntity striker) {
+			return BeastPart.struck(this, this.size(), this.parts(), striker.getEyePosition(), striker.getLookAngle(), at);
+		}
+		return BeastPart.struck(this, this.size(), this.parts(), null, null, at);
+	}
+
+	/** A blow that bites twice into whatever part the hunter is looking at (a liberated blade's burst). */
+	public void breakHarder(final ServerPlayer hunter, final float amount) {
+		if (this.level() instanceof ServerLevel level) {
+			BeastPart part = BeastPart.struck(this, this.size(), this.parts(), hunter.getEyePosition(), hunter.getLookAngle(), hunter.position());
+			if (part != null) {
+				this.partBlow(level, part, amount);
+			}
+		}
+	}
+
+	private void partBlow(final ServerLevel level, final BeastPart part, final float amount) {
+		int index = this.parts().indexOf(part);
+		if (index < 0 || (this.entityData.get(DATA_BROKEN) >> index & 1) != 0) {
+			return;
+		}
+		this.wear[index] += amount;
+		if (this.wear[index] >= part.toughness()) {
+			this.breakPart(level, index);
+		}
+	}
+
+	/** Breaks a part: it drops what it was made of, the beast rages, and every hunter near is told. */
+	public void breakPart(final ServerLevel level, final int index) {
+		BeastPart part = this.parts().get(index);
+		this.entityData.set(DATA_BROKEN, this.entityData.get(DATA_BROKEN) | 1 << index);
+		Vec3 at = part.centre(this, this.size());
+		for (BeastPart.Drop drop : part.drops()) {
+			if (this.random.nextFloat() < drop.chance()) {
+				net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z,
+					new ItemStack(drop.item(), drop.count()));
+				item.setDefaultPickUpDelay();
+				level.addFreshEntity(item);
+			}
+		}
+		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 2, 0.3, 0.3, 0.3, 0.0);
+		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 30, 0.6, 0.6, 0.6, 0.4);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_DESTROY, SoundSource.HOSTILE, 1.4F, 0.6F);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BREAK.value(), SoundSource.HOSTILE, 1.6F, 0.5F);
+		Component said = Component.translatable("message.mistinn.hunt.part_broken", this.getDisplayName(),
+			Component.translatable("hunt.mistinn." + this.kind() + ".part." + part.id())).withStyle(ChatFormatting.GOLD);
+		for (ServerPlayer hunter : level.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(48.0))) {
+			hunter.sendOverlayMessage(said);
+		}
+		this.rage = RAGE_TIME;
+		this.entityData.set(DATA_ANGRY, true);
+		this.broke(level, part);
+	}
+
+	/** The last part of its id, for its words. */
+	public String kind() {
+		return EntityType.getKey(this.getType()).getPath();
+	}
+
+	// ── Each tick ──────────────────────────────────────────────────
+
+	@Override
+	protected void customServerAiStep(final ServerLevel level) {
+		super.customServerAiStep(level);
+		if (this.home == null) {
+			this.home = this.blockPosition();
+		}
+		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
+		if (this.rage > 0 && --this.rage == 0 && this.getHealth() >= this.getMaxHealth() * ANGRY_AT) {
+			this.entityData.set(DATA_ANGRY, false);
+		}
+		LivingEntity target = this.getTarget();
+		if (target != null && (!target.isAlive() || target.isSpectator() || target instanceof Player player && (player.isCreative()))) {
+			this.setTarget(null);
+			target = null;
+		}
+		if (this.sleeping()) {
+			this.getNavigation().stop();
+			if (this.tickCount % SLEEP_HEAL_EVERY == 0) {
+				this.heal(1.0F);
+			}
+			if (this.getHealth() >= this.getMaxHealth() * WAKES_AT) {
+				this.wake(level);
+			}
+			return;
+		}
+		if (!this.limping && this.getHealth() < this.getMaxHealth() * LIMP_AT) {
+			this.limping = true;
+			this.setMove(0);
+			this.playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.6F);
+		}
+		if (this.limping) {
+			this.limpHome(level);
+			return;
+		}
+		this.fight(level, target);
+	}
+
+	/** Worn down, it limps back to its lair and lies down there. */
+	private void limpHome(final ServerLevel level) {
+		this.setMove(0);
+		BlockPos lair = this.home == null ? this.blockPosition() : this.home;
+		if (this.blockPosition().closerThan(lair, 3.0 + this.getBbWidth())) {
+			this.limping = false;
+			this.firstBlowAsleep = true;
+			this.entityData.set(DATA_SLEEP, true);
+			this.setTarget(null);
+			this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.0F, 0.4F);
+			return;
+		}
+		if (this.tickCount % 20 == 0) {
+			this.getNavigation().moveTo(lair.getX() + 0.5, lair.getY(), lair.getZ() + 0.5, 0.7);
+		}
+		if (this.tickCount % 12 == 0) {
+			level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, this.getX(), this.getY() + this.getBbHeight() * 0.6, this.getZ(), 2, 0.6, 0.3, 0.6, 0.0);
+		}
+	}
+
+	private void wake(final ServerLevel level) {
+		if (!this.sleeping()) {
+			return;
+		}
+		this.entityData.set(DATA_SLEEP, false);
+		this.firstBlowAsleep = false;
+		this.rage = RAGE_TIME;
+		this.entityData.set(DATA_ANGRY, true);
+		this.playSound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.6F);
+	}
+
+	/** Whether it is still asleep from its last limp home (for the client game test). */
+	public boolean sleptOff() {
+		return this.firstBlowAsleep;
+	}
+
+	/** Strikes every living thing but itself within {@code reach} of a point: this much harm, and a shove away from it. */
+	protected int strike(final ServerLevel level, final Vec3 centre, final double reach, final float damage, final double shove) {
+		int hit = 0;
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(centre, centre).inflate(reach),
+			e -> e != this && e.isAlive() && !(e instanceof GreatBeast) && e.position().distanceTo(centre) <= reach + e.getBbWidth())) {
+			if (victim.hurtServer(level, this.damageSources().mobAttack(this), damage)) {
+				Vec3 away = victim.position().subtract(centre).multiply(1.0, 0.0, 1.0);
+				away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(shove);
+				victim.push(away.x, Math.min(0.6, shove * 0.4), away.z);
+				victim.syncVelocity = true;
+				hit++;
+			}
+		}
+		return hit;
+	}
+
+	/** A point ahead of it by this many blocks (at its size), at this height. */
+	protected Vec3 ahead(final double forward, final double up) {
+		return BeastPart.toWorld(this, new Vec3(0.0, up * this.size(), forward * this.size()));
+	}
+
+	// ── Death and the rewards ──────────────────────────────────────
+
+	@Override
+	public void die(final DamageSource source) {
+		if (source.getEntity() instanceof ServerPlayer hunter) {
+			this.dealt.merge(hunter.getUUID(), this.blowBefore, Float::sum);
+		}
+		super.die(source);
+		this.bar.removeAllPlayers();
+		if (this.level() instanceof ServerLevel level) {
+			HuntRewards.pay(level, this, this.dealt, this.getMaxHealth() * SHARE);
+		}
+	}
+
+	@Override
+	public void startSeenByPlayer(final ServerPlayer player) {
+		super.startSeenByPlayer(player);
+		this.bar.addPlayer(player);
+	}
+
+	@Override
+	public void stopSeenByPlayer(final ServerPlayer player) {
+		super.stopSeenByPlayer(player);
+		this.bar.removePlayer(player);
+	}
+
+	@Override
+	public void remove(final RemovalReason reason) {
+		super.remove(reason);
+		this.bar.removeAllPlayers();
+	}
+
+	@Override
+	public boolean removeWhenFarAway(final double distance) {
+		return false;
+	}
+
+	/** Its length nose to tail now, in blocks (a block taken as a metre). */
+	public double measured() {
+		return this.length() * this.size();
+	}
+
+	/** Which crown its size earns: "gold_large", "gold_small", or null. */
+	public @Nullable String crown() {
+		float size = this.size();
+		return size >= GOLD_LARGE ? "gold_large" : size <= GOLD_SMALL ? "gold_small" : null;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(final ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		if (this.home != null) {
+			output.putLong("home", this.home.asLong());
+		}
+		output.putInt("broken", this.entityData.get(DATA_BROKEN));
+		output.putBoolean("limping", this.limping);
+		output.putBoolean("sleeping", this.sleeping());
+		for (int i = 0; i < this.wear.length; i++) {
+			output.putFloat("wear_" + i, this.wear[i]);
+		}
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final ValueInput input) {
+		super.readAdditionalSaveData(input);
+		long home = input.getLongOr("home", Long.MIN_VALUE);
+		this.home = home == Long.MIN_VALUE ? null : BlockPos.of(home);
+		this.entityData.set(DATA_BROKEN, input.getIntOr("broken", 0));
+		this.limping = input.getBooleanOr("limping", false);
+		this.entityData.set(DATA_SLEEP, input.getBooleanOr("sleeping", false));
+		this.wear = new float[this.parts().size()];
+		for (int i = 0; i < this.wear.length; i++) {
+			this.wear[i] = input.getFloatOr("wear_" + i, 0.0F);
+		}
+	}
+}

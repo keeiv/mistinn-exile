@@ -1,0 +1,102 @@
+package life.shizune.mistinn.client.hunt;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.hunt.Grindmaw;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.client.renderer.entity.layers.EyesLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Draws a great beast at half again its model's size (its boxes are drawn at 1.5x), with a layer that glows in the dark:
+ * the cinderback's vents and the grindmaw's crystal and eyes. A rolling grindmaw turns end over end about its middle.
+ */
+public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<T, GreatBeastRenderState, EntityModel<GreatBeastRenderState>> {
+	/** Every unit of the models is this much of a sixteenth of a block. */
+	public static final float DRAWN = 1.5F;
+	/** Where a curled grindmaw's middle is, in blocks above its feet at its ordinary size, and how fast it turns. */
+	private static final float BALL_MIDDLE = 1.0F;
+	private static final float ROLL_TURN = 28.0F;
+
+	private final Identifier texture;
+
+	private GreatBeastRenderer(final EntityRendererProvider.Context context, final EntityModel<GreatBeastRenderState> model, final String kind,
+		final float shadow) {
+		super(context, model, shadow);
+		this.texture = Mistinn.id("textures/entity/hunt/" + kind + ".png");
+		RenderType glow = RenderTypes.eyes(Mistinn.id("textures/entity/hunt/" + kind + "_glow.png"));
+		this.addLayer(new EyesLayer<>(this) {
+			@Override
+			public void submit(final PoseStack poseStack, final SubmitNodeCollector collector, final int light, final GreatBeastRenderState state,
+				final float yRot, final float xRot) {
+				if (!state.sleeping) {
+					super.submit(poseStack, collector, light, state, yRot, xRot);
+				}
+			}
+
+			@Override
+			public RenderType renderType() {
+				return glow;
+			}
+		});
+	}
+
+	public static GreatBeastRenderer<life.shizune.mistinn.hunt.Cinderback> cinderback(final EntityRendererProvider.Context context) {
+		return new GreatBeastRenderer<>(context, new CinderbackModel(context.bakeLayer(CinderbackModel.LAYER)), "cinderback", 2.2F);
+	}
+
+	public static GreatBeastRenderer<Grindmaw> grindmaw(final EntityRendererProvider.Context context) {
+		return new GreatBeastRenderer<>(context, new GrindmawModel(context.bakeLayer(GrindmawModel.LAYER)), "grindmaw", 2.0F);
+	}
+
+	@Override
+	public GreatBeastRenderState createRenderState() {
+		return new GreatBeastRenderState();
+	}
+
+	@Override
+	public void extractRenderState(final T entity, final GreatBeastRenderState state, final float partialTicks) {
+		super.extractRenderState(entity, state, partialTicks);
+		state.move = entity.move();
+		state.moveAge = entity.moveAge(partialTicks);
+		for (int i = 0; i < state.broken.length; i++) {
+			state.broken[i] = entity.broken(i);
+		}
+		state.angry = entity.angry();
+		state.sleeping = entity.sleeping();
+		state.limping = entity.limping();
+	}
+
+	@Override
+	protected void scale(final GreatBeastRenderState state, final PoseStack poseStack) {
+		poseStack.scale(DRAWN, DRAWN, DRAWN);
+	}
+
+	@Override
+	protected void setupRotations(final GreatBeastRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
+		super.setupRotations(state, poseStack, bodyRot, entityScale);
+		if (this.model instanceof GrindmawModel && state.move == Grindmaw.ROLL) {
+			// curled into a ball, it turns end over end about its middle
+			poseStack.translate(0.0F, BALL_MIDDLE, 0.0F);
+			poseStack.rotateDegrees(Axis.XP, state.moveAge * ROLL_TURN);
+			poseStack.translate(0.0F, -BALL_MIDDLE, 0.0F);
+		}
+	}
+
+	@Override
+	protected boolean isShaking(final GreatBeastRenderState state) {
+		return super.isShaking(state) || state.limping;
+	}
+
+	@Override
+	public Identifier getTextureLocation(final GreatBeastRenderState state) {
+		return this.texture;
+	}
+}

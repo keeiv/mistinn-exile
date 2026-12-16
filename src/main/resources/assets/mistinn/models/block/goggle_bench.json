@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mistinn:block/goggle_bench_front",
+    "side": "mistinn:block/goggle_bench_side",
+    "top": "mistinn:block/goggle_bench_top"
+  }
+}

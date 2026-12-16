@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mistinn:carbon_gold"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mistinn:carbon_gold"
+      }
+    ]
+  }
+}

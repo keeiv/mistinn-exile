@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:refined_diamond",
+  "base": "mistinn:carbon_gold_greatsword",
+  "result": {
+    "id": "mistinn:liberated_greatsword"
+  },
+  "template": "mistinn:carbon_stone_template"
+}

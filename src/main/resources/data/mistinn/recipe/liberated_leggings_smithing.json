@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:refined_diamond",
+  "base": "mistinn:carbon_gold_leggings",
+  "result": {
+    "id": "mistinn:liberated_leggings"
+  },
+  "template": "mistinn:carbon_stone_template"
+}

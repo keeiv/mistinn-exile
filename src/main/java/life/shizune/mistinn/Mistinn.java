@@ -44,6 +44,10 @@ public class Mistinn implements ModInitializer {
 		MistinnComponents.init();
 		MistinnBlocks.init();
 		MistinnItems.init();
+		life.shizune.mistinn.forge.MountedGoggles.init();
+		life.shizune.mistinn.registry.HuntBlocks.init();
+		life.shizune.mistinn.registry.HuntItems.init();
+		life.shizune.mistinn.registry.HuntSounds.init();
 		MistinnBlockEntities.init();
 		MistinnAttachments.init();
 		MistinnTab.init();
@@ -68,6 +72,8 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.terra.TerraFauna.register();
 		life.shizune.mistinn.gear.Detector.register();
 		life.shizune.mistinn.gear.NightVision.register();
+		life.shizune.mistinn.forge.Liberation.register();
+		life.shizune.mistinn.hunt.HuntSpawns.register();
 		life.shizune.mistinn.achievement.ApostleService.register();
 		life.shizune.mistinn.enemy.Hunted.register();
 		life.shizune.mistinn.gear.FlashBlind.register();
@@ -90,6 +96,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.enemy.StaggerService.init();
 		life.shizune.mistinn.enemy.FallService.init();
 		life.shizune.mistinn.registry.MistinnEntities.init();
+		life.shizune.mistinn.registry.HuntEntities.init();
 		MistinnWorld.init();
 		life.shizune.mistinn.udasru.Udasru.register();
 		life.shizune.mistinn.story.WorldMode.init();

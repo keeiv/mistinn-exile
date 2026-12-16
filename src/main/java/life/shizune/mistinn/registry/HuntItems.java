@@ -1,0 +1,107 @@
+package life.shizune.mistinn.registry;
+
+import java.util.List;
+import java.util.function.Function;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.forge.CarbonArmor;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.equipment.EquipmentAsset;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.Equippable;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * What the great hunts and the forge after them bring: the parts the two great beasts leave, what the carbon furnace makes of
+ * them, the two sets past netherite, and the forge's blocks as items. The weapons of the two sets are made with the
+ * other material weapons ({@link life.shizune.mistinn.weapon.WeaponMaterial}).
+ */
+public final class HuntItems {
+	/** 燼甲片, 燼心炭, 燼脊玉: the cinderback's plates, the coal of its heart, and the rare gem grown in its spine. */
+	public static final Item CINDER_SCALE = register("cinder_scale", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
+	public static final Item CINDER_HEART = register("cinder_heart", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
+	public static final Item CINDER_GEM = register("cinder_gem", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
+	/** 磨晶殼, 研磨砂囊, 磨晶玉: the grindmaw's shell, the gizzard of grit it grinds ore in, and its rare gem. */
+	public static final Item GRINDMAW_SHELL = register("grindmaw_shell", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON));
+	public static final Item GRINDMAW_GIZZARD = register("grindmaw_gizzard", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item GRINDMAW_GEM = register("grindmaw_gem", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
+	/** 高碳金, 提煉鑽, 金碳石模板: what the carbon furnace makes. */
+	public static final Item CARBON_GOLD = register("carbon_gold", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
+	public static final Item REFINED_DIAMOND = register("refined_diamond", Item::new, new Item.Properties().rarity(Rarity.RARE));
+	public static final Item CARBON_STONE_TEMPLATE = register("carbon_stone_template", Item::new, new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+
+	/** The two sets, each helmet, chestplate, leggings and boots in that order. */
+	public static final List<Item> CARBON_GOLD_ARMOR = armor(CarbonArmor.Set.CARBON_GOLD, Rarity.RARE, "mistinn:carbon_gold_repair");
+	public static final List<Item> LIBERATED_ARMOR = armor(CarbonArmor.Set.LIBERATED, Rarity.EPIC, "mistinn:liberated_repair");
+
+	public static final Item CARBON_FURNACE = block(HuntBlocks.CARBON_FURNACE, Rarity.RARE);
+	public static final Item GOGGLE_BENCH = block(HuntBlocks.GOGGLE_BENCH, Rarity.COMMON);
+
+	private HuntItems() {
+	}
+
+	/** Everything here as the creative tab shows it: the parts, the forge's makings, the armour, the two blocks. */
+	public static List<Item> shown() {
+		List<Item> all = new java.util.ArrayList<>(List.of(CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM,
+			CARBON_GOLD, REFINED_DIAMOND, CARBON_STONE_TEMPLATE));
+		all.addAll(allArmor());
+		all.add(CARBON_FURNACE);
+		all.add(GOGGLE_BENCH);
+		return all;
+	}
+
+	/** Every piece of both sets. */
+	public static List<Item> allArmor() {
+		return java.util.stream.Stream.concat(CARBON_GOLD_ARMOR.stream(), LIBERATED_ARMOR.stream()).toList();
+	}
+
+	private static List<Item> armor(final CarbonArmor.Set set, final Rarity rarity, final String repair) {
+		ResourceKey<EquipmentAsset> asset = ResourceKey.create(EquipmentAssets.ROOT_ID, Mistinn.id(set.id));
+		TagKey<Item> repairs = TagKey.create(Registries.ITEM, Identifier.parse(repair));
+		return set.pieces.stream().map(piece -> {
+			Identifier id = Mistinn.id(set.id + "." + piece.kind());
+			ItemAttributeModifiers attributes = ItemAttributeModifiers.builder()
+				.add(Attributes.ARMOR, new AttributeModifier(id, piece.armor(), AttributeModifier.Operation.ADD_VALUE), piece.group())
+				.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, piece.toughness(), AttributeModifier.Operation.ADD_VALUE), piece.group())
+				.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, piece.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), piece.group())
+				.build();
+			return register(set.id + "_" + piece.kind(), Item::new, new Item.Properties()
+				.durability(piece.durability())
+				.attributes(attributes)
+				.component(DataComponents.EQUIPPABLE, Equippable.builder(piece.slot()).setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE).setAsset(asset).build())
+				.repairable(repairs)
+				.enchantable(15)
+				.rarity(rarity)
+				.fireResistant());
+		}).toList();
+	}
+
+	private static Item block(final Block block, final Rarity rarity) {
+		return register(BuiltInRegistries.BLOCK.getKey(block).getPath(), p -> new BlockItem(block, p), new Item.Properties().useBlockDescriptionPrefix().rarity(rarity));
+	}
+
+	private static Item register(final String name, final Function<Item.Properties, Item> factory, final Item.Properties properties) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Mistinn.id(name));
+		Item item = factory.apply(properties.setId(key));
+		if (item instanceof BlockItem blockItem) {
+			blockItem.registerBlocks(Item.BY_BLOCK, item);
+		}
+		return Registry.register(BuiltInRegistries.ITEM, key, item);
+	}
+
+	public static void init() {
+		// loading the class registers the fields above
+	}
+}

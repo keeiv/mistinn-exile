@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mistinn:block/goggle_bench"
+    },
+    "facing=east": {
+      "model": "mistinn:block/goggle_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mistinn:block/goggle_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mistinn:block/goggle_bench",
+      "y": 270
+    }
+  }
+}

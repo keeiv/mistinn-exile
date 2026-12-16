@@ -59,7 +59,7 @@ public final class NightVisionClient implements HudElement {
 	/** Whether the hunter wears them, switched on (or pushed into the stalking mode). */
 	public static boolean switchedOn(final Minecraft mc) {
 		return mc.player != null && (NightVision.on(mc.player) || NightVision.stalking(mc.player))
-			&& NightVision.is(life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask());
+			&& !NightVision.tube(life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask(), mc.player).isEmpty();
 	}
 
 	/** Whether the hunter is in the stalking mode. */

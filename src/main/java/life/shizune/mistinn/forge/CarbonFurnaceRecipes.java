@@ -1,0 +1,78 @@
+package life.shizune.mistinn.forge;
+
+import java.util.List;
+import life.shizune.mistinn.registry.HuntItems;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What the carbon furnace makes, and how long each takes. A batch lies in three places: the base (the metal or the stone), the
+ * catalyst (a hunted part, or what the last stage made), and the additive; nothing starts until all three are there in
+ * full and the output has room. Every one of them is slow on purpose: the forge burns for minutes, and its fuel four
+ * times as fast as a furnace's.
+ */
+public final class CarbonFurnaceRecipes {
+	/** One recipe: how many of each it takes, what comes out, and how many ticks it burns. */
+	public record Recipe(Item base, int baseCount, Item catalyst, Item additive, int additiveCount, Item result, int resultCount,
+		int time) {
+		/** Whether these three stacks hold enough for one batch. */
+		public boolean matches(final ItemStack base, final ItemStack catalyst, final ItemStack additive) {
+			return base.is(this.base) && base.getCount() >= this.baseCount && catalyst.is(this.catalyst)
+				&& additive.is(this.additive) && additive.getCount() >= this.additiveCount;
+		}
+
+		/** A fresh stack of what one batch makes. */
+		public ItemStack output() {
+			return new ItemStack(this.result, this.resultCount);
+		}
+	}
+
+	/** High-carbon gold, three minutes; refined diamond, four; the gold-carbon template, five. */
+	public static final int CARBON_GOLD_TIME = 3600;
+	public static final int REFINED_DIAMOND_TIME = 4800;
+	public static final int TEMPLATE_TIME = 6000;
+	/** How much faster than a furnace the carbon furnace eats its fuel. */
+	public static final int FUEL_HUNGER = 4;
+
+	private static @Nullable List<Recipe> all;
+
+	private CarbonFurnaceRecipes() {
+	}
+
+	/** Every recipe, the gem shortcuts after the ordinary ones. */
+	public static List<Recipe> all() {
+		if (all == null) {
+			all = List.of(
+				new Recipe(Items.GOLD_BLOCK, 1, HuntItems.CINDER_HEART, Items.COAL_BLOCK, 4, HuntItems.CARBON_GOLD, 1, CARBON_GOLD_TIME),
+				new Recipe(Items.DIAMOND, 2, HuntItems.GRINDMAW_GIZZARD, Items.AMETHYST_SHARD, 8, HuntItems.REFINED_DIAMOND, 1, REFINED_DIAMOND_TIME),
+				new Recipe(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE, 1, HuntItems.CARBON_GOLD, HuntItems.REFINED_DIAMOND, 1,
+					HuntItems.CARBON_STONE_TEMPLATE, 1, TEMPLATE_TIME),
+				// a gem stands in for three hearts or three gizzards: three batches' worth in one burn
+				new Recipe(Items.GOLD_BLOCK, 3, HuntItems.CINDER_GEM, Items.COAL_BLOCK, 12, HuntItems.CARBON_GOLD, 3, CARBON_GOLD_TIME),
+				new Recipe(Items.DIAMOND, 6, HuntItems.GRINDMAW_GEM, Items.AMETHYST_SHARD, 24, HuntItems.REFINED_DIAMOND, 3, REFINED_DIAMOND_TIME));
+		}
+		return all;
+	}
+
+	/** Whether any recipe takes this, in any of its three places. */
+	public static boolean uses(final ItemStack stack) {
+		for (Recipe recipe : all()) {
+			if (stack.is(recipe.base()) || stack.is(recipe.catalyst()) || stack.is(recipe.additive())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The recipe these three stacks make, or null. */
+	public static @Nullable Recipe find(final ItemStack base, final ItemStack catalyst, final ItemStack additive) {
+		for (Recipe recipe : all()) {
+			if (recipe.matches(base, catalyst, additive)) {
+				return recipe;
+			}
+		}
+		return null;
+	}
+}
