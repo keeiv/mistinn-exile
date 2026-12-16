@@ -17,8 +17,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.HitResult;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import life.shizune.mistinn.hunt.BeastKind;
+import life.shizune.mistinn.hunt.HuntBeast;
+import life.shizune.mistinn.hunt.HuntKinds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 
 /** The great beasts' looks and their reach past their boxes, the carbon furnace's and goggle bench's screens, and what the new gear tells of itself. */
@@ -26,11 +30,20 @@ public final class HuntClient {
 	private HuntClient() {
 	}
 
+	private static <T extends HuntBeast> void drawn(final EntityType<T> type, final BeastKind kind) {
+		EntityRendererRegistry.register(type, context -> GreatBeastRenderer.kind(context, kind));
+	}
+
 	public static void init() {
 		ModelLayerRegistry.registerModelLayer(CinderbackModel.LAYER, CinderbackModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(GrindmawModel.LAYER, GrindmawModel::createBodyLayer);
 		EntityRendererRegistry.register(HuntEntities.CINDERBACK, GreatBeastRenderer::cinderback);
 		EntityRendererRegistry.register(HuntEntities.GRINDMAW, GreatBeastRenderer::grindmaw);
+		ModelLayerRegistry.registerModelLayer(HeavyfootModel.LAYER, HeavyfootModel::createBodyLayer);
+		for (BeastKind kind : HuntKinds.all()) {
+			drawn(kind.type(), kind);
+		}
+		EntityRendererRegistry.register(HuntEntities.BOULDER, BoulderRenderer::new);
 		// written out in full, as MistinnClient does, so the frostsilver build points it at its own registry
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.CARBON_FURNACE_MENU, CarbonFurnaceScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);

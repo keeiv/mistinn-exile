@@ -282,6 +282,11 @@ public abstract class GreatBeast extends Monster {
 		this.setTarget(quarry);
 	}
 
+	/** How hard the ground shakes on this tick of a move (its age, in ticks): by default once, as it begins. */
+	public float tremor(final int move, final int age) {
+		return age == 0 ? this.tremor(move) : 0.0F;
+	}
+
 	/** How hard the ground shakes as this move begins, 0 to 1 (seen on the client). */
 	public float tremor(final int move) {
 		return 0.0F;
@@ -373,13 +378,18 @@ public abstract class GreatBeast extends Monster {
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_DESTROY, SoundSource.HOSTILE, 1.4F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BREAK.value(), SoundSource.HOSTILE, 1.6F, 0.5F);
 		Component said = Component.translatable("message.mistinn.hunt.part_broken", this.getDisplayName(),
-			Component.translatable("hunt.mistinn." + this.kind() + ".part." + part.id())).withStyle(ChatFormatting.GOLD);
+			Component.translatable(this.partKey(part))).withStyle(ChatFormatting.GOLD);
 		for (ServerPlayer hunter : level.getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(48.0))) {
 			hunter.sendOverlayMessage(said);
 		}
 		this.rage = RAGE_TIME;
 		this.entityData.set(DATA_ANGRY, true);
 		this.broke(level, part);
+	}
+
+	/** The words naming one of its parts. */
+	protected String partKey(final BeastPart part) {
+		return "hunt.mistinn." + this.kind() + ".part." + part.id();
 	}
 
 	/** The last part of its id, for its words. */

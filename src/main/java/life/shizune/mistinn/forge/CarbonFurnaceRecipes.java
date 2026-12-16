@@ -46,7 +46,7 @@ public final class CarbonFurnaceRecipes {
 	/** Every recipe, the gem shortcuts after the ordinary ones. */
 	public static List<Recipe> all() {
 		if (all == null) {
-			all = List.of(
+			List<Recipe> made = new java.util.ArrayList<>(List.of(
 				new Recipe(Items.GOLD_BLOCK, 1, HuntItems.CINDER_HEART, Items.COAL_BLOCK, 4, HuntItems.CARBON_GOLD, 1, CARBON_GOLD_TIME, Edition.GOLD),
 				new Recipe(HuntItems.SILVER_BLOCK, 1, HuntItems.CINDER_HEART, Items.COAL_BLOCK, 4, HuntItems.CARBON_SILVER, 1, CARBON_GOLD_TIME, Edition.SILVER),
 				new Recipe(Items.DIAMOND, 2, HuntItems.GRINDMAW_GIZZARD, Items.AMETHYST_SHARD, 8, HuntItems.REFINED_DIAMOND, 1, REFINED_DIAMOND_TIME, null),
@@ -59,7 +59,15 @@ public final class CarbonFurnaceRecipes {
 				new Recipe(HuntItems.SILVER_BLOCK, 3, HuntItems.CINDER_GEM, Items.COAL_BLOCK, 12, HuntItems.CARBON_SILVER, 3, CARBON_GOLD_TIME, Edition.SILVER),
 				new Recipe(Items.DIAMOND, 6, HuntItems.GRINDMAW_GEM, Items.AMETHYST_SHARD, 24, HuntItems.REFINED_DIAMOND, 3, REFINED_DIAMOND_TIME, null),
 				// a crystal of the mist that ate a beast draws four diamonds clean in one burn
-				new Recipe(Items.DIAMOND, 4, HuntItems.MIST_CRYSTAL, Items.AMETHYST_SHARD, 16, HuntItems.REFINED_DIAMOND, 4, REFINED_DIAMOND_TIME, null));
+				new Recipe(Items.DIAMOND, 4, HuntItems.MIST_CRYSTAL, Items.AMETHYST_SHARD, 16, HuntItems.REFINED_DIAMOND, 4, REFINED_DIAMOND_TIME, null)));
+			// every great beast's trophy does a heart's work or a gizzard's, and its gem three of either
+			for (life.shizune.mistinn.hunt.BeastKind kind : life.shizune.mistinn.hunt.HuntKinds.all()) {
+				made.addAll(beast(kind.trophyItem(), 1, kind.use()));
+				if (kind.gemItem() != null) {
+					made.addAll(beast(kind.gemItem(), 3, kind.use()));
+				}
+			}
+			all = List.copyOf(made);
 		}
 		return all;
 	}
@@ -82,5 +90,16 @@ public final class CarbonFurnaceRecipes {
 			}
 		}
 		return null;
+	}
+
+	/** What a beast's trophy (or gem, three batches at once) makes in place of a cinderback's heart or a grindmaw's gizzard. */
+	private static List<Recipe> beast(final net.minecraft.world.item.Item catalyst, final int batches, final life.shizune.mistinn.hunt.BeastKind.Use use) {
+		if (use == life.shizune.mistinn.hunt.BeastKind.Use.GIZZARD) {
+			return List.of(new Recipe(Items.DIAMOND, 2 * batches, catalyst, Items.AMETHYST_SHARD, 8 * batches, HuntItems.REFINED_DIAMOND, batches,
+				REFINED_DIAMOND_TIME, null));
+		}
+		return List.of(
+			new Recipe(Items.GOLD_BLOCK, batches, catalyst, Items.COAL_BLOCK, 4 * batches, HuntItems.CARBON_GOLD, batches, CARBON_GOLD_TIME, Edition.GOLD),
+			new Recipe(HuntItems.SILVER_BLOCK, batches, catalyst, Items.COAL_BLOCK, 4 * batches, HuntItems.CARBON_SILVER, batches, CARBON_GOLD_TIME, Edition.SILVER));
 	}
 }
