@@ -54,6 +54,8 @@ public final class MistinnBoardBlowsTest {
 		Vec3 beside = new Vec3(2.0, 0.0, BoardGround.HEART_Z + 0.5);
 		Vec3 out = BoardSkill.land(beside, new Vec3(1.0, 0.0, 0.0), 6.0);
 		helper.assertTrue(out.distanceTo(beside) > 5.0, "a leap from beside the heart goes its whole way out: " + beside + " -> " + out);
+		Vec3 into = BoardSkill.land(beside, new Vec3(-1.0, 0.0, 0.0), 6.0);
+		helper.assertTrue(into.x >= beside.x - 1.0E-6, "but one aimed at the heart does not go through it: " + beside + " -> " + into);
 		Vec3 court = new Vec3(BoardGround.COURT - 3.0, 0.0, BoardGround.HEART_Z + 0.5);
 		Vec3 edge = BoardSkill.land(court, new Vec3(1.0, 0.0, 0.0), 12.0);
 		helper.assertTrue(edge.distanceTo(court) < 6.0 && BoardRoutes.free(edge), "a leap stops at the edge of the open ground: " + court + " -> " + edge);

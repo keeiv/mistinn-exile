@@ -111,8 +111,8 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		// and so is the story: whatever the team reached while they sat is theirs, not taken back by the hand-back
 		StoryProgress story = player.getAttached(StoryService.PROGRESS);
-		// and so is their salt: the board keeps its own in each hunter's box, so every grain on them now came from
-		// outside (a share of a great beast, a bounty) and stays
+		// and so is their salt: nothing is paid in at the board itself, so every grain more on them now is a share
+		// from outside (a great beast hunted down while they sat) and stays
 		Integer salt = player.getAttached(MistinnAttachments.SALT);
 		// and what their own client was last told of each kind it sees, so that whatever the hand-back takes away is told too
 		Map<AttachmentType<?>, Object> told = new HashMap<>();

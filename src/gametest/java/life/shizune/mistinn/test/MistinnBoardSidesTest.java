@@ -130,7 +130,7 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 				mate.teleportTo(host.getX() + 1.5, host.getY(), host.getZ());
 				// a shield's shove sends a hunter of the other side back as it does a piece
 				mate.setDeltaMovement(Vec3.ZERO);
-				check(BoardTally.cast(host, 0) && mate.getDeltaMovement().x > 0.3 && mate.needsSync,
+				check(BoardTally.cast(host, 0) && mate.getDeltaMovement().x > 0.3 && mate.syncVelocity,
 					"a shove sends the hunter of the other side back, and they are told of it: " + mate.getDeltaMovement());
 				BoardTally.set(host, mate);
 			});

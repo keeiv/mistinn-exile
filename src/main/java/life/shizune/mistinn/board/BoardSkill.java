@@ -285,7 +285,9 @@ public final class BoardSkill {
 				if (back.lengthSqr() > 1.0E-4) {
 					back = back.normalize().scale(SHOVE);
 					foe.setDeltaMovement(foe.getDeltaMovement().add(back.x, 0.2, back.z));
+					// what others see of it, and, for a hunter, their own client too: only that one moves them
 					foe.needsSync = true;
+					foe.syncVelocity = true;
 				}
 			}
 		}
@@ -350,12 +352,16 @@ public final class BoardSkill {
 	public static Vec3 land(final Vec3 from, final Vec3 heading, final double far) {
 		Vec3 best = from;
 		boolean reached = BoardRoutes.free(from);
+		double heart = BoardRoutes.toHeart(from);
 		for (double d = 0.5; d <= far + 0.01; d += 0.5) {
 			Vec3 at = from.add(heading.scale(Math.min(d, far)));
 			if (!BoardRoutes.free(at)) {
-				if (reached) {
+				// out of where nobody may stand, but never on into a heart and out of its other side
+				double nearer = BoardRoutes.toHeart(at);
+				if (reached || BoardRoutes.inHeart(at) && nearer < heart) {
 					break;
 				}
+				heart = nearer;
 				continue;
 			}
 			reached = true;

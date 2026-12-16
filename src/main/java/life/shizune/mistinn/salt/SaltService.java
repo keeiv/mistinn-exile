@@ -25,10 +25,20 @@ public final class SaltService {
 	}
 
 	public static void add(final ServerPlayer player, final int amount) {
-		if (life.shizune.mistinn.duel.DuelService.practice(player.level())) {
-			// a practice fight pays nothing
+		if (life.shizune.mistinn.duel.DuelService.practice(player.level()) || life.shizune.mistinn.board.Board.is(player.level())) {
+			// a practice fight pays nothing, and nothing is bought or paid for at the salt board: all else a seated hunter
+			// does there (a skill learnt or forgotten, a commission) is put back when they rise, so their salt is not touched
 			return;
 		}
+		set(player, (int) Math.min((long) get(player) + amount, MAX));
+		life.shizune.mistinn.achievement.AchievementService.salt(player);
+	}
+
+	/**
+	 * A share of what was earned out in the world, paid to a hunter wherever they are: one sat at the salt board gets
+	 * theirs too, and keeps it when they rise.
+	 */
+	public static void share(final ServerPlayer player, final int amount) {
 		set(player, (int) Math.min((long) get(player) + amount, MAX));
 		life.shizune.mistinn.achievement.AchievementService.salt(player);
 	}
@@ -46,11 +56,6 @@ public final class SaltService {
 	public static void reward(final ServerPlayer player, final LivingEntity victim) {
 		if (victim instanceof life.shizune.mistinn.faction.FactionFighter fighter && fighter.faction().kind()) {
 			// there is nothing to be had from the ones who leave hunters be
-			return;
-		}
-		if (life.shizune.mistinn.board.Board.is(player.level())) {
-			// nor from what falls on the salt board: the board keeps its own salt in each hunter's box. What reaches a
-			// seated hunter from outside (a share of a great beast, a pouch of salt handed over and spent) is still theirs
 			return;
 		}
 		int amount = rewardFor(victim);
