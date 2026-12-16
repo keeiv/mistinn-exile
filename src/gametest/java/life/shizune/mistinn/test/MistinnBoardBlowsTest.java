@@ -1,7 +1,9 @@
 package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.board.Board;
+import life.shizune.mistinn.board.BoardGround;
 import life.shizune.mistinn.board.BoardPawn;
+import life.shizune.mistinn.board.BoardRoutes;
 import life.shizune.mistinn.board.BoardSkill;
 import life.shizune.mistinn.board.BoardSlot;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -40,6 +42,21 @@ public final class MistinnBoardBlowsTest {
 			double got = BoardSkill.weaponBlow(kinds[i]);
 			helper.assertTrue(Math.abs(got - want[i]) < 1.0E-6, kinds[i] + "'s weapon adds " + want[i] + " to a blow: " + got);
 		}
+		helper.succeed();
+	}
+
+	/**
+	 * A leap from hard by a heart, where nobody may stand, still carries the one leaping out into its court; one from
+	 * open ground stops where the open ground does.
+	 */
+	@GameTest(maxTicks = 20)
+	public void aLeapFromBesideAHeartStillLeaps(final GameTestHelper helper) {
+		Vec3 beside = new Vec3(2.0, 0.0, BoardGround.HEART_Z + 0.5);
+		Vec3 out = BoardSkill.land(beside, new Vec3(1.0, 0.0, 0.0), 6.0);
+		helper.assertTrue(out.distanceTo(beside) > 5.0, "a leap from beside the heart goes its whole way out: " + beside + " -> " + out);
+		Vec3 court = new Vec3(BoardGround.COURT - 3.0, 0.0, BoardGround.HEART_Z + 0.5);
+		Vec3 edge = BoardSkill.land(court, new Vec3(1.0, 0.0, 0.0), 12.0);
+		helper.assertTrue(edge.distanceTo(court) < 6.0 && BoardRoutes.free(edge), "a leap stops at the edge of the open ground: " + court + " -> " + edge);
 		helper.succeed();
 	}
 
