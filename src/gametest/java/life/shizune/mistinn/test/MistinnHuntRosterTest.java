@@ -11,6 +11,7 @@ import life.shizune.mistinn.hunt.Furfang;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntSpawns;
+import life.shizune.mistinn.hunt.Jointleg;
 import life.shizune.mistinn.hunt.Longscale;
 import life.shizune.mistinn.hunt.Shellback;
 import life.shizune.mistinn.hunt.Swiftfang;
@@ -69,6 +70,7 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			gather(context, world);
 			burrow(context, world);
 			grab(context, world);
+			pounce(context, world);
 			boulder(context, world);
 			for (BeastKind kind : HuntKinds.all()) {
 				photos(context, world, kind);
@@ -326,6 +328,35 @@ public final class MistinnHuntRosterTest implements FabricClientGameTest {
 			check(beast[0].held() == null, "then let go");
 			check(cow[0].getHealth() < 2000.0F, "and hurt it: " + cow[0].getHealth());
 			check(cow[0].distanceTo(beast[0]) > 7.0, "flung away: " + cow[0].distanceTo(beast[0]));
+			beast[0].discard();
+			cow[0].discard();
+		});
+	}
+
+	/** A scytheweaver springs at a cow well off, comes down beside it blades first, and hurts it. */
+	private static void pounce(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		Jointleg[] beast = new Jointleg[1];
+		Cow[] cow = new Cow[1];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			beast[0] = (Jointleg) HuntKinds.byId("scytheweaver").type().create(level, EntitySpawnReason.EVENT);
+			beast[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() - 24.0, 0.0F, 0.0F);
+			level.addFreshEntity(beast[0]);
+			cow[0] = EntityTypes.COW.create(level, EntitySpawnReason.EVENT);
+			cow[0].snapTo(player.getX() - 30.0, player.getY(), player.getZ() - 4.0, 0.0F, 0.0F);
+			cow[0].setNoAi(true);
+			cow[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(2000.0);
+			cow[0].setHealth(2000.0F);
+			level.addFreshEntity(cow[0]);
+			beast[0].setTarget(cow[0]);
+		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> beast[0].perform(Jointleg.POUNCE));
+		context.waitTicks(Jointleg.POUNCE_AT + Jointleg.POUNCE_FLIGHT + 8);
+		world.getServer().runOnServer(server -> {
+			check(beast[0].distanceTo(cow[0]) < 8.0, "the scytheweaver came down by the cow: " + beast[0].distanceTo(cow[0]));
+			check(cow[0].getHealth() < 2000.0F, "and cut it: " + cow[0].getHealth());
 			beast[0].discard();
 			cow[0].discard();
 		});

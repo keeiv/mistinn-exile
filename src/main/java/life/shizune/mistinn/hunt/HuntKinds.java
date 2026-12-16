@@ -46,6 +46,7 @@ public final class HuntKinds {
 		BODIES.put("swiftfang", Swiftfang::new);
 		BODIES.put("longscale", Longscale::new);
 		BODIES.put("shellback", Shellback::new);
+		BODIES.put("jointleg", Jointleg::new);
 		HuntRoster.fill(KINDS);
 	}
 

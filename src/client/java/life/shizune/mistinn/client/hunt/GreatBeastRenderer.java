@@ -77,6 +77,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			case "swiftfang" -> new GreatBeastRenderer<>(context, new SwiftfangModel(context.bakeLayer(SwiftfangModel.LAYER)), kind.id, 2.4F, 2.5F);
 			case "longscale" -> new GreatBeastRenderer<>(context, new LongscaleModel(context.bakeLayer(LongscaleModel.LAYER)), kind.id, 2.6F, 2.5F);
 			case "shellback" -> new GreatBeastRenderer<>(context, new ShellbackModel(context.bakeLayer(ShellbackModel.LAYER)), kind.id, 3.4F, 2.5F);
+			case "jointleg" -> new GreatBeastRenderer<>(context, new JointlegModel(context.bakeLayer(JointlegModel.LAYER)), kind.id, 3.0F, 2.5F);
 			case "wingclaw" -> new GreatBeastRenderer<>(context, new WingclawModel(context.bakeLayer(WingclawModel.LAYER)), kind.id, 2.6F, 2.5F);
 			default -> throw new IllegalStateException("no model for the body " + kind.skeleton);
 		};
