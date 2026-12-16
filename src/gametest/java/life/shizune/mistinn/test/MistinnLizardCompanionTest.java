@@ -174,6 +174,25 @@ public final class MistinnLizardCompanionTest implements FabricClientGameTest {
 			context.waitTicks(80);
 			world.getServer().runOnServer(server -> check(Math.abs(lizard[0].getX() - where[0]) < 1.0 && lizard[0].isStill(), "and keeps there"));
 
+			// a village's iron golem leaves a hunter's companion be, and still goes for what is truly hostile
+			net.minecraft.world.entity.Mob[] near = new net.minecraft.world.entity.Mob[2];
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				near[0] = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.spawn(level, lizard[0].blockPosition().offset(0, 0, 3), EntitySpawnReason.COMMAND);
+			});
+			context.waitTicks(30);
+			world.getServer().runOnServer(server -> {
+				check(near[0].getTarget() == null && lizard[0].getHealth() == lizard[0].getMaxHealth(),
+					"a village's golem does not go for a hunter's companion: " + near[0].getTarget());
+				near[1] = net.minecraft.world.entity.EntityTypes.ZOMBIE.spawn(server.overworld(), lizard[0].blockPosition().offset(0, 0, -9), EntitySpawnReason.COMMAND);
+			});
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> {
+				check(near[0].getTarget() == near[1], "but still goes for the zombie: " + near[0].getTarget());
+				near[0].discard();
+				near[1].discard();
+			});
+
 			// across a save it knows its hunter
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();

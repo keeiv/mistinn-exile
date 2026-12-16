@@ -2865,6 +2865,7 @@
   "life.shizune.mistinn.mixin.MobExecutionMixin",
   "life.shizune.mistinn.mixin.MobTargetsAccessor",
   "life.shizune.mistinn.mixin.MobWindupMixin",
+  "life.shizune.mistinn.mixin.NearestTargetAccessor",
   "life.shizune.mistinn.mixin.PersistentEntitySectionManagerAccessor",
   "life.shizune.mistinn.mixin.PlaceRecipeMixin",
   "life.shizune.mistinn.mixin.PlayerBodyMixin",

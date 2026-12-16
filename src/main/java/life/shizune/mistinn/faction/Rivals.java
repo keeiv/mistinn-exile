@@ -1,15 +1,19 @@
 package life.shizune.mistinn.faction;
 
 import life.shizune.mistinn.mixin.MobTargetsAccessor;
+import life.shizune.mistinn.mixin.NearestTargetAccessor;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -33,6 +37,9 @@ public final class Rivals {
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof IronGolem golem) {
+				spareCompanions(golem);
+			}
 			if (!(entity instanceof Mob mob) || mob.isNoAi() || WorldMode.of(level.getServer()).drill()) {
 				return;
 			}
@@ -45,6 +52,17 @@ public final class Rivals {
 					(other, at) -> other instanceof FactionFighter fighter && fighter.faction().kind()));
 			}
 		});
+	}
+
+	/**
+	 * An iron golem goes for every hostile creature of old, and a hunter's companion crystal lizard is one by kind: the
+	 * golem's look-about for creatures is swapped for the same one that leaves a tamed companion be.
+	 */
+	private static void spareCompanions(final IronGolem golem) {
+		GoalSelector targets = ((MobTargetsAccessor) golem).mistinn$targetSelector();
+		targets.removeAllGoals(goal -> goal instanceof NearestAttackableTargetGoal<?> look && ((NearestTargetAccessor) look).mistinn$targetType() == Mob.class);
+		targets.addGoal(3, new NearestAttackableTargetGoal<>(golem, Mob.class, 5, false, false,
+			(target, at) -> target instanceof Enemy && !(target instanceof Creeper) && !(target instanceof CrystalLizard lizard && lizard.tamed())));
 	}
 
 	/** Whether this one goes for that one on sight. */
