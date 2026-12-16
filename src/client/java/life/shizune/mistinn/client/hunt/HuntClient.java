@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,8 +25,9 @@ public final class HuntClient {
 		ModelLayerRegistry.registerModelLayer(GrindmawModel.LAYER, GrindmawModel::createBodyLayer);
 		EntityRendererRegistry.register(HuntEntities.CINDERBACK, GreatBeastRenderer::cinderback);
 		EntityRendererRegistry.register(HuntEntities.GRINDMAW, GreatBeastRenderer::grindmaw);
-		MenuScreens.register(HuntBlocks.CARBON_FURNACE_MENU, CarbonFurnaceScreen::new);
-		MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
+		// written out in full, as MistinnClient does, so the frostsilver build points it at its own registry
+		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.CARBON_FURNACE_MENU, CarbonFurnaceScreen::new);
+		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> decorate(stack, lines));
 	}
 
