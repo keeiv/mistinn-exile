@@ -87,15 +87,18 @@ public final class BoardSkill {
 			new Skill("sprint", Shape.SELF, 0.0, 0.0, 0.0, 0.0, 0.0, 0.2, 0.4, 0.0, 80, 280, 3)},
 	};
 
-	/** What is left on someone for a while. */
+	/** What is left on someone for a while: harder to hurt and keener, each running out in its own time. */
 	private static final class Mark {
-		long until;
+		long wardUntil;
+		long keenUntil;
 		double ward;
 		double keen;
 	}
 
 	private static final Map<Integer, Mark> MARKS = new HashMap<>();
-	private static final Map<Integer, Long> SPEED_UNTIL = new HashMap<>();
+	/** When a slowing and a quickening run out, kept apart so a long one never stretches a short one. */
+	private static final Map<Integer, Long> SLOW_UNTIL = new HashMap<>();
+	private static final Map<Integer, Long> QUICK_UNTIL = new HashMap<>();
 
 	private BoardSkill() {
 	}
@@ -109,24 +112,26 @@ public final class BoardSkill {
 		pace(body, SLOWED, 0.0);
 		pace(body, QUICK, 0.0);
 		MARKS.remove(body.getId());
-		SPEED_UNTIL.remove(body.getId());
+		SLOW_UNTIL.remove(body.getId());
+		QUICK_UNTIL.remove(body.getId());
 	}
 
 	static void clear() {
 		MARKS.clear();
-		SPEED_UNTIL.clear();
+		SLOW_UNTIL.clear();
+		QUICK_UNTIL.clear();
 	}
 
 	/** What a blow takes from this one, times, for what was laid on them. */
 	static float ward(final LivingEntity body) {
 		Mark mark = MARKS.get(body.getId());
-		return mark == null || mark.until < BoardPlay.now() ? 1.0F : (float) (1.0 - mark.ward);
+		return mark == null || mark.wardUntil < BoardPlay.now() ? 1.0F : (float) (1.0 - mark.ward);
 	}
 
 	/** What this one's blows give, times, for what was laid on them. */
 	static float keen(final LivingEntity body) {
 		Mark mark = MARKS.get(body.getId());
-		return mark == null || mark.until < BoardPlay.now() ? 1.0F : (float) (1.0 + mark.keen);
+		return mark == null || mark.keenUntil < BoardPlay.now() ? 1.0F : (float) (1.0 + mark.keen);
 	}
 
 	/** What the kind's weapon adds to a blow in the hand, as it adds to a piece holding it. */
@@ -147,13 +152,17 @@ public final class BoardSkill {
 	/** Lets what has run out fall away. */
 	static void second(final ServerLevel board) {
 		long now = BoardPlay.now();
-		MARKS.values().removeIf(mark -> mark.until < now);
-		for (Iterator<Map.Entry<Integer, Long>> it = SPEED_UNTIL.entrySet().iterator(); it.hasNext();) {
+		MARKS.values().removeIf(mark -> mark.wardUntil < now && mark.keenUntil < now);
+		fall(board, SLOW_UNTIL, SLOWED, now);
+		fall(board, QUICK_UNTIL, QUICK, now);
+	}
+
+	private static void fall(final ServerLevel board, final Map<Integer, Long> until, final Identifier id, final long now) {
+		for (Iterator<Map.Entry<Integer, Long>> it = until.entrySet().iterator(); it.hasNext();) {
 			Map.Entry<Integer, Long> entry = it.next();
 			if (entry.getValue() < now) {
 				if (board.getEntity(entry.getKey()) instanceof LivingEntity body) {
-					pace(body, SLOWED, 0.0);
-					pace(body, QUICK, 0.0);
+					pace(body, id, 0.0);
 				}
 				it.remove();
 			}
@@ -175,16 +184,29 @@ public final class BoardSkill {
 		if (body instanceof BoardPost) {
 			return;
 		}
-		pace(body, id, amount);
-		SPEED_UNTIL.merge(body.getId(), BoardPlay.now() + ticks, Math::max);
+		Map<Integer, Long> until = id.equals(SLOWED) ? SLOW_UNTIL : QUICK_UNTIL;
+		long now = BoardPlay.now();
+		AttributeInstance speed = body.getAttribute(Attributes.MOVEMENT_SPEED);
+		AttributeModifier on = speed == null ? null : speed.getModifier(id);
+		// a weaker one laid over a stronger one still running only makes it last
+		boolean stronger = on == null || until.getOrDefault(body.getId(), Long.MIN_VALUE) < now || Math.abs(amount) >= Math.abs(on.amount());
+		if (stronger) {
+			pace(body, id, amount);
+		}
+		until.merge(body.getId(), now + ticks, Math::max);
 	}
 
 	private static void mark(final LivingEntity body, final double ward, final double keen, final int ticks) {
 		Mark mark = MARKS.computeIfAbsent(body.getId(), id -> new Mark());
-		boolean live = mark.until >= BoardPlay.now();
-		mark.ward = live ? Math.max(mark.ward, ward) : ward;
-		mark.keen = live ? Math.max(mark.keen, keen) : keen;
-		mark.until = Math.max(mark.until, BoardPlay.now() + ticks);
+		long now = BoardPlay.now();
+		if (ward > 0.0) {
+			mark.ward = mark.wardUntil >= now ? Math.max(mark.ward, ward) : ward;
+			mark.wardUntil = Math.max(mark.wardUntil, now + ticks);
+		}
+		if (keen > 0.0) {
+			mark.keen = mark.keenUntil >= now ? Math.max(mark.keen, keen) : keen;
+			mark.keenUntil = Math.max(mark.keenUntil, now + ticks);
+		}
 	}
 
 	/** Whether a place may do this now: grown enough for it, and rested since the last time. */
