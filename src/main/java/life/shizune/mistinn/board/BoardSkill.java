@@ -323,7 +323,8 @@ public final class BoardSkill {
 		Vec3 unit = line.scale(1.0 / Math.max(length, 0.01));
 		List<LivingEntity> found = new java.util.ArrayList<>();
 		for (LivingEntity foe : BoardPlay.units(side)) {
-			if (!foe.isAlive()) {
+			// a post that cannot be struck yet is passed by, as the pawns pass it: it does not soak up a shot
+			if (!foe.isAlive() || foe instanceof BoardPost post && !BoardPlay.open(post)) {
 				continue;
 			}
 			Vec3 rel = foe.position().subtract(from);
