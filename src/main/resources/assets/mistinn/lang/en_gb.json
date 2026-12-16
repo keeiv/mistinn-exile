@@ -4503,7 +4503,7 @@
   "board.mistinn.box": "The Box",
   "board.mistinn.box.title": "%s · Grade %s",
   "board.mistinn.box.salt": "Salt %s    Learnt %s/%s",
-  "board.mistinn.box.hint": "Only bought while standing in your own court.",
+  "board.mistinn.box.hint": "Bought only while in your own court.",
   "board.mistinn.buy.edge": "Edge",
   "board.mistinn.buy.coat": "Coat",
   "board.mistinn.buy.body": "Body",

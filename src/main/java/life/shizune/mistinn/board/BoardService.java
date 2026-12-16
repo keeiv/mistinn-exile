@@ -258,6 +258,8 @@ public final class BoardService {
 			return BoardResult.BUSY;
 		}
 		if (game.seats.containsKey(player.getUUID())) {
+			// already sat: told again where they sit, in case their own view of it was lost
+			show(player);
 			return BoardResult.SEATED;
 		}
 		BoardResult fit = fit(player);
