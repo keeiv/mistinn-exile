@@ -14,6 +14,7 @@ import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.story.StoryProgress;
 import life.shizune.mistinn.story.StoryService;
@@ -110,6 +111,9 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		// and so is the story: whatever the team reached while they sat is theirs, not taken back by the hand-back
 		StoryProgress story = player.getAttached(StoryService.PROGRESS);
+		// and so is their salt: the board keeps its own in each hunter's box, so every grain on them now came from
+		// outside (a share of a great beast, a bounty) and stays
+		Integer salt = player.getAttached(MistinnAttachments.SALT);
 		// and what their own client was last told of each kind it sees, so that whatever the hand-back takes away is told too
 		Map<AttachmentType<?>, Object> told = new HashMap<>();
 		for (Synced.Kind<?> kind : Synced.kinds()) {
@@ -139,6 +143,7 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 			}
 		}
 		keep(player, SupplyService.ORDER, order);
+		keep(player, MistinnAttachments.SALT, salt);
 		keep(player, SupplyService.DROP, drop);
 		keep(player, StoryService.PROGRESS, story);
 		player.setDeltaMovement(0.0, 0.0, 0.0);

@@ -13,6 +13,7 @@ import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.story.StoryProgress;
 import life.shizune.mistinn.story.StoryService;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.block.Blocks;
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnBoardSeatTest implements FabricClientGameTest {
 	private static List<ItemStack> carried = List.of();
+	private static int salted;
 	private static String grid = "";
 	private static double[] stood = new double[3];
 	private static double pace;
@@ -107,6 +109,9 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 				hunter(server).setAttached(StoryService.PROGRESS, new StoryProgress(StoryStep.RADIO, Optional.empty(), List.of(), true));
 				// and a share of something reached their hands from outside while they sat: it is theirs to keep
 				GridService.store(hunter(server), new ItemStack(Items.EMERALD, 5));
+				// and so did a share of salt
+				salted = SaltService.get(hunter(server)) + 40;
+				SaltService.add(hunter(server), 40);
 				BoardService.end(server, Board.Side.LAMP);
 			});
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 400);
@@ -119,6 +124,7 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 						hunter(server).getInventory().setItem(i, ItemStack.EMPTY);
 					}
 				}
+				check(SaltService.get(hunter(server)) == salted, "and the salt that reached them while they sat is still theirs: " + SaltService.get(hunter(server)));
 				check(emeralds == 5, "what reached them while they sat is handed back with their own things, and none of the board's kit: " + emeralds);
 				same(hunter(server), "after the game");
 				StoryProgress story = StoryService.get(hunter(server));

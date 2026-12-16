@@ -25,7 +25,7 @@ public final class SaltService {
 	}
 
 	public static void add(final ServerPlayer player, final int amount) {
-		if ((life.shizune.mistinn.duel.DuelService.practice(player.level()) || life.shizune.mistinn.board.Board.is(player.level()))) {
+		if (life.shizune.mistinn.duel.DuelService.practice(player.level())) {
 			// a practice fight pays nothing
 			return;
 		}
@@ -46,6 +46,11 @@ public final class SaltService {
 	public static void reward(final ServerPlayer player, final LivingEntity victim) {
 		if (victim instanceof life.shizune.mistinn.faction.FactionFighter fighter && fighter.faction().kind()) {
 			// there is nothing to be had from the ones who leave hunters be
+			return;
+		}
+		if (life.shizune.mistinn.board.Board.is(player.level())) {
+			// nor from what falls on the salt board: the board keeps its own salt in each hunter's box. What reaches a
+			// seated hunter from outside (a share of a great beast, a pouch of salt handed over and spent) is still theirs
 			return;
 		}
 		int amount = rewardFor(victim);
