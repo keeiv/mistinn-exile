@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:carbon_silver",
+  "base": "minecraft:netherite_pickaxe",
+  "result": {
+    "id": "mistinn:carbon_silver_pickaxe"
+  },
+  "template": "mistinn:carbon_silver_template"
+}

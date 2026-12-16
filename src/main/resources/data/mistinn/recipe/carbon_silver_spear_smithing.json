@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "mistinn:carbon_silver",
-  "base": "mistinn:netherite_spear",
+  "base": "#mistinn:carbon_bases/spear",
   "result": {
     "id": "mistinn:carbon_silver_spear"
   },

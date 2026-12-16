@@ -41,7 +41,8 @@ public final class Exclusives {
 			recipe("frost_arrow"), Edition.SILVER
 		));
 		// past netherite: each edition's own high-carbon line at the smithing table
-		for (String piece : java.util.List.of("helmet", "chestplate", "leggings", "boots", "blade", "greatsword", "spear", "dagger", "hammer", "scythe")) {
+		for (String piece : java.util.List.of("helmet", "chestplate", "leggings", "boots", "blade", "greatsword", "spear", "dagger", "hammer", "scythe",
+			"sword", "pickaxe", "axe", "shovel", "hoe")) {
 			all.put(recipe("carbon_gold_" + piece + "_smithing"), Edition.GOLD);
 			all.put(recipe("liberated_" + piece + "_smithing"), Edition.GOLD);
 			all.put(recipe("carbon_silver_" + piece + "_smithing"), Edition.SILVER);

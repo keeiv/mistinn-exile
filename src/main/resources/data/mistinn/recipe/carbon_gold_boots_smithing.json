@@ -1,7 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
   "addition": "mistinn:carbon_gold",
-  "base": "minecraft:netherite_boots",
+  "base": "#mistinn:carbon_bases/boots",
   "result": {
     "id": "mistinn:carbon_gold_boots"
   },
