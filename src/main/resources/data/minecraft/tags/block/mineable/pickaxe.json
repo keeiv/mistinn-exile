@@ -35,6 +35,10 @@
     "mistinn:salt_drip",
     "mistinn:chalk_stone",
     "mistinn:banded_chalk",
-    "mistinn:carbon_furnace"
+    "mistinn:carbon_furnace",
+    "mistinn:silver_ore",
+    "mistinn:deepslate_silver_ore",
+    "mistinn:raw_silver_block",
+    "mistinn:silver_block"
   ]
 }

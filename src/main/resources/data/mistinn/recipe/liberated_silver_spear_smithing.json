@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:refined_diamond",
+  "base": "mistinn:carbon_silver_spear",
+  "result": {
+    "id": "mistinn:liberated_silver_spear"
+  },
+  "template": "mistinn:carbon_silver_template"
+}

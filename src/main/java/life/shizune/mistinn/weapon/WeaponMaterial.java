@@ -20,7 +20,11 @@ public enum WeaponMaterial {
 	/** 高碳金: netherite steeped in carbon and gold in the refinery, then forged over at the smithing table. */
 	CARBON_GOLD("carbon_gold", 5.0, 2600, Tier.VI, "mistinn:carbon_gold_repair", 0.9F),
 	/** 解放: high-carbon gold opened up with refined diamond; it carries the liberated potential. */
-	LIBERATED("liberated", 5.5, 3100, Tier.VI, "mistinn:liberated_repair", 0.88F);
+	LIBERATED("liberated", 5.5, 3100, Tier.VI, "mistinn:liberated_repair", 0.88F),
+	/** 高碳銀: the frostsilver edition's high-carbon metal, forged over netherite in place of high-carbon gold. */
+	CARBON_SILVER("carbon_silver", 5.0, 2600, Tier.VI, "mistinn:carbon_silver_repair", 0.94F),
+	/** 解放銀: high-carbon silver opened up with refined diamond; its potential runs cold. */
+	LIBERATED_SILVER("liberated_silver", 5.5, 3100, Tier.VI, "mistinn:liberated_silver_repair", 0.92F);
 
 	/** Item id prefix: wooden_blade, stone_blade, ... */
 	public final String prefix;
@@ -49,7 +53,7 @@ public enum WeaponMaterial {
 			case STONE -> MistinnSounds.HIT_STONE;
 			case IRON -> MistinnSounds.HIT_IRON;
 			case DIAMOND -> MistinnSounds.HIT_DIAMOND;
-			case NETHERITE, CARBON_GOLD, LIBERATED -> MistinnSounds.HIT_NETHERITE;
+			case NETHERITE, CARBON_GOLD, LIBERATED, CARBON_SILVER, LIBERATED_SILVER -> MistinnSounds.HIT_NETHERITE;
 		};
 	}
 }

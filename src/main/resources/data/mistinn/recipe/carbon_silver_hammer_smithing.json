@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:carbon_silver",
+  "base": "mistinn:netherite_hammer",
+  "result": {
+    "id": "mistinn:carbon_silver_hammer"
+  },
+  "template": "mistinn:carbon_silver_template"
+}

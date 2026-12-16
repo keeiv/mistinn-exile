@@ -106,7 +106,7 @@ public class CarbonFurnaceBlockEntity extends BaseContainerBlockEntity {
 	}
 
 	private CarbonFurnaceRecipes.@org.jspecify.annotations.Nullable Recipe recipe() {
-		return CarbonFurnaceRecipes.find(this.items.get(BASE), this.items.get(CATALYST), this.items.get(ADDITIVE));
+		return CarbonFurnaceRecipes.find(life.shizune.mistinn.edition.Edition.of(this.level), this.items.get(BASE), this.items.get(CATALYST), this.items.get(ADDITIVE));
 	}
 
 	/** Whether the output can take one more batch of this. */

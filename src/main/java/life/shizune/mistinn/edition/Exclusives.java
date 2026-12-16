@@ -18,21 +18,37 @@ import org.jspecify.annotations.Nullable;
  * pieces of gear: a hunter of the gilded edition can forge the bell's and the anchor's (the sunken bell greatsword, the
  * anchor blade, the bell lure, the shock arrow), one of the frostsilver edition the tide's, the mist's and the frost's
  * (the tide-bell maul, the mistwalker spear, the salt fang, the frost arrow). What is made works in anyone's hands, so hunters of the two
- * trade what the other cannot make. Which edition a hunter is, is their own copy's, whatever world they are in.
+ * trade what the other cannot make. Which edition a hunter is, is their own copy's, whatever world they are in. Past
+ * netherite the two part ways for good: a gilded hunter forges high-carbon gold and liberated gold at the smithing
+ * table, a frostsilver hunter high-carbon silver and liberated silver; the carbon furnace makes the world's edition's
+ * metal and template (see {@link life.shizune.mistinn.forge.CarbonFurnaceRecipes}).
  *
- * <p>The land is the world's edition's: what is raised on it, and where, follows the edition the world was made in.
+ * <p>The land is the world's edition's: what is raised on it, and where, follows the edition the world was made in. Only
+ * a frostsilver world's stone holds silver.
  */
 public final class Exclusives {
-	private static final Map<ResourceKey<Recipe<?>>, Edition> RECIPES = Map.of(
-		recipe("bell_greatsword"), Edition.GOLD,
-		recipe("anchor_blade"), Edition.GOLD,
-		recipe("bell_lure"), Edition.GOLD,
-		recipe("shock_arrow"), Edition.GOLD,
-		recipe("tide_maul"), Edition.SILVER,
-		recipe("mist_spear"), Edition.SILVER,
-		recipe("salt_fang"), Edition.SILVER,
-		recipe("frost_arrow"), Edition.SILVER
-	);
+	private static final Map<ResourceKey<Recipe<?>>, Edition> RECIPES = recipes();
+
+	private static Map<ResourceKey<Recipe<?>>, Edition> recipes() {
+		Map<ResourceKey<Recipe<?>>, Edition> all = new java.util.HashMap<>(Map.of(
+			recipe("bell_greatsword"), Edition.GOLD,
+			recipe("anchor_blade"), Edition.GOLD,
+			recipe("bell_lure"), Edition.GOLD,
+			recipe("shock_arrow"), Edition.GOLD,
+			recipe("tide_maul"), Edition.SILVER,
+			recipe("mist_spear"), Edition.SILVER,
+			recipe("salt_fang"), Edition.SILVER,
+			recipe("frost_arrow"), Edition.SILVER
+		));
+		// past netherite: each edition's own high-carbon line at the smithing table
+		for (String piece : java.util.List.of("helmet", "chestplate", "leggings", "boots", "blade", "greatsword", "spear", "dagger", "hammer", "scythe")) {
+			all.put(recipe("carbon_gold_" + piece + "_smithing"), Edition.GOLD);
+			all.put(recipe("liberated_" + piece + "_smithing"), Edition.GOLD);
+			all.put(recipe("carbon_silver_" + piece + "_smithing"), Edition.SILVER);
+			all.put(recipe("liberated_silver_" + piece + "_smithing"), Edition.SILVER);
+		}
+		return Map.copyOf(all);
+	}
 
 	private Exclusives() {
 	}
@@ -50,7 +66,7 @@ public final class Exclusives {
 	public static boolean stands(final String building, final ServerLevel level, final RandomSource random) {
 		boolean frost = Edition.of(level) == Edition.SILVER;
 		return switch (building) {
-			case "bell_tower_frost" -> frost;
+			case "bell_tower_frost", "silver_ore" -> frost;
 			case "lighthouse" -> !frost || random.nextBoolean();
 			default -> true;
 		};

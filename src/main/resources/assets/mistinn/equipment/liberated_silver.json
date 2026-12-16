@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mistinn:liberated_silver"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mistinn:liberated_silver"
+      }
+    ]
+  }
+}

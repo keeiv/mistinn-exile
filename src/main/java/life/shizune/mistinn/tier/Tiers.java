@@ -69,8 +69,16 @@ public final class Tiers {
 		}
 		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_GEM, life.shizune.mistinn.registry.HuntItems.GRINDMAW_GEM,
 			life.shizune.mistinn.registry.HuntItems.CARBON_GOLD, life.shizune.mistinn.registry.HuntItems.REFINED_DIAMOND,
-			life.shizune.mistinn.registry.HuntItems.CARBON_STONE_TEMPLATE}) {
+			life.shizune.mistinn.registry.HuntItems.CARBON_STONE_TEMPLATE, life.shizune.mistinn.registry.HuntItems.CARBON_SILVER,
+			life.shizune.mistinn.registry.HuntItems.CARBON_SILVER_TEMPLATE}) {
 			FIXED.put(item, Tier.VI);
+		}
+		// the frostsilver edition's silver, worth what gold is
+		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.SILVER_ORE, life.shizune.mistinn.registry.HuntItems.DEEPSLATE_SILVER_ORE,
+			life.shizune.mistinn.registry.HuntItems.RAW_SILVER, life.shizune.mistinn.registry.HuntItems.RAW_SILVER_BLOCK,
+			life.shizune.mistinn.registry.HuntItems.SILVER_NUGGET, life.shizune.mistinn.registry.HuntItems.SILVER_INGOT,
+			life.shizune.mistinn.registry.HuntItems.SILVER_BLOCK}) {
+			FIXED.put(item, Tier.II);
 		}
 		FIXED.put(life.shizune.mistinn.registry.HuntItems.GOGGLE_BENCH, Tier.II);
 		life.shizune.mistinn.registry.HuntItems.allArmor().forEach(item -> FIXED.put(item, Tier.VI));
