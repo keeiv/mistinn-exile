@@ -64,6 +64,7 @@ public final class MistinnGreatHuntTest implements FabricClientGameTest {
 			});
 			furnace(world);
 			goggles(world);
+			screens(context, world);
 			smithing(world);
 			cinderback(context, world);
 			grindmaw(context, world);
@@ -112,6 +113,49 @@ public final class MistinnGreatHuntTest implements FabricClientGameTest {
 			player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
 			check(!NightVision.has(player), "and the helmet off, they are gone");
 		});
+	}
+
+	/** Both screens open from their blocks, the furnace's mid-burn, so the slots, flame and arrow can be seen on the picture. */
+	private static void screens(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		BlockPos[] at = new BlockPos[1];
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			at[0] = player.blockPosition().offset(2, 0, 2);
+			level.setBlockAndUpdate(at[0], HuntBlocks.CARBON_FURNACE.defaultBlockState());
+			CarbonFurnaceBlockEntity forge = (CarbonFurnaceBlockEntity) level.getBlockEntity(at[0]);
+			forge.setItem(CarbonFurnaceBlockEntity.BASE, new ItemStack(Items.GOLD_BLOCK, 2));
+			forge.setItem(CarbonFurnaceBlockEntity.CATALYST, new ItemStack(HuntItems.CINDER_HEART, 1));
+			forge.setItem(CarbonFurnaceBlockEntity.ADDITIVE, new ItemStack(Items.COAL_BLOCK, 5));
+			forge.setItem(CarbonFurnaceBlockEntity.FUEL, new ItemStack(Items.COAL_BLOCK, 8));
+			for (int i = 0; i < CarbonFurnaceRecipes.CARBON_GOLD_TIME / 2; i++) {
+				CarbonFurnaceBlockEntity.tick(level, at[0], level.getBlockState(at[0]), forge);
+			}
+			level.getBlockState(at[0]).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at[0]),
+				net.minecraft.core.Direction.UP, at[0], false));
+		});
+		context.waitTicks(10);
+		check(context.computeOnClient(client -> client.gui.screen() != null && client.gui.screen().getClass().getSimpleName().equals("CarbonFurnaceScreen")),
+			"the carbon furnace opens its screen");
+		context.takeScreenshot(TestScreenshotOptions.of("carbon_furnace_screen").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("hunt")));
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer player = player(server);
+			player.closeContainer();
+			level.removeBlock(at[0], false);
+			level.setBlockAndUpdate(at[0], HuntBlocks.GOGGLE_BENCH.defaultBlockState());
+			level.getBlockState(at[0]).useWithoutItem(level, player, new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at[0]),
+				net.minecraft.core.Direction.UP, at[0], false));
+		});
+		context.waitTicks(10);
+		check(context.computeOnClient(client -> client.gui.screen() != null && client.gui.screen().getClass().getSimpleName().equals("GoggleBenchScreen")),
+			"the goggle bench opens its screen");
+		context.takeScreenshot(TestScreenshotOptions.of("goggle_bench_screen").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("hunt")));
+		world.getServer().runOnServer(server -> {
+			player(server).closeContainer();
+			server.overworld().removeBlock(at[0], false);
+		});
+		context.waitTicks(5);
 	}
 
 	/** Every step up the smithing table: netherite to high-carbon gold, high-carbon gold to liberated. */
