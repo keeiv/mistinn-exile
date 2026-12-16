@@ -6,6 +6,8 @@ import net.minecraft.tags.BiomeTags;
 import static life.shizune.mistinn.hunt.BeastElement.EARTH;
 import static life.shizune.mistinn.hunt.BeastElement.FIRE;
 import static life.shizune.mistinn.hunt.BeastElement.BLAST;
+import static life.shizune.mistinn.hunt.BeastElement.ICE;
+import static life.shizune.mistinn.hunt.BeastElement.THUNDER;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.RARE;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.SUBSPECIES;
 import static life.shizune.mistinn.hunt.BeastKind.Use.GIZZARD;
@@ -36,5 +38,19 @@ final class HuntRoster {
 			.element(EARTH, FIRE).strength(900.0, 18.0).speed(0.21).size(4.8F, 5.3F, 15.0)
 			.leaves("plate", "jaw", HEART)
 			.met(HuntKinds.deep(0), DIG));
+
+		// 翼爪類: the wingclaw wyverns, walking on hind legs and folded wings, taking to the air to spit and dive
+		kinds.add(BeastKind.of("scorchwing", "wingclaw")
+			.element(FIRE, null).strength(760.0, 10.0).speed(0.24).size(3.5F, 4.6F, 13.0)
+			.leaves("scale", "sac", HEART)
+			.met(HuntKinds.open(List.of("udasru_anchor_hills", "udasru_bell_plains"), List.of(BiomeTags.IS_SAVANNA, BiomeTags.IS_HILL)), ROAM));
+		kinds.add(BeastKind.of("scorchwing_rime", "wingclaw").rank(SUBSPECIES)
+			.element(ICE, null).strength(760.0, 10.0).speed(0.24).size(3.5F, 4.6F, 13.0)
+			.leaves("scale", "sac", GIZZARD)
+			.met(HuntKinds.open(List.of("udasru_frost_ridge"), List.of(HuntKinds.common("is_snowy"), BiomeTags.IS_MOUNTAIN)), ROAM));
+		kinds.add(BeastKind.of("scorchwing_azure", "wingclaw").rank(RARE)
+			.element(THUNDER, FIRE).strength(760.0, 12.0).speed(0.25).size(3.7F, 4.8F, 14.0)
+			.leaves("scale", "horn", HEART)
+			.met(HuntKinds.storm(List.of("udasru_crystal_highland"), List.of(BiomeTags.IS_MOUNTAIN)), ROAM));
 	}
 }
