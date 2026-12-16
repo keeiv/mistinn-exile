@@ -2,12 +2,15 @@ package life.shizune.mistinn.board;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.duel.DuelKit;
+import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.net.Synced;
@@ -22,7 +25,9 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -99,6 +104,9 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		// what the station has under way for the hunter went on while they played (a crate already falling lands
 		// while they sit), so it is kept as it is now, not put back as it was
 		SupplyService.Order order = player.getAttached(SupplyService.ORDER);
+		// and so is whatever reached their hands from outside while they sat (a share of a team's reward, salt handed
+		// over): everything they hold that the board did not lend them is theirs, and goes back in with their own things
+		List<ItemStack> given = given(player);
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		// and so is the story: whatever the team reached while they sat is theirs, not taken back by the hand-back
 		StoryProgress story = player.getAttached(StoryService.PROGRESS);
@@ -124,6 +132,12 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 			return false;
 		}
 		player.removeAttached(SEAT);
+		for (ItemStack stack : given) {
+			GridService.store(player, stack);
+			if (!stack.isEmpty()) {
+				player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
+			}
+		}
 		keep(player, SupplyService.ORDER, order);
 		keep(player, SupplyService.DROP, drop);
 		keep(player, StoryService.PROGRESS, story);
@@ -146,6 +160,37 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		BodyService.applyPenalties(player, BodyService.get(player));
 		SkillService.refresh(player);
 		return true;
+	}
+
+	/** Everything a seated hunter holds that the board did not lend them: in hand, on the cursor, in pockets and worn. */
+	private static List<ItemStack> given(final ServerPlayer player) {
+		List<ItemStack> given = new ArrayList<>();
+		Inventory inventory = player.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			theirs(given, inventory.getItem(i));
+		}
+		theirs(given, player.containerMenu.getCarried());
+		GridInventory grid = GridService.get(player);
+		grid.items(Area.POCKETS).forEach(placed -> theirs(given, placed.stack()));
+		grid.items(Area.SAFE).forEach(placed -> theirs(given, placed.stack()));
+		// a worn pack or rig that is theirs goes back whole, what is in it with it; one the board lent is emptied of theirs
+		for (Area area : List.of(Area.BACKPACK, Area.RIG)) {
+			ItemStack worn = area == Area.BACKPACK ? grid.backpack() : grid.rig();
+			if (BoardKind.isLent(worn)) {
+				grid.items(area).forEach(placed -> theirs(given, placed.stack()));
+			} else {
+				theirs(given, worn);
+			}
+		}
+		theirs(given, grid.mask());
+		theirs(given, grid.mouth());
+		return given;
+	}
+
+	private static void theirs(final List<ItemStack> given, final ItemStack stack) {
+		if (!stack.isEmpty() && !BoardKind.isLent(stack)) {
+			given.add(stack.copy());
+		}
 	}
 
 	private static <A> void keep(final ServerPlayer player, final AttachmentType<A> type, final @Nullable A value) {
