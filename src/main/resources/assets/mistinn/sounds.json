@@ -1858,5 +1858,195 @@
   "music.board.siege": {"sounds": [{"name": "mistinn:music/board/siege", "stream": true}]},
   "ui.board.open": {"sounds": [{"name": "mistinn:music/board/open", "volume": 0.9}]},
   "ui.board.won": {"sounds": [{"name": "mistinn:music/board/won", "volume": 0.9}]},
-  "ui.board.lost": {"sounds": [{"name": "mistinn:music/board/lost", "volume": 0.9}]}
+  "ui.board.lost": {"sounds": [{"name": "mistinn:music/board/lost", "volume": 0.9}]},
+  "entity.cinderback.ambient": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/ravager/ambient_1",
+        "pitch": 0.7
+      },
+      {
+        "name": "mistinn:entity/vanilla/ravager/ambient_2",
+        "pitch": 0.7
+      },
+      {
+        "name": "mistinn:entity/vanilla/ravager/ambient_3",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.cinderback.ambient"
+  },
+  "entity.cinderback.hurt": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/ravager/hurt_1",
+        "pitch": 0.7
+      },
+      {
+        "name": "mistinn:entity/vanilla/ravager/hurt_2",
+        "pitch": 0.7
+      },
+      {
+        "name": "mistinn:entity/vanilla/ravager/hurt_3",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.cinderback.hurt"
+  },
+  "entity.cinderback.death": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/ravager/death_1",
+        "pitch": 0.6
+      },
+      {
+        "name": "mistinn:entity/vanilla/ravager/death_2",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.cinderback.death"
+  },
+  "entity.cinderback.step": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/ravager/step_1",
+        "pitch": 0.75
+      },
+      {
+        "name": "mistinn:entity/vanilla/ravager/step_2",
+        "pitch": 0.75
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.cinderback.step"
+  },
+  "entity.cinderback.roar": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/ravager/roar_1",
+        "pitch": 0.6
+      },
+      {
+        "name": "mistinn:entity/vanilla/ravager/roar_2",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.cinderback.roar"
+  },
+  "entity.cinderback.spew": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/blaze/shoot_1",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.cinderback.spew"
+  },
+  "entity.cinderback.erupt": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/ghast/shoot_1",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.cinderback.erupt"
+  },
+  "entity.grindmaw.ambient": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/hoglin/ambient_1",
+        "pitch": 0.6
+      },
+      {
+        "name": "mistinn:entity/vanilla/hoglin/ambient_2",
+        "pitch": 0.6
+      },
+      {
+        "name": "mistinn:entity/vanilla/hoglin/ambient_3",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.grindmaw.ambient"
+  },
+  "entity.grindmaw.hurt": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/hoglin/hurt_1",
+        "pitch": 0.6
+      },
+      {
+        "name": "mistinn:entity/vanilla/hoglin/hurt_2",
+        "pitch": 0.6
+      },
+      {
+        "name": "mistinn:entity/vanilla/hoglin/hurt_3",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.grindmaw.hurt"
+  },
+  "entity.grindmaw.death": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/hoglin/death_1",
+        "pitch": 0.5
+      },
+      {
+        "name": "mistinn:entity/vanilla/hoglin/death_2",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.grindmaw.death"
+  },
+  "entity.grindmaw.step": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/hoglin/step_1",
+        "pitch": 0.7
+      },
+      {
+        "name": "mistinn:entity/vanilla/hoglin/step_2",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.grindmaw.step"
+  },
+  "entity.grindmaw.roar": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/warden/roar_1",
+        "pitch": 0.8
+      },
+      {
+        "name": "mistinn:entity/vanilla/warden/roar_2",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.grindmaw.roar"
+  },
+  "entity.grindmaw.dig": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/warden/dig_1",
+        "pitch": 0.9
+      },
+      {
+        "name": "mistinn:entity/vanilla/warden/dig_2",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.grindmaw.dig"
+  },
+  "entity.grindmaw.emerge": {
+    "sounds": [
+      {
+        "name": "mistinn:entity/vanilla/warden/emerge_1",
+        "pitch": 1.0
+      },
+      {
+        "name": "mistinn:entity/vanilla/warden/emerge_2",
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "subtitles.mistinn.entity.grindmaw.emerge"
+  }
 }

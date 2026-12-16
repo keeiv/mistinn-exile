@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "mistinn:cinder_scale",
+    "G": "mistinn:grindmaw_shell",
+    "I": "minecraft:iron_block",
+    "B": "minecraft:blast_furnace"
+  },
+  "pattern": [
+    "SGS",
+    "IBI",
+    "SGS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mistinn:carbon_furnace"
+  }
+}

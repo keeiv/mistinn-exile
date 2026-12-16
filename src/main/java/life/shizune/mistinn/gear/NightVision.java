@@ -122,6 +122,35 @@ public final class NightVision {
 	}
 
 	/**
+	 * The goggles that count for this hunter: a pair in the mask's place, or else a pair lashed to the helmet
+	 * ({@link life.shizune.mistinn.forge.MountedGoggles}); an empty stack for none. Either side: give the mask's place as the
+	 * side knows it.
+	 */
+	public static ItemStack tube(final ItemStack mask, final Player player) {
+		return is(mask) ? mask : life.shizune.mistinn.forge.MountedGoggles.worn(player);
+	}
+
+	/** The goggles that count for this hunter, on the server. */
+	public static ItemStack tube(final ServerPlayer player) {
+		return tube(GridService.get(player).mask(), player);
+	}
+
+	/** Whether this hunter has goggles to use, in the mask's place or on the helmet. */
+	public static boolean has(final ServerPlayer player) {
+		return !tube(player).isEmpty();
+	}
+
+	/** Puts the goggles that count back where they are worn, as they now are (empty: worn through). */
+	public static void setTube(final ServerPlayer player, final ItemStack goggles) {
+		GridInventory inv = GridService.get(player);
+		if (is(inv.mask())) {
+			GridService.set(player, inv.withMask(goggles.isEmpty() ? ItemStack.EMPTY : goggles));
+		} else {
+			life.shizune.mistinn.forge.MountedGoggles.set(player, goggles);
+		}
+	}
+
+	/**
 	 * How worn the tube is, by the wear the goggles have left. Each step keeps the faults of those before it: past three
 	 * quarters the view is sound; then faint snow comes now and then; under half the scan lines break and the view
 	 * flickers; under a quarter the range finder is gone; under a tenth the picture will not hold, the tube crackles and
@@ -169,14 +198,13 @@ public final class NightVision {
 	 * hunter's face as it does under a blow.
 	 */
 	public static void strain(final ServerPlayer player, final int wear) {
-		GridInventory inv = GridService.get(player);
-		ItemStack goggles = inv.mask().copy();
-		if (!is(goggles)) {
+		ItemStack goggles = tube(player).copy();
+		if (goggles.isEmpty()) {
 			return;
 		}
 		goggles.hurtAndBreak(wear, player.level(), player, item -> {
 		});
-		GridService.set(player, inv.withMask(goggles.isEmpty() ? ItemStack.EMPTY : goggles));
+		setTube(player, goggles);
 		if (goggles.isEmpty()) {
 			FlashBlind.burst(player);
 		}
@@ -195,7 +223,7 @@ public final class NightVision {
 
 	/** The hunter touched them: on if they were off, off if they were on. Returns whether they flicked. */
 	public static boolean flick(final ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator() || !is(GridService.get(player).mask())) {
+		if (!player.isAlive() || player.isSpectator() || !has(player)) {
 			return false;
 		}
 		long now = player.level().getGameTime();
@@ -220,8 +248,7 @@ public final class NightVision {
 	 * give. Returns whether it began.
 	 */
 	public static boolean stalk(final ServerPlayer player) {
-		GridInventory inv = GridService.get(player);
-		if (!player.isAlive() || player.isSpectator() || !is(inv.mask()) || stalking(player)) {
+		if (!player.isAlive() || player.isSpectator() || !has(player) || stalking(player)) {
 			return false;
 		}
 		long now = player.level().getGameTime();
@@ -230,7 +257,7 @@ public final class NightVision {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.night_vision.stalk_resting", (ready - now + 19) / 20).withStyle(ChatFormatting.GRAY));
 			return false;
 		}
-		ItemStack goggles = inv.mask().copy();
+		ItemStack goggles = tube(player).copy();
 		int time = stalkTime(goggles);
 		if (goggles.getMaxDamage() - goggles.getDamageValue() <= STALK_COST) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.night_vision.stalk_worn").withStyle(ChatFormatting.GRAY));
@@ -238,7 +265,7 @@ public final class NightVision {
 		}
 		goggles.hurtAndBreak(STALK_COST, player.level(), player, item -> {
 		});
-		GridService.set(player, inv.withMask(goggles));
+		setTube(player, goggles);
 		player.setAttached(STALK_SPAN, time);
 		player.setAttached(STALKING, now + time);
 		player.setAttached(STALK_READY, now + time + STALK_REST);
@@ -286,7 +313,7 @@ public final class NightVision {
 				STALKERS.remove(id);
 				continue;
 			}
-			if (!stalking(player) || !player.isAlive() || !is(GridService.get(player).mask())) {
+			if (!stalking(player) || !player.isAlive() || !has(player)) {
 				endStalk(player);
 			}
 		}
@@ -311,12 +338,16 @@ public final class NightVision {
 	/** The great ones are not slipped past. */
 	private static boolean sees(final Mob mob) {
 		return mob instanceof life.shizune.mistinn.keeper.Keeper || mob instanceof life.shizune.mistinn.terra.CrystalElder
+			|| mob instanceof life.shizune.mistinn.hunt.GreatBeast
 			|| mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss || mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 	}
 
-	/** What the worn mask is told as for goggles in the mask's place; switched off (and forgotten) once they are not. */
+	/**
+	 * What the worn mask is told as for goggles in the mask's place (or on the helmet, with the mask's place empty);
+	 * switched off (and forgotten) once there are none.
+	 */
 	public static int worn(final ServerPlayer player, final ItemStack mask) {
-		if (!is(mask)) {
+		if (tube(mask, player).isEmpty()) {
 			if (on(player)) {
 				player.removeAttached(ON);
 			}

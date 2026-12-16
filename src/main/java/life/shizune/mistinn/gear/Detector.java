@@ -77,7 +77,8 @@ public final class Detector {
 			if (!context.player().isAlive()) {
 				return;
 			}
-			if (NightVision.is(GridService.get(context.player()).mask())) {
+			// a detector in the mask's place answers the touch; else goggles there or lashed to the helmet
+			if (!is(GridService.get(context.player()).mask()) && NightVision.has(context.player())) {
 				NightVision.flick(context.player());
 			} else {
 				touch(context.player());

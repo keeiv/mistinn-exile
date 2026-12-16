@@ -16,7 +16,11 @@ public enum WeaponMaterial {
 	STONE("stone", 1.0, 131, Tier.N, "stone_tool_materials", 1.0F),
 	IRON("iron", 2.0, 250, Tier.I, "iron_tool_materials", 1.0F),
 	DIAMOND("diamond", 3.0, 1561, Tier.IV, "diamond_tool_materials", 1.04F),
-	NETHERITE("netherite", 4.0, 2031, Tier.V, "netherite_tool_materials", 0.92F);
+	NETHERITE("netherite", 4.0, 2031, Tier.V, "netherite_tool_materials", 0.92F),
+	/** 高碳金: netherite steeped in carbon and gold in the refinery, then forged over at the smithing table. */
+	CARBON_GOLD("carbon_gold", 5.0, 2600, Tier.VI, "mistinn:carbon_gold_repair", 0.9F),
+	/** 解放: high-carbon gold opened up with refined diamond; it carries the liberated potential. */
+	LIBERATED("liberated", 5.5, 3100, Tier.VI, "mistinn:liberated_repair", 0.88F);
 
 	/** Item id prefix: wooden_blade, stone_blade, ... */
 	public final String prefix;
@@ -33,7 +37,8 @@ public enum WeaponMaterial {
 		this.bonus = bonus;
 		this.durability = durability;
 		this.tier = tier;
-		this.repair = TagKey.create(Registries.ITEM, net.minecraft.resources.Identifier.withDefaultNamespace(repairTag));
+		this.repair = TagKey.create(Registries.ITEM, repairTag.contains(":") ? net.minecraft.resources.Identifier.parse(repairTag)
+			: net.minecraft.resources.Identifier.withDefaultNamespace(repairTag));
 		this.pitch = pitch;
 	}
 
@@ -44,7 +49,7 @@ public enum WeaponMaterial {
 			case STONE -> MistinnSounds.HIT_STONE;
 			case IRON -> MistinnSounds.HIT_IRON;
 			case DIAMOND -> MistinnSounds.HIT_DIAMOND;
-			case NETHERITE -> MistinnSounds.HIT_NETHERITE;
+			case NETHERITE, CARBON_GOLD, LIBERATED -> MistinnSounds.HIT_NETHERITE;
 		};
 	}
 }

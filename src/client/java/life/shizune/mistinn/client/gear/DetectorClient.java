@@ -78,7 +78,8 @@ public final class DetectorClient implements HudElement {
 			return;
 		}
 		net.minecraft.world.item.ItemStack worn = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).mask();
-		if (!Detector.is(worn) && !life.shizune.mistinn.gear.NightVision.is(worn)) {
+		boolean goggles = !Detector.is(worn) && !life.shizune.mistinn.gear.NightVision.tube(worn, mc.player).isEmpty();
+		if (!Detector.is(worn) && !goggles) {
 			return;
 		}
 		HitResult hit = mc.hitResult;
@@ -93,7 +94,7 @@ public final class DetectorClient implements HudElement {
 		}
 		released = false;
 		asked = System.nanoTime();
-		if (life.shizune.mistinn.gear.NightVision.is(worn)) {
+		if (goggles) {
 			// the goggles wait to see whether the press is a flick or a hold
 			holding = mc.level.getGameTime();
 			return;

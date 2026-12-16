@@ -65,6 +65,8 @@ public final class Bestiary {
 		new Entry(MistinnEntities.CRYSTAL_DRAKE, false),
 		new Entry(MistinnEntities.GATE_SENTRY, true),
 		new Entry(MistinnEntities.CRYSTAL_ELDER, true),
+		new Entry(life.shizune.mistinn.registry.HuntEntities.CINDERBACK, true),
+		new Entry(life.shizune.mistinn.registry.HuntEntities.GRINDMAW, true),
 		new Entry(MistinnEntities.RIFT_CHILD, true),
 		new Entry(MistinnEntities.SALT_MIMIC, false),
 		new Entry(MistinnEntities.RUST_JELLY, false),
