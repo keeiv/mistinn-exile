@@ -20,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -99,6 +100,7 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 			for (FactionLook look : FactionLook.of(Faction.VILLAGE)) {
 				FactionFighter fighter = (FactionFighter) still(put(level, MistinnEntities.MILITIA, (look.ordinal() - 4) * 1.3, 3.0));
 				fighter.become(look);
+				check(fighter.windupCry() == SoundEvents.VILLAGER_NO, "a militiaman winds up with a villager's voice: " + fighter.windupCry());
 			}
 			still(put(level, EntityTypes.IRON_GOLEM, 2.6, 3.4));
 			s.getPlayerList().getPlayers().getFirst().teleportTo(level, 0.5, 200.4, -0.8, Set.of(), 0.0F, 8.0F, true);
