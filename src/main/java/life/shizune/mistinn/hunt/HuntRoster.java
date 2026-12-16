@@ -10,6 +10,7 @@ import static life.shizune.mistinn.hunt.BeastElement.ICE;
 import static life.shizune.mistinn.hunt.BeastElement.MIST;
 import static life.shizune.mistinn.hunt.BeastElement.PARALYSIS;
 import static life.shizune.mistinn.hunt.BeastElement.POISON;
+import static life.shizune.mistinn.hunt.BeastElement.SLEEP;
 import static life.shizune.mistinn.hunt.BeastElement.THUNDER;
 import static life.shizune.mistinn.hunt.BeastElement.WATER;
 import static life.shizune.mistinn.hunt.BeastKind.Rank.RARE;
@@ -112,5 +113,19 @@ final class HuntRoster {
 			.element(PARALYSIS, null).strength(950.0, 22.0).speed(0.21).size(5.3F, 5.3F, 10.0)
 			.leaves("carapace", "claw", HEART)
 			.met(HuntKinds.open(List.of("udasru_rust_wastes"), List.of(BiomeTags.IS_BADLANDS)), ROAM));
+
+		// 節足類: the jointleg mantises, two scythes raised before the face on six arched legs
+		kinds.add(BeastKind.of("scytheweaver", "jointleg")
+			.element(POISON, null).strength(880.0, 17.0).speed(0.27).size(4.6F, 5.4F, 9.5)
+			.leaves("chitin", "scythe", GIZZARD)
+			.met(HuntKinds.open(List.of("udasru_mist_rim", "lantern_fen"), List.of(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE)), ROAM));
+		kinds.add(BeastKind.of("scytheweaver_dream", "jointleg").rank(SUBSPECIES)
+			.element(SLEEP, null).strength(880.0, 17.0).speed(0.27).size(4.6F, 5.4F, 9.5)
+			.leaves("chitin", "scythe", HEART)
+			.met(HuntKinds.night(List.of("lantern_fen"), List.of(HuntKinds.common("is_swamp"))), ROAM));
+		kinds.add(BeastKind.of("scytheweaver_silver", "jointleg").rank(RARE)
+			.element(PARALYSIS, null).strength(880.0, 21.0).speed(0.29).size(4.9F, 5.7F, 10.0)
+			.leaves("chitin", "scythe", HEART)
+			.met(HuntKinds.deep(0), DIG));
 	}
 }
