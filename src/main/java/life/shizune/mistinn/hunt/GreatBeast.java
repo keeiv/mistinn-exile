@@ -1,8 +1,10 @@
 package life.shizune.mistinn.hunt;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -16,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -80,6 +83,8 @@ public abstract class GreatBeast extends Monster {
 	private boolean firstBlowAsleep;
 	protected int moveTimer;
 	protected int gap = 40;
+	/** Who the present move has already struck, so a sweep or a rush lands on each only once. */
+	protected final Set<UUID> struck = new HashSet<>();
 	private int moveBegan;
 	/** Its health just before the blow now landing, so the blow that kills it still counts to whoever struck it. */
 	private float blowBefore;
@@ -205,6 +210,43 @@ public abstract class GreatBeast extends Monster {
 	/** A windup of this many ticks, quicker in a rage. */
 	protected int windup(final int ticks) {
 		return this.angry() ? Math.round(ticks * RAGE_HASTE) : ticks;
+	}
+
+	/** Begins a move that runs this many ticks; nothing has been struck by it yet. */
+	protected void begin(final int move, final int time) {
+		this.setMove(move);
+		this.moveTimer = time;
+		this.struck.clear();
+	}
+
+	/** Ends the move, and rests this long before the next (a third less in a rage). */
+	protected void end(final int rest) {
+		this.setMove(0);
+		this.gap = this.angry() ? rest * 2 / 3 : rest;
+	}
+
+	/** Turns toward the target, at most this many degrees a tick. */
+	protected void face(final LivingEntity target, final float most) {
+		float want = (float) (Mth.atan2(target.getZ() - this.getZ(), target.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		float yaw = Mth.approachDegrees(this.getYRot(), want, most);
+		this.setYRot(yaw);
+		this.yBodyRot = yaw;
+		this.yHeadRot = yaw;
+	}
+
+	/** Brought up through the rock at a quarry (a digging kind starts under the ground); others simply turn on it. */
+	public void dig(final LivingEntity quarry) {
+		this.setTarget(quarry);
+	}
+
+	/** How hard the ground shakes as this move begins, 0 to 1 (seen on the client). */
+	public float tremor(final int move) {
+		return 0.0F;
+	}
+
+	/** How far off its blows are felt, in blocks: farther for a bigger beast. */
+	public double felt() {
+		return Math.max(16.0, this.measured() * 2.5);
 	}
 
 	// ── Blows ──────────────────────────────────────────────────────

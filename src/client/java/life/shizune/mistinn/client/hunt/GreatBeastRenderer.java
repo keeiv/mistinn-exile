@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Draws a great beast at half again its model's size (its boxes are drawn at 1.5x), with a layer that glows in the dark:
@@ -72,6 +73,13 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		state.angry = entity.angry();
 		state.sleeping = entity.sleeping();
 		state.limping = entity.limping();
+	}
+
+	@Override
+	protected AABB getBoundingBoxForCulling(final T entity, final float partialTicks) {
+		// its head, tail and wings reach well past the box it stands in
+		double reach = entity.measured() * 0.6;
+		return super.getBoundingBoxForCulling(entity, partialTicks).inflate(reach, reach * 0.5, reach);
 	}
 
 	@Override

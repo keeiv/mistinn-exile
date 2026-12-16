@@ -8,7 +8,7 @@ public class GreatBeastRenderState extends LivingEntityRenderState {
 	public int move;
 	public float moveAge;
 	/** Which of its parts are broken, by the part's place in its kind's list. */
-	public boolean[] broken = new boolean[4];
+	public boolean[] broken = new boolean[8];
 	public boolean angry;
 	public boolean sleeping;
 	public boolean limping;
