@@ -70,6 +70,8 @@ public final class MistinnBoardSidesTest implements FabricClientGameTest {
 					player.getInventory().setItem(0, new ItemStack(MistinnItems.SALT_PIECE));
 				}
 				check(BoardService.open(host(server), Board.Mode.TOGETHER) == BoardResult.SEATED, "a game is opened for one side together");
+				check(BoardService.open(mate(server), Board.Mode.ACROSS) == BoardResult.BUSY && !Seat.taken(mate(server)),
+					"a hunter asking for a game played across is not slipped into the one opened together");
 				check(BoardService.join(mate(server)) == BoardResult.SEATED, "and the second hunter sits down to it");
 				BoardService.choose(mate(server), BoardSlot.Kind.BOW);
 			});

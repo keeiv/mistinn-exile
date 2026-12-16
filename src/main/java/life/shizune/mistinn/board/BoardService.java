@@ -215,7 +215,8 @@ public final class BoardService {
 	/** {@code host} opens a game, to be played {@code mode}; the others in the world are told, and have a while to sit down. */
 	public static BoardResult open(final ServerPlayer host, final Mode mode) {
 		if (game != null) {
-			return game.stage == SEATING ? join(host) : BoardResult.BUSY;
+			// asking for the game being opened sits down to it; asking for another way of playing is not slipped into it
+			return game.stage == SEATING && game.mode == mode ? join(host) : BoardResult.BUSY;
 		}
 		BoardResult fit = fit(host);
 		if (fit != BoardResult.SEATED) {
