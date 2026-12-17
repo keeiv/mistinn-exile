@@ -231,6 +231,7 @@ public final class DuelService {
 				if (tick == duel.turn) {
 					DuelArena.turn(ground, duel);
 				}
+				DuelArena.scar(ground, duel, tick);
 				if (tick >= duel.opening) {
 					begin(player, ground, duel, foe);
 				}

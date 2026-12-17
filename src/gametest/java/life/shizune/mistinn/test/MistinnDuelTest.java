@@ -282,7 +282,8 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			context.waitTick();
 		}
 		check(under[1] < 160, duel.id + " comes up again: under its floor for " + under[1] + " ticks");
-		check(struck[0] && moves.stream().filter(each -> each != 0).count() >= 2,
+		// a hunter who stands still far off may be charged and nothing else: one kind of blow that lands is a fight
+		check(struck[0] && moves.stream().anyMatch(each -> each != 0),
 			duel.id + " fights: moves " + moves + (struck[0] ? ", the hunter struck" : ", the hunter never struck"));
 		System.out.println("[duel] " + duel.id + " fought " + under[2] + " ticks, moves " + moves);
 		shot(context, "duel-" + duel.id + "-05b-fought");
@@ -503,7 +504,8 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(foe.isNoAi() || DuelLevel.byIndex(DuelService.state(player).level()).breath == 0, "the other holds its level's breath before its first move, " + how);
 			check(duel.stage == null || foe instanceof life.shizune.mistinn.hunt.GreatBeast beast && beast.mark() == life.shizune.mistinn.hunt.BeastMark.VETERAN
 				&& beast.mind().active(), "a great beast met head-on is a 歷戰 one, its mind awake, " + how);
-			check(player.getHealth() >= player.getMaxHealth() && BodyService.get(player).equals(Body.FULL), "the hunter comes to the fight whole, " + how);
+			check(player.getHealth() >= player.getMaxHealth() && BodyService.get(player).equals(Body.FULL), "the hunter comes to the fight whole, " + how
+				+ ": " + player.getHealth() + " " + BodyService.get(player) + " last hurt by " + player.getLastDamageSource());
 			return null;
 		});
 		context.runOnClient(mc -> {

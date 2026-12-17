@@ -106,15 +106,15 @@ public enum Duel {
 		this.hunterYaw = 180.0F;
 		this.foeMark = stage.foeMark();
 		this.foeYaw = 0.0F;
-		// its place closes as it shows itself, half way in
-		this.turn = stage.opening / 2;
+		// its place is changed tick by tick as it comes (BeastSet), and wholly by the opening's end
+		this.turn = stage.opening + 1;
 		this.clip = stage.id;
 		this.stage = stage;
 	}
 
-	/** Its music: its own, or the one the great beasts share. */
+	/** Its music: its own, every keeper and every kind of great beast alike. */
 	public String music() {
-		return this.stage == null ? this.id : "beast";
+		return this.id;
 	}
 
 	/** What it is called on the list and on its name card: a great beast met here is always a 歷戰 one. */

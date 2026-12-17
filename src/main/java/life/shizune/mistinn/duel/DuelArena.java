@@ -56,6 +56,13 @@ public final class DuelArena {
 		}
 	}
 
+	/** What a great beast's opening does to its ground on this tick of it: a pillar broken, a furrow opened, a crater. */
+	public static void scar(final ServerLevel level, final Duel duel, final long tick) {
+		if (duel.stage != null) {
+			BeastSet.of(duel.stage).scar(level, duel.stage, tick);
+		}
+	}
+
 	/** The place changes as its opening turns: the great lamp dies, the hatch falls shut, the grate comes down. */
 	public static void turn(final ServerLevel level, final Duel duel) {
 		switch (duel) {
@@ -90,7 +97,9 @@ public final class DuelArena {
 				}
 			}
 			default -> {
-				// a great beast's place stays as it is: it is the beast that shows itself
+				// a great beast's place is left as its coming leaves it, every scar of it
+				BeastStage stage = java.util.Objects.requireNonNull(duel.stage, duel.id);
+				BeastSet.of(stage).scarAll(level, stage);
 			}
 		}
 	}

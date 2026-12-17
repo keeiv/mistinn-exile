@@ -75,7 +75,7 @@ public final class DuelMusic {
 		Duel duel = Duel.byIndex(state.duel());
 		if (state.phase() == DuelService.INTRO && duel != null) {
 			mc.getMusicManager().stopPlaying();
-			leadIn = new SimpleSoundInstance(Mistinn.id("music.duel." + duel.clip + ".intro"), SoundSource.MUSIC, 1.0F, 1.0F,
+			leadIn = new SimpleSoundInstance(Mistinn.id("music.duel." + duel.music() + ".intro"), SoundSource.MUSIC, 1.0F, 1.0F,
 				SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
 			mc.getSoundManager().play(leadIn);
 		} else if (state.phase() == DuelService.FIGHT) {

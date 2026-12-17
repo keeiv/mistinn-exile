@@ -14,4 +14,11 @@ public class GreatBeastRenderState extends LivingEntityRenderState {
 	public boolean limping;
 	/** Mistbitten: drawn darker. */
 	public boolean mistbitten;
+	/**
+	 * Staged by an opening: its whole body reared back (degrees, nose up) and leant over (its right side down), about a
+	 * point on the ground this far forward of its middle, in blocks.
+	 */
+	public float stagePitch;
+	public float stageRoll;
+	public float stagePivot;
 }

@@ -5,10 +5,12 @@
 	"turn": 108,
 	"carry": "minecraft:air",
 	"cuts": [
-		34,
+		32,
 		60,
-		126,
-		142,
+		96,
+		110,
+		130,
+		144,
 		158,
 		188
 	],
@@ -28,132 +30,308 @@
 	],
 	"cues": [
 		{
-			"tick": 6,
+			"tick": 7,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.06,0.05,13.33",
+			"what": "minecraft:block.moss.step",
+			"at": "-0.07,0.05,13.26",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
 			"tick": 14,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.20,0.05,12.67",
+			"what": "minecraft:block.moss.step",
+			"at": "0.18,0.05,12.54",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 20,
+			"tick": 18,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.01,0.05,12.00",
+			"what": "minecraft:block.moss.step",
+			"at": "-0.01,0.05,11.80",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 25,
+			"tick": 22,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.26,0.05,11.34",
+			"what": "minecraft:block.moss.step",
+			"at": "0.23,0.05,11.07",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 30,
+			"tick": 24,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.03,0.05,10.67",
+			"what": "minecraft:block.moss.step",
+			"at": "0.01,0.05,10.33",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 36,
+			"tick": 27,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.23,0.05,9.99",
+			"what": "minecraft:block.moss.step",
+			"at": "0.21,0.05,9.60",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 41,
+			"tick": 31,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.02,0.05,9.34",
+			"what": "minecraft:block.moss.step",
+			"at": "-0.04,0.05,8.87",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 47,
+			"tick": 35,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.16,0.05,8.66",
+			"what": "minecraft:block.moss.step",
+			"at": "0.15,0.05,8.13",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 55,
+			"tick": 42,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.11,0.05,8.01",
+			"what": "minecraft:block.moss.step",
+			"at": "-0.11,0.05,7.41",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
 			"tick": 60,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_leaves",
+			"at": "0.00,11.50,-7.40",
+			"volume": 1.6,
+			"pitch": 2.6
+		},
+		{
+			"tick": 62,
+			"kind": "sound",
+			"what": "minecraft:block.azalea_leaves.break",
+			"at": "0.00,11.00,-9.40",
+			"volume": 0.8,
+			"pitch": 0.6
+		},
+		{
+			"tick": 63,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_leaves",
+			"at": "0.00,11.50,-7.40",
+			"volume": 1.6,
+			"pitch": 2.6
+		},
+		{
+			"tick": 66,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_leaves",
+			"at": "0.00,11.50,-7.40",
+			"volume": 1.6,
+			"pitch": 2.6
+		},
+		{
+			"tick": 68,
+			"kind": "sound",
+			"what": "minecraft:block.wood.hit",
+			"at": "0.00,12.64,-9.40",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 68,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_log",
+			"at": "0.00,11.64,-9.20",
+			"volume": 0.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 69,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_leaves",
+			"at": "0.00,11.50,-7.40",
+			"volume": 1.6,
+			"pitch": 2.6
+		},
+		{
+			"tick": 72,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_leaves",
+			"at": "0.00,11.50,-7.40",
+			"volume": 1.6,
+			"pitch": 2.6
+		},
+		{
+			"tick": 75,
+			"kind": "sound",
+			"what": "minecraft:block.wood.hit",
+			"at": "0.00,10.93,-9.40",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 75,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_log",
+			"at": "0.00,9.93,-9.20",
+			"volume": 0.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 82,
+			"kind": "sound",
+			"what": "minecraft:block.wood.hit",
+			"at": "0.00,8.93,-9.40",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 82,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_log",
+			"at": "0.00,7.93,-9.20",
+			"volume": 0.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 89,
+			"kind": "sound",
+			"what": "minecraft:block.wood.hit",
+			"at": "0.00,7.22,-9.40",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 89,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_log",
+			"at": "0.00,6.22,-9.20",
+			"volume": 0.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 96,
 			"kind": "sound",
 			"what": "mistinn:entity.jointleg.ambient",
 			"at": "foe",
-			"volume": 1.0,
+			"volume": 0.9,
 			"pitch": 0.9
+		},
+		{
+			"tick": 98,
+			"kind": "sound",
+			"what": "minecraft:block.moss.step",
+			"at": "0.24,0.05,7.90",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 108,
+			"kind": "burst",
+			"what": "minecraft:dark_oak_log",
+			"at": "0.00,6.00,-9.10",
+			"volume": 4.0,
+			"pitch": 1.6
+		},
+		{
+			"tick": 108,
+			"kind": "sound",
+			"what": "minecraft:block.wood.break",
+			"at": "0.00,6.00,-9.40",
+			"volume": 1.0,
+			"pitch": 0.5
 		},
 		{
 			"tick": 124,
 			"kind": "sound",
 			"what": "mistinn:entity.jointleg.step",
 			"at": "foe",
-			"volume": 1.6,
+			"volume": 1.7,
 			"pitch": 0.9
 		},
 		{
 			"tick": 124,
 			"kind": "sound",
 			"what": "minecraft:entity.generic.explode",
-			"at": "foe",
-			"volume": 0.5,
-			"pitch": 0.5
+			"at": "0.00,0.10,-2.50",
+			"volume": 0.7,
+			"pitch": 0.7
 		},
 		{
 			"tick": 124,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "burst",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
+			"volume": 9.0,
+			"pitch": 3.0
 		},
 		{
-			"tick": 125,
-			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "foe",
+			"tick": 124,
+			"kind": "ring",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
 			"volume": 1.0,
-			"pitch": 0.6
+			"pitch": 0.18
 		},
 		{
 			"tick": 125,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "burst",
+			"what": "minecraft:dark_oak_leaves",
+			"at": "0.00,1.00,-2.50",
+			"volume": 4.0,
+			"pitch": 3.4
+		},
+		{
+			"tick": 125,
+			"kind": "ring",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
+			"volume": 2.2,
+			"pitch": 0.18
 		},
 		{
 			"tick": 126,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
+			"volume": 3.4000000000000004,
+			"pitch": 0.18
+		},
+		{
+			"tick": 127,
+			"kind": "ring",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
+			"volume": 4.6000000000000005,
+			"pitch": 0.18
 		},
 		{
 			"tick": 128,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
+			"volume": 5.800000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 129,
+			"kind": "ring",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
+			"volume": 7.000000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 130,
+			"kind": "ring",
+			"what": "minecraft:moss_block",
+			"at": "0.00,0.10,-2.50",
+			"volume": 8.200000000000001,
+			"pitch": 0.18
 		},
 		{
 			"tick": 142,
@@ -164,12 +342,60 @@
 			"pitch": 1.0
 		},
 		{
-			"tick": 150,
+			"tick": 144,
 			"kind": "sound",
 			"what": "mistinn:entity.jointleg.roar",
 			"at": "foe",
 			"volume": 1.0,
 			"pitch": 0.8
+		},
+		{
+			"tick": 145,
+			"kind": "sound",
+			"what": "minecraft:block.moss.step",
+			"at": "0.26,0.05,8.34",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 162,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.sweep",
+			"at": "0.00,1.00,0.90",
+			"volume": 1.0,
+			"pitch": 0.5
+		},
+		{
+			"tick": 162,
+			"kind": "sound",
+			"what": "minecraft:block.grindstone.use",
+			"at": "0.00,1.00,0.90",
+			"volume": 0.8,
+			"pitch": 1.4
+		},
+		{
+			"tick": 162,
+			"kind": "burst",
+			"what": "minecraft:rooted_dirt",
+			"at": "0.00,0.20,0.90",
+			"volume": 5.0,
+			"pitch": 2.6
+		},
+		{
+			"tick": 162,
+			"kind": "burst",
+			"what": "minecraft:crit",
+			"at": "0.00,1.40,0.90",
+			"volume": 2.0,
+			"pitch": 1.6
+		},
+		{
+			"tick": 172,
+			"kind": "sound",
+			"what": "minecraft:block.moss.step",
+			"at": "-0.46,0.05,7.44",
+			"volume": 0.4,
+			"pitch": 0.9
 		},
 		{
 			"tick": 172,
@@ -186,6 +412,30 @@
 			"at": "hunter",
 			"volume": 0.9,
 			"pitch": 0.8
+		},
+		{
+			"tick": 176,
+			"kind": "sound",
+			"what": "minecraft:block.moss.step",
+			"at": "0.32,0.05,8.62",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 198,
+			"kind": "sound",
+			"what": "minecraft:block.moss.step",
+			"at": "-0.17,0.05,7.64",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 202,
+			"kind": "sound",
+			"what": "minecraft:block.moss.step",
+			"at": "0.17,0.05,8.36",
+			"volume": 0.4,
+			"pitch": 0.9
 		}
 	]
 }

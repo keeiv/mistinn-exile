@@ -7,8 +7,10 @@
 	"cuts": [
 		34,
 		64,
-		152,
-		168,
+		102,
+		130,
+		162,
+		188,
 		188,
 		218
 	],
@@ -28,26 +30,26 @@
 	],
 	"cues": [
 		{
-			"tick": 6,
+			"tick": 8,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "-0.06,0.05,16.33",
+			"at": "-0.07,0.05,16.07",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 14,
+			"tick": 16,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "0.20,0.05,15.67",
+			"at": "0.19,0.05,15.14",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 20,
+			"tick": 21,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "0.01,0.05,15.00",
+			"at": "-0.01,0.05,14.21",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
@@ -55,7 +57,7 @@
 			"tick": 25,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "0.26,0.05,14.34",
+			"at": "0.23,0.05,13.28",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
@@ -63,23 +65,23 @@
 			"tick": 30,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "0.03,0.05,13.67",
+			"at": "-0.01,0.05,12.35",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 36,
+			"tick": 34,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "0.23,0.05,12.99",
+			"at": "0.19,0.05,11.42",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 41,
+			"tick": 39,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "-0.02,0.05,12.34",
+			"at": "-0.07,0.05,10.49",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
@@ -87,15 +89,7 @@
 			"tick": 47,
 			"kind": "sound",
 			"what": "minecraft:block.stone.step",
-			"at": "0.16,0.05,11.66",
-			"volume": 0.5,
-			"pitch": 0.9
-		},
-		{
-			"tick": 55,
-			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.11,0.05,11.01",
+			"at": "0.11,0.05,9.55",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
@@ -104,56 +98,936 @@
 			"kind": "sound",
 			"what": "mistinn:entity.elder.ambient",
 			"at": "foe",
-			"volume": 1.0,
+			"volume": 0.9,
 			"pitch": 0.9
+		},
+		{
+			"tick": 76,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.22,0.05,10.18",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 78,
+			"kind": "sound",
+			"what": "minecraft:entity.ender_dragon.flap",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.45
+		},
+		{
+			"tick": 78,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-17.52",
+			"volume": 1.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 79,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-17.52",
+			"volume": 2.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 79,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-17.52",
+			"volume": 1.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 80,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-17.52",
+			"volume": 4.6,
+			"pitch": 0.34
+		},
+		{
+			"tick": 80,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-17.52",
+			"volume": 2.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 80,
+			"kind": "burst",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,9.28",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 81,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-17.52",
+			"volume": 6.3999999999999995,
+			"pitch": 0.34
+		},
+		{
+			"tick": 81,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-17.52",
+			"volume": 4.6,
+			"pitch": 0.24
+		},
+		{
+			"tick": 82,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-17.52",
+			"volume": 8.2,
+			"pitch": 0.34
+		},
+		{
+			"tick": 86,
+			"kind": "sound",
+			"what": "minecraft:entity.ender_dragon.flap",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.45
+		},
+		{
+			"tick": 86,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-16.00",
+			"volume": 1.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 87,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-16.00",
+			"volume": 2.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 87,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-16.00",
+			"volume": 1.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 88,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-16.00",
+			"volume": 4.6,
+			"pitch": 0.34
+		},
+		{
+			"tick": 88,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-16.00",
+			"volume": 2.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 88,
+			"kind": "burst",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,9.52",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 89,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-16.00",
+			"volume": 6.3999999999999995,
+			"pitch": 0.34
+		},
+		{
+			"tick": 89,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-16.00",
+			"volume": 4.6,
+			"pitch": 0.24
+		},
+		{
+			"tick": 90,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-16.00",
+			"volume": 8.2,
+			"pitch": 0.34
+		},
+		{
+			"tick": 90,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-16.00",
+			"volume": 6.3999999999999995,
+			"pitch": 0.24
+		},
+		{
+			"tick": 91,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-16.00",
+			"volume": 10.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 94,
+			"kind": "sound",
+			"what": "minecraft:entity.ender_dragon.flap",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.45
+		},
+		{
+			"tick": 94,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-14.29",
+			"volume": 1.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 95,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-14.29",
+			"volume": 2.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 95,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-14.29",
+			"volume": 1.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 96,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-14.29",
+			"volume": 4.6,
+			"pitch": 0.34
+		},
+		{
+			"tick": 96,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-14.29",
+			"volume": 2.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 96,
+			"kind": "burst",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,9.76",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 97,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-14.29",
+			"volume": 6.3999999999999995,
+			"pitch": 0.34
+		},
+		{
+			"tick": 97,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-14.29",
+			"volume": 4.6,
+			"pitch": 0.24
+		},
+		{
+			"tick": 98,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-14.29",
+			"volume": 8.2,
+			"pitch": 0.34
+		},
+		{
+			"tick": 98,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-14.29",
+			"volume": 6.3999999999999995,
+			"pitch": 0.24
+		},
+		{
+			"tick": 99,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-14.29",
+			"volume": 10.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 99,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-14.29",
+			"volume": 8.2,
+			"pitch": 0.24
+		},
+		{
+			"tick": 100,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-14.29",
+			"volume": 11.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 120,
+			"kind": "sound",
+			"what": "minecraft:entity.ender_dragon.flap",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.45
+		},
+		{
+			"tick": 120,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 1.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 121,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 2.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 121,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-9.30",
+			"volume": 1.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 122,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 4.6,
+			"pitch": 0.34
+		},
+		{
+			"tick": 122,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-9.30",
+			"volume": 2.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 122,
+			"kind": "burst",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,10.00",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 123,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 6.3999999999999995,
+			"pitch": 0.34
+		},
+		{
+			"tick": 123,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-9.30",
+			"volume": 4.6,
+			"pitch": 0.24
+		},
+		{
+			"tick": 124,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 8.2,
+			"pitch": 0.34
+		},
+		{
+			"tick": 124,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-9.30",
+			"volume": 6.3999999999999995,
+			"pitch": 0.24
+		},
+		{
+			"tick": 125,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 10.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 125,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-9.30",
+			"volume": 8.2,
+			"pitch": 0.24
+		},
+		{
+			"tick": 126,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 11.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 126,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-9.30",
+			"volume": 10.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 127,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.30",
+			"volume": 13.600000000000001,
+			"pitch": 0.34
+		},
+		{
+			"tick": 128,
+			"kind": "sound",
+			"what": "minecraft:entity.ender_dragon.flap",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.45
+		},
+		{
+			"tick": 128,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 1.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 129,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 2.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 129,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-7.80",
+			"volume": 1.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 130,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 4.6,
+			"pitch": 0.34
+		},
+		{
+			"tick": 130,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-7.80",
+			"volume": 2.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 130,
+			"kind": "burst",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,10.24",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 131,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 6.3999999999999995,
+			"pitch": 0.34
+		},
+		{
+			"tick": 131,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-7.80",
+			"volume": 4.6,
+			"pitch": 0.24
+		},
+		{
+			"tick": 132,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 8.2,
+			"pitch": 0.34
+		},
+		{
+			"tick": 132,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-7.80",
+			"volume": 6.3999999999999995,
+			"pitch": 0.24
+		},
+		{
+			"tick": 133,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 10.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 133,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-7.80",
+			"volume": 8.2,
+			"pitch": 0.24
+		},
+		{
+			"tick": 134,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 11.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 134,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-7.80",
+			"volume": 10.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 135,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 13.600000000000001,
+			"pitch": 0.34
+		},
+		{
+			"tick": 135,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-7.80",
+			"volume": 11.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 136,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-7.80",
+			"volume": 15.400000000000002,
+			"pitch": 0.34
+		},
+		{
+			"tick": 136,
+			"kind": "sound",
+			"what": "minecraft:entity.ender_dragon.flap",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.45
+		},
+		{
+			"tick": 136,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 1.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 137,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 2.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 137,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-6.50",
+			"volume": 1.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 138,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 4.6,
+			"pitch": 0.34
+		},
+		{
+			"tick": 138,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-6.50",
+			"volume": 2.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 138,
+			"kind": "burst",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,10.48",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 139,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 6.3999999999999995,
+			"pitch": 0.34
+		},
+		{
+			"tick": 139,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-6.50",
+			"volume": 4.6,
+			"pitch": 0.24
+		},
+		{
+			"tick": 140,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 8.2,
+			"pitch": 0.34
+		},
+		{
+			"tick": 140,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-6.50",
+			"volume": 6.3999999999999995,
+			"pitch": 0.24
+		},
+		{
+			"tick": 141,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 10.0,
+			"pitch": 0.34
+		},
+		{
+			"tick": 141,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-6.50",
+			"volume": 8.2,
+			"pitch": 0.24
+		},
+		{
+			"tick": 142,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 11.8,
+			"pitch": 0.34
+		},
+		{
+			"tick": 142,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-6.50",
+			"volume": 10.0,
+			"pitch": 0.24
+		},
+		{
+			"tick": 143,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 13.600000000000001,
+			"pitch": 0.34
+		},
+		{
+			"tick": 143,
+			"kind": "ring",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-6.50",
+			"volume": 11.8,
+			"pitch": 0.24
+		},
+		{
+			"tick": 144,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 15.400000000000002,
+			"pitch": 0.34
+		},
+		{
+			"tick": 145,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-6.50",
+			"volume": 17.200000000000003,
+			"pitch": 0.34
 		},
 		{
 			"tick": 154,
 			"kind": "sound",
 			"what": "mistinn:entity.elder.step",
 			"at": "foe",
-			"volume": 1.6,
+			"volume": 1.9,
 			"pitch": 0.9
 		},
 		{
 			"tick": 154,
 			"kind": "sound",
 			"what": "minecraft:entity.generic.explode",
-			"at": "foe",
-			"volume": 0.5,
-			"pitch": 0.5
+			"at": "0.00,0.10,-9.00",
+			"volume": 1.0,
+			"pitch": 0.45
 		},
 		{
 			"tick": 154,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "burst",
+			"what": "minecraft:calcite",
+			"at": "0.00,0.10,-9.00",
+			"volume": 14.0,
+			"pitch": 5.0
 		},
 		{
-			"tick": 155,
-			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "foe",
+			"tick": 154,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
 			"volume": 1.0,
-			"pitch": 0.6
+			"pitch": 0.36
+		},
+		{
+			"tick": 154,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 1.0,
+			"pitch": 0.18
 		},
 		{
 			"tick": 155,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 2.6,
+			"pitch": 0.36
+		},
+		{
+			"tick": 155,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 2.4,
+			"pitch": 0.18
 		},
 		{
 			"tick": 156,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 4.2,
+			"pitch": 0.36
+		},
+		{
+			"tick": 156,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 3.8,
+			"pitch": 0.18
+		},
+		{
+			"tick": 156,
+			"kind": "burst",
+			"what": "minecraft:tuff_bricks",
+			"at": "9.50,7.00,-16.50",
+			"volume": 4.0,
+			"pitch": 1.6
+		},
+		{
+			"tick": 157,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 5.800000000000001,
+			"pitch": 0.36
+		},
+		{
+			"tick": 157,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 5.199999999999999,
+			"pitch": 0.18
+		},
+		{
+			"tick": 157,
+			"kind": "sound",
+			"what": "minecraft:block.stone.break",
+			"at": "9.50,5.00,-16.50",
+			"volume": 1.0,
+			"pitch": 0.5
 		},
 		{
 			"tick": 158,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 7.4,
+			"pitch": 0.36
+		},
+		{
+			"tick": 158,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 6.6,
+			"pitch": 0.18
+		},
+		{
+			"tick": 158,
+			"kind": "burst",
+			"what": "minecraft:tuff_bricks",
+			"at": "10.10,5.40,-16.00",
+			"volume": 4.0,
+			"pitch": 1.6
+		},
+		{
+			"tick": 159,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 9.0,
+			"pitch": 0.36
+		},
+		{
+			"tick": 159,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 8.0,
+			"pitch": 0.18
+		},
+		{
+			"tick": 160,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 10.6,
+			"pitch": 0.36
+		},
+		{
+			"tick": 160,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 9.4,
+			"pitch": 0.18
+		},
+		{
+			"tick": 160,
+			"kind": "burst",
+			"what": "minecraft:tuff_bricks",
+			"at": "10.70,3.80,-15.50",
+			"volume": 4.0,
+			"pitch": 1.6
+		},
+		{
+			"tick": 161,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 12.2,
+			"pitch": 0.36
+		},
+		{
+			"tick": 161,
+			"kind": "ring",
+			"what": "minecraft:tuff",
+			"at": "0.00,0.10,-9.00",
+			"volume": 10.8,
+			"pitch": 0.18
+		},
+		{
+			"tick": 162,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.40,0.05,11.12",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 162,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 13.799999999999999,
+			"pitch": 0.36
+		},
+		{
+			"tick": 162,
+			"kind": "burst",
+			"what": "minecraft:tuff_bricks",
+			"at": "11.30,2.20,-15.00",
+			"volume": 4.0,
+			"pitch": 1.6
 		},
 		{
 			"tick": 162,
@@ -164,12 +1038,100 @@
 			"pitch": 0.8
 		},
 		{
+			"tick": 163,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-9.00",
+			"volume": 15.399999999999999,
+			"pitch": 0.36
+		},
+		{
+			"tick": 164,
+			"kind": "sound",
+			"what": "minecraft:entity.generic.explode",
+			"at": "12.50,0.50,-15.00",
+			"volume": 0.7,
+			"pitch": 0.6
+		},
+		{
+			"tick": 164,
+			"kind": "burst",
+			"what": "minecraft:tuff_bricks",
+			"at": "12.50,0.40,-15.00",
+			"volume": 8.0,
+			"pitch": 3.0
+		},
+		{
+			"tick": 166,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.40,0.05,10.90",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
 			"tick": 168,
 			"kind": "sound",
 			"what": "mistinn:ui.duel.name",
 			"at": "ui",
 			"volume": 0.9,
 			"pitch": 1.0
+		},
+		{
+			"tick": 172,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-1.00",
+			"volume": 1.0,
+			"pitch": 0.4
+		},
+		{
+			"tick": 173,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-1.00",
+			"volume": 3.0,
+			"pitch": 0.4
+		},
+		{
+			"tick": 174,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-1.00",
+			"volume": 5.0,
+			"pitch": 0.4
+		},
+		{
+			"tick": 175,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-1.00",
+			"volume": 7.0,
+			"pitch": 0.4
+		},
+		{
+			"tick": 176,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-1.00",
+			"volume": 9.0,
+			"pitch": 0.4
+		},
+		{
+			"tick": 177,
+			"kind": "ring",
+			"what": "minecraft:cloud",
+			"at": "0.00,0.10,-1.00",
+			"volume": 11.0,
+			"pitch": 0.4
+		},
+		{
+			"tick": 202,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.27,0.05,11.37",
+			"volume": 0.4,
+			"pitch": 0.9
 		},
 		{
 			"tick": 202,
@@ -186,6 +1148,14 @@
 			"at": "hunter",
 			"volume": 0.9,
 			"pitch": 0.8
+		},
+		{
+			"tick": 226,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.17,0.05,10.64",
+			"volume": 0.4,
+			"pitch": 0.9
 		}
 	]
 }
