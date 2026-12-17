@@ -17,13 +17,13 @@ import org.jspecify.annotations.Nullable;
  */
 public enum DuelLevel {
 	/** 試手. */
-	TRIAL("trial", 0.6F, 0.75F, Ferocity.GENTLE, 40, 1.0F, 0.5F, null),
+	TRIAL("trial", 0.6F, 0.75F, Ferocity.GENTLE, 40, 1.0F, 0.5F, null, 1.5F),
 	/** 切磋. */
-	SPAR("spar", 1.0F, 1.0F, Ferocity.MADE, DuelService.BREATH, RustApostle.SPAR_TAKEN, 0.5F, BladeBind.Terms.SPAR),
+	SPAR("spar", 1.0F, 1.0F, Ferocity.MADE, DuelService.BREATH, RustApostle.SPAR_TAKEN, 0.5F, BladeBind.Terms.SPAR, 1.0F),
 	/** 夢魘. */
-	NIGHTMARE("nightmare", 1.5F, 1.3F, Ferocity.MERCILESS, 10, 0.6F, 1.01F, BladeBind.Terms.NIGHTMARE),
+	NIGHTMARE("nightmare", 1.5F, 1.3F, Ferocity.MERCILESS, 10, 0.6F, 1.01F, BladeBind.Terms.NIGHTMARE, 0.8F),
 	/** 歷戰. */
-	VETERAN("veteran", 1.6F, 1.5F, Ferocity.VETERAN, 0, 0.5F, 1.01F, BladeBind.Terms.NIGHTMARE);
+	VETERAN("veteran", 1.6F, 1.5F, Ferocity.VETERAN, 0, 0.5F, 1.01F, BladeBind.Terms.NIGHTMARE, 0.7F);
 
 	public final String id;
 	/** What a blow takes from the hunter, times. */
@@ -40,9 +40,11 @@ public enum DuelLevel {
 	public final float apostleEarnest;
 	/** The terms the one who was trained whole catches a blade on, null where they do not. */
 	public final BladeBind.@Nullable Terms apostleBind;
+	/** A great beast's rests between its moves, times: it never comes again at once at 試手. */
+	public final float beastTempo;
 
 	DuelLevel(final String id, final float taken, final float health, final Ferocity ferocity, final int breath, final float apostleTaken,
-		final float apostleEarnest, final BladeBind.@Nullable Terms apostleBind) {
+		final float apostleEarnest, final BladeBind.@Nullable Terms apostleBind, final float beastTempo) {
 		this.id = id;
 		this.taken = taken;
 		this.health = health;
@@ -51,6 +53,7 @@ public enum DuelLevel {
 		this.apostleTaken = apostleTaken;
 		this.apostleEarnest = apostleEarnest;
 		this.apostleBind = apostleBind;
+		this.beastTempo = beastTempo;
 	}
 
 	/** Whether this fight can be asked for at this level. */

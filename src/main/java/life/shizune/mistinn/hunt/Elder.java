@@ -224,7 +224,7 @@ public class Elder extends HuntBeast {
 		}
 		if (age == BITE_AT) {
 			Vec3 at = this.ahead(this.length() * 0.42, 2.0);
-			this.playSound(this.voice("bite"), 3.0F, this.getVoicePitch());
+			this.playSound(this.voice("roar"), 3.0F, this.getVoicePitch() * 1.2F);
 			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(4.0 * this.size(), 4.0, 4.0 * this.size()),
 				e -> e != this && e.isAlive() && !(e instanceof GreatBeast))) {
 				if (this.hit(level, victim, this.damage(1.4F))) {

@@ -72,6 +72,8 @@ public final class BeastMind {
 	private int guard = -1;
 	private long guardUntil;
 	private boolean standing;
+	/** Its rests against its own pace: 1 but on the duel ground, where the level sets it. */
+	private double tempo = 1.0;
 	/** Shown to its hunter already, by an opening: it does not stop to roar at them again. */
 	private boolean introduced;
 
@@ -110,16 +112,21 @@ public final class BeastMind {
 		if (!this.active() || !(target instanceof ServerPlayer hunter)) {
 			return;
 		}
-		if (!hunter.getUUID().equals(this.quarry)) {
+		this.meet(hunter);
+		Observation o = this.study.watch(hunter, level.getGameTime(), this.beast.position(), false);
+		if (o != null) {
+			this.seen = o;
+		}
+	}
+
+	/** Takes this hunter for its quarry, begun from what it remembers of them, unless they are already. */
+	public void meet(final ServerPlayer hunter) {
+		if (this.active() && !hunter.getUUID().equals(this.quarry)) {
 			this.quarry = hunter.getUUID();
 			this.study = new Study();
 			this.study.sight(SIGHT);
 			ApostleMemory.recallFoe(hunter, this.beast.kind(), this.study.model());
 			this.family = null;
-		}
-		Observation o = this.study.watch(hunter, level.getGameTime(), this.beast.position(), false);
-		if (o != null) {
-			this.seen = o;
 		}
 	}
 
@@ -156,9 +163,11 @@ public final class BeastMind {
 		if (this.family != null && this.study.model().punishes(this.family) > PUNISHED) {
 			return SHORTEST;
 		}
-		double beat = beat(roll);
-		this.bait = stares(roll);
-		int rest = (int) Math.round(plain * beat * (this.standing ? 0.7 : 1.0));
+		// slower than its own pace, it never comes again at once
+		float rolled = this.tempo > 1.0 && roll < CHAIN ? CHAIN : roll;
+		double beat = beat(rolled);
+		this.bait = stares(rolled);
+		int rest = (int) Math.round(plain * beat * this.tempo * (this.standing ? 0.7 : 1.0));
 		return Math.max(SHORTEST, rest);
 	}
 
@@ -298,6 +307,11 @@ public final class BeastMind {
 			this.beast.playSound(SoundEvents.RAVAGER_ROAR, 6.0F, 0.5F);
 		}
 		return true;
+	}
+
+	/** Its rests against its own pace, set by the level a practice fight is fought at. */
+	public void tempo(final double tempo) {
+		this.tempo = tempo;
 	}
 
 	/** It has been shown to its hunter by the duel ground's opening, roar and all. */

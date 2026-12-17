@@ -78,8 +78,8 @@ public class DuelCutsceneScreen extends Screen {
 		boolean foe = card.key().equals("@foe");
 		Component text = foe ? shown.title() : Component.translatable(card.key());
 		if (card.style().equals("name")) {
-			// the one met at 歷戰 is named as the one who remembers
-			if (this.veteran() != null) {
+			// the one met at 歷戰 is named as the one who remembers (a great beast is named so at every level already)
+			if (this.veteran() != null && shown.stage == null) {
 				text = Component.translatable("duel.mistinn.veteran.name", text);
 			}
 			float scale = 3.0F;

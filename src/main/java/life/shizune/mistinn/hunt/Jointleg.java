@@ -152,7 +152,7 @@ public class Jointleg extends HuntBeast {
 			Vec3 from = this.ahead(this.length() * 0.15, 2.0);
 			Vec3 dir = this.forward();
 			this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.5F, 0.6F);
-			this.playSound(this.voice("bite"), 2.0F, this.getVoicePitch());
+			this.playSound(this.voice("ambient"), 2.0F, this.getVoicePitch() * 0.8F);
 			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, from).inflate(reach * this.size()),
 				e -> e != this && e.isAlive() && !(e instanceof GreatBeast))) {
 				Vec3 to = victim.position().subtract(from).multiply(1.0, 0.0, 1.0);
