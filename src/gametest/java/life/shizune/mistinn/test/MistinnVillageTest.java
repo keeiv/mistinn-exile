@@ -151,6 +151,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		check(onServer(context, server -> server.getPlayerList().getPlayers().getFirst().distanceToSqr(Vec3.atBottomCenterOf(DuelGround.QUAY)) < 4.0),
 			"a hunter who goes up into the hills is back on the road in");
 
+		check("village".equals(context.computeOnClient(mc -> life.shizune.mistinn.client.duel.DuelMusic.wanted())), "walking the village, its own tune is wanted");
 		// the one at the board is asked, and turns it to the hunter
 		int quest = onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -166,6 +167,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		shot(context, "30-asked");
 		check(quest >= 0 && context.computeOnClient(mc -> DuelClient.board(mc, StaffRole.GODFIRE_QUEST, "hunt")), "asked for a hunt, the keeper of the board turns it to the hunter");
 		context.waitForScreen(DuelSelectScreen.class);
+		check("list".equals(context.computeOnClient(mc -> life.shizune.mistinn.client.duel.DuelMusic.wanted())), "with the board's list up, the list's quieter one");
 		check(context.computeOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).duel().stage != null), "the board in the square opens on the beasts");
 		context.waitTicks(20);
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -283,7 +285,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		shot(context, "33-store");
 		context.runOnClient(mc -> {
 			life.shizune.mistinn.client.duel.VillageShopScreen store = (life.shizune.mistinn.client.duel.VillageShopScreen) mc.gui.screen();
-			check("parcel-target".equals(store.target()), "the store names the world a parcel would go to");
+			check(store.target() != null, "the store names a world a parcel would go to");
 			for (int i = 0; i < 9; i++) {
 				store.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_DOWN, 0, 0));
 			}

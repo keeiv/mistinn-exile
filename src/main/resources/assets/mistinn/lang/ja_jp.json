@@ -5050,5 +5050,7 @@
   "village.mistinn.shop.sent": "帳面に付けました。渡が「%s」まで運びます。",
   "village.mistinn.paid": "神火の里がこの一戦を帳面に付けた：火札 %s 枚（手持ち %s 枚）。",
   "village.mistinn.parcel.arrived": "神火の里の渡が追いついた：荷 %s 個、荷物に入れました。",
-  "village.mistinn.parcel.room": "神火の里の渡がまだ荷 %s 個を持って待っています。荷物を少し空ければ手渡します。"
+  "village.mistinn.parcel.room": "神火の里の渡がまだ荷 %s 個を持って待っています。荷物を少し空ければ手渡します。",
+  "subtitles.mistinn.village.drum": "大太鼓が鳴る",
+  "subtitles.mistinn.village.gong": "銅鑼が鳴る"
 }

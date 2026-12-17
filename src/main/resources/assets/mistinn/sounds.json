@@ -1841,6 +1841,10 @@
     "sounds": [{"name": "mistinn:weather/aftershock/rumble_1", "attenuation_distance": 64}, {"name": "mistinn:weather/aftershock/rumble_2", "attenuation_distance": 64}, {"name": "mistinn:weather/aftershock/rumble_3", "attenuation_distance": 64}]
   },
   "music.duel.list": {"sounds": [{"name": "mistinn:music/duel/list", "stream": true}]},
+  "music.duel.village": {"sounds": [{"name": "mistinn:music/duel/village", "stream": true}]},
+  "ambient.village.drum": {"subtitle": "subtitles.mistinn.village.drum", "sounds": [{"name": "mistinn:ambient/village/drum", "attenuation_distance": 96}]},
+  "ambient.village.drum_rim": {"subtitle": "subtitles.mistinn.village.drum", "sounds": [{"name": "mistinn:ambient/village/drum_rim", "attenuation_distance": 64}]},
+  "ambient.village.gong": {"subtitle": "subtitles.mistinn.village.gong", "sounds": [{"name": "mistinn:ambient/village/gong", "attenuation_distance": 96}]},
   "music.duel.snuffer.intro": {"sounds": [{"name": "mistinn:music/duel/snuffer_intro", "stream": true}]},
   "music.duel.snuffer": {"sounds": [{"name": "mistinn:music/duel/snuffer", "stream": true}]},
   "music.duel.bell.intro": {"sounds": [{"name": "mistinn:music/duel/bell_intro", "stream": true}]},
