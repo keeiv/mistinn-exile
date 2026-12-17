@@ -23,9 +23,16 @@ import org.jspecify.annotations.Nullable;
 public final class DuelMusic {
 	private static final Map<Duel, Music> LOOPS = new EnumMap<>(Duel.class);
 	private static final Music LIST = loop("music.duel.list");
+	/**
+	 * How long the list's tune is kept after its screens close. A fight picked closes them a moment before the drum
+	 * begins: the village's tune must not be started in that moment, to be stopped while it is still loading.
+	 */
+	private static final int LINGER = 20;
 	private static final Music VILLAGE = loop("music.duel.village");
 	private static @Nullable SoundInstance leadIn;
 	private static int lastPhase = -1;
+	/** Ticks since a list of fights or what is carried was last up. */
+	private static int sinceList = LINGER;
 
 	private DuelMusic() {
 	}
@@ -55,7 +62,7 @@ public final class DuelMusic {
 		Duel duel = Duel.byIndex(state.duel());
 		return switch (state.phase()) {
 			// the village's own tune while the hunter walks it; the board's quiet one while its list is up
-			case DuelService.SELECT, DuelService.ARRIVE -> mc.gui.screen() instanceof DuelSelectScreen || mc.gui.screen() instanceof DuelLoadoutScreen ? LIST : VILLAGE;
+			case DuelService.SELECT, DuelService.ARRIVE -> sinceList < LINGER ? LIST : VILLAGE;
 			case DuelService.FIGHT -> duel == null ? null : LOOPS.computeIfAbsent(duel, each -> loop("music.duel." + each.music()));
 			default -> null;
 		};
@@ -76,6 +83,7 @@ public final class DuelMusic {
 			}
 			return;
 		}
+		sinceList = mc.gui.screen() instanceof DuelSelectScreen || mc.gui.screen() instanceof DuelLoadoutScreen ? 0 : Math.min(LINGER, sinceList + 1);
 		DuelService.State state = mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING);
 		if (state.phase() == lastPhase) {
 			return;
