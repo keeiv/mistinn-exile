@@ -42,8 +42,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -86,15 +84,15 @@ public final class EpicService {
 	/** How near a hunter must come to the crown's deck for the Helm to rise. */
 	private static final double HELM_RISES = 16.0;
 	/** Ticks after arriving before 3412 notices the hand on them. */
-	private static final int HAND_AFTER = 80;
+	static final int HAND_AFTER = 80;
 	/** How far south of a tower's middle a late hunter stands: on its path, a few steps before the door. */
-	private static final int JOIN_BEFORE_DOOR = 9;
+	static final int JOIN_BEFORE_DOOR = 9;
 	/** How much bigger the great beasts stand in the epic, and how much more they take to bring down. */
 	public static final double BEAST_SCALE = 1.6;
 	public static final double BEAST_HEALTH = 2.0;
 
 	/** Hunters waiting to notice the hand, and when (this server's run). */
-	private static final Map<UUID, Long> HAND = new HashMap<>();
+	static final Map<UUID, Long> HAND = new HashMap<>();
 
 	private EpicService() {
 	}
@@ -111,7 +109,7 @@ public final class EpicService {
 		// after the world mode is settled (WorldMode registers its own SERVER_STARTED first)
 		ServerLifecycleEvents.SERVER_STARTED.register(EpicService::setup);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HAND.clear());
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> joined(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> EpicArrival.joined(handler.getPlayer()));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!active(server)) {
 				return;
@@ -215,108 +213,7 @@ public final class EpicService {
 
 	/** Test hook: a hunter arrives in the epic's world, as joining it does. */
 	public static void arrive(final ServerPlayer player) {
-		joined(player);
-	}
-
-	private static void joined(final ServerPlayer player) {
-		MinecraftServer server = player.level().getServer();
-		if (!active(server)) {
-			return;
-		}
-		if (!player.getAttachedOrElse(DRESSED, false)) {
-			player.setAttached(DRESSED, true);
-			EpicKit.give(player);
-			BlockPos inn = server.overworld().getAttached(INN);
-			BlockPos joining = joiningAt(server, player);
-			if (joining != null) {
-				// the tale is well under way: the late hunter comes to the others, by a rung tower, and wakes there after a fall
-				player.teleportTo(server.overworld(), joining.getX() + 0.5, joining.getY(), joining.getZ() + 0.5, java.util.Set.of(), 180.0F, 0.0F, true);
-				player.setRespawnPosition(new ServerPlayer.RespawnConfig(new LevelData.RespawnData(GlobalPos.of(Level.OVERWORLD, joining), 180.0F, 0.0F), true),
-					false);
-				horse(server.overworld(), player, joining);
-				player.sendSystemMessage(Component.translatable("epic.mistinn.joined_late").withStyle(ChatFormatting.GOLD));
-			} else if (inn != null) {
-				BlockPos in = inn.offset(life.shizune.mistinn.udasru.UdasruInn.BED).above();
-				player.teleportTo(server.overworld(), in.getX() + 0.5, in.getY(), in.getZ() + 0.5, java.util.Set.of(), 180.0F, 0.0F, true);
-				horse(server.overworld(), player, inn.offset(life.shizune.mistinn.udasru.UdasruInn.DOOR));
-			}
-			if (state(server).at() == EpicStep.WAKE) {
-				ServerPlayNetworking.send(player, new StoryService.CardPayload(EpicScript.WAKE.id()));
-				HAND.put(player.getUUID(), (long) server.getTickCount() + HAND_AFTER);
-			}
-		}
-		life.shizune.mistinn.achievement.ApostleService.consider(player);
-	}
-
-	/**
-	 * Where a hunter who joins once the tale is under way (past the fog wall) comes in: before the door of the rung tower
-	 * nearest the hunters already playing, on the path that leads up to it. Null while the tale is still at the inn and
-	 * the fog wall (a late hunter starts there too), or when no tower has rung.
-	 */
-	private static @Nullable BlockPos joiningAt(final MinecraftServer server, final ServerPlayer joining) {
-		EpicState state = state(server);
-		if (state.at().ordinal() <= EpicStep.FOG_WALL.ordinal() || state.towers() == 0) {
-			return null;
-		}
-		ServerLevel level = server.overworld();
-		double sx = 0.0;
-		double sz = 0.0;
-		int count = 0;
-		for (ServerPlayer other : level.players()) {
-			if (other != joining && other.getAttachedOrElse(DRESSED, false)) {
-				sx += other.getX();
-				sz += other.getZ();
-				count++;
-			}
-		}
-		UdasruPlaces.Tower best = null;
-		double bestDistance = Double.MAX_VALUE;
-		for (UdasruPlaces.Tower tower : UdasruPlaces.Tower.values()) {
-			if (!state.rungTower(tower.bit())) {
-				continue;
-			}
-			double distance = count == 0 ? 0.0 : Math.hypot(tower.x - sx / count, tower.z - sz / count);
-			if (distance < bestDistance) {
-				bestDistance = distance;
-				best = tower;
-			}
-		}
-		if (best == null) {
-			return null;
-		}
-		int x = best.x;
-		int z = best.z + JOIN_BEFORE_DOOR;
-		level.getChunk(x >> 4, z >> 4);
-		return new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-	}
-
-	/** The inn's old horse, tied by the door for the hunter it woke: tame to them, saddled, sound in wind and leg. The land is wide. */
-	private static void horse(final ServerLevel level, final ServerPlayer player, final BlockPos door) {
-		net.minecraft.world.entity.animal.equine.Horse horse = net.minecraft.world.entity.EntityTypes.HORSE.create(level, EntitySpawnReason.EVENT);
-		if (horse == null) {
-			return;
-		}
-		int x = door.getX() + 4;
-		int z = door.getZ() + 2;
-		horse.snapTo(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 90.0F, 0.0F);
-		horse.tameWithName(player);
-		horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));
-		horse.setCustomName(Component.translatable("epic.mistinn.horse"));
-		horse.setPersistenceRequired();
-		net.minecraft.world.entity.ai.attributes.AttributeInstance speed = horse.getAttribute(Attributes.MOVEMENT_SPEED);
-		if (speed != null) {
-			speed.setBaseValue(0.3);
-		}
-		net.minecraft.world.entity.ai.attributes.AttributeInstance jump = horse.getAttribute(Attributes.JUMP_STRENGTH);
-		if (jump != null) {
-			jump.setBaseValue(0.85);
-		}
-		net.minecraft.world.entity.ai.attributes.AttributeInstance health = horse.getAttribute(Attributes.MAX_HEALTH);
-		if (health != null) {
-			health.setBaseValue(30.0);
-			horse.setHealth(30.0F);
-		}
-		level.addFreshEntity(horse);
+		EpicArrival.joined(player);
 	}
 
 	// ── The road ──────────────────────────────────────────────────
