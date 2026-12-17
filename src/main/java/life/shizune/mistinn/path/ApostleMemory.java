@@ -62,6 +62,8 @@ public final class ApostleMemory {
 	public static void register() {
 		java.util.Objects.requireNonNull(OPEN);
 		java.util.Objects.requireNonNull(RECORD);
+		// a hunter whose fights were kept before the record was told still sees them counted
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> told(handler.player));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof RustApostle apostle && apostle.quarry() instanceof ServerPlayer hunter) {
 				remember(apostle, hunter, true);
@@ -128,7 +130,7 @@ public final class ApostleMemory {
 	}
 
 	/** Tells the hunter's client the record it shows, from everything kept. */
-	private static void told(final ServerPlayer hunter) {
+	public static void told(final ServerPlayer hunter) {
 		CompoundTag kept = hunter.getAttachedOrElse(MEMORY, new CompoundTag());
 		List<Integer> record = new ArrayList<>();
 		for (Duel duel : Duel.values()) {

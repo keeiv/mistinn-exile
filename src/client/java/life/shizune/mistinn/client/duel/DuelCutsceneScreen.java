@@ -105,7 +105,9 @@ public class DuelCutsceneScreen extends Screen {
 				// at 歷戰 the telling ends on how many times this has been fought, and that it is remembered
 				int fought = life.shizune.mistinn.path.ApostleMemory.record(this.minecraft.player, duel)[0];
 				g.fill(x, y + 21, x + 2, y + 32, a << 24 | GOLD);
-				g.text(font, Component.translatable("duel.mistinn.veteran.pretext", fought + 1), x + 8, y + 22, a << 24 | GOLD, true);
+				Component count = fought == 0 ? Component.translatable("duel.mistinn.veteran.pretext.first")
+					: Component.translatable("duel.mistinn.veteran.pretext", fought + 1);
+				g.text(font, count, x + 8, y + 22, a << 24 | GOLD, true);
 			}
 		}
 	}
