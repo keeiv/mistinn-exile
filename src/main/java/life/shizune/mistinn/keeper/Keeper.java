@@ -40,6 +40,9 @@ import org.jspecify.annotations.Nullable;
  * and the rules of its own room.
  */
 public abstract class Keeper extends Monster {
+	/** The share of its health at which a keeper met at 歷戰 turns to its second half. */
+	public static final float VETERAN_TURN = 0.7F;
+
 	/** Players this close to the keeper see its health bar. */
 	protected static final double BAR_RANGE = 32.0;
 	/** Off balance: how long, and how much harder it is hit meanwhile. */
@@ -75,6 +78,8 @@ public abstract class Keeper extends Monster {
 	private int poiseTimer;
 	/** How fiercely it fights: as made, or Rust Anchor's (read from its world every tick). */
 	private life.shizune.mistinn.hardship.Ferocity ferocity = life.shizune.mistinn.hardship.Ferocity.MADE;
+	/** Met at 歷戰 ({@link #veteran}). */
+	private boolean veteran;
 
 	protected Keeper(final EntityType<? extends Keeper> type, final Level level, final MoveSet set, final BossEvent.BossBarColor color) {
 		super(type, level);
@@ -175,9 +180,15 @@ public abstract class Keeper extends Monster {
 		return this.entityData.get(DATA_MOVE_RATE);
 	}
 
-	/** Named on its bar as the one met at 歷戰, who remembers. */
+	/** Named on its bar as the one met at 歷戰, who remembers, and holding nothing back for long: its second half comes sooner. */
 	public void veteran() {
 		this.bar.setName(Component.translatable("duel.mistinn.veteran.name", this.bar.getName()));
+		this.veteran = true;
+	}
+
+	/** The share of its health at which its second half begins (the lamp out, the bell cracked, the wheel broken). */
+	protected float turnsAt() {
+		return this.veteran ? VETERAN_TURN : 0.5F;
 	}
 
 	/** How fiercely it fights now, from its world's hardship. */

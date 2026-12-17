@@ -97,10 +97,10 @@ public class Snuffer extends Keeper {
 		return new MistWall.Room(centre, centre.getY() - 1, 7.4, 6.6);
 	}
 
-	/** Below half health, the dark. */
+	/** Below half health (sooner at 歷戰), the dark. */
 	@Override
 	protected void roomRules(final ServerLevel level) {
-		if (!this.dark && this.getHealth() <= this.getMaxHealth() / 2.0F) {
+		if (!this.dark && this.getHealth() <= this.getMaxHealth() * this.turnsAt()) {
 			this.goDark(level);
 		}
 		if (this.dark) {
