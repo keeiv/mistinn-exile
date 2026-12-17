@@ -58,6 +58,10 @@ public final class SaltService {
 			// there is nothing to be had from the ones who leave hunters be
 			return;
 		}
+		if (life.shizune.mistinn.board.Board.is(player.level())) {
+			// nor from what falls on the salt board, which keeps its own salt in each hunter's box: not even the sound
+			return;
+		}
 		int amount = rewardFor(victim);
 		add(player, amount);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.SALT_GAIN, SoundSource.PLAYERS, 0.35F, 0.9F + player.getRandom().nextFloat() * 0.3F);
