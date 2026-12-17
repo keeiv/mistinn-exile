@@ -5034,5 +5034,21 @@
   "staff.mistinn.godfire_folk.ask.evening": "What's the village busy with tonight?",
   "staff.mistinn.godfire_folk.evening.0": "The last iron of the autumn. Once it's out, the road snows shut.",
   "staff.mistinn.godfire_folk.evening.1": "So everybody is out walking and eating and talking. There's all winter to be quiet in.",
-  "staff.mistinn.godfire_folk.evening.2": "You came at the right time. A crowd isn't a crowd without a stranger to see it."
+  "staff.mistinn.godfire_folk.evening.2": "You came at the right time. A crowd isn't a crowd without a stranger to see it.",
+  "staff.mistinn.godfire_merchant.ask.wares": "Show me what you keep",
+  "village.mistinn.shop.title": "The Store by the Gate",
+  "village.mistinn.shop.subtitle": "The village's subsidy to those who fight for the fire. These are costs, not prices.",
+  "village.mistinn.shop.price": "%s tallies",
+  "village.mistinn.shop.many": "%s ×%s",
+  "village.mistinn.shop.held": "Tallies held",
+  "village.mistinn.shop.to": "Send to which exile",
+  "village.mistinn.shop.none": "You have no other world yet",
+  "village.mistinn.shop.note": "Nothing bought is used here. The porter carries it to the world you name and hands it over when you next arrive there.",
+  "village.mistinn.shop.hint": "Up/Down choose   Left/Right world   Enter buy   Esc leave",
+  "village.mistinn.shop.nowhere": "Forgive me: it must have somewhere to go.",
+  "village.mistinn.shop.short": "A few tallies short. No hurry; the account will keep.",
+  "village.mistinn.shop.sent": "It is written down. The porter will carry it to “%s”.",
+  "village.mistinn.paid": "Godfire Village has this fight on its account: %s tallies (%s held).",
+  "village.mistinn.parcel.arrived": "The porter from Godfire Village has caught you up: %s parcels, put in your pack.",
+  "village.mistinn.parcel.room": "The porter from Godfire Village still waits with %s parcels. Clear some room in your pack and she will hand them over."
 }

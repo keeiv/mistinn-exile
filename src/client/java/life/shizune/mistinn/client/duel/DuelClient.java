@@ -54,6 +54,8 @@ public final class DuelClient {
 	}
 
 	public static void init() {
+		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.duel.VillagePurse.ShopPayload.TYPE,
+			(payload, context) -> context.client().gui.setScreen(new VillageShopScreen(payload.saves())));
 		ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
 			// in a fight the game's menu also offers the way back to the list
 			if (screen instanceof PauseScreen && mc.player != null && DuelMusic.active() && state(mc).phase() == DuelService.FIGHT) {
@@ -134,6 +136,12 @@ public final class DuelClient {
 	 * trials for the one in the hall. Returns whether this was such a question.
 	 */
 	public static boolean board(final Minecraft mc, final life.shizune.mistinn.station.StaffRole role, final String ask) {
+		if (role == life.shizune.mistinn.station.StaffRole.GODFIRE_MERCHANT && "wares".equals(ask) && state(mc).phase() == DuelService.SELECT) {
+			// the keeper answers with what there is, and the worlds a parcel may go to
+			ClientPlayNetworking.send(new life.shizune.mistinn.duel.VillagePurse.BrowsePayload());
+			mc.gui.setScreen(null);
+			return true;
+		}
 		boolean hunts = role == life.shizune.mistinn.station.StaffRole.GODFIRE_QUEST && "hunt".equals(ask);
 		boolean trials = role == life.shizune.mistinn.station.StaffRole.GODFIRE_HALL && "trial".equals(ask);
 		if (!hunts && !trials || state(mc).phase() != DuelService.SELECT) {

@@ -5034,5 +5034,21 @@
   "staff.mistinn.godfire_folk.ask.evening": "今夜、里は何で忙しい？",
   "staff.mistinn.godfire_folk.evening.0": "秋の最後のひと吹きだ。鉄が出たら、道は雪で閉じる。",
   "staff.mistinn.godfire_folk.evening.1": "だからみんな出てきて、歩いて、食べて、喋ってる。静かにするのは冬にいくらでもできるからね。",
-  "staff.mistinn.godfire_folk.evening.2": "いいときに来たよ。よそから見てくれる人がいて、はじめて賑わいってもんだ。"
+  "staff.mistinn.godfire_folk.evening.2": "いいときに来たよ。よそから見てくれる人がいて、はじめて賑わいってもんだ。",
+  "staff.mistinn.godfire_merchant.ask.wares": "品物を見せてほしい",
+  "village.mistinn.shop.title": "門前の補給店",
+  "village.mistinn.shop.subtitle": "火のために戦う者への里の手当て。値は元手で、商いではない。",
+  "village.mistinn.shop.price": "火札 %s 枚",
+  "village.mistinn.shop.many": "%s ×%s",
+  "village.mistinn.shop.held": "手持ちの火札",
+  "village.mistinn.shop.to": "どの追放へ送るか",
+  "village.mistinn.shop.none": "ほかの世界がまだありません",
+  "village.mistinn.shop.note": "買った品はここでは使いません。渡が指定の世界まで背負って行き、次に入ったとき手渡します。",
+  "village.mistinn.shop.hint": "↑↓ 選ぶ　←→ 世界　Enter 買う　Esc 出る",
+  "village.mistinn.shop.nowhere": "恐れながら、届け先がなくては。",
+  "village.mistinn.shop.short": "火札が少し足りません。急ぎません、帳面は逃げませんから。",
+  "village.mistinn.shop.sent": "帳面に付けました。渡が「%s」まで運びます。",
+  "village.mistinn.paid": "神火の里がこの一戦を帳面に付けた：火札 %s 枚（手持ち %s 枚）。",
+  "village.mistinn.parcel.arrived": "神火の里の渡が追いついた：荷 %s 個、荷物に入れました。",
+  "village.mistinn.parcel.room": "神火の里の渡がまだ荷 %s 個を持って待っています。荷物を少し空ければ手渡します。"
 }
