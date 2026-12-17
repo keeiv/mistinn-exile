@@ -48,6 +48,7 @@ public final class DuelVillage {
 		RandomSource random = RandomSource.create(0x4B414D49L);
 		Builder b = new Builder(level, ORIGIN, random);
 		long began = System.nanoTime();
+		load(level);
 		VillageValley.build(b, random);
 		face(b);
 		gate(b);
@@ -64,6 +65,23 @@ public final class DuelVillage {
 		VillageNooks.build(b);
 		VillageBustle.build(b);
 		life.shizune.mistinn.Mistinn.LOGGER.info("Built the fire's village in {} ms", (System.nanoTime() - began) / 1_000_000L);
+	}
+
+	/**
+	 * Brings in every chunk the village and its hills stand on, row by row, before a block is set. Left to the building,
+	 * each was fetched the moment a block first fell in it, out of order across the whole valley, and the village took
+	 * twice as long to go up.
+	 */
+	private static void load(final ServerLevel level) {
+		int west = (ORIGIN.getX() - VillageValley.REACH) >> 4;
+		int east = (ORIGIN.getX() + VillageValley.REACH) >> 4;
+		int north = (ORIGIN.getZ() - VillageValley.REACH) >> 4;
+		int south = (ORIGIN.getZ() + VillageValley.REACH_SOUTH) >> 4;
+		for (int cx = west; cx <= east; cx++) {
+			for (int cz = north; cz <= south; cz++) {
+				level.getChunk(cx, cz);
+			}
+		}
 	}
 
 	/** The terrace's face of cut stone, and the steps up the middle of it. */
