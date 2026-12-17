@@ -49,8 +49,8 @@ import org.jspecify.annotations.Nullable;
  * then strikes in a line running out from its feet to its quarry, ring after ring, and now and
  * then it tears a rift, steps through, and comes out behind its quarry.
  * <p>
- * It watches its quarry ({@link HeraldMind}): its rings fall where they are going, one of them on the side they keep
- * going to, and it hauls them in when their hands are full.
+ * It watches its quarry ({@link HeraldMind}), and where the fight is merciless acts on it: its rings fall where they
+ * are going, one of them on the side they keep going to, and it hauls them in when their hands are full.
  */
 public class RiftHerald extends Monster implements RiftTouched {
 	private static final EntityDataAccessor<Byte> DATA_CAST = SynchedEntityData.defineId(RiftHerald.class, EntityDataSerializers.BYTE);
@@ -100,8 +100,11 @@ public class RiftHerald extends Monster implements RiftTouched {
 	private float markO;
 	private float markAmount;
 	private final HeraldMind mind = new HeraldMind();
-	/** The ring laid where its quarry was going, while it burns: where they go from it is watched. */
+	/** The ring laid where its quarry was going, while it burns, and where they stood when it was laid: where they go is watched. */
 	private @Nullable Vec3 centre;
+	private Vec3 stood = Vec3.ZERO;
+	/** Whether what it makes of its quarry is acted on, in this world's fight. */
+	private boolean acts;
 	/** Ticks since it last hauled a hunter in, counted up to {@link HeraldMind#HAUL_GAP}. */
 	private int hauled = HeraldMind.HAUL_GAP;
 
@@ -178,6 +181,7 @@ public class RiftHerald extends Monster implements RiftTouched {
 		if (target != null) {
 			life.shizune.mistinn.team.PartyScale.engage(this, level, 48.0, life.shizune.mistinn.team.PartyScale.HERALD_HP);
 		}
+		this.acts = HeraldMind.acts(life.shizune.mistinn.hardship.Ferocity.of(level));
 		if (target != null) {
 			this.mind.watch(target);
 		}
@@ -185,7 +189,7 @@ public class RiftHerald extends Monster implements RiftTouched {
 			this.hauled++;
 		}
 		// a hunter whose hands are full is hauled in then, and from nearer, whatever the wait
-		boolean opening = target != null && this.hauled >= HeraldMind.HAUL_GAP && HeraldMind.busy(target);
+		boolean opening = this.acts && target != null && this.hauled >= HeraldMind.HAUL_GAP && HeraldMind.busy(target);
 		if ((--this.drag <= 0 || opening) && target != null) {
 			double distance = this.distanceTo(target);
 			if (distance >= (opening ? 4.0 : 6.0) && distance <= 18.0 && this.hasLineOfSight(target)) {
@@ -257,7 +261,7 @@ public class RiftHerald extends Monster implements RiftTouched {
 			int left = this.lands.get(i) - 1;
 			if (left <= 0) {
 				if (this.marks.get(i) == this.centre && target != null) {
-					this.mind.struck(this.centre, this.position(), target.position());
+					this.mind.struck(this.stood, this.position(), target.position());
 					this.centre = null;
 				}
 				this.strikeAt(level, this.marks.get(i));
@@ -306,7 +310,7 @@ public class RiftHerald extends Monster implements RiftTouched {
 			}
 			return;
 		}
-		if (target != null && target.isBlocking() && this.blink > BLINK_SHOWN && this.blink <= BLINK_EVERY / 2) {
+		if (this.acts && target != null && target.isBlocking() && this.blink > BLINK_SHOWN && this.blink <= BLINK_EVERY / 2) {
 			// a shield held up to it: it comes round the shield
 			this.blink = BLINK_SHOWN;
 		}
@@ -353,10 +357,11 @@ public class RiftHerald extends Monster implements RiftTouched {
 	private void mark(final ServerLevel level, final LivingEntity target) {
 		this.cast(Cast.MARK);
 		this.marks.clear();
-		Vec3 middle = ground(level, this.mind.lead(target.position(), MARKED));
+		Vec3 middle = ground(level, this.acts ? this.mind.lead(target.position(), MARKED) : target.position());
 		this.centre = middle;
+		this.stood = target.position();
 		this.marks.add(middle);
-		Vec3 meet = this.mind.meet(middle, this.position());
+		Vec3 meet = this.acts ? this.mind.meet(middle, this.position()) : null;
 		if (meet != null) {
 			this.marks.add(ground(level, meet));
 		}

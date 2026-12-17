@@ -63,12 +63,26 @@ public final class MistinnHeraldMindTest {
 		mind.struck(centre, herald, new Vec3(0.0, 0.0, 13.5));
 		mind.struck(centre, herald, new Vec3(0.2, 0.0, 14.0));
 		helper.assertTrue(mind.habit() == HeraldMind.Way.AWAY, "and a hunter who changes their ways is followed: " + mind.habit());
+		// a ring laid three ahead of a walking hunter, who then only stopped where they stood: not a dodge
+		HeraldMind still = new HeraldMind();
+		Vec3 stood = new Vec3(0.0, 0.0, 10.0);
+		for (int i = 0; i < 3; i++) {
+			still.struck(stood, herald, stood.add(0.2, 0.0, 0.1));
+		}
+		helper.assertTrue(still.habit() == null, "one who only stopped is not taken to dodge: " + still.habit());
+		helper.assertTrue(!HeraldMind.acts(life.shizune.mistinn.hardship.Ferocity.MADE) && !HeraldMind.acts(life.shizune.mistinn.hardship.Ferocity.GENTLE)
+			&& HeraldMind.acts(life.shizune.mistinn.hardship.Ferocity.MERCILESS) && HeraldMind.acts(life.shizune.mistinn.hardship.Ferocity.VETERAN),
+			"and all of it is acted on only in Rust Anchor and at 歷戰");
 		helper.succeed();
 	}
 
-	/** A hunter drinking a few blocks off, nearer than it would haul anyone, is hauled in then. */
-	@GameTest(maxTicks = 60)
-	public void hauledWhileDrinking(final GameTestHelper helper) {
+	/**
+	 * In a world that fights as made, a hunter drinking a few blocks off is not hauled in for it: the Herald waits as it
+	 * always has (Rust Anchor's haul is the same rule, read by {@link HeraldMind#acts}; the world's hardship is not changed
+	 * here, as the tests beside this one share it).
+	 */
+	@GameTest(maxTicks = 80)
+	public void notHauledAsMade(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
 		hunter.teleportTo(helper.getLevel(), at.x, at.y, at.z, Set.of(), 0.0F, 0.0F, true);
@@ -79,7 +93,13 @@ public final class MistinnHeraldMindTest {
 		herald.snapTo(at.x, at.y, at.z + 5.0, 180.0F, 0.0F);
 		herald.setTarget(hunter);
 		helper.getLevel().addFreshEntity(herald);
-		helper.succeedWhen(() -> helper.assertTrue(herald.cast() == RiftHerald.Cast.DRAG,
-			"the Herald hauls in a hunter caught drinking five blocks off: target " + (herald.getTarget() == hunter) + ", drinking " + hunter.isUsingItem()));
+		boolean[] hauled = new boolean[1];
+		helper.onEachTick(() -> hauled[0] |= herald.cast() == RiftHerald.Cast.DRAG);
+		helper.runAfterDelay(60, () -> {
+			helper.assertTrue(HeraldMind.acts(life.shizune.mistinn.hardship.Ferocity.of(helper.getLevel())) || !hauled[0],
+				"a world as made has no haul for a hunter caught drinking: target " + (herald.getTarget() == hunter) + ", drinking " + hunter.isUsingItem());
+			helper.assertTrue(herald.getTarget() == hunter && hunter.isUsingItem(), "the hunter was its quarry, and drinking, all along");
+			helper.succeed();
+		});
 	}
 }
