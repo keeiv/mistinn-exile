@@ -167,6 +167,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		shot(context, "30-asked");
 		check(quest >= 0 && context.computeOnClient(mc -> DuelClient.board(mc, StaffRole.GODFIRE_QUEST, "hunt")), "asked for a hunt, the keeper of the board turns it to the hunter");
 		context.waitForScreen(DuelSelectScreen.class);
+		context.waitTicks(3);
 		check("list".equals(context.computeOnClient(mc -> life.shizune.mistinn.client.duel.DuelMusic.wanted())), "with the board's list up, the list's quieter one");
 		check(context.computeOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).duel().stage != null), "the board in the square opens on the beasts");
 		context.waitTicks(20);
@@ -177,7 +178,10 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		context.getInput().pressKey(InputConstants.KEY_RETURN);
 
 		// the drum sends them out, and no sooner
-		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.DEPART, 100);
+		context.waitFor(mc -> {
+			check(!"village".equals(life.shizune.mistinn.client.duel.DuelMusic.wanted()), "the village's tune is not started in the moment before the drum");
+			return mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.DEPART;
+		}, 100);
 		long asked = context.computeOnClient(mc -> mc.level.getGameTime());
 		context.waitTicks(24);
 		check(context.computeOnClient(mc -> mc.gui.screen() == null), "the list is down while the hunter is seen off");

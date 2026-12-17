@@ -29,7 +29,7 @@ final class VillageRites {
 		Vec3 drum = Vec3.atCenterOf(DuelVillage.DRUM);
 		ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM, SoundSource.RECORDS, hard ? 4.0F : 2.6F, hard ? 1.0F : 0.94F);
 		if (!hard) {
-			// the stick comes off the skin onto the rim: the count between the strokes
+			// the stick comes off the skin onto the rim: the count between the strokes (the sound itself comes in late)
 			ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM_RIM, SoundSource.RECORDS, 1.6F, 1.0F);
 		}
 		ground.sendParticles(ParticleTypes.POOF, drum.x, drum.y, drum.z + 1.0, hard ? 6 : 3, 0.3, 0.3, 0.1, 0.01);
@@ -45,9 +45,7 @@ final class VillageRites {
 	static void welcome(final ServerLevel ground, final ServerPlayer hunter, final int outcome) {
 		Vec3 drum = Vec3.atCenterOf(DuelVillage.DRUM);
 		if (outcome == DuelService.WON) {
-			for (int i = 0; i < 3; i++) {
-				ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM, SoundSource.RECORDS, 3.0F + i * 0.5F, 1.0F + i * 0.04F);
-			}
+			ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM_ROLL, SoundSource.RECORDS, 4.0F, 1.0F);
 			ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_GONG, SoundSource.RECORDS, 3.0F, 1.0F);
 			Vec3 at = hunter.position();
 			ground.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.2, at.z, 10, 1.6, 0.1, 1.6, 0.0);

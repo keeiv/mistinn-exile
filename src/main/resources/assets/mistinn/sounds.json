@@ -1844,6 +1844,7 @@
   "music.duel.village": {"sounds": [{"name": "mistinn:music/duel/village", "stream": true}]},
   "ambient.village.drum": {"subtitle": "subtitles.mistinn.village.drum", "sounds": [{"name": "mistinn:ambient/village/drum", "attenuation_distance": 96}]},
   "ambient.village.drum_rim": {"subtitle": "subtitles.mistinn.village.drum", "sounds": [{"name": "mistinn:ambient/village/drum_rim", "attenuation_distance": 64}]},
+  "ambient.village.drum_roll": {"subtitle": "subtitles.mistinn.village.drum", "sounds": [{"name": "mistinn:ambient/village/drum_roll", "attenuation_distance": 96}]},
   "ambient.village.gong": {"subtitle": "subtitles.mistinn.village.gong", "sounds": [{"name": "mistinn:ambient/village/gong", "attenuation_distance": 96}]},
   "music.duel.snuffer.intro": {"sounds": [{"name": "mistinn:music/duel/snuffer_intro", "stream": true}]},
   "music.duel.snuffer": {"sounds": [{"name": "mistinn:music/duel/snuffer", "stream": true}]},

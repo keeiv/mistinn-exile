@@ -226,9 +226,10 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_DUEL_APOSTLE_INTRO = register("music.duel.apostle.intro");
 	public static final SoundEvent MUSIC_DUEL_APOSTLE = register("music.duel.apostle");
 	public static final SoundEvent MUSIC_DUEL_VILLAGE = register("music.duel.village");
-	/** 神火村: the great drum by the hall, a stick on its rim, and the gong for a hunter home having won. */
+	/** 神火村: the great drum by the hall, a stick on its rim, its three strokes of welcome, and the gong for a hunter home having won. */
 	public static final SoundEvent VILLAGE_DRUM = register("ambient.village.drum");
 	public static final SoundEvent VILLAGE_DRUM_RIM = register("ambient.village.drum_rim");
+	public static final SoundEvent VILLAGE_DRUM_ROLL = register("ambient.village.drum_roll");
 	public static final SoundEvent VILLAGE_GONG = register("ambient.village.gong");
 	/** Head-on's own few sounds: the list's row chosen, a fight picked, the name card struck, a fight won, a fight lost. */
 	public static final SoundEvent DUEL_MOVE = register("ui.duel.move");
