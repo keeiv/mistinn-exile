@@ -200,6 +200,11 @@ public class HunterGuideScreen extends Screen {
 		return GuideBestiaryPage.rowCentre(this.left(), this.top(), index);
 	}
 
+	/** Centre of the mark that turns the chosen creature's page, in GUI pixels. */
+	public double[] bestiaryLeaf() {
+		return GuideBestiaryPage.leafCentre(this.left(), this.top());
+	}
+
 	/** Centre of the next-page arrow, in GUI pixels. */
 	public double[] nextPage() {
 		return new double[] {this.left() + W - 34 + 9.0, this.top() + 176 + 6.0};

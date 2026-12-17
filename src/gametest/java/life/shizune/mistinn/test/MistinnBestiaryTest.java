@@ -55,7 +55,8 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				player.setGameMode(GameType.SURVIVAL);
 				Bestiary.Record record = BestiaryService.get(player);
 				check(Bestiary.ENTRIES.stream().noneMatch(entry -> record.seen(entry.id())), "a new hunter knows nothing of what they hunt");
-				check(Bestiary.ENTRIES.size() == 36, "thirty-six creatures in the bestiary: " + Bestiary.ENTRIES.size());
+				int hunts = life.shizune.mistinn.hunt.HuntKinds.all().size();
+				check(Bestiary.ENTRIES.size() == 36 + hunts, "thirty-six creatures in the bestiary and the " + hunts + " great beasts of the hunt: " + Bestiary.ENTRIES.size());
 			});
 			hunted(context, world);
 			theGuide(context, world);
@@ -164,6 +165,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 		click(context, context.computeOnClient(mc -> screen.bestiaryRow(zombie)));
 		check(context.computeOnClient(mc -> screen.bestiarySelected()) == zombie, "a creature's line opens it");
 		context.takeScreenshot("mistinn-bestiary-zombie");
+		check(!context.computeOnClient(mc -> GuideBestiaryPage.twoLeaves(mc.font, Bestiary.ENTRIES.get(zombie))), "a zombie's words sit on one leaf");
 		// every creature drawn once, with all of it known
 		world.getServer().runOnServer(server -> {
 			Bestiary.Record all = Bestiary.Record.EMPTY;
@@ -186,7 +188,27 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				context.takeScreenshot("mistinn-bestiary-" + id.substring(id.indexOf(':') + 1));
 			}
 		}
+		leaves(context, screen);
 		context.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	/** A great beast's page turns to a second leaf of its weakness and its tell, and opening another creature turns it back. */
+	private static void leaves(final ClientGameTestContext context, final HunterGuideScreen screen) {
+		for (String id : List.of("mistcrown", "drumbelly")) {
+			int index = Bestiary.ENTRIES.indexOf(Bestiary.ENTRIES.stream().filter(entry -> entry.id().equals("mistinn:" + id)).findFirst().orElseThrow());
+			context.runOnClient(mc -> screen.selectBestiary(index));
+			context.waitTicks(2);
+			check(context.computeOnClient(mc -> GuideBestiaryPage.twoLeaves(mc.font, Bestiary.ENTRIES.get(index))), id + "'s words take two leaves");
+			int list = context.computeOnClient(mc -> screen.bestiaryPage());
+			context.takeScreenshot("mistinn-bestiary-" + id);
+			click(context, context.computeOnClient(mc -> screen.bestiaryLeaf()));
+			check(context.computeOnClient(mc -> GuideBestiaryPage.leaf()) == 1, id + "'s mark turns to its second leaf");
+			check(context.computeOnClient(mc -> screen.bestiaryPage()) == list, "turning a creature's leaf leaves the list where it was");
+			context.takeScreenshot("mistinn-bestiary-" + id + "-leaf");
+		}
+		int zombie = Bestiary.ENTRIES.indexOf(Bestiary.of(EntityTypes.ZOMBIE));
+		context.runOnClient(mc -> screen.selectBestiary(zombie));
+		check(context.computeOnClient(mc -> GuideBestiaryPage.leaf()) == 0, "another creature opens on its first leaf");
 	}
 
 	/** Every bookmark's label fits its bookmark, and every creature's name and words their page, in both languages. */
@@ -201,17 +223,27 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			for (Bestiary.Entry entry : Bestiary.ENTRIES) {
 				String name = language.getOrDefault(entry.type().getDescriptionId());
 				check(mc.font.width(name) <= GuideBestiaryPage.NAME_WIDTH, code + " " + entry.id() + "'s name fits its line");
-				int rows = 0;
-				rows += rows(mc, language.getOrDefault(GuideBestiaryPage.key(entry, "desc")));
-				rows += rows(mc, language.getOrDefault("gui.mistinn.bestiary.weak").replace("%s", language.getOrDefault(GuideBestiaryPage.key(entry, "weak"))));
-				rows += rows(mc, language.getOrDefault("gui.mistinn.bestiary.tell").replace("%s", language.getOrDefault(GuideBestiaryPage.key(entry, "tell"))));
-				if (rows > GuideBestiaryPage.TEXT_ROWS) {
-					over.append(' ').append(code).append(' ').append(entry.key()).append('=').append(rows);
+				int desc = rows(mc, language.getOrDefault(GuideBestiaryPage.key(entry, "desc")));
+				// the weakness and the tell as known in the end, still locked, and the weakness known while the tell is not
+				String weakLine = language.getOrDefault("gui.mistinn.bestiary.weak");
+				String tellLine = language.getOrDefault("gui.mistinn.bestiary.tell");
+				int weak = rows(mc, weakLine.replace("%s", language.getOrDefault(GuideBestiaryPage.key(entry, "weak"))));
+				int tell = rows(mc, tellLine.replace("%s", language.getOrDefault(GuideBestiaryPage.key(entry, "tell"))));
+				int lockedTell = rows(mc, tellLine.replace("%s", language.getOrDefault("gui.mistinn.bestiary.locked.tell")
+					.replace("%s", String.valueOf(Bestiary.TELL_KILLS)).replace("%d", String.valueOf(Bestiary.TELL_KILLS))));
+				int locked = Math.max(rows(mc, weakLine.replace("%s", language.getOrDefault("gui.mistinn.bestiary.locked.weak"))), weak) + lockedTell;
+				int lore = Math.max(weak + tell, locked);
+				// one leaf under the picture, or the picture and what it is, then a second leaf of the rest
+				boolean fits = desc + weak + tell <= GuideBestiaryPage.TEXT_ROWS ? desc + locked <= GuideBestiaryPage.TEXT_ROWS
+					: desc <= GuideBestiaryPage.TEXT_ROWS && lore <= GuideBestiaryPage.LEAF_ROWS;
+				if (!fits) {
+					over.append(' ').append(code).append(' ').append(entry.key()).append('=').append(desc).append('+').append(lore);
 				}
 				check(!language.getOrDefault(GuideBestiaryPage.key(entry, "tell")).equals(GuideBestiaryPage.key(entry, "tell")), code + " has " + entry.id() + "'s words");
 			}
 		}
-		check(over.isEmpty(), "every creature's words fit under its picture (" + GuideBestiaryPage.TEXT_ROWS + " rows):" + over);
+		check(over.isEmpty(), "every creature's words fit its leaves (" + GuideBestiaryPage.TEXT_ROWS + " rows under the picture, "
+			+ GuideBestiaryPage.LEAF_ROWS + " on a second leaf):" + over);
 	}
 
 	private static int rows(final net.minecraft.client.Minecraft mc, final String text) {
