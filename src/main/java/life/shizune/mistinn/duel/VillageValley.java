@@ -175,7 +175,6 @@ final class VillageValley {
 		b.fill(x, y + 2, z + 1, x, y + 5, z + 1, cloth);
 	}
 
-	/** The fall, the pond it drops into on the terrace, and the stream that runs from it down the east side and under the hill. */
 	/** How high the fall's rock stands over one column: full at the notch, falling away to the hill on three sides. */
 	private static int crag(final int x, final int z) {
 		double across = Mth.clamp(1.0 - (Math.abs(z + 20.5) - 7.0 - Math.sin(x * 0.7) * 1.5) / 7.0, 0.0, 1.0);
@@ -186,6 +185,7 @@ final class VillageValley {
 		return Math.max(height(x, z), DuelVillage.TERRACE + (int) Math.round(18.0 * shape + rough * across));
 	}
 
+	/** The fall, the pond it drops into on the terrace, and the stream that runs from it down the east side and under the hill. */
 	private static void water(final Builder b) {
 		int up = DuelVillage.TERRACE;
 		// the crag the fall comes down: a shoulder of the hill, not a tower
@@ -197,7 +197,9 @@ final class VillageValley {
 					continue;
 				}
 				for (int y = ground - 2; y <= top; y++) {
-					b.set(x, y, z, (x * 7 + y * 3 + z & 3) == 0 ? Blocks.ANDESITE : (x + y * 5 + z & 7) == 0 ? Blocks.MOSSY_COBBLESTONE : (x * 3 + y + z * 5 & 15) == 0 ? Blocks.COBBLESTONE : Blocks.STONE);
+					boolean worn = (x + y * 5 + z & 7) == 0;
+					boolean loose = (x * 3 + y + z * 5 & 15) == 0;
+					b.set(x, y, z, (x * 7 + y * 3 + z & 3) == 0 ? Blocks.ANDESITE : worn ? Blocks.MOSSY_COBBLESTONE : loose ? Blocks.COBBLESTONE : Blocks.STONE);
 				}
 				// what has taken root on it
 				if (crag(x - 1, z) < top - 2 && x > 47) {
