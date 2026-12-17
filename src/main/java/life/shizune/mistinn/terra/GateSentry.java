@@ -96,11 +96,11 @@ public class GateSentry extends Monster {
 	/** With nothing to chase this long, it goes back to its post. */
 	public static final int GIVE_UP = 160;
 
-	private int moveTimer;
-	private int rushWait = RUSH_EVERY / 2;
-	private int slamWait;
+	int moveTimer;
+	int rushWait = RUSH_EVERY / 2;
+	int slamWait;
 	private int idle;
-	private Vec3 rush = Vec3.ZERO;
+	Vec3 rush = Vec3.ZERO;
 	private final Set<UUID> struck = new HashSet<>();
 	private @Nullable BlockPos post;
 	private float postYaw;
@@ -139,7 +139,7 @@ public class GateSentry extends Monster {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new KneelGoal());
-		this.goalSelector.addGoal(2, new FightGoal());
+		this.goalSelector.addGoal(2, new GateSentryFight(this));
 		this.goalSelector.addGoal(6, new PostGoal());
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
@@ -193,7 +193,7 @@ public class GateSentry extends Monster {
 		return move == Move.RECOVER || move == Move.STUCK;
 	}
 
-	private void begin(final Move next, final int ticks) {
+	void begin(final Move next, final int ticks) {
 		this.entityData.set(DATA_MOVE, next.ordinal());
 		this.moveTimer = ticks;
 		this.struck.clear();
@@ -255,18 +255,18 @@ public class GateSentry extends Monster {
 	// ── Moving ────────────────────────────────────────────────────
 
 	/** Stands where it is. */
-	private void hold() {
+	void hold() {
 		this.getNavigation().stop();
 		this.getMoveControl().setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.0);
 	}
 
 	/** Turns to face a place, a little at a time. */
-	private void face(final Vec3 at, final float most) {
+	void face(final Vec3 at, final float most) {
 		float yaw = (float) (Mth.atan2(at.z - this.getZ(), at.x - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
 		this.turn(yaw, most);
 	}
 
-	private void turn(final float yaw, final float most) {
+	void turn(final float yaw, final float most) {
 		this.setYRot(Mth.approachDegrees(this.getYRot(), yaw, most));
 		this.yBodyRot = this.getYRot();
 		this.yHeadRot = Mth.approachDegrees(this.getYRot(), this.yHeadRot, this.getMaxHeadYRot());
@@ -278,24 +278,24 @@ public class GateSentry extends Monster {
 		return new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
 	}
 
-	private static Vec3 flat(final Vec3 v) {
+	static Vec3 flat(final Vec3 v) {
 		Vec3 across = new Vec3(v.x, 0.0, v.z);
 		return across.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : across.normalize();
 	}
 
 	/** How far across the ground to one, past its own breadth. */
-	private double gap(final LivingEntity other) {
+	double gap(final LivingEntity other) {
 		return Math.hypot(other.getX() - this.getX(), other.getZ() - this.getZ()) - this.getBbWidth() / 2.0;
 	}
 
 	/** Whether one may be struck by it: alive, no fellow of the dam's, not a watcher or a builder. */
-	private boolean fair(final LivingEntity entity) {
+	boolean fair(final LivingEntity entity) {
 		return entity != this && entity.isAlive() && !entity.isSpectator() && !(entity instanceof Player player && player.isCreative())
 			&& !(entity instanceof Enemy && !CrystalLizard.companion(entity));
 	}
 
 	/** Strikes one and flings it. */
-	private void strike(final ServerLevel level, final LivingEntity hit, final float damage, final Vec3 fling, final boolean fromGround) {
+	void strike(final ServerLevel level, final LivingEntity hit, final float damage, final Vec3 fling, final boolean fromGround) {
 		if (!this.struck.add(hit.getUUID())) {
 			return;
 		}
@@ -304,19 +304,19 @@ public class GateSentry extends Monster {
 		hit.syncVelocity = true;
 	}
 
-	private float blow() {
+	float blow() {
 		return (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
 	}
 
 	/** Steam from its stacks. */
-	private void steam(final ServerLevel level, final int count) {
+	void steam(final ServerLevel level, final int count) {
 		Vec3 back = this.facing().scale(-0.45);
 		level.sendParticles(ParticleTypes.CLOUD, this.getX() + back.x, this.getY() + this.getBbHeight() * 0.95, this.getZ() + back.z,
 			count, 0.25, 0.1, 0.25, 0.03);
 	}
 
 	/** The fists come down on the ground before it: all in reach there are struck and thrown back. */
-	private void slam(final ServerLevel level) {
+	void slam(final ServerLevel level) {
 		this.begin(Move.SLAM, SLAM_DOWN);
 		Vec3 ahead = this.facing();
 		Vec3 at = this.position().add(ahead.scale(SLAM_AHEAD));
@@ -336,7 +336,7 @@ public class GateSentry extends Monster {
 	}
 
 	/** The charge meets a wall: it is stuck a while. */
-	private void stuck(final ServerLevel level) {
+	void stuck(final ServerLevel level) {
 		this.setDeltaMovement(this.rush.scale(-0.2));
 		this.begin(Move.STUCK, STUCK);
 		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 1.4F, 0.4F);
@@ -456,135 +456,6 @@ public class GateSentry extends Monster {
 			self.hold();
 			if (self.move() == Move.WAKING && --self.moveTimer <= 0) {
 				self.begin(Move.NONE, 0);
-			}
-		}
-	}
-
-	/** Its fight: walk at its quarry, slam close in, charge from afar. */
-	private final class FightGoal extends Goal {
-		FightGoal() {
-			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
-		}
-
-		@Override
-		public boolean canUse() {
-			GateSentry self = GateSentry.this;
-			if (self.dormant() || self.move() == Move.WAKING) {
-				return false;
-			}
-			LivingEntity quarry = self.getTarget();
-			return self.move() != Move.NONE || quarry != null && quarry.isAlive() && self.fair(quarry);
-		}
-
-		@Override
-		public boolean requiresUpdateEveryTick() {
-			return true;
-		}
-
-		@Override
-		public void stop() {
-			GateSentry.this.getNavigation().stop();
-		}
-
-		@Override
-		public void tick() {
-			GateSentry self = GateSentry.this;
-			if (!(self.level() instanceof ServerLevel level)) {
-				return;
-			}
-			LivingEntity quarry = self.getTarget();
-			switch (self.move()) {
-				case NONE -> this.close(level, quarry);
-				case SLAM_WINDUP -> {
-					self.hold();
-					if (quarry != null) {
-						self.face(quarry.position(), TURN_WINDUP);
-					}
-					if (--self.moveTimer <= 0) {
-						self.slam(level);
-					}
-				}
-				case SLAM -> {
-					self.hold();
-					if (--self.moveTimer <= 0) {
-						self.begin(Move.RECOVER, RECOVER);
-						level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 0.8F, 0.6F);
-					}
-				}
-				case RECOVER, STUCK -> {
-					self.hold();
-					if (--self.moveTimer <= 0) {
-						self.begin(Move.NONE, 0);
-						self.slamWait = 10;
-					}
-				}
-				case RUSH_WINDUP -> {
-					self.hold();
-					self.turn((float) (Mth.atan2(self.rush.z, self.rush.x) * Mth.RAD_TO_DEG) - 90.0F, 30.0F);
-					if (--self.moveTimer <= 0) {
-						self.begin(Move.RUSH, RUSH);
-						level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.PISTON_EXTEND, SoundSource.HOSTILE, 1.4F, 0.4F);
-					}
-				}
-				case RUSH -> this.run(level);
-				default -> self.begin(Move.NONE, 0);
-			}
-		}
-
-		/** Walking at its quarry, until it is near enough to slam or far enough to charge. */
-		private void close(final ServerLevel level, final @Nullable LivingEntity quarry) {
-			GateSentry self = GateSentry.this;
-			if (quarry == null || !quarry.isAlive()) {
-				return;
-			}
-			self.getLookControl().setLookAt(quarry, 25.0F, 25.0F);
-			double gap = self.gap(quarry);
-			Vec3 toward = flat(quarry.position().subtract(self.position()));
-			double ahead = self.facing().dot(toward);
-			if (gap <= SLAM_REACH && ahead > 0.5 && self.slamWait <= 0) {
-				self.hold();
-				self.begin(Move.SLAM_WINDUP, SLAM_WINDUP);
-				level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.PISTON_CONTRACT, SoundSource.HOSTILE, 1.3F, 0.5F);
-				level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.0F, 1.6F);
-				return;
-			}
-			if (self.rushWait <= 0 && gap >= RUSH_MIN && gap <= RUSH_MAX && Math.abs(quarry.getY() - self.getY()) < 2.0 && self.hasLineOfSight(quarry)) {
-				self.hold();
-				self.rush = toward;
-				self.begin(Move.RUSH_WINDUP, RUSH_WINDUP);
-				self.rushWait = RUSH_EVERY + self.random.nextInt(RUSH_EVERY / 2);
-				level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.2F, 0.5F);
-				level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.0F, 1.2F);
-				self.steam(level, 10);
-				return;
-			}
-			if (gap > SLAM_REACH - 0.8) {
-				if (self.tickCount % 8 == 0 || self.getNavigation().isDone()) {
-					self.getNavigation().moveTo(quarry, 1.0);
-				}
-			} else {
-				self.hold();
-				self.face(quarry.position(), TURN);
-			}
-		}
-
-		/** The charge, straight on: whatever it meets is struck and thrown; a wall stops it. */
-		private void run(final ServerLevel level) {
-			GateSentry self = GateSentry.this;
-			self.getNavigation().stop();
-			self.setDeltaMovement(self.rush.x * RUSH_SPEED, self.getDeltaMovement().y, self.rush.z * RUSH_SPEED);
-			for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(0.4), self::fair)) {
-				self.strike(level, hit, self.blow() * RUSH_SHARE, self.rush.scale(1.1).add(0.0, 0.5, 0.0), false);
-			}
-			if (self.tickCount % 3 == 0) {
-				level.playSound(null, self.getX(), self.getY(), self.getZ(), SoundEvents.IRON_GOLEM_STEP, SoundSource.HOSTILE, 1.2F, 0.5F);
-			}
-			if (self.horizontalCollision && self.moveTimer < RUSH - 2) {
-				self.stuck(level);
-				return;
-			}
-			if (--self.moveTimer <= 0) {
-				self.begin(Move.RECOVER, RUSH_RECOVER);
 			}
 		}
 	}
