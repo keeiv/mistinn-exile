@@ -41,15 +41,18 @@ final class VillageValley {
 		return (r - 1.0) * 46.0;
 	}
 
+	/** How far south the hills go on behind the door, past what a map held at the arrival shows. */
+	private static final int BEHIND = ROAD_END + 70;
+
 	/** Whether the hills are raised here: round the floor, and on behind the mountain's door so that nothing lies open past it. */
 	private static boolean raised(final int x, final int z) {
-		return beyond(x, z) <= SPAN || z > 0 && z <= ROAD_END + 46 && Math.abs(x) <= 52;
+		return beyond(x, z) <= SPAN || z > 0 && z <= BEHIND && Math.abs(x) <= 76;
 	}
 
 	/** How high the ground stands here, from the square's floor. */
 	static int height(final int x, final int z) {
 		int base = z <= DuelVillage.TERRACE_Z ? DuelVillage.TERRACE : 0;
-		double d = beyond(x, z);
+		double d = Math.min(beyond(x, z), SPAN);
 		if (d <= 0.0) {
 			return base;
 		}
@@ -83,7 +86,7 @@ final class VillageValley {
 		Block[] leaves = {Blocks.ORANGE_POPLAR_LEAVES, Blocks.RED_POPLAR_LEAVES, Blocks.YELLOW_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES};
 		int reach = Math.max(BASIN_X, BASIN_Z) + SPAN + 8;
 		for (int x = -reach; x <= reach; x++) {
-			for (int z = -reach; z <= reach; z++) {
+			for (int z = -reach; z <= Math.max(reach, BEHIND); z++) {
 				double d = beyond(x, z);
 				if (!raised(x, z)) {
 					continue;
@@ -141,11 +144,11 @@ final class VillageValley {
 			}
 		}
 		// the door in the mountain: the road goes on into the dark, and nobody is let follow it
-		for (int z = ROAD_END + 1; z <= ROAD_END + 5; z++) {
+		for (int z = ROAD_END + 1; z <= ROAD_END + 12; z++) {
 			for (int x = -3; x <= 3; x++) {
 				for (int y = 0; y <= 6; y++) {
-					boolean open = Math.abs(x) <= 2 && y >= 1 && y <= 4 && z <= ROAD_END + 3;
-					b.set(x, y, z, open ? Blocks.AIR : y == 0 ? Blocks.STONE_BRICKS : z > ROAD_END + 3 ? Blocks.WOOL.black() : Blocks.DEEPSLATE_BRICKS);
+					boolean open = Math.abs(x) <= 2 && y >= 1 && y <= 4 && z <= ROAD_END + 10;
+					b.set(x, y, z, open ? Blocks.AIR : y == 0 ? Blocks.COBBLED_DEEPSLATE : Blocks.DEEPSLATE_BRICKS);
 				}
 			}
 		}
@@ -173,34 +176,65 @@ final class VillageValley {
 	}
 
 	/** The fall, the pond it drops into on the terrace, and the stream that runs from it down the east side and under the hill. */
+	/** How high the fall's rock stands over one column: full at the notch, falling away to the hill on three sides. */
+	private static int crag(final int x, final int z) {
+		double across = Mth.clamp(1.0 - (Math.abs(z + 20.5) - 7.0 - Math.sin(x * 0.7) * 1.5) / 7.0, 0.0, 1.0);
+		double front = Mth.clamp((x - 44.5) / 2.5, 0.0, 1.0);
+		double back = x > 58 ? Mth.clamp(1.0 - (x - 58) / 16.0, 0.0, 1.0) : 1.0;
+		double shape = across * across * (3.0 - 2.0 * across) * front * back;
+		double rough = Math.sin(x * 0.9 + z * 0.5) * 1.6 + Math.sin(z * 0.8 - x * 0.4) * 2.2 - (z > -19 ? 3.0 : 0.0);
+		return Math.max(height(x, z), DuelVillage.TERRACE + (int) Math.round(18.0 * shape + rough * across));
+	}
+
 	private static void water(final Builder b) {
 		int up = DuelVillage.TERRACE;
-		// the crag the fall comes down
-		for (int x = 46; x <= 58; x++) {
-			for (int z = -27; z <= -13; z++) {
-				int edge = Math.max(0, Math.max(Math.abs(z + 20) - 3, 47 - x));
-				int rough = (x * 13 + z * 7 & 3) - 1;
-				int top = Math.max(height(x, z), up + 17 - edge * 2 - (edge > 0 ? rough : 0));
-				for (int y = height(x, z) - 2; y <= top; y++) {
-					b.set(x, y, z, (x * 7 + y * 3 + z & 3) == 0 ? Blocks.ANDESITE : (x + y + z & 7) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.STONE);
+		// the crag the fall comes down: a shoulder of the hill, not a tower
+		for (int x = 45; x <= 74; x++) {
+			for (int z = -38; z <= -3; z++) {
+				int top = crag(x, z);
+				int ground = height(x, z);
+				if (top <= ground) {
+					continue;
 				}
-				// what has taken root on its ledges
-				if (edge > 0 && top > height(x, z)) {
-					b.set(x, top, z, (x + z & 3) == 0 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK);
-					if ((x * 5 + z * 3 & 7) == 0) {
-						b.set(x, top + 1, z, Blocks.FERN);
-					}
+				for (int y = ground - 2; y <= top; y++) {
+					b.set(x, y, z, (x * 7 + y * 3 + z & 3) == 0 ? Blocks.ANDESITE : (x + y * 5 + z & 7) == 0 ? Blocks.MOSSY_COBBLESTONE : (x * 3 + y + z * 5 & 15) == 0 ? Blocks.COBBLESTONE : Blocks.STONE);
+				}
+				// what has taken root on it
+				if (crag(x - 1, z) < top - 2 && x > 47) {
+					continue;
+				}
+				b.set(x, top, z, (x + z & 3) == 0 ? Blocks.MOSS_BLOCK : Blocks.GRASS_BLOCK);
+				if ((x * 5 + z * 3 & 7) == 0) {
+					b.set(x, top + 1, z, Blocks.FERN);
 				}
 			}
 		}
-		for (int z = -21; z <= -19; z++) {
-			for (int x = 48; x <= 56; x++) {
-				b.set(x, up + 17, z, Blocks.WATER);
-			}
-			for (int y = up + 1; y <= up + 17; y++) {
-				b.set(46, y, z, Blocks.WATER);
-				b.set(47, y, z, y == up + 17 ? Blocks.WATER : Blocks.STONE);
-			}
+		int lip = up + 17;
+		int shelf = up + 11;
+		// the spring's run along the top, open to the sky
+		b.clear(48, lip + 1, -21, 57, lip + 8, -20);
+		b.fill(48, shelf, -22, 57, lip - 1, -19, Blocks.STONE);
+		b.fill(49, lip, -21, 57, lip, -20, Blocks.WATER);
+		// the first drop, into a basin halfway down
+		b.clear(46, shelf + 1, -22, 47, lip + 8, -19);
+		b.fill(46, up, -23, 48, shelf - 1, -18, Blocks.STONE);
+		b.fill(46, shelf, -23, 48, shelf, -18, Blocks.MOSSY_COBBLESTONE);
+		b.fill(46, shelf, -21, 48, shelf, -20, Blocks.WATER);
+		b.fill(48, shelf + 1, -21, 48, lip, -20, Blocks.WATER);
+		b.set(47, shelf + 1, -22, Blocks.MOSSY_COBBLESTONE);
+		b.set(46, shelf + 1, -19, Blocks.STONE);
+		b.set(47, shelf + 1, -19, Blocks.FERN);
+		// the second, which spreads on the rock before it reaches the pond
+		b.clear(45, up + 1, -23, 45, lip + 8, -18);
+		b.fill(45, up + 1, -21, 45, shelf, -20, Blocks.WATER);
+		b.fill(45, up + 1, -22, 45, up + 5, -19, Blocks.WATER);
+		b.set(45, up + 6, -22, Blocks.MOSSY_COBBLESTONE);
+		b.set(45, up + 6, -19, Blocks.STONE);
+		b.set(45, up + 7, -19, Blocks.MOSSY_COBBLESTONE_WALL);
+		// the fall catches what light there is: the dusk would leave it a black wall otherwise
+		for (int y = up + 3; y <= lip; y += 4) {
+			b.set(y > shelf ? 47 : 44, y + 1, y > shelf ? -22 : -23, Blocks.LIGHT);
+			b.set(y > shelf ? 47 : 44, y + 1, y > shelf ? -19 : -18, Blocks.LIGHT);
 		}
 		// the pond
 		for (int x = 34; x <= 46; x++) {
@@ -218,6 +252,15 @@ final class VillageValley {
 		b.set(37, up + 1, -17, Blocks.LILY_PAD);
 		b.set(42, up + 1, -23, Blocks.LILY_PAD);
 		b.set(39, up + 1, -22, Blocks.LILY_PAD);
+		// what the fall has brought down, and the lamps somebody keeps lit for it
+		b.set(44, up + 1, -23, Blocks.MOSSY_COBBLESTONE);
+		b.set(44, up + 1, -18, Blocks.STONE);
+		b.set(43, up + 1, -24, Blocks.MOSSY_COBBLESTONE);
+		b.set(44, up + 2, -18, Blocks.MOSS_CARPET);
+		for (int[] at : new int[][] {{36, -14}, {34, -24}, {44, -26}}) {
+			b.set(at[0], up + 1, at[1], Blocks.MOSSY_COBBLESTONE_WALL);
+			b.set(at[0], up + 2, at[1], Blocks.LANTERN);
+		}
 		// out of the pond, over the terrace's edge and down the east side
 		for (int z = -14; z <= 24; z++) {
 			int mid = 40 + Math.round(2.0F * Mth.sin(z * 0.15F));
