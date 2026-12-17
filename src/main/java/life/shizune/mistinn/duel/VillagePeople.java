@@ -23,7 +23,7 @@ public final class VillagePeople {
 	/** Everyone the village puts in carries this. */
 	public static final String TAG = "mistinn.godfire";
 	/** Raised when somebody is added or moved: a world that has an older village's people gets them again. */
-	private static final int VERSION = 3;
+	private static final int VERSION = 4;
 
 	/** Which village's people this world has, kept on the duel ground. */
 	public static final AttachmentType<Integer> PEOPLED = AttachmentRegistry.<Integer>builder()
@@ -39,7 +39,7 @@ public final class VillagePeople {
 		// the ones a hunter has business with
 		new Place(StaffRole.GODFIRE_HEAD, 6, 1, -3, 180.0F, 0),
 		new Place(StaffRole.GODFIRE_QUEST, -7, 1, -4, 0.0F, 0),
-		new Place(StaffRole.GODFIRE_HALL, -21, 1, -6, 180.0F, 0),
+		new Place(StaffRole.GODFIRE_HALL, -21, 1, -6, 0.0F, 0),
 		new Place(StaffRole.GODFIRE_SMITH, 16, 1, -2, 90.0F, 0),
 		new Place(StaffRole.GODFIRE_ARMOURER, 19, 1, 1, 90.0F, 0),
 		new Place(StaffRole.GODFIRE_TEA, -7, 1, 21, -90.0F, 0),
@@ -71,7 +71,7 @@ public final class VillagePeople {
 		// and again, further off: the same few faces are a village's whole evening
 		new Place(StaffRole.GODFIRE_FOLK_1, -20, UP + 1, -17, 0.0F, 4),
 		new Place(StaffRole.GODFIRE_FOLK_2, 5, 1, 14, 180.0F, 6),
-		new Place(StaffRole.GODFIRE_FOLK_3, -4, 1, 20, -90.0F, 2),
+		new Place(StaffRole.GODFIRE_FOLK_3, -4, 1, 16, -90.0F, 2),
 		new Place(StaffRole.GODFIRE_FOLK_4, -18, 1, 28, 0.0F, 3),
 		new Place(StaffRole.GODFIRE_FOLK_5, 16, 1, 6, 90.0F, 4),
 		new Place(StaffRole.GODFIRE_FOLK_6, -34, 1, 3, 90.0F, 3),
@@ -80,9 +80,9 @@ public final class VillagePeople {
 		new Place(StaffRole.GODFIRE_FOLK_1, 24, 1, 12, 90.0F, 3),
 		new Place(StaffRole.GODFIRE_FOLK_2, -9, 1, 9, 45.0F, 6),
 		new Place(StaffRole.GODFIRE_FOLK_3, 12, UP + 1, -16, 180.0F, 5),
-		new Place(StaffRole.GODFIRE_FOLK_4, 4, 1, 22, 90.0F, 2),
+		new Place(StaffRole.GODFIRE_FOLK_4, 4, 1, 25, 90.0F, 2),
 		new Place(StaffRole.GODFIRE_FOLK_5, -2, 1, 33, 0.0F, 8),
-		new Place(StaffRole.GODFIRE_FOLK_6, 9, 1, -3, -45.0F, 5),
+		new Place(StaffRole.GODFIRE_FOLK_6, 10, 1, -3, -45.0F, 5),
 		new Place(StaffRole.GODFIRE_FOLK_7, -24, 1, 20, 0.0F, 4),
 		new Place(StaffRole.GODFIRE_FOLK_8, 2, 1, 52, 180.0F, 6));
 

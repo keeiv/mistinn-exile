@@ -16,6 +16,13 @@ final class VillageKit {
 	 * the gable ends are closed with plaster. {@code y} is the eaves' height.
 	 */
 	static void roof(final Builder b, final int x0, final int z0, final int x1, final int z1, final int y, final boolean alongX) {
+		// roofs on posts (the lookout, the smoke vent) have no framed walls to carry the eaves
+		beam(b, x0, x1, y, z0);
+		beam(b, x0, x1, y, z1);
+		for (int z = z0 + 1; z < z1; z++) {
+			b.axis(x0, y, z, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+			b.axis(x1, y, z, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+		}
 		int lo = (alongX ? z0 : x0) - 1;
 		int hi = (alongX ? z1 : x1) + 1;
 		int from = (alongX ? x0 : z0) - 1;
@@ -31,8 +38,9 @@ final class VillageKit {
 					put(b, alongX, along, y + i, c, Blocks.DEEPSLATE_TILE_STAIRS, alongX ? Direction.NORTH : Direction.WEST);
 				}
 				boolean end = along == from + 1 || along == to - 1;
-				for (int in = a + 1; in < c && i > 0; in++) {
-					if (end) {
+				// the first course is the timber beam; each higher one is closed right up to both slopes
+				if (end && i > 1) {
+					for (int in = a; in <= c; in++) {
 						put(b, alongX, along, y + i - 1, in, Blocks.CALCITE, null);
 					}
 				}
@@ -64,8 +72,8 @@ final class VillageKit {
 	}
 
 	/**
-	 * A timber-framed house: a floor, dark posts at the corners and every fourth block, plaster between them and a
-	 * beam round the top. A side named in {@code open} (N, S, E, W) is left without a wall.
+	 * A timber-framed house: a floor, dark posts at the corners and every fourth block, plaster between them up
+	 * to the roof beam. A side named in {@code open} (N, S, E, W) is left without a wall.
 	 */
 	static void frame(final Builder b, final int x0, final int z0, final int x1, final int z1, final int y, final int height, final Block floor, final String open) {
 		b.fill(x0, y, z0, x1, y, z1, floor);
@@ -82,16 +90,20 @@ final class VillageKit {
 				boolean corner = (north || south) && (west || east);
 				boolean post = corner || (north || south ? (x - x0) % 4 == 0 : (z - z0) % 4 == 0);
 				boolean gone = !corner && (north && open.contains("N") || south && open.contains("S") || west && open.contains("W") || east && open.contains("E"));
-				for (int h = 1; h <= height; h++) {
-					if (h == height) {
-						b.axis(x, y + h, z, Blocks.DARK_OAK_LOG, north || south ? Direction.Axis.X : Direction.Axis.Z);
-					} else if (post && (!gone || (north || south ? (x - x0) % 4 == 0 : (z - z0) % 4 == 0))) {
-						b.set(x, y + h, z, Blocks.DARK_OAK_LOG);
-					} else if (!gone) {
-						b.set(x, y + h, z, h == 1 ? Blocks.SPRUCE_PLANKS : Blocks.CALCITE);
-					}
+				if (gone) {
+					continue;
+				}
+				for (int h = 1; h < height; h++) {
+					b.set(x, y + h, z, post ? Blocks.DARK_OAK_LOG : h == 1 ? Blocks.SPRUCE_PLANKS : Blocks.CALCITE);
 				}
 			}
+		}
+	}
+
+	/** A load-bearing crossbeam for lamps and the open bays beneath a roof. */
+	static void beam(final Builder b, final int x0, final int x1, final int y, final int z) {
+		for (int x = x0; x <= x1; x++) {
+			b.axis(x, y, z, Blocks.DARK_OAK_LOG, Direction.Axis.X);
 		}
 	}
 
@@ -119,15 +131,16 @@ final class VillageKit {
 
 	/** A pine: a bare trunk and three flat tiers of needles, as the mountain wind leaves them. */
 	static void pine(final Builder b, final int x, final int y, final int z, final int height) {
-		for (int h = 0; h < height; h++) {
+		for (int h = 0; h <= height; h++) {
 			b.set(x, y + h, z, Blocks.SPRUCE_LOG);
 		}
 		int[][] tiers = {{height - 3, 2}, {height - 1, 2}, {height + 1, 1}};
 		for (int[] tier : tiers) {
 			for (int dx = -tier[1]; dx <= tier[1]; dx++) {
 				for (int dz = -tier[1]; dz <= tier[1]; dz++) {
-					if (Math.abs(dx) + Math.abs(dz) <= tier[1] + 1 && (dx != 0 || dz != 0 || tier[0] >= height)) {
-						b.set(x + dx + (tier[0] == height - 3 ? 1 : 0), y + tier[0], z + dz, Blocks.SPRUCE_LEAVES.defaultBlockState()
+					int offset = tier[0] == height - 3 ? 1 : 0;
+					if (Math.abs(dx) + Math.abs(dz) <= tier[1] + 1 && (dx + offset != 0 || dz != 0 || tier[0] > height)) {
+						b.set(x + dx + offset, y + tier[0], z + dz, Blocks.SPRUCE_LEAVES.defaultBlockState()
 							.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.PERSISTENT, true));
 					}
 				}
