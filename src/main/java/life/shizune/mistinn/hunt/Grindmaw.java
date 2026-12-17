@@ -228,7 +228,7 @@ public class Grindmaw extends GreatBeast {
 		}
 		double d = this.distanceTo(target) - this.getBbWidth() * 0.5;
 		this.getLookControl().setLookAt(target, 20.0F, 20.0F);
-		if (--this.gap > 0) {
+		if (--this.gap > 0 && !this.mind().cuts(target, 2.5)) {
 			if (d > 2.5) {
 				// it goes straight at its quarry, grinding through what is in the way
 				this.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.0);

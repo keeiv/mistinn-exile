@@ -4059,6 +4059,7 @@
   "message.mistinn.hunt.frostabyss_risen": "霜淵竜が再び吼える。嵐が野に砕け落ちる。",
   "hunt.mistinn.mark.scarred": "古傷の%s",
   "hunt.mistinn.mark.mistbitten": "霧蝕の%s",
+  "hunt.mistinn.mark.veteran": "歴戦の%s",
   "tooltip.mistinn.liberated.burst": "潜在能力・金炭迸裂：%s 撃ごとに迸り、追加ダメージと炎上、部位も壊れやすくなる",
   "tooltip.mistinn.liberated.temper": "潜在能力・焼き戻し（%s 部位）：身についた火が倍の速さで消える",
   "tooltip.mistinn.liberated.unbowed": "潜在能力・不屈（全身）：瀕死のとき、鎧が熱を返してくれる",
