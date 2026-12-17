@@ -15,6 +15,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -98,6 +100,38 @@ public final class MistinnBeastMindTest {
 				helper.assertTrue(kept.getIntOr("fights", 0) == 1 && kept.getIntOr("won", 0) == 1 && kept.contains("model"),
 					"brought down, what it made of the hunter is kept with them: " + kept);
 				helper.succeed();
+			}
+		});
+	}
+
+	/**
+	 * Let loose on a hunter, a 歷戰 Rockjaw comes at them, learns from its blows what they do about each, and worn down
+	 * to where another would limp home, stands and fights on.
+	 */
+	@GameTest(maxTicks = 400)
+	public void fightsOnLearning(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		hunter.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1000, 4, false, false));
+		Vec3 stand = helper.absoluteVec(new Vec3(4.5, 1.0, 7.5));
+		hunter.teleportTo(helper.getLevel(), stand.x, stand.y, stand.z, Set.of(), 180.0F, 0.0F, true);
+		GreatBeast veteran = beast(helper, new BlockPos(4, 1, 1));
+		veteran.setMark(BeastMark.VETERAN);
+		veteran.setNoAi(false);
+		veteran.setTarget(hunter);
+		boolean[] moved = {false, false};
+		helper.onEachTick(() -> {
+			if (hunter.isAlive()) {
+				hunter.setHealth(hunter.getMaxHealth());
+			}
+			moved[0] |= veteran.move() >= HuntBeast.FIRST;
+			if (moved[0] && !moved[1] && veteran.mind().study().model().answered() > 0) {
+				moved[1] = true;
+				veteran.setHealth(veteran.getMaxHealth() * 0.1F);
+				helper.runAfterDelay(10, () -> {
+					helper.assertTrue(!veteran.limping() && veteran.mind().standing() && veteran.angry(),
+						"worn down, it stands and fights on, in a rage");
+					helper.succeed();
+				});
 			}
 		});
 	}
