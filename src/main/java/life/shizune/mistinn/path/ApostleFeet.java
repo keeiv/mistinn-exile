@@ -114,6 +114,12 @@ public final class ApostleFeet {
 		this.self.getMoveControl().strafe((float) advance, (float) across * this.side);
 	}
 
+	/** Stands square in front of them and does not move: a look that leaves them an opening, to draw the blow. */
+	void stand() {
+		this.self.getNavigation().stop();
+		this.self.getMoveControl().strafe(0.0F, 0.0F);
+	}
+
 	/** Which side to go to, 1 for the right and -1 for the left, the way they are circling first; 0 when neither has room. */
 	int side(final Vec3 toRight, final Vec3 toLeft, final double far) {
 		int first = this.self.getRandom().nextFloat() < 0.65F ? this.side : -this.side;

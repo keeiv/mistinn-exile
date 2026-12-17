@@ -59,6 +59,8 @@ public final class PlayerModel {
 	private int distancesSeen;
 	/** How many of the boss's tells have been answered in front of it, this fight and every one remembered. */
 	private int answered;
+	private @org.jspecify.annotations.Nullable Response last;
+	private int streak;
 
 	/** How much of what is learned the boss can make use of, 0 to 1. */
 	public void insight(final double share) {
@@ -99,6 +101,18 @@ public final class PlayerModel {
 	public void learn(final String family, final Response response) {
 		this.habits.learn(family, this.place, response);
 		this.answered++;
+		this.streak = response == this.last ? this.streak + 1 : 1;
+		this.last = response;
+	}
+
+	/** The answer given to the last tell, null before any; not kept from one fight to the next. */
+	public @org.jspecify.annotations.Nullable Response last() {
+		return this.last;
+	}
+
+	/** How many tells on end have been answered the same way as the last. */
+	public int streak() {
+		return this.streak;
 	}
 
 	/** What the hunter does most when a tell begins, over every one seen; null before any has been. */

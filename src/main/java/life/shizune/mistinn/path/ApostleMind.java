@@ -78,6 +78,10 @@ final class ApostleMind {
 	private int inside;
 	/** 歷戰: the one who remembers this hunter ({@link ApostleVeteran}). */
 	private boolean veteran;
+	/** Ticks left of standing open to draw a blow, every answer ready ({@link ApostleVeteran#STARE}). */
+	private int bait;
+	/** When the last habit was named aloud. */
+	private long calledAt = -ApostleVeteran.CALL_EVERY;
 
 	ApostleMind(final RustApostle self) {
 		this.self = self;
@@ -132,6 +136,7 @@ final class ApostleMind {
 			ApostleMemory.recall(target, this.study.model());
 			if (this.veteran) {
 				this.self.say(ApostleVeteran.greeting(this.study.model()));
+				this.calledAt = level.getGameTime();
 			}
 			this.swingSeen = -1;
 			this.beat = 0.0;
@@ -139,6 +144,13 @@ final class ApostleMind {
 			this.self.eyes.changedQuarry();
 		}
 		long now = level.getGameTime();
+		if (this.veteran) {
+			this.named(level.getGameTime());
+		}
+		if (this.bait > 0) {
+			// standing open on purpose: whatever they send is met at once
+			this.reactCooldown = 0;
+		}
 		if (this.reactCooldown > 0) {
 			this.reactCooldown--;
 		}
@@ -302,8 +314,16 @@ final class ApostleMind {
 		}
 		// their arm out for nothing, their eyes gone to the flash, a wound being tended, no breath left to roll with: no waiting
 		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
+		if (this.pause == 0 || chance) {
+			this.bait = 0;
+		}
 		if (this.pause > 0 && !chance) {
 			this.pause--;
+			if (this.bait > 0) {
+				this.bait--;
+				this.feet.stand();
+				return this.thoughts.at(Thought.WAIT, null);
+			}
 			this.feet.walk(target, s);
 			return this.thoughts.at(lapsed ? Thought.LAPSE : Thought.WAIT, null);
 		}
@@ -424,6 +444,8 @@ final class ApostleMind {
 	/** A move begins: a blow is remembered and what the other does about it watched; a guard waits for its blow. */
 	void began(final ApostleMove move, final long now) {
 		this.letGo = false;
+		// whatever was begun, the look that invited it is over
+		this.bait = 0;
 		if (move != this.pressing && move != ApostleMove.SWAP) {
 			this.pressing = null;
 		}
@@ -519,9 +541,24 @@ final class ApostleMind {
 		return null;
 	}
 
-	/** A chest that has been struck takes longer over each breath; how the fight goes, and no habit, settles the rest. */
+	/**
+	 * A chest that has been struck takes longer over each breath; how the fight goes, and no habit, settles the rest. The
+	 * one who remembers breathes on no beat at all: often not at all, sometimes long and standing open ({@link ApostleVeteran#beat}).
+	 */
 	private int breath(final int ticks) {
-		return (int) Math.round(ticks * this.self.flesh.hurt().breath() * (this.veteran ? ApostleVeteran.BREATH : 1.0)
+		float roll = this.veteran ? this.self.getRandom().nextFloat() : 1.0F;
+		int breath = (int) Math.round(ticks * this.self.flesh.hurt().breath() * (this.veteran ? ApostleVeteran.beat(roll) : 1.0)
 			* ApostleGuile.breath(this.self.getHealth() / this.self.getMaxHealth(), this.theirs) * ApostleGuile.uneven(this.self.getRandom()));
+		this.bait = this.veteran && ApostleVeteran.stares(roll) ? breath : 0;
+		return breath;
+	}
+
+	/** The one who remembers names a habit aloud when the hunter falls back on it again and again. */
+	private void named(final long now) {
+		String line = ApostleVeteran.callOut(this.study.model(), now - this.calledAt);
+		if (line != null) {
+			this.calledAt = now;
+			this.self.say(line);
+		}
 	}
 }
