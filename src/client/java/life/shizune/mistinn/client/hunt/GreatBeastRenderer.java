@@ -103,6 +103,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		state.limping = entity.limping();
 		state.mistbitten = entity.mark() == life.shizune.mistinn.hunt.BeastMark.MISTBITTEN;
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
+		state.entrance = staged;
 		if (staged != null) {
 			// staged by an opening, or standing on the list: its move (read at the whole tick, never blended between two),
 			// how far into it, and its stride are the clip's

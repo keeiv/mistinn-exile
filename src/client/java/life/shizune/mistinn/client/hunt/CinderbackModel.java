@@ -195,6 +195,16 @@ public class CinderbackModel extends EntityModel<GreatBeastRenderState> {
 			this.tail.xRot += 0.2F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.back.xRot += state.joint("joints.back_x");
+			this.neck.xRot += state.joint("joints.neck_x");
+			this.head.xRot += state.joint("joints.head_x");
+			this.horns.zRot += state.joint("joints.horns_z");
+			this.jaw.xRot += state.joint("joints.jaw_x");
+			this.tail.xRot += state.joint("joints.tail_x");
+			this.tailMid.xRot += state.joint("joints.tailMid_x");
+			this.tailEnd.xRot += state.joint("joints.tailEnd_x");
+		}
 	}
 
 	private void pose(final int move, final float t, final float age) {

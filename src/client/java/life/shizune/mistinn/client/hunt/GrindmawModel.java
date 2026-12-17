@@ -154,6 +154,14 @@ public class GrindmawModel extends EntityModel<GreatBeastRenderState> {
 			this.head.xRot += 0.25F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.head.xRot += state.joint("joints.head_x");
+			this.shell.zRot += state.joint("joints.shell_z");
+			this.crystals.zRot += state.joint("joints.crystals_z");
+			this.clawRight.xRot += state.joint("joints.clawRight_x");
+			this.clawLeft.xRot += state.joint("joints.clawLeft_x");
+			this.tail.yRot += state.joint("joints.tail_y");
+		}
 	}
 
 	private void pose(final int move, final float t, final float age) {

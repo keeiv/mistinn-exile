@@ -235,6 +235,17 @@ public class WingclawModel extends EntityModel<GreatBeastRenderState> {
 			this.body.zRot -= 0.06F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.wingRight.zRot += state.joint("joints.wingRight_z");
+			this.wingLeft.zRot += state.joint("joints.wingLeft_z");
+			this.wingRightTip.yRot += state.joint("joints.wingRightTip_y");
+			this.wingLeftTip.yRot += state.joint("joints.wingLeftTip_y");
+			this.neck.xRot += state.joint("joints.neck_x");
+			this.head.xRot += state.joint("joints.head_x");
+			this.tail.yRot += state.joint("joints.tail_y");
+			this.tailMid.yRot += state.joint("joints.tailMid_y");
+			this.tailEnd.yRot += state.joint("joints.tailEnd_y");
+		}
 	}
 
 	/** On the ground: wings folded down as forelegs, the stride, breathing, the tail never quite still. */

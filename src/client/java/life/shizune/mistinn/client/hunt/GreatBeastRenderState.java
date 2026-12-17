@@ -1,6 +1,8 @@
 package life.shizune.mistinn.client.hunt;
 
+import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import org.jspecify.annotations.Nullable;
 
 /** What a great beast's model needs to pose it: its move and how long it has gone on, its broken parts, its moods. */
 public class GreatBeastRenderState extends LivingEntityRenderState {
@@ -21,4 +23,11 @@ public class GreatBeastRenderState extends LivingEntityRenderState {
 	public float stagePitch;
 	public float stageRoll;
 	public float stagePivot;
+
+	/** Extra joint angles authored for the entrance. Absent tracks, including list portraits, contribute zero. */
+	public DuelStage.@Nullable Pose entrance;
+
+	float joint(final String channel) {
+		return this.entrance == null ? 0.0F : this.entrance.clip().rad(channel, this.entrance.p());
+	}
 }

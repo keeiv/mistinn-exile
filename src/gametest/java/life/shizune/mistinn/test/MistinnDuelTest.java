@@ -50,7 +50,7 @@ import org.joml.Vector3fc;
 /**
  * 正面交鋒: a head-on world from its card to a fight won and a fight lost. The list comes up on the quay; the
  * Snuffer's opening is played through, each tick's bodies and view written down beside what its clips say (and,
- * with -Dmistinn.duelreel=true, each tick's picture beside them: build.gradle -PduelReel, to duelreel/, a folder to each fight; -PduelPick=bell for one fight alone); the
+ * with -Dmistinn.duelreel=true, each tick's picture beside them: build.gradle -PduelReel, to duelreel/, a folder to each fight; -PduelPick=bell,wheel for selected fights); the
  * fight is handed over on the marks. A fight won and a blow that would have killed both end back on the quay with
  * nothing kept. An opening skipped ends exactly where one played through does.
  */
@@ -136,7 +136,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			Row row = context.computeOnClient(MistinnDuelTest::row);
 			if (row != null && row.tick() >= 0) {
 				rows.add(row);
-				if (looks.remove(row.tick())) {
+				if (!reel && looks.remove(row.tick())) {
 					shot(context, "duel-" + duel.id + "-opening-" + row.tick());
 					continue;
 				}
@@ -160,7 +160,9 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.FIGHT, 100);
 		context.waitTicks(3);
 		handedOver(context, duel, "played through");
-		if (reel) {
+		// the extra post-roll outlasts BREATH: a veteran could kill the idle hunter before the win is checked
+		// (its longer fight is soak()'s)
+		if (reel && duel.stage == null) {
 			for (int i = 0; i < 30; i++) {
 				context.takeScreenshot(TestScreenshotOptions.of(String.format("f_%04d", length + 1 + i)).withSize(1280, 720).disableCounterPrefix().withDestinationDir(out));
 				context.waitTick();
@@ -438,11 +440,16 @@ public class MistinnDuelTest implements FabricClientGameTest {
 	 * body (the kinds on a body share its opening and its place).
 	 */
 	private static List<Duel> picks() {
-		Duel named = Duel.byId(System.getProperty("mistinn.duel", ""));
-		if (named != null) {
-			return List.of(named);
-		}
 		List<Duel> out = new ArrayList<>();
+		String requested = System.getProperty("mistinn.duel", "");
+		if (!requested.isBlank()) {
+			for (String name : requested.split(",")) {
+				Duel named = Duel.byId(name.trim());
+				check(named != null, "unknown fight " + name);
+				out.add(named);
+			}
+			return out;
+		}
 		java.util.Set<String> bodies = new java.util.HashSet<>();
 		for (Duel each : Duel.values()) {
 			if (each.stage == null || bodies.add(each.clip)) {

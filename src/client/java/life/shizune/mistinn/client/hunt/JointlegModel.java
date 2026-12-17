@@ -230,6 +230,17 @@ public class JointlegModel extends EntityModel<GreatBeastRenderState> {
 			this.thorax.zRot += 0.06F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.thorax.zRot += state.joint("joints.thorax_z");
+			this.head.zRot += state.joint("joints.head_z");
+			this.mandibles.yRot += state.joint("joints.mandibles_y");
+			this.armRight.xRot += state.joint("joints.armRight_x");
+			this.armLeft.xRot += state.joint("joints.armLeft_x");
+			this.scytheRight.xRot += state.joint("joints.scytheRight_x");
+			this.scytheLeft.xRot += state.joint("joints.scytheLeft_x");
+			this.wings.xRot += state.joint("joints.wings_x");
+			this.abdomen.xRot += state.joint("joints.abdomen_x");
+		}
 	}
 
 	/** The legs in a tripod gait at this phase: the first and last on one side with the middle on the other. */

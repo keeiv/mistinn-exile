@@ -237,6 +237,16 @@ public class ShellbackModel extends EntityModel<GreatBeastRenderState> {
 			this.body.zRot += 0.06F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.eyes.yRot += state.joint("joints.eyes_y");
+			this.armRight.yRot += state.joint("joints.armRight_y");
+			this.armLeft.yRot += state.joint("joints.armLeft_y");
+			this.clawRight.xRot += state.joint("joints.clawRight_x");
+			this.clawLeft.xRot += state.joint("joints.clawLeft_x");
+			this.pincerRight.yRot += state.joint("joints.pincerRight_y");
+			this.pincerLeft.yRot += state.joint("joints.pincerLeft_y");
+			this.spikes.zRot += state.joint("joints.spikes_z");
+		}
 	}
 
 	/** The legs in two alternating sets at this phase: each lifted and swung forward, then set down and pushed back. */

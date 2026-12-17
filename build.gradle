@@ -201,7 +201,7 @@ if (project.hasProperty("duelReel")) {
 		}
 	}
 }
-// One head-on fight alone (-PduelPick=<fight>): the test goes through that one, not every one.
+// Selected head-on fights (-PduelPick=bell,wheel), in order.
 if (project.hasProperty("duelPick")) {
 	loom.runs.configureEach {
 		if (name == "clientGameTest") {
