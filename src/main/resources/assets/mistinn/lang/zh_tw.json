@@ -5050,5 +5050,7 @@
   "village.mistinn.shop.sent": "記在帳上了。渡會背去《%s》。",
   "village.mistinn.paid": "神火村記了您這一場：%s 火札（手上共 %s）。",
   "village.mistinn.parcel.arrived": "神火村的渡把東西背到了：%s 件，放進您的行囊。",
-  "village.mistinn.parcel.room": "神火村的渡還帶著 %s 件東西等您。行囊清出一些空位，她就交給您。"
+  "village.mistinn.parcel.room": "神火村的渡還帶著 %s 件東西等您。行囊清出一些空位，她就交給您。",
+  "subtitles.mistinn.village.drum": "大鼓響起",
+  "subtitles.mistinn.village.gong": "銅鑼響起"
 }

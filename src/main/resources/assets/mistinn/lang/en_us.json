@@ -5050,5 +5050,7 @@
   "village.mistinn.shop.sent": "It is written down. The porter will carry it to “%s”.",
   "village.mistinn.paid": "Godfire Village has this fight on its account: %s tallies (%s held).",
   "village.mistinn.parcel.arrived": "The porter from Godfire Village has caught you up: %s parcels, put in your pack.",
-  "village.mistinn.parcel.room": "The porter from Godfire Village still waits with %s parcels. Clear some room in your pack and she will hand them over."
+  "village.mistinn.parcel.room": "The porter from Godfire Village still waits with %s parcels. Clear some room in your pack and she will hand them over.",
+  "subtitles.mistinn.village.drum": "The great drum sounds",
+  "subtitles.mistinn.village.gong": "A gong is struck"
 }

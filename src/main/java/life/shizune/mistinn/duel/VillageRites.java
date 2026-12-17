@@ -1,11 +1,11 @@
 package life.shizune.mistinn.duel;
 
+import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.station.StationHand;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -27,8 +27,11 @@ final class VillageRites {
 	/** One stroke of the drum; the last ones of a sending-off are the hard ones. */
 	static void stroke(final ServerLevel ground, final boolean hard) {
 		Vec3 drum = Vec3.atCenterOf(DuelVillage.DRUM);
-		ground.playSound(null, drum.x, drum.y, drum.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.RECORDS, hard ? 4.0F : 3.0F, hard ? 0.62F : 0.5F);
-		ground.playSound(null, drum.x, drum.y, drum.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.RECORDS, hard ? 0.35F : 0.22F, 0.55F);
+		ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM, SoundSource.RECORDS, hard ? 4.0F : 2.6F, hard ? 1.0F : 0.94F);
+		if (!hard) {
+			// the stick comes off the skin onto the rim: the count between the strokes
+			ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM_RIM, SoundSource.RECORDS, 1.6F, 1.0F);
+		}
 		ground.sendParticles(ParticleTypes.POOF, drum.x, drum.y, drum.z + 1.0, hard ? 6 : 3, 0.3, 0.3, 0.1, 0.01);
 		for (StationHand hand : people(ground)) {
 			if (hand.role() == StaffRole.GODFIRE_HEAD) {
@@ -43,14 +46,14 @@ final class VillageRites {
 		Vec3 drum = Vec3.atCenterOf(DuelVillage.DRUM);
 		if (outcome == DuelService.WON) {
 			for (int i = 0; i < 3; i++) {
-				ground.playSound(null, drum.x, drum.y, drum.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.RECORDS, 4.0F, 0.62F + i * 0.06F);
+				ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM, SoundSource.RECORDS, 3.0F + i * 0.5F, 1.0F + i * 0.04F);
 			}
-			ground.playSound(null, drum.x, drum.y, drum.z, SoundEvents.BELL_BLOCK, SoundSource.RECORDS, 2.0F, 0.8F);
+			ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_GONG, SoundSource.RECORDS, 3.0F, 1.0F);
 			Vec3 at = hunter.position();
 			ground.sendParticles(ParticleTypes.LAVA, at.x, at.y + 0.2, at.z, 10, 1.6, 0.1, 1.6, 0.0);
 			ground.sendParticles(ParticleTypes.FLAME, drum.x, drum.y + 1.0, drum.z + 1.0, 14, 0.5, 0.5, 0.3, 0.02);
 		} else if (outcome == DuelService.LOST) {
-			ground.playSound(null, drum.x, drum.y, drum.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.RECORDS, 3.0F, 0.5F);
+			ground.playSound(null, drum.x, drum.y, drum.z, MistinnSounds.VILLAGE_DRUM, SoundSource.RECORDS, 2.2F, 0.84F);
 		}
 		for (StationHand hand : people(ground)) {
 			hand.lookAt(EntityAnchorArgument.Anchor.EYES, hunter.getEyePosition());
