@@ -9,9 +9,9 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * The places 歷戰 great beasts are met in: for each body an island of its own ground on the duel ground's sea, a floor
- * wide enough for the longest of them to turn on, a rim of the same ground, and past the rim a wall and a roof of
- * barrier that nothing breaks and nothing is thrown over. Built whole before every fight, so whatever the last one left
- * is gone.
+ * wide enough for the longest of them to turn on, a rim of the same ground, what stands on it ({@link BeastSet}), and past
+ * the rim a wall and a roof of barrier that nothing breaks and nothing is thrown over. Built whole before every fight, so
+ * whatever the last one left is gone.
  */
 final class BeastArena {
 	/** How deep the island goes under its floor, and how high over it the roof is. */
@@ -50,7 +50,7 @@ final class BeastArena {
 				b.set(x, ROOF, z, Blocks.BARRIER);
 			}
 		}
-		features(b, stage, random);
+		BeastSet.of(stage).build(b);
 		b.settle();
 	}
 
@@ -68,43 +68,6 @@ final class BeastArena {
 			case CINDERBACK -> new Ground(Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.MAGMA_BLOCK, Blocks.RED_SANDSTONE, Blocks.DYED_TERRACOTTA.orange());
 			case GRINDMAW -> new Ground(Blocks.DEEPSLATE, Blocks.TUFF, Blocks.COBBLED_DEEPSLATE, Blocks.DEEPSLATE, Blocks.POLISHED_DEEPSLATE);
 		};
-	}
-
-	/** What stands on the floor: kept to the rim, so the floor itself is open for the fight. */
-	private static void features(final Builder b, final BeastStage stage, final RandomSource random) {
-		int reach = stage.reach;
-		for (int i = 0; i < 14; i++) {
-			double a = i * Math.PI * 2.0 / 14.0 + random.nextFloat() * 0.2;
-			// the south, where the hunter comes in, is kept clear
-			if (Math.abs(Math.sin(a)) < 0.3 && Math.cos(a) > 0.0) {
-				continue;
-			}
-			double r = reach - 3.0 - random.nextFloat() * 2.0;
-			int x = (int) Math.round(Math.sin(a) * r);
-			int z = (int) Math.round(Math.cos(a) * r);
-			int tall = 2 + random.nextInt(4);
-			switch (stage) {
-				case HEAVYFOOT, ELDER -> b.fill(x, 1, z, x + (i & 1), tall + 2, z + 1, stage == BeastStage.ELDER ? Blocks.TUFF_BRICKS : Blocks.STONE);
-				case WINGCLAW -> b.fill(x, 1, z, x, tall + 2, z, Blocks.BASALT);
-				case FURFANG -> {
-					b.fill(x, 1, z, x, 2, z, Blocks.SPRUCE_LOG);
-					b.set(x, 3, z, Blocks.SNOW_BLOCK);
-				}
-				case SWIFTFANG -> b.fill(x, 1, z, x + 1, 1 + tall / 2, z, Blocks.MOSSY_COBBLESTONE);
-				case LONGSCALE -> b.fill(x, 1, z, x, tall + 3, z, Blocks.SANDSTONE);
-				case SHELLBACK -> b.fill(x, 0, z, x + 1, 0, z + 1, Blocks.WATER);
-				case JOINTLEG -> {
-					b.fill(x, 1, z, x, 2 + tall, z, Blocks.DARK_OAK_LOG);
-					b.fill(x - 1, 3 + tall, z - 1, x + 1, 3 + tall, z + 1, Blocks.DARK_OAK_LEAVES);
-				}
-				case LEAPER -> b.fill(x, 0, z, x + 1, 0, z, Blocks.WATER);
-				case CINDERBACK -> b.fill(x, 1, z, x, 1 + tall, z, Blocks.DYED_TERRACOTTA.red());
-				case GRINDMAW -> {
-					b.fill(x, 1, z, x, 1 + tall, z, Blocks.DEEPSLATE);
-					b.set(x, 2 + tall, z, Blocks.AMETHYST_CLUSTER);
-				}
-			}
-		}
 	}
 
 	/** What hangs in a place's air: snow on the field, ash over the ridge, mist round the peak, embers off the badlands. */

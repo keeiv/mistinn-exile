@@ -5,10 +5,11 @@
 	"turn": 97,
 	"carry": "minecraft:air",
 	"cuts": [
-		34,
+		30,
 		64,
-		104,
-		120,
+		84,
+		100,
+		122,
 		136,
 		166
 	],
@@ -28,76 +29,116 @@
 	],
 	"cues": [
 		{
-			"tick": 6,
+			"tick": 7,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.06,0.05,12.83",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.08,0.05,12.77",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
 			"tick": 14,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.20,0.05,12.17",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.17,0.05,12.04",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 20,
+			"tick": 19,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.01,0.05,11.50",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.02,0.05,11.31",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 25,
+			"tick": 23,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.26,0.05,10.84",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.22,0.05,10.58",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 30,
+			"tick": 26,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.03,0.05,10.17",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.01,0.05,9.85",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 29,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.22,0.05,9.12",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 32,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.02,0.05,8.39",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
 			"tick": 36,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.23,0.05,9.49",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.17,0.05,7.66",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
 			"tick": 41,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.02,0.05,8.84",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.08,0.05,6.93",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 47,
+			"tick": 48,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.16,0.05,8.16",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.11,0.05,6.19",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 55,
-			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.11,0.05,7.51",
-			"volume": 0.5,
-			"pitch": 0.9
+			"tick": 54,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.84,3.40,3.96",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 57,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.65,3.40,6.55",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 60,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.46,3.40,3.77",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 63,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.25,3.40,6.68",
+			"volume": 0.6,
+			"pitch": 0.6
 		},
 		{
 			"tick": 64,
@@ -109,105 +150,403 @@
 		},
 		{
 			"tick": 64,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "2.00,0.10,-24.00",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 64,
 			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "0.00,0.0,-3.00",
+			"what": "minecraft:block.deepslate.break",
+			"at": "2.00,0.00,-24.00",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 65,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "1.85,0.10,-23.79",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 66,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.04,3.40,3.70",
+			"volume": 0.6,
+			"pitch": 0.6
+		},
+		{
+			"tick": 66,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "1.44,0.10,-23.23",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 66,
+			"kind": "burst",
+			"what": "minecraft:amethyst_block",
+			"at": "1.44,0.30,-23.23",
 			"volume": 0.8,
 			"pitch": 0.6
+		},
+		{
+			"tick": 67,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.86,0.10,-22.40",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 68,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.20,0.10,-21.38",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 68,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.break",
+			"at": "0.20,0.00,-21.38",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 69,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.46,0.10,-20.24",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 70,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-1.04,0.10,-19.08",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 71,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-1.45,0.10,-17.97",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 72,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-1.60,0.10,-17.00",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 72,
 			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "0.00,0.0,-3.00",
+			"what": "minecraft:block.deepslate.break",
+			"at": "-1.60,0.00,-17.00",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 72,
+			"kind": "burst",
+			"what": "minecraft:amethyst_block",
+			"at": "-1.60,0.30,-17.00",
 			"volume": 0.8,
 			"pitch": 0.6
+		},
+		{
+			"tick": 73,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-1.47,0.10,-16.14",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 74,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-1.13,0.10,-15.30",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 75,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.65,0.10,-14.47",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 76,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.10,0.10,-13.63",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
-			"tick": 80,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
-		},
-		{
-			"tick": 80,
+			"tick": 76,
 			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "0.00,0.0,-3.00",
+			"what": "minecraft:block.deepslate.break",
+			"at": "-0.10,0.00,-13.63",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 77,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.45,0.10,-12.78",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 78,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.93,0.10,-11.90",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 78,
+			"kind": "burst",
+			"what": "minecraft:amethyst_block",
+			"at": "0.93,0.30,-11.90",
 			"volume": 0.8,
 			"pitch": 0.6
 		},
 		{
-			"tick": 84,
+			"tick": 79,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "1.27,0.10,-10.98",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 80,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "1.40,0.10,-10.00",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 80,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.break",
+			"at": "1.40,0.00,-10.00",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 81,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "1.33,0.10,-8.91",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 82,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.29,0.05,6.08",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 82,
 			"kind": "sound",
 			"what": "mistinn:entity.grindmaw.dig",
 			"at": "foe",
 			"volume": 1.0,
-			"pitch": 0.9
+			"pitch": 1.1
+		},
+		{
+			"tick": 82,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "1.13,0.10,-7.69",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 83,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.86,0.10,-6.42",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 84,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.55,0.10,-5.17",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 84,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.break",
+			"at": "0.55,0.00,-5.17",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 84,
+			"kind": "burst",
+			"what": "minecraft:amethyst_block",
+			"at": "0.55,0.30,-5.17",
+			"volume": 0.8,
+			"pitch": 0.6
+		},
+		{
+			"tick": 85,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.25,0.10,-4.00",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 86,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.26,0.05,7.03",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 86,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 87,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.25,0.10,-2.20",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 88,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.51,0.10,-1.52",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 88,
 			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "0.00,0.0,-3.00",
+			"what": "minecraft:block.deepslate.break",
+			"at": "-0.51,0.00,-1.52",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 89,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.72,0.10,-0.82",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 90,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.30,0.05,6.75",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 90,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.80,0.10,0.00",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 90,
+			"kind": "burst",
+			"what": "minecraft:amethyst_block",
+			"at": "-0.80,0.30,0.00",
 			"volume": 0.8,
 			"pitch": 0.6
+		},
+		{
+			"tick": 91,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.68,0.10,1.29",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 92,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.40,0.10,2.92",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
-			"tick": 96,
-			"kind": "smoke",
-			"what": "",
-			"at": "0.00,0.10,-3.00"
-		},
-		{
-			"tick": 96,
+			"tick": 92,
 			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "0.00,0.0,-3.00",
-			"volume": 0.8,
+			"what": "minecraft:block.deepslate.break",
+			"at": "-0.40,0.00,2.92",
+			"volume": 1.0,
 			"pitch": 0.6
+		},
+		{
+			"tick": 93,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "-0.12,0.10,4.31",
+			"volume": 1.6,
+			"pitch": 0.8
+		},
+		{
+			"tick": 94,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.26,0.05,7.44",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 94,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,4.90",
+			"volume": 1.6,
+			"pitch": 0.8
 		},
 		{
 			"tick": 100,
@@ -221,41 +560,121 @@
 			"tick": 100,
 			"kind": "sound",
 			"what": "minecraft:entity.generic.explode",
-			"at": "foe",
-			"volume": 0.5,
-			"pitch": 0.5
+			"at": "0.00,0.10,-3.00",
+			"volume": 1.0,
+			"pitch": 0.6
 		},
 		{
 			"tick": 100,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 14.0,
+			"pitch": 3.0
+		},
+		{
+			"tick": 100,
+			"kind": "ring",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 1.0,
+			"pitch": 0.18
 		},
 		{
 			"tick": 101,
 			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "foe",
+			"what": "minecraft:block.amethyst_block.break",
+			"at": "0.00,0.10,-3.00",
 			"volume": 1.0,
 			"pitch": 0.6
 		},
 		{
 			"tick": 101,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "burst",
+			"what": "minecraft:amethyst_block",
+			"at": "0.00,1.50,-3.00",
+			"volume": 8.0,
+			"pitch": 3.0
+		},
+		{
+			"tick": 101,
+			"kind": "ring",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 2.2,
+			"pitch": 0.18
 		},
 		{
 			"tick": 102,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 3.4000000000000004,
+			"pitch": 0.18
+		},
+		{
+			"tick": 102,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,6.91",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 103,
+			"kind": "ring",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 4.6000000000000005,
+			"pitch": 0.18
 		},
 		{
 			"tick": 104,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 5.800000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 104,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,7.03",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 105,
+			"kind": "ring",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 7.000000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 106,
+			"kind": "ring",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,-3.00",
+			"volume": 8.200000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 106,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,7.08",
+			"volume": 0.7,
+			"pitch": 0.5
+		},
+		{
+			"tick": 108,
+			"kind": "burst",
+			"what": "minecraft:deepslate",
+			"at": "0.00,0.10,7.10",
+			"volume": 0.7,
+			"pitch": 0.5
 		},
 		{
 			"tick": 120,
@@ -266,12 +685,28 @@
 			"pitch": 1.0
 		},
 		{
+			"tick": 123,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.26,0.05,7.84",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
 			"tick": 124,
 			"kind": "sound",
 			"what": "mistinn:entity.grindmaw.roar",
 			"at": "foe",
 			"volume": 1.0,
 			"pitch": 0.8
+		},
+		{
+			"tick": 150,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.46,0.05,6.94",
+			"volume": 0.4,
+			"pitch": 0.9
 		},
 		{
 			"tick": 150,
@@ -288,6 +723,30 @@
 			"at": "hunter",
 			"volume": 0.9,
 			"pitch": 0.8
+		},
+		{
+			"tick": 154,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.32,0.05,8.12",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 176,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "-0.17,0.05,7.14",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 180,
+			"kind": "sound",
+			"what": "minecraft:block.deepslate.step",
+			"at": "0.17,0.05,7.86",
+			"volume": 0.4,
+			"pitch": 0.9
 		}
 	]
 }

@@ -224,6 +224,7 @@ public final class DuelCutscene {
 		Entity other = mc.level.getEntity(this.foeId);
 		Vec3 at = switch (cue.at()) {
 			case "foe" -> other == null ? this.duel.foeMark() : other.position().add(0.0, other.getBbHeight() * 0.6, 0.0);
+			case "foe_feet" -> other == null ? this.duel.foeMark() : other.position().add(0.0, 0.1, 0.0);
 			case "lamp" -> this.duel.centre().add(0.0, 4.0, 0.0);
 			case "hunter", "ui" -> mc.player.position().add(0.0, 1.0, 0.0);
 			default -> this.at(cue.at());
@@ -250,6 +251,8 @@ public final class DuelCutscene {
 					mc.level.addParticle(ParticleTypes.CRIT, at.x, at.y, at.z, Math.cos(a) * 0.25, 0.12 + (i % 3) * 0.06, Math.sin(a) * 0.25);
 				}
 			}
+			case "burst" -> DuelFx.burst(mc.level, at, cue.what(), cue.volume(), cue.pitch());
+			case "ring" -> DuelFx.ring(mc.level, at, cue.what(), cue.volume(), cue.pitch());
 			default -> {
 			}
 		}

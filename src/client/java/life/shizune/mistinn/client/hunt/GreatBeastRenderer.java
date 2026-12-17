@@ -112,9 +112,19 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			state.walkAnimationPos = staged.clip().at("beast.walk", staged.p());
 			state.walkAnimationSpeed = staged.clip().at("beast.pace", staged.p());
 			state.bodyRot = staged.yaw();
-			state.yRot = 0.0F;
-			state.xRot = 0.0F;
+			// and what no move of its own gives it: where it looks, its whole body's lean, its temper
+			state.yRot = staged.clip().at("beast.look_yaw", staged.p());
+			state.xRot = staged.clip().at("beast.look_pitch", staged.p());
+			state.stagePitch = staged.clip().at("beast.pitch", staged.p());
+			state.stageRoll = staged.clip().at("beast.roll", staged.p());
+			state.stagePivot = staged.clip().at("beast.pivot", staged.p());
+			state.angry = staged.clip().at("beast.angry", staged.p()) > 0.5F;
+			state.sleeping = staged.clip().at("beast.sleep", staged.p()) > 0.5F;
+			state.limping = false;
 			state.hasRedOverlay = false;
+		} else {
+			state.stagePitch = 0.0F;
+			state.stageRoll = 0.0F;
 		}
 	}
 
@@ -133,6 +143,13 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 	@Override
 	protected void setupRotations(final GreatBeastRenderState state, final PoseStack poseStack, final float bodyRot, final float entityScale) {
 		super.setupRotations(state, poseStack, bodyRot, entityScale);
+		if (state.stagePitch != 0.0F || state.stageRoll != 0.0F) {
+			// here its front is towards -z and its right towards +x
+			poseStack.translate(0.0F, 0.0F, -state.stagePivot);
+			poseStack.rotateDegrees(Axis.XP, state.stagePitch);
+			poseStack.rotateDegrees(Axis.ZP, -state.stageRoll);
+			poseStack.translate(0.0F, 0.0F, state.stagePivot);
+		}
 		if (this.model instanceof GrindmawModel && state.move == Grindmaw.ROLL) {
 			// curled into a ball, it turns end over end about its middle
 			poseStack.translate(0.0F, BALL_MIDDLE, 0.0F);

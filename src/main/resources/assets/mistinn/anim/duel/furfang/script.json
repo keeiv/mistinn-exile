@@ -5,10 +5,12 @@
 	"turn": 105,
 	"carry": "minecraft:air",
 	"cuts": [
-		34,
+		30,
 		58,
-		120,
-		136,
+		88,
+		106,
+		124,
+		138,
 		152,
 		182
 	],
@@ -28,74 +30,74 @@
 	],
 	"cues": [
 		{
-			"tick": 6,
+			"tick": 8,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.06,0.05,13.33",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.07,0.05,13.22",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 14,
+			"tick": 15,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.20,0.05,12.67",
+			"what": "minecraft:block.snow.step",
+			"at": "0.18,0.05,12.45",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 20,
+			"tick": 19,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.01,0.05,12.00",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.01,0.05,11.66",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 22,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "0.23,0.05,10.89",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
 			"tick": 25,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.26,0.05,11.34",
+			"what": "minecraft:block.snow.step",
+			"at": "0.01,0.05,10.11",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 30,
+			"tick": 29,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.03,0.05,10.67",
+			"what": "minecraft:block.snow.step",
+			"at": "0.21,0.05,9.33",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 32,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.04,0.05,8.56",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
 			"tick": 36,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.23,0.05,9.99",
+			"what": "minecraft:block.snow.step",
+			"at": "0.15,0.05,7.77",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
 		{
-			"tick": 41,
+			"tick": 43,
 			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.02,0.05,9.34",
-			"volume": 0.5,
-			"pitch": 0.9
-		},
-		{
-			"tick": 47,
-			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "0.16,0.05,8.66",
-			"volume": 0.5,
-			"pitch": 0.9
-		},
-		{
-			"tick": 55,
-			"kind": "sound",
-			"what": "minecraft:block.stone.step",
-			"at": "-0.11,0.05,8.01",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.11,0.05,7.01",
 			"volume": 0.5,
 			"pitch": 0.9
 		},
@@ -104,15 +106,95 @@
 			"kind": "sound",
 			"what": "mistinn:entity.furfang.ambient",
 			"at": "foe",
-			"volume": 1.0,
+			"volume": 0.9,
 			"pitch": 0.9
 		},
 		{
-			"tick": 96,
+			"tick": 60,
+			"kind": "burst",
+			"what": "minecraft:snowflake",
+			"at": "-9.00,8.40,-17.00",
+			"volume": 2.0,
+			"pitch": 2.4
+		},
+		{
+			"tick": 63,
+			"kind": "burst",
+			"what": "minecraft:snowflake",
+			"at": "-9.00,8.40,-17.00",
+			"volume": 2.0,
+			"pitch": 2.4
+		},
+		{
+			"tick": 66,
+			"kind": "sound",
+			"what": "mistinn:entity.furfang.roar",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 66,
+			"kind": "burst",
+			"what": "minecraft:snowflake",
+			"at": "-9.00,8.40,-17.00",
+			"volume": 2.0,
+			"pitch": 2.4
+		},
+		{
+			"tick": 69,
+			"kind": "burst",
+			"what": "minecraft:snowflake",
+			"at": "-9.00,8.40,-17.00",
+			"volume": 2.0,
+			"pitch": 2.4
+		},
+		{
+			"tick": 77,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "0.16,0.05,7.40",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 81,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.22,0.05,6.67",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 100,
+			"kind": "burst",
+			"what": "minecraft:snow_block",
+			"at": "-9.00,8.20,-17.00",
+			"volume": 5.0,
+			"pitch": 2.6
+		},
+		{
+			"tick": 100,
 			"kind": "sound",
 			"what": "mistinn:entity.furfang.step",
 			"at": "foe",
 			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 102,
+			"kind": "sound",
+			"what": "minecraft:entity.ender_dragon.flap",
+			"at": "foe",
+			"volume": 0.8,
+			"pitch": 0.5
+		},
+		{
+			"tick": 118,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.22,0.05,6.91",
+			"volume": 0.4,
 			"pitch": 0.9
 		},
 		{
@@ -120,48 +202,216 @@
 			"kind": "sound",
 			"what": "mistinn:entity.furfang.step",
 			"at": "foe",
-			"volume": 1.6,
+			"volume": 1.8,
 			"pitch": 0.9
 		},
 		{
 			"tick": 118,
 			"kind": "sound",
 			"what": "minecraft:entity.generic.explode",
-			"at": "foe",
-			"volume": 0.5,
+			"at": "0.00,0.10,-3.00",
+			"volume": 0.9,
 			"pitch": 0.5
 		},
 		{
 			"tick": 118,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "burst",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 12.0,
+			"pitch": 3.4
+		},
+		{
+			"tick": 118,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 1.0,
+			"pitch": 0.18
 		},
 		{
 			"tick": 119,
 			"kind": "sound",
-			"what": "minecraft:block.stone.break",
-			"at": "foe",
+			"what": "minecraft:block.snow.break",
+			"at": "0.00,0.10,-3.00",
 			"volume": 1.0,
-			"pitch": 0.6
+			"pitch": 0.5
 		},
 		{
 			"tick": 119,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 2.2,
+			"pitch": 0.18
+		},
+		{
+			"tick": 119,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 1.0,
+			"pitch": 0.32
 		},
 		{
 			"tick": 120,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 3.4000000000000004,
+			"pitch": 0.18
+		},
+		{
+			"tick": 120,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 2.2,
+			"pitch": 0.32
+		},
+		{
+			"tick": 120,
+			"kind": "burst",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,7.22",
+			"volume": 0.8,
+			"pitch": 0.6
+		},
+		{
+			"tick": 121,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 4.6000000000000005,
+			"pitch": 0.18
+		},
+		{
+			"tick": 121,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 3.4000000000000004,
+			"pitch": 0.32
 		},
 		{
 			"tick": 122,
-			"kind": "smoke",
-			"what": "",
-			"at": "foe"
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 5.800000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 122,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 4.6000000000000005,
+			"pitch": 0.32
+		},
+		{
+			"tick": 122,
+			"kind": "burst",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,7.42",
+			"volume": 0.8,
+			"pitch": 0.6
+		},
+		{
+			"tick": 123,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 7.000000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 123,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 5.800000000000001,
+			"pitch": 0.32
+		},
+		{
+			"tick": 124,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 8.200000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 124,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 7.000000000000001,
+			"pitch": 0.32
+		},
+		{
+			"tick": 124,
+			"kind": "burst",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,7.53",
+			"volume": 0.8,
+			"pitch": 0.6
+		},
+		{
+			"tick": 125,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 9.4,
+			"pitch": 0.18
+		},
+		{
+			"tick": 125,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 8.200000000000001,
+			"pitch": 0.32
+		},
+		{
+			"tick": 126,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,-3.00",
+			"volume": 10.6,
+			"pitch": 0.18
+		},
+		{
+			"tick": 126,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 9.4,
+			"pitch": 0.32
+		},
+		{
+			"tick": 126,
+			"kind": "burst",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,7.59",
+			"volume": 0.8,
+			"pitch": 0.6
+		},
+		{
+			"tick": 127,
+			"kind": "ring",
+			"what": "minecraft:snowflake",
+			"at": "0.00,0.10,-3.00",
+			"volume": 10.6,
+			"pitch": 0.32
+		},
+		{
+			"tick": 136,
+			"kind": "sound",
+			"what": "mistinn:entity.furfang.roar",
+			"at": "foe",
+			"volume": 0.9,
+			"pitch": 0.9
 		},
 		{
 			"tick": 136,
@@ -172,12 +422,92 @@
 			"pitch": 1.0
 		},
 		{
-			"tick": 160,
+			"tick": 141,
 			"kind": "sound",
-			"what": "mistinn:entity.furfang.roar",
-			"at": "foe",
+			"what": "minecraft:block.snow.step",
+			"at": "0.26,0.05,8.34",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 146,
+			"kind": "sound",
+			"what": "minecraft:entity.generic.explode",
+			"at": "0.00,0.10,0.70",
+			"volume": 0.8,
+			"pitch": 0.6
+		},
+		{
+			"tick": 146,
+			"kind": "sound",
+			"what": "minecraft:block.stone.break",
+			"at": "0.00,0.10,0.70",
 			"volume": 1.0,
-			"pitch": 0.8
+			"pitch": 0.5
+		},
+		{
+			"tick": 146,
+			"kind": "burst",
+			"what": "minecraft:packed_ice",
+			"at": "0.00,0.10,0.70",
+			"volume": 8.0,
+			"pitch": 2.4
+		},
+		{
+			"tick": 146,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,0.70",
+			"volume": 1.0,
+			"pitch": 0.18
+		},
+		{
+			"tick": 147,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,0.70",
+			"volume": 2.2,
+			"pitch": 0.18
+		},
+		{
+			"tick": 148,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,0.70",
+			"volume": 3.4000000000000004,
+			"pitch": 0.18
+		},
+		{
+			"tick": 149,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,0.70",
+			"volume": 4.6000000000000005,
+			"pitch": 0.18
+		},
+		{
+			"tick": 150,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,0.70",
+			"volume": 5.800000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 151,
+			"kind": "ring",
+			"what": "minecraft:snow_block",
+			"at": "0.00,0.10,0.70",
+			"volume": 7.000000000000001,
+			"pitch": 0.18
+		},
+		{
+			"tick": 166,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.46,0.05,7.44",
+			"volume": 0.4,
+			"pitch": 0.9
 		},
 		{
 			"tick": 166,
@@ -194,6 +524,30 @@
 			"at": "hunter",
 			"volume": 0.9,
 			"pitch": 0.8
+		},
+		{
+			"tick": 170,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "0.32,0.05,8.62",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 192,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "-0.17,0.05,7.64",
+			"volume": 0.4,
+			"pitch": 0.9
+		},
+		{
+			"tick": 196,
+			"kind": "sound",
+			"what": "minecraft:block.snow.step",
+			"at": "0.17,0.05,8.36",
+			"volume": 0.4,
+			"pitch": 0.9
 		}
 	]
 }
