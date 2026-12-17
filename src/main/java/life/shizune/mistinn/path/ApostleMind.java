@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 import life.shizune.mistinn.boss.Observation;
 import life.shizune.mistinn.boss.PlayerAction;
+import life.shizune.mistinn.boss.PlayerModel;
 import life.shizune.mistinn.boss.Study;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -78,6 +79,7 @@ final class ApostleMind {
 	private int inside;
 	/** 歷戰: the one who remembers this hunter ({@link ApostleVeteran}). */
 	private boolean veteran;
+	private final ApostleSetup setup = new ApostleSetup();
 	/** Ticks left of standing open to draw a blow, every answer ready ({@link ApostleVeteran#STARE}). */
 	private int bait;
 	/** When the last habit was named aloud. */
@@ -327,7 +329,13 @@ final class ApostleMind {
 			this.feet.walk(target, s);
 			return this.thoughts.at(lapsed ? Thought.LAPSE : Thought.WAIT, null);
 		}
-		ApostleMove blow = ApostleChoice.blow(s, move -> this.study.model().responses(move.id, s.distance()), move -> this.rate[move.ordinal()] * this.inTime(move, s),
+		PlayerModel model = this.study.model();
+		// the one who remembers: a blow planned for the answer just given comes now; and a blow is worth more for what it sets up
+		ApostleMove held = this.setup.take(model.last(), model.answered(), s.distance());
+		boolean open = held != null && this.self.flesh.hurt().allows(held) && (held != ApostleMove.LEAP_CLEAVE || this.self.onGround())
+			&& (!ApostleApproach.crosses(held) || this.gaps.willing(held, gap, this.closing));
+		ApostleMove blow = open ? held : ApostleChoice.blow(s, move -> model.responses(move.id, s.distance()),
+			move -> this.rate[move.ordinal()] * this.inTime(move, s) * (this.veteran ? ApostleSetup.lift(move, s.distance(), model.responses(move.id, s.distance())) : 1.0),
 			this.recent, this.self.onGround(), this.self.flesh.hurt(), random, move -> !ApostleApproach.crosses(move) || this.gaps.willing(move, gap, this.closing),
 			(moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
 		if (blow == null) {
@@ -336,7 +344,8 @@ final class ApostleMind {
 			return this.thoughts.at(Thought.NO_FIT, null);
 		}
 		this.opening = 0;
-		this.guile.choose(blow, s, this.study.model().responses(blow.id, s.distance()), now, random);
+		this.setup.begin(this.veteran, blow, s.distance(), model.responses(blow.id, s.distance()), model.answered());
+		this.guile.choose(blow, s, model.responses(blow.id, s.distance()), now, random);
 		return this.thoughts.at(this.guile.bluffing() ? Thought.BLUFF : Thought.BLOW, blow);
 	}
 
@@ -512,7 +521,8 @@ final class ApostleMind {
 		}
 		ApostleChoice.After then = ApostleChoice.after(this.landed, this.study.model().punishes(finished.id), s, slash, random);
 		int most = (serious ? 5 : 3) + (this.veteran ? ApostleVeteran.LONGER : 0);
-		if (this.veteran && s.action() == PlayerAction.ROLL && this.exchanges < most) {
+		boolean planned = this.setup.met(this.study.model().last(), this.study.model().answered());
+		if (this.veteran && (planned || s.action() == PlayerAction.ROLL) && this.exchanges < most) {
 			this.pause = 0;
 			return null;
 		}

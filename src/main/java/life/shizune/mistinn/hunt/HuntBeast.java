@@ -166,6 +166,13 @@ public abstract class HuntBeast extends GreatBeast {
 			return;
 		}
 		if (move != 0) {
+			if (this.feintable(move) && this.mind().feints()) {
+				// the blow is taken back: nothing of it is left, and the next comes as the hunter's roll ends
+				this.reset();
+				this.setMove(0);
+				this.gap = BeastRead.FEINT_REST;
+				return;
+			}
 			this.moveTimer--;
 			this.act(level, move, target);
 			return;
@@ -195,12 +202,32 @@ public abstract class HuntBeast extends GreatBeast {
 			return;
 		}
 		this.getNavigation().stop();
-		this.choose(level, target, d);
+		this.mind().pick(this.random, () -> this.choose(level, target, d), this::reset);
+	}
+
+	/** A move its mind is only turning over is not begun, and makes no sound. */
+	@Override
+	protected void begin(final int move, final int time) {
+		if (!this.mind().tries(move)) {
+			super.begin(move, time);
+		}
+	}
+
+	@Override
+	public void playSound(final SoundEvent sound, final float volume, final float pitch) {
+		if (!this.mind().trying()) {
+			super.playSound(sound, volume, pitch);
+		}
 	}
 
 	/** How near it likes its quarry before it stops closing in, in blocks from its side. */
 	protected double close() {
 		return 3.0 * this.size();
+	}
+
+	/** Whether a move of its own can be taken back once begun: none can, but the blows a kind throws from where it stands. */
+	protected boolean feintable(final int move) {
+		return false;
 	}
 
 	/** Its next move, against a quarry this far off (from its side). */

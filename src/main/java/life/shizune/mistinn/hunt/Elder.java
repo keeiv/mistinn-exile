@@ -154,6 +154,12 @@ public class Elder extends HuntBeast {
 
 	// ── Choosing ───────────────────────────────────────────────────
 
+	/** The blows it can take back: those thrown from where it stands. */
+	@Override
+	protected boolean feintable(final int move) {
+		return move == BITE || move == SPIN;
+	}
+
 	@Override
 	protected void choose(final ServerLevel level, final LivingEntity target, final double distance) {
 		Vec3 local = BeastPart.toLocal(this, target.position());
