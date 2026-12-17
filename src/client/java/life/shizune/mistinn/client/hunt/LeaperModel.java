@@ -197,6 +197,16 @@ public class LeaperModel extends EntityModel<GreatBeastRenderState> {
 			this.body.zRot -= 0.05F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.body.xRot += state.joint("joints.body_x");
+			this.head.xRot += state.joint("joints.head_x");
+			this.jaw.xRot += state.joint("joints.jaw_x");
+			this.sac.xRot += state.joint("joints.sac_x");
+			this.armLeft.xRot += state.joint("joints.armLeft_x");
+			this.armRight.xRot += state.joint("joints.armRight_x");
+			this.footLeft.xRot += state.joint("joints.footLeft_x");
+			this.footRight.xRot += state.joint("joints.footRight_x");
+		}
 	}
 
 	/** A part grown or shrunk evenly by this factor on top of whatever it already is. */

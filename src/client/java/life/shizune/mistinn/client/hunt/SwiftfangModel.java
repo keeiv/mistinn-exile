@@ -222,6 +222,16 @@ public class SwiftfangModel extends EntityModel<GreatBeastRenderState> {
 			this.body.zRot -= 0.05F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.body.zRot += state.joint("joints.body_z");
+			this.neck.yRot += state.joint("joints.neck_y");
+			this.head.yRot += state.joint("joints.head_y");
+			this.horns.zRot += state.joint("joints.horns_z");
+			this.plates.zRot += state.joint("joints.plates_z");
+			this.tail.yRot += state.joint("joints.tail_y");
+			this.tailMid.yRot += state.joint("joints.tailMid_y");
+			this.tailEnd.yRot += state.joint("joints.tailEnd_y");
+		}
 	}
 
 	/** The four legs through a stride at this phase, each front leg with the hind leg across from it. */

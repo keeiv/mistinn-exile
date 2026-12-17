@@ -184,6 +184,23 @@ public class LongscaleModel extends EntityModel<GreatBeastRenderState> {
 			this.jaw.xRot += 0.15F + Mth.sin(age * 0.6F) * 0.08F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.head.yRot += state.joint("joints.head_y");
+			this.frill.zRot += state.joint("joints.frill_z");
+			this.jaw.xRot += state.joint("joints.jaw_x");
+			this.segments[0].yRot += state.joint("joints.segments_0_y");
+			this.segments[1].yRot += state.joint("joints.segments_1_y");
+			this.segments[2].yRot += state.joint("joints.segments_2_y");
+			this.segments[3].yRot += state.joint("joints.segments_3_y");
+			this.segments[4].yRot += state.joint("joints.segments_4_y");
+			this.segments[5].yRot += state.joint("joints.segments_5_y");
+			this.segments[6].yRot += state.joint("joints.segments_6_y");
+			this.segments[7].yRot += state.joint("joints.segments_7_y");
+			this.fins[0].zRot += state.joint("joints.fins_0_z");
+			this.fins[1].zRot += state.joint("joints.fins_1_z");
+			this.fins[2].zRot += state.joint("joints.fins_2_z");
+			this.fins[3].zRot += state.joint("joints.fins_3_z");
+		}
 	}
 
 	/** A wave along the body at this phase, each segment a little behind the one in front. */

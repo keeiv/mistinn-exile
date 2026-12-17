@@ -236,6 +236,17 @@ public class HeavyfootModel extends EntityModel<GreatBeastRenderState> {
 			this.tail.xRot -= 0.15F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.chest.xRot += state.joint("joints.chest_x");
+			this.neck.xRot += state.joint("joints.neck_x");
+			this.head.xRot += state.joint("joints.head_x");
+			this.jaw.xRot += state.joint("joints.jaw_x");
+			this.tail.xRot += state.joint("joints.tail_x");
+			this.tailMid.xRot += state.joint("joints.tailMid_x");
+			this.tailEnd.xRot += state.joint("joints.tailEnd_x");
+			this.armRight.zRot += state.joint("joints.armRight_z");
+			this.armLeft.zRot += state.joint("joints.armLeft_z");
+		}
 	}
 
 	/** Both legs through a stride at this phase: thighs swinging, the shin folding as the foot comes forward. */

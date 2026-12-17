@@ -258,6 +258,20 @@ public class ElderModel extends EntityModel<GreatBeastRenderState> {
 		}
 		float[] wing = this.pose(state.move, t, age, open, beat);
 		this.wings(wing[0], wing[1]);
+		if (state.entrance != null) {
+			this.wingRight.zRot += state.joint("joints.wingRight_z");
+			this.wingLeft.zRot += state.joint("joints.wingLeft_z");
+			this.tipRight.yRot += state.joint("joints.tipRight_y");
+			this.tipLeft.yRot += state.joint("joints.tipLeft_y");
+			this.neck.xRot += state.joint("joints.neck_x");
+			this.head.xRot += state.joint("joints.head_x");
+			this.crown.zRot += state.joint("joints.crown_z");
+			this.jaw.xRot += state.joint("joints.jaw_x");
+			this.tail[0].yRot += state.joint("joints.tail_0_y");
+			this.tail[1].yRot += state.joint("joints.tail_1_y");
+			this.tail[2].yRot += state.joint("joints.tail_2_y");
+			this.tail[3].yRot += state.joint("joints.tail_3_y");
+		}
 	}
 
 	/** The wings opened by {@code open} (nothing is folded at the sides, one is spread wide) and beaten by {@code beat}. */

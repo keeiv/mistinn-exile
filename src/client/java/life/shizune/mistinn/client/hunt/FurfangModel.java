@@ -206,6 +206,17 @@ public class FurfangModel extends EntityModel<GreatBeastRenderState> {
 			this.chest.zRot -= 0.06F;
 		}
 		this.pose(state.move, t, age);
+		if (state.entrance != null) {
+			this.chest.xRot += state.joint("joints.chest_x");
+			this.mane.xRot += state.joint("joints.mane_x");
+			this.head.xRot += state.joint("joints.head_x");
+			this.jaw.xRot += state.joint("joints.jaw_x");
+			this.armRight.xRot += state.joint("joints.armRight_x");
+			this.forearmRight.xRot += state.joint("joints.forearmRight_x");
+			this.armLeft.xRot += state.joint("joints.armLeft_x");
+			this.forearmLeft.xRot += state.joint("joints.forearmLeft_x");
+			this.crest.zRot += state.joint("joints.crest_z");
+		}
 	}
 
 	/** Arms and legs through a stride at this phase, each arm with the leg across from it. */
