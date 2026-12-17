@@ -19,6 +19,16 @@ public final class ApostleVeteran {
 	static final int FEINT_EVERY = ApostleGuile.FEINT_EVERY / 2;
 	/** Blows more in an exchange before a breath has to be taken. */
 	static final int LONGER = 2;
+	/** Of the breaths between blows, the share they do not take at all. */
+	static final float SNAP = 0.25F;
+	/** And the share drawn out into a long look, standing square and open, every answer ready for the blow it invites. */
+	static final float STARE = 0.15F;
+	/** How much longer that look is than a breath would be. */
+	static final double STARE_LONG = 1.4;
+	/** Answers on end the same way before the habit is named aloud. */
+	static final int STREAK = 3;
+	/** Ticks at the least between one thing said and the next habit named. */
+	static final int CALL_EVERY = 240;
 	/** The voice their lines are said in. */
 	static final String VOICE = "apostle_veteran";
 
@@ -30,10 +40,34 @@ public final class ApostleVeteran {
 		return veteran ? (int) Math.round(ticks * REACT) : ticks;
 	}
 
+	/** How long one breath between blows is, of what it would be, for a roll of the dice: none, a long look, or a short one. */
+	public static double beat(final float roll) {
+		return roll < SNAP ? 0.0 : roll < SNAP + STARE ? STARE_LONG : BREATH;
+	}
+
+	/** Whether that roll makes the breath a long look that invites a blow. */
+	public static boolean stares(final float roll) {
+		return roll >= SNAP && roll < SNAP + STARE;
+	}
+
+	/**
+	 * The line that names the hunter's habit when they have answered the same way {@link #STREAK} times on end, and nothing
+	 * has been said for {@link #CALL_EVERY} ticks ({@code quiet}); null when it is not the moment.
+	 */
+	public static @Nullable String callOut(final PlayerModel model, final long quiet) {
+		Response last = model.last();
+		return last == null || model.streak() < STREAK || quiet < CALL_EVERY ? null : VOICE + "_again_" + habit(last);
+	}
+
 	/** The line the fight opens on: what this hunter has done most against them, as remembered; a plain one when nothing is. */
 	public static String greeting(final PlayerModel model) {
 		@Nullable Response most = model.favourite();
-		String habit = most == null ? "none" : switch (most) {
+		return VOICE + "_open_" + (most == null ? "none" : habit(most));
+	}
+
+	/** A habit as its lines name it. */
+	private static String habit(final Response response) {
+		return switch (response) {
 			case ROLL_LEFT, STEP_LEFT -> "left";
 			case ROLL_RIGHT, STEP_RIGHT -> "right";
 			case ROLL_BACK, BACK_OFF, RUN -> "back";
@@ -42,6 +76,5 @@ public final class ApostleVeteran {
 			case TRADE -> "trade";
 			case STAY -> "stay";
 		};
-		return VOICE + "_open_" + habit;
 	}
 }
