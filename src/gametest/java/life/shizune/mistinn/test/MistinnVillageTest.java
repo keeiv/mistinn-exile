@@ -89,6 +89,10 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		context.waitFor(mc -> mc.player != null && mc.level != null, 2400);
 		context.waitFor(mc -> mc.player.hasAttached(DuelService.STATE) && mc.level.dimension().equals(DuelGround.KEY), 600);
 		context.waitTicks(60);
+		onServer(context, server -> {
+			check(DuelService.raised(), "the village went up as the world opened");
+			return null;
+		});
 		check(context.computeOnClient(mc -> mc.gui.screen() == null), "nothing is put up over the village: the hunter is left to walk it");
 		shot(context, "01-arrival");
 
@@ -241,6 +245,45 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		context.waitFor(mc -> mc.level == null && (previous == null || !previous.getRunningThread().isAlive()), 2400);
 		context.setScreen(TitleScreen::new);
 		handedOnComing(context);
+		groundOnly(context);
+	}
+
+	/**
+	 * A world that only carries the head-on ground's data, as every new world of an older NeoForge build did, is the
+	 * training ground's and nothing else: no village goes up in it as it opens.
+	 */
+	private static void groundOnly(final ClientGameTestContext context) {
+		context.runOnClient(mc -> {
+			try {
+				String folder = net.minecraft.util.FileUtil.findAvailableName(mc.getLevelSource().getBaseDir(), "Both grounds", "");
+				net.minecraft.world.level.WorldDataConfiguration config = new net.minecraft.world.level.WorldDataConfiguration(
+					new net.minecraft.world.level.DataPackConfig(java.util.List.of("vanilla", life.shizune.mistinn.training.TrainingGround.PACK_ID, DuelGround.PACK_ID),
+						java.util.List.of()), net.minecraft.world.level.WorldDataConfiguration.DEFAULT.enabledFeatures());
+				net.minecraft.world.level.LevelSettings settings = new net.minecraft.world.level.LevelSettings("Both grounds", net.minecraft.world.level.GameType.SURVIVAL,
+					new net.minecraft.world.level.LevelSettings.DifficultySettings(net.minecraft.world.Difficulty.NORMAL, false, false), false, config);
+				life.shizune.mistinn.story.WorldMode.choose(null);
+				mc.createWorldOpenFlows().createFreshLevel(folder, settings, net.minecraft.world.level.levelgen.WorldOptions.defaultWithRandomSeed(),
+					net.minecraft.world.level.levelgen.presets.WorldPresets::createNormalWorldDimensions, mc.gui.screen());
+			} catch (java.io.IOException error) {
+				throw new AssertionError("a world with both grounds' data could not be made", error);
+			}
+		});
+		context.waitFor(mc -> mc.player != null && mc.level != null, 2400);
+		onServer(context, server -> {
+			check(server.getLevel(DuelGround.KEY) != null, "the world does carry the head-on ground");
+			check(life.shizune.mistinn.story.WorldMode.of(server) == life.shizune.mistinn.story.WorldMode.TRAINING, "and is the training ground's");
+			check(!DuelService.raised(), "so no village went up as it opened");
+			return null;
+		});
+		net.minecraft.client.server.IntegratedServer opened = context.computeOnClient(Minecraft::getSingleplayerServer);
+		context.runOnClient(mc -> {
+			if (mc.level != null) {
+				mc.level.disconnect(ClientLevel.DEFAULT_QUIT_MESSAGE);
+				mc.disconnectWithSavingScreen();
+			}
+		});
+		context.waitFor(mc -> mc.level == null && (opened == null || !opened.getRunningThread().isAlive()), 2400);
+		context.setScreen(TitleScreen::new);
 	}
 
 	/**
