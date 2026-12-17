@@ -12,7 +12,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.block.GravestoneBlockEntity;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.residue.DeathMark;
@@ -46,14 +45,7 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 import static life.shizune.mistinn.expedition.ExpeditionBuilds.BUILDS;
 import static life.shizune.mistinn.expedition.ExpeditionBuilds.HELD;
@@ -169,7 +161,7 @@ public final class Expedition {
 	}
 
 	/** A party setting out: the one who called it, where to, from which hub, and the game time it goes. */
-	private record Muster(UUID leader, ResourceKey<Level> ground, GlobalPos hub, long departs, boolean waited) {
+	record Muster(UUID leader, ResourceKey<Level> ground, GlobalPos hub, long departs, boolean waited) {
 	}
 
 	/** The waves at one exit: when the last came, and how many have. */
@@ -187,10 +179,10 @@ public final class Expedition {
 		.buildAndRegister(Mistinn.id("away")), Away.STREAM_CODEC, Synced.Reach.SELF);
 
 	static final Map<ResourceKey<Level>, Layout> LAYOUTS = new HashMap<>();
-	private static final List<Muster> MUSTERS = new ArrayList<>();
+	static final List<Muster> MUSTERS = new ArrayList<>();
 	private static final Map<String, Waves> WAVES = new HashMap<>();
 	/** A party waiting on its ground being built looks again this often. */
-	private static final int WAIT = 20;
+	static final int WAIT = 20;
 
 	private Expedition() {
 	}
@@ -328,7 +320,7 @@ public final class Expedition {
 	}
 
 	/** The hunters standing by a hub: in its level (the same numbers in a ground are another place), alive, near enough. */
-	private static List<ServerPlayer> near(final ServerLevel level, final BlockPos hub) {
+	static List<ServerPlayer> near(final ServerLevel level, final BlockPos hub) {
 		List<ServerPlayer> near = new ArrayList<>();
 		for (ServerPlayer player : level.players()) {
 			double dx = player.getX() - (hub.getX() + 0.5);
@@ -340,104 +332,8 @@ public final class Expedition {
 		return near;
 	}
 
-	private static void depart(final MinecraftServer server, final Muster muster) {
-		ServerLevel from = server.getLevel(muster.hub().dimension());
-		ServerLevel there = server.getLevel(muster.ground());
-		Layout layout = LAYOUTS.get(muster.ground());
-		ServerPlayer leader = server.getPlayerList().getPlayer(muster.leader());
-		if (from == null || there == null || layout == null) {
-			return;
-		}
-		if (server.overworld().getDifficulty() == Difficulty.PEACEFUL) {
-			if (leader != null) {
-				leader.sendSystemMessage(Component.translatable("message.mistinn.expedition.refused.peaceful").withStyle(ChatFormatting.GRAY));
-			}
-			return;
-		}
-		if (BUILDS.containsKey(muster.ground())) {
-			// the ground is not built yet: the party waits by the hub, and is told so once
-			long now = server.overworld().getGameTime();
-			hold(there, layout, now + WAIT + HOLD_AFTER);
-			MUSTERS.add(new Muster(muster.leader(), muster.ground(), muster.hub(), now + WAIT, true));
-			if (!muster.waited()) {
-				Component word = Component.translatable("message.mistinn.expedition.preparing", name(muster.ground())).withStyle(ChatFormatting.GRAY);
-				for (ServerPlayer player : near(from, muster.hub().pos())) {
-					player.sendSystemMessage(word);
-				}
-			}
-			return;
-		}
-		List<ServerPlayer> party = new ArrayList<>();
-		for (ServerPlayer player : near(from, muster.hub().pos())) {
-			if (!player.hasAttached(AWAY) && !DownService.isDown(player)) {
-				party.add(player);
-			}
-		}
-		if (party.isEmpty()) {
-			if (leader != null) {
-				leader.sendSystemMessage(Component.translatable("message.mistinn.expedition.nobody").withStyle(ChatFormatting.GRAY));
-			}
-			return;
-		}
-		Ground standing = ground(server, muster.ground());
-		if (standing.inside().isEmpty()) {
-			standing = restock(there, layout, standing);
-		}
-		long now = server.overworld().getGameTime();
-		List<BlockPos> starts = layout.starts();
-		for (int i = 0; i < party.size(); i++) {
-			ServerPlayer hunter = party.get(i);
-			BlockPos start = starts.get(i % starts.size());
-			Away away = new Away(muster.ground(), muster.hub(), now + LIMIT, standing.serial(), 0L);
-			hunter.teleportTo(there, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(), hunter.getYRot(), 0.0F, true);
-			hunter.setAttached(AWAY, away);
-			standing = standing.in(hunter.getUUID(), away.ends());
-			protect(hunter);
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.expedition.arrived", name(muster.ground()),
-				LIMIT / 1200L).withStyle(ChatFormatting.AQUA));
-		}
-		set(server, muster.ground(), standing);
-	}
-
-	/**
-	 * Sweeps a ground nobody is in and stocks it again: every creature and thing lying loose in it goes, and every
-	 * gravestone; whoever left one there and is here now has their map mark taken away (the rest, when they come back).
-	 */
-	private static Ground restock(final ServerLevel level, final Layout layout, final Ground standing) {
-		BoundingBox box = layout.bounds();
-		for (int cx = box.minX() >> 4; cx <= box.maxX() >> 4; cx++) {
-			for (int cz = box.minZ() >> 4; cz <= box.maxZ() >> 4; cz++) {
-				LevelChunk chunk = level.getChunk(cx, cz);
-				List<BlockPos> stones = new ArrayList<>();
-				for (BlockEntity entity : chunk.getBlockEntities().values()) {
-					if (entity instanceof GravestoneBlockEntity stone) {
-						stone.release();
-						stones.add(entity.getBlockPos());
-					}
-				}
-				for (BlockPos stone : stones) {
-					level.setBlock(stone, Blocks.AIR.defaultBlockState(), 3);
-				}
-			}
-		}
-		for (Entity entity : level.getEntities((Entity) null, AABB.of(box).inflate(16.0), e -> !(e instanceof Player))) {
-			entity.discard();
-		}
-		List<UUID> stale = new ArrayList<>(standing.stale());
-		for (UUID hunter : standing.graved()) {
-			ServerPlayer player = level.getServer().getPlayerList().getPlayer(hunter);
-			if (player != null) {
-				forget(player, level.dimension());
-			} else if (!stale.contains(hunter)) {
-				stale.add(hunter);
-			}
-		}
-		layout.stock(level, level.getRandom());
-		return new Ground(true, standing.serial() + 1, standing.inside(), List.of(), List.copyOf(stale));
-	}
-
 	/** Takes away a hunter's map mark if it points into {@code ground}: the stone it marked has been swept. */
-	private static void forget(final ServerPlayer player, final ResourceKey<Level> ground) {
+	static void forget(final ServerPlayer player, final ResourceKey<Level> ground) {
 		DeathMark mark = player.getAttached(MistinnAttachments.DEATH_MARK);
 		if (mark != null && mark.pos().dimension().equals(ground)) {
 			player.removeAttached(MistinnAttachments.DEATH_MARK);
@@ -452,7 +348,7 @@ public final class Expedition {
 			for (Muster muster : List.copyOf(MUSTERS)) {
 				if (now >= muster.departs()) {
 					MUSTERS.remove(muster);
-					depart(server, muster);
+					ExpeditionDeparture.depart(server, muster);
 				}
 			}
 		}
@@ -607,7 +503,7 @@ public final class Expedition {
 	}
 
 	/** In a ground the forebears' work does not break: no block is broken or placed there but in creative. */
-	private static void protect(final ServerPlayer player) {
+	static void protect(final ServerPlayer player) {
 		if (Grounds.is(player.level()) && !player.isCreative() && player.getAbilities().mayBuild) {
 			player.getAbilities().mayBuild = false;
 		}
