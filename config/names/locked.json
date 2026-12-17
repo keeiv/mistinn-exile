@@ -3159,6 +3159,7 @@
   "life.shizune.mistinn.team.TeamService",
   "life.shizune.mistinn.team.TeamSkills",
   "life.shizune.mistinn.team.UpdateNotice",
+  "life.shizune.mistinn.terra.CommissionProgress",
   "life.shizune.mistinn.terra.Commissions",
   "life.shizune.mistinn.terra.CrystalDrake",
   "life.shizune.mistinn.terra.CrystalElder",

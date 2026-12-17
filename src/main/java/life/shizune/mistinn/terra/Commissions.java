@@ -9,8 +9,6 @@ import java.util.Locale;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.net.Synced;
-import life.shizune.mistinn.registry.MistinnItems;
-import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -25,11 +23,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
@@ -182,7 +177,7 @@ public final class Commissions {
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 == 0) {
-				expire(server);
+				CommissionProgress.expire(server);
 			}
 		});
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(BoardPayload.TYPE, BoardPayload.CODEC);
@@ -292,7 +287,7 @@ public final class Commissions {
 		return state(server).trust();
 	}
 
-	private static void set(final MinecraftServer server, final State state) {
+	static void set(final MinecraftServer server, final State state) {
 		server.overworld().setAttached(STATE, state);
 	}
 
@@ -487,7 +482,7 @@ public final class Commissions {
 	public static void extracted(final ServerPlayer hunter, final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> ground) {
 		Taken taken = hunter.getAttached(TAKEN);
 		if (taken != null && taken.commission().kind() == Kind.EXPEDITION && taken.commission().what().equals(ground.identifier().toString())) {
-			done(hunter, taken.with(1));
+			CommissionProgress.done(hunter, taken.with(1));
 		}
 	}
 
@@ -536,81 +531,9 @@ public final class Commissions {
 		Taken now = taken.with(given);
 		hunter.setAttached(TAKEN, now);
 		if (now.done() >= now.commission().count()) {
-			done(hunter, now);
+			CommissionProgress.done(hunter, now);
 			return Result.DONE;
 		}
 		return Result.HANDED;
-	}
-
-	// ── what does it ──────────────────────────────────────────────
-
-	/** A creature brought down: it counts for the hunter's hunt, and for each teammate near on the same hunt. */
-	public static void killed(final ServerPlayer killer, final LivingEntity creature) {
-		String what = EntityType.getKey(creature.getType()).toString();
-		for (ServerPlayer player : killer.level().getServer().getPlayerList().getPlayers()) {
-			boolean near = player == killer || player.level() == creature.level() && !player.isSpectator() && player.distanceTo(creature) <= SHARE;
-			Taken taken = player.getAttached(TAKEN);
-			if (near && taken != null && taken.commission().kind() == Kind.HUNT && taken.commission().what().equals(what)) {
-				progress(player, taken.with(1));
-			}
-		}
-	}
-
-	/** A crystal tide held at a homestead: the guard of it, done, for each hunter there who took it. */
-	public static void held(final ServerPlayer player, final int domain) {
-		Taken taken = player.getAttached(TAKEN);
-		if (taken != null && taken.commission().kind() == Kind.GUARD && taken.domain() == domain) {
-			progress(player, taken.with(1));
-		}
-	}
-
-	/** Whether a hunter near a homestead at nightfall has taken its guard: then the tide comes that night. */
-	public static boolean guarding(final List<ServerPlayer> near, final int domain) {
-		return near.stream().anyMatch(player -> {
-			Taken taken = player.getAttached(TAKEN);
-			return taken != null && taken.commission().kind() == Kind.GUARD && taken.domain() == domain;
-		});
-	}
-
-	private static void progress(final ServerPlayer player, final Taken now) {
-		player.setAttached(TAKEN, now);
-		if (now.done() >= now.commission().count()) {
-			done(player, now);
-		} else {
-			player.sendSystemMessage(Component.translatable("message.mistinn.commission.progress", now.commission().describe(), now.done(),
-				now.commission().count()).withStyle(ChatFormatting.AQUA), true);
-		}
-	}
-
-	/** Done: the pay, the tillers' trust one more, and the commission off the hunter's hands. */
-	private static void done(final ServerPlayer player, final Taken taken) {
-		player.removeAttached(TAKEN);
-		Commission commission = taken.commission();
-		SaltService.add(player, commission.salt());
-		life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.COMMISSION_DONE);
-		if (commission.cores() > 0) {
-			ItemStack cores = new ItemStack(MistinnItems.CRYSTAL_CORE, commission.cores());
-			if (!player.getInventory().add(cores)) {
-				player.spawnAtLocation(player.level(), cores);
-			}
-		}
-		MinecraftServer server = player.level().getServer();
-		State state = state(server);
-		set(server, new State(state.boards(), state.trust() + 1, state.issued()));
-		player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F);
-		player.sendSystemMessage(Component.translatable("message.mistinn.commission.done", commission.describe(), commission.salt())
-			.withStyle(ChatFormatting.GOLD));
-	}
-
-	/** Commissions held past their time are let go, with a word. */
-	private static void expire(final MinecraftServer server) {
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			Taken taken = player.getAttached(TAKEN);
-			if (taken != null && player.level().getGameTime() > taken.until()) {
-				player.removeAttached(TAKEN);
-				player.sendSystemMessage(Component.translatable("message.mistinn.commission.expired", taken.commission().describe())
-					.withStyle(ChatFormatting.GRAY));
-			}
-		}
 	}
 }

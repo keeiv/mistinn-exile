@@ -184,7 +184,7 @@ public final class MistinnCommissionsTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				int salt = SaltService.get(player);
-				Commissions.held(player, home[0].domain());
+				life.shizune.mistinn.terra.CommissionProgress.held(player, home[0].domain());
 				check(!player.hasAttached(Commissions.TAKEN) && SaltService.get(player) - salt == 400, "held, the guard is done and paid");
 				check(player.getInventory().countItem(MistinnItems.CRYSTAL_CORE) >= 1, "with a core");
 			});
