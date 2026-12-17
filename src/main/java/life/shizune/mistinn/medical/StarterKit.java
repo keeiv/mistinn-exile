@@ -55,6 +55,9 @@ public final class StarterKit {
 				player.drop(giving, false, Prediction.SERVER_ONLY);
 			}
 		}
-		player.sendSystemMessage(Component.translatable("message.mistinn.starter_kit"));
+		// 神火村 is no station: what is in the pockets there is not spoken of as the station's
+		if (!life.shizune.mistinn.duel.DuelService.practice(player.level().getServer())) {
+			player.sendSystemMessage(Component.translatable("message.mistinn.starter_kit"));
+		}
 	}
 }

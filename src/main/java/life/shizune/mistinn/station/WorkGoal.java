@@ -30,7 +30,9 @@ public final class WorkGoal extends Goal {
 		StaffRole.DOCK_WORKER_1, new Work(null, 25, 3, 140),
 		StaffRole.DOCK_WORKER_2, new Work(null, 25, 3, 160),
 		StaffRole.DOCK_WORKER_3, new Work(null, 25, 3, 150),
-		StaffRole.DOCK_WORKER_4, new Work(null, 25, 3, 170)
+		StaffRole.DOCK_WORKER_4, new Work(null, 25, 3, 170),
+		StaffRole.GODFIRE_SMITH, new Work(Items.MACE, 14, 4, 80),
+		StaffRole.GODFIRE_ARMOURER, new Work(Items.MACE, 11, 6, 50)
 	);
 
 	private final StationHand hand;

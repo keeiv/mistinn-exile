@@ -40,13 +40,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 正面交鋒: a world of practice fights. Its one hunter (the world's owner) waits on the quay, picks a fight, is
- * kitted out and stood on their mark while the opening plays, fights, and is brought back whole, win or lose, to
- * pick again. Nothing that happens here is kept: no salt, no achievement, no page of the bestiary, no line in
- * the ledger, and no death (a hunter beaten here has lost, not died).
+ * 正面交鋒: a world of head-on fights, asked for in 神火村 ({@link DuelVillage}). Its one hunter (the world's owner)
+ * walks the village between fights; a fight asked for at the board is drummed out, the hunter kitted and stood on
+ * their mark while the opening plays, fights, and is brought back whole to the square, win or lose. Nothing of the
+ * wider world is kept here: no salt, no achievement, no page of the bestiary, no line in the ledger, and no death
+ * (a hunter beaten here has lost, not died).
  */
 public final class DuelService {
-	/** Between fights, on the quay; the opening playing; the fight; and the breath after it, won or lost. */
+	/** Between fights, in the village; the opening playing; the fight; and the breath after it, won or lost. */
 	public static final int SELECT = 0;
 	public static final int INTRO = 1;
 	public static final int FIGHT = 2;
@@ -57,6 +58,11 @@ public final class DuelService {
 	public static final int ARRIVE = 4;
 	/** How long a place may take to wake before the fight is called off. */
 	public static final int ARRIVE_TICKS = 100;
+	/** Asked for at the board: the drum sends the hunter out, and the place is made ready as its last stroke falls. */
+	public static final int DEPART = 5;
+	/** How long the sending-off is, and the ticks of it the drum is struck on: slow, then quick. */
+	public static final int DEPART_TICKS = 64;
+	private static final int[] STROKES = {2, 18, 32, 42, 49, 54};
 	/** How a fight ended. */
 	public static final int WON = 1;
 	public static final int LOST = 2;
@@ -83,7 +89,7 @@ public final class DuelService {
 		public static final State WAITING = new State(SELECT, 0, 0L, -1, 0, DuelLevel.SPAR.ordinal());
 	}
 
-	/** Kept in memory only: a world closed mid-fight opens on the quay. */
+	/** Kept in memory only: a world closed mid-fight opens in the village. */
 	public static final AttachmentType<State> STATE = Synced.of(AttachmentRegistry.<State>builder()
 		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 		.buildAndRegister(Mistinn.id("duel_state")), State.STREAM_CODEC, Synced.Reach.SELF);
@@ -113,8 +119,8 @@ public final class DuelService {
 		}
 	}
 
-	/** Whether the quay has been laid since the server started. */
-	private static boolean quayBuilt;
+	/** Whether the village has been built since the server started. */
+	private static boolean villageBuilt;
 
 	private DuelService() {
 	}
@@ -122,14 +128,15 @@ public final class DuelService {
 	public static void init() {
 		DuelGround.init();
 		DuelLoadout.init();
+		VillagePeople.init();
 		PayloadTypeRegistry.serverboundPlay().register(PickPayload.TYPE, PickPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PassPayload.TYPE, PassPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> pick(context.player(), Duel.byIndex(payload.duel()),
 			payload.level() >= 0 && payload.level() < DuelLevel.values().length ? DuelLevel.values()[payload.level()] : null));
 		ServerPlayNetworking.registerGlobalReceiver(PassPayload.TYPE, (payload, context) -> pass(context.player(), payload.phase()));
 		ServerTickEvents.END_SERVER_TICK.register(DuelService::tick);
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> quayBuilt = false);
-		// outside the fight itself nothing is hurt: not the hunter on the quay or through an opening, not the other while it is held
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> villageBuilt = false);
+		// outside the fight itself nothing is hurt: not the hunter in the village or through an opening, not the other while it is held
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !practice(entity.level())) {
 				return true;
@@ -212,7 +219,7 @@ public final class DuelService {
 		State state = player.getAttached(STATE);
 		Duel duel = state == null ? null : Duel.byIndex(state.duel());
 		if (state == null || duel == null || player.level() != ground) {
-			toQuay(player, ground);
+			arrive(player, ground);
 			return;
 		}
 		if (player.gameMode() != GameType.SURVIVAL) {
@@ -224,7 +231,7 @@ public final class DuelService {
 			case INTRO -> {
 				Mob foe = foe(ground, state);
 				if (foe == null) {
-					toQuay(player, ground);
+					home(player, ground, 0);
 					return;
 				}
 				long tick = now - state.start();
@@ -251,14 +258,14 @@ public final class DuelService {
 				}
 			}
 			case ARRIVE -> {
-				// a place far from the quay wakes some ticks after the hunter lands in it; anything put into it before
+				// a place far from the village wakes some ticks after the hunter lands in it; anything put into it before
 				// then is put away with it and comes back as another, so the other is called only once it is awake
 				if (ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
 					sweep(ground);
 					DuelLevel level = DuelLevel.byIndex(state.level());
 					Mob foe = summon(ground, duel, level);
 					if (foe == null) {
-						toQuay(player, ground);
+						home(player, ground, 0);
 					} else {
 						if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
 							apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity, level.apostleBind, level == DuelLevel.VETERAN);
@@ -266,18 +273,31 @@ public final class DuelService {
 						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0, state.level()));
 					}
 				} else if (now - state.start() > ARRIVE_TICKS) {
-					toQuay(player, ground);
+					home(player, ground, 0);
 				}
 			}
 			case RESULT -> {
 				if (now - state.start() >= RESULT_TICKS) {
-					toQuay(player, ground);
+					home(player, ground, state.outcome());
+				}
+			}
+			case DEPART -> {
+				long tick = now - state.start();
+				for (int stroke : STROKES) {
+					if (tick == stroke) {
+						VillageRites.stroke(ground, tick >= STROKES[STROKES.length - 2]);
+					}
+				}
+				if (!DuelVillage.holds(player.position())) {
+					arrive(player, ground);
+				} else if (tick >= DEPART_TICKS) {
+					embark(player, ground, duel, DuelLevel.byIndex(state.level()));
 				}
 			}
 			default -> {
-				Vec3 quay = Vec3.atBottomCenterOf(DuelGround.QUAY);
-				if (player.distanceToSqr(quay) > 16.0) {
-					toQuay(player, ground);
+				// the village is the hunter's to walk; the hills round it are not
+				if (!DuelVillage.holds(player.position())) {
+					arrive(player, ground);
 				}
 			}
 		}
@@ -286,9 +306,8 @@ public final class DuelService {
 	// ── The fight's course ────────────────────────────────────────
 
 	/**
-	 * Picks a fight from the quay, and how hard: the place is built as new, the hunter kitted and stood where the opening
-	 * has them first; the other is called and the opening begins once the place is awake. A fight asked for at a level it
-	 * does not allow is not begun.
+	 * Asks for a fight in the village, and how hard: the drum sends the hunter out ({@link #DEPART}), and the fight
+	 * begins as its last stroke falls. A fight asked for at a level it does not allow is not begun.
 	 */
 	public static void pick(final ServerPlayer player, final @Nullable Duel duel, final @Nullable DuelLevel level) {
 		MinecraftServer server = player.level().getServer();
@@ -297,6 +316,14 @@ public final class DuelService {
 			|| !practice(server) || !server.isSingleplayerOwner(player.nameAndId()) || state(player).phase() != SELECT) {
 			return;
 		}
+		player.setAttached(STATE, new State(DEPART, duel.ordinal(), ground.getGameTime(), -1, 0, level.ordinal()));
+	}
+
+	/**
+	 * The drum's last stroke: the place is built as new, the hunter kitted and stood where the opening has them first;
+	 * the other is called and the opening begins once the place is awake.
+	 */
+	private static void embark(final ServerPlayer player, final ServerLevel ground, final Duel duel, final DuelLevel level) {
 		sweep(ground);
 		DuelArena.build(ground, duel);
 		DuelKit.equip(player);
@@ -355,7 +382,7 @@ public final class DuelService {
 				begin(player, ground, duel, foe);
 			}
 		} else if (phase == FIGHT) {
-			toQuay(player, ground);
+			home(player, ground, 0);
 		}
 	}
 
@@ -408,16 +435,30 @@ public final class DuelService {
 		player.setAttached(STATE, new State(RESULT, state.duel(), ground.getGameTime(), state.foe(), outcome, state.level()));
 	}
 
-	/** Back to the quay, whole, with every place emptied; the list opens again. */
-	private static void toQuay(final ServerPlayer player, final ServerLevel ground) {
+	/** Onto the road in, as a hunter comes to the village: at the world's first tick, and whenever they have left its ground. */
+	private static void arrive(final ServerPlayer player, final ServerLevel ground) {
+		settle(player, ground);
+		player.teleportTo(ground, DuelGround.QUAY.getX() + 0.5, DuelGround.QUAY.getY(), DuelGround.QUAY.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
+	}
+
+	/** Back to the square from a fight, whole: the drum and the village answer how it went (0 for one given up). */
+	private static void home(final ServerPlayer player, final ServerLevel ground, final int outcome) {
+		settle(player, ground);
+		Vec3 square = DuelVillage.SQUARE;
+		player.teleportTo(ground, square.x, square.y, square.z, Set.of(), 180.0F, 0.0F, true);
+		VillageRites.welcome(ground, player, outcome);
+	}
+
+	/** Every place emptied, the village standing and its people in it, the hunter whole and free to ask for a fight. */
+	private static void settle(final ServerPlayer player, final ServerLevel ground) {
 		State before = state(player);
 		sweep(ground);
-		if (!quayBuilt) {
-			DuelGround.quay(ground);
-			quayBuilt = true;
+		if (!villageBuilt) {
+			DuelVillage.build(ground);
+			VillagePeople.settle(ground);
+			villageBuilt = true;
 		}
 		DuelKit.mend(player);
-		player.teleportTo(ground, DuelGround.QUAY.getX() + 0.5, DuelGround.QUAY.getY(), DuelGround.QUAY.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
 		// the last fight and how it went stay on the state for the list to show
 		player.setAttached(STATE, new State(SELECT, before.duel(), ground.getGameTime(), -1, before.outcome(), before.level()));
 	}

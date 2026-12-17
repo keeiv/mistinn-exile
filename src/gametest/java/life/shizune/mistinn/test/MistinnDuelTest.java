@@ -80,7 +80,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		context.waitTicks(200);
 		context.runOnClient(DuelClient::createWorld);
 		context.waitFor(mc -> mc.player != null && mc.level != null, 2400);
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		int[] before = onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			check(WorldMode.of(server) == WorldMode.DUEL, "the fourth card makes a head-on world");
@@ -194,7 +194,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			"bringing the other down wins the fight");
 		context.waitTicks(30);
 		shot(context, "duel-" + duel.id + "-04-won");
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		kept(context, before, "a fight won");
 		if (duel.stage != null) {
 			int[] now = context.computeOnClient(mc -> ApostleMemory.record(mc.player, duel));
@@ -238,7 +238,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		});
 		context.waitTicks(30);
 		shot(context, "duel-" + duel.id + "-06-lost");
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		kept(context, before, "a fight lost");
 		if (duel.stage != null) {
 			int[] now = context.computeOnClient(mc -> ApostleMemory.record(mc.player, duel));
@@ -419,7 +419,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			});
 			context.waitTick();
 		}
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			check(ApostleMemory.fights(player) == fights + 1, "a 歷戰 fight won is kept once: " + fights + " then " + ApostleMemory.fights(player));
@@ -454,7 +454,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 
 	/** Moves the list's choice to this fight. */
 	private static void pick(final ClientGameTestContext context, final Duel duel) {
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		for (int i = 0; i < Duel.values().length && context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list && list.duel() != duel); i++) {
 			context.getInput().pressKey(InputConstants.KEY_DOWN);
 			context.waitTicks(2);
@@ -524,7 +524,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(AchievementService.earned(player) == before[0], "no achievement comes of " + after);
 			check(SaltService.get(player) == before[1], "no salt comes of " + after);
 			check(DuelService.state(player).phase() == DuelService.SELECT, "the hunter is back at the list after " + after);
-			check(player.distanceToSqr(Vec3.atBottomCenterOf(DuelGround.QUAY)) < 4.0, "and on the quay");
+			check(life.shizune.mistinn.duel.DuelVillage.holds(player.position()), "and in the village");
 			check(!BodyService.get(player).lethal() && player.getHealth() > 1.0F, "and whole");
 			check(player.getInventory().getItem(DuelKit.BLADE_SLOT).is(MistinnItems.ANCHOR_BLADE), "with the kit still laid out");
 			return null;

@@ -61,7 +61,7 @@ public final class MistinnDuelBindTest implements FabricClientGameTest {
 		});
 		context.waitTicks(4);
 		free(context, own, "lost");
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		free(context, own, "back at the list");
 
 		// won by the cut that breaking it earns
@@ -93,14 +93,14 @@ public final class MistinnDuelBindTest implements FabricClientGameTest {
 		});
 		context.waitTicks(4);
 		free(context, own, "won");
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		free(context, own, "back at the list again");
 		closeWorld(context);
 	}
 
 	/** Picks the one who was trained whole from the list, cuts the opening short, and waits for the fight; gives the eye the hunter has in it. */
 	private static CameraType intoTheFight(final ClientGameTestContext context) {
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		for (int i = 0; i < Duel.values().length && context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list && list.duel() != Duel.RUST_APOSTLE); i++) {
 			context.getInput().pressKey(InputConstants.KEY_DOWN);
 			context.waitTicks(2);

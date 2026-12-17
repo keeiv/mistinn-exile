@@ -53,7 +53,7 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		context.waitTicks(100);
 		context.runOnClient(DuelClient::createWorld);
 		context.waitFor(mc -> mc.player != null && mc.level != null, 2400);
-		context.waitForScreen(DuelSelectScreen.class);
+		DuelBoard.list(context);
 		context.waitTicks(40);
 		shot(context, "loadout-0-list");
 
