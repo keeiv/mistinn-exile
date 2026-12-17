@@ -72,6 +72,8 @@ public final class BeastMind {
 	private int guard = -1;
 	private long guardUntil;
 	private boolean standing;
+	/** Shown to its hunter already, by an opening: it does not stop to roar at them again. */
+	private boolean introduced;
 
 	BeastMind(final GreatBeast beast) {
 		this.beast = beast;
@@ -296,6 +298,15 @@ public final class BeastMind {
 			this.beast.playSound(SoundEvents.RAVAGER_ROAR, 6.0F, 0.5F);
 		}
 		return true;
+	}
+
+	/** It has been shown to its hunter by the duel ground's opening, roar and all. */
+	public void introduce() {
+		this.introduced = true;
+	}
+
+	public boolean introduced() {
+		return this.introduced;
 	}
 
 	/** Whether it is standing its last: in a rage that does not pass. */

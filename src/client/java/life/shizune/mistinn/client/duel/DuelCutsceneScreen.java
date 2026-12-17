@@ -73,7 +73,10 @@ public class DuelCutsceneScreen extends Screen {
 	private void card(final GuiGraphicsExtractor g, final DuelScript.Card card, final float in, final float alpha, final int bar) {
 		Font font = this.font;
 		int a = Math.max(4, (int) (alpha * 255.0F));
-		Component text = Component.translatable(card.key());
+		// a great beast's opening is its body's, played for each of its kinds: its name card names the one met
+		life.shizune.mistinn.duel.Duel shown = this.scene.duel;
+		boolean foe = card.key().equals("@foe");
+		Component text = foe ? shown.title() : Component.translatable(card.key());
 		if (card.style().equals("name")) {
 			// the one met at 歷戰 is named as the one who remembers
 			if (this.veteran() != null) {
@@ -91,7 +94,7 @@ public class DuelCutsceneScreen extends Screen {
 			g.pose().popMatrix();
 			int rule = (int) ((wide + 24) * ease);
 			g.fill(x, y + (int) (9 * scale) + 3, x + rule, y + (int) (9 * scale) + 4, a << 24 | GOLD);
-			Component under = Component.translatable(card.key() + ".under");
+			Component under = Component.translatable(foe ? "duel.mistinn." + shown.clip + ".epithet" : card.key() + ".under");
 			g.text(font, under, x, y + (int) (9 * scale) + 8, a << 24 | GOLD, true);
 		} else {
 			int x = this.width / 10;
