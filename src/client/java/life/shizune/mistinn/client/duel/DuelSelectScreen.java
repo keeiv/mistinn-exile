@@ -170,6 +170,14 @@ public class DuelSelectScreen extends Screen {
 			this.choose(this.selected - 1);
 		} else if (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_S) {
 			this.choose(this.selected + 1);
+		} else if (key == InputConstants.KEY_PAGEUP || key == InputConstants.KEY_Q) {
+			this.choose(Duel.kind(this.selected, -1));
+		} else if (key == InputConstants.KEY_PAGEDOWN || key == InputConstants.KEY_E) {
+			this.choose(Duel.kind(this.selected, 1));
+		} else if (key == InputConstants.KEY_HOME) {
+			this.choose(0);
+		} else if (key == InputConstants.KEY_END) {
+			this.choose(Duel.values().length - 1);
 		} else if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_A) {
 			this.harder(-1);
 		} else if (key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_D) {
@@ -376,7 +384,7 @@ public class DuelSelectScreen extends Screen {
 		this.levels(g, in);
 		this.words(g, duel, turned);
 		Component hint = Component.translatable("duel.mistinn.hint");
-		g.text(this.font, hint, LIST_X, this.height - 20, alpha(in * 0.8F) | FADED, false);
+		this.fitted(g, hint, LIST_X, this.height - 20, this.width - LIST_X - 10, alpha(in * 0.8F) | FADED, false);
 		DuelSteps.draw(g, this.font, this.width - 14, 6, DuelSteps.FOE, this.stepAt(mouseX, mouseY), Component.translatable("duel.mistinn.loadout.next"), in);
 		if (this.leaving >= 0) {
 			float gone = Mth.clamp((this.leaving + a) / LEAVE, 0.0F, 1.0F);

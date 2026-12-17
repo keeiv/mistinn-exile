@@ -322,6 +322,7 @@ public final class DuelService {
 			// every great beast met here is a 歷戰 one, shown to the hunter by the opening
 			beast.setMark(BeastMark.VETERAN);
 			beast.mind().introduce();
+			beast.mind().tempo(level.beastTempo);
 		}
 		AttributeInstance health = foe.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null && level.health != 1.0F) {
@@ -370,6 +371,10 @@ public final class DuelService {
 		Vec3 stand = duel.hunterMark();
 		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
 		player.getInventory().setSelectedSlot(DuelKit.BLADE_SLOT);
+		if (foe instanceof GreatBeast beast) {
+			// it knows the one it faces from the first, and the fight is kept however soon it ends
+			beast.mind().meet(player);
+		}
 		player.setAttached(STATE, new State(FIGHT, duel.ordinal(), ground.getGameTime(), foe.getId(), 0, state(player).level()));
 	}
 

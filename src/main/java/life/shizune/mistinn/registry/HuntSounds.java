@@ -31,6 +31,7 @@ public final class HuntSounds {
 		"jointleg", "leaper", "elder");
 	public static final java.util.List<String> VOICES = java.util.List.of("ambient", "hurt", "death", "step", "roar");
 	private static final java.util.Map<String, SoundEvent> BODY = new java.util.HashMap<>();
+	private static final java.util.Set<String> MISSING = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
 	static {
 		for (String body : BODIES) {
@@ -40,13 +41,20 @@ public final class HuntSounds {
 		}
 	}
 
-	/** One of a shared body's voices. */
+	/** One of a shared body's voices; a voice it does not have is its roar, and said once in the log, never a crash. */
 	public static SoundEvent body(final String body, final String voice) {
 		SoundEvent sound = BODY.get(body + "." + voice);
-		if (sound == null) {
-			throw new IllegalArgumentException("no voice " + voice + " for " + body);
+		if (sound != null) {
+			return sound;
 		}
-		return sound;
+		if (MISSING.add(body + "." + voice)) {
+			Mistinn.LOGGER.warn("no voice {} for {}: its roar is used", voice, body);
+		}
+		SoundEvent roar = BODY.get(body + ".roar");
+		if (roar == null) {
+			throw new IllegalArgumentException("no body " + body);
+		}
+		return roar;
 	}
 
 	private static SoundEvent register(final String name) {

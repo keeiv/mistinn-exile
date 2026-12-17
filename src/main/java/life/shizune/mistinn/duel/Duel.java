@@ -147,6 +147,28 @@ public enum Duel {
 		return this.centre().add(this.foeMark);
 	}
 
+	/**
+	 * From the row at {@code at}, the first row of the next kind of foe down the list, or of this one's (the one before
+	 * it, already there) up it: a keeper is a kind of its own, the great beasts on one body are one.
+	 */
+	public static int kind(final int at, final int way) {
+		Duel[] all = values();
+		int row = at;
+		if (way > 0) {
+			while (row < all.length - 1 && all[row + 1].clip.equals(all[at].clip)) {
+				row++;
+			}
+			return Math.min(row + 1, all.length - 1);
+		}
+		if (row > 0 && !all[row - 1].clip.equals(all[row].clip)) {
+			row--;
+		}
+		while (row > 0 && all[row - 1].clip.equals(all[row].clip)) {
+			row--;
+		}
+		return row;
+	}
+
 	public static @Nullable Duel byId(final String id) {
 		for (Duel duel : values()) {
 			if (duel.id.equals(id)) {

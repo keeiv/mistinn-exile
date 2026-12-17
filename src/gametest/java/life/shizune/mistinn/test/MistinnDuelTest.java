@@ -24,6 +24,7 @@ import life.shizune.mistinn.duel.DuelKit;
 import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.hardship.Ferocity;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.path.ApostleMemory;
 import life.shizune.mistinn.client.story.StoryClient;
 import life.shizune.mistinn.registry.MistinnItems;
@@ -56,6 +57,8 @@ import org.joml.Vector3fc;
 @SuppressWarnings("UnstableApiUsage")
 public class MistinnDuelTest implements FabricClientGameTest {
 	private static final Path OUT = Path.of("duelreel");
+	/** How long a great beast is left to fight before the fight is lost on purpose, in ticks. */
+	private static final int SOAK = 400;
 
 	private record Row(int tick, Vec3 hunter, float hunterYaw, Vec3 foe, float foeYaw, Vec3 eye, Vec3 forward, float fov) {
 	}
@@ -86,6 +89,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			return new int[] {AchievementService.earned(player), SaltService.get(player)};
 		});
 		levels(context);
+		everyBeast(context);
 		veteranFight(context);
 		for (Duel duel : picks()) {
 			this.fight(context, duel, before, reel);
@@ -97,6 +101,11 @@ public class MistinnDuelTest implements FabricClientGameTest {
 	private void fight(final ClientGameTestContext context, final Duel duel, final int[] before, final boolean reel) {
 		Path out = OUT.resolve(duel.id);
 		pick(context, duel);
+		// a great beast's opening is played at 歷戰, its won fight and its record kept
+		int[] fought = context.computeOnClient(mc -> ApostleMemory.record(mc.player, duel));
+		if (duel.stage != null) {
+			context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.VETERAN));
+		}
 		// the list, with the one picked standing on its right
 		context.waitTicks(50);
 		shot(context, "duel-" + duel.id + "-01-list");
@@ -187,6 +196,12 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		shot(context, "duel-" + duel.id + "-04-won");
 		context.waitForScreen(DuelSelectScreen.class);
 		kept(context, before, "a fight won");
+		if (duel.stage != null) {
+			int[] now = context.computeOnClient(mc -> ApostleMemory.record(mc.player, duel));
+			check(now[0] == fought[0] + 1 && now[1] == fought[1] + 1, "a great beast's fight won is counted once on the list: " + fought[0] + "/" + fought[1]
+				+ " then " + now[0] + "/" + now[1]);
+			context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.SPAR));
+		}
 
 		// ── an opening skipped, then a blow that would have killed ──
 		context.waitTicks(20);
@@ -202,8 +217,14 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		shot(context, "duel-" + duel.id + "-05-skipped");
 		context.waitTicks(30);
 		context.runOnClient(mc -> check(playing(mc) == 1, "one tune in the fight, not " + playing(mc)));
+		// a great beast is left to fight a while first: brought down by it, the fight is already lost
+		boolean on = duel.stage == null || soak(context, duel);
 		onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			if (!on) {
+				check(DuelService.state(player).outcome() == DuelService.LOST && player.isAlive(), "brought down by it, the fight is lost and the hunter whole");
+				return null;
+			}
 			Body body = BodyService.get(player);
 			for (BodyPart part : BodyPart.values()) {
 				body = body.with(part, 0.0F);
@@ -219,6 +240,81 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		shot(context, "duel-" + duel.id + "-06-lost");
 		context.waitForScreen(DuelSelectScreen.class);
 		kept(context, before, "a fight lost");
+		if (duel.stage != null) {
+			int[] now = context.computeOnClient(mc -> ApostleMemory.record(mc.player, duel));
+			check(now[0] == fought[0] + 2 && now[1] == fought[1] + 1, "and a fight lost is counted, not won: " + now[0] + "/" + now[1]);
+		}
+	}
+
+	/**
+	 * A great beast left to fight a hunter who stands still, up to {@link #SOAK} ticks: its mind awake, it comes at them,
+	 * keeps inside its place between floor and roof, and is never long under its floor. True while the fight is still on.
+	 */
+	private static boolean soak(final ClientGameTestContext context, final Duel duel) {
+		java.util.Set<Integer> moves = new java.util.TreeSet<>();
+		int[] under = {0, 0};
+		boolean[] struck = {false};
+		boolean on = true;
+		for (int i = 0; i < SOAK && on; i++) {
+			on = onServer(context, server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				if (DuelService.state(player).phase() != DuelService.FIGHT) {
+					return false;
+				}
+				check(foe(server, player) instanceof GreatBeast, "a great beast is fought in its place");
+				GreatBeast beast = (GreatBeast) foe(server, player);
+				check(beast.mind().active() && beast.mind().studies(player), "its mind is awake and on the hunter");
+				moves.add(beast.move());
+				Vec3 centre = duel.centre();
+				double across = Math.sqrt(Math.pow(beast.getX() - centre.x, 2) + Math.pow(beast.getZ() - centre.z, 2));
+				check(across <= duel.stage.reach + 2.0, duel.id + " keeps inside its place: " + Math.round(across) + " out");
+				check(beast.getY() > centre.y - 8.0 && beast.getY() < centre.y + 40.0, duel.id + " keeps between floor and roof: " + beast.getY());
+				under[0] = beast.getY() < centre.y + 0.5 ? under[0] + 1 : 0;
+				under[1] = Math.max(under[1], under[0]);
+				if (player.getHealth() < player.getMaxHealth()) {
+					struck[0] = true;
+					player.setHealth(player.getMaxHealth());
+				}
+				return true;
+			});
+			context.waitTick();
+		}
+		check(under[1] < 160, duel.id + " comes up again: under its floor for " + under[1] + " ticks");
+		check(!on || struck[0] || moves.stream().filter(each -> each != 0).count() >= 2,
+			duel.id + " fights: moves " + moves + (struck[0] ? ", the hunter struck" : ", the hunter never struck"));
+		shot(context, "duel-" + duel.id + "-05b-fought");
+		return on;
+	}
+
+	/** Every great beast on the list is one of its kind, met in its body's place, with its picture, its words and its opening. */
+	private static void everyBeast(final ClientGameTestContext context) {
+		onServer(context, server -> {
+			ServerLevel level = server.overworld();
+			for (Duel duel : Duel.values()) {
+				if (duel.stage == null) {
+					continue;
+				}
+				Mob made = duel.foe().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+				check(made instanceof GreatBeast beast && beast.kind().equals(duel.id), duel.id + " is a great beast of its own kind");
+				made.discard();
+			}
+			return null;
+		});
+		context.runOnClient(mc -> {
+			for (Duel duel : Duel.values()) {
+				if (duel.stage == null) {
+					continue;
+				}
+				for (String texture : new String[] {"icon_" + duel.id, "emblem_" + duel.clip}) {
+					check(mc.getResourceManager().getResource(life.shizune.mistinn.Mistinn.id("textures/gui/duel/" + texture + ".png")).isPresent(),
+						duel.id + " has its " + texture);
+				}
+				for (String words : new String[] {".pretext", ".pretext.under", ".epithet", ".desc"}) {
+					check(net.minecraft.locale.Language.getInstance().has("duel.mistinn." + duel.clip + words), duel.id + " has its words " + duel.clip + words);
+				}
+				check(DuelScript.get(duel.clip).length == duel.opening, duel.id + "'s opening runs as long as the server waits");
+			}
+		});
 	}
 
 	/**
@@ -432,7 +528,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(foe != null, "the other is there, " + how);
 			check(player.position().distanceTo(duel.hunterMark()) < 0.05, "the hunter is on their mark, " + how + ": " + player.position());
 			check(foe.position().distanceTo(duel.foeMark()) < 0.6, "the other is on its mark, " + how + ": " + foe.position());
-			check(foe.isNoAi(), "the other holds a breath before its first move, " + how);
+			check(foe.isNoAi() || DuelLevel.byIndex(DuelService.state(player).level()).breath == 0, "the other holds its level's breath before its first move, " + how);
 			check(duel.stage == null || foe instanceof life.shizune.mistinn.hunt.GreatBeast beast && beast.mark() == life.shizune.mistinn.hunt.BeastMark.VETERAN
 				&& beast.mind().active(), "a great beast met head-on is a 歷戰 one, its mind awake, " + how);
 			check(player.getHealth() >= player.getMaxHealth() && BodyService.get(player).equals(Body.FULL), "the hunter comes to the fight whole, " + how);
