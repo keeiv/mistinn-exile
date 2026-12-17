@@ -5048,9 +5048,11 @@
   "village.mistinn.shop.nowhere": "恐れながら、届け先がなくては。",
   "village.mistinn.shop.short": "火札が少し足りません。急ぎません、帳面は逃げませんから。",
   "village.mistinn.shop.sent": "帳面に付けました。渡が「%s」まで運びます。",
+  "village.mistinn.shop.waiting": "%s 個が道中",
   "village.mistinn.paid": "神火の里がこの一戦を帳面に付けた：火札 %s 枚（手持ち %s 枚）。",
   "village.mistinn.parcel.arrived": "神火の里の渡が追いついた：荷 %s 個、荷物に入れました。",
   "village.mistinn.parcel.room": "神火の里の渡がまだ荷 %s 個を持って待っています。荷物を少し空ければ手渡します。",
+  "village.mistinn.parcel.returned": "渡が戻りました：届け先の世界がもうなく、荷 %s 個を届けられませんでした。火札 %s 枚を帳面に戻します。",
   "subtitles.mistinn.village.drum": "大太鼓が鳴る",
   "subtitles.mistinn.village.gong": "銅鑼が鳴る"
 }

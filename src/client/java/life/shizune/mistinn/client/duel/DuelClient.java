@@ -55,7 +55,7 @@ public final class DuelClient {
 
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.duel.VillagePurse.ShopPayload.TYPE,
-			(payload, context) -> context.client().gui.setScreen(new VillageShopScreen(payload.saves(), payload.titles())));
+			(payload, context) -> context.client().gui.setScreen(new VillageShopScreen(payload.saves(), payload.titles(), payload.waiting())));
 		ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
 			// in a fight the game's menu also offers the way back to the list
 			if (screen instanceof PauseScreen && mc.player != null && DuelMusic.active() && state(mc).phase() == DuelService.FIGHT) {

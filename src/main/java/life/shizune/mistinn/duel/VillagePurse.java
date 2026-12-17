@@ -139,8 +139,20 @@ public final class VillagePurse {
 		if (!selling(player, server) || !ServerPlayNetworking.canSend(player, ShopPayload.TYPE)) {
 			return;
 		}
+		Path all = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getParent();
+		if (all != null) {
+			int[] back = VillageParcels.recall(player.getUUID(), all);
+			if (back[0] > 0) {
+				show(player);
+				player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("village.mistinn.parcel.returned", back[0], back[1]));
+			}
+		}
 		List<String> saves = saves(server);
-		ServerPlayNetworking.send(player, new ShopPayload(saves, titles(server, saves)));
+		List<Integer> waiting = new ArrayList<>();
+		for (String save : saves) {
+			waiting.add(VillageParcels.waiting(save));
+		}
+		ServerPlayNetworking.send(player, new ShopPayload(saves, titles(server, saves), waiting));
 	}
 
 	/**
@@ -246,16 +258,18 @@ public final class VillagePurse {
 	}
 
 	/**
-	 * The store's answer: the worlds a parcel may be sent to, by their folders, and what the hunter calls each of them.
+	 * The store's answer: the worlds a parcel may be sent to, by their folders, what the hunter calls each of them, and
+	 * how many parcels are already on their way to each.
 	 * What it keeps is the same for everyone, and is not told.
 	 */
-	public record ShopPayload(List<String> saves, List<String> titles) implements CustomPacketPayload {
+	public record ShopPayload(List<String> saves, List<String> titles, List<Integer> waiting) implements CustomPacketPayload {
 		static final int NAME = 128;
 		static final int MOST = 64;
 		public static final Type<ShopPayload> TYPE = new Type<>(Mistinn.id("village_shop"));
 		public static final StreamCodec<ByteBuf, ShopPayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.stringUtf8(NAME).apply(ByteBufCodecs.list(MOST)), ShopPayload::saves,
 			ByteBufCodecs.stringUtf8(NAME * 3).apply(ByteBufCodecs.list(MOST)), ShopPayload::titles,
+			ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list(MOST)), ShopPayload::waiting,
 			ShopPayload::new);
 
 		@Override

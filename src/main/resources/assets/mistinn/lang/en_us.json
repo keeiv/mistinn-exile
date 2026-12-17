@@ -5048,9 +5048,11 @@
   "village.mistinn.shop.nowhere": "Forgive me: it must have somewhere to go.",
   "village.mistinn.shop.short": "A few tallies short. No hurry; the account will keep.",
   "village.mistinn.shop.sent": "It is written down. The porter will carry it to “%s”.",
+  "village.mistinn.shop.waiting": "%s already on the way",
   "village.mistinn.paid": "Godfire Village has this fight on its account: %s tallies (%s held).",
   "village.mistinn.parcel.arrived": "The porter from Godfire Village has caught you up: %s parcels, put in your pack.",
   "village.mistinn.parcel.room": "The porter from Godfire Village still waits with %s parcels. Clear some room in your pack and she will hand them over.",
+  "village.mistinn.parcel.returned": "The porter is back: %s parcels had nowhere to go, the world they were for being gone. %s tallies are written back to your account.",
   "subtitles.mistinn.village.drum": "The great drum sounds",
   "subtitles.mistinn.village.gong": "A gong is struck"
 }
