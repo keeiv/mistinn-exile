@@ -240,6 +240,40 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		});
 		context.waitFor(mc -> mc.level == null && (previous == null || !previous.getRunningThread().isAlive()), 2400);
 		context.setScreen(TitleScreen::new);
+		handedOnComing(context);
+	}
+
+	/**
+	 * In an ordinary world, as its owner comes in: what was bought for it is handed over on the way in, and struck from
+	 * the list the next time they come, once the world is known to have kept it. It is never handed over twice.
+	 */
+	private static void handedOnComing(final ClientGameTestContext context) {
+		net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
+		net.minecraft.world.item.Item pills = life.shizune.mistinn.registry.MistinnItems.PAINKILLERS;
+		int had;
+		String folder;
+		try (net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext world = context.worldBuilder().create()) {
+			save = world.getWorldSave();
+			had = world.getServer().computeOnServer(server -> life.shizune.mistinn.grid.Carried.count(server.getPlayerList().getPlayers().getFirst(), pills));
+			folder = world.getServer().computeOnServer(server -> {
+				String name = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString();
+				VillageParcels.send(name, VillagePurse.Good.PAINKILLERS);
+				return name;
+			});
+			check(VillageParcels.waiting(folder) == 1, "a parcel waits for the world it was bought for");
+		}
+		try (net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext world = save.open()) {
+			context.waitTicks(5);
+			int now = world.getServer().computeOnServer(server -> life.shizune.mistinn.grid.Carried.count(server.getPlayerList().getPlayers().getFirst(), pills));
+			check(now == had + 2, "coming into that world, the owner is handed it: had " + had + ", now " + now);
+			check(VillageParcels.waiting(folder) == 1, "and it stays on the list until the world is known to have kept it");
+		}
+		try (net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext world = save.open()) {
+			context.waitTicks(5);
+			int now = world.getServer().computeOnServer(server -> life.shizune.mistinn.grid.Carried.count(server.getPlayerList().getPlayers().getFirst(), pills));
+			check(now == had + 2, "coming in again, it is not handed over twice: now " + now);
+			check(VillageParcels.waiting(folder) == 0, "and it is struck from the list");
+		}
 	}
 
 	/** The win was paid once; the store sells only what can be paid for, to a world that is there; a parcel is handed over once, whole, and never twice. */
