@@ -24,8 +24,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.LevelResource;
 
 /**
- * What was bought in the fire's village and has not yet reached the world it was bought for. The list lives beside the
- * game's settings, outside every world, and each parcel has a name of its own. In the world it is for, the owner is
+ * The fire's village's book: what each hunter holds in 火札, and what was bought and has not yet reached the world it
+ * was bought for. It lives beside the game's settings, outside every world, and each parcel has a name of its own. In the world it is for, the owner is
  * handed it and the world itself writes the name down; the parcel leaves the list only once a later look finds the
  * name already written there. A world that closes badly before it is saved is so handed the parcel again, and a world
  * that was saved is never handed one twice. A parcel that will not all go in is not handed over by halves: the porter waits.
@@ -40,6 +40,8 @@ public final class VillageParcels {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	/** How often the porter looks again for a hunter who had no room, in ticks. */
 	private static final int AGAIN = 200;
+	/** Whether the porter still stands with something the owner had no room for. */
+	private static boolean owed;
 	private static Path file = FabricLoader.getInstance().getConfigDir().resolve("mistinn-parcels.json");
 
 	/** One buying on its way: its own name, the world's folder, what it is. */
@@ -52,6 +54,8 @@ public final class VillageParcels {
 	/** The whole list, as it is written. */
 	private static final class Book {
 		List<Parcel> parcels = new ArrayList<>();
+		/** What each hunter holds in 火札, by their id: every head-on world is a new one, so it cannot be kept in any of them. */
+		java.util.Map<String, Integer> tallies = new java.util.HashMap<>();
 	}
 
 	private VillageParcels() {
@@ -60,13 +64,25 @@ public final class VillageParcels {
 	/** Loads the class with the mod; the porter looks for the owner of an ordinary world as they come in and now and then after. */
 	public static void register() {
 		java.util.Objects.requireNonNull(RECEIVED);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			ServerPlayer player = handler.player;
+			if (!server.isSingleplayerOwner(player.nameAndId())) {
+				return;
+			}
+			if (DuelService.practice(server)) {
+				VillagePurse.show(player);
+			} else {
+				// what the world holds now is what it had saved: only here may a parcel be struck from the list
+				deliver(player, server, true);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (server.getTickCount() % AGAIN != 40 || DuelService.practice(server)) {
+			if (!owed || server.getTickCount() % AGAIN != 40 || DuelService.practice(server)) {
 				return;
 			}
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				if (server.isSingleplayerOwner(player.nameAndId())) {
-					deliver(player, server);
+					deliver(player, server, false);
 				}
 			}
 		});
@@ -77,15 +93,48 @@ public final class VillageParcels {
 		file = path;
 	}
 
-	/** Puts one buying down for a world. Returns whether it was written: nothing is owed for a parcel that was not. */
+	/** Puts one parcel down for a world, paid for by nobody: for a test of the handing over. */
 	public static synchronized boolean send(final String save, final VillagePurse.Good good) {
 		Book book = read();
+		book.parcels.add(parcel(save, good));
+		return write(book);
+	}
+
+	/**
+	 * One thing bought: the tallies taken and the parcel put down in one writing, so that neither is ever there without
+	 * the other. Returns whether it was done: not when the hunter holds too little, nor when the list could not be written.
+	 */
+	static synchronized boolean buy(final UUID hunter, final String save, final VillagePurse.Good good) {
+		Book book = read();
+		int held = book.tallies.getOrDefault(hunter.toString(), 0);
+		if (held < good.price) {
+			return false;
+		}
+		book.tallies.put(hunter.toString(), held - good.price);
+		book.parcels.add(parcel(save, good));
+		return write(book);
+	}
+
+	private static Parcel parcel(final String save, final VillagePurse.Good good) {
 		Parcel parcel = new Parcel();
 		parcel.id = UUID.randomUUID().toString();
 		parcel.save = save;
 		parcel.good = good.id;
-		book.parcels.add(parcel);
-		return write(book);
+		return parcel;
+	}
+
+	/** How many tallies the village has written against this hunter. */
+	public static synchronized int tallies(final UUID hunter) {
+		return read().tallies.getOrDefault(hunter.toString(), 0);
+	}
+
+	/** Writes tallies to a hunter's account (or, less than nothing, off it; never below none). Returns what they hold after. */
+	public static synchronized int credit(final UUID hunter, final int amount) {
+		Book book = read();
+		int held = Math.max(0, book.tallies.getOrDefault(hunter.toString(), 0) + amount);
+		book.tallies.put(hunter.toString(), held);
+		write(book);
+		return held;
 	}
 
 	/** How many parcels wait for a world. */
@@ -100,10 +149,11 @@ public final class VillageParcels {
 	}
 
 	/**
-	 * Hands the owner what waits for this world, if all of it fits, and has the world write each parcel's name down;
-	 * parcels whose names it already holds are struck from the list. Returns how many were handed over now.
+	 * Hands the owner what waits for this world and has the world write each parcel's name down. As the owner comes in
+	 * ({@code joined}), parcels whose names the world already holds are struck from the list: only then is what it holds
+	 * known to have been saved. Returns how many were handed over now.
 	 */
-	public static synchronized int deliver(final ServerPlayer player, final MinecraftServer server) {
+	public static synchronized int deliver(final ServerPlayer player, final MinecraftServer server, final boolean joined) {
 		String save = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString();
 		Book book = read();
 		List<String> held = new ArrayList<>(player.getAttachedOrElse(RECEIVED, List.of()));
@@ -115,9 +165,11 @@ public final class VillageParcels {
 				continue;
 			}
 			if (held.contains(parcel.id) || VillagePurse.Good.byId(parcel.good) == null) {
-				// handed over on an earlier visit, and the world kept its name: it is done with
-				each.remove();
-				struck = true;
+				if (joined) {
+					// handed over on an earlier visit, and the world kept its name: it is done with
+					each.remove();
+					struck = true;
+				}
 			} else {
 				due.add(parcel);
 			}
@@ -126,6 +178,7 @@ public final class VillageParcels {
 			write(book);
 		}
 		if (due.isEmpty()) {
+			owed = false;
 			return 0;
 		}
 		int handed = 0;
@@ -140,7 +193,8 @@ public final class VillageParcels {
 			player.setAttached(RECEIVED, List.copyOf(held));
 			player.sendSystemMessage(Component.translatable("village.mistinn.parcel.arrived", handed));
 		}
-		if (handed < due.size()) {
+		owed = handed < due.size();
+		if (owed && joined) {
 			player.sendSystemMessage(Component.translatable("village.mistinn.parcel.room", due.size() - handed));
 		}
 		return handed;
@@ -176,8 +230,14 @@ public final class VillageParcels {
 		}
 		try {
 			Book book = GSON.fromJson(Files.readString(file, StandardCharsets.UTF_8), Book.class);
-			if (book == null || book.parcels == null) {
+			if (book == null) {
 				return new Book();
+			}
+			if (book.parcels == null) {
+				book.parcels = new ArrayList<>();
+			}
+			if (book.tallies == null) {
+				book.tallies = new java.util.HashMap<>();
 			}
 			book.parcels.removeIf(parcel -> parcel == null || parcel.id == null || parcel.save == null || parcel.good == null);
 			return book;

@@ -34,7 +34,10 @@ import net.minecraft.world.level.storage.LevelResource;
  * when they next come to it ({@link VillageParcels}). Salt is not taken here, and the store says why.
  */
 public final class VillagePurse {
-	/** How many tallies the hunter holds in this head-on world. Told to their own client. */
+	/**
+	 * How many tallies the hunter holds, as their own client is told it. The count itself is kept in the village's book,
+	 * outside every world ({@link VillageParcels}): a head-on world is a new one each time, and would forget.
+	 */
 	public static final AttachmentType<Integer> TALLIES = Synced.of(AttachmentRegistry.<Integer>builder()
 		.persistent(Codec.INT)
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
@@ -112,6 +115,11 @@ public final class VillagePurse {
 		return player.getAttachedOrElse(TALLIES, 0);
 	}
 
+	/** Tells the hunter's client what the book holds for them: as they come to the village, and whenever it changes. */
+	public static void show(final ServerPlayer player) {
+		player.setAttached(TALLIES, VillageParcels.tallies(player.getUUID()));
+	}
+
 	/** What a win over this one is worth: more the harder it was asked for, and half as much again for one that is no beast. */
 	public static int worth(final Duel duel, final int level) {
 		int base = WORTH[Math.clamp(level, 0, WORTH.length - 1)];
@@ -121,7 +129,7 @@ public final class VillagePurse {
 	/** The village pays for a fight won, and says so on the welcome home. Returns what was paid. */
 	public static int pay(final ServerPlayer player, final Duel duel, final int level) {
 		int paid = worth(duel, level);
-		player.setAttached(TALLIES, held(player) + paid);
+		player.setAttached(TALLIES, VillageParcels.credit(player.getUUID(), paid));
 		return paid;
 	}
 
@@ -137,19 +145,17 @@ public final class VillagePurse {
 	/**
 	 * One thing bought for one world. Heard only from the owner of a head-on world standing in the village between
 	 * fights, for something the store keeps, with the tallies to pay, for a world that is there to send to. The parcel
-	 * is written down before the tallies are taken: a hunter may be owed a parcel, never a payment.
+	 * and the tallies taken for it are written down together.
 	 */
 	public static boolean buy(final ServerPlayer player, final String id, final String save) {
 		MinecraftServer server = player.level().getServer();
 		Good good = Good.byId(id);
-		if (good == null || !selling(player, server) || held(player) < good.price || !saves(server).contains(save)) {
+		if (good == null || !selling(player, server) || !saves(server).contains(save)) {
 			return false;
 		}
-		if (!VillageParcels.send(save, good)) {
-			return false;
-		}
-		player.setAttached(TALLIES, held(player) - good.price);
-		return true;
+		boolean bought = VillageParcels.buy(player.getUUID(), save, good);
+		show(player);
+		return bought;
 	}
 
 	private static boolean selling(final ServerPlayer player, final MinecraftServer server) {
