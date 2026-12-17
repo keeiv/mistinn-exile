@@ -43,6 +43,9 @@ final class VillageValley {
 
 	/** How far south the hills go on behind the door, past what a map held at the arrival shows. */
 	private static final int BEHIND = ROAD_END + 70;
+	/** How far from the square the hills are built out to, every way, and southward behind the door. */
+	static final int REACH = Math.max(BASIN_X, BASIN_Z) + SPAN + 8;
+	static final int REACH_SOUTH = Math.max(REACH, BEHIND);
 
 	/** Whether the hills are raised here: round the floor, and on behind the mountain's door so that nothing lies open past it. */
 	private static boolean raised(final int x, final int z) {
@@ -84,9 +87,8 @@ final class VillageValley {
 	static void build(final Builder b, final RandomSource random) {
 		Block[] stone = {Blocks.STONE, Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE};
 		Block[] leaves = {Blocks.ORANGE_POPLAR_LEAVES, Blocks.RED_POPLAR_LEAVES, Blocks.YELLOW_POPLAR_LEAVES, Blocks.ORANGE_POPLAR_LEAVES};
-		int reach = Math.max(BASIN_X, BASIN_Z) + SPAN + 8;
-		for (int x = -reach; x <= reach; x++) {
-			for (int z = -reach; z <= Math.max(reach, BEHIND); z++) {
+		for (int x = -REACH; x <= REACH; x++) {
+			for (int z = -REACH; z <= REACH_SOUTH; z++) {
 				double d = beyond(x, z);
 				if (!raised(x, z)) {
 					continue;
