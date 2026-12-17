@@ -43,6 +43,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 
 	private static final View[] VIEWS = {
 		new View("02-road", 0.5, 1.0, 72.5, 180.0F, -6.0F),
+		new View("02b-door", 0.5, 1.0, 76.5, 0.0F, -4.0F),
 		new View("03-market", 0.5, 1.0, 48.5, 180.0F, -4.0F),
 		new View("04-gate", 0.5, 1.0, 37.5, 180.0F, -8.0F),
 		new View("05-street", 0.5, 1.0, 31.5, 180.0F, -8.0F),
@@ -99,16 +100,16 @@ public class MistinnVillageTest implements FabricClientGameTest {
 				each -> each.entityTags().contains(VillagePeople.TAG));
 			Set<StaffRole> roles = new java.util.HashSet<>();
 			for (StationHand each : people) {
-				check(roles.add(each.role()), "nobody is in the village twice: " + each.role().id);
+				check(each.role().id.startsWith("godfire_folk_") || roles.add(each.role()), "nobody with a name is in the village twice: " + each.role().id);
 				check(each.role().id.startsWith("godfire_"), "and everyone in it is of it: " + each.role().id);
 				check(!StationTalk.topics(each.role()).isEmpty(), each.role().id + " has something to say");
 				BlockPos under = each.blockPosition().below();
 				check(!ground.getBlockState(under).isAir() || !ground.getBlockState(under.below()).isAir(), each.role().id + " stands on something");
 			}
-			check(people.size() == 28, "all twenty-eight are at their places, not " + people.size());
+			check(people.size() == 44 && roles.size() == 20, "the twenty with names and the crowd are at their places, not " + people.size());
 			// a second settling puts nobody in again
 			VillagePeople.settle(ground);
-			check(ground.getEntitiesOfClass(StationHand.class, new AABB(middle, middle).inflate(140.0), each -> each.entityTags().contains(VillagePeople.TAG)).size() == 28,
+			check(ground.getEntitiesOfClass(StationHand.class, new AABB(middle, middle).inflate(140.0), each -> each.entityTags().contains(VillagePeople.TAG)).size() == 44,
 				"a village is peopled once");
 			return null;
 		});

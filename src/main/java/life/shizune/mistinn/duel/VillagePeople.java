@@ -23,7 +23,7 @@ public final class VillagePeople {
 	/** Everyone the village puts in carries this. */
 	public static final String TAG = "mistinn.godfire";
 	/** Raised when somebody is added or moved: a world that has an older village's people gets them again. */
-	private static final int VERSION = 2;
+	private static final int VERSION = 3;
 
 	/** Which village's people this world has, kept on the duel ground. */
 	public static final AttachmentType<Integer> PEOPLED = AttachmentRegistry.<Integer>builder()
@@ -67,7 +67,24 @@ public final class VillagePeople {
 		new Place(StaffRole.GODFIRE_FOLK_5, 10, 1, 6, 0.0F, 8),
 		new Place(StaffRole.GODFIRE_FOLK_6, 36, 1, 8, 90.0F, 4),
 		new Place(StaffRole.GODFIRE_FOLK_7, -1, 1, 27, 0.0F, 7),
-		new Place(StaffRole.GODFIRE_FOLK_8, -4, 1, 6, 180.0F, 9));
+		new Place(StaffRole.GODFIRE_FOLK_8, -4, 1, 6, 180.0F, 9),
+		// and again, further off: the same few faces are a village's whole evening
+		new Place(StaffRole.GODFIRE_FOLK_1, -20, UP + 1, -17, 0.0F, 4),
+		new Place(StaffRole.GODFIRE_FOLK_2, 5, 1, 14, 180.0F, 6),
+		new Place(StaffRole.GODFIRE_FOLK_3, -4, 1, 20, -90.0F, 2),
+		new Place(StaffRole.GODFIRE_FOLK_4, -18, 1, 28, 0.0F, 3),
+		new Place(StaffRole.GODFIRE_FOLK_5, 16, 1, 6, 90.0F, 4),
+		new Place(StaffRole.GODFIRE_FOLK_6, -34, 1, 3, 90.0F, 3),
+		new Place(StaffRole.GODFIRE_FOLK_7, 5, 1, 38, 90.0F, 2),
+		new Place(StaffRole.GODFIRE_FOLK_8, 26, 1, 22, 0.0F, 5),
+		new Place(StaffRole.GODFIRE_FOLK_1, 24, 1, 12, 90.0F, 3),
+		new Place(StaffRole.GODFIRE_FOLK_2, -9, 1, 9, 45.0F, 6),
+		new Place(StaffRole.GODFIRE_FOLK_3, 12, UP + 1, -16, 180.0F, 5),
+		new Place(StaffRole.GODFIRE_FOLK_4, 4, 1, 22, 90.0F, 2),
+		new Place(StaffRole.GODFIRE_FOLK_5, -2, 1, 33, 0.0F, 8),
+		new Place(StaffRole.GODFIRE_FOLK_6, 9, 1, -3, -45.0F, 5),
+		new Place(StaffRole.GODFIRE_FOLK_7, -24, 1, 20, 0.0F, 4),
+		new Place(StaffRole.GODFIRE_FOLK_8, 2, 1, 52, 180.0F, 6));
 
 	/** The village's hens, where they scratch about, and its other cats. */
 	private static final int[][] HENS = {{-30, 21}, {-32, 22}, {24, 21}, {30, 11}, {-22, 30}};
