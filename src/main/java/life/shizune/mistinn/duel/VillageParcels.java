@@ -51,6 +51,11 @@ public final class VillageParcels {
 		String good;
 		/** The hunter's id; {@link #NOBODY} for one nobody paid for; missing on one bought before payers were written. */
 		String payer;
+		/**
+		 * Whether it has been put in the owner's hands. It stays on the list until the world is known to have kept it,
+		 * but it is no longer on its way, and it is never paid back.
+		 */
+		boolean handed;
 	}
 
 	/** Written as the payer of a parcel put down without paying, which is never paid back. */
@@ -99,10 +104,15 @@ public final class VillageParcels {
 	}
 
 	/** Puts one parcel down for a world, paid for by nobody: for a test of the handing over. */
-	public static synchronized boolean send(final String save, final VillagePurse.Good good) {
+	public static boolean send(final String save, final VillagePurse.Good good) {
+		return send(save, good, null);
+	}
+
+	/** Puts one parcel down for a world as if this hunter had paid for it, without taking a tally: for a test. */
+	public static synchronized boolean send(final String save, final VillagePurse.Good good, final UUID payer) {
 		Book book = read();
 		Parcel parcel = parcel(save, good);
-		parcel.payer = NOBODY;
+		parcel.payer = payer == null ? NOBODY : payer.toString();
 		book.parcels.add(parcel);
 		return write(book);
 	}
@@ -155,6 +165,7 @@ public final class VillageParcels {
 		Book book = read();
 		int count = 0;
 		int paid = 0;
+		boolean struck = false;
 		for (java.util.Iterator<Parcel> each = book.parcels.iterator(); each.hasNext();) {
 			Parcel parcel = each.next();
 			boolean theirs = parcel.payer == null || parcel.payer.equals(hunter.toString());
@@ -162,6 +173,11 @@ public final class VillageParcels {
 				continue;
 			}
 			each.remove();
+			struck = true;
+			if (parcel.handed) {
+				// the hunter had it: the world it went into is gone, and the parcel with it
+				continue;
+			}
 			count++;
 			// one with no payer written was bought before payers were: on a hunter's own machine, by its owner
 			VillagePurse.Good good = VillagePurse.Good.byId(parcel.good);
@@ -170,14 +186,28 @@ public final class VillageParcels {
 			}
 		}
 		if (count == 0) {
+			if (struck) {
+				write(book);
+			}
 			return new int[] {0, 0};
 		}
 		book.tallies.merge(hunter.toString(), paid, Integer::sum);
 		return write(book) ? new int[] {count, paid} : new int[] {0, 0};
 	}
 
-	/** How many parcels wait for a world. */
+	/** How many parcels are on their way to a world: bought for it, and not yet in the owner's hands. */
 	public static synchronized int waiting(final String save) {
+		int count = 0;
+		for (Parcel parcel : read().parcels) {
+			if (save.equals(parcel.save) && !parcel.handed) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/** How many parcels for a world are still on the list, handed over or not. */
+	public static synchronized int listed(final String save) {
 		int count = 0;
 		for (Parcel parcel : read().parcels) {
 			if (save.equals(parcel.save)) {
@@ -226,9 +256,11 @@ public final class VillageParcels {
 				break;
 			}
 			held.add(parcel.id);
+			parcel.handed = true;
 			handed++;
 		}
 		if (handed > 0) {
+			write(book);
 			player.setAttached(RECEIVED, List.copyOf(held));
 			player.sendSystemMessage(Component.translatable("village.mistinn.parcel.arrived", handed));
 		}

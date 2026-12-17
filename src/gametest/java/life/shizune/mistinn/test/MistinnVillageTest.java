@@ -257,7 +257,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			had = world.getServer().computeOnServer(server -> life.shizune.mistinn.grid.Carried.count(server.getPlayerList().getPlayers().getFirst(), pills));
 			folder = world.getServer().computeOnServer(server -> {
 				String name = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString();
-				VillageParcels.send(name, VillagePurse.Good.PAINKILLERS);
+				VillageParcels.send(name, VillagePurse.Good.PAINKILLERS, server.getPlayerList().getPlayers().getFirst().getUUID());
 				return name;
 			});
 			check(VillageParcels.waiting(folder) == 1, "a parcel waits for the world it was bought for");
@@ -266,13 +266,30 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			int now = world.getServer().computeOnServer(server -> life.shizune.mistinn.grid.Carried.count(server.getPlayerList().getPlayers().getFirst(), pills));
 			check(now == had + 2, "coming into that world, the owner is handed it: had " + had + ", now " + now);
-			check(VillageParcels.waiting(folder) == 1, "and it stays on the list until the world is known to have kept it");
+			check(VillageParcels.listed(folder) == 1, "and it stays on the list until the world is known to have kept it");
+			check(VillageParcels.waiting(folder) == 0, "but it is no longer on its way");
+			java.util.UUID hunter = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getUUID());
+			java.nio.file.Path all = save.getSaveDirectory().toAbsolutePath().normalize().getParent();
+			int[] back = VillageParcels.recall(hunter, all);
+			check(back[0] == 0 && VillageParcels.listed(folder) == 1, "a world that is there keeps what was handed in it");
+			// the same parcel, as if its world were gone: looked for among worlds it is not in
+			int before = VillageParcels.tallies(hunter);
+			java.nio.file.Path elsewhere = all.resolve("parcel-elsewhere");
+			try {
+				java.nio.file.Files.createDirectories(elsewhere);
+			} catch (java.io.IOException e) {
+				throw new AssertionError(e);
+			}
+			int[] gone = VillageParcels.recall(hunter, elsewhere);
+			check(VillageParcels.listed(folder) == 0 && VillageParcels.tallies(hunter) == before,
+				"handed over and then its world gone, it is struck and nothing is paid back: " + gone[0] + ", " + gone[1]);
 		}
+
 		try (net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext world = save.open()) {
 			context.waitTicks(5);
 			int now = world.getServer().computeOnServer(server -> life.shizune.mistinn.grid.Carried.count(server.getPlayerList().getPlayers().getFirst(), pills));
 			check(now == had + 2, "coming in again, it is not handed over twice: now " + now);
-			check(VillageParcels.waiting(folder) == 0, "and it is struck from the list");
+			check(VillageParcels.listed(folder) == 0, "and it is off the list");
 		}
 	}
 
@@ -324,10 +341,11 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			int handed = VillageParcels.deliver(player, server, false);
 			check(handed == 1 && life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
 				"a parcel is handed to the owner in its world: handed " + handed + ", had " + had);
-			check(VillageParcels.deliver(player, server, false) == 0 && VillageParcels.waiting(save) == 1 && life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
+			check(VillageParcels.deliver(player, server, false) == 0 && VillageParcels.listed(save) == 1 && VillageParcels.waiting(save) == 0
+				&& life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
 				"and not handed over twice, nor struck before the world is known to have kept it");
 			check(VillageParcels.deliver(player, server, true) == 0, "nor when the owner next comes in");
-			check(VillageParcels.waiting(save) == 0 && VillageParcels.waiting("parcel-target") == 1, "it is struck from the list; the other world's still waits");
+			check(VillageParcels.listed(save) == 0 && VillageParcels.waiting("parcel-target") == 1, "it is struck from the list; the other world's still waits");
 			roomless(player, server, save);
 			lost(player, here);
 			return null;
@@ -389,7 +407,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		life.shizune.mistinn.grid.GridService.set(player, grid);
 		check(VillageParcels.deliver(player, server, false) == 1, "with room made, the parcel is handed over");
 		VillageParcels.deliver(player, server, true);
-		check(VillageParcels.waiting(save) == 0, "and struck from the list");
+		check(VillageParcels.listed(save) == 0, "and struck from the list");
 		for (int slot = 0; slot < kept.size(); slot++) {
 			inventory.setItem(slot, kept.get(slot));
 		}
