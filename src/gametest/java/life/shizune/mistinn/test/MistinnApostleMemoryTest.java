@@ -148,13 +148,14 @@ public final class MistinnApostleMemoryTest {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		// a hunter both keepers see the whole time: brought down, they would settle again before the look
 		hunter.getAbilities().invulnerable = true;
-		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		// both inside the test's own plot: one stood outside it may sit in a chunk that never ticks its creatures
+		Vec3 at = helper.absoluteVec(new Vec3(4.0, 1.0, 1.5));
 		hunter.teleportTo(helper.getLevel(), at.x, at.y, at.z, Set.of(), 0.0F, 0.0F, true);
 		Snuffer plain = MistinnEntities.SNUFFER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
 		Snuffer veteran = MistinnEntities.SNUFFER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
 		helper.assertTrue(plain != null && veteran != null, "keepers can be made");
-		plain.snapTo(at.x + 3.0, at.y, at.z + 4.0, 180.0F, 0.0F);
-		veteran.snapTo(at.x - 3.0, at.y, at.z + 4.0, 180.0F, 0.0F);
+		plain.snapTo(at.x + 2.5, at.y, at.z + 4.0, 180.0F, 0.0F);
+		veteran.snapTo(at.x - 2.5, at.y, at.z + 4.0, 180.0F, 0.0F);
 		veteran.veteran();
 		helper.getLevel().addFreshEntity(plain);
 		helper.getLevel().addFreshEntity(veteran);
@@ -163,7 +164,7 @@ public final class MistinnApostleMemoryTest {
 		helper.succeedWhen(() -> helper.assertTrue(veteran.dark() && !plain.dark(),
 			"at two thirds, the veteran's lamp is out and the other's still lit: " + veteran.dark() + ", " + plain.dark()
 				+ " | veteran " + veteran.getHealth() + "/" + veteran.getMaxHealth() + " alive " + veteran.isAlive() + " removed " + veteran.getRemovalReason()
-				+ " ticks " + veteran.tickCount + " noAi " + veteran.isNoAi() + " level " + (veteran.level() == helper.getLevel())));
+				+ " ticks " + veteran.tickCount + "/" + plain.tickCount + " noAi " + veteran.isNoAi() + " level " + (veteran.level() == helper.getLevel())));
 	}
 
 	/** A 3412 who meets a hunter they have fought before begins with all of it. */
