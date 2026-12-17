@@ -2404,6 +2404,7 @@
   "life.shizune.mistinn.client.guide.GuideContents",
   "life.shizune.mistinn.client.guide.GuideRecipePages",
   "life.shizune.mistinn.client.guide.GuideRecipes",
+  "life.shizune.mistinn.client.guide.GuideStatsPage",
   "life.shizune.mistinn.client.guide.GuideSupplyPage",
   "life.shizune.mistinn.client.guide.HunterGuideScreen",
   "life.shizune.mistinn.client.guide.SkillChartScreen",

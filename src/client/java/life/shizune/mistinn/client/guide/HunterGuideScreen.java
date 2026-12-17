@@ -2,10 +2,6 @@ package life.shizune.mistinn.client.guide;
 
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.grid.Area;
-import life.shizune.mistinn.grid.GridInventory;
-import life.shizune.mistinn.grid.Placed;
-import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.SkillService;
@@ -17,7 +13,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
@@ -73,7 +68,7 @@ public class HunterGuideScreen extends Screen {
 	static final int RED = 0xFF8E2A1E;
 	private static final int AMBER = 0xFFB8822E;
 	/** A stat the Rust Anchor has blessed: rust, past the cap. */
-	private static final int BLESSED = 0xFF9A4A1C;
+	static final int BLESSED = 0xFF9A4A1C;
 	static final int LINE_DARK = 0xFF6E5A44;
 
 	private static final Identifier SPREAD = tex("spread");
@@ -422,7 +417,7 @@ public class HunterGuideScreen extends Screen {
 		if (result == SkillService.Result.UNLOCKED) {
 			glowNode = payload.id();
 			glowAt = noticeAt;
-			notice = Component.translatable("gui.mistinn.guide.unlocked", Component.translatable(nodeKey(payload.id())));
+			notice = Component.translatable("gui.mistinn.guide.unlocked", Component.translatable(SkillText.nodeKey(payload.id())));
 			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(MistinnSounds.SKILL_UNLOCK, 1.0F, 0.9F));
 		} else {
 			notice = Component.translatable("gui.mistinn.guide.result." + result.name().toLowerCase(java.util.Locale.ROOT));
@@ -451,7 +446,7 @@ public class HunterGuideScreen extends Screen {
 		g.blit(RenderPipelines.GUI_TEXTURED, SPREAD, x, y, 0.0F, 0.0F, W, H, W, H);
 		switch (this.tab) {
 			case PAGES -> this.pages(g, x, y, mouseX, mouseY);
-			case STATS -> this.stats(g, x, y);
+			case STATS -> GuideStatsPage.draw(g, this.font, this.minecraft.player, x, y);
 			case SKILLS -> this.skills(g, x, y, mouseX, mouseY);
 			case RECIPES -> GuideRecipePages.draw(this, g, x, y, mouseX, mouseY);
 			case SUPPLY -> GuideSupplyPage.draw(this, g, x, y, mouseX, mouseY);
@@ -501,83 +496,6 @@ public class HunterGuideScreen extends Screen {
 			boolean hover = inside(mouseX, mouseY, x + W - 34, y + 176, 18, 12);
 			g.blit(RenderPipelines.GUI_TEXTURED, ARROWS, x + W - 34, y + 176, 18.0F, hover ? 12 : 0, 18, 12, 36, 24);
 		}
-	}
-
-	private void stats(final GuiGraphicsExtractor g, final int x, final int y) {
-		LocalPlayer player = this.minecraft.player;
-		int px = x + 20;
-		int py = y + 18;
-		g.text(this.font, Component.translatable("gui.mistinn.guide.stats"), px, py, INK, false);
-		py += 16;
-		int rx = x + 172;
-		int ry = y + 18;
-		for (Stat stat : Stat.values()) {
-			// three on the left page, the last at the top of the right one
-			if (stat == Stat.INTELLECT) {
-				px = rx;
-				py = ry;
-			}
-			int value = SkillService.stat(player, stat);
-			icon(g, 1 + stat.ordinal(), px, py);
-			g.text(this.font, Component.translatable(stat.key()), px + 20, py + 4, INK, false);
-			String number = value + " / " + Stat.CAP;
-			// the anchor's blessing shows in its own rust-gold, past the cap if need be
-			int ink = life.shizune.mistinn.achievement.ApostleService.blessing(player) > 0 ? BLESSED : INK;
-			g.text(this.font, number, px + 128 - this.font.width(number), py + 4, ink, false);
-			py += 18;
-			for (FormattedCharSequence row : this.font.split(effect(stat, value), 124)) {
-				g.text(this.font, row, px + 4, py, FADED, false);
-				py += 10;
-			}
-			py += 4;
-		}
-		ry = py + 8;
-		g.text(this.font, Component.translatable("gui.mistinn.guide.carried"), rx, ry, INK, false);
-		ry += 16;
-		icon(g, 5, rx, ry);
-		g.text(this.font, Component.translatable("gui.mistinn.guide.salt", player.getAttachedOrElse(MistinnAttachments.SALT, 0)), rx + 20, ry + 4, INK, false);
-		ry += 20;
-		icon(g, 6, rx, ry);
-		g.text(this.font, Component.translatable("gui.mistinn.guide.rust_salt", rustSalt(player)), rx + 20, ry + 4, INK, false);
-		ry += 28;
-		Skills skills = SkillService.get(player);
-		int total = (int) SkillTree.NODES.stream().filter(node -> node.kind() == SkillTree.Kind.MINOR).count();
-		g.text(this.font, Component.translatable("gui.mistinn.guide.minor_count", skills.minorCount(), total), rx, ry, INK, false);
-		ry += 12;
-		if (skills.minorCount() < total) {
-			g.text(this.font, Component.translatable("gui.mistinn.guide.next_price", SkillService.MINOR_PRICE + SkillService.MINOR_STEP * skills.minorCount()), rx, ry, FADED, false);
-		}
-	}
-
-	/** What a stat does for the hunter at this value, as one line. */
-	public static Component effect(final Stat stat, final int value) {
-		return switch (stat) {
-			case STRENGTH -> Component.translatable("gui.mistinn.guide.effect.strength", percent(SkillService.damageScale(value) - 1.0));
-			case SPEED -> Component.translatable("gui.mistinn.guide.effect.speed", percent(SkillService.moveScale(value) - 1.0),
-				percent(SkillService.swingScale(value) - 1.0), percent(SkillService.rollScale(value) - 1.0), SkillService.dodgeBonus(value));
-			case CONSTITUTION -> Component.translatable("gui.mistinn.guide.effect.constitution", (int) SkillService.partCeiling(value),
-				(int) SkillService.staminaCeiling(value), percent(1.0 - SkillService.woundScale(value)));
-			case INTELLECT -> Component.translatable("gui.mistinn.guide.effect.intellect", percent(1.0 - SkillService.treatmentScale(value)),
-				percent(SkillService.healScale(value) - 1.0));
-		};
-	}
-
-	private static String percent(final double share) {
-		double p = Math.round(share * 1000.0) / 10.0;
-		return p == Math.rint(p) ? String.valueOf((int) p) : String.valueOf(p);
-	}
-
-	private static int rustSalt(final LocalPlayer player) {
-		int count = player.getInventory().countItem(MistinnItems.RUST_GOD_SALT);
-		GridInventory grid = player.getAttachedOrElse(MistinnAttachments.GRID, GridInventory.EMPTY);
-		for (Area area : Area.values()) {
-			for (Placed placed : grid.items(area)) {
-				if (placed.stack().is(MistinnItems.RUST_GOD_SALT)) {
-					count += placed.stack().getCount();
-				}
-			}
-		}
-		return count;
 	}
 
 	private void skills(final GuiGraphicsExtractor g, final int x, final int y, final int mouseX, final int mouseY) {
@@ -645,7 +563,7 @@ public class HunterGuideScreen extends Screen {
 		g.text(this.font, Component.translatable("gui.mistinn.guide.open_chart").withStyle(style -> style.withUnderlined(link)), x + 20, y + 182,
 			link ? AMBER : INK, false);
 		if (hovered != null) {
-			g.setTooltipForNextFrame(this.font, this.describe(hovered, skills), java.util.Optional.empty(), mouseX, mouseY);
+			g.setTooltipForNextFrame(this.font, SkillText.describe(hovered, skills, hovered.id().equals(this.armed), false, false), java.util.Optional.empty(), mouseX, mouseY);
 		}
 	}
 
@@ -659,17 +577,7 @@ public class HunterGuideScreen extends Screen {
 		return new double[] {this.left() + 20 + this.font.width(Component.translatable("gui.mistinn.guide.open_chart")) / 2.0, this.top() + 186};
 	}
 
-	/** The node's name, what it gives, its price and whether a second click buys it. */
-	private List<Component> describe(final SkillTree.Node node, final Skills skills) {
-		return SkillText.describe(node, skills, node.id().equals(this.armed), false, false);
-	}
-
-	/** Translation key of a node's name. */
-	public static String nodeKey(final String id) {
-		return SkillText.nodeKey(id);
-	}
-
-	private static void icon(final GuiGraphicsExtractor g, final int index, final int x, final int y) {
+	static void icon(final GuiGraphicsExtractor g, final int index, final int x, final int y) {
 		icon(g, index, x, y, 0xFFFFFFFF);
 	}
 
