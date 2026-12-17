@@ -233,6 +233,9 @@ public final class StationTalkScreen extends Screen {
 		public void onPress(final InputWithModifiers input) {
 			if (this.ask == null) {
 				StationTalkScreen.this.onClose();
+			} else if (life.shizune.mistinn.client.duel.DuelClient.board(net.minecraft.client.Minecraft.getInstance(), StationTalkScreen.this.role, this.ask)) {
+				// the board is turned to the hunter: the list is up in place of the talk
+				return;
 			} else {
 				StationTalkScreen.this.tell(this.ask);
 			}

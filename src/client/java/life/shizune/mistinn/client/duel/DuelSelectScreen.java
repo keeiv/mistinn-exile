@@ -14,7 +14,6 @@ import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -79,8 +78,10 @@ public class DuelSelectScreen extends Screen {
 	private @Nullable LivingEntity model;
 	private @Nullable Duel modelOf;
 
-	public DuelSelectScreen() {
+	/** The list, opened on {@code first}, or at its head. */
+	public DuelSelectScreen(final @Nullable Duel first) {
 		super(Component.translatable("duel.mistinn.title"));
+		this.selected = first != null ? first.ordinal() : 0;
 	}
 
 	@Override
@@ -186,7 +187,8 @@ public class DuelSelectScreen extends Screen {
 			this.begin();
 		} else if (key == InputConstants.KEY_ESCAPE) {
 			if (this.leaving < 0 && this.minecraft != null) {
-				this.minecraft.gui.setScreen(new PauseScreen(true));
+				// back to the village: the board is still there
+				this.minecraft.gui.setScreen(null);
 			}
 		} else {
 			return super.keyPressed(event);

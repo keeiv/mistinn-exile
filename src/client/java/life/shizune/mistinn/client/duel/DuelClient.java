@@ -31,9 +31,10 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /**
- * 正面交鋒, on the hunter's side: makes its world, and in it follows what the world says the hunter is doing. On
- * the quay the list is up whenever nothing else is; a fight picked plays its opening, once; a fight over shows
- * how it went until the world takes the hunter back to the quay.
+ * 正面交鋒, on the hunter's side: makes its world, and in it follows what the world says the hunter is doing. In
+ * 神火村 the hunter walks free, and the list is asked for at the board; a fight asked for is drummed out under its
+ * name, plays its opening, once, and when it is over shows how it went until the world takes the hunter back to
+ * the square.
  */
 public final class DuelClient {
 	private static final int GOLD = 0xE0AF63;
@@ -45,6 +46,9 @@ public final class DuelClient {
 	private static int lastPhase = -1;
 	/** Ticks the result has been up. */
 	private static int resultTicks;
+	/** Ticks since the hunter came into the village's world, while its name is still up; -1 once it is down. */
+	private static int arrived = -1;
+	private static final int ARRIVED_TICKS = 110;
 
 	private DuelClient() {
 	}
@@ -91,7 +95,13 @@ public final class DuelClient {
 		if (!DuelMusic.active() || mc.player == null) {
 			lastPhase = -1;
 			begun = Long.MIN_VALUE;
+			arrived = -1;
 			return;
+		}
+		if (lastPhase == -1) {
+			arrived = 0;
+		} else if (arrived >= 0 && ++arrived > ARRIVED_TICKS) {
+			arrived = -1;
 		}
 		DuelService.State state = state(mc);
 		Duel duel = Duel.byIndex(state.duel());
@@ -103,10 +113,9 @@ public final class DuelClient {
 			// the world has gone on without it
 			DuelCutscene.current().end(mc, false);
 		}
-		if (phase == DuelService.SELECT && mc.gui.screen() == null) {
-			mc.gui.setScreen(new DuelSelectScreen());
-		} else if (phase != DuelService.SELECT && phase != DuelService.ARRIVE && mc.gui.screen() instanceof DuelSelectScreen) {
-			// the list stays dark over the place while it wakes
+		if (phase != DuelService.SELECT && (mc.gui.screen() instanceof DuelSelectScreen || mc.gui.screen() instanceof DuelLoadoutScreen
+			|| mc.gui.screen() instanceof life.shizune.mistinn.client.station.StationTalkScreen)) {
+			// asked for: the hunter looks up from the board to be seen off
 			mc.gui.setScreen(null);
 		}
 		if (phase == DuelService.RESULT) {
@@ -120,13 +129,50 @@ public final class DuelClient {
 		lastPhase = phase;
 	}
 
-	/** How the fight went, over the world, until the hunter is taken back to the quay. */
+	/**
+	 * Asked of someone who keeps a board: the list, opened on the beasts for the one in the square and on the fire's
+	 * trials for the one in the hall. Returns whether this was such a question.
+	 */
+	public static boolean board(final Minecraft mc, final life.shizune.mistinn.station.StaffRole role, final String ask) {
+		boolean hunts = role == life.shizune.mistinn.station.StaffRole.GODFIRE_QUEST && "hunt".equals(ask);
+		boolean trials = role == life.shizune.mistinn.station.StaffRole.GODFIRE_HALL && "trial".equals(ask);
+		if (!hunts && !trials || state(mc).phase() != DuelService.SELECT) {
+			return false;
+		}
+		mc.gui.setScreen(new DuelSelectScreen(hunts ? Duel.ROCKJAW : Duel.SNUFFER));
+		return true;
+	}
+
+	/** The list, as the board would open it: for a test, which has nobody to ask. */
+	public static void list(final Minecraft mc) {
+		if (state(mc).phase() == DuelService.SELECT) {
+			mc.gui.setScreen(new DuelSelectScreen(null));
+		}
+	}
+
+	/** Over the world: the village's name as the hunter comes to it, the fight's name as the drum sends them out, and how it went after. */
 	public static void draw(final GuiGraphicsExtractor g, final DeltaTracker delta) {
 		Minecraft mc = Minecraft.getInstance();
-		if (!DuelMusic.active() || mc.player == null || mc.gui.screen() != null) {
+		if (!DuelMusic.active() || mc.player == null || mc.level == null) {
 			return;
 		}
 		DuelService.State state = state(mc);
+		if (state.phase() == DuelService.ARRIVE) {
+			// the place wakes in the dark
+			g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xFF000000);
+			return;
+		}
+		if (mc.gui.screen() != null) {
+			return;
+		}
+		if (state.phase() == DuelService.DEPART) {
+			DuelCards.depart(g, mc, state, mc.level.getGameTime() - state.start() + delta.getGameTimeDeltaPartialTick(false));
+			return;
+		}
+		if (state.phase() == DuelService.SELECT && arrived >= 0) {
+			DuelCards.village(g, mc, arrived + delta.getGameTimeDeltaPartialTick(false), ARRIVED_TICKS);
+			return;
+		}
 		if (state.phase() != DuelService.RESULT) {
 			return;
 		}
