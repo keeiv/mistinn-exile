@@ -213,7 +213,7 @@ public final class ApostleChoice {
 		return move.hits.isEmpty() ? ApostleMove.LEAP_DOWN + 2 : move.hits.getFirst().tick();
 	}
 
-	private static float widest(final ApostleMove move) {
+	static float widest(final ApostleMove move) {
 		float arc = 0.0F;
 		for (ApostleMove.Hit hit : move.hits) {
 			arc = Math.max(arc, hit.arc());

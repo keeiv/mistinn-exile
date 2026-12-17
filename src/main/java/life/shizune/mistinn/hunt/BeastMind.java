@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +28,8 @@ import org.jspecify.annotations.Nullable;
  * keeps no beat between its moves, coming again at once, or standing still to draw a blow and answering it; it gives no
  * rest after a blow the hunter has learned to step into; a hunter who stops to drink, binds a wound or turns their back on
  * it is not let be; a part about to break is turned away; and worn down, it does not limp home but stands and fights.
+ * Of the blows it might throw it throws the one this hunter has done worst against, and a blow begun at a hunter who
+ * rolls at the tell is taken back ({@link BeastRead}).
  * <p>
  * None of it is done by a beast that is not 歷戰.
  */
@@ -76,6 +79,14 @@ public final class BeastMind {
 	private double tempo = 1.0;
 	/** Shown to its hunter already, by an opening: it does not stop to roar at them again. */
 	private boolean introduced;
+	/** Turning its blows over, none of them begun: the one it came to last. */
+	private boolean trying;
+	private int tried;
+	/** When the blow under way began and how long it runs; whether it, and the one before it, were taken back. */
+	private long beganAt;
+	private int running;
+	private boolean feinted;
+	private boolean feintedBefore;
 
 	BeastMind(final GreatBeast beast) {
 		this.beast = beast;
@@ -142,11 +153,82 @@ public final class BeastMind {
 		}
 		long now = this.beast.level().getGameTime();
 		this.family = this.beast.kind() + ":" + move;
+		this.beganAt = now;
+		this.running = time;
+		this.feintedBefore = this.feinted;
+		this.feinted = false;
 		double strike = tells == null ? STRIKE : 1.0;
 		this.strikeAt = now + Math.round(time * strike);
 		double recover = tells == null ? RECOVER : 1.4;
 		this.study.lesson(this.family, this.quarry, this.beast.position(), now, now + Math.round(time * strike), now + Math.round(time * recover),
 			now + Math.round(time * (tells == null ? 1.0 : 1.8)));
+	}
+
+	// ── Which blow, and whether it is finished ─────────────────────
+
+	/**
+	 * Chooses its next move. A beast that is not 歷戰, or one slowed for a first meeting, takes the first that comes to it;
+	 * a 歷戰 one turns over {@link BeastRead#PICKS}, none of them begun, and throws the one worth most against this hunter.
+	 * {@code choose} is its kind's own choosing, by {@code random}; {@code reset} clears what a choosing leaves half done.
+	 */
+	public void pick(final RandomSource random, final Runnable choose, final Runnable reset) {
+		if (!this.active() || this.tempo > 1.0 || this.quarry == null) {
+			choose.run();
+			return;
+		}
+		// each from a roll of its own: seeds next to each other open on much the same throw
+		long[] seeds = new long[BeastRead.PICKS];
+		for (int i = 0; i < seeds.length; i++) {
+			seeds[i] = random.nextLong();
+		}
+		int best = 0;
+		double most = Double.NEGATIVE_INFINITY;
+		this.trying = true;
+		for (int i = 0; i < BeastRead.PICKS; i++) {
+			random.setSeed(seeds[i]);
+			this.tried = 0;
+			choose.run();
+			reset.run();
+			double worth = this.worth(this.tried);
+			if (worth > most) {
+				most = worth;
+				best = i;
+			}
+		}
+		this.trying = false;
+		// the same roll again comes to the same blow, and this time it is begun
+		random.setSeed(seeds[best]);
+		choose.run();
+	}
+
+	/** What a move of its own is worth against its quarry, from what they have done about it before. */
+	public double worth(final int move) {
+		String blow = this.beast.kind() + ":" + move;
+		return BeastRead.worth(this.study.model().punishes(blow), BeastRead.stood(this.study.model().responses(blow)), blow.equals(this.family));
+	}
+
+	/** Whether it is only turning a move over: then the move is noted and not begun. */
+	public boolean tries(final int move) {
+		if (this.trying) {
+			this.tried = move;
+		}
+		return this.trying;
+	}
+
+	public boolean trying() {
+		return this.trying;
+	}
+
+	/** Whether the blow under way is taken back now: its quarry has rolled at the tell, and goes by tells. */
+	public boolean feints() {
+		if (!this.active() || this.tempo > 1.0 || this.family == null || this.seen == null) {
+			return false;
+		}
+		long now = this.beast.level().getGameTime();
+		boolean rolled = this.seen.action() == PlayerAction.ROLL && this.seen.time() >= this.beganAt;
+		boolean still = this.beast.onGround() && this.beast.getDeltaMovement().horizontalDistanceSqr() < 0.01;
+		this.feinted = BeastRead.feint((int) (now - this.beganAt), this.running, rolled, this.study.model().rollsOnTheTell(), still, this.feintedBefore);
+		return this.feinted;
 	}
 
 	// ── Between its moves ──────────────────────────────────────────

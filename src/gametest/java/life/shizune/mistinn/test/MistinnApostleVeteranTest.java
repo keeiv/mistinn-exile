@@ -1,7 +1,12 @@
 package life.shizune.mistinn.test;
 
+import java.util.EnumMap;
+import java.util.Map;
 import life.shizune.mistinn.boss.PlayerModel;
 import life.shizune.mistinn.boss.Response;
+import life.shizune.mistinn.path.ApostleChoice;
+import life.shizune.mistinn.path.ApostleMove;
+import life.shizune.mistinn.path.ApostleSetup;
 import life.shizune.mistinn.path.ApostleVeteran;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -58,6 +63,41 @@ public final class MistinnApostleVeteranTest {
 		PlayerModel kept = new PlayerModel();
 		kept.load(model.save());
 		helper.assertTrue(kept.streak() == 0 && kept.last() == null, "what was done last is of this fight only, not kept for the next");
+		helper.succeed();
+	}
+
+	/**
+	 * A habit is built on: a blow the hunter always rolls back from is thrown for where the roll ends, with the blow for
+	 * there already chosen, and is worth more for it; a hunter who answers every way alike gives nothing to build on, and
+	 * one who stands under a blow needs no second.
+	 */
+	@GameTest(maxTicks = 20)
+	public void buildsOnTheHabit(final GameTestHelper helper) {
+		Map<Response, Double> back = new EnumMap<>(Response.class);
+		back.put(Response.ROLL_BACK, 4.0);
+		back.put(Response.ROLL_LEFT, 1.0);
+		back.put(Response.STAY, 1.0);
+		helper.assertTrue(ApostleSetup.sure(back) == Response.ROLL_BACK, "four times in six is a habit");
+		helper.assertTrue(Math.abs(ApostleSetup.away(Response.ROLL_BACK, 3.0) - 3.0 - Response.ROLL_DISTANCE) < 1.0E-6, "a roll back ends a roll further off");
+		helper.assertTrue(ApostleSetup.away(Response.ROLL_IN, 3.0) < 1.0 && ApostleSetup.away(Response.ROLL_LEFT, 3.0) > 4.0,
+			"one in ends under the arm, one aside a little further off than it began");
+		ApostleSetup.Plan plan = ApostleSetup.plan(ApostleMove.CROSS_CUT, 3.0, back);
+		helper.assertTrue(plan != null && plan.expects() == Response.ROLL_BACK && plan.then() != ApostleMove.CROSS_CUT, "so a cut at them is planned past: " + plan);
+		double there = ApostleSetup.away(Response.ROLL_BACK, 3.0);
+		helper.assertTrue(ApostleChoice.fit(plan.then(), there) > 0.0 && ApostleSetup.second(plan.then(), Response.ROLL_BACK, there) >= ApostleSetup.WORTH_IT,
+			"with a blow that reaches where the roll ends, and falls when it is over: " + plan.then());
+		helper.assertTrue(ApostleSetup.second(ApostleMove.HILT_CHECK, Response.ROLL_BACK, there) == 0.0, "not one that would fall short of them");
+		helper.assertTrue(ApostleSetup.lift(ApostleMove.CROSS_CUT, 3.0, back) > 1.2, "and the cut is worth more for it: " + ApostleSetup.lift(ApostleMove.CROSS_CUT, 3.0, back));
+		Map<Response, Double> split = new EnumMap<>(Response.class);
+		split.put(Response.ROLL_BACK, 1.0);
+		split.put(Response.ROLL_LEFT, 1.0);
+		split.put(Response.ROLL_RIGHT, 1.0);
+		helper.assertTrue(ApostleSetup.plan(ApostleMove.CROSS_CUT, 3.0, split) == null && ApostleSetup.lift(ApostleMove.CROSS_CUT, 3.0, split) == 1.0,
+			"a hunter who answers three ways alike gives nothing to build on");
+		Map<Response, Double> stands = new EnumMap<>(Response.class);
+		stands.put(Response.STAY, 3.0);
+		stands.put(Response.ROLL_BACK, 1.0);
+		helper.assertTrue(ApostleSetup.plan(ApostleMove.CROSS_CUT, 3.0, stands) == null, "and one who stands under the cut needs no second");
 		helper.succeed();
 	}
 }
