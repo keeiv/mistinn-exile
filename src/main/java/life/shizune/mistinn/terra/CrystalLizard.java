@@ -42,7 +42,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.TargetGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -108,7 +107,7 @@ public class CrystalLizard extends Monster {
 	private int still;
 	private int restless = 100;
 	private @Nullable UUID owner;
-	private boolean staying;
+	boolean staying;
 	private float stillO;
 	private float stillAmount;
 	private float biteO;
@@ -143,11 +142,11 @@ public class CrystalLizard extends Monster {
 		this.goalSelector.addGoal(1, new LieStillGoal());
 		this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.32F));
 		this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.3, true));
-		this.goalSelector.addGoal(4, new FollowGoal());
+		this.goalSelector.addGoal(4, new LizardFollowGoal(this));
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.8));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-		this.targetSelector.addGoal(0, new GuardGoal());
+		this.targetSelector.addGoal(0, new LizardGuardGoal(this));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(CrystalLizard.class));
 		// lying still it notices only who comes close (and one crouching, only at its side); up and about, whoever it sees
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
@@ -569,98 +568,6 @@ public class CrystalLizard extends Monster {
 				lizard.getYRot(), lizard.getXRot(), true);
 			lizard.getNavigation().stop();
 			lizard.setTarget(null);
-		}
-	}
-
-	/** Keeps near its hunter: walks after them, and slips to their side when left far behind. */
-	private final class FollowGoal extends Goal {
-		FollowGoal() {
-			this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-		}
-
-		@Override
-		public boolean canUse() {
-			CrystalLizard self = CrystalLizard.this;
-			Player owner = self.owner();
-			return self.tamed() && !self.staying && owner != null && !owner.isSpectator() && self.getTarget() == null && self.distanceTo(owner) > FOLLOW;
-		}
-
-		@Override
-		public boolean canContinueToUse() {
-			CrystalLizard self = CrystalLizard.this;
-			Player owner = self.owner();
-			return self.tamed() && !self.staying && owner != null && self.getTarget() == null && self.distanceTo(owner) > 3.0F;
-		}
-
-		@Override
-		public void start() {
-			CrystalLizard.this.lieStill(0);
-		}
-
-		@Override
-		public void tick() {
-			CrystalLizard self = CrystalLizard.this;
-			Player owner = self.owner();
-			if (owner == null) {
-				return;
-			}
-			self.getLookControl().setLookAt(owner, 10.0F, self.getMaxHeadXRot());
-			if (self.distanceTo(owner) > LEFT_BEHIND) {
-				for (int i = 0; i < 10; i++) {
-					double x = owner.getX() + self.random.nextInt(5) - 2;
-					double z = owner.getZ() + self.random.nextInt(5) - 2;
-					BlockPos at = BlockPos.containing(x, owner.getY(), z);
-					if (self.level().getBlockState(at.below()).isSolid() && self.level().noCollision(self, self.getBoundingBox().move(
-						x - self.getX(), at.getY() - self.getY(), z - self.getZ()))) {
-						self.teleportTo(x, at.getY(), z);
-						self.getNavigation().stop();
-						return;
-					}
-				}
-			} else if (self.tickCount % 10 == 0 || self.getNavigation().isDone()) {
-				self.getNavigation().moveTo(owner, 1.25);
-			}
-		}
-	}
-
-	/** Goes for whatever hurts its hunter, and whatever its hunter goes for. */
-	private final class GuardGoal extends TargetGoal {
-		private @Nullable LivingEntity quarry;
-
-		GuardGoal() {
-			super(CrystalLizard.this, false);
-			this.setFlags(EnumSet.of(Goal.Flag.TARGET));
-		}
-
-		@Override
-		public boolean canUse() {
-			CrystalLizard self = CrystalLizard.this;
-			Player owner = self.owner();
-			if (!self.tamed() || owner == null) {
-				return false;
-			}
-			LivingEntity hurt = owner.getLastHurtByMob();
-			if (hurt != null && owner.tickCount - owner.getLastHurtByMobTimestamp() < 100 && this.fair(hurt)) {
-				this.quarry = hurt;
-				return true;
-			}
-			LivingEntity struck = owner.getLastHurtMob();
-			if (struck != null && owner.tickCount - owner.getLastHurtMobTimestamp() < 100 && this.fair(struck)) {
-				this.quarry = struck;
-				return true;
-			}
-			return false;
-		}
-
-		private boolean fair(final LivingEntity entity) {
-			return entity.isAlive() && entity != CrystalLizard.this.getTarget() && CrystalLizard.this.canAttack(entity)
-				&& entity.distanceTo(CrystalLizard.this) < 24.0F;
-		}
-
-		@Override
-		public void start() {
-			CrystalLizard.this.setTarget(this.quarry);
-			super.start();
 		}
 	}
 }
