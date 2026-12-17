@@ -53,9 +53,8 @@ public final class MarkerService {
 		}
 	}
 
-	public static final AttachmentType<List<Marker>> MARKERS = AttachmentRegistry.<List<Marker>>builder()
-		.persistent(Marker.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("markers"));
+	public static final AttachmentType<List<Marker>> MARKERS = AttachmentRegistry.<List<Marker>>create(Mistinn.id("markers"), builder -> builder
+		.persistent(Marker.CODEC.listOf()));
 
 	private MarkerService() {
 	}

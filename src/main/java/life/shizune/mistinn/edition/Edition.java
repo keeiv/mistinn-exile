@@ -25,9 +25,8 @@ public enum Edition {
 	SILVER;
 
 	/** The edition a world was made in, kept with the overworld. */
-	public static final AttachmentType<Edition> WORLD = AttachmentRegistry.<Edition>builder()
-		.persistent(Codec.STRING.xmap(Edition::byName, Edition::key))
-		.buildAndRegister(Mistinn.id("edition"));
+	public static final AttachmentType<Edition> WORLD = AttachmentRegistry.<Edition>create(Mistinn.id("edition"), builder -> builder
+		.persistent(Codec.STRING.xmap(Edition::byName, Edition::key)));
 
 	private static @Nullable Edition declared;
 	/** The world last asked about, and its edition: asked of from the threads that lay the land out, so kept, not looked up. */

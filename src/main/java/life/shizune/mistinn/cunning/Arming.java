@@ -27,9 +27,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Arming {
 	/** Which of the days a creature has been looked over for: 1 the weapon's, 2 the other hand's too. */
-	public static final AttachmentType<Integer> LOOKED = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("cunning_armed"));
+	public static final AttachmentType<Integer> LOOKED = AttachmentRegistry.<Integer>create(Mistinn.id("cunning_armed"), builder -> builder
+		.persistent(Codec.INT));
 	/** The chance a weapon is dropped. */
 	public static final float WEAPON_DROP = 0.05F;
 	/**

@@ -28,9 +28,8 @@ public final class SkeletonAmmo {
 	/** How long loosing one rocks it back, open. */
 	public static final int RECOIL = 30;
 	/** What it carries: the kind's name, or "" for plain arrows (so the roll is made once). */
-	public static final AttachmentType<String> AMMO = AttachmentRegistry.<String>builder()
-		.persistent(Codec.STRING)
-		.buildAndRegister(Mistinn.id("skeleton_ammo"));
+	public static final AttachmentType<String> AMMO = AttachmentRegistry.<String>create(Mistinn.id("skeleton_ammo"), builder -> builder
+		.persistent(Codec.STRING));
 
 	/** Arrow kinds a skeleton may draw, cached once instead of built on every load. */
 	private static final ElementArrow.Kind[] SKELETON_KINDS = java.util.Arrays.stream(ElementArrow.Kind.values())

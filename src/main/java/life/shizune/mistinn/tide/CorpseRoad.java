@@ -92,9 +92,8 @@ public final class CorpseRoad {
 	private static final double ABANDON_RANGE = 96.0;
 
 	/** Last night weighed for a procession on this overworld. */
-	public static final AttachmentType<Long> LAST_NIGHT = AttachmentRegistry.<Long>builder()
-		.persistent(Codec.LONG)
-		.buildAndRegister(Mistinn.id("corpse_road_night"));
+	public static final AttachmentType<Long> LAST_NIGHT = AttachmentRegistry.<Long>create(Mistinn.id("corpse_road_night"), builder -> builder
+		.persistent(Codec.LONG));
 
 	/** For tests: the next dark night weighed triggers a procession regardless of odds or day. */
 	public static boolean certain;

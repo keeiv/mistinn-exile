@@ -32,9 +32,8 @@ import net.minecraft.world.level.storage.LevelData;
 /** The border world's buildings: scattered by world generation, and one at every world's spawn. */
 public final class MistinnWorld {
 	/** Set on the overworld once its spawn station stands, so it is built only once. */
-	public static final AttachmentType<Boolean> SPAWN_STATION = AttachmentRegistry.<Boolean>builder()
-		.persistent(Codec.BOOL)
-		.buildAndRegister(Mistinn.id("spawn_station"));
+	public static final AttachmentType<Boolean> SPAWN_STATION = AttachmentRegistry.<Boolean>create(Mistinn.id("spawn_station"), builder -> builder
+		.persistent(Codec.BOOL));
 
 	private MistinnWorld() {
 	}

@@ -96,13 +96,11 @@ public final class Squall {
 		}
 	}
 
-	public static final AttachmentType<List<Storm>> STORMS = AttachmentRegistry.<List<Storm>>builder()
-		.persistent(Storm.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("crystal_squalls"));
+	public static final AttachmentType<List<Storm>> STORMS = AttachmentRegistry.<List<Storm>>create(Mistinn.id("crystal_squalls"), builder -> builder
+		.persistent(Storm.CODEC.listOf()));
 	/** On each hunter under a squall (gathering or blowing): what their client should draw and play. */
-	public static final AttachmentType<Integer> SKY = Synced.of(AttachmentRegistry.<Integer>builder()
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("squall_sky")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
+	public static final AttachmentType<Integer> SKY = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("squall_sky"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	private Squall() {
 	}

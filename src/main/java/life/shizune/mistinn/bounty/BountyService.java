@@ -96,17 +96,14 @@ public final class BountyService {
 		).apply(i, Board::new));
 	}
 
-	public static final AttachmentType<Board> BOARD = AttachmentRegistry.<Board>builder()
-		.persistent(Board.CODEC)
-		.buildAndRegister(Mistinn.id("bounty_board"));
+	public static final AttachmentType<Board> BOARD = AttachmentRegistry.<Board>create(Mistinn.id("bounty_board"), builder -> builder
+		.persistent(Board.CODEC));
 	/** Where the bounty is, on every hunter in the overworld while it stands: their minimap shows it. */
-	public static final AttachmentType<BlockPos> MARK = Synced.of(AttachmentRegistry.<BlockPos>builder()
-		.syncWith(BlockPos.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("bounty_mark")), BlockPos.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<BlockPos> MARK = Synced.of(AttachmentRegistry.<BlockPos>create(Mistinn.id("bounty_mark"), builder -> builder
+		.syncWith(BlockPos.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), BlockPos.STREAM_CODEC, Synced.Reach.SELF);
 	/** On the creature itself. */
-	public static final AttachmentType<Boolean> WANTED = AttachmentRegistry.<Boolean>builder()
-		.persistent(Codec.BOOL)
-		.buildAndRegister(Mistinn.id("bounty_wanted"));
+	public static final AttachmentType<Boolean> WANTED = AttachmentRegistry.<Boolean>create(Mistinn.id("bounty_wanted"), builder -> builder
+		.persistent(Codec.BOOL));
 
 	/** For tests: one is posted as soon as it is light, whatever the odds, the day and the world's age. */
 	public static boolean certain;

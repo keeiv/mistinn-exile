@@ -50,10 +50,9 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 	).apply(i, Seat::new));
 
 	/** Kept across sessions, and through anything that would make the hunter anew. */
-	public static final AttachmentType<Seat> SEAT = AttachmentRegistry.<Seat>builder()
+	public static final AttachmentType<Seat> SEAT = AttachmentRegistry.<Seat>create(Mistinn.id("board_seat"), builder -> builder
 		.persistent(CODEC)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("board_seat"));
+		.copyOnDeath());
 
 	private static final Logger LOGGER = LoggerFactory.getLogger("mistinn/board");
 

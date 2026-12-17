@@ -55,15 +55,13 @@ public enum Hardship {
 	public static final StreamCodec<ByteBuf, Hardship> STREAM_CODEC = ByteBufCodecs.STRING_UTF8.map(Hardship::byId, hardship -> hardship.id);
 
 	/** Kept on the overworld. A world from before the choice existed has none: it is normal. */
-	public static final AttachmentType<Hardship> WORLD = AttachmentRegistry.<Hardship>builder()
-		.persistent(CODEC)
-		.buildAndRegister(Mistinn.id("hardship"));
+	public static final AttachmentType<Hardship> WORLD = AttachmentRegistry.<Hardship>create(Mistinn.id("hardship"), builder -> builder
+		.persistent(CODEC));
 
 	/** The world's hardship, copied onto each hunter for their client: tooltips and the hunger bar. */
-	public static final AttachmentType<Hardship> SEEN = Synced.of(AttachmentRegistry.<Hardship>builder()
+	public static final AttachmentType<Hardship> SEEN = Synced.of(AttachmentRegistry.<Hardship>create(Mistinn.id("hardship_seen"), builder -> builder
 		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("hardship_seen")), STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), STREAM_CODEC, Synced.Reach.SELF);
 
 	/**
 	 * The choice made on the client for the world being created now. The integrated server of

@@ -144,14 +144,12 @@ public final class NavalService {
 		).apply(i, Sea::new));
 	}
 
-	public static final AttachmentType<Sea> SEA = AttachmentRegistry.<Sea>builder()
-		.persistent(Sea.CODEC)
-		.buildAndRegister(Mistinn.id("pirate_sea"));
+	public static final AttachmentType<Sea> SEA = AttachmentRegistry.<Sea>create(Mistinn.id("pirate_sea"), builder -> builder
+		.persistent(Sea.CODEC));
 	/** The game time before which pirates do not come for this hunter again. */
-	public static final AttachmentType<Long> NEXT = AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> NEXT = AttachmentRegistry.<Long>create(Mistinn.id("pirates_next"), builder -> builder
 		.persistent(Codec.LONG)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("pirates_next"));
+		.copyOnDeath());
 
 	/** A fight under way: its bar, its guns, and how long it has gone quiet. */
 	static final class Battle {

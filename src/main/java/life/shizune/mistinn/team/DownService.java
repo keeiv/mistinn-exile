@@ -133,10 +133,9 @@ public final class DownService {
 	}
 
 	/** Sent to everyone, so a downed hunter is drawn lying and their teammates are offered the rescue. */
-	public static final AttachmentType<Down> DOWN = Synced.of(AttachmentRegistry.<Down>builder()
+	public static final AttachmentType<Down> DOWN = Synced.of(AttachmentRegistry.<Down>create(Mistinn.id("down"), builder -> builder
 		.persistent(Down.CODEC)
-		.syncWith(Down.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("down")), Down.STREAM_CODEC, Synced.Reach.ALL);
+		.syncWith(Down.STREAM_CODEC, AttachmentSyncPredicate.all())), Down.STREAM_CODEC, Synced.Reach.ALL);
 
 	/** Recent downing strain: how many times downed within {@link #STRAIN_WINDOW} ticks and when last downed. */
 	public record Strain(int count, long lastAt) {
@@ -147,9 +146,8 @@ public final class DownService {
 	}
 
 	/** Tracks repeated downings within {@link #STRAIN_WINDOW} so bleed-out shortens and a fourth kills outright. */
-	public static final AttachmentType<Strain> STRAIN = AttachmentRegistry.<Strain>builder()
-		.persistent(Strain.CODEC)
-		.buildAndRegister(Mistinn.id("down_strain"));
+	public static final AttachmentType<Strain> STRAIN = AttachmentRegistry.<Strain>create(Mistinn.id("down_strain"), builder -> builder
+		.persistent(Strain.CODEC));
 
 	/** How many other hunters are on their feet, counted from the player list. */
 	public static final ToIntFunction<ServerPlayer> STANDING = DownService::othersStanding;

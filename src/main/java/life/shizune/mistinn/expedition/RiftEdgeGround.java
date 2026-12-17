@@ -113,9 +113,8 @@ public final class RiftEdgeGround implements Layout {
 	private static final int FLAGS = Block.UPDATE_CLIENTS;
 
 	/** Whether the rift's child has come down since the ground was last stocked: kept with the ground, through a restart. */
-	public static final AttachmentType<Boolean> CHILD_COME = AttachmentRegistry.<Boolean>builder()
-		.persistent(Codec.BOOL)
-		.buildAndRegister(Mistinn.id("rift_child_come"));
+	public static final AttachmentType<Boolean> CHILD_COME = AttachmentRegistry.<Boolean>create(Mistinn.id("rift_child_come"), builder -> builder
+		.persistent(Codec.BOOL));
 	static final Block OX_CUT = Blocks.CUT_COPPER.waxed().oxidized();
 	static final Block OX_GRATE = Blocks.COPPER_GRATE.waxed().oxidized();
 	static final Block OX_BLOCK = Blocks.COPPER_BLOCK.waxed().oxidized();

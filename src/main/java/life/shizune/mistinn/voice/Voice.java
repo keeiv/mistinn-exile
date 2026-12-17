@@ -41,11 +41,10 @@ public enum Voice {
 	public static final int NONE = values().length + 1;
 
 	/** {@link #UNSET}, a voice's ordinal + 1, or {@link #NONE}. Saved with the hunter and sent to everyone who sees them. */
-	public static final AttachmentType<Integer> CHOICE = Synced.of(AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> CHOICE = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("voice"), builder -> builder
 		.persistent(Codec.INT)
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("voice")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+		.copyOnDeath()), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	public final SoundEvent hurt;
 	public final SoundEvent hurtBad;

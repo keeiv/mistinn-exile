@@ -53,9 +53,8 @@ public final class HomesteadWorks {
 		).apply(i, Refinery::new));
 	}
 
-	public static final AttachmentType<List<Refinery>> REFINERIES = AttachmentRegistry.<List<Refinery>>builder()
-		.persistent(Refinery.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("homestead_refineries"));
+	public static final AttachmentType<List<Refinery>> REFINERIES = AttachmentRegistry.<List<Refinery>>create(Mistinn.id("homestead_refineries"), builder -> builder
+		.persistent(Refinery.CODEC.listOf()));
 
 	private HomesteadWorks() {
 	}

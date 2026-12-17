@@ -22,9 +22,8 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class TeamSkills {
 	/** The major nodes the team has learned, kept on the overworld. */
-	public static final AttachmentType<List<String>> MAJORS = AttachmentRegistry.<List<String>>builder()
-		.persistent(Codec.STRING.listOf())
-		.buildAndRegister(Mistinn.id("team_majors"));
+	public static final AttachmentType<List<String>> MAJORS = AttachmentRegistry.<List<String>>create(Mistinn.id("team_majors"), builder -> builder
+		.persistent(Codec.STRING.listOf()));
 
 	private TeamSkills() {
 	}

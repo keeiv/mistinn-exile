@@ -117,10 +117,9 @@ public final class EliteService {
 	public static final ResourceKey<DamageType> SALT_BURST = ResourceKey.create(Registries.DAMAGE_TYPE, Mistinn.id("salt_burst"));
 
 	/** An elite's affixes, by id; absent on an ordinary creature. Saved with it, and known to every client. */
-	public static final AttachmentType<List<String>> ELITE = Synced.of(AttachmentRegistry.<List<String>>builder()
+	public static final AttachmentType<List<String>> ELITE = Synced.of(AttachmentRegistry.<List<String>>create(Mistinn.id("elite"), builder -> builder
 		.persistent(Codec.STRING.listOf())
-		.syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("elite")), ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
+		.syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())), ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
 
 	/** The kinds that may be elites: the common fighters of the overworld and the fortress (none of the mod's own). */
 	private static final Set<EntityType<?>> KINDS = Set.of(EntityTypes.ZOMBIE, EntityTypes.HUSK, EntityTypes.DROWNED, EntityTypes.ZOMBIE_VILLAGER,

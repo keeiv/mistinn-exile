@@ -22,10 +22,9 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class StarterKit {
 	/** Whether this hunter has had the kit (or, at Rust Anchor, was never owed one). Kept through death. */
-	public static final AttachmentType<Boolean> GIVEN = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> GIVEN = AttachmentRegistry.<Boolean>create(Mistinn.id("starter_kit"), builder -> builder
 		.persistent(Codec.BOOL)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("starter_kit"));
+		.copyOnDeath());
 
 	private StarterKit() {
 	}

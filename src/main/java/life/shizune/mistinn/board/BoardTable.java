@@ -92,9 +92,8 @@ public final class BoardTable {
 	}
 
 	/** Told to the hunter's own client; never saved. */
-	public static final AttachmentType<Score> SCORE = Synced.of(AttachmentRegistry.<Score>builder()
-		.syncWith(Score.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("board_score")), Score.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<Score> SCORE = Synced.of(AttachmentRegistry.<Score>create(Mistinn.id("board_score"), builder -> builder
+		.syncWith(Score.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Score.STREAM_CODEC, Synced.Reach.SELF);
 
 	private BoardTable() {
 	}

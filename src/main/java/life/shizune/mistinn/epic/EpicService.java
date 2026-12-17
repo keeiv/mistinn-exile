@@ -65,19 +65,16 @@ import static life.shizune.mistinn.epic.EpicBeasts.riftOpen;
  */
 public final class EpicService {
 	/** How far the epic has come, on the overworld, known to every client. */
-	public static final AttachmentType<EpicState> STATE = Synced.of(AttachmentRegistry.<EpicState>builder()
+	public static final AttachmentType<EpicState> STATE = Synced.of(AttachmentRegistry.<EpicState>create(Mistinn.id("epic"), builder -> builder
 		.persistent(EpicState.CODEC)
-		.syncWith(EpicState.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("epic")), EpicState.STREAM_CODEC, Synced.Reach.ALL);
+		.syncWith(EpicState.STREAM_CODEC, AttachmentSyncPredicate.all())), EpicState.STREAM_CODEC, Synced.Reach.ALL);
 	/** On a hunter: dressed and armed as 3412 already (kept through death). */
-	public static final AttachmentType<Boolean> DRESSED = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> DRESSED = AttachmentRegistry.<Boolean>create(Mistinn.id("epic_dressed"), builder -> builder
 		.persistent(Codec.BOOL)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("epic_dressed"));
+		.copyOnDeath());
 	/** Where the Mist Inn was built, on the overworld. */
-	public static final AttachmentType<BlockPos> INN = AttachmentRegistry.<BlockPos>builder()
-		.persistent(BlockPos.CODEC)
-		.buildAndRegister(Mistinn.id("epic_inn"));
+	public static final AttachmentType<BlockPos> INN = AttachmentRegistry.<BlockPos>create(Mistinn.id("epic_inn"), builder -> builder
+		.persistent(BlockPos.CODEC));
 
 	/** The tag the Helm carries. */
 	public static final String HELM_TAG = "mistinn.epic_helm";

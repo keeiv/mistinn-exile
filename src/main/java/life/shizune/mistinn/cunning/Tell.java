@@ -34,9 +34,8 @@ public record Tell(int kind, long start, int length, float side) {
 		Tell::new
 	);
 
-	public static final AttachmentType<Tell> TELL = Synced.of(AttachmentRegistry.<Tell>builder()
-		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("cunning_tell")), STREAM_CODEC, Synced.Reach.ALL);
+	public static final AttachmentType<Tell> TELL = Synced.of(AttachmentRegistry.<Tell>create(Mistinn.id("cunning_tell"), builder -> builder
+		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.all())), STREAM_CODEC, Synced.Reach.ALL);
 
 	/** Registers the shown record as the game starts, so every hunter who joins hears of it. */
 	public static void register() {

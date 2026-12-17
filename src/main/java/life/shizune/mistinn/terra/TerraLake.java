@@ -92,13 +92,11 @@ public final class TerraLake {
 	}
 
 	/** The world's lakes, once placed. */
-	public static final AttachmentType<List<Lake>> LAKES = AttachmentRegistry.<List<Lake>>builder()
-		.persistent(Lake.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("terra_lakes"));
+	public static final AttachmentType<List<Lake>> LAKES = AttachmentRegistry.<List<Lake>>create(Mistinn.id("terra_lakes"), builder -> builder
+		.persistent(Lake.CODEC.listOf()));
 	/** Which version of the digging a chunk has had (0: none). */
-	public static final AttachmentType<Integer> DUG = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("terra_lake_dug"));
+	public static final AttachmentType<Integer> DUG = AttachmentRegistry.<Integer>create(Mistinn.id("terra_lake_dug"), builder -> builder
+		.persistent(Codec.INT));
 
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
 	/** How many chunks are dug in a tick at the most, and for how long, in nanoseconds, once the first is done. */

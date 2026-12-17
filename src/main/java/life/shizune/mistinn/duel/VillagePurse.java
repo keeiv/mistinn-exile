@@ -38,11 +38,10 @@ public final class VillagePurse {
 	 * How many tallies the hunter holds, as their own client is told it. The count itself is kept in the village's book,
 	 * outside every world ({@link VillageParcels}): a head-on world is a new one each time, and would forget.
 	 */
-	public static final AttachmentType<Integer> TALLIES = Synced.of(AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> TALLIES = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("fire_tallies"), builder -> builder
 		.persistent(Codec.INT)
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("fire_tallies")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
+		.copyOnDeath()), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	/** What a win is worth at each of the four ways of fighting: a 試手 is thanked, and little more. */
 	private static final int[] WORTH = {10, 30, 60, 90};

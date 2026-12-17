@@ -47,10 +47,9 @@ public final class Thirteenth {
 	/** Ticks after the stitching before the hunter is seen coming. */
 	public static final int COMING = 160;
 	/** Whether this hunter walks as the thirteenth (every client knows, for its skin). */
-	public static final AttachmentType<Boolean> STITCHED = Synced.of(AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> STITCHED = Synced.of(AttachmentRegistry.<Boolean>create(life.shizune.mistinn.Mistinn.id("stitched"), builder -> builder
 		.persistent(com.mojang.serialization.Codec.BOOL)
-		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
-		.buildAndRegister(life.shizune.mistinn.Mistinn.id("stitched")), ByteBufCodecs.BOOL, Synced.Reach.ALL);
+		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())), ByteBufCodecs.BOOL, Synced.Reach.ALL);
 
 	/** When the hunter comes (game time), or -1 when no one is coming. */
 	private static long comesAt = -1L;

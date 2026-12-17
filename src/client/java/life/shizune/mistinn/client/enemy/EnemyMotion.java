@@ -192,7 +192,7 @@ public final class EnemyMotion {
 	private static boolean twitchy(final LivingEntity entity, final EnemyRig rig) {
 		return switch (rig) {
 			case ENDERMAN, CREAKING -> true;
-			case UNDEAD, HUSK, DROWNED, SKELETON, PIGLIN, HOGLIN, MOUNT, QUADRUPED -> entity.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
+			case UNDEAD, HUSK, DROWNED, SKELETON, PIGLIN, HOGLIN, MOUNT, QUADRUPED -> entity.is(EntityTypeTags.UNDEAD);
 			default -> false;
 		};
 	}

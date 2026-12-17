@@ -53,9 +53,8 @@ public final class HomesteadUpgrades {
 		).apply(i, Growth::new));
 	}
 
-	public static final AttachmentType<List<Growth>> GROWTH = AttachmentRegistry.<List<Growth>>builder()
-		.persistent(Growth.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("homestead_growth"));
+	public static final AttachmentType<List<Growth>> GROWTH = AttachmentRegistry.<List<Growth>>create(Mistinn.id("homestead_growth"), builder -> builder
+		.persistent(Growth.CODEC.listOf()));
 
 	private HomesteadUpgrades() {
 	}

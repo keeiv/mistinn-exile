@@ -32,10 +32,9 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 public final class VillageParcels {
 	/** The names of the parcels this hunter has been handed in this world. */
-	public static final AttachmentType<List<String>> RECEIVED = AttachmentRegistry.<List<String>>builder()
+	public static final AttachmentType<List<String>> RECEIVED = AttachmentRegistry.<List<String>>create(Mistinn.id("parcels_received"), builder -> builder
 		.persistent(Codec.STRING.listOf())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("parcels_received"));
+		.copyOnDeath());
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	/** How often the porter looks again for a hunter who had no room, in ticks. */

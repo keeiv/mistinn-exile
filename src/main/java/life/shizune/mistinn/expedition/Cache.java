@@ -60,9 +60,8 @@ public record Cache(int width, int height, List<Entry> entries, int progress, lo
 		Codec.LONG.optionalFieldOf("last", 0L).forGetter(Cache::last)
 	).apply(i, Cache::new));
 	/** On the container's block entity: saved with its chunk. */
-	public static final AttachmentType<Cache> CACHE = AttachmentRegistry.<Cache>builder()
-		.persistent(CODEC)
-		.buildAndRegister(Mistinn.id("cache"));
+	public static final AttachmentType<Cache> CACHE = AttachmentRegistry.<Cache>create(Mistinn.id("cache"), builder -> builder
+		.persistent(CODEC));
 
 	/** How long one thing takes to search, in ticks: 8, and 6 for every cell it takes, and 10 for every tier above scrap. */
 	public static int ticks(final ItemStack stack, final int cells) {

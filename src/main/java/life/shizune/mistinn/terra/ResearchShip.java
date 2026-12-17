@@ -118,9 +118,8 @@ public final class ResearchShip {
 	}
 
 	/** The world's research ships (and the lakes that have none), once settled. */
-	public static final AttachmentType<List<Ship>> SHIPS = AttachmentRegistry.<List<Ship>>builder()
-		.persistent(Ship.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("research_ships"));
+	public static final AttachmentType<List<Ship>> SHIPS = AttachmentRegistry.<List<Ship>>create(Mistinn.id("research_ships"), builder -> builder
+		.persistent(Ship.CODEC.listOf()));
 
 	private static final Map<UUID, Long> WARNED = new HashMap<>();
 

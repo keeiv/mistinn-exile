@@ -58,7 +58,7 @@ public final class MistinnBreathTest implements FabricClientGameTest {
 				"and the villager's");
 			check(!context.computeOnClient(mc -> Breath.seen(mc.level.getEntity(mobs[1].getId()))), "but never the zombie's: the dead do not breathe");
 			check(!context.computeOnClient(mc -> Breath.seen(mc.level.getEntity(mobs[2].getId()))), "nor the iron golem's: nothing breathless does");
-			check(context.computeOnClient(mc -> mc.level.getEntity(mobs[2].getId()).getType().builtInRegistryHolder().is(Breath.BREATHLESS)),
+			check(context.computeOnClient(mc -> mc.level.getEntity(mobs[2].getId()).is(Breath.BREATHLESS)),
 				"the breathless are named in their own tag");
 
 			biome(context, world, p, "minecraft:plains");

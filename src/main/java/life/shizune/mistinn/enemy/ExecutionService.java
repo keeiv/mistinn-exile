@@ -85,11 +85,9 @@ public final class ExecutionService {
 	private record Stance(Vec3 from, Vec3 to, float yaw) {
 	}
 
-	public static final AttachmentType<Sequence> SEQUENCE = Synced.of(AttachmentRegistry.<Sequence>builder()
-		.syncWith(Sequence.CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("execution_pose")), Sequence.CODEC, Synced.Reach.ALL);
-	private static final AttachmentType<Long> NEXT_ATTEMPT = AttachmentRegistry.<Long>builder()
-		.buildAndRegister(Mistinn.id("execution_next_attempt"));
+	public static final AttachmentType<Sequence> SEQUENCE = Synced.of(AttachmentRegistry.<Sequence>create(Mistinn.id("execution_pose"), builder -> builder
+		.syncWith(Sequence.CODEC, AttachmentSyncPredicate.all())), Sequence.CODEC, Synced.Reach.ALL);
+	private static final AttachmentType<Long> NEXT_ATTEMPT = AttachmentRegistry.<Long>create(Mistinn.id("execution_next_attempt"));
 	private static final Map<Mob, Stance> STANCES = new WeakHashMap<>();
 	/** The arrow each aimed-at hunter is waiting for, by entity id, and the hunters it has reached. */
 	private static final Map<ServerPlayer, Integer> SHOTS = new WeakHashMap<>();

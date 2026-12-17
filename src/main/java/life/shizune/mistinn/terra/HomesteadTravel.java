@@ -62,10 +62,9 @@ public final class HomesteadTravel {
 	}
 
 	/** When the hunter may travel again, on the hunter (and their client, for the map). */
-	public static final AttachmentType<Long> READY_AT = Synced.of(AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> READY_AT = Synced.of(AttachmentRegistry.<Long>create(Mistinn.id("homestead_ready_at"), builder -> builder
 		.persistent(com.mojang.serialization.Codec.LONG)
-		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("homestead_ready_at")), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
+		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
 
 	/** A way being found: to which homestead, from where, since when. */
 	private record Channel(int domain, Vec3 from, long start) {

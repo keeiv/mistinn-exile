@@ -64,9 +64,8 @@ public final class Floored {
 	}
 
 	/** Sent to everyone, so that they are drawn lying. Never saved: a hunter who comes back is on their feet. */
-	public static final AttachmentType<State> STATE = Synced.of(AttachmentRegistry.<State>builder()
-		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("floored")), State.STREAM_CODEC, Synced.Reach.ALL);
+	public static final AttachmentType<State> STATE = Synced.of(AttachmentRegistry.<State>create(Mistinn.id("floored"), builder -> builder
+		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.all())), State.STREAM_CODEC, Synced.Reach.ALL);
 
 	/** The game time each hunter was last back on their feet. */
 	private static final Map<UUID, Long> ROSE = new HashMap<>();

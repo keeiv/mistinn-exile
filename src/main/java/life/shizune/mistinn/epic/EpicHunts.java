@@ -71,10 +71,9 @@ public final class EpicHunts {
 			Codec.LONG.fieldOf("next").forGetter(Hunt::next)).apply(i, Hunt::new));
 	}
 
-	public static final AttachmentType<Hunt> HUNT = AttachmentRegistry.<Hunt>builder()
+	public static final AttachmentType<Hunt> HUNT = AttachmentRegistry.<Hunt>create(Mistinn.id("epic_hunt"), builder -> builder
 		.persistent(Hunt.CODEC)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("epic_hunt"));
+		.copyOnDeath());
 
 	/** A kind of quarry: who it is, how large, what it wears on its head (so the sun spares it). */
 	private record Kind(String id, EntityType<? extends Mob> type, double scale, @Nullable ItemStack helmet) {

@@ -226,155 +226,155 @@ public class MistinnClient implements ClientModInitializer {
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.keeper.SnufferModel.LAYER,
 			life.shizune.mistinn.client.keeper.SnufferModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SNUFFER, life.shizune.mistinn.client.keeper.SnufferRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.SNUFFER, life.shizune.mistinn.client.keeper.SnufferRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.keeper.SunkenBellModel.LAYER,
 			life.shizune.mistinn.client.keeper.SunkenBellModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SUNKEN_BELL,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.SUNKEN_BELL,
 			life.shizune.mistinn.client.keeper.SunkenBellRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.keeper.RustWheelModel.LAYER,
 			life.shizune.mistinn.client.keeper.RustWheelModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RUST_WHEEL,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RUST_WHEEL,
 			life.shizune.mistinn.client.keeper.RustWheelRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.STATION_HAND,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.STATION_HAND,
 			life.shizune.mistinn.client.station.StationHandRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.SaltCorpseModel.LAYER,
 			life.shizune.mistinn.client.shore.SaltCorpseModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SALT_CORPSE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.SALT_CORPSE,
 			life.shizune.mistinn.client.shore.SaltCorpseRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.LampThrallModel.LAYER,
 			life.shizune.mistinn.client.shore.LampThrallModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.LAMP_THRALL,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.LAMP_THRALL,
 			life.shizune.mistinn.client.shore.LampThrallRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.MistShadeModel.LAYER,
 			life.shizune.mistinn.client.shore.MistShadeModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.MIST_SHADE, life.shizune.mistinn.client.shore.MistShadeRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.MIST_SHADE, life.shizune.mistinn.client.shore.MistShadeRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.GiltMothModel.LAYER,
 			life.shizune.mistinn.client.shore.GiltMothModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.GILT_MOTH,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.GILT_MOTH,
 			life.shizune.mistinn.client.shore.GiltMothRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.MistHeronModel.LAYER,
 			life.shizune.mistinn.client.shore.MistHeronModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.MIST_HERON,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.MIST_HERON,
 			life.shizune.mistinn.client.shore.MistHeronRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.shore.RimeHermitModel.LAYER,
 			life.shizune.mistinn.client.shore.RimeHermitModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIME_HERMIT,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RIME_HERMIT,
 			life.shizune.mistinn.client.shore.RimeHermitRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.board.BoardPawnModel.LAYER,
 			life.shizune.mistinn.client.board.BoardPawnModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_PAWN,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_PAWN,
 			life.shizune.mistinn.client.board.BoardPawnRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_PIECE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_PIECE,
 			life.shizune.mistinn.client.board.BoardPieceRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_POST,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.BOARD_POST,
 			net.minecraft.client.renderer.entity.NoopRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.deep.SaltMimicModel.LAYER,
 			life.shizune.mistinn.client.deep.SaltMimicModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SALT_MIMIC,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.SALT_MIMIC,
 			life.shizune.mistinn.client.deep.SaltMimicRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.deep.RustJellyModel.LAYER,
 			life.shizune.mistinn.client.deep.RustJellyModel::definition);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RUST_JELLY,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RUST_JELLY,
 			life.shizune.mistinn.client.deep.RustJellyRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.CrystalDrakeModel.LAYER,
 			life.shizune.mistinn.client.terra.CrystalDrakeModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_DRAKE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_DRAKE,
 			life.shizune.mistinn.client.terra.CrystalDrakeRenderer::drake);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_ELDER,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_ELDER,
 			life.shizune.mistinn.client.terra.CrystalDrakeRenderer::elder);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.TILLER,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.TILLER,
 			life.shizune.mistinn.client.terra.TillerRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.rift.RiftWalkerModel.LAYER,
 			life.shizune.mistinn.client.rift.RiftWalkerModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_WALKER,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_WALKER,
 			life.shizune.mistinn.client.rift.RiftWalkerRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.rift.RiftHeraldModel.LAYER,
 			life.shizune.mistinn.client.rift.RiftHeraldModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_HERALD,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_HERALD,
 			life.shizune.mistinn.client.rift.RiftHeraldRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.rift.RiftHoundModel.LAYER,
 			life.shizune.mistinn.client.rift.RiftHoundModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_HOUND,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_HOUND,
 			life.shizune.mistinn.client.rift.RiftHoundRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.CrystalLizardModel.LAYER,
 			life.shizune.mistinn.client.terra.CrystalLizardModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_LIZARD,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_LIZARD,
 			life.shizune.mistinn.client.terra.CrystalLizardRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.BLAST_ARROW,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.BLAST_ARROW,
 			ctx -> new life.shizune.mistinn.client.combat.ElementArrowRenderer(ctx, life.shizune.mistinn.weapon.ElementArrow.Kind.BLAST));
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.FROST_ARROW,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.FROST_ARROW,
 			ctx -> new life.shizune.mistinn.client.combat.ElementArrowRenderer(ctx, life.shizune.mistinn.weapon.ElementArrow.Kind.FROST));
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SHOCK_ARROW,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.SHOCK_ARROW,
 			ctx -> new life.shizune.mistinn.client.combat.ElementArrowRenderer(ctx, life.shizune.mistinn.weapon.ElementArrow.Kind.SHOCK));
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.GILT_ARROW,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.GILT_ARROW,
 			ctx -> new life.shizune.mistinn.client.combat.ElementArrowRenderer(ctx, life.shizune.mistinn.weapon.ElementArrow.Kind.GILT));
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CHIME_ARROW,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CHIME_ARROW,
 			ctx -> new life.shizune.mistinn.client.combat.ElementArrowRenderer(ctx, life.shizune.mistinn.weapon.ElementArrow.Kind.CHIME));
 		// the mist pine's boats (their textures follow the layers' names: entity/boat/mist_pine, entity/chest_boat/mist_pine)
 		net.minecraft.client.model.geom.ModelLayerLocation boat = new net.minecraft.client.model.geom.ModelLayerLocation(life.shizune.mistinn.Mistinn.id("boat/mist_pine"), "main");
 		net.minecraft.client.model.geom.ModelLayerLocation chestBoat = new net.minecraft.client.model.geom.ModelLayerLocation(life.shizune.mistinn.Mistinn.id("chest_boat/mist_pine"), "main");
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(boat, net.minecraft.client.model.object.boat.BoatModel::createBoatModel);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(chestBoat, net.minecraft.client.model.object.boat.BoatModel::createChestBoatModel);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.MIST_PINE_BOAT,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.MIST_PINE_BOAT,
 			ctx -> new net.minecraft.client.renderer.entity.BoatRenderer(ctx, boat));
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.MIST_PINE_CHEST_BOAT,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.MIST_PINE_CHEST_BOAT,
 			ctx -> new net.minecraft.client.renderer.entity.BoatRenderer(ctx, chestBoat));
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.CrystalSheepModel.LAYER,
 			life.shizune.mistinn.client.terra.CrystalSheepModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_SHEEP,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CRYSTAL_SHEEP,
 			life.shizune.mistinn.client.terra.CrystalSheepRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.LandSharkModel.LAYER,
 			life.shizune.mistinn.client.terra.LandSharkModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.LAND_SHARK,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.LAND_SHARK,
 			life.shizune.mistinn.client.terra.LandSharkRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.JadeAntelopeModel.LAYER,
 			life.shizune.mistinn.client.terra.JadeAntelopeModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.JADE_ANTELOPE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.JADE_ANTELOPE,
 			life.shizune.mistinn.client.terra.JadeAntelopeRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.LanternToadModel.LAYER,
 			life.shizune.mistinn.client.wild.LanternToadModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.LANTERN_TOAD,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.LANTERN_TOAD,
 			life.shizune.mistinn.client.wild.LanternToadRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.MireLeechModel.LAYER,
 			life.shizune.mistinn.client.wild.MireLeechModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.MIRE_LEECH,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.MIRE_LEECH,
 			life.shizune.mistinn.client.wild.MireLeechRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.ChalkTortoiseModel.LAYER,
 			life.shizune.mistinn.client.wild.ChalkTortoiseModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CHALK_TORTOISE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CHALK_TORTOISE,
 			life.shizune.mistinn.client.wild.ChalkTortoiseRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.LanternLurkerModel.LAYER,
 			life.shizune.mistinn.client.wild.LanternLurkerModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.LANTERN_LURKER,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.LANTERN_LURKER,
 			life.shizune.mistinn.client.wild.LanternLurkerRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.ChalkScorpionModel.LAYER,
 			life.shizune.mistinn.client.wild.ChalkScorpionModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CHALK_SCORPION,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CHALK_SCORPION,
 			life.shizune.mistinn.client.wild.ChalkScorpionRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.wild.OchreVultureModel.LAYER,
 			life.shizune.mistinn.client.wild.OchreVultureModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.OCHRE_VULTURE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.OCHRE_VULTURE,
 			life.shizune.mistinn.client.wild.OchreVultureRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.terra.GateSentryModel.LAYER,
 			life.shizune.mistinn.client.terra.GateSentryModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.GATE_SENTRY,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.GATE_SENTRY,
 			life.shizune.mistinn.client.terra.GateSentryRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.rift.RiftChildModel.LAYER,
 			life.shizune.mistinn.client.rift.RiftChildModel::createBodyLayer);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_CHILD,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RIFT_CHILD,
 			life.shizune.mistinn.client.rift.RiftChildRenderer::new);
 		life.shizune.mistinn.client.faction.FactionRenderer.register();
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.PIRATE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.PIRATE,
 			life.shizune.mistinn.client.naval.PirateRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.RUST_APOSTLE,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.RUST_APOSTLE,
 			life.shizune.mistinn.client.path.RustApostleRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.THROWN_TOOL,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.THROWN_TOOL,
 			net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.ROD_HOOK,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.ROD_HOOK,
 			life.shizune.mistinn.client.cunning.RodHookRenderer::new);
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.CANNON_SHOT,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.CANNON_SHOT,
 			context -> new net.minecraft.client.renderer.entity.ThrownItemRenderer<>(context, 1.4F, false));
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(life.shizune.mistinn.registry.MistinnEntities.SAILING_SHIP,
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.MistinnEntities.SAILING_SHIP,
 			life.shizune.mistinn.client.naval.SailingShipRenderer::new);
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.naval.NavalIntroPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.naval.NavalIntro.begin(payload));

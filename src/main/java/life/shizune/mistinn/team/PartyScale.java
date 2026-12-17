@@ -47,9 +47,8 @@ public final class PartyScale {
 	private static final Identifier HEALTH_ID = Mistinn.id("party_health");
 
 	/** Party size locked onto a creature once engaged or loaded (1 when solo). */
-	public static final AttachmentType<Integer> HUNTERS = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("party_scale"));
+	public static final AttachmentType<Integer> HUNTERS = AttachmentRegistry.<Integer>create(Mistinn.id("party_scale"), builder -> builder
+		.persistent(Codec.INT));
 
 	private PartyScale() {
 	}

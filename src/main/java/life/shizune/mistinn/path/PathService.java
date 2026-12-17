@@ -167,22 +167,18 @@ public final class PathService {
 		}
 	}
 
-	public static final AttachmentType<Line> LINE = AttachmentRegistry.<Line>builder()
-		.persistent(Line.CODEC)
-		.buildAndRegister(Mistinn.id("path_line"));
-	public static final AttachmentType<View> VIEW = Synced.of(AttachmentRegistry.<View>builder()
-		.syncWith(View.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("path_view")), View.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<Line> LINE = AttachmentRegistry.<Line>create(Mistinn.id("path_line"), builder -> builder
+		.persistent(Line.CODEC));
+	public static final AttachmentType<View> VIEW = Synced.of(AttachmentRegistry.<View>create(Mistinn.id("path_view"), builder -> builder
+		.syncWith(View.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), View.STREAM_CODEC, Synced.Reach.SELF);
 	/** On a hunter: brought to the homestead already (kept through death: a successor comes to it by being born there). */
-	public static final AttachmentType<Boolean> PLACED = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> PLACED = AttachmentRegistry.<Boolean>create(Mistinn.id("path_placed"), builder -> builder
 		.persistent(Codec.BOOL)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("path_placed"));
+		.copyOnDeath());
 	/** On a hunter: shown the way's end already (one away when it came is shown it on their return). */
-	public static final AttachmentType<Boolean> SAW_END = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> SAW_END = AttachmentRegistry.<Boolean>create(Mistinn.id("path_saw_end"), builder -> builder
 		.persistent(Codec.BOOL)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("path_saw_end"));
+		.copyOnDeath());
 	/** Ticks at the least between one step of the way and the next, so chapters come one at a time. */
 	public static final int PACE = 200;
 	/** When the way last moved on (this server's run), and whether a way with nowhere to start was said. */
