@@ -51,6 +51,10 @@ public record Ferocity(float windup, float feint, float hold, float attackGap, f
 	public static final Ferocity MERCILESS = new Ferocity(0.55F, 0.3F, 0.25F, 0.5F, 0.55F, 1.8F, 3, 1.5F,
 		1.15F, 1.5F, 1.2F, 1.8F, 1, 2, true, new Planner.Weights(1.0, 0.35, 0.3, 0.3, 0.25, 0.15, 1.0, 1.7, 0.6), 4, 1.35F);
 
+	/** 歷戰: past Rust Anchor, for the one who remembers every fight; sees at once. */
+	public static final Ferocity VETERAN = new Ferocity(0.5F, 0.4F, 0.3F, 0.45F, 0.5F, 2.0F, 3, 1.6F,
+		1.2F, 1.7F, 1.3F, 2.0F, 0, 1, true, new Planner.Weights(1.0, 0.35, 0.3, 0.3, 0.25, 0.15, 1.0, 1.7, 0.6), 5, 1.45F);
+
 	/** The modifier a Rust Anchor world puts on its hostile creatures' speed and follow range (not saved: put on at every load). */
 	private static final Identifier HUNT = Mistinn.id("rust_anchor_hunt");
 

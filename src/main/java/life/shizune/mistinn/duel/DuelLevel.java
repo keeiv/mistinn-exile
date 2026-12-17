@@ -1,14 +1,17 @@
 package life.shizune.mistinn.duel;
 
 import life.shizune.mistinn.hardship.Ferocity;
+import life.shizune.mistinn.path.ApostleMemory;
 import life.shizune.mistinn.path.BladeBind;
 import life.shizune.mistinn.path.RustApostle;
+import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
  * 正面交鋒的難度: how hard a practice fight is fought, picked beside the fight itself. 切磋 is the fight as it was
  * made; 試手 is slower to see and to follow, lighter on the body and sooner over; 夢魘 fights with no thought for
- * fairness. The one who was trained whole does not play at it: {@link Duel#RUST_APOSTLE} is met at 切磋 or above.
+ * fairness. The one who was trained whole does not play at it: {@link Duel#RUST_APOSTLE} is met at 切磋 or above, and
+ * at 歷戰 only, once they remember enough of the hunter ({@link ApostleMemory}): the one who knows them.
  * The ids are shared by translations.
  */
 public enum DuelLevel {
@@ -17,7 +20,9 @@ public enum DuelLevel {
 	/** 切磋. */
 	SPAR("spar", 1.0F, 1.0F, Ferocity.MADE, DuelService.BREATH, RustApostle.SPAR_TAKEN, 0.5F, BladeBind.Terms.SPAR),
 	/** 夢魘. */
-	NIGHTMARE("nightmare", 1.5F, 1.3F, Ferocity.MERCILESS, 10, 0.6F, 1.01F, BladeBind.Terms.NIGHTMARE);
+	NIGHTMARE("nightmare", 1.5F, 1.3F, Ferocity.MERCILESS, 10, 0.6F, 1.01F, BladeBind.Terms.NIGHTMARE),
+	/** 歷戰. */
+	VETERAN("veteran", 1.6F, 1.5F, Ferocity.VETERAN, 0, 0.5F, 1.01F, BladeBind.Terms.NIGHTMARE);
 
 	public final String id;
 	/** What a blow takes from the hunter, times. */
@@ -49,7 +54,16 @@ public enum DuelLevel {
 
 	/** Whether this fight can be asked for at this level. */
 	public boolean allows(final Duel duel) {
-		return duel != Duel.RUST_APOSTLE || this != TRIAL;
+		return switch (this) {
+			case TRIAL -> duel != Duel.RUST_APOSTLE;
+			case VETERAN -> duel == Duel.RUST_APOSTLE;
+			default -> true;
+		};
+	}
+
+	/** Whether this hunter may ask for it: 歷戰 only once the one who was trained whole remembers enough of them. */
+	public boolean earned(final Player player) {
+		return this != VETERAN || ApostleMemory.open(player);
 	}
 
 	/** The level a fight is fought at when this one is asked for: this, or the lowest the fight allows. */

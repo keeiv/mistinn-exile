@@ -232,8 +232,9 @@ public class RustApostle extends PathfinderMob {
 	 * brought down, turn earnest under this share of their health, say their own few things, and stand blade out.
 	 */
 	public void spar(final ServerPlayer hunter, final float share, final float earnest, final life.shizune.mistinn.hardship.Ferocity fierce,
-		final BladeBind.@Nullable Terms binds) {
-		this.terms.fair(share, "apostle_duel", SPAR_MUTTERINGS, earnest);
+		final BladeBind.@Nullable Terms binds, final boolean veteran) {
+		this.terms.fair(share, veteran ? ApostleVeteran.VOICE : "apostle_duel", SPAR_MUTTERINGS, earnest);
+		this.mind.veteran(veteran);
 		this.mind.temper(fierce);
 		this.flesh.wake(this);
 		this.medic.wake(share);
@@ -252,7 +253,7 @@ public class RustApostle extends PathfinderMob {
 		return player.getUUID().equals(this.quarry);
 	}
 
-	private @Nullable ServerPlayer quarry() {
+	@Nullable ServerPlayer quarry() {
 		if (!(this.level() instanceof ServerLevel level)) {
 			return null;
 		}

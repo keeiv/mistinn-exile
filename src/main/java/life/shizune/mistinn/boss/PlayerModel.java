@@ -3,10 +3,12 @@ package life.shizune.mistinn.boss;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * What a boss believes about one hunter, learned over one fight and gone with it.
+ * What a boss believes about one hunter, learned over one fight and gone with it, unless the one who fights them keeps
+ * it ({@link #save}, {@link #load}): 3412 remembers every fight.
  *
  * <p>What they do when a tell begins ({@link Habits}): eleven answers, counted by the tell's family and by where
  * the tell found them (near, at a blade's length or far; fresh or hard pressed). When they dodge ({@link Timings}):
@@ -55,6 +57,8 @@ public final class PlayerModel {
 	private double tradeLead = 6.0;
 	private double rollAttack = 0.25;
 	private int distancesSeen;
+	/** How many of the boss's tells have been answered in front of it, this fight and every one remembered. */
+	private int answered;
 
 	/** How much of what is learned the boss can make use of, 0 to 1. */
 	public void insight(final double share) {
@@ -94,6 +98,87 @@ public final class PlayerModel {
 	/** Counts what the hunter did when a tell of {@code family} began, where they stand now. */
 	public void learn(final String family, final Response response) {
 		this.habits.learn(family, this.place, response);
+		this.answered++;
+	}
+
+	/** What the hunter does most when a tell begins, over every one seen; null before any has been. */
+	public @org.jspecify.annotations.Nullable Response favourite() {
+		return this.habits.most();
+	}
+
+	/** How many tells have been answered in front of the boss: how much there is to go on. */
+	public int answered() {
+		return this.answered;
+	}
+
+	/** Everything believed of the hunter, to be kept past the fight. */
+	public CompoundTag save() {
+		CompoundTag tag = new CompoundTag();
+		tag.put("habits", this.habits.save());
+		tag.put("rolls", this.rolls.save());
+		tag.put("jumps", this.jumps.save());
+		tag.put("opening", save(this.anyOpening));
+		CompoundTag families = new CompoundTag();
+		this.openings.forEach((family, opening) -> families.put(family, save(opening)));
+		tag.put("openings", families);
+		tag.putDouble("distance", this.preferredDistance);
+		tag.putDouble("trade_lead", this.tradeLead);
+		tag.putDouble("roll_attack", this.rollAttack);
+		tag.putInt("distances", this.distancesSeen);
+		tag.putInt("answered", this.answered);
+		return tag;
+	}
+
+	/** Takes back what was believed of the hunter after earlier fights; an empty tag leaves a stranger. */
+	public void load(final CompoundTag tag) {
+		if (tag.isEmpty()) {
+			return;
+		}
+		this.habits.load(tag.getCompoundOrEmpty("habits"));
+		this.rolls.load(tag.getCompoundOrEmpty("rolls"));
+		this.jumps.load(tag.getCompoundOrEmpty("jumps"));
+		load(this.anyOpening, tag.getCompoundOrEmpty("opening"));
+		CompoundTag families = tag.getCompoundOrEmpty("openings");
+		for (String family : families.keySet()) {
+			load(this.openings.computeIfAbsent(family, f -> new Opening()), families.getCompoundOrEmpty(family));
+		}
+		this.preferredDistance = tag.getDoubleOr("distance", this.preferredDistance);
+		this.tradeLead = tag.getDoubleOr("trade_lead", this.tradeLead);
+		this.rollAttack = tag.getDoubleOr("roll_attack", this.rollAttack);
+		this.distancesSeen = tag.getIntOr("distances", 0);
+		this.answered = tag.getIntOr("answered", 0);
+	}
+
+	private static CompoundTag save(final Opening opening) {
+		CompoundTag tag = new CompoundTag();
+		tag.putDouble("taken", opening.taken);
+		tag.putDouble("delay", opening.delay);
+		tag.putDouble("swings", opening.swings);
+		return tag;
+	}
+
+	private static void load(final Opening opening, final CompoundTag tag) {
+		opening.taken = tag.getDoubleOr("taken", opening.taken);
+		opening.delay = tag.getDoubleOr("delay", opening.delay);
+		opening.swings = tag.getDoubleOr("swings", opening.swings);
+	}
+
+	/** Counts as whole numbers, kept exactly. */
+	static long[] bits(final double[] counts) {
+		long[] out = new long[counts.length];
+		for (int i = 0; i < counts.length; i++) {
+			out[i] = Double.doubleToLongBits(counts[i]);
+		}
+		return out;
+	}
+
+	/** Counts back into {@code into}, as far as both reach; a count that is not a number is left at nothing. */
+	static void unbits(final CompoundTag tag, final String key, final double[] into) {
+		long[] kept = tag.getLongArray(key).orElse(new long[0]);
+		for (int i = 0; i < Math.min(kept.length, into.length); i++) {
+			double count = Double.longBitsToDouble(kept[i]);
+			into[i] = Double.isFinite(count) && count >= 0.0 ? count : 0.0;
+		}
 	}
 
 	/** How likely each answer is to a tell of {@code family}, where the hunter stands now; they add up to one. */

@@ -70,7 +70,7 @@ public final class MistinnApostleBodyTest implements FabricClientGameTest {
 		apostle.yBodyRot = 180.0F;
 		level.addFreshEntity(apostle);
 		apostle.setNoAi(still);
-		apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null);
+		apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null, false);
 		return apostle;
 	}
 

@@ -118,7 +118,7 @@ public final class MistinnIaiLandingTest implements FabricClientGameTest {
 			RustApostle apostle = MistinnEntities.RUST_APOSTLE.create(level, EntitySpawnReason.COMMAND);
 			apostle.snapTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 6.5, 180.0F, 0.0F);
 			level.addFreshEntity(apostle);
-			apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null);
+			apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null, false);
 			apostle.rest(400);
 			// a still eye to the side, level with them (the game draws its own hunter only to their own eye, so they are not in the pictures)
 			net.minecraft.world.entity.decoration.ArmorStand eye = EntityTypes.ARMOR_STAND.create(level, EntitySpawnReason.COMMAND);

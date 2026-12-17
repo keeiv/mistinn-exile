@@ -78,6 +78,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.hunt.BeastReach.register();
 		life.shizune.mistinn.hunt.BeastBlasts.register();
 		life.shizune.mistinn.achievement.ApostleService.register();
+		life.shizune.mistinn.path.ApostleMemory.register();
 		life.shizune.mistinn.enemy.Hunted.register();
 		life.shizune.mistinn.gear.FlashBlind.register();
 		life.shizune.mistinn.gear.Flashbang.register();
