@@ -1,16 +1,4 @@
 {
-  "story.mistinn.step.descend.hint": "门边的箱子里有打火石。点亮门框，走进下界。",
-  "story.mistinn.step.stronghold.hint": "回到地面，小地图会指向最近的要塞。盐脉旁的背包里有末影之眼。",
-  "story.mistinn.step.end_gate": "走进末地",
-  "story.mistinn.step.end_gate.hint": "把末影之眼嵌进要塞的传送门框，走进去。",
-  "story.mistinn.step.dragon.hint": "末影龙。这个世界以前打倒过的话，就不用再打一次。",
-  "story.mistinn.card.vein.0": "下界的最深处，有一个很大的洞。",
-  "achievement.mistinn.vein.desc": "从下界深处的脉心取下盐",
-  "achievement.mistinn.anchor_chain.desc": "在末地把盐还给锚",
-  "story.mistinn.step.embers.hint": "穿过下界，往小地图的标记走。那里的岩石是白的。",
-  "story.mistinn.radio.embers_enter.0": "岩石变白了。脚下踩到的不是下界的红，是一层干掉的盐，踩下去会碎。",
-  "story.mistinn.radio.reef_enter.0": "末地的石头上有一道道锈痕，像潮水退去后留下的线。",
-  "message.mistinn.find.overworld": "泰拉与天裂都在主世界；在下界或末地，/eco 会找那里的生态系。",
   "board.mistinn.kind.bow.desc": "隔着一排盐卒放箭。满弓一支很重，箭雨落一片地；有人贴上来，就退一步。",
   "board.mistinn.skill.gun.bore.tip": "朝光标开一枪，弹丸穿过一整条线上的对手。",
   "block.mistinn.nether_reactor_core": "下界反应堆核心",
@@ -26,9 +14,7 @@
   "message.mistinn.reactor.creative": "在创造模式里，反应堆只会把该说的话说完，什么也不做。",
   "message.mistinn.reactor.confirm": "反应堆准备好了。一旦启动，它会在周围升起一座下界岩塔，清空二十五格宽的大厅，在里面的仗打完以前不会停下来。五秒内再点一次就会启动。",
   "message.mistinn.reactor.running": "反应堆已经在烧了。",
-  "message.mistinn.reactor.heat": "升温：下界的生物涌进来了。别让它们靠近核心，不然它会被震垮。",
   "message.mistinn.reactor.surge": "过载：金块也烧起来了。烈焰人、凋灵骷髅和岩浆怪也要来了。",
   "message.mistinn.reactor.success": "反应堆冷了下来。魔物倒下了，下界给的东西散落在核心周围。",
-  "item.mistinn.nether_reactor_core.usage": "使用：摆进 3×3×3 的框架后点它。底层四角放金块，其余放圆石；中层四角放圆石，核心在正中；顶层摆圆石十字。所有人都要靠近，你要站在它旁边、和它同一高度。点第一下只会先警告。",
   "item.mistinn.glowing_obsidian.usage": "燃烧中的反应堆，框架会变成它；反应结束后冷却成黑曜石。"
 }
