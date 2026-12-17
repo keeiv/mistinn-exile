@@ -102,6 +102,20 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		state.sleeping = entity.sleeping();
 		state.limping = entity.limping();
 		state.mistbitten = entity.mark() == life.shizune.mistinn.hunt.BeastMark.MISTBITTEN;
+		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
+		if (staged != null) {
+			// staged by an opening, or standing on the list: its move (read at the whole tick, never blended between two),
+			// how far into it, and its stride are the clip's
+			float whole = (float) Math.floor(staged.tick());
+			state.move = Math.round(staged.clip().at("beast.move", staged.length() <= 0.0F ? 0.0F : whole / staged.length()));
+			state.moveAge = staged.clip().at("beast.age", staged.p());
+			state.walkAnimationPos = staged.clip().at("beast.walk", staged.p());
+			state.walkAnimationSpeed = staged.clip().at("beast.pace", staged.p());
+			state.bodyRot = staged.yaw();
+			state.yRot = 0.0F;
+			state.xRot = 0.0F;
+			state.hasRedOverlay = false;
+		}
 	}
 
 	@Override

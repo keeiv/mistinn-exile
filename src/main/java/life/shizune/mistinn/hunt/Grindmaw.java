@@ -220,7 +220,7 @@ public class Grindmaw extends GreatBeast {
 			this.roared = false;
 			return;
 		}
-		if (!this.roared) {
+		if (!this.roared && !this.mind().introduced()) {
 			this.roared = true;
 			this.begin(ROAR, ROAR_TIME);
 			this.playSound(HuntSounds.GRINDMAW_ROAR, 4.0F, 0.8F);
@@ -442,7 +442,7 @@ public class Grindmaw extends GreatBeast {
 
 	/** Grinds away the stone in this box, if creatures may break blocks here: nothing too hard, nothing with contents. */
 	private void grind(final ServerLevel level, final AABB box) {
-		if (!level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+		if (!level.getGameRules().get(GameRules.MOB_GRIEFING) || life.shizune.mistinn.duel.DuelService.practice(level)) {
 			return;
 		}
 		boolean ground = false;

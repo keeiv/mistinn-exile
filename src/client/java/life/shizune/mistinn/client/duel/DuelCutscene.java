@@ -48,10 +48,10 @@ public final class DuelCutscene {
 		this.duel = duel;
 		this.foeId = foeId;
 		this.ticks = ticks;
-		this.hunter = Clip.get("duel/" + duel.id + "/hunter");
-		this.foe = Clip.get("duel/" + duel.id + "/foe");
-		this.camera = Clip.get("duel/" + duel.id + "/camera");
-		this.script = DuelScript.get(duel.id);
+		this.hunter = Clip.get("duel/" + duel.clip + "/hunter");
+		this.foe = Clip.get("duel/" + duel.clip + "/foe");
+		this.camera = Clip.get("duel/" + duel.clip + "/camera");
+		this.script = DuelScript.get(duel.clip);
 	}
 
 	public static @Nullable DuelCutscene current() {

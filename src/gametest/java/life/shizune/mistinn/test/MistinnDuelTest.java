@@ -112,7 +112,14 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list && list.leaving()), "Enter on the list picks the fight");
 		context.waitFor(mc -> DuelCutscene.current() != null, 600);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof DuelCutsceneScreen), "the opening has the screen");
-		int length = context.computeOnClient(mc -> DuelScript.get(duel.id).length);
+		int length = context.computeOnClient(mc -> DuelScript.get(duel.clip).length);
+		// a great beast's opening is seen at each shot's start, its name card among them
+		java.util.Set<Integer> looks = new java.util.TreeSet<>();
+		if (duel.stage != null) {
+			for (int cut : context.computeOnClient(mc -> DuelScript.get(duel.clip).cuts)) {
+				looks.add(cut + 8);
+			}
+		}
 		check(length == duel.opening, "the opening's clips run as long as the server waits: " + length + " and " + duel.opening);
 		List<Row> rows = new ArrayList<>();
 		int guard = 0;
@@ -120,6 +127,10 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			Row row = context.computeOnClient(MistinnDuelTest::row);
 			if (row != null && row.tick() >= 0) {
 				rows.add(row);
+				if (looks.remove(row.tick())) {
+					shot(context, "duel-" + duel.id + "-opening-" + row.tick());
+					continue;
+				}
 				if (reel) {
 					context.takeScreenshot(TestScreenshotOptions.of(String.format("f_%04d", row.tick())).withSize(1280, 720).disableCounterPrefix().withDestinationDir(out));
 					continue;
@@ -353,10 +364,23 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		return context.computeOnClient(mc -> mc.gui.screen() instanceof DuelSelectScreen list ? list.level() : null);
 	}
 
-	/** The fights this run goes through: the one named by -Dmistinn.duel, or every one. */
+	/**
+	 * The fights this run goes through: the one named by -Dmistinn.duel, or every keeper and one great beast of each
+	 * body (the kinds on a body share its opening and its place).
+	 */
 	private static List<Duel> picks() {
 		Duel named = Duel.byId(System.getProperty("mistinn.duel", ""));
-		return named == null ? List.of(Duel.values()) : List.of(named);
+		if (named != null) {
+			return List.of(named);
+		}
+		List<Duel> out = new ArrayList<>();
+		java.util.Set<String> bodies = new java.util.HashSet<>();
+		for (Duel each : Duel.values()) {
+			if (each.stage == null || bodies.add(each.clip)) {
+				out.add(each);
+			}
+		}
+		return out;
 	}
 
 	/** Moves the list's choice to this fight. */
@@ -409,6 +433,8 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(player.position().distanceTo(duel.hunterMark()) < 0.05, "the hunter is on their mark, " + how + ": " + player.position());
 			check(foe.position().distanceTo(duel.foeMark()) < 0.6, "the other is on its mark, " + how + ": " + foe.position());
 			check(foe.isNoAi(), "the other holds a breath before its first move, " + how);
+			check(duel.stage == null || foe instanceof life.shizune.mistinn.hunt.GreatBeast beast && beast.mark() == life.shizune.mistinn.hunt.BeastMark.VETERAN
+				&& beast.mind().active(), "a great beast met head-on is a 歷戰 one, its mind awake, " + how);
 			check(player.getHealth() >= player.getMaxHealth() && BodyService.get(player).equals(Body.FULL), "the hunter comes to the fight whole, " + how);
 			return null;
 		});

@@ -1,0 +1,207 @@
+{
+	"length": 230,
+	"draw": 186,
+	"drop": 0,
+	"turn": 115,
+	"carry": "minecraft:air",
+	"cuts": [
+		34,
+		62,
+		140,
+		156,
+		172,
+		202
+	],
+	"cards": [
+		{
+			"from": 6,
+			"to": 32,
+			"key": "duel.mistinn.heavyfoot.pretext",
+			"style": "caption"
+		},
+		{
+			"from": 156,
+			"to": 190,
+			"key": "@foe",
+			"style": "name"
+		}
+	],
+	"cues": [
+		{
+			"tick": 6,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.06,0.05,14.33",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 14,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.20,0.05,13.67",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 20,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.01,0.05,13.00",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 25,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.26,0.05,12.34",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 30,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.03,0.05,11.67",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 36,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.23,0.05,10.99",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 41,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.02,0.05,10.34",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 47,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.16,0.05,9.66",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 55,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.11,0.05,9.01",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 62,
+			"kind": "sound",
+			"what": "mistinn:entity.heavyfoot.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 76,
+			"kind": "sound",
+			"what": "mistinn:entity.heavyfoot.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 90,
+			"kind": "sound",
+			"what": "mistinn:entity.heavyfoot.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 104,
+			"kind": "sound",
+			"what": "mistinn:entity.heavyfoot.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 138,
+			"kind": "sound",
+			"what": "minecraft:entity.generic.explode",
+			"at": "foe",
+			"volume": 0.5,
+			"pitch": 0.5
+		},
+		{
+			"tick": 138,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 139,
+			"kind": "sound",
+			"what": "minecraft:block.stone.break",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 139,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 140,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 142,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 156,
+			"kind": "sound",
+			"what": "mistinn:entity.heavyfoot.roar",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 156,
+			"kind": "sound",
+			"what": "mistinn:ui.duel.name",
+			"at": "ui",
+			"volume": 0.9,
+			"pitch": 1.0
+		},
+		{
+			"tick": 186,
+			"kind": "sound",
+			"what": "minecraft:item.trident.return",
+			"at": "hunter",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 188,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.sweep",
+			"at": "hunter",
+			"volume": 0.9,
+			"pitch": 0.8
+		}
+	]
+}

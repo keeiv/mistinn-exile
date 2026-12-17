@@ -377,7 +377,7 @@ public abstract class GreatBeast extends Monster {
 		this.entityData.set(DATA_BROKEN, this.entityData.get(DATA_BROKEN) | 1 << index);
 		Vec3 at = part.centre(this, this.size());
 		for (BeastPart.Drop drop : part.drops()) {
-			if (this.random.nextFloat() < drop.chance()) {
+			if (this.random.nextFloat() < drop.chance() && !life.shizune.mistinn.duel.DuelService.practice(level)) {
 				net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z,
 					new ItemStack(drop.item(), drop.count()));
 				item.setDefaultPickUpDelay();

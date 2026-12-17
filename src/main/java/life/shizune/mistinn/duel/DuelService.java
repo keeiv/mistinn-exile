@@ -3,6 +3,8 @@ package life.shizune.mistinn.duel;
 import io.netty.buffer.ByteBuf;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.BeastMark;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.keeper.Keeper;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.story.WorldMode;
@@ -239,6 +241,9 @@ public final class DuelService {
 					finish(player, ground, state, WON);
 				} else if (foe.isNoAi() && now - state.start() >= DuelLevel.byIndex(state.level()).breath) {
 					foe.setNoAi(false);
+					if (foe instanceof GreatBeast) {
+						foe.setTarget(player);
+					}
 				} else if (player.getY() < duel.origin.getY() - 6) {
 					// over the rail and into the sea
 					finish(player, ground, state, LOST);
@@ -313,6 +318,11 @@ public final class DuelService {
 		foe.setNoAi(true);
 		foe.setSilent(true);
 		foe.addTag(FOE);
+		if (foe instanceof GreatBeast beast) {
+			// every great beast met here is a 歷戰 one, shown to the hunter by the opening
+			beast.setMark(BeastMark.VETERAN);
+			beast.mind().introduce();
+		}
 		AttributeInstance health = foe.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null && level.health != 1.0F) {
 			health.setBaseValue(health.getBaseValue() * level.health);
@@ -379,6 +389,9 @@ public final class DuelService {
 			life.shizune.mistinn.path.ApostleMemory.remember(apostle, player, outcome == WON);
 		} else if (foe instanceof Keeper keeper && keeper.brain().model(player.getUUID()) instanceof life.shizune.mistinn.boss.PlayerModel model) {
 			life.shizune.mistinn.path.ApostleMemory.keepFoe(player, Duel.values()[state.duel()].id, model, outcome == WON);
+		} else if (foe instanceof GreatBeast beast && beast.mind().studies(player)) {
+			// what it made of the hunter, kept under its kind: the next 歷戰 one of it, here or in the wild, knows them
+			beast.mind().keep(player, outcome == WON);
 		}
 		if (foe != null && foe.isAlive()) {
 			// it stands over a beaten hunter and does no more
@@ -406,7 +419,8 @@ public final class DuelService {
 	/** Empties every place of what a fight left in it: the other and anything it called up, what was dropped, what was thrown. */
 	private static void sweep(final ServerLevel ground) {
 		for (Duel duel : Duel.values()) {
-			AABB place = new AABB(duel.origin).inflate(24.0, 48.0, 24.0);
+			double reach = duel.stage == null ? 24.0 : duel.stage.reach + 8.0;
+			AABB place = new AABB(duel.origin).inflate(reach, 48.0, reach);
 			for (Entity entity : ground.getEntities((Entity) null, place,
 				each -> each instanceof Mob || each instanceof ItemEntity || each instanceof ExperienceOrb || each instanceof Projectile)) {
 				entity.discard();

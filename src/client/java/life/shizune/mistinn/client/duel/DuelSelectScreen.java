@@ -68,6 +68,8 @@ public class DuelSelectScreen extends Screen {
 
 	private final long opened = System.nanoTime();
 	private int selected;
+	/** The first row shown: the list scrolls when it is longer than the page. */
+	private int top;
 	private long chosenAt = System.nanoTime();
 	private DuelLevel level = remembered;
 	private long levelAt = System.nanoTime();
@@ -118,7 +120,7 @@ public class DuelSelectScreen extends Screen {
 	}
 
 	private static int metal(final Duel duel) {
-		return METAL.getOrDefault(duel, GOLD);
+		return duel.stage != null ? duel.stage.metal : METAL.getOrDefault(duel, GOLD);
 	}
 
 	private float seconds() {
@@ -131,6 +133,8 @@ public class DuelSelectScreen extends Screen {
 		int to = Math.floorMod(index, Duel.values().length);
 		if (to != this.selected && this.leaving < 0) {
 			this.selected = to;
+			// the row chosen is always on the page
+			this.top = Mth.clamp(this.top, to - this.rows() + 1, to);
 			this.chosenAt = System.nanoTime();
 			play(MistinnSounds.DUEL_MOVE, 1.0F);
 		}
@@ -206,7 +210,18 @@ public class DuelSelectScreen extends Screen {
 			return -1;
 		}
 		int row = (int) Math.floor((y - LIST_TOP) / ROW_H);
-		return y >= LIST_TOP && row < Duel.values().length ? row : -1;
+		return y >= LIST_TOP && row < this.rows() && this.top + row < Duel.values().length ? this.top + row : -1;
+	}
+
+	/** How many rows the page has room for, above the levels and what they mean. */
+	private int rows() {
+		return Mth.clamp((this.height - LIST_TOP - 74) / ROW_H, 3, Duel.values().length);
+	}
+
+	@Override
+	public boolean mouseScrolled(final double x, final double y, final double across, final double down) {
+		this.choose(this.selected - (int) Math.signum(down));
+		return true;
 	}
 
 	private int listWidth() {
@@ -278,7 +293,7 @@ public class DuelSelectScreen extends Screen {
 	}
 
 	private int levelsTop() {
-		return LIST_TOP + Duel.values().length * ROW_H + 4;
+		return LIST_TOP + this.rows() * ROW_H + 4;
 	}
 
 	/** The left edge of a level's name in the row under the list. */
@@ -310,7 +325,7 @@ public class DuelSelectScreen extends Screen {
 		Duel duel = this.duel();
 		DuelLevel chosen = this.level();
 		int y = this.levelsTop();
-		float mine = in * ease(Mth.clamp((this.seconds() - 0.12F - Duel.values().length * 0.07F) / 0.35F, 0.0F, 1.0F));
+		float mine = in * ease(Mth.clamp((this.seconds() - 0.12F - this.rows() * 0.07F) / 0.35F, 0.0F, 1.0F));
 		for (DuelLevel each : DuelLevel.values()) {
 			Component name = name(each);
 			int x = this.levelX(each.ordinal());
@@ -384,12 +399,14 @@ public class DuelSelectScreen extends Screen {
 	private void list(final GuiGraphicsExtractor g, final float in) {
 		int wide = this.listWidth();
 		Duel[] all = Duel.values();
-		for (int i = 0; i < all.length; i++) {
+		int last = Math.min(all.length, this.top + this.rows());
+		for (int i = this.top; i < last; i++) {
 			Duel each = all[i];
+			int shown = i - this.top;
 			// the rows come in one after another
-			float mine = ease(Mth.clamp((this.seconds() - 0.12F - i * 0.07F) / 0.35F, 0.0F, 1.0F));
+			float mine = ease(Mth.clamp((this.seconds() - 0.12F - shown * 0.07F) / 0.35F, 0.0F, 1.0F));
 			int x = LIST_X - Math.round((1.0F - mine) * 20.0F);
-			int y = LIST_TOP + i * ROW_H;
+			int y = LIST_TOP + shown * ROW_H;
 			boolean on = i == this.selected;
 			float lit = on ? ease(Mth.clamp((System.nanoTime() - this.chosenAt) / 0.18E9F, 0.0F, 1.0F)) : 0.0F;
 			int push = Math.round(lit * 6.0F);
@@ -401,8 +418,15 @@ public class DuelSelectScreen extends Screen {
 			g.blit(RenderPipelines.GUI_TEXTURED, Mistinn.id("textures/gui/duel/icon_" + each.id + ".png"), x + 3 + push, y + 5, 0.0F, 0.0F, 16, 16, 16, 16,
 				alpha(mine * (on ? 1.0F : 0.55F)) | 0xFFFFFF);
 			int room = wide - 31 - push;
-			this.fitted(g, each.foe().getDescription(), x + 25 + push, y + 4, room, alpha(mine) | (on ? PAPER : ASH), true);
-			this.fitted(g, Component.translatable("duel.mistinn." + each.id + ".pretext"), x + 25 + push, y + 15, room, alpha(mine * (on ? 0.9F : 0.6F)) | (on ? metal(each) : FADED), false);
+			this.fitted(g, each.title(), x + 25 + push, y + 4, room, alpha(mine) | (on ? PAPER : ASH), true);
+			this.fitted(g, Component.translatable("duel.mistinn." + each.clip + ".pretext"), x + 25 + push, y + 15, room, alpha(mine * (on ? 0.9F : 0.6F)) | (on ? metal(each) : FADED), false);
+		}
+		// more above or below: a small mark at the list's edge
+		if (this.top > 0) {
+			g.text(this.font, "\u25B2", LIST_X + wide + 3, LIST_TOP + 2, alpha(in * 0.7F) | FADED, false);
+		}
+		if (last < all.length) {
+			g.text(this.font, "\u25BC", LIST_X + wide + 3, LIST_TOP + this.rows() * ROW_H - 12, alpha(in * 0.7F) | FADED, false);
 		}
 	}
 
@@ -417,7 +441,7 @@ public class DuelSelectScreen extends Screen {
 		int metal = metal(duel);
 		float shown = in * turned;
 		// the emblem: three soft copies for its light, then itself, turning once in a hundred seconds
-		Identifier emblem = Mistinn.id("textures/gui/duel/emblem_" + duel.id + ".png");
+		Identifier emblem = Mistinn.id("textures/gui/duel/emblem_" + duel.clip + ".png");
 		float size = Math.min(tall * 1.02F, (this.width - left) * 0.92F) / 128.0F * (0.94F + 0.06F * turned);
 		float angle = t * Mth.TWO_PI / 100.0F;
 		float breath = 0.5F + 0.5F * Mth.sin(t * 1.3F);
@@ -442,7 +466,7 @@ public class DuelSelectScreen extends Screen {
 		g.fillGradient(cx - half, floor + 1, cx + half, floor + 9, alpha(shown * 0.28F) | metal, metal);
 		LivingEntity body = this.model(duel);
 		if (body != null) {
-			Clip clip = Clip.get("duel/" + duel.id + "/portrait");
+			Clip clip = Clip.get("duel/" + duel.clip + "/portrait");
 			float length = clip.number("length", 80.0F);
 			body.tickCount = this.ticks;
 			DuelStage.portrait(body, new DuelStage.Pose(clip, (this.ticks + partial) % length, length, 180.0F + clip.number("turn", 28.0F), true, false));
@@ -510,7 +534,7 @@ public class DuelSelectScreen extends Screen {
 	}
 
 	private List<FormattedCharSequence> described(final Duel duel) {
-		return this.font.split(Component.translatable("duel.mistinn." + duel.id + ".desc"), this.width - this.width * 2 / 5 - 20);
+		return this.font.split(Component.translatable("duel.mistinn." + duel.clip + ".desc"), this.width - this.width * 2 / 5 - 20);
 	}
 
 	/** Where the floor's line lies: high enough that every row of the telling, and the record under it, fit under it, clear of the keys. */
@@ -521,12 +545,12 @@ public class DuelSelectScreen extends Screen {
 	/** The chosen one's name, large, and what the fight is, at the lower right: the name over the floor's line, the telling under it. */
 	private void words(final GuiGraphicsExtractor g, final Duel duel, final float turned) {
 		int left = this.width * 2 / 5;
-		Component name = duel.foe().getDescription();
+		Component name = duel.title();
 		int x = left + 8 - Math.round((1.0F - turned) * 10.0F);
 		// a long name is drawn smaller, never off the page
 		float scale = Math.min(2.0F, (this.width - left - 22) / (float) Math.max(1, this.font.width(name)));
 		int floor = this.floor(duel);
-		g.text(this.font, Component.translatable("duel.mistinn." + duel.id + ".epithet"), x, floor - 32, alpha(turned * 0.9F) | metal(duel), true);
+		g.text(this.font, Component.translatable("duel.mistinn." + duel.clip + ".epithet"), x, floor - 32, alpha(turned * 0.9F) | metal(duel), true);
 		g.pose().pushMatrix();
 		g.pose().translate(x, floor - 21);
 		g.pose().scale(scale, scale);

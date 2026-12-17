@@ -178,7 +178,7 @@ public abstract class HuntBeast extends GreatBeast {
 			}
 			return;
 		}
-		if (!this.roared) {
+		if (!this.roared && !this.mind().introduced()) {
 			this.roared = true;
 			this.roar();
 			return;
@@ -303,7 +303,7 @@ public abstract class HuntBeast extends GreatBeast {
 		Vec3 at = quarry.position().add(away.scale(8.0 + this.getBbWidth()));
 		this.snapTo(at.x, Math.floor(quarry.getY()), at.z, this.getYRot(), 0.0F);
 		AABB box = this.getBoundingBox();
-		if (level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+		if (level.getGameRules().get(GameRules.MOB_GRIEFING) && !life.shizune.mistinn.duel.DuelService.practice(level)) {
 			for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
 				BlockState state = level.getBlockState(pos);
 				float hardness = state.getDestroySpeed(level, pos);
@@ -333,7 +333,7 @@ public abstract class HuntBeast extends GreatBeast {
 
 	/** Leaves, brush, flowers and snow in front of it go down under it, if creatures may break blocks here. */
 	protected void trample(final ServerLevel level) {
-		if (this.tickCount % 2 != 0 || !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+		if (this.tickCount % 2 != 0 || !level.getGameRules().get(GameRules.MOB_GRIEFING) || life.shizune.mistinn.duel.DuelService.practice(level)) {
 			return;
 		}
 		Vec3 front = this.ahead(this.length() * 0.35, 0.0);

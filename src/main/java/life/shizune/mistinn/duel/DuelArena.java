@@ -41,11 +41,15 @@ public final class DuelArena {
 			case SUNKEN_BELL -> belfry(new Builder(level, duel.origin.below(BellTower.DECK), random));
 			case RUST_WHEEL -> saltYard(new Builder(level, duel.origin, random));
 			case RUST_APOSTLE -> innerFloor(new Builder(level, duel.origin, random));
+			default -> BeastArena.build(level, java.util.Objects.requireNonNull(duel.stage, duel.id));
 		}
 	}
 
 	/** What hangs in a place's air, tick by tick: behind closed eyes, slow motes of light rising past the floor. */
 	public static void air(final ServerLevel level, final Duel duel, final long now) {
+		if (duel.stage != null) {
+			BeastArena.air(level, duel.stage, now);
+		}
 		if (duel == Duel.RUST_APOSTLE && now % 3L == 0L) {
 			level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, duel.origin.getX() + 0.5, duel.origin.getY() + 3.0,
 				duel.origin.getZ() + 0.5, 2, 9.0, 3.5, 9.0, 0.004);
@@ -84,6 +88,9 @@ public final class DuelArena {
 					level.setBlockAndUpdate(duel.origin.offset(chain[0], CHAIN_END - 1, chain[1]),
 						Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
 				}
+			}
+			default -> {
+				// a great beast's place stays as it is: it is the beast that shows itself
 			}
 		}
 	}

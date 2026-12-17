@@ -1,0 +1,317 @@
+{
+	"length": 216,
+	"draw": 172,
+	"drop": 0,
+	"turn": 108,
+	"carry": "minecraft:air",
+	"cuts": [
+		34,
+		58,
+		126,
+		142,
+		158,
+		188
+	],
+	"cards": [
+		{
+			"from": 6,
+			"to": 32,
+			"key": "duel.mistinn.cinderback.pretext",
+			"style": "caption"
+		},
+		{
+			"from": 142,
+			"to": 176,
+			"key": "@foe",
+			"style": "name"
+		}
+	],
+	"cues": [
+		{
+			"tick": 6,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.06,0.05,12.83",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 14,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.20,0.05,12.17",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 20,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.01,0.05,11.50",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 25,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.26,0.05,10.84",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 30,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.03,0.05,10.17",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 36,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.23,0.05,9.49",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 41,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.02,0.05,8.84",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 47,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "0.16,0.05,8.16",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 55,
+			"kind": "sound",
+			"what": "minecraft:block.stone.step",
+			"at": "-0.11,0.05,7.51",
+			"volume": 0.5,
+			"pitch": 0.9
+		},
+		{
+			"tick": 58,
+			"kind": "sound",
+			"what": "mistinn:entity.cinderback.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 58,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-24.00"
+		},
+		{
+			"tick": 62,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-23.74"
+		},
+		{
+			"tick": 66,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-23.00"
+		},
+		{
+			"tick": 70,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-21.87"
+		},
+		{
+			"tick": 74,
+			"kind": "sound",
+			"what": "mistinn:entity.cinderback.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 74,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-20.40"
+		},
+		{
+			"tick": 78,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-18.69"
+		},
+		{
+			"tick": 82,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-16.78"
+		},
+		{
+			"tick": 86,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-14.77"
+		},
+		{
+			"tick": 90,
+			"kind": "sound",
+			"what": "mistinn:entity.cinderback.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 90,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-12.73"
+		},
+		{
+			"tick": 94,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-10.72"
+		},
+		{
+			"tick": 98,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-8.81"
+		},
+		{
+			"tick": 102,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-7.10"
+		},
+		{
+			"tick": 106,
+			"kind": "sound",
+			"what": "mistinn:entity.cinderback.step",
+			"at": "foe",
+			"volume": 1.6,
+			"pitch": 0.9
+		},
+		{
+			"tick": 106,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-5.63"
+		},
+		{
+			"tick": 110,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-4.50"
+		},
+		{
+			"tick": 114,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-3.76"
+		},
+		{
+			"tick": 118,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-3.50"
+		},
+		{
+			"tick": 122,
+			"kind": "smoke",
+			"what": "",
+			"at": "0.00,0.10,-3.50"
+		},
+		{
+			"tick": 124,
+			"kind": "sound",
+			"what": "mistinn:entity.cinderback.erupt",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.9
+		},
+		{
+			"tick": 124,
+			"kind": "sound",
+			"what": "minecraft:entity.generic.explode",
+			"at": "foe",
+			"volume": 0.5,
+			"pitch": 0.5
+		},
+		{
+			"tick": 124,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 125,
+			"kind": "sound",
+			"what": "minecraft:block.stone.break",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.6
+		},
+		{
+			"tick": 125,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 126,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 128,
+			"kind": "smoke",
+			"what": "",
+			"at": "foe"
+		},
+		{
+			"tick": 142,
+			"kind": "sound",
+			"what": "mistinn:ui.duel.name",
+			"at": "ui",
+			"volume": 0.9,
+			"pitch": 1.0
+		},
+		{
+			"tick": 146,
+			"kind": "sound",
+			"what": "mistinn:entity.cinderback.roar",
+			"at": "foe",
+			"volume": 1.0,
+			"pitch": 0.8
+		},
+		{
+			"tick": 172,
+			"kind": "sound",
+			"what": "minecraft:item.trident.return",
+			"at": "hunter",
+			"volume": 0.7,
+			"pitch": 0.75
+		},
+		{
+			"tick": 174,
+			"kind": "sound",
+			"what": "minecraft:entity.player.attack.sweep",
+			"at": "hunter",
+			"volume": 0.9,
+			"pitch": 0.8
+		}
+	]
+}

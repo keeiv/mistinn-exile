@@ -177,7 +177,7 @@ public class Cinderback extends GreatBeast {
 			}
 			return;
 		}
-		if (!this.roared) {
+		if (!this.roared && !this.mind().introduced()) {
 			this.roared = true;
 			this.begin(ROAR, ROAR_TIME);
 			this.playSound(HuntSounds.CINDERBACK_ROAR, 4.0F, 0.8F);

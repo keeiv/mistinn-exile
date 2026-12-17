@@ -33,6 +33,10 @@ public final class HuntRewards {
 
 	/** Pays every hunter whose share of the work reached {@code least}. */
 	public static void pay(final ServerLevel level, final GreatBeast beast, final Map<UUID, Float> dealt, final float least) {
+		if (life.shizune.mistinn.duel.DuelService.practice(level)) {
+			// a beast brought down on the duel ground pays nothing: it was a practice fight
+			return;
+		}
 		List<Reward> table = beast.rewards();
 		int total = table.stream().mapToInt(Reward::weight).sum();
 		String crown = beast.crown();
