@@ -194,6 +194,15 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		int[] purse = new int[2];
 		onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			// the village's book for this test, empty, beside the worlds and not in a player's own settings
+			java.nio.file.Path book = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize().resolveSibling("parcels-test.json");
+			try {
+				java.nio.file.Files.deleteIfExists(book);
+			} catch (java.io.IOException e) {
+				throw new AssertionError(e);
+			}
+			VillageParcels.keepAt(book);
+			VillagePurse.show(player);
 			purse[0] = VillagePurse.held(player);
 			DuelService.State fight = DuelService.state(player);
 			purse[1] = VillagePurse.worth(life.shizune.mistinn.duel.Duel.values()[fight.duel()], fight.level());
@@ -237,14 +246,15 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			try {
 				java.nio.file.Files.createDirectories(other);
 				java.nio.file.Files.write(other.resolve("level.dat"), new byte[0]);
-				java.nio.file.Path book = here.resolveSibling("parcels-test.json");
-				java.nio.file.Files.deleteIfExists(book);
-				VillageParcels.keepAt(book);
 			} catch (java.io.IOException e) {
 				throw new AssertionError(e);
 			}
 			check(VillagePurse.saves(server).contains("parcel-target"), "the world beside this one is somewhere to send to");
-			player.setAttached(VillagePurse.TALLIES, 50);
+			check(VillageParcels.tallies(player.getUUID()) == before + worth, "and it is written outside the world, which will not be come back to");
+			check(java.nio.file.Files.isDirectory(here.resolve("dimensions").resolve("mistinn").resolve("duel_ground")) && !VillagePurse.saves(server).contains(here.getFileName().toString()),
+				"a head-on world is known for one, and is nowhere to send to");
+			VillageParcels.credit(player.getUUID(), 50 - VillageParcels.tallies(player.getUUID()));
+			VillagePurse.show(player);
 			check(!VillagePurse.buy(player, "surgery_kit", "parcel-target"), "nothing is sold for more than is held");
 			check(!VillagePurse.buy(player, "painkillers", "no-such-world"), "nor to a world that is not there");
 			check(VillagePurse.buy(player, "painkillers", "parcel-target"), "what can be paid for is sold");
@@ -255,11 +265,12 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			net.minecraft.world.item.Item pills = life.shizune.mistinn.registry.MistinnItems.PAINKILLERS;
 			int had = life.shizune.mistinn.grid.Carried.count(player, pills);
 			VillageParcels.send(save, VillagePurse.Good.PAINKILLERS);
-			int handed = VillageParcels.deliver(player, server);
+			int handed = VillageParcels.deliver(player, server, false);
 			check(handed == 1 && life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
 				"a parcel is handed to the owner in its world: handed " + handed + ", had " + had);
-			check(VillageParcels.deliver(player, server) == 0 && life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
-				"and not handed over twice");
+			check(VillageParcels.deliver(player, server, false) == 0 && VillageParcels.waiting(save) == 1 && life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
+				"and not handed over twice, nor struck before the world is known to have kept it");
+			check(VillageParcels.deliver(player, server, true) == 0, "nor when the owner next comes in");
 			check(VillageParcels.waiting(save) == 0 && VillageParcels.waiting("parcel-target") == 1, "it is struck from the list; the other world's still waits");
 			return null;
 		});
