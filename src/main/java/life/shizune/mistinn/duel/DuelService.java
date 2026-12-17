@@ -287,7 +287,7 @@ public final class DuelService {
 	public static void pick(final ServerPlayer player, final @Nullable Duel duel, final @Nullable DuelLevel level) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel ground = server == null ? null : server.getLevel(DuelGround.KEY);
-		if (duel == null || level == null || !level.allows(duel) || !level.earned(player) || ground == null
+		if (duel == null || level == null || !level.allows(duel) || !level.earned(player, duel) || ground == null
 			|| !practice(server) || !server.isSingleplayerOwner(player.nameAndId()) || state(player).phase() != SELECT) {
 			return;
 		}
@@ -320,6 +320,9 @@ public final class DuelService {
 		}
 		if (foe instanceof Keeper keeper) {
 			keeper.settle(duel.centre().add(0.0, 1.0, 0.0));
+			if (level == DuelLevel.VETERAN) {
+				keeper.veteran();
+			}
 			// 歷戰: whoever it fought here before, it remembers
 			keeper.brain().remembers((hunter, model) -> life.shizune.mistinn.path.ApostleMemory.recallFoe(hunter, duel.id, model));
 		}

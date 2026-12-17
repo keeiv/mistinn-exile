@@ -25,6 +25,7 @@ import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.path.ApostleMemory;
+import life.shizune.mistinn.client.story.StoryClient;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
@@ -85,6 +86,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			return new int[] {AchievementService.earned(player), SaltService.get(player)};
 		});
 		levels(context);
+		veteranFight(context);
 		for (Duel duel : picks()) {
 			this.fight(context, duel, before, reel);
 		}
@@ -265,20 +267,79 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			DuelService.pick(player, Duel.RUST_APOSTLE, DuelLevel.VETERAN);
 			check(DuelService.state(player).phase() == DuelService.SELECT, "the world refuses 歷戰 to one 3412 does not know yet");
+			check(DuelLevel.VETERAN.earned(player, Duel.SUNKEN_BELL), "though the keepers meet them at it from the first");
 			player.setAttached(ApostleMemory.OPEN, true);
 			return null;
 		});
 		context.waitTicks(10);
 		shot(context, "duel-level-veteran-open");
 		pick(context, Duel.SNUFFER);
-		check(level(context) == DuelLevel.SPAR, "and every other fight is met at 切磋 from there: " + level(context));
+		check(level(context) == DuelLevel.VETERAN, "every other great one is met at 歷戰 from the first: " + level(context));
 		context.waitTicks(20);
-		shot(context, "duel-level-veteran-barred");
+		shot(context, "duel-level-veteran-keeper");
 		context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.SPAR));
 		onServer(context, server -> {
 			server.getPlayerList().getPlayers().getFirst().setAttached(ApostleMemory.OPEN, false);
 			return null;
 		});
+	}
+
+	/**
+	 * A 歷戰 fight with 3412 played through: named as the one who remembers in the opening, speaking in the veteran's
+	 * voice once it begins, and kept as one fight when won.
+	 */
+	private static void veteranFight(final ClientGameTestContext context) {
+		int fights = onServer(context, server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.setAttached(ApostleMemory.OPEN, true);
+			return ApostleMemory.fights(player);
+		});
+		context.waitTicks(5);
+		pick(context, Duel.RUST_APOSTLE);
+		context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.VETERAN));
+		check(level(context) == DuelLevel.VETERAN, "歷戰 is chosen for 3412 once it is open: " + level(context));
+		context.getInput().pressKey(InputConstants.KEY_RETURN);
+		context.waitFor(mc -> DuelCutscene.current() != null, 600);
+		int name = context.computeOnClient(mc -> DuelScript.get(Duel.RUST_APOSTLE.id).cards.stream().filter(card -> card.style().equals("name"))
+			.findFirst().map(DuelScript.Card::from).orElse(0));
+		context.waitFor(mc -> {
+			Row row = row(mc);
+			return row != null && row.tick() >= name + 10;
+		}, 600);
+		shot(context, "duel-veteran-name");
+		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.FIGHT, 200);
+		// what is said from the first tick of the fight, each line once as it begins
+		java.util.Set<String> said = new java.util.LinkedHashSet<>();
+		for (int i = 0; i < 100; i++) {
+			said.add(context.computeOnClient(mc -> {
+				StoryClient.Playing playing = StoryClient.playing();
+				return playing == null || playing.lines().isEmpty() ? "" : playing.lines().getFirst().key();
+			}));
+			context.waitTick();
+		}
+		said.remove("");
+		check(!said.isEmpty() && said.stream().allMatch(key -> key.startsWith("story.mistinn.radio.apostle_veteran_")),
+			"the one who remembers opens in the veteran's voice, and only in it: " + said);
+		shot(context, "duel-veteran-fight");
+		for (int i = 0; i < 200 && context.computeOnClient(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase()) != DuelService.RESULT; i++) {
+			onServer(context, server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				Mob foe = foe(server, player);
+				if (foe != null && foe.isAlive()) {
+					foe.hurtServer((ServerLevel) foe.level(), foe.damageSources().playerAttack(player), 10000.0F);
+				}
+				return null;
+			});
+			context.waitTick();
+		}
+		context.waitForScreen(DuelSelectScreen.class);
+		onServer(context, server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			check(ApostleMemory.fights(player) == fights + 1, "a 歷戰 fight won is kept once: " + fights + " then " + ApostleMemory.fights(player));
+			player.setAttached(ApostleMemory.OPEN, false);
+			return null;
+		});
+		context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.SPAR));
 	}
 
 	private static DuelLevel level(final ClientGameTestContext context) {

@@ -235,6 +235,9 @@ public class RustApostle extends PathfinderMob {
 		final BladeBind.@Nullable Terms binds, final boolean veteran) {
 		this.terms.fair(share, veteran ? ApostleVeteran.VOICE : "apostle_duel", SPAR_MUTTERINGS, earnest);
 		this.mind.veteran(veteran);
+		if (veteran) {
+			this.bar.setName(Component.translatable("duel.mistinn.veteran.name", this.bar.getName()));
+		}
 		this.mind.temper(fierce);
 		this.flesh.wake(this);
 		this.medic.wake(share);

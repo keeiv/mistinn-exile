@@ -61,9 +61,10 @@ public final class MistinnApostleMemoryTest {
 	@GameTest(maxTicks = 20)
 	public void enoughFightsOpenTheVeteran(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper);
-		helper.assertTrue(!DuelLevel.VETERAN.earned(hunter) && DuelLevel.SPAR.earned(hunter), "歷戰 is shut to one never fought");
-		helper.assertTrue(DuelLevel.VETERAN.allows(Duel.RUST_APOSTLE) && !DuelLevel.VETERAN.allows(Duel.SNUFFER) && !DuelLevel.TRIAL.allows(Duel.RUST_APOSTLE)
-			&& DuelLevel.VETERAN.fit(Duel.SNUFFER) == DuelLevel.SPAR, "and only 3412 is met at it");
+		helper.assertTrue(!DuelLevel.VETERAN.earned(hunter, Duel.RUST_APOSTLE) && DuelLevel.SPAR.earned(hunter, Duel.RUST_APOSTLE),
+			"3412's 歷戰 is shut to one never fought");
+		helper.assertTrue(DuelLevel.VETERAN.earned(hunter, Duel.SNUFFER) && DuelLevel.VETERAN.allows(Duel.SNUFFER) && DuelLevel.VETERAN.allows(Duel.RUST_APOSTLE)
+			&& !DuelLevel.TRIAL.allows(Duel.RUST_APOSTLE), "and every other great one is met at it from the first");
 		ApostleMemory.remember(hunter, learned(50), false);
 		ApostleMemory.remember(hunter, learned(50), true);
 		helper.assertTrue(ApostleMemory.fights(hunter) == 1, "a death and the duel's close a moment later are the one fight: " + ApostleMemory.fights(hunter));
@@ -75,7 +76,7 @@ public final class MistinnApostleMemoryTest {
 			hunter.setAttached(ApostleMemory.MEMORY, kept);
 			ApostleMemory.remember(hunter, learned(50), fight % 2 == 0);
 		}
-		helper.assertTrue(ApostleMemory.fights(hunter) == ApostleMemory.FIGHTS && ApostleMemory.open(hunter) && DuelLevel.VETERAN.earned(hunter),
+		helper.assertTrue(ApostleMemory.fights(hunter) == ApostleMemory.FIGHTS && ApostleMemory.open(hunter) && DuelLevel.VETERAN.earned(hunter, Duel.RUST_APOSTLE),
 			"five fights with enough seen open 歷戰: " + ApostleMemory.fights(hunter));
 		ServerPlayer quick = MockHunter.in(helper);
 		for (int fight = 0; fight < ApostleMemory.FIGHTS; fight++) {

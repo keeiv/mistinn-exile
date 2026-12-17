@@ -175,6 +175,11 @@ public abstract class Keeper extends Monster {
 		return this.entityData.get(DATA_MOVE_RATE);
 	}
 
+	/** Named on its bar as the one met at 歷戰, who remembers. */
+	public void veteran() {
+		this.bar.setName(Component.translatable("duel.mistinn.veteran.name", this.bar.getName()));
+	}
+
 	/** How fiercely it fights now, from its world's hardship. */
 	public life.shizune.mistinn.hardship.Ferocity ferocity() {
 		return this.ferocity;
