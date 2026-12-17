@@ -139,7 +139,8 @@ public final class VillagePurse {
 		if (!selling(player, server) || !ServerPlayNetworking.canSend(player, ShopPayload.TYPE)) {
 			return;
 		}
-		ServerPlayNetworking.send(player, new ShopPayload(saves(server)));
+		List<String> saves = saves(server);
+		ServerPlayNetworking.send(player, new ShopPayload(saves, titles(server, saves)));
 	}
 
 	/**
@@ -189,6 +190,36 @@ public final class VillagePurse {
 		return names;
 	}
 
+	/**
+	 * What the hunter calls each of these worlds, as the list of worlds shows it: the name in its level.dat, or the folder
+	 * when there is none to read. Two worlds called alike are told apart by their folders.
+	 */
+	public static List<String> titles(final MinecraftServer server, final List<String> saves) {
+		Path all = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getParent();
+		List<String> titles = new ArrayList<>();
+		for (String save : saves) {
+			titles.add(all == null ? save : title(all.resolve(save), save));
+		}
+		List<String> told = new ArrayList<>();
+		for (int i = 0; i < titles.size(); i++) {
+			String title = titles.get(i);
+			boolean twin = titles.indexOf(title) != titles.lastIndexOf(title);
+			told.add(twin && !title.equals(saves.get(i)) ? title + " (" + saves.get(i) + ")" : title);
+		}
+		return told;
+	}
+
+	private static String title(final Path world, final String save) {
+		try {
+			net.minecraft.nbt.CompoundTag root = net.minecraft.nbt.NbtIo.readCompressed(world.resolve("level.dat"), net.minecraft.nbt.NbtAccounter.create(1L << 21));
+			String name = root.getCompoundOrEmpty("Data").getStringOr("LevelName", "").strip();
+			return name.isEmpty() ? save : name.substring(0, Math.min(name.length(), ShopPayload.NAME));
+		} catch (IOException | RuntimeException e) {
+			// a world whose level.dat cannot be read is still there: it goes by its folder
+			return save;
+		}
+	}
+
 	/** Asked of the store: what is there to buy. */
 	public record BrowsePayload() implements CustomPacketPayload {
 		public static final Type<BrowsePayload> TYPE = new Type<>(Mistinn.id("village_browse"));
@@ -214,13 +245,18 @@ public final class VillagePurse {
 		}
 	}
 
-	/** The store's answer: the worlds a parcel may be sent to. What it keeps is the same for everyone, and is not told. */
-	public record ShopPayload(List<String> saves) implements CustomPacketPayload {
+	/**
+	 * The store's answer: the worlds a parcel may be sent to, by their folders, and what the hunter calls each of them.
+	 * What it keeps is the same for everyone, and is not told.
+	 */
+	public record ShopPayload(List<String> saves, List<String> titles) implements CustomPacketPayload {
 		static final int NAME = 128;
 		static final int MOST = 64;
 		public static final Type<ShopPayload> TYPE = new Type<>(Mistinn.id("village_shop"));
-		public static final StreamCodec<ByteBuf, ShopPayload> CODEC = ByteBufCodecs.stringUtf8(NAME)
-			.apply(ByteBufCodecs.list(MOST)).map(ShopPayload::new, ShopPayload::saves);
+		public static final StreamCodec<ByteBuf, ShopPayload> CODEC = StreamCodec.composite(
+			ByteBufCodecs.stringUtf8(NAME).apply(ByteBufCodecs.list(MOST)), ShopPayload::saves,
+			ByteBufCodecs.stringUtf8(NAME * 3).apply(ByteBufCodecs.list(MOST)), ShopPayload::titles,
+			ShopPayload::new);
 
 		@Override
 		public Type<ShopPayload> type() {

@@ -202,26 +202,29 @@ public final class VillageParcels {
 
 	/**
 	 * Puts one parcel among what the hunter carries, in the inventory and then the grid. If any of it will not go in,
-	 * what did go in is taken back and the parcel is not handed over: nothing is left on the ground, and nothing by halves.
+	 * both are put back exactly as they were and the parcel is not handed over: nothing is left on the ground, nothing
+	 * goes by halves, and nothing of the hunter's own (a half-used pack of the same pills) is taken in its place.
 	 */
 	private static boolean hand(final ServerPlayer player, final VillagePurse.Good good) {
-		int placed = 0;
-		boolean whole = true;
+		net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+		List<ItemStack> was = new ArrayList<>(inventory.getContainerSize());
+		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+			was.add(inventory.getItem(slot).copy());
+		}
+		life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player);
 		for (ItemStack stack : good.stacks()) {
-			int count = stack.getCount();
-			if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+			if (!inventory.add(stack) && !stack.isEmpty()) {
 				life.shizune.mistinn.grid.GridService.insert(player, stack);
 			}
-			placed += count - stack.getCount();
 			if (!stack.isEmpty()) {
-				whole = false;
-				break;
+				for (int slot = 0; slot < was.size(); slot++) {
+					inventory.setItem(slot, was.get(slot));
+				}
+				life.shizune.mistinn.grid.GridService.set(player, grid);
+				return false;
 			}
 		}
-		if (!whole && placed > 0) {
-			life.shizune.mistinn.grid.Carried.take(player, good.stack().getItem(), placed);
-		}
-		return whole;
+		return true;
 	}
 
 	private static Book read() {

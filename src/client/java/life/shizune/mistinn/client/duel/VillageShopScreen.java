@@ -33,6 +33,8 @@ public class VillageShopScreen extends Screen {
 	private static String lastSave;
 
 	private final List<String> saves;
+	/** What the hunter calls each of those worlds, in the same order. */
+	private final List<String> titles;
 	private int cursor;
 	/** The first thing shown, when the page is too short for all of them. */
 	private int scroll;
@@ -42,9 +44,10 @@ public class VillageShopScreen extends Screen {
 	private int saidFor;
 	private int heldBefore = -1;
 
-	public VillageShopScreen(final List<String> saves) {
+	public VillageShopScreen(final List<String> saves, final List<String> titles) {
 		super(Component.translatable("village.mistinn.shop.title"));
 		this.saves = List.copyOf(saves);
+		this.titles = titles.size() == saves.size() ? List.copyOf(titles) : this.saves;
 		this.save = lastSave == null ? 0 : Math.max(0, this.saves.indexOf(lastSave));
 	}
 
@@ -61,6 +64,22 @@ public class VillageShopScreen extends Screen {
 	/** The world a parcel would go to, or {@code null} when the hunter has no other world. */
 	public String target() {
 		return this.saves.isEmpty() ? null : this.saves.get(this.save);
+	}
+
+	/** What the hunter calls the world a parcel would go to, or {@code null} when there is none. */
+	public String targetTitle() {
+		return this.saves.isEmpty() ? null : this.titles.get(this.save);
+	}
+
+	/** The world a parcel would go to, as wide as the page leaves room for, with the arrows when there are others. */
+	private Component named(final int side) {
+		String arrows = this.saves.size() > 1 ? "◂  ▸" : "";
+		int room = Math.max(40, this.width - side - 20 - this.font.width(arrows));
+		String title = this.targetTitle();
+		if (this.font.width(title) > room) {
+			title = this.font.plainSubstrByWidth(title, room - this.font.width("…")) + "…";
+		}
+		return Component.literal(this.saves.size() > 1 ? "◂ " + title + " ▸" : title);
 	}
 
 	private int held() {
@@ -118,7 +137,7 @@ public class VillageShopScreen extends Screen {
 		}
 		// the tallies went down: the keeper has it written, and says where it is going
 		if (this.heldBefore >= 0 && this.held() < this.heldBefore) {
-			this.said = Component.translatable("village.mistinn.shop.sent", this.target());
+			this.said = Component.translatable("village.mistinn.shop.sent", this.targetTitle());
 			this.saidFor = 80;
 			this.heldBefore = -1;
 		}
@@ -203,8 +222,7 @@ public class VillageShopScreen extends Screen {
 		g.text(this.font, Component.translatable("village.mistinn.shop.held"), side, TOP, 0xFF000000 | FADED, false);
 		g.text(this.font, Component.translatable("village.mistinn.shop.price", held), side, TOP + 12, 0xFF000000 | GOLD, true);
 		g.text(this.font, Component.translatable("village.mistinn.shop.to"), side, TOP + 40, 0xFF000000 | FADED, false);
-		Component to = this.target() == null ? Component.translatable("village.mistinn.shop.none")
-			: Component.literal((this.saves.size() > 1 ? "◂ " : "") + this.target() + (this.saves.size() > 1 ? " ▸" : ""));
+		Component to = this.target() == null ? Component.translatable("village.mistinn.shop.none") : this.named(side);
 		g.text(this.font, to, side, TOP + 52, 0xFF000000 | PAPER, true);
 		List<net.minecraft.util.FormattedCharSequence> note = this.font.split(Component.translatable("village.mistinn.shop.note"), Math.max(80, this.width - side - 20));
 		for (int i = 0; i < note.size(); i++) {
