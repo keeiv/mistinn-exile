@@ -34,16 +34,21 @@ public final class GuideBestiaryPage {
 	public static final int NAME_WIDTH = 100;
 	/** Rows of words under the picture. */
 	public static final int TEXT_ROWS = 9;
+	/** Rows of words on a creature's second leaf, from under its name to above the arrows. */
+	public static final int LEAF_ROWS = 14;
 	private static final int LIST_TOP = 34;
 	private static final int ROW = 13;
 	private static final int MODEL_TOP = 30;
 	private static final int MODEL_BOTTOM = 80;
 	private static final int TEXT_TOP = 84;
+	private static final int LEAF_TOP = 30;
 	/** Ids the pictured creatures are given, counting down from here. */
 	private static final int MODEL_IDS = -4000;
 
 	private static int page;
 	private static int selected = -1;
+	/** Which leaf of the chosen creature's page is open: 0 its picture and what it is, 1 its weakness and its tell. */
+	private static int leaf;
 	/** One still creature of each kind to draw, made in the level they are drawn in. */
 	private static final Map<EntityType<?>, LivingEntity> MODELS = new HashMap<>();
 	private static @Nullable ClientLevel modelsLevel;
@@ -67,6 +72,32 @@ public final class GuideBestiaryPage {
 	static void select(final int index) {
 		selected = index;
 		page = index / PER_PAGE;
+		leaf = 0;
+	}
+
+	/** Which leaf of the chosen creature's page is open. */
+	public static int leaf() {
+		return leaf;
+	}
+
+	/** Centre of the mark that turns the chosen creature's page, in GUI pixels. */
+	static double[] leafCentre(final int left, final int top) {
+		return new double[] {left + 246.0, top + 182.0};
+	}
+
+	/**
+	 * Whether a creature's words, all of them known, run past the rows under its picture: then its
+	 * weakness and its tell go on a second leaf. Decided on everything known, so a page never
+	 * changes how it is read the moment a kill unlocks more of it.
+	 */
+	public static boolean twoLeaves(final Font font, final Bestiary.Entry entry) {
+		return rows(font, Component.translatable(key(entry, "desc")))
+			+ rows(font, Component.translatable("gui.mistinn.bestiary.weak", Component.translatable(key(entry, "weak"))))
+			+ rows(font, Component.translatable("gui.mistinn.bestiary.tell", Component.translatable(key(entry, "tell")))) > TEXT_ROWS;
+	}
+
+	private static int rows(final Font font, final Component text) {
+		return font.split(text, HunterGuideScreen.PAGE_WIDTH).size();
 	}
 
 	private static int pages() {
@@ -85,9 +116,15 @@ public final class GuideBestiaryPage {
 			double[] c = rowCentre(left, top, i);
 			if (Math.abs(mx - c[0]) <= 66.0 && Math.abs(my - c[1]) <= ROW / 2.0) {
 				selected = i;
+				leaf = 0;
 				HunterGuideScreen.sound(SoundEvents.BOOK_PAGE_TURN);
 				return true;
 			}
+		}
+		if (turns() && HunterGuideScreen.inside(mx, my, left + 224, top + 174, 44, 16)) {
+			leaf = 1 - leaf;
+			HunterGuideScreen.sound(SoundEvents.BOOK_PAGE_TURN);
+			return true;
 		}
 		if (page > 0 && HunterGuideScreen.inside(mx, my, left + 16, top + 176, 18, 12)) {
 			page--;
@@ -100,6 +137,16 @@ public final class GuideBestiaryPage {
 			return true;
 		}
 		return false;
+	}
+
+	/** Whether the chosen creature's page, as far as it is known, has a second leaf to turn to. */
+	private static boolean turns() {
+		Minecraft mc = Minecraft.getInstance();
+		if (selected < 0 || selected >= Bestiary.ENTRIES.size() || mc.player == null) {
+			return false;
+		}
+		Bestiary.Entry entry = Bestiary.ENTRIES.get(selected);
+		return Bestiary.knows(BestiaryService.get(mc.player), entry, Bestiary.Detail.NAME) && twoLeaves(mc.font, entry);
 	}
 
 	static void draw(final Font font, final GuiGraphicsExtractor g, final int x, final int y, final int mouseX, final int mouseY) {
@@ -164,6 +211,17 @@ public final class GuideBestiaryPage {
 		int kills = record.kills(entry.id());
 		String brought = "×" + kills;
 		g.text(font, brought, px + 128 - font.width(brought), y + 18, HunterGuideScreen.FADED, false);
+		boolean two = twoLeaves(font, entry);
+		if (two) {
+			// words, not the list's arrow, so the two are not taken for each other; clear of the pack's button
+			String mark = leaf == 0 ? "1/2 »" : "« 2/2";
+			boolean hover = HunterGuideScreen.inside(mouseX, mouseY, px + 52, y + 174, 44, 16);
+			g.text(font, mark, px + 74 - font.width(mark) / 2, y + 178, hover ? HunterGuideScreen.RED : HunterGuideScreen.FADED, false);
+		}
+		if (two && leaf == 1) {
+			lore(font, g, px, y + LEAF_TOP, entry, record, kills);
+			return;
+		}
 		LivingEntity model = model(entry);
 		if (model != null) {
 			int tall = MODEL_BOTTOM - MODEL_TOP;
@@ -171,15 +229,23 @@ public final class GuideBestiaryPage {
 			int size = (int) Math.max(5.0F, Math.min(30.0F, tall * 0.8F / extent));
 			InventoryScreen.extractEntityInInventoryFollowsMouse(g, px + 14, y + MODEL_TOP, px + 114, y + MODEL_BOTTOM, size, 0.0625F, mouseX, mouseY, model);
 		}
-		int ty = y + TEXT_TOP;
-		ty = words(font, g, px, ty, Component.translatable(key(entry, "desc")), HunterGuideScreen.INK);
+		int ty = words(font, g, px, y + TEXT_TOP, Component.translatable(key(entry, "desc")), HunterGuideScreen.INK);
+		if (!two) {
+			lore(font, g, px, ty, entry, record, kills);
+		}
+	}
+
+	/** A creature's weakness and its tell, as much of them as is known, from {@code ty} down. */
+	private static void lore(final Font font, final GuiGraphicsExtractor g, final int px, final int ty, final Bestiary.Entry entry,
+		final Bestiary.Record record, final int kills) {
+		int at = ty;
 		Component weak = Bestiary.knows(record, entry, Bestiary.Detail.WEAK) ? Component.translatable(key(entry, "weak"))
 			: Component.translatable("gui.mistinn.bestiary.locked.weak");
-		ty = words(font, g, px, ty, Component.translatable("gui.mistinn.bestiary.weak", weak), HunterGuideScreen.INK);
+		at = words(font, g, px, at, Component.translatable("gui.mistinn.bestiary.weak", weak), HunterGuideScreen.INK);
 		int needed = (entry.great() ? 1 : Bestiary.TELL_KILLS) - Math.max(0, kills);
 		Component tell = Bestiary.knows(record, entry, Bestiary.Detail.TELL) ? Component.translatable(key(entry, "tell"))
 			: Component.translatable("gui.mistinn.bestiary.locked.tell", needed);
-		words(font, g, px, ty, Component.translatable("gui.mistinn.bestiary.tell", tell), HunterGuideScreen.INK);
+		words(font, g, px, at, Component.translatable("gui.mistinn.bestiary.tell", tell), HunterGuideScreen.INK);
 	}
 
 	/** Words wrapped to the page from {@code ty} down; returns where the next words start. */
