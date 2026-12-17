@@ -91,6 +91,8 @@ public abstract class GreatBeast extends Monster {
 	private int moveBegan;
 	/** Its health just before the blow now landing, so the blow that kills it still counts to whoever struck it. */
 	private float blowBefore;
+	/** What it makes of a hunter, if it is 歷戰. */
+	private final BeastMind mind = new BeastMind(this);
 
 	protected GreatBeast(final EntityType<? extends GreatBeast> type, final Level level) {
 		super(type, level);
@@ -183,6 +185,11 @@ public abstract class GreatBeast extends Monster {
 		}
 	}
 
+	/** What it makes of a hunter: nothing, unless it is 歷戰. */
+	public BeastMind mind() {
+		return this.mind;
+	}
+
 	/** Whether the part at this place in its kind's list is broken. */
 	public boolean broken(final int index) {
 		return (this.entityData.get(DATA_BROKEN) >> index & 1) != 0;
@@ -201,7 +208,7 @@ public abstract class GreatBeast extends Monster {
 
 	/** Raging now (a mistbitten beast always is). */
 	public boolean angry() {
-		return this.entityData.get(DATA_ANGRY) || this.mark() == BeastMark.MISTBITTEN;
+		return this.entityData.get(DATA_ANGRY) || this.mark() == BeastMark.MISTBITTEN || this.mind.standing();
 	}
 
 	/** What this one has been through. */
@@ -222,7 +229,8 @@ public abstract class GreatBeast extends Monster {
 
 	private void named() {
 		this.bar.setName(this.getDisplayName());
-		this.bar.setColor(this.mark() == BeastMark.MISTBITTEN ? BossEvent.BossBarColor.PURPLE : BossEvent.BossBarColor.RED);
+		this.bar.setColor(this.mark() == BeastMark.MISTBITTEN ? BossEvent.BossBarColor.PURPLE
+			: this.mark() == BeastMark.VETERAN ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.RED);
 	}
 
 	@Override
@@ -254,12 +262,13 @@ public abstract class GreatBeast extends Monster {
 		this.setMove(move);
 		this.moveTimer = time;
 		this.struck.clear();
+		this.mind.began(move, time);
 	}
 
 	/** Ends the move, and rests this long before the next (a third less in a rage). */
 	protected void end(final int rest) {
 		this.setMove(0);
-		int waits = Math.round(rest * this.mark().rest);
+		int waits = this.mind.rest(Math.round(rest * this.mark().rest), this.random.nextFloat());
 		this.gap = this.angry() ? waits * 2 / 3 : waits;
 	}
 
@@ -270,7 +279,8 @@ public abstract class GreatBeast extends Monster {
 
 	/** Turns toward the target, at most this many degrees a tick. */
 	protected void face(final LivingEntity target, final float most) {
-		float want = (float) (Mth.atan2(target.getZ() - this.getZ(), target.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		Vec3 at = this.mind.aimAt(target);
+		float want = (float) (Mth.atan2(at.z - this.getZ(), at.x - this.getX()) * Mth.RAD_TO_DEG) - 90.0F + (this.move() == 0 ? this.mind.guardTurn() : 0.0F);
 		float yaw = Mth.approachDegrees(this.getYRot(), want, most);
 		this.setYRot(yaw);
 		this.yBodyRot = yaw;
@@ -355,6 +365,7 @@ public abstract class GreatBeast extends Monster {
 			return;
 		}
 		this.wear[index] += amount;
+		this.mind.worn(index, this.wear[index] / part.toughness());
 		if (this.wear[index] >= part.toughness()) {
 			this.breakPart(level, index);
 		}
@@ -424,7 +435,7 @@ public abstract class GreatBeast extends Monster {
 			}
 			return;
 		}
-		if (!this.limping && this.getHealth() < this.getMaxHealth() * LIMP_AT) {
+		if (!this.limping && this.getHealth() < this.getMaxHealth() * LIMP_AT && !this.mind.standsLast()) {
 			this.limping = true;
 			this.setMove(0);
 			this.playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.6F);
@@ -433,6 +444,7 @@ public abstract class GreatBeast extends Monster {
 			this.limpHome(level);
 			return;
 		}
+		this.mind.tick(level, target);
 		this.fight(level, target);
 	}
 
@@ -501,6 +513,7 @@ public abstract class GreatBeast extends Monster {
 			this.dealt.merge(hunter.getUUID(), this.blowBefore, Float::sum);
 		}
 		super.die(source);
+		this.mind.died();
 		this.bar.removeAllPlayers();
 		if (this.level() instanceof ServerLevel level) {
 			HuntRewards.pay(level, this, this.dealt, this.getMaxHealth() * SHARE);

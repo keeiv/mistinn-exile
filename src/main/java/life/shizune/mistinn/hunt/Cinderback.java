@@ -185,7 +185,7 @@ public class Cinderback extends GreatBeast {
 		}
 		double d = this.distanceTo(target) - this.getBbWidth() * 0.5;
 		this.getLookControl().setLookAt(target, 20.0F, 20.0F);
-		if (--this.gap > 0) {
+		if (--this.gap > 0 && !this.mind().cuts(target, 3.0)) {
 			if (d > 3.0) {
 				this.getNavigation().moveTo(target, 1.0);
 			} else {

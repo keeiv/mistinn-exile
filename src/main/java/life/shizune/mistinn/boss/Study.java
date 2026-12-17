@@ -80,6 +80,11 @@ public final class Study {
 		this.lesson = new Lesson(family, hunter, at, began, strike, recovery, end);
 	}
 
+	/** Where the hunter will be {@code ahead} ticks from {@code now}, as far as the fighter can see; the origin before it has seen them. */
+	public Vec3 predict(final long now, final int ahead) {
+		return this.model.predict(this.trace, now, ahead);
+	}
+
 	public PlayerModel model() {
 		return this.model;
 	}

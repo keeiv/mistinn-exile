@@ -185,7 +185,7 @@ public abstract class HuntBeast extends GreatBeast {
 		}
 		double d = this.distanceTo(target) - this.getBbWidth() * 0.5;
 		this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-		if (--this.gap > 0) {
+		if (--this.gap > 0 && !this.mind().cuts(target, this.close())) {
 			if (d > this.close()) {
 				this.steer(level, target.position(), 1.0);
 			} else {
@@ -385,7 +385,7 @@ public abstract class HuntBeast extends GreatBeast {
 	/** Sets a rush straight ahead at this speed. */
 	protected void aim(final double speed) {
 		float yaw = this.getYRot() * Mth.DEG_TO_RAD;
-		this.rush = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)).scale(speed);
+		this.rush = this.mind().rush(new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)), this.getTarget()).scale(speed);
 	}
 
 	// ── Its element ────────────────────────────────────────────────
