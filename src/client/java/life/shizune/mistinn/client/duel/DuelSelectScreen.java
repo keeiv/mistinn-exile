@@ -251,7 +251,7 @@ public class DuelSelectScreen extends Screen {
 
 	/** Whether a level can be chosen for this fight by this hunter: allowed by the fight, and earned. */
 	private boolean open(final DuelLevel each, final Duel duel) {
-		return each.allows(duel) && (this.minecraft == null || this.minecraft.player == null || each.earned(this.minecraft.player));
+		return each.allows(duel) && (this.minecraft == null || this.minecraft.player == null || each.earned(this.minecraft.player, duel));
 	}
 
 	private void harder(final int by) {
@@ -329,8 +329,7 @@ public class DuelSelectScreen extends Screen {
 		// a fight asked for below what it allows says so, and is fought at the lowest it does
 		boolean barred = !this.open(this.level, duel);
 		// 歷戰 asked for before 3412 knows the hunter well enough says what it waits for
-		String why = this.level.allows(duel) ? "duel.mistinn.level." + this.level.id + ".locked"
-			: this.level == DuelLevel.VETERAN ? "duel.mistinn.level.veteran.barred" : "duel.mistinn.level.barred";
+		String why = this.level.allows(duel) ? "duel.mistinn.level." + this.level.id + ".locked" : "duel.mistinn.level.barred";
 		Component under = Component.translatable(barred ? why : "duel.mistinn.level." + chosen.id + ".under");
 		int line = y + 15;
 		for (FormattedCharSequence row : this.font.split(under, this.listWidth() + 6)) {

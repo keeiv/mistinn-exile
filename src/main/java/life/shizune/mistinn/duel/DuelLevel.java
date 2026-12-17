@@ -11,7 +11,8 @@ import org.jspecify.annotations.Nullable;
  * 正面交鋒的難度: how hard a practice fight is fought, picked beside the fight itself. 切磋 is the fight as it was
  * made; 試手 is slower to see and to follow, lighter on the body and sooner over; 夢魘 fights with no thought for
  * fairness. The one who was trained whole does not play at it: {@link Duel#RUST_APOSTLE} is met at 切磋 or above, and
- * at 歷戰 only, once they remember enough of the hunter ({@link ApostleMemory}): the one who knows them.
+ * at 歷戰 once they remember enough of the hunter ({@link ApostleMemory}). Every other great one is met at 歷戰 from the
+ * first: what each remembers of the hunter is only of its own fights here.
  * The ids are shared by translations.
  */
 public enum DuelLevel {
@@ -56,14 +57,16 @@ public enum DuelLevel {
 	public boolean allows(final Duel duel) {
 		return switch (this) {
 			case TRIAL -> duel != Duel.RUST_APOSTLE;
-			case VETERAN -> duel == Duel.RUST_APOSTLE;
 			default -> true;
 		};
 	}
 
-	/** Whether this hunter may ask for it: 歷戰 only once the one who was trained whole remembers enough of them. */
-	public boolean earned(final Player player) {
-		return this != VETERAN || ApostleMemory.open(player);
+	/**
+	 * Whether this hunter may ask for it against {@code duel}: every great one of the duel ground is met at 歷戰 from
+	 * the first, remembering what it can; the one who was trained whole only once they remember enough of the hunter.
+	 */
+	public boolean earned(final Player player, final Duel duel) {
+		return this != VETERAN || duel != Duel.RUST_APOSTLE || ApostleMemory.open(player);
 	}
 
 	/** The level a fight is fought at when this one is asked for: this, or the lowest the fight allows. */
