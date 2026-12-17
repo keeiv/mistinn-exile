@@ -251,11 +251,27 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			java.nio.file.Path other = here.resolveSibling("parcel-target");
 			try {
 				java.nio.file.Files.createDirectories(other);
-				java.nio.file.Files.write(other.resolve("level.dat"), new byte[0]);
+				net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+				data.putString("LevelName", "Ember Hollow");
+				net.minecraft.nbt.CompoundTag root = new net.minecraft.nbt.CompoundTag();
+				root.put("Data", data);
+				net.minecraft.nbt.NbtIo.writeCompressed(root, other.resolve("level.dat"));
+				java.nio.file.Path twin = here.resolveSibling("parcel-twin");
+				java.nio.file.Files.createDirectories(twin);
+				net.minecraft.nbt.NbtIo.writeCompressed(root, twin.resolve("level.dat"));
+				java.nio.file.Path blank = here.resolveSibling("parcel-blank");
+				java.nio.file.Files.createDirectories(blank);
+				java.nio.file.Files.write(blank.resolve("level.dat"), new byte[0]);
 			} catch (java.io.IOException e) {
 				throw new AssertionError(e);
 			}
 			check(VillagePurse.saves(server).contains("parcel-target"), "the world beside this one is somewhere to send to");
+			java.util.List<String> saves = VillagePurse.saves(server);
+			java.util.List<String> titles = VillagePurse.titles(server, saves);
+			check(titles.get(saves.indexOf("parcel-target")).equals("Ember Hollow (parcel-target)")
+				&& titles.get(saves.indexOf("parcel-twin")).equals("Ember Hollow (parcel-twin)"),
+				"the store calls a world by its name, and two of a name by their folders too: " + titles);
+			check(titles.get(saves.indexOf("parcel-blank")).equals("parcel-blank"), "a world whose name cannot be read goes by its folder");
 			check(VillageParcels.tallies(player.getUUID()) == before + worth, "and it is written outside the world, which will not be come back to");
 			check(java.nio.file.Files.isDirectory(here.resolve("dimensions").resolve("mistinn").resolve("duel_ground")) && !VillagePurse.saves(server).contains(here.getFileName().toString()),
 				"a head-on world is known for one, and is nowhere to send to");
@@ -278,6 +294,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 				"and not handed over twice, nor struck before the world is known to have kept it");
 			check(VillageParcels.deliver(player, server, true) == 0, "nor when the owner next comes in");
 			check(VillageParcels.waiting(save) == 0 && VillageParcels.waiting("parcel-target") == 1, "it is struck from the list; the other world's still waits");
+			roomless(player, server, save);
 			return null;
 		});
 		// the store itself, asked for by its keeper
@@ -298,6 +315,50 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		context.waitTicks(4);
 		shot(context, "34-store-end");
 		context.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	/**
+	 * A parcel with no room for all of it: two packs of pills, room for one. Nothing is handed over, and what the hunter
+	 * carries is left exactly as it was, their own half-used pack of the same pills included.
+	 */
+	private static void roomless(final ServerPlayer player, final net.minecraft.server.MinecraftServer server, final String save) {
+		net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+		java.util.List<net.minecraft.world.item.ItemStack> kept = new java.util.ArrayList<>();
+		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+			kept.add(inventory.getItem(slot).copy());
+		}
+		life.shizune.mistinn.grid.GridInventory grid = life.shizune.mistinn.grid.GridService.get(player);
+		net.minecraft.world.item.ItemStack used = new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.PAINKILLERS);
+		used.setDamageValue(1);
+		int main = inventory.getNonEquipmentItems().size();
+		for (int slot = 0; slot < main; slot++) {
+			inventory.setItem(slot, slot == 0 ? used.copy() : slot == main - 1 ? net.minecraft.world.item.ItemStack.EMPTY
+				: new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+		}
+		for (int i = 0; i < 400 && life.shizune.mistinn.grid.GridService.insert(player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64)); i++) {
+			// fill every pocket and pack until nothing more goes in
+		}
+		for (int i = 0; i < 400 && life.shizune.mistinn.grid.GridService.insert(player, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.PAINKILLERS)); i++) {
+			// and every gap a pack of pills would still fit in
+		}
+		life.shizune.mistinn.grid.GridInventory full = life.shizune.mistinn.grid.GridService.get(player);
+		VillageParcels.send(save, VillagePurse.Good.PAINKILLERS);
+		check(VillageParcels.deliver(player, server, false) == 0, "a parcel with room for half of it is not handed over");
+		check(inventory.getItem(main - 1).isEmpty(), "and the half that would have gone in is not left behind");
+		check(net.minecraft.world.item.ItemStack.matches(inventory.getItem(0), used), "and the hunter's own half-used pack is not taken in its place");
+		check(life.shizune.mistinn.grid.GridService.get(player).equals(full), "and the grid is as it was");
+		// room again: it is handed over, and struck when the world is next come to
+		for (int slot = 1; slot < main; slot++) {
+			inventory.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+		}
+		life.shizune.mistinn.grid.GridService.set(player, grid);
+		check(VillageParcels.deliver(player, server, false) == 1, "with room made, the parcel is handed over");
+		VillageParcels.deliver(player, server, true);
+		check(VillageParcels.waiting(save) == 0, "and struck from the list");
+		for (int slot = 0; slot < kept.size(); slot++) {
+			inventory.setItem(slot, kept.get(slot));
+		}
+		life.shizune.mistinn.grid.GridService.set(player, grid);
 	}
 
 	private static void shot(final ClientGameTestContext context, final String name) {
