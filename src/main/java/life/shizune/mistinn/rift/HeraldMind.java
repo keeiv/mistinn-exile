@@ -13,7 +13,8 @@ import org.jspecify.annotations.Nullable;
  * the rings round them is laid on that side. And it watches their hands: a hunter drinking, drawing a bow or behind a
  * shield is not ready to be hauled in, and is hauled in then; one behind a shield in its wrath finds it stepping round.
  * <p>
- * All of it is of one quarry: another taken up is watched from nothing.
+ * All of it is of one quarry: another taken up is watched from nothing. It is watched in every world, and acted on only
+ * where the fight has no thought for fairness (Rust Anchor, and 歷戰): elsewhere the Herald fights as it was made.
  */
 public final class HeraldMind {
 	/** Ticks of the quarry's way kept to judge where they are going. */
@@ -66,9 +67,13 @@ public final class HeraldMind {
 		return at.add(ahead.length() > LEAD_MOST ? ahead.normalize().scale(LEAD_MOST) : ahead);
 	}
 
-	/** A ring laid at {@code centre} has struck with the Herald at {@code herald} and the quarry at {@code hunter}: where they went is kept. */
-	public void struck(final Vec3 centre, final Vec3 herald, final Vec3 hunter) {
-		this.ways[way(centre, herald, hunter).ordinal()]++;
+	/**
+	 * A ring has struck, laid when the quarry stood at {@code stood}, with the Herald at {@code herald} and the quarry now at
+	 * {@code hunter}: where they went from where they stood is kept (not from the ring, which was laid ahead of them, or
+	 * one who only stopped would be taken for one who dodged).
+	 */
+	public void struck(final Vec3 stood, final Vec3 herald, final Vec3 hunter) {
+		this.ways[way(stood, herald, hunter).ordinal()]++;
 	}
 
 	/** Which way from {@code centre} a hunter now at {@code hunter} went, seen from the Herald at {@code herald}. */
@@ -119,8 +124,14 @@ public final class HeraldMind {
 		return centre.add(to.scale(SIDE_REACH));
 	}
 
-	/** Whether the quarry's hands are full (drinking, eating, drawing, behind a shield): the moment to haul them in. */
+	/** Whether the quarry's hands are full (drinking, eating, drawing, behind a shield, treating a wound): the moment to haul them in. */
 	public static boolean busy(final LivingEntity target) {
-		return target.isUsingItem() || target.isBlocking();
+		return target.isUsingItem() || target.isBlocking()
+			|| target instanceof net.minecraft.world.entity.player.Player player && life.shizune.mistinn.medical.TreatmentService.active(player);
+	}
+
+	/** Whether what it makes of its quarry is acted on in a fight this hard: Rust Anchor and past it, never as it was made. */
+	public static boolean acts(final life.shizune.mistinn.hardship.Ferocity ferocity) {
+		return ferocity.longHold();
 	}
 }
