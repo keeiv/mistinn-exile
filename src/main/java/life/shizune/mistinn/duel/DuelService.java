@@ -126,6 +126,8 @@ public final class DuelService {
 	}
 
 	public static void init() {
+		VillagePurse.register();
+		VillageParcels.register();
 		DuelGround.init();
 		DuelLoadout.init();
 		VillagePeople.init();
@@ -432,6 +434,9 @@ public final class DuelService {
 			foe.setTarget(null);
 		}
 		DuelKit.mend(player);
+		if (outcome == WON) {
+			VillagePurse.pay(player, Duel.values()[state.duel()], state.level());
+		}
 		player.setAttached(STATE, new State(RESULT, state.duel(), ground.getGameTime(), state.foe(), outcome, state.level()));
 	}
 
@@ -447,6 +452,11 @@ public final class DuelService {
 		Vec3 square = DuelVillage.SQUARE;
 		player.teleportTo(ground, square.x, square.y, square.z, Set.of(), 180.0F, 0.0F, true);
 		VillageRites.welcome(ground, player, outcome);
+		if (outcome == WON) {
+			State won = state(player);
+			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("village.mistinn.paid",
+				VillagePurse.worth(Duel.values()[won.duel()], won.level()), VillagePurse.held(player)));
+		}
 	}
 
 	/** Every place emptied, the village standing and its people in it, the hunter whole and free to ask for a fight. */

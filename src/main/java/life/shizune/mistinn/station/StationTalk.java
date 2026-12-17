@@ -58,7 +58,7 @@ public final class StationTalk {
 		Map.entry(StaffRole.GODFIRE_SMITH, List.of("iron", "blade")),
 		Map.entry(StaffRole.GODFIRE_ARMOURER, List.of("master", "armour")),
 		Map.entry(StaffRole.GODFIRE_TEA, List.of("menu", "cat", "gossip")),
-		Map.entry(StaffRole.GODFIRE_MERCHANT, List.of("tally", "salt", "send")),
+		Map.entry(StaffRole.GODFIRE_MERCHANT, List.of("wares", "tally", "salt", "send")),
 		Map.entry(StaffRole.GODFIRE_PORTER, List.of("road", "load")),
 		Map.entry(StaffRole.GODFIRE_GUIDE, List.of("road", "places")),
 		Map.entry(StaffRole.GODFIRE_WARDEN, List.of("fire", "arm", "mist")),

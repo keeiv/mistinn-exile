@@ -33,6 +33,7 @@ public final class MinimapHud implements HudElement {
 	private static final int BELL_EDGE = 0xFF7A6326;
 	/** Created on first draw: item stacks cannot exist before the registries are bound. */
 	private ItemStack saltIcon;
+	private ItemStack tallyIcon;
 	private int saltShown;
 	private String saltText;
 
@@ -162,7 +163,9 @@ public final class MinimapHud implements HudElement {
 
 		drawPlayer(g, cx + (float) ((px - originX) / scale), cy + (float) ((pz - originZ) / scale), player.getYRot(partial));
 
-		int salt = player.getAttachedOrElse(MistinnAttachments.SALT, 0);
+		// in the fire's village the account is kept in 火札, and salt is not counted
+		boolean village = life.shizune.mistinn.client.duel.DuelMusic.active();
+		int salt = village ? life.shizune.mistinn.duel.VillagePurse.held(player) : player.getAttachedOrElse(MistinnAttachments.SALT, 0);
 		// formatted again only when it changes: the format was most of what this panel cost each frame
 		if (salt != this.saltShown || this.saltText == null) {
 			this.saltShown = salt;
@@ -172,7 +175,10 @@ public final class MinimapHud implements HudElement {
 		if (this.saltIcon == null) {
 			this.saltIcon = new ItemStack(MistinnItems.SALT);
 		}
-		g.item(this.saltIcon, x + size - font.width(amount) - 18, textY - 5);
+		if (village && this.tallyIcon == null) {
+			this.tallyIcon = new ItemStack(net.minecraft.world.item.Items.IRON_NUGGET);
+		}
+		g.item(village ? this.tallyIcon : this.saltIcon, x + size - font.width(amount) - 18, textY - 5);
 		g.text(font, amount, x + size - font.width(amount), textY, SALT_TEXT, true);
 	}
 

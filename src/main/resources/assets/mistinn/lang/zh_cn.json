@@ -5034,5 +5034,21 @@
   "staff.mistinn.godfire_folk.ask.evening": "今晚村里在忙什么？",
   "staff.mistinn.godfire_folk.evening.0": "秋天最后一炉铁。出了炉，山道就要封雪了。",
   "staff.mistinn.godfire_folk.evening.1": "所以大家都出来走走、吃东西、讲话。冬天有的是时间安静。",
-  "staff.mistinn.godfire_folk.evening.2": "你来得正好。热闹的时候有外人看，才算热闹。"
+  "staff.mistinn.godfire_folk.evening.2": "你来得正好。热闹的时候有外人看，才算热闹。",
+  "staff.mistinn.godfire_merchant.ask.wares": "看看店里有什么",
+  "village.mistinn.shop.title": "门边的补给铺",
+  "village.mistinn.shop.subtitle": "村里贴补替火出力的人。价钱是成本，不是生意。",
+  "village.mistinn.shop.price": "%s 火札",
+  "village.mistinn.shop.many": "%s ×%s",
+  "village.mistinn.shop.held": "手上的火札",
+  "village.mistinn.shop.to": "送往哪一趟追放",
+  "village.mistinn.shop.none": "您还没有别的世界",
+  "village.mistinn.shop.note": "买下的东西不在村里用。渡会背到您指定的那个世界，您下次进去时交到您手上。",
+  "village.mistinn.shop.hint": "↑↓ 选　←→ 换世界　Enter 买　Esc 离开",
+  "village.mistinn.shop.nowhere": "恕我直言，东西得有地方送。",
+  "village.mistinn.shop.short": "火札还差一些。不急，帐不会跑。",
+  "village.mistinn.shop.sent": "记在帐上了。渡会背去《%s》。",
+  "village.mistinn.paid": "神火村记了您这一场：%s 火札（手上共 %s）。",
+  "village.mistinn.parcel.arrived": "神火村的渡把东西背到了：%s 件，放进您的行囊。",
+  "village.mistinn.parcel.room": "神火村的渡还带着 %s 件东西等您。行囊清出一些空位，她就交给您。"
 }

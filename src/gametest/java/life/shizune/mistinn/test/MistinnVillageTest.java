@@ -11,7 +11,9 @@ import life.shizune.mistinn.client.station.StationTalkScreen;
 import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.duel.DuelVillage;
+import life.shizune.mistinn.duel.VillageParcels;
 import life.shizune.mistinn.duel.VillagePeople;
+import life.shizune.mistinn.duel.VillagePurse;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.station.StationHand;
 import life.shizune.mistinn.station.StationTalk;
@@ -189,8 +191,12 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		context.waitTicks(10);
 
 		// won: back to the square, before the drum
+		int[] purse = new int[2];
 		onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			purse[0] = VillagePurse.held(player);
+			DuelService.State fight = DuelService.state(player);
+			purse[1] = VillagePurse.worth(life.shizune.mistinn.duel.Duel.values()[fight.duel()], fight.level());
 			ServerLevel ground = (ServerLevel) player.level();
 			if (ground.getEntity(DuelService.state(player).foe()) instanceof Mob foe) {
 				foe.kill(ground);
@@ -208,6 +214,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		});
 		check(context.computeOnClient(mc -> mc.gui.screen() == null), "back in the square nothing is put up either");
 		shot(context, "32-welcomed");
+		tallies(context, purse[0], purse[1]);
 
 		net.minecraft.client.server.IntegratedServer previous = context.computeOnClient(Minecraft::getSingleplayerServer);
 		context.runOnClient(mc -> {
@@ -218,6 +225,62 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		});
 		context.waitFor(mc -> mc.level == null && (previous == null || !previous.getRunningThread().isAlive()), 2400);
 		context.setScreen(TitleScreen::new);
+	}
+
+	/** The win was paid once; the store sells only what can be paid for, to a world that is there; a parcel is handed over once, whole, and never twice. */
+	private static void tallies(final ClientGameTestContext context, final int before, final int worth) {
+		onServer(context, server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			check(worth > 0 && VillagePurse.held(player) == before + worth, "a fight won is paid once: " + before + " + " + worth + ", not " + VillagePurse.held(player));
+			java.nio.file.Path here = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).toAbsolutePath().normalize();
+			java.nio.file.Path other = here.resolveSibling("parcel-target");
+			try {
+				java.nio.file.Files.createDirectories(other);
+				java.nio.file.Files.write(other.resolve("level.dat"), new byte[0]);
+				java.nio.file.Path book = here.resolveSibling("parcels-test.json");
+				java.nio.file.Files.deleteIfExists(book);
+				VillageParcels.keepAt(book);
+			} catch (java.io.IOException e) {
+				throw new AssertionError(e);
+			}
+			check(VillagePurse.saves(server).contains("parcel-target"), "the world beside this one is somewhere to send to");
+			player.setAttached(VillagePurse.TALLIES, 50);
+			check(!VillagePurse.buy(player, "surgery_kit", "parcel-target"), "nothing is sold for more than is held");
+			check(!VillagePurse.buy(player, "painkillers", "no-such-world"), "nor to a world that is not there");
+			check(VillagePurse.buy(player, "painkillers", "parcel-target"), "what can be paid for is sold");
+			check(VillagePurse.held(player) == 10 && VillageParcels.waiting("parcel-target") == 1, "paid for, and waiting for its world");
+			check(!VillagePurse.buy(player, "painkillers", "parcel-target") && VillageParcels.waiting("parcel-target") == 1, "and not sold again on nothing");
+			// the handing over, as the world it was bought for would do it
+			String save = here.getFileName().toString();
+			net.minecraft.world.item.Item pills = life.shizune.mistinn.registry.MistinnItems.PAINKILLERS;
+			int had = life.shizune.mistinn.grid.Carried.count(player, pills);
+			VillageParcels.send(save, VillagePurse.Good.PAINKILLERS);
+			int handed = VillageParcels.deliver(player, server);
+			check(handed == 1 && life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
+				"a parcel is handed to the owner in its world: handed " + handed + ", had " + had);
+			check(VillageParcels.deliver(player, server) == 0 && life.shizune.mistinn.grid.Carried.count(player, pills) == had + 2,
+				"and not handed over twice");
+			check(VillageParcels.waiting(save) == 0 && VillageParcels.waiting("parcel-target") == 1, "it is struck from the list; the other world's still waits");
+			return null;
+		});
+		// the store itself, asked for by its keeper
+		context.runOnClient(mc -> check(
+			life.shizune.mistinn.client.duel.DuelClient.board(mc, life.shizune.mistinn.station.StaffRole.GODFIRE_MERCHANT, "wares"),
+			"the keeper is asked what there is"));
+		context.waitFor(mc -> mc.gui.screen() instanceof life.shizune.mistinn.client.duel.VillageShopScreen, 100);
+		context.waitTicks(10);
+		shot(context, "33-store");
+		context.runOnClient(mc -> {
+			life.shizune.mistinn.client.duel.VillageShopScreen store = (life.shizune.mistinn.client.duel.VillageShopScreen) mc.gui.screen();
+			check("parcel-target".equals(store.target()), "the store names the world a parcel would go to");
+			for (int i = 0; i < 9; i++) {
+				store.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_DOWN, 0, 0));
+			}
+			check(store.good() == VillagePurse.Good.INJECTOR, "and the last thing it keeps can be reached");
+		});
+		context.waitTicks(4);
+		shot(context, "34-store-end");
+		context.runOnClient(mc -> mc.gui.setScreen(null));
 	}
 
 	private static void shot(final ClientGameTestContext context, final String name) {
