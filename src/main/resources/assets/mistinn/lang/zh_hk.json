@@ -4421,6 +4421,7 @@
   "duel.mistinn.level.veteran.under": "記得你打過的每一場：更快、更兇。",
   "duel.mistinn.level.veteran.locked": "先和3412打滿五場，任何難度都算。",
   "duel.mistinn.veteran.name": "歷戰・%s",
+  "duel.mistinn.veteran.pretext": "第 %s 次交手。它記得。",
   "duel.mistinn.record.none": "還沒交手過",
   "duel.mistinn.record": "交手 %1$s 次・勝 %2$s 次・記得你 %3$s 次應對",
   "duel.mistinn.record.plain": "交手 %1$s 次・勝 %2$s 次",

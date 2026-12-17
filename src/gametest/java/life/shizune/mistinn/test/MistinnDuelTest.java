@@ -300,6 +300,13 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		check(level(context) == DuelLevel.VETERAN, "歷戰 is chosen for 3412 once it is open: " + level(context));
 		context.getInput().pressKey(InputConstants.KEY_RETURN);
 		context.waitFor(mc -> DuelCutscene.current() != null, 600);
+		int caption = context.computeOnClient(mc -> DuelScript.get(Duel.RUST_APOSTLE.id).cards.stream().filter(card -> card.style().equals("caption"))
+			.findFirst().map(DuelScript.Card::from).orElse(0));
+		context.waitFor(mc -> {
+			Row row = row(mc);
+			return row != null && row.tick() >= caption + 14;
+		}, 600);
+		shot(context, "duel-veteran-caption");
 		int name = context.computeOnClient(mc -> DuelScript.get(Duel.RUST_APOSTLE.id).cards.stream().filter(card -> card.style().equals("name"))
 			.findFirst().map(DuelScript.Card::from).orElse(0));
 		context.waitFor(mc -> {

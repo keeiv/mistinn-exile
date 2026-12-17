@@ -4421,6 +4421,7 @@
   "duel.mistinn.level.veteran.under": "Remembers every fight with you. Fiercer.",
   "duel.mistinn.level.veteran.locked": "First fight 3412 five times, any level.",
   "duel.mistinn.veteran.name": "Veteran %s",
+  "duel.mistinn.veteran.pretext": "Fight %s. It remembers.",
   "duel.mistinn.record.none": "Never fought",
   "duel.mistinn.record": "Fought %1$s · won %2$s · remembers %3$s of your answers",
   "duel.mistinn.record.plain": "Fought %1$s · won %2$s",
