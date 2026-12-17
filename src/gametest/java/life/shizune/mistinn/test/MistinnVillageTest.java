@@ -313,6 +313,11 @@ public class MistinnVillageTest implements FabricClientGameTest {
 				java.nio.file.Path blank = here.resolveSibling("parcel-blank");
 				java.nio.file.Files.createDirectories(blank);
 				java.nio.file.Files.write(blank.resolve("level.dat"), new byte[0]);
+				// played in this order: the twin longest ago, the target last
+				long now = System.currentTimeMillis();
+				java.nio.file.Files.setLastModifiedTime(twin.resolve("level.dat"), java.nio.file.attribute.FileTime.fromMillis(now - 3_000_000L));
+				java.nio.file.Files.setLastModifiedTime(blank.resolve("level.dat"), java.nio.file.attribute.FileTime.fromMillis(now - 2_000_000L));
+				java.nio.file.Files.setLastModifiedTime(other.resolve("level.dat"), java.nio.file.attribute.FileTime.fromMillis(now - 1_000_000L));
 			} catch (java.io.IOException e) {
 				throw new AssertionError(e);
 			}
@@ -323,6 +328,8 @@ public class MistinnVillageTest implements FabricClientGameTest {
 				&& titles.get(saves.indexOf("parcel-twin")).equals("Ember Hollow (parcel-twin)"),
 				"the store calls a world by its name, and two of a name by their folders too: " + titles);
 			check(titles.get(saves.indexOf("parcel-blank")).equals("parcel-blank"), "a world whose name cannot be read goes by its folder");
+			check(saves.indexOf("parcel-target") < saves.indexOf("parcel-blank") && saves.indexOf("parcel-blank") < saves.indexOf("parcel-twin"),
+				"the world last played comes first: " + saves);
 			check(VillageParcels.tallies(player.getUUID()) == before + worth, "and it is written outside the world, which will not be come back to");
 			check(java.nio.file.Files.isDirectory(here.resolve("dimensions").resolve("mistinn").resolve("duel_ground")) && !VillagePurse.saves(server).contains(here.getFileName().toString()),
 				"a head-on world is known for one, and is nowhere to send to");
@@ -359,7 +366,8 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		shot(context, "33-store");
 		context.runOnClient(mc -> {
 			life.shizune.mistinn.client.duel.VillageShopScreen store = (life.shizune.mistinn.client.duel.VillageShopScreen) mc.gui.screen();
-			check(store.target() != null, "the store names a world a parcel would go to");
+			check(store.target() != null && store.target().equals(VillagePurse.saves(mc.getSingleplayerServer()).getFirst()),
+				"the store opens on the world last played: " + store.target());
 			for (int i = 0; i < 9; i++) {
 				store.keyPressed(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_DOWN, 0, 0));
 			}

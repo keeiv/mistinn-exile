@@ -178,7 +178,8 @@ public final class VillagePurse {
 
 	/**
 	 * The hunter's other worlds, by their folders: everything beside this one that is a world, and is not itself a
-	 * head-on world or a training ground (nothing could be carried to those; a hunter wants for nothing there).
+	 * head-on world or a training ground (nothing could be carried to those; a hunter wants for nothing there). The one
+	 * last played comes first, as in the game's own list of worlds: it is the journey a hunter is most likely stocking.
 	 */
 	public static List<String> saves(final MinecraftServer server) {
 		Path here = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
@@ -191,10 +192,10 @@ public final class VillagePurse {
 			each.filter(world -> !world.equals(here) && Files.isRegularFile(world.resolve("level.dat")))
 				.filter(world -> !Files.isDirectory(world.resolve("dimensions").resolve(Mistinn.MOD_ID).resolve("duel_ground"))
 					&& !Files.isDirectory(world.resolve("dimensions").resolve(Mistinn.MOD_ID).resolve("training_ground")))
-				.map(world -> world.getFileName().toString())
-				.filter(name -> name.length() <= ShopPayload.NAME)
-				.sorted()
+				.filter(world -> world.getFileName().toString().length() <= ShopPayload.NAME)
+				.sorted(java.util.Comparator.comparingLong(VillagePurse::played).reversed().thenComparing(world -> world.getFileName().toString()))
 				.limit(ShopPayload.MOST)
+				.map(world -> world.getFileName().toString())
 				.forEach(names::add);
 		} catch (IOException e) {
 			Mistinn.LOGGER.warn("Could not read the worlds beside this one", e);
@@ -229,6 +230,15 @@ public final class VillagePurse {
 		} catch (IOException | RuntimeException e) {
 			// a world whose level.dat cannot be read is still there: it goes by its folder
 			return save;
+		}
+	}
+
+	/** When a world was last saved: when its level.dat was last written, or never when that cannot be read. */
+	private static long played(final Path world) {
+		try {
+			return Files.getLastModifiedTime(world.resolve("level.dat")).toMillis();
+		} catch (IOException e) {
+			return 0L;
 		}
 	}
 
