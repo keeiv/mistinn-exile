@@ -149,7 +149,7 @@ public final class UdasruSites {
 		site("capital_tower", 0, 0, 13, CAPITAL_Y, b -> BELLS.put("capital_tower", UdasruLandmarks.greatTower(b)), near(0, 0, 13, cell));
 		site("capital_palace", 0, -62, 20, CAPITAL_Y, UdasruLandmarks::palace, near(0, -62, 20, cell));
 		site("capital_library", 62, 0, 16, CAPITAL_Y, b -> {
-			UdasruLandmarks.library(b);
+			UdasruLibrary.build(b);
 			UdasruBuild.letter(b, 3, 1, -6, 8);
 		}, near(62, 0, 16, cell));
 		site("capital_market", -62, 0, 18, CAPITAL_Y, UdasruCapital::market, near(-62, 0, 18, cell));
