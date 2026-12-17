@@ -271,8 +271,9 @@ public final class DamGround implements Layout {
 	 */
 	private static @Nullable BlockPos ground(final ServerLevel level, final Exit exit, final RandomSource random, final Mob lizard) {
 		BlockPos c = exit.centre();
-		// round the tower there is little but water and a narrow bridge to come up on: try a good many places
-		for (int tries = 0; tries < 48; tries++) {
+		// round the tower there is little but water and a narrow bridge to come up on: try a good many places,
+		// enough that a wave comes up whole (at 48 the tower's third wave now and then came one short)
+		for (int tries = 0; tries < 128; tries++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
 			double reach = 7.0 + random.nextDouble() * 6.0;
 			int x = c.getX() + (int) Math.round(Math.cos(angle) * reach);
