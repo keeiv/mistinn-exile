@@ -1,8 +1,11 @@
 package life.shizune.mistinn.path;
 
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.boss.PlayerModel;
+import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.net.Synced;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -42,12 +45,23 @@ public final class ApostleMemory {
 		.copyOnDeath()
 		.buildAndRegister(Mistinn.id("veteran_apostle")), ByteBufCodecs.BOOL, Synced.Reach.SELF);
 
+	/**
+	 * Each great one's record with this hunter, for the list in the duel ground: for every fight there, in order, how
+	 * many there have been, how many the hunter won, and how many of their answers it remembers. Told to their own client.
+	 */
+	public static final AttachmentType<List<Integer>> RECORD = Synced.of(AttachmentRegistry.<List<Integer>>builder()
+		.persistent(Codec.INT.listOf())
+		.syncWith(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly())
+		.copyOnDeath()
+		.buildAndRegister(Mistinn.id("duel_record")), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Synced.Reach.SELF);
+
 	private ApostleMemory() {
 	}
 
 	/** Loads the class with the mod, and remembers the fights that end in a death. */
 	public static void register() {
 		java.util.Objects.requireNonNull(OPEN);
+		java.util.Objects.requireNonNull(RECORD);
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof RustApostle apostle && apostle.quarry() instanceof ServerPlayer hunter) {
 				remember(apostle, hunter, true);
@@ -85,6 +99,7 @@ public final class ApostleMemory {
 			kept.put("model", model.save());
 		}
 		hunter.setAttached(MEMORY, kept);
+		told(hunter);
 		if (kept.getIntOr("fights", 0) >= FIGHTS && kept.getCompoundOrEmpty("model").getIntOr("answered", 0) >= ANSWERS) {
 			hunter.setAttached(OPEN, true);
 		}
@@ -109,6 +124,28 @@ public final class ApostleMemory {
 		foes.put(foe, one);
 		kept.put("foes", foes);
 		hunter.setAttached(MEMORY, kept);
+		told(hunter);
+	}
+
+	/** Tells the hunter's client the record it shows, from everything kept. */
+	private static void told(final ServerPlayer hunter) {
+		CompoundTag kept = hunter.getAttachedOrElse(MEMORY, new CompoundTag());
+		List<Integer> record = new ArrayList<>();
+		for (Duel duel : Duel.values()) {
+			// 3412's own count is of every fight anywhere; the others' of their fights in the duel ground
+			CompoundTag one = duel == Duel.RUST_APOSTLE ? kept : kept.getCompoundOrEmpty("foes").getCompoundOrEmpty(duel.id);
+			record.add(one.getIntOr("fights", 0));
+			record.add(one.getIntOr("won", 0));
+			record.add(one.getCompoundOrEmpty("model").getIntOr("answered", 0));
+		}
+		hunter.setAttached(RECORD, List.copyOf(record));
+	}
+
+	/** Fights, fights won, and answers remembered, of this hunter with the great one of {@code duel}, as their client was told. */
+	public static int[] record(final Player player, final Duel duel) {
+		List<Integer> record = player.getAttachedOrElse(RECORD, List.of());
+		int at = duel.ordinal() * 3;
+		return record.size() < at + 3 ? new int[3] : new int[] {record.get(at), record.get(at + 1), record.get(at + 2)};
 	}
 
 	/** How many fights in the duel ground this hunter has had with {@code foe}. */
