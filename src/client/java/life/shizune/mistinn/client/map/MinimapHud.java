@@ -33,7 +33,8 @@ public final class MinimapHud implements HudElement {
 	private static final int BELL_EDGE = 0xFF7A6326;
 	/** Created on first draw: item stacks cannot exist before the registries are bound. */
 	private ItemStack saltIcon;
-	private ItemStack tallyIcon;
+	/** 火札's own mark: a small iron tag with the furnace's flame burnt into it. */
+	private static final net.minecraft.resources.Identifier TALLY = life.shizune.mistinn.Mistinn.id("hud/fire_tally");
 	private int saltShown;
 	private String saltText;
 
@@ -175,10 +176,11 @@ public final class MinimapHud implements HudElement {
 		if (this.saltIcon == null) {
 			this.saltIcon = new ItemStack(MistinnItems.SALT);
 		}
-		if (village && this.tallyIcon == null) {
-			this.tallyIcon = new ItemStack(net.minecraft.world.item.Items.IRON_NUGGET);
+		if (village) {
+			g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, TALLY, x + size - font.width(amount) - 18, textY - 5, 16, 16);
+		} else {
+			g.item(this.saltIcon, x + size - font.width(amount) - 18, textY - 5);
 		}
-		g.item(village ? this.tallyIcon : this.saltIcon, x + size - font.width(amount) - 18, textY - 5);
 		g.text(font, amount, x + size - font.width(amount), textY, SALT_TEXT, true);
 	}
 
