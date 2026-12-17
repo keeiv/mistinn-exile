@@ -93,6 +93,8 @@ public enum WorldMode {
 				}
 			}
 			pending = null;
+			// a head-on world raises its village now, before anyone has come into it
+			life.shizune.mistinn.duel.DuelService.raise(server);
 		});
 	}
 }

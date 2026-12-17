@@ -138,13 +138,6 @@ public final class DuelService {
 		ServerPlayNetworking.registerGlobalReceiver(PassPayload.TYPE, (payload, context) -> pass(context.player(), payload.phase()));
 		ServerTickEvents.END_SERVER_TICK.register(DuelService::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> villageBuilt = false);
-		// the village goes up while the world is still loading, so the hunter does not stand frozen on the road while it does;
-		// asked of the ground itself, as the world's mode may not be written down yet when this is heard
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			if (server.getLevel(DuelGround.KEY) instanceof ServerLevel ground) {
-				raise(ground);
-			}
-		});
 		// outside the fight itself nothing is hurt: not the hunter in the village or through an opening, not the other while it is held
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !practice(entity.level())) {
@@ -474,6 +467,22 @@ public final class DuelService {
 		DuelKit.mend(player);
 		// the last fight and how it went stay on the state for the list to show
 		player.setAttached(STATE, new State(SELECT, before.duel(), ground.getGameTime(), -1, before.outcome(), before.level()));
+	}
+
+	/**
+	 * The village raised while the world is still loading, so the hunter does not stand frozen on the road while it goes up.
+	 * Heard from {@link WorldMode} once the world's mode is written down: a world that only carries the ground's data
+	 * (an older NeoForge build put it into every new world) is not a head-on world, and gets no village.
+	 */
+	public static void raise(final MinecraftServer server) {
+		if (practice(server) && server.getLevel(DuelGround.KEY) instanceof ServerLevel ground) {
+			raise(ground);
+		}
+	}
+
+	/** Whether the village has gone up since this world was opened, for the game tests. */
+	public static boolean raised() {
+		return villageBuilt;
 	}
 
 	/** The village and its people, once each time the world is opened: before anyone comes, or else as the first one does. */
