@@ -138,6 +138,13 @@ public final class DuelService {
 		ServerPlayNetworking.registerGlobalReceiver(PassPayload.TYPE, (payload, context) -> pass(context.player(), payload.phase()));
 		ServerTickEvents.END_SERVER_TICK.register(DuelService::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> villageBuilt = false);
+		// the village goes up while the world is still loading, so the hunter does not stand frozen on the road while it does;
+		// asked of the ground itself, as the world's mode may not be written down yet when this is heard
+		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+			if (server.getLevel(DuelGround.KEY) instanceof ServerLevel ground) {
+				raise(ground);
+			}
+		});
 		// outside the fight itself nothing is hurt: not the hunter in the village or through an opening, not the other while it is held
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !practice(entity.level())) {
@@ -463,14 +470,19 @@ public final class DuelService {
 	private static void settle(final ServerPlayer player, final ServerLevel ground) {
 		State before = state(player);
 		sweep(ground);
+		raise(ground);
+		DuelKit.mend(player);
+		// the last fight and how it went stay on the state for the list to show
+		player.setAttached(STATE, new State(SELECT, before.duel(), ground.getGameTime(), -1, before.outcome(), before.level()));
+	}
+
+	/** The village and its people, once each time the world is opened: before anyone comes, or else as the first one does. */
+	private static void raise(final ServerLevel ground) {
 		if (!villageBuilt) {
 			DuelVillage.build(ground);
 			VillagePeople.settle(ground);
 			villageBuilt = true;
 		}
-		DuelKit.mend(player);
-		// the last fight and how it went stay on the state for the list to show
-		player.setAttached(STATE, new State(SELECT, before.duel(), ground.getGameTime(), -1, before.outcome(), before.level()));
 	}
 
 	/** Empties every place of what a fight left in it: the other and anything it called up, what was dropped, what was thrown. */
