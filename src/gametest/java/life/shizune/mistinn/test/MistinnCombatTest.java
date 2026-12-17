@@ -79,8 +79,8 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			slideMissPaysNothing(context, world, arena);
 			heavyStaysInItsWorld(context, world, arena);
 			rollBreaksTheCharge(context, world, arena);
-			deadArmsLetNothingGo(context, world, arena);
-			fireKillIsTheHunters(context, world, arena);
+			CombatKillChecks.deadArmsLetNothingGo(context, world, arena);
+			CombatKillChecks.fireKillIsTheHunters(context, world, arena);
 			frames(context, world, arena);
 		}
 	}
@@ -202,7 +202,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 	// ── On the arena ──────────────────────────────────────────────
 
 	/** A flat stone floor high above the world, open air over it; the hunter stands at its near end facing +z. */
-	private static BlockPos arena(final MinecraftServer server) {
+	static BlockPos arena(final MinecraftServer server) {
 		ServerPlayer player = player(server);
 		BlockPos pos = player.blockPosition().above(30).immutable();
 		for (BlockPos floor : BlockPos.betweenClosed(pos.offset(-8, -1, -8), pos.offset(8, -1, 16))) {
@@ -484,45 +484,6 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 		context.waitTicks(12);
 		check(lost(world, target) == 0.0F, "letting go after the roll strikes nothing: lost " + lost(world, target));
 		context.waitTicks(20);
-	}
-
-	/** Both arms destroyed while charging: letting go strikes nothing, on the server as on the hunter's screen. */
-	private static void deadArmsLetNothingGo(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, iron(WeaponStyle.SLASH), Skills.EMPTY);
-		int target = husk(world, arena, 0.0, 2.0);
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			BodyService.set(player, BodyService.get(player).with(life.shizune.mistinn.body.BodyPart.LEFT_ARM, 0.0F).with(life.shizune.mistinn.body.BodyPart.RIGHT_ARM, 0.0F));
-			check(!HeavyService.canLetGo(player, player.getMainHandItem()), "two dead arms cannot let a heavy blow go");
-			check(!HeavyService.release(player, player.getMainHandItem(), 40), "so the release does nothing");
-			BodyService.restoreAll(player);
-			check(HeavyService.canLetGo(player, player.getMainHandItem()), "whole arms can");
-		});
-		context.waitTicks(10);
-		check(lost(world, target) == 0.0F, "and nothing is struck: lost " + lost(world, target));
-	}
-
-	/** A creature that dies of the lantern's fire after the burst is still the hunter's kill. */
-	private static void fireKillIsTheHunters(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
-		stand(context, world, arena, MistinnItems.LANTERN_STAFF, skills(0, 0, 4));
-		int target = husk(world, arena, 0.0, 3.0);
-		world.getServer().runOnServer(server -> life.shizune.mistinn.achievement.AchievementService.clear(player(server)));
-		heavyLanded(context, world, 1.0F);
-		// counted from after the burst, whose own achievement pays too
-		int salt = world.getServer().computeOnServer(server -> {
-			check(mob(server, target).getRemainingFireTicks() > 0 || mob(server, target).isOnFire(), "the burst sets it alight");
-			mob(server, target).setHealth(1.0F);
-			return life.shizune.mistinn.salt.SaltService.get(player(server));
-		});
-		for (int i = 0; i < 100 && world.getServer().computeOnServer(server -> mob(server, target) != null && mob(server, target).isAlive()); i++) {
-			context.waitTicks(1);
-		}
-		world.getServer().runOnServer(server -> {
-			ServerPlayer player = player(server);
-			int gained = life.shizune.mistinn.salt.SaltService.get(player) - salt;
-			check(gained >= 200, "the fire's kill pays the hunter the husk's salt: " + gained);
-			check(life.shizune.mistinn.achievement.AchievementService.has(player, "kill:spear"), "and counts for the staff's branch");
-		});
 	}
 
 	// ── For the eye ───────────────────────────────────────────────

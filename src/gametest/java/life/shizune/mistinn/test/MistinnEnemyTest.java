@@ -80,8 +80,8 @@ public final class MistinnEnemyTest implements FabricClientGameTest {
 			return pos;
 		});
 		context.waitTicks(10);
-		world.getServer().runOnServer(server -> inflictMarksOnlyRequestedWound(server.getPlayerList().getPlayers().getFirst()));
-		world.getServer().runOnServer(server -> everyFinisherMobHasAMove(server.overworld()));
+		world.getServer().runOnServer(server -> FinisherChecks.inflictMarksOnlyRequestedWound(server.getPlayerList().getPlayers().getFirst()));
+		world.getServer().runOnServer(server -> FinisherChecks.everyFinisherMobHasAMove(server.overworld()));
 
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -522,64 +522,6 @@ public final class MistinnEnemyTest implements FabricClientGameTest {
 			? java.util.Optional.of(Boolean.TRUE) : java.util.Optional.empty(), net.minecraft.network.chat.Style.EMPTY).orElse(false);
 	}
 
-	private static void everyFinisherMobHasAMove(final ServerLevel level) {
-		java.util.Map<String, ExecutionMove> expected = new java.util.LinkedHashMap<>();
-		for (String id : new String[] {"zombie", "zombie_villager", "giant", "husk", "drowned", "zombified_piglin"}) {
-			expected.put(id, ExecutionMove.GRAPPLE_BITE);
-		}
-		for (String id : new String[] {"spider", "cave_spider", "wolf", "silverfish", "endermite", "phantom"}) {
-			expected.put(id, ExecutionMove.NECK_POUNCE);
-		}
-		for (String id : new String[] {"slime", "magma_cube", "sulfur_cube"}) {
-			expected.put(id, ExecutionMove.LEAP_SLAM);
-		}
-		expected.put("warden", ExecutionMove.FIST_SLAM);
-		expected.put("creaking", ExecutionMove.FIST_SLAM);
-		for (String id : new String[] {"ravager", "hoglin", "zoglin", "polar_bear"}) {
-			expected.put(id, ExecutionMove.CHARGE_MAUL);
-		}
-		for (String id : new String[] {"vindicator", "piglin", "piglin_brute", "vex"}) {
-			expected.put(id, ExecutionMove.STOMP_STAB);
-		}
-		expected.put("wither_skeleton", ExecutionMove.SLASH);
-		expected.put("enderman", ExecutionMove.NECK_TWIST);
-		expected.put("creeper", null);
-		for (java.util.Map.Entry<String, ExecutionMove> entry : expected.entrySet()) {
-			Mob mob = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(entry.getKey()))
-				.create(level, EntitySpawnReason.COMMAND);
-			check(ExecutionMove.of(mob) == entry.getValue(), entry.getKey() + " finishes with " + entry.getValue() + ", got " + ExecutionMove.of(mob));
-		}
-		for (String id : new String[] {"zombie", "husk", "drowned", "zombie_villager", "zombified_piglin", "hoglin", "zoglin"}) {
-			Mob young = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id))
-				.create(level, EntitySpawnReason.COMMAND);
-			young.setBaby(true);
-			check(ExecutionMove.of(young) == ExecutionMove.NECK_POUNCE, "a young " + id + " goes for the throat, got " + ExecutionMove.of(young));
-		}
-		for (String id : new String[] {"skeleton", "stray", "bogged", "parched"}) {
-			Mob archer = (Mob) BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id))
-				.create(level, EntitySpawnReason.COMMAND);
-			archer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
-			check(ExecutionMove.of(archer) == ExecutionMove.HEADSHOT, id + " with a bow takes a headshot");
-			archer.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, net.minecraft.world.item.ItemStack.EMPTY);
-			check(ExecutionMove.of(archer) == ExecutionMove.SLASH, id + " without a bow slashes");
-		}
-		check(ExecutionMove.GRAPPLE_BITE.kill() == 58 && ExecutionMove.GRAPPLE_BITE.length() == 70, "the grapple bite kills at tick 58 of 70");
-	}
-
-	private static void inflictMarksOnlyRequestedWound(final ServerPlayer player) {
-		WoundService.clearAll(player);
-		WoundService.inflict(player, BodyPart.RIGHT_ARM, true, false);
-		Wounds wounds = WoundService.get(player);
-		check(wounds.get(BodyPart.RIGHT_ARM).fractured() && !wounds.get(BodyPart.RIGHT_ARM).bleeding(), "inflict breaks the arm without opening it");
-		for (BodyPart part : BodyPart.values()) {
-			check(part == BodyPart.RIGHT_ARM || !wounds.get(part).any(), "no other part is wounded: " + part);
-		}
-		WoundService.inflict(player, BodyPart.RIGHT_ARM, false, true);
-		check(WoundService.get(player).get(BodyPart.RIGHT_ARM).fractured() && WoundService.get(player).get(BodyPart.RIGHT_ARM).bleeding(),
-			"a second wound adds to the first");
-		WoundService.clearAll(player);
-	}
-
 	private static void removeHusks(final ServerLevel level) {
 		// every creature a test placed, whatever its kind
 		java.util.List<Entity> placed = new java.util.ArrayList<>();
@@ -598,7 +540,7 @@ public final class MistinnEnemyTest implements FabricClientGameTest {
 		placed.forEach(Entity::discard);
 	}
 
-	private static Mob husk(final ServerPlayer player, final BlockPos stage) {
+	static Mob husk(final ServerPlayer player, final BlockPos stage) {
 		ServerLevel level = player.level();
 		player.teleportTo(stage.getX() + 0.5, stage.getY(), stage.getZ() + 0.5);
 		Mob mob = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
@@ -620,7 +562,7 @@ public final class MistinnEnemyTest implements FabricClientGameTest {
 		player.setDeltaMovement(Vec3.ZERO);
 	}
 
-	private static void check(final boolean condition, final String message) {
+	static void check(final boolean condition, final String message) {
 		if (!condition) {
 			throw new AssertionError(message);
 		}
