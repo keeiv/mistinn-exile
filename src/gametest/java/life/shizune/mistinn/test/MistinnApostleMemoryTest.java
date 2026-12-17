@@ -94,6 +94,10 @@ public final class MistinnApostleMemoryTest {
 		ApostleMemory.recallFoe(quick, Duel.SUNKEN_BELL.id, bell);
 		helper.assertTrue(snuffer.answered() == 20 && bell.answered() == 0 && ApostleMemory.fights(quick, Duel.SNUFFER.id) == 1
 			&& ApostleMemory.fights(quick) == ApostleMemory.FIGHTS, "the Snuffer remembers its own fight, and no one else's: " + snuffer.answered() + ", " + bell.answered());
+		int[] its = ApostleMemory.record(quick, Duel.SNUFFER);
+		int[] theirs = ApostleMemory.record(quick, Duel.RUST_APOSTLE);
+		helper.assertTrue(its[0] == 1 && its[1] == 1 && its[2] == 20 && theirs[0] == ApostleMemory.FIGHTS && theirs[1] == 0 && theirs[2] == 3
+			&& ApostleMemory.record(quick, Duel.SUNKEN_BELL)[0] == 0, "and the list is told each one's record: " + java.util.Arrays.toString(its) + " " + java.util.Arrays.toString(theirs));
 		helper.succeed();
 	}
 
