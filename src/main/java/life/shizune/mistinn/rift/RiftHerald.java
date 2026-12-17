@@ -48,6 +48,9 @@ import org.jspecify.annotations.Nullable;
  * Below half its strength its wrath comes on it: it roars and throws back all near it, the rift
  * then strikes in a line running out from its feet to its quarry, ring after ring, and now and
  * then it tears a rift, steps through, and comes out behind its quarry.
+ * <p>
+ * It watches its quarry ({@link HeraldMind}): its rings fall where they are going, one of them on the side they keep
+ * going to, and it hauls them in when their hands are full.
  */
 public class RiftHerald extends Monster implements RiftTouched {
 	private static final EntityDataAccessor<Byte> DATA_CAST = SynchedEntityData.defineId(RiftHerald.class, EntityDataSerializers.BYTE);
@@ -96,6 +99,11 @@ public class RiftHerald extends Monster implements RiftTouched {
 	private float dragAmount;
 	private float markO;
 	private float markAmount;
+	private final HeraldMind mind = new HeraldMind();
+	/** The ring laid where its quarry was going, while it burns: where they go from it is watched. */
+	private @Nullable Vec3 centre;
+	/** Ticks since it last hauled a hunter in, counted up to {@link HeraldMind#HAUL_GAP}. */
+	private int hauled = HeraldMind.HAUL_GAP;
 
 	public RiftHerald(final EntityType<? extends RiftHerald> type, final Level level) {
 		super(type, level);
@@ -170,12 +178,21 @@ public class RiftHerald extends Monster implements RiftTouched {
 		if (target != null) {
 			life.shizune.mistinn.team.PartyScale.engage(this, level, 48.0, life.shizune.mistinn.team.PartyScale.HERALD_HP);
 		}
-		if (--this.drag <= 0 && target != null) {
+		if (target != null) {
+			this.mind.watch(target);
+		}
+		if (this.hauled < HeraldMind.HAUL_GAP) {
+			this.hauled++;
+		}
+		// a hunter whose hands are full is hauled in then, and from nearer, whatever the wait
+		boolean opening = target != null && this.hauled >= HeraldMind.HAUL_GAP && HeraldMind.busy(target);
+		if ((--this.drag <= 0 || opening) && target != null) {
 			double distance = this.distanceTo(target);
-			if (distance >= 6.0 && distance <= 18.0 && this.hasLineOfSight(target)) {
+			if (distance >= (opening ? 4.0 : 6.0) && distance <= 18.0 && this.hasLineOfSight(target)) {
 				this.dragIn(level, target);
 				this.drag = DRAG_EVERY;
-			} else {
+				this.hauled = 0;
+			} else if (this.drag <= 0) {
 				this.drag = 20;
 			}
 		}
@@ -191,7 +208,7 @@ public class RiftHerald extends Monster implements RiftTouched {
 			this.strike = STRIKE_EVERY;
 		}
 		if (!this.marks.isEmpty()) {
-			this.landMarks(level);
+			this.landMarks(level, target);
 		}
 		if (this.wrath) {
 			this.stepThrough(level, target);
@@ -224,6 +241,7 @@ public class RiftHerald extends Monster implements RiftTouched {
 		this.cast(Cast.MARK);
 		this.marks.clear();
 		this.lands.clear();
+		this.centre = null;
 		Vec3 across = target.position().subtract(this.position()).multiply(1.0, 0.0, 1.0);
 		Vec3 step = (across.lengthSqr() < 1.0E-4 ? this.getLookAngle().multiply(1.0, 0.0, 1.0) : across).normalize().scale(LINE_STEP);
 		for (int i = 1; i <= LINE; i++) {
@@ -234,10 +252,14 @@ public class RiftHerald extends Monster implements RiftTouched {
 	}
 
 	/** The marks burn, and each strikes in its turn. */
-	private void landMarks(final ServerLevel level) {
+	private void landMarks(final ServerLevel level, final @Nullable LivingEntity target) {
 		for (int i = this.marks.size() - 1; i >= 0; i--) {
 			int left = this.lands.get(i) - 1;
 			if (left <= 0) {
+				if (this.marks.get(i) == this.centre && target != null) {
+					this.mind.struck(this.centre, this.position(), target.position());
+					this.centre = null;
+				}
 				this.strikeAt(level, this.marks.get(i));
 				this.marks.remove(i);
 				this.lands.remove(i);
@@ -284,6 +306,10 @@ public class RiftHerald extends Monster implements RiftTouched {
 			}
 			return;
 		}
+		if (target != null && target.isBlocking() && this.blink > BLINK_SHOWN && this.blink <= BLINK_EVERY / 2) {
+			// a shield held up to it: it comes round the shield
+			this.blink = BLINK_SHOWN;
+		}
 		if (--this.blink <= 0 && target != null && this.distanceTo(target) > 3.0F) {
 			Vec3 look = target.getViewVector(1.0F).multiply(1.0, 0.0, 1.0);
 			Vec3 back = look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize().scale(-1.0);
@@ -320,15 +346,24 @@ public class RiftHerald extends Monster implements RiftTouched {
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.TRIDENT_RIPTIDE_1.value(), SoundSource.HOSTILE, 1.0F, 0.6F);
 	}
 
-	/** Three rings of red light on the ground round its quarry: under them, and on either side. */
+	/**
+	 * Three rings of red light on the ground round its quarry: one where they are going, one on the side they keep going
+	 * to from a ring (once it has seen it), and the rest about.
+	 */
 	private void mark(final ServerLevel level, final LivingEntity target) {
 		this.cast(Cast.MARK);
 		this.marks.clear();
-		this.marks.add(ground(level, target.position()));
-		for (int i = 0; i < 2; i++) {
+		Vec3 middle = ground(level, this.mind.lead(target.position(), MARKED));
+		this.centre = middle;
+		this.marks.add(middle);
+		Vec3 meet = this.mind.meet(middle, this.position());
+		if (meet != null) {
+			this.marks.add(ground(level, meet));
+		}
+		while (this.marks.size() < 3) {
 			double angle = this.random.nextDouble() * Math.PI * 2.0;
 			double reach = 3.0 + this.random.nextDouble() * 2.5;
-			this.marks.add(ground(level, target.position().add(Math.cos(angle) * reach, 0.0, Math.sin(angle) * reach)));
+			this.marks.add(ground(level, middle.add(Math.cos(angle) * reach, 0.0, Math.sin(angle) * reach)));
 		}
 		this.lands.clear();
 		for (int i = 0; i < this.marks.size(); i++) {
@@ -361,6 +396,11 @@ public class RiftHerald extends Monster implements RiftTouched {
 			e -> e.isAlive() && !(e instanceof RiftTouched) && e.position().distanceTo(at) <= STRIKE_REACH + 0.5)) {
 			hit.hurtServer(level, level.damageSources().indirectMagic(this, this), STRIKE_DAMAGE);
 		}
+	}
+
+	/** What it makes of its quarry, for tests. */
+	public HeraldMind mind() {
+		return this.mind;
 	}
 
 	/** Where the rift will strike next, for tests. */

@@ -37,6 +37,9 @@ final class MockHunter {
 		// the channel only gives the connection somewhere to write; nothing reads it
 		new EmbeddedChannel(connection);
 		helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+		// what it may do follows the mode too: a survival hunter is no longer untouchable, and is seen as an enemy
+		mode.updatePlayerAbilities(player.getAbilities());
+		player.onUpdateAbilities();
 		return player;
 	}
 }
