@@ -21,11 +21,16 @@ final class MockHunter {
 
 	/** A new hunter in creative, placed in the test's level. */
 	static ServerPlayer in(final GameTestHelper helper) {
+		return in(helper, GameType.CREATIVE);
+	}
+
+	/** A new hunter in {@code mode}: survival for one a keeper is to count as a hunter in its room. */
+	static ServerPlayer in(final GameTestHelper helper, final GameType mode) {
 		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
 		ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
 			@Override
 			public GameType gameMode() {
-				return GameType.CREATIVE;
+				return mode;
 			}
 		};
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);

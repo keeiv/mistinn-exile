@@ -7,6 +7,7 @@ import life.shizune.mistinn.boss.Response;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.hardship.Ferocity;
+import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.path.ApostleMemory;
 import life.shizune.mistinn.path.ApostleVeteran;
 import life.shizune.mistinn.path.RustApostle;
@@ -16,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -99,6 +101,48 @@ public final class MistinnApostleMemoryTest {
 		helper.assertTrue(its[0] == 1 && its[1] == 1 && its[2] == 20 && theirs[0] == ApostleMemory.FIGHTS && theirs[1] == 0 && theirs[2] == 3
 			&& ApostleMemory.record(quick, Duel.SUNKEN_BELL)[0] == 0, "and the list is told each one's record: " + java.util.Arrays.toString(its) + " " + java.util.Arrays.toString(theirs));
 		helper.succeed();
+	}
+
+	/** A keeper of the duel ground that has fought this hunter before begins with what it learned of them there. */
+	@GameTest(maxTicks = 200)
+	public void aKeeperBeginsWithIt(final GameTestHelper helper) {
+		// in survival: a keeper counts no one else as a hunter in its room
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		ApostleMemory.keepFoe(hunter, Duel.SNUFFER.id, learned(30), false);
+		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		hunter.teleportTo(helper.getLevel(), at.x, at.y, at.z, Set.of(), 0.0F, 0.0F, true);
+		Snuffer keeper = MistinnEntities.SNUFFER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		helper.assertTrue(keeper != null, "a keeper can be made");
+		keeper.snapTo(at.x, at.y, at.z + 4.0, 180.0F, 0.0F);
+		keeper.brain().remembers((seen, model) -> ApostleMemory.recallFoe(seen, Duel.SNUFFER.id, model));
+		helper.getLevel().addFreshEntity(keeper);
+		helper.succeedWhen(() -> {
+			PlayerModel model = keeper.brain().model(hunter.getUUID());
+			helper.assertTrue(model != null && model.answered() >= 30 && model.favourite() == Response.ROLL_LEFT,
+				"it knows the hunter rolls left, from the last fight: " + (model == null ? "not seen" : model.answered() + ", " + model.favourite()));
+		});
+	}
+
+	/** A keeper met at 歷戰 turns to its second half at seven tenths of its health; one met at any other level, at half. */
+	@GameTest(maxTicks = 100)
+	public void aVeteranKeeperTurnsSooner(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		hunter.teleportTo(helper.getLevel(), at.x, at.y, at.z, Set.of(), 0.0F, 0.0F, true);
+		Snuffer plain = MistinnEntities.SNUFFER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		Snuffer veteran = MistinnEntities.SNUFFER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		helper.assertTrue(plain != null && veteran != null, "keepers can be made");
+		plain.snapTo(at.x + 3.0, at.y, at.z + 4.0, 180.0F, 0.0F);
+		veteran.snapTo(at.x - 3.0, at.y, at.z + 4.0, 180.0F, 0.0F);
+		veteran.veteran();
+		helper.getLevel().addFreshEntity(plain);
+		helper.getLevel().addFreshEntity(veteran);
+		plain.setHealth(plain.getMaxHealth() * 0.65F);
+		veteran.setHealth(veteran.getMaxHealth() * 0.65F);
+		helper.runAfterDelay(10, () -> {
+			helper.assertTrue(veteran.dark() && !plain.dark(), "at two thirds, the veteran's lamp is out and the other's still lit: " + veteran.dark() + ", " + plain.dark());
+			helper.succeed();
+		});
 	}
 
 	/** A 3412 who meets a hunter they have fought before begins with all of it. */

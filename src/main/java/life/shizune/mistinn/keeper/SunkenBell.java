@@ -166,7 +166,7 @@ public class SunkenBell extends Keeper {
 
 	@Override
 	protected void roomRules(final ServerLevel level) {
-		if (!this.cracked && this.getHealth() <= this.getMaxHealth() / 2.0F) {
+		if (!this.cracked && this.getHealth() <= this.getMaxHealth() * this.turnsAt()) {
 			this.crack(level);
 		}
 		if (this.layers() > 0 && --this.fade <= 0) {

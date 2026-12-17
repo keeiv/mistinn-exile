@@ -274,7 +274,7 @@ public class RustWheel extends Keeper {
 
 	@Override
 	protected void roomRules(final ServerLevel level) {
-		if (!this.broken && this.getHealth() <= this.getMaxHealth() / 2.0F) {
+		if (!this.broken && this.getHealth() <= this.getMaxHealth() * this.turnsAt()) {
 			this.breakLoose(level);
 		}
 		this.brineTick(level);
