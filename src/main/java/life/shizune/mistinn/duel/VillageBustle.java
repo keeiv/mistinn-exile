@@ -25,7 +25,7 @@ final class VillageBustle {
 
 	/** Lanterns on chains across the street, and banners beside it. */
 	private static void lanterns(final Builder b) {
-		for (int z : new int[] {13, 20, 27, 38, 44}) {
+		for (int z : new int[] {13, 17, 27, 38, 44}) {
 			for (int side : new int[] {-3, 3}) {
 				b.fill(side, 1, z, side, 5, z, Blocks.DARK_OAK_FENCE);
 			}
@@ -65,13 +65,14 @@ final class VillageBustle {
 		}
 		for (int x = x0 - 1; x <= x1 + 1; x++) {
 			for (int z = z0; z <= z1; z++) {
-				b.set(x, 4, z, (x & 1) == 0 ? stripe : Blocks.CARPET.white());
+				b.set(x, 4, z, Blocks.SPRUCE_PLANKS);
+				b.set(x, 5, z, (x & 1) == 0 ? stripe : Blocks.CARPET.white());
 			}
 		}
 		int front = west ? x1 : x0;
 		int back = west ? x0 : x1;
 		for (int z = z0; z <= z1; z++) {
-			b.slab(front, 1, z, Blocks.SPRUCE_SLAB, true);
+			b.set(front, 1, z, Blocks.SPRUCE_PLANKS);
 			b.set(back, 1, z, goods[(z - z0) % goods.length]);
 		}
 		b.set(back, 2, z0, goods[goods.length - 1]);
@@ -113,11 +114,12 @@ final class VillageBustle {
 			b.set(x0, y + 2, mz, Blocks.GLASS_PANE);
 			b.set(x1, y + 2, mz, Blocks.GLASS_PANE);
 		}
+		VillageKit.beam(b, x0 + 1, x1 - 1, y + 4, mz);
 		b.hanging(mx, y + 3, mz, Blocks.LANTERN);
 		b.set(x0 + 1, y + 1, z0 + 1, Blocks.BARREL);
 		// a lantern by the door, lit for whoever is still out
-		int lx = mx + door.getStepX() * ((x1 - x0) / 2 + 1) + (alongX ? 0 : 2);
-		int lz = mz + door.getStepZ() * ((z1 - z0) / 2 + 1) + (alongX ? 2 : 0);
+		int lx = alongX ? (door == Direction.EAST ? x1 + 1 : x0 - 1) : mx + 2;
+		int lz = alongX ? mz + 2 : (door == Direction.SOUTH ? z1 + 1 : z0 - 1);
 		b.fill(lx, y + 1, lz, lx, y + 2, lz, Blocks.DARK_OAK_FENCE);
 		b.set(lx, y + 3, lz, Blocks.LANTERN);
 	}

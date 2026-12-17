@@ -28,6 +28,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -111,6 +114,29 @@ public class MistinnVillageTest implements FabricClientGameTest {
 				check(!StationTalk.topics(each.role()).isEmpty(), each.role().id + " has something to say");
 				BlockPos under = each.blockPosition().below();
 				check(!ground.getBlockState(under).isAir() || !ground.getBlockState(under.below()).isAir(), each.role().id + " stands on something");
+			}
+			for (int side : new int[] {-1, 1}) {
+				check(ground.isEmptyBlock(DuelVillage.ORIGIN.offset(side * 3, 4, 20)), "no old lantern frame in front of the shops");
+				BlockPos awning = DuelVillage.ORIGIN.offset(side * 6, 4, 37);
+				check(ground.getBlockState(awning).isSolidRender(), "the market roof sits directly on the posts and holds its lantern");
+				for (int z = 19; z <= 23; z++) {
+					BlockPos sill = DuelVillage.ORIGIN.offset(side * 6, 1, z);
+					check(!ground.getBlockState(sill).isAir(), "the shop has a counter");
+					check(ground.isEmptyBlock(sill.above()) && ground.isEmptyBlock(sill.above(2)), "no posts across the serving window");
+				}
+				for (int x = 3; x <= 7; x++) {
+					BlockPos eye = DuelVillage.ORIGIN.offset(side * x, 2, 21);
+					check(ground.isEmptyBlock(eye), "clear sight from the street to the shopkeeper");
+					check(x == 6 || ground.isEmptyBlock(eye.below()), "clear approach and standing room");
+				}
+			}
+			// a standing lantern needs a base, a hanging one a chain or a beam
+			for (BlockPos at : BlockPos.betweenClosed(DuelVillage.ORIGIN.offset(-36, 1, -35), DuelVillage.ORIGIN.offset(36, 24, 46))) {
+				BlockState state = ground.getBlockState(at);
+				if (state.is(Blocks.LANTERN)) {
+					BlockPos anchor = state.getValue(LanternBlock.HANGING) ? at.above() : at.below();
+					check(!ground.isEmptyBlock(anchor), "unsupported lantern at " + at.subtract(DuelVillage.ORIGIN));
+				}
 			}
 			check(people.size() == 44 && roles.size() == 20, "the twenty with names and the crowd are at their places, not " + people.size());
 			// a second settling puts nobody in again

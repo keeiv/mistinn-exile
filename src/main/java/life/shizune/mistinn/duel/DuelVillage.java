@@ -136,12 +136,17 @@ public final class DuelVillage {
 	}
 
 	private static void street(final Builder b, final RandomSource random) {
+		// the valley lays a new floor over older saves: the old chain across the street and the lamp tops go
+		b.clear(-3, 1, 20, 3, 5, 20);
+		for (int x : new int[] {-3, 3}) {
+			b.clear(x, 1, 24, x, 4, 24);
+		}
 		Block[] paving = {Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.CRACKED_STONE_BRICKS};
 		for (int z = 9; z <= REACH_Z - 4; z++) {
 			for (int x = -2; x <= 2; x++) {
 				b.set(x, 0, z, Math.abs(x) == 2 ? Blocks.POLISHED_ANDESITE : paving[random.nextInt(paving.length)]);
 			}
-			if (z % 7 == 3) {
+			if (z == 10 || z == 31) {
 				VillageKit.lamp(b, -3, 1, z);
 				VillageKit.lamp(b, 3, 1, z);
 			}
@@ -160,12 +165,28 @@ public final class DuelVillage {
 		VillageKit.poplar(b, 14, DuelVillage.TERRACE + 1, -15, 7, Blocks.ORANGE_POPLAR_LEAVES);
 	}
 
+	/** Leave a five-block serving window, with solid jambs for the signs and a clear walk up to the sill. */
+	private static void shopFront(final Builder b, final int side, final Block counter) {
+		for (int z = 18; z <= 24; z++) {
+			if (z == 18 || z == 24) {
+				b.fill(side * 6, 1, z, side * 6, 3, z, Blocks.STRIPPED_SPRUCE_LOG);
+			} else {
+				b.set(side * 6, 1, z, counter);
+			}
+			for (int x = 3; x <= 5; x++) {
+				b.clear(side * x, 1, z, side * x, 3, z);
+				b.set(side * x, 0, z, x == 5 ? Blocks.SPRUCE_PLANKS : Blocks.ANDESITE);
+			}
+		}
+	}
+
 	/** The tea shed, west of the street and open to it: a counter, a pot on the fire, benches under a paper shade. */
 	private static void teaShed(final Builder b) {
 		VillageKit.frame(b, -13, 17, -6, 25, 0, 4, Blocks.SPRUCE_PLANKS, "E");
 		VillageKit.roof(b, -13, 17, -6, 25, 4, false);
-		for (int z = 19; z <= 23; z++) {
-			b.slab(-6, 1, z, Blocks.SPRUCE_SLAB, true);
+		shopFront(b, -1, Blocks.SPRUCE_PLANKS);
+		for (int z : new int[] {19, 21, 23}) {
+			VillageKit.beam(b, -12, -7, 4, z);
 		}
 		VillageKit.fire(b, -11, 1, 21, false);
 		b.set(-11, 2, 21, Blocks.IRON_CHAIN);
@@ -177,14 +198,15 @@ public final class DuelVillage {
 		b.hanging(-8, 3, 19, Blocks.LANTERN);
 		b.hanging(-8, 3, 23, Blocks.LANTERN);
 		// the benches out in front, and the shade over them
-		for (int z = 19; z <= 22; z += 3) {
+		for (int z : new int[] {18, 23}) {
 			b.stairs(-4, 1, z, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
 			b.stairs(-4, 1, z + 1, Blocks.SPRUCE_STAIRS, Direction.WEST, false);
 		}
 		b.fill(-4, 1, 25, -4, 3, 25, Blocks.DARK_OAK_FENCE);
 		for (int x = -5; x <= -3; x++) {
 			for (int z = 24; z <= 26; z++) {
-				b.set(x, 4, z, Blocks.CARPET.orange());
+				b.set(x, 4, z, Blocks.SPRUCE_PLANKS);
+				b.set(x, 5, z, Blocks.CARPET.orange());
 			}
 		}
 		b.sign(-5, 3, 18, Blocks.SPRUCE_WALL_SIGN, Direction.EAST, words("tea", DyeColor.BLACK, false));
@@ -194,9 +216,8 @@ public final class DuelVillage {
 	private static void store(final Builder b) {
 		VillageKit.frame(b, 6, 17, 14, 25, 0, 4, Blocks.SPRUCE_PLANKS, "W");
 		VillageKit.roof(b, 6, 17, 14, 25, 4, false);
-		for (int z = 19; z <= 23; z++) {
-			b.slab(6, 1, z, Blocks.DARK_OAK_SLAB, true);
-		}
+		shopFront(b, 1, Blocks.DARK_OAK_PLANKS);
+		VillageKit.beam(b, 7, 13, 4, 21);
 		for (int z = 18; z <= 24; z++) {
 			b.set(13, 1, z, (z & 1) == 0 ? Blocks.BARREL : Blocks.CHEST);
 			b.set(13, 2, z, Blocks.BOOKSHELF);
@@ -239,7 +260,7 @@ public final class DuelVillage {
 			b.set(x, 3, 34, cloth[x - 9].defaultBlockState());
 			b.set(x, 2, 34, cloth[(x - 8) % cloth.length].defaultBlockState());
 		}
-		b.fill(9, 3, 34, 9, 3, 34, Blocks.AIR);
+		VillageKit.beam(b, 9, 13, 4, 34);
 	}
 
 	/** The square: rings of stone, the drum on its stand to the east and the hunt board to the west, a fire at each corner. */
@@ -298,7 +319,13 @@ public final class DuelVillage {
 	private static void hall(final Builder b) {
 		VillageKit.frame(b, -27, -8, -13, 6, 0, 5, Blocks.DARK_OAK_PLANKS, "E");
 		VillageKit.roof(b, -27, -8, -13, 6, 5, false);
-		for (int z = -4; z <= 2; z++) {
+		for (int z : new int[] {-5, 3}) {
+			b.fill(-13, 1, z, -13, 4, z, Blocks.DARK_OAK_LOG);
+		}
+		for (int z : new int[] {-2, 3}) {
+			VillageKit.beam(b, -26, -14, 5, z);
+		}
+		for (int z = -2; z <= 2; z++) {
 			b.set(-20, 1, z, Blocks.DARK_OAK_FENCE);
 			b.set(-20, 2, z, Blocks.DARK_OAK_PRESSURE_PLATE);
 			if ((z & 1) == 0) {
@@ -308,7 +335,7 @@ public final class DuelVillage {
 		}
 		// the counter along the north wall, and the ledgers behind it
 		for (int x = -25; x <= -16; x++) {
-			b.slab(x, 1, -5, Blocks.DARK_OAK_SLAB, true);
+			b.set(x, 1, -5, Blocks.DARK_OAK_PLANKS);
 			b.set(x, 1, -7, Blocks.BOOKSHELF);
 			b.set(x, 2, -7, (x & 1) == 0 ? Blocks.BOOKSHELF : Blocks.CHISELED_BOOKSHELF);
 			b.set(x, 3, -7, Blocks.BOOKSHELF);
@@ -334,6 +361,10 @@ public final class DuelVillage {
 	private static void smithy(final Builder b) {
 		VillageKit.frame(b, 13, -8, 25, 4, 0, 5, Blocks.POLISHED_ANDESITE, "WS");
 		VillageKit.roof(b, 13, -8, 25, 4, 5, false);
+		b.fill(13, 1, -5, 13, 4, -5, Blocks.DARK_OAK_LOG);
+		b.fill(21, 1, 4, 21, 4, 4, Blocks.DARK_OAK_LOG);
+		VillageKit.beam(b, 14, 24, 5, -2);
+		VillageKit.beam(b, 14, 24, 5, 1);
 		b.fill(21, 1, -7, 23, 1, -5, Blocks.BRICKS);
 		VillageKit.fire(b, 22, 2, -6, true);
 		b.set(22, 1, -6, Blocks.BRICKS);
@@ -371,6 +402,7 @@ public final class DuelVillage {
 			for (int[] leg : new int[][] {{22, -27}, {25, -27}, {22, -24}, {25, -24}}) {
 				b.set(leg[0], y + h, leg[1], Blocks.SPRUCE_LOG);
 			}
+			b.set(23, y + h, -25, Blocks.SPRUCE_LOG);
 			b.facing(23, y + h, -24, Blocks.LADDER, Direction.SOUTH);
 		}
 		b.fill(21, y + 9, -28, 26, y + 9, -23, Blocks.SPRUCE_PLANKS);
@@ -387,6 +419,7 @@ public final class DuelVillage {
 		for (int[] leg : new int[][] {{21, -28}, {26, -28}, {21, -23}, {26, -23}}) {
 			b.fill(leg[0], y + 11, leg[1], leg[0], y + 12, leg[1], Blocks.SPRUCE_FENCE);
 		}
+		VillageKit.beam(b, 22, 25, y + 13, -26);
 		b.hanging(23, y + 12, -26, Blocks.LANTERN);
 		// charcoal under a lean-to on the west side
 		for (int x = -22; x <= -17; x++) {
@@ -484,6 +517,7 @@ public final class DuelVillage {
 			b.set(x, y + 4, -26, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.SIGNAL_FIRE, true));
 		}
 		b.fill(-2, y + 1, -23, 2, y + 1, -23, Blocks.IRON_BARS);
+		VillageKit.beam(b, x0 + 1, x1 - 1, y + 9, -22);
 		// the bellows: a treading board either side, and the pipe into the clay
 		for (int side : new int[] {-1, 1}) {
 			int x = side * 6;
@@ -492,6 +526,7 @@ public final class DuelVillage {
 			b.slab(x, y + 2, -25, Blocks.DARK_OAK_SLAB, false);
 			b.axis(side * 4, y + 1, -26, Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X);
 			b.fill(x, y + 3, -28, x, y + 5, -28, Blocks.DARK_OAK_FENCE);
+			b.set(side * 8, y + 8, -22, Blocks.IRON_CHAIN);
 			b.hanging(side * 8, y + 7, -22, Blocks.LANTERN);
 		}
 		// iron cooling in sand by the door, and what was not good enough
@@ -517,6 +552,7 @@ public final class DuelVillage {
 			b.door(door, y + 1, dz, Blocks.SPRUCE_DOOR, west ? Direction.EAST : Direction.WEST, false);
 			b.set(mid, y + 2, plot[1], Blocks.GLASS_PANE);
 			b.set(mid, y + 2, plot[3], Blocks.GLASS_PANE);
+			VillageKit.beam(b, plot[0] + 1, plot[2] - 1, y + 4, dz);
 			b.hanging(mid, y + 3, dz, Blocks.LANTERN);
 			b.bed(mid, y + 1, plot[1] + 1, Blocks.BED.blue(), Direction.NORTH);
 			b.set(west ? plot[0] + 1 : plot[2] - 1, y + 1, plot[3] - 1, Blocks.BARREL);
