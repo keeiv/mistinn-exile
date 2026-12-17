@@ -127,6 +127,8 @@ public final class BoardService {
 			}
 		});
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !spares(player));
+		// a hunter seated before the game or after it can still die; the new body is told its place again
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> show(player));
 	}
 
 	/**
