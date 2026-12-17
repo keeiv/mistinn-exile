@@ -161,7 +161,9 @@ public final class MistinnApostleMemoryTest {
 		plain.setHealth(plain.getMaxHealth() * 0.65F);
 		veteran.setHealth(veteran.getMaxHealth() * 0.65F);
 		helper.succeedWhen(() -> helper.assertTrue(veteran.dark() && !plain.dark(),
-			"at two thirds, the veteran's lamp is out and the other's still lit: " + veteran.dark() + ", " + plain.dark()));
+			"at two thirds, the veteran's lamp is out and the other's still lit: " + veteran.dark() + ", " + plain.dark()
+				+ " | veteran " + veteran.getHealth() + "/" + veteran.getMaxHealth() + " alive " + veteran.isAlive() + " removed " + veteran.getRemovalReason()
+				+ " ticks " + veteran.tickCount + " noAi " + veteran.isNoAi() + " level " + (veteran.level() == helper.getLevel())));
 	}
 
 	/** A 3412 who meets a hunter they have fought before begins with all of it. */
