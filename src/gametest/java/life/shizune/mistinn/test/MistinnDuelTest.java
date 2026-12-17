@@ -89,7 +89,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			return new int[] {AchievementService.earned(player), SaltService.get(player)};
 		});
 		levels(context);
-		everyBeast(context);
+		DuelBeasts.everyBeast(context);
 		veteranFight(context);
 		for (Duel duel : picks()) {
 			this.fight(context, duel, before, reel);
@@ -252,7 +252,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 	 */
 	private static boolean soak(final ClientGameTestContext context, final Duel duel) {
 		java.util.Set<Integer> moves = new java.util.TreeSet<>();
-		int[] under = {0, 0};
+		int[] under = {0, 0, 0};
 		boolean[] struck = {false};
 		boolean on = true;
 		for (int i = 0; i < SOAK && on; i++) {
@@ -265,56 +265,28 @@ public class MistinnDuelTest implements FabricClientGameTest {
 				GreatBeast beast = (GreatBeast) foe(server, player);
 				check(beast.mind().active() && beast.mind().studies(player), "its mind is awake and on the hunter");
 				moves.add(beast.move());
+				under[2]++;
 				Vec3 centre = duel.centre();
 				double across = Math.sqrt(Math.pow(beast.getX() - centre.x, 2) + Math.pow(beast.getZ() - centre.z, 2));
 				check(across <= duel.stage.reach + 2.0, duel.id + " keeps inside its place: " + Math.round(across) + " out");
 				check(beast.getY() > centre.y - 8.0 && beast.getY() < centre.y + 40.0, duel.id + " keeps between floor and roof: " + beast.getY());
 				under[0] = beast.getY() < centre.y + 0.5 ? under[0] + 1 : 0;
 				under[1] = Math.max(under[1], under[0]);
-				if (player.getHealth() < player.getMaxHealth()) {
+				if (player.getHealth() < player.getMaxHealth() || !BodyService.get(player).equals(Body.FULL)) {
+					// mended at once, so the fight runs its whole length unless one blow brings the hunter down
 					struck[0] = true;
-					player.setHealth(player.getMaxHealth());
+					DuelKit.mend(player);
 				}
 				return true;
 			});
 			context.waitTick();
 		}
 		check(under[1] < 160, duel.id + " comes up again: under its floor for " + under[1] + " ticks");
-		check(!on || struck[0] || moves.stream().filter(each -> each != 0).count() >= 2,
+		check(struck[0] && moves.stream().filter(each -> each != 0).count() >= 2,
 			duel.id + " fights: moves " + moves + (struck[0] ? ", the hunter struck" : ", the hunter never struck"));
+		System.out.println("[duel] " + duel.id + " fought " + under[2] + " ticks, moves " + moves);
 		shot(context, "duel-" + duel.id + "-05b-fought");
 		return on;
-	}
-
-	/** Every great beast on the list is one of its kind, met in its body's place, with its picture, its words and its opening. */
-	private static void everyBeast(final ClientGameTestContext context) {
-		onServer(context, server -> {
-			ServerLevel level = server.overworld();
-			for (Duel duel : Duel.values()) {
-				if (duel.stage == null) {
-					continue;
-				}
-				Mob made = duel.foe().create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
-				check(made instanceof GreatBeast beast && beast.kind().equals(duel.id), duel.id + " is a great beast of its own kind");
-				made.discard();
-			}
-			return null;
-		});
-		context.runOnClient(mc -> {
-			for (Duel duel : Duel.values()) {
-				if (duel.stage == null) {
-					continue;
-				}
-				for (String texture : new String[] {"icon_" + duel.id, "emblem_" + duel.clip}) {
-					check(mc.getResourceManager().getResource(life.shizune.mistinn.Mistinn.id("textures/gui/duel/" + texture + ".png")).isPresent(),
-						duel.id + " has its " + texture);
-				}
-				for (String words : new String[] {".pretext", ".pretext.under", ".epithet", ".desc"}) {
-					check(net.minecraft.locale.Language.getInstance().has("duel.mistinn." + duel.clip + words), duel.id + " has its words " + duel.clip + words);
-				}
-				check(DuelScript.get(duel.clip).length == duel.opening, duel.id + "'s opening runs as long as the server waits");
-			}
-		});
 	}
 
 	/**
@@ -562,7 +534,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		return ground != null && ground.getEntity(DuelService.state(player).foe()) instanceof Mob mob ? mob : null;
 	}
 
-	private static <T> T onServer(final ClientGameTestContext context, final java.util.function.Function<MinecraftServer, T> task) {
+	static <T> T onServer(final ClientGameTestContext context, final java.util.function.Function<MinecraftServer, T> task) {
 		MinecraftServer server = context.computeOnClient(Minecraft::getSingleplayerServer);
 		java.util.concurrent.CompletableFuture<T> done = server.submit(() -> task.apply(server));
 		// the server only runs while the game does: waited for through the game's own ticks

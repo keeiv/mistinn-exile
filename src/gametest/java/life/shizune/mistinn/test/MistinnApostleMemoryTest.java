@@ -146,6 +146,8 @@ public final class MistinnApostleMemoryTest {
 	@GameTest(maxTicks = 100)
 	public void aVeteranKeeperTurnsSooner(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		// a hunter both keepers see the whole time: brought down, they would settle again before the look
+		hunter.getAbilities().invulnerable = true;
 		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
 		hunter.teleportTo(helper.getLevel(), at.x, at.y, at.z, Set.of(), 0.0F, 0.0F, true);
 		Snuffer plain = MistinnEntities.SNUFFER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
@@ -158,10 +160,8 @@ public final class MistinnApostleMemoryTest {
 		helper.getLevel().addFreshEntity(veteran);
 		plain.setHealth(plain.getMaxHealth() * 0.65F);
 		veteran.setHealth(veteran.getMaxHealth() * 0.65F);
-		helper.runAfterDelay(10, () -> {
-			helper.assertTrue(veteran.dark() && !plain.dark(), "at two thirds, the veteran's lamp is out and the other's still lit: " + veteran.dark() + ", " + plain.dark());
-			helper.succeed();
-		});
+		helper.succeedWhen(() -> helper.assertTrue(veteran.dark() && !plain.dark(),
+			"at two thirds, the veteran's lamp is out and the other's still lit: " + veteran.dark() + ", " + plain.dark()));
 	}
 
 	/** A 3412 who meets a hunter they have fought before begins with all of it. */

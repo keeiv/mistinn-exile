@@ -163,8 +163,8 @@ public final class BeastMind {
 		if (this.family != null && this.study.model().punishes(this.family) > PUNISHED) {
 			return SHORTEST;
 		}
-		// slower than its own pace, it never comes again at once
-		float rolled = this.tempo > 1.0 && roll < CHAIN ? CHAIN : roll;
+		// slower than its own pace, it never comes again at once: what would have been no rest is a plain one, never a long look
+		float rolled = this.tempo > 1.0 && roll < CHAIN ? CHAIN + STARE + roll : roll;
 		double beat = beat(rolled);
 		this.bait = stares(rolled);
 		int rest = (int) Math.round(plain * beat * this.tempo * (this.standing ? 0.7 : 1.0));
