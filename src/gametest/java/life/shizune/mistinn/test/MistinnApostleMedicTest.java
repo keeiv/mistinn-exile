@@ -379,7 +379,7 @@ public final class MistinnApostleMedicTest implements FabricClientGameTest {
 		apostle.snapTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5 + off, 180.0F, 0.0F);
 		level.addFreshEntity(apostle);
 		apostle.setNoAi(still);
-		apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null);
+		apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null, false);
 		return apostle;
 	}
 

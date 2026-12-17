@@ -3,6 +3,7 @@ package life.shizune.mistinn.boss;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
 
 /**
  * What one hunter does when a tell begins, counted three ways at once: over every tell, by where they stood and
@@ -60,6 +61,44 @@ final class Habits {
 		add(this.byFamily.computeIfAbsent(family, f -> new double[ANSWERS]), response);
 		this.worked.clear();
 		this.likeliest.clear();
+	}
+
+	/** The counts, to be kept past the fight. */
+	CompoundTag save() {
+		CompoundTag tag = new CompoundTag();
+		tag.putLongArray("all", PlayerModel.bits(this.all));
+		for (int i = 0; i < this.byPlace.length; i++) {
+			tag.putLongArray("place" + i, PlayerModel.bits(this.byPlace[i]));
+		}
+		CompoundTag families = new CompoundTag();
+		this.byFamily.forEach((family, counts) -> families.putLongArray(family, PlayerModel.bits(counts)));
+		tag.put("families", families);
+		return tag;
+	}
+
+	/** Takes back the counts kept from earlier fights. */
+	void load(final CompoundTag tag) {
+		PlayerModel.unbits(tag, "all", this.all);
+		for (int i = 0; i < this.byPlace.length; i++) {
+			PlayerModel.unbits(tag, "place" + i, this.byPlace[i]);
+		}
+		CompoundTag families = tag.getCompoundOrEmpty("families");
+		for (String family : families.keySet()) {
+			PlayerModel.unbits(families, family, this.byFamily.computeIfAbsent(family, f -> new double[ANSWERS]));
+		}
+		this.worked.clear();
+		this.likeliest.clear();
+	}
+
+	/** The answer given most, over every tell; null before any has been seen. */
+	@org.jspecify.annotations.Nullable Response most() {
+		int best = -1;
+		for (int i = 0; i < ANSWERS; i++) {
+			if (this.all[i] > 0.0 && (best < 0 || this.all[i] > this.all[best])) {
+				best = i;
+			}
+		}
+		return best < 0 ? null : Response.values()[best];
 	}
 
 	private static void add(final double[] counts, final Response response) {

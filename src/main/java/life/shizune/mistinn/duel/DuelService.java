@@ -255,7 +255,7 @@ public final class DuelService {
 						toQuay(player, ground);
 					} else {
 						if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
-							apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity, level.apostleBind);
+							apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity, level.apostleBind, level == DuelLevel.VETERAN);
 						}
 						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0, state.level()));
 					}
@@ -287,7 +287,8 @@ public final class DuelService {
 	public static void pick(final ServerPlayer player, final @Nullable Duel duel, final @Nullable DuelLevel level) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel ground = server == null ? null : server.getLevel(DuelGround.KEY);
-		if (duel == null || level == null || !level.allows(duel) || ground == null || !practice(server) || !server.isSingleplayerOwner(player.nameAndId()) || state(player).phase() != SELECT) {
+		if (duel == null || level == null || !level.allows(duel) || !level.earned(player) || ground == null
+			|| !practice(server) || !server.isSingleplayerOwner(player.nameAndId()) || state(player).phase() != SELECT) {
 			return;
 		}
 		sweep(ground);
@@ -319,6 +320,8 @@ public final class DuelService {
 		}
 		if (foe instanceof Keeper keeper) {
 			keeper.settle(duel.centre().add(0.0, 1.0, 0.0));
+			// 歷戰: whoever it fought here before, it remembers
+			keeper.brain().remembers((hunter, model) -> life.shizune.mistinn.path.ApostleMemory.recallFoe(hunter, duel.id, model));
 		}
 		ground.addFreshEntity(foe);
 		return foe;
@@ -368,6 +371,12 @@ public final class DuelService {
 
 	private static void finish(final ServerPlayer player, final ServerLevel ground, final State state, final int outcome) {
 		Mob foe = foe(ground, state);
+		if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
+			// a fight 3412 keeps, however it ended (a death is kept as it happens, and not twice)
+			life.shizune.mistinn.path.ApostleMemory.remember(apostle, player, outcome == WON);
+		} else if (foe instanceof Keeper keeper && keeper.brain().model(player.getUUID()) instanceof life.shizune.mistinn.boss.PlayerModel model) {
+			life.shizune.mistinn.path.ApostleMemory.keepFoe(player, Duel.values()[state.duel()].id, model, outcome == WON);
+		}
 		if (foe != null && foe.isAlive()) {
 			// it stands over a beaten hunter and does no more
 			foe.setNoAi(true);

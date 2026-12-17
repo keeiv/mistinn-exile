@@ -140,7 +140,7 @@ public final class MistinnApostleGuileTest implements FabricClientGameTest {
 		check(apostle != null, "one of them can be made");
 		apostle.snapTo(0.5, 200.0, 5.5, 180.0F, 0.0F);
 		level.addFreshEntity(apostle);
-		apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null);
+		apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null, false);
 	}
 
 	private static void check(final boolean condition, final String what) {

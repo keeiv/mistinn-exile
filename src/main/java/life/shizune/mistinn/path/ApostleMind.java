@@ -76,6 +76,8 @@ final class ApostleMind {
 	private @Nullable ApostleMove pressing;
 	/** Ticks left of going in on foot under a weapon that is out. */
 	private int inside;
+	/** 歷戰: the one who remembers this hunter ({@link ApostleVeteran}). */
+	private boolean veteran;
 
 	ApostleMind(final RustApostle self) {
 		this.self = self;
@@ -91,6 +93,17 @@ final class ApostleMind {
 		this.sight = fierce.sight();
 		this.sharp = Math.clamp(1.0 - this.sight / 10.0, 0.2, 0.95);
 		this.study.sight(this.sight);
+	}
+
+	/** Fights as the one who remembers, or not. */
+	void veteran(final boolean on) {
+		this.veteran = on;
+		this.guile.every(on ? ApostleVeteran.FEINT_EVERY : ApostleGuile.FEINT_EVERY);
+	}
+
+	/** What has been learned of this hunter, this fight and every one remembered; null if they are not the one studied. */
+	life.shizune.mistinn.boss.@Nullable PlayerModel model(final ServerPlayer hunter) {
+		return hunter.getUUID().equals(this.studied) ? this.study.model() : null;
 	}
 
 	/** The other as last seen, null before anything has been. */
@@ -114,6 +127,11 @@ final class ApostleMind {
 			this.study = new Study();
 			this.study.sight(this.sight + this.late);
 			this.studied = target.getUUID();
+			// every fight with them before this one is remembered, and the one who remembers it all says so
+			ApostleMemory.recall(target, this.study.model());
+			if (this.veteran) {
+				this.self.say(ApostleVeteran.greeting(this.study.model()));
+			}
 			this.swingSeen = -1;
 			this.beat = 0.0;
 			this.closing = 0.0;
@@ -215,11 +233,11 @@ final class ApostleMind {
 			}
 			if (away != null && ApostleGuile.lapse(s.sharp(), random)) {
 				// misjudged: by the time it is seen again it may have fallen
-				this.reactCooldown = 4 + random.nextInt(6);
+				this.reactCooldown = ApostleVeteran.react(this.veteran, 4 + random.nextInt(6));
 				lapsed = true;
 			} else if (away != null) {
 				this.guardedLast = away == ApostleMove.GUARD;
-				this.reactCooldown = (serious ? 12 : 18) + random.nextInt(11);
+				this.reactCooldown = ApostleVeteran.react(this.veteran, (serious ? 12 : 18) + random.nextInt(11));
 				return this.thoughts.at(Thought.ANSWER, away);
 			}
 		}
@@ -544,7 +562,12 @@ final class ApostleMind {
 			return null;
 		}
 		ApostleChoice.After then = ApostleChoice.after(this.landed, this.study.model().punishes(finished.id), s, slash, random);
-		if (then == ApostleChoice.After.ON && this.exchanges >= (serious ? 5 : 3)) {
+		int most = (serious ? 5 : 3) + (this.veteran ? ApostleVeteran.LONGER : 0);
+		if (this.veteran && s.action() == PlayerAction.ROLL && this.exchanges < most) {
+			this.pause = 0;
+			return null;
+		}
+		if (then == ApostleChoice.After.ON && this.exchanges >= most) {
 			// nobody keeps it up without a breath
 			then = ApostleChoice.After.REST;
 		}
@@ -571,7 +594,7 @@ final class ApostleMind {
 
 	/** A chest that has been struck takes longer over each breath; how the fight goes, and no habit, settles the rest. */
 	private int breath(final int ticks) {
-		return (int) Math.round(ticks * this.self.flesh.hurt().breath()
+		return (int) Math.round(ticks * this.self.flesh.hurt().breath() * (this.veteran ? ApostleVeteran.BREATH : 1.0)
 			* ApostleGuile.breath(this.self.getHealth() / this.self.getMaxHealth(), this.theirs) * ApostleGuile.uneven(this.self.getRandom()));
 	}
 }

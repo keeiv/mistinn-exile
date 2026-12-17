@@ -143,7 +143,10 @@ public class DuelSelectScreen extends Screen {
 
 	/** Picks the fight the list is on. */
 	void begin() {
-		if (this.leaving < 0) {
+		if (this.leaving < 0 && !this.open(this.level(), this.duel())) {
+			// 歷戰 before 3412 knows the hunter: the line under the levels says what it waits for
+			play(MistinnSounds.DUEL_MOVE, 0.6F);
+		} else if (this.leaving < 0) {
 			this.leaving = 0;
 			play(MistinnSounds.DUEL_PICK, 1.0F);
 		}
@@ -246,6 +249,11 @@ public class DuelSelectScreen extends Screen {
 		return this.level.fit(this.duel());
 	}
 
+	/** Whether a level can be chosen for this fight by this hunter: allowed by the fight, and earned. */
+	private boolean open(final DuelLevel each, final Duel duel) {
+		return each.allows(duel) && (this.minecraft == null || this.minecraft.player == null || each.earned(this.minecraft.player));
+	}
+
 	private void harder(final int by) {
 		this.level(DuelLevel.values()[Mth.clamp(this.level().ordinal() + by, 0, DuelLevel.values().length - 1)]);
 	}
@@ -307,7 +315,7 @@ public class DuelSelectScreen extends Screen {
 			Component name = name(each);
 			int x = this.levelX(each.ordinal());
 			int wide = this.font.width(name);
-			if (!each.allows(duel)) {
+			if (!this.open(each, duel)) {
 				g.text(this.font, name, x, y, alpha(mine * 0.45F) | FADED, false);
 				g.fill(x - 1, y + 4, x + wide + 1, y + 5, alpha(mine * 0.6F) | FADED);
 			} else if (each == chosen) {
@@ -319,8 +327,11 @@ public class DuelSelectScreen extends Screen {
 			}
 		}
 		// a fight asked for below what it allows says so, and is fought at the lowest it does
-		boolean barred = !this.level.allows(duel);
-		Component under = Component.translatable(barred ? "duel.mistinn.level.barred" : "duel.mistinn.level." + chosen.id + ".under");
+		boolean barred = !this.open(this.level, duel);
+		// 歷戰 asked for before 3412 knows the hunter well enough says what it waits for
+		String why = this.level.allows(duel) ? "duel.mistinn.level." + this.level.id + ".locked"
+			: this.level == DuelLevel.VETERAN ? "duel.mistinn.level.veteran.barred" : "duel.mistinn.level.barred";
+		Component under = Component.translatable(barred ? why : "duel.mistinn.level." + chosen.id + ".under");
 		int line = y + 15;
 		for (FormattedCharSequence row : this.font.split(under, this.listWidth() + 6)) {
 			g.text(this.font, row, LIST_X, line, alpha(mine * 0.85F) | (barred ? metal(duel) : FADED), false);

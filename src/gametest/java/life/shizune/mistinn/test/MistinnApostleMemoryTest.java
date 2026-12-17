@@ -1,0 +1,115 @@
+package life.shizune.mistinn.test;
+
+import java.util.Map;
+import java.util.Set;
+import life.shizune.mistinn.boss.PlayerModel;
+import life.shizune.mistinn.boss.Response;
+import life.shizune.mistinn.duel.Duel;
+import life.shizune.mistinn.duel.DuelLevel;
+import life.shizune.mistinn.hardship.Ferocity;
+import life.shizune.mistinn.path.ApostleMemory;
+import life.shizune.mistinn.path.ApostleVeteran;
+import life.shizune.mistinn.path.RustApostle;
+import life.shizune.mistinn.registry.MistinnEntities;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 3412 remembers every fight: what they learn of a hunter is kept on the hunter and brought to the next fight, the
+ * fights are counted once each, and 歷戰 opens only for the one who has been fought enough and only against 3412.
+ */
+public final class MistinnApostleMemoryTest {
+	/** A hunter who rolls left, keeps their distance, and takes an opening late. */
+	private static PlayerModel learned(final int answers) {
+		PlayerModel model = new PlayerModel();
+		for (int i = 0; i < answers; i++) {
+			model.learn("cut", i % 5 == 0 ? Response.TRADE : Response.ROLL_LEFT);
+		}
+		model.learnRoll("cut", 4, 7);
+		model.noteDistance(5.5);
+		model.learnOpening("cut", true, 14, 2);
+		return model;
+	}
+
+	/** What is kept comes back as it was. */
+	@GameTest(maxTicks = 20)
+	public void whatIsLearnedComesBack(final GameTestHelper helper) {
+		PlayerModel model = learned(30);
+		PlayerModel back = new PlayerModel();
+		back.load(model.save());
+		Map<Response, Double> was = model.responses("cut");
+		Map<Response, Double> now = back.responses("cut");
+		for (Response response : Response.values()) {
+			helper.assertTrue(Math.abs(was.get(response) - now.get(response)) < 1.0E-9, "how they answer " + response + " is kept: " + was.get(response) + " / " + now.get(response));
+		}
+		helper.assertTrue(back.answered() == 30 && back.favourite() == Response.ROLL_LEFT, "and how much there was, and what they do most: " + back.answered() + ", " + back.favourite());
+		helper.assertTrue(Math.abs(back.preferredDistance() - model.preferredDistance()) < 1.0E-9 && back.counterDelay("cut") == model.counterDelay("cut"),
+			"and the distance they keep, and how late they take an opening");
+		helper.assertTrue(ApostleVeteran.greeting(back).equals("apostle_veteran_open_left") && ApostleVeteran.greeting(new PlayerModel()).equals("apostle_veteran_open_none"),
+			"the one who remembers opens on it: " + ApostleVeteran.greeting(back));
+		PlayerModel stranger = new PlayerModel();
+		stranger.load(new CompoundTag());
+		helper.assertTrue(stranger.answered() == 0 && stranger.favourite() == null, "and nothing kept is a stranger");
+		helper.succeed();
+	}
+
+	/** Five fights and enough answers open 歷戰, against 3412 alone; the end of one fight is not counted twice. */
+	@GameTest(maxTicks = 20)
+	public void enoughFightsOpenTheVeteran(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper);
+		helper.assertTrue(!DuelLevel.VETERAN.earned(hunter) && DuelLevel.SPAR.earned(hunter), "歷戰 is shut to one never fought");
+		helper.assertTrue(DuelLevel.VETERAN.allows(Duel.RUST_APOSTLE) && !DuelLevel.VETERAN.allows(Duel.SNUFFER) && !DuelLevel.TRIAL.allows(Duel.RUST_APOSTLE)
+			&& DuelLevel.VETERAN.fit(Duel.SNUFFER) == DuelLevel.SPAR, "and only 3412 is met at it");
+		ApostleMemory.remember(hunter, learned(50), false);
+		ApostleMemory.remember(hunter, learned(50), true);
+		helper.assertTrue(ApostleMemory.fights(hunter) == 1, "a death and the duel's close a moment later are the one fight: " + ApostleMemory.fights(hunter));
+		for (int fight = 2; fight <= ApostleMemory.FIGHTS; fight++) {
+			helper.assertTrue(!ApostleMemory.open(hunter), "not after " + (fight - 1) + " fights");
+			// as if the last fight were long over
+			CompoundTag kept = hunter.getAttached(ApostleMemory.MEMORY).copy();
+			kept.putLong("at", hunter.level().getGameTime() - 1000);
+			hunter.setAttached(ApostleMemory.MEMORY, kept);
+			ApostleMemory.remember(hunter, learned(50), fight % 2 == 0);
+		}
+		helper.assertTrue(ApostleMemory.fights(hunter) == ApostleMemory.FIGHTS && ApostleMemory.open(hunter) && DuelLevel.VETERAN.earned(hunter),
+			"five fights with enough seen open 歷戰: " + ApostleMemory.fights(hunter));
+		ServerPlayer quick = MockHunter.in(helper);
+		for (int fight = 0; fight < ApostleMemory.FIGHTS; fight++) {
+			CompoundTag kept = quick.getAttachedOrElse(ApostleMemory.MEMORY, new CompoundTag()).copy();
+			kept.putLong("at", quick.level().getGameTime() - 1000);
+			quick.setAttached(ApostleMemory.MEMORY, kept);
+			ApostleMemory.remember(quick, learned(3), false);
+		}
+		helper.assertTrue(!ApostleMemory.open(quick), "five quick fights with almost nothing seen do not");
+		// the other great ones of the duel ground keep their own, apart from 3412's
+		ApostleMemory.keepFoe(quick, Duel.SNUFFER.id, learned(20), true);
+		PlayerModel snuffer = new PlayerModel();
+		ApostleMemory.recallFoe(quick, Duel.SNUFFER.id, snuffer);
+		PlayerModel bell = new PlayerModel();
+		ApostleMemory.recallFoe(quick, Duel.SUNKEN_BELL.id, bell);
+		helper.assertTrue(snuffer.answered() == 20 && bell.answered() == 0 && ApostleMemory.fights(quick, Duel.SNUFFER.id) == 1
+			&& ApostleMemory.fights(quick) == ApostleMemory.FIGHTS, "the Snuffer remembers its own fight, and no one else's: " + snuffer.answered() + ", " + bell.answered());
+		helper.succeed();
+	}
+
+	/** A 3412 who meets a hunter they have fought before begins with all of it. */
+	@GameTest(maxTicks = 200)
+	public void theNextFightBeginsWithIt(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper);
+		ApostleMemory.remember(hunter, learned(60), false);
+		Vec3 at = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		hunter.teleportTo(helper.getLevel(), at.x, at.y, at.z, Set.of(), 0.0F, 0.0F, true);
+		RustApostle apostle = MistinnEntities.RUST_APOSTLE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		helper.assertTrue(apostle != null, "one of them can be made");
+		apostle.snapTo(at.x, at.y, at.z + 4.0, 180.0F, 0.0F);
+		helper.getLevel().addFreshEntity(apostle);
+		// as the one who remembers: the veteran's own way of fighting runs from the first tick
+		apostle.spar(hunter, 1.0F, 0.5F, Ferocity.VETERAN, null, true);
+		helper.succeedWhen(() -> helper.assertTrue(ApostleMemory.known(apostle, hunter) >= 60 && apostle.isAlive(),
+			"they remember the sixty answers of the last fight: " + ApostleMemory.known(apostle, hunter)));
+	}
+}

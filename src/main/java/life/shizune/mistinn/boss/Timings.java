@@ -2,6 +2,7 @@ package life.shizune.mistinn.boss;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.nbt.CompoundTag;
 
 /**
  * When one hunter dodges: each roll (or jump) kept twice over, as ticks since the tell began and as ticks before
@@ -34,12 +35,48 @@ final class Timings {
 		int size() {
 			return Math.min(this.seen, KEPT);
 		}
+
+		CompoundTag save() {
+			CompoundTag tag = new CompoundTag();
+			tag.putIntArray("since", this.since);
+			tag.putIntArray("before", this.before);
+			tag.putInt("seen", this.seen);
+			return tag;
+		}
+
+		void load(final CompoundTag tag) {
+			int[] s = tag.getIntArray("since").orElse(new int[0]);
+			int[] b = tag.getIntArray("before").orElse(new int[0]);
+			System.arraycopy(s, 0, this.since, 0, Math.min(s.length, KEPT));
+			System.arraycopy(b, 0, this.before, 0, Math.min(b.length, KEPT));
+			this.seen = Math.max(0, tag.getIntOr("seen", 0));
+		}
 	}
 
 	private final Ring all = new Ring();
 	private final Map<String, Ring> byFamily = new HashMap<>();
 	/** {@link #byTheTell}, worked out once per dodge seen; negative while it is not known. */
 	private double byTell = -1.0;
+
+	/** The dodges seen, to be kept past the fight. */
+	CompoundTag save() {
+		CompoundTag tag = new CompoundTag();
+		tag.put("all", this.all.save());
+		CompoundTag families = new CompoundTag();
+		this.byFamily.forEach((family, ring) -> families.put(family, ring.save()));
+		tag.put("families", families);
+		return tag;
+	}
+
+	/** Takes back the dodges kept from earlier fights. */
+	void load(final CompoundTag tag) {
+		this.all.load(tag.getCompoundOrEmpty("all"));
+		CompoundTag families = tag.getCompoundOrEmpty("families");
+		for (String family : families.keySet()) {
+			this.byFamily.computeIfAbsent(family, f -> new Ring()).load(families.getCompoundOrEmpty(family));
+		}
+		this.byTell = -1.0;
+	}
 
 	void learn(final String family, final int sinceTell, final int beforeBlow) {
 		this.all.add(sinceTell, beforeBlow);

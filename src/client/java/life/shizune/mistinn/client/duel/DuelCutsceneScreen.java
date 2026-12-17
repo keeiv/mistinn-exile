@@ -75,6 +75,11 @@ public class DuelCutsceneScreen extends Screen {
 		int a = Math.max(4, (int) (alpha * 255.0F));
 		Component text = Component.translatable(card.key());
 		if (card.style().equals("name")) {
+			// the one met at 歷戰 is named as the one who remembers
+			if (this.minecraft.player != null && this.minecraft.player.getAttachedOrElse(life.shizune.mistinn.duel.DuelService.STATE,
+				life.shizune.mistinn.duel.DuelService.State.WAITING).level() == life.shizune.mistinn.duel.DuelLevel.VETERAN.ordinal()) {
+				text = Component.translatable("duel.mistinn.veteran.name", text);
+			}
 			float scale = 3.0F;
 			float ease = 1.0F - (1.0F - in) * (1.0F - in) * (1.0F - in);
 			int wide = (int) (font.width(text) * scale);

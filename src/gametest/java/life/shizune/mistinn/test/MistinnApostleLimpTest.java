@@ -128,7 +128,7 @@ public final class MistinnApostleLimpTest implements FabricClientGameTest {
 			RustApostle apostle = MistinnEntities.RUST_APOSTLE.create(level, EntitySpawnReason.COMMAND);
 			apostle.snapTo(floor.getX() + 12.5, floor.getY(), floor.getZ() + 0.5, 90.0F, 0.0F);
 			level.addFreshEntity(apostle);
-			apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null);
+			apostle.spar(player, 1.0F, 0.5F, Ferocity.MADE, null, false);
 			apostle.flesh.set(apostle, BodyPart.LEFT_LEG, health);
 			if (spent) {
 				ApostleMedic.Ledger ledger = apostle.medic.ledger();

@@ -24,6 +24,7 @@ import life.shizune.mistinn.duel.DuelKit;
 import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.hardship.Ferocity;
+import life.shizune.mistinn.path.ApostleMemory;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
@@ -246,6 +247,36 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(DuelLevel.TRIAL.taken < 1.0F && DuelLevel.TRIAL.health < 1.0F && DuelLevel.NIGHTMARE.taken > 1.0F && DuelLevel.NIGHTMARE.health > 1.0F,
 				"試手 is lighter and 夢魘 heavier than 切磋");
 			player.setAttached(DuelService.STATE, DuelService.State.WAITING);
+			return null;
+		});
+		veteran(context);
+	}
+
+	/** 歷戰: on the list for 3412 alone, shut with a reason until 3412 remembers enough, and refused by the world while shut. */
+	private static void veteran(final ClientGameTestContext context) {
+		pick(context, Duel.RUST_APOSTLE);
+		context.getInput().pressKey(InputConstants.KEY_RIGHT);
+		context.getInput().pressKey(InputConstants.KEY_RIGHT);
+		context.waitTicks(2);
+		check(level(context) == DuelLevel.VETERAN, "歷戰 is past 夢魘 for 3412: " + level(context));
+		context.waitTicks(20);
+		shot(context, "duel-level-veteran-locked");
+		onServer(context, server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			DuelService.pick(player, Duel.RUST_APOSTLE, DuelLevel.VETERAN);
+			check(DuelService.state(player).phase() == DuelService.SELECT, "the world refuses 歷戰 to one 3412 does not know yet");
+			player.setAttached(ApostleMemory.OPEN, true);
+			return null;
+		});
+		context.waitTicks(10);
+		shot(context, "duel-level-veteran-open");
+		pick(context, Duel.SNUFFER);
+		check(level(context) == DuelLevel.SPAR, "and every other fight is met at 切磋 from there: " + level(context));
+		context.waitTicks(20);
+		shot(context, "duel-level-veteran-barred");
+		context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.SPAR));
+		onServer(context, server -> {
+			server.getPlayerList().getPlayers().getFirst().setAttached(ApostleMemory.OPEN, false);
 			return null;
 		});
 	}

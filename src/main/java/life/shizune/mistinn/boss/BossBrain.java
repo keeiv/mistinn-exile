@@ -50,6 +50,8 @@ public final class BossBrain {
 		@Nullable Observation latest;
 		long struckUs = Long.MIN_VALUE;
 		long hurtAt = Long.MIN_VALUE;
+		/** Whether what was kept of them from earlier fights has been given back. */
+		boolean recalled;
 	}
 
 	private final MoveSet set;
@@ -58,6 +60,8 @@ public final class BossBrain {
 	private @Nullable MoveRunner timing;
 	private final Map<UUID, Hunter> hunters = new HashMap<>();
 	private final Map<String, Long> readyAt = new HashMap<>();
+	/** Gives back what was kept of a hunter from earlier fights, for a boss that remembers; null for one that does not. */
+	private java.util.function.@Nullable BiConsumer<ServerPlayer, PlayerModel> recall;
 	private @Nullable UUID target;
 	private @Nullable String signal;
 	private long signalUntil;
@@ -92,6 +96,11 @@ public final class BossBrain {
 	/** How late this boss sees its hunters, in ticks. */
 	public int sight() {
 		return this.ferocity.sight();
+	}
+
+	/** Makes this a boss that remembers: each hunter, first seen, is given what was kept of them by {@code recall}. */
+	public void remembers(final java.util.function.BiConsumer<ServerPlayer, PlayerModel> recall) {
+		this.recall = recall;
 	}
 
 	private Hunter newHunter() {
@@ -140,6 +149,10 @@ public final class BossBrain {
 		boolean fresh = boss.tickCount - boss.getLastHurtByMobTimestamp() < GRUDGE;
 		for (ServerPlayer player : present) {
 			Hunter hunter = this.hunters.computeIfAbsent(player.getUUID(), id -> this.newHunter());
+			if (!hunter.recalled && this.recall != null) {
+				hunter.recalled = true;
+				this.recall.accept(player, hunter.model);
+			}
 			this.see(player.getUUID(), Observation.of(player, now, hunter.latest), boss.position(), now);
 			if (fresh && struck == player) {
 				hunter.struckUs = now;

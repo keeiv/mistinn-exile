@@ -25,6 +25,7 @@ public final class ApostleGuile {
 	private static final double LAPSE = 0.3;
 
 	private long feinted = -FEINT_EVERY;
+	private int every = FEINT_EVERY;
 	private @Nullable ApostleMove showing;
 
 	/** How likely a blow is to be shown and not thrown, 0 to 1; {@code answers} is how likely each thing the other does about it is. */
@@ -77,8 +78,13 @@ public final class ApostleGuile {
 
 	/** A blow was chosen: whether it is only shown is settled here, and remembered until it would lock. */
 	void choose(final ApostleMove move, final ApostleChoice.Situation s, final Map<Response, Double> answers, final long now, final RandomSource random) {
-		boolean rested = now - this.feinted >= FEINT_EVERY;
+		boolean rested = now - this.feinted >= this.every;
 		this.showing = rested && random.nextDouble() < feint(move, s, answers) ? move : null;
+	}
+
+	/** How many ticks have to pass between one feint and the next. */
+	void every(final int ticks) {
+		this.every = ticks;
 	}
 
 	/** Whether the wind-up in hand stops here, having been only for show. */
