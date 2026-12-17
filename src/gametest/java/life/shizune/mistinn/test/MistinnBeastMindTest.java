@@ -95,6 +95,12 @@ public final class MistinnBeastMindTest {
 				helper.assertTrue(plain.mind().aimAt(hunter).equals(hunter.position()), "the plain one, where they stand");
 				helper.assertTrue(plain.mind().rest(30, 0.0F) == 30, "and keeps its plain beat");
 				helper.assertTrue(veteran.mind().rest(30, 0.0F) == BeastMind.SHORTEST, "where the 歷戰 one comes again at once");
+				// at 試手 the roll that would have been no rest is a plain rest, never a long look that punishes a swing
+				veteran.mind().tempo(1.5);
+				int slowed = veteran.mind().rest(30, 0.0F);
+				helper.assertTrue(slowed == (int) Math.round(30 * BeastMind.beat(BeastMind.CHAIN + BeastMind.STARE) * 1.5),
+					"slowed, it rests plainly, not a long look that draws a blow: " + slowed);
+				veteran.mind().tempo(1.0);
 				veteran.mind().died();
 				CompoundTag kept = hunter.getAttachedOrElse(ApostleMemory.MEMORY, new CompoundTag()).getCompoundOrEmpty("foes").getCompoundOrEmpty("rockjaw");
 				helper.assertTrue(kept.getIntOr("fights", 0) == 1 && kept.getIntOr("won", 0) == 1 && kept.contains("model"),
