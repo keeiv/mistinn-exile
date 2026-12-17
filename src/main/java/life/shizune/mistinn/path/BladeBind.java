@@ -129,9 +129,8 @@ public final class BladeBind {
 	}
 
 	/** Sent to everyone, so that both bodies are drawn in it. Never saved: a hunter who comes back is out of it. */
-	public static final AttachmentType<State> STATE = Synced.of(AttachmentRegistry.<State>builder()
-		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("blade_bind")), State.STREAM_CODEC, Synced.Reach.ALL);
+	public static final AttachmentType<State> STATE = Synced.of(AttachmentRegistry.<State>create(Mistinn.id("blade_bind"), builder -> builder
+		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.all())), State.STREAM_CODEC, Synced.Reach.ALL);
 
 	/** The hunter's answer: which holding, which asking, and what they did. */
 	public record AnswerPayload(int serial, int index, int key) implements CustomPacketPayload {

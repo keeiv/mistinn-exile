@@ -60,11 +60,10 @@ import static life.shizune.mistinn.training.TrainingPod.move;
 
 /** The integrated-server owner's course, from the first radio call to the launch seat. */
 public final class TrainingService {
-	public static final AttachmentType<TrainingLesson> LESSON = Synced.of(AttachmentRegistry.<TrainingLesson>builder()
+	public static final AttachmentType<TrainingLesson> LESSON = Synced.of(AttachmentRegistry.<TrainingLesson>create(Mistinn.id("training_lesson"), builder -> builder
 		.persistent(TrainingLesson.CODEC)
 		.syncWith(TrainingLesson.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("training_lesson")), TrainingLesson.STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), TrainingLesson.STREAM_CODEC, Synced.Reach.SELF);
 
 	private static final BlockPos ENTRY = TrainingGround.ENTRY;
 	static final BlockPos SEAT = TrainingLesson.DEPLOY.target;

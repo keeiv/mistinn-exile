@@ -61,9 +61,8 @@ public final class Detector {
 	}
 
 	/** When this hunter may touch it again (game time). */
-	public static final AttachmentType<Long> READY = AttachmentRegistry.<Long>builder()
-		.persistent(Codec.LONG)
-		.buildAndRegister(Mistinn.id("detector_ready"));
+	public static final AttachmentType<Long> READY = AttachmentRegistry.<Long>create(Mistinn.id("detector_ready"), builder -> builder
+		.persistent(Codec.LONG));
 
 	private Detector() {
 	}

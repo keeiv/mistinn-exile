@@ -43,13 +43,11 @@ public final class Territory {
 	private static final int QUIET = 200;
 
 	/** Every square known, in the order it was learnt. */
-	public static final AttachmentType<List<Hold>> BOOK = AttachmentRegistry.<List<Hold>>builder()
-		.persistent(Hold.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("territory"));
+	public static final AttachmentType<List<Hold>> BOOK = AttachmentRegistry.<List<Hold>>create(Mistinn.id("territory"), builder -> builder
+		.persistent(Hold.CODEC.listOf()));
 	/** The squares as every client sees them: for the map. */
-	public static final AttachmentType<List<Hold>> VIEW = Synced.of(AttachmentRegistry.<List<Hold>>builder()
-		.syncWith(Hold.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("territory_view")), Hold.STREAM_CODEC.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
+	public static final AttachmentType<List<Hold>> VIEW = Synced.of(AttachmentRegistry.<List<Hold>>create(Mistinn.id("territory_view"), builder -> builder
+		.syncWith(Hold.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())), Hold.STREAM_CODEC.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
 
 	/** Whose ground a hunter was last told they are on, and when. */
 	private record Told(@Nullable Faction whose, long when) {

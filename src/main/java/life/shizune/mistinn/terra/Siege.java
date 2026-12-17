@@ -93,9 +93,8 @@ public final class Siege {
 		}
 	}
 
-	public static final AttachmentType<List<Watch>> WATCHES = AttachmentRegistry.<List<Watch>>builder()
-		.persistent(Watch.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("homestead_sieges"));
+	public static final AttachmentType<List<Watch>> WATCHES = AttachmentRegistry.<List<Watch>>create(Mistinn.id("homestead_sieges"), builder -> builder
+		.persistent(Watch.CODEC.listOf()));
 
 	private Siege() {
 	}

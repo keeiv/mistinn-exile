@@ -75,13 +75,11 @@ public final class DomainService {
 		).apply(i, Book::new));
 	}
 
-	public static final AttachmentType<Book> BOOK = AttachmentRegistry.<Book>builder()
-		.persistent(Book.CODEC)
-		.buildAndRegister(Mistinn.id("domains"));
+	public static final AttachmentType<Book> BOOK = AttachmentRegistry.<Book>create(Mistinn.id("domains"), builder -> builder
+		.persistent(Book.CODEC));
 	/** The domains as every client sees them: for the sky, the maps and the air. */
-	public static final AttachmentType<List<Domain>> VIEW = Synced.of(AttachmentRegistry.<List<Domain>>builder()
-		.syncWith(Domain.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("domain_view")), Domain.STREAM_CODEC.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
+	public static final AttachmentType<List<Domain>> VIEW = Synced.of(AttachmentRegistry.<List<Domain>>create(Mistinn.id("domain_view"), builder -> builder
+		.syncWith(Domain.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all())), Domain.STREAM_CODEC.apply(ByteBufCodecs.list()), Synced.Reach.ALL);
 
 	/** How ragged a domain's edge is: a column can fall this much short of the radius, or reach this much past it. */
 	public static final int EDGE = 7;

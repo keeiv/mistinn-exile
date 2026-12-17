@@ -82,12 +82,10 @@ public final class WildWeather {
 	public WildWeather(final Spec spec, final String storms, final String sky, final Predicate<Domain> over) {
 		this.spec = spec;
 		this.over = over;
-		this.storms = AttachmentRegistry.<List<Storm>>builder()
-			.persistent(Storm.CODEC.listOf())
-			.buildAndRegister(Mistinn.id(storms));
-		this.sky = Synced.of(AttachmentRegistry.<Integer>builder()
-			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-			.buildAndRegister(Mistinn.id(sky)), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
+		this.storms = AttachmentRegistry.<List<Storm>>create(Mistinn.id(storms), builder -> builder
+			.persistent(Storm.CODEC.listOf()));
+		this.sky = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id(sky), builder -> builder
+			.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 	}
 
 	public Spec spec() {

@@ -27,10 +27,9 @@ public final class HungerCap {
 	public static final int SPOIL = 2;
 
 	/** Not copied on death: a respawned hunter's stomach is whole again. */
-	public static final AttachmentType<Integer> CAP = Synced.of(AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> CAP = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("hunger_cap"), builder -> builder
 		.persistent(Codec.INT)
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("hunger_cap")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	private HungerCap() {
 	}

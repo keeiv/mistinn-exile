@@ -173,10 +173,9 @@ public final class Expedition {
 		.persistent(Codec.unboundedMap(Level.RESOURCE_KEY_CODEC, Ground.CODEC))
 		.buildAndRegister(Mistinn.id("grounds"));
 	/** The hunter's time in a ground: kept across sessions (not through death: a death there ends it), told to their own client. */
-	public static final AttachmentType<Away> AWAY = Synced.of(AttachmentRegistry.<Away>builder()
+	public static final AttachmentType<Away> AWAY = Synced.of(AttachmentRegistry.<Away>create(Mistinn.id("away"), builder -> builder
 		.persistent(Away.CODEC)
-		.syncWith(Away.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("away")), Away.STREAM_CODEC, Synced.Reach.SELF);
+		.syncWith(Away.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Away.STREAM_CODEC, Synced.Reach.SELF);
 
 	static final Map<ResourceKey<Level>, Layout> LAYOUTS = new HashMap<>();
 	static final List<Muster> MUSTERS = new ArrayList<>();

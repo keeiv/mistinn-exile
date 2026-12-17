@@ -35,9 +35,8 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class DeepService {
 	/** Which shaping a chunk has had; raised when the places change, so older chunks take the new. */
 	static final int VERSION = 1;
-	public static final AttachmentType<Integer> SHAPED = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("deep_shaped"));
+	public static final AttachmentType<Integer> SHAPED = AttachmentRegistry.<Integer>create(Mistinn.id("deep_shaped"), builder -> builder
+		.persistent(Codec.INT));
 
 	private static final int KEEP_CLEAR = 6;
 	private static final int PER_TICK = 6;

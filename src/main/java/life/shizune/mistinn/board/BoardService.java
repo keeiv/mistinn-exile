@@ -71,13 +71,11 @@ public final class BoardService {
 	}
 
 	/** Told to the hunter's own client; never saved. */
-	public static final AttachmentType<View> VIEW = Synced.of(AttachmentRegistry.<View>builder()
-		.syncWith(View.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("board_view")), View.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<View> VIEW = Synced.of(AttachmentRegistry.<View>create(Mistinn.id("board_view"), builder -> builder
+		.syncWith(View.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), View.STREAM_CODEC, Synced.Reach.SELF);
 	/** Which laying of the board this world has, on the overworld: an older one is laid again. */
-	public static final AttachmentType<Integer> LAID = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("board_laid"));
+	public static final AttachmentType<Integer> LAID = AttachmentRegistry.<Integer>create(Mistinn.id("board_laid"), builder -> builder
+		.persistent(Codec.INT));
 	/** Keeps the whole board awake while a game is on it, so the far roads go on without anyone near; never saved. */
 	public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE, Mistinn.id("board"),
 		new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));

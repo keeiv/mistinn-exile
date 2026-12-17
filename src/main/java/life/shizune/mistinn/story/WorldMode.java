@@ -33,9 +33,8 @@ public enum WorldMode {
 	public static final Codec<WorldMode> CODEC = Codec.STRING.xmap(WorldMode::byId, mode -> mode.id);
 
 	/** Kept on the overworld. A world from before the choice existed has none: it is free. */
-	public static final AttachmentType<WorldMode> ATTACHMENT = AttachmentRegistry.<WorldMode>builder()
-		.persistent(CODEC)
-		.buildAndRegister(Mistinn.id("world_mode"));
+	public static final AttachmentType<WorldMode> ATTACHMENT = AttachmentRegistry.<WorldMode>create(Mistinn.id("world_mode"), builder -> builder
+		.persistent(CODEC));
 
 	/**
 	 * The choice made on the client for the world being created now. The integrated server of

@@ -39,9 +39,8 @@ public final class ShoreMist {
 	private static final int EVERY = 40;
 
 	/** The lighthouses of a world: the centre of each lamp room's floor. */
-	public static final AttachmentType<List<BlockPos>> LIGHTHOUSES = AttachmentRegistry.<List<BlockPos>>builder()
-		.persistent(BlockPos.CODEC.listOf().xmap(ArrayList::new, list -> list))
-		.buildAndRegister(Mistinn.id("lighthouses"));
+	public static final AttachmentType<List<BlockPos>> LIGHTHOUSES = AttachmentRegistry.<List<BlockPos>>create(Mistinn.id("lighthouses"), builder -> builder
+		.persistent(BlockPos.CODEC.listOf().xmap(ArrayList::new, list -> list)));
 
 	private static final Map<UUID, List<BlockPos>> TOLD_TO = new HashMap<>();
 

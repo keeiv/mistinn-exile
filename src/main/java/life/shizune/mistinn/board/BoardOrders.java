@@ -108,16 +108,14 @@ public final class BoardOrders {
 	}
 
 	/** Told to the hunter's own client; never saved. */
-	public static final AttachmentType<Field> FIELD = Synced.of(AttachmentRegistry.<Field>builder()
-		.syncWith(Field.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("board_field")), Field.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<Field> FIELD = Synced.of(AttachmentRegistry.<Field>create(Mistinn.id("board_field"), builder -> builder
+		.syncWith(Field.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Field.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** How many games a hunter has got up from: the first one is taught, the ones after only hinted at. */
-	public static final AttachmentType<Integer> GAMES = Synced.of(AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> GAMES = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("board_games"), builder -> builder
 		.persistent(Codec.INT)
 		.copyOnDeath()
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("board_games")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	/** How long a hunter stands still to be taken back to their own court. */
 	public static final int HOMING = 80;

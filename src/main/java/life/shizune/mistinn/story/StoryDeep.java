@@ -40,9 +40,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class StoryDeep {
 	/** The places of chapters 6 and 7, kept on the overworld once built. */
-	public static final AttachmentType<StoryDepths> DEPTHS = AttachmentRegistry.<StoryDepths>builder()
-		.persistent(StoryDepths.CODEC)
-		.buildAndRegister(Mistinn.id("story_depths"));
+	public static final AttachmentType<StoryDepths> DEPTHS = AttachmentRegistry.<StoryDepths>create(Mistinn.id("story_depths"), builder -> builder
+		.persistent(StoryDepths.CODEC));
 
 	/** The tag every keeper of the vein carries, so the vein knows when they are all down. */
 	public static final String KEEPER = "mistinn.vein_keeper";

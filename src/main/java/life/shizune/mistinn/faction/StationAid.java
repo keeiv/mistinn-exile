@@ -31,9 +31,8 @@ public final class StationAid {
 	private static final int TRIES = 260;
 
 	/** A hunter who went down with only the station to help: with the patrol gone, their time runs, and they are not dead at once. */
-	public static final AttachmentType<Boolean> LONE = AttachmentRegistry.<Boolean>builder()
-		.persistent(Codec.BOOL)
-		.buildAndRegister(Mistinn.id("station_aid"));
+	public static final AttachmentType<Boolean> LONE = AttachmentRegistry.<Boolean>create(Mistinn.id("station_aid"), builder -> builder
+		.persistent(Codec.BOOL));
 
 	private StationAid() {
 	}

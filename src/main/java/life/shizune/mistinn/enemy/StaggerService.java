@@ -43,9 +43,8 @@ public final class StaggerService {
 		);
 	}
 
-	public static final AttachmentType<Stagger> STAGGER = Synced.of(AttachmentRegistry.<Stagger>builder()
-		.syncWith(Stagger.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("stagger")), Stagger.STREAM_CODEC, Synced.Reach.ALL);
+	public static final AttachmentType<Stagger> STAGGER = Synced.of(AttachmentRegistry.<Stagger>create(Mistinn.id("stagger"), builder -> builder
+		.syncWith(Stagger.STREAM_CODEC, AttachmentSyncPredicate.all())), Stagger.STREAM_CODEC, Synced.Reach.ALL);
 
 	private static final Set<Mob> ACTIVE = Collections.newSetFromMap(new WeakHashMap<>());
 

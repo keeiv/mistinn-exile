@@ -57,10 +57,9 @@ public final class RaidService {
 	public static final double PARTY_RANGE = 48.0;
 
 	/** When the next raid may come for this hunter. */
-	public static final AttachmentType<Long> NEXT = AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> NEXT = AttachmentRegistry.<Long>create(Mistinn.id("raid_next"), builder -> builder
 		.persistent(Codec.LONG)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("raid_next"));
+		.copyOnDeath());
 
 	/** A landing party: who it came for, where it landed, who is in it, when it landed, how many of it are dead and whether any fell to a hunter. */
 	private static final class Raid {

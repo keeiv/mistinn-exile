@@ -40,9 +40,8 @@ public final class TeamService {
 	public static final int REPORT_TICKS = 10;
 
 	/** Whether this world has had friendly fire turned off once; after that the host's choice stands. */
-	public static final AttachmentType<Boolean> PVP_SETTLED = AttachmentRegistry.<Boolean>builder()
-		.persistent(Codec.BOOL)
-		.buildAndRegister(Mistinn.id("pvp_settled"));
+	public static final AttachmentType<Boolean> PVP_SETTLED = AttachmentRegistry.<Boolean>create(Mistinn.id("pvp_settled"), builder -> builder
+		.persistent(Codec.BOOL));
 
 	/** Lowered by tests to try the limit with the one hunter a test world has. */
 	public static int limit = MAX_HUNTERS;

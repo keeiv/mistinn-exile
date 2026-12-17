@@ -22,9 +22,8 @@ public final class Omens {
 	private static final int[] DAYS = {Cunning.WAKES, Cunning.ARMED, Cunning.MOVES, Cunning.OFF_HAND, Cunning.PEAK};
 
 	/** The last marked day already told in this world. */
-	public static final AttachmentType<Integer> TOLD = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("cunning_told"));
+	public static final AttachmentType<Integer> TOLD = AttachmentRegistry.<Integer>create(Mistinn.id("cunning_told"), builder -> builder
+		.persistent(Codec.INT));
 
 	private Omens() {
 	}

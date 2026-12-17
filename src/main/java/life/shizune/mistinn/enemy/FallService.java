@@ -15,9 +15,8 @@ import net.minecraft.world.phys.Vec3;
 /** 倒下: which way a killing blow throws the creature it kills, told to everyone watching, so the body goes down along the blow and not always on the same side. */
 public final class FallService {
 	/** The way it falls, as a yaw in degrees. */
-	public static final AttachmentType<Float> FALL = Synced.of(AttachmentRegistry.<Float>builder()
-		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("fall")), ByteBufCodecs.FLOAT, Synced.Reach.ALL);
+	public static final AttachmentType<Float> FALL = Synced.of(AttachmentRegistry.<Float>create(Mistinn.id("fall"), builder -> builder
+		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all())), ByteBufCodecs.FLOAT, Synced.Reach.ALL);
 
 	private FallService() {
 	}

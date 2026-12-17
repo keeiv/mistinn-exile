@@ -41,9 +41,8 @@ public final class Elders {
 		).apply(i, Crown::new));
 	}
 
-	public static final AttachmentType<List<Crown>> CROWNS = AttachmentRegistry.<List<Crown>>builder()
-		.persistent(Crown.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("crown_elders"));
+	public static final AttachmentType<List<Crown>> CROWNS = AttachmentRegistry.<List<Crown>>create(Mistinn.id("crown_elders"), builder -> builder
+		.persistent(Crown.CODEC.listOf()));
 
 	private Elders() {
 	}

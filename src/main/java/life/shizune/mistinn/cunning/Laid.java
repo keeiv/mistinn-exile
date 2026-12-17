@@ -32,9 +32,8 @@ public final class Laid {
 		).apply(i, Stone::new));
 	}
 
-	public static final AttachmentType<List<Stone>> LAID = AttachmentRegistry.<List<Stone>>builder()
-		.persistent(Stone.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("cunning_laid"));
+	public static final AttachmentType<List<Stone>> LAID = AttachmentRegistry.<List<Stone>>create(Mistinn.id("cunning_laid"), builder -> builder
+		.persistent(Stone.CODEC.listOf()));
 
 	private Laid() {
 	}

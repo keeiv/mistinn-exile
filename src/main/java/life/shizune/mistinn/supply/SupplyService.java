@@ -118,14 +118,12 @@ public final class SupplyService {
 			Drop::new);
 	}
 
-	public static final AttachmentType<Order> ORDER = Synced.of(AttachmentRegistry.<Order>builder()
+	public static final AttachmentType<Order> ORDER = Synced.of(AttachmentRegistry.<Order>create(Mistinn.id("supply_order"), builder -> builder
 		.persistent(Order.CODEC)
-		.syncWith(Order.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("supply_order")), Order.STREAM_CODEC, Synced.Reach.SELF);
-	public static final AttachmentType<Drop> DROP = Synced.of(AttachmentRegistry.<Drop>builder()
+		.syncWith(Order.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Order.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<Drop> DROP = Synced.of(AttachmentRegistry.<Drop>create(Mistinn.id("supply_drop"), builder -> builder
 		.persistent(Drop.CODEC)
-		.syncWith(Drop.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("supply_drop")), Drop.STREAM_CODEC, Synced.Reach.SELF);
+		.syncWith(Drop.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Drop.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** What the station says to an order. */
 	public enum Result {

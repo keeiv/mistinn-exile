@@ -52,9 +52,8 @@ public final class TerraFauna {
 	/** How many chunks are stocked each tick. */
 	private static final int PER_TICK = 2;
 	/** The version each chunk has been stocked for (0: never). */
-	public static final AttachmentType<Integer> STOCKED = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("terra_fauna"));
+	public static final AttachmentType<Integer> STOCKED = AttachmentRegistry.<Integer>create(Mistinn.id("terra_fauna"), builder -> builder
+		.persistent(Codec.INT));
 
 	private static final LongLinkedOpenHashSet WAITING = new LongLinkedOpenHashSet();
 

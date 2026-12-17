@@ -75,13 +75,11 @@ public final class TideService {
 		).apply(i, Tide::new));
 	}
 
-	public static final AttachmentType<Tide> TIDE = AttachmentRegistry.<Tide>builder()
-		.persistent(Tide.CODEC)
-		.buildAndRegister(Mistinn.id("fog_tide"));
+	public static final AttachmentType<Tide> TIDE = AttachmentRegistry.<Tide>create(Mistinn.id("fog_tide"), builder -> builder
+		.persistent(Tide.CODEC));
 	/** On each hunter in the overworld while the tide is up: their client draws the fog in. */
-	public static final AttachmentType<Boolean> FOG = Synced.of(AttachmentRegistry.<Boolean>builder()
-		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("tide_fog")), ByteBufCodecs.BOOL, Synced.Reach.SELF);
+	public static final AttachmentType<Boolean> FOG = Synced.of(AttachmentRegistry.<Boolean>create(Mistinn.id("tide_fog"), builder -> builder
+		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.BOOL, Synced.Reach.SELF);
 
 	/** For tests: the next night weighed is a tide night, whatever the odds and however young the world. */
 	public static boolean certain;

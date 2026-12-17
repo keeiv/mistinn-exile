@@ -61,9 +61,8 @@ public final class WindupService {
 		);
 	}
 
-	public static final AttachmentType<Windup> WINDUP = Synced.of(AttachmentRegistry.<Windup>builder()
-		.syncWith(Windup.STREAM_CODEC, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("windup")), Windup.STREAM_CODEC, Synced.Reach.ALL);
+	public static final AttachmentType<Windup> WINDUP = Synced.of(AttachmentRegistry.<Windup>create(Mistinn.id("windup"), builder -> builder
+		.syncWith(Windup.STREAM_CODEC, AttachmentSyncPredicate.all())), Windup.STREAM_CODEC, Synced.Reach.ALL);
 
 	/** What a windup turns out to be. */
 	public enum Kind {

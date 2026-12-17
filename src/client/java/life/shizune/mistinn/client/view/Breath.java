@@ -118,7 +118,7 @@ public final class Breath {
 	/** Whether this is a living thing that breathes, out in the air. */
 	static boolean breathes(final LivingEntity entity) {
 		return entity.isAlive() && !entity.isSpectator() && !entity.isInvisible() && !(entity instanceof ArmorStand)
-			&& !entity.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) && !entity.getType().builtInRegistryHolder().is(BREATHLESS)
+			&& !entity.is(EntityTypeTags.UNDEAD) && !entity.is(BREATHLESS)
 			&& !entity.isEyeInFluid(net.minecraft.tags.FluidTags.WATER)
 			&& !entity.isEyeInFluid(net.minecraft.tags.FluidTags.LAVA);
 	}

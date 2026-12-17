@@ -33,27 +33,24 @@ public final class ApostleMemory {
 	private static final int ONCE = 100;
 
 	/** Everything kept: the counts and what was believed. Not told to the client: it is large and only theirs to use. */
-	public static final AttachmentType<CompoundTag> MEMORY = AttachmentRegistry.<CompoundTag>builder()
+	public static final AttachmentType<CompoundTag> MEMORY = AttachmentRegistry.<CompoundTag>create(Mistinn.id("apostle_memory"), builder -> builder
 		.persistent(CompoundTag.CODEC)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("apostle_memory"));
+		.copyOnDeath());
 
 	/** Whether there is enough: told to the hunter's own client, which offers 歷戰 by it. */
-	public static final AttachmentType<Boolean> OPEN = Synced.of(AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> OPEN = Synced.of(AttachmentRegistry.<Boolean>create(Mistinn.id("veteran_apostle"), builder -> builder
 		.persistent(Codec.BOOL)
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("veteran_apostle")), ByteBufCodecs.BOOL, Synced.Reach.SELF);
+		.copyOnDeath()), ByteBufCodecs.BOOL, Synced.Reach.SELF);
 
 	/**
 	 * Each great one's record with this hunter, for the list in the duel ground: for every fight there, in order, how
 	 * many there have been, how many the hunter won, and how many of their answers it remembers. Told to their own client.
 	 */
-	public static final AttachmentType<List<Integer>> RECORD = Synced.of(AttachmentRegistry.<List<Integer>>builder()
+	public static final AttachmentType<List<Integer>> RECORD = Synced.of(AttachmentRegistry.<List<Integer>>create(Mistinn.id("duel_record"), builder -> builder
 		.persistent(Codec.INT.listOf())
 		.syncWith(ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("duel_record")), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Synced.Reach.SELF);
+		.copyOnDeath()), ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Synced.Reach.SELF);
 
 	private ApostleMemory() {
 	}

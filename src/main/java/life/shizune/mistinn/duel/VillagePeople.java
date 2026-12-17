@@ -26,9 +26,8 @@ public final class VillagePeople {
 	private static final int VERSION = 4;
 
 	/** Which village's people this world has, kept on the duel ground. */
-	public static final AttachmentType<Integer> PEOPLED = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("godfire_people"));
+	public static final AttachmentType<Integer> PEOPLED = AttachmentRegistry.<Integer>create(Mistinn.id("godfire_people"), builder -> builder
+		.persistent(Codec.INT));
 
 	/** One of them: who, where from the square's middle, which way they face, and how far they stray. */
 	private record Place(StaffRole role, int x, int y, int z, float yaw, int stray) {

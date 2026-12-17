@@ -33,10 +33,9 @@ public final class EpicRegions {
 		UdasruRegion.LAKE, UdasruRegion.BELL_BAY);
 
 	/** The parts of the land a hunter has come into, a bit each. */
-	public static final AttachmentType<Integer> SEEN = AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> SEEN = AttachmentRegistry.<Integer>create(Mistinn.id("epic_regions_seen"), builder -> builder
 		.persistent(Codec.INT)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("epic_regions_seen"));
+		.copyOnDeath());
 
 	private EpicRegions() {
 	}

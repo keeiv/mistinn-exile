@@ -31,9 +31,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class UdasruSites {
 	/** The pieces built so far, by id. */
-	public static final AttachmentType<List<String>> BUILT = AttachmentRegistry.<List<String>>builder()
-		.persistent(Codec.STRING.listOf())
-		.buildAndRegister(Mistinn.id("udasru_built"));
+	public static final AttachmentType<List<String>> BUILT = AttachmentRegistry.<List<String>>create(Mistinn.id("udasru_built"), builder -> builder
+		.persistent(Codec.STRING.listOf()));
 
 	/** The ground level the capital was drawn at. */
 	public static final int CAPITAL_Y = UdasruPlaces.CAPITAL.getY();

@@ -83,9 +83,8 @@ public final class Flashbang {
 	public static final int WINDUP = 16;
 
 	/** Whether this creature has had its chance to carry one decided (saved, so it is decided once). */
-	public static final AttachmentType<Boolean> ROLLED = AttachmentRegistry.<Boolean>builder()
-		.persistent(Codec.BOOL)
-		.buildAndRegister(Mistinn.id("flashbang_rolled"));
+	public static final AttachmentType<Boolean> ROLLED = AttachmentRegistry.<Boolean>create(Mistinn.id("flashbang_rolled"), builder -> builder
+		.persistent(Codec.BOOL));
 
 	private Flashbang() {
 	}

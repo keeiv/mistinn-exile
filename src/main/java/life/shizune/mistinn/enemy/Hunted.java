@@ -40,9 +40,8 @@ public final class Hunted {
 	}
 
 	/** Who is after this hunter now: kept only while the game runs, and told to their own client. */
-	public static final AttachmentType<Chase> CHASE = Synced.of(AttachmentRegistry.<Chase>builder()
-		.syncWith(Chase.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("chase")), Chase.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<Chase> CHASE = Synced.of(AttachmentRegistry.<Chase>create(Mistinn.id("chase"), builder -> builder
+		.syncWith(Chase.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Chase.STREAM_CODEC, Synced.Reach.SELF);
 
 	private Hunted() {
 	}

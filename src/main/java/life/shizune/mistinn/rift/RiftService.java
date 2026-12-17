@@ -105,16 +105,13 @@ public final class RiftService {
 		).apply(i, Weighing::new));
 	}
 
-	public static final AttachmentType<Battle> BATTLE = AttachmentRegistry.<Battle>builder()
-		.persistent(Battle.CODEC)
-		.buildAndRegister(Mistinn.id("rift_battle"));
-	public static final AttachmentType<Weighing> WEIGHING = AttachmentRegistry.<Weighing>builder()
-		.persistent(Weighing.CODEC)
-		.buildAndRegister(Mistinn.id("rift_weighing"));
+	public static final AttachmentType<Battle> BATTLE = AttachmentRegistry.<Battle>create(Mistinn.id("rift_battle"), builder -> builder
+		.persistent(Battle.CODEC));
+	public static final AttachmentType<Weighing> WEIGHING = AttachmentRegistry.<Weighing>create(Mistinn.id("rift_weighing"), builder -> builder
+		.persistent(Weighing.CODEC));
 	/** On a creature that came down out of a rift to guard it. */
-	public static final AttachmentType<Integer> GUARDS = AttachmentRegistry.<Integer>builder()
-		.persistent(Codec.INT)
-		.buildAndRegister(Mistinn.id("rift_guards"));
+	public static final AttachmentType<Integer> GUARDS = AttachmentRegistry.<Integer>create(Mistinn.id("rift_guards"), builder -> builder
+		.persistent(Codec.INT));
 
 	private static final boolean AUTOMATED = System.getProperty("fabric.client.gametest") != null;
 	/** For tests: the next weighing tears a rift open, whatever the day, the hour and the odds. */

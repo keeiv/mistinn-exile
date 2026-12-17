@@ -49,10 +49,9 @@ public final class LostLimbs {
 	public static final float SEVER_THROUGH_CHANCE = 0.5F;
 
 	/** Which parts are lost, one bit each by {@link BodyPart#ordinal()}. Seen by everyone, so it can be drawn; gone with death. */
-	public static final AttachmentType<Integer> LOST = Synced.of(AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> LOST = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("lost_limbs"), builder -> builder
 		.persistent(Codec.INT)
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("lost_limbs")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	private LostLimbs() {
 	}

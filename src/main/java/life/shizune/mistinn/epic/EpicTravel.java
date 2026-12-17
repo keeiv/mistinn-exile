@@ -29,8 +29,7 @@ public final class EpicTravel {
 	/** Ticks between two journeys. */
 	public static final long REST = 200L;
 	/** When this hunter may travel again (game time). */
-	public static final AttachmentType<Long> READY_AT = AttachmentRegistry.<Long>builder()
-		.buildAndRegister(Mistinn.id("epic_travel_ready"));
+	public static final AttachmentType<Long> READY_AT = AttachmentRegistry.<Long>create(Mistinn.id("epic_travel_ready"));
 
 	private EpicTravel() {
 	}

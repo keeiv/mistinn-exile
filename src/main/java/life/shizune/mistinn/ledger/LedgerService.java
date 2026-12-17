@@ -26,9 +26,8 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class LedgerService {
 	/** The world's own id, given once. */
-	public static final AttachmentType<String> WORLD = AttachmentRegistry.<String>builder()
-		.persistent(Codec.STRING)
-		.buildAndRegister(Mistinn.id("ledger_world"));
+	public static final AttachmentType<String> WORLD = AttachmentRegistry.<String>create(Mistinn.id("ledger_world"), builder -> builder
+		.persistent(Codec.STRING));
 
 	/**
 	 * What each hunter's ledger says of them (its tone bits), as their client told it: the words depend on it, and the

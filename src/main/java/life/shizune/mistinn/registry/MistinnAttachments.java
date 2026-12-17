@@ -15,122 +15,105 @@ import net.minecraft.network.codec.ByteBufCodecs;
 /** Data kept on each player: saved with the world, sent only to that player. */
 public final class MistinnAttachments {
 	/** How much salt the hunter carries. */
-	public static final AttachmentType<Integer> SALT = Synced.of(AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> SALT = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("salt"), builder -> builder
 		.persistent(Codec.INT)
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("salt")), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
+		.copyOnDeath()), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	/** Where the hunter last fell, and which gravestone holds their residue. */
-	public static final AttachmentType<DeathMark> DEATH_MARK = Synced.of(AttachmentRegistry.<DeathMark>builder()
+	public static final AttachmentType<DeathMark> DEATH_MARK = Synced.of(AttachmentRegistry.<DeathMark>create(Mistinn.id("death_mark"), builder -> builder
 		.persistent(DeathMark.CODEC)
 		.syncWith(DeathMark.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("death_mark")), DeathMark.STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), DeathMark.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** When 不屈 last held the hunter up, in game time; it comes again ten minutes after, death and leaving included. */
-	public static final AttachmentType<Long> UNYIELDING = AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> UNYIELDING = AttachmentRegistry.<Long>create(Mistinn.id("unyielding"), builder -> builder
 		.persistent(Codec.LONG)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("unyielding"));
+		.copyOnDeath());
 
 	/** Counts deaths so that only the latest gravestone can be opened. */
-	public static final AttachmentType<Integer> RESIDUE_SERIAL = AttachmentRegistry.<Integer>builder()
+	public static final AttachmentType<Integer> RESIDUE_SERIAL = AttachmentRegistry.<Integer>create(Mistinn.id("residue_serial"), builder -> builder
 		.persistent(Codec.INT)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("residue_serial"));
+		.copyOnDeath());
 
 	/** The golden bell the hunter last rested at: where they come back. */
-	public static final AttachmentType<GlobalPos> BELL = Synced.of(AttachmentRegistry.<GlobalPos>builder()
+	public static final AttachmentType<GlobalPos> BELL = Synced.of(AttachmentRegistry.<GlobalPos>create(Mistinn.id("bell"), builder -> builder
 		.persistent(GlobalPos.CODEC)
 		.syncWith(GlobalPos.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("bell")), GlobalPos.STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), GlobalPos.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** Distinguishes current one-time bell claims from older saves that only stored the position. */
-	public static final AttachmentType<Boolean> ONE_TIME_BELL = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> ONE_TIME_BELL = AttachmentRegistry.<Boolean>create(Mistinn.id("one_time_bell"), builder -> builder
 		.persistent(Codec.BOOL)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("one_time_bell"));
+		.copyOnDeath());
 
 	/** Pockets, safe box and worn backpack. Copied on death; the death handler empties all but the safe box. */
-	public static final AttachmentType<GridInventory> GRID = Synced.of(AttachmentRegistry.<GridInventory>builder()
+	public static final AttachmentType<GridInventory> GRID = Synced.of(AttachmentRegistry.<GridInventory>create(Mistinn.id("grid"), builder -> builder
 		.persistent(GridInventory.CODEC)
 		.syncWith(GridInventory.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("grid")), GridInventory.STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), GridInventory.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** The skill nodes the hunter has unlocked. Kept through death. */
-	public static final AttachmentType<life.shizune.mistinn.skill.Skills> SKILLS = Synced.of(AttachmentRegistry.<life.shizune.mistinn.skill.Skills>builder()
+	public static final AttachmentType<life.shizune.mistinn.skill.Skills> SKILLS = Synced.of(AttachmentRegistry.<life.shizune.mistinn.skill.Skills>create(Mistinn.id("skills"), builder -> builder
 		.persistent(life.shizune.mistinn.skill.Skills.CODEC)
 		.syncWith(life.shizune.mistinn.skill.Skills.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("skills")), life.shizune.mistinn.skill.Skills.STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), life.shizune.mistinn.skill.Skills.STREAM_CODEC, Synced.Reach.SELF);
 
 	/**
 	 * How achievements were kept before they became advancements. Only read now: a record found on a hunter is moved
 	 * over when they arrive, and removed ({@code AchievementService.joined}).
 	 */
-	public static final AttachmentType<life.shizune.mistinn.achievement.Achievements> ACHIEVEMENTS = AttachmentRegistry.<life.shizune.mistinn.achievement.Achievements>builder()
+	public static final AttachmentType<life.shizune.mistinn.achievement.Achievements> ACHIEVEMENTS = AttachmentRegistry.<life.shizune.mistinn.achievement.Achievements>create(
+			Mistinn.id("achievements"), builder -> builder
 		.persistent(life.shizune.mistinn.achievement.Achievements.CODEC)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("achievements"));
+		.copyOnDeath());
 
 	/** 獵物圖鑑: what the hunter has met and brought down. Kept through death, and known to the hunter's own client. */
-	public static final AttachmentType<life.shizune.mistinn.bestiary.Bestiary.Record> BESTIARY = Synced.of(AttachmentRegistry.<life.shizune.mistinn.bestiary.Bestiary.Record>builder()
+	public static final AttachmentType<life.shizune.mistinn.bestiary.Bestiary.Record> BESTIARY = Synced.of(AttachmentRegistry.<life.shizune.mistinn.bestiary.Bestiary.Record>create(
+			Mistinn.id("bestiary"), builder -> builder
 		.persistent(life.shizune.mistinn.bestiary.Bestiary.Record.CODEC)
 		.syncWith(life.shizune.mistinn.bestiary.Bestiary.Record.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("bestiary")), life.shizune.mistinn.bestiary.Bestiary.Record.STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), life.shizune.mistinn.bestiary.Bestiary.Record.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** Health of each body part. Not copied on death: a respawned hunter is whole. */
-	public static final AttachmentType<Body> BODY = Synced.of(AttachmentRegistry.<Body>builder()
+	public static final AttachmentType<Body> BODY = Synced.of(AttachmentRegistry.<Body>create(Mistinn.id("body"), builder -> builder
 		.persistent(Body.CODEC)
-		.syncWith(Body.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("body")), Body.STREAM_CODEC, Synced.Reach.SELF);
+		.syncWith(Body.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Body.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** Bleeding, broken bones, tourniquets and splints. Not copied on death: a respawned hunter is unhurt. */
-	public static final AttachmentType<life.shizune.mistinn.body.Wounds> WOUNDS = Synced.of(AttachmentRegistry.<life.shizune.mistinn.body.Wounds>builder()
+	public static final AttachmentType<life.shizune.mistinn.body.Wounds> WOUNDS = Synced.of(AttachmentRegistry.<life.shizune.mistinn.body.Wounds>create(Mistinn.id("wounds"), builder -> builder
 		.persistent(life.shizune.mistinn.body.Wounds.CODEC)
-		.syncWith(life.shizune.mistinn.body.Wounds.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("wounds")), life.shizune.mistinn.body.Wounds.STREAM_CODEC, Synced.Reach.SELF);
+		.syncWith(life.shizune.mistinn.body.Wounds.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), life.shizune.mistinn.body.Wounds.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** Tier index of the worn mask (-1 for none), sent to everyone so it can be drawn on the face. */
-	public static final AttachmentType<Integer> WORN_MASK = Synced.of(AttachmentRegistry.<Integer>builder()
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("worn_mask")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+	public static final AttachmentType<Integer> WORN_MASK = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_mask"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	/** What is worn over the lower face (-1 for nothing; a mask's tier, or the mouth plate), sent to everyone. */
-	public static final AttachmentType<Integer> WORN_MOUTH = Synced.of(AttachmentRegistry.<Integer>builder()
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("worn_mouth")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+	public static final AttachmentType<Integer> WORN_MOUTH = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_mouth"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	/** Tier index of the worn backpack (-1 for none), sent to everyone so it can be drawn on the back. */
-	public static final AttachmentType<Integer> WORN_BACKPACK = Synced.of(AttachmentRegistry.<Integer>builder()
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("worn_backpack")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+	public static final AttachmentType<Integer> WORN_BACKPACK = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_backpack"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	/** Tier index of the worn chest rig (-1 for none), sent to everyone so it can be drawn on the chest. */
-	public static final AttachmentType<Integer> WORN_RIG = Synced.of(AttachmentRegistry.<Integer>builder()
-		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
-		.buildAndRegister(Mistinn.id("worn_rig")), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+	public static final AttachmentType<Integer> WORN_RIG = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_rig"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	/** Stamina, 0 to 100. Not saved: a hunter rejoins rested. */
-	public static final AttachmentType<Float> STAMINA = Synced.of(AttachmentRegistry.<Float>builder()
-		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("stamina")), ByteBufCodecs.FLOAT, Synced.Reach.SELF);
+	public static final AttachmentType<Float> STAMINA = Synced.of(AttachmentRegistry.<Float>create(Mistinn.id("stamina"), builder -> builder
+		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.FLOAT, Synced.Reach.SELF);
 
 	/** 止痛: the game time until which painkillers keep destroyed parts from being felt. */
-	public static final AttachmentType<Long> PAINKILLER = Synced.of(AttachmentRegistry.<Long>builder()
+	public static final AttachmentType<Long> PAINKILLER = Synced.of(AttachmentRegistry.<Long>create(Mistinn.id("painkiller"), builder -> builder
 		.persistent(Codec.LONG)
-		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("painkiller")), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
+		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
 
 	/** Whether this hunter already received the guide; kept through death so it comes once. */
-	public static final AttachmentType<Boolean> GUIDE_GIVEN = AttachmentRegistry.<Boolean>builder()
+	public static final AttachmentType<Boolean> GUIDE_GIVEN = AttachmentRegistry.<Boolean>create(Mistinn.id("guide_given"), builder -> builder
 		.persistent(Codec.BOOL)
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("guide_given"));
+		.copyOnDeath());
 
 	private MistinnAttachments() {
 	}

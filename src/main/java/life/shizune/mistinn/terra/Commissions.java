@@ -152,15 +152,13 @@ public final class Commissions {
 		}
 	}
 
-	public static final AttachmentType<State> STATE = AttachmentRegistry.<State>builder()
-		.persistent(State.CODEC)
-		.buildAndRegister(Mistinn.id("commissions"));
+	public static final AttachmentType<State> STATE = AttachmentRegistry.<State>create(Mistinn.id("commissions"), builder -> builder
+		.persistent(State.CODEC));
 	/** The hunter's commission: kept through death and across sessions, and told to their own client for the HUD. */
-	public static final AttachmentType<Taken> TAKEN = Synced.of(AttachmentRegistry.<Taken>builder()
+	public static final AttachmentType<Taken> TAKEN = Synced.of(AttachmentRegistry.<Taken>create(Mistinn.id("commission"), builder -> builder
 		.persistent(Taken.CODEC)
 		.copyOnDeath()
-		.syncWith(Taken.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("commission")), Taken.STREAM_CODEC, Synced.Reach.SELF);
+		.syncWith(Taken.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), Taken.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** What a hunter asking the keeper is told. */
 	public enum Result {

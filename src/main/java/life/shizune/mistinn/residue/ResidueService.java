@@ -87,15 +87,13 @@ public final class ResidueService {
 	}
 
 	/** The stones still to rise, saved with the overworld so a server going down cannot lose them. */
-	public static final AttachmentType<List<Waiting>> WAITING = AttachmentRegistry.<List<Waiting>>builder()
-		.persistent(Waiting.CODEC.listOf())
-		.buildAndRegister(Mistinn.id("residue_waiting"));
+	public static final AttachmentType<List<Waiting>> WAITING = AttachmentRegistry.<List<Waiting>>create(Mistinn.id("residue_waiting"), builder -> builder
+		.persistent(Waiting.CODEC.listOf()));
 
 	/** Under the Hunter's rule: what the hunter carried at their fall, given back when they rise. Saved and kept through death. */
-	public static final AttachmentType<List<Kept>> HUNTER_KEPT = AttachmentRegistry.<List<Kept>>builder()
+	public static final AttachmentType<List<Kept>> HUNTER_KEPT = AttachmentRegistry.<List<Kept>>create(Mistinn.id("hunter_kept"), builder -> builder
 		.persistent(Kept.CODEC.listOf())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("hunter_kept"));
+		.copyOnDeath());
 
 	/**
 	 * Loads the class (and with it its saved attachments) as the mod starts; raises what was waiting when the server

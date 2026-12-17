@@ -35,9 +35,8 @@ public final class Relics {
 	public static final Map<ResourceKey<Level>, Item> OF = Map.of(Grounds.DAM, MistinnItems.GATE_CASSETTE, Grounds.STATION, MistinnItems.LAUNCH_KEY,
 		Grounds.RIFT_EDGE, MistinnItems.SHIDA_NOTEBOOK);
 	/** The grounds whose relic has been shown to an elder in this world. */
-	public static final AttachmentType<List<String>> SHOWN = AttachmentRegistry.<List<String>>builder()
-		.persistent(Codec.STRING.listOf())
-		.buildAndRegister(Mistinn.id("relics_shown"));
+	public static final AttachmentType<List<String>> SHOWN = AttachmentRegistry.<List<String>>create(Mistinn.id("relics_shown"), builder -> builder
+		.persistent(Codec.STRING.listOf()));
 
 	private Relics() {
 	}

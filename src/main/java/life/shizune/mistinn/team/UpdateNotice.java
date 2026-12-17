@@ -36,10 +36,9 @@ public final class UpdateNotice {
 		new Notice("duel"), new Notice("company"), new Notice("blinded"), new Notice("factions"));
 
 	/** The notices this hunter has read. */
-	public static final AttachmentType<List<String>> SEEN = AttachmentRegistry.<List<String>>builder()
+	public static final AttachmentType<List<String>> SEEN = AttachmentRegistry.<List<String>>create(Mistinn.id("notices_seen"), builder -> builder
 		.persistent(Codec.STRING.listOf())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("notices_seen"));
+		.copyOnDeath());
 
 	/** Before the guide is handed out on arrival, which is how a hunter new to the world is told apart. */
 	private static final Identifier EARLY = Mistinn.id("notice_early");

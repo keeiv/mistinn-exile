@@ -68,16 +68,14 @@ import static life.shizune.mistinn.story.StoryTargets.target;
  */
 public final class StoryService {
 	/** Each hunter's progress, sent to that hunter for the objective HUD, minimap and journal. */
-	public static final AttachmentType<StoryProgress> PROGRESS = Synced.of(AttachmentRegistry.<StoryProgress>builder()
+	public static final AttachmentType<StoryProgress> PROGRESS = Synced.of(AttachmentRegistry.<StoryProgress>create(Mistinn.id("story"), builder -> builder
 		.persistent(StoryProgress.CODEC)
 		.syncWith(StoryProgress.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.copyOnDeath()
-		.buildAndRegister(Mistinn.id("story")), StoryProgress.STREAM_CODEC, Synced.Reach.SELF);
+		.copyOnDeath()), StoryProgress.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** The guaranteed places, kept on the overworld once built. */
-	public static final AttachmentType<StoryPlaces> PLACES = AttachmentRegistry.<StoryPlaces>builder()
-		.persistent(StoryPlaces.CODEC)
-		.buildAndRegister(Mistinn.id("story_places"));
+	public static final AttachmentType<StoryPlaces> PLACES = AttachmentRegistry.<StoryPlaces>create(Mistinn.id("story_places"), builder -> builder
+		.persistent(StoryPlaces.CODEC));
 	/**
 	 * Has the ground where the drop station may stand made while a hunter is still falling in, so it is ready when the
 	 * places are built on landing instead of being made then and there; lets go by itself after a minute. Never saved.
@@ -87,34 +85,28 @@ public final class StoryService {
 		new net.minecraft.server.level.TicketType(1200L, net.minecraft.server.level.TicketType.FLAG_LOADING));
 
 	/** The places of chapters 2 and 3, kept on the overworld once built. */
-	public static final AttachmentType<StoryRoad> ROAD = AttachmentRegistry.<StoryRoad>builder()
-		.persistent(StoryRoad.CODEC)
-		.buildAndRegister(Mistinn.id("story_road"));
+	public static final AttachmentType<StoryRoad> ROAD = AttachmentRegistry.<StoryRoad>create(Mistinn.id("story_road"), builder -> builder
+		.persistent(StoryRoad.CODEC));
 
 	/** The places of chapter 4, kept on the overworld once built. */
-	public static final AttachmentType<StoryWorks> WORKS = AttachmentRegistry.<StoryWorks>builder()
-		.persistent(StoryWorks.CODEC)
-		.buildAndRegister(Mistinn.id("story_works"));
+	public static final AttachmentType<StoryWorks> WORKS = AttachmentRegistry.<StoryWorks>create(Mistinn.id("story_works"), builder -> builder
+		.persistent(StoryWorks.CODEC));
 
 	/** The Mist Inn of chapter 5, kept on the overworld once built. */
-	public static final AttachmentType<StoryInn> INN = AttachmentRegistry.<StoryInn>builder()
-		.persistent(StoryInn.CODEC)
-		.buildAndRegister(Mistinn.id("story_inn"));
+	public static final AttachmentType<StoryInn> INN = AttachmentRegistry.<StoryInn>create(Mistinn.id("story_inn"), builder -> builder
+		.persistent(StoryInn.CODEC));
 
 	/** How the story of this world ended, once it has: the same for every hunter in it. */
-	static final AttachmentType<StoryEnding> ENDING = AttachmentRegistry.<StoryEnding>builder()
-		.persistent(StoryEnding.CODEC)
-		.buildAndRegister(Mistinn.id("story_ending"));
+	static final AttachmentType<StoryEnding> ENDING = AttachmentRegistry.<StoryEnding>create(Mistinn.id("story_ending"), builder -> builder
+		.persistent(StoryEnding.CODEC));
 
 	/** How far the team has come: the story is the team's, every hunter on the same objective. */
-	private static final AttachmentType<StoryStep> TEAM_STEP = AttachmentRegistry.<StoryStep>builder()
-		.persistent(Codec.STRING.xmap(StoryStep::byId, step -> step.id))
-		.buildAndRegister(Mistinn.id("story_team_step"));
+	private static final AttachmentType<StoryStep> TEAM_STEP = AttachmentRegistry.<StoryStep>create(Mistinn.id("story_team_step"), builder -> builder
+		.persistent(Codec.STRING.xmap(StoryStep::byId, step -> step.id)));
 
 	/** The last shared objective completed in the story world. */
-	private static final AttachmentType<StoryStep> CHAPTER_PROGRESS = AttachmentRegistry.<StoryStep>builder()
-		.persistent(Codec.STRING.xmap(StoryStep::byId, step -> step.id))
-		.buildAndRegister(Mistinn.id("story_chapter_progress"));
+	private static final AttachmentType<StoryStep> CHAPTER_PROGRESS = AttachmentRegistry.<StoryStep>create(Mistinn.id("story_chapter_progress"), builder -> builder
+		.persistent(Codec.STRING.xmap(StoryStep::byId, step -> step.id)));
 
 	/** How near counts as having reached a place, in blocks. */
 	private static final double STATION_REACH = 7.0;

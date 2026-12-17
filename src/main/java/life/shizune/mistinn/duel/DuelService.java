@@ -90,9 +90,8 @@ public final class DuelService {
 	}
 
 	/** Kept in memory only: a world closed mid-fight opens in the village. */
-	public static final AttachmentType<State> STATE = Synced.of(AttachmentRegistry.<State>builder()
-		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
-		.buildAndRegister(Mistinn.id("duel_state")), State.STREAM_CODEC, Synced.Reach.SELF);
+	public static final AttachmentType<State> STATE = Synced.of(AttachmentRegistry.<State>create(Mistinn.id("duel_state"), builder -> builder
+		.syncWith(State.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), State.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** The hunter picks a fight from the list, and how hard it is to be fought. */
 	public record PickPayload(int duel, int level) implements CustomPacketPayload {
