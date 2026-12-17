@@ -31,7 +31,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * 沉鐘, the second Lighthouse Keeper: a drowned bell-ringer whose head and shoulders are sealed in a cracked bronze
  * bell, the bell's tongue for a weapon. Every toll thickens the mist of its room by a layer, four at the most, and at
  * the fourth it gives the deep toll; a layer thins again after a quiet while. Its bell is its weak spot as well:
- * a full heavy blow rings it back and thins the mist, and three in a row throw it off balance. Below half health the
+ * a full heavy blow rings it back and thins the mist, and three in a row throw it off balance. Below half health (sooner at 歷戰) the
  * bell cracks: its tolls come double and the mist is slower to thin.
  */
 public class SunkenBell extends Keeper {

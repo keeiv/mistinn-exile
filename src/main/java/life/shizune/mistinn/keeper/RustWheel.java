@@ -41,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * yoke at its back. Its front is the iron-shod rim, which turns most of a blow aside; its back is the axle and the man,
  * where blows go home. It rolls at hunters and its momentum builds with every run; a wall or a pillar stops it dead and
  * leaves it stuck, its back bare, and a full heavy blow then throws it off balance at once. A hunter who keeps to its back
- * too long gets the chain. Below half health the man tears one chain loose, rim plates fall away, its runs turn toward the
+ * too long gets the chain. Below half health (sooner at 歷戰) the man tears one chain loose, rim plates fall away, its runs turn toward the
  * hunter, and it spills brine where it slams down.
  */
 public class RustWheel extends Keeper {
@@ -337,7 +337,7 @@ public class RustWheel extends Keeper {
 		}
 	}
 
-	/** Below half health the man tears a chain loose and plates fall from the rim. */
+	/** Below half health (sooner at 歷戰) the man tears a chain loose and plates fall from the rim. */
 	private void breakLoose(final ServerLevel level) {
 		this.broken = true;
 		this.entityData.set(DATA_BROKEN, true);

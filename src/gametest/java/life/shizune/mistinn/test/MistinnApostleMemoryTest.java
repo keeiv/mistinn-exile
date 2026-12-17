@@ -103,6 +103,25 @@ public final class MistinnApostleMemoryTest {
 		helper.succeed();
 	}
 
+	/** Fights kept before the record was told are counted once it is told, as it is when the hunter joins. */
+	@GameTest(maxTicks = 20)
+	public void anOldMemoryIsCounted(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper);
+		CompoundTag kept = new CompoundTag();
+		kept.putInt("fights", 6);
+		kept.putInt("won", 2);
+		CompoundTag model = new CompoundTag();
+		model.putInt("answered", 44);
+		kept.put("model", model);
+		hunter.setAttached(ApostleMemory.MEMORY, kept);
+		hunter.removeAttached(ApostleMemory.RECORD);
+		helper.assertTrue(ApostleMemory.record(hunter, Duel.RUST_APOSTLE)[0] == 0, "nothing told yet");
+		ApostleMemory.told(hunter);
+		int[] record = ApostleMemory.record(hunter, Duel.RUST_APOSTLE);
+		helper.assertTrue(record[0] == 6 && record[1] == 2 && record[2] == 44, "the old fights are on the list: " + java.util.Arrays.toString(record));
+		helper.succeed();
+	}
+
 	/** A keeper of the duel ground that has fought this hunter before begins with what it learned of them there. */
 	@GameTest(maxTicks = 200)
 	public void aKeeperBeginsWithIt(final GameTestHelper helper) {

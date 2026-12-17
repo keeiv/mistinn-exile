@@ -542,7 +542,7 @@ public class DuelSelectScreen extends Screen {
 			: life.shizune.mistinn.path.ApostleMemory.record(this.minecraft.player, duel);
 		Component kept = record[0] == 0 ? Component.translatable("duel.mistinn.record.none") : record[2] == 0
 			? Component.translatable("duel.mistinn.record.plain", record[0], record[1]) : Component.translatable("duel.mistinn.record", record[0], record[1], record[2]);
-		g.text(this.font, kept, x, line + 2, alpha(turned * 0.85F) | metal(duel), false);
+		this.fitted(g, kept, x, line + 2, this.width - x - 14, alpha(turned * 0.85F) | metal(duel), false);
 		Component enter = Component.translatable("duel.mistinn.begin");
 		float beat = 0.6F + 0.4F * Mth.sin(this.seconds() * 3.2F);
 		g.text(this.font, enter, this.width - this.font.width(enter) - 14, this.height - 20, alpha(turned * beat) | metal(duel), true);
