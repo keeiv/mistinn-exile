@@ -220,7 +220,8 @@ public class VillageShopScreen extends Screen {
 		}
 		int side = LEFT + WIDE + 30;
 		g.text(this.font, Component.translatable("village.mistinn.shop.held"), side, TOP, 0xFF000000 | FADED, false);
-		g.text(this.font, Component.translatable("village.mistinn.shop.price", held), side, TOP + 12, 0xFF000000 | GOLD, true);
+		g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, life.shizune.mistinn.Mistinn.id("hud/fire_tally"), side, TOP + 8, 16, 16);
+		g.text(this.font, Component.translatable("village.mistinn.shop.price", held), side + 19, TOP + 12, 0xFF000000 | GOLD, true);
 		g.text(this.font, Component.translatable("village.mistinn.shop.to"), side, TOP + 40, 0xFF000000 | FADED, false);
 		Component to = this.target() == null ? Component.translatable("village.mistinn.shop.none") : this.named(side);
 		g.text(this.font, to, side, TOP + 52, 0xFF000000 | PAPER, true);
