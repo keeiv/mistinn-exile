@@ -3204,6 +3204,7 @@
   "life.shizune.mistinn.training.TrainingGround",
   "life.shizune.mistinn.training.TrainingKit",
   "life.shizune.mistinn.training.TrainingLesson",
+  "life.shizune.mistinn.training.TrainingLessons",
   "life.shizune.mistinn.training.TrainingPod",
   "life.shizune.mistinn.training.TrainingService",
   "life.shizune.mistinn.training.TrainingTargets",
