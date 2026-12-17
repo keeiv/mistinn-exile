@@ -52,7 +52,7 @@ import org.jspecify.annotations.Nullable;
 public abstract class GreatBeast extends Monster {
 	private static final EntityDataAccessor<Integer> DATA_MOVE = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_BROKEN = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
-	private static final EntityDataAccessor<Boolean> DATA_ANGRY = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
+	static final EntityDataAccessor<Boolean> DATA_ANGRY = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_SLEEP = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_MARK = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
 
@@ -208,7 +208,7 @@ public abstract class GreatBeast extends Monster {
 
 	/** Raging now (a mistbitten beast always is). */
 	public boolean angry() {
-		return this.entityData.get(DATA_ANGRY) || this.mark() == BeastMark.MISTBITTEN || this.mind.standing();
+		return this.entityData.get(DATA_ANGRY) || this.mark() == BeastMark.MISTBITTEN;
 	}
 
 	/** What this one has been through. */

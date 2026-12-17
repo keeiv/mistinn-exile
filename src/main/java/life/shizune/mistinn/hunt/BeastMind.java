@@ -8,6 +8,7 @@ import life.shizune.mistinn.boss.Observation;
 import life.shizune.mistinn.boss.PlayerAction;
 import life.shizune.mistinn.boss.Response;
 import life.shizune.mistinn.boss.Study;
+import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.path.ApostleMemory;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +16,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -64,6 +66,8 @@ public final class BeastMind {
 	private @Nullable UUID quarry;
 	private @Nullable Observation seen;
 	private @Nullable String family;
+	/** The tick the blow being watched falls on: till then it is turned on the side the hunter keeps going to. */
+	private long strikeAt;
 	private boolean bait;
 	private int guard = -1;
 	private long guardUntil;
@@ -130,6 +134,7 @@ public final class BeastMind {
 		long now = this.beast.level().getGameTime();
 		this.family = this.beast.kind() + ":" + move;
 		double strike = tells == null ? STRIKE : 1.0;
+		this.strikeAt = now + Math.round(time * strike);
 		double recover = tells == null ? RECOVER : 1.4;
 		this.study.lesson(this.family, this.quarry, this.beast.position(), now, now + Math.round(time * strike), now + Math.round(time * recover),
 			now + Math.round(time * (tells == null ? 1.0 : 1.8)));
@@ -178,7 +183,8 @@ public final class BeastMind {
 		}
 		Observation last = this.study.before();
 		boolean swung = last != null && this.seen.swingBegan(last);
-		boolean busy = this.seen.action() == PlayerAction.TREAT || hunter.isUsingItem() && !hunter.isBlocking();
+		ItemUseAnimation use = hunter.isUsingItem() ? hunter.getUseItem().getUseAnimation() : ItemUseAnimation.NONE;
+		boolean busy = this.seen.action() == PlayerAction.TREAT || use == ItemUseAnimation.EAT || use == ItemUseAnimation.DRINK;
 		Vec3 to = this.beast.position().subtract(hunter.position()).multiply(1.0, 0.0, 1.0);
 		double distance = to.length();
 		boolean turned = distance > 1.0E-3 && distance < BACK_TURNED && hunter.getLookAngle().multiply(1.0, 0.0, 1.0).normalize().dot(to.normalize()) < -0.3;
@@ -200,7 +206,8 @@ public final class BeastMind {
 		long now = this.beast.level().getGameTime();
 		Vec3 going = this.study.predict(now, AHEAD);
 		Vec3 at = going.lengthSqr() < 1.0E-6 ? target.position() : new Vec3(going.x, target.getY(), going.z);
-		if (this.family == null) {
+		if (this.family == null || now > this.strikeAt) {
+			// between its blows it watches the hunter, not the place they might go
 			return at;
 		}
 		Response most = sureOf(this.study.model().responses(this.family));
@@ -284,6 +291,8 @@ public final class BeastMind {
 		}
 		if (!this.standing) {
 			this.standing = true;
+			// the rage shows on the client too, and does not pass
+			this.beast.getEntityData().set(GreatBeast.DATA_ANGRY, true);
 			this.beast.playSound(SoundEvents.RAVAGER_ROAR, 6.0F, 0.5F);
 		}
 		return true;
@@ -296,16 +305,19 @@ public final class BeastMind {
 
 	// ── What it keeps ──────────────────────────────────────────────
 
-	/** It has been brought down: what it made of its quarry is kept, a fight they won. */
+	/** It has been brought down: what it made of its quarry is kept, a fight they won (the duel ground keeps its own fights). */
 	public void died() {
-		if (this.active() && this.quarry != null && this.beast.level() instanceof ServerLevel level
+		if (this.active() && this.quarry != null && this.beast.level() instanceof ServerLevel level && !DuelService.practice(level)
 			&& level.getPlayerByUUID(this.quarry) instanceof ServerPlayer hunter) {
 			this.keep(hunter, true);
 		}
 	}
 
-	/** Keeps what it made of this hunter with them, for the next of its kind they meet. */
-	void keep(final ServerPlayer hunter, final boolean won) {
+	/**
+	 * Keeps what it made of this hunter with them, for the next 歷戰 one of its kind they meet, in the wild or on the duel
+	 * ground alike: they are one memory, and the duel list's count of fights with it is of both.
+	 */
+	public void keep(final ServerPlayer hunter, final boolean won) {
 		ApostleMemory.keepFoe(hunter, this.beast.kind(), this.study.model(), won);
 	}
 }
