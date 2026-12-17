@@ -5048,9 +5048,11 @@
   "village.mistinn.shop.nowhere": "恕我直言，東西得有地方送。",
   "village.mistinn.shop.short": "火札還差一些。不急，帳不會跑。",
   "village.mistinn.shop.sent": "記在帳上了。渡會背去《%s》。",
+  "village.mistinn.shop.waiting": "已有 %s 件在路上",
   "village.mistinn.paid": "神火村記了您這一場：%s 火札（手上共 %s）。",
   "village.mistinn.parcel.arrived": "神火村的渡把東西背到了：%s 件，放進您的行囊。",
   "village.mistinn.parcel.room": "神火村的渡還帶著 %s 件東西等您。行囊清出一些空位，她就交給您。",
+  "village.mistinn.parcel.returned": "渡回報：有 %s 件東西送不到了，那個世界已經不在。%s 火札退回您的帳上。",
   "subtitles.mistinn.village.drum": "大鼓響起",
   "subtitles.mistinn.village.gong": "銅鑼響起"
 }

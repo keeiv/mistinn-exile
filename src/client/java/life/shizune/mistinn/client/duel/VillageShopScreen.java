@@ -35,6 +35,8 @@ public class VillageShopScreen extends Screen {
 	private final List<String> saves;
 	/** What the hunter calls each of those worlds, in the same order. */
 	private final List<String> titles;
+	/** How many parcels are on their way to each, as the store was opened; one more for each bought since. */
+	private final int[] waiting;
 	private int cursor;
 	/** The first thing shown, when the page is too short for all of them. */
 	private int scroll;
@@ -44,10 +46,14 @@ public class VillageShopScreen extends Screen {
 	private int saidFor;
 	private int heldBefore = -1;
 
-	public VillageShopScreen(final List<String> saves, final List<String> titles) {
+	public VillageShopScreen(final List<String> saves, final List<String> titles, final List<Integer> waiting) {
 		super(Component.translatable("village.mistinn.shop.title"));
 		this.saves = List.copyOf(saves);
 		this.titles = titles.size() == saves.size() ? List.copyOf(titles) : this.saves;
+		this.waiting = new int[saves.size()];
+		for (int i = 0; i < Math.min(waiting.size(), saves.size()); i++) {
+			this.waiting[i] = waiting.get(i);
+		}
 		this.save = lastSave == null ? 0 : Math.max(0, this.saves.indexOf(lastSave));
 	}
 
@@ -137,7 +143,9 @@ public class VillageShopScreen extends Screen {
 		}
 		// the tallies went down: the keeper has it written, and says where it is going
 		if (this.heldBefore >= 0 && this.held() < this.heldBefore) {
-			this.said = Component.translatable("village.mistinn.shop.sent", this.targetTitle());
+			int sent = Math.max(0, this.saves.indexOf(lastSave));
+			this.said = Component.translatable("village.mistinn.shop.sent", this.titles.get(sent));
+			this.waiting[sent]++;
 			this.saidFor = 80;
 			this.heldBefore = -1;
 		}
@@ -225,6 +233,9 @@ public class VillageShopScreen extends Screen {
 		g.text(this.font, Component.translatable("village.mistinn.shop.to"), side, TOP + 40, 0xFF000000 | FADED, false);
 		Component to = this.target() == null ? Component.translatable("village.mistinn.shop.none") : this.named(side);
 		g.text(this.font, to, side, TOP + 52, 0xFF000000 | PAPER, true);
+		if (this.target() != null && this.waiting[this.save] > 0) {
+			g.text(this.font, Component.translatable("village.mistinn.shop.waiting", this.waiting[this.save]), side, TOP + 64, 0xFF000000 | FADED, false);
+		}
 		List<net.minecraft.util.FormattedCharSequence> note = this.font.split(Component.translatable("village.mistinn.shop.note"), Math.max(80, this.width - side - 20));
 		for (int i = 0; i < note.size(); i++) {
 			g.text(this.font, note.get(i), side, TOP + 84 + i * 10, 0xFF000000 | FADED, false);

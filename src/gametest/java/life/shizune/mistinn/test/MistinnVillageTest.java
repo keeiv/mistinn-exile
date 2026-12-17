@@ -329,6 +329,7 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			check(VillageParcels.deliver(player, server, true) == 0, "nor when the owner next comes in");
 			check(VillageParcels.waiting(save) == 0 && VillageParcels.waiting("parcel-target") == 1, "it is struck from the list; the other world's still waits");
 			roomless(player, server, save);
+			lost(player, here);
 			return null;
 		});
 		// the store itself, asked for by its keeper
@@ -393,6 +394,34 @@ public class MistinnVillageTest implements FabricClientGameTest {
 			inventory.setItem(slot, kept.get(slot));
 		}
 		life.shizune.mistinn.grid.GridService.set(player, grid);
+	}
+
+	/**
+	 * A world bought for and then deleted or renamed: what was paid for it comes back, once, to the one who paid. One put
+	 * down without paying is not paid back. The store, opened after, shows what is still on its way to a world.
+	 */
+	private static void lost(final ServerPlayer player, final java.nio.file.Path here) {
+		java.nio.file.Path all = here.getParent();
+		check(VillageParcels.waiting("parcel-target") == 1, "a parcel waits for a world that is there");
+		check(VillageParcels.recall(player.getUUID(), all)[0] == 0, "and a world that is there keeps what waits for it");
+		try {
+			java.nio.file.Path renamed = here.resolveSibling("parcel-renamed");
+			// a run before this one may have left it
+			java.nio.file.Files.deleteIfExists(renamed.resolve("level.dat"));
+			java.nio.file.Files.deleteIfExists(renamed);
+			java.nio.file.Files.move(here.resolveSibling("parcel-target"), renamed);
+		} catch (java.io.IOException e) {
+			throw new AssertionError(e);
+		}
+		int before = VillageParcels.tallies(player.getUUID());
+		int[] back = VillageParcels.recall(player.getUUID(), all);
+		check(back[0] == 1 && back[1] == VillagePurse.Good.PAINKILLERS.price, "a parcel for a world gone is taken back: " + back[0] + ", " + back[1]);
+		check(VillageParcels.tallies(player.getUUID()) == before + back[1] && VillageParcels.waiting("parcel-target") == 0, "and paid back to the account");
+		check(VillageParcels.recall(player.getUUID(), all)[0] == 0 && VillageParcels.tallies(player.getUUID()) == before + back[1], "once");
+		VillageParcels.send("parcel-nowhere", VillagePurse.Good.FLARE);
+		check(VillageParcels.recall(player.getUUID(), all)[0] == 0, "one nobody paid for is not paid back");
+		VillageParcels.send("parcel-blank", VillagePurse.Good.FLARE);
+		VillagePurse.show(player);
 	}
 
 	private static void shot(final ClientGameTestContext context, final String name) {

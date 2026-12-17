@@ -44,12 +44,17 @@ public final class VillageParcels {
 	private static boolean owed;
 	private static Path file = FabricLoader.getInstance().getConfigDir().resolve("mistinn-parcels.json");
 
-	/** One buying on its way: its own name, the world's folder, what it is. */
+	/** One buying on its way: its own name, the world's folder, what it is, and who paid for it. */
 	private static final class Parcel {
 		String id;
 		String save;
 		String good;
+		/** The hunter's id; {@link #NOBODY} for one nobody paid for; missing on one bought before payers were written. */
+		String payer;
 	}
+
+	/** Written as the payer of a parcel put down without paying, which is never paid back. */
+	private static final String NOBODY = "-";
 
 	/** The whole list, as it is written. */
 	private static final class Book {
@@ -96,7 +101,9 @@ public final class VillageParcels {
 	/** Puts one parcel down for a world, paid for by nobody: for a test of the handing over. */
 	public static synchronized boolean send(final String save, final VillagePurse.Good good) {
 		Book book = read();
-		book.parcels.add(parcel(save, good));
+		Parcel parcel = parcel(save, good);
+		parcel.payer = NOBODY;
+		book.parcels.add(parcel);
 		return write(book);
 	}
 
@@ -111,7 +118,9 @@ public final class VillageParcels {
 			return false;
 		}
 		book.tallies.put(hunter.toString(), held - good.price);
-		book.parcels.add(parcel(save, good));
+		Parcel parcel = parcel(save, good);
+		parcel.payer = hunter.toString();
+		book.parcels.add(parcel);
 		return write(book);
 	}
 
@@ -135,6 +144,36 @@ public final class VillageParcels {
 		book.tallies.put(hunter.toString(), held);
 		write(book);
 		return held;
+	}
+
+	/**
+	 * Takes back what this hunter paid for and can never be carried: parcels for a world no longer there, deleted or
+	 * renamed, among the worlds in {@code all}. What they cost is written back to the hunter's account. Returns how many
+	 * parcels and how many tallies, in that order.
+	 */
+	public static synchronized int[] recall(final UUID hunter, final Path all) {
+		Book book = read();
+		int count = 0;
+		int paid = 0;
+		for (java.util.Iterator<Parcel> each = book.parcels.iterator(); each.hasNext();) {
+			Parcel parcel = each.next();
+			boolean theirs = parcel.payer == null || parcel.payer.equals(hunter.toString());
+			if (!theirs || Files.isRegularFile(all.resolve(parcel.save).resolve("level.dat"))) {
+				continue;
+			}
+			each.remove();
+			count++;
+			// one with no payer written was bought before payers were: on a hunter's own machine, by its owner
+			VillagePurse.Good good = VillagePurse.Good.byId(parcel.good);
+			if (good != null) {
+				paid += good.price;
+			}
+		}
+		if (count == 0) {
+			return new int[] {0, 0};
+		}
+		book.tallies.merge(hunter.toString(), paid, Integer::sum);
+		return write(book) ? new int[] {count, paid} : new int[] {0, 0};
 	}
 
 	/** How many parcels wait for a world. */
