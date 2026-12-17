@@ -8,24 +8,16 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
-import life.shizune.mistinn.keeper.LampStandBlock;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnAttachments;
-import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.skill.SkillService;
-import life.shizune.mistinn.skill.SkillTree;
-import life.shizune.mistinn.skill.SlideService;
-import life.shizune.mistinn.skill.Stat;
-import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.station.StationHand;
-import life.shizune.mistinn.story.RadioBlock;
 import life.shizune.mistinn.story.StoryService;
-import life.shizune.mistinn.story.StoryStep;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -61,16 +53,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
-import static life.shizune.mistinn.training.TrainingKit.equipment;
-import static life.shizune.mistinn.training.TrainingKit.has;
-import static life.shizune.mistinn.training.TrainingKit.infirmary;
-import static life.shizune.mistinn.training.TrainingKit.supply;
-import static life.shizune.mistinn.training.TrainingTargets.dummies;
-import static life.shizune.mistinn.training.TrainingTargets.practice;
-import static life.shizune.mistinn.training.TrainingTargets.sparring;
-import static life.shizune.mistinn.training.TrainingTargets.struck;
 import static life.shizune.mistinn.training.TrainingTargets.tagged;
-import static life.shizune.mistinn.training.TrainingTargets.target;
 import static life.shizune.mistinn.training.TrainingPod.board;
 import static life.shizune.mistinn.training.TrainingPod.inSeat;
 import static life.shizune.mistinn.training.TrainingPod.move;
@@ -85,23 +68,23 @@ public final class TrainingService {
 
 	private static final BlockPos ENTRY = TrainingGround.ENTRY;
 	static final BlockPos SEAT = TrainingLesson.DEPLOY.target;
-	private static final String STRIKE_TARGET = "mistinn.training_target";
-	private static final String KEEPER_TARGET = "mistinn.training_keeper";
+	static final String STRIKE_TARGET = "mistinn.training_target";
+	static final String KEEPER_TARGET = "mistinn.training_keeper";
 	static final String POD_SEAT = "mistinn.training_seat";
 	private static final String STAFF = "mistinn.training_staff";
 	static final String DUMMY = "mistinn.training_dummy";
 	static final String SPARRING = "mistinn.training_sparring";
-	private static final String CAGED = "mistinn.training_caged";
-	private static final int PRACTICE_SKILL_SALT = 300;
+	static final String CAGED = "mistinn.training_caged";
+	static final int PRACTICE_SKILL_SALT = 300;
 	/** Whether each sparring husk was winding up last tick. */
-	private static final java.util.Map<Integer, Boolean> WINDING = new java.util.HashMap<>();
+	static final java.util.Map<Integer, Boolean> WINDING = new java.util.HashMap<>();
 	/** Hunters the cook has given their soup. */
 	private static final java.util.Set<java.util.UUID> FED = new java.util.HashSet<>();
 	/** Where the forge's dummies stand, from the heavy blow lesson's spot: in an arc a full slash reaches. */
 	static final double[][] DUMMIES = {{-1.2, 0.0}, {0.0, -0.5}, {1.2, 0.0}};
 	/** The listeners' cages in the pen. */
-	private static final BlockPos[] CAGES = {new BlockPos(1, 77, -73), new BlockPos(9, 77, -73), new BlockPos(17, 77, -73)};
-	private static final int PRACTICE_SALT = 20;
+	static final BlockPos[] CAGES = {new BlockPos(1, 77, -73), new BlockPos(9, 77, -73), new BlockPos(17, 77, -73)};
+	static final int PRACTICE_SALT = 20;
 	private static final int COURSE_REACH = 8;
 
 	private TrainingService() {
@@ -179,7 +162,7 @@ public final class TrainingService {
 			&& near(player, lesson.target, COURSE_REACH);
 	}
 
-	private static boolean near(final ServerPlayer player, final BlockPos pos, final double radius) {
+	static boolean near(final ServerPlayer player, final BlockPos pos, final double radius) {
 		return player.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5) <= radius * radius;
 	}
 
@@ -344,165 +327,7 @@ public final class TrainingService {
 			return;
 		}
 		if (near(player, lesson.target, COURSE_REACH)) {
-			runLesson(player, range, lesson);
-		}
-	}
-
-	private static void runLesson(final ServerPlayer player, final ServerLevel level, final TrainingLesson lesson) {
-		switch (lesson) {
-			case ARRIVAL -> {
-				if (near(player, lesson.target, 2.5)) {
-					announce(player, TrainingLesson.QUARTERMASTER);
-				}
-			}
-			case QUARTERMASTER -> {
-				// completed by hearing the quartermaster out
-			}
-			case GEAR, PACK -> equipment(player, level, lesson);
-			case HEAVY -> {
-				supply(player, MistinnItems.ANCHOR_BLADE, 1);
-				dummies(level, lesson.target);
-				if (struck(level, lesson.target) >= DUMMIES.length) {
-					announce(player, TrainingLesson.SPRINT);
-				}
-			}
-			case SLIDE -> {
-				// the slide is lent for the lesson and taken back at the drop
-				if (!SkillService.get(player).has(SkillTree.ROOT)) {
-					SkillService.set(player, SkillService.get(player).with(SkillTree.ROOT));
-				}
-				if (SlideService.sliding(player)) {
-					announce(player, TrainingLesson.STRIKE);
-				}
-			}
-			case WINDUP -> {
-				sparring(level, lesson.target);
-				// learned when the husk lets its blow go while the hunter is mid-roll, in reach or not
-				for (Mob husk : tagged(level, lesson.target, SPARRING)) {
-					boolean now = life.shizune.mistinn.enemy.WindupService.winding(husk);
-					Boolean was = WINDING.put(husk.getId(), now);
-					if (Boolean.TRUE.equals(was) && !now && RollService.dodging(player)) {
-						announce(player, TrainingLesson.SNEAK);
-						break;
-					}
-				}
-			}
-			case SNEAK -> listen(player, level);
-			case SKILLS -> {
-				supply(player, MistinnItems.HUNTER_GUIDE, 1);
-				if (SkillService.get(player).minorCount() > 0) {
-					announce(player, TrainingLesson.BELL);
-				} else if (SaltService.get(player) < SkillService.price(player, Stat.STRENGTH.id + "_1")) {
-					SaltService.set(player, Math.max(PRACTICE_SKILL_SALT, SaltService.get(player)));
-				}
-			}
-			case SPRINT -> {
-				if (player.isSprinting()) {
-					announce(player, TrainingLesson.ROLL);
-				}
-			}
-			case ROLL -> {
-				if (RollService.dodging(player)) {
-					announce(player, TrainingLesson.SLIDE);
-				}
-			}
-			case STRIKE -> {
-				supply(player, MistinnItems.ANCHOR_BLADE, 1);
-				target(level, lesson.target, STRIKE_TARGET, false);
-			}
-			case SALT -> {
-				if (SaltService.get(player) >= PRACTICE_SALT) {
-					announce(player, TrainingLesson.WINDUP);
-				} else {
-					supply(player, MistinnItems.SALT, 1);
-				}
-			}
-			case TOURNIQUET, SPLINT, PAINKILLER, SURGERY, INJECTOR, REPAIR -> infirmary(player, lesson);
-			case CRAFT -> {
-				if (has(player, MistinnItems.ORE_BELL, 1)) {
-					announce(player, TrainingLesson.SKILLS);
-				} else if (player.containerMenu == player.inventoryMenu) {
-					supply(player, Items.RAW_GOLD, 5);
-					supply(player, Items.IRON_CHAIN, 1);
-				}
-			}
-			case BELL -> {
-				GlobalPos bell = player.getAttached(MistinnAttachments.BELL);
-				if (bell != null && bell.pos().equals(lesson.target)) {
-					announce(player, TrainingLesson.FALL);
-				}
-			}
-			case FALL -> {
-				if (near(player, lesson.target, 0.8)) {
-					SaltService.set(player, Math.max(PRACTICE_SALT, SaltService.get(player)));
-					player.kill(level);
-				}
-			}
-			case RECOVER -> {
-				if (!player.hasAttached(MistinnAttachments.DEATH_MARK)) {
-					announce(player, TrainingLesson.RADIO);
-				}
-			}
-			case RADIO -> {
-				net.minecraft.world.level.block.state.BlockState radio = level.getBlockState(lesson.target);
-				if (radio.is(MistinnBlocks.RADIO) && radio.getValue(RadioBlock.LIT)) {
-					announce(player, TrainingLesson.LAMPS);
-				} else {
-					supply(player, Items.REDSTONE, StoryStep.RADIO_PARTS);
-				}
-			}
-			case LAMPS -> {
-				if (allLampsLit(level)) {
-					announce(player, TrainingLesson.KEEPER);
-				}
-			}
-			case KEEPER -> {
-				supply(player, MistinnItems.ANCHOR_BLADE, 1);
-				target(level, lesson.target, KEEPER_TARGET, true);
-			}
-			case REPORT -> supply(player, MistinnItems.RUST_GOD_SALT, 1);
-			case BOARD, DEPLOY -> {
-			}
-		}
-	}
-
-	private static boolean allLampsLit(final ServerLevel level) {
-		for (BlockPos pos : TrainingLesson.LAMP_POSITIONS) {
-			net.minecraft.world.level.block.state.BlockState lamp = level.getBlockState(pos);
-			if (!lamp.is(MistinnBlocks.LAMP_STAND) || !lamp.getValue(LampStandBlock.LIT)) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	/**
-	 * The listening pen: a husk in each cage that cannot see, only hear. If one hears the hunter, the
-	 * hunter goes back to the pen's door and they all forget.
-	 */
-	private static void listen(final ServerPlayer player, final ServerLevel level) {
-		java.util.List<Mob> caged = tagged(level, TrainingLesson.SNEAK.target, CAGED);
-		if (caged.isEmpty()) {
-			for (BlockPos cage : CAGES) {
-				practice(level, cage.getX() + 0.5, cage.getY(), cage.getZ() + 0.5, CAGED, "training.mistinn.caged", true);
-			}
-			return;
-		}
-		boolean heard = false;
-		for (Mob mob : caged) {
-			// blind: no hunting by sight, only the noise service's investigating
-			((life.shizune.mistinn.mixin.MobTargetsAccessor) mob).mistinn$targetSelector().removeAllGoals(goal -> true);
-			mob.setTarget(null);
-			heard |= life.shizune.mistinn.enemy.NoiseService.heard(mob) != null;
-		}
-		if (heard) {
-			for (Mob mob : caged) {
-				life.shizune.mistinn.enemy.NoiseService.forget(mob);
-				mob.getNavigation().stop();
-			}
-			move(player, level, TrainingGround.SNEAK_START);
-			player.sendSystemMessage(Component.translatable("training.mistinn.sneak.heard"), true);
-			level.playSound(null, TrainingGround.SNEAK_START, SoundEvents.ZOMBIE_AMBIENT, SoundSource.HOSTILE, 0.8F, 0.6F);
+			TrainingLessons.run(player, range, lesson);
 		}
 	}
 
