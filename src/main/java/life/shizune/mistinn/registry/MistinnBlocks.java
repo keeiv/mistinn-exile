@@ -216,8 +216,8 @@ public final class MistinnBlocks {
 		.overrideLootTable(MIST_PINE_HANGING_SIGN.getLootTable()).overrideDescription(MIST_PINE_HANGING_SIGN.getDescriptionId()));
 	/** The mist pine's wood, worked as any wood is. */
 	public static final Block MIST_PINE_STAIRS = register("mist_pine_stairs", p -> new StairBlock(MIST_PINE_PLANKS.defaultBlockState(), p),
-		BlockBehaviour.Properties.ofFullCopy(MIST_PINE_PLANKS));
-	public static final Block MIST_PINE_SLAB = register("mist_pine_slab", SlabBlock::new, BlockBehaviour.Properties.ofFullCopy(MIST_PINE_PLANKS));
+		BlockBehaviour.Properties.ofLegacyCopy(MIST_PINE_PLANKS));
+	public static final Block MIST_PINE_SLAB = register("mist_pine_slab", SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(MIST_PINE_PLANKS));
 	public static final Block MIST_PINE_FENCE = register("mist_pine_fence", FenceBlock::new, BlockBehaviour.Properties.of()
 		.mapColor(MapColor.QUARTZ).forceSolidOn().strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
 	public static final Block MIST_PINE_FENCE_GATE = register("mist_pine_fence_gate", p -> new FenceGateBlock(WoodType.SPRUCE, p),
@@ -355,25 +355,25 @@ public final class MistinnBlocks {
 
 	// ── Udasru: what the land behind the fog wall builds with ─────────────
 	/** 鐘都石磚: the pale limestone of the Bell Capital and the towers. */
-	public static final Block UDASRU_STONE_BRICKS = register("udasru_stone_bricks", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS)
+	public static final Block UDASRU_STONE_BRICKS = register("udasru_stone_bricks", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.STONE_BRICKS)
 		.mapColor(MapColor.TERRACOTTA_LIGHT_BLUE));
 	public static final Block UDASRU_STONE_BRICK_STAIRS = register("udasru_stone_brick_stairs", p -> new StairBlock(UDASRU_STONE_BRICKS.defaultBlockState(), p),
-		BlockBehaviour.Properties.ofFullCopy(UDASRU_STONE_BRICKS));
-	public static final Block UDASRU_STONE_BRICK_SLAB = register("udasru_stone_brick_slab", SlabBlock::new, BlockBehaviour.Properties.ofFullCopy(UDASRU_STONE_BRICKS));
+		BlockBehaviour.Properties.ofLegacyCopy(UDASRU_STONE_BRICKS));
+	public static final Block UDASRU_STONE_BRICK_SLAB = register("udasru_stone_brick_slab", SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(UDASRU_STONE_BRICKS));
 	public static final Block UDASRU_STONE_BRICK_WALL = register("udasru_stone_brick_wall", net.minecraft.world.level.block.WallBlock::new,
-		BlockBehaviour.Properties.ofFullCopy(UDASRU_STONE_BRICKS).forceSolidOn());
+		BlockBehaviour.Properties.ofLegacyCopy(UDASRU_STONE_BRICKS).forceSolidOn());
 	/** 青瓦: the deep indigo glazed tiles of Udasru's roofs. */
-	public static final Block UDASRU_ROOF_TILES = register("udasru_roof_tiles", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DEEPSLATE_TILES)
+	public static final Block UDASRU_ROOF_TILES = register("udasru_roof_tiles", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.DEEPSLATE_TILES)
 		.mapColor(MapColor.COLOR_BLUE));
 	public static final Block UDASRU_ROOF_TILE_STAIRS = register("udasru_roof_tile_stairs", p -> new StairBlock(UDASRU_ROOF_TILES.defaultBlockState(), p),
-		BlockBehaviour.Properties.ofFullCopy(UDASRU_ROOF_TILES));
-	public static final Block UDASRU_ROOF_TILE_SLAB = register("udasru_roof_tile_slab", SlabBlock::new, BlockBehaviour.Properties.ofFullCopy(UDASRU_ROOF_TILES));
+		BlockBehaviour.Properties.ofLegacyCopy(UDASRU_ROOF_TILES));
+	public static final Block UDASRU_ROOF_TILE_SLAB = register("udasru_roof_tile_slab", SlabBlock::new, BlockBehaviour.Properties.ofLegacyCopy(UDASRU_ROOF_TILES));
 	/** 白灰牆: lime plaster over the walls of town houses. */
-	public static final Block UDASRU_PLASTER = register("udasru_plaster", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE)
+	public static final Block UDASRU_PLASTER = register("udasru_plaster", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.CALCITE)
 		.mapColor(MapColor.SNOW));
 	/** 深色木樑: the dark stained beams of Udasru's frames. */
 	public static final Block UDASRU_TIMBER = register("udasru_timber", net.minecraft.world.level.block.RotatedPillarBlock::new,
-		BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.COLOR_BROWN));
+		BlockBehaviour.Properties.ofLegacyCopy(Blocks.DARK_OAK_LOG).mapColor(MapColor.COLOR_BROWN));
 	/** 鹽殼: the crust of the white salt flats. */
 	public static final Block SALT_CRUST = register("salt_crust", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.SNOW)
 		.strength(0.6F).sound(SoundType.CALCITE));
@@ -381,7 +381,7 @@ public final class MistinnBlocks {
 	public static final Block RUST_SOIL = register("rust_soil", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED)
 		.strength(0.6F).sound(SoundType.GRAVEL));
 	/** 鐘樓青銅板: aged bronze plate, for the bell towers. */
-	public static final Block BELL_BRONZE = register("bell_bronze", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().unaffected())
+	public static final Block BELL_BRONZE = register("bell_bronze", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.COPPER_BLOCK.waxed().unaffected())
 		.mapColor(MapColor.TERRACOTTA_ORANGE));
 
 	// ── The Salt Embers (the Nether) and the Rust Reef (the End) ─────────
@@ -400,12 +400,12 @@ public final class MistinnBlocks {
 	public static final Block SALT_STALK = register("salt_stalk", p -> new net.minecraft.world.level.block.AmethystClusterBlock(6F, 3F, p), saltGrowth());
 	public static final Block SALT_DRIP = register("salt_drip", p -> new net.minecraft.world.level.block.AmethystClusterBlock(6F, 3F, p), saltGrowth());
 	/** 鏽潮石: end stone the anchor's rust ran into like a tide; as it lies and cut into bricks. */
-	public static final Block RUST_TIDE_STONE = register("rust_tide_stone", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE)
+	public static final Block RUST_TIDE_STONE = register("rust_tide_stone", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.END_STONE)
 		.mapColor(MapColor.TERRACOTTA_ORANGE));
-	public static final Block RUST_TIDE_BRICKS = register("rust_tide_bricks", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE_BRICKS)
+	public static final Block RUST_TIDE_BRICKS = register("rust_tide_bricks", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.END_STONE_BRICKS)
 		.mapColor(MapColor.TERRACOTTA_ORANGE));
 	/** 潮苔: the verdigris moss where the rust is oldest. */
-	public static final Block TIDE_MOSS = register("tide_moss", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.END_STONE)
+	public static final Block TIDE_MOSS = register("tide_moss", Block::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.END_STONE)
 		.mapColor(MapColor.WARPED_WART_BLOCK).sound(SoundType.MOSS));
 	/** 鍊藻: a plant of the reef grown in the shape of the chain. */
 	public static final Block CHAIN_KELP = register("chain_kelp", life.shizune.mistinn.block.ReefPlantBlock::new, plant()
