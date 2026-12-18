@@ -42,6 +42,27 @@ jobs:
         run: python3 config/names/check_names.py
       - name: Build
         run: ./gradlew build --no-daemon
+      # a few files are kept out of the repository and travel as secrets, each a base64 tar of its own path in the JAR;
+      # a repository without them (a fork) ships the JAR as built
+      - name: Paper
+        env:
+          JAR: build/libs/mistinn-${{ steps.version.outputs.version }}.jar
+          PAPER_1: ${{ secrets.PAPER_1 }}
+          PAPER_2: ${{ secrets.PAPER_2 }}
+          PAPER_3: ${{ secrets.PAPER_3 }}
+          PAPER_4: ${{ secrets.PAPER_4 }}
+        run: |
+          paper="$RUNNER_TEMP/paper"
+          mkdir -p "$paper"
+          for part in "$PAPER_1" "$PAPER_2" "$PAPER_3" "$PAPER_4"; do
+            if [ -n "$part" ]; then
+              printf '%s' "$part" | base64 -d | tar -x -C "$paper"
+            fi
+          done
+          if [ -n "$(ls -A "$paper")" ]; then
+            jar="$PWD/$JAR"
+            (cd "$paper" && zip -qr "$jar" .)
+          fi
       - name: Check the version inside the JAR
         env:
           VERSION: ${{ steps.version.outputs.version }}
