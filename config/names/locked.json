@@ -2266,6 +2266,8 @@
   "life.shizune.mistinn.client.grid.QuickWheel",
   "life.shizune.mistinn.client.guide.GuideBestiaryPage",
   "life.shizune.mistinn.client.guide.GuideContents",
+  "life.shizune.mistinn.client.guide.GuideLeaf",
+  "life.shizune.mistinn.client.guide.GuideLeafScreen",
   "life.shizune.mistinn.client.guide.GuideRecipePages",
   "life.shizune.mistinn.client.guide.GuideRecipes",
   "life.shizune.mistinn.client.guide.GuideStatsPage",

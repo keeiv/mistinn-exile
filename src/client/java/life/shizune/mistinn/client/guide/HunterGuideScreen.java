@@ -433,7 +433,6 @@ public class HunterGuideScreen extends Screen {
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
-		super.extractRenderState(g, mouseX, mouseY, a);
 		int x = this.left();
 		int y = this.top();
 		for (Tab each : Tab.values()) {
@@ -459,6 +458,7 @@ public class HunterGuideScreen extends Screen {
 			case ACHIEVEMENTS -> {
 			}
 		}
+		super.extractRenderState(g, mouseX, mouseY, a);
 	}
 
 	private static int spreads() {
