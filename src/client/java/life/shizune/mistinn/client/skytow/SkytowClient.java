@@ -34,8 +34,8 @@ import org.jspecify.annotations.Nullable;
  * pull for the line, the bug and the body drawn after it.
  */
 public final class SkytowClient {
-	/** Ticks the line pulls the hunter, and how fast. */
-	public static final int PULL_TICKS = 7;
+	/** Ticks the line pulls the hunter with both hands on it, and how fast. */
+	public static final int PULL_TICKS = SkytowService.PULL_TICKS;
 	public static final double SPEED = 1.15;
 	/** How far ahead the bug bites into the air, if no block is nearer. */
 	public static final double REACH = 9.0;
@@ -44,11 +44,16 @@ public final class SkytowClient {
 	/** Ticks a catch holds the hunter up in the air, and how long it is drawn. */
 	public static final int CATCH_TICKS = 8;
 	public static final int CATCH_DRAWN = 14;
+	/** Ticks a snapped line is drawn whipping away. */
+	public static final int SNAP_DRAWN = 10;
 	/** On the ground a pull always leaves at least this much upward, so it lifts the hunter off their feet. */
 	private static final double GROUND_LIFT = 0.42;
 
-	/** A pull or a catch being drawn: what it is, when it began and where the bug bit into the air. */
-	public record Tow(SkytowService.Kind kind, long start, Vec3 anchor) {
+	/**
+	 * A pull or a catch being drawn: what it is, when it began, where the bug bit into the air, and the ticks the line
+	 * holds taut before it goes slack (a pull held in one hand is shorter).
+	 */
+	public record Tow(SkytowService.Kind kind, long start, Vec3 anchor, int pulled) {
 		/** Ticks since it began, by the clock, so it is drawn smoothly between ticks. */
 		public float ticks() {
 			return preview >= 0.0F ? preview : (System.nanoTime() - this.start) / 50_000_000.0F;
@@ -56,7 +61,11 @@ public final class SkytowClient {
 
 		/** Ticks it is drawn for. */
 		public int length() {
-			return this.kind == SkytowService.Kind.PULL ? PULL_TICKS + SLACK_TICKS : CATCH_DRAWN;
+			return switch (this.kind) {
+				case PULL -> this.pulled + SLACK_TICKS;
+				case CATCH -> CATCH_DRAWN;
+				case SNAP -> SNAP_DRAWN;
+			};
 		}
 	}
 
@@ -105,15 +114,31 @@ public final class SkytowClient {
 		return pullLeft > 0 || wall >= 0;
 	}
 
-	/** Another hunter let a bug go (or the server echoes the hunter's own). */
+	/** Another hunter let a bug go (or the server echoes the hunter's own), or a line snapped. */
 	private static void received(final SkytowService.TowAnimPayload payload, final Minecraft mc) {
-		if (mc.player != null && payload.entity() == mc.player.getId()) {
+		if (payload.kind() < 0 || payload.kind() >= SkytowService.Kind.values().length) {
+			return;
+		}
+		SkytowService.Kind kind = SkytowService.Kind.values()[payload.kind()];
+		boolean own = mc.player != null && payload.entity() == mc.player.getId();
+		if (own && kind == SkytowService.Kind.SNAP) {
+			// struck while towed: the line goes, and with it the pull and the speed it gave; a run up a wall begun on it ends
+			pullLeft = 0;
+			pull = null;
+			Vec3 motion = mc.player.getDeltaMovement();
+			mc.player.setDeltaMovement(motion.x * 0.3, Math.min(motion.y, 0.1), motion.z * 0.3);
+			if (wall >= 0) {
+				wall = -1;
+				ClientPlayNetworking.send(new SkytowService.WallPayload(false));
+			}
+		} else if (own) {
 			// the hunter's own, already drawn from the moment the key went down
 			return;
 		}
-		SkytowService.Kind kind = payload.kind() == SkytowService.Kind.CATCH.ordinal() ? SkytowService.Kind.CATCH : SkytowService.Kind.PULL;
 		Vec3 anchor = new Vec3(payload.x(), payload.y(), payload.z());
-		TOWS.put(payload.entity(), new Tow(kind, System.nanoTime(), anchor));
+		int pulled = mc.level != null && mc.level.getEntity(payload.entity()) instanceof net.minecraft.world.entity.player.Player towed
+			? SkytowService.pullTicks(towed) : PULL_TICKS;
+		TOWS.put(payload.entity(), new Tow(kind, System.nanoTime(), anchor, kind == SkytowService.Kind.CATCH ? CATCH_TICKS + 2 : pulled));
 		if (kind == SkytowService.Kind.PULL && mc.level != null) {
 			mc.level.playLocalSound(anchor.x, anchor.y, anchor.z, life.shizune.mistinn.registry.MistinnSounds.SKYTOW_WINGS, SoundSource.PLAYERS, 0.6F, 1.0F, false);
 		}
@@ -181,13 +206,13 @@ public final class SkytowClient {
 		BlockHitResult hit = player.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		Vec3 anchor = hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
 		pull = dir.scale(SPEED);
-		pullLeft = PULL_TICKS;
+		pullLeft = SkytowService.pullTicks(player);
 		lastTow = System.nanoTime();
 		player.setDeltaMovement(pull);
 		player.setSprinting(false);
 		player.resetFallDistance();
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
-		TOWS.put(player.getId(), new Tow(SkytowService.Kind.PULL, System.nanoTime(), anchor));
+		TOWS.put(player.getId(), new Tow(SkytowService.Kind.PULL, System.nanoTime(), anchor, pullLeft));
 		mc.level.playLocalSound(anchor.x, anchor.y, anchor.z, life.shizune.mistinn.registry.MistinnSounds.SKYTOW_WINGS, SoundSource.PLAYERS, 0.6F, 1.0F, false);
 		ClientPlayNetworking.send(new SkytowService.TowPayload(SkytowService.Kind.PULL.ordinal(), anchor.x, anchor.y, anchor.z));
 		return EarlyPress.Answer.SPENT;
@@ -202,7 +227,7 @@ public final class SkytowClient {
 		catchLeft = CATCH_TICKS;
 		lastTow = System.nanoTime();
 		sinceHurt = Integer.MAX_VALUE / 2;
-		TOWS.put(player.getId(), new Tow(SkytowService.Kind.CATCH, System.nanoTime(), anchor));
+		TOWS.put(player.getId(), new Tow(SkytowService.Kind.CATCH, System.nanoTime(), anchor, CATCH_TICKS + 2));
 		ClientPlayNetworking.send(new SkytowService.TowPayload(SkytowService.Kind.CATCH.ordinal(), anchor.x, anchor.y, anchor.z));
 	}
 
@@ -267,6 +292,6 @@ public final class SkytowClient {
 
 	/** For the look test only: a line out from this entity to {@code anchor}, drawn as {@link #preview} says. */
 	public static void show(final int entityId, final SkytowService.Kind kind, final Vec3 anchor) {
-		TOWS.put(entityId, new Tow(kind, System.nanoTime(), anchor));
+		TOWS.put(entityId, new Tow(kind, System.nanoTime(), anchor, kind == SkytowService.Kind.CATCH ? CATCH_TICKS + 2 : PULL_TICKS));
 	}
 }

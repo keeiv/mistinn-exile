@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.LostLimbs;
@@ -57,6 +56,16 @@ public final class SkytowService {
 	public static final int WALL_TICKS = 40;
 	/** Ticks after a pull in which it can still turn into a run up a wall. */
 	public static final int WALL_AFTER = 24;
+	/** Ticks the line pulls the hunter with both hands on it, and with one. */
+	public static final int PULL_TICKS = 7;
+	public static final int ONE_HAND_TICKS = 5;
+	/** What a pull takes out of the one arm left to hold the line, of its 80. */
+	public static final float ONE_HAND_STRAIN = 4.0F;
+	/** How long a wild bug caught at a firefly bush stays in the case: three minutes. */
+	public static final int WILD_TICKS = 3 * 60 * 20;
+	/** How much faster the bugs come home while the fog tide is up, and how much slower in the Nether's heat. */
+	public static final float FOG_RATE = 1.5F;
+	public static final float NETHER_RATE = 0.5F;
 	/** The furthest a bug can be from the hunter when it bites, squared: its reach and a little for lag. */
 	private static final double REACH_SQR = 13.0 * 13.0;
 	/** How often the case is looked for and the bugs' clocks are written down. */
@@ -67,7 +76,9 @@ public final class SkytowService {
 		/** Towed along the line. */
 		PULL,
 		/** Caught in the air after a blow. */
-		CATCH
+		CATCH,
+		/** Struck while towed: the silk snapped and the bug went off with it (from the server only). */
+		SNAP
 	}
 
 	/** Ticks after a pull or a catch in which the line still answers for the fall. */
@@ -80,7 +91,12 @@ public final class SkytowService {
 	private record Lift(double fromY, int left, boolean aloft) {
 	}
 
+	/** The last pull: when, and where its bug bit, so a blow while it lasts can snap the line. */
+	private record Pulled(int at, Vec3 anchor) {
+	}
+
 	private static final Map<UUID, Integer> LAST = new HashMap<>();
+	private static final Map<UUID, Pulled> PULLED = new HashMap<>();
 	/** Hunters the line lifted: falling back to where they were towed from costs nothing. */
 	private static final Map<UUID, Lift> LIFT = new HashMap<>();
 	private static final Map<UUID, Integer> HURT = new HashMap<>();
@@ -92,15 +108,43 @@ public final class SkytowService {
 
 	// ── Rules shared with the client ─────────────────────────────
 
-	/** Whether a hand can hold the line: an arm that is there, not destroyed, and not broken without a splint. */
+	/** Whether a hand can hold the line. */
 	public static boolean handFree(final Player player) {
-		Body body = BodyService.get(player);
+		return hands(player) > 0;
+	}
+
+	/** Arms that can hold the line: there, not destroyed, and not broken without a splint. */
+	public static int hands(final Player player) {
+		int hands = 0;
 		for (BodyPart arm : new BodyPart[] {BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM}) {
-			if (!LostLimbs.lost(player, arm) && !body.destroyed(arm) && !WoundService.broken(player, arm)) {
-				return true;
+			if (holds(player, arm)) {
+				hands++;
 			}
 		}
-		return false;
+		return hands;
+	}
+
+	private static boolean holds(final Player player, final BodyPart arm) {
+		return !LostLimbs.lost(player, arm) && !BodyService.get(player).destroyed(arm) && !WoundService.broken(player, arm);
+	}
+
+	/** Whether the line is in the right hand: the hand the hunter favours, unless only the other can hold it. */
+	public static boolean rightHand(final Player player) {
+		boolean right = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+		return holds(player, right ? BodyPart.RIGHT_ARM : BodyPart.LEFT_ARM) == right;
+	}
+
+	/** Ticks a pull lasts for this hunter: shorter when one hand holds the whole of it. */
+	public static int pullTicks(final Player player) {
+		return hands(player) >= 2 ? PULL_TICKS : ONE_HAND_TICKS;
+	}
+
+	/** How fast the bugs come home about this hunter: faster in the fog tide they were bred in, slower in the heat below. */
+	public static float rate(final Player player) {
+		if (player.level().dimension() == net.minecraft.world.level.Level.NETHER) {
+			return NETHER_RATE;
+		}
+		return player.getAttachedOrElse(life.shizune.mistinn.tide.TideService.FOG, false) ? FOG_RATE : 1.0F;
 	}
 
 	/** Whether the hunter is in a state to let a bug go at all, bugs aside. */
@@ -114,7 +158,7 @@ public final class SkytowService {
 
 	private static boolean handle(final ServerPlayer player, final TowPayload payload) {
 		Kind kind = payload.kind() >= 0 && payload.kind() < Kind.values().length ? Kind.values()[payload.kind()] : null;
-		if (kind == null || !free(player) || !handFree(player) || !Double.isFinite(payload.x()) || !Double.isFinite(payload.y()) || !Double.isFinite(payload.z())) {
+		if (kind == null || kind == Kind.SNAP || !free(player) || !handFree(player) || !Double.isFinite(payload.x()) || !Double.isFinite(payload.y()) || !Double.isFinite(payload.z())) {
 			return false;
 		}
 		int now = player.level().getServer().getTickCount();
@@ -135,6 +179,12 @@ public final class SkytowService {
 		player.setAttached(Skytow.BUGS, bugs.spend(BACK_TICKS));
 		if (kind == Kind.PULL) {
 			StaminaService.spend(player, COST);
+			PULLED.put(player.getUUID(), new Pulled(now, new Vec3(payload.x(), payload.y(), payload.z())));
+			if (hands(player) == 1) {
+				// one hand holds the whole weight, and that arm feels it
+				BodyPart arm = holds(player, BodyPart.LEFT_ARM) ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM;
+				BodyService.set(player, BodyService.damage(BodyService.get(player), arm, ONE_HAND_STRAIN));
+			}
 		}
 		LAST.put(player.getUUID(), now);
 		// the line takes the weight off the fall: whatever height was gathered before is forgiven, and what it lifts
@@ -206,20 +256,27 @@ public final class SkytowService {
 	/** Looks for the case and brings the bugs' clocks on by a step. */
 	private static void keep(final ServerPlayer player) {
 		Skytow bugs = Skytow.of(player);
-		int held = Carried.count(player, MistinnItems.SKYTOW_CASE) > 0 ? BUGS : 0;
-		if (held == 0 && bugs.held() == 0 && bugs.away().isEmpty()) {
+		int wild = Math.max(0, bugs.wild() - STEP);
+		int held = Carried.count(player, MistinnItems.SKYTOW_CASE) > 0 ? BUGS + (wild > 0 ? 1 : 0) : 0;
+		if (held == 0 && bugs.held() == 0 && bugs.away().isEmpty() && wild == 0) {
 			return;
 		}
+		int step = Math.max(1, Math.round(STEP * rate(player)));
 		List<Integer> away = new ArrayList<>();
 		boolean back = false;
 		for (int ticks : bugs.away()) {
-			if (ticks > STEP) {
-				away.add(ticks - STEP);
+			if (ticks > step) {
+				away.add(ticks - step);
 			} else {
 				back = true;
 			}
 		}
-		Skytow now = new Skytow(held, away);
+		// a wild bug whose time is up does not come home: the one furthest out goes its own way
+		if (held > 0 && away.size() > held) {
+			away.sort(null);
+			away.removeLast();
+		}
+		Skytow now = new Skytow(held, away, wild);
 		if (!now.equals(bugs)) {
 			player.setAttached(Skytow.BUGS, now);
 		}
@@ -231,10 +288,38 @@ public final class SkytowService {
 		}
 	}
 
+	/**
+	 * A blow landed on a hunter still being towed: the silk snaps. The pull ends where it is, and the bug, torn off with
+	 * the line, takes as long again to find its way home. Once the feet are on a wall the line has done its work, and a
+	 * blow there snaps nothing. What the line lifted the hunter by is still forgiven on the way down.
+	 */
+	private static void snap(final ServerPlayer player) {
+		Pulled pulled = PULLED.get(player.getUUID());
+		int now = player.level().getServer().getTickCount();
+		if (pulled == null || now - pulled.at() > pullTicks(player) + RollService.SLACK || WALL.containsKey(player.getUUID())) {
+			return;
+		}
+		PULLED.remove(player.getUUID());
+		// nor does a snapped line turn into a run up a wall afterwards
+		LAST.put(player.getUUID(), now - WALL_AFTER - RollService.SLACK - 1);
+		player.setAttached(Skytow.BUGS, Skytow.of(player).snapped(BACK_TICKS));
+		player.level().playSound(null, player.blockPosition(), MistinnSounds.SKYTOW_SNAP, SoundSource.PLAYERS, 0.9F, 0.9F + player.getRandom().nextFloat() * 0.2F);
+		TowAnimPayload anim = new TowAnimPayload(player.getId(), Kind.SNAP.ordinal(), pulled.anchor().x, pulled.anchor().y, pulled.anchor().z);
+		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
+			ServerPlayNetworking.send(watcher, anim);
+		}
+		ServerPlayNetworking.send(player, anim);
+	}
+
 	/** Test hook: performs a pull or a catch as if the client had sent it, towards {@code at}. */
 	public static boolean request(final ServerPlayer player, final Kind kind, final Vec3 at) {
 		LAST.remove(player.getUUID());
 		return handle(player, new TowPayload(kind.ordinal(), at.x, at.y, at.z));
+	}
+
+	/** Test hook: the client began running up a wall, or stopped. */
+	public static void wallNow(final ServerPlayer player, final boolean running) {
+		handle(player, new WallPayload(running));
 	}
 
 	/** Test hook: the case looked for and the clocks brought on now, as the server does every few ticks. */
@@ -250,6 +335,7 @@ public final class SkytowService {
 			if (entity instanceof ServerPlayer player && !blocked && taken > 0.0F && (source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION))) {
 				HURT.put(player.getUUID(), player.level().getServer().getTickCount());
 				ServerPlayNetworking.send(player, StruckPayload.INSTANCE);
+				snap(player);
 			}
 		});
 		PayloadTypeRegistry.serverboundPlay().register(TowPayload.TYPE, TowPayload.CODEC);
@@ -266,6 +352,7 @@ public final class SkytowService {
 		HURT.remove(id);
 		WALL.remove(id);
 		LIFT.remove(id);
+		PULLED.remove(id);
 	}
 
 	// ── Payloads ──────────────────────────────────────────────────

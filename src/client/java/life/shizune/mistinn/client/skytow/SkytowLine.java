@@ -17,7 +17,6 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -73,8 +72,18 @@ public final class SkytowLine {
 		Vec3 bug;
 		double sag;
 		float alpha = 1.0F;
-		int pulled = tow.kind() == SkytowService.Kind.PULL ? SkytowClient.PULL_TICKS : SkytowClient.CATCH_TICKS + 2;
+		int pulled = tow.pulled();
 		int length = tow.length();
+		if (tow.kind() == SkytowService.Kind.SNAP) {
+			// cut: the bug is torn off outward with the line, whose near end leaves the hand and whips after it
+			float s = Mth.clamp(t / length, 0.0F, 1.0F);
+			Vec3 out = anchor.subtract(hand);
+			out = out.lengthSqr() < 1.0E-6 ? UP : out.normalize();
+			bug = anchor.add(out.scale(3.0 * s)).add(0.0, 1.2 * s, 0.0);
+			Vec3 end = hand.lerp(bug, 0.75 * s);
+			sag = end.distanceTo(bug) * 0.3 * Math.sin(Math.min(1.0F, s * 2.0F) * Math.PI);
+			return new Strand(end, bug, sag, 1.0F - s, (int) (t * 2.0F) & 1, out);
+		}
 		if (t < OUT_TICKS) {
 			bug = hand.lerp(anchor, t / OUT_TICKS);
 			sag = 0.0;
@@ -99,7 +108,7 @@ public final class SkytowLine {
 	 */
 	private static Vec3 hand(final LivingEntity player, final Vec3 toward, final float partial, final float lean) {
 		Minecraft mc = Minecraft.getInstance();
-		int side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+		int side = SkytowPose.rightHand(player) ? 1 : -1;
 		if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
 			Vec3 eye = player.getEyePosition(partial);
 			Vec3 look = player.getViewVector(partial);
