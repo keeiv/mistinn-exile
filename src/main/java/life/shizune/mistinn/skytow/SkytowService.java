@@ -29,6 +29,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -69,7 +70,19 @@ public final class SkytowService {
 		CATCH
 	}
 
+	/** Ticks after a pull or a catch in which the line still answers for the fall. */
+	private static final int LIFT_TICKS = 60;
+
+	/**
+	 * Where a pull or a catch began, how long the line still answers for the fall back to it, and whether the hunter has
+	 * left the ground yet (a pull begins with their feet still on it).
+	 */
+	private record Lift(double fromY, int left, boolean aloft) {
+	}
+
 	private static final Map<UUID, Integer> LAST = new HashMap<>();
+	/** Hunters the line lifted: falling back to where they were towed from costs nothing. */
+	private static final Map<UUID, Lift> LIFT = new HashMap<>();
 	private static final Map<UUID, Integer> HURT = new HashMap<>();
 	/** Hunters running up a wall: ticks of the run left. */
 	private static final Map<UUID, Integer> WALL = new HashMap<>();
@@ -124,8 +137,10 @@ public final class SkytowService {
 			StaminaService.spend(player, COST);
 		}
 		LAST.put(player.getUUID(), now);
-		// the line takes the weight off the fall: whatever height was gathered before is forgiven
+		// the line takes the weight off the fall: whatever height was gathered before is forgiven, and what it lifts
+		// the hunter by is not fallen either, down to where the pull began; below that a fall is a fall
 		player.resetFallDistance();
+		LIFT.put(player.getUUID(), new Lift(player.getY(), LIFT_TICKS, !player.onGround()));
 		TreatmentService.moved(player);
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);
@@ -169,6 +184,17 @@ public final class SkytowService {
 					// feet on the wall: what is climbed is not fallen
 					player.resetFallDistance();
 					WALL.put(player.getUUID(), run - 1);
+				}
+			}
+			Lift lift = LIFT.get(player.getUUID());
+			if (lift != null) {
+				if (lift.left() <= 0 || lift.aloft() && player.onGround() || player.isInWater()) {
+					LIFT.remove(player.getUUID());
+				} else {
+					if (player.getY() >= lift.fromY() - 1.0) {
+						player.resetFallDistance();
+					}
+					LIFT.put(player.getUUID(), new Lift(lift.fromY(), lift.left() - 1, lift.aloft() || !player.onGround()));
 				}
 			}
 			if (step) {
@@ -220,13 +246,16 @@ public final class SkytowService {
 		ServerPlayerEvents.JOIN.register(SkytowService::forget);
 		ServerPlayerEvents.LEAVE.register(SkytowService::forget);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			if (entity instanceof ServerPlayer player && !blocked && taken > 0.0F) {
+			// only a blow knocks a hunter off their feet: something struck them, or a blast; a bleed, a burn or poison does not
+			if (entity instanceof ServerPlayer player && !blocked && taken > 0.0F && (source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION))) {
 				HURT.put(player.getUUID(), player.level().getServer().getTickCount());
+				ServerPlayNetworking.send(player, StruckPayload.INSTANCE);
 			}
 		});
 		PayloadTypeRegistry.serverboundPlay().register(TowPayload.TYPE, TowPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(WallPayload.TYPE, WallPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(TowAnimPayload.TYPE, TowAnimPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(StruckPayload.TYPE, StruckPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TowPayload.TYPE, (payload, context) -> handle(context.player(), payload));
 		ServerPlayNetworking.registerGlobalReceiver(WallPayload.TYPE, (payload, context) -> handle(context.player(), payload));
 	}
@@ -236,6 +265,7 @@ public final class SkytowService {
 		LAST.remove(id);
 		HURT.remove(id);
 		WALL.remove(id);
+		LIFT.remove(id);
 	}
 
 	// ── Payloads ──────────────────────────────────────────────────
@@ -261,6 +291,18 @@ public final class SkytowService {
 	public record WallPayload(boolean running) implements CustomPacketPayload {
 		public static final Type<WallPayload> TYPE = new Type<>(Mistinn.id("skytow_wall"));
 		public static final StreamCodec<ByteBuf, WallPayload> CODEC = ByteBufCodecs.BOOL.map(WallPayload::new, WallPayload::running);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** Tells a hunter a blow has just landed on them: for a moment, a bug can catch them in the air. */
+	public record StruckPayload() implements CustomPacketPayload {
+		public static final StruckPayload INSTANCE = new StruckPayload();
+		public static final Type<StruckPayload> TYPE = new Type<>(Mistinn.id("skytow_struck"));
+		public static final StreamCodec<ByteBuf, StruckPayload> CODEC = StreamCodec.unit(INSTANCE);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
