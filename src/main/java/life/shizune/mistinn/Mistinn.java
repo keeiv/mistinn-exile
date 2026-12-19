@@ -89,6 +89,8 @@ public class Mistinn implements ModInitializer {
 		// the mist pine's signs keep their words as any sign does
 		life.shizune.mistinn.registry.MistinnBlocks.signs();
 		life.shizune.mistinn.skill.SlideService.register();
+		life.shizune.mistinn.skytow.Skytow.register();
+		life.shizune.mistinn.skytow.SkytowService.register();
 		life.shizune.mistinn.voice.Voice.register();
 		life.shizune.mistinn.weapon.HeavyService.register();
 		life.shizune.mistinn.weapon.ParryService.register();
@@ -251,6 +253,7 @@ public class Mistinn implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.stamina.StaminaService::tick);
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.stamina.RollService::tick);
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.skill.SlideService::tick);
+		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.skytow.SkytowService::tick);
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.medical.TreatmentService::tick);
 		// nothing may live in the hidden vanilla storage slots, however it got there
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(GridWear::sweepHiddenSlots));

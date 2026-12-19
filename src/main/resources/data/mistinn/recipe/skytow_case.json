@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "G": "minecraft:glass_pane",
+    "F": "minecraft:firefly_bush",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " S ",
+    "GFG",
+    " I "
+  ],
+  "result": {
+    "id": "mistinn:skytow_case",
+    "count": 1
+  }
+}

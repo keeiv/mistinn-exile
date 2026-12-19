@@ -53,6 +53,7 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.client.grid.QuickWheel.register(CATEGORY);
 		life.shizune.mistinn.client.team.PingClient.register(CATEGORY);
 		life.shizune.mistinn.client.guide.SkillChartScreen.register(CATEGORY);
+		life.shizune.mistinn.client.skytow.SkytowClient.register(CATEGORY);
 		KeyMapping guide = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.guide", InputConstants.KEY_B, CATEGORY)
 		);

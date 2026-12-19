@@ -190,6 +190,11 @@ public final class MistinnSounds {
 	public static final SoundEvent ROLL = register("player.roll");
 	public static final SoundEvent DIVE = register("player.dive");
 	public static final SoundEvent SLIDE = register("player.slide");
+	/** 曳空: the bug let go and the silk paid out behind it; a hunter caught in the air; a bug come home to its case; its wings. */
+	public static final SoundEvent SKYTOW_CAST = register("player.skytow.cast");
+	public static final SoundEvent SKYTOW_CATCH = register("player.skytow.catch");
+	public static final SoundEvent SKYTOW_BACK = register("player.skytow.back");
+	public static final SoundEvent SKYTOW_WINGS = register("player.skytow.wings");
 	public static final SoundEvent LAND = register("player.land");
 	// the body
 	public static final SoundEvent LIMB_DESTROYED = register("body.limb_destroyed");
