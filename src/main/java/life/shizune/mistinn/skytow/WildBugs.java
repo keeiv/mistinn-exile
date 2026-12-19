@@ -41,7 +41,7 @@ public final class WildBugs {
 		Skytow bugs = Skytow.of(player);
 		boolean fresh = bugs.wild() <= 0;
 		// counted into the case at once, not at the next look; the bugs still out keep their own clocks
-		player.setAttached(Skytow.BUGS, new Skytow(bugs.held() > 0 ? SkytowService.BUGS + 1 : 0, bugs.away(), SkytowService.WILD_TICKS));
+		player.setAttached(Skytow.BUGS, new Skytow(bugs.held() > 0 ? SkytowService.BUGS + 1 : 0, bugs.away(), SkytowService.WILD_TICKS, bugs.strung()));
 		ServerLevel level = player.level();
 		level.sendParticles(ParticleTypes.FIREFLY, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0);
 		level.playSound(null, pos, MistinnSounds.SKYTOW_BACK, SoundSource.PLAYERS, 0.6F, 1.2F);

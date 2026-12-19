@@ -1,14 +1,26 @@
 package life.shizune.mistinn.test;
 
+import java.util.List;
+import java.util.Set;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.hunt.BeastTrips;
+import life.shizune.mistinn.hunt.Cinderback;
+import life.shizune.mistinn.hunt.HuntBeast;
+import life.shizune.mistinn.hunt.HuntKinds;
+import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.Skytow;
+import life.shizune.mistinn.skytow.SkytowRescue;
 import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.skytow.SkytowSnares;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -148,5 +160,87 @@ public final class MistinnSkytowTest {
 			SkytowService.wallNow(player, false);
 			helper.succeed();
 		});
+	}
+
+	/** 絆絲 and 曳救: a line strung low trips a charging beast and lets a walking one by; a bug hauls a downed teammate in. */
+	@GameTest(maxTicks = 100)
+	public void snareAndHaul(final GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 base = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+		player.teleportTo(helper.getLevel(), base.x, base.y, base.z, Set.of(), 0.0F, 0.0F, true);
+		player.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+		SkytowService.keepNow(player);
+
+		// a line six long, at the knees
+		int before = SkytowSnares.count();
+		helper.assertFalse(SkytowSnares.string(player, base.add(1.0, 0.0, 0.0)), "too short a line is not strung");
+		helper.assertTrue(SkytowSnares.string(player, base.add(6.0, 0.0, 0.0)), "a line strung six blocks");
+		helper.assertTrue(Skytow.of(player).ready() == 0 && Skytow.of(player).strung() == SkytowSnares.BUGS && Skytow.of(player).away().isEmpty(),
+			"both bugs hold it: " + Skytow.of(player));
+		for (int i = 0; i < 100; i++) {
+			SkytowService.keepNow(player);
+		}
+		helper.assertTrue(Skytow.of(player).ready() == 0, "and do not come home while it holds, however long: " + Skytow.of(player));
+		helper.assertTrue(SkytowSnares.count() == before + 1, "the line is up");
+		helper.assertFalse(SkytowSnares.string(player, base.add(0.0, 0.0, 6.0)), "and there are no bugs left for another");
+
+		// a hunted beast: over it at a walk, down at a run
+		HuntBeast beast = HuntKinds.byId("rockjaw").type().create(helper.getLevel(), EntitySpawnReason.EVENT);
+		beast.snapTo(base.x + 3.0, base.y, base.z, 0.0F, 0.0F);
+		beast.setNoAi(true);
+		helper.getLevel().addFreshEntity(beast);
+		beast.xo = beast.getX();
+		// as fast as the fastest beast chases on foot
+		beast.zo = beast.getZ() - 0.26;
+		SkytowSnares.tick(server);
+		helper.assertTrue(SkytowSnares.count() == before + 1 && !BeastTrips.tripped(beast), "a beast chasing on foot steps over the line");
+		// as slow as the slowest charge of the smallest beast
+		beast.zo = beast.getZ() - 0.61;
+		SkytowSnares.tick(server);
+		helper.assertTrue(beast.move() == HuntBeast.STUNNED, "one charging through it goes down, dazed");
+		helper.assertTrue(SkytowSnares.count() == before && SkytowSnares.wary(beast), "the line goes with it, and the beast watches its feet a while");
+		helper.assertTrue(Skytow.of(player).strung() == 0 && Skytow.of(player).away().equals(List.of(SkytowSnares.HOME_TICKS, SkytowSnares.HOME_TICKS)),
+			"the two bugs let go and start home, half the way: " + Skytow.of(player));
+
+		// the brute's charge, into another line: it goes down in its own daze
+		player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
+		helper.assertTrue(SkytowSnares.string(player, base.add(0.0, 0.0, 6.0)), "another line");
+		Cinderback brute = HuntEntities.CINDERBACK.create(helper.getLevel(), EntitySpawnReason.EVENT);
+		brute.snapTo(base.x, base.y, base.z + 3.0, 0.0F, 0.0F);
+		brute.setNoAi(true);
+		helper.getLevel().addFreshEntity(brute);
+		brute.xo = brute.getX() - Cinderback.CHARGE_SPEED;
+		brute.zo = brute.getZ();
+		SkytowSnares.tick(server);
+		helper.assertTrue(brute.move() == Cinderback.STUNNED && SkytowSnares.count() == before, "the brute's charge trips over it, and it is dazed as at a wall");
+
+		// a downed teammate hauled in
+		ServerPlayer casualty = MockHunter.in(helper, GameType.SURVIVAL);
+		casualty.teleportTo(helper.getLevel(), base.x, base.y, base.z + 6.0, Set.of(), 0.0F, 0.0F, true);
+		player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
+		StaminaService.restore(player, 100.0F);
+		helper.assertFalse(SkytowRescue.haul(player, casualty.getId()), "one on their feet needs no hauling");
+		DownService.knockDown(casualty);
+		helper.assertTrue(SkytowRescue.haul(player, casualty.getId()), "a downed teammate is hauled in");
+		helper.assertTrue(Skytow.of(player).ready() == 1, "for one bug: " + Skytow.of(player));
+		helper.assertFalse(SkytowRescue.haul(player, casualty.getId()), "and by one line at a time");
+		SkytowRescue.tick(server);
+		Vec3 pull = casualty.getDeltaMovement();
+		helper.assertTrue(pull.z < -0.3 && Math.abs(pull.x) < 0.05 && SkytowRescue.hauled(casualty), "along the ground toward the hunter: " + pull);
+		DownService.revive(casualty, null);
+		SkytowRescue.tick(server);
+		helper.assertFalse(SkytowRescue.hauled(casualty), "back on their feet, the line lets go");
+		// the one hauling goes down too: the line goes slack
+		DownService.knockDown(casualty);
+		player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
+		StaminaService.restore(player, 100.0F);
+		helper.assertTrue(SkytowRescue.haul(player, casualty.getId()), "hauled again");
+		DownService.knockDown(player);
+		SkytowRescue.tick(server);
+		helper.assertFalse(SkytowRescue.hauled(casualty), "the hunter hauling goes down, and the line goes slack");
+		DownService.revive(player, null);
+		DownService.revive(casualty, null);
+		helper.succeed();
 	}
 }

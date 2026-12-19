@@ -48,12 +48,22 @@ public final class SkytowLine {
 	public static void extract(final LevelExtractionContext context) {
 		FabricRenderState frame = (FabricRenderState) context.levelState();
 		Map<Integer, SkytowClient.Tow> tows = SkytowClient.all();
-		if (tows.isEmpty()) {
+		Map<Integer, SkytowClient.Snare> snares = SkytowClient.snares();
+		if (tows.isEmpty() && snares.isEmpty()) {
 			frame.setData(STRANDS, List.of());
 			return;
 		}
 		float partial = context.deltaTracker().getGameTimeDeltaPartialTick(false);
 		List<Strand> strands = new ArrayList<>();
+		// a line strung low: taut, with a bug holding each end, their wings out of step
+		int wings = (int) (System.nanoTime() / 100_000_000L) & 1;
+		for (SkytowClient.Snare snare : snares.values()) {
+			if (snare.a().distanceToSqr(context.camera().position()) > 4096.0) {
+				continue;
+			}
+			strands.add(new Strand(snare.a(), snare.b(), 0.0, 1.0F, wings, snare.b().subtract(snare.a())));
+			strands.add(new Strand(snare.a(), snare.a(), 0.0, 1.0F, 1 - wings, snare.a().subtract(snare.b())));
+		}
 		for (Map.Entry<Integer, SkytowClient.Tow> entry : tows.entrySet()) {
 			Entity entity = context.level().getEntity(entry.getKey());
 			if (!(entity instanceof LivingEntity player) || player.distanceToSqr(context.camera().position()) > 4096.0) {
@@ -66,7 +76,7 @@ public final class SkytowLine {
 
 	private static Strand strand(final LivingEntity player, final SkytowClient.Tow tow, final float partial) {
 		float t = tow.ticks();
-		Vec3 anchor = tow.anchor();
+		Vec3 anchor = tow.at();
 		SkytowPose.State pose = SkytowPose.sample(player, partial);
 		Vec3 hand = hand(player, anchor, partial, pose != null ? SkytowPose.lean(pose) : 0.0F);
 		Vec3 bug;
@@ -93,7 +103,7 @@ public final class SkytowLine {
 		} else {
 			float s = Mth.clamp((t - pulled) / (length - pulled), 0.0F, 1.0F);
 			// slack: the bug lets go and comes home down its own line
-			bug = tow.kind() == SkytowService.Kind.PULL ? anchor.lerp(hand, s) : anchor.add(0.0, 1.5 * s, 0.0);
+			bug = tow.kind() == SkytowService.Kind.CATCH ? anchor.add(0.0, 1.5 * s, 0.0) : anchor.lerp(hand, s);
 			// the slack line hangs by a part of its own length, never to the ground under a short one
 			sag = hand.distanceTo(bug) * (0.16 * Math.sin(s * Math.PI) + 0.04 * s);
 			alpha = 1.0F - s;

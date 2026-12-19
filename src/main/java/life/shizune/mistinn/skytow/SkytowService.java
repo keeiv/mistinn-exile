@@ -67,7 +67,7 @@ public final class SkytowService {
 	public static final float FOG_RATE = 1.5F;
 	public static final float NETHER_RATE = 0.5F;
 	/** The furthest a bug can be from the hunter when it bites, squared: its reach and a little for lag. */
-	private static final double REACH_SQR = 13.0 * 13.0;
+	static final double REACH_SQR = 13.0 * 13.0;
 	/** How often the case is looked for and the bugs' clocks are written down. */
 	private static final int STEP = 4;
 
@@ -78,7 +78,9 @@ public final class SkytowService {
 		/** Caught in the air after a blow. */
 		CATCH,
 		/** Struck while towed: the silk snapped and the bug went off with it (from the server only). */
-		SNAP
+		SNAP,
+		/** Hauling a downed teammate in along the ground (drawn from {@link SkytowRescue.HaulPayload} only). */
+		RESCUE
 	}
 
 	/** Ticks after a pull or a catch in which the line still answers for the fall. */
@@ -158,7 +160,9 @@ public final class SkytowService {
 
 	private static boolean handle(final ServerPlayer player, final TowPayload payload) {
 		Kind kind = payload.kind() >= 0 && payload.kind() < Kind.values().length ? Kind.values()[payload.kind()] : null;
-		if (kind == null || kind == Kind.SNAP || !free(player) || !handFree(player) || !Double.isFinite(payload.x()) || !Double.isFinite(payload.y()) || !Double.isFinite(payload.z())) {
+		// only a pull or a catch is asked for; a snap and a haul come from the server's side
+		if (kind == null || kind != Kind.PULL && kind != Kind.CATCH || !free(player) || !handFree(player)
+			|| !Double.isFinite(payload.x()) || !Double.isFinite(payload.y()) || !Double.isFinite(payload.z())) {
 			return false;
 		}
 		int now = player.level().getServer().getTickCount();
@@ -272,11 +276,11 @@ public final class SkytowService {
 			}
 		}
 		// a wild bug whose time is up does not come home: the one furthest out goes its own way
-		if (held > 0 && away.size() > held) {
+		if (held > 0 && away.size() + bugs.strung() > held) {
 			away.sort(null);
 			away.removeLast();
 		}
-		Skytow now = new Skytow(held, away, wild);
+		Skytow now = new Skytow(held, away, wild, bugs.strung());
 		if (!now.equals(bugs)) {
 			player.setAttached(Skytow.BUGS, now);
 		}

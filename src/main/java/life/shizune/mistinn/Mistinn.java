@@ -92,6 +92,8 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.skytow.Skytow.register();
 		life.shizune.mistinn.skytow.SkytowService.register();
 		life.shizune.mistinn.skytow.WildBugs.register();
+		life.shizune.mistinn.skytow.SkytowSnares.register();
+		life.shizune.mistinn.skytow.SkytowRescue.register();
 		life.shizune.mistinn.voice.Voice.register();
 		life.shizune.mistinn.weapon.HeavyService.register();
 		life.shizune.mistinn.weapon.ParryService.register();
@@ -255,6 +257,8 @@ public class Mistinn implements ModInitializer {
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.stamina.RollService::tick);
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.skill.SlideService::tick);
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.skytow.SkytowService::tick);
+		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.skytow.SkytowSnares::tick);
+		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.skytow.SkytowRescue::tick);
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.medical.TreatmentService::tick);
 		// nothing may live in the hidden vanilla storage slots, however it got there
 		ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(GridWear::sweepHiddenSlots));

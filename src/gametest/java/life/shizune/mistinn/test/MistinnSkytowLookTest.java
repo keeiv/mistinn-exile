@@ -9,6 +9,7 @@ import life.shizune.mistinn.client.skytow.SkytowClient;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.skytow.SkytowSnares;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
@@ -41,6 +42,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 	private static final float[] PULL_TICKS = {0.5F, 1.0F, 2.0F, 3.0F, 5.0F, 7.0F, 9.0F, 11.0F, 13.0F};
 	private static final float[] CATCH_TICKS = {0.5F, 1.5F, 3.0F, 6.0F, 9.0F, 12.0F};
 	private static final float[] SNAP_TICKS = {0.5F, 1.5F, 3.0F, 5.0F, 7.0F, 9.0F};
+	private static final float[] RESCUE_TICKS = {0.5F, 1.5F, 3.0F, 8.0F, 16.0F, 24.0F, 28.0F};
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -166,6 +168,95 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			context.takeScreenshot(TestScreenshotOptions.of("hud-wild").disableCounterPrefix().withDestinationDir(OUT));
 			world.getServer().runCommand("time set 6000");
 
+			// ── A snare line, crouched, at the ground ahead ──────
+			int[] bugsBefore = new int[1];
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				BlockPos p = at[0];
+				player.teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() + 0.5, Set.of(), -90.0F, 20.0F, true);
+				bugsBefore[0] = Skytow.of(player).ready();
+			});
+			context.waitTicks(5);
+			context.runOnClient(mc -> {
+				mc.player.setYRot(-90.0F);
+				mc.player.setXRot(20.0F);
+			});
+			context.getInput().holdKey(options -> options.keyShift);
+			context.waitTicks(3);
+			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+			context.waitTicks(4);
+			context.getInput().releaseKey(options -> options.keyShift);
+			check(world.getServer().computeOnServer(server -> SkytowSnares.count()) == 1, "crouched, the key strings a line along the ground");
+			check(world.getServer().computeOnServer(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready()) == bugsBefore[0] - SkytowSnares.BUGS,
+				"for two bugs");
+			check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 1, "and the hunter sees it");
+			// seen from the side, or the hunter's own legs hide a line running straight ahead of them
+			turnedShot(context, 0.0F, "snare");
+			world.getServer().waitFor(server -> SkytowSnares.count() == 0, SkytowSnares.SNARE_TICKS + 20);
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 0, "its time up, the line is gone for the hunter too");
+
+			// ── A downed teammate hauled in ──────────────────────
+			ServerPlayer[] mate = new ServerPlayer[1];
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				BlockPos p = at[0];
+				mate[0] = MockHunter.in(server.overworld(), net.minecraft.world.level.GameType.SURVIVAL);
+				mate[0].teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() + 6.5, Set.of(), 180.0F, 0.0F, true);
+				life.shizune.mistinn.team.DownService.knockDown(mate[0]);
+				player.teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() + 0.5, Set.of(), 0.0F, 12.0F, true);
+				player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
+				life.shizune.mistinn.stamina.StaminaService.restore(player, 100.0F);
+			});
+			context.waitTicks(10);
+			context.runOnClient(mc -> {
+				mc.player.setYRot(0.0F);
+				mc.player.setXRot(12.0F);
+			});
+			check(context.computeOnClient(mc -> mc.level.players().stream().anyMatch(other -> other != mc.player && life.shizune.mistinn.team.DownService.isDown(other))),
+				"the hunter sees the teammate down");
+			context.getInput().holdKey(options -> options.keyShift);
+			context.waitTicks(3);
+			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+			context.waitTicks(3);
+			context.getInput().releaseKey(options -> options.keyShift);
+			check(world.getServer().computeOnServer(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready()) == SkytowService.BUGS - 1,
+				"crouched, looking at them, a bug goes to haul them in");
+			check(context.computeOnClient(mc -> SkytowClient.sample(mc.player.getId()) != null && SkytowClient.sample(mc.player.getId()).kind() == SkytowService.Kind.RESCUE),
+				"and the line runs out to them");
+			turnedShot(context, -90.0F, "rescue");
+
+			// ── The other way round: the hunter down, hauled in by a teammate's bug ──
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				BlockPos p = at[0];
+				life.shizune.mistinn.team.DownService.revive(mate[0], null);
+				mate[0].teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() + 6.5, Set.of(), 180.0F, 0.0F, true);
+				mate[0].getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+				mate[0].setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
+				life.shizune.mistinn.stamina.StaminaService.restore(mate[0], 100.0F);
+				player.teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(10);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				life.shizune.mistinn.team.DownService.knockDown(player);
+				check(life.shizune.mistinn.skytow.SkytowRescue.haul(mate[0], player.getId()), "a teammate's bug goes to haul the downed hunter in");
+			});
+			context.waitTicks(30);
+			double gap = world.getServer().computeOnServer(server -> {
+				Vec3 between = server.getPlayerList().getPlayers().getFirst().position().subtract(mate[0].position());
+				return Math.hypot(between.x, between.z);
+			});
+			check(gap < life.shizune.mistinn.skytow.SkytowRescue.HOME + 0.8, "down and held still, the hunter came along the ground to the teammate's feet: " + gap);
+			check(!world.getServer().computeOnServer(server -> life.shizune.mistinn.skytow.SkytowRescue.hauled(server.getPlayerList().getPlayers().getFirst())),
+				"and the line let go there");
+			world.getServer().runOnServer(server -> {
+				life.shizune.mistinn.team.DownService.revive(server.getPlayerList().getPlayers().getFirst(), null);
+				server.getPlayerList().remove(mate[0]);
+			});
+			context.waitTicks(5);
+
 			// ── The body on the line, tick by tick ───────────────
 			world.getServer().runCommand("gamemode creative @a");
 			BlockPos p = at[0];
@@ -192,6 +283,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 				frames(context, id, SkytowService.Kind.PULL, body.add(0.0, 3.0, 7.0), PULL_TICKS, "pull-" + views[v]);
 				frames(context, id, SkytowService.Kind.CATCH, body.add(0.0, 4.0, 0.0), CATCH_TICKS, "catch-" + views[v]);
 				frames(context, id, SkytowService.Kind.SNAP, body.add(0.0, 3.0, 7.0), SNAP_TICKS, "snap-" + views[v]);
+				frames(context, id, SkytowService.Kind.RESCUE, body.add(0.0, 0.3, 6.0), RESCUE_TICKS, "rescue-" + views[v]);
 			}
 			context.runOnClient(mc -> {
 				SkytowClient.preview = -1.0F;
@@ -285,6 +377,28 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> Skytow.of(player(s)).away().stream().mapToInt(Integer::intValue).max().orElse(0)) > SkytowService.BACK_TICKS,
 				"the line snapped, and its bug is longer coming home");
 		}
+	}
+
+	/**
+	 * A shot from over the shoulder of the hunter turned to {@code yaw}, so a line running straight out from them is seen
+	 * side-on rather than hidden behind their own back.
+	 */
+	private static void turnedShot(final ClientGameTestContext context, final float yaw, final String name) {
+		float[] was = new float[2];
+		context.runOnClient(mc -> {
+			was[0] = mc.player.getYRot();
+			was[1] = mc.player.getXRot();
+			mc.player.setYRot(yaw);
+			mc.player.setXRot(25.0F);
+			mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+		});
+		context.waitTicks(2);
+		context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withDestinationDir(OUT));
+		context.runOnClient(mc -> {
+			mc.options.setCameraType(CameraType.FIRST_PERSON);
+			mc.player.setYRot(was[0]);
+			mc.player.setXRot(was[1]);
+		});
 	}
 
 	/** One pull on the dedicated server at {@code pitch}, and the landing after it. */
