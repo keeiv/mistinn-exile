@@ -116,7 +116,19 @@ final class VillageBustle {
 		}
 		VillageKit.beam(b, x0 + 1, x1 - 1, y + 4, mz);
 		b.hanging(mx, y + 3, mz, Blocks.LANTERN);
+		// a straight aisle in from the sill; the bed along the wall opposite the supplies
 		b.set(x0 + 1, y + 1, z0 + 1, Blocks.BARREL);
+		b.set(x0 + 1, y + 2, z0 + 1, Blocks.FLOWER_POT);
+		b.bed(x1 - 1, y + 1, z1 - 1, Blocks.BED.blue(), z1 - z0 >= 6 ? Direction.SOUTH : Direction.EAST);
+		b.set(x0 + 1, y + 1, z1 - 1, Blocks.BOOKSHELF);
+		b.set(mx, y + 1, mz, Blocks.CARPET.orange());
+		int dx = alongX ? (door == Direction.EAST ? x1 : x0) : mx;
+		int dz = alongX ? mz : (door == Direction.SOUTH ? z1 : z0);
+		int stepX = dx + door.getStepX();
+		int stepZ = dz + door.getStepZ();
+		b.clear(stepX, y + 1, stepZ, stepX, y + 3, stepZ);
+		b.set(stepX, y, stepZ, Blocks.POLISHED_ANDESITE);
+		b.footing(stepX, y, stepZ, Blocks.COBBLESTONE, 8);
 		// a lantern by the door, lit for whoever is still out
 		int lx = alongX ? (door == Direction.EAST ? x1 + 1 : x0 - 1) : mx + 2;
 		int lz = alongX ? mz + 2 : (door == Direction.SOUTH ? z1 + 1 : z0 - 1);

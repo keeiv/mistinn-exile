@@ -107,6 +107,20 @@ public final class UdasruArenas {
 				b.set(x, y, z, y % 3 == 0 ? BRONZE : STONE);
 			}
 		}
+		// a shallow stepped canopy over the bell, the bronze crown left open to the sky
+		for (int x = -9; x <= 9; x++) {
+			for (int z = -9; z <= 9; z++) {
+				int r = x * x + z * z;
+				if (r > 81 || r < 5) {
+					continue;
+				}
+				int h = r <= 16 ? 13 : r <= 36 ? 12 : r <= 64 ? 11 : 10;
+				b.set(x, deck + h, z, r <= 9 ? BRONZE : MistinnBlocks.UDASRU_ROOF_TILES);
+				if (h > 10) {
+					b.set(x, deck + h - 1, z, STONE);
+				}
+			}
+		}
 		for (int a = 0; a < 72; a++) {
 			double angle = a * Math.PI * 2.0 / 72.0;
 			b.set((int) Math.round(Math.cos(angle) * (reach - 1.0)), deck + 9, (int) Math.round(Math.sin(angle) * (reach - 1.0)), STONE);
@@ -179,15 +193,27 @@ public final class UdasruArenas {
 				b.set(-5, y, 0, Blocks.GLASS_PANE);
 			}
 		}
-		// the stair: round the inside, a step a block
-		int[][] ring = {{-3, 3}, {-2, 3}, {-1, 3}, {0, 3}, {1, 3}, {2, 3}, {3, 3}, {3, 2}, {3, 1}, {3, 0}, {3, -1}, {3, -2}, {3, -3}, {2, -3}, {1, -3},
-			{0, -3}, {-1, -3}, {-2, -3}, {-3, -3}, {-3, -2}, {-3, -1}, {-3, 0}, {-3, 1}, {-3, 2}};
-		for (int y = 1; y < room; y++) {
-			int[] at = ring[(y - 1) % ring.length];
-			int[] next = ring[y % ring.length];
-			b.stairs(at[0], y, at[1], MistinnBlocks.UDASRU_STONE_BRICK_STAIRS, Direction.getApproximateNearest(next[0] - at[0], 0, next[1] - at[1]), false);
-			b.set(at[0], y - 1, at[1], STONE);
-			b.clear(at[0], y + 1, at[1], at[0], y + 3, at[1]);
+		// pilasters, copper bands and an overhanging gallery distinguish the lamp from the shaft
+		for (int side : new int[] {-1, 1}) {
+			for (int h = 1; h < room; h++) {
+				for (int offset : new int[] {-2, 2}) {
+					Block trim = h <= 3 || h % 6 == 0 ? BRONZE : MistinnBlocks.MIST_PINE_LOG;
+					b.set(5 * side, h, offset, trim);
+					b.set(offset, h, 5 * side, trim);
+				}
+				if (h % 6 == 0 || h == room - 1) {
+					for (int i = -2; i <= 2; i++) {
+						b.set(6 * side, h, i, BRONZE);
+						b.set(i, h, 6 * side, BRONZE);
+					}
+				}
+			}
+			b.fill(2 * side, 1, 6, 2 * side, 4, 6, STONE);
+			b.hanging(side, 3, 6, Blocks.LANTERN);
+		}
+		b.fill(-2, 4, 6, 2, 4, 6, MistinnBlocks.MIST_PINE_LOG);
+		for (int i = -2; i <= 2; i++) {
+			b.stairs(i, 5, 6, MistinnBlocks.UDASRU_ROOF_TILE_STAIRS, Direction.NORTH, false);
 		}
 		b.clear(0, 1, 5, 0, 2, 5);
 		b.door(0, 1, 5, MistinnBlocks.MIST_PINE_DOOR, Direction.NORTH, false);
@@ -205,8 +231,8 @@ public final class UdasruArenas {
 				b.set(x, room + 6, z, MistinnBlocks.UDASRU_ROOF_TILES);
 			}
 		}
-		int[] last = ring[(room - 2) % ring.length];
-		b.set(last[0], room, last[1], Blocks.AIR);
+		// the stair comes out to the east, so the south spawn and all four corner lamps stand on solid floor
+		b.windingStair(3, 0, room, Direction.EAST, MistinnBlocks.UDASRU_STONE_BRICK_STAIRS, STONE);
 		for (int[] c : new int[][] {{-3, -3}, {3, -3}, {-3, 3}, {3, 3}}) {
 			b.set(c[0], room + 1, c[1], MistinnBlocks.LAMP_STAND);
 		}
@@ -244,6 +270,17 @@ public final class UdasruArenas {
 				}
 			}
 		}
+		for (int x = -yard; x <= yard; x++) {
+			for (int side : new int[] {-1, 1}) {
+				if (side < 0 || Math.abs(x) > SaltWorks.GATE) {
+					b.stairs(x, 6, side * (yard + 1), Blocks.DEEPSLATE_TILE_STAIRS, side > 0 ? Direction.NORTH : Direction.SOUTH, false);
+				}
+				if (x % 5 == 0 && (side < 0 || Math.abs(x) > SaltWorks.GATE)) {
+					b.fill(x, 1, side * (yard + 2), x, 5, side * (yard + 2), Blocks.POLISHED_DEEPSLATE);
+					b.set(x, 6, side * (yard + 2), BRONZE);
+				}
+			}
+		}
 		for (int[] at : SaltWorks.PILLARS) {
 			for (int x = -1; x <= 1; x++) {
 				for (int z = -1; z <= 1; z++) {
@@ -266,6 +303,13 @@ public final class UdasruArenas {
 		for (int x = -SaltWorks.GATE; x <= SaltWorks.GATE; x++) {
 			b.set(x, 7, yard + 1, Blocks.BRICKS);
 			b.set(x, 6, yard + 1, BRONZE);
+		}
+		for (int x = -4; x <= 4; x++) {
+			b.stairs(x, 8, yard + 1, Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH, false);
+			b.axis(x, 7, yard + 1, MistinnBlocks.MIST_PINE_LOG, Direction.Axis.X);
+			if (Math.abs(x) == 3) {
+				b.fill(x, 1, yard + 2, x, 7, yard + 2, STONE);
+			}
 		}
 		b.settle();
 		b.spawn(MistinnEntities.RUST_WHEEL, 0, 1, 0, 0.0F);

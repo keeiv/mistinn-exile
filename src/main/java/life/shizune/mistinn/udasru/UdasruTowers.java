@@ -120,6 +120,15 @@ public final class UdasruTowers {
 			b.set(x, 2, 6, Blocks.LANTERN);
 		}
 		approach(b, 6);
+		// rest platforms facing the ladder, the middle strip clear from the threshold to the first rung
+		for (int y : new int[] {7, 14, 21}) {
+			b.fill(-3, y, -2, 3, y, 2, Blocks.SPRUCE_PLANKS);
+			b.axis(0, y, -2, TIMBER, Direction.Axis.X);
+			for (int side : new int[] {-1, 1}) {
+				b.fill(Math.min(side * 2, side * 3), y, -3, Math.max(side * 2, side * 3), y, -3, STONE);
+				b.set(side * 2, y + 1, 2, Blocks.BARREL);
+			}
+		}
 		// inside: a lantern on a ledge at each band
 		for (int y = 6; y <= 20; y += 7) {
 			b.slab(3, y, 3, STONE_SLAB, true);

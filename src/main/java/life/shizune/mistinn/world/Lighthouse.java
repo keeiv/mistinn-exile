@@ -16,13 +16,10 @@ public final class Lighthouse {
 	/** Height of the lamp room floor above the ground. */
 	public static final int LAMP_ROOM = 21;
 
-	/** The spiral stair climbs this many blocks per turn. */
-	private static final int TURN = 10;
+	private static final int LANDING = 11;
 
 	/** The tower's hollow: the stair runs between the weight shaft and the wall. */
 	private static final double HOLLOW = 3.0;
-
-	private static final double SHAFT = 1.6;
 
 	/**
 	 * 霧岸燈塔: a dead lighthouse on the shore. A golden bell waits by the door in a little stone
@@ -36,7 +33,11 @@ public final class Lighthouse {
 	 */
 	public static BlockPos lighthouse(final Builder b) {
 		b.clear(-7, 1, -7, 7, LAMP_ROOM + 8, 7);
+		b.clear(-1, 1, 8, 1, 4, 8);
 		lighthouseBase(b);
+		// the way up from the shore passes beside the bell shrine, whose back wall stands across the straight line
+		b.approach(3, 6, Direction.SOUTH, 6, Blocks.POLISHED_ANDESITE, Blocks.STONE_BRICK_STAIRS);
+		b.fill(0, 0, 6, 3, 0, 6, Blocks.POLISHED_ANDESITE);
 		lighthouseTower(b);
 		lighthouseStair(b);
 		lighthouseLanding(b);
@@ -125,6 +126,28 @@ public final class Lighthouse {
 				}
 			}
 		}
+		// staggered buttresses carry the white daymarks down into the tidal footing
+		for (int side : new int[] {-1, 1}) {
+			for (int front : new int[] {-1, 1}) {
+				for (int h = 1; h <= 17; h++) {
+					Block trim = h % 6 == 0 ? Blocks.CALCITE : h < 5 ? Blocks.DEEPSLATE_BRICKS : Blocks.POLISHED_ANDESITE;
+					b.set(3 * side, h, 3 * front, trim);
+					if (h <= 4) {
+						b.set(4 * side, h, 3 * front, trim);
+						b.set(3 * side, h, 4 * front, trim);
+					}
+				}
+				b.stairs(4 * side, 5, 3 * front, Blocks.STONE_BRICK_STAIRS, side > 0 ? Direction.WEST : Direction.EAST, false);
+				b.stairs(3 * side, 5, 4 * front, Blocks.STONE_BRICK_STAIRS, front > 0 ? Direction.NORTH : Direction.SOUTH, false);
+			}
+			b.fill(side * 2, 1, 5, side * 2, 4, 5, Blocks.POLISHED_DEEPSLATE);
+			b.hanging(side, 3, 5, Blocks.LANTERN);
+			b.fill(side, 0, 5, side, 0, 7, Blocks.POLISHED_ANDESITE);
+		}
+		for (int x = -2; x <= 2; x++) {
+			b.axis(x, 4, 5, Blocks.DARK_OAK_LOG, Direction.Axis.X);
+			b.stairs(x, 5, 5, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Direction.NORTH, false);
+		}
 		// the door to the south under a stepped arch
 		b.clear(0, 1, 3, 0, 2, 5);
 		b.stairs(-1, 3, 4, Blocks.STONE_BRICK_STAIRS, Direction.WEST, true);
@@ -152,95 +175,84 @@ public final class Lighthouse {
 		}
 	}
 
-	/** Height of the stair at a block of the hollow, on the turn that starts at height {@code base}. */
-	private static int stairHeight(final int x, final int z, final int base) {
-		// the stair starts at the door (south) and climbs clockwise seen from above
-		double a = Math.atan2(z, x) - Math.PI / 2.0;
-		a = (a % (Math.PI * 2.0) + Math.PI * 2.0) % (Math.PI * 2.0);
-		return base + (int) Math.floor(a / (Math.PI * 2.0) * TURN);
-	}
-
-	private static boolean onStair(final int x, final int z) {
-		double r = Math.sqrt(x * x + z * z);
-		return r > SHAFT && r <= HOLLOW;
-	}
-
+	/** The first flight rises eleven, the second ten. Each corner has a full, level turning square. */
 	private static void lighthouseStair(final Builder b) {
-		for (int x = -3; x <= 3; x++) {
-			for (int z = -3; z <= 3; z++) {
-				if (!onStair(x, z)) {
-					continue;
-				}
-				// the way up: the direction the stair turns at this block
-				double tx = -z;
-				double tz = x;
-				Direction up = Math.abs(tx) >= Math.abs(tz) ? (tx > 0 ? Direction.EAST : Direction.WEST) : (tz > 0 ? Direction.SOUTH : Direction.NORTH);
-				for (int turn = 0; turn < 3; turn++) {
-					int h = stairHeight(x, z, 1 + turn * TURN);
-					if (h > LAMP_ROOM) {
-						continue;
-					}
-					b.stairs(x, h, z, b.chance(0.15F) ? Blocks.MOSSY_STONE_BRICK_STAIRS : Blocks.STONE_BRICK_STAIRS, up, false);
-					if (h - 1 >= 1 && h != LAMP_ROOM) {
-						b.slab(x, h - 1, z, Blocks.STONE_BRICK_SLAB, true);
-					}
+		for (int base : new int[] {0, LANDING}) {
+			int y = base;
+			if (base == 0) {
+				step(b, -1, ++y, 2, Direction.WEST);
+			} else {
+				b.set(-1, y, 2, Blocks.SPRUCE_PLANKS);
+			}
+			b.set(-2, y, 2, Blocks.POLISHED_ANDESITE);
+			for (int z = 1; z >= -1; z--) {
+				step(b, -2, ++y, z, Direction.NORTH);
+			}
+			b.set(-2, y, -2, Blocks.POLISHED_ANDESITE);
+			for (int x = -1; x <= 1; x++) {
+				step(b, x, ++y, -2, Direction.EAST);
+			}
+			b.set(2, y, -2, Blocks.POLISHED_ANDESITE);
+			for (int z = -1; z <= 1; z++) {
+				step(b, 2, ++y, z, Direction.SOUTH);
+			}
+			b.set(2, y, 2, Blocks.POLISHED_ANDESITE);
+			step(b, 1, y + 1, 2, Direction.WEST);
+			// recessed lights leave the whole walking width free
+			for (int side : new int[] {-1, 1}) {
+				int light = base + (side < 0 ? 5 : 10);
+				if (light < LAMP_ROOM) {
+					b.set(side * 3, light, 0, Blocks.LANTERN);
+					b.set(side * 3, light - 1, 0, Blocks.CHISELED_STONE_BRICKS);
 				}
 			}
 		}
 	}
 
-	/** Where, under the high end of the first turn of the stair, the barrel at its foot may stand, first choice first. */
-	private static final int[][] FOOT_BARREL = {{2, 0}, {2, 1}, {2, -1}, {3, 0}, {1, -2}, {0, -2}};
-
-	/**
-	 * The stores the higher a hunter climbs, the better (the landing's are set with the landing): a barrel of
-	 * odds and ends at the foot of the stair, where the stair has climbed high enough to stand under, and in
-	 * the lamp room, against the rail behind the keeper, a chest of the best of it.
-	 */
-	private static void lighthouseStores(final Builder b) {
-		for (int[] at : FOOT_BARREL) {
-			if (stairHeight(at[0], at[1], 1) >= 5 && b.get(at[0], 1, at[1]).isAir() && b.get(at[0], 2, at[1]).isAir()) {
-				b.container(at[0], 1, at[1], Blocks.BARREL, Direction.UP, "chests/lighthouse_base");
-				break;
-			}
+	private static void step(final Builder b, final int x, final int y, final int z, final Direction up) {
+		b.stairs(x, y, z, Blocks.STONE_BRICK_STAIRS, up, false);
+		if (y > 1) {
+			b.slab(x, y - 1, z, Blocks.STONE_BRICK_SLAB, true);
 		}
+	}
+
+	private static void lighthouseStores(final Builder b) {
+		b.container(2, 1, 0, Blocks.BARREL, Direction.UP, "chests/lighthouse_base");
 		b.container(0, LAMP_ROOM + 1, -6, Blocks.CHEST, Direction.SOUTH, "chests/lighthouse_lamp");
 	}
 
-	/** The keeper's landing halfway up, where the supplies were kept. */
+	/** The keeper's landing halfway up: a timber bay on stone brackets, its supplies, bed and unlit bell kept off the stair. */
 	private static void lighthouseLanding(final Builder b) {
-		int floor = 11;
+		int y = LANDING;
+		b.fill(-2, y, 3, 2, y, 6, Blocks.SPRUCE_PLANKS);
+		b.set(0, y, 2, Blocks.CHISELED_STONE_BRICKS);
+		b.clear(-1, y + 1, 3, 1, y + 3, 5);
+		for (int side : new int[] {-1, 1}) {
+			int x = side * 2;
+			b.stairs(x, y - 2, 4, Blocks.STONE_BRICK_STAIRS, Direction.NORTH, true);
+			b.axis(x, y - 1, 4, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+			b.axis(x, y - 1, 5, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+			b.stairs(x, y - 1, 6, Blocks.STONE_BRICK_STAIRS, Direction.NORTH, true);
+			b.fill(x, y + 1, 3, x, y + 3, 6, Blocks.DARK_OAK_LOG);
+			b.set(x, y + 2, 5, Blocks.GLASS_PANE);
+			b.fill(side, y + 1, 6, side, y + 3, 6, Blocks.SPRUCE_PLANKS);
+			b.set(side, y + 2, 6, Blocks.GLASS_PANE);
+		}
+		b.fill(0, y + 1, 6, 0, y + 3, 6, Blocks.DARK_OAK_LOG);
+		b.set(0, y + 2, 6, Blocks.GLASS_PANE);
 		for (int x = -3; x <= 3; x++) {
-			for (int z = -3; z <= 3; z++) {
-				if (!onStair(x, z)) {
-					continue;
-				}
-				int below = stairHeight(x, z, 1);
-				int above = stairHeight(x, z, 1 + TURN);
-				if (below >= floor - 2 || above == floor) {
-					continue; // headroom for the stair beneath, and the stair itself
-				}
-				b.set(x, floor, z, b.chance(0.15F) ? Blocks.STRIPPED_SPRUCE_WOOD : Blocks.SPRUCE_PLANKS);
-			}
+			b.axis(x, y + 4, 3, Blocks.DARK_OAK_LOG, Direction.Axis.X);
+			b.fill(x, y + 4, 4, x, y + 4, 6, Blocks.CUT_COPPER.waxed().weathered());
+			b.stairs(x, y + 4, 7, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Direction.NORTH, false);
+			b.stairs(x, y + 5, 4, Blocks.CUT_COPPER_STAIRS.waxed().oxidized(), Direction.NORTH, false);
+			b.slab(x, y + 5, 5, Blocks.CUT_COPPER_SLAB.waxed().weathered(), false);
 		}
-		// on the side of the landing the stair has already climbed past
-		b.container(0, floor + 1, -2, Blocks.CHEST, Direction.SOUTH, "chests/lighthouse");
-		b.container(-1, floor + 1, -2, Blocks.BARREL, Direction.UP, "chests/lighthouse");
-		b.bed(2, floor + 1, -1, Blocks.BED.lightGray(), Direction.SOUTH);
-		b.facing(1, floor + 1, -2, Blocks.LECTERN, Direction.SOUTH);
-		b.candles(0, floor + 1, -3, Blocks.CANDLE, 2, false);
-		b.set(3, floor + 1, 0, Blocks.LANTERN);
-		// halfway up, a golden bell whose lamp has gone out: lamp oil lights it again
-		for (int[] at : LANDING_BELL) {
-			if (!b.get(at[0], floor, at[1]).isAir() && b.get(at[0], floor + 1, at[1]).isAir() && b.get(at[0], floor + 2, at[1]).isAir()) {
-				b.set(at[0], floor + 1, at[1], b.bell().defaultBlockState().setValue(life.shizune.mistinn.block.GoldenBellBlock.OILED, false));
-				return;
-			}
-		}
+		b.hanging(0, y + 3, 3, Blocks.LANTERN);
+		b.set(-1, y + 1, 4, b.bell().defaultBlockState().setValue(life.shizune.mistinn.block.GoldenBellBlock.OILED, false));
+		b.container(-1, y + 1, 5, Blocks.CHEST, Direction.EAST, "chests/lighthouse");
+		b.container(1, y + 1, 3, Blocks.BARREL, Direction.UP, "chests/lighthouse");
+		b.bed(1, y + 1, 5, Blocks.BED.lightGray(), Direction.SOUTH);
 	}
-
-	/** Where on the landing the unlit bell may stand, first choice first. */
-	private static final int[][] LANDING_BELL = {{-2, 1}, {-3, 0}, {-2, -1}, {-1, 2}, {1, 2}, {2, 1}, {-3, 1}, {-1, -3}};
 
 	/** The weight shaft: a cage of bars, a short-snapped chain, the weight smashed below. */
 	private static void lighthouseShaft(final Builder b) {
@@ -314,14 +326,9 @@ public final class Lighthouse {
 				if (r > 7.4) {
 					continue;
 				}
-				if (onStair(x, z)) {
-					int h = stairHeight(x, z, 1 + TURN);
-					if (h >= LAMP_ROOM - 2) {
-						continue; // the hatch
-					}
-					if (stairHeight(x, z, 1 + 2 * TURN) == LAMP_ROOM) {
-						continue; // the stair's last step, already set
-					}
+				// the last riser stays, with room over the east flight for the front of whoever climbs it
+				if (x == 2 && z >= -1 && z <= 2 || x == 1 && z == 2) {
+					continue;
 				}
 				Block floor;
 				float roll = b.random().nextFloat();

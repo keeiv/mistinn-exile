@@ -72,6 +72,12 @@ public final class Structures {
 		} else if (kind == Station.COUNTERFEIT) {
 			counterfeitCamp(b);
 		}
+		// the broken corners left rough, but the walk from the north steps to the hatch unbroken
+		for (int z = -4; z <= -2; z++) {
+			b.footing(0, z, Blocks.COBBLED_DEEPSLATE, 8);
+			b.set(0, 0, z, kind == Station.COUNTERFEIT ? Blocks.STRIPPED_OAK_LOG : Blocks.POLISHED_DEEPSLATE);
+			b.clear(0, 1, z, 0, 2, z);
+		}
 		// the hunter's spot stays clear whatever fell around it
 		b.clear(0, 1, -3, 0, 3, -3);
 		b.settle();

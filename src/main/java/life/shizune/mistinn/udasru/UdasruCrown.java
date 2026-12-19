@@ -35,7 +35,10 @@ public final class UdasruCrown {
 			for (int z = -3; z <= 3; z++) {
 				b.footing(x, z, Blocks.RAW_IRON_BLOCK, 40);
 				for (int y = 0; y <= DECK; y++) {
-					b.set(x, y, z, b.chance(0.08F) ? Blocks.CALCITE : rust(b));
+					boolean corner = Math.abs(x) == 3 && Math.abs(z) == 3;
+					boolean band = y % 7 == 0 || y % 7 == 1;
+					Block panel = band ? Blocks.CUT_COPPER.waxed().exposed() : Blocks.DYED_TERRACOTTA.brown();
+					b.set(x, y, z, corner ? Blocks.POLISHED_DEEPSLATE : b.chance(0.09F) ? rust(b) : panel);
 				}
 			}
 		}
@@ -70,16 +73,22 @@ public final class UdasruCrown {
 			int x = (int) Math.round(Math.cos(angle) * 7.0);
 			int y = (int) Math.round(Math.sin(angle) * 7.0) + DECK + 12;
 			if (y > DECK + 1) {
-				b.set(x, y, -6, rust(b));
-				b.set(x, y, -5, rust(b));
+				b.set(x, y, -6, Blocks.CUT_COPPER.waxed().exposed());
+				b.set(x, y, -5, Blocks.RAW_IRON_BLOCK);
 			}
 		}
-		// a stair up the shank from the chain's end, round its south face
-		for (int i = 0; i <= DECK; i++) {
-			int x = -4 + i % 9;
-			int side = (i / 9) % 2 == 0 ? 4 : -4;
-			b.stairs(side == 4 ? x : -x, i + 1, side, Blocks.STONE_BRICK_STAIRS, side == 4 ? Direction.EAST : Direction.WEST, false);
-			b.footing(side == 4 ? x : -x, i + 1, side, Blocks.RAW_IRON_BLOCK, 3);
+		// one unbroken stair round all four faces, with no gap from one face to the next
+		for (int z = -8; z <= -4; z++) {
+			for (int x = -1; x <= 1; x++) {
+				b.footing(x, z, Blocks.RAW_IRON_BLOCK, 24);
+				b.set(x, 0, z, Blocks.IRON_BLOCK);
+			}
+		}
+		b.windingStair(4, 0, DECK + 1, Direction.NORTH, Blocks.STONE_BRICK_STAIRS, Blocks.RAW_IRON_BLOCK);
+		// riveted ties on both sides of the eye, leaving the middle of the deck open
+		for (int side : new int[] {-1, 1}) {
+			b.fill(side * 4, DECK + 2, -6, side * 4, DECK + 6, -5, Blocks.POLISHED_DEEPSLATE);
+			b.fill(side * 4, DECK + 4, -6, side * 4, DECK + 4, -5, Blocks.CUT_COPPER.waxed().weathered());
 		}
 		b.settle();
 	}

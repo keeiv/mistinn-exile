@@ -45,6 +45,13 @@ public final class SaltWorks {
 		shrine(b);
 		boilingHouse(b);
 		pans(b);
+		// a walk linking the yard, the bell and the boiling house, even where the shore drops away
+		for (int z = YARD + 1; z <= YARD + 10; z++) {
+			for (int x = -1; x <= 1; x++) {
+				b.footing(x, z, Blocks.COBBLESTONE, 12);
+				b.set(x, 0, z, x == 0 ? Blocks.POLISHED_ANDESITE : Blocks.PACKED_MUD);
+			}
+		}
 	}
 
 	/** The yard's floor: worn stone, salt crusted in patches, the dry channel round the edge. */
@@ -98,6 +105,9 @@ public final class SaltWorks {
 			}
 		}
 		// the gate posts, a chain slung between them
+		for (int side : new int[] {-1, 1}) {
+			b.footing(side * (GATE + 1), 1, YARD + 1, Blocks.STONE_BRICKS, 10);
+		}
 		for (int y = 1; y <= 4; y++) {
 			b.set(-GATE - 1, y, YARD + 1, Blocks.CHISELED_STONE_BRICKS);
 			b.set(GATE + 1, y, YARD + 1, Blocks.CHISELED_STONE_BRICKS);
@@ -157,8 +167,44 @@ public final class SaltWorks {
 						b.set(x, y, z, b.chance(0.2F) ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE);
 					}
 				}
-				b.slab(x, 4, z, Blocks.COBBLESTONE_SLAB, false);
+				if ((x == x0 || x == x1) && (z == z0 || z == z1)) {
+					b.fill(x, 1, z, x, 3, z, Blocks.STRIPPED_DARK_OAK_LOG);
+				}
 			}
+		}
+		// two salt-streaked gables and a smoke flue above the boiling hearth
+		for (int x = x0; x <= x1; x++) {
+			b.axis(x, 4, z0, Blocks.DARK_OAK_LOG, Direction.Axis.X);
+			b.axis(x, 4, z1, Blocks.DARK_OAK_LOG, Direction.Axis.X);
+		}
+		for (int z = z0 + 1; z < z1; z++) {
+			for (int end : new int[] {x0, x1}) {
+				b.fill(end, 4, z, end, 6 - Math.abs(z - z0 - 2), z, Blocks.CALCITE);
+			}
+		}
+		for (int x = x0 - 1; x <= x1 + 1; x++) {
+			for (int i = 0; i < 3; i++) {
+				b.stairs(x, 4 + i, z0 - 1 + i, Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH, false);
+				b.stairs(x, 4 + i, z1 + 1 - i, Blocks.DEEPSLATE_TILE_STAIRS, Direction.NORTH, false);
+			}
+			b.slab(x, 7, z0 + 2, Blocks.DEEPSLATE_TILE_SLAB, false);
+		}
+		b.fill(10, 3, z0 + 2, 10, 8, z0 + 2, Blocks.DEEPSLATE_BRICKS);
+		b.set(10, 9, z0 + 2, Blocks.DEEPSLATE_BRICK_WALL);
+		b.axis(9, 4, z0 + 1, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+		b.axis(9, 4, z0 + 2, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+		b.axis(9, 4, z0 + 3, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+		for (int x : new int[] {8, 10}) {
+			b.set(x, 2, z0, Blocks.IRON_BARS);
+			b.set(x, 2, z1, Blocks.IRON_BARS);
+		}
+		b.set(7, 1, z0 + 1, Blocks.BARREL);
+		b.set(8, 1, z0 + 1, Blocks.CALCITE);
+		b.set(7, 2, z0 + 1, Blocks.FLOWER_POT);
+		for (int x = 2; x < x0; x++) {
+			b.clear(x, 1, z0 + 2, x, 3, z0 + 2);
+			b.footing(x, z0 + 2, Blocks.COBBLESTONE, 8);
+			b.set(x, 0, z0 + 2, Blocks.POLISHED_ANDESITE);
 		}
 		// a doorway toward the path, a window over the pans
 		b.clear(x0, 1, z0 + 2, x0, 2, z0 + 2);

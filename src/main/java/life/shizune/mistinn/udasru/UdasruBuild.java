@@ -80,8 +80,8 @@ public final class UdasruBuild {
 			// downstairs the kitchen along the north wall, leaving the ladder's corner free; upstairs the bedroom
 			b.facing(-hx + 1, 1, -hz + 1, Blocks.SMOKER, Direction.SOUTH);
 			b.set(-hx + 2, 1, -hz + 1, Blocks.BARREL);
-			b.container(hx - 2, 1, -hz + 1, Blocks.CHEST, Direction.SOUTH, "chests/udasru_house");
-			b.set(hx - 3, 1, -hz + 1, Blocks.CRAFTING_TABLE);
+			b.container(hx - 3, 1, -hz + 1, Blocks.CHEST, Direction.SOUTH, "chests/udasru_house");
+			b.set(-hx + 1, 1, -hz + 2, Blocks.CRAFTING_TABLE);
 			b.hanging(0, 3, 0, Blocks.LANTERN);
 			int u = 5;
 			b.bed(-hx + 1, u, -hz + 1, Blocks.BED.lightBlue(), Direction.NORTH);
@@ -165,7 +165,9 @@ public final class UdasruBuild {
 			if (f < floors) {
 				b.fill(-hx + 1, top, -hz + 1, hx - 1, top, hz - 1, s.floor());
 				b.set(hx - 1, top, -hz + 1, Blocks.AIR);
-				for (int y = top - 3; y <= top + 1; y++) {
+				// a continuous stile behind the ladder and a clear dismount on the upper floor
+				for (int y = top - 3; y <= top; y++) {
+					b.axis(hx, y, -hz + 1, s.frame(), Direction.Axis.Y);
 					b.facing(hx - 1, y, -hz + 1, Blocks.LADDER, Direction.WEST);
 				}
 			}
@@ -181,6 +183,11 @@ public final class UdasruBuild {
 			}
 		}
 		b.door(0, 1, hz, s.door(), Direction.SOUTH, false);
+		for (int side : new int[] {-1, 1}) {
+			b.axis(side, 1, hz, s.frame(), Direction.Axis.Y);
+			b.axis(side, 3, hz, s.frame(), Direction.Axis.Y);
+		}
+		b.axis(0, 3, hz, s.frame(), Direction.Axis.X);
 
 		// the roof: a ridge along x, stairs climbing from the long walls, gables filled with the wall under a beam and a
 		// king post; the long walls rise one course more, up under the roof's second row (the first is the eaves)

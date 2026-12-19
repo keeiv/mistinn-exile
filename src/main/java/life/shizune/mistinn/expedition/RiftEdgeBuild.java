@@ -242,12 +242,32 @@ public final class RiftEdgeBuild {
 		for (int i = 0; i < ribs; i++) {
 			double angle = i * Math.PI * 2.0 / ribs + Math.PI / ribs;
 			int length = i % 2 == 0 ? 14 : 6;
+			int lastX = 0;
+			int lastZ = 0;
+			int lastH = 0;
 			for (int s = 0; s < length; s++) {
 				double t = s / 14.0;
 				double r = 10.0 * Math.cos(t * Math.PI / 2.0);
 				int h = (int) Math.round(14.0 * Math.sin(t * Math.PI / 2.0));
 				int rx = o.x() + (int) Math.round(Math.cos(angle) * r);
 				int rz = o.z() + (int) Math.round(Math.sin(angle) * r);
+				// each rounded sample joined to the last by faces, the nearly vertical base too
+				if (s > 0) {
+					while (lastH < h) {
+						lastH++;
+						put(level, lastX, y + 1 + lastH, lastZ, OX_GRATE);
+					}
+					while (lastX != rx) {
+						lastX += Integer.signum(rx - lastX);
+						put(level, lastX, y + 1 + h, lastZ, OX_GRATE);
+					}
+					while (lastZ != rz) {
+						lastZ += Integer.signum(rz - lastZ);
+						put(level, rx, y + 1 + h, lastZ, OX_GRATE);
+					}
+				}
+				lastX = rx;
+				lastZ = rz;
 				put(level, rx, y + 1 + h, rz, s % 3 == 0 ? OX_BLOCK : OX_GRATE);
 			}
 		}
