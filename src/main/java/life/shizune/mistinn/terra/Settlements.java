@@ -361,6 +361,11 @@ public final class Settlements {
 			MistinnBlocks.WORKBENCH.defaultBlockState().setValue(WorkbenchBlock.FACING, door), FLAGS);
 		level.setBlock(middle.atY(deck + 3), MistinnBlocks.FACILITY_LAMP.defaultBlockState(), FLAGS);
 		level.setBlock(middle.offset(-door.getStepX(), 0, -door.getStepZ()).atY(deck + 5), MistinnBlocks.ROOF_VENT.defaultBlockState(), FLAGS);
+		// an edged hood marks the workshop from the hub without narrowing the three-wide approach
+		BlockPos eave = middle.relative(door, 3).atY(deck + 4);
+		for (int i = -1; i <= 1; i++) {
+			level.setBlock(eave.relative(door.getClockWise(), i), (i == 0 ? MistinnBlocks.FACILITY_LAMP : MistinnBlocks.FACILITY_DECK_EDGE).defaultBlockState(), FLAGS);
+		}
 		// hazard plates on the deck before the doorway
 		BlockPos step = middle.offset(door.getStepX() * 3, 0, door.getStepZ() * 3);
 		Direction side = door.getClockWise();

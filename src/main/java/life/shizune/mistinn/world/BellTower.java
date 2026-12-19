@@ -45,8 +45,8 @@ public final class BellTower {
 		b.clear(-9, 1, -9, 9, ROOF + 2, 12);
 		reef(b);
 		tower(b);
-		stair(b);
 		belfry(b);
+		stair(b);
 		greatBell(b);
 		jetty(b);
 	}
@@ -123,6 +123,25 @@ public final class BellTower {
 				}
 			}
 		}
+		// heavy tide braces, inset windows and a covered entry on the jetty
+		for (int side : new int[] {-1, 1}) {
+			for (int front : new int[] {-1, 1}) {
+				b.fill(side * 4, 1, front * 4, side * 4, DECK - 1, front * 4, Blocks.POLISHED_DEEPSLATE);
+				b.fill(side * 4, 1, front * 5, side * 4, 4, front * 5, Blocks.DEEPSLATE_BRICKS);
+				b.stairs(side * 4, 5, front * 5, Blocks.STONE_BRICK_STAIRS, front > 0 ? Direction.NORTH : Direction.SOUTH, false);
+			}
+			b.fill(side * 2, 1, 5, side * 2, 3, 5, Blocks.STRIPPED_DARK_OAK_LOG);
+			b.hanging(side, 3, 5, Blocks.LANTERN);
+			for (int y : new int[] {5, 10}) {
+				b.axis(side * 2, y, 5, Blocks.DARK_OAK_LOG, Direction.Axis.Z);
+				b.set(side * 2, y + 1, 5, Blocks.CUT_COPPER.waxed().weathered());
+				b.fill(side * 2, y + 2, 4, side * 2, y + 3, 4, Blocks.IRON_BARS);
+				b.set(side * 2, y + 1, 1, Blocks.BARREL);
+			}
+		}
+		for (int x = -2; x <= 2; x++) {
+			b.stairs(x, 4, 5, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Direction.NORTH, false);
+		}
 		// a lantern long gone out on each floor
 		for (int i = 0; i < FLOORS.length; i++) {
 			b.hanging(0, FLOORS[i] + 4, 0, Blocks.LANTERN);
@@ -130,21 +149,20 @@ public final class BellTower {
 	}
 
 	/**
-	 * The stair: on each floor a flight of four up one wall, the east wall going north, then the west going south, then the
-	 * east again, through an opening in the floor above. Each step and the floor after it have room overhead.
+	 * The stair: on each floor a flight of five up one wall, the east wall going north, then the west going south, its
+	 * last tread flush with the next floor and room for a head over every riser.
 	 */
 	private static void stair(final Builder b) {
 		for (int i = 0; i < FLOORS.length; i++) {
 			boolean east = i % 2 == 0;
-			int x = east ? HALF - 1 : -(HALF - 1);
-			for (int k = 0; k < 4; k++) {
+			int x = east ? HALF - 1 : 1 - HALF;
+			for (int k = 0; k < 5; k++) {
 				int z = east ? 2 - k : -2 + k;
 				int y = FLOORS[i] + 1 + k;
 				b.stairs(x, y, z, Blocks.SPRUCE_STAIRS, east ? Direction.NORTH : Direction.SOUTH, false);
-				// room overhead: the floor above is open over the flight
-				int above = i + 1 < FLOORS.length ? FLOORS[i + 1] : DECK;
-				if (k >= 1) {
-					b.set(x, above, z, Blocks.AIR);
+				b.clear(x, y + 1, z, x, y + 3, z);
+				if (k > 0) {
+					b.axis(x, y - 1, z, Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z);
 				}
 			}
 		}
@@ -161,10 +179,6 @@ public final class BellTower {
 				}
 				if (r <= DECK_RADIUS) {
 					boolean stone = Math.abs(x) <= HALF && Math.abs(z) <= HALF;
-					// the hatch over the stair stays open
-					if (b.get(x, DECK, z).isAir() && Math.abs(x) == HALF - 1 && Math.abs(z) <= 1) {
-						continue;
-					}
 					b.set(x, DECK, z, stone ? (b.chance(0.25F) ? Blocks.CRACKED_STONE_BRICKS : Blocks.STONE_BRICKS)
 						: b.chance(0.15F) ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.DARK_OAK_PLANKS);
 				}
@@ -184,10 +198,6 @@ public final class BellTower {
 			}
 		}
 		b.set(0, ROOF + 3, 0, Blocks.LIGHTNING_ROD.waxed().oxidized());
-		// the hatch is open: no rail or deck over it
-		for (int z = -1; z <= 1; z++) {
-			b.set(HALF - 1, DECK, z, Blocks.AIR);
-		}
 		// four posts carry the roof
 		for (int x = -5; x <= 5; x += 10) {
 			for (int z = -5; z <= 5; z += 10) {

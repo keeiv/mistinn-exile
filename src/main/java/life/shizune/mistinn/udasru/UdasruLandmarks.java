@@ -203,16 +203,6 @@ public final class UdasruLandmarks {
 		b.facing(3, 4, 7, Blocks.WALL_TORCH, Direction.SOUTH);
 		b.facing(0, 7, 7, Blocks.WALL_BANNER.blue(), Direction.SOUTH);
 
-		// the stair round the inside, all the way to the belfry
-		int[][] ring = ring(4);
-		for (int y = 2; y <= UPPER; y++) {
-			int[] at = ring[(y - 2) % ring.length];
-			int[] next = ring[(y - 1) % ring.length];
-			b.stairs(at[0], y, at[1], STAIRS, Direction.getApproximateNearest(next[0] - at[0], 0, next[1] - at[1]), false);
-			b.set(at[0], y - 1, at[1], STONE);
-			b.clear(at[0], y + 1, at[1], at[0], y + 3, at[1]);
-		}
-
 		// the gallery: a railed walk round the shaft
 		for (int x = -8; x <= 8; x++) {
 			for (int z = -8; z <= 8; z++) {
@@ -239,19 +229,9 @@ public final class UdasruLandmarks {
 			}
 		}
 		b.clear(-4, GALLERY + 2, -4, 4, UPPER, 4);
-		ring = ring(4);
-		for (int y = GALLERY + 2; y <= UPPER; y++) {
-			int[] at = ring[(y - 2) % ring.length];
-			int[] next = ring[(y - 1) % ring.length];
-			b.stairs(at[0], y, at[1], STAIRS, Direction.getApproximateNearest(next[0] - at[0], 0, next[1] - at[1]), false);
-			b.set(at[0], y - 1, at[1], STONE);
-		}
-		b.clear(-1, GALLERY + 2, 5, 1, GALLERY + 4, 5);
-		// lanterns for the climb, each hung under a step of the stair (in the open middle of the shaft nothing held them up)
-		for (int y = 8; y <= UPPER; y += 6) {
-			int[] at = ring[(y - 2) % ring.length];
-			b.hanging(at[0], y - 2, at[1], Blocks.LANTERN);
-		}
+		// the second turn reaches the gallery two squares east of the centre line
+		b.fill(1, GALLERY + 1, 5, 3, GALLERY + 1, 5, STONE);
+		b.clear(1, GALLERY + 2, 5, 3, GALLERY + 4, 5);
 		// and four under the gallery's floor, at its corners
 		for (int[] c : new int[][] {{-7, -7}, {7, -7}, {-7, 7}, {7, 7}}) {
 			b.hanging(c[0], GALLERY, c[1], Blocks.LANTERN);
@@ -259,11 +239,7 @@ public final class UdasruLandmarks {
 
 		// the belfry: open arches on every side, the great bell under the beam
 		b.fill(-6, BELFRY, -6, 6, BELFRY, 6, STONE);
-		// the stairwell's mouth over the last three steps: room for a head on each as the stair comes up through the floor
-		for (int back = 2; back <= 4; back++) {
-			int[] under = ring[(UPPER - back) % ring.length];
-			b.set(under[0], BELFRY, under[1], Blocks.AIR);
-		}
+		b.windingStair(4, 1, BELFRY, Direction.SOUTH, STAIRS, STONE);
 		for (int[] c : new int[][] {{-6, -6}, {6, -6}, {-6, 6}, {6, 6}, {-6, -2}, {-6, 2}, {6, -2}, {6, 2}, {-2, -6}, {2, -6}, {-2, 6}, {2, 6}}) {
 			for (int y = BELFRY + 1; y <= BELFRY + 9; y++) {
 				b.set(c[0], y, c[1], y % 4 == 0 ? BRONZE : STONE);
@@ -310,23 +286,6 @@ public final class UdasruLandmarks {
 		steepRoof(b, EAVES + 2, 6, 6);
 		b.settle();
 		return ringing;
-	}
-
-	private static int[][] ring(final int h) {
-		java.util.List<int[]> ring = new java.util.ArrayList<>();
-		for (int x = -h; x < h; x++) {
-			ring.add(new int[] {x, h});
-		}
-		for (int z = h; z > -h; z--) {
-			ring.add(new int[] {h, z});
-		}
-		for (int x = h; x > -h; x--) {
-			ring.add(new int[] {x, -h});
-		}
-		for (int z = -h; z < h; z++) {
-			ring.add(new int[] {-h, z});
-		}
-		return ring.toArray(new int[0][]);
 	}
 
 	// ── the palace ────────────────────────────────────────────────

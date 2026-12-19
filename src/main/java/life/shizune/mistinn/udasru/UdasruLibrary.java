@@ -123,7 +123,14 @@ public final class UdasruLibrary {
 			b.fill(x, 1, -hz + 1, x, 5, -hz + 1, Blocks.BOOKSHELF);
 		}
 		for (int x = -8; x <= 8; x += 4) {
-			b.fill(x, 1, -3, x, 4, 3, Blocks.BOOKSHELF);
+			if (x == 0) {
+				// a clear sight line from the doors to the chronicler, a cross aisle between the stacks
+				b.fill(-1, 1, -5, 1, 1, 5, Blocks.CARPET.blue());
+			} else {
+				b.fill(x, 1, -3, x, 4, -1, Blocks.BOOKSHELF);
+				b.fill(x, 1, 1, x, 4, 3, Blocks.BOOKSHELF);
+				b.axis(x, 4, 0, UdasruBuild.TIMBER, Direction.Axis.Z);
+			}
 		}
 		b.facing(-2, 1, -5, Blocks.LECTERN, Direction.SOUTH);
 		b.facing(2, 1, -5, Blocks.LECTERN, Direction.SOUTH);

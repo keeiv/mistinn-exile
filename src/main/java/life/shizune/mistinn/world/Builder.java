@@ -270,6 +270,63 @@ public final class Builder {
 			.setValue(BlockStateProperties.LIT, lit));
 	}
 
+	/**
+	 * A three-wide walk from a threshold to the local ground. Cut into a bank or prop up a drop,
+	 * leaving a level step at each end. Descending stairs belong on the higher of the two squares.
+	 */
+	public void approach(final int x, final int z, final Direction out, final int length, final Block paving, final Block stairs) {
+		int dx = out.getStepX();
+		int dz = out.getStepZ();
+		int rise = Math.clamp(this.surface(x + dx * length, z + dz * length), 2 - length, length - 2);
+		for (int i = 0; i <= length; i++) {
+			int y = Integer.signum(rise) * Math.min(Math.abs(rise), Math.max(0, i - 1));
+			boolean slope = rise > 0 ? i >= 2 && i <= rise + 1 : i >= 1 && i <= -rise;
+			for (int side = -1; side <= 1; side++) {
+				int sx = x + i * dx + side * dz;
+				int sz = z + i * dz - side * dx;
+				this.footing(sx, y, sz, Blocks.COBBLESTONE, 12);
+				this.clear(sx, y + 1, sz, sx, y + 3, sz);
+				if (slope) {
+					this.stairs(sx, y, sz, stairs, rise > 0 ? out : out.getOpposite(), false);
+				} else {
+					this.set(sx, y, sz, paving);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Square winding stair inside a finished shaft. The start is one square past the middle of a side.
+	 * Turn on level blocks, rise on straight runs only, and cut the upper floor wherever a head would hit it.
+	 */
+	public void windingStair(final int radius, final int floor, final int deck, final Direction start, final Block step, final Block stone) {
+		if (radius < 2 || !start.getAxis().isHorizontal()) {
+			throw new IllegalArgumentException("A horizontal side and radius of at least two are required");
+		}
+		int x = start.getStepX() * radius;
+		int z = start.getStepZ() * radius;
+		Direction up = start.getCounterClockWise();
+		int y = floor;
+		while (y < deck) {
+			x += up.getStepX();
+			z += up.getStepZ();
+			if (Math.abs(x) == radius && Math.abs(z) == radius) {
+				this.set(x, y, z, stone);
+				up = up.getCounterClockWise();
+			} else {
+				y++;
+				this.stairs(x, y, z, step, up, false);
+				if (y > floor + 1) {
+					this.set(x, y - 1, z, stone);
+				}
+				if (y >= floor + 6 && (y - floor) % 6 == 0) {
+					this.hanging(x, y - 2, z, Blocks.LANTERN);
+				}
+			}
+			this.clear(x, y + 1, z, x, y + 3, z);
+		}
+	}
+
 	/** Both halves of a door in the doorway at {@code y}, {@code y + 1}. */
 	public void door(final int x, final int y, final int z, final Block door, final Direction facing, final boolean open) {
 		BlockState lower = door.defaultBlockState()

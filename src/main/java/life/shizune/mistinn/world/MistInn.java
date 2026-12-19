@@ -112,7 +112,16 @@ public final class MistInn {
 		b.bed(1, 5, -HALF_Z + 2, Blocks.BED.brown(), Direction.SOUTH);
 		b.container(3, 5, 2, Blocks.BARREL, Direction.UP, "chests/drop_station");
 		b.container(-3, 5, 2, Blocks.BARREL, Direction.UP, "chests/drop_station");
-		b.hanging(0, 6, 0, Blocks.LANTERN);
+		// the middle aisle and the way off the ladder kept full height, the lights hung over the beds
+		for (int x = -4; x <= 4; x++) {
+			b.axis(x, 8, 0, Blocks.DARK_OAK_LOG, Direction.Axis.X);
+		}
+		for (int side : new int[] {-1, 1}) {
+			b.hanging(side * 2, 7, 0, Blocks.LANTERN);
+			b.set(4 * side, 5, 1, Blocks.BOOKSHELF);
+			b.set(4 * side, 6, 1, Blocks.FLOWER_POT);
+			b.set(2 * side, 5, 2, Blocks.CARPET.red());
+		}
 	}
 
 	/**
@@ -165,13 +174,18 @@ public final class MistInn {
 
 	/** The long table, its benches, the lamp over it and the boards with the hunters' numbers on the north wall. */
 	private static void inside(final Builder b) {
-		for (int x = -2; x <= 2; x++) {
-			b.set(x, 1, 0, Blocks.SPRUCE_FENCE);
-			b.set(x, 2, 0, Blocks.SPRUCE_PRESSURE_PLATE);
+		for (int x = -2; x <= 1; x++) {
+			b.slab(x, 1, 0, Blocks.SPRUCE_SLAB, true);
 			b.stairs(x, 1, -1, Blocks.SPRUCE_STAIRS, Direction.NORTH, false);
 			b.stairs(x, 1, 1, Blocks.SPRUCE_STAIRS, Direction.SOUTH, false);
 		}
 		b.candles(1, 2, 0, Blocks.CANDLE, 3, true);
+		b.set(-2, 2, 0, Blocks.FLOWER_POT);
+		for (int z = -2; z <= 2; z++) {
+			b.set(2, 1, z, Blocks.CARPET.red());
+		}
+		b.set(4, 1, 0, Blocks.BARREL);
+		b.set(4, 2, 0, Blocks.BARREL);
 		b.hanging(0, 3, 0, Blocks.LANTERN);
 		b.hanging(-2, 3, 2, Blocks.LANTERN);
 		for (int i = 0; i < TAGS.length; i++) {
@@ -181,14 +195,39 @@ public final class MistInn {
 
 	/** The lamp by the door that is never let go out, the golden bell, and a trodden path up to the door. */
 	private static void outside(final Builder b) {
-		for (int z = HALF_Z + 1; z <= HALF_Z + 5; z++) {
+		for (int z = HALF_Z + 1; z <= HALF_Z + 2; z++) {
 			for (int x = -1; x <= 1; x++) {
 				b.set(x, 0, z, b.chance(0.7F) ? Blocks.DIRT_PATH : Blocks.COARSE_DIRT);
 			}
 		}
-		b.set(2, 1, HALF_Z + 1, Blocks.SPRUCE_FENCE);
-		b.set(2, 2, HALF_Z + 1, Blocks.SPRUCE_FENCE);
-		b.set(2, 3, HALF_Z + 1, Blocks.LANTERN);
+		b.approach(0, HALF_Z + 3, Direction.SOUTH, 5, Blocks.COARSE_DIRT, Blocks.STONE_BRICK_STAIRS);
+		// a covered porch on paired uprights, the bell and the path outside it
+		for (int x = -2; x <= 2; x++) {
+			for (int z = 5; z <= 6; z++) {
+				b.footing(x, z, Blocks.STONE_BRICKS, 12);
+				b.set(x, 0, z, Blocks.SPRUCE_PLANKS);
+			}
+			b.axis(x, 4, 6, Blocks.DARK_OAK_LOG, Direction.Axis.X);
+			b.set(x, 4, 5, Blocks.SPRUCE_PLANKS);
+			b.stairs(x, 4, 7, Blocks.CUT_COPPER_STAIRS.waxed().weathered(), Direction.NORTH, false);
+		}
+		for (int side : new int[] {-1, 1}) {
+			b.fill(side * 2, 1, 6, side * 2, 3, 6, Blocks.STRIPPED_DARK_OAK_LOG);
+			b.hanging(side, 3, 6, Blocks.LANTERN);
+			b.fill(side * 2, 5, 4, side * 2, 6, 4, Blocks.DARK_OAK_LOG);
+			b.fill(side, 5, 4, side, 6, 4, Blocks.GLASS_PANE);
+			b.set(side * 3, 1, 5, Blocks.BARREL);
+			b.set(side * 3, 2, 5, Blocks.POTTED_BLUE_ORCHID);
+			b.footing(side * 3, 5, Blocks.COBBLESTONE, 12);
+			b.set(side * 3, 0, 5, Blocks.STONE_BRICKS);
+			for (int z = -3; z <= 3; z++) {
+				b.set(side * HALF_X, 1, z, Blocks.STONE_BRICKS);
+				if (z == 0 || Math.abs(z) == 3) {
+					b.fill(side * HALF_X, 2, z, side * HALF_X, 6, z, Blocks.DARK_OAK_LOG);
+				}
+			}
+		}
+		b.footing(-3, HALF_Z + 2, Blocks.COBBLESTONE, 12);
 		b.set(-3, 0, HALF_Z + 2, Blocks.STONE_BRICKS);
 		b.set(-3, 1, HALF_Z + 2, b.bell());
 	}

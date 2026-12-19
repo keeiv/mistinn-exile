@@ -211,7 +211,8 @@ final class StationParts {
 				boolean post = (edgeX && edgeZ) || (edgeZ && (x - x0) % 5 == 0) || (edgeX && (z - z0) % 5 == 0);
 				for (int h = 1; h <= height; h++) {
 					boolean window = !post && (h == 2 || h == 3) && ((edgeZ ? x - x0 : z - z0) % 5 == 2 || (edgeZ ? x - x0 : z - z0) % 5 == 3);
-					b.set(x, y + h, z, post ? POST : window ? glass : wall);
+					Block panel = h == 1 ? BEAM : h == height ? FRAME : window ? glass : wall;
+					b.set(x, y + h, z, post ? POST : panel);
 				}
 			}
 		}
@@ -309,7 +310,8 @@ final class StationParts {
 				boolean post = (edgeX && edgeZ) || along % 5 == 0;
 				for (int h = 1; h <= height; h++) {
 					boolean window = !post && (h == 2 || h == 3) && (along % 5 == 2 || along % 5 == 3);
-					b.set(x, y + h, z, post ? POST : window ? glass : wall);
+					Block panel = h == 1 ? BEAM : h == height ? FRAME : window ? glass : wall;
+					b.set(x, y + h, z, post ? POST : panel);
 				}
 			}
 		}
@@ -425,10 +427,17 @@ final class StationParts {
 
 	/** A doorway through a wall: three wide, three high, centred on ({@code x}, {@code z}). */
 	static void door(final Builder b, final int x, final int z, final int y, final boolean alongX) {
-		if (alongX) {
-			b.clear(x - 1, y + 1, z, x + 1, y + 3, z);
-		} else {
-			b.clear(x, y + 1, z - 1, x, y + 3, z + 1);
+		for (int i = -2; i <= 2; i++) {
+			int dx = alongX ? x + i : x;
+			int dz = alongX ? z : z + i;
+			if (Math.abs(i) == 2) {
+				b.fill(dx, y + 1, dz, dx, y + 3, dz, POST);
+				b.set(dx, y + 1, dz, FRAME);
+			} else {
+				b.clear(dx, y + 1, dz, dx, y + 3, dz);
+				b.set(dx, y, dz, i == 0 ? FRAME : BEAM);
+			}
+			b.axis(dx, y + 4, dz, POST, alongX ? Direction.Axis.X : Direction.Axis.Z);
 		}
 	}
 

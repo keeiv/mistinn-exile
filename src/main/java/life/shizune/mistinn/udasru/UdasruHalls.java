@@ -65,15 +65,24 @@ public final class UdasruHalls {
 				}
 			}
 		}
-		// a square stair round the inside, a step up each block, landing on the belfry
-		int[][] ring = stairRing(half - 1);
-		for (int y = 1; y <= GREAT_TOWER; y++) {
-			int[] at = ring[(y - 1) % ring.length];
-			int[] next = ring[y % ring.length];
-			Direction up = Direction.getApproximateNearest(next[0] - at[0], 0, next[1] - at[1]);
-			b.stairs(at[0], y, at[1], STONE_STAIRS, up, false);
-			b.set(at[0], y - 1, at[1], STONE);
-			b.clear(at[0], y + 1, at[1], at[0], y + 3, at[1]);
+		// recessed paired lights between unbroken piers, an overhang at every eighth course
+		for (Direction face : Direction.Plane.HORIZONTAL) {
+			Direction along = face.getClockWise();
+			for (int i = -half; i <= half; i++) {
+				int x = face.getStepX() * half + along.getStepX() * i;
+				int z = face.getStepZ() * half + along.getStepZ() * i;
+				for (int y = 1; y <= GREAT_TOWER; y++) {
+					if (Math.abs(i) == half || Math.abs(i) == 3) {
+						b.set(x, y, z, y % 8 == 0 ? BRONZE : Blocks.POLISHED_ANDESITE);
+					}
+					if (Math.abs(i) == 1 && y % 8 == 5) {
+						b.set(x, y, z, Blocks.GLASS_PANE);
+					}
+					if (y % 8 == 0) {
+						b.stairs(x + face.getStepX(), y, z + face.getStepZ(), TILE_STAIRS, face.getOpposite(), true);
+					}
+				}
+			}
 		}
 		b.clear(-1, 1, half, 1, 3, half);
 		b.door(0, 1, half, Blocks.DARK_OAK_DOOR, Direction.NORTH, false);
@@ -82,8 +91,7 @@ public final class UdasruHalls {
 
 		int deck = GREAT_TOWER + 1;
 		b.fill(-half, deck, -half, half, deck, half, STONE);
-		int[] last = ring[(GREAT_TOWER - 1) % ring.length];
-		b.set(last[0], deck, last[1], Blocks.AIR);
+		b.windingStair(half - 1, 0, deck, Direction.SOUTH, STONE_STAIRS, STONE);
 		for (int[] c : new int[][] {{-half, -half}, {half, -half}, {-half, half}, {half, half}, {0, -half}, {0, half}, {-half, 0}, {half, 0}}) {
 			for (int y = deck + 1; y <= deck + 10; y++) {
 				b.axis(c[0], y, c[1], TIMBER, Direction.Axis.Y);
@@ -107,10 +115,17 @@ public final class UdasruHalls {
 		b.set(0, deck + 4, 0, Blocks.IRON_CHAIN);
 		b.set(0, deck + 3, 0, BRONZE);
 		BlockPos ring1 = bell(b, 0, deck + 1, 4, BellAttachType.FLOOR);
-		for (int i = -half; i <= half; i++) {
-			b.set(i, deck + 1, -half, i == 0 ? Blocks.AIR : STONE_WALL);
-			b.set(-half, deck + 1, i, STONE_WALL);
-			b.set(half, deck + 1, i, STONE_WALL);
+		for (int i = 1 - half; i < half; i++) {
+			if (i != 0) {
+				b.set(i, deck + 1, -half, STONE_WALL);
+				b.set(i, deck + 1, half, STONE_WALL);
+				b.set(-half, deck + 1, i, STONE_WALL);
+				b.set(half, deck + 1, i, STONE_WALL);
+			}
+			for (int side : new int[] {-half, half}) {
+				b.axis(i, deck + 11, side, TIMBER, Direction.Axis.X);
+				b.axis(side, deck + 11, i, TIMBER, Direction.Axis.Z);
+			}
 		}
 		roofPyramid(b, deck + 12, half + 1);
 		b.set(0, deck + 20, 0, BRONZE);
@@ -118,24 +133,6 @@ public final class UdasruHalls {
 		b.set(0, deck + 22, 0, Blocks.LIGHTNING_ROD.waxed().unaffected());
 		b.settle();
 		return ring1;
-	}
-
-	/** The places of a stair going round the inside of a square of half-width {@code h}, clockwise from the south-west. */
-	private static int[][] stairRing(final int h) {
-		java.util.List<int[]> ring = new java.util.ArrayList<>();
-		for (int x = -h; x < h; x++) {
-			ring.add(new int[] {x, h});
-		}
-		for (int z = h; z > -h; z--) {
-			ring.add(new int[] {h, z});
-		}
-		for (int x = h; x > -h; x--) {
-			ring.add(new int[] {x, -h});
-		}
-		for (int z = -h; z < h; z++) {
-			ring.add(new int[] {-h, z});
-		}
-		return ring.toArray(new int[0][]);
 	}
 
 	/** A hall: a long limestone building with a tiled roof, high windows and its door to the south. */
@@ -404,13 +401,14 @@ public final class UdasruHalls {
 			Block stripe = (x & 1) == 0 ? cloth : Blocks.WOOL.white();
 			b.set(x, 5, -2, stripe);
 			b.set(x, 5, -1, stripe);
+			b.axis(x, 4, -1, Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X);
 			b.set(x, 4, 0, stripe);
 			b.set(x, 4, 1, stripe);
 			b.slab(x, 4, 2, Blocks.SPRUCE_SLAB, false);
 		}
 		// the counter at the front
 		for (int x = -1; x <= 1; x++) {
-			b.slab(x, 1, 1, Blocks.SPRUCE_SLAB, true);
+			b.set(x, 1, 1, Blocks.SPRUCE_PLANKS);
 		}
 		b.set(-1, 2, 1, Blocks.POTTED_FERN);
 		candle(b, 1, 2, 1);
@@ -419,7 +417,7 @@ public final class UdasruHalls {
 		b.set(0, 1, -2, Blocks.BARREL);
 		b.facing(1, 1, -2, Blocks.CHEST, Direction.SOUTH);
 		b.set(-1, 2, -2, Blocks.BARREL);
-		b.set(1, 2, -2, Blocks.FLOWER_POT);
+		b.set(0, 2, -2, Blocks.FLOWER_POT);
 		b.hanging(0, 3, 1, Blocks.LANTERN);
 		b.settle();
 	}

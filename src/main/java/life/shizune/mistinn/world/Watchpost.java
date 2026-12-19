@@ -71,7 +71,15 @@ public final class Watchpost {
 			}
 		}
 		// the doorway, a lintel over it, slits and windows
-		b.clear(0, 1, -2, 0, 2, -2);
+		b.clear(0, 1, -5, 0, 2, -2);
+		for (int z = -5; z <= -2; z++) {
+			b.footing(0, z, Blocks.COBBLESTONE, 10);
+			b.set(0, 0, z, Blocks.POLISHED_ANDESITE);
+		}
+		for (int side : new int[] {-1, 1}) {
+			b.fill(side, 1, -3, side, 3, -3, Blocks.STRIPPED_SPRUCE_LOG);
+			b.stairs(side, 4, -3, Blocks.DEEPSLATE_TILE_STAIRS, Direction.SOUTH, false);
+		}
 		b.stairs(0, 3, -3, Blocks.STONE_BRICK_STAIRS, Direction.SOUTH, true);
 		b.set(2, 3, 0, Blocks.AIR);
 		b.set(-2, 3, 0, Blocks.AIR);
@@ -189,6 +197,7 @@ public final class Watchpost {
 		b.onGround(-4, -5, Blocks.CAMPFIRE.defaultBlockState().setValue(BlockStateProperties.LIT, false), 3);
 		b.onGround(-5, -6, Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X), 3);
 		watchpostShed(b);
+		b.approach(0, -4, Direction.NORTH, 5, Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS);
 		for (int i = 0; i < 14; i++) {
 			double a = Math.PI * (0.15 + i * 0.075);
 			int x = (int) Math.round(Math.cos(a) * 6.0);

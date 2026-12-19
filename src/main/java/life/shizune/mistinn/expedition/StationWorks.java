@@ -74,11 +74,32 @@ public final class StationWorks {
 		air(level, -1, PLAIN + 1, CB_S, 1, PLAIN + 3, CB_S);
 		air(level, CB_W, UPPER, RAIL_NORTH - 1, CB_W, UPPER + 2, RAIL_NORTH + 1);
 		air(level, -1, PLAIN + 1, CB_N, 1, PLAIN + 3, CB_N);
+		// copper portals at both ends of the main aisle, the stripe flush with the floor
+		for (int end : new int[] {CB_N, CB_S}) {
+			for (int x = -2; x <= 2; x++) {
+				if (Math.abs(x) == 2) {
+					b.fill(x, PLAIN + 1, end, x, PLAIN + 3, end, OX_BLOCK);
+				} else {
+					b.set(x, PLAIN, end, MistinnBlocks.HAZARD_STRIPE);
+				}
+				b.set(x, PLAIN + 4, end, x == 0 ? MistinnBlocks.FACILITY_LAMP : OX_CUT);
+			}
+		}
+		for (int x : new int[] {CB_W, CB_E}) {
+			for (int z = CB_N + 4; z < CB_S; z += 6) {
+				if (x != CB_W || Math.abs(z - RAIL_NORTH) > 1) {
+					b.fill(x, PLAIN + 1, z, x, roof, z, OX_CUT);
+				}
+			}
+		}
 		// the stairs up, along the east wall, rising north
 		for (int i = 0; i < UPPER - PLAIN - 1; i++) {
 			int z = CB_S - 2 - i;
 			for (int x = CB_E - 3; x <= CB_E - 1; x++) {
 				b.stairs(x, PLAIN + 1 + i, z, Blocks.POLISHED_DEEPSLATE_STAIRS, Direction.NORTH, false);
+				if (i > 0) {
+					b.set(x, PLAIN + i, z, OX_CUT);
+				}
 				if (i < UPPER - PLAIN - 2) {
 					air(level, x, UPPER - 1, z, x, UPPER - 1, z);
 				}
@@ -141,6 +162,9 @@ public final class StationWorks {
 			for (int z = row - 1; z <= row; z++) {
 				int rz = east ? z : z + 1;
 				b.stairs(x, feet + i, rz, Blocks.POLISHED_ANDESITE_STAIRS, east ? Direction.EAST : Direction.WEST, false);
+				if (i > 0) {
+					b.set(x, feet + i - 1, rz, OX_CUT);
+				}
 				// the floor above opens over the flight, and nothing hangs low over it
 				if (i < STEP - 1) {
 					air(level, x, floor + STEP, rz, x, floor + STEP, rz);

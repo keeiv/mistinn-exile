@@ -24,13 +24,18 @@ public final class UdasruCapital {
 	/** The wall's length between two angles (radians, clockwise from the east), with a tower at its start every second length. */
 	public static void wall(final Builder site, final double a0, final double a1) {
 		Builder b = centred(site);
+		// neighbouring sectors may be built in either order: no masonry in the gatehouses
+		// or the four diagonal towers, their hollow shafts and ladders included
+		int diagonal = (int) Math.round(UdasruSites.WALL / Math.sqrt(2));
 		int steps = (int) Math.ceil((a1 - a0) * (UdasruSites.WALL + 2) * 2);
 		for (int i = 0; i <= steps; i++) {
 			double a = a0 + (a1 - a0) * i / steps;
 			for (int t = -1; t <= 1; t++) {
 				int x = (int) Math.round(Math.cos(a) * (UdasruSites.WALL + t));
 				int z = (int) Math.round(Math.sin(a) * (UdasruSites.WALL + t));
-				if (Math.abs(x) <= GATE + 1 || Math.abs(z) <= GATE + 1) {
+				int dx = Math.abs(x) - diagonal;
+				int dz = Math.abs(z) - diagonal;
+				if (Math.min(Math.abs(x), Math.abs(z)) <= GATE + 6 || dx * dx + dz * dz <= 11) {
 					continue;
 				}
 				// the grass taken up first and the wall laid from the top down, so nothing it goes over is knocked loose as seeds
@@ -89,6 +94,18 @@ public final class UdasruCapital {
 				b.footing(cx + x, cz + z, MistinnBlocks.UDASRU_STONE_BRICKS, 20);
 			}
 		}
+		// a way cut in from the city; the diagonal wall crosses the middle, so the ladder
+		// goes up the opposite side, where its top rung meets the lookout floor
+		int inward = cx > 0 ? -1 : 1;
+		for (int d = 1; d <= 4; d++) {
+			b.clear(cx + inward * d, 1, cz, cx + inward * d, 3, cz);
+			b.set(cx + inward * d, 0, cz, Blocks.POLISHED_ANDESITE);
+		}
+		for (int y = 1; y <= HEIGHT + 1; y++) {
+			b.facing(cx - inward * 2, y, cz, Blocks.LADDER, inward == 1 ? Direction.EAST : Direction.WEST);
+		}
+		b.set(cx, 1, cz + 2, Blocks.BARREL);
+		b.set(cx, 2, cz + 2, Blocks.LANTERN);
 		b.set(cx, HEIGHT + 9, cz, MistinnBlocks.BELL_BRONZE);
 		// hung right under the cap (a block lower it hung from the air of the tower's top room)
 		b.hanging(cx, HEIGHT + 5, cz, Blocks.LANTERN);
@@ -207,6 +224,25 @@ public final class UdasruCapital {
 					}
 				}
 			}
+			// a watch room on either side, reached from inside the gate even with the gates shut
+			b.clear(tx - 1, 1, tz - 1, tx + 1, HEIGHT, tz + 1);
+			b.clear(tx - 1, HEIGHT + 2, tz - 1, tx + 1, HEIGHT + 4, tz + 1);
+			for (int d = 2; d <= 3; d++) {
+				b.clear(tx - way.dx * d, 1, tz - way.dz * d, tx - way.dx * d, 3, tz - way.dz * d);
+			}
+			for (int y = 1; y <= HEIGHT + 1; y++) {
+				b.facing(tx + way.dx, y, tz + way.dz, Blocks.LADDER, out.getOpposite());
+			}
+			for (int d = GATE; d <= GATE + 3; d++) {
+				int x = cx + ax * sign * d;
+				int z = cz + az * sign * d;
+				b.set(x, HEIGHT + 1, z, MistinnBlocks.UDASRU_STONE_BRICKS);
+				b.clear(x, HEIGHT + 2, z, x, HEIGHT + 4, z);
+			}
+			b.fill(tx + way.dx * 2, HEIGHT + 3, tz + way.dz * 2, tx + way.dx * 2, HEIGHT + 4, tz + way.dz * 2, Blocks.IRON_BARS);
+			b.set(tx + ax, 1, tz + az, Blocks.BARREL);
+			b.set(tx + ax, 2, tz + az, Blocks.LANTERN);
+			b.hanging(tx, HEIGHT + 5, tz, Blocks.LANTERN);
 			// a banner on each tower's outer face, the side a traveller comes from
 			b.facing(tx + way.dx * 3, HEIGHT - 1, tz + way.dz * 3, Blocks.WALL_BANNER.blue(), out);
 		}

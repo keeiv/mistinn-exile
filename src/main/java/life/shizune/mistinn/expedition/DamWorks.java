@@ -208,6 +208,9 @@ public final class DamWorks {
 		for (int k = 0; k <= 8; k++) {
 			for (int x = 3; x <= 4; x++) {
 				b.stairs(x, CREST + 1 + k, -40 - k, Blocks.STONE_BRICK_STAIRS, Direction.NORTH, false);
+				if (k > 0) {
+					b.set(x, CREST + k, -40 - k, OX_CUT);
+				}
 			}
 		}
 		air(level, 3, CREST + 10, -48, 4, CREST + 10, -45);
@@ -242,6 +245,26 @@ public final class DamWorks {
 				b.set(x, BED + 5, z, Blocks.SMOOTH_STONE);
 			}
 		}
+		// framed observation windows, a deep rain hood and a continuous lintel over the entry
+		for (int z = 122; z <= 130; z++) {
+			b.set(18, BED + 4, z, OX_CUT);
+			b.set(26, BED + 4, z, OX_CUT);
+			if (z >= 124 && z <= 127) {
+				b.stairs(17, BED + 4, z, Blocks.STONE_BRICK_STAIRS, Direction.EAST, false);
+			}
+		}
+		for (int x = 18; x <= 26; x++) {
+			b.set(x, BED + 4, 122, OX_CUT);
+			b.set(x, BED + 4, 130, OX_CUT);
+		}
+		for (int z : new int[] {124, 127}) {
+			b.fill(18, BED + 1, z, 18, BED + 3, z, Blocks.POLISHED_ANDESITE);
+			b.hanging(17, BED + 3, z, Blocks.LANTERN);
+		}
+		b.clear(17, BED + 1, 125, 18, BED + 3, 126);
+		b.fill(18, BED, 125, 18, BED, 126, OX_CUT);
+		b.fill(19, BED + 1, 129, 21, BED + 1, 129, Blocks.SMOOTH_STONE);
+		b.set(20, BED + 2, 129, Blocks.FLOWER_POT);
 		b.hanging(22, BED + 4, 126, Blocks.LANTERN);
 		b.set(25, BED + 1, 123, Blocks.CARTOGRAPHY_TABLE);
 		b.set(25, BED + 1, 124, Blocks.LECTERN);

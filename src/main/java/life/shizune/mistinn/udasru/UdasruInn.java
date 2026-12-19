@@ -79,6 +79,9 @@ public final class UdasruInn {
 		b.fill(-HX + 1, 5, -HZ + 1, HX - 1, 5, HZ - 1, Blocks.SPRUCE_PLANKS);
 		for (int i = 0; i < 5; i++) {
 			b.stairs(HX - 1, 1 + i, HZ - 1 - i, Blocks.SPRUCE_STAIRS, Direction.NORTH, false);
+			if (i > 0) {
+				b.axis(HX - 1, i, HZ - 1 - i, FRAME, Direction.Axis.Z);
+			}
 			if (i < 4) {
 				b.set(HX - 1, 5, HZ - 1 - i, Blocks.AIR);
 			}
@@ -174,6 +177,12 @@ public final class UdasruInn {
 		b.hanging(-2, 4, 0, Blocks.LANTERN);
 		b.hanging(3, 4, 0, Blocks.LANTERN);
 
+		// a runner marks the turn from the entry to the stairs, clear of where the doors swing
+		for (int x = -5; x <= 4; x++) {
+			b.set(x, 6, 0, Blocks.CARPET.red());
+		}
+		b.set(5, 1, 2, Blocks.CARPET.red());
+		b.set(5, 1, 3, Blocks.CARPET.red());
 		// upstairs: a corridor along the middle, four rooms behind plank partitions, each with its door
 		for (int x = -HX + 1; x <= HX - 2; x++) {
 			for (int y = 6; y <= 9; y++) {
