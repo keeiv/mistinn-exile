@@ -15,21 +15,24 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * 曳空蟲 a hunter has about them: how many the case holds ({@code held}), and for each one still out, the ticks
- * until it comes back. A bug is spent the moment it is let go and comes home on its own clock; two let go together
- * come back together. Kept on the hunter and seen only by them, for the bugs drawn beside the stamina bar.
+ * 曳空蟲 a hunter has about them: how many the case holds ({@code held}), for each one still out the ticks until it
+ * comes back, and how long a wild bug caught at a firefly bush still stays ({@code wild}, in ticks; it is one of those
+ * held while it does). A bug is spent the moment it is let go and comes home on its own clock; two let go together come
+ * back together. Kept on the hunter and seen only by them, for the bugs drawn beside the stamina bar.
  */
-public record Skytow(int held, List<Integer> away) {
-	public static final Skytow NONE = new Skytow(0, List.of());
+public record Skytow(int held, List<Integer> away, int wild) {
+	public static final Skytow NONE = new Skytow(0, List.of(), 0);
 
 	public static final Codec<Skytow> CODEC = RecordCodecBuilder.create(i -> i.group(
 		Codec.INT.optionalFieldOf("held", 0).forGetter(Skytow::held),
-		Codec.INT.listOf().optionalFieldOf("away", List.of()).forGetter(Skytow::away)
+		Codec.INT.listOf().optionalFieldOf("away", List.of()).forGetter(Skytow::away),
+		Codec.INT.optionalFieldOf("wild", 0).forGetter(Skytow::wild)
 	).apply(i, Skytow::new));
 
 	public static final StreamCodec<ByteBuf, Skytow> STREAM_CODEC = StreamCodec.composite(
 		ByteBufCodecs.VAR_INT, Skytow::held,
 		ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()), Skytow::away,
+		ByteBufCodecs.VAR_INT, Skytow::wild,
 		Skytow::new
 	);
 
@@ -59,11 +62,21 @@ public record Skytow(int held, List<Integer> away) {
 	public Skytow spend(final int ticks) {
 		List<Integer> out = new ArrayList<>(this.away);
 		out.add(ticks);
-		return new Skytow(this.held, out);
+		return new Skytow(this.held, out, this.wild);
 	}
 
-	/** The case held, or not: a bug can be out of a case the hunter has since put down, and still comes back to it. */
-	public Skytow holding(final int bugs) {
-		return new Skytow(bugs, this.away);
+	/** The bug let go last, its line snapped: it is {@code ticks} longer finding its way home. */
+	public Skytow snapped(final int ticks) {
+		if (this.away.isEmpty()) {
+			return this;
+		}
+		List<Integer> out = new ArrayList<>(this.away);
+		out.set(out.size() - 1, out.getLast() + ticks);
+		return new Skytow(this.held, out, this.wild);
+	}
+
+	/** A wild bug in the case for {@code ticks}, or for that long again if one is already there. */
+	public Skytow withWild(final int ticks) {
+		return new Skytow(this.held, this.away, ticks);
 	}
 }

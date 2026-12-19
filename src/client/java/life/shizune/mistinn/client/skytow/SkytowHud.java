@@ -16,11 +16,14 @@ import net.minecraft.resources.Identifier;
 
 /**
  * The case's bugs, just left of the stamina bar, the nearest first: a bug at home is drawn whole, one still out is
- * drawn as its empty place filling up from the bottom as it comes back.
+ * drawn as its empty place filling up from the bottom as it comes back. A wild bug, while it stays, is the furthest and
+ * glows warm.
  */
 public final class SkytowHud implements HudElement {
 	private static final Identifier FULL = Mistinn.id("hud/skytow_bug_full");
 	private static final Identifier EMPTY = Mistinn.id("hud/skytow_bug_empty");
+	/** The wild bug, glowing the warm gold of the firefly bush it came out of. */
+	private static final Identifier WILD = Mistinn.id("hud/skytow_bug_wild_full");
 	private static final int SIZE = 9;
 	private static final int GAP = 2;
 
@@ -43,15 +46,17 @@ public final class SkytowHud implements HudElement {
 		for (int i = 0; i < bugs.held(); i++) {
 			int x = right - (i + 1) * SIZE - i * GAP;
 			int out = i - bugs.ready();
+			// the wild bug, while it stays, is the furthest out and glows warm, as it did in its bush
+			Identifier full = bugs.wild() > 0 && i == bugs.held() - 1 ? WILD : FULL;
 			if (out < 0) {
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, FULL, x, y, SIZE, SIZE);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, full, x, y, SIZE, SIZE);
 				continue;
 			}
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, y, SIZE, SIZE);
 			int left = out < away.size() ? away.get(out) : SkytowService.BACK_TICKS;
 			int filled = Math.round(SIZE * (1.0F - Math.min(1.0F, left / (float) SkytowService.BACK_TICKS)));
 			if (filled > 0) {
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, FULL, SIZE, SIZE, 0, SIZE - filled, x, y + SIZE - filled, SIZE, filled);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, full, SIZE, SIZE, 0, SIZE - filled, x, y + SIZE - filled, SIZE, filled);
 			}
 		}
 	}

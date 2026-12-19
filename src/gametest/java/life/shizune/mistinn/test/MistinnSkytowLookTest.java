@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import static life.shizune.mistinn.test.MistinnClientGameTest.check;
 
@@ -39,6 +40,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 	/** Where the pull is frozen, in ticks: the bug flying out, the pull, the slack. */
 	private static final float[] PULL_TICKS = {0.5F, 1.0F, 2.0F, 3.0F, 5.0F, 7.0F, 9.0F, 11.0F, 13.0F};
 	private static final float[] CATCH_TICKS = {0.5F, 1.5F, 3.0F, 6.0F, 9.0F, 12.0F};
+	private static final float[] SNAP_TICKS = {0.5F, 1.5F, 3.0F, 5.0F, 7.0F, 9.0F};
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -133,6 +135,36 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			world.getServer().waitFor(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready() == SkytowService.BUGS, SkytowService.BACK_TICKS + 60);
 			context.waitTicks(5);
 			context.takeScreenshot(TestScreenshotOptions.of("hud-home").disableCounterPrefix().withDestinationDir(OUT));
+			// a wild bug: a firefly bush two steps ahead, the case out of the hand, and a hand reached into the bush
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				BlockPos p = at[0];
+				server.overworld().setBlock(p.offset(0, -1, 2), Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+				server.overworld().setBlock(p.offset(0, 0, 2), Blocks.FIREFLY_BUSH.defaultBlockState(), 2);
+				net.minecraft.world.item.ItemStack held = player.getInventory().getItem(player.getInventory().getSelectedSlot());
+				player.getInventory().setItem(player.getInventory().getSelectedSlot(), net.minecraft.world.item.ItemStack.EMPTY);
+				player.getInventory().setItem(20, held);
+				player.teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() + 0.5, Set.of(), 0.0F, 30.0F, true);
+			});
+			context.waitTicks(10);
+			context.runOnClient(mc -> {
+				mc.player.setYRot(0.0F);
+				mc.player.setXRot(30.0F);
+			});
+			context.waitTicks(2);
+			check(context.computeOnClient(mc -> mc.hitResult instanceof BlockHitResult hit && mc.level.getBlockState(hit.getBlockPos()).is(Blocks.FIREFLY_BUSH)),
+				"the hunter looks into the bush");
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(5);
+			check(world.getServer().computeOnServer(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).wild()) == 0, "by day the bush gives nothing");
+			world.getServer().runCommand("time set 18000");
+			context.waitTicks(5);
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(5);
+			check(world.getServer().computeOnServer(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready()) == 3, "at night a wild bug comes into the case");
+			check(context.computeOnClient(mc -> Skytow.of(mc.player).ready()) == 3, "and the hunter is told of it");
+			context.takeScreenshot(TestScreenshotOptions.of("hud-wild").disableCounterPrefix().withDestinationDir(OUT));
+			world.getServer().runCommand("time set 6000");
 
 			// ── The body on the line, tick by tick ───────────────
 			world.getServer().runCommand("gamemode creative @a");
@@ -159,6 +191,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 				context.waitTicks(6);
 				frames(context, id, SkytowService.Kind.PULL, body.add(0.0, 3.0, 7.0), PULL_TICKS, "pull-" + views[v]);
 				frames(context, id, SkytowService.Kind.CATCH, body.add(0.0, 4.0, 0.0), CATCH_TICKS, "catch-" + views[v]);
+				frames(context, id, SkytowService.Kind.SNAP, body.add(0.0, 3.0, 7.0), SNAP_TICKS, "snap-" + views[v]);
 			}
 			context.runOnClient(mc -> {
 				SkytowClient.preview = -1.0F;
@@ -214,7 +247,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			// blown into the air, and caught
 			server.runOnServer(s -> {
 				ServerPlayer player = player(s);
-				player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of()));
+				player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
 				BlockPos p = at[0];
 				player.teleportTo(s.overworld(), p.getX() + 0.5, Y + 3.0, p.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 			});
@@ -226,6 +259,31 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			context.waitTicks(6);
 			check(server.computeOnServer(s -> Skytow.of(player(s)).ready()) == SkytowService.BUGS - 1, "a blow in the air, and a bug catches the hunter");
 			check(server.computeOnServer(s -> life.shizune.mistinn.stamina.StaminaService.get(player(s))) >= stamina - 0.01F, "a catch costs no stamina");
+
+			// struck while towed, on the real server: the line snaps
+			context.waitTicks(30);
+			server.runOnServer(s -> {
+				ServerPlayer player = player(s);
+				player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
+				life.shizune.mistinn.stamina.StaminaService.restore(player, 100.0F);
+			});
+			context.runOnClient(mc -> mc.player.setXRot(0.0F));
+			context.waitTicks(5);
+			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+			context.waitTicks(2);
+			check(context.computeOnClient(mc -> SkytowClient.busy()), "on the line");
+			server.runOnServer(s -> check(player(s).hurtServer(s.overworld(), s.overworld().damageSources().explosion(null, null), 1.0F), "a blast mid-pull"));
+			// the pull would run seven ticks; snapped, it ends within a tick or two of the blow
+			int after = 0;
+			while (after < 3 && context.computeOnClient(mc -> SkytowClient.busy())) {
+				context.waitTick();
+				after++;
+			}
+			check(2 + after < SkytowService.PULL_TICKS && !context.computeOnClient(mc -> SkytowClient.busy()), "the pull stopped " + after + " ticks after the blow");
+			double speed = context.computeOnClient(mc -> mc.player.getDeltaMovement().horizontalDistance());
+			check(speed < SkytowClient.SPEED * 0.5, "and the speed it gave went with it: " + speed);
+			check(server.computeOnServer(s -> Skytow.of(player(s)).away().stream().mapToInt(Integer::intValue).max().orElse(0)) > SkytowService.BACK_TICKS,
+				"the line snapped, and its bug is longer coming home");
 		}
 	}
 

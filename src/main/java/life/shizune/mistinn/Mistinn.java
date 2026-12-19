@@ -91,6 +91,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.skill.SlideService.register();
 		life.shizune.mistinn.skytow.Skytow.register();
 		life.shizune.mistinn.skytow.SkytowService.register();
+		life.shizune.mistinn.skytow.WildBugs.register();
 		life.shizune.mistinn.voice.Voice.register();
 		life.shizune.mistinn.weapon.HeavyService.register();
 		life.shizune.mistinn.weapon.ParryService.register();
