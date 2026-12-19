@@ -49,7 +49,7 @@ public final class SkytowPose {
 		}
 		float t = tow.ticks();
 		Vec3 shoulder = player.getPosition(partial).add(0.0, 1.38 * player.getScale(), 0.0);
-		Vec3 along = tow.anchor().subtract(shoulder);
+		Vec3 along = tow.at().subtract(shoulder);
 		float bodyYaw = Mth.lerp(partial, player.yBodyRotO, player.yBodyRot);
 		// yaw as the game counts it (0 toward south, turning west), pitch down positive, both against the body
 		float yaw = (float) Math.toDegrees(Math.atan2(-along.x, along.z));
@@ -98,6 +98,14 @@ public final class SkytowPose {
 			other.zRot = Mth.lerp(w, other.zRot, side * 1.1F);
 			return;
 		}
+		if (pose.kind() == SkytowService.Kind.RESCUE) {
+			// hauling a body in: both hands on the line, heels dug in, one foot braced ahead
+			other.xRot = Mth.lerp(w, other.xRot, line.xRot);
+			other.yRot = Mth.lerp(w, other.yRot, line.yRot - side * 0.25F);
+			model.rightLeg.xRot = Mth.lerp(w, model.rightLeg.xRot, right ? -0.55F : 0.35F);
+			model.leftLeg.xRot = Mth.lerp(w, model.leftLeg.xRot, right ? 0.35F : -0.55F);
+			return;
+		}
 		// towed: everything else trails, the near leg tucked as if it last pushed off
 		other.xRot = Mth.lerp(w, other.xRot, 0.85F);
 		other.zRot = Mth.lerp(w, other.zRot, side * 0.35F);
@@ -115,6 +123,10 @@ public final class SkytowPose {
 		if (pose.kind() == SkytowService.Kind.SNAP) {
 			// the pull gone from under it, the body snaps back the other way
 			return -LEAN * 0.6F * pose.weight() * Mth.cos(pose.pitch() * Mth.DEG_TO_RAD);
+		}
+		if (pose.kind() == SkytowService.Kind.RESCUE) {
+			// leaning back against the weight on the line
+			return -LEAN * 0.5F * pose.weight();
 		}
 		if (pose.wall() || pose.kind() != SkytowService.Kind.PULL) {
 			return 0.0F;
