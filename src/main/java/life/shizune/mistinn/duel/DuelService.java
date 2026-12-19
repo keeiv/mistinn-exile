@@ -7,6 +7,7 @@ import life.shizune.mistinn.hunt.BeastMark;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.keeper.Keeper;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.station.StationBarks;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -212,6 +213,14 @@ public final class DuelService {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (server.isSingleplayerOwner(player.nameAndId())) {
 				run(player, ground);
+			}
+		}
+		// the village's people call out as the hunter passes, as the station's do
+		if (server.getTickCount() % 5 == 2) {
+			for (ServerPlayer player : ground.players()) {
+				if (DuelVillage.holds(player.position())) {
+					StationBarks.tick(ground, player);
+				}
 			}
 		}
 	}

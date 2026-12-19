@@ -27,7 +27,8 @@ public final class StationBarks {
 
 	static {
 		for (StaffRole role : StaffRole.values()) {
-			COUNTS.put(role, 2);
+			// the village's crowd shares one set, so it has more of them
+			COUNTS.put(role, role.crowd() ? 4 : 2);
 		}
 		for (StaffRole role : new StaffRole[] {StaffRole.SMITH, StaffRole.SCOUT, StaffRole.DOCTOR, StaffRole.ARCHIVIST,
 			StaffRole.BELL_KEEPER, StaffRole.RADIO_OPERATOR, StaffRole.CRANE_OPERATOR}) {
@@ -65,7 +66,8 @@ public final class StationBarks {
 				hand.setCustomNameVisible(false);
 			}
 			if (down == null && hand.distanceTo(hunter) <= REACH && now >= NEXT.getOrDefault(id, 0L)) {
-				int line = LINE.merge(id, 1, Integer::sum) - 1;
+				// each face in the crowd starts at a different line of the set they share
+				int line = LINE.merge(id, 1, Integer::sum) - 1 + (hand.role().crowd() ? id : 0);
 				hand.setCustomName(Component.translatable(key(hand.role(), line % count(hand.role()))));
 				hand.setCustomNameVisible(true);
 				DOWN.put(id, now + SHOWN);

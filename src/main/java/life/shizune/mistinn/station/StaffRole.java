@@ -88,9 +88,14 @@ public enum StaffRole {
 		return this.texture;
 	}
 
+	/** Whether this is one of the village's crowd, who share one name and one set of lines. */
+	public boolean crowd() {
+		return this.id.startsWith("godfire_folk_");
+	}
+
 	/** The translation prefix of this member's name and lines. */
 	public String key() {
-		return "staff.mistinn." + (this.id.startsWith("godfire_folk_") ? "godfire_folk" : this.id);
+		return "staff.mistinn." + (this.crowd() ? "godfire_folk" : this.id);
 	}
 
 	public static StaffRole byIndex(final int index) {

@@ -144,6 +144,7 @@ public final class DuelClient {
 		}
 		boolean hunts = role == life.shizune.mistinn.station.StaffRole.GODFIRE_QUEST && "hunt".equals(ask);
 		boolean trials = role == life.shizune.mistinn.station.StaffRole.GODFIRE_HALL && "trial".equals(ask);
+		// once the drum is going nothing is opened: the topic's own line answers instead
 		if (!hunts && !trials || state(mc).phase() != DuelService.SELECT) {
 			return false;
 		}
