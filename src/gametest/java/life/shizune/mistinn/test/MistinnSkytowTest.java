@@ -63,10 +63,15 @@ public final class MistinnSkytowTest {
 		helper.assertFalse(SkytowService.request(player, SkytowService.Kind.CATCH, ahead), "a catch with no blow to catch");
 		// past the new hunter's moment of grace, so the blow lands
 		helper.runAfterDelay(70, () -> {
+			helper.assertTrue(player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1.0F), "a hurt that is no blow lands");
+			helper.assertFalse(SkytowService.request(player, SkytowService.Kind.CATCH, ahead), "but a bleed or a burn knocks no one off their feet");
+			player.damageCooldownTime = 0;
 			player.fallDistance = 6.0;
-			helper.assertTrue(player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1.0F), "the blow lands");
+			helper.assertTrue(player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().explosion(null, null), 1.0F), "a blast lands");
+			float rested = StaminaService.get(player);
 			helper.assertTrue(SkytowService.request(player, SkytowService.Kind.CATCH, ahead), "a catch after a blow");
-			helper.assertTrue(player.fallDistance == 0.0, "and the line forgives the fall");
+			helper.assertTrue(player.fallDistance == 0.0, "the line forgives the fall");
+			helper.assertTrue(StaminaService.get(player) >= rested, "and a catch costs a bug, not stamina");
 			helper.succeed();
 		});
 	}

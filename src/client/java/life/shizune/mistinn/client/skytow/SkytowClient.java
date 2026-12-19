@@ -71,7 +71,7 @@ public final class SkytowClient {
 	/** Ticks the hunter has been running up a wall; below zero when not. */
 	private static int wall = -1;
 	private static long lastTow;
-	/** Ticks since the hunter was last struck. */
+	/** Ticks since the server last told the hunter a blow landed ({@link SkytowService.StruckPayload}). */
 	private static int sinceHurt = Integer.MAX_VALUE / 2;
 
 	private SkytowClient() {
@@ -81,20 +81,17 @@ public final class SkytowClient {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.skytow", InputConstants.KEY_C, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> tick(mc, key));
 		ClientPlayNetworking.registerGlobalReceiver(SkytowService.TowAnimPayload.TYPE, (payload, context) -> received(payload, context.client()));
+		ClientPlayNetworking.registerGlobalReceiver(SkytowService.StruckPayload.TYPE, (payload, context) -> sinceHurt = 0);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forget());
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, Mistinn.id("skytow"), new SkytowHud());
 		LevelExtractionEvents.END_EXTRACTION.register(SkytowLine::extract);
 		LevelRenderEvents.COLLECT_SUBMITS.register(SkytowLine::submit);
 	}
 
-	/** The pull or catch being drawn for this entity, or null. */
+	/** The pull or catch being drawn for this entity, or null; a spent one is cleared by {@link #all()}, never here. */
 	public static @Nullable Tow sample(final int entityId) {
 		Tow tow = TOWS.get(entityId);
-		if (tow != null && tow.ticks() >= tow.length()) {
-			TOWS.remove(entityId);
-			return null;
-		}
-		return tow;
+		return tow != null && tow.ticks() < tow.length() ? tow : null;
 	}
 
 	/** Every pull being drawn, by entity. */
@@ -110,8 +107,7 @@ public final class SkytowClient {
 
 	/** Another hunter let a bug go (or the server echoes the hunter's own). */
 	private static void received(final SkytowService.TowAnimPayload payload, final Minecraft mc) {
-		Tow existing = TOWS.get(payload.entity());
-		if (existing != null && existing.ticks() < 6.0F) {
+		if (mc.player != null && payload.entity() == mc.player.getId()) {
 			// the hunter's own, already drawn from the moment the key went down
 			return;
 		}
@@ -132,8 +128,7 @@ public final class SkytowClient {
 			WANTED.forget();
 			return;
 		}
-		// hurtTime starts at its full length the tick a blow lands
-		sinceHurt = player.hurtTime > 0 && player.hurtTime >= player.hurtDuration - 1 ? 0 : Math.min(sinceHurt + 1, Integer.MAX_VALUE / 2);
+		sinceHurt = Math.min(sinceHurt + 1, Integer.MAX_VALUE / 2);
 		WANTED.tick(() -> tryTow(mc, player));
 		if (pullLeft > 0) {
 			pulling(mc, player);

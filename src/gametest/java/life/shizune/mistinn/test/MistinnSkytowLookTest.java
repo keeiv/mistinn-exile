@@ -1,13 +1,18 @@
 package life.shizune.mistinn.test;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.skytow.SkytowClient;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.CameraType;
@@ -23,8 +28,9 @@ import static life.shizune.mistinn.test.MistinnClientGameTest.check;
 
 /**
  * 曳空 as a hunter uses it and as others see it: the bugs beside the stamina bar, a real pull off the ground (the hunter
- * goes forward and up, a bug leaves the case), a pull into a wall that runs up it, and the body on the line frozen tick
- * by tick on a mannequin, from the side, three-quarter and front, for the frame strips. Writes to skytow/.
+ * goes forward and up, a bug leaves the case), a pull into a wall that runs up it, both bugs home on the server's clock,
+ * and the body on the line frozen tick by tick on a mannequin, from the side, three-quarter and front, for the frame
+ * strips; then the same moves on a dedicated server, where the hunter's moves are checked. Writes to skytow/.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnSkytowLookTest implements FabricClientGameTest {
@@ -123,6 +129,10 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			context.getInput().releaseKey(options -> options.keyUp);
 			check(ran, "the pull met the wall and the hunter ran up it");
 			check(top - ground > 4.0, "high up the wall: " + (top - ground));
+			// both bugs come home on the server's own clock
+			world.getServer().waitFor(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready() == SkytowService.BUGS, SkytowService.BACK_TICKS + 60);
+			context.waitTicks(5);
+			context.takeScreenshot(TestScreenshotOptions.of("hud-home").disableCounterPrefix().withDestinationDir(OUT));
 
 			// ── The body on the line, tick by tick ───────────────
 			world.getServer().runCommand("gamemode creative @a");
@@ -157,6 +167,91 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 				}
 			});
 		}
+		dedicated(context);
+	}
+
+	/**
+	 * On a dedicated server, where every move the hunter sends is checked: a level pull and a steep one carry them and the
+	 * server keeps them there, landing back at the height a pull began costs the legs nothing, and a hunter blown into the
+	 * air is caught by a bug at no stamina.
+	 */
+	private static void dedicated(final ClientGameTestContext context) {
+		// the test run's own folder, as the server game test does for its own
+		try {
+			java.nio.file.Files.writeString(Path.of("eula.txt"), "eula=true\n");
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+		try (TestDedicatedServerContext server = context.worldBuilder().createServer(); TestDedicatedServerConnection connection = server.connect()) {
+			connection.waitForChunksRender();
+			server.runCommand("gamerule spawn_mobs false");
+			server.runCommand("gamerule advance_time false");
+			server.runCommand("time set 6000");
+			context.waitTicks(20);
+			BlockPos[] at = new BlockPos[1];
+			server.runOnServer(s -> {
+				ServerLevel level = s.overworld();
+				ServerPlayer player = player(s);
+				at[0] = player.blockPosition().atY(Y);
+				BlockPos p = at[0];
+				for (int x = -4; x <= 4; x++) {
+					for (int z = -4; z <= 30; z++) {
+						level.setBlock(p.offset(x, -1, z), Blocks.STONE.defaultBlockState(), 2);
+						for (int y = 0; y <= 12; y++) {
+							level.setBlock(p.offset(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+						}
+					}
+				}
+				player.getInventory().clearContent();
+				player.teleportTo(level, p.getX() + 0.5, Y, p.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+				player.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+				SkytowService.keepNow(player);
+			});
+			context.waitTicks(40);
+			pullAndLand(context, server, 0.0F, "level");
+			pullAndLand(context, server, -45.0F, "steep");
+
+			// blown into the air, and caught
+			server.runOnServer(s -> {
+				ServerPlayer player = player(s);
+				player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of()));
+				BlockPos p = at[0];
+				player.teleportTo(s.overworld(), p.getX() + 0.5, Y + 3.0, p.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+			});
+			context.waitTicks(2);
+			float stamina = server.computeOnServer(s -> life.shizune.mistinn.stamina.StaminaService.get(player(s)));
+			server.runOnServer(s -> check(player(s).hurtServer(s.overworld(), s.overworld().damageSources().explosion(null, null), 1.0F), "the blast lands"));
+			context.waitTick();
+			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+			context.waitTicks(6);
+			check(server.computeOnServer(s -> Skytow.of(player(s)).ready()) == SkytowService.BUGS - 1, "a blow in the air, and a bug catches the hunter");
+			check(server.computeOnServer(s -> life.shizune.mistinn.stamina.StaminaService.get(player(s))) >= stamina - 0.01F, "a catch costs no stamina");
+		}
+	}
+
+	/** One pull on the dedicated server at {@code pitch}, and the landing after it. */
+	private static void pullAndLand(final ClientGameTestContext context, final TestDedicatedServerContext server, final float pitch, final String name) {
+		context.runOnClient(mc -> {
+			mc.player.setYRot(0.0F);
+			mc.player.setXRot(pitch);
+		});
+		context.waitTicks(2);
+		Body before = server.computeOnServer(s -> BodyService.get(player(s)));
+		int ready = server.computeOnServer(s -> Skytow.of(player(s)).ready());
+		Vec3 from = context.computeOnClient(mc -> mc.player.position());
+		context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+		context.waitTicks(50);
+		Vec3 client = context.computeOnClient(mc -> mc.player.position());
+		Vec3 held = server.computeOnServer(s -> player(s).position());
+		check(client.z - from.z > 3.0, name + " pull carries the hunter on a real server: " + from + " to " + client);
+		check(client.distanceTo(held) < 0.5, name + " pull is kept by the server, not pulled back: " + client + " against " + held);
+		check(server.computeOnServer(s -> Skytow.of(player(s)).ready()) == ready - 1, name + " pull spends a bug");
+		Body after = server.computeOnServer(s -> BodyService.get(player(s)));
+		check(after.equals(before), name + " pull lands back at the height it began, and the legs pay nothing: " + before + " to " + after);
+	}
+
+	private static ServerPlayer player(final net.minecraft.server.MinecraftServer server) {
+		return server.getPlayerList().getPlayers().getFirst();
 	}
 
 	private static void frames(final ClientGameTestContext context, final int id, final SkytowService.Kind kind, final Vec3 anchor, final float[] ticks, final String name) {
