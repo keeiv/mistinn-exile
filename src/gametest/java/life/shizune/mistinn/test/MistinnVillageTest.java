@@ -15,6 +15,7 @@ import life.shizune.mistinn.duel.VillageParcels;
 import life.shizune.mistinn.duel.VillagePeople;
 import life.shizune.mistinn.duel.VillagePurse;
 import life.shizune.mistinn.station.StaffRole;
+import life.shizune.mistinn.station.StationBarks;
 import life.shizune.mistinn.station.StationHand;
 import life.shizune.mistinn.station.StationTalk;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -25,6 +26,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -180,6 +182,22 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		check(onServer(context, server -> server.getPlayerList().getPlayers().getFirst().distanceToSqr(Vec3.atBottomCenterOf(DuelGround.QUAY)) < 4.0),
 			"a hunter who goes up into the hills is back on the road in");
+
+		// the people call out as the hunter passes, and the line comes down again
+		int crier = onServer(context, server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			ServerLevel ground = (ServerLevel) player.level();
+			StationBarks.forgetAll();
+			Vec3 middle = Vec3.atCenterOf(DuelVillage.ORIGIN);
+			StationHand trainee = ground.getEntitiesOfClass(StationHand.class, new AABB(middle, middle).inflate(140.0), each -> each.role() == StaffRole.GODFIRE_TRAINEE).getFirst();
+			player.teleportTo(ground, trainee.getX() + 2.0, trainee.getY(), trainee.getZ(), Set.of(), 90.0F, 0.0F, true);
+			return trainee.getId();
+		});
+		context.waitFor(mc -> said(mc, crier) != null, 60);
+		String called = context.computeOnClient(mc -> said(mc, crier));
+		check(context.computeOnClient(mc -> Language.getInstance().has(called)), "the line called out in the village is written: " + called);
+		context.waitTicks(StationBarks.SHOWN + 10);
+		check(context.computeOnClient(mc -> said(mc, crier) == null), "and it comes down after a while");
 
 		check("village".equals(context.computeOnClient(mc -> life.shizune.mistinn.client.duel.DuelMusic.wanted())), "walking the village, its own tune is wanted");
 		// the one at the board is asked, and turns it to the hunter
@@ -517,6 +535,14 @@ public class MistinnVillageTest implements FabricClientGameTest {
 		check(VillageParcels.recall(player.getUUID(), all)[0] == 0, "one nobody paid for is not paid back");
 		VillageParcels.send("parcel-blank", VillagePurse.Good.FLARE);
 		VillagePurse.show(player);
+	}
+
+	/** The key of the line a member has up over their head, as the hunter's game sees it; null when nothing is said. */
+	private static String said(final Minecraft mc, final int id) {
+		net.minecraft.world.entity.Entity entity = mc.level == null ? null : mc.level.getEntity(id);
+		return entity != null && entity.isCustomNameVisible() && entity.getCustomName() != null
+			&& entity.getCustomName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents line
+			&& line.getKey().contains(".bark.") ? line.getKey() : null;
 	}
 
 	private static void shot(final ClientGameTestContext context, final String name) {
