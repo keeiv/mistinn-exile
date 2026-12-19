@@ -52,6 +52,8 @@ public final class MistinnItems {
 	public static final Item SALT_PIECE = register("salt_piece", life.shizune.mistinn.board.SaltPieceItem::new, new Item.Properties().stacksTo(1));
 	/** 燈油: lighthouse lamp oil. Lamp thralls carry it; it lights the golden bell halfway up a lighthouse. */
 	public static final Item LAMP_OIL = register("lamp_oil", Item::new, new Item.Properties().stacksTo(16));
+	/** 曳空蟲匣: two skytow bugs, carried anywhere about the hunter ({@code SkytowService}). */
+	public static final Item SKYTOW_CASE = register("skytow_case", Item::new, new Item.Properties().stacksTo(1));
 	/** 金鱗粉 and 霜鐘殼片: what the two editions' own shore creatures leave, scattered by hand ({@link life.shizune.mistinn.shore.ShoreDustItem}). */
 	public static final Item GILT_DUST = register("gilt_dust", p -> new life.shizune.mistinn.shore.ShoreDustItem(
 		life.shizune.mistinn.shore.ShoreDustItem.Kind.GILT_DUST, p), new Item.Properties().stacksTo(16));

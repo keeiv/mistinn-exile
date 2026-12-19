@@ -1,0 +1,190 @@
+package life.shizune.mistinn.client.skytow;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.EffectVertex;
+import life.shizune.mistinn.skytow.SkytowService;
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The silk and the bug, as everyone near sees them: the bug darts out from the hand, hangs where it bit into the air
+ * with its wings going, and the line runs taut back to the hand while it pulls; then the line sags and the bug comes
+ * home along it. A catch sends the bug straight up and the line hangs the hunter from it.
+ */
+public final class SkytowLine {
+	private static final RenderStateDataKey<List<Strand>> STRANDS = RenderStateDataKey.create(() -> "Mistinn skytow line");
+	private static final RenderType BUG = RenderTypes.entityTranslucentEmissive(Mistinn.id("textures/entity/skytow_bug.png"));
+	private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
+	/** Points along each line. */
+	private static final int STEPS = 12;
+	/** The silk: near white, a little warm. */
+	private static final int SILK = 0xEFE9D8;
+	/** How big the bug is drawn, in blocks. */
+	private static final double BUG_SIZE = 0.42;
+	/** Ticks the bug takes to fly from the hand to where it bites. */
+	private static final float OUT_TICKS = 2.0F;
+
+	/** One line to draw: from the hand to the bug, how far it sags, how much of it is left, and the bug's wing beat. */
+	record Strand(Vec3 hand, Vec3 bug, double sag, float alpha, int frame, Vec3 flight) {
+	}
+
+	private SkytowLine() {
+	}
+
+	public static void extract(final LevelExtractionContext context) {
+		FabricRenderState frame = (FabricRenderState) context.levelState();
+		Map<Integer, SkytowClient.Tow> tows = SkytowClient.all();
+		if (tows.isEmpty()) {
+			frame.setData(STRANDS, List.of());
+			return;
+		}
+		float partial = context.deltaTracker().getGameTimeDeltaPartialTick(false);
+		List<Strand> strands = new ArrayList<>();
+		for (Map.Entry<Integer, SkytowClient.Tow> entry : tows.entrySet()) {
+			Entity entity = context.level().getEntity(entry.getKey());
+			if (!(entity instanceof LivingEntity player) || player.distanceToSqr(context.camera().position()) > 4096.0) {
+				continue;
+			}
+			strands.add(strand(player, entry.getValue(), partial));
+		}
+		frame.setData(STRANDS, strands);
+	}
+
+	private static Strand strand(final LivingEntity player, final SkytowClient.Tow tow, final float partial) {
+		float t = tow.ticks();
+		Vec3 anchor = tow.anchor();
+		SkytowPose.State pose = SkytowPose.sample(player, partial);
+		Vec3 hand = hand(player, anchor, partial, pose != null ? SkytowPose.lean(pose) : 0.0F);
+		Vec3 bug;
+		double sag;
+		float alpha = 1.0F;
+		int pulled = tow.kind() == SkytowService.Kind.PULL ? SkytowClient.PULL_TICKS : SkytowClient.CATCH_TICKS + 2;
+		int length = tow.length();
+		if (t < OUT_TICKS) {
+			bug = hand.lerp(anchor, t / OUT_TICKS);
+			sag = 0.0;
+		} else if (t < pulled) {
+			bug = anchor;
+			sag = 0.0;
+		} else {
+			float s = Mth.clamp((t - pulled) / (length - pulled), 0.0F, 1.0F);
+			// slack: the bug lets go and comes home down its own line
+			bug = tow.kind() == SkytowService.Kind.PULL ? anchor.lerp(hand, s) : anchor.add(0.0, 1.5 * s, 0.0);
+			// the slack line hangs by a part of its own length, never to the ground under a short one
+			sag = hand.distanceTo(bug) * (0.16 * Math.sin(s * Math.PI) + 0.04 * s);
+			alpha = 1.0F - s;
+		}
+		int wings = (int) (t * 2.0F) & 1;
+		return new Strand(hand, bug, sag, alpha, wings, anchor.subtract(hand));
+	}
+
+	/**
+	 * Where the line leaves the hunter: the hand reaching toward the bug from a shoulder tipped as far as the body leans
+	 * ({@code lean}, degrees), or, through their own eyes, low at the side of the view.
+	 */
+	private static Vec3 hand(final LivingEntity player, final Vec3 toward, final float partial, final float lean) {
+		Minecraft mc = Minecraft.getInstance();
+		int side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+		if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
+			Vec3 eye = player.getEyePosition(partial);
+			Vec3 look = player.getViewVector(partial);
+			Vec3 right = look.cross(UP);
+			right = right.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : right.normalize();
+			Vec3 up = right.cross(look).normalize();
+			return eye.add(look.scale(0.55)).add(right.scale(0.32 * side)).add(up.scale(-0.3));
+		}
+		float yaw = Mth.lerp(partial, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
+		Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
+		float scale = player.getScale();
+		Vec3 pivot = player.getPosition(partial).add(0.0, SkytowPose.PIVOT * scale, 0.0);
+		Vec3 flat = new Vec3(toward.x - pivot.x, 0.0, toward.z - pivot.z);
+		flat = flat.lengthSqr() < 1.0E-6 ? Vec3.ZERO : flat.normalize();
+		// the shoulder stands above the hips; tipped forward along the line with the body
+		double above = (1.38 - SkytowPose.PIVOT) * scale;
+		float tip = lean * Mth.DEG_TO_RAD;
+		Vec3 shoulder = pivot.add(right.scale(0.36 * side * scale)).add(0.0, above * Mth.cos(tip), 0.0).add(flat.scale(above * Mth.sin(tip)));
+		Vec3 reach = toward.subtract(shoulder);
+		return reach.lengthSqr() < 1.0E-4 ? shoulder : shoulder.add(reach.normalize().scale(0.66 * scale));
+	}
+
+	public static void submit(final LevelRenderContext context) {
+		List<Strand> strands = ((FabricRenderState) context.levelState()).getData(STRANDS);
+		if (strands == null || strands.isEmpty()) {
+			return;
+		}
+		Vec3 camera = context.levelState().cameraRenderState.pos;
+		float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), (pose, buffer) -> {
+			for (Strand strand : strands) {
+				line(pose, buffer, camera, strand, width);
+			}
+		});
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), BUG, (pose, buffer) -> {
+			for (Strand strand : strands) {
+				bug(pose, buffer, camera, strand);
+			}
+		});
+	}
+
+	private static Vec3 along(final Strand strand, final float a) {
+		return strand.hand().lerp(strand.bug(), a).subtract(0.0, strand.sag() * 4.0 * a * (1.0F - a), 0.0);
+	}
+
+	private static void line(final PoseStack.Pose pose, final VertexConsumer buffer, final Vec3 camera, final Strand strand, final float width) {
+		int color = ((int) (strand.alpha() * 230.0F) << 24) | SILK;
+		for (int i = 0; i < STEPS; i++) {
+			Vec3 from = along(strand, (float) i / STEPS).subtract(camera);
+			Vec3 to = along(strand, (float) (i + 1) / STEPS).subtract(camera);
+			Vec3 normal = to.subtract(from);
+			// every vertex is kept so the segments stay paired; a segment with no length points straight up
+			normal = normal.lengthSqr() < 1.0E-12 ? UP : normal.normalize();
+			buffer.addVertex(pose, (float) from.x, (float) from.y, (float) from.z).setColor(color)
+				.setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(width);
+			buffer.addVertex(pose, (float) to.x, (float) to.y, (float) to.z).setColor(color)
+				.setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(width);
+		}
+	}
+
+	/** The bug, turned to face the eye and the right way round for where it flies; two frames of its wings. */
+	private static void bug(final PoseStack.Pose pose, final VertexConsumer buffer, final Vec3 camera, final Strand strand) {
+		Vec3 c = strand.bug().subtract(camera);
+		Vec3 toEye = c.scale(-1.0);
+		toEye = toEye.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : toEye.normalize();
+		Vec3 right = UP.cross(toEye);
+		right = right.lengthSqr() < 1.0E-6 ? new Vec3(1.0, 0.0, 0.0) : right.normalize();
+		Vec3 up = toEye.cross(right).normalize();
+		double half = BUG_SIZE / 2.0;
+		Vec3 across = right.scale(half);
+		Vec3 high = up.scale(half);
+		// the sprite flies toward its right: mirrored when the bug heads left across the view
+		boolean flip = strand.flight().dot(right) < 0.0;
+		float u0 = flip ? 1.0F : 0.0F;
+		float u1 = flip ? 0.0F : 1.0F;
+		float v0 = strand.frame() * 0.5F;
+		float v1 = v0 + 0.5F;
+		int color = ((int) (Math.max(0.15F, strand.alpha()) * 255.0F) << 24) | 0xFFFFFF;
+		EffectVertex.put(pose, buffer, c.subtract(across).add(high), color, u0, v0);
+		EffectVertex.put(pose, buffer, c.subtract(across).subtract(high), color, u0, v1);
+		EffectVertex.put(pose, buffer, c.add(across).subtract(high), color, u1, v1);
+		EffectVertex.put(pose, buffer, c.add(across).add(high), color, u1, v0);
+		EffectVertex.put(pose, buffer, c.add(across).add(high), color, u1, v0);
+		EffectVertex.put(pose, buffer, c.add(across).subtract(high), color, u1, v1);
+		EffectVertex.put(pose, buffer, c.subtract(across).subtract(high), color, u0, v1);
+		EffectVertex.put(pose, buffer, c.subtract(across).add(high), color, u0, v0);
+	}
+}

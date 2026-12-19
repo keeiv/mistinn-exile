@@ -1,0 +1,288 @@
+package life.shizune.mistinn.skytow;
+
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.LostLimbs;
+import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.grid.Carried;
+import life.shizune.mistinn.medical.TreatmentService;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.registry.MistinnSounds;
+import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.stamina.StaminaService;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 曳空: the hunter lets a bug go, it bites into the air ahead, the silk goes taut and the hunter is towed after it.
+ * Each pull spends a bug, which comes back on its own after a while, and a little stamina; a hunter knocked off their
+ * feet can spend one to catch themself in the air ({@link Kind#CATCH}); a pull that meets a wall runs up it on stamina
+ * ({@link #wallRun}). The line is held in a hand, so a hunter with no arm left to hold it lets no bug go.
+ * Movement is the client's, as with a roll: the client moves the hunter and asks; the server counts the bugs, charges,
+ * forgives the fall and shows the pull to everyone watching.
+ */
+public final class SkytowService {
+	/** Bugs a case holds. */
+	public static final int BUGS = 2;
+	/** Ticks until a bug let go is back in the case: eight seconds. */
+	public static final int BACK_TICKS = 160;
+	/** Stamina a pull costs; the bug does the pulling, the hunter only holds on. */
+	public static final float COST = 6.0F;
+	/** Ticks between two pulls, so one press is never taken twice. */
+	public static final int COOLDOWN = 6;
+	/** Ticks after a blow in which a hunter still in the air can catch themself. */
+	public static final int CATCH_WINDOW = 20;
+	/** Stamina each tick of running up a wall costs, and the most ticks a run lasts. */
+	public static final float WALL_COST = 1.2F;
+	public static final int WALL_TICKS = 40;
+	/** Ticks after a pull in which it can still turn into a run up a wall. */
+	public static final int WALL_AFTER = 24;
+	/** The furthest a bug can be from the hunter when it bites, squared: its reach and a little for lag. */
+	private static final double REACH_SQR = 13.0 * 13.0;
+	/** How often the case is looked for and the bugs' clocks are written down. */
+	private static final int STEP = 4;
+
+	/** What the hunter did with the bug. */
+	public enum Kind {
+		/** Towed along the line. */
+		PULL,
+		/** Caught in the air after a blow. */
+		CATCH
+	}
+
+	private static final Map<UUID, Integer> LAST = new HashMap<>();
+	private static final Map<UUID, Integer> HURT = new HashMap<>();
+	/** Hunters running up a wall: ticks of the run left. */
+	private static final Map<UUID, Integer> WALL = new HashMap<>();
+
+	private SkytowService() {
+	}
+
+	// ── Rules shared with the client ─────────────────────────────
+
+	/** Whether a hand can hold the line: an arm that is there, not destroyed, and not broken without a splint. */
+	public static boolean handFree(final Player player) {
+		Body body = BodyService.get(player);
+		for (BodyPart arm : new BodyPart[] {BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM}) {
+			if (!LostLimbs.lost(player, arm) && !body.destroyed(arm) && !WoundService.broken(player, arm)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether the hunter is in a state to let a bug go at all, bugs aside. */
+	public static boolean free(final Player player) {
+		return StaminaService.applies(player) && !player.isDeadOrDying() && !player.isPassenger() && !player.isFallFlying()
+			&& !player.isInWater() && !life.shizune.mistinn.team.DownService.isDown(player) && !life.shizune.mistinn.path.Floored.helpless(player)
+			&& !life.shizune.mistinn.board.BoardService.playing(player);
+	}
+
+	// ── Server ────────────────────────────────────────────────────
+
+	private static boolean handle(final ServerPlayer player, final TowPayload payload) {
+		Kind kind = payload.kind() >= 0 && payload.kind() < Kind.values().length ? Kind.values()[payload.kind()] : null;
+		if (kind == null || !free(player) || !handFree(player) || !Double.isFinite(payload.x()) || !Double.isFinite(payload.y()) || !Double.isFinite(payload.z())) {
+			return false;
+		}
+		int now = player.level().getServer().getTickCount();
+		if (now - LAST.getOrDefault(player.getUUID(), -COOLDOWN) < COOLDOWN - RollService.SLACK) {
+			return false;
+		}
+		Skytow bugs = Skytow.of(player);
+		// where the bug bit is only drawn, but never further than it can fly
+		if (bugs.ready() <= 0 || player.getEyePosition().distanceToSqr(payload.x(), payload.y(), payload.z()) > REACH_SQR) {
+			return false;
+		}
+		if (kind == Kind.CATCH && now - HURT.getOrDefault(player.getUUID(), -1000) > CATCH_WINDOW + RollService.SLACK) {
+			return false;
+		}
+		if (kind == Kind.PULL && !StaminaService.has(player, COST)) {
+			return false;
+		}
+		player.setAttached(Skytow.BUGS, bugs.spend(BACK_TICKS));
+		if (kind == Kind.PULL) {
+			StaminaService.spend(player, COST);
+		}
+		LAST.put(player.getUUID(), now);
+		// the line takes the weight off the fall: whatever height was gathered before is forgiven
+		player.resetFallDistance();
+		TreatmentService.moved(player);
+		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
+		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);
+		player.level().playSound(null, player.blockPosition(), kind == Kind.PULL ? MistinnSounds.SKYTOW_CAST : MistinnSounds.SKYTOW_CATCH, SoundSource.PLAYERS,
+			0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+		TowAnimPayload anim = new TowAnimPayload(player.getId(), kind.ordinal(), payload.x(), payload.y(), payload.z());
+		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
+			ServerPlayNetworking.send(watcher, anim);
+		}
+		ServerPlayNetworking.send(player, anim);
+		return true;
+	}
+
+	/** The client began running up a wall after a pull, or stopped. */
+	private static void handle(final ServerPlayer player, final WallPayload payload) {
+		if (!payload.running()) {
+			WALL.remove(player.getUUID());
+			return;
+		}
+		int now = player.level().getServer().getTickCount();
+		if (!free(player) || now - LAST.getOrDefault(player.getUUID(), -WALL_AFTER) > WALL_AFTER + RollService.SLACK || !StaminaService.has(player, WALL_COST)) {
+			return;
+		}
+		WALL.put(player.getUUID(), WALL_TICKS + RollService.SLACK);
+	}
+
+	/** Whether the hunter is running up a wall. */
+	public static boolean wallRun(final Player player) {
+		return WALL.containsKey(player.getUUID());
+	}
+
+	public static void tick(final MinecraftServer server) {
+		boolean step = server.getTickCount() % STEP == 0;
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			Integer run = WALL.get(player.getUUID());
+			if (run != null) {
+				if (run <= 0 || !free(player) || !StaminaService.has(player, WALL_COST)) {
+					WALL.remove(player.getUUID());
+				} else {
+					StaminaService.spend(player, WALL_COST);
+					// feet on the wall: what is climbed is not fallen
+					player.resetFallDistance();
+					WALL.put(player.getUUID(), run - 1);
+				}
+			}
+			if (step) {
+				keep(player);
+			}
+		}
+	}
+
+	/** Looks for the case and brings the bugs' clocks on by a step. */
+	private static void keep(final ServerPlayer player) {
+		Skytow bugs = Skytow.of(player);
+		int held = Carried.count(player, MistinnItems.SKYTOW_CASE) > 0 ? BUGS : 0;
+		if (held == 0 && bugs.held() == 0 && bugs.away().isEmpty()) {
+			return;
+		}
+		List<Integer> away = new ArrayList<>();
+		boolean back = false;
+		for (int ticks : bugs.away()) {
+			if (ticks > STEP) {
+				away.add(ticks - STEP);
+			} else {
+				back = true;
+			}
+		}
+		Skytow now = new Skytow(held, away);
+		if (!now.equals(bugs)) {
+			player.setAttached(Skytow.BUGS, now);
+		}
+		if (back && held > 0) {
+			// heard only by the one whose case it is
+			player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+				net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(MistinnSounds.SKYTOW_BACK), SoundSource.PLAYERS,
+				player.getX(), player.getY(), player.getZ(), 0.5F, 1.4F + player.getRandom().nextFloat() * 0.2F, player.getRandom().nextLong()));
+		}
+	}
+
+	/** Test hook: performs a pull or a catch as if the client had sent it, towards {@code at}. */
+	public static boolean request(final ServerPlayer player, final Kind kind, final Vec3 at) {
+		LAST.remove(player.getUUID());
+		return handle(player, new TowPayload(kind.ordinal(), at.x, at.y, at.z));
+	}
+
+	/** Test hook: the case looked for and the clocks brought on now, as the server does every few ticks. */
+	public static void keepNow(final ServerPlayer player) {
+		keep(player);
+	}
+
+	public static void register() {
+		ServerPlayerEvents.JOIN.register(SkytowService::forget);
+		ServerPlayerEvents.LEAVE.register(SkytowService::forget);
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof ServerPlayer player && !blocked && taken > 0.0F) {
+				HURT.put(player.getUUID(), player.level().getServer().getTickCount());
+			}
+		});
+		PayloadTypeRegistry.serverboundPlay().register(TowPayload.TYPE, TowPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(WallPayload.TYPE, WallPayload.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(TowAnimPayload.TYPE, TowAnimPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(TowPayload.TYPE, (payload, context) -> handle(context.player(), payload));
+		ServerPlayNetworking.registerGlobalReceiver(WallPayload.TYPE, (payload, context) -> handle(context.player(), payload));
+	}
+
+	private static void forget(final ServerPlayer player) {
+		UUID id = player.getUUID();
+		LAST.remove(id);
+		HURT.remove(id);
+		WALL.remove(id);
+	}
+
+	// ── Payloads ──────────────────────────────────────────────────
+
+	/** The client let a bug go: towed towards {@code x, y, z}, or caught in the air ({@link Kind}'s ordinal). */
+	public record TowPayload(int kind, double x, double y, double z) implements CustomPacketPayload {
+		public static final Type<TowPayload> TYPE = new Type<>(Mistinn.id("skytow"));
+		public static final StreamCodec<ByteBuf, TowPayload> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, TowPayload::kind,
+			ByteBufCodecs.DOUBLE, TowPayload::x,
+			ByteBufCodecs.DOUBLE, TowPayload::y,
+			ByteBufCodecs.DOUBLE, TowPayload::z,
+			TowPayload::new
+		);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** The client's feet went onto a wall after a pull, or came off it. */
+	public record WallPayload(boolean running) implements CustomPacketPayload {
+		public static final Type<WallPayload> TYPE = new Type<>(Mistinn.id("skytow_wall"));
+		public static final StreamCodec<ByteBuf, WallPayload> CODEC = ByteBufCodecs.BOOL.map(WallPayload::new, WallPayload::running);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** Shows a pull (the bug flying to {@code x, y, z}, the line behind it) or a catch to everyone watching. */
+	public record TowAnimPayload(int entity, int kind, double x, double y, double z) implements CustomPacketPayload {
+		public static final Type<TowAnimPayload> TYPE = new Type<>(Mistinn.id("skytow_anim"));
+		public static final StreamCodec<ByteBuf, TowAnimPayload> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, TowAnimPayload::entity,
+			ByteBufCodecs.VAR_INT, TowAnimPayload::kind,
+			ByteBufCodecs.DOUBLE, TowAnimPayload::x,
+			ByteBufCodecs.DOUBLE, TowAnimPayload::y,
+			ByteBufCodecs.DOUBLE, TowAnimPayload::z,
+			TowAnimPayload::new
+		);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+}

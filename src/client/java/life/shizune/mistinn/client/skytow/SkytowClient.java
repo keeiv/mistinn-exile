@@ -1,0 +1,277 @@
+package life.shizune.mistinn.client.skytow;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.HashMap;
+import java.util.Map;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.move.EarlyPress;
+import life.shizune.mistinn.skytow.Skytow;
+import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.stamina.StaminaService;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The client half of 曳空: reads the key, lets the bug go and moves the hunter along its line (movement is the client's),
+ * catches a hunter knocked into the air, runs them up a wall a pull has carried them into, and keeps every visible
+ * pull for the line, the bug and the body drawn after it.
+ */
+public final class SkytowClient {
+	/** Ticks the line pulls the hunter, and how fast. */
+	public static final int PULL_TICKS = 7;
+	public static final double SPEED = 1.15;
+	/** How far ahead the bug bites into the air, if no block is nearer. */
+	public static final double REACH = 9.0;
+	/** Ticks the line and the bug are drawn after the pull ends: the line goes slack and the bug comes home. */
+	public static final int SLACK_TICKS = 8;
+	/** Ticks a catch holds the hunter up in the air, and how long it is drawn. */
+	public static final int CATCH_TICKS = 8;
+	public static final int CATCH_DRAWN = 14;
+	/** On the ground a pull always leaves at least this much upward, so it lifts the hunter off their feet. */
+	private static final double GROUND_LIFT = 0.42;
+
+	/** A pull or a catch being drawn: what it is, when it began and where the bug bit into the air. */
+	public record Tow(SkytowService.Kind kind, long start, Vec3 anchor) {
+		/** Ticks since it began, by the clock, so it is drawn smoothly between ticks. */
+		public float ticks() {
+			return preview >= 0.0F ? preview : (System.nanoTime() - this.start) / 50_000_000.0F;
+		}
+
+		/** Ticks it is drawn for. */
+		public int length() {
+			return this.kind == SkytowService.Kind.PULL ? PULL_TICKS + SLACK_TICKS : CATCH_DRAWN;
+		}
+	}
+
+	/** For the look test only: when 0 or more, every line is drawn frozen this many ticks in. */
+	public static float preview = -1.0F;
+
+	private static final Map<Integer, Tow> TOWS = new HashMap<>();
+	private static final EarlyPress WANTED = new EarlyPress();
+	private static @Nullable Vec3 pull;
+	private static int pullLeft;
+	private static int catchLeft;
+	/** Ticks the hunter has been running up a wall; below zero when not. */
+	private static int wall = -1;
+	private static long lastTow;
+	/** Ticks since the hunter was last struck. */
+	private static int sinceHurt = Integer.MAX_VALUE / 2;
+
+	private SkytowClient() {
+	}
+
+	public static void register(final KeyMapping.Category category) {
+		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.skytow", InputConstants.KEY_C, category));
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> tick(mc, key));
+		ClientPlayNetworking.registerGlobalReceiver(SkytowService.TowAnimPayload.TYPE, (payload, context) -> received(payload, context.client()));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forget());
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, Mistinn.id("skytow"), new SkytowHud());
+		LevelExtractionEvents.END_EXTRACTION.register(SkytowLine::extract);
+		LevelRenderEvents.COLLECT_SUBMITS.register(SkytowLine::submit);
+	}
+
+	/** The pull or catch being drawn for this entity, or null. */
+	public static @Nullable Tow sample(final int entityId) {
+		Tow tow = TOWS.get(entityId);
+		if (tow != null && tow.ticks() >= tow.length()) {
+			TOWS.remove(entityId);
+			return null;
+		}
+		return tow;
+	}
+
+	/** Every pull being drawn, by entity. */
+	static Map<Integer, Tow> all() {
+		TOWS.values().removeIf(tow -> tow.ticks() >= tow.length());
+		return TOWS;
+	}
+
+	/** The local hunter is being towed, or is on a wall. */
+	public static boolean busy() {
+		return pullLeft > 0 || wall >= 0;
+	}
+
+	/** Another hunter let a bug go (or the server echoes the hunter's own). */
+	private static void received(final SkytowService.TowAnimPayload payload, final Minecraft mc) {
+		Tow existing = TOWS.get(payload.entity());
+		if (existing != null && existing.ticks() < 6.0F) {
+			// the hunter's own, already drawn from the moment the key went down
+			return;
+		}
+		SkytowService.Kind kind = payload.kind() == SkytowService.Kind.CATCH.ordinal() ? SkytowService.Kind.CATCH : SkytowService.Kind.PULL;
+		Vec3 anchor = new Vec3(payload.x(), payload.y(), payload.z());
+		TOWS.put(payload.entity(), new Tow(kind, System.nanoTime(), anchor));
+		if (kind == SkytowService.Kind.PULL && mc.level != null) {
+			mc.level.playLocalSound(anchor.x, anchor.y, anchor.z, life.shizune.mistinn.registry.MistinnSounds.SKYTOW_WINGS, SoundSource.PLAYERS, 0.6F, 1.0F, false);
+		}
+	}
+
+	private static void tick(final Minecraft mc, final KeyMapping key) {
+		while (key.consumeClick()) {
+			WANTED.press();
+		}
+		LocalPlayer player = mc.player;
+		if (player == null) {
+			WANTED.forget();
+			return;
+		}
+		// hurtTime starts at its full length the tick a blow lands
+		sinceHurt = player.hurtTime > 0 && player.hurtTime >= player.hurtDuration - 1 ? 0 : Math.min(sinceHurt + 1, Integer.MAX_VALUE / 2);
+		WANTED.tick(() -> tryTow(mc, player));
+		if (pullLeft > 0) {
+			pulling(mc, player);
+		} else if (wall >= 0) {
+			climbing(mc, player);
+		}
+		if (catchLeft > 0) {
+			catchLeft--;
+			Vec3 motion = player.getDeltaMovement();
+			// held up on the line: the fall is slowed until the bug lets go
+			player.setDeltaMovement(motion.x * 0.6, Math.max(motion.y, -0.06), motion.z * 0.6);
+			player.resetFallDistance();
+		}
+	}
+
+	private static EarlyPress.Answer tryTow(final Minecraft mc, final LocalPlayer player) {
+		if (!SkytowService.free(player)) {
+			return EarlyPress.Answer.SPENT;
+		}
+		Skytow bugs = Skytow.of(player);
+		if (bugs.held() <= 0) {
+			player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.no_case"));
+			return EarlyPress.Answer.SPENT;
+		}
+		if (!SkytowService.handFree(player)) {
+			player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.no_hand"));
+			return EarlyPress.Answer.SPENT;
+		}
+		if (busy() || catchLeft > 0 || System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
+			return EarlyPress.Answer.LATER;
+		}
+		if (bugs.ready() <= 0) {
+			player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.away"));
+			return EarlyPress.Answer.SPENT;
+		}
+		if (!player.onGround() && sinceHurt <= SkytowService.CATCH_WINDOW) {
+			catchSelf(player);
+			return EarlyPress.Answer.SPENT;
+		}
+		if (!StaminaService.has(player, SkytowService.COST)) {
+			player.sendOverlayMessage(Component.translatable("message.mistinn.no_stamina"));
+			return EarlyPress.Answer.SPENT;
+		}
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 dir = new Vec3(look.x, player.onGround() ? Math.max(look.y, GROUND_LIFT) : Math.max(look.y, -0.6), look.z);
+		dir = dir.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 1.0, 0.0) : dir.normalize();
+		// the bug bites into the air ahead, or into the first thing in the way
+		Vec3 eye = player.getEyePosition();
+		Vec3 far = eye.add(dir.scale(REACH));
+		BlockHitResult hit = player.level().clip(new ClipContext(eye, far, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		Vec3 anchor = hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
+		pull = dir.scale(SPEED);
+		pullLeft = PULL_TICKS;
+		lastTow = System.nanoTime();
+		player.setDeltaMovement(pull);
+		player.setSprinting(false);
+		player.resetFallDistance();
+		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
+		TOWS.put(player.getId(), new Tow(SkytowService.Kind.PULL, System.nanoTime(), anchor));
+		mc.level.playLocalSound(anchor.x, anchor.y, anchor.z, life.shizune.mistinn.registry.MistinnSounds.SKYTOW_WINGS, SoundSource.PLAYERS, 0.6F, 1.0F, false);
+		ClientPlayNetworking.send(new SkytowService.TowPayload(SkytowService.Kind.PULL.ordinal(), anchor.x, anchor.y, anchor.z));
+		return EarlyPress.Answer.SPENT;
+	}
+
+	/** Knocked into the air: the bug goes up, the line takes the hunter's weight and the tumble stops. */
+	private static void catchSelf(final LocalPlayer player) {
+		Vec3 anchor = player.position().add(0.0, player.getBbHeight() + 2.2, 0.0);
+		Vec3 motion = player.getDeltaMovement();
+		player.setDeltaMovement(motion.x * 0.2, 0.22, motion.z * 0.2);
+		player.resetFallDistance();
+		catchLeft = CATCH_TICKS;
+		lastTow = System.nanoTime();
+		sinceHurt = Integer.MAX_VALUE / 2;
+		TOWS.put(player.getId(), new Tow(SkytowService.Kind.CATCH, System.nanoTime(), anchor));
+		ClientPlayNetworking.send(new SkytowService.TowPayload(SkytowService.Kind.CATCH.ordinal(), anchor.x, anchor.y, anchor.z));
+	}
+
+	/** Along the line, against gravity, until the pull is spent, the bug is reached, or a wall takes the feet. */
+	private static void pulling(final Minecraft mc, final LocalPlayer player) {
+		Tow tow = TOWS.get(player.getId());
+		if (pull == null || tow == null || !SkytowService.free(player)) {
+			pullLeft = 0;
+			return;
+		}
+		if (player.horizontalCollision && mc.options.keyUp.isDown() && StaminaService.has(player, SkytowService.WALL_COST)) {
+			pullLeft = 0;
+			wall = 0;
+			ClientPlayNetworking.send(new SkytowService.WallPayload(true));
+			climbing(mc, player);
+			return;
+		}
+		pullLeft--;
+		if (player.getEyePosition().distanceToSqr(tow.anchor()) < 1.5) {
+			pullLeft = 0;
+		}
+		// the last tick lets go: what speed is left carries on as a leap
+		player.setDeltaMovement(pullLeft > 0 ? pull : pull.scale(0.7));
+		player.resetFallDistance();
+	}
+
+	/** Up the wall on stamina; off the top onto the ledge, or a kick back off it when the legs give out. */
+	private static void climbing(final Minecraft mc, final LocalPlayer player) {
+		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+		Vec3 facing = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		boolean held = mc.options.keyUp.isDown() && SkytowService.free(player) && StaminaService.get(player) > 0.0F && wall < SkytowService.WALL_TICKS;
+		if (held && player.horizontalCollision) {
+			player.setDeltaMovement(facing.x * 0.08, 0.32, facing.z * 0.08);
+			player.resetFallDistance();
+			wall++;
+			return;
+		}
+		if (held) {
+			// over the top: a step forward onto what was climbed
+			player.setDeltaMovement(facing.x * 0.28, 0.3, facing.z * 0.28);
+		} else {
+			// the legs give out, or the hunter lets go: a kick back off the wall, turning in the air
+			player.setDeltaMovement(-facing.x * 0.38, 0.42, -facing.z * 0.38);
+		}
+		wall = -1;
+		ClientPlayNetworking.send(new SkytowService.WallPayload(false));
+	}
+
+	/** Ticks the hunter has run up the wall so far, or -1. */
+	public static int wallTicks() {
+		return wall;
+	}
+
+	private static void forget() {
+		TOWS.clear();
+		WANTED.forget();
+		pull = null;
+		pullLeft = 0;
+		catchLeft = 0;
+		wall = -1;
+	}
+
+	/** For the look test only: a line out from this entity to {@code anchor}, drawn as {@link #preview} says. */
+	public static void show(final int entityId, final SkytowService.Kind kind, final Vec3 anchor) {
+		TOWS.put(entityId, new Tow(kind, System.nanoTime(), anchor));
+	}
+}
