@@ -27,11 +27,13 @@ public final class HeavyReach {
 		ServerLevel level = player.level();
 		double reach = player.entityInteractionRange();
 		double radius = switch (shape.kind()) {
-			case ARC -> reach + shape.reach();
-			case LINE -> reach + shape.reach();
+			case ARC, LINE -> reach + shape.reach();
 			case RING -> shape.reach();
 			case BURST -> shape.reach() + BURST_AHEAD;
 		};
+		if (shape.kind() == Kind.LINE) {
+			return thrust(player, radius, shape.width() / 2.0);
+		}
 		List<LivingEntity> found = new ArrayList<>();
 		Set<LivingEntity> seen = new HashSet<>();
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius + 1.0), e -> attackable(player, e))) {
@@ -42,20 +44,18 @@ public final class HeavyReach {
 		return found;
 	}
 
+	/** Clip the whole shaft against each body, including a corner a quarter-block step could skip. */
+	private static List<LivingEntity> thrust(final ServerPlayer player, final double length, final double halfWidth) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 tip = eye.add(player.getLookAngle().scale(length));
+		return player.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, tip).inflate(halfWidth), target -> {
+			AABB box = target.getBoundingBox().inflate(halfWidth);
+			return (box.contains(eye) || box.contains(tip) || box.clip(eye, tip).isPresent()) && attackable(player, target);
+		});
+	}
+
 	private static boolean covers(final ServerPlayer player, final Shape shape, final LivingEntity target, final double reach) {
 		AABB box = target.getBoundingBox();
-		if (shape.kind() == Kind.LINE) {
-			Vec3 eye = player.getEyePosition();
-			Vec3 look = player.getLookAngle();
-			AABB fat = box.inflate(shape.width() / 2.0);
-			double length = reach + shape.reach();
-			for (double along = 0.0; along <= length; along += 0.25) {
-				if (fat.contains(eye.add(look.scale(along)))) {
-					return true;
-				}
-			}
-			return false;
-		}
 		if (shape.kind() == Kind.BURST) {
 			Vec3 centre = burstCentre(player);
 			double dx = Math.max(Math.max(box.minX - centre.x, 0.0), centre.x - box.maxX);

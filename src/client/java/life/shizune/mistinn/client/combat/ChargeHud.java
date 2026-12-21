@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.combat;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.HeavyClient;
+import life.shizune.mistinn.client.skytow.SilkClient;
 import life.shizune.mistinn.weapon.HeavyService;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
@@ -38,6 +39,7 @@ public final class ChargeHud implements HudElement {
 		int y = g.guiHeight() / 2 + 9;
 		g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0.0F, 0.0F, W, H, W, H * 3);
 		boolean full = pose.charge() >= 1.0F;
+		SilkClient.offer(g, player, y + H + 3, full);
 		int fill = full ? SLOT_W : Math.round(SLOT_W * pose.charge());
 		if (fill > 0) {
 			// below the least charge that strikes, the light is held back

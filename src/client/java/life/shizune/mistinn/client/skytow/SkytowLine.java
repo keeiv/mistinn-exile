@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SkytowLine {
 	private static final RenderStateDataKey<Drawing> STRANDS = RenderStateDataKey.create(() -> "Mistinn skytow line");
-	private static final Drawing EMPTY = new Drawing(List.of(), null);
+	private static final Drawing EMPTY = new Drawing(List.of(), null, List.of());
 	private static final RenderType BUG = RenderTypes.entityTranslucentEmissive(Mistinn.id("textures/entity/skytow_bug.png"));
 	private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 	/** Points along each line. */
@@ -46,7 +46,7 @@ public final class SkytowLine {
 	}
 
 	/** Taut or slack silk visible to everyone, and a dashed sight for this hunter alone. */
-	private record Drawing(List<Strand> strands, SkytowSnares.@Nullable Span sight) {
+	private record Drawing(List<Strand> strands, SkytowSnares.@Nullable Span sight, List<SilkTrace> trails) {
 	}
 
 	private SkytowLine() {
@@ -57,8 +57,8 @@ public final class SkytowLine {
 		Map<Integer, SkytowClient.Tow> tows = SkytowClient.all();
 		Map<Integer, SkytowClient.Snare> snares = SkytowClient.snares();
 		SkytowSnares.Span sight = SkytowClient.sight();
-		if (tows.isEmpty() && snares.isEmpty()) {
-			frame.setData(STRANDS, sight == null ? EMPTY : new Drawing(List.of(), sight));
+		if (tows.isEmpty() && snares.isEmpty() && SilkClient.flights().isEmpty()) {
+			frame.setData(STRANDS, sight == null ? EMPTY : new Drawing(List.of(), sight, List.of()));
 			return;
 		}
 		float partial = context.deltaTracker().getGameTimeDeltaPartialTick(false);
@@ -79,7 +79,8 @@ public final class SkytowLine {
 			}
 			strands.add(strand(player, entry.getValue(), partial));
 		}
-		frame.setData(STRANDS, new Drawing(strands, sight));
+		List<SilkTrace> trails = SilkTrace.collect(context, partial, strands);
+		frame.setData(STRANDS, new Drawing(strands, sight, trails));
 	}
 
 	private static Strand strand(final LivingEntity player, final SkytowClient.Tow tow, final float partial) {
@@ -124,7 +125,7 @@ public final class SkytowLine {
 	 * Where the line leaves the hunter: the hand reaching toward the bug from a shoulder tipped as far as the body leans
 	 * ({@code lean}, degrees), or, through their own eyes, low at the side of the view.
 	 */
-	private static Vec3 hand(final LivingEntity player, final Vec3 toward, final float partial, final float lean) {
+	static Vec3 hand(final LivingEntity player, final Vec3 toward, final float partial, final float lean) {
 		Minecraft mc = Minecraft.getInstance();
 		int side = SkytowPose.rightHand(player) ? 1 : -1;
 		if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
@@ -160,6 +161,9 @@ public final class SkytowLine {
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), (pose, buffer) -> {
 			if (drawing.sight() != null) {
 				sight(pose, buffer, camera, drawing.sight(), width);
+			}
+			for (SilkTrace trail : drawing.trails()) {
+				trail.draw(pose, buffer, camera, width);
 			}
 			for (Strand strand : strands) {
 				line(pose, buffer, camera, strand, width);
@@ -215,7 +219,7 @@ public final class SkytowLine {
 		segment(pose, buffer, bottom, left, 0xF696E7DF, width);
 	}
 
-	private static void segment(final PoseStack.Pose pose, final VertexConsumer buffer, final Vec3 from, final Vec3 to, final int color, final float width) {
+	static void segment(final PoseStack.Pose pose, final VertexConsumer buffer, final Vec3 from, final Vec3 to, final int color, final float width) {
 		Vec3 normal = to.subtract(from).normalize();
 		if (normal == Vec3.ZERO) {
 			return;

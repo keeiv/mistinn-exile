@@ -108,6 +108,7 @@ public final class SkytowClient {
 
 	public static void register(final KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.skytow", InputConstants.KEY_C, category));
+		SilkClient.register();
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> tick(mc, key));
 		ClientPlayNetworking.registerGlobalReceiver(SkytowService.TowAnimPayload.TYPE, (payload, context) -> received(payload, context.client()));
 		ClientPlayNetworking.registerGlobalReceiver(SkytowService.StruckPayload.TYPE, (payload, context) -> {
@@ -221,6 +222,7 @@ public final class SkytowClient {
 			return;
 		}
 		sinceHurt = Math.min(sinceHurt + 1, Integer.MAX_VALUE / 2);
+		SilkClient.tick(player);
 		if (!SNARES.isEmpty()) {
 			long now = player.level().getGameTime();
 			SNARES.values().removeIf(snare -> snare.until() <= now);
@@ -260,6 +262,10 @@ public final class SkytowClient {
 		Tow current = sample(player.getId());
 		if (busy() || catchLeft > 0 || current != null && current.kind() == SkytowService.Kind.RESCUE || System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
+		}
+		if (SilkClient.cast(player, bugs)) {
+			lastTow = System.nanoTime();
+			return EarlyPress.Answer.SPENT;
 		}
 		if (bugs.ready() <= 0) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.away"));
@@ -435,12 +441,13 @@ public final class SkytowClient {
 	}
 
 	/** A new body cannot bring an old line, injury or climb with it. Packets may precede the first tick. */
-	private static void follow(final @Nullable LocalPlayer player) {
+	static void follow(final @Nullable LocalPlayer player) {
 		if (hunter == player) {
 			return;
 		}
 		hunter = player;
 		sight = null;
+		SilkClient.flights().clear();
 		TOWS.clear();
 		SNARES.clear();
 		WANTED.forget();
