@@ -162,6 +162,63 @@ public final class MistinnSkytowTest {
 		});
 	}
 
+	/** A line that cannot move anyone costs nothing. One hunter has only one pair of hands. */
+	@GameTest
+	public void oneHaulAtATime(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		ServerPlayer near = MockHunter.in(helper, GameType.SURVIVAL);
+		ServerPlayer far = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 feet = helper.absoluteVec(new Vec3(1.5, 3.0, 1.5));
+		hunter.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		near.snapTo(feet.x + 1.0, feet.y, feet.z, 0.0F, 0.0F);
+		far.snapTo(feet.x, feet.y, feet.z + 6.0, 0.0F, 0.0F);
+		hunter.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+		SkytowService.keepNow(hunter);
+		DownService.knockDown(near);
+		DownService.knockDown(far);
+		float stamina = StaminaService.get(hunter);
+		helper.assertFalse(SkytowRescue.haul(hunter, near.getId()), "already at the hunter's feet, no line is needed");
+		helper.assertTrue(Skytow.of(hunter).ready() == 2 && StaminaService.get(hunter) == stamina, "both bugs and the stamina are still there");
+		helper.assertTrue(SkytowRescue.haul(hunter, far.getId()), "a teammate further away is hauled in");
+		near.snapTo(feet.x + 4.0, feet.y, feet.z, 0.0F, 0.0F);
+		helper.assertFalse(SkytowRescue.haul(hunter, near.getId()), "the hands on one line cannot haul a second hunter");
+		helper.assertFalse(SkytowService.request(hunter, SkytowService.Kind.PULL, feet.add(0.0, 2.0, 5.0)), "the hunter cannot fly off with the body");
+		helper.assertTrue(Skytow.of(hunter).ready() == 1 && !SkytowRescue.hauled(near), "the other bug has not gone");
+		DownService.revive(far, null);
+		SkytowRescue.tick(helper.getLevel().getServer());
+		helper.assertTrue(SkytowRescue.haul(hunter, near.getId()), "the hands are free as soon as the first is up");
+		DownService.revive(near, null);
+		SkytowRescue.tick(helper.getLevel().getServer());
+		helper.succeed();
+	}
+
+	/** A body cannot be hauled round a wall or across the world after the hunter has left. */
+	@GameTest
+	public void haulGoesSlack(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		ServerPlayer mate = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 feet = helper.absoluteVec(new Vec3(1.5, 3.0, 1.5));
+		hunter.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		mate.snapTo(feet.x, feet.y, feet.z + 6.0, 0.0F, 0.0F);
+		hunter.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+		SkytowService.keepNow(hunter);
+		DownService.knockDown(mate);
+		helper.assertTrue(SkytowRescue.haul(hunter, mate.getId()), "a clear line at first");
+		hunter.snapTo(feet.x - 20.0, feet.y, feet.z, 0.0F, 0.0F);
+		SkytowRescue.tick(helper.getLevel().getServer());
+		helper.assertFalse(SkytowRescue.hauled(mate), "the hunter is out of reach");
+		helper.assertTrue(mate.getDeltaMovement().horizontalDistanceSqr() < 1.0E-6, "a slack line never pulls");
+		hunter.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		helper.assertTrue(SkytowRescue.haul(hunter, mate.getId()), "a second clear line");
+		for (int y = 0; y < 3; y++) {
+			helper.getLevel().setBlock(hunter.blockPosition().offset(0, y, 2), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+		}
+		SkytowRescue.tick(helper.getLevel().getServer());
+		helper.assertFalse(SkytowRescue.hauled(mate), "stone between the two stops the line");
+		DownService.revive(mate, null);
+		helper.succeed();
+	}
+
 	/** 絆絲 and 曳救: a line strung low trips a charging beast and lets a walking one by; a bug hauls a downed teammate in. */
 	@GameTest(maxTicks = 100)
 	public void snareAndHaul(final GameTestHelper helper) {

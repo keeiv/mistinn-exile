@@ -158,10 +158,15 @@ public final class SkytowService {
 
 	// ── Server ────────────────────────────────────────────────────
 
+	/** A hand on a rescue line cannot cast another bug until the line goes slack. */
+	static boolean canCast(final ServerPlayer player) {
+		return free(player) && handFree(player) && !SkytowRescue.hauling(player);
+	}
+
 	private static boolean handle(final ServerPlayer player, final TowPayload payload) {
 		Kind kind = payload.kind() >= 0 && payload.kind() < Kind.values().length ? Kind.values()[payload.kind()] : null;
 		// only a pull or a catch is asked for; a snap and a haul come from the server's side
-		if (kind == null || kind != Kind.PULL && kind != Kind.CATCH || !free(player) || !handFree(player)
+		if (kind == null || kind != Kind.PULL && kind != Kind.CATCH || !canCast(player)
 			|| !Double.isFinite(payload.x()) || !Double.isFinite(payload.y()) || !Double.isFinite(payload.z())) {
 			return false;
 		}

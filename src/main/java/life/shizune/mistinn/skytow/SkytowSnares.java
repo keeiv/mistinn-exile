@@ -68,7 +68,7 @@ public final class SkytowSnares {
 
 	/** Strings a line from the hunter's knees toward {@code to}; false when it may not be. */
 	public static boolean string(final ServerPlayer player, final Vec3 to) {
-		if (!Double.isFinite(to.x) || !Double.isFinite(to.y) || !Double.isFinite(to.z) || !SkytowService.free(player) || !SkytowService.handFree(player)
+		if (!Double.isFinite(to.x) || !Double.isFinite(to.y) || !Double.isFinite(to.z) || !SkytowService.canCast(player)
 			|| Skytow.of(player).ready() < BUGS || player.getEyePosition().distanceToSqr(to) > SkytowService.REACH_SQR) {
 			return false;
 		}

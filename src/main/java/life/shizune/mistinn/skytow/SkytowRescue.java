@@ -8,6 +8,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.team.DownService;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -17,6 +18,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -33,8 +35,8 @@ public final class SkytowRescue {
 	/** Stamina a haul costs: a body is heavier than the hunter's own. */
 	public static final float COST = 8.0F;
 
-	/** The hunter hauling, and the ticks the haul has left. */
-	private record Haul(UUID rescuer, int left) {
+	/** The two ends and the tick the line gives out, even if the body never gets there. */
+	private record Haul(UUID rescuer, int target, int until) {
 	}
 
 	/** By the hunter being hauled. */
@@ -45,26 +47,42 @@ public final class SkytowRescue {
 
 	/** Sends a bug to {@code casualtyId}, downed, and starts hauling them in; false when it may not. */
 	public static boolean haul(final ServerPlayer rescuer, final int casualtyId) {
-		if (!(rescuer.level().getEntity(casualtyId) instanceof ServerPlayer casualty) || casualty == rescuer || !DownService.isDown(casualty)
-			|| !SkytowService.free(rescuer) || !SkytowService.handFree(rescuer) || Skytow.of(rescuer).ready() <= 0 || !StaminaService.has(rescuer, COST)
-			|| rescuer.distanceToSqr(casualty) > SkytowService.REACH_SQR || !rescuer.hasLineOfSight(casualty) || HAULS.containsKey(casualty.getUUID())) {
-			return false;
-		}
-		DownService.Down down = DownService.get(casualty);
-		if (down == null || down.rescuer() >= 0) {
-			// someone is at their side already
+		if (!(rescuer.level().getEntity(casualtyId) instanceof ServerPlayer casualty) || !SkytowService.canCast(rescuer)
+			|| Skytow.of(rescuer).ready() <= 0 || !StaminaService.has(rescuer, COST) || hauled(casualty) || !inReach(rescuer, casualty)) {
 			return false;
 		}
 		rescuer.setAttached(Skytow.BUGS, Skytow.of(rescuer).spend(SkytowService.BACK_TICKS));
 		StaminaService.spend(rescuer, COST);
-		HAULS.put(casualty.getUUID(), new Haul(rescuer.getUUID(), HAUL_TICKS));
+		HAULS.put(casualty.getUUID(), new Haul(rescuer.getUUID(), casualtyId, rescuer.level().getServer().getTickCount() + HAUL_TICKS));
 		rescuer.level().playSound(null, rescuer.blockPosition(), MistinnSounds.SKYTOW_CAST, SoundSource.PLAYERS, 0.8F, 0.85F);
-		HaulPayload shown = new HaulPayload(rescuer.getId(), casualty.getId(), HAUL_TICKS);
+		show(rescuer, casualtyId, HAUL_TICKS);
+		return true;
+	}
+
+	/** The line cannot lift a body up a shaft, run through stone or take it from someone else's hands. */
+	public static boolean inReach(final Player rescuer, final Player casualty) {
+		DownService.Down down = DownService.get(casualty);
+		return down != null && down.rescuer() < 0 && casualty.isAlive() && rescuer.level() == casualty.level()
+			&& rescuer.distanceToSqr(casualty) <= SkytowService.REACH_SQR && rescuer.position().subtract(casualty.position()).horizontalDistanceSqr() >= HOME * HOME
+			&& rescuer.hasLineOfSight(casualty);
+	}
+
+	private static void show(final ServerPlayer rescuer, final int casualty, final int ticks) {
+		HaulPayload shown = new HaulPayload(rescuer.getId(), casualty, ticks);
 		for (ServerPlayer watcher : PlayerLookup.tracking(rescuer)) {
 			ServerPlayNetworking.send(watcher, shown);
 		}
 		ServerPlayNetworking.send(rescuer, shown);
-		return true;
+	}
+
+	/** Both hands are occupied until the body is in or the line lets go. */
+	static boolean hauling(final ServerPlayer hunter) {
+		for (Haul haul : HAULS.values()) {
+			if (haul.rescuer().equals(hunter.getUUID())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Whether this hunter is being hauled in now. */
@@ -77,33 +95,29 @@ public final class SkytowRescue {
 			return;
 		}
 		HAULS.entrySet().removeIf(entry -> {
-			ServerPlayer casualty = server.getPlayerList().getPlayer(entry.getKey());
-			ServerPlayer rescuer = server.getPlayerList().getPlayer(entry.getValue().rescuer());
-			if (casualty == null || rescuer == null || entry.getValue().left() <= 0 || !DownService.isDown(casualty) || rescuer.level() != casualty.level()
-				|| DownService.isDown(rescuer) || !rescuer.isAlive()) {
+			Haul haul = entry.getValue();
+			ServerPlayer rescuer = server.getPlayerList().getPlayer(haul.rescuer());
+			if (rescuer == null) {
 				return true;
 			}
-			DownService.Down down = DownService.get(casualty);
-			if (down != null && down.rescuer() >= 0) {
-				// someone has reached them and is seeing to them, or dragging them: theirs to move now
+			ServerPlayer casualty = server.getPlayerList().getPlayer(entry.getKey());
+			if (casualty == null || casualty.getId() != haul.target() || server.getTickCount() >= haul.until()
+				|| !SkytowService.free(rescuer) || !SkytowService.handFree(rescuer) || !inReach(rescuer, casualty)) {
+				show(rescuer, haul.target(), 0);
 				return true;
 			}
 			Vec3 to = rescuer.position().subtract(casualty.position());
-			Vec3 flat = new Vec3(to.x, 0.0, to.z);
-			if (flat.length() < HOME) {
-				return true;
-			}
 			// along the ground, lifted a hair so a step does not catch the body
-			Vec3 step = flat.normalize().scale(Math.min(HAUL_SPEED, flat.length() * 0.5));
-			casualty.setDeltaMovement(step.x, casualty.onGround() ? 0.08 : casualty.getDeltaMovement().y, step.z);
+			double speed = Math.min(HAUL_SPEED / to.horizontalDistance(), 0.5);
+			casualty.setDeltaMovement(to.x * speed, casualty.onGround() ? 0.08 : casualty.getDeltaMovement().y, to.z * speed);
 			casualty.syncVelocity = true;
 			casualty.resetFallDistance();
-			entry.setValue(new Haul(entry.getValue().rescuer(), entry.getValue().left() - 1));
 			return false;
 		});
 	}
 
 	public static void register() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HAULS.clear());
 		PayloadTypeRegistry.serverboundPlay().register(AskPayload.TYPE, AskPayload.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HaulPayload.TYPE, HaulPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> haul(context.player(), payload.casualty()));
