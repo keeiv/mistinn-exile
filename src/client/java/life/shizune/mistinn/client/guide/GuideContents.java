@@ -6,6 +6,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 /**
  * The guide's contents: a link between the page-turning arrows opens it; the chapters, each by its
@@ -16,7 +17,7 @@ import net.minecraft.network.chat.Component;
 public final class GuideContents {
 	/** The page each chapter starts on. */
 	public static final List<Integer> CHAPTERS = List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 17, 19, 22, 25, 27, 28, 29, 30, 31, 32, 33, 34, 35,
-		36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 59, 60, 61, 63);
+		36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 58, 59, 60, 61, 63, 64, 65, 66);
 	/** Down each page: how many lines, from where, how far apart. */
 	private static final int PER_PAGE = 16;
 	private static final int PER_SPREAD = 2 * PER_PAGE;
@@ -26,6 +27,20 @@ public final class GuideContents {
 	public static final int LINK_Y = 180;
 
 	private GuideContents() {
+	}
+
+	/** A written page and its illustration, if any. */
+	static void page(final GuiGraphicsExtractor g, final Font font, final int page, final int x, final int y, final int mouseX, final int mouseY) {
+		int py = y;
+		for (FormattedCharSequence row : font.split(Component.translatable(HunterGuideScreen.pageKey(page)), HunterGuideScreen.PAGE_WIDTH)) {
+			g.text(font, row, x, py, HunterGuideScreen.INK, false);
+			py += 10;
+		}
+		if (page == 64) {
+			GuideRecipePages.illustrate(g, font, "skytow_case", x + 14, y + 103, mouseX, mouseY);
+		}
+		String number = String.valueOf(page);
+		g.text(font, number, x + 64 - font.width(number) / 2, y + 162, HunterGuideScreen.FADED, false);
 	}
 
 	/** A chapter's title: the first line of its first page, without the brackets round it. */

@@ -243,6 +243,9 @@ public final class SkytowClient {
 
 	private static EarlyPress.Answer tryTow(final Minecraft mc, final LocalPlayer player) {
 		if (!SkytowService.free(player)) {
+			if (player.isCreative() || player.isSpectator()) {
+				player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.mode"));
+			}
 			return EarlyPress.Answer.SPENT;
 		}
 		Skytow bugs = Skytow.of(player);

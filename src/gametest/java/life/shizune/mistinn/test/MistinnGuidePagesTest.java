@@ -50,6 +50,7 @@ public final class MistinnGuidePagesTest implements FabricClientGameTest {
 					String text = language.getOrDefault(key, "");
 					check(!text.isEmpty(), code + " has no page " + page);
 					int rows = mc.font.split(Component.literal(text), HunterGuideScreen.PAGE_WIDTH).size();
+					check(page != 64 || rows <= HunterGuideScreen.PAGE_ROWS - 6, code + " leaves room for the case recipe below the text: " + rows);
 					check(rows <= HunterGuideScreen.PAGE_ROWS,
 						code + " page " + page + " runs to " + rows + " rows, past the " + HunterGuideScreen.PAGE_ROWS + " a page holds");
 					// the epic's own copy of a page fits as well

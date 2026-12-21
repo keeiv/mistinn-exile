@@ -515,7 +515,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 		}
 	}
 
-	private static KeyMapping skytowKey(final Options options) {
+	static KeyMapping skytowKey(final Options options) {
 		return java.util.Arrays.stream(options.keyMappings).filter(k -> k.getName().equals("key.mistinn.skytow")).findFirst().orElseThrow();
 	}
 }

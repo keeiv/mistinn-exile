@@ -10,6 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.medical.RepairKitItem;
 import life.shizune.mistinn.medical.TreatmentItem;
+import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.Weapons;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -82,7 +84,6 @@ public final class GuideRecipes {
 	 */
 	public record Entry(String id, Kind kind, List<@Nullable Ingredient> grid, List<Ingredient> list, Item result, int count, Set<String> cookedIn) {
 		public Chapter chapter() {
-			ItemStack stack = new ItemStack(this.result);
 			if (Weapons.profile(this.result) != null) {
 				return Chapter.WEAPONS;
 			}
@@ -93,38 +94,55 @@ public final class GuideRecipes {
 			if (this.result instanceof TreatmentItem) {
 				return Chapter.MEDICINE;
 			}
-			if (path.startsWith("helmet_") || path.startsWith("armor_") || path.startsWith("leggings_") || path.startsWith("boots_")
+			if (this.result == MistinnItems.SKYTOW_CASE || path.startsWith("helmet_") || path.startsWith("armor_") || path.startsWith("leggings_") || path.startsWith("boots_")
 				|| path.startsWith("mask_") || path.startsWith("rig_") || path.startsWith("backpack_")) {
 				return Chapter.GEAR;
 			}
-			if (stack.has(DataComponents.FOOD)) {
+			if (this.result.components().has(DataComponents.FOOD)) {
 				return Chapter.FOOD;
 			}
 			return Chapter.OTHER;
 		}
 	}
 
-	private static @Nullable List<Entry> entries;
+	/** Read and index the pages together on first opening the book, never again while it is being drawn. */
+	private static final class Book {
+		private static final List<Entry> ENTRIES = load();
+		private static final Map<Chapter, Integer> CHAPTERS;
+		private static final Map<String, Entry> BY_NAME;
+
+		static {
+			Map<Chapter, Integer> first = new LinkedHashMap<>();
+			Map<String, Entry> named = new LinkedHashMap<>();
+			for (int i = 0; i < ENTRIES.size(); i++) {
+				Entry entry = ENTRIES.get(i);
+				first.putIfAbsent(entry.chapter(), i);
+				named.put(entry.id(), entry);
+			}
+			CHAPTERS = Collections.unmodifiableMap(first);
+			BY_NAME = Map.copyOf(named);
+		}
+
+		private Book() {
+		}
+	}
 
 	private GuideRecipes() {
 	}
 
 	/** Every page, chapter by chapter, in the order the files sort within a chapter. */
 	public static List<Entry> entries() {
-		if (entries == null) {
-			entries = load();
-		}
-		return entries;
+		return Book.ENTRIES;
+	}
+
+	/** A recipe by its file name, for the illustrations in the written guide. */
+	static @Nullable Entry named(final String name) {
+		return Book.BY_NAME.get(name);
 	}
 
 	/** The first page of each chapter that has any. */
 	public static Map<Chapter, Integer> chapters() {
-		Map<Chapter, Integer> first = new LinkedHashMap<>();
-		List<Entry> all = entries();
-		for (int i = 0; i < all.size(); i++) {
-			first.putIfAbsent(all.get(i).chapter(), i);
-		}
-		return first;
+		return Book.CHAPTERS;
 	}
 
 	private static List<Entry> load() {

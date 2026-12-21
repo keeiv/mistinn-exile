@@ -115,6 +115,23 @@ final class GuideRecipePages {
 		}
 	}
 
+	/** A working table in the margin. Hovering an ingredient names it just as on the crafting pages. */
+	static void illustrate(final GuiGraphicsExtractor g, final Font font, final String name, final int x, final int y, final int mouseX, final int mouseY) {
+		GuideRecipes.Entry entry = GuideRecipes.named(name);
+		if (entry != null && entry.grid().size() == 9) {
+			grid(g, font, entry, x, y, mouseX, mouseY, Util.getMillis());
+			arrow(g, x + 59, y + 23);
+			slot(g, font, new ItemStack(entry.result(), entry.count()), x + 82, y + 18, mouseX, mouseY);
+		}
+	}
+
+	private static void grid(final GuiGraphicsExtractor g, final Font font, final GuideRecipes.Entry entry, final int x, final int y, final int mouseX, final int mouseY, final long now) {
+		for (int i = 0; i < 9; i++) {
+			GuideRecipes.Ingredient ingredient = entry.grid().get(i);
+			slot(g, font, ingredient == null ? ItemStack.EMPTY : ingredient.shown(now), x + (i % 3) * 18, y + (i / 3) * 18, mouseX, mouseY);
+		}
+	}
+
 	private static void recipe(final GuiGraphicsExtractor g, final Font font, final GuideRecipes.Entry entry, final int px, final int py,
 		final int mouseX, final int mouseY) {
 		long now = Util.getMillis();
@@ -131,10 +148,7 @@ final class GuideRecipePages {
 		Component note = null;
 		switch (entry.kind()) {
 			case SHAPED, SHAPELESS -> {
-				for (int i = 0; i < 9; i++) {
-					GuideRecipes.Ingredient ingredient = entry.grid().get(i);
-					slot(g, font, ingredient == null ? ItemStack.EMPTY : ingredient.shown(now), px + (i % 3) * 18, gy + (i / 3) * 18, mouseX, mouseY);
-				}
+				grid(g, font, entry, px, gy, mouseX, mouseY, now);
 				if (entry.kind() == GuideRecipes.Kind.SHAPELESS) {
 					note = Component.translatable("gui.mistinn.guide.recipes.any_order");
 				}
