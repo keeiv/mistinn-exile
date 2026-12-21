@@ -85,6 +85,9 @@ public final class MistinnSkytowTest {
 			helper.assertTrue(SkytowService.request(player, SkytowService.Kind.CATCH, ahead), "a catch after a blow");
 			helper.assertTrue(player.fallDistance == 0.0, "the line forgives the fall");
 			helper.assertTrue(StaminaService.get(player) >= rested, "and a catch costs a bug, not stamina");
+			helper.assertFalse(SkytowService.request(player, SkytowService.Kind.CATCH, ahead), "one blow can be caught only once");
+			SkytowService.wallNow(player, true);
+			helper.assertFalse(SkytowService.wallRun(player), "a catch leaves no pull to run up a wall on");
 			helper.succeed();
 		});
 	}
@@ -158,8 +161,39 @@ public final class MistinnSkytowTest {
 			helper.assertTrue(Skytow.of(player).away().getFirst() <= SkytowService.BACK_TICKS && SkytowService.wallRun(player),
 				"the line held and the run goes on: " + Skytow.of(player));
 			SkytowService.wallNow(player, false);
+			SkytowService.wallNow(player, true);
+			helper.assertFalse(SkytowService.wallRun(player), "one pull does not buy a second run up the wall");
 			helper.succeed();
 		});
+	}
+
+	/** Putting down the case takes effect before the next check of the hunter's pockets. */
+	@GameTest
+	public void letGoOfTheCase(final GameTestHelper helper) {
+		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
+		player.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+		SkytowService.keepNow(player);
+		player.getInventory().clearContent();
+		Vec3 ahead = player.position().add(0.0, 2.0, 5.0);
+		helper.assertFalse(SkytowService.request(player, SkytowService.Kind.PULL, ahead), "no pull on the way out of the pocket");
+		helper.assertFalse(SkytowSnares.string(player, ahead), "nor a line without the case");
+		helper.assertTrue(Skytow.of(player).ready() == 2, "no bug spent while putting the case away");
+		helper.succeed();
+	}
+
+	/** The line belongs to the hunter who strung it. A new session cannot spend those same two bugs again. */
+	@GameTest
+	public void leavingTakesTheLineDown(final GameTestHelper helper) {
+		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 feet = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+		player.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		player.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+		SkytowService.keepNow(player);
+		int before = SkytowSnares.count();
+		helper.assertTrue(SkytowSnares.string(player, feet.add(5.0, 0.0, 0.0)), "a new line");
+		helper.getLevel().getServer().getPlayerList().remove(player);
+		helper.assertTrue(SkytowSnares.count() == before, "the line left with its hunter");
+		helper.succeed();
 	}
 
 	/** A line that cannot move anyone costs nothing. One hunter has only one pair of hands. */

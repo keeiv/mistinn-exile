@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
- * The case's bugs, just left of the stamina bar, the nearest first: a bug at home is drawn whole, one still out is
+ * The case's bugs, just left of the stamina bar, the pair on a line first: a bug at home is drawn whole, one still out is
  * drawn as its empty place filling up from the bottom as it comes back. A wild bug, while it stays, is the furthest and
  * glows warm.
  */
@@ -26,6 +26,9 @@ public final class SkytowHud implements HudElement {
 	private static final Identifier WILD = Mistinn.id("hud/skytow_bug_wild_full");
 	private static final int SIZE = 9;
 	private static final int GAP = 2;
+	private static final int SHADOW = 0xDF16191E;
+	private List<Integer> last = List.of();
+	private List<Integer> ordered = List.of();
 
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
@@ -39,25 +42,64 @@ public final class SkytowHud implements HudElement {
 			return;
 		}
 		// the ones still out, the nearest home first, after those already in the case
-		List<Integer> away = new ArrayList<>(bugs.away());
-		away.sort(null);
+		if (this.last != bugs.away()) {
+			this.last = bugs.away();
+			this.ordered = this.last;
+			if (this.last.size() > 1) {
+				this.ordered = new ArrayList<>(this.last);
+				this.ordered.sort(null);
+			}
+		}
 		int right = g.guiWidth() / 2 - 91 - GAP;
 		int y = g.guiHeight() - 41;
+		int strung = Math.min(bugs.held(), bugs.strung());
+		if (SkytowClient.sight() != null) {
+			thread(g, right, y - 2, 0xFF96E7DF);
+		} else if (strung == 2) {
+			thread(g, right, y - 2, 0xFFF5E5C3);
+		}
 		for (int i = 0; i < bugs.held(); i++) {
 			int x = right - (i + 1) * SIZE - i * GAP;
-			int out = i - bugs.ready();
+			int out = i - strung - bugs.ready();
 			// the wild bug, while it stays, is the furthest out and glows warm, as it did in its bush
-			Identifier full = bugs.wild() > 0 && i == bugs.held() - 1 ? WILD : FULL;
-			if (out < 0) {
+			boolean wild = bugs.wild() > 0 && i == bugs.held() - 1;
+			Identifier full = wild ? WILD : FULL;
+			if (wild) {
+				int length = Math.clamp((int) Math.ceil(SIZE * (double) bugs.wild() / SkytowService.WILD_TICKS), 1, SIZE);
+				g.fill(x, y + SIZE, x + SIZE, y + SIZE + 2, SHADOW);
+				g.fill(x, y + SIZE, x + length, y + SIZE + 1, bugs.wild() <= 20 * 15 ? 0xFFFF9C4A : 0xFFFFCF6B);
+			}
+			if (i >= strung && out < 0) {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, full, x, y, SIZE, SIZE);
 				continue;
 			}
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, y, SIZE, SIZE);
-			int left = out < away.size() ? away.get(out) : SkytowService.BACK_TICKS;
-			int filled = Math.round(SIZE * (1.0F - Math.min(1.0F, left / (float) SkytowService.BACK_TICKS)));
+			if (i < strung || out >= this.ordered.size()) {
+				continue;
+			}
+			int left = this.ordered.get(out);
+			if (left > SkytowService.BACK_TICKS) {
+				// the two ends of a snapped line, closing up as the bug finds its way back
+				int end = Math.clamp(4 - 3 * (left - SkytowService.BACK_TICKS) / SkytowService.BACK_TICKS, 1, 4);
+				g.fill(x, y + 4, x + SIZE, y + 6, SHADOW);
+				g.fill(x, y + 4, x + end, y + 5, 0xFFF38668);
+				g.fill(x + SIZE - end, y + 4, x + SIZE, y + 5, 0xFFF38668);
+				continue;
+			}
+			int filled = Math.round(SIZE * (1.0F - left / (float) SkytowService.BACK_TICKS));
 			if (filled > 0) {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, full, SIZE, SIZE, 0, SIZE - filled, x, y + SIZE - filled, SIZE, filled);
 			}
 		}
+	}
+
+	/** Two pins and the fine silk between them, above the pair going out or already holding the line. */
+	private static void thread(final GuiGraphicsExtractor g, final int right, final int y, final int colour) {
+		int b = right - 1 - SIZE / 2;
+		int a = b - SIZE - GAP;
+		g.fill(a - 1, y - 1, b + 2, y + 2, SHADOW);
+		g.fill(a, y, b + 1, y + 1, colour);
+		g.fill(a, y - 1, a + 1, y + 2, colour);
+		g.fill(b, y - 1, b + 1, y + 2, colour);
 	}
 }

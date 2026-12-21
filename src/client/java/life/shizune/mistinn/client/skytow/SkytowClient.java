@@ -92,6 +92,8 @@ public final class SkytowClient {
 
 	private static final Map<Integer, Snare> SNARES = new HashMap<>();
 	private static final EarlyPress WANTED = new EarlyPress();
+	private static @Nullable LocalPlayer hunter;
+	private static SkytowSnares.@Nullable Span sight;
 	private static @Nullable Vec3 pull;
 	private static int pullLeft;
 	private static int catchLeft;
@@ -108,16 +110,21 @@ public final class SkytowClient {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.skytow", InputConstants.KEY_C, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> tick(mc, key));
 		ClientPlayNetworking.registerGlobalReceiver(SkytowService.TowAnimPayload.TYPE, (payload, context) -> received(payload, context.client()));
-		ClientPlayNetworking.registerGlobalReceiver(SkytowService.StruckPayload.TYPE, (payload, context) -> sinceHurt = 0);
+		ClientPlayNetworking.registerGlobalReceiver(SkytowService.StruckPayload.TYPE, (payload, context) -> {
+			follow(context.client().player);
+			sinceHurt = 0;
+		});
 		ClientPlayNetworking.registerGlobalReceiver(SkytowSnares.SnarePayload.TYPE, (payload, context) -> {
+			Minecraft mc = context.client();
+			follow(mc.player);
 			if (payload.ticks() <= 0) {
 				SNARES.remove(payload.id());
-			} else {
-				SNARES.put(payload.id(), new Snare(payload.a(), payload.b(), System.nanoTime() + payload.ticks() * 50_000_000L));
+			} else if (mc.level != null) {
+				SNARES.put(payload.id(), new Snare(payload.a(), payload.b(), mc.level.getGameTime() + payload.ticks()));
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(SkytowRescue.HaulPayload.TYPE, (payload, context) -> hauled(payload, context.client()));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> forget());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> follow(null));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, Mistinn.id("skytow"), new SkytowHud());
 		LevelExtractionEvents.END_EXTRACTION.register(SkytowLine::extract);
 		LevelRenderEvents.COLLECT_SUBMITS.register(SkytowLine::submit);
@@ -131,19 +138,25 @@ public final class SkytowClient {
 
 	/** Every pull being drawn, by entity. */
 	static Map<Integer, Tow> all() {
-		TOWS.values().removeIf(tow -> tow.ticks() >= tow.length());
+		if (!TOWS.isEmpty()) {
+			TOWS.values().removeIf(tow -> tow.ticks() >= tow.length());
+		}
 		return TOWS;
 	}
 
-	/** Lines strung low, by id; the ones whose time is up are let go here. */
+	/** Lines strung low, by id. */
 	static Map<Integer, Snare> snares() {
-		long now = System.nanoTime();
-		SNARES.values().removeIf(snare -> snare.until() <= now);
 		return SNARES;
+	}
+
+	/** The line the crouching hunter could string now, kept apart from lines already strung. */
+	static SkytowSnares.@Nullable Span sight() {
+		return sight;
 	}
 
 	/** Someone hauls a downed teammate in: the line runs from their hand to the body, and follows it. */
 	private static void hauled(final SkytowRescue.HaulPayload payload, final Minecraft mc) {
+		follow(mc.player);
 		if (payload.ticks() <= 0) {
 			// the hunter may already have let a different bug go
 			Tow tow = TOWS.get(payload.rescuer());
@@ -167,6 +180,7 @@ public final class SkytowClient {
 
 	/** Another hunter let a bug go (or the server echoes the hunter's own), or a line snapped. */
 	private static void received(final SkytowService.TowAnimPayload payload, final Minecraft mc) {
+		follow(mc.player);
 		if (payload.kind() < 0 || payload.kind() >= SkytowService.Kind.values().length) {
 			return;
 		}
@@ -176,6 +190,7 @@ public final class SkytowClient {
 			// struck while towed: the line goes, and with it the pull and the speed it gave; a run up a wall begun on it ends
 			pullLeft = 0;
 			pull = null;
+			lastTow = 0L;
 			Vec3 motion = mc.player.getDeltaMovement();
 			mc.player.setDeltaMovement(motion.x * 0.3, Math.min(motion.y, 0.1), motion.z * 0.3);
 			if (wall >= 0) {
@@ -196,6 +211,7 @@ public final class SkytowClient {
 	}
 
 	private static void tick(final Minecraft mc, final KeyMapping key) {
+		follow(mc.player);
 		while (key.consumeClick()) {
 			WANTED.press();
 		}
@@ -205,7 +221,12 @@ public final class SkytowClient {
 			return;
 		}
 		sinceHurt = Math.min(sinceHurt + 1, Integer.MAX_VALUE / 2);
+		if (!SNARES.isEmpty()) {
+			long now = player.level().getGameTime();
+			SNARES.values().removeIf(snare -> snare.until() <= now);
+		}
 		WANTED.tick(() -> tryTow(mc, player));
+		sight = aim(mc, player);
 		if (pullLeft > 0) {
 			pulling(mc, player);
 		} else if (wall >= 0) {
@@ -262,6 +283,7 @@ public final class SkytowClient {
 		Vec3 anchor = hit.getType() == HitResult.Type.MISS ? far : hit.getLocation();
 		pull = dir.scale(SPEED);
 		pullLeft = SkytowService.pullTicks(player);
+		sinceHurt = Integer.MAX_VALUE / 2;
 		lastTow = System.nanoTime();
 		player.setDeltaMovement(pull);
 		player.setSprinting(false);
@@ -300,14 +322,31 @@ public final class SkytowClient {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.snare_two"));
 			return EarlyPress.Answer.SPENT;
 		}
-		BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-		if (hit.getType() == HitResult.Type.MISS || hit.getLocation().subtract(player.position()).horizontalDistance() < SkytowSnares.SHORTEST) {
+		SkytowSnares.Span span = lineAhead(player, eye, look);
+		if (span == null) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.snare_where"));
 			return EarlyPress.Answer.SPENT;
 		}
 		lastTow = System.nanoTime();
-		ClientPlayNetworking.send(new SkytowSnares.StringPayload(hit.getLocation()));
+		ClientPlayNetworking.send(new SkytowSnares.StringPayload(span.b()));
 		return EarlyPress.Answer.SPENT;
+	}
+
+	/** Aim once a tick, only while two bugs could go out. A downed teammate takes precedence. */
+	private static SkytowSnares.@Nullable Span aim(final Minecraft mc, final LocalPlayer player) {
+		if (!player.isShiftKeyDown() || !player.onGround() || mc.gui.hud.isHidden() || mc.gui.screen() != null || busy() || catchLeft > 0
+			|| Skytow.of(player).ready() < SkytowSnares.BUGS || !SkytowService.free(player) || !SkytowService.handFree(player)
+			|| System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
+			return null;
+		}
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getViewVector(1.0F);
+		return downedAhead(player, eye, look) == null ? lineAhead(player, eye, look) : null;
+	}
+
+	private static SkytowSnares.@Nullable Span lineAhead(final LocalPlayer player, final Vec3 eye, final Vec3 look) {
+		BlockHitResult hit = player.level().clip(new ClipContext(eye, eye.add(look.scale(REACH)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		return hit.getType() == HitResult.Type.MISS ? null : SkytowSnares.span(player, hit.getLocation());
 	}
 
 	/** The nearest downed teammate along the hunter's look, within a bug's reach, or null. */
@@ -392,7 +431,13 @@ public final class SkytowClient {
 		return wall;
 	}
 
-	private static void forget() {
+	/** A new body cannot bring an old line, injury or climb with it. Packets may precede the first tick. */
+	private static void follow(final @Nullable LocalPlayer player) {
+		if (hunter == player) {
+			return;
+		}
+		hunter = player;
+		sight = null;
 		TOWS.clear();
 		SNARES.clear();
 		WANTED.forget();
@@ -400,6 +445,8 @@ public final class SkytowClient {
 		pullLeft = 0;
 		catchLeft = 0;
 		wall = -1;
+		lastTow = 0L;
+		sinceHurt = Integer.MAX_VALUE / 2;
 	}
 
 	/** For the look test only: a line out from this entity to {@code anchor}, drawn as {@link #preview} says. */

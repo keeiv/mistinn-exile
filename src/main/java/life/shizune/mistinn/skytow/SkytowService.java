@@ -18,6 +18,7 @@ import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -117,13 +118,7 @@ public final class SkytowService {
 
 	/** Arms that can hold the line: there, not destroyed, and not broken without a splint. */
 	public static int hands(final Player player) {
-		int hands = 0;
-		for (BodyPart arm : new BodyPart[] {BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM}) {
-			if (holds(player, arm)) {
-				hands++;
-			}
-		}
-		return hands;
+		return (holds(player, BodyPart.LEFT_ARM) ? 1 : 0) + (holds(player, BodyPart.RIGHT_ARM) ? 1 : 0);
 	}
 
 	private static boolean holds(final Player player, final BodyPart arm) {
@@ -160,7 +155,12 @@ public final class SkytowService {
 
 	/** A hand on a rescue line cannot cast another bug until the line goes slack. */
 	static boolean canCast(final ServerPlayer player) {
-		return free(player) && handFree(player) && !SkytowRescue.hauling(player);
+		return free(player) && handFree(player) && !SkytowRescue.hauling(player) && !wallRun(player) && carriesCase(player);
+	}
+
+	/** A case put down between two counts no longer answers, even while the last count is still on screen. */
+	static boolean carriesCase(final ServerPlayer player) {
+		return Carried.count(player, MistinnItems.SKYTOW_CASE) > 0;
 	}
 
 	private static boolean handle(final ServerPlayer player, final TowPayload payload) {
@@ -194,7 +194,11 @@ public final class SkytowService {
 				BodyPart arm = holds(player, BodyPart.LEFT_ARM) ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM;
 				BodyService.set(player, BodyService.damage(BodyService.get(player), arm, ONE_HAND_STRAIN));
 			}
+		} else {
+			PULLED.remove(player.getUUID());
 		}
+		// a single blow leaves a single chance to catch, spent also if the hunter chose to pull away
+		HURT.remove(player.getUUID());
 		LAST.put(player.getUUID(), now);
 		// the line takes the weight off the fall: whatever height was gathered before is forgiven, and what it lifts
 		// the hunter by is not fallen either, down to where the pull began; below that a fall is a fall
@@ -220,9 +224,11 @@ public final class SkytowService {
 			return;
 		}
 		int now = player.level().getServer().getTickCount();
-		if (!free(player) || now - LAST.getOrDefault(player.getUUID(), -WALL_AFTER) > WALL_AFTER + RollService.SLACK || !StaminaService.has(player, WALL_COST)) {
+		Pulled pulled = PULLED.get(player.getUUID());
+		if (pulled == null || now - pulled.at() > WALL_AFTER + RollService.SLACK || !free(player) || !StaminaService.has(player, WALL_COST)) {
 			return;
 		}
+		PULLED.remove(player.getUUID());
 		WALL.put(player.getUUID(), WALL_TICKS + RollService.SLACK);
 	}
 
@@ -266,8 +272,8 @@ public final class SkytowService {
 	private static void keep(final ServerPlayer player) {
 		Skytow bugs = Skytow.of(player);
 		int wild = Math.max(0, bugs.wild() - STEP);
-		int held = Carried.count(player, MistinnItems.SKYTOW_CASE) > 0 ? BUGS + (wild > 0 ? 1 : 0) : 0;
-		if (held == 0 && bugs.held() == 0 && bugs.away().isEmpty() && wild == 0) {
+		int held = carriesCase(player) ? BUGS + (wild > 0 ? 1 : 0) : 0;
+		if (held == bugs.held() && bugs.away().isEmpty() && wild == bugs.wild()) {
 			return;
 		}
 		int step = Math.max(1, Math.round(STEP * rate(player)));
@@ -309,8 +315,8 @@ public final class SkytowService {
 			return;
 		}
 		PULLED.remove(player.getUUID());
-		// nor does a snapped line turn into a run up a wall afterwards
-		LAST.put(player.getUUID(), now - WALL_AFTER - RollService.SLACK - 1);
+		// the free hand can catch at once
+		LAST.remove(player.getUUID());
 		player.setAttached(Skytow.BUGS, Skytow.of(player).snapped(BACK_TICKS));
 		player.level().playSound(null, player.blockPosition(), MistinnSounds.SKYTOW_SNAP, SoundSource.PLAYERS, 0.9F, 0.9F + player.getRandom().nextFloat() * 0.2F);
 		TowAnimPayload anim = new TowAnimPayload(player.getId(), Kind.SNAP.ordinal(), pulled.anchor().x, pulled.anchor().y, pulled.anchor().z);
@@ -339,6 +345,8 @@ public final class SkytowService {
 	public static void register() {
 		ServerPlayerEvents.JOIN.register(SkytowService::forget);
 		ServerPlayerEvents.LEAVE.register(SkytowService::forget);
+		ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> forget(player));
+		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> forget(player));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			// only a blow knocks a hunter off their feet: something struck them, or a blast; a bleed, a burn or poison does not
 			if (entity instanceof ServerPlayer player && !blocked && taken > 0.0F && (source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION))) {
