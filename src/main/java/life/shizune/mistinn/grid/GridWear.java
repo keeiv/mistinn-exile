@@ -26,7 +26,7 @@ public final class GridWear {
 	private GridWear() {
 	}
 
-	/** Lets a backpack, a rig or a piece for the face held in the hand be put on with the use key, as armour is. */
+	/** Lets a held backpack, rig, case or face piece be put on with the use key, as armour is. */
 	public static void register() {
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			if (!wearable(player.getItemInHand(hand)) || !GridRules.usesGrid(player)) {
@@ -39,9 +39,9 @@ public final class GridWear {
 		});
 	}
 
-	/** Whether this is worn out of the grid: a backpack, a rig, or something for either half of the face. */
+	/** Whether this belongs in a socket outside the grid. */
 	public static boolean wearable(final ItemStack stack) {
-		return GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.faceOf(stack) != null;
+		return GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.faceOf(stack) != null || GridInventory.fitsBelt(stack);
 	}
 
 	/**
@@ -52,7 +52,11 @@ public final class GridWear {
 		ItemStack held = player.getItemInHand(hand);
 		GridInventory inv = get(player);
 		ItemStack worn;
-		if (GridInventory.backpackOf(held) != null) {
+		if (GridInventory.fitsBelt(held)) {
+			worn = inv.belt();
+			set(player, inv.withBelt(held.copy()));
+			gear(player, MistinnSounds.EQUIP_RIG);
+		} else if (GridInventory.backpackOf(held) != null) {
 			worn = inv.backpack();
 			set(player, inv.withBackpack(held.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_BACKPACK);
@@ -130,6 +134,26 @@ public final class GridWear {
 		menu.broadcastChanges();
 		gear(player, MistinnSounds.EQUIP_RIG);
 		unnest(player);
+	}
+
+	/** Both the inventory and the container sidebar use the current menu's cursor. */
+	public static void beltSlot(final ServerPlayer player) {
+		if (!GridRules.usesGrid(player) || !player.isAlive()) {
+			return;
+		}
+		AbstractContainerMenu menu = player.containerMenu;
+		ItemStack carried = menu.getCarried();
+		GridInventory inv = get(player);
+		if (!carried.isEmpty() && !GridInventory.fitsBelt(carried)) {
+			cue(player, MistinnSounds.GRID_REJECT);
+			return;
+		}
+		if (!carried.isEmpty() || !inv.belt().isEmpty()) {
+			set(player, inv.withBelt(carried.copy()));
+			menu.setCarried(inv.belt().copy());
+			menu.broadcastChanges();
+			gear(player, MistinnSounds.EQUIP_RIG);
+		}
 	}
 
 	/** Clicking the upper face's place: put on what is carried there, or take the worn one off. */
@@ -229,7 +253,10 @@ public final class GridWear {
 	 */
 	private static boolean wearFromSlot(final ServerPlayer player, final Slot slot, final ItemStack stack) {
 		GridInventory inv = get(player);
-		if (GridInventory.backpackOf(stack) != null && inv.backpack().isEmpty()) {
+		if (GridInventory.fitsBelt(stack) && inv.belt().isEmpty()) {
+			set(player, inv.withBelt(stack.copy()));
+			gear(player, MistinnSounds.EQUIP_RIG);
+		} else if (GridInventory.backpackOf(stack) != null && inv.backpack().isEmpty()) {
 			set(player, inv.withBackpack(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_BACKPACK);
 			applyWeight(player);

@@ -1,0 +1,113 @@
+package life.shizune.mistinn.client.grid;
+
+import java.util.ArrayList;
+import java.util.List;
+import life.shizune.mistinn.client.grid.GridPanel.Arrange;
+import life.shizune.mistinn.client.grid.GridPanel.Box;
+import life.shizune.mistinn.client.grid.GridPanel.Layout;
+import life.shizune.mistinn.client.grid.GridPanel.Socket;
+import life.shizune.mistinn.client.grid.GridPanel.SocketBox;
+import life.shizune.mistinn.client.tier.TierText;
+import life.shizune.mistinn.grid.Area;
+import life.shizune.mistinn.grid.GridInventory;
+import life.shizune.mistinn.tier.Tiers;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import static life.shizune.mistinn.client.grid.GridPanel.CELL;
+import static life.shizune.mistinn.client.grid.GridPanel.GAP;
+import static life.shizune.mistinn.client.grid.GridPanel.LABEL;
+import static life.shizune.mistinn.client.grid.GridPanel.LABEL_DIM;
+import static life.shizune.mistinn.client.grid.GridPanel.PANEL;
+import static life.shizune.mistinn.client.grid.GridPanel.PANEL_LINE;
+
+/** The two inventory panels beside an open container. */
+record GridSidebar(Layout layout, int packTitleY) {
+	/** The layout beside a container screen: pockets, sockets and safe box left, rig and backpack right. */
+	static GridSidebar beside(final GridInventory inv, final int leftPos, final int topPos, final int imageWidth, final int guiWidth) {
+		List<Box> boxes = new ArrayList<>();
+		List<SocketBox> sockets = new ArrayList<>();
+		int colWidth = 4 * CELL + 3 * GAP;
+		int lx = Math.max(4, leftPos - colWidth - 10);
+		int ly = topPos + 12;
+		for (int i = 0; i < 4; i++) {
+			boxes.add(new Box(Area.POCKETS, i, lx + i * (CELL + GAP), ly, 1, 1));
+		}
+		int socketY = ly + CELL + 22;
+		sockets.add(new SocketBox(Socket.BACKPACK, lx, socketY, CELL));
+		sockets.add(new SocketBox(Socket.RIG, lx + CELL + 2 * GAP + 20, socketY, CELL));
+		int safeY = socketY + 18 + 22;
+		sockets.add(new SocketBox(Socket.BELT, lx + colWidth - CELL, safeY, CELL));
+		int safe = inv.safeSize();
+		boxes.add(new Box(Area.SAFE, 0, lx, safeY, safe, safe));
+		int leftBottom = safeY + safe * CELL + 6;
+
+		int rx = leftPos + imageWidth + 10;
+		int maxWidth = Math.max(4 * CELL, guiWidth - 6 - rx);
+		int y = topPos + 12;
+		if (!inv.shape(Area.RIG).sections().isEmpty()) {
+			y = GridPanel.placeSections(boxes, Area.RIG, inv.shape(Area.RIG), rx, y, maxWidth, Arrange.SMALL_ABOVE)[1] + 12;
+		}
+		int packTitle = y - 10;
+		int bottom = GridPanel.placeSections(boxes, Area.BACKPACK, inv.shape(Area.BACKPACK), rx, y, maxWidth, Arrange.SMALL_ABOVE)[1];
+		int right = rx + 4 * CELL;
+		for (Box box : boxes) {
+			if (box.area() == Area.RIG || box.area() == Area.BACKPACK) {
+				right = Math.max(right, box.x() + box.width() * CELL);
+			}
+		}
+		return new GridSidebar(new Layout(List.copyOf(boxes), List.copyOf(sockets), List.of(
+			new int[] {lx - 4, topPos, lx + colWidth + 4, leftBottom},
+			new int[] {rx - 4, topPos, right + 4, Math.max(bottom, topPos + 30) + 6}
+		), true), packTitle);
+	}
+
+	void render(final GuiGraphicsExtractor g, final Font font, final GridInventory inv, final AbstractContainerMenu menu,
+			final int leftPos, final int topPos, final int mouseX, final int mouseY) {
+		Layout l = this.layout;
+		for (int[] p : l.panels()) {
+			g.fill(p[0], p[1], p[2], p[3], PANEL);
+			g.outline(p[0], p[1], p[2] - p[0], p[3] - p[1], PANEL_LINE);
+		}
+		int[] left = l.panels().get(0);
+		int[] right = l.panels().get(1);
+		g.text(font, Component.translatable("gui.mistinn.pockets"), left[0] + 4, left[1] + 3, LABEL, false);
+		SocketBox pack = l.sockets().get(0);
+		SocketBox rig = l.sockets().get(1);
+		SocketBox belt = l.sockets().get(2);
+		caption(g, font, Component.translatable("gui.mistinn.belt"), belt.x() - 2, belt.y() - 10, 20, LABEL);
+		caption(g, font, Component.translatable("gui.mistinn.backpack_slot"), pack.x(), pack.y() - 10, rig.x() - pack.x() - 3, LABEL);
+		caption(g, font, Component.translatable("gui.mistinn.rig_slot"), rig.x(), rig.y() - 10, left[2] - rig.x() - 2, LABEL);
+		g.text(font, Component.translatable("gui.mistinn.safe"), left[0] + 4, pack.y() + 18 + 12, LABEL, false);
+		int titleY = right[1] + 3;
+		int titleWidth = right[2] - right[0] - 8;
+		int sortWidth = font.width(Component.translatable("gui.mistinn.sort")) + 9;
+		if (!inv.rig().isEmpty()) {
+			int room = inv.items(Area.RIG).isEmpty() ? titleWidth : titleWidth - sortWidth;
+			caption(g, font, TierText.name(inv.rig()), right[0] + 4, titleY, room, Tiers.of(inv.rig()).color);
+			titleY = this.packTitleY;
+		}
+		ItemStack worn = inv.backpack();
+		Component packTitle = worn.isEmpty() ? Component.translatable("gui.mistinn.no_backpack") : TierText.name(worn);
+		int packRoom = inv.items(Area.BACKPACK).isEmpty() ? titleWidth : titleWidth - sortWidth;
+		caption(g, font, packTitle, right[0] + 4, titleY, packRoom, worn.isEmpty() ? LABEL_DIM : Tiers.of(worn).color);
+		GridPanel.draw(g, menu, l, leftPos, topPos, mouseX, mouseY);
+		int rigTitle = right[1] + 3;
+		GridPanel.sortButtons(g, inv, mouseX, mouseY, new int[] {Area.RIG.ordinal(), right[2] - 3, rigTitle}, new int[] {Area.BACKPACK.ordinal(), right[2] - 3, this.packTitleY});
+		if (!menu.getCarried().isEmpty()) {
+			g.text(font, Component.translatable("gui.mistinn.rotate_hint"), right[0] + 4, right[3] + 3, LABEL_DIM, true);
+		}
+	}
+
+	/** Keep longer translations inside the space between adjacent sockets. */
+	static void caption(final GuiGraphicsExtractor g, final Font font, final Component text, final int x, final int y, final int width, final int colour) {
+		float scale = Math.min(1.0F, (float) Math.max(1, width) / Math.max(1, font.width(text)));
+		g.pose().pushMatrix();
+		g.pose().translate(x, y + (1.0F - scale) * 4.0F);
+		g.pose().scale(scale, scale);
+		g.text(font, text, 0, 0, colour, false);
+		g.pose().popMatrix();
+	}
+}

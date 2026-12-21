@@ -67,7 +67,7 @@ public final class TrainingKit {
 			}
 		}
 		GridInventory grid = GridService.get(player);
-		if (grid.backpack().is(item) || grid.rig().is(item) || grid.mask().is(item) || grid.mouth().is(item)) {
+		if (grid.backpack().is(item) || grid.rig().is(item) || grid.mask().is(item) || grid.mouth().is(item) || grid.belt().is(item)) {
 			return true;
 		}
 		for (Area area : Area.values()) {

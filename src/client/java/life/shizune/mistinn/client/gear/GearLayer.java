@@ -35,9 +35,13 @@ import org.jspecify.annotations.Nullable;
 public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("gear"), "main");
 	public static final ModelLayerLocation RIG_LAYER = new ModelLayerLocation(Mistinn.id("gear"), "rig");
+	public static final ModelLayerLocation CASE_LAYER = new ModelLayerLocation(Mistinn.id("gear"), "skytow_case");
+	private static final Identifier CASE_TEXTURE = Mistinn.id("textures/entity/gear/skytow_case.png");
 	/** Which backpack and rig a player wears, by its index in Gear's lists; absent when none. */
 	public static final RenderStateDataKey<Integer> BACKPACK = RenderStateDataKey.create(() -> "mistinn:backpack");
 	public static final RenderStateDataKey<Integer> RIG = RenderStateDataKey.create(() -> "mistinn:rig");
+	/** How many lights show through the case, absent if it is not on the belt. */
+	public static final RenderStateDataKey<Integer> CASE = RenderStateDataKey.create(() -> "mistinn:skytow_case");
 
 	/** The standard issue's shapes, one per tier; the lines' come after them, from {@link GearLines}. */
 	private static final int TIERS = Tier.values().length;
@@ -46,11 +50,13 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
 	private final GearModel backpack;
 	private final GearModel rig;
+	private final CaseModel belt;
 
 	public GearLayer(final RenderLayerParent<AvatarRenderState, PlayerModel> parent, final EntityRendererProvider.Context context) {
 		super(parent);
 		this.backpack = new GearModel(context.bakeLayer(LAYER), "backpack_", BACKPACK, BACKPACKS, null);
 		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS, new RigFit(context.getEquipmentAssets()));
+		this.belt = new CaseModel(context.bakeLayer(CASE_LAYER));
 	}
 
 	/**
@@ -68,20 +74,28 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
 	/**
 	 * Every chest rig in one mesh, each on a 64x64 sheet of its own in the vanilla box layout, each
-	 * read from its model ({@link RigShapes}). They are modelled snug on the body; {@link RigFit}
+	 * read from its model ({@link GearShapes}). They are modelled snug on the body; {@link RigFit}
 	 * lets one out over a chestplate.
 	 */
 	public static LayerDefinition rigDefinition() {
 		MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
 		PartDefinition body = mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
 		for (int t = 0; t < RIGS; t++) {
-			com.google.gson.JsonObject shape = RigShapes.read(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(life.shizune.mistinn.registry.MistinnItems.RIGS.get(t)).getPath());
+			com.google.gson.JsonObject shape = GearShapes.read("rig/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(life.shizune.mistinn.registry.MistinnItems.RIGS.get(t)).getPath());
 			PartDefinition rig = body.addOrReplaceChild("rig_" + t, CubeListBuilder.create(), PartPose.ZERO);
 			if (shape != null) {
-				RigShapes.build(rig, shape);
+				GearShapes.build(rig, shape);
 			}
 		}
 		return LayerDefinition.create(mesh, 64, 64);
+	}
+
+	public static LayerDefinition caseDefinition() {
+		MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
+		PartDefinition body = mesh.getRoot().addOrReplaceChild("body", CubeListBuilder.create(), PartPose.ZERO);
+		PartDefinition loop = body.addOrReplaceChild("loop", CubeListBuilder.create(), PartPose.ZERO);
+		GearShapes.build(loop, java.util.Objects.requireNonNull(GearShapes.read("skytow_case")));
+		return LayerDefinition.create(mesh, 128, 128);
 	}
 
 	private static CubeListBuilder backpack(final int tier) {
@@ -123,6 +137,9 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		if (rig != null) {
 			coloredCutoutModelCopyLayerRender(this.rig, rig, poseStack, collector, light, state, -1, 2);
 		}
+		if (state.getData(CASE) != null) {
+			coloredCutoutModelCopyLayerRender(this.belt, CASE_TEXTURE, poseStack, collector, light, state, -1, 2);
+		}
 	}
 
 	/** The worn sheet of the piece at that index: named for its item, as {@code backpack_3} or {@code backpack_heavy_3}. */
@@ -131,6 +148,46 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			return null;
 		}
 		return Mistinn.id("textures/entity/gear/" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items.get(index)).getPath() + ".png");
+	}
+
+	private static void bodyOnly(final HumanoidModel<AvatarRenderState> model) {
+		model.head.visible = false;
+		model.hat.visible = false;
+		model.rightArm.visible = false;
+		model.leftArm.visible = false;
+		model.rightLeg.visible = false;
+		model.leftLeg.visible = false;
+	}
+
+	/** The case pivots at its top loop, on the outside of the left hip. */
+	private static final class CaseModel extends HumanoidModel<AvatarRenderState> {
+		private final ModelPart loop;
+
+		CaseModel(final ModelPart root) {
+			super(root);
+			this.loop = this.body.getChild("loop");
+		}
+
+		@Override
+		public void setupAnim(final AvatarRenderState state) {
+			super.setupAnim(state);
+			bodyOnly(this);
+			boolean armoured = !state.chestEquipment.isEmpty() || !state.legsEquipment.isEmpty();
+			boolean rigged = state.getData(RIG) != null;
+			float front = (armoured ? -3.15F : -2.45F) - (rigged ? 0.65F : 0.0F);
+			this.loop.setPos(armoured ? 4.25F : 3.65F, rigged ? 11.2F : 10.55F, state.isCrouching ? front - 0.75F : front);
+			this.loop.xScale = 0.235F;
+			this.loop.yScale = 0.235F;
+			this.loop.zScale = 0.235F;
+			float step = net.minecraft.util.Mth.sin(state.walkAnimationPos * 0.6662F - 0.6F) * Math.min(1.0F, state.walkAnimationSpeed);
+			this.loop.yRot = -0.65F;
+			this.loop.zRot = -0.10F + step * 0.13F;
+			this.loop.xRot = -0.16F - 0.20F * Math.abs(step) - (state.isCrouching ? this.body.xRot : 0.0F);
+			Integer count = state.getData(CASE);
+			this.loop.getChild("first").visible = count != null && count >= 1;
+			this.loop.getChild("second").visible = count != null && count >= 2;
+			this.loop.getChild("wild").visible = count != null && count >= 3;
+		}
 	}
 
 	/**
@@ -180,12 +237,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 				this.own[tier].xRot = 0.06F * step * speed;
 				this.own[tier].y = -0.6F * step * speed;
 			}
-			this.head.visible = false;
-			this.hat.visible = false;
-			this.rightArm.visible = false;
-			this.leftArm.visible = false;
-			this.rightLeg.visible = false;
-			this.leftLeg.visible = false;
+			bodyOnly(this);
 		}
 	}
 }

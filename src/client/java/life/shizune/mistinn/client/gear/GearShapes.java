@@ -20,32 +20,31 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 胸掛模型: the chest rigs modelled in Blockbench, read from {@code assets/mistinn/geometry/rig/}. Each file
- * is the rig's boxes as exported from its model, already in the game's model space (y down from the
- * neck, the wearer's right toward -x), in parts: {@code main} for the rig itself and {@code over} for
- * what runs up over the shoulders. A modelled rig is drawn on the body and let out over a chestplate.
+ * Worn gear modelled in Blockbench. Each file lists the boxes grouped by moving part, already in the
+ * game's model space (y down from the pivot, the wearer's right toward -x). The rigs have a separate
+ * part for their shoulder straps, the skytow case one for each bug still at home.
  */
-final class RigShapes {
-	private static final String FOLDER = "/assets/mistinn/geometry/rig/";
+final class GearShapes {
+	private static final String FOLDER = "/assets/mistinn/geometry/";
 
-	private RigShapes() {
+	private GearShapes() {
 	}
 
-	/** The rig's modelled shape, if it has one: the parsed file, or null for a rig still built in code. */
+	/** The piece's modelled shape, if it has one. */
 	static @Nullable JsonObject read(final String name) {
-		InputStream in = RigShapes.class.getResourceAsStream(FOLDER + name + ".json");
+		InputStream in = GearShapes.class.getResourceAsStream(FOLDER + name + ".json");
 		if (in == null) {
 			return null;
 		}
 		try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
 			return JsonParser.parseReader(reader).getAsJsonObject();
 		} catch (IOException | RuntimeException e) {
-			throw new IllegalStateException("chest rig model " + name + " cannot be read", e);
+			throw new IllegalStateException("gear model " + name + " cannot be read", e);
 		}
 	}
 
-	/** Builds the modelled rig's parts under the given rig part. */
-	static void build(final PartDefinition rig, final JsonObject shape) {
+	/** Builds the modelled parts under their common pivot. */
+	static void build(final PartDefinition parent, final JsonObject shape) {
 		for (Map.Entry<String, JsonElement> part : shape.getAsJsonObject("parts").entrySet()) {
 			CubeListBuilder cubes = CubeListBuilder.create();
 			List<JsonObject> turned = new ArrayList<>();
@@ -57,7 +56,7 @@ final class RigShapes {
 					add(cubes, box, 0.0F, 0.0F, 0.0F);
 				}
 			}
-			PartDefinition built = rig.addOrReplaceChild(part.getKey(), cubes, PartPose.ZERO);
+			PartDefinition built = parent.addOrReplaceChild(part.getKey(), cubes, PartPose.ZERO);
 			for (JsonObject box : turned) {
 				// a turned box gets a part of its own, turned about its pivot
 				JsonArray pivot = box.getAsJsonArray("pivot");

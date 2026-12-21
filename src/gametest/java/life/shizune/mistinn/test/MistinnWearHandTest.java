@@ -59,6 +59,11 @@ public final class MistinnWearHandTest implements FabricClientGameTest {
 				return inv.mask().is(MistinnItems.NIGHT_VISION) && inv.mouth().is(MistinnItems.MOUTH_PLATE);
 			}), "goggles over the eyes and the plate over the mouth");
 
+			hold(world, MistinnItems.SKYTOW_CASE);
+			use(context);
+			check(world.getServer().computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "the case goes on the belt, freeing the hand");
+			BeltChecks.run(context, world);
+
 			// a whole-face mask with the mouth covered stays in the hand
 			Item whole = MistinnItems.MASKS.get(6);
 			hold(world, whole);

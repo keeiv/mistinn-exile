@@ -12,6 +12,7 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.LostLimbs;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.grid.Carried;
+import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
@@ -160,7 +161,7 @@ public final class SkytowService {
 
 	/** A case put down between two counts no longer answers, even while the last count is still on screen. */
 	static boolean carriesCase(final ServerPlayer player) {
-		return Carried.count(player, MistinnItems.SKYTOW_CASE) > 0;
+		return GridService.get(player).belt().is(MistinnItems.SKYTOW_CASE) || Carried.count(player, MistinnItems.SKYTOW_CASE) > 0;
 	}
 
 	private static boolean handle(final ServerPlayer player, final TowPayload payload) {
@@ -264,6 +265,7 @@ public final class SkytowService {
 			}
 			if (step) {
 				keep(player);
+				GridService.showCase(player, GridService.get(player));
 			}
 		}
 	}

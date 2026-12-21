@@ -192,8 +192,9 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		}
 		boxes.add(new GridPanel.Box(Area.SAFE, 0, x + 9, y + 117, inv.safeSize(), inv.safeSize()));
 		List<GridPanel.SocketBox> sockets = new ArrayList<>();
-		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.RIG, x + 57, y + 17, GridPanel.CELL));
-		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.BACKPACK, x + 79, y + 17, GridPanel.CELL));
+		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.RIG, x + 52, y + 17, GridPanel.CELL));
+		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.BACKPACK, x + 74, y + 17, GridPanel.CELL));
+		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.BELT, x + 97, y + 17, GridPanel.CELL));
 		if (this.headView != 0) {
 			sockets.add(new GridPanel.SocketBox(this.headView == 1 ? GridPanel.Socket.MASK : GridPanel.Socket.MOUTH, x + 9, y + 17, GridPanel.CELL));
 		}
@@ -265,10 +266,12 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 			case 2 -> "gui.mistinn.mouth_slot";
 			default -> "gui.mistinn.helmet_slot";
 		});
-		g.text(this.font, head.copy().append(" ").append(Component.translatable("gui.mistinn.head_toggle")), x + 6, y + 59, GridPanel.LABEL_DIM, false);
-		g.text(this.font, Component.translatable("gui.mistinn.rig_short"), x + 55, y + 5, GridPanel.LABEL, false);
-		g.text(this.font, Component.translatable("gui.mistinn.backpack_short"), x + 77, y + 5, GridPanel.LABEL, false);
-		g.text(this.font, Component.translatable("gui.mistinn.offhand"), x + 95, y + 59, GridPanel.LABEL_DIM, false);
+		GridSidebar.caption(g, this.font, head.copy().append(" ").append(Component.translatable("gui.mistinn.head_toggle")), x + 6, y + 59, 108, GridPanel.LABEL_DIM);
+		GridSidebar.caption(g, this.font, Component.translatable("gui.mistinn.rig_short"), x + 50, y + 5, 20, GridPanel.LABEL);
+		GridSidebar.caption(g, this.font, Component.translatable("gui.mistinn.backpack_short"), x + 72, y + 5, 21, GridPanel.LABEL);
+		GridSidebar.caption(g, this.font, Component.translatable("gui.mistinn.belt"), x + 95, y + 5, 20, GridPanel.LABEL);
+		Component offhand = Component.translatable("gui.mistinn.offhand");
+		GridSidebar.caption(g, this.font, offhand, x + 94 - Math.min(43, this.font.width(offhand)), y + 43, 43, GridPanel.LABEL_DIM);
 		g.text(this.font, Component.translatable("gui.mistinn.pockets"), x + 6, y + 72, GridPanel.LABEL, false);
 		g.text(this.font, Component.translatable("gui.mistinn.safe"), x + 6, y + 106, GridPanel.LABEL, false);
 		g.text(this.font, Component.translatable("gui.mistinn.crafting"), x + 6, y + 160 + this.safeExtra, GridPanel.LABEL, false);
