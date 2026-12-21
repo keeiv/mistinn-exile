@@ -1265,7 +1265,7 @@
   "entity.mistinn.mist_shade": "霧影",
   "item.mistinn.lamp_oil": "燈油",
   "item.mistinn.skytow_case": "曳空蟲匣",
-  "item.mistinn.skytow_case.usage": "帶在身上即可。曳空後八秒回匣，撞牆按住前進能攀爬。被打飛時可曳空受身。蹲著瞄地面架絆絲，瞄倒地隊友把人拖回來。一般武器蓄滿再按曳空鍵可使出絲技。詳見追獵者手冊第 64–68 頁。",
+  "item.mistinn.skytow_case.usage": "隨身攜帶。蓄滿後按曳空使出絲技。詳見手冊 64–68 頁。",
   "item.mistinn.skytow_case.lore.1": "一隻拿來趕路，一隻留著摔下來的時候用。",
   "entity.mistinn.gilt_moth": "鎏金燈蛾",
   "entity.mistinn.mist_heron": "霧鷺",

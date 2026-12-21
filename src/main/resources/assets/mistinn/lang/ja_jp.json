@@ -1265,7 +1265,7 @@
   "entity.mistinn.mist_shade": "霧影",
   "item.mistinn.lamp_oil": "灯油",
   "item.mistinn.skytow_case": "曳空蟲の匣",
-  "item.mistinn.skytow_case.usage": "匣を携えれば曳空が使える。蟲は八秒で戻る。壁際で前進を押し続けて登り、吹き飛ばされたら曳空で受け身を取る。しゃがんで地面を狙えば罠を張り、倒れた仲間を狙えば引き寄せる。通常の武器は溜めきって曳空キーで糸技を放つ。狩人の手引き64～68頁を参照。",
+  "item.mistinn.skytow_case.usage": "携帯して使う。溜めきって曳空で糸技。手引き64～68頁。",
   "item.mistinn.skytow_case.lore.1": "一匹は道を急ぐために。一匹は落ちるときのために。",
   "entity.mistinn.gilt_moth": "鎏金灯蛾",
   "entity.mistinn.mist_heron": "霧鷺",

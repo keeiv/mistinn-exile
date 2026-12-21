@@ -1265,7 +1265,7 @@
   "entity.mistinn.mist_shade": "Mist Shade",
   "item.mistinn.lamp_oil": "Lamp Oil",
   "item.mistinn.skytow_case": "Skytow Case",
-  "item.mistinn.skytow_case.usage": "Carry in any slot. Bugs return 8s after a pull. Hold forward to climb, or cast after a blow to break your fall. Crouch to snare the ground or pull in a fallen ally. At full charge, press Skytow for a silk art. Special weapons keep their own blows. See pp. 64–68.",
+  "item.mistinn.skytow_case.usage": "Carry it. Charge for silk arts. See pp. 64–68.",
   "item.mistinn.skytow_case.lore.1": "One to travel with. One kept for the fall.",
   "entity.mistinn.gilt_moth": "Gilt Moth",
   "entity.mistinn.mist_heron": "Mist Heron",
