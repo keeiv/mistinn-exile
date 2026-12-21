@@ -10,6 +10,7 @@ import life.shizune.mistinn.skytow.SkytowRescue;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.skytow.SkytowSnares;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -143,6 +144,14 @@ public final class SkytowClient {
 
 	/** Someone hauls a downed teammate in: the line runs from their hand to the body, and follows it. */
 	private static void hauled(final SkytowRescue.HaulPayload payload, final Minecraft mc) {
+		if (payload.ticks() <= 0) {
+			// the hunter may already have let a different bug go
+			Tow tow = TOWS.get(payload.rescuer());
+			if (tow != null && tow.kind() == SkytowService.Kind.RESCUE && tow.target() == payload.casualty()) {
+				TOWS.remove(payload.rescuer());
+			}
+			return;
+		}
 		if (mc.level == null || mc.level.getEntity(payload.casualty()) == null) {
 			return;
 		}
@@ -224,7 +233,8 @@ public final class SkytowClient {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.skytow.no_hand"));
 			return EarlyPress.Answer.SPENT;
 		}
-		if (busy() || catchLeft > 0 || System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
+		Tow current = sample(player.getId());
+		if (busy() || catchLeft > 0 || current != null && current.kind() == SkytowService.Kind.RESCUE || System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
 		}
 		if (bugs.ready() <= 0) {
@@ -272,6 +282,12 @@ public final class SkytowClient {
 		Vec3 look = player.getViewVector(1.0F);
 		net.minecraft.world.entity.player.Player downed = downedAhead(player, eye, look);
 		if (downed != null) {
+			if (!SkytowRescue.inReach(player, downed)) {
+				DownService.Down down = DownService.get(downed);
+				String why = down != null && down.rescuer() >= 0 ? "helped" : player.distanceTo(downed) <= DownService.REACH ? "near" : "blocked";
+				player.sendOverlayMessage(Component.translatable("message.mistinn.skytow." + why));
+				return EarlyPress.Answer.SPENT;
+			}
 			if (!StaminaService.has(player, SkytowRescue.COST)) {
 				player.sendOverlayMessage(Component.translatable("message.mistinn.no_stamina"));
 				return EarlyPress.Answer.SPENT;
@@ -300,7 +316,7 @@ public final class SkytowClient {
 		net.minecraft.world.entity.player.Player best = null;
 		double nearest = Double.MAX_VALUE;
 		for (net.minecraft.world.entity.player.Player other : player.level().players()) {
-			if (other == player || !life.shizune.mistinn.team.DownService.isDown(other)) {
+			if (other == player || !DownService.isDown(other)) {
 				continue;
 			}
 			// a body on the ground is a small thing to aim at: half a block of give all round

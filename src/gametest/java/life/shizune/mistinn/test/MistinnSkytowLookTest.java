@@ -225,12 +225,20 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> SkytowClient.sample(mc.player.getId()) != null && SkytowClient.sample(mc.player.getId()).kind() == SkytowService.Kind.RESCUE),
 				"and the line runs out to them");
 			turnedShot(context, -90.0F, "rescue");
+			// even with the drawing clock held still, the server lets go the moment the teammate stands
+			context.runOnClient(mc -> SkytowClient.preview = 6.0F);
+			try {
+				world.getServer().runOnServer(server -> life.shizune.mistinn.team.DownService.revive(mate[0], null));
+				context.waitTicks(4);
+				check(context.computeOnClient(mc -> SkytowClient.sample(mc.player.getId()) == null), "the line is gone when the teammate is up");
+			} finally {
+				context.runOnClient(mc -> SkytowClient.preview = -1.0F);
+			}
 
 			// ── The other way round: the hunter down, hauled in by a teammate's bug ──
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				BlockPos p = at[0];
-				life.shizune.mistinn.team.DownService.revive(mate[0], null);
 				mate[0].teleportTo(server.overworld(), p.getX() + 0.5, Y, p.getZ() + 6.5, Set.of(), 180.0F, 0.0F, true);
 				mate[0].getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
 				mate[0].setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
