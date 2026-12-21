@@ -105,11 +105,10 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 				BlockPos feet = player.blockPosition();
 				check(level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
 					&& level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty(), "the hunter does not spawn inside a wall: " + feet);
-				BlockPos under = feet.below();
-				net.minecraft.world.level.block.state.BlockState floor = level.getBlockState(under);
-				check(floor.is(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE) || floor.is(net.minecraft.world.level.block.Blocks.CRACKED_DEEPSLATE_BRICKS)
-					|| floor.is(net.minecraft.world.level.block.Blocks.COBBLED_DEEPSLATE) || floor.is(net.minecraft.world.level.block.Blocks.OAK_PLANKS)
-					|| floor.is(net.minecraft.world.level.block.Blocks.MOSS_CARPET), "the hunter stands on the station's pad, found " + floor);
+				check(feet.equals(level.getRespawnData().pos()), "the hunter starts on the marked approach to the hatch at " + feet);
+				// the broken station has a stone walk, the counterfeit a timber one
+				var floor = level.getBlockState(feet.below());
+				check(floor.is(Blocks.POLISHED_DEEPSLATE) || floor.is(Blocks.STRIPPED_OAK_LOG), "the hunter stands on the station's approach, found " + floor);
 				boolean hasGuide = false;
 				for (int i = 0; i < 9; i++) {
 					hasGuide |= player.getInventory().getItem(i).is(MistinnItems.HUNTER_GUIDE);

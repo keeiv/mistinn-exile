@@ -29,8 +29,11 @@ public final class ClientMedicalChecks {
 			for (net.minecraft.resources.Identifier id : net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.keySet()) {
 				if (id.getNamespace().equals(life.shizune.mistinn.Mistinn.MOD_ID)) {
 					net.minecraft.client.sounds.WeighedSoundEvents sounds = mc.getSoundManager().getSoundEvent(id);
-					// Music and duel menu cues are played for the local listener, with no cue to locate in the world
-					boolean needsSubtitle = !id.getPath().startsWith("music.") && !id.getPath().startsWith("ui.duel.");
+					// music and the local duel and board stings have no position in the world
+					boolean needsSubtitle = switch (id.getPath()) {
+						case "ui.board.open", "ui.board.won", "ui.board.lost" -> false;
+						default -> !id.getPath().startsWith("music.") && !id.getPath().startsWith("ui.duel.");
+					};
 					check(sounds != null && sounds.getWeight() > 0, "the sound " + id + " has files");
 					check(!needsSubtitle || sounds.getSubtitle() != null, "the sound " + id + " has a subtitle");
 				}
