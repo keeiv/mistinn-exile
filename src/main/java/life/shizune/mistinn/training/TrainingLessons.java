@@ -1,5 +1,6 @@
 package life.shizune.mistinn.training;
 
+import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.keeper.LampStandBlock;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnBlocks;
@@ -51,7 +52,7 @@ final class TrainingLessons {
 			case GEAR, PACK -> equipment(player, level, lesson);
 			case HEAVY -> {
 				supply(player, MistinnItems.ANCHOR_BLADE, 1);
-				dummies(level, lesson.target);
+				dummies(level, lesson.target, "training.mistinn.dummy");
 				if (struck(level, lesson.target) >= TrainingService.DUMMIES.length) {
 					TrainingService.announce(player, TrainingLesson.SPRINT);
 				}
@@ -78,6 +79,15 @@ final class TrainingLessons {
 				}
 			}
 			case SNEAK -> listen(player, level);
+			case BELT, TOW, SILK, SNARE -> {
+				supply(player, MistinnItems.SKYTOW_CASE, 1);
+				if (lesson == TrainingLesson.BELT && GridService.get(player).belt().is(MistinnItems.SKYTOW_CASE)) {
+					TrainingService.announce(player, TrainingLesson.TOW);
+				} else if (lesson == TrainingLesson.SILK) {
+					supply(player, MistinnItems.ANCHOR_BLADE, 1);
+					dummies(level, lesson.target, "training.mistinn.silk_dummy");
+				}
+			}
 			case SKILLS -> {
 				supply(player, MistinnItems.HUNTER_GUIDE, 1);
 				if (SkillService.get(player).minorCount() > 0) {
@@ -110,7 +120,7 @@ final class TrainingLessons {
 			case TOURNIQUET, SPLINT, PAINKILLER, SURGERY, INJECTOR, REPAIR -> infirmary(player, lesson);
 			case CRAFT -> {
 				if (has(player, MistinnItems.ORE_BELL, 1)) {
-					TrainingService.announce(player, TrainingLesson.SKILLS);
+					TrainingService.announce(player, TrainingLesson.SNARE);
 				} else if (player.containerMenu == player.inventoryMenu) {
 					supply(player, Items.RAW_GOLD, 5);
 					supply(player, Items.IRON_CHAIN, 1);

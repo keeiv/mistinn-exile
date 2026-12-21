@@ -47,6 +47,7 @@ final class StationMap {
 		drillYard(b);
 		pen(b);
 		infirmary(b);
+		RiggingPier.build(b);
 		workshop(b);
 		archive(b);
 		StationHeights.bellCourt(b);
@@ -55,7 +56,37 @@ final class StationMap {
 		StationHeights.launch(b);
 		StationHeights.reefs(b);
 		GreatAnchor.build(b);
+		wayfinding(b);
 		b.settle();
+	}
+
+	/** Small amber inlays show the way out of each court. Keep the cold stair and lamp hall dark. */
+	private static void wayfinding(final Builder b) {
+		arrow(b, -5, 4, LOW, Direction.NORTH);
+		arrow(b, -6, -5, LOW, Direction.WEST);
+		arrow(b, -27, -10, MID, Direction.NORTH);
+		arrow(b, -31, -31, MID, Direction.WEST);
+		arrow(b, -42, -34, MID, Direction.NORTH);
+		arrow(b, -32, -53, MID, Direction.NORTH);
+		arrow(b, -27, -56, MID, Direction.EAST);
+		arrow(b, 15, -63, MID, Direction.EAST);
+		arrow(b, 20, -58, MID, Direction.SOUTH);
+		arrow(b, 23, -13, MID, Direction.EAST);
+		arrow(b, 43, -18, MID, Direction.NORTH);
+		arrow(b, 42, -48, MID, Direction.NORTH);
+		arrow(b, 37, -71, MID, Direction.WEST);
+		arrow(b, 31, -76, MID, Direction.NORTH);
+		arrow(b, 28, -84, MID, Direction.WEST);
+		arrow(b, 4, -88, MID, Direction.WEST);
+		arrow(b, -22, -82, MID, Direction.WEST);
+		arrow(b, -48, -92, MID, Direction.NORTH);
+		arrow(b, -41, -113, HIGH, Direction.EAST);
+		arrow(b, -27, -116, HIGH, Direction.NORTH);
+	}
+
+	private static void arrow(final Builder b, final int x, final int z, final int y, final Direction way) {
+		Block tip = z < -90 ? Blocks.CUT_SANDSTONE : Blocks.OCHRE_FROGLIGHT;
+		StationParts.chevron(b, x, z, y, way, tip, Blocks.DYED_TERRACOTTA.yellow());
 	}
 
 	/**
@@ -67,7 +98,8 @@ final class StationMap {
 		for (int[] w : walkways) {
 			b.clear(w[0], MID + 1, w[1], w[2], MID + 2, w[3]);
 		}
-		b.fill(25, StationParts.SEA_FLOOR, -92, 31, StationParts.WATERLINE, -88, Blocks.WATER);
+		b.fill(25, StationParts.SEA_FLOOR, -92, 31, StationParts.SEA_FLOOR, -88, Blocks.GRAVEL);
+		b.fill(25, StationParts.SEA_FLOOR + 1, -92, 31, StationParts.WATERLINE, -88, Blocks.WATER);
 		b.clear(25, StationParts.WATERLINE + 1, -92, 31, MID + 2, -88);
 	}
 
@@ -80,11 +112,12 @@ final class StationMap {
 			b.fill(-31, LOW, z, 19, LOW, z, PLANK);
 		}
 		// the landing under the stair up to the market
-		StationParts.deck(b, -8, -8, -3, -1, LOW, PLANK, true);
-		StationParts.rail(b, -3, -8, -3, -1, LOW);
-		StationParts.gap(b, -8, 0, -3, 0, LOW);
+		StationParts.deck(b, -8, -9, -2, -1, LOW, PLANK, true);
+		StationParts.rail(b, -2, -9, -2, -1, LOW);
+		StationParts.rail(b, -8, -9, -2, -9, LOW);
+		StationParts.gap(b, -7, 0, -3, 0, LOW);
 		// a string of lanterns over the loading space, and the barracks' washing
-		StationParts.lanternString(b, -10, 4, 12, LOW + 5, new int[] {-8, -5, -1, 2});
+		StationParts.lanternString(b, -10, 6, 12, LOW + 5, new int[] {-8, -5, -1, 2});
 		b.fill(-28, LOW + 1, 4, -28, LOW + 5, 4, POST);
 		b.fill(-15, LOW + 1, 4, -15, LOW + 5, 4, POST);
 		for (int x = -27; x <= -16; x++) {
@@ -137,7 +170,7 @@ final class StationMap {
 
 	private static void barracks(final Builder b) {
 		StationParts.hall(b, -30, 6, -12, 26, LOW, 5, BOARD, Blocks.STAINED_GLASS.orange(), WARM_STAIRS, PLANK, false);
-		StationParts.door(b, -12, 16, LOW, false);
+		StationParts.gate(b, -12, 16, LOW, false);
 		// bunks along both long walls, heads to the wall, lockers between them
 		for (int x = -28; x <= -16; x += 3) {
 			b.bed(x, LOW + 1, 7, Blocks.BED.gray(), Direction.NORTH);
@@ -145,11 +178,11 @@ final class StationMap {
 			b.set(x + 1, LOW + 1, 7, Blocks.BARREL);
 			b.set(x + 1, LOW + 1, 25, Blocks.BARREL);
 		}
-		// a long table down the middle, candles on it
+		// keep the long table and its candles off the line from the bunks to the gate
 		for (int x = -26; x <= -17; x++) {
-			b.slab(x, LOW + 1, 16, Blocks.SPRUCE_SLAB, true);
+			b.slab(x, LOW + 1, 12, Blocks.SPRUCE_SLAB, true);
 			if (x % 3 == 0) {
-				b.candles(x, LOW + 2, 16, Blocks.CANDLE, 2, true);
+				b.candles(x, LOW + 2, 12, Blocks.CANDLE, 2, true);
 			}
 		}
 		b.facing(-29, LOW + 1, 16, Blocks.SMOKER, Direction.EAST);
@@ -169,7 +202,11 @@ final class StationMap {
 		// shelves behind the counter
 		for (int x = 1; x <= 10; x++) {
 			b.set(x, LOW + 1, 1, Blocks.BARREL);
-			b.set(x, LOW + 2, 1, x % 2 == 0 ? Blocks.BARREL : Blocks.CHISELED_BOOKSHELF);
+			if (x % 2 == 0) {
+				b.set(x, LOW + 2, 1, Blocks.BARREL);
+			} else {
+				bookshelf(b, x, LOW + 2, 1);
+			}
 		}
 		b.facing(1, LOW + 1, 3, Blocks.SMITHING_TABLE, Direction.EAST);
 		b.set(10, LOW + 1, 3, Blocks.CRAFTING_TABLE);
@@ -203,14 +240,16 @@ final class StationMap {
 
 	/** The stair from the landing up to the market, twelve steps west. */
 	private static void climb(final Builder b) {
-		StationParts.flight(b, -7, -4, LOW, Direction.WEST, 3, 12);
+		StationParts.flight(b, -7, -3, LOW, Direction.WEST, 5, 12);
 	}
 
 	// ---- the middle deck, west arm: market and mess, forge, drill yard ----
 
 	private static void mess(final Builder b) {
-		StationParts.deck(b, -46, -32, -20, -1, MID, Blocks.SPRUCE_PLANKS, false);
-		StationParts.gap(b, -20, -6, -20, -4, MID);
+		StationParts.deck(b, -46, -34, -20, -1, MID, BOARD, false);
+		StationParts.deck(b, -20, -34, -18, -10, MID, BOARD, false);
+		StationParts.gap(b, -20, -33, -20, -11, MID);
+		StationParts.gap(b, -20, -7, -20, -3, MID);
 		// two storeys: the hall below, rooms above, a hip roof over both
 		StationParts.walls(b, -44, -28, -30, -14, MID, 5, BOARD, Blocks.STAINED_GLASS.orange(), true);
 		StationParts.walls(b, -44, -28, -30, -14, MID + 6, 5, BOARD, Blocks.STAINED_GLASS.orange(), true);
@@ -259,15 +298,15 @@ final class StationMap {
 			b.bed(x, MID + 7, -15, Blocks.BED.brown(), Direction.SOUTH);
 		}
 		// market stalls under coloured canopies along the east side, a string of lanterns between them
-		stall(b, -26, -28, Blocks.WOOL.red());
-		stall(b, -26, -20, Blocks.WOOL.yellow());
-		stall(b, -26, -12, Blocks.WOOL.brown());
-		StationParts.lanternString(b, -29, -21, -14, MID + 5, new int[] {-27, -24, -22});
-		// the notice board by the stair head
-		b.fill(-24, MID + 1, -4, -21, MID + 3, -4, Blocks.SPRUCE_PLANKS);
-		b.fill(-24, MID + 4, -4, -21, MID + 4, -4, Blocks.SPRUCE_SLAB);
-		for (int x = -24; x <= -21; x++) {
-			b.facing(x, MID + 2, -3, Blocks.SPRUCE_TRAPDOOR, Direction.SOUTH);
+		stall(b, -24, -28, Blocks.WOOL.red());
+		stall(b, -24, -20, Blocks.WOOL.yellow());
+		stall(b, -24, -12, Blocks.WOOL.brown());
+		StationParts.lanternString(b, -30, -20, -15, MID + 5, new int[] {-27, -24, -22});
+		// the notice board faces the stair landing from the south
+		b.fill(-27, MID + 1, -1, -24, MID + 3, -1, BOARD);
+		b.fill(-27, MID + 4, -1, -24, MID + 4, -1, Blocks.SPRUCE_SLAB);
+		for (int x = -27; x <= -24; x++) {
+			b.facing(x, MID + 2, -2, Blocks.SPRUCE_TRAPDOOR, Direction.NORTH);
 		}
 		StationParts.lampPost(b, -33, -6, MID, false);
 		StationParts.lampPost(b, -45, -10, MID, false);
@@ -287,10 +326,8 @@ final class StationMap {
 
 	private static void forge(final Builder b) {
 		StationParts.deck(b, -62, -60, -38, -37, MID, Blocks.POLISHED_DEEPSLATE, false);
-		StationParts.gap(b, -38, -52, -38, -46, MID);
-		StationParts.walk(b, -44, -36, -40, -33, MID, true);
-		StationParts.gap(b, -44, -37, -40, -37, MID);
-		StationParts.gap(b, -44, -32, -40, -32, MID);
+		StationParts.gap(b, -38, -48, -38, -42, MID);
+		StationParts.northSpan(b, -42, -37, -34);
 		StationParts.hall(b, -60, -58, -46, -42, MID, 6, STONE, Blocks.STAINED_GLASS.orange(), Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES, false);
 		StationParts.door(b, -46, -50, MID, false);
 		StationParts.door(b, -53, -42, MID, true);
@@ -314,10 +351,11 @@ final class StationMap {
 
 	private static void drillYard(final Builder b) {
 		StationParts.deck(b, -37, -68, -9, -38, MID, Blocks.SMOOTH_STONE, false);
-		StationParts.gap(b, -37, -52, -37, -46, MID);
-		StationParts.walk(b, -28, -37, -24, -33, MID, true);
-		StationParts.gap(b, -28, -38, -24, -38, MID);
-		StationParts.gap(b, -28, -32, -24, -32, MID);
+		StationParts.gap(b, -37, -48, -37, -42, MID);
+		// a side path back to the market
+		StationParts.walk(b, -28, -37, -24, -35, MID, true);
+		StationParts.gap(b, -27, -38, -25, -38, MID);
+		StationParts.gap(b, -27, -34, -25, -34, MID);
 		// the run lane, marked in rust
 		for (int z = -66; z <= -40; z++) {
 			b.set(-34, MID, z, Blocks.POLISHED_TUFF);
@@ -341,7 +379,7 @@ final class StationMap {
 			b.fill(x, MID + 4, -68, x, MID + 7, -68, POST);
 		}
 		b.fill(-27, MID + 8, -68, -15, MID + 8, -65, TEAL_SLAB);
-		for (int z : new int[] {-62, -50}) {
+		for (int z : new int[] {-65, -49}) {
 			StationParts.lampPost(b, -10, z, MID, true);
 			StationParts.lampPost(b, -36, z, MID, true);
 		}
@@ -362,10 +400,8 @@ final class StationMap {
 
 	private static void pen(final Builder b) {
 		StationParts.deck(b, -5, -76, 25, -50, MID, Blocks.DEEPSLATE_TILES, false);
-		StationParts.walk(b, -8, -62, -6, -58, MID, false);
-		StationParts.gap(b, -9, -62, -9, -58, MID);
-		StationParts.gap(b, -5, -62, -5, -58, MID);
-		StationParts.gap(b, 25, -53, 25, -51, MID);
+		StationParts.westSpan(b, -9, -5, -60);
+		StationParts.gap(b, 25, -53, 25, -50, MID);
 		// grates in the floor: the anchor's fluke lies just under them
 		b.fill(1, MID, -64, 9, MID, -56, GRATE);
 		// three cages along the north wall
@@ -393,7 +429,7 @@ final class StationMap {
 
 	private static void infirmary(final Builder b) {
 		StationParts.deck(b, 26, -53, 50, -29, MID, Blocks.SMOOTH_QUARTZ, false);
-		StationParts.gap(b, 26, -53, 26, -51, MID);
+		StationParts.gap(b, 26, -53, 26, -30, MID);
 		StationParts.walls(b, 28, -51, 48, -31, MID, 5, Blocks.CALCITE, Blocks.STAINED_GLASS.lightBlue(), true);
 		// a white fascia under a weathered copper pitch, clerestory panes in the gables
 		for (int x = 27; x <= 49; x++) {
@@ -407,9 +443,9 @@ final class StationMap {
 		StationParts.shallowRoof(b, 27, -52, 49, -30, MID + 6, true, WEATHERED, WEATHERED_SLAB, Blocks.CALCITE);
 		b.fill(36, MID + 7, -51, 40, MID + 7, -51, Blocks.STAINED_GLASS.lightBlue());
 		b.fill(36, MID + 7, -31, 40, MID + 7, -31, Blocks.STAINED_GLASS.lightBlue());
-		StationParts.door(b, 28, -41, MID, false);
-		StationParts.door(b, 45, -31, MID, true);
-		StationParts.door(b, 42, -51, MID, true);
+		StationParts.gate(b, 28, -41, MID, false);
+		StationParts.gate(b, 43, -31, MID, true);
+		StationParts.gate(b, 42, -51, MID, true);
 		b.fill(36, MID, -43, 40, MID, -39, Blocks.DYED_TERRACOTTA.cyan());
 		b.fill(38, MID, -47, 38, MID, -35, Blocks.DYED_TERRACOTTA.cyan());
 		for (int z : new int[] {-49, -46, -36, -33}) {
@@ -423,9 +459,7 @@ final class StationMap {
 
 	private static void workshop(final Builder b) {
 		StationParts.deck(b, 38, -24, 56, 3, MID, Blocks.POLISHED_ANDESITE, false);
-		StationParts.walk(b, 43, -28, 47, -25, MID, true);
-		StationParts.gap(b, 43, -29, 47, -29, MID);
-		StationParts.gap(b, 43, -24, 47, -24, MID);
+		RiggingPier.snareDeck(b);
 		StationParts.walls(b, 40, -22, 54, -4, MID, 5, Blocks.TUFF_BRICKS, Blocks.STAINED_GLASS.yellow(), true);
 		StationParts.shallowRoof(b, 39, -23, 55, -3, MID + 6, true, COPPER, TEAL_SLAB, Blocks.TUFF_BRICKS);
 		// louvres in both gables
@@ -435,8 +469,9 @@ final class StationMap {
 				b.facing(x, MID + 7, z, Blocks.SPRUCE_TRAPDOOR, z < -10 ? Direction.NORTH : Direction.SOUTH);
 			}
 		}
-		StationParts.door(b, 45, -22, MID, true);
-		StationParts.door(b, 40, -8, MID, false);
+		StationParts.gate(b, 43, -22, MID, true);
+		StationParts.gate(b, 40, -13, MID, false);
+		StationParts.gap(b, 38, -15, 38, -11, MID);
 		b.set(48, MID + 1, -13, Blocks.CRAFTING_TABLE);
 		b.facing(48, MID + 1, -15, Blocks.SMITHING_TABLE, Direction.WEST);
 		b.set(48, MID + 1, -11, Blocks.LOOM);
@@ -450,21 +485,31 @@ final class StationMap {
 		StationParts.gap(b, 38, 1, 38, 3, MID);
 	}
 
+	private static void bookshelf(final Builder b, final int x, final int y, final int z) {
+		if (!b.get(x, y, z).is(Blocks.CHISELED_BOOKSHELF)) {
+			b.set(x, y, z, Blocks.CHISELED_BOOKSHELF);
+		}
+	}
+
 	private static void archive(final Builder b) {
-		StationParts.deck(b, 32, -86, 54, -60, MID, Blocks.DARK_OAK_PLANKS, false);
-		StationParts.gap(b, 32, -86, 32, -82, MID);
-		StationParts.walk(b, 40, -59, 44, -54, MID, true);
-		StationParts.gap(b, 40, -60, 44, -60, MID);
-		StationParts.gap(b, 40, -53, 44, -53, MID);
+		StationParts.deck(b, 28, -87, 54, -60, MID, Blocks.DARK_OAK_PLANKS, false);
+		StationParts.northSpan(b, 42, -60, -53);
 		StationParts.hall(b, 34, -80, 52, -62, MID, 7, STONE, Blocks.STAINED_GLASS.brown(), WARM_STAIRS, PLANK, true);
-		StationParts.door(b, 42, -62, MID, true);
-		StationParts.door(b, 34, -71, MID, false);
-		for (int z = -78; z <= -64; z += 3) {
+		StationParts.gate(b, 42, -62, MID, true);
+		StationParts.gate(b, 34, -71, MID, false);
+		for (int z : new int[] {-78, -75, -67, -64}) {
 			b.fill(36, MID + 1, z, 39, MID + 4, z, Blocks.BOOKSHELF);
-			b.fill(47, MID + 1, z, 50, MID + 4, z, Blocks.CHISELED_BOOKSHELF);
+		}
+		// only the plain west shelves move for the aisle, the book slots on the east stay put
+		for (int z = -78; z <= -66; z += 3) {
+			for (int x = 47; x <= 50; x++) {
+				for (int y = MID + 1; y <= MID + 4; y++) {
+					bookshelf(b, x, y, z);
+				}
+			}
 		}
 		b.facing(43, MID + 1, -74, Blocks.LECTERN, Direction.SOUTH);
-		b.set(43, MID + 1, -68, Blocks.CARTOGRAPHY_TABLE);
-		b.candles(44, MID + 2, -68, Blocks.CANDLE, 3, true);
+		b.set(46, MID + 1, -74, Blocks.CARTOGRAPHY_TABLE);
+		b.candles(46, MID + 2, -74, Blocks.CANDLE, 3, true);
 	}
 }

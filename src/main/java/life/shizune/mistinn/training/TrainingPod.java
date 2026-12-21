@@ -54,6 +54,8 @@ public final class TrainingPod {
 	}
 
 	static boolean move(final ServerPlayer player, final ServerLevel destination, final BlockPos pos) {
-		return player.teleportTo(destination, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), 180.0F, 0.0F, true);
+		// face the bunk exit on arrival, the pen on a retry and the front of the pod when boarding
+		float yaw = pos.equals(TrainingGround.ENTRY) ? -90.0F : pos.equals(TrainingGround.SNEAK_START) ? -110.0F : 180.0F;
+		return player.teleportTo(destination, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, Set.of(), yaw, 0.0F, true);
 	}
 }

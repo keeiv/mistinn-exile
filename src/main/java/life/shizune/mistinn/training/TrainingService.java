@@ -52,6 +52,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 import static life.shizune.mistinn.training.TrainingTargets.tagged;
 import static life.shizune.mistinn.training.TrainingPod.board;
@@ -121,7 +122,7 @@ public final class TrainingService {
 				&& (hit.getBlockPos().equals(TrainingLesson.SNEAK.target) || hit.getBlockPos().equals(TrainingLesson.SNEAK.target.above()))) {
 				if (at(hunter, TrainingLesson.SNEAK)) {
 					hunter.level().playSound(null, hit.getBlockPos(), SoundEvents.LANTERN_BREAK, SoundSource.BLOCKS, 0.6F, 1.2F);
-					announce(hunter, TrainingLesson.TOURNIQUET);
+					announce(hunter, TrainingLesson.BELT);
 				}
 				return InteractionResult.SUCCESS;
 			}
@@ -246,6 +247,7 @@ public final class TrainingService {
 		player.setAttached(LESSON, TrainingLesson.ARRIVAL);
 		player.removeAttached(MistinnAttachments.BELL);
 		player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
+		player.removeAttached(life.shizune.mistinn.skytow.Skytow.BUGS);
 		player.removeAttached(MistinnAttachments.DEATH_MARK);
 		for (Mob mob : range.getEntitiesOfClass(Mob.class, new AABB(BlockPos.ZERO).inflate(256.0),
 			mob -> mob instanceof StationHand || mob.entityTags().stream().anyMatch(tag -> tag.startsWith("mistinn.training")))) {
@@ -299,6 +301,7 @@ public final class TrainingService {
 		if (TrainingGround.upgraded(range)) {
 			startOver(player, range);
 		}
+		StationRefit.resume(player, range);
 		TrainingLesson lesson = player.getAttached(LESSON);
 		if (player.gameMode() != GameType.SURVIVAL) {
 			// training saves made before the interaction change still have Adventure on the hunter
@@ -338,11 +341,55 @@ public final class TrainingService {
 		if (next.ordinal() > TrainingLesson.HEAVY.ordinal()) {
 			tagged(level, TrainingLesson.HEAVY.target, DUMMY).forEach(Mob::discard);
 		}
+		if (next.ordinal() > TrainingLesson.SILK.ordinal()) {
+			tagged(level, TrainingLesson.SILK.target, DUMMY).forEach(Mob::discard);
+		}
 		if (next.ordinal() > TrainingLesson.WINDUP.ordinal()) {
 			tagged(level, TrainingLesson.WINDUP.target, SPARRING).forEach(Mob::discard);
 		}
 		if (next.ordinal() > TrainingLesson.SNEAK.ordinal()) {
 			tagged(level, TrainingLesson.SNEAK.target, CAGED).forEach(Mob::discard);
+		}
+	}
+
+	/** Only the server which carried out a cast can credit the corresponding drill. */
+	public static void pulled(final ServerPlayer hunter, final Vec3 anchor) {
+		if (!at(hunter, TrainingLesson.TOW)) {
+			return;
+		}
+		// the white arrows run south, with room for a diagonal pull
+		double forward = anchor.z - hunter.getZ();
+		if (forward > 1.0 && forward >= Math.abs(anchor.x - hunter.getX())) {
+			announce(hunter, TrainingLesson.SILK);
+		} else {
+			hunter.sendSystemMessage(Component.translatable("training.mistinn.tow.retry"), true);
+		}
+	}
+
+	public static void silkArt(final ServerPlayer hunter, final boolean struck) {
+		if (!at(hunter, TrainingLesson.SILK)) {
+			return;
+		}
+		if (struck && TrainingTargets.struck(hunter.level(), TrainingLesson.SILK.target) > 0) {
+			announce(hunter, TrainingLesson.CRAFT);
+		} else {
+			hunter.sendSystemMessage(Component.translatable("training.mistinn.silk.retry"), true);
+		}
+	}
+
+	public static void snared(final ServerPlayer hunter, final Vec3 end) {
+		if (!at(hunter, TrainingLesson.SNARE)) {
+			return;
+		}
+		// start from either lamp and span the middle three blocks, with room to aim off centre
+		Vec3 middle = Vec3.atBottomCenterOf(TrainingLesson.SNARE.target);
+		double startX = hunter.getX() - middle.x;
+		double endX = end.x - middle.x;
+		if (Math.min(startX, endX) <= -1.5 && Math.max(startX, endX) >= 1.5
+			&& Math.abs(hunter.getZ() - middle.z) <= 2.5 && Math.abs(end.z - middle.z) <= 2.5) {
+			announce(hunter, StationRefit.afterSnare(hunter.level()));
+		} else {
+			hunter.sendSystemMessage(Component.translatable("training.mistinn.snare.retry"), true);
 		}
 	}
 
@@ -412,6 +459,7 @@ public final class TrainingService {
 		GridService.set(player, GridInventory.EMPTY);
 		player.removeAttached(MistinnAttachments.BELL);
 		player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
+		player.removeAttached(life.shizune.mistinn.skytow.Skytow.BUGS);
 		player.removeAttached(MistinnAttachments.DEATH_MARK);
 		player.removeAttached(MistinnAttachments.PAINKILLER);
 		SaltService.set(player, 0);

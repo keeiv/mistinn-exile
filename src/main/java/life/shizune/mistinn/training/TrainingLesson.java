@@ -17,20 +17,24 @@ public enum TrainingLesson implements StringRepresentable {
 	GEAR("gear", new BlockPos(5, 65, 9), false),
 	PACK("pack", new BlockPos(5, 65, 9), false),
 	HEAVY("heavy", new BlockPos(-42, 77, -48), false),
-	SPRINT("sprint", new BlockPos(-22, 77, -42), true),
-	ROLL("roll", new BlockPos(-22, 77, -42), false),
-	SLIDE("slide", new BlockPos(-32, 77, -50), false),
+	SPRINT("sprint", new BlockPos(-32, 77, -45), true),
+	ROLL("roll", new BlockPos(-32, 77, -50), false),
+	SLIDE("slide", new BlockPos(-32, 77, -56), false),
 	STRIKE("strike", new BlockPos(-21, 77, -56), true),
 	SALT("salt", new BlockPos(-21, 77, -56), false),
 	WINDUP("windup", new BlockPos(-21, 77, -56), false),
 	SNEAK("sneak", new BlockPos(10, 77, -66), false),
+	BELT("belt", new BlockPos(20, 77, -55), true),
+	TOW("tow", new BlockPos(20, 77, -43), false),
+	SILK("silk", new BlockPos(20, 77, -23), false),
+	CRAFT("craft", new BlockPos(45, 77, -13), false),
+	SNARE("snare", new BlockPos(43, 77, -26), true),
 	TOURNIQUET("tourniquet", new BlockPos(38, 77, -41), true),
 	SPLINT("splint", new BlockPos(38, 77, -41), false),
 	PAINKILLER("painkiller", new BlockPos(38, 77, -41), false),
 	SURGERY("surgery", new BlockPos(38, 77, -41), false),
 	INJECTOR("injector", new BlockPos(38, 77, -41), false),
 	REPAIR("repair", new BlockPos(38, 77, -41), false),
-	CRAFT("craft", new BlockPos(45, 77, -13), false),
 	SKILLS("skills", new BlockPos(43, 77, -71), false),
 	BELL("bell", new BlockPos(12, 77, -88), true),
 	FALL("fall", new BlockPos(12, 77, -98), true),
@@ -45,6 +49,8 @@ public enum TrainingLesson implements StringRepresentable {
 	public static final Codec<TrainingLesson> CODEC = StringRepresentable.fromEnum(TrainingLesson::values);
 	public static final StreamCodec<ByteBuf, TrainingLesson> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 	public static final BlockPos KIT = new BlockPos(7, 65, 6);
+	public static final BlockPos WEST_PAD = SNARE.target.west(3);
+	public static final BlockPos EAST_PAD = SNARE.target.east(3);
 	public static final BlockPos CRAFTING_TABLE = new BlockPos(48, 77, -13);
 	public static final BlockPos BOARD_BUTTON = new BlockPos(-27, 92, -131);
 	public static final List<BlockPos> LAMP_POSITIONS = List.of(

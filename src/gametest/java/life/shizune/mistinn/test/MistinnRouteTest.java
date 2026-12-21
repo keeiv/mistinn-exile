@@ -8,21 +8,32 @@ import java.util.Set;
 import java.util.function.Consumer;
 import life.shizune.mistinn.client.training.TrainingClient;
 import life.shizune.mistinn.training.TrainingGround;
+import life.shizune.mistinn.training.TrainingKit;
+import life.shizune.mistinn.training.TrainingLesson;
+import life.shizune.mistinn.training.TrainingService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChiseledBookShelfBlock;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Walks the training course's route ({@link TrainingGround#ROUTE}) from the bunk to the pod and
@@ -49,26 +60,37 @@ public final class MistinnRouteTest implements FabricClientGameTest {
 		context.runOnClient(mc -> TrainingClient.createWorld(mc, life.shizune.mistinn.hardship.Hardship.NORMAL));
 		context.waitFor(mc -> mc.player != null && mc.player.level().dimension().equals(TrainingGround.KEY), 2000);
 		context.waitTicks(40);
-		// a save built by the second station, with its rails across the forge bridge and its bridge to
-		// nowhere off the bell court: the third one repairs it
+		List<String> problems = new ArrayList<>();
+		server(context, player -> checkLayout(player.level(), problems));
+		// a save built by the second station, with rails across the forge bridge and a bridge to nowhere off the bell court
 		server(context, player -> {
 			ServerLevel level = player.level();
-			level.setBlockAndUpdate(new BlockPos(-42, 77, -33), net.minecraft.world.level.block.Blocks.COPPER_BARS.waxed().oxidized().defaultBlockState());
-			level.setBlockAndUpdate(new BlockPos(28, 76, -90), net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS.defaultBlockState());
+			level.setBlockAndUpdate(new BlockPos(-42, 77, -33), Blocks.COPPER_BARS.waxed().oxidized().defaultBlockState());
+			level.setBlockAndUpdate(new BlockPos(28, 76, -90), Blocks.DARK_OAK_PLANKS.defaultBlockState());
 			TrainingGround.rebuildFrom(level, 2);
 			check(level.getBlockState(new BlockPos(-42, 77, -33)).isAir(), "the old rail across the forge bridge is gone");
-			check(!level.getBlockState(new BlockPos(28, 76, -90)).is(net.minecraft.world.level.block.Blocks.DARK_OAK_PLANKS), "and the old bridge to nowhere");
+			check(!level.getBlockState(new BlockPos(28, 76, -90)).is(Blocks.DARK_OAK_PLANKS), "and the old bridge to nowhere");
 		});
-		List<String> problems = new ArrayList<>();
+		server(context, player -> {
+			ServerLevel level = player.level();
+			checkLayout(level, problems);
+			player.setAttached(TrainingService.LESSON, TrainingLesson.REPAIR);
+			MistinnTrainingTest.move(player, TrainingLesson.REPAIR.target);
+			checkRefit(level, problems);
+			checkLayout(level, problems);
+		});
+		context.waitTicks(12);
+		server(context, MistinnRouteTest::resumeCourse);
+		RiggingChecks.across(context);
 		List<TrainingGround.Waypoint> route = TrainingGround.ROUTE;
 		// the guide leads along the route: halfway along each leg a hunter walks on the way to a lesson,
 		// it points at that leg's end (or at the lesson's own spot once that is near)
 		int previous = 0;
-		for (life.shizune.mistinn.training.TrainingLesson lesson : life.shizune.mistinn.training.TrainingLesson.values()) {
+		for (TrainingLesson lesson : TrainingLesson.values()) {
 			int goal = TrainingGround.stop(lesson);
 			for (int i = previous; i < goal; i++) {
-				net.minecraft.world.phys.Vec3 mid = net.minecraft.world.phys.Vec3.atBottomCenterOf(route.get(i).pos())
-					.add(net.minecraft.world.phys.Vec3.atBottomCenterOf(route.get(i + 1).pos())).scale(0.5);
+				Vec3 mid = Vec3.atBottomCenterOf(route.get(i).pos())
+					.add(Vec3.atBottomCenterOf(route.get(i + 1).pos())).scale(0.5);
 				BlockPos lead = TrainingGround.nextStop(mid, lesson, lesson.target);
 				if (!lead.equals(route.get(i + 1).pos()) && !lead.equals(lesson.target)) {
 					problems.add("the guide for " + lesson.id + " points at " + lead.toShortString() + " from halfway along leg " + (i + 1)
@@ -97,6 +119,10 @@ public final class MistinnRouteTest implements FabricClientGameTest {
 					if (standTo != null) {
 						problems.add("stop " + (leg + 1) + " (" + to.name() + ") " + to.pos().toShortString() + ": " + standTo);
 					}
+					String narrow = clearance(player.level(), from.pos(), to.pos());
+					if (narrow != null) {
+						problems.add("leg " + leg + " (" + from.name() + " -> " + to.name() + ") narrows at " + narrow);
+					}
 					String walked = walk(player.level(), from.pos(), to.pos());
 					if (walked != null) {
 						problems.add("leg " + leg + " (" + from.name() + " -> " + to.name() + ") " + from.pos().toShortString()
@@ -121,6 +147,100 @@ public final class MistinnRouteTest implements FabricClientGameTest {
 		}
 	}
 
+	/** A hunter who saved before finishing the old infirmary joins the new pier without repeating medicine. */
+	private static void resumeCourse(final ServerPlayer player) {
+		check(player.getAttached(TrainingService.LESSON) == TrainingLesson.REPAIR, "the refit kept the treatment in progress");
+		TrainingKit.treated(player, life.shizune.mistinn.medical.Treatment.ARMOR_REPAIR);
+		check(player.getAttached(TrainingService.LESSON) == TrainingLesson.BELT, "the old course joins the pier at the belt");
+		BlockPos door = TrainingGround.nextStop(player.position(), TrainingLesson.BELT, TrainingLesson.BELT.target);
+		check(door.equals(new BlockPos(25, 77, -41)), "the guide leaves the old infirmary through the west door");
+	}
+
+	private static void checkRefit(final ServerLevel level, final List<String> problems) {
+		BlockPos lamp = TrainingLesson.LAMP_POSITIONS.getFirst();
+		BlockPos radio = TrainingLesson.RADIO.target;
+		var lit = net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+		level.setBlockAndUpdate(lamp, level.getBlockState(lamp).setValue(lit, true));
+		level.setBlockAndUpdate(radio, level.getBlockState(radio).setValue(lit, true));
+		var chest = (Container) level.getBlockEntity(TrainingLesson.KIT);
+		chest.setItem(9, new ItemStack(Items.EMERALD));
+		BlockPos barrel = new BlockPos(-25, 77, -20);
+		BlockPos shelf = new BlockPos(47, 77, -72);
+		BlockPos counter = TrainingLesson.KIT.east();
+		BlockPos jetty = new BlockPos(13, 65, -10);
+		level.setBlockAndUpdate(barrel, Blocks.BARREL.defaultBlockState());
+		level.setBlockAndUpdate(shelf, Blocks.CHISELED_BOOKSHELF.defaultBlockState());
+		stock(level, barrel, Items.GOLD_INGOT);
+		stock(level, barrel.east(2), Items.IRON_INGOT);
+		stock(level, counter, Items.REDSTONE);
+		stock(level, shelf, Items.BOOK);
+		stock(level, jetty, Items.COPPER_INGOT);
+		level.setBlockAndUpdate(new BlockPos(-22, 65, 16), Blocks.SPRUCE_SLAB.defaultBlockState());
+		for (BlockPos oldRail : List.of(new BlockPos(32, 77, -71), new BlockPos(33, 77, -86), new BlockPos(-28, 77, -33), new BlockPos(-44, 77, -33))) {
+			level.setBlockAndUpdate(oldRail, Blocks.COPPER_BARS.waxed().oxidized().defaultBlockState());
+		}
+		level.setBlockAndUpdate(new BlockPos(-27, 91, -118), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+		TrainingGround.rebuildFrom(level, 3);
+		checkStored(level, barrel.east(2), Items.GOLD_INGOT);
+		checkStored(level, barrel.east(4), Items.IRON_INGOT);
+		checkStored(level, counter, Items.REDSTONE);
+		checkStored(level, shelf, Items.BOOK);
+		check(level.getBlockState(shelf).getValue(ChiseledBookShelfBlock.SLOT_0_OCCUPIED), "the book is still visible on the shelf");
+		checkStored(level, jetty, Items.COPPER_INGOT);
+		if (!level.getBlockState(lamp).getValue(lit) || !level.getBlockState(radio).getValue(lit)
+			|| !(level.getBlockEntity(TrainingLesson.KIT) instanceof Container restored) || !restored.getItem(9).is(Items.EMERALD)) {
+			problems.add("a partial course lost the lamps, radio or the contents of the locker");
+		}
+	}
+
+	private static void stock(final ServerLevel level, final BlockPos pos, final Item item) {
+		((Container) level.getBlockEntity(pos)).setItem(0, new ItemStack(item));
+	}
+
+	private static void checkStored(final ServerLevel level, final BlockPos pos, final Item item) {
+		check(level.getBlockEntity(pos) instanceof Container bin && bin.getItem(0).is(item), "supplies at " + pos.toShortString());
+	}
+
+	private static void checkLayout(final ServerLevel level, final List<String> problems) {
+		// from the old jetty the whole face of the anchor is in the open
+		for (int z = -16; z >= -30; z--) {
+			if (standingInView(level, new BlockPos(15 + (z + 12) / 3, 67, z))) {
+				problems.add("a pier support hides the anchor from the jetty at z=" + z);
+				break;
+			}
+		}
+		for (BlockPos pos : TrainingGround.LANDINGS) {
+			if (standing(level, pos) != null) {
+				problems.add("unsafe landing " + pos.toShortString() + ": " + standing(level, pos));
+			}
+		}
+		for (int offset = -2; offset <= 2; offset++) {
+			for (int step = 1; step <= 12; step++) {
+				tread(level, problems, new BlockPos(-7 - step, 64 + step, -5 + offset), Direction.WEST);
+			}
+			for (int step = 1; step <= 14; step++) {
+				tread(level, problems, new BlockPos(-48 + offset, 76 + step, -96 - step), Direction.NORTH);
+			}
+		}
+		if (!TrainingGround.nextStop(Vec3.atBottomCenterOf(TrainingLesson.GEAR.target), TrainingLesson.HEAVY, TrainingLesson.HEAVY.target).equals(new BlockPos(-5, 65, 9))) {
+			problems.add("the guide from the stores fails to take the lane west of the shop");
+		}
+		if (!TrainingGround.nextStop(new Vec3(-4.5, 65, 10.5), TrainingLesson.HEAVY, TrainingLesson.HEAVY.target).equals(new BlockPos(-5, 65, -5))) {
+			problems.add("the guide waits for an exact corner before turning toward the stair");
+		}
+	}
+
+	private static boolean standingInView(final ServerLevel level, final BlockPos pos) {
+		return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+	}
+
+	private static void tread(final ServerLevel level, final List<String> problems, final BlockPos pos, final Direction facing) {
+		var step = level.getBlockState(pos);
+		if (!step.is(Blocks.POLISHED_DEEPSLATE_STAIRS) || step.getValue(net.minecraft.world.level.block.StairBlock.FACING) != facing || standing(level, pos.above()) != null) {
+			problems.add("stairs blocked at " + pos.toShortString());
+		}
+	}
+
 	/** Why a hunter could not stand at this stop, or null: feet and head in the open, something solid underfoot. */
 	private static String standing(final ServerLevel level, final BlockPos feet) {
 		if (!level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()) {
@@ -131,6 +251,27 @@ public final class MistinnRouteTest implements FabricClientGameTest {
 		}
 		if (level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) {
 			return "nothing underfoot";
+		}
+		return null;
+	}
+
+	/** Sweep the hunter's footprint along the painted line, leaving two blocks free on both sides. */
+	private static String clearance(final ServerLevel level, final BlockPos from, final BlockPos to) {
+		if (from.getY() != to.getY()) {
+			return null;
+		}
+		int samples = Math.max(1, (int) Math.ceil(8.0 * Math.sqrt(from.distSqr(to))));
+		for (int i = 0; i <= samples; i++) {
+			double x = from.getX() + 0.5 + (to.getX() - from.getX()) * (double) i / samples;
+			double z = from.getZ() + 0.5 + (to.getZ() - from.getZ()) * (double) i / samples;
+			BlockPos low = BlockPos.containing(x - 2.2999, from.getY(), z - 2.2999);
+			BlockPos high = BlockPos.containing(x + 2.2999, from.getY(), z + 2.2999);
+			for (BlockPos foot : BlockPos.betweenClosed(low, high)) {
+				String obstruction = standing(level, foot);
+				if (obstruction != null) {
+					return foot.toShortString() + ": " + obstruction;
+				}
+			}
 		}
 		return null;
 	}

@@ -45,6 +45,25 @@ final class StationParts {
 	 * piles down to the sea floor every eight, rails all round unless {@code open}.
 	 */
 	static void deck(final Builder b, final int x0, final int z0, final int x1, final int z1, final int y, final Block floor, final boolean open) {
+		floor(b, x0, z0, x1, z1, y, floor);
+		for (int x = x0; ; x = Math.min(x + 8, x1)) {
+			for (int z = z0; ; z = Math.min(z + 8, z1)) {
+				pile(b, x, z, y - 2);
+				if (z == z1) {
+					break;
+				}
+			}
+			if (x == x1) {
+				break;
+			}
+		}
+		if (!open) {
+			railAround(b, x0, z0, x1, z1, y);
+		}
+	}
+
+	/** Rim and joists only, for the decks which carry their own supports. */
+	static void floor(final Builder b, final int x0, final int z0, final int x1, final int z1, final int y, final Block floor) {
 		b.fill(x0, y, z0, x1, y, z1, floor);
 		for (int x = x0; x <= x1; x++) {
 			b.set(x, y, z0, FRAME);
@@ -62,20 +81,6 @@ final class StationParts {
 		}
 		b.fill(x1, y - 1, z0, x1, y - 1, z1, BEAM);
 		b.fill(x0, y - 1, z1, x1, y - 1, z1, BEAM);
-		for (int x = x0; ; x = Math.min(x + 8, x1)) {
-			for (int z = z0; ; z = Math.min(z + 8, z1)) {
-				pile(b, x, z, y - 2);
-				if (z == z1) {
-					break;
-				}
-			}
-			if (x == x1) {
-				break;
-			}
-		}
-		if (!open) {
-			railAround(b, x0, z0, x1, z1, y);
-		}
 	}
 
 	/** Copper bars along the deck's edge, a weathered post every four, a lamp at each corner. */
@@ -120,6 +125,19 @@ final class StationParts {
 	/** Takes the rail out where a walkway or stair joins the deck. */
 	static void gap(final Builder b, final int x0, final int z0, final int x1, final int z1, final int y) {
 		b.clear(x0, y + 1, z0, x1, y + 2, z1);
+	}
+
+	/** Main spans have five free lanes between the rails, including at both landings. */
+	static void northSpan(final Builder b, final int x, final int north, final int south) {
+		int y = StationMap.MID;
+		gap(b, x - 2, north, x + 2, south, y);
+		walk(b, x - 3, north + 1, x + 3, south - 1, y, true);
+	}
+
+	static void westSpan(final Builder b, final int west, final int east, final int z) {
+		int y = StationMap.MID;
+		gap(b, west, z - 2, east, z + 2, y);
+		walk(b, west + 1, z - 3, east - 1, z + 3, y, false);
 	}
 
 	/**
@@ -177,6 +195,15 @@ final class StationParts {
 				}
 			}
 		}
+	}
+
+	/** A flush arrow in the deck. No carpet, light fixture or post in the walking space. */
+	static void chevron(final Builder b, final int x, final int z, final int y, final Direction way, final Block nose, final Block wing) {
+		int dx = way.getStepX();
+		int dz = way.getStepZ();
+		b.set(x, y, z, nose);
+		b.set(x - dx + dz, y, z - dz + dx, wing);
+		b.set(x - dx - dz, y, z - dz - dx, wing);
 	}
 
 	/** A lit copper bulb on a short post, or a lantern on a tall one. */
@@ -427,10 +454,19 @@ final class StationParts {
 
 	/** A doorway through a wall: three wide, three high, centred on ({@code x}, {@code z}). */
 	static void door(final Builder b, final int x, final int z, final int y, final boolean alongX) {
-		for (int i = -2; i <= 2; i++) {
+		opening(b, x, z, y, alongX, 2);
+	}
+
+	/** A double leaf opening along the course, two posts with five blocks between. */
+	static void gate(final Builder b, final int x, final int z, final int y, final boolean alongX) {
+		opening(b, x, z, y, alongX, 3);
+	}
+
+	private static void opening(final Builder b, final int x, final int z, final int y, final boolean alongX, final int post) {
+		for (int i = -post; i <= post; i++) {
 			int dx = alongX ? x + i : x;
 			int dz = alongX ? z : z + i;
-			if (Math.abs(i) == 2) {
+			if (Math.abs(i) == post) {
 				b.fill(dx, y + 1, dz, dx, y + 3, dz, POST);
 				b.set(dx, y + 1, dz, FRAME);
 			} else {
