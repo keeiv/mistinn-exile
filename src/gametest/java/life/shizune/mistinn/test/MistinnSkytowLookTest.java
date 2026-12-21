@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
@@ -165,7 +166,13 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			check(world.getServer().computeOnServer(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready()) == 3, "at night a wild bug comes into the case");
 			check(context.computeOnClient(mc -> Skytow.of(mc.player).ready()) == 3, "and the hunter is told of it");
-			context.takeScreenshot(TestScreenshotOptions.of("hud-wild").disableCounterPrefix().withDestinationDir(OUT));
+			check(colour(shot(context, "hud-wild"), 0xFFCF6B), "the wild bug has a golden clock");
+			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setAttached(Skytow.BUGS, new Skytow(3, List.of(240), 180)));
+			context.waitTicks(4);
+			Path snapped = shot(context, "hud-snapped");
+			check(colour(snapped, 0xF38668), "a snapped line leaves a broken mark while the bug is lost");
+			check(colour(snapped, 0xFF9C4A), "the wild bug is about to leave");
+			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setAttached(Skytow.BUGS, new Skytow(3, List.of(), 3000)));
 			world.getServer().runCommand("time set 6000");
 
 			// ── A snare line, crouched, at the ground ahead ──────
@@ -183,6 +190,15 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			});
 			context.getInput().holdKey(options -> options.keyShift);
 			context.waitTicks(3);
+			int pin = firstColumn(shot(context, "snare-aim"), 0x96E7DF);
+			check(pin >= 0, "two ready bugs show the line before the hunter lets go");
+			context.runOnClient(mc -> mc.player.setXRot(80.0F));
+			context.waitTicks(3);
+			check(!colour(shot(context, "snare-short"), 0x96E7DF), "no line at the hunter's feet");
+			context.runOnClient(mc -> mc.player.setXRot(20.0F));
+			context.waitTicks(3);
+			check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 0 && world.getServer().computeOnServer(server -> SkytowSnares.count()) == 0,
+				"aiming alone strings no line");
 			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
 			context.waitTicks(4);
 			context.getInput().releaseKey(options -> options.keyShift);
@@ -190,11 +206,13 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			check(world.getServer().computeOnServer(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready()) == bugsBefore[0] - SkytowSnares.BUGS,
 				"for two bugs");
 			check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 1, "and the hunter sees it");
+			check(firstColumn(shot(context, "hud-strung"), 0xF5E5C3) == pin, "the silk thread stays over the same two places, even with a wild bug");
 			// seen from the side, or the hunter's own legs hide a line running straight ahead of them
 			turnedShot(context, 0.0F, "snare");
 			world.getServer().waitFor(server -> SkytowSnares.count() == 0, SkytowSnares.SNARE_TICKS + 20);
 			context.waitTicks(5);
 			check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 0, "its time up, the line is gone for the hunter too");
+			lateArrival(context, world, at[0]);
 
 			// ── A downed teammate hauled in ──────────────────────
 			ServerPlayer[] mate = new ServerPlayer[1];
@@ -217,6 +235,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 				"the hunter sees the teammate down");
 			context.getInput().holdKey(options -> options.keyShift);
 			context.waitTicks(3);
+			check(!colour(shot(context, "rescue-aim"), 0x96E7DF), "no snare sight over a downed teammate");
 			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
 			context.waitTicks(3);
 			context.getInput().releaseKey(options -> options.keyShift);
@@ -384,6 +403,56 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			check(speed < SkytowClient.SPEED * 0.5, "and the speed it gave went with it: " + speed);
 			check(server.computeOnServer(s -> Skytow.of(player(s)).away().stream().mapToInt(Integer::intValue).max().orElse(0)) > SkytowService.BACK_TICKS,
 				"the line snapped, and its bug is longer coming home");
+		}
+	}
+
+	/** A hunter who comes over the hill after a teammate strung a line still sees what they are walking into. */
+	private static void lateArrival(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos floor) {
+		ServerPlayer owner = world.getServer().computeOnServer(server -> {
+			ServerLevel level = server.overworld();
+			ServerPlayer mate = MockHunter.in(level, net.minecraft.world.level.GameType.SURVIVAL);
+			mate.teleportTo(level, floor.getX() + 0.5, Y, floor.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+			mate.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+			SkytowService.keepNow(mate);
+			level.setBlock(floor.offset(115, -1, 0), Blocks.STONE.defaultBlockState(), 2);
+			player(server).teleportTo(level, floor.getX() + 115.5, Y, floor.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+			check(SkytowSnares.string(mate, mate.position().add(5.0, 0.0, 0.0)), "a teammate strings a line out of sight");
+			return mate;
+		});
+		context.waitTicks(5);
+		check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 0, "the distant hunter is not told of it");
+		world.getServer().runOnServer(server -> player(server).teleportTo(server.overworld(), floor.getX() + 2.5, Y, floor.getZ() - 4.5, Set.of(), 0.0F, 12.0F, true));
+		context.waitTicks(16);
+		check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 1, "coming into reach reveals the line");
+		context.takeScreenshot(TestScreenshotOptions.of("snare-arrival").disableCounterPrefix().withDestinationDir(OUT));
+		world.getServer().runOnServer(server -> server.getPlayerList().remove(owner));
+		context.waitTicks(4);
+		check(context.computeOnClient(mc -> SkytowClient.snareCount()) == 0, "the line went with the hunter who strung it");
+	}
+
+	private static Path shot(final ClientGameTestContext context, final String name) {
+		return context.takeScreenshot(TestScreenshotOptions.of(name).disableCounterPrefix().withDestinationDir(OUT));
+	}
+
+	/** Look for the case's marks just left of the stamina bar. */
+	private static boolean colour(final Path shot, final int colour) {
+		return firstColumn(shot, colour) >= 0;
+	}
+
+	private static int firstColumn(final Path shot, final int colour) {
+		try (NativeImage image = NativeImage.read(java.nio.file.Files.newInputStream(shot))) {
+			for (int y = image.getHeight() * 2 / 3; y < image.getHeight(); y++) {
+				// even at the smallest scale the case is outside the hotbar, well clear of the sight itself
+				for (int x = 0; x < image.getWidth() / 2 - 91; x++) {
+					int rgb = image.getPixel(x, y) & 0xFFFFFF;
+					if (rgb == colour || ((rgb & 0xFF) << 16 | rgb & 0xFF00 | rgb >> 16 & 0xFF) == colour) {
+						return x;
+					}
+				}
+			}
+			return -1;
+		} catch (java.io.IOException error) {
+			throw new AssertionError(error);
 		}
 	}
 

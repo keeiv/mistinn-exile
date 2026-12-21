@@ -33,7 +33,8 @@ public final class WildBugs {
 	public static boolean coaxes(final Player player, final Level level, final InteractionHand hand, final BlockPos pos) {
 		Skytow bugs = Skytow.of(player);
 		return hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty() && level.getBlockState(pos).is(Blocks.FIREFLY_BUSH)
-			&& level.isDarkOutside() && bugs.held() > 0 && bugs.wild() <= SkytowService.WILD_TICKS - AGAIN_TICKS && !player.isSpectator();
+			&& level.isDarkOutside() && bugs.held() > 0 && bugs.wild() <= SkytowService.WILD_TICKS - AGAIN_TICKS && !player.isSpectator()
+			&& (!(player instanceof ServerPlayer hunter) || SkytowService.carriesCase(hunter));
 	}
 
 	/** A wild bug into the case (or the one there kept longer), with the bush's glow drawn after the hand. */

@@ -8,6 +8,7 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.EffectVertex;
 import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.skytow.SkytowSnares;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
@@ -19,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The silk and the bug, as everyone near sees them: the bug darts out from the hand, hangs where it bit into the air
@@ -26,7 +28,8 @@ import net.minecraft.world.phys.Vec3;
  * home along it. A catch sends the bug straight up and the line hangs the hunter from it.
  */
 public final class SkytowLine {
-	private static final RenderStateDataKey<List<Strand>> STRANDS = RenderStateDataKey.create(() -> "Mistinn skytow line");
+	private static final RenderStateDataKey<Drawing> STRANDS = RenderStateDataKey.create(() -> "Mistinn skytow line");
+	private static final Drawing EMPTY = new Drawing(List.of(), null);
 	private static final RenderType BUG = RenderTypes.entityTranslucentEmissive(Mistinn.id("textures/entity/skytow_bug.png"));
 	private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 	/** Points along each line. */
@@ -42,6 +45,10 @@ public final class SkytowLine {
 	record Strand(Vec3 hand, Vec3 bug, double sag, float alpha, int frame, Vec3 flight) {
 	}
 
+	/** Taut or slack silk visible to everyone, and a dashed sight for this hunter alone. */
+	private record Drawing(List<Strand> strands, SkytowSnares.@Nullable Span sight) {
+	}
+
 	private SkytowLine() {
 	}
 
@@ -49,12 +56,13 @@ public final class SkytowLine {
 		FabricRenderState frame = (FabricRenderState) context.levelState();
 		Map<Integer, SkytowClient.Tow> tows = SkytowClient.all();
 		Map<Integer, SkytowClient.Snare> snares = SkytowClient.snares();
+		SkytowSnares.Span sight = SkytowClient.sight();
 		if (tows.isEmpty() && snares.isEmpty()) {
-			frame.setData(STRANDS, List.of());
+			frame.setData(STRANDS, sight == null ? EMPTY : new Drawing(List.of(), sight));
 			return;
 		}
 		float partial = context.deltaTracker().getGameTimeDeltaPartialTick(false);
-		List<Strand> strands = new ArrayList<>();
+		List<Strand> strands = new ArrayList<>(tows.size() + 2 * snares.size());
 		// a line strung low: taut, with a bug holding each end, their wings out of step
 		int wings = (int) (System.nanoTime() / 100_000_000L) & 1;
 		for (SkytowClient.Snare snare : snares.values()) {
@@ -71,7 +79,7 @@ public final class SkytowLine {
 			}
 			strands.add(strand(player, entry.getValue(), partial));
 		}
-		frame.setData(STRANDS, strands);
+		frame.setData(STRANDS, new Drawing(strands, sight));
 	}
 
 	private static Strand strand(final LivingEntity player, final SkytowClient.Tow tow, final float partial) {
@@ -142,17 +150,24 @@ public final class SkytowLine {
 	}
 
 	public static void submit(final LevelRenderContext context) {
-		List<Strand> strands = ((FabricRenderState) context.levelState()).getData(STRANDS);
-		if (strands == null || strands.isEmpty()) {
+		Drawing drawing = ((FabricRenderState) context.levelState()).getData(STRANDS);
+		if (drawing == null || drawing == EMPTY) {
 			return;
 		}
+		List<Strand> strands = drawing.strands();
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.lines(), (pose, buffer) -> {
+			if (drawing.sight() != null) {
+				sight(pose, buffer, camera, drawing.sight(), width);
+			}
 			for (Strand strand : strands) {
 				line(pose, buffer, camera, strand, width);
 			}
 		});
+		if (strands.isEmpty()) {
+			return;
+		}
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), BUG, (pose, buffer) -> {
 			for (Strand strand : strands) {
 				bug(pose, buffer, camera, strand);
@@ -166,17 +181,49 @@ public final class SkytowLine {
 
 	private static void line(final PoseStack.Pose pose, final VertexConsumer buffer, final Vec3 camera, final Strand strand, final float width) {
 		int color = ((int) (strand.alpha() * 230.0F) << 24) | SILK;
-		for (int i = 0; i < STEPS; i++) {
-			Vec3 from = along(strand, (float) i / STEPS).subtract(camera);
-			Vec3 to = along(strand, (float) (i + 1) / STEPS).subtract(camera);
-			Vec3 normal = to.subtract(from);
-			// every vertex is kept so the segments stay paired; a segment with no length points straight up
-			normal = normal.lengthSqr() < 1.0E-12 ? UP : normal.normalize();
-			buffer.addVertex(pose, (float) from.x, (float) from.y, (float) from.z).setColor(color)
-				.setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(width);
-			buffer.addVertex(pose, (float) to.x, (float) to.y, (float) to.z).setColor(color)
-				.setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(width);
+		if (strand.hand() == strand.bug()) {
+			return;
 		}
+		Vec3 from = strand.hand().subtract(camera);
+		if (strand.sag() == 0.0) {
+			segment(pose, buffer, from, strand.bug().subtract(camera), color, width);
+			return;
+		}
+		for (int i = 1; i <= STEPS; i++) {
+			Vec3 to = along(strand, (float) i / STEPS).subtract(camera);
+			segment(pose, buffer, from, to, color, width);
+			from = to;
+		}
+	}
+
+	/** A dashed line at knee height with an open eye where the far bug will bite. */
+	private static void sight(final PoseStack.Pose pose, final VertexConsumer buffer, final Vec3 camera, final SkytowSnares.Span span, final float width) {
+		Vec3 a = span.a().subtract(camera);
+		Vec3 b = span.b().subtract(camera);
+		int count = (int) Math.ceil(a.distanceTo(b) * 3.0);
+		for (int i = 0; i < count; i++) {
+			segment(pose, buffer, a.lerp(b, (double) i / count), a.lerp(b, (i + 0.54) / count), 0xBD96E7DF, width);
+		}
+		Vec3 across = UP.cross(b.subtract(a)).normalize().scale(0.12);
+		Vec3 left = b.subtract(across);
+		Vec3 right = b.add(across);
+		Vec3 top = b.add(0.0, 0.12, 0.0);
+		Vec3 bottom = b.add(0.0, -0.12, 0.0);
+		segment(pose, buffer, left, top, 0xF696E7DF, width);
+		segment(pose, buffer, top, right, 0xF696E7DF, width);
+		segment(pose, buffer, right, bottom, 0xF696E7DF, width);
+		segment(pose, buffer, bottom, left, 0xF696E7DF, width);
+	}
+
+	private static void segment(final PoseStack.Pose pose, final VertexConsumer buffer, final Vec3 from, final Vec3 to, final int color, final float width) {
+		Vec3 normal = to.subtract(from).normalize();
+		if (normal == Vec3.ZERO) {
+			return;
+		}
+		buffer.addVertex(pose, (float) from.x, (float) from.y, (float) from.z).setColor(color)
+			.setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(width);
+		buffer.addVertex(pose, (float) to.x, (float) to.y, (float) to.z).setColor(color)
+			.setNormal(pose, (float) normal.x, (float) normal.y, (float) normal.z).setLineWidth(width);
 	}
 
 	/** The bug, turned to face the eye and the right way round for where it flies; two frames of its wings. */
