@@ -18,7 +18,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -477,14 +476,7 @@ public class HunterGuideScreen extends Screen {
 			if (page > MistinnItems.GUIDE_PAGES) {
 				break;
 			}
-			int px = x + (side == 0 ? 20 : 172);
-			int py = y + 18;
-			for (FormattedCharSequence row : this.font.split(Component.translatable(pageKey(page)), PAGE_WIDTH)) {
-				g.text(this.font, row, px, py, INK, false);
-				py += 10;
-			}
-			String number = String.valueOf(page);
-			g.text(this.font, number, px + 64 - this.font.width(number) / 2, y + 180, FADED, false);
+			GuideContents.page(g, this.font, page, x + (side == 0 ? 20 : 172), y + 18, mouseX, mouseY);
 		}
 		this.arrows(g, x, y, mouseX, mouseY, this.spread > 0, this.spread < spreads() - 1);
 		GuideContents.drawLink(g, this.font, x, y, mouseX, mouseY);

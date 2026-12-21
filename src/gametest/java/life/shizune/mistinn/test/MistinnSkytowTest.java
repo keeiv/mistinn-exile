@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.hunt.BeastTrips;
@@ -10,6 +11,7 @@ import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.registry.MistinnTab;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowRescue;
 import life.shizune.mistinn.skytow.SkytowService;
@@ -17,11 +19,18 @@ import life.shizune.mistinn.skytow.SkytowSnares;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 
@@ -33,6 +42,22 @@ import net.minecraft.world.phys.Vec3;
 public final class MistinnSkytowTest {
 	/** Steps of the server's own clock it takes a bug to come home. */
 	private static final int STEPS_HOME = SkytowService.BACK_TICKS / 4;
+
+	/** The cross described in the guide makes one case. The tab shows that same case once. */
+	@GameTest(maxTicks = 100)
+	public void findingTheCase(final GameTestHelper helper) {
+		CraftingInput input = CraftingInput.of(3, 3, List.of(
+			ItemStack.EMPTY, new ItemStack(Items.STRING), ItemStack.EMPTY,
+			new ItemStack(Items.GLASS_PANE), new ItemStack(Items.FIREFLY_BUSH), new ItemStack(Items.GLASS_PANE),
+			ItemStack.EMPTY, new ItemStack(Items.IRON_INGOT), ItemStack.EMPTY));
+		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Mistinn.id("skytow_case"));
+		ItemStack made = helper.getLevel().getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel(), key)
+			.map(holder -> holder.value().assemble(input)).orElse(ItemStack.EMPTY);
+		helper.assertTrue(made.is(MistinnItems.SKYTOW_CASE) && made.getCount() == 1, "a bush between two panes, thread above and iron below");
+		MistinnTab.TAB.buildContents(new CreativeModeTab.ItemDisplayParameters(helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess()));
+		helper.assertTrue(MistinnTab.TAB.getDisplayItems().stream().filter(item -> item.is(MistinnItems.SKYTOW_CASE)).count() == 1, "one case in the creative tab");
+		helper.succeed();
+	}
 
 	@GameTest(maxTicks = 100)
 	public void bugsAndPulls(final GameTestHelper helper) {

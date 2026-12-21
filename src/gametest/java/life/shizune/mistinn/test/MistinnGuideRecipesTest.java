@@ -1,23 +1,40 @@
 package life.shizune.mistinn.test;
 
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.guide.GuideContents;
 import life.shizune.mistinn.client.guide.GuideRecipes;
 import life.shizune.mistinn.client.guide.HunterGuideScreen;
+import life.shizune.mistinn.client.tier.TierText;
+import life.shizune.mistinn.grid.Area;
+import life.shizune.mistinn.grid.GridService;
+import life.shizune.mistinn.grid.Placed;
+import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 
 /** The guide's crafting pages: every recipe of the mod has its page, read from the recipe files themselves. */
 @SuppressWarnings("UnstableApiUsage")
@@ -33,6 +50,41 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 			context.runOnClient(mc -> everyRecipeHasItsPage());
 			theCraftingBookmarkAndItsContents(context);
 			thePagesContents(context);
+			findTheCase(context, world);
+		}
+	}
+
+	/** A bush picked up into a hunter's grid teaches the case, with the guide and keys there to explain it. */
+	private static void findTheCase(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		world.getServer().runCommand("gamemode survival @a");
+		context.waitTicks(4);
+		ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Mistinn.id("skytow_case"));
+		world.getServer().runOnServer(server -> {
+			ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
+			check(!hunter.getRecipeBook().contains(key), "no case recipe before finding a bush");
+			GridService.set(hunter, GridService.get(hunter).with(Area.SAFE, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.FIREFLY_BUSH)))));
+		});
+		context.waitTicks(4);
+		check(world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getRecipeBook().contains(key)),
+			"a firefly bush in the grid teaches the case");
+		context.runOnClient(mc -> {
+			check(GuideRecipes.entries().stream().anyMatch(e -> e.result() == MistinnItems.SKYTOW_CASE && e.chapter() == GuideRecipes.Chapter.GEAR),
+				"the case is with the other gear");
+			check(GuideContents.CHAPTERS.contains(64), "a hunter can turn straight to the case");
+			List<Component> lines = new java.util.ArrayList<>();
+			lines.add(Component.empty());
+			TierText.decorate(new ItemStack(MistinnItems.SKYTOW_CASE), lines);
+			check(lines.stream().anyMatch(line -> line.getString().contains(Component.keybind("key.mistinn.skytow").getString())
+				&& line.getString().contains(Component.keybind("key.sneak").getString())), "the case shows its keys");
+		});
+		for (boolean creative : new boolean[] {false, true}) {
+			if (creative) {
+				world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.CREATIVE));
+				context.waitTicks(5);
+			}
+			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+			context.waitTicks(4);
+			context.takeScreenshot(creative ? "mistinn-guide-mode" : "mistinn-guide-no-case");
 		}
 	}
 
@@ -43,12 +95,21 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 			shown.add(BuiltInRegistries.ITEM.getKey(entry.result()).toString());
 		}
 		Path folder = FabricLoader.getInstance().getModContainer(Mistinn.MOD_ID).orElseThrow().findPath("data/mistinn/recipe").orElseThrow();
+		Map<String, Set<String>> cooking = new HashMap<>();
 		int files = 0;
 		try (Stream<Path> list = Files.list(folder)) {
 			for (Path file : list.filter(p -> p.toString().endsWith(".json")).toList()) {
 				files++;
+				check(Files.isRegularFile(folder.resolveSibling("advancement").resolve("recipes").resolve(file.getFileName())),
+					"the recipe book can learn " + file.getFileName());
 				try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
-					String result = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("result").get("id").getAsString();
+					JsonObject recipe = JsonParser.parseReader(reader).getAsJsonObject();
+					String result = recipe.getAsJsonObject("result").get("id").getAsString();
+					String way = recipe.get("type").getAsString().replace("minecraft:", "");
+					if (Set.of("blasting", "smelting", "campfire_cooking", "smoking").contains(way)) {
+						String pair = recipe.get("ingredient").getAsString() + ">" + result;
+						cooking.computeIfAbsent(pair, ignored -> new HashSet<>()).add(way);
+					}
 					check(shown.contains(result), "the guide shows what " + file.getFileName() + " makes: " + result);
 				}
 			}
@@ -56,10 +117,13 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 			throw new AssertionError(e);
 		}
 		check(files > 100, "every recipe file was read: " + files);
-		long cooking = entries.stream().filter(e -> e.kind() == GuideRecipes.Kind.COOKING).count();
-		check(cooking == 6 && entries.stream().filter(e -> e.kind() == GuideRecipes.Kind.COOKING).allMatch(e -> e.cookedIn().size() == 3),
-			"cooking in the furnace, the smoker and on the campfire is one page each: " + cooking);
+		check(cooking.containsValue(Set.of("blasting", "smelting")) && cooking.containsValue(Set.of("smelting", "smoking", "campfire_cooking")),
+			"both ores and food have pages");
 		for (GuideRecipes.Entry entry : entries) {
+			if (entry.kind() == GuideRecipes.Kind.COOKING) {
+				String pair = entry.list().getFirst().id() + ">" + BuiltInRegistries.ITEM.getKey(entry.result());
+				check(entry.cookedIn().equals(cooking.remove(pair)), "one page with all the ways to cook or smelt " + pair);
+			}
 			for (GuideRecipes.Ingredient ingredient : entry.list()) {
 				check(!ingredient.items().isEmpty(), "every ingredient stands for something: " + ingredient.id());
 			}
@@ -67,6 +131,7 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 				check(ingredient == null || !ingredient.items().isEmpty(), "every cell stands for something: " + entry.id() + " " + (ingredient == null ? "" : ingredient.id()));
 			}
 		}
+		check(cooking.isEmpty(), "no missing cooking or smelting pages: " + cooking);
 		check(GuideRecipes.chapters().keySet().equals(Set.of(GuideRecipes.Chapter.values())), "every chapter has pages: " + GuideRecipes.chapters());
 	}
 
@@ -116,6 +181,10 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 		click(context, context.computeOnClient(mc -> screen.nextPage()));
 		check(context.computeOnClient(mc -> screen.contentsOpen() && screen.contentsSpread() == 1), "the arrow turns the contents, not the pages");
 		context.takeScreenshot("mistinn-guide-contents-2");
+		click(context, context.computeOnClient(mc -> screen.contentsLine(64)));
+		check(context.computeOnClient(mc -> !screen.contentsOpen() && screen.spread() == 31), "the case opens beside its recipe");
+		illustrations(context, screen);
+		click(context, context.computeOnClient(mc -> screen.contentsLink()));
 		click(context, context.computeOnClient(mc -> screen.contentsLine(52)));
 		check(context.computeOnClient(mc -> !screen.contentsOpen() && screen.spread() == 25), "a chapter on the later spread turns to it");
 		click(context, context.computeOnClient(mc -> screen.contentsLink()));
@@ -123,6 +192,23 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 		click(context, context.computeOnClient(mc -> screen.previousPage()));
 		check(context.computeOnClient(mc -> screen.contentsOpen() && screen.contentsSpread() == 0), "the other arrow turns them back");
 		context.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	/** See the table and the two facing pages under each script, then put the reader's language back. */
+	private static void illustrations(final ClientGameTestContext context, final HunterGuideScreen screen) {
+		Language before = context.computeOnClient(mc -> Language.getInstance());
+		try {
+			for (String code : List.of("en_gb", "zh_tw", "ja_jp")) {
+				context.runOnClient(mc -> Language.inject(ClientLanguage.loadFrom(mc.getResourceManager(), List.of("en_us", code), false)));
+				context.waitTicks(3);
+				context.takeScreenshot("mistinn-guide-case-" + code);
+				click(context, context.computeOnClient(mc -> screen.nextPage()));
+				context.takeScreenshot("mistinn-guide-silk-" + code);
+				click(context, context.computeOnClient(mc -> screen.previousPage()));
+			}
+		} finally {
+			context.runOnClient(mc -> Language.inject(before));
+		}
 	}
 
 	private static void click(final ClientGameTestContext context, final double[] gui) {
