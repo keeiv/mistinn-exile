@@ -71,7 +71,7 @@ public final class GridService {
 	/** Every stack in the grid, worn pieces included. */
 	private static List<ItemStack> carried(final GridInventory inventory) {
 		List<ItemStack> all = new ArrayList<>();
-		for (ItemStack worn : new ItemStack[] {inventory.backpack(), inventory.rig(), inventory.mask(), inventory.mouth()}) {
+		for (ItemStack worn : new ItemStack[] {inventory.backpack(), inventory.rig(), inventory.mask(), inventory.mouth(), inventory.belt()}) {
 			if (!worn.isEmpty()) {
 				all.add(worn);
 			}
@@ -87,8 +87,7 @@ public final class GridService {
 	}
 
 	/**
-	 * Everyone nearby sees the worn mask, backpack and rig: their tiers go out to all, the rest of
-	 * the grid only to its owner.
+	 * Nearby hunters see the mask, pack, rig and lights in the case. Only the owner sees the stacks.
 	 */
 	public static void showWorn(final ServerPlayer player, final GridInventory inventory) {
 		int mask = MistinnItems.MASKS.indexOf(inventory.mask().getItem());
@@ -103,6 +102,15 @@ public final class GridService {
 		show(player, MistinnAttachments.WORN_MOUTH, mouth < 0 && life.shizune.mistinn.gear.MouthPlate.is(inventory.mouth()) ? life.shizune.mistinn.gear.MouthPlate.WORN : mouth);
 		show(player, MistinnAttachments.WORN_BACKPACK, MistinnItems.BACKPACKS.indexOf(inventory.backpack().getItem()));
 		show(player, MistinnAttachments.WORN_RIG, MistinnItems.RIGS.indexOf(inventory.rig().getItem()));
+		showCase(player, inventory);
+		if (!ItemStack.matches(player.getAttachedOrElse(MistinnAttachments.BELT, ItemStack.EMPTY), inventory.belt())) {
+			player.setAttached(MistinnAttachments.BELT, inventory.belt().copy());
+		}
+	}
+
+	/** The lights in the window follow the bugs still in the case. */
+	public static void showCase(final ServerPlayer player, final GridInventory inventory) {
+		show(player, MistinnAttachments.WORN_CASE, GridInventory.fitsBelt(inventory.belt()) ? life.shizune.mistinn.skytow.Skytow.of(player).ready() : -1);
 	}
 
 	/** Only sends when the tier changed, so moving items around inside the grid costs nothing. */
@@ -399,6 +407,12 @@ public final class GridService {
 			return;
 		}
 		Placed lying = items.get(index);
+		if (menu == player.inventoryMenu && inv.belt().isEmpty() && GridInventory.fitsBelt(lying.stack())) {
+			items.remove(index);
+			set(player, inv.with(area, items).withBelt(lying.stack().copy()));
+			gear(player, MistinnSounds.EQUIP_RIG);
+			return;
+		}
 		Inventory inventory = player.getInventory();
 		int lent = -1;
 		for (int slot = Inventory.getSelectionSize(); slot < Inventory.INVENTORY_SIZE; slot++) {
@@ -476,7 +490,7 @@ public final class GridService {
 		for (Placed placed : inv.pockets()) {
 			Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), placed.stack().copy());
 		}
-		for (ItemStack worn : new ItemStack[] {inv.backpack(), inv.rig(), inv.mask(), inv.mouth()}) {
+		for (ItemStack worn : new ItemStack[] {inv.backpack(), inv.rig(), inv.mask(), inv.mouth(), inv.belt()}) {
 			if (!worn.isEmpty()) {
 				Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), worn.copy());
 			}

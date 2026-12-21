@@ -211,6 +211,7 @@ public class Mistinn implements ModInitializer {
 				}
 			}
 			GridService.applyWeight(newPlayer);
+			GridService.showWorn(newPlayer, GridService.get(newPlayer));
 			life.shizune.mistinn.medical.TreatmentService.reset(newPlayer);
 			BodyService.applyPenalties(newPlayer, BodyService.get(newPlayer));
 		});

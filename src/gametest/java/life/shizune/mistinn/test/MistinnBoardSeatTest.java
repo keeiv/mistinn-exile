@@ -109,6 +109,7 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 				hunter(server).setAttached(StoryService.PROGRESS, new StoryProgress(StoryStep.RADIO, Optional.empty(), List.of(), true));
 				// and a share of something reached their hands from outside while they sat: it is theirs to keep
 				GridService.store(hunter(server), new ItemStack(Items.EMERALD, 5));
+				GridService.set(hunter(server), GridService.get(hunter(server)).withBelt(new ItemStack(MistinnItems.SKYTOW_CASE)));
 				// and so did a share of salt; a skill forgotten at the board pays nothing, or it could be learnt again for free
 				salted = SaltService.get(hunter(server)) + 40;
 				SaltService.share(hunter(server), 40);
@@ -120,7 +121,12 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
 				int emeralds = 0;
+				int cases = 0;
 				for (int i = 0; i < hunter(server).getInventory().getContainerSize(); i++) {
+					if (hunter(server).getInventory().getItem(i).is(MistinnItems.SKYTOW_CASE)) {
+						cases += hunter(server).getInventory().getItem(i).getCount();
+						hunter(server).getInventory().setItem(i, ItemStack.EMPTY);
+					}
 					if (hunter(server).getInventory().getItem(i).is(Items.EMERALD)) {
 						emeralds += hunter(server).getInventory().getItem(i).getCount();
 						hunter(server).getInventory().setItem(i, ItemStack.EMPTY);
@@ -128,6 +134,7 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 				}
 				check(SaltService.get(hunter(server)) == salted, "and the salt that reached them while they sat is still theirs: " + SaltService.get(hunter(server)));
 				check(emeralds == 5, "what reached them while they sat is handed back with their own things, and none of the board's kit: " + emeralds);
+				check(cases == 1, "a case received and worn at the board also comes back, once");
 				same(hunter(server), "after the game");
 				StoryProgress story = StoryService.get(hunter(server));
 				check(story != null && story.step() == StoryStep.RADIO, "and the story where it had got to while they sat: " + story);

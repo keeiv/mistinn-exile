@@ -156,6 +156,9 @@ public final class ResidueService {
 		if (!grid.mouth().isEmpty()) {
 			kept.add(new Kept(Kept.MOUTH, 0, worn.apply(grid.mouth().copy())));
 		}
+		if (!grid.belt().isEmpty()) {
+			kept.add(new Kept(Kept.BELT, 0, worn.apply(grid.belt().copy())));
+		}
 		if (!grid.rig().isEmpty()) {
 			kept.add(new Kept(Kept.RIG, 0, worn.apply(grid.rig().copy())));
 		}
@@ -454,6 +457,13 @@ public final class ResidueService {
 					boolean free = grid.mouth().isEmpty() && GridWear.fitsFace(grid, stack, true);
 					if (free) {
 						GridService.set(player, grid.withMouth(stack));
+					}
+					yield free;
+				}
+				case Kept.BELT -> {
+					boolean free = grid.belt().isEmpty() && GridInventory.fitsBelt(stack);
+					if (free) {
+						GridService.set(player, grid.withBelt(stack));
 					}
 					yield free;
 				}

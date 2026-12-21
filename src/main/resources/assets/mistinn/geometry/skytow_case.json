@@ -1,0 +1,58 @@
+{
+  "parts": {
+    "frame": [
+      {"name": "reed_back", "from": [-6, 6, 3], "size": [12, 10, 1], "uv": [0, 17]},
+      {"name": "glass", "from": [-3, 7, -3], "size": [6, 8, 6], "uv": [30, 0]},
+      {"name": "toe", "from": [-7, 16, -4], "size": [14, 2, 8], "uv": [71, 17]},
+      {"name": "heel", "from": [-6, 18, -3], "size": [12, 1, 6], "uv": [45, 29]},
+      {"name": "sill", "from": [-6, 15, -3], "size": [12, 1, 6], "uv": [82, 29]},
+      {"name": "visor", "from": [-6, 6, -3], "size": [12, 1, 6], "uv": [0, 40]},
+      {"name": "crown", "from": [-7, 4, -4], "size": [14, 2, 8], "uv": [0, 29]},
+      {"name": "cover", "from": [-6, 3, -3], "size": [12, 1, 6], "uv": [37, 40]},
+      {"name": "plank_west", "from": [3, 7, -3], "size": [3, 8, 6], "uv": [55, 0]},
+      {"name": "post_west", "from": [6, 6, -3], "size": [1, 10, 6], "uv": [0, 0]},
+      {"name": "rib_west", "from": [3, 6, -4], "size": [1, 10, 1], "uv": [27, 17]},
+      {"name": "brace_west", "from": [5, 6, -4], "size": [1, 10, 1], "uv": [32, 17]},
+      {"name": "strap_west", "from": [7, 6, -1], "size": [1, 10, 2], "uv": [93, 0]},
+      {"name": "nail_west", "from": [7, 14, -2], "size": [1, 1, 1], "uv": [27, 48]},
+      {"name": "head_west", "from": [7, 7, -2], "size": [1, 1, 1], "uv": [32, 48]},
+      {"name": "hinge_west", "from": [3, 6, 4], "size": [2, 10, 1], "uv": [37, 17]},
+      {"name": "guard_west", "from": [6, 6, -4], "size": [1, 10, 1], "uv": [44, 17]},
+      {"name": "ear_west", "from": [2, 1, -1], "size": [1, 2, 2], "uv": [85, 40]},
+      {"name": "loop_west", "from": [2, 0, -1], "size": [1, 1, 2], "uv": [113, 40]},
+      {"name": "end_cap_west", "from": [5, 15, -5], "size": [2, 1, 1], "uv": [37, 48]},
+      {"name": "lid_bead_west", "from": [5, 6, -5], "size": [2, 1, 1], "uv": [44, 48]},
+      {"name": "lip_west", "from": [1, 6, -4], "size": [2, 1, 1], "uv": [51, 48]},
+      {"name": "plank_east", "from": [-6, 7, -3], "size": [3, 8, 6], "uv": [74, 0]},
+      {"name": "post_east", "from": [-7, 6, -3], "size": [1, 10, 6], "uv": [15, 0]},
+      {"name": "rib_east", "from": [-4, 6, -4], "size": [1, 10, 1], "uv": [49, 17]},
+      {"name": "brace_east", "from": [-6, 6, -4], "size": [1, 10, 1], "uv": [54, 17]},
+      {"name": "strap_east", "from": [-8, 6, -1], "size": [1, 10, 2], "uv": [100, 0]},
+      {"name": "nail_east", "from": [-8, 14, -2], "size": [1, 1, 1], "uv": [58, 48]},
+      {"name": "head_east", "from": [-8, 7, -2], "size": [1, 1, 1], "uv": [63, 48]},
+      {"name": "hinge_east", "from": [-5, 6, 4], "size": [2, 10, 1], "uv": [59, 17]},
+      {"name": "guard_east", "from": [-7, 6, -4], "size": [1, 10, 1], "uv": [66, 17]},
+      {"name": "ear_east", "from": [-3, 1, -1], "size": [1, 2, 2], "uv": [92, 40]},
+      {"name": "loop_east", "from": [-3, 0, -1], "size": [1, 1, 2], "uv": [120, 40]},
+      {"name": "end_cap_east", "from": [-7, 15, -5], "size": [2, 1, 1], "uv": [68, 48]},
+      {"name": "lid_bead_east", "from": [-7, 6, -5], "size": [2, 1, 1], "uv": [75, 48]},
+      {"name": "lip_east", "from": [-3, 6, -4], "size": [2, 1, 1], "uv": [82, 48]},
+      {"name": "handle", "from": [-2, 0, -1], "size": [4, 1, 2], "uv": [0, 48]},
+      {"name": "clasp", "from": [-1, 4, -5], "size": [2, 3, 1], "uv": [99, 40]},
+      {"name": "tab", "from": [-1, 6, -6], "size": [2, 1, 1], "uv": [89, 48]},
+      {"name": "staple", "from": [-1, 6, -4], "size": [2, 1, 1], "uv": [96, 48]},
+      {"name": "link", "from": [-1, 0, 1], "size": [2, 3, 1], "uv": [106, 40]},
+      {"name": "sling", "from": [-1, -1, -2], "size": [2, 2, 3], "uv": [74, 40]},
+      {"name": "seam", "from": [-1, 0, -3], "size": [2, 1, 1], "uv": [103, 48]}
+    ],
+    "first": [
+      {"name": "green", "from": [0, 8, -4], "size": [2, 2, 1], "uv": [13, 48]}
+    ],
+    "second": [
+      {"name": "blue", "from": [-2, 12, -4], "size": [2, 2, 1], "uv": [20, 48]}
+    ],
+    "wild": [
+      {"name": "golden", "from": [-2, 9, -4], "size": [1, 1, 1], "uv": [110, 48]}
+    ]
+  }
+}

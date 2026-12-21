@@ -85,11 +85,16 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 					life.shizune.mistinn.achievement.Achievement.EPIC_WRITTEN)) {
 					check(life.shizune.mistinn.achievement.AchievementService.has(player, deed), "the epic's achievement earned: " + deed.id);
 				}
+				var belt = new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.SKYTOW_CASE);
+				life.shizune.mistinn.grid.GridService.set(player, grid.withBelt(belt));
 				life.shizune.mistinn.epic.LegacyService.seal(player);
 			});
 			context.waitTicks(10);
 			int sealed = context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.pack().size());
 			check(sealed >= 14, "the pack holds what 3412 wore and carried: " + sealed);
+			check(context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.pack().stream()
+				.filter(s -> s.is(life.shizune.mistinn.registry.MistinnItems.SKYTOW_CASE)).filter(life.shizune.mistinn.epic.LegacyService::carried).count() == 1),
+				"the worn case can be claimed from the sealed pack");
 			List<String> deeds = context.computeOnClient(mc -> life.shizune.mistinn.client.epic.Legacy.readDeeds());
 			check(deeds.contains("epic_written") && deeds.contains("epic_wake"), "and the epic's achievements with it: " + deeds);
 		}

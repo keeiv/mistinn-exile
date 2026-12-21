@@ -456,7 +456,11 @@ public final class ClientGridChecks {
 			check(inGrid || onHotbar, "the emeralds moved somewhere the hunter can reach");
 		});
 
-		// death: pockets and backpack fall, the safe box stays
+		// death: pockets, belt and backpack fall, the safe box stays
+		world.getServer().runOnServer(server -> {
+			ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
+			GridService.set(hunter, GridService.get(hunter).withBelt(new ItemStack(MistinnItems.SKYTOW_CASE)));
+		});
 		world.getServer().runCommand("kill @a");
 		context.waitForScreen(DeathScreen.class);
 		world.getServer().runOnServer(server -> {
@@ -464,6 +468,7 @@ public final class ClientGridChecks {
 			GridInventory inv = GridService.get(player);
 			check(inv.pockets().isEmpty() && inv.backpack().isEmpty(), "pockets and backpack were dropped");
 			check(inv.rig().isEmpty() && inv.mask().isEmpty(), "the rig and mask were dropped too");
+			check(inv.belt().isEmpty(), "the case left the hunter's belt");
 			check(inv.safe().size() == 1 && inv.safe().getFirst().stack().is(MistinnItems.RUST_GOD_SALT), "the safe box kept its salt block");
 		});
 		// something set down where the stone would rise is kept; the stone finds another spot

@@ -2,7 +2,6 @@ package life.shizune.mistinn.client.grid;
 
 import java.util.ArrayList;
 import java.util.List;
-import life.shizune.mistinn.client.tier.TierText;
 import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridActionPayload;
 import life.shizune.mistinn.grid.GridInventory;
@@ -36,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The hunter's grid storage: pockets, chest rig, backpack and safe box, plus the sockets the rig,
- * backpack and mask are worn in. Drawn beside any container screen, or wherever the hunter
+ * backpack, mask and case are worn in. Drawn beside any container screen, or wherever the hunter
  * inventory screen places it. Each item sits on its tier colour.
  * Click to pick up or put down (the game's own cursor carries the item), or drag: press on an
  * item and release over another cell, a menu slot, or from a menu slot onto the grid. The game's
@@ -99,7 +98,8 @@ public final class GridPanel {
 		/** The upper face (or a whole-face mask). */
 		MASK(GridActionPayload.MASK_SLOT),
 		/** The lower face. */
-		MOUTH(GridActionPayload.MOUTH_SLOT);
+		MOUTH(GridActionPayload.MOUTH_SLOT),
+		BELT(GridActionPayload.BELT_SLOT);
 
 		final int action;
 
@@ -113,6 +113,7 @@ public final class GridPanel {
 				case RIG -> inv.rig();
 				case MASK -> inv.mask();
 				case MOUTH -> inv.mouth();
+				case BELT -> inv.belt();
 			};
 		}
 	}
@@ -169,7 +170,9 @@ public final class GridPanel {
 	}
 
 	public static GridInventory inventory(final LocalPlayer player) {
-		return player.getAttachedOrElse(MistinnAttachments.GRID, GridInventory.EMPTY);
+		GridInventory grid = player.getAttachedOrElse(MistinnAttachments.GRID, GridInventory.EMPTY);
+		ItemStack belt = player.getAttachedOrElse(MistinnAttachments.BELT, ItemStack.EMPTY);
+		return belt.isEmpty() ? grid : grid.withBelt(belt);
 	}
 
 	// ── Layout ─────────────────────────────────────────────────────
@@ -238,50 +241,6 @@ public final class GridPanel {
 		return new int[] {right, cy + rowHeight};
 	}
 
-	/** The layout beside a container screen: pockets, sockets and safe box left, rig and backpack right. */
-	private static Layout beside(final GridInventory inv, final int leftPos, final int topPos, final int imageWidth, final int guiWidth) {
-		List<Box> boxes = new ArrayList<>();
-		List<SocketBox> sockets = new ArrayList<>();
-		int colWidth = 4 * CELL + 3 * GAP;
-		int lx = Math.max(4, leftPos - colWidth - 10);
-		int ly = topPos + 12;
-		for (int i = 0; i < 4; i++) {
-			boxes.add(new Box(Area.POCKETS, i, lx + i * (CELL + GAP), ly, 1, 1));
-		}
-		int socketY = ly + CELL + 22;
-		sockets.add(new SocketBox(Socket.BACKPACK, lx, socketY, CELL));
-		sockets.add(new SocketBox(Socket.RIG, lx + CELL + 2 * GAP + 20, socketY, CELL));
-		int safeY = socketY + 18 + 22;
-		int safe = inv.safeSize();
-		boxes.add(new Box(Area.SAFE, 0, lx, safeY, safe, safe));
-		int leftBottom = safeY + safe * CELL + 6;
-
-		int rx = leftPos + imageWidth + 10;
-		int maxWidth = Math.max(4 * CELL, guiWidth - 6 - rx);
-		int y = topPos + 12;
-		if (!inv.shape(Area.RIG).sections().isEmpty()) {
-			y = placeSections(boxes, Area.RIG, inv.shape(Area.RIG), rx, y, maxWidth, Arrange.SMALL_ABOVE)[1] + 12;
-		}
-		int rigBottom = y;
-		int bottom = placeSections(boxes, Area.BACKPACK, inv.shape(Area.BACKPACK), rx, y, maxWidth, Arrange.SMALL_ABOVE)[1];
-		int right = rx + 4 * CELL;
-		for (Box box : boxes) {
-			if (box.area() == Area.RIG || box.area() == Area.BACKPACK) {
-				right = Math.max(right, box.x() + box.width() * CELL);
-			}
-		}
-		layoutRigTop = rigBottom;
-		return new Layout(List.copyOf(boxes), List.copyOf(sockets), List.of(
-			new int[] {lx - 4, topPos, lx + colWidth + 4, leftBottom},
-			new int[] {rx - 4, topPos, right + 4, Math.max(bottom, topPos + 30) + 6}
-		), true);
-	}
-
-	/** Where the backpack title goes in the beside layout (below the rig, if one is worn). */
-	private static int layoutRigTop;
-
-	// ── Drawing ────────────────────────────────────────────────────
-
 	/** Draws the panel beside a container screen, with its own background and labels. */
 	public static void render(final GuiGraphicsExtractor g, final AbstractContainerMenu menu, final int leftPos, final int topPos, final int imageWidth, final int mouseX, final int mouseY) {
 		Minecraft mc = Minecraft.getInstance();
@@ -290,36 +249,9 @@ public final class GridPanel {
 			layout = null;
 			return;
 		}
-		Font font = mc.font;
 		GridInventory inv = inventory(player);
-		Layout l = beside(inv, leftPos, topPos, imageWidth, g.guiWidth());
-		for (int[] p : l.panels()) {
-			g.fill(p[0], p[1], p[2], p[3], PANEL);
-			g.outline(p[0], p[1], p[2] - p[0], p[3] - p[1], PANEL_LINE);
-		}
-		int[] left = l.panels().get(0);
-		int[] right = l.panels().get(1);
-		g.text(font, Component.translatable("gui.mistinn.pockets"), left[0] + 4, left[1] + 3, LABEL, false);
-		SocketBox pack = l.sockets().get(0);
-		SocketBox rig = l.sockets().get(1);
-		g.text(font, Component.translatable("gui.mistinn.backpack_slot"), pack.x(), pack.y() - 10, LABEL, false);
-		g.text(font, Component.translatable("gui.mistinn.rig_slot"), rig.x(), rig.y() - 10, LABEL, false);
-		g.text(font, Component.translatable("gui.mistinn.safe"), left[0] + 4, pack.y() + 18 + 12, LABEL, false);
-		int titleY = right[1] + 3;
-		if (!inv.rig().isEmpty()) {
-			g.text(font, TierText.name(inv.rig()), right[0] + 4, titleY, Tiers.of(inv.rig()).color, false);
-			titleY = layoutRigTop - 10;
-		}
-		ItemStack worn = inv.backpack();
-		Component packTitle = worn.isEmpty() ? Component.translatable("gui.mistinn.no_backpack") : TierText.name(worn);
-		g.text(font, packTitle, right[0] + 4, titleY, worn.isEmpty() ? LABEL_DIM : Tiers.of(worn).color, false);
-		draw(g, menu, l, leftPos, topPos, mouseX, mouseY);
-		int rigTitle = right[1] + 3;
-		int packRow = inv.rig().isEmpty() ? right[1] + 3 : layoutRigTop - 10;
-		sortButtons(g, inv, mouseX, mouseY, new int[] {Area.RIG.ordinal(), right[2] - 3, rigTitle}, new int[] {Area.BACKPACK.ordinal(), right[2] - 3, packRow});
-		if (!menu.getCarried().isEmpty()) {
-			g.text(font, Component.translatable("gui.mistinn.rotate_hint"), right[0] + 4, right[3] + 3, LABEL_DIM, true);
-		}
+		GridSidebar sidebar = GridSidebar.beside(inv, leftPos, topPos, imageWidth, g.guiWidth());
+		sidebar.render(g, mc.font, inv, menu, leftPos, topPos, mouseX, mouseY);
 	}
 
 	/**
@@ -349,6 +281,9 @@ public final class GridPanel {
 			if (!worn.isEmpty()) {
 				int inset = (socket.size() - CELL) / 2;
 				g.item(worn, socket.x() + inset, socket.y() + inset);
+			} else if (socket.socket() == Socket.BELT) {
+				g.item(life.shizune.mistinn.registry.MistinnItems.SKYTOW_CASE.getDefaultInstance(), socket.x(), socket.y());
+				g.fill(socket.x(), socket.y(), socket.x() + CELL, socket.y() + CELL, 0xA02E2A26);
 			} else if (socket.socket() == Socket.MOUTH && GridInventory.faceOf(inv.mask()) == life.shizune.mistinn.gear.Gear.Face.FULL) {
 				// a whole-face mask covers the lower face too: shown there, dimmed
 				int inset = (socket.size() - CELL) / 2;
@@ -403,6 +338,8 @@ public final class GridPanel {
 			}
 		} else if (overSocket != null && carried.isEmpty() && !overSocket.socket().worn(inv).isEmpty()) {
 			g.setTooltipForNextFrame(font, overSocket.socket().worn(inv), mouseX, mouseY);
+		} else if (overSocket != null && overSocket.socket() == Socket.BELT && carried.isEmpty()) {
+			g.setTooltipForNextFrame(font, Component.translatable("gui.mistinn.belt_hint"), mouseX, mouseY);
 		}
 	}
 
@@ -649,9 +586,14 @@ public final class GridPanel {
 		boolean onCell = hover != null && l.inside(mx, my);
 		boolean overPanel = l.claimsPanels() ? l.inside(mx, my) || l.socketAt(mx, my) != null : onCell || l.socketAt(mx, my) != null;
 		Hover now = onCell ? hover : null;
+		SocketBox socket = l.socketAt(mx, my);
+		boolean moved = !Double.isNaN(pressX) && (Math.abs(mx - pressX) >= 2 || Math.abs(my - pressY) >= 2);
+		if (button == LEFT && moved && (!fromPanel || start != null) && socket != null && socket.socket() == Socket.BELT && !carried.isEmpty()) {
+			send(GridActionPayload.BELT_SLOT, Area.POCKETS, 0, 0, 0);
+			return Release.HANDLED;
+		}
 		if (!fromPanel) {
 			// a drag from a menu slot that ends on a grid cell puts the item there
-			boolean moved = !Double.isNaN(pressX) && (Math.abs(mx - pressX) >= 2 || Math.abs(my - pressY) >= 2);
 			if (!overPanel) {
 				return Release.PASS;
 			}

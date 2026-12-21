@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.ItemStack;
 
 /** Data kept on each player: saved with the world, sent only to that player. */
 public final class MistinnAttachments {
@@ -99,6 +100,14 @@ public final class MistinnAttachments {
 
 	/** Tier index of the worn chest rig (-1 for none), sent to everyone so it can be drawn on the chest. */
 	public static final AttachmentType<Integer> WORN_RIG = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_rig"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+
+	/** The owner's view of the belt. Only the grid itself is saved. */
+	public static final AttachmentType<ItemStack> BELT = Synced.of(AttachmentRegistry.<ItemStack>create(Mistinn.id("belt"), builder -> builder
+		.syncWith(ItemStack.OPTIONAL_STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), ItemStack.OPTIONAL_STREAM_CODEC, Synced.Reach.SELF);
+
+	/** Others see the case on a hunter's hip, without the stack's name and components. */
+	public static final AttachmentType<Integer> WORN_CASE = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_case"), builder -> builder
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
 	/** Stamina, 0 to 100. Not saved: a hunter rejoins rested. */
