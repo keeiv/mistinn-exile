@@ -6,7 +6,18 @@
       "chance": 18000
     },
     {
-      "type": "minecraft:in_square"
+      "type": "minecraft:offset",
+      "x": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 15
+      },
+      "y": 0,
+      "z": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 0,
+        "max_inclusive": 5
+      }
     },
     {
       "type": "minecraft:heightmap",
