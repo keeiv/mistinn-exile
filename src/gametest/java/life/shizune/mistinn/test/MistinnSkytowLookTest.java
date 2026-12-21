@@ -167,11 +167,15 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			check(world.getServer().computeOnServer(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready()) == 3, "at night a wild bug comes into the case");
 			check(context.computeOnClient(mc -> Skytow.of(mc.player).ready()) == 3, "and the hunter is told of it");
 			check(colour(shot(context, "hud-wild"), 0xFFCF6B), "the wild bug has a golden clock");
-			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setAttached(Skytow.BUGS, new Skytow(3, List.of(240), 180)));
+			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setAttached(Skytow.BUGS, new Skytow(3, List.of(300), 180)));
 			context.waitTicks(4);
 			Path snapped = shot(context, "hud-snapped");
 			check(colour(snapped, 0xF38668), "a snapped line leaves a broken mark while the bug is lost");
 			check(colour(snapped, 0xFF9C4A), "the wild bug is about to leave");
+			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setAttached(Skytow.BUGS, new Skytow(3, List.of(240), 2800)));
+			context.waitTicks(4);
+			Path longTrip = shot(context, "hud-long");
+			check(!colour(longTrip, 0xF38668) && colour(longTrip, 0x8ACDE8), "a long art's return is not a snapped line");
 			world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().setAttached(Skytow.BUGS, new Skytow(3, List.of(), 3000)));
 			world.getServer().runCommand("time set 6000");
 
@@ -362,6 +366,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			context.waitTicks(40);
 			pullAndLand(context, server, 0.0F, "level");
 			pullAndLand(context, server, -45.0F, "steep");
+			artOverTheWire(context, server);
 
 			// blown into the air, and caught
 			server.runOnServer(s -> {
@@ -404,6 +409,36 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			check(server.computeOnServer(s -> Skytow.of(player(s)).away().stream().mapToInt(Integer::intValue).max().orElse(0)) > SkytowService.BACK_TICKS,
 				"the line snapped, and its bug is longer coming home");
 		}
+	}
+
+	/** A full charge reaches a dedicated server once, even when the hand releases a moment later. */
+	private static void artOverTheWire(final ClientGameTestContext context, final TestDedicatedServerContext server) {
+		life.shizune.mistinn.weapon.WeaponStyle style = life.shizune.mistinn.weapon.WeaponStyle.SMASH;
+		server.runOnServer(s -> {
+			ServerPlayer hunter = player(s);
+			hunter.getInventory().setSelectedSlot(0);
+			hunter.getInventory().setItem(1, new ItemStack(MistinnItems.SKYTOW_CASE));
+			hunter.getInventory().setItem(0, new ItemStack(MistinnCombatTest.iron(style)));
+			hunter.setAttached(Skytow.BUGS, new Skytow(2, List.of(), 0));
+			life.shizune.mistinn.stamina.StaminaService.restore(hunter, 100.0F);
+		});
+		context.waitTicks(8);
+		Vec3 from = context.computeOnClient(mc -> mc.player.position());
+		context.getInput().holdKey(options -> options.keyUse);
+		try {
+			context.waitTicks(style.chargeTicks + 3);
+			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+			context.waitTicks(2);
+		} finally {
+			context.getInput().releaseKey(options -> options.keyUse);
+		}
+		context.waitTicks(9);
+		check(server.computeOnServer(s -> Skytow.of(player(s)).away().size()) == 2 && context.computeOnClient(mc -> Skytow.of(mc.player).ready()) == 0,
+			"the hammer sent both bugs on both sides");
+		check(server.computeOnServer(s -> player(s).getMainHandItem().getDamageValue()) == life.shizune.mistinn.weapon.HeavyService.DURABILITY,
+			"one stroke, even with the release close behind");
+		check(server.computeOnServer(s -> player(s).position().distanceToSqr(from)) < 0.2, "the art did not launch the hunter");
+		server.runOnServer(s -> player(s).getInventory().setItem(0, ItemStack.EMPTY));
 	}
 
 	/** A hunter who comes over the hill after a teammate strung a line still sees what they are walking into. */

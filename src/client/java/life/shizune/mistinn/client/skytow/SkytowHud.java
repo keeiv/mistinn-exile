@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.skytow;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.skytow.SilkArt;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -27,6 +28,8 @@ public final class SkytowHud implements HudElement {
 	private static final int SIZE = 9;
 	private static final int GAP = 2;
 	private static final int SHADOW = 0xDF16191E;
+	/** Only a snapped line can keep a bug away longer than the slowest art. */
+	private static final int LONGEST_ART = java.util.Arrays.stream(SilkArt.values()).mapToInt(SilkArt::seconds).max().orElseThrow() * 20;
 	private List<Integer> last = List.of();
 	private List<Integer> ordered = List.of();
 
@@ -78,12 +81,19 @@ public final class SkytowHud implements HudElement {
 				continue;
 			}
 			int left = this.ordered.get(out);
-			if (left > SkytowService.BACK_TICKS) {
+			if (left > LONGEST_ART) {
 				// the two ends of a snapped line, closing up as the bug finds its way back
-				int end = Math.clamp(4 - 3 * (left - SkytowService.BACK_TICKS) / SkytowService.BACK_TICKS, 1, 4);
+				int end = Math.clamp(4 - 3 * (left - LONGEST_ART) / (2 * SkytowService.BACK_TICKS - LONGEST_ART), 1, 4);
 				g.fill(x, y + 4, x + SIZE, y + 6, SHADOW);
 				g.fill(x, y + 4, x + end, y + 5, 0xFFF38668);
 				g.fill(x + SIZE - end, y + 4, x + SIZE, y + 5, 0xFFF38668);
+				continue;
+			}
+			if (left > SkytowService.BACK_TICKS) {
+				// the blue thread runs out before the usual eight-second fill begins
+				int span = Math.max(1, Math.round(SIZE * (left - SkytowService.BACK_TICKS) / (float) (LONGEST_ART - SkytowService.BACK_TICKS)));
+				g.fill(x, y + 4, x + SIZE, y + 6, SHADOW);
+				g.fill(x, y + 4, x + span, y + 5, 0xFF8ACDE8);
 				continue;
 			}
 			int filled = Math.round(SIZE * (1.0F - left / (float) SkytowService.BACK_TICKS));

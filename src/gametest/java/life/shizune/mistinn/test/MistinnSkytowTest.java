@@ -12,12 +12,14 @@ import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnTab;
+import life.shizune.mistinn.skytow.SilkArt;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowRescue;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.skytow.SkytowSnares;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.weapon.HeavyReach;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -25,6 +27,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,6 +46,32 @@ import net.minecraft.world.phys.Vec3;
 public final class MistinnSkytowTest {
 	/** Steps of the server's own clock it takes a bug to come home. */
 	private static final int STEPS_HOME = SkytowService.BACK_TICKS / 4;
+
+	/** A diagonal stitch grazes the near corner between quarter-block marks. The far corner is just outside the line. */
+	@GameTest(maxTicks = 100)
+	public void grazingStitch(final GameTestHelper helper) {
+		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 start = helper.absoluteVec(new Vec3(1.5, 12.0, 1.5));
+		player.teleportTo(helper.getLevel(), start.x, start.y, start.z, Set.of(), -45.0F, 0.0F, true);
+		LivingEntity near = EntityTypes.HUSK.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		LivingEntity far = EntityTypes.HUSK.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		double along = 5.125 / Math.sqrt(2.0);
+		double half = (near.getBbWidth() + SilkArt.PIERCE.shape().width()) / 2.0;
+		near.setPos(start.add(along + half - 0.03, 0.0, along - half + 0.03));
+		far.setPos(start.add(along - half - 0.03, 0.0, along + half + 0.03));
+		helper.getLevel().addFreshEntity(near);
+		helper.getLevel().addFreshEntity(far);
+		try {
+			List<LivingEntity> hit = HeavyReach.targets(player, SilkArt.PIERCE.shape());
+			helper.assertTrue(hit.contains(near), "the spear crosses a corner between the marks");
+			helper.assertFalse(hit.contains(far), "the opposite corner stays clear of the spear");
+		} finally {
+			near.discard();
+			far.discard();
+			helper.getLevel().getServer().getPlayerList().remove(player);
+		}
+		helper.succeed();
+	}
 
 	/** The cross described in the guide makes one case. The tab shows that same case once. */
 	@GameTest(maxTicks = 100)

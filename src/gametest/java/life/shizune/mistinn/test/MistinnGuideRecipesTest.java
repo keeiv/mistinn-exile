@@ -204,6 +204,9 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 				context.takeScreenshot("mistinn-guide-case-" + code);
 				click(context, context.computeOnClient(mc -> screen.nextPage()));
 				context.takeScreenshot("mistinn-guide-silk-" + code);
+				click(context, context.computeOnClient(mc -> screen.nextPage()));
+				context.takeScreenshot("mistinn-guide-arts-" + code);
+				click(context, context.computeOnClient(mc -> screen.previousPage()));
 				click(context, context.computeOnClient(mc -> screen.previousPage()));
 			}
 		} finally {

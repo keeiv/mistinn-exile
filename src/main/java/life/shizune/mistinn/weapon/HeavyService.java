@@ -17,6 +17,8 @@ import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.Stat;
+import life.shizune.mistinn.skytow.SilkArt;
+import life.shizune.mistinn.skytow.SilkArts;
 import life.shizune.mistinn.stamina.StaminaService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -125,9 +127,9 @@ public final class HeavyService {
 
 	/** A blow on its way: let go in {@code world}, waiting for its contact. */
 	private record Strike(UUID player, ResourceKey<Level> world, WeaponStyle style, @Nullable SpecialWeapon special, Shape shape, float charge,
-		double damage, long landAt, int hitsLeft) {
+		double damage, long landAt, int hitsLeft, @Nullable SilkArt art) {
 		Strike next(final long at) {
-			return new Strike(this.player, this.world, this.style, this.special, this.shape, this.charge, this.damage, at, this.hitsLeft - 1);
+			return new Strike(this.player, this.world, this.style, this.special, this.shape, this.charge, this.damage, at, this.hitsLeft - 1, this.art);
 		}
 	}
 
@@ -184,6 +186,11 @@ public final class HeavyService {
 
 	/** The hunter let go after charging for {@code ticks}; returns whether a heavy blow is on its way. */
 	public static boolean release(final ServerPlayer player, final ItemStack stack, final int ticks) {
+		return release(player, stack, ticks, null);
+	}
+
+	/** A plain heavy blow, or a full charge guided by the bugs the hunter has just let go. */
+	public static boolean release(final ServerPlayer player, final ItemStack stack, final int ticks, final @Nullable SilkArt art) {
 		WeaponStyle style = WeaponStyle.of(stack);
 		if (style == null || player.isDeadOrDying()) {
 			return false;
@@ -192,11 +199,11 @@ public final class HeavyService {
 			return false;
 		}
 		float charge = charge(player, style, ticks);
-		if (charge < MIN_CHARGE) {
+		if (charge < MIN_CHARGE || art != null && (charge < 1.0F || SilkArt.of(stack) != art)) {
 			return false;
 		}
 		SpecialWeapon special = SpecialWeapon.of(stack);
-		Shape shape = shape(style, special);
+		Shape shape = art == null ? shape(style, special) : art.shape();
 		double damage = special == SpecialWeapon.LANTERN_STAFF
 			? burstDamage(SkillService.stat(player, Stat.INTELLECT), charge)
 			: damage(player.getAttributeValue(Attributes.ATTACK_DAMAGE), charge, SkillService.stat(player, Stat.STRENGTH));
@@ -209,7 +216,7 @@ public final class HeavyService {
 		player.resetAttackStrengthTicker();
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.HEAVY);
 		ServerLevel level = player.level();
-		PENDING.add(new Strike(player.getUUID(), level.dimension(), style, special, shape, charge, damage, level.getGameTime() + shape.landTicks(), shape.hits()));
+		PENDING.add(new Strike(player.getUUID(), level.dimension(), style, special, shape, charge, damage, level.getGameTime() + shape.landTicks(), shape.hits(), art));
 		life.shizune.mistinn.voice.Voice.effort(player);
 		Weapons.Profile profile = Weapons.profile(stack);
 		if (profile != null) {
@@ -237,7 +244,8 @@ public final class HeavyService {
 			Strike strike = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(strike.player());
 			// a blow does not follow the hunter into another world
-			if (player == null || player.isDeadOrDying() || player.level().dimension() != strike.world()) {
+			if (player == null || player.isDeadOrDying() || player.level().dimension() != strike.world()
+				|| strike.art() != null && (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player))) {
 				it.remove();
 				continue;
 			}
@@ -274,6 +282,9 @@ public final class HeavyService {
 			if (farthest == null || target.distanceToSqr(player) > farthest.distanceToSqr(player)) {
 				farthest = target;
 			}
+		}
+		if (strike.art() != null) {
+			SilkArts.contact(player, strike.art(), strike.hitsLeft() == 1, struck > 0);
 		}
 		if (struck > 0) {
 			life.shizune.mistinn.skill.StrengthPerks.landed(player);
