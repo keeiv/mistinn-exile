@@ -181,8 +181,19 @@ final class BeltChecks {
 			context.waitTicks(10);
 			check(context.computeOnClient(mc -> mc.player.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == 3), "the wild bug lights the third window");
 			context.takeScreenshot("belt-hip-armour");
+			GridInventory outfit = world.getServer().computeOnServer(server -> {
+				ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
+				GridInventory previous = GridService.get(hunter);
+				GridService.set(hunter, previous.withRig(new ItemStack(MistinnItems.RIGS.get(1))));
+				return previous;
+			});
+			context.waitTicks(10);
+			check(context.computeOnClient(mc -> mc.player.getAttachedOrElse(MistinnAttachments.WORN_RIG, -1) == 1
+				&& mc.player.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == 3), "the tool pouches and the lit case are worn together");
+			context.takeScreenshot("belt-hip-toolbelt");
 			world.getServer().runOnServer(server -> {
 				ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
+				GridService.set(hunter, outfit);
 				hunter.setAttached(Skytow.BUGS, Skytow.of(hunter).spend(150).spend(150));
 			});
 			context.waitTicks(10);

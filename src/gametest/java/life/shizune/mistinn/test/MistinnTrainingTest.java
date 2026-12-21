@@ -176,6 +176,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 			check(WorldMode.of(player.level().getServer()) == WorldMode.TRAINING, "the third card created a training save");
 			check(life.shizune.mistinn.hardship.Hardship.of(player.level().getServer()) == hardship, "the save is as hard as chosen: " + hardship.id);
 			check(player.level().dimension().equals(TrainingGround.KEY), "the owner arrived at the course");
+			check(player.getLookAngle().x > 0.9, "the hunter wakes facing the exit");
 			check(player.gameMode() == GameType.SURVIVAL, "the course starts in survival");
 		});
 	}
@@ -221,6 +222,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		go(context, TrainingLesson.SPRINT);
 		server(context, player -> player.setSprinting(true));
 		waitLesson(context, TrainingLesson.ROLL);
+		go(context, TrainingLesson.ROLL);
 		context.waitFor(mc -> mc.player != null && mc.player.onGround(), 200);
 		context.getInput().pressKey(options -> java.util.Arrays.stream(options.keyMappings)
 			.filter(key -> key.getName().equals("key.mistinn.roll")).findFirst().orElseThrow());
@@ -280,6 +282,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		});
 		go(context, TrainingLesson.SNEAK, 1);
 		server(context, player -> useBlock(player, TrainingLesson.SNEAK.target, ItemStack.EMPTY));
+		RiggingChecks.course(context);
 		waitLesson(context, TrainingLesson.TOURNIQUET);
 		go(context, TrainingLesson.TOURNIQUET);
 		context.waitTicks(20);
@@ -295,13 +298,6 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		holdAndUse(context, MistinnItems.POTENT_INJECTOR, 1);
 		waitLesson(context, TrainingLesson.REPAIR);
 		holdAndUse(context, MistinnItems.ARMOR_REPAIR_KITS.getFirst(), 1);
-		waitLesson(context, TrainingLesson.CRAFT);
-		go(context, TrainingLesson.CRAFT);
-		server(context, player -> {
-			check(player.level().getBlockState(TrainingLesson.CRAFTING_TABLE).is(net.minecraft.world.level.block.Blocks.CRAFTING_TABLE),
-				"the lesson provides a crafting station");
-			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.ORE_BELL));
-		});
 		waitLesson(context, TrainingLesson.SKILLS);
 		go(context, TrainingLesson.SKILLS);
 		server(context, player -> {
@@ -342,6 +338,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		context.getInput().pressKey(options -> options.keyUse);
 		waitLesson(context, TrainingLesson.RADIO);
 		server(context, player -> {
+			check(GridService.get(player).belt().is(MistinnItems.SKYTOW_CASE), "the case returns to its socket from a real grave");
 			check(player.gameMode() == GameType.SURVIVAL, "a saved Adventure mode is restored to Survival during training");
 			check(SaltService.get(player) >= 20 && player.level().getBlockState(grave).isAir(), "using the grave returned its salt");
 			check(player.getMainHandItem().is(Items.COBBLESTONE) && player.getMainHandItem().getCount() == 3,
@@ -433,6 +430,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 			check(WorldMode.of(world) == mode, "the chosen destination is now the world's mode");
 			check(!player.hasAttached(TrainingService.LESSON) && !player.isPassenger(), "the training progress and seat were cleared");
 			check(!player.hasAttached(MistinnAttachments.BELL) && SaltService.get(player) == 0, "course resources stay at the range");
+			check(GridService.get(player).belt().isEmpty() && !has(player, MistinnItems.SKYTOW_CASE), "the practice case stayed at the station");
 			check(player.gameMode() == GameType.SURVIVAL, "normal play starts in survival");
 			check((StoryService.get(player) != null) == (mode == WorldMode.STORY), "only Story starts the prologue");
 			check(SkillService.get(player).unlocked().isEmpty(), "what was learned for practice is taken back at the drop");
@@ -452,7 +450,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 	}
 
-	private static void waitLesson(final ClientGameTestContext context, final TrainingLesson step) {
+	static void waitLesson(final ClientGameTestContext context, final TrainingLesson step) {
 		try {
 			context.waitFor(mc -> mc.player != null && mc.player.getAttached(TrainingService.LESSON) == step, 400);
 		} catch (AssertionError failure) {
@@ -464,7 +462,7 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		go(context, step, 2);
 	}
 
-	private static void go(final ClientGameTestContext context, final TrainingLesson step, final int south) {
+	static void go(final ClientGameTestContext context, final TrainingLesson step, final int south) {
 		server(context, player -> move(player, step.target.south(south)));
 		context.waitTicks(12);
 	}

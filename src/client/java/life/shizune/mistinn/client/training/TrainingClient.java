@@ -102,7 +102,7 @@ public final class TrainingClient {
 		if (current == null) {
 			lastBroadcast = -1;
 			broadcastTicks = 0;
-		} else if (broadcastTicks > 0) {
+		} else if (broadcastTicks > 0 && radioTicks <= 0 && mc.gui.screen() == null) {
 			broadcastTicks--;
 		}
 		if (current != last) {
@@ -136,9 +136,10 @@ public final class TrainingClient {
 		int distance = (int) Math.round(Math.hypot(mc.player.getX() - lesson.target.getX() - 0.5,
 			mc.player.getZ() - lesson.target.getZ() - 0.5));
 		Component heading = Component.translatable("mode.mistinn.training");
-		Component station = Component.translatable("training.mistinn.station", Component.translatable(lesson.key()), distance);
+		Component name = Component.translatable(lesson.key());
+		Component station = distance == 0 ? name : Component.translatable("training.mistinn.station", name, distance);
 		Component hint = Component.translatable(lesson.key() + ".hint",
-			Component.keybind("key.mistinn.roll"), Component.keybind("key.sprint"), Component.keybind("key.inventory"), Component.keybind("key.use"));
+			key("key.mistinn.roll"), key("key.sprint"), key("key.inventory"), key("key.use"), key("key.mistinn.skytow"), key("key.sneak"));
 		int width = Math.min(220, g.guiWidth() / 2 - 12);
 		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(hint, width - 14);
 		g.fill(6, 6, 6 + width, 35 + rows.size() * 10, 0xAA080A0E);
@@ -150,44 +151,42 @@ public final class TrainingClient {
 			g.text(mc.font, row, 13, y, ASH, true);
 			y += 10;
 		}
-		if (radioTicks > 0) {
-			drawRadio(g, mc, lesson);
+		int textBottom = y + 2;
+		if (radioTicks > 0 || broadcastTicks > 0) {
+			textBottom = caption(g, mc, lesson, width, textBottom);
 		}
-		if (broadcastTicks > 0) {
-			drawBroadcast(g, mc);
-		}
-		TrainingGuide.drawDirection(g, mc, lesson);
+		TrainingGuide.drawDirection(g, mc, lesson, textBottom);
 	}
 
-	private static void drawBroadcast(final GuiGraphicsExtractor g, final Minecraft mc) {
+	private static Component key(final String id) {
+		return Component.keybind(id).withColor(GOLD);
+	}
+
+	/** Use one subtitle at a time. On small screens it fits under the instructions, away from the reticle. */
+	private static int caption(final GuiGraphicsExtractor g, final Minecraft mc, final TrainingLesson lesson, final int panelWidth, final int panelBottom) {
+		boolean radio = radioTicks > 0;
+		Component line = radio ? Component.translatable(lesson.key() + ".radio") : announcement();
+		Component source = Component.translatable(radio ? "training.mistinn.instructor" : "training.mistinn.broadcast");
+		boolean compact = g.guiWidth() < 2 * (panelWidth + 16) + 300 || g.guiHeight() < 280;
+		int width = compact ? panelWidth : radio ? 350 : 300;
+		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(line, width - 14);
+		int height = 19 + Math.max(1, rows.size()) * 11;
+		int left = compact ? 6 : (g.guiWidth() - width) / 2;
+		int top = compact ? panelBottom + 3 : radio ? g.guiHeight() - 80 - height : 8;
+		g.fill(left, top, left + width, top + height, 0xD00A0C10);
+		g.fill(left, top, left + 2, top + height, radio ? GOLD : 0xFF72C5C2);
+		g.text(mc.font, source, left + 7, top + 5, GOLD, true);
+		int y = top + 17;
+		for (net.minecraft.util.FormattedCharSequence row : rows) {
+			g.text(mc.font, row, left + 7, y, PAPER, true);
+			y += 11;
+		}
+		return compact ? top + height : panelBottom;
+	}
+
+	private static Component announcement() {
 		String text = net.minecraft.locale.Language.getInstance().getOrDefault(life.shizune.mistinn.station.StationBroadcast.key(broadcastLine));
 		int shown = Math.min(text.length(), (int) ((BROADCAST_TICKS - broadcastTicks) * 1.5F));
-		int width = Math.min(g.guiWidth() - 32, 300);
-		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(Component.literal(text.substring(0, shown)), width - 14);
-		int left = (g.guiWidth() - width) / 2;
-		int top = 8;
-		g.fill(left, top, left + width, top + 19 + Math.max(1, rows.size()) * 11, 0xC00A0C10);
-		g.fill(left, top, left + width, top + 1, GOLD);
-		g.text(mc.font, Component.translatable("training.mistinn.broadcast"), left + 7, top + 5, GOLD, true);
-		int y = top + 17;
-		for (net.minecraft.util.FormattedCharSequence row : rows) {
-			g.text(mc.font, row, left + 7, y, PAPER, true);
-			y += 11;
-		}
-	}
-
-	private static void drawRadio(final GuiGraphicsExtractor g, final Minecraft mc, final TrainingLesson lesson) {
-		Component line = Component.translatable(lesson.key() + ".radio");
-		int width = Math.min(g.guiWidth() - 32, 350);
-		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(line, width - 14);
-		int left = (g.guiWidth() - width) / 2;
-		int top = g.guiHeight() - 99 - rows.size() * 11;
-		g.fill(left, top, left + width, g.guiHeight() - 80, 0xD00A0C10);
-		g.text(mc.font, Component.translatable("training.mistinn.instructor"), left + 7, top + 5, GOLD, true);
-		int y = top + 17;
-		for (net.minecraft.util.FormattedCharSequence row : rows) {
-			g.text(mc.font, row, left + 7, y, PAPER, true);
-			y += 11;
-		}
+		return Component.literal(text.substring(0, shown));
 	}
 }

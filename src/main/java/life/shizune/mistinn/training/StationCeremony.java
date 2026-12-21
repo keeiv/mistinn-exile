@@ -53,19 +53,19 @@ public final class StationCeremony {
 	private static final BlockPos SEAT = new BlockPos(-27, 91, -129);
 	/** Where each of them stands to watch, facing the pod. */
 	private static final Map<StaffRole, BlockPos> SPOTS = Map.ofEntries(
-		Map.entry(StaffRole.QUARTERMASTER, new BlockPos(-40, 91, -113)),
-		Map.entry(StaffRole.COOK, new BlockPos(-38, 91, -113)),
-		Map.entry(StaffRole.SMITH, new BlockPos(-36, 91, -113)),
-		Map.entry(StaffRole.INSTRUCTOR, new BlockPos(-34, 91, -113)),
-		Map.entry(StaffRole.SCOUT, new BlockPos(-32, 91, -113)),
-		Map.entry(StaffRole.DOCTOR, new BlockPos(-30, 91, -113)),
-		Map.entry(StaffRole.ARCHIVIST, new BlockPos(-24, 91, -113)),
-		Map.entry(StaffRole.BELL_KEEPER, new BlockPos(-22, 91, -113)),
-		Map.entry(StaffRole.RADIO_OPERATOR, new BlockPos(-20, 91, -113)),
-		Map.entry(StaffRole.DOCK_WORKER_1, new BlockPos(-40, 91, -110)),
-		Map.entry(StaffRole.DOCK_WORKER_2, new BlockPos(-37, 91, -110)),
-		Map.entry(StaffRole.DOCK_WORKER_3, new BlockPos(-22, 91, -110)),
-		Map.entry(StaffRole.DOCK_WORKER_4, new BlockPos(-19, 91, -110)));
+		Map.entry(StaffRole.QUARTERMASTER, new BlockPos(-40, 91, -116)),
+		Map.entry(StaffRole.COOK, new BlockPos(-38, 91, -116)),
+		Map.entry(StaffRole.SMITH, new BlockPos(-36, 91, -116)),
+		Map.entry(StaffRole.INSTRUCTOR, new BlockPos(-34, 91, -116)),
+		Map.entry(StaffRole.SCOUT, new BlockPos(-32, 91, -116)),
+		Map.entry(StaffRole.DOCTOR, new BlockPos(-30, 91, -116)),
+		Map.entry(StaffRole.ARCHIVIST, new BlockPos(-24, 91, -116)),
+		Map.entry(StaffRole.BELL_KEEPER, new BlockPos(-22, 91, -116)),
+		Map.entry(StaffRole.RADIO_OPERATOR, new BlockPos(-20, 91, -116)),
+		Map.entry(StaffRole.DOCK_WORKER_1, new BlockPos(-40, 91, -108)),
+		Map.entry(StaffRole.DOCK_WORKER_2, new BlockPos(-37, 91, -108)),
+		Map.entry(StaffRole.DOCK_WORKER_3, new BlockPos(-22, 91, -108)),
+		Map.entry(StaffRole.DOCK_WORKER_4, new BlockPos(-19, 91, -108)));
 	/** Who is gone from the deck after each of the three rings. */
 	private static final List<Set<StaffRole>> THINNING = List.of(
 		EnumSet.of(StaffRole.DOCK_WORKER_1, StaffRole.DOCK_WORKER_2, StaffRole.DOCK_WORKER_3, StaffRole.DOCK_WORKER_4),
@@ -86,7 +86,7 @@ public final class StationCeremony {
 	/** Sent on regardless by now, should the sea never be reached. */
 	private static final int GIVE_UP = RELEASE + 160;
 	/** The number plate on the crane's pod, by its mouth, facing the deck. */
-	public static final BlockPos PLATE = new BlockPos(-29, 92, -125);
+	public static final BlockPos PLATE = new BlockPos(-30, 92, -125);
 
 	private static final Map<UUID, Integer> FAREWELL = new HashMap<>();
 	private static final Set<UUID> SEEN_OFF = new HashSet<>();

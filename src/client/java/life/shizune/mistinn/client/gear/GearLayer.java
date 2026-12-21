@@ -55,8 +55,9 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public GearLayer(final RenderLayerParent<AvatarRenderState, PlayerModel> parent, final EntityRendererProvider.Context context) {
 		super(parent);
 		this.backpack = new GearModel(context.bakeLayer(LAYER), "backpack_", BACKPACK, BACKPACKS, null);
-		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS, new RigFit(context.getEquipmentAssets()));
-		this.belt = new CaseModel(context.bakeLayer(CASE_LAYER));
+		RigFit fit = new RigFit(context.getEquipmentAssets());
+		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS, fit);
+		this.belt = new CaseModel(context.bakeLayer(CASE_LAYER), fit);
 	}
 
 	/**
@@ -162,9 +163,11 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	/** The case pivots at its top loop, on the outside of the left hip. */
 	private static final class CaseModel extends HumanoidModel<AvatarRenderState> {
 		private final ModelPart loop;
+		private final RigFit fit;
 
-		CaseModel(final ModelPart root) {
+		CaseModel(final ModelPart root, final RigFit fit) {
 			super(root);
+			this.fit = fit;
 			this.loop = this.body.getChild("loop");
 		}
 
@@ -172,10 +175,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		public void setupAnim(final AvatarRenderState state) {
 			super.setupAnim(state);
 			bodyOnly(this);
-			boolean armoured = !state.chestEquipment.isEmpty() || !state.legsEquipment.isEmpty();
-			boolean rigged = state.getData(RIG) != null;
-			float front = (armoured ? -3.15F : -2.45F) - (rigged ? 0.65F : 0.0F);
-			this.loop.setPos(armoured ? 4.25F : 3.65F, rigged ? 11.2F : 10.55F, state.isCrouching ? front - 0.75F : front);
+			this.fit.placeCase(this.loop, state, state.getData(RIG));
 			this.loop.xScale = 0.235F;
 			this.loop.yScale = 0.235F;
 			this.loop.zScale = 0.235F;

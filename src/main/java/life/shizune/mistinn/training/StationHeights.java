@@ -33,8 +33,7 @@ final class StationHeights {
 
 	static void bellCourt(final Builder b) {
 		StationParts.deck(b, 0, -104, 24, -80, StationMap.MID, Blocks.POLISHED_DEEPSLATE, false);
-		StationParts.walk(b, 25, -86, 31, -82, StationMap.MID, false);
-		StationParts.gap(b, 24, -86, 24, -82, StationMap.MID);
+		StationParts.westSpan(b, 24, 28, -84);
 		StationMap.ringFloor(b, 12, -88, 5, Blocks.GOLD_BLOCK, Blocks.POLISHED_DEEPSLATE, StationMap.MID);
 		StationMap.ringFloor(b, 12, -88, 2, RUST, Blocks.CHISELED_TUFF_BRICKS, StationMap.MID);
 		b.set(12, StationMap.MID + 1, -88, b.bell());
@@ -42,7 +41,7 @@ final class StationHeights {
 		StationMap.ringFloor(b, 12, -98, 3, Blocks.CUT_SANDSTONE, Blocks.POLISHED_TUFF, StationMap.MID);
 		b.set(12, StationMap.MID, -98, Blocks.GOLD_BLOCK);
 		for (int side : SIDES) {
-			b.set(12 + side * 4, StationMap.MID + 1, -98, Blocks.SOUL_LANTERN);
+			b.set(12 + side * 4, StationMap.MID + 1, -100, Blocks.SOUL_LANTERN);
 		}
 		// the memorial wall along the west edge: row on row of numbered plates, candles below
 		b.fill(1, StationMap.MID + 1, -102, 2, StationMap.MID + 6, -82, STONE);
@@ -56,12 +55,12 @@ final class StationHeights {
 		}
 		b.fill(1, StationMap.MID + 7, -102, 3, StationMap.MID + 7, -82, Blocks.DEEPSLATE_TILE_SLAB);
 		// the way to the radio room goes through the wall of numbers, under an arch
-		b.clear(1, StationMap.MID + 1, -89, 3, StationMap.MID + 3, -87);
-		for (int z : new int[] {-90, -86}) {
+		b.clear(1, StationMap.MID + 1, -90, 3, StationMap.MID + 3, -86);
+		for (int z : new int[] {-91, -85}) {
 			b.fill(1, StationMap.MID + 1, z, 3, StationMap.MID + 4, z, Blocks.POLISHED_DEEPSLATE);
 			b.set(3, StationMap.MID + 4, z, Blocks.SOUL_LANTERN);
 		}
-		b.fill(1, StationMap.MID + 4, -89, 3, StationMap.MID + 4, -87, Blocks.CHISELED_DEEPSLATE);
+		b.fill(1, StationMap.MID + 4, -90, 3, StationMap.MID + 4, -86, Blocks.CHISELED_DEEPSLATE);
 		belfry(b);
 	}
 
@@ -114,13 +113,11 @@ final class StationHeights {
 
 	static void radioRoom(final Builder b) {
 		StationParts.deck(b, -28, -96, -4, -72, StationMap.MID, Blocks.POLISHED_ANDESITE, false);
-		StationParts.walk(b, -3, -90, -1, -86, StationMap.MID, false);
-		StationParts.gap(b, -4, -90, -4, -86, StationMap.MID);
-		StationParts.gap(b, 0, -90, 0, -86, StationMap.MID);
+		StationParts.westSpan(b, -4, 0, -88);
 		StationParts.walls(b, -26, -94, -8, -78, StationMap.MID, 5, Blocks.TUFF_BRICKS, Blocks.STAINED_GLASS.cyan(), true);
 		StationParts.shallowRoof(b, -27, -95, -7, -77, StationMap.MID + 6, true, StationMap.COPPER, TEAL_SLAB, Blocks.TUFF_BRICKS);
-		StationParts.door(b, -8, -86, StationMap.MID, false);
-		StationParts.door(b, -26, -82, StationMap.MID, false);
+		StationParts.gate(b, -8, -88, StationMap.MID, false);
+		StationParts.gate(b, -26, -82, StationMap.MID, false);
 		b.fill(-19, StationMap.MID, -87, -15, StationMap.MID, -85, RUST);
 		b.set(-17, StationMap.MID + 1, -86, MistinnBlocks.RADIO.defaultBlockState().setValue(RadioBlock.FACING, Direction.SOUTH));
 		for (int x = -24; x <= -10; x += 2) {
@@ -142,12 +139,10 @@ final class StationHeights {
 
 	static void lampHall(final Builder b) {
 		StationParts.deck(b, -62, -96, -34, -66, StationMap.MID, Blocks.POLISHED_BLACKSTONE_BRICKS, false);
-		StationParts.walk(b, -33, -84, -29, -80, StationMap.MID, false);
-		StationParts.gap(b, -34, -84, -34, -80, StationMap.MID);
-		StationParts.gap(b, -28, -84, -28, -80, StationMap.MID);
+		StationParts.westSpan(b, -34, -28, -82);
 		StationParts.walls(b, -60, -94, -36, -68, StationMap.MID, 9, STONE, Blocks.STAINED_GLASS.gray(), false);
 		StationParts.shallowRoof(b, -61, -95, -35, -67, StationMap.MID + 10, false, Blocks.DEEPSLATE_TILES, Blocks.DEEPSLATE_TILE_SLAB, STONE);
-		StationParts.door(b, -36, -82, StationMap.MID, false);
+		StationParts.gate(b, -36, -82, StationMap.MID, false);
 		// the light stays at the walls: crossbeams, six lanterns, the middle of the floor left dark
 		for (int z : new int[] {-89, -84, -78, -72}) {
 			for (int x = -59; x <= -37; x++) {
@@ -166,8 +161,8 @@ final class StationHeights {
 			}
 		}
 		// the north gate onto the cold stair
-		b.clear(-47, StationMap.MID + 1, -94, -45, StationMap.MID + 4, -94);
-		StationParts.gap(b, -47, -96, -45, -96, StationMap.MID);
+		StationParts.gate(b, -48, -94, StationMap.MID, true);
+		StationParts.gap(b, -50, -96, -46, -96, StationMap.MID);
 		StationMap.ringFloor(b, -48, -81, 8, FRAME, Blocks.POLISHED_BLACKSTONE_BRICKS, StationMap.MID);
 		b.set(-48, StationMap.MID, -81, Blocks.CHISELED_POLISHED_BLACKSTONE);
 		for (int dx : SIDES) {
@@ -181,18 +176,18 @@ final class StationHeights {
 	// ---- the top: the drop crane and its pod ----
 
 	static void launch(final Builder b) {
-		StationParts.flight(b, -47, -96, StationMap.MID, Direction.NORTH, 3, 14);
-		StationParts.deck(b, -47, -115, -45, -111, StationMap.HIGH, GRATE, true);
-		StationParts.rail(b, -47, -115, -47, -111, StationMap.HIGH, false);
-		StationParts.rail(b, -47, -115, -45, -115, StationMap.HIGH, false);
+		StationParts.flight(b, -50, -96, StationMap.MID, Direction.NORTH, 5, 14);
+		StationParts.deck(b, -51, -116, -45, -111, StationMap.HIGH, GRATE, true);
+		StationParts.rail(b, -51, -116, -51, -111, StationMap.HIGH, false);
+		StationParts.rail(b, -51, -116, -45, -116, StationMap.HIGH, false);
 		StationParts.deck(b, -44, -124, -18, -104, StationMap.HIGH, HULL, true);
 		StationParts.darkRailAround(b, -44, -124, -18, -104, StationMap.HIGH);
 		b.fill(-43, StationMap.HIGH, -123, -19, StationMap.HIGH, -105, GRATE);
-		StationParts.gap(b, -44, -114, -44, -111, StationMap.HIGH);
-		StationParts.gap(b, -28, -124, -26, -124, StationMap.HIGH);
+		StationParts.gap(b, -44, -115, -44, -111, StationMap.HIGH);
+		StationParts.gap(b, -29, -124, -25, -124, StationMap.HIGH);
 		// the report console, the last warm light, and a soul lantern at the gate
 		b.fill(-34, StationMap.HIGH + 1, -109, -32, StationMap.HIGH + 1, -109, HULL);
-		b.set(-33, StationMap.HIGH + 1, -110, MistinnBlocks.RADIO.defaultBlockState().setValue(RadioBlock.FACING, Direction.SOUTH).setValue(RadioBlock.LIT, true));
+		b.set(-33, StationMap.HIGH + 1, -110, MistinnBlocks.RADIO.defaultBlockState().setValue(RadioBlock.FACING, Direction.NORTH).setValue(RadioBlock.LIT, true));
 		b.set(-30, StationMap.HIGH + 1, -123, StationMap.WEATHERED);
 		b.set(-30, StationMap.HIGH + 2, -123, Blocks.SOUL_LANTERN);
 		crane(b);
@@ -201,7 +196,17 @@ final class StationHeights {
 
 	/** The mast, the boom out over the fog with an open truss above it, the counterweight behind. */
 	private static void crane(final Builder b) {
-		b.fill(-28, StationMap.HIGH + 1, -119, -27, StationMap.HIGH + 26, -118, BEAM);
+		// the boom still stands over the pod, on two feet straddling the boarding lane
+		for (int side : SIDES) {
+			int foot = -27 + side * 4;
+			b.fill(foot, StationMap.HIGH + 1, -119, foot, StationMap.HIGH + 6, -118, BEAM);
+			b.fill(foot, StationMap.HIGH + 1, -119, foot, StationMap.HIGH + 2, -118, HULL);
+			for (int i = 1; i <= 3; i++) {
+				int x = foot - side * i;
+				b.fill(x, StationMap.HIGH + 4 + i, -119, x, StationMap.HIGH + 6 + i, -118, BEAM);
+			}
+		}
+		b.fill(-28, StationMap.HIGH + 7, -119, -27, StationMap.HIGH + 26, -118, BEAM);
 		b.fill(-28, StationMap.HIGH + 24, -140, -26, StationMap.HIGH + 25, -113, BEAM);
 		// the truss: two upper chords, verticals at the panel lines, one diagonal in each bay
 		int[] panels = {-140, -134, -128, -122, -116, -113};
@@ -237,9 +242,9 @@ final class StationHeights {
 	 */
 	private static void pod(final Builder b, final int cx, final int y) {
 		b.fill(cx - 3, y, -133, cx + 3, y, -125, HULL);
-		b.fill(cx - 1, y, -131, cx + 1, y, -125, GRATE);
+		b.fill(cx - 2, y, -131, cx + 2, y, -125, GRATE);
 		for (int side : SIDES) {
-			int x = cx + side * 2;
+			int x = cx + side * 3;
 			b.fill(x, y + 1, -132, x, y + 4, -126, HULL);
 			for (int z : new int[] {-131, -129, -127}) {
 				b.fill(x, y + 1, z, x, y + 4, z, Blocks.POLISHED_DEEPSLATE);
@@ -250,16 +255,16 @@ final class StationHeights {
 				b.axis(x, h, -129, Blocks.IRON_CHAIN, Direction.Axis.Y);
 			}
 		}
-		b.fill(cx - 1, y + 1, -132, cx + 1, y + 4, -132, BEAM);
+		b.fill(cx - 2, y + 1, -132, cx + 2, y + 4, -132, BEAM);
 		b.set(cx, y + 2, -132, Blocks.GOLD_BLOCK);
 		b.facing(cx, y + 2, -131, Blocks.POLISHED_BLACKSTONE_BUTTON, Direction.SOUTH);
-		b.fill(cx - 1, y + 4, -126, cx + 1, y + 4, -126, BEAM);
-		b.fill(cx - 1, y + 4, -132, cx + 1, y + 4, -127, BEAM);
+		b.fill(cx - 2, y + 4, -126, cx + 2, y + 4, -126, BEAM);
+		b.fill(cx - 2, y + 4, -132, cx + 2, y + 4, -127, BEAM);
 		b.facing(cx, y + 4, -129, Blocks.IRON_TRAPDOOR, Direction.NORTH);
 		b.set(cx, y + 5, -129, Blocks.SEA_LANTERN);
-		b.fill(cx - 2, y + 5, -132, cx + 2, y + 5, -126, HULL);
+		b.fill(cx - 3, y + 5, -132, cx + 3, y + 5, -126, HULL);
 		b.set(cx, y + 5, -129, Blocks.SEA_LANTERN);
-		b.fill(cx - 2, y + 6, -129, cx + 2, y + 6, -129, BEAM);
+		b.fill(cx - 3, y + 6, -129, cx + 3, y + 6, -129, BEAM);
 	}
 
 	/** Rocks out in the water, dark against the fog. */

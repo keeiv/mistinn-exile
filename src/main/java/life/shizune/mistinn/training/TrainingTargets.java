@@ -60,13 +60,13 @@ public final class TrainingTargets {
 		return level.getEntitiesOfClass(Mob.class, new AABB(near).inflate(24.0), mob -> mob.entityTags().contains(tag));
 	}
 
-	/** The forge's three dummies, set up in an arc in front of the heavy blow lesson's spot. */
-	static void dummies(final ServerLevel level, final BlockPos spot) {
+	/** Three dummies, close enough together to catch in one sweep at the forge or on the pier. */
+	static void dummies(final ServerLevel level, final BlockPos spot, final String name) {
 		if (!tagged(level, spot, DUMMY).isEmpty()) {
 			return;
 		}
 		for (double[] at : DUMMIES) {
-			Mob dummy = practice(level, spot.getX() + 0.5 + at[0], spot.getY(), spot.getZ() + 0.5 + at[1], DUMMY, "training.mistinn.dummy", false);
+			Mob dummy = practice(level, spot.getX() + 0.5 + at[0], spot.getY(), spot.getZ() + 0.5 + at[1], DUMMY, name, false);
 			if (dummy != null) {
 				dummy.setYRot(180.0F);
 				dummy.setYHeadRot(180.0F);

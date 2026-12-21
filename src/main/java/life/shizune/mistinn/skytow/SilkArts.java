@@ -69,6 +69,7 @@ public final class SilkArts {
 	public static void contact(final ServerPlayer hunter, final SilkArt art, final boolean last, final boolean struck) {
 		if (art == SilkArt.SHEAR) {
 			shear(hunter);
+			life.shizune.mistinn.training.TrainingService.silkArt(hunter, struck);
 		}
 		if (art == SilkArt.RETURN && last && struck && hunter.onGround() && SkytowService.free(hunter)) {
 			Vec3 back = Vec3.directionFromRotation(0.0F, hunter.getYRot()).scale(-1.0);

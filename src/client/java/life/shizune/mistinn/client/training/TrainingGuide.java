@@ -62,14 +62,38 @@ public final class TrainingGuide {
 		if (spot == null || mc.player == null) {
 			return spot;
 		}
+		double range = mc.player.distanceToSqr(Vec3.atBottomCenterOf(spot));
+		boolean inHand = switch (lesson) {
+			case PACK, BELT, SALT, TOURNIQUET, SPLINT, PAINKILLER, SURGERY, INJECTOR, REPAIR, SKILLS -> true;
+			default -> false;
+		};
+		if (inHand && range <= 12.25) {
+			return null;
+		}
+		// inside a drill, point at the cast target
+		if (lesson == TrainingLesson.TOW && range <= 49.0) {
+			return spot.south(13);
+		}
+		if (lesson == TrainingLesson.SNARE && range <= 36.0) {
+			return mc.player.distanceToSqr(Vec3.atBottomCenterOf(TrainingLesson.WEST_PAD)) < 2.25 ? TrainingLesson.EAST_PAD : TrainingLesson.WEST_PAD;
+		}
 		return life.shizune.mistinn.training.TrainingGround.nextStop(mc.player.position(), lesson, spot);
+	}
+
+	/** Both the in-world pointer and the edge arrow should aim at the same part of the target. */
+	public static @Nullable Vec3 marker(final Minecraft mc, final TrainingLesson lesson) {
+		BlockPos target = lead(mc, lesson);
+		if (target == null) {
+			return null;
+		}
+		boolean pad = target.equals(TrainingLesson.WEST_PAD) || target.equals(TrainingLesson.EAST_PAD);
+		return Vec3.atBottomCenterOf(target).add(0.0, pad ? 0.18 : 1.80, 0.0);
 	}
 
 	public static void extract(final LevelExtractionContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		TrainingLesson lesson = TrainingClient.current(mc);
-		BlockPos target = lesson == null || mc.gui.hud.isHidden() || mc.gui.screen() != null ? null : lead(mc, lesson);
-		Vec3 marker = target == null ? null : Vec3.atCenterOf(target).add(0.0, 1.30, 0.0);
+		Vec3 marker = lesson == null || mc.gui.hud.isHidden() || mc.gui.screen() != null ? null : marker(mc, lesson);
 		((FabricRenderState) context.levelState()).setData(MARK, marker);
 	}
 
@@ -99,13 +123,13 @@ public final class TrainingGuide {
 		});
 	}
 
-	static void drawDirection(final GuiGraphicsExtractor graphics, final Minecraft mc, final TrainingLesson lesson) {
-		BlockPos target = lead(mc, lesson);
+	static void drawDirection(final GuiGraphicsExtractor graphics, final Minecraft mc, final TrainingLesson lesson, final int textBottom) {
+		Vec3 target = marker(mc, lesson);
 		if (target == null) {
 			return;
 		}
 		net.minecraft.client.Camera camera = mc.gameRenderer.mainCamera();
-		Vec3 offset = Vec3.atCenterOf(target).add(0.0, 1.30, 0.0).subtract(camera.position());
+		Vec3 offset = target.subtract(camera.position());
 		double forward = offset.dot(new Vec3(camera.forwardVector()));
 		double right = -offset.dot(new Vec3(camera.leftVector()));
 		double up = offset.dot(new Vec3(camera.upVector()));
@@ -119,6 +143,9 @@ public final class TrainingGuide {
 		double angle = forward > 0.0 ? Math.atan2(right, up) : Math.copySign(Math.PI / 2.0, right);
 		float x = graphics.guiWidth() * (0.5F + 0.22F * (float) Math.sin(angle));
 		float y = graphics.guiHeight() * 0.30F;
+		if (x < graphics.guiWidth() * 0.5F) {
+			y = Math.max(y, Math.min(textBottom + SIZE / 2 + 4, graphics.guiHeight() - 56));
+		}
 		org.joml.Matrix3x2fStack pose = graphics.pose();
 		pose.pushMatrix();
 		pose.translate(x, y);

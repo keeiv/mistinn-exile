@@ -113,6 +113,7 @@ public final class SkytowSnares {
 			span.a().lerp(span.b(), 0.5), player.level().getServer().getTickCount() + SNARE_TICKS, new HashSet<>());
 		SNARES.add(snare);
 		show(player.level(), snare, SNARE_TICKS);
+		life.shizune.mistinn.training.TrainingService.snared(player, span.b());
 		return true;
 	}
 

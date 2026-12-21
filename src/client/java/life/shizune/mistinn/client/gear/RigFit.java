@@ -1,5 +1,7 @@
 package life.shizune.mistinn.client.gear;
 
+import life.shizune.mistinn.gear.Gear;
+import life.shizune.mistinn.tier.Tier;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -9,6 +11,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 貼身: how a chest rig sits on its wearer. Bare, it lies right on the shirt; over a chestplate it is
@@ -41,6 +44,23 @@ final class RigFit {
 		rig.yScale = to[2] / from[2];
 		// the part turns about the neck: move it so the stretch is about the middle of the chest
 		rig.y = MIDDLE * (1.0F - rig.yScale);
+	}
+
+	/** Sit on the outside corner of the rig's waist strap, clear of the tool pouches and flask. */
+	void placeCase(final ModelPart loop, final HumanoidRenderState state, final @Nullable Integer index) {
+		float crouch = state.isCrouching ? 0.75F : 0.0F;
+		if (index != null && index >= 0 && index < Gear.RIGS.size()) {
+			Gear.ChestRig rig = Gear.RIGS.get(index);
+			if (rig.line() == Gear.Line.HEAVY || rig.tier() == Tier.I || rig.tier() == Tier.V) {
+				// the same stretch about the middle as the strap, whose unscaled corner is (5.5, 11.5, -3.5)
+				float[] to = this.armoured(state.chestEquipment) ? ARMOUR : BARE;
+				loop.setPos(5.5F * to[0] / BODY[0], MIDDLE + 5.5F * to[2] / BODY[2], -3.5F * to[1] / BODY[1] - crouch);
+				return;
+			}
+		}
+		boolean armoured = !state.chestEquipment.isEmpty() || !state.legsEquipment.isEmpty();
+		float front = (armoured ? -3.15F : -2.45F) - (index != null ? 0.65F : 0.0F);
+		loop.setPos(armoured ? 4.25F : 3.65F, index != null ? 11.2F : 10.55F, front - crouch);
 	}
 
 	/** Whether a chestplate is drawn on the body: what the armour layer draws, and only one with a shape on the body (not wings). */

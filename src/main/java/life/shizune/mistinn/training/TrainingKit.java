@@ -148,7 +148,7 @@ public final class TrainingKit {
 			case HELMET_REPAIR -> null;
 		};
 		if (current != null && at(player, current)) {
-			announce(player, TrainingLesson.values()[current.ordinal() + 1]);
+			announce(player, current == TrainingLesson.REPAIR ? StationRefit.afterRepair(player.level()) : TrainingLesson.values()[current.ordinal() + 1]);
 		}
 	}
 }

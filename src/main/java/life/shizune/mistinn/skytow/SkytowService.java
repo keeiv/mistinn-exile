@@ -189,7 +189,9 @@ public final class SkytowService {
 		player.setAttached(Skytow.BUGS, bugs.spend(BACK_TICKS));
 		if (kind == Kind.PULL) {
 			StaminaService.spend(player, COST);
-			PULLED.put(player.getUUID(), new Pulled(now, new Vec3(payload.x(), payload.y(), payload.z())));
+			Vec3 anchor = new Vec3(payload.x(), payload.y(), payload.z());
+			PULLED.put(player.getUUID(), new Pulled(now, anchor));
+			life.shizune.mistinn.training.TrainingService.pulled(player, anchor);
 			if (hands(player) == 1) {
 				// one hand holds the whole weight, and that arm feels it
 				BodyPart arm = holds(player, BodyPart.LEFT_ARM) ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM;

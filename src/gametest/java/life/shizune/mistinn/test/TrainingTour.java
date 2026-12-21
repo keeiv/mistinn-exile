@@ -25,13 +25,21 @@ public final class TrainingTour {
 		double[][] views = {
 			// camera x, y, z, then the point it looks at
 			{0.5, 66.62, 26.5, -3.5, 68, 8.5},
-			{25.5, 73.5, -34.5, 5.5, 81, -34.5},
+			{17.5, 78.62, -34.5, 5.5, 84, -34.5},
 			{-16, 80, -36, 6, 96, -34},
 			{-58.5, 78.62, -88.5, -47.5, 79, -80.5},
 			{-38.5, 92.62, -114.5, -26.5, 101.5, -129.5},
-			{73.5, 139, 48.5, -4, 93, -44},
+			{44, 124, 4, -4, 91, -44},
 			{15.5, 66.62, -12.5, 6, 66, -38},
 			{-5.5, 66.62, -6.5, 6, 64, -36},
+			{20.5, 78.62, -54.5, 20.5, 79.5, -24},
+			{9, 93, -8, 22, 77, -31},
+			{43.5, 78.62, -20.5, 43, 78, -39},
+			{31.5, 78.62, -69.5, 31.5, 79, -84},
+			{-27.5, 78.62, -5.5, -26.5, 79, -21},
+			{-27, 92.62, -112, -27, 93, -128},
+			{-21, 66.62, 17, -8, 66, 16},
+			{5.5, 66.62, 8.5, -8, 68, 7},
 		};
 		// held in the air for the shots: no gravity, so the hunter neither falls nor lands in the sea
 		server(context, player -> player.setNoGravity(true));
@@ -72,12 +80,7 @@ public final class TrainingTour {
 		context.waitFor(mc -> mc.level.getEntitiesOfClass(StationHand.class, mc.player.getBoundingBox().inflate(256.0))
 			.stream().map(StationHand::role).collect(java.util.stream.Collectors.toSet()).containsAll(posted), 400);
 		context.waitFor(mc -> TrainingClient.lastBroadcast() == 0, 600);
-		double[] start = new double[3];
 		server(context, player -> {
-			StationHand hand = player.level().getEntitiesOfClass(StationHand.class, player.getBoundingBox().inflate(256.0),
-				h -> h.role() == StaffRole.DOCK_WORKER_1).getFirst();
-			start[0] = hand.getX();
-			start[1] = hand.getZ();
 			StationHand cook = player.level().getEntitiesOfClass(StationHand.class, player.getBoundingBox().inflate(256.0),
 				h -> h.role() == StaffRole.COOK).getFirst();
 			move(player, cook.blockPosition().relative(cook.getDirection(), 3));
@@ -96,13 +99,32 @@ public final class TrainingTour {
 		context.waitFor(mc -> mc.gui.screen() instanceof StationTalkScreen, 100);
 		context.runOnClient(mc -> mc.gui.setScreen(null));
 		int heard = context.computeOnClient(mc -> StationAmbience.played());
-		context.waitTicks(200);
+		// the hand may finish a whole round between two snapshots, so follow a loaded trip
+		Carry carry = new Carry();
+		for (int elapsed = 0; elapsed < 600 && (elapsed < 200 || !carry.moved); elapsed += 10) {
+			context.waitTicks(10);
+			server(context, player -> carry.observe(player.level().getEntitiesOfClass(StationHand.class, player.getBoundingBox().inflate(256.0),
+				h -> h.role() == StaffRole.DOCK_WORKER_1).getFirst()));
+		}
 		check(context.computeOnClient(mc -> StationAmbience.played()) > heard, "by the mess the kitchen is heard at work");
-		server(context, player -> {
-			StationHand hand = player.level().getEntitiesOfClass(StationHand.class, player.getBoundingBox().inflate(256.0),
-				h -> h.role() == StaffRole.DOCK_WORKER_1).getFirst();
-			check(Math.hypot(hand.getX() - start[0], hand.getZ() - start[1]) > 3.0, "the dock hand carries crates along the quay");
-			move(player, TrainingGround.ENTRY);
-		});
+		check(carry.moved, "the dock hand carries a barrel along the quay");
+		server(context, player -> move(player, TrainingGround.ENTRY));
+	}
+
+	private static final class Carry {
+		private Vec3 start = Vec3.ZERO;
+		private boolean loaded;
+		private boolean moved;
+
+		void observe(final StationHand hand) {
+			if (!hand.getMainHandItem().is(net.minecraft.world.item.Items.BARREL)) {
+				this.loaded = false;
+			} else if (!this.loaded) {
+				this.start = hand.position();
+				this.loaded = true;
+			} else if (Math.hypot(hand.getX() - this.start.x, hand.getZ() - this.start.z) > 3.0) {
+				this.moved = true;
+			}
+		}
 	}
 }
