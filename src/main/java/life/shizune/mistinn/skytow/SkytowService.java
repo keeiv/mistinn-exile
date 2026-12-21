@@ -153,7 +153,7 @@ public final class SkytowService {
 	public static boolean free(final Player player) {
 		return StaminaService.applies(player) && !player.isDeadOrDying() && !player.isPassenger() && !player.isFallFlying()
 			&& !player.isInWater() && !life.shizune.mistinn.team.DownService.isDown(player) && !life.shizune.mistinn.path.Floored.helpless(player)
-			&& !life.shizune.mistinn.board.BoardService.playing(player);
+			&& !life.shizune.mistinn.board.BoardService.playing(player) && life.shizune.mistinn.team.RescueHands.helping(player) == null;
 	}
 
 	// ── Server ────────────────────────────────────────────────────

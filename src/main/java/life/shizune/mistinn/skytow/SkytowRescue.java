@@ -85,6 +85,12 @@ public final class SkytowRescue {
 		return false;
 	}
 
+	/** Hands busy on silk can take hold only of the body at the far end. */
+	public static boolean canTakeOver(final ServerPlayer hunter, final ServerPlayer casualty) {
+		Haul line = HAULS.get(casualty.getUUID());
+		return line != null && line.rescuer().equals(hunter.getUUID()) || !hauling(hunter);
+	}
+
 	/** Whether this hunter is being hauled in now. */
 	public static boolean hauled(final ServerPlayer casualty) {
 		return HAULS.containsKey(casualty.getUUID());

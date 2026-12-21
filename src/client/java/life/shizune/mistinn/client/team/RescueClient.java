@@ -2,7 +2,10 @@ package life.shizune.mistinn.client.team;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.skytow.SkytowClient;
+import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueHands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -10,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -31,21 +35,33 @@ public final class RescueClient {
 		ClientTickEvents.START_CLIENT_TICK.register(RescueClient::tick);
 	}
 
-	/** The downed teammate nearest within reach, or null. */
+	/** The teammate under the crosshair, otherwise the nearest still waiting. Hands on a body stay there. */
 	public static @Nullable Player target(final Minecraft mc) {
 		LocalPlayer self = mc.player;
 		if (self == null || mc.level == null || DownService.isDown(self) || self.isSpectator() || !self.isAlive()) {
 			return null;
 		}
+		Player held = RescueHands.helping(self);
+		if (held != null) {
+			return RescueHands.withinReach(self, held) ? held : null;
+		}
+		SkytowClient.Tow tow = SkytowClient.sample(self.getId());
+		int onLine = tow != null && tow.kind() == SkytowService.Kind.RESCUE ? tow.target() : -1;
 		Player best = null;
-		double bestDistance = DownService.REACH;
+		double bestDistance = Double.MAX_VALUE;
+		boolean aimed = false;
 		for (Player other : mc.level.players()) {
-			if (other != self && DownService.isDown(other)) {
-				double distance = self.distanceTo(other);
-				if (distance <= bestDistance) {
-					best = other;
-					bestDistance = distance;
-				}
+			if (other == self || onLine >= 0 && other.getId() != onLine || !RescueHands.withinReach(self, other)) {
+				continue;
+			}
+			Vec3 eye = self.getEyePosition();
+			Vec3 end = eye.add(self.getViewVector(1.0F).scale(DownService.REACH + 1.0));
+			boolean looking = other.getBoundingBox().inflate(0.25).clip(eye, end).isPresent();
+			double distance = self.distanceToSqr(other);
+			if (looking && !aimed || looking == aimed && distance < bestDistance) {
+				best = other;
+				bestDistance = distance;
+				aimed = looking;
 			}
 		}
 		return best;
@@ -53,17 +69,7 @@ public final class RescueClient {
 
 	/** The downed teammate this hunter is helping now (in place or dragging), or null. */
 	public static @Nullable Player helping(final Minecraft mc) {
-		LocalPlayer self = mc.player;
-		if (self == null || mc.level == null) {
-			return null;
-		}
-		for (Player other : mc.level.players()) {
-			DownService.Down down = DownService.get(other);
-			if (down != null && down.rescuer() == self.getId()) {
-				return other;
-			}
-		}
-		return null;
+		return mc.player != null && mc.level != null ? RescueHands.helping(mc.player) : null;
 	}
 
 	private static void tick(final Minecraft mc) {

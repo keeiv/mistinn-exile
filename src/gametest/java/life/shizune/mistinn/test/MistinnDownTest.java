@@ -7,6 +7,7 @@ import java.util.UUID;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.client.team.RescueClient;
 import life.shizune.mistinn.enemy.ExecutionService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skill.SlideService;
@@ -33,6 +34,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import life.shizune.mistinn.weapon.HeavyNumbers;
 
@@ -53,6 +55,7 @@ public final class MistinnDownTest implements FabricClientGameTest {
 			BlockPos arena = world.getServer().computeOnServer(MistinnDownTest::arena);
 			context.waitTicks(4);
 			fWithNoOneDownStillSwapsTheHands(context, world);
+			twoHuntersDown(context, world);
 			world.getServer().runOnServer(MistinnDownTest::whatKillsOutright);
 			DownService.standing = player -> 1;
 			int husk = world.getServer().computeOnServer(server -> husk(server, arena));
@@ -96,6 +99,47 @@ public final class MistinnDownTest implements FabricClientGameTest {
 			player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 			player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		});
+	}
+
+	/** The hands follow the hunter's gaze, but never offer a body already in someone else's care. */
+	private static void twoHuntersDown(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		ServerPlayer[] crowd = new ServerPlayer[3];
+		world.getServer().runOnServer(server -> {
+			ServerPlayer self = player(server);
+			for (int i = 0; i < crowd.length; i++) {
+				ServerPlayer mate = MockHunter.in(server.overworld(), GameType.SURVIVAL);
+				crowd[i] = mate;
+				mate.teleportTo(server.overworld(), self.getX() + (i == 0 ? 1.4 : 0.0), self.getY(), self.getZ() + i * 2.0, Set.of(), 180.0F, 0.0F, true);
+				if (i < 2) {
+					DownService.knockDown(mate);
+				}
+			}
+		});
+		try {
+			context.waitTicks(10);
+			context.runOnClient(mc -> {
+				mc.player.setYRot(0.0F);
+				mc.player.setXRot(30.0F);
+			});
+			context.waitTicks(2);
+			check(context.computeOnClient(mc -> RescueClient.target(mc) == mc.level.getEntity(crowd[1].getId())), "looking at the further of two downed hunters selects them");
+			world.getServer().runOnServer(server -> check(DownService.startRescue(crowd[2], crowd[1], false), "another hunter takes the one in front"));
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> RescueClient.target(mc) == mc.level.getEntity(crowd[0].getId())), "the one still waiting is offered instead");
+			context.getInput().holdKey(InputConstants.KEY_F);
+			context.waitTicks(6);
+			check(world.getServer().computeOnServer(server -> DownService.get(crowd[0]).rescuer() == player(server).getId()), "holding the key reaches the waiting hunter");
+			context.getInput().releaseKey(InputConstants.KEY_F);
+			context.waitTicks(4);
+			check(world.getServer().computeOnServer(server -> DownService.get(crowd[0]).rescuer() < 0), "letting go frees the hands");
+		} finally {
+			context.getInput().releaseKey(InputConstants.KEY_F);
+			world.getServer().runOnServer(server -> {
+				for (ServerPlayer mate : crowd) {
+					server.getPlayerList().remove(mate);
+				}
+			});
+		}
 	}
 
 	private static void whatKillsOutright(final MinecraftServer server) {

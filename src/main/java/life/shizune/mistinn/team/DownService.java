@@ -228,6 +228,7 @@ public final class DownService {
 
 	/** Puts the hunter on the ground. Called by {@link BodyService#set} for the blow that would have killed them. */
 	public static void knockDown(final ServerPlayer player) {
+		letGo(player);
 		long now = player.level().getGameTime();
 		int previous = strainCount(player, now);
 		int bleed = bleedFor(previous);
@@ -263,6 +264,7 @@ public final class DownService {
 			life.shizune.mistinn.ledger.LedgerService.tell(by, "revive", false);
 			life.shizune.mistinn.achievement.AchievementService.grant(by, life.shizune.mistinn.achievement.Achievement.RESCUE);
 		}
+		RescueHands.release(player);
 		player.removeAttached(DOWN);
 		unhold(player);
 		Body body = BodyService.get(player);
@@ -273,9 +275,6 @@ public final class DownService {
 			}
 		}
 		BodyService.set(player, body);
-		if (by != null) {
-			stopDragging(by);
-		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 0.7F);
 		if (helper instanceof FactionFighter) {
 			StationAid.bind(player);
@@ -297,6 +296,7 @@ public final class DownService {
 	/** The hunter dies where they lie or stand, of {@code source}: no one can lift them from it, down or not. */
 	public static void dieOutright(final ServerPlayer player, final DamageSource source) {
 		if (isDown(player)) {
+			RescueHands.release(player);
 			player.removeAttached(DOWN);
 			unhold(player);
 		}
@@ -328,10 +328,7 @@ public final class DownService {
 	public static boolean startRescue(final ServerPlayer rescuer, final ServerPlayer casualty, final boolean drag) {
 		Down down = get(casualty);
 		if (down == null || rescuer == casualty || isDown(rescuer) || !rescuer.isAlive() || rescuer.isSpectator()
-			|| rescuer.level() != casualty.level() || rescuer.distanceTo(casualty) > REACH) {
-			return false;
-		}
-		if (down.rescuer() >= 0 && down.rescuer() != rescuer.getId()) {
+			|| !RescueHands.withinReach(rescuer, casualty) || !RescueHands.available(rescuer, casualty)) {
 			return false;
 		}
 		casualty.setAttached(DOWN, down.helped(rescuer.getId(), down.rescuer() == rescuer.getId() ? down.progress() : 0, drag, MindPerks.quickHands(rescuer)));
@@ -401,13 +398,14 @@ public final class DownService {
 		Down down = get(casualty);
 		if (down != null && down.rescuer() == rescuer.getId()) {
 			casualty.setAttached(DOWN, down.helped(-1, 0, false));
+			stopDragging(rescuer);
 		}
-		stopDragging(rescuer);
 	}
 
 	// ── Every tick ────────────────────────────────────────────────
 
 	public static void register() {
+		RescueHands.register();
 		PayloadTypeRegistry.serverboundPlay().register(RescuePayload.TYPE, RescuePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RescuePayload.TYPE, (payload, context) -> handle(context.player(), payload));
 		ServerTickEvents.END_SERVER_TICK.register(DownService::tickAll);
@@ -456,6 +454,7 @@ public final class DownService {
 			return;
 		}
 		if (!casualty.isAlive() || !BodyService.applies(casualty)) {
+			RescueHands.release(casualty);
 			casualty.removeAttached(DOWN);
 			unhold(casualty);
 			return;
@@ -476,7 +475,7 @@ public final class DownService {
 		int by = down.rescuer();
 		boolean dragging = down.dragging();
 		if (by >= 0 && (helper == null || !helper.isAlive() || isDown(helper) || helper.isSpectator()
-			|| helper.distanceTo(casualty) > (dragging ? DRAG_BREAK : REACH))) {
+			|| helper.distanceTo(casualty) > (dragging ? DRAG_BREAK : REACH) || rescuer != null && !rescuer.hasLineOfSight(casualty))) {
 			if (rescuer != null) {
 				stopDragging(rescuer);
 			}
