@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Where 3412's feet go between blows. Not one steady circle: they circle, stop a moment, shift from side to side under an
@@ -17,6 +18,11 @@ public final class ApostleFeet {
 	private static final double PACE = 1.25;
 	/** How fast they run at busy hands, as the walk is told it. */
 	private static final double RUN = 1.6;
+
+	/** How far a roll, a step aside and a step back carry them, in blocks. */
+	private static final double ROLL_FAR = 3.0;
+	private static final double STEP_FAR = 1.8;
+	static final double BACK_FAR = 2.4;
 
 	/** What the feet are doing. */
 	public enum Way {
@@ -118,6 +124,48 @@ public final class ApostleFeet {
 	void stand() {
 		this.self.getNavigation().stop();
 		this.self.getMoveControl().strafe(0.0F, 0.0F);
+	}
+
+	/** The move that carries out an answer, by where there is room to go; null for none. */
+	@Nullable ApostleMove defence(final ApostleChoice.Answer answer) {
+		Vec3 forward = Vec3.directionFromRotation(0.0F, this.self.getYRot());
+		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
+		Vec3 back = forward.scale(-1.0);
+		switch (answer) {
+			case NONE -> {
+				return null;
+			}
+			case GUARD -> {
+				return ApostleMove.GUARD;
+			}
+			case LINE -> {
+				return ApostleMove.TOW_OUT;
+			}
+			case OUT -> {
+				if (this.free(back, BACK_FAR)) {
+					return ApostleMove.BACKSTEP;
+				}
+			}
+			case STEP -> {
+				int side = this.side(right, right.scale(-1.0), STEP_FAR);
+				if (side != 0) {
+					return side > 0 ? ApostleMove.STEP_RIGHT : ApostleMove.STEP_LEFT;
+				}
+			}
+			default -> {
+			}
+		}
+		if (this.self.flesh.hurt().roll() <= 0.15) {
+			// no legs to roll on: stand and take it on the guard
+			return ApostleMove.GUARD;
+		}
+		// a roll goes to the side and a little back
+		int side = this.side(right.scale(0.85).add(back.scale(0.45)).normalize(), right.scale(-0.85).add(back.scale(0.45)).normalize(), ROLL_FAR);
+		if (side != 0) {
+			return side > 0 ? ApostleMove.ROLL_RIGHT : ApostleMove.ROLL_LEFT;
+		}
+		// no room either way: stand and take it on the guard
+		return ApostleMove.GUARD;
 	}
 
 	/** Which side to go to, 1 for the right and -1 for the left, the way they are circling first; 0 when neither has room. */

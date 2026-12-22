@@ -36,7 +36,9 @@ public enum Thought {
 	ON(true),
 	OUT(true),
 	FLICK(true),
-	REST(true);
+	REST(true),
+	/** A line of silk, and what is at the other end of it. */
+	LINE(true);
 
 	/** Whether it happens once, rather than going on from tick to tick. */
 	public final boolean once;

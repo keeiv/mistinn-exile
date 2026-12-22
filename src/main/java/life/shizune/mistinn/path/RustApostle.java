@@ -95,6 +95,7 @@ public class RustApostle extends PathfinderMob {
 	public final ApostleBind bind = new ApostleBind(this);
 	public final ApostleEyes eyes = new ApostleEyes(this);
 	public final ApostleArms arms = new ApostleArms(this);
+	public final ApostleTow tow = new ApostleTow(this);
 	private final HelmPost post = new HelmPost(this);
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
@@ -112,7 +113,7 @@ public class RustApostle extends PathfinderMob {
 		super(type, level);
 		this.setPersistenceRequired();
 		this.xpReward = 0;
-		this.arm(WeaponStyle.SLASH);
+		this.arms.take(WeaponStyle.SLASH);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -214,11 +215,6 @@ public class RustApostle extends PathfinderMob {
 		return WeaponStyle.of(this.getMainHandItem());
 	}
 
-	/** Takes the branch in hand: the best of the station's arms. */
-	private void arm(final WeaponStyle branch) {
-		this.arms.take(branch);
-	}
-
 	/**
 	 * Makes this a practice fight between equals, met in a hunter's own head: they take this share of a blow, can be
 	 * brought down, turn earnest under this share of their health, say their own few things, and stand blade out.
@@ -235,6 +231,7 @@ public class RustApostle extends PathfinderMob {
 		this.medic.wake(share);
 		this.bind.wake(binds);
 		this.arms.wake();
+		this.tow.wake();
 		this.hunt(hunter);
 		this.draw();
 	}
@@ -305,6 +302,7 @@ public class RustApostle extends PathfinderMob {
 		this.flesh.took(this, source, before - this.getHealth());
 		this.medic.struck(before - this.getHealth());
 		this.arms.struck(level);
+		this.tow.struck(source, before - this.getHealth());
 	}
 
 	@Override
@@ -320,6 +318,7 @@ public class RustApostle extends PathfinderMob {
 		ServerPlayer target = this.quarry();
 		this.flesh.tick(this, level.getGameTime());
 		this.arms.tick(level);
+		this.tow.tick();
 		this.entityData.set(DATA_FELT, this.flesh.felt(level.getGameTime()));
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		if (target == null) {
@@ -411,7 +410,7 @@ public class RustApostle extends PathfinderMob {
 		this.getMoveControl().strafe(0.0F, 0.0F);
 		this.done.add(next);
 		if (next.style != null) {
-			this.arm(next.style);
+			this.arms.take(next.style);
 		}
 		this.mind.began(next, this.level().getGameTime());
 		switch (next) {
@@ -453,12 +452,12 @@ public class RustApostle extends PathfinderMob {
 			this.begin(ApostleMove.TREAT_BROKEN);
 			return;
 		}
-		if (this.bind.run(level, target, current, t, forward)) {
+		if (this.bind.run(level, target, current, t, forward) || this.tow.run(level, target, current, t)) {
 			return;
 		}
 		ApostleActs.sounds(level, this, current, t);
 		if (current == ApostleMove.SWAP && t == ApostleMove.SWAP_AT && this.queued != null && this.queued.style != null) {
-			this.arm(this.queued.style);
+			this.arms.take(this.queued.style);
 		} else if (current == ApostleMove.LEAP_CLEAVE) {
 			ApostleActs.leap(level, this, target, t, forward);
 		} else if (current == ApostleMove.IAI && target != null) {

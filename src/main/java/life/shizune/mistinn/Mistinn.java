@@ -180,6 +180,7 @@ public class Mistinn implements ModInitializer {
 		GridWear.register();
 		life.shizune.mistinn.path.BladeBind.register();
 		life.shizune.mistinn.path.ApostleThoughts.register();
+		life.shizune.mistinn.path.ApostleTow.register();
 		life.shizune.mistinn.faction.Rivals.register();
 		life.shizune.mistinn.faction.Territory.register();
 		life.shizune.mistinn.faction.Bands.register();

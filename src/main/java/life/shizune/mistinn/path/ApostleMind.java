@@ -27,10 +27,6 @@ final class ApostleMind {
 	private static final int RECENT = 3;
 	/** Ticks a guard is held, and so how long it waits for the blow it was raised against. */
 	private static final int GUARD_HELD = 16;
-	/** How far a roll, a step aside and a step back carry them, in blocks. */
-	private static final double ROLL_FAR = 3.0;
-	private static final double STEP_FAR = 1.8;
-	private static final double BACK_FAR = 2.4;
 	/** How fast they go in under a weapon that is out, as the walk is told it. */
 	private static final double WALKS_IN = 1.9;
 	/** A sighting after smoke must last long enough for the hunter to be read again. */
@@ -80,6 +76,8 @@ final class ApostleMind {
 	/** 歷戰: the one who remembers this hunter ({@link ApostleVeteran}). */
 	private boolean veteran;
 	private final ApostleSetup setup = new ApostleSetup();
+	/** The line the blow in hand came in on. */
+	private @Nullable ApostleMove cameBy;
 	/** Ticks left of standing open to draw a blow, every answer ready ({@link ApostleVeteran#STARE}). */
 	private int bait;
 	/** When the last habit was named aloud. */
@@ -242,7 +240,8 @@ final class ApostleMind {
 		if (this.reactCooldown == 0 && (!flashed || s.action() == PlayerAction.SWING) && (this.inside == 0 || s.ready())) {
 			// the same answer twice running is one they can count on: a guard just made is worth less now
 			double guard = this.guardWorth * (this.guardedLast ? 0.4 : 1.0);
-			ApostleMove away = this.defence(ApostleChoice.answer(s, guard, target.isUsingItem(), this.self.flesh.hurt(), random));
+			ApostleMove away = this.feet.defence(ApostleChoice.answer(s, guard, target.isUsingItem(), this.self.flesh.hurt(),
+				() -> this.self.tow.out(target, target.isUsingItem(), !this.feet.free(Vec3.directionFromRotation(0.0F, this.self.getYRot()).scale(-1.0), ApostleFeet.BACK_FAR)), random));
 			if (away != null) {
 				this.thoughts.answers(ApostleChoice.answers(s, guard, target.isUsingItem(), this.self.flesh.hurt()), s.sharp());
 			}
@@ -288,6 +287,11 @@ final class ApostleMind {
 				this.pause--;
 			} else if (ApostleChoice.fit(ApostleMove.LEAP_CLEAVE, s.distance()) > 0.0 && this.gaps.willing(ApostleMove.LEAP_CLEAVE, gap, this.closing)) {
 				return this.thoughts.at(Thought.BLOW, ApostleMove.LEAP_CLEAVE);
+			} else {
+				ApostleMove line = this.lines(target, s, true).stream().max(java.util.Comparator.comparingDouble(ApostleSilk.Plan::worth)).map(ApostleSilk.Plan::line).orElse(null);
+				if (line != null) {
+					return this.line(line);
+				}
 			}
 			this.self.getNavigation().moveTo(target, 1.2);
 			return this.thoughts.at(Thought.HIGH, null);
@@ -315,7 +319,8 @@ final class ApostleMind {
 			return this.thoughts.at(Thought.RUSH, null);
 		}
 		// their arm out for nothing, their eyes gone to the flash, a wound being tended, no breath left to roll with: no waiting
-		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL;
+		boolean chance = this.opening > 0 || s.action() == PlayerAction.TREAT || s.stamina() < ApostleChoice.WINDED && s.action() != PlayerAction.ROLL
+			|| s.action() == PlayerAction.TOW && this.self.tow.bugs() > 0;
 		if (this.pause == 0 || chance) {
 			this.bait = 0;
 		}
@@ -337,16 +342,62 @@ final class ApostleMind {
 		ApostleMove blow = open ? held : ApostleChoice.blow(s, move -> model.responses(move.id, s.distance()),
 			move -> this.rate[move.ordinal()] * this.inTime(move, s) * (this.veteran ? ApostleSetup.lift(move, s.distance(), model.responses(move.id, s.distance())) : 1.0),
 			this.recent, this.self.onGround(), this.self.flesh.hurt(), random, move -> !ApostleApproach.crosses(move) || this.gaps.willing(move, gap, this.closing),
-			(moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
+			open ? List.of() : this.lines(target, s, false), (moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
 		if (blow == null) {
 			// nothing fits today: the feet, not the same wind-up again
 			this.feet.walk(target, s);
 			return this.thoughts.at(Thought.NO_FIT, null);
 		}
 		this.opening = 0;
+		if (blow.tows()) {
+			return this.line(blow);
+		}
 		this.setup.begin(this.veteran, blow, s.distance(), model.responses(blow.id, s.distance()), model.answered());
 		this.guile.choose(blow, s, model.responses(blow.id, s.distance()), now, random);
 		return this.thoughts.at(this.guile.bluffing() ? Thought.BLUFF : Thought.BLOW, blow);
+	}
+
+	/** The lines there is room for, weighed by all that is known of this hunter. */
+	private List<ApostleSilk.Plan> lines(final ServerPlayer target, final ApostleChoice.Situation s, final boolean high) {
+		return this.self.tow.plans(target, s, move -> this.study.model().responses(move.id, s.distance()), move -> this.rate[move.ordinal()], this.recent, high);
+	}
+
+	private ApostleMove line(final ApostleMove line) {
+		this.self.tow.takes(line);
+		return this.thoughts.at(Thought.LINE, line);
+	}
+
+	/** Where the other will be, as far as they can be read. */
+	Vec3 predict(final int ahead) {
+		return this.study.predict(this.self.level().getGameTime(), ahead);
+	}
+
+	/** What a line came to: it is trusted more or less for it. */
+	void came(final ApostleMove line, final boolean well) {
+		this.rate[line.ordinal()] = this.rate[line.ordinal()] * 0.7 + (well ? 0.3 : 0.0);
+		this.cameBy = null;
+	}
+
+	/** Set down by a line: the blow it was for if it still fits, else what does; null when they are not there to be cut. */
+	@Nullable ApostleMove arrived(final ServerPlayer target, final ApostleMove line, final @Nullable ApostleMove meant) {
+		Vec3 gap = target.position().subtract(this.self.position());
+		ApostleChoice.Situation s = this.seen;
+		if (s == null || Math.abs(gap.y) > ApostleActs.HIGH || Floored.is(target)) {
+			this.came(line, false);
+			return null;
+		}
+		double distance = gap.horizontalDistance();
+		ApostleChoice.Situation now = new ApostleChoice.Situation(distance, s.reach(), s.facing(), s.action(), s.stamina(), s.sinceSwing(), s.cooldown(), s.closing(), s.beat(),
+			s.serious(), s.sharp());
+		PlayerModel model = this.study.model();
+		ApostleMove blow = ApostleChoice.blow(now, move -> model.responses(move.id, distance), move -> this.rate[move.ordinal()] * (move == meant ? 1.6 : 0.8), this.recent, true,
+			this.self.flesh.hurt(), this.self.getRandom(), move -> !ApostleApproach.crosses(move), List.of(), (moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
+		if (blow == null) {
+			this.came(line, false);
+			return null;
+		}
+		this.cameBy = line;
+		return this.thoughts.at(Thought.BLOW, blow);
 	}
 
 	/** What changing arms costs a blow: much of it while the other's arm is out, since that is over by the time the new one is up. */
@@ -411,45 +462,6 @@ final class ApostleMind {
 		return fits;
 	}
 
-	/** The move that carries out an answer, by where there is room to go; null for none. */
-	private @Nullable ApostleMove defence(final ApostleChoice.Answer answer) {
-		Vec3 forward = Vec3.directionFromRotation(0.0F, this.self.getYRot());
-		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
-		Vec3 back = forward.scale(-1.0);
-		switch (answer) {
-			case NONE -> {
-				return null;
-			}
-			case GUARD -> {
-				return ApostleMove.GUARD;
-			}
-			case OUT -> {
-				if (this.feet.free(back, BACK_FAR)) {
-					return ApostleMove.BACKSTEP;
-				}
-			}
-			case STEP -> {
-				int side = this.feet.side(right, right.scale(-1.0), STEP_FAR);
-				if (side != 0) {
-					return side > 0 ? ApostleMove.STEP_RIGHT : ApostleMove.STEP_LEFT;
-				}
-			}
-			default -> {
-			}
-		}
-		if (this.self.flesh.hurt().roll() <= 0.15) {
-			// no legs to roll on: stand and take it on the guard
-			return ApostleMove.GUARD;
-		}
-		// a roll goes to the side and a little back
-		int side = this.feet.side(right.scale(0.85).add(back.scale(0.45)).normalize(), right.scale(-0.85).add(back.scale(0.45)).normalize(), ROLL_FAR);
-		if (side != 0) {
-			return side > 0 ? ApostleMove.ROLL_RIGHT : ApostleMove.ROLL_LEFT;
-		}
-		// no room either way: stand and take it on the guard
-		return ApostleMove.GUARD;
-	}
-
 	/** A move begins: a blow is remembered and what the other does about it watched; a guard waits for its blow. */
 	void began(final ApostleMove move, final long now) {
 		this.letGo = false;
@@ -466,6 +478,12 @@ final class ApostleMind {
 		} else if (move == ApostleMove.ROLL_LEFT || move == ApostleMove.ROLL_RIGHT) {
 			this.self.flesh.rolled(this.self, now);
 		}
+		if (this.studied != null && move.tows() && move != ApostleMove.TOW_OUT && move != ApostleMove.TOW_FOLD) {
+			// a line is a tell like any other: what is done about it is learned
+			int there = move.hits.isEmpty() ? ApostleSilk.beat(move).land() : ApostleChoice.first(move);
+			this.study.lesson(move.id, this.studied, this.self.position(), now, now + there, now + there + 2, now + there + 14);
+		}
+		this.cameBy = move.blow() ? this.cameBy : null;
 		if (!move.blow() || move == ApostleMove.IAI) {
 			return;
 		}
@@ -509,8 +527,11 @@ final class ApostleMind {
 		}
 		if (!finished.blow() || finished == ApostleMove.IAI) {
 			// out of the way of a swing: back in while their arm is still out
-			this.pause = this.opening > 0 ? 1 + random.nextInt(4) : 4 + random.nextInt(8);
+			this.pause = finished == ApostleMove.TOW_OUT && this.seen != null && this.seen.open() ? 0 : this.opening > 0 ? 1 + random.nextInt(4) : 4 + random.nextInt(8);
 			return null;
+		}
+		if (this.cameBy != null) {
+			this.came(this.cameBy, this.landed);
 		}
 		this.rate[finished.ordinal()] = this.rate[finished.ordinal()] * 0.7 + (this.landed ? 0.3 : 0.0);
 		this.exchanges++;
@@ -539,7 +560,7 @@ final class ApostleMind {
 			case OUT -> {
 				this.pause = this.breath(8 + random.nextInt(12));
 				Vec3 back = Vec3.directionFromRotation(0.0F, this.self.getYRot()).scale(-1.0);
-				return this.feet.free(back, BACK_FAR) ? ApostleMove.BACKSTEP : null;
+				return this.feet.free(back, ApostleFeet.BACK_FAR) ? ApostleMove.BACKSTEP : null;
 			}
 			case FLICK -> {
 				this.pause = this.breath(6 + random.nextInt(10));

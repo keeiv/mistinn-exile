@@ -68,6 +68,10 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public @Nullable Clip before;
 	public float beforeAt;
 	public float carried = 1.0F;
+	/** The lines of silk running from them, and where the hand that holds the last of them is held out to: a direction of the body's own, and how far (0 to 1). */
+	public java.util.List<ApostleLine.Silk> silk = java.util.List.of();
+	public final org.joml.Vector3f reach = new org.joml.Vector3f();
+	public float reaching;
 	/** Whether they are still coming out of a move that was cut off ({@link ApostleCarry}). */
 	public boolean carrying;
 

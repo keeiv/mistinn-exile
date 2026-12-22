@@ -337,6 +337,11 @@ public final class SkytowService {
 		return pulled != null && player.level().getServer().getTickCount() - pulled.at() <= pullTicks(player);
 	}
 
+	/** Where the bug of the line the hunter is on bit; null while they are on none. */
+	public static @org.jspecify.annotations.Nullable Vec3 bit(final ServerPlayer player) {
+		return towed(player) ? PULLED.get(player.getUUID()).anchor() : null;
+	}
+
 	/** Every bug of the hunter's home and every line of theirs down, as if none had been let go. */
 	public static void rest(final ServerPlayer player) {
 		forget(player);

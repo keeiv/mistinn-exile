@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.DoubleSupplier;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
@@ -61,7 +62,9 @@ public final class ApostleChoice {
 		ROLL,
 		STEP,
 		/** Back out of reach, so that it falls short. */
-		OUT
+		OUT,
+		/** Up and away on a line of silk. */
+		LINE
 	}
 
 	/** What follows a blow of their own. */
@@ -110,7 +113,17 @@ public final class ApostleChoice {
 
 	/** The same, with the body they have left to do it with: hurt arms guard less surely, hurt legs roll less far. */
 	public static Answer answer(final Situation s, final double guardWorth, final boolean heavy, final ApostleHurt hurt, final RandomSource random) {
-		return threat(s) < ALARM ? Answer.NONE : Answer.values()[pick(answers(s, guardWorth, heavy, hurt), s.sharp(), random)];
+		return answer(s, guardWorth, heavy, hurt, () -> 0.0, random);
+	}
+
+	/** The same, with a line of silk to get out on worth {@code line} (asked only when something has to be done). */
+	static Answer answer(final Situation s, final double guardWorth, final boolean heavy, final ApostleHurt hurt, final DoubleSupplier line, final RandomSource random) {
+		if (threat(s) < ALARM) {
+			return Answer.NONE;
+		}
+		double[] worth = answers(s, guardWorth, heavy, hurt);
+		worth[Answer.LINE.ordinal()] = line.getAsDouble();
+		return Answer.values()[pick(worth, s.sharp(), random)];
 	}
 
 	/** What each answer is worth against a swing that is coming, by its place in {@link Answer}. */
@@ -304,24 +317,26 @@ public final class ApostleChoice {
 	/** The same, among the blows the body they have left can still make. */
 	public static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
 		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final ApostleHurt hurt, final RandomSource random) {
-		return blow(s, answers, rate, recent, grounded, hurt, random, move -> true, (moves, worth) -> { });
+		return blow(s, answers, rate, recent, grounded, hurt, random, move -> true, List.of(), (moves, worth) -> { });
 	}
 
-	/** The same, when the fighter can rule out blows whose way is not open; {@code told} hears what each of the rest was worth. */
+	/** The same, beside the {@code lines} of silk there is room for, when the fighter can rule out blows whose way is not open; {@code told} hears what each of the rest was worth. */
 	static @Nullable ApostleMove blow(final Situation s, final Function<ApostleMove, Map<Response, Double>> answers,
 		final ToDoubleFunction<ApostleMove> rate, final List<ApostleMove> recent, final boolean grounded, final ApostleHurt hurt, final RandomSource random,
-		final Predicate<ApostleMove> permitted, final BiConsumer<List<ApostleMove>, double[]> told) {
+		final Predicate<ApostleMove> permitted, final List<ApostleSilk.Plan> lines, final BiConsumer<List<ApostleMove>, double[]> told) {
 		List<ApostleMove> options = new ArrayList<>();
 		for (ApostleMove move : BLOWS) {
 			if ((move != ApostleMove.LEAP_CLEAVE || grounded) && hurt.allows(move) && fit(move, s.distance()) > 0.0 && permitted.test(move)) {
 				options.add(move);
 			}
 		}
+		int blows = options.size();
+		lines.forEach(line -> options.add(line.line()));
 		double[] worth = new double[options.size()];
 		double any = 0.0;
 		for (int i = 0; i < worth.length; i++) {
 			ApostleMove move = options.get(i);
-			worth[i] = worth(move, s, answers.apply(move), rate.applyAsDouble(move), recent);
+			worth[i] = i < blows ? worth(move, s, answers.apply(move), rate.applyAsDouble(move), recent) : lines.get(i - blows).worth();
 			any += worth[i];
 		}
 		told.accept(options, worth);
