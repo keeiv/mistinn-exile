@@ -3107,6 +3107,7 @@
   "life.shizune.mistinn.mixin.DarkHidesMixin",
   "life.shizune.mistinn.mixin.DeathSaveMixin",
   "life.shizune.mistinn.mixin.DeathSaveTickMixin",
+  "life.shizune.mistinn.mixin.DownedNoPreyMixin",
   "life.shizune.mistinn.mixin.DrillRecipeBookMixin",
   "life.shizune.mistinn.mixin.EntityStorageAccessor",
   "life.shizune.mistinn.mixin.FoodDataMixin",

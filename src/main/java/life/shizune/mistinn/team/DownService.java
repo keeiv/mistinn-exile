@@ -244,6 +244,7 @@ public final class DownService {
 		boolean lone = previous >= STRAIN_LIMIT || standing.applyAsInt(player) <= 0;
 		player.setAttached(StationAid.LONE, lone ? Boolean.TRUE : null);
 		hold(player);
+		Respite.lose(player);
 		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		player.stopUsingItem();
