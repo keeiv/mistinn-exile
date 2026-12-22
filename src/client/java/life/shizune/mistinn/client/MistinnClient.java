@@ -94,6 +94,7 @@ public class MistinnClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			life.shizune.mistinn.client.anim.HeavyClient.forgetAll();
 			life.shizune.mistinn.client.anim.SwingChain.forgetAll();
+			life.shizune.mistinn.client.anim.Carry.forgetAll();
 			life.shizune.mistinn.client.combat.ParryClient.forgetAll();
 			life.shizune.mistinn.client.path.BindClient.forget();
 			life.shizune.mistinn.client.gear.SmokeRingClient.forgetAll();

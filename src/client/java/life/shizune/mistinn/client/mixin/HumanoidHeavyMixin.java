@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.anim.Blow;
+import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.model.HumanoidModel;
@@ -13,6 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Poses a hunter through a blow, light ({@code anim/swing/*}) or heavy ({@code anim/heavy/*}). */
 @Mixin(HumanoidModel.class)
 public abstract class HumanoidHeavyMixin {
+	/** Before the run's, which takes the arm over as it comes in. */
+	@Inject(method = "setupAnim", at = @At("TAIL"), order = 890)
+	private void mistinn$carry(final HumanoidRenderState state, final CallbackInfo ci) {
+		Carry.limbs(state, (HumanoidModel<?>) (Object) this);
+	}
+
 	/** After the run's pumping arms and before the lantern's, so a lantern is still held up through a light swing. */
 	@Inject(method = "setupAnim", at = @At("TAIL"), order = 940)
 	private void mistinn$swing(final HumanoidRenderState state, final CallbackInfo ci) {

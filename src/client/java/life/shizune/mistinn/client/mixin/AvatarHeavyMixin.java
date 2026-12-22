@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.anim.Blow;
+import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.duel.DuelDraw;
@@ -26,6 +27,7 @@ public abstract class AvatarHeavyMixin {
 		state.setData(HeavyClient.KEY, HeavyClient.sample(entity, partialTicks));
 		state.setData(Blow.KEY, SwingChain.sample(entity, partialTicks));
 		state.setData(DuelDraw.KEY, DuelDraw.sample(entity, state.getData(DuelStage.KEY)));
+		state.setData(Carry.KEY, Carry.sample(entity, state));
 		Blow blow = Blow.of(state);
 		if (blow != null) {
 			// a blow is turned from the hips: the whole body goes round on its feet, the head kept on what it looks at

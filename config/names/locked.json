@@ -2449,6 +2449,7 @@
   "life.shizune.mistinn.client.anim.Blow",
   "life.shizune.mistinn.client.anim.BlowsTaken",
   "life.shizune.mistinn.client.anim.CameraSwing",
+  "life.shizune.mistinn.client.anim.Carry",
   "life.shizune.mistinn.client.anim.Clip",
   "life.shizune.mistinn.client.anim.Ease",
   "life.shizune.mistinn.client.anim.EffectVertex",

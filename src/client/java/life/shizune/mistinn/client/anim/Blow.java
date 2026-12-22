@@ -236,7 +236,7 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 		if (this.from != null && this.taken < 1.0F) {
 			turn = this.grip(this.from, share(this.from, this.fromTick, own), own).slerp(turn, this.taken);
 		}
-		WeaponSwings.turnInHand(pose, w >= 1.0F ? turn : new Quaternionf().slerp(turn, w));
+		WeaponSwings.turnInHand(pose, w >= 1.0F ? turn : Carry.grip(state).slerp(turn, w));
 	}
 
 	private Quaternionf grip(final Clip clip, final float p, final boolean own) {
