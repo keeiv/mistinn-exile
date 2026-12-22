@@ -1,29 +1,39 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.HeavyClient;
-import life.shizune.mistinn.client.enemy.ExecutionView;
-import life.shizune.mistinn.client.medical.TreatmentClient;
-import life.shizune.mistinn.client.move.RollClient;
+import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Poses a hunter through a heavy blow, seen from outside ({@code anim/heavy/*}). */
+/** Poses a hunter through a blow, light ({@code anim/swing/*}) or heavy ({@code anim/heavy/*}). */
 @Mixin(HumanoidModel.class)
 public abstract class HumanoidHeavyMixin {
+	/** After the run's pumping arms and before the lantern's, so a lantern is still held up through a light swing. */
+	@Inject(method = "setupAnim", at = @At("TAIL"), order = 940)
+	private void mistinn$swing(final HumanoidRenderState state, final CallbackInfo ci) {
+		if (state.getData(HeavyClient.KEY) == null && state.getData(DuelStage.KEY) == null) {
+			this.mistinn$pose(state);
+		}
+	}
+
+	/** A heavy blow has both arms, lantern or not. */
 	@Inject(method = "setupAnim", at = @At("TAIL"))
 	private void mistinn$heavy(final HumanoidRenderState state, final CallbackInfo ci) {
-		HeavyClient.Pose pose = state.getData(HeavyClient.KEY);
-		if (pose == null || state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null
-			|| state.getData(TreatmentClient.KEY) != null) {
-			return;
+		if (state.getData(HeavyClient.KEY) != null && state.getData(DuelStage.KEY) == null) {
+			this.mistinn$pose(state);
 		}
-		HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
-		HumanoidArm arm = state.mainArm;
-		HeavyClient.thirdPerson(pose, model, model.getArm(arm), model.getArm(arm.getOpposite()), arm == HumanoidArm.RIGHT ? 1 : -1, state.ageScale);
+	}
+
+	@org.spongepowered.asm.mixin.Unique
+	private void mistinn$pose(final HumanoidRenderState state) {
+		Blow blow = Blow.of(state);
+		if (blow != null) {
+			blow.limbs(state, (HumanoidModel<?>) (Object) this);
+		}
 	}
 }

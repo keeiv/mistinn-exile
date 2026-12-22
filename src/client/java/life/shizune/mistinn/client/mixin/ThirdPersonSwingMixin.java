@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.model.HumanoidModel;
@@ -22,6 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ThirdPersonSwingMixin {
 	@Inject(method = "setupAttackAnimation", at = @At("HEAD"), cancellable = true)
 	private void mistinn$swing(final HumanoidRenderState state, final CallbackInfo ci) {
+		if (Blow.of(state) != null) {
+			// a hunter's blow has the whole body, last of all (HumanoidHeavyMixin)
+			ci.cancel();
+			return;
+		}
 		SwingDescription swing = state.currentSwing;
 		if (swing == null || state.swingAnimation <= 0.0F) {
 			return;
@@ -33,7 +39,7 @@ public abstract class ThirdPersonSwingMixin {
 		}
 		HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
 		HumanoidArm arm = swing.hand().asArm(state.mainArm);
-		WeaponSwings.thirdPerson(style, WeaponSwings.progress(state.swingAnimation), model, model.getArm(arm), model.getArm(arm.getOpposite()), arm == HumanoidArm.RIGHT ? 1 : -1, state.ageScale);
+		WeaponSwings.thirdPerson(style, WeaponSwings.progress(state.swingAnimation), state, model, arm == HumanoidArm.RIGHT ? 1 : -1);
 		ci.cancel();
 	}
 }

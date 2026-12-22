@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.client.keeper.SnufferModel;
 import life.shizune.mistinn.client.keeper.SnufferRenderState;
@@ -8,6 +9,7 @@ import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -50,9 +52,14 @@ public abstract class ThirdPersonItemSwingMixin {
 			}
 			return;
 		}
-		life.shizune.mistinn.client.anim.HeavyClient.Pose heavy = state.getData(life.shizune.mistinn.client.anim.HeavyClient.KEY);
-		if (heavy != null && arm == state.mainArm) {
-			life.shizune.mistinn.client.anim.HeavyClient.thirdPersonItem(heavy, poseStack);
+		if (!(state instanceof HumanoidRenderState body)) {
+			return;
+		}
+		Blow blow = Blow.of(body);
+		if (blow != null) {
+			if (blow.side() > 0 == (arm == HumanoidArm.RIGHT)) {
+				blow.item(body, poseStack);
+			}
 			return;
 		}
 		if (state.currentSwing == null || state.swingAnimation <= 0.0F || state.currentSwing.hand().asArm(state.mainArm) != arm) {
@@ -60,7 +67,7 @@ public abstract class ThirdPersonItemSwingMixin {
 		}
 		WeaponStyle style = WeaponStyle.of(itemStack);
 		if (style != null) {
-			WeaponSwings.thirdPersonItem(style, WeaponSwings.progress(state.swingAnimation), poseStack);
+			WeaponSwings.thirdPersonItem(style, WeaponSwings.progress(state.swingAnimation), body, poseStack, arm == HumanoidArm.RIGHT ? 1 : -1);
 		}
 	}
 }

@@ -39,13 +39,8 @@ public class MistinnAnimSheetTest implements FabricClientGameTest {
 				context.waitTicks(25);
 				WeaponStyle style = context.computeOnClient(mc -> WeaponStyle.of(mc.player.getMainHandItem()));
 				// the top of the anticipation, the contact, mid follow-through, the recovery
-				life.shizune.mistinn.client.anim.Clip clip = WeaponSwings.clip(style);
-				float[] beats = {
-					clip.key(1),
-					clip.key(2),
-					(clip.key(2) + clip.key(3)) / 2.0F,
-					(clip.key(clip.keyCount() - 2) + 1.0F) / 2.0F
-				};
+				float contact = WeaponSwings.contact(style);
+				float[] beats = {contact * 0.4F, contact, contact * 1.6F, 0.8F};
 				for (CameraType camera : new CameraType[] {CameraType.FIRST_PERSON, CameraType.THIRD_PERSON_BACK}) {
 					context.runOnClient(mc -> mc.options.setCameraType(camera));
 					for (int i = 0; i < beats.length; i++) {

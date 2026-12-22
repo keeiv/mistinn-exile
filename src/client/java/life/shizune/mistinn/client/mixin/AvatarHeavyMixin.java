@@ -1,27 +1,42 @@
 package life.shizune.mistinn.client.mixin;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.HeavyClient;
+import life.shizune.mistinn.client.anim.SwingChain;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Carries a hunter's heavy blow (the charge stance or the strike) to the renderer, and turns them on their feet with it. */
+/**
+ * Carries a hunter's blow, a light swing or a heavy one (the charge stance or the strike), to the renderer, turns them on
+ * their feet with it, and carries their weight over the feet that stand.
+ */
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarHeavyMixin {
-	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
+	/** After everything else that says which way the body faces and what it is busy with. */
+	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"), order = 1500)
 	private void mistinn$heavyState(final Avatar entity, final AvatarRenderState state, final float partialTicks, final CallbackInfo ci) {
-		HeavyClient.Pose pose = HeavyClient.sample(entity, partialTicks);
-		state.setData(HeavyClient.KEY, pose);
-		if (pose != null) {
-			// the blow is turned from the hips: the whole body goes round on its feet, the head kept on what it looks at
-			float hips = HeavyClient.hips(pose, state.mainArm == HumanoidArm.RIGHT ? 1 : -1);
+		state.setData(HeavyClient.KEY, HeavyClient.sample(entity, partialTicks));
+		state.setData(Blow.KEY, SwingChain.sample(entity, partialTicks));
+		Blow blow = Blow.of(state);
+		if (blow != null) {
+			// a blow is turned from the hips: the whole body goes round on its feet, the head kept on what it looks at
+			float hips = blow.hips(state);
 			state.bodyRot += hips;
 			state.yRot -= hips;
+		}
+	}
+
+	@Inject(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At("TAIL"))
+	private void mistinn$overTheFeet(final AvatarRenderState state, final PoseStack pose, final float bodyRot, final float entityScale, final CallbackInfo ci) {
+		Blow blow = Blow.of(state);
+		if (blow != null) {
+			blow.root(state, pose, entityScale);
 		}
 	}
 }
