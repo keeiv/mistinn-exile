@@ -4,7 +4,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bounty.BountyService;
 import life.shizune.mistinn.enemy.NoiseService;
@@ -47,7 +49,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 空投補給: salt spent at the anchor station brings a barrel of supplies down from the sky near
- * the hunter half a minute to a minute later, one order at a time. The barrel falls trailing
+ * the hunter half a minute to a minute later, up to {@link #MOST} things packed in one barrel until it is sent. The barrel falls trailing
  * smoke and fire for the last five seconds, and lands loud enough that whatever is listening
  * nearby comes to look; it smokes where it lies, and the minimap marks it, until it is emptied.
  */
@@ -91,18 +93,46 @@ public final class SupplyService {
 	/** How often a barrel also holds something a hunter of the other edition left at the station in trade. */
 	public static final float TRADE = 0.3F;
 	/** How long the minimap marks a barrel nobody empties. */
-	public static final long MARKED = 2400L;
+	public static final long MARKED = 12000L;
+	/** How many offers go down in one barrel. */
+	public static final int MOST = 3;
 
-	/** An order on its way: what, and when it lands. */
-	public record Order(String offer, long due) {
+	/** An order on its way: what was asked for first, when it lands, and what was packed in with it since. */
+	public record Order(String offer, long due, List<String> more) {
 		public static final Codec<Order> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.STRING.fieldOf("offer").forGetter(Order::offer),
-			Codec.LONG.fieldOf("due").forGetter(Order::due)
+			Codec.LONG.fieldOf("due").forGetter(Order::due),
+			Codec.STRING.listOf().optionalFieldOf("more", List.of()).forGetter(Order::more)
 		).apply(i, Order::new));
 		public static final StreamCodec<ByteBuf, Order> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.stringUtf8(64), Order::offer,
 			ByteBufCodecs.VAR_LONG, Order::due,
+			ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list(MOST)), Order::more,
 			Order::new);
+
+		public Order(final String offer, final long due) {
+			this(offer, due, List.of());
+		}
+
+		/** The same barrel, landing then instead. */
+		Order at(final long lands) {
+			return new Order(this.offer, lands, this.more);
+		}
+
+		/** The same barrel with one thing more in it. */
+		Order with(final String another) {
+			return new Order(this.offer, this.due, Stream.concat(this.more.stream(), Stream.of(another)).toList());
+		}
+
+		/** Everything in the barrel, first asked for first. */
+		public List<String> all() {
+			return Stream.concat(Stream.of(this.offer), this.more.stream()).toList();
+		}
+
+		/** How many things more the barrel takes at {@code now}: none once it is on its way down. */
+		public int room(final long now) {
+			return now >= this.due - FALL ? 0 : Math.max(0, MOST - 1 - this.more.size());
+		}
 	}
 
 	/** Where a barrel is coming down or lies, when it lands, and until when the minimap shows it. */
@@ -179,7 +209,7 @@ public final class SupplyService {
 		return -1;
 	}
 
-	/** The hunter orders {@code id}: paid for now, on its way at once if nothing else is. */
+	/** The hunter orders {@code id}: paid for now, on its way at once, or packed into the barrel that has not been sent yet. */
 	public static Result order(final ServerPlayer player, final String id) {
 		Offer offer = offer(id);
 		if (offer == null) {
@@ -192,13 +222,19 @@ public final class SupplyService {
 		if (server == null || WorldMode.of(server).drill() || player.level().dimension() != Level.OVERWORLD) {
 			return Result.NOWHERE;
 		}
-		if (player.hasAttached(ORDER)) {
+		Order packed = player.getAttached(ORDER);
+		if (packed != null && packed.room(server.overworld().getGameTime()) == 0) {
 			return Result.PENDING;
 		}
 		if (SaltService.get(player) < offer.price()) {
 			return Result.POOR;
 		}
 		SaltService.add(player, -offer.price());
+		if (packed != null) {
+			player.setAttached(ORDER, packed.with(offer.id()));
+			player.sendSystemMessage(Component.translatable("message.mistinn.supply.added", offer.stack().getHoverName(), offer.count(), offer.price()));
+			return Result.ORDERED;
+		}
 		int delay = fixedDelay > 0 ? fixedDelay : DELAY_MIN + player.getRandom().nextInt(DELAY_MAX - DELAY_MIN + 1);
 		player.setAttached(ORDER, new Order(offer.id(), server.overworld().getGameTime() + delay));
 		player.sendSystemMessage(Component.translatable("message.mistinn.supply.ordered", offer.stack().getHoverName(), offer.count(), offer.price()));
@@ -230,13 +266,13 @@ public final class SupplyService {
 		if (!falling) {
 			// not while the hunter is somewhere the station cannot reach: it waits for them
 			if (level.dimension() != Level.OVERWORLD || player.isSpectator() || !player.isAlive()) {
-				player.setAttached(ORDER, new Order(order.offer(), now + FALL + 200));
+				player.setAttached(ORDER, order.at(now + FALL + 200));
 				return;
 			}
 			// a whole streak, even for an order that came due while the hunter was away
 			long lands = Math.max(order.due(), now + FALL);
 			BlockPos at = spot(level, player);
-			player.setAttached(ORDER, new Order(order.offer(), lands));
+			player.setAttached(ORDER, order.at(lands));
 			player.setAttached(DROP, new Drop(at, lands, lands + MARKED));
 			level.playSound(null, at.getX() + 0.5, at.getY() + HEIGHT, at.getZ() + 0.5, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST_FAR, SoundSource.BLOCKS, 6.0F, 0.5F);
 			int distance = (int) Math.round(Math.hypot(at.getX() + 0.5 - player.getX(), at.getZ() + 0.5 - player.getZ()));
@@ -255,10 +291,11 @@ public final class SupplyService {
 			overworld.sendParticles(ParticleTypes.LARGE_SMOKE, true, true, c.x, y + 0.5, c.z, 2, 0.2, 0.3, 0.2, 0.01);
 			return;
 		}
-		Offer offer = offer(order.offer());
+		// an offer the station no longer has is left out
+		List<Offer> goods = order.all().stream().map(SupplyService::offer).filter(Objects::nonNull).toList();
 		player.removeAttached(ORDER);
-		if (offer != null) {
-			land(overworld, player, drop, offer);
+		if (!goods.isEmpty()) {
+			land(overworld, player, drop, goods);
 		}
 	}
 
@@ -296,7 +333,7 @@ public final class SupplyService {
 	}
 
 	/** The barrel comes down: placed and filled, heard far off. */
-	private static void land(final ServerLevel level, final ServerPlayer player, final Drop drop, final Offer offer) {
+	private static void land(final ServerLevel level, final ServerPlayer player, final Drop drop, final List<Offer> goods) {
 		// whatever was put there meanwhile, it comes down on top; it never breaks anything
 		BlockPos at = free(level, player, drop.at());
 		ItemStack trade = traded(life.shizune.mistinn.net.Mnp.edition(player), fixedTrade >= 0.0F ? fixedTrade : player.getRandom().nextFloat());
@@ -304,7 +341,9 @@ public final class SupplyService {
 		if (at == null) {
 			// nowhere to stand: the crate burst, and what was in it lies on the ground
 			c = Vec3.atBottomCenterOf(drop.at());
-			level.addFreshEntity(new ItemEntity(level, c.x, c.y + 0.5, c.z, offer.stack()));
+			for (Offer offer : goods) {
+				level.addFreshEntity(new ItemEntity(level, c.x, c.y + 0.5, c.z, offer.stack()));
+			}
 			if (!trade.isEmpty()) {
 				level.addFreshEntity(new ItemEntity(level, c.x, c.y + 0.5, c.z, trade));
 			}
@@ -312,7 +351,9 @@ public final class SupplyService {
 		} else {
 			level.setBlock(at, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), 3);
 			if (level.getBlockEntity(at) instanceof BarrelBlockEntity barrel) {
-				barrel.setItem(13, offer.stack());
+				for (int i = 0; i < goods.size(); i++) {
+					barrel.setItem(13 - i, goods.get(i).stack());
+				}
 				barrel.setItem(14, trade);
 			}
 			if (!at.equals(drop.at())) {

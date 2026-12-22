@@ -63,7 +63,7 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 				check(SupplyService.order(player, "no_such_thing") == SupplyService.Result.UNKNOWN, "the station does not sell what it does not have");
 			});
 
-			// ordered: paid for, and a second order waits for the first
+			// ordered: paid for, and the same barrel takes two things more, but no fourth
 			BlockPos[] zombieAt = new BlockPos[1];
 			Zombie[] zombie = new Zombie[1];
 			world.getServer().runOnServer(server -> {
@@ -71,8 +71,12 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 				SaltService.set(player, 1000);
 				check(SupplyService.order(player, "tourniquet") == SupplyService.Result.ORDERED, "two tourniquets ordered");
 				check(SaltService.get(player) == 940, "for sixty salt: " + SaltService.get(player));
-				check(SupplyService.order(player, "flare") == SupplyService.Result.PENDING, "one order at a time");
-				check(SaltService.get(player) == 940, "and the second is not charged");
+				long due = player.getAttached(SupplyService.ORDER).due();
+				check(SupplyService.order(player, "splint") == SupplyService.Result.ORDERED
+					&& SupplyService.order(player, "tourniquet") == SupplyService.Result.ORDERED, "two things more go in the same barrel");
+				check(player.getAttached(SupplyService.ORDER).due() == due, "which comes no later for it");
+				check(SupplyService.order(player, "flare") == SupplyService.Result.PENDING, "and then it is full");
+				check(SaltService.get(player) == 830, "and what did not go in is not charged: " + SaltService.get(player));
 				// a zombie within earshot of wherever it lands, idle
 				ServerLevel level = server.overworld();
 				zombieAt[0] = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.blockPosition().offset(0, 0, 6));
@@ -110,8 +114,8 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 				SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 				check(drop != null && drop.at().equals(at.above()), "the minimap marks the barrel where it came to rest: " + (drop == null ? null : drop.at()));
 				check(level.getBlockState(at.above()).is(Blocks.BARREL), "a barrel on top of it");
-				check(level.getBlockEntity(at.above()) instanceof BarrelBlockEntity barrel && barrel.countItem(MistinnItems.TOURNIQUET) == 2,
-					"with two tourniquets in it");
+				check(level.getBlockEntity(at.above()) instanceof BarrelBlockEntity barrel && barrel.countItem(MistinnItems.TOURNIQUET) == 4
+					&& barrel.countItem(MistinnItems.SPLINT) == 1, "with all that was ordered in it");
 				check(level.getBlockEntity(at.above()) instanceof BarrelBlockEntity barrel && barrel.countItem(MistinnItems.RIME_SHARD) == 1,
 					"and a rime bell shard a frostsilver hunter left at the station in trade");
 				SupplyService.fixedTrade = 1.0F;
@@ -155,7 +159,7 @@ public final class MistinnSupplyTest implements FabricClientGameTest {
 				SupplyService.Order order = player.getAttached(SupplyService.ORDER);
 				check(order != null && order.offer().equals("flare"), "the second click orders the flares");
 				// (the first drop collected paid its achievement's salt)
-				int had = 940 + life.shizune.mistinn.achievement.Achievement.SUPPLY_DROP.reward;
+				int had = 830 + life.shizune.mistinn.achievement.Achievement.SUPPLY_DROP.reward;
 				check(SaltService.get(player) == had - SupplyService.OFFERS.get(flare).price(), "and pays for them: " + SaltService.get(player));
 			});
 			context.waitTicks(5);
