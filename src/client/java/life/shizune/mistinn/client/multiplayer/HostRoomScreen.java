@@ -2,6 +2,8 @@ package life.shizune.mistinn.client.multiplayer;
 
 import com.google.common.net.HostAndPort;
 import java.util.concurrent.ThreadLocalRandom;
+import life.shizune.mistinn.client.title.HardshipScreen;
+import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.room.Invite;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -10,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WorldOptionsScreen;
@@ -31,6 +35,7 @@ public final class HostRoomScreen extends Screen {
 	private static final int PAPER = 0xFFECE3D2;
 	private static final int ASH = 0xFFB8B0A0;
 	private static final int PANEL_HEIGHT = 218;
+	private static final int HARDSHIP_WIDTH = 112;
 	private static String host = "";
 	private static int port = Invite.DEFAULT_PORT;
 	private final Screen previous;
@@ -77,6 +82,7 @@ public final class HostRoomScreen extends Screen {
 		int x = this.left + 12;
 		int inner = this.panelWidth - 24;
 		int half = (inner - 6) / 2;
+		this.addRenderableWidget(this.hardshipButton(x + inner - HARDSHIP_WIDTH, this.top + 8));
 		this.portField = new EditBox(this.font, x, this.top + 92, 68, 20, Component.translatable("room.mistinn.port"));
 		this.portField.setMaxLength(5);
 		this.portField.setValue(Integer.toString(this.server.isPublished() ? this.server.getPort() : port));
@@ -107,6 +113,47 @@ public final class HostRoomScreen extends Screen {
 			refresh();
 		});
 		refresh();
+	}
+
+	/** How hard this world is, in the panel's corner; pressed, it can be changed, where the mode leaves it open. */
+	private Button hardshipButton(final int x, final int y) {
+		Hardship now = Hardship.of(this.server);
+		Button button = Button.builder(Component.translatable("hardship.mistinn.button", Component.translatable("hardship.mistinn." + now.id)),
+			pressed -> this.minecraft.gui.setScreen(new HardshipScreen(this, WorldMode.of(this.server), Hardship.open(this.server), now, this::askHardship)))
+			.bounds(x, y, HARDSHIP_WIDTH, 20).build();
+		button.active = !Hardship.open(this.server).isEmpty();
+		if (!button.active) {
+			button.setTooltip(Tooltip.create(Component.translatable("hardship.mistinn.fixed")));
+		}
+		return button;
+	}
+
+	/** Leaving Rust Anchor is for good, so it is asked twice; the rest is done at once. */
+	private void askHardship(final Hardship to) {
+		if (to != Hardship.of(this.server) && Hardship.of(this.server) == Hardship.RUST_ANCHOR) {
+			this.minecraft.gui.setScreen(new ConfirmScreen(yes -> {
+				if (yes) {
+					this.changeHardship(to);
+				} else {
+					this.minecraft.gui.setScreen(this);
+				}
+			}, Component.translatable("hardship.mistinn.leave.question"), Component.translatable("hardship.mistinn.leave.warning")));
+		} else {
+			this.changeHardship(to);
+		}
+	}
+
+	private void changeHardship(final Hardship to) {
+		this.minecraft.gui.setScreen(this);
+		// the world is paused behind this screen, but its thread still takes work; the button is told once it is done
+		this.server.execute(() -> {
+			Hardship.change(this.server, to);
+			this.minecraft.execute(() -> {
+				if (this.minecraft.gui.screen() == this) {
+					this.rebuildWidgets();
+				}
+			});
+		});
 	}
 
 	private boolean training() {

@@ -29,6 +29,9 @@ public class HardshipScreen extends Screen {
 
 	private final Screen parent;
 	private final WorldMode mode;
+	private final List<Hardship> offered;
+	/** The hardship of the world being played, when this changes one under way; null for a new world. */
+	private final @Nullable Hardship now;
 	private final Consumer<Hardship> proceed;
 	private final long opened = System.nanoTime();
 	private final Map<Hardship, ChoiceCard> cards = new EnumMap<>(Hardship.class);
@@ -39,22 +42,29 @@ public class HardshipScreen extends Screen {
 	private int rulesLines;
 
 	public HardshipScreen(final Screen parent, final WorldMode mode, final Consumer<Hardship> proceed) {
-		super(Component.translatable("hardship.mistinn.title"));
+		this(parent, mode, ModeSelectScreen.offered(mode), null, proceed);
+	}
+
+	/** For a world under way: {@code offered} are what it may be changed to, {@code now} what it is. */
+	public HardshipScreen(final Screen parent, final WorldMode mode, final List<Hardship> offered, final @Nullable Hardship now,
+		final Consumer<Hardship> proceed) {
+		super(Component.translatable(now == null ? "hardship.mistinn.title" : "hardship.mistinn.change.title"));
 		this.parent = parent;
 		this.mode = mode;
+		this.offered = List.copyOf(offered);
+		this.now = now;
 		this.proceed = proceed;
 	}
 
 	@Override
 	protected void init() {
-		List<Hardship> offered = ModeSelectScreen.offered(this.mode);
-		int count = Math.max(1, offered.size());
+		int count = Math.max(1, this.offered.size());
 		int cardWidth = Math.min(CARD_W, (this.width - 2 * GAP - 24) / 3);
 		// a lone card keeps the rules box as wide as three would, so the rules read the same
 		this.rowWidth = 3 * cardWidth + 2 * GAP;
 		this.left = (this.width - this.rowWidth) / 2;
 		this.rulesLines = 1;
-		for (Hardship hardship : offered) {
+		for (Hardship hardship : this.offered) {
 			this.rulesLines = Math.max(this.rulesLines, this.font.split(rules(hardship), this.rowWidth - 2 * PAD).size());
 		}
 		// a line under the rules for what No. 3412 says to themself
@@ -64,11 +74,11 @@ public class HardshipScreen extends Screen {
 		int y = this.top + 22;
 		this.cards.clear();
 		int x = (this.width - count * cardWidth - (count - 1) * GAP) / 2;
-		for (Hardship hardship : offered) {
+		for (Hardship hardship : this.offered) {
 			this.cards.put(hardship, this.addRenderableWidget(this.card(x, y, cardWidth, hardship)));
 			x += cardWidth + GAP;
 		}
-		this.setInitialFocus(this.cards.getOrDefault(Hardship.NORMAL, this.cards.get(offered.getFirst())));
+		this.setInitialFocus(this.cards.getOrDefault(this.now == null ? Hardship.NORMAL : this.now, this.cards.get(this.offered.getFirst())));
 	}
 
 	private int rulesBoxHeight() {
@@ -78,9 +88,16 @@ public class HardshipScreen extends Screen {
 	private ChoiceCard card(final int x, final int y, final int width, final Hardship hardship) {
 		String key = "hardship.mistinn." + hardship.id;
 		return new ChoiceCard(x, y, width, CARD_H, Component.translatable(key), Component.translatable(key + ".tagline"),
-			hardship == Hardship.NORMAL ? Component.translatable("hardship.mistinn.default")
-				: this.mode == WorldMode.PATH || this.mode == WorldMode.EPIC ? Component.translatable("hardship.mistinn.only") : null,
-			palette(hardship), () -> this.pick(hardship));
+			this.tag(hardship), palette(hardship), () -> this.pick(hardship));
+	}
+
+	/** The small word on a card: the world's own hardship, the default for a new one, or the only one there is. */
+	private @Nullable Component tag(final Hardship hardship) {
+		if (this.now != null) {
+			return hardship == this.now ? Component.translatable("hardship.mistinn.now") : null;
+		}
+		return hardship == Hardship.NORMAL ? Component.translatable("hardship.mistinn.default")
+			: this.mode == WorldMode.PATH || this.mode == WorldMode.EPIC ? Component.translatable("hardship.mistinn.only") : null;
 	}
 
 	private static ChoiceCard.Palette palette(final Hardship hardship) {
@@ -140,8 +157,7 @@ public class HardshipScreen extends Screen {
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
 		super.extractRenderState(g, mouseX, mouseY, a);
-		Component title = Component.translatable("hardship.mistinn.title");
-		g.text(this.font, title, (this.width - this.font.width(title)) / 2, this.top, 0xFFE4DED0, true);
+		g.text(this.font, this.title, (this.width - this.font.width(this.title)) / 2, this.top, 0xFFE4DED0, true);
 		int boxY = this.top + 22 + CARD_H + PAD;
 		int boxHeight = this.rulesBoxHeight();
 		Hardship shown = this.shown();
@@ -159,7 +175,7 @@ public class HardshipScreen extends Screen {
 			Component voice = Component.translatable("hardship.mistinn." + shown.id + ".voice").withStyle(net.minecraft.ChatFormatting.ITALIC);
 			g.text(this.font, voice, this.left + this.rowWidth - PAD - this.font.width(voice), boxY + boxHeight - PAD - 8, 0xFF9A948A, false);
 		}
-		Component hint = Component.translatable("hardship.mistinn.hint",
+		Component hint = this.now != null ? Component.translatable("hardship.mistinn.change.hint") : Component.translatable("hardship.mistinn.hint",
 			Component.translatable(this.mode == WorldMode.STORY ? "mode.mistinn.rust_road" : "mode.mistinn." + this.mode.id));
 		g.text(this.font, hint, (this.width - this.font.width(hint)) / 2, boxY + boxHeight + 10, 0xFF8E887C, false);
 	}

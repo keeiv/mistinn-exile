@@ -252,6 +252,8 @@ Story worlds remember whether the keeper has fallen and the salt block has been 
 
 The Road of Rust and Hunter Training ask how hard the world will be when you create it; Normal is the default. Free exploration created on its own does not ask and is always Normal; the Path of Longing offers Rust Anchor alone; An Epic Written offers *Hunter* alone, made for the joy of the hunt; boarding the drop pod after Hunter Training, for Story or Free exploration, keeps the difficulty chosen for the course (it is kept with the world).
 
+Chose wrong? Press Esc → **World & Multiplayer**: the world's hardship is in the top right corner, and pressing it changes it, with nothing you carry lost. Easy and Normal can be swapped at any time, in Free exploration too; Rust Anchor is chosen at the start only, and can be left, but not gone back to. The Path of Longing and An Epic Written keep their own.
+
 | | Easy | Normal | Rust Anchor | Hunter (An Epic Written) |
 | --- | --- | --- | --- | --- |
 | Damage taken | x0.7 | x1 | x1.25 | x0.5 |

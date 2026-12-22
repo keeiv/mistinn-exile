@@ -2,13 +2,17 @@ package life.shizune.mistinn.hardship;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.training.TrainingGround;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
@@ -129,6 +133,40 @@ public enum Hardship {
 			}
 		}
 		pending = null;
+	}
+
+	/**
+	 * What a world under way may be changed to, its own hardship among them; empty where the mode fixes it. Easy and
+	 * normal are free to swap. Rust Anchor is chosen at the start and may be left, once and for good: its marks (a
+	 * record with no deaths, the anchor's favour) would mean nothing if it could be taken up for the last mile.
+	 */
+	public static List<Hardship> open(final MinecraftServer server) {
+		return switch (WorldMode.of(server)) {
+			case STORY, FREE, TRAINING -> of(server) == RUST_ANCHOR ? List.of(EASY, NORMAL, RUST_ANCHOR) : List.of(EASY, NORMAL);
+			case PATH, EPIC, DUEL -> List.of();
+		};
+	}
+
+	/**
+	 * Changes how hard a world under way is and tells everyone in it; returns whether it did. The game's own difficulty
+	 * goes with it, unless the world is peaceful or its difficulty is locked.
+	 */
+	public static boolean change(final MinecraftServer server, final Hardship to) {
+		if (to == of(server) || !open(server).contains(to)) {
+			return false;
+		}
+		server.overworld().setAttached(WORLD, to);
+		if (server.getWorldData().getDifficulty() != Difficulty.PEACEFUL) {
+			server.setDifficulty(to == EASY ? Difficulty.EASY : Difficulty.NORMAL, false);
+		}
+		Component news = Component.translatable("message.mistinn.hardship.changed", Component.translatable("hardship.mistinn." + to.id))
+			.withStyle(ChatFormatting.GOLD);
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			show(player);
+			player.sendSystemMessage(news);
+		}
+		Mistinn.LOGGER.info("World hardship changed to {}", to.id);
+		return true;
 	}
 
 	/** Tells a hunter's client how hard their world is. */
