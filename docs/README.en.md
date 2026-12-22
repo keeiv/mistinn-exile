@@ -467,6 +467,7 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 - **Swings**: every blow has four beats: the wind-up strains harder towards its end and the arms shake, the strike breaks loose and accelerates, the weapon's weight carries the body past the line, and the recovery hauls it back. Heavy weapons wind up and recover longer.
 - **Sword qi**: every blow leaves a cut of vanilla-style pixel light where it lands, turned to the blow and mirrored for the left hand.
 - **Heavy blows**: with a weapon in hand, **hold use** to charge (a gauge appears under the crosshair) and **let go** to strike. A heavy blow hits everything in its reach, not only what the crosshair is on, for the weapon's damage × (1 + the charge), and 4% more per point of strength; at a full charge a bell chimes, and the blow breaks off the attack a creature it hits was winding up. Let go under 30% and nothing happens. You walk slowly and cannot sprint while charging, and stamina does not come back; letting go costs the swing's stamina × (1 + the charge) and 2 durability. Speed makes the charge quicker.
+- **Each to their own pace**: a creature that has just been hit cannot be hurt again for half a second, but only by the hunter who hit it: teammates striking or shooting together all count, and a dagger, quicker than that, lands every cut.
 
 | Branch | Full charge | Heavy blow |
 | --- | --- | --- |
@@ -486,12 +487,12 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 
 | Weapon | Stamina per swing |
 | --- | --- |
-| Dagger | 7 |
+| Dagger | 10 |
 | Blade | 11 |
-| Spear | 13 |
-| Greatsword | 22 |
-| Hammer | 24 |
-| Scythe | 15 |
+| Spear | 12 |
+| Greatsword | 19 |
+| Hammer | 20 |
+| Scythe | 14 |
 | Anything else | 4 |
 
 - **Roll** (Left Alt): 22 stamina, in the direction you are moving, or a step back if you are not. You cannot be hit for 10 ticks on whole legs, fewer as they are hurt, and the roll gets shorter too.
