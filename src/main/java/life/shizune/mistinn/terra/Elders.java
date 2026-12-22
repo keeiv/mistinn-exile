@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
@@ -73,6 +74,9 @@ public final class Elders {
 
 	private static void tick(final MinecraftServer server) {
 		ServerLevel level = server.overworld();
+		if (level.getDifficulty() == Difficulty.PEACEFUL) {
+			return;
+		}
 		long now = level.getGameTime();
 		for (Domain domain : DomainService.of(server, Domain.Kind.TERRA)) {
 			Crown crown = crown(server, domain.id());
@@ -113,11 +117,22 @@ public final class Elders {
 
 	/** An elder has fallen: its crown grows another in a while. */
 	static void died(final ServerLevel level, final CrystalElder elder) {
-		Domain domain = DomainService.at(level, elder.getX(), elder.getZ());
+		empty(level, elder, level.getGameTime() + REGROW);
+	}
+
+	/** An elder has gone without falling, as when the world is set to peaceful: its crown is owed another, as soon as there may be one. */
+	static void lost(final ServerLevel level, final CrystalElder elder) {
+		empty(level, elder, level.getGameTime());
+	}
+
+	/** The crown it grew from has none out. It is told by where the elder nests: it may have fallen over other ground. */
+	private static void empty(final ServerLevel level, final CrystalElder elder, final long next) {
+		BlockPos nest = elder.home() != null ? elder.home() : elder.blockPosition();
+		Domain domain = DomainService.at(level, nest.getX() + 0.5, nest.getZ() + 0.5);
 		for (Domain each : DomainService.of(level.getServer(), Domain.Kind.TERRA)) {
 			Crown crown = crown(level.getServer(), each.id());
 			if (crown != null && crown.out() && (domain == null || domain.id() == each.id())) {
-				set(level.getServer(), new Crown(each.id(), false, level.getGameTime() + REGROW));
+				set(level.getServer(), new Crown(each.id(), false, next));
 				return;
 			}
 		}

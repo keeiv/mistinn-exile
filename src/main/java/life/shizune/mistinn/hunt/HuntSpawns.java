@@ -1,5 +1,6 @@
 package life.shizune.mistinn.hunt;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.registry.HuntEntities;
@@ -22,6 +23,9 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.core.registries.Registries;
 import life.shizune.mistinn.Mistinn;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -48,6 +52,11 @@ public final class HuntSpawns {
 	public static final int SEASONED = 12;
 
 	public static final ResourceKey<Biome> SALT_EMBERS = ResourceKey.create(Registries.BIOME, Mistinn.id("salt_embers"));
+
+	/** Ticks a beast that came to a hunter is still about when nobody has been near it: after that it has wandered off. */
+	public static final long STAYS = 72000L;
+	/** On a beast that came to a hunter: when it was last about in ground that was loaded. */
+	public static final AttachmentType<Long> ABOUT = AttachmentRegistry.create(Mistinn.id("beast_about"), builder -> builder.persistent(Codec.LONG));
 
 	/** How a beast comes to a hunter. */
 	public enum Arrival {
@@ -90,11 +99,23 @@ public final class HuntSpawns {
 	}
 
 	public static void register() {
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			// without this every one ever left behind would still be standing where it was left
+			Long about = entity instanceof GreatBeast ? entity.getAttached(ABOUT) : null;
+			if (about != null && level.getGameTime() - about > STAYS) {
+				entity.discard();
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % EVERY != 0) {
 				return;
 			}
 			ServerLevel level = server.overworld();
+			for (Rule rule : RULES) {
+				for (GreatBeast beast : level.getEntities(rule.type(), b -> b.hasAttached(ABOUT))) {
+					beast.setAttached(ABOUT, level.getGameTime());
+				}
+			}
 			if (level.getDifficulty() == Difficulty.PEACEFUL) {
 				return;
 			}
@@ -155,6 +176,7 @@ public final class HuntSpawns {
 			}
 			beast.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			beast.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), EntitySpawnReason.EVENT, null);
+			beast.setAttached(ABOUT, level.getGameTime());
 			beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(ground)));
 			level.addFreshEntity(beast);
 			player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));
@@ -177,6 +199,7 @@ public final class HuntSpawns {
 		}
 		beast.snapTo(from.getX() + 0.5, from.getY(), from.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 		beast.finalizeSpawn(level, level.getCurrentDifficultyAt(from), EntitySpawnReason.EVENT, null);
+		beast.setAttached(ABOUT, level.getGameTime());
 		beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(from)));
 		level.addFreshEntity(beast);
 		beast.dig(player);

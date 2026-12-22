@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.Block;
 public final class Laid {
 	/** Ticks a laid block stands. */
 	public static final int STANDS = 600;
-	/** The most laid blocks a level keeps track of; the oldest go first past it. */
-	public static final int MOST = 512;
+	/** The most laid blocks a level keeps track of, those in ground not loaded now among them; the oldest are let go past it, and stand for good. */
+	public static final int MOST = 4096;
 
 	/** A block laid by the dead: where, and the game time it crumbles. */
 	public record Stone(BlockPos pos, long until) {

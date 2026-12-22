@@ -552,6 +552,9 @@ public class CrystalElder extends CrystalDrake {
 	@Override
 	public void remove(final RemovalReason reason) {
 		this.bar.removeAllPlayers();
+		if (reason == RemovalReason.DISCARDED && this.isAlive() && !this.isRemoved() && this.level() instanceof ServerLevel level) {
+			Elders.lost(level, this);
+		}
 		super.remove(reason);
 	}
 
