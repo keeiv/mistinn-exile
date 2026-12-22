@@ -1860,6 +1860,7 @@
   "message.mistinn.expedition.nobody": "出发的时候，枢纽旁一个人也没有。",
   "message.mistinn.expedition.preparing": "%1$s还在准备，出发要再等一下。",
   "message.mistinn.expedition.arrived": "到了%1$s。%2$s 分钟内找到撤离点撤出；时间到了还在里面的人会倒下。",
+  "message.mistinn.expedition.returned": "重新连上了。断线的时间补回 %1$s 秒。",
   "message.mistinn.expedition.left.5": "剩五分钟。",
   "message.mistinn.expedition.left.1": "剩一分钟。",
   "message.mistinn.expedition.exit.start": "撤离点：在这里守住 %1$s 秒。",

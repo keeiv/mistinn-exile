@@ -1860,6 +1860,7 @@
   "message.mistinn.expedition.nobody": "出発のとき、枢のそばには誰もいなかった。",
   "message.mistinn.expedition.preparing": "%1$sの支度がまだ整っていない。出発まで、もう少し待つ。",
   "message.mistinn.expedition.arrived": "%1$sに着いた。%2$s 分以内に脱出地点から脱出すること。時間切れでまだ中にいる者は倒れる。",
+  "message.mistinn.expedition.returned": "接続が戻った。離れていた時間のうち %1$s 秒が戻された。",
   "message.mistinn.expedition.left.5": "残り五分。",
   "message.mistinn.expedition.left.1": "残り一分。",
   "message.mistinn.expedition.exit.start": "脱出地点：ここで %1$s 秒持ちこたえる。",

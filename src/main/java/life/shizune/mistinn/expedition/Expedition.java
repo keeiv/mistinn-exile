@@ -192,11 +192,13 @@ public final class Expedition {
 		layout(Grounds.RIFT_EDGE, new RiftEdgeGround());
 		SearchMenu.register();
 		ServerTickEvents.END_SERVER_TICK.register(Expedition::tick);
+		Lapse.init();
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> joined(handler.player));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			Away away = handler.player.getAttached(AWAY);
-			if (away != null && away.leaving() != 0L) {
+			if (away != null && handler.player.isAlive()) {
 				handler.player.setAttached(AWAY, away.holding(0L));
+				Lapse.dropped(handler.player, away);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -527,9 +529,9 @@ public final class Expedition {
 
 	/**
 	 * A hunter comes back. One whose ground was swept while they were away has their map mark into it taken. One who
-	 * logged out in a ground picks up where they were, if the ground is the one they left and their time is not up; if it
-	 * is up (or the ground has been swept since, which only happens once it was), they fall where they stand, as anyone
-	 * still inside when the time runs out: logging out is no way out.
+	 * logged out in a ground picks up where they were, with some of the time they were gone given back ({@link Lapse}), if
+	 * the ground is the one they left and their time is not up; if it is up (or the ground has been swept since, which
+	 * only happens once it was), they fall where they stand, as anyone still inside when the time runs out.
 	 */
 	private static void joined(final ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
@@ -554,6 +556,7 @@ public final class Expedition {
 			}
 			return;
 		}
+		away = Lapse.returned(player, away);
 		Ground standing = ground(server, away.ground());
 		long now = server.overworld().getGameTime();
 		if (standing.serial() != away.serial() || now >= away.ends()) {
