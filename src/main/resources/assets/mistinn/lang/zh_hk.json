@@ -3816,6 +3816,8 @@
   "bar.mistinn.reactor.heat": "升温",
   "bar.mistinn.reactor.surge": "過載",
   "bar.mistinn.reactor.core": "核心甦醒",
+  "bar.mistinn.siege.coming": "晶潮將至",
+  "bar.mistinn.siege.wave": "晶潮・第 %s／%s 波・還有 %s 隻",
   "message.mistinn.reactor.active": "反應器啓動了！",
   "message.mistinn.reactor.pattern": "圖樣不對！",
   "message.mistinn.reactor.players": "所有玩家都要靠近反應器。",
