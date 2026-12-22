@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwingChain;
+import life.shizune.mistinn.client.duel.DuelDraw;
+import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -23,6 +25,7 @@ public abstract class AvatarHeavyMixin {
 	private void mistinn$heavyState(final Avatar entity, final AvatarRenderState state, final float partialTicks, final CallbackInfo ci) {
 		state.setData(HeavyClient.KEY, HeavyClient.sample(entity, partialTicks));
 		state.setData(Blow.KEY, SwingChain.sample(entity, partialTicks));
+		state.setData(DuelDraw.KEY, DuelDraw.sample(entity, state.getData(DuelStage.KEY)));
 		Blow blow = Blow.of(state);
 		if (blow != null) {
 			// a blow is turned from the hips: the whole body goes round on its feet, the head kept on what it looks at

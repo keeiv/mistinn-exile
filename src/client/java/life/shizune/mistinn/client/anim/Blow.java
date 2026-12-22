@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.anim;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.client.medical.TreatmentClient;
@@ -35,7 +36,8 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 	/** The blow this body is drawn in, or null: whatever else has the whole body has it before a blow does. */
 	public static @Nullable Blow of(final HumanoidRenderState state) {
 		if (state.getData(DuelStage.KEY) != null) {
-			return null;
+			// staged: the opening's own draw, and no other blow
+			return state.getData(DuelDraw.KEY);
 		}
 		if (state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null || state.getData(TreatmentClient.KEY) != null) {
 			return null;

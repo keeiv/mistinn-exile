@@ -29,13 +29,15 @@ public final class DuelScript {
 	public record Card(int from, int to, String key, String style) {
 	}
 
-	private static final DuelScript EMPTY = new DuelScript(1, 0, 0, "mistinn:lamp_oil", List.of(), List.of(), List.of());
+	private static final DuelScript EMPTY = new DuelScript(1, 0, 0, false, "mistinn:lamp_oil", List.of(), List.of(), List.of());
 	private static final Map<String, DuelScript> CACHE = new ConcurrentHashMap<>();
 
 	public final int length;
 	/** The tick the blade is in the hunter's hand from, and the tick what they carried leaves the other hand. */
 	public final int draw;
 	public final int drop;
+	/** Whether the hunter draws the way their weapon is drawn ({@link DuelDraw}), rather than in a blow of the opening's own. */
+	public final boolean draws;
 	/** What the hunter carries in the other hand until then: an item's id. */
 	public final String carry;
 	public final List<Cue> cues;
@@ -43,10 +45,12 @@ public final class DuelScript {
 	/** The ticks on which the view cuts: the camera does not glide across them. */
 	public final List<Integer> cuts;
 
-	private DuelScript(final int length, final int draw, final int drop, final String carry, final List<Cue> cues, final List<Card> cards, final List<Integer> cuts) {
+	private DuelScript(final int length, final int draw, final int drop, final boolean draws, final String carry, final List<Cue> cues, final List<Card> cards,
+		final List<Integer> cuts) {
 		this.length = length;
 		this.draw = draw;
 		this.drop = drop;
+		this.draws = draws;
 		this.carry = carry;
 		this.cues = cues;
 		this.cards = cards;
@@ -81,7 +85,7 @@ public final class DuelScript {
 				for (JsonElement each : array(json, "cuts")) {
 					cuts.add(each.getAsInt());
 				}
-				return new DuelScript(json.get("length").getAsInt(), json.get("draw").getAsInt(), json.get("drop").getAsInt(),
+				return new DuelScript(json.get("length").getAsInt(), json.get("draw").getAsInt(), json.get("drop").getAsInt(), json.has("draws") && json.get("draws").getAsBoolean(),
 					json.has("carry") ? json.get("carry").getAsString() : EMPTY.carry, List.copyOf(cues), List.copyOf(cards), List.copyOf(cuts));
 			}
 		} catch (IOException | RuntimeException e) {

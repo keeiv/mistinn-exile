@@ -2,6 +2,7 @@
 	"length": 200,
 	"draw": 165,
 	"drop": 138,
+	"draws": true,
 	"turn": 84,
 	"carry": "minecraft:lead",
 	"cuts": [

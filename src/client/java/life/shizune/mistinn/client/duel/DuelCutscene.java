@@ -101,6 +101,7 @@ public final class DuelCutscene {
 				scene.fire(mc, cue);
 			}
 		}
+		DuelDraw.tick(mc, scene.script, shown);
 		if (shown >= scene.script.length) {
 			scene.end(mc, false);
 		}

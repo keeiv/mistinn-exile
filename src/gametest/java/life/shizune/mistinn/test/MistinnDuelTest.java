@@ -32,6 +32,7 @@ import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.test.mixin.SoundEngineAccessor;
 import life.shizune.mistinn.test.mixin.SoundManagerAccessor;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -102,6 +103,9 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		Path out = OUT.resolve(duel.id);
 		pick(context, duel);
 		// a great beast's opening is played at 歷戰, its won fight and its record kept
+		if (reel) {
+			DuelBoard.arm(context);
+		}
 		int[] fought = context.computeOnClient(mc -> ApostleMemory.record(mc.player, duel));
 		if (duel.stage != null) {
 			context.runOnClient(mc -> ((DuelSelectScreen) mc.gui.screen()).level(DuelLevel.VETERAN));
@@ -174,7 +178,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		context.waitTicks(DuelService.BREATH + 2);
 		onServer(context, server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-			check(player.getMainHandItem().is(MistinnItems.ANCHOR_BLADE), "the fight begins blade in hand");
+			check(reel ? WeaponStyle.of(player.getMainHandItem()) != null : player.getMainHandItem().is(MistinnItems.ANCHOR_BLADE), "the fight begins blade in hand");
 			Mob foe = foe(server, player);
 			check(foe != null && !foe.isNoAi(), "the other is its own again once the fight is on");
 			return null;
@@ -548,7 +552,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(DuelService.state(player).phase() == DuelService.SELECT, "the hunter is back at the list after " + after);
 			check(life.shizune.mistinn.duel.DuelVillage.holds(player.position()), "and in the village");
 			check(!BodyService.get(player).lethal() && player.getHealth() > 1.0F, "and whole");
-			check(player.getInventory().getItem(DuelKit.BLADE_SLOT).is(MistinnItems.ANCHOR_BLADE), "with the kit still laid out");
+			check(WeaponStyle.of(player.getInventory().getItem(DuelKit.BLADE_SLOT)) != null, "with the kit still laid out");
 			return null;
 		});
 	}

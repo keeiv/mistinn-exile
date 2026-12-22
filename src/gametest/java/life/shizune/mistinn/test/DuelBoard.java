@@ -1,12 +1,17 @@
 package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.client.duel.DuelClient;
+import life.shizune.mistinn.client.duel.DuelLoadoutStore;
 import life.shizune.mistinn.client.duel.DuelSelectScreen;
+import life.shizune.mistinn.duel.DuelLoadout;
 import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
 /** The hunt board, for a test: nobody is asked, the list is simply turned to the hunter once they are free in the village. */
 final class DuelBoard {
+	/** How many openings this run has armed the hunter for. */
+	private static int armed;
 	private DuelBoard() {
 	}
 
@@ -20,5 +25,11 @@ final class DuelBoard {
 			&& mc.player.hasAttached(DuelService.STATE), 600);
 		context.runOnClient(DuelClient::list);
 		context.waitForScreen(DuelSelectScreen.class);
+	}
+
+	/** Each opening filmed has another branch in the hunter's hand, all six in turn. */
+	static void arm(final ClientGameTestContext context) {
+		WeaponStyle style = WeaponStyle.values()[armed++ % WeaponStyle.values().length];
+		context.runOnClient(mc -> DuelLoadoutStore.get().choose(DuelLoadout.Slot.BLADE, "mistinn:iron_" + style.id));
 	}
 }

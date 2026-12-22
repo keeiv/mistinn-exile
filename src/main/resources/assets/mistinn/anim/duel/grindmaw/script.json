@@ -2,6 +2,7 @@
 	"length": 194,
 	"draw": 150,
 	"drop": 0,
+	"draws": true,
 	"turn": 97,
 	"carry": "minecraft:air",
 	"cuts": [
