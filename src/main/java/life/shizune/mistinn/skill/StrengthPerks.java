@@ -116,10 +116,13 @@ public final class StrengthPerks {
 		return Masteries.units(amount * KEEN_WEAR, player.getRandom().nextFloat());
 	}
 
-	/** Whether the foe is rocked back on its heels: a staggered creature, or a keeper broken out of its guard. */
+	/** Whether the foe is rocked back on its heels: a staggered creature, a keeper broken out of its guard, or a great beast down. */
 	public static boolean staggered(final LivingEntity target) {
 		if (target instanceof Keeper keeper) {
 			return keeper.staggered();
+		}
+		if (target instanceof life.shizune.mistinn.hunt.GreatBeast beast) {
+			return life.shizune.mistinn.hunt.BeastTrips.tripped(beast);
 		}
 		return target instanceof Mob mob && StaggerService.staggered(mob);
 	}
