@@ -401,8 +401,7 @@ public final class HeavyService {
 				if (blow(player, roll.weapon, target, roll.damage, roll.shape, false, SpecialWeapon.RUST_RIM)) {
 					// run over and thrown to the side it was on, as the wheel does
 					double away = Math.signum(side.dot(flat(target.position()).subtract(from)));
-					target.setDeltaMovement(side.scale((away == 0.0 ? 1.0 : away) * 0.6).add(0.0, 0.3, 0.0));
-					target.syncVelocity = true;
+					Footing.hurl(target, side.scale((away == 0.0 ? 1.0 : away) * 0.6).add(0.0, 0.3, 0.0));
 				}
 			}
 		}
@@ -456,7 +455,7 @@ public final class HeavyService {
 		// the weapon's enchantments count as they do for a light hit: sharpness adds, fire aspect sets alight
 		float dealt = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) amount);
 		float through = life.shizune.mistinn.skill.StrengthPerks.armourBreak(player, target, source, dealt);
-		if (!life.shizune.mistinn.skill.StrengthPerks.heavy(() -> target.hurtServer(level, source, through))) {
+if (!life.shizune.mistinn.skill.StrengthPerks.heavy(() -> target.hurtServer(level, source, through))) {
 			return false;
 		}
 		EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, weapon);
@@ -468,8 +467,7 @@ public final class HeavyService {
 			Vec3 from = shape.kind() == Kind.RING ? player.position() : burstCentre(player);
 			Vec3 away = flat(target.position().subtract(from));
 			away = away.lengthSqr() < 1.0E-4 ? flatLook(player) : away.normalize();
-			target.setDeltaMovement(away.scale(shape.knockback()).add(0.0, shape.kind() == Kind.RING ? 0.45 : 0.2, 0.0));
-			target.syncVelocity = true;
+			Footing.hurl(target, away.scale(shape.knockback()).add(0.0, shape.kind() == Kind.RING ? 0.45 : 0.2, 0.0));
 		}
 		if (shape.pull() > 0.0) {
 			drag(player, target, shape.pull());
@@ -520,8 +518,7 @@ public final class HeavyService {
 			return;
 		}
 		double travel = Math.min(blocks, distance - 0.8);
-		target.setDeltaMovement(toward.scale(1.0 / distance).scale(travel * PULL_SPEED).add(0.0, 0.12, 0.0));
-		target.syncVelocity = true;
+		Footing.hurl(target, toward.scale(1.0 / distance).scale(travel * PULL_SPEED).add(0.0, 0.12, 0.0));
 	}
 
 	// ── Sync ──────────────────────────────────────────────────────
