@@ -150,6 +150,10 @@ public final class Commissions {
 		Taken with(final int more) {
 			return new Taken(this.commission, this.domain, Math.min(this.commission.count(), this.done + more), this.until);
 		}
+
+		Taken later(final long ticks) {
+			return new Taken(this.commission, this.domain, this.done, this.until + ticks);
+		}
 	}
 
 	public static final AttachmentType<State> STATE = AttachmentRegistry.<State>create(Mistinn.id("commissions"), builder -> builder
@@ -173,6 +177,7 @@ public final class Commissions {
 	}
 
 	public static void register() {
+		CommissionProgress.register();
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % 20 == 0) {
 				CommissionProgress.expire(server);
@@ -490,12 +495,13 @@ public final class Commissions {
 		set(server, new State(state.boards(), trust, state.issued()));
 	}
 
-	/** The hunter lets their commission go: nothing is lost but the commission. */
+	/** The hunter lets their commission go: nothing is lost but the commission, and what they had handed over comes back. */
 	public static Result abandon(final ServerPlayer hunter) {
-		if (!hunter.hasAttached(TAKEN)) {
+		Taken taken = hunter.removeAttached(TAKEN);
+		if (taken == null) {
 			return Result.NONE;
 		}
-		hunter.removeAttached(TAKEN);
+		CommissionProgress.returnGoods(hunter, taken);
 		return Result.ABANDONED;
 	}
 

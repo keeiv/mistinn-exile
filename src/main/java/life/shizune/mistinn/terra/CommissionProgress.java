@@ -1,10 +1,17 @@
 package life.shizune.mistinn.terra;
 
+import com.mojang.serialization.Codec;
 import java.util.List;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -15,7 +22,47 @@ import net.minecraft.world.item.ItemStack;
 
 /** What moves a taken commission on: creatures brought down, tides held, the pay when it is done, and its time running out. */
 public final class CommissionProgress {
+	/** When the hunter left the world, while they are out of it. Not kept through death: nobody dies while away. */
+	private static final AttachmentType<Long> LEFT = AttachmentRegistry.create(Mistinn.id("commission_left"), builder -> builder.persistent(Codec.LONG));
+
 	private CommissionProgress() {
+	}
+
+	/** The days a commission is held for are the hunter's own: the time they are out of the world is not counted. */
+	static void register() {
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> left(handler.getPlayer()));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> back(handler.getPlayer()));
+	}
+
+	/** A hunter with a commission leaves the world: its clock stands still from here. */
+	public static void left(final ServerPlayer player) {
+		if (player.hasAttached(Commissions.TAKEN)) {
+			player.setAttached(LEFT, player.level().getGameTime());
+		}
+	}
+
+	/** They are back: the time they were gone goes onto the end of it. */
+	public static void back(final ServerPlayer player) {
+		Long since = player.removeAttached(LEFT);
+		Commissions.Taken taken = player.getAttached(Commissions.TAKEN);
+		if (since != null && taken != null) {
+			player.setAttached(Commissions.TAKEN, taken.later(Math.max(0L, player.level().getGameTime() - since)));
+		}
+	}
+
+	/** What was handed over for a delivery that never came to its end goes back to whoever brought it. */
+	static void returnGoods(final ServerPlayer player, final Commissions.Taken taken) {
+		if (taken.commission().kind() != Commissions.Kind.DELIVER || taken.done() <= 0) {
+			return;
+		}
+		ItemStack goods = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(taken.commission().what())), taken.done());
+		player.sendSystemMessage(Component.translatable("message.mistinn.commission.returned", goods.getHoverName(), taken.done()).withStyle(ChatFormatting.GRAY));
+		while (!goods.isEmpty()) {
+			ItemStack some = goods.split(goods.getMaxStackSize());
+			if (!player.getInventory().add(some)) {
+				player.spawnAtLocation(player.level(), some);
+			}
+		}
 	}
 
 	/** A creature brought down: it counts for the hunter's hunt, and for each teammate near on the same hunt. */
@@ -84,6 +131,7 @@ public final class CommissionProgress {
 				player.removeAttached(Commissions.TAKEN);
 				player.sendSystemMessage(Component.translatable("message.mistinn.commission.expired", taken.commission().describe())
 					.withStyle(ChatFormatting.GRAY));
+				returnGoods(player, taken);
 			}
 		}
 	}

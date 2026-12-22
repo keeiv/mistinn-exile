@@ -1830,6 +1830,7 @@
   "message.mistinn.commission.done": "委託完成：%1$s。得到 %2$s 鹽。",
   "message.mistinn.commission.handed": "交了一部分。",
   "message.mistinn.commission.abandoned": "放下了這份委託。",
+  "message.mistinn.commission.returned": "交出去的東西還給你了：%1$s ×%2$s",
   "message.mistinn.commission.no_keeper": "這裡沒有人能託付你事情。",
   "message.mistinn.commission.not_here": "這份委託不是這裡的人託的。",
   "message.mistinn.commission.busy": "你手上已經有一份委託了。",

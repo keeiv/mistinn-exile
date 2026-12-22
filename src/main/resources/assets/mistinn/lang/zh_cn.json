@@ -1830,6 +1830,7 @@
   "message.mistinn.commission.done": "委托完成：%1$s。得到 %2$s 盐。",
   "message.mistinn.commission.handed": "交了一部分。",
   "message.mistinn.commission.abandoned": "放下了这份委托。",
+  "message.mistinn.commission.returned": "交出去的东西还给你了：%1$s ×%2$s",
   "message.mistinn.commission.no_keeper": "这里没有人能托付你事情。",
   "message.mistinn.commission.not_here": "这份委托不是这里的人托的。",
   "message.mistinn.commission.busy": "你手上已经有一份委托了。",

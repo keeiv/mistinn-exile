@@ -1830,6 +1830,7 @@
   "message.mistinn.commission.done": "依頼達成：%1$s。塩を %2$s 得た。",
   "message.mistinn.commission.handed": "一部を納めた。",
   "message.mistinn.commission.abandoned": "この依頼を手放した。",
+  "message.mistinn.commission.returned": "渡した物が返ってきた：%1$s ×%2$s",
   "message.mistinn.commission.no_keeper": "ここには、あなたに頼みごとをできる者がいない。",
   "message.mistinn.commission.not_here": "この依頼は、ここの者が頼んだものではない。",
   "message.mistinn.commission.busy": "すでに依頼をひとつ抱えている。",
