@@ -400,7 +400,7 @@ public class MistinnClient implements ClientModInitializer {
 			(payload, context) -> life.shizune.mistinn.client.training.TrainingClient.broadcast(payload.line()));
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.station.StationTalk.OpenPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new life.shizune.mistinn.client.station.StationTalkScreen(
-				payload.entity(), payload.role(), payload.opening(), payload.topics())));
+				payload.entity(), payload.role(), payload.opening(), payload.topics(), payload.heard())));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> TierText.decorate(stack, lines));
 		life.shizune.mistinn.client.hunt.HuntClient.init();
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> life.shizune.mistinn.client.combat.WeaponText.decorate(stack, lines));

@@ -1,10 +1,14 @@
 package life.shizune.mistinn.station;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.training.TrainingService;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -21,6 +25,10 @@ import net.minecraft.server.level.ServerPlayer;
 public final class StationTalk {
 	/** How near a hunter must still be for what they heard to count. */
 	public static final double REACH = 8.0;
+	/** The questions a hunter has heard answered, each as {@code role.topic}, so a talk can show what is still new. */
+	public static final AttachmentType<List<String>> HEARD = AttachmentRegistry.<List<String>>create(Mistinn.id("talk_heard"), builder -> builder
+		.persistent(Codec.STRING.listOf())
+		.copyOnDeath());
 	/** What a member opens with when no lesson of theirs is due. */
 	public static final String HELLO = "hello";
 	/** The questions each member can always be asked, in menu order. */
@@ -100,25 +108,44 @@ public final class StationTalk {
 		TrainingService.greeted(hunter, hand.role());
 		String lesson = life.shizune.mistinn.epic.EpicService.active(hunter.level().getServer())
 			? life.shizune.mistinn.epic.EpicService.opening(hunter, hand.role()) : TrainingService.opening(hunter, hand.role());
-		ServerPlayNetworking.send(hunter, new OpenPayload(hand.getId(), hand.role(), lesson == null ? HELLO : lesson, topics(hand.role())));
+		ServerPlayNetworking.send(hunter, new OpenPayload(hand.getId(), hand.role(), lesson == null ? HELLO : lesson, topics(hand.role()),
+			known(hunter, hand.role())));
+	}
+
+	/** The questions of a member's that this hunter has heard answered. */
+	public static List<String> known(final ServerPlayer hunter, final StaffRole role) {
+		List<String> heard = hunter.getAttachedOrElse(HEARD, List.of());
+		return topics(role).stream().filter(topic -> heard.contains(role.id + "." + topic)).toList();
+	}
+
+	/** Notes a question answered; what is no question of theirs is not kept, so the list ends where the questions do. */
+	private static void note(final ServerPlayer hunter, final StaffRole role, final String topic) {
+		if (!topics(role).contains(topic) || known(hunter, role).contains(topic)) {
+			return;
+		}
+		List<String> heard = new ArrayList<>(hunter.getAttachedOrElse(HEARD, List.of()));
+		heard.add(role.id + "." + topic);
+		hunter.setAttached(HEARD, List.copyOf(heard));
 	}
 
 	/** The hunter heard a topic out: whatever it hands over or unlocks happens now, if it still applies. */
 	public static void heard(final ServerPlayer hunter, final int entity, final String topic) {
 		if (hunter.level().getEntity(entity) instanceof StationHand hand && hunter.distanceTo(hand) <= REACH) {
+			note(hunter, hand.role(), topic);
 			TrainingService.heard(hunter, hand.role(), topic);
 			life.shizune.mistinn.epic.EpicService.heard(hunter, hand.role(), topic);
 		}
 	}
 
-	/** Server to client: open a talk with this member. */
-	public record OpenPayload(int entity, StaffRole role, String opening, List<String> topics) implements CustomPacketPayload {
+	/** Server to client: open a talk with this member; of the questions, {@code heard} are those answered before. */
+	public record OpenPayload(int entity, StaffRole role, String opening, List<String> topics, List<String> heard) implements CustomPacketPayload {
 		public static final Type<OpenPayload> TYPE = new Type<>(Mistinn.id("staff_talk"));
 		public static final StreamCodec<ByteBuf, OpenPayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, OpenPayload::entity,
 			StaffRole.STREAM_CODEC, OpenPayload::role,
 			ByteBufCodecs.STRING_UTF8, OpenPayload::opening,
 			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(16)), OpenPayload::topics,
+			ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(16)), OpenPayload::heard,
 			OpenPayload::new);
 
 		@Override

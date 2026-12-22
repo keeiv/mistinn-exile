@@ -2,7 +2,9 @@ package life.shizune.mistinn.client.station;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.station.StationTalk;
@@ -10,6 +12,8 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
@@ -34,6 +38,7 @@ public final class StationTalkScreen extends Screen {
 	private static final int INK = 0xFF2B2117;
 	private static final int INK_SOFT = 0xFF6E5B45;
 	private static final int PAPER = 0xFFE4DED0;
+	private static final int PAPER_HEARD = 0xFF918B7F;
 	private static final int GOLD = 0xFFE0AF63;
 	private static final float LETTERS_PER_TICK = 1.6F;
 	/** The name tab in the texture: x 8 to 95, 13 high, with 5 px ends. */
@@ -45,6 +50,8 @@ public final class StationTalkScreen extends Screen {
 	private final int entity;
 	private final StaffRole role;
 	private final List<String> topics;
+	/** The questions answered before, in this talk or an earlier one. */
+	private final Set<String> heard;
 	private String topic = StationTalk.HELLO;
 	private List<String> lines = List.of();
 	private int line;
@@ -52,11 +59,12 @@ public final class StationTalkScreen extends Screen {
 	private boolean asking;
 	private int age;
 
-	public StationTalkScreen(final int entity, final StaffRole role, final String opening, final List<String> topics) {
+	public StationTalkScreen(final int entity, final StaffRole role, final String opening, final List<String> topics, final List<String> heard) {
 		super(Component.translatable(role.key()));
 		this.entity = entity;
 		this.role = role;
 		this.topics = List.copyOf(topics);
+		this.heard = new HashSet<>(heard);
 		this.tell(opening);
 	}
 
@@ -67,6 +75,11 @@ public final class StationTalkScreen extends Screen {
 	/** The topic being told, or {@code null} while the hunter picks a question. */
 	public String topic() {
 		return this.asking ? null : this.topic;
+	}
+
+	/** Whether the hunter has heard this question answered. */
+	public boolean heard(final String topic) {
+		return this.heard.contains(topic);
 	}
 
 	/** Every line of this member's topic, read from the language file until the numbers run out. */
@@ -105,7 +118,7 @@ public final class StationTalkScreen extends Screen {
 		asks.add(null);
 		for (int i = asks.size() - 1; i >= 0; i--) {
 			y -= 14;
-			this.addRenderableWidget(new Ask(left, y, 150, 14, asks.get(i)));
+			this.addRenderableWidget(new Ask(left, y, 150, 14, asks.get(i), i + 1));
 		}
 	}
 
@@ -139,6 +152,7 @@ public final class StationTalkScreen extends Screen {
 		} else {
 			if (!StationTalk.HELLO.equals(this.topic)) {
 				ClientPlayNetworking.send(new StationTalk.HeardPayload(this.entity, this.topic));
+				this.heard.add(this.topic);
 			}
 			this.asking = true;
 			this.rebuildWidgets();
@@ -160,6 +174,15 @@ public final class StationTalkScreen extends Screen {
 		if (key == InputConstants.KEY_SPACE || key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
 			this.advance();
 			return true;
+		}
+		// the questions are numbered from the top
+		if (this.asking && key >= InputConstants.KEY_1 && key <= InputConstants.KEY_9) {
+			for (GuiEventListener child : List.copyOf(this.children())) {
+				if (child instanceof Ask ask && ask.number == key - InputConstants.KEY_1 + 1) {
+					ask.onPress(event);
+					return true;
+				}
+			}
 		}
 		return super.keyPressed(event);
 	}
@@ -219,14 +242,16 @@ public final class StationTalkScreen extends Screen {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, BOX, x, top, TAB_LEFT + TAB_WIDTH - TAB_CAP, 0.0F, TAB_CAP, TAB_HEIGHT, TAB_CAP, TAB_HEIGHT, BOX_WIDTH, BOX_HEIGHT);
 	}
 
-	/** One question to ask, or the goodbye ({@code topic} null). */
+	/** One question to ask, or the goodbye ({@code topic} null), with its number; one answered before is dimmed. */
 	private final class Ask extends AbstractButton {
 		private final String ask;
+		private final int number;
 
-		Ask(final int x, final int y, final int width, final int height, final String ask) {
+		Ask(final int x, final int y, final int width, final int height, final String ask, final int number) {
 			super(x, y, width, height, ask == null ? Component.translatable("staff.mistinn.bye")
 				: Component.translatable(StationTalkScreen.this.role.key() + ".ask." + ask));
 			this.ask = ask;
+			this.number = number;
 		}
 
 		@Override
@@ -245,15 +270,18 @@ public final class StationTalkScreen extends Screen {
 		protected void extractContents(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTick) {
 			Font font = StationTalkScreen.this.font;
 			boolean lit = this.isHoveredOrFocused();
-			Component label = Component.literal(lit ? "› " : "  ").append(this.getMessage());
+			Component label = Component.literal((lit ? "› " : "  ") + this.number + ". ").append(this.getMessage());
 			int width = font.width(label);
 			graphics.fill(this.getRight() - width - 6, this.getY(), this.getRight(), this.getBottom(), lit ? 0xC0201812 : 0x90100C08);
-			graphics.text(font, label, this.getRight() - width - 3, this.getY() + 3, lit ? GOLD : PAPER, false);
+			graphics.text(font, label, this.getRight() - width - 3, this.getY() + 3, lit ? GOLD : StationTalkScreen.this.heard.contains(this.ask) ? PAPER_HEARD : PAPER, false);
 		}
 
 		@Override
 		protected void updateWidgetNarration(final NarrationElementOutput output) {
 			this.defaultButtonNarrationText(output);
+			if (StationTalkScreen.this.heard.contains(this.ask)) {
+				output.add(NarratedElementType.HINT, Component.translatable("staff.mistinn.heard"));
+			}
 		}
 	}
 }
