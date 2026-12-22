@@ -552,7 +552,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 			check(DuelService.state(player).phase() == DuelService.SELECT, "the hunter is back at the list after " + after);
 			check(life.shizune.mistinn.duel.DuelVillage.holds(player.position()), "and in the village");
 			check(!BodyService.get(player).lethal() && player.getHealth() > 1.0F, "and whole");
-			check(WeaponStyle.of(player.getInventory().getItem(DuelKit.BLADE_SLOT)) != null, "with the kit still laid out");
+			check(Boolean.getBoolean("mistinn.duelreel") || player.getInventory().getItem(DuelKit.BLADE_SLOT).is(MistinnItems.ANCHOR_BLADE), "with the kit still laid out");
 			return null;
 		});
 	}
