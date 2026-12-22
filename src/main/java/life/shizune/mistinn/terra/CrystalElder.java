@@ -530,7 +530,9 @@ public class CrystalElder extends CrystalDrake {
 			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player
 				: this.getLastHurtByPlayer() instanceof ServerPlayer striker ? striker : null;
 			if (killer != null) {
-				AchievementService.grant(killer, AchievementService.ELDER_SLAIN);
+				for (ServerPlayer hunter : life.shizune.mistinn.salt.Spoils.sharers(killer, this, 0.0)) {
+					AchievementService.grant(hunter, AchievementService.ELDER_SLAIN);
+				}
 				List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(5);
 				this.spawnAtLocation(level, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
 			}

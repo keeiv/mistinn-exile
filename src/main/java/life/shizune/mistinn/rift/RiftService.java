@@ -16,6 +16,7 @@ import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.world.Present;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -76,7 +77,7 @@ public final class RiftService {
 	public static final int WAVES = 3;
 	/** How far from the middle the guardians come down. */
 	private static final int GROUND = 16;
-	/** What sealing it pays every hunter there, and what the herald's killer gets besides. */
+	/** What sealing it pays every hunter there, and what those who bring the herald down split besides. */
 	public static final int REWARD = 600;
 	public static final int HERALD_BONUS = 400;
 	/** How long after the sealing the rift is seen closing. */
@@ -485,7 +486,7 @@ public final class RiftService {
 		if (killer == null) {
 			return;
 		}
-		SaltService.add(killer, HERALD_BONUS);
+		Spoils.split(killer, entity, HERALD_BONUS, 0.0);
 		List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(3 + level.getRandom().nextInt(3));
 		entity.spawnAtLocation(level, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
 	}
