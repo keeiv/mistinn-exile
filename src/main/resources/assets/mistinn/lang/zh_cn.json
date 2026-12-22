@@ -4400,7 +4400,7 @@
   "elite.mistinn.affix.volatile": "盐爆",
   "elite.mistinn.affix.warchief": "号令",
   "message.mistinn.raid.landing": "岸边传来划桨声。海盗登岸了！",
-  "message.mistinn.raid.held": "登岸的海盗都倒下了，海岸守住了。",
+  "message.mistinn.raid.held": "登岸的海盗都倒下了，海岸守住了。捡回他们的家当，值 %s 盐。",
   "notice.mistinn.pirates": "雾海上有海盗：驶出看不见陆地的远海，黑帆船可能会来抢你身上的盐。夺下它，船上的枪就是你的。",
   "hud.mistinn.naval.crew": "船员 %s",
   "hud.mistinn.naval.notoriety": "名声 %s",
