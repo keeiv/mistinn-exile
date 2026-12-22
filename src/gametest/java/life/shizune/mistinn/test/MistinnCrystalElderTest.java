@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.domain.Domain;
+import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.terra.CrystalDrake;
 import life.shizune.mistinn.terra.CrystalElder;
@@ -109,6 +111,18 @@ public final class MistinnCrystalElderTest implements FabricClientGameTest {
 				check(AchievementService.has(player, Achievement.ELDER_SLAIN), "the crown is remembered");
 				Elders.Crown crown = Elders.crown(server, id[0]);
 				check(!crown.out() && crown.next() > level.getGameTime(), "and another will grow later");
+			});
+			world.getServer().runOnServer(server -> {
+				// one that goes without falling leaves its crown owing another
+				ServerLevel level = server.overworld();
+				Domain domain = DomainService.of(server, Domain.Kind.TERRA).stream().filter(d -> d.id() == id[0]).findFirst().orElseThrow();
+				Elders.Crown fallen = Elders.crown(server, id[0]);
+				CrystalElder another = Elders.spawn(level, domain);
+				check(Elders.crown(server, id[0]).out(), "another is out");
+				another.discard();
+				Elders.Crown crown = Elders.crown(server, id[0]);
+				check(!crown.out() && crown.next() <= level.getGameTime(), "gone without falling, it is owed: " + crown + ", after " + fallen);
+				server.setDifficulty(net.minecraft.world.Difficulty.PEACEFUL, true);
 			});
 			context.waitTicks(5);
 			world.getServer().runOnServer(server -> {
@@ -244,7 +258,7 @@ public final class MistinnCrystalElderTest implements FabricClientGameTest {
 			again.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), out.buildResult()));
 			check(again.called(), "reloaded, it remembers it has called for help");
 			check(again.landed() && again.stance() == CrystalElder.Stance.SKY, "and takes the air before it comes down again");
-			again.discard();
+			again.remove(net.minecraft.world.entity.Entity.RemovalReason.KILLED);
 		});
 	}
 

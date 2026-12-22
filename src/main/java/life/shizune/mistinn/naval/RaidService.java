@@ -294,9 +294,9 @@ public final class RaidService {
 				Vec3 landPos = Vec3.atCenterOf(raid.land);
 				for (ServerPlayer hunter : level.players()) {
 					boolean near = hunter.distanceToSqr(landPos) < 64.0 * 64.0
-						|| (target != null && hunter.distanceToSqr(target) < 64.0 * 64.0)
+						|| (target != null && target.level() == level && hunter.distanceToSqr(target) < 64.0 * 64.0)
 						|| hunter.getUUID().equals(raid.target);
-					if (near) {
+					if (near && !hunter.isSpectator()) {
 						hunter.sendSystemMessage(Component.translatable("message.mistinn.raid.held"));
 						life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.AchievementService.SHORE_HELD);
 					}

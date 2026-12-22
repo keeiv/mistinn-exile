@@ -19,6 +19,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -114,10 +115,21 @@ public final class BountyService {
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(BountyService::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(BountyService::died);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			// one whose bounty was taken down while it lay unloaded does not stay on
+			if (entity.getAttachedOrElse(WANTED, false) && !wanted(level.getServer(), entity)) {
+				entity.discard();
+			}
+		});
 	}
 
 	public static Board board(final MinecraftServer server) {
 		return server.overworld().getAttachedOrElse(BOARD, Board.NONE);
+	}
+
+	/** Whether this creature is the one the standing bounty is for, and not one left over from a bounty before it. */
+	private static boolean wanted(final MinecraftServer server, final Entity creature) {
+		return board(server).bounty().flatMap(Bounty::creature).filter(creature.getUUID()::equals).isPresent();
 	}
 
 	private static void set(final MinecraftServer server, final Board board) {
@@ -245,6 +257,9 @@ public final class BountyService {
 		mob.setPersistenceRequired();
 		mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1, 0, false, false));
 		mob.setAttached(WANTED, true);
+		// on the board before it is in the world, or it would be taken for one left over
+		Bounty out = new Bounty(bounty.posted(), bounty.at(), bounty.kind(), bounty.affixes(), Optional.of(mob.getUUID()));
+		set(level.getServer(), new Board(board(level.getServer()).day(), Optional.of(out)));
 		level.addFreshEntity(mob);
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(mob) < WAKE * WAKE * 4) {
@@ -252,8 +267,6 @@ public final class BountyService {
 			}
 		}
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.HOSTILE, 1.5F, 0.8F);
-		Bounty out = new Bounty(bounty.posted(), bounty.at(), bounty.kind(), bounty.affixes(), Optional.of(mob.getUUID()));
-		set(level.getServer(), new Board(board(level.getServer()).day(), Optional.of(out)));
 		return out;
 	}
 
@@ -266,7 +279,7 @@ public final class BountyService {
 	}
 
 	private static void died(final LivingEntity entity, final DamageSource source) {
-		if (!entity.getAttachedOrElse(WANTED, false) || !(entity.level() instanceof ServerLevel level)) {
+		if (!entity.getAttachedOrElse(WANTED, false) || !(entity.level() instanceof ServerLevel level) || !wanted(level.getServer(), entity)) {
 			return;
 		}
 		Board board = board(level.getServer());
@@ -283,7 +296,7 @@ public final class BountyService {
 		}
 		SaltService.add(killer, REWARD);
 		for (ServerPlayer player : level.players()) {
-			if (player != killer && player.isAlive() && player.distanceTo(entity) <= SHARE_RANGE) {
+			if (player != killer && player.isAlive() && !player.isSpectator() && player.distanceTo(entity) <= SHARE_RANGE) {
 				SaltService.add(player, SHARE);
 			}
 			player.sendSystemMessage(Component.translatable("message.mistinn.bounty.claimed", killer.getDisplayName(), name, REWARD).withStyle(ChatFormatting.GOLD));
