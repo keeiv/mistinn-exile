@@ -80,6 +80,7 @@ final class ExpeditionDeparture {
 			Expedition.Away away = new Expedition.Away(muster.ground(), muster.hub(), now + Expedition.LIMIT, standing.serial(), 0L);
 			hunter.teleportTo(there, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, Set.of(), hunter.getYRot(), 0.0F, true);
 			hunter.setAttached(Expedition.AWAY, away);
+			Lapse.setOut(hunter);
 			standing = standing.in(hunter.getUUID(), away.ends());
 			Expedition.protect(hunter);
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.expedition.arrived", Expedition.name(muster.ground()),
