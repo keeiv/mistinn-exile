@@ -38,6 +38,9 @@ public final class MistinnBellTest implements FabricClientGameTest {
 			world.getServer().runOnServer(MistinnBellTest::eachHunterHasTheirOwnCooldown);
 			world.getServer().runOnServer(MistinnBellTest::aOneTimeBellTakesEachHunterOnce);
 			world.getServer().runOnServer(MistinnBellTest::aOneTimeBellKeepsWhoRestedElsewhere);
+			world.getServer().runOnServer(MistinnBellTest::aCoolingBellTakesYouBack);
+			world.getServer().runOnServer(MistinnBellTest::aOneTimeBellStandsInFrontOfTheOld);
+			world.getServer().runOnServer(MistinnBellTest::oneTimeBellsDoNotMendInARow);
 		}
 	}
 
@@ -112,6 +115,58 @@ public final class MistinnBellTest implements FabricClientGameTest {
 		respawn(hunter);
 		check(!level.getBlockState(pos).is(MistinnBlocks.ORE_BELL), "it brings them back once, and cracks");
 		level.setBlockAndUpdate(other, Blocks.AIR.defaultBlockState());
+	}
+
+	private static void aCoolingBellTakesYouBack(final MinecraftServer server) {
+		ServerPlayer player = player(server);
+		ServerLevel level = server.overworld();
+		BlockPos home = player.blockPosition().above(30);
+		BlockPos away = player.blockPosition().above(32);
+		level.setBlockAndUpdate(home, MistinnBlocks.GOLDEN_BELL.defaultBlockState());
+		level.setBlockAndUpdate(away, MistinnBlocks.GOLDEN_BELL.defaultBlockState());
+		Mate hunter = new Mate(level, "homebody");
+		check(BellService.rest(hunter, home) && BellService.rest(hunter, away), "one hunter rings two bells");
+		BodyService.set(hunter, BodyService.get(hunter).with(BodyPart.TORSO, 10.0F));
+		check(BellService.rest(hunter, home), "the first, still cooling, takes them back");
+		check(GlobalPos.of(level.dimension(), home).equals(hunter.getAttached(MistinnAttachments.BELL)), "and is where they wake again");
+		check(BodyService.get(hunter).get(BodyPart.TORSO) == 10.0F, "but has nothing to mend them with yet");
+		check(!BellService.rest(hunter, home), "bound to it already, it only says how long is left");
+	}
+
+	private static void aOneTimeBellStandsInFrontOfTheOld(final MinecraftServer server) {
+		ServerPlayer player = player(server);
+		ServerLevel level = server.overworld();
+		BlockPos old = player.blockPosition().above(34);
+		BlockPos once = player.blockPosition().above(36);
+		level.setBlockAndUpdate(old, MistinnBlocks.GOLDEN_BELL.defaultBlockState());
+		level.setBlockAndUpdate(once, MistinnBlocks.ORE_BELL.defaultBlockState());
+		GlobalPos first = GlobalPos.of(level.dimension(), old);
+		Mate hunter = new Mate(level, "careful");
+		check(BellService.rest(hunter, old) && BellService.rest(hunter, once), "a hunter rests at a golden bell, then at a one-time bell");
+		respawn(hunter);
+		check(first.equals(hunter.getAttached(MistinnAttachments.BELL)), "the one-time bell spent, the golden one is theirs again");
+		respawn(hunter);
+		check(first.equals(hunter.getAttached(MistinnAttachments.BELL)), "and brings them back as often as it takes");
+		level.setBlockAndUpdate(once, MistinnBlocks.ORE_BELL.defaultBlockState());
+		check(BellService.rest(hunter, once), "another one-time bell");
+		level.setBlockAndUpdate(once, Blocks.AIR.defaultBlockState());
+		respawn(hunter);
+		check(first.equals(hunter.getAttached(MistinnAttachments.BELL)), "broken before its time, it leaves them the golden one too");
+	}
+
+	private static void oneTimeBellsDoNotMendInARow(final MinecraftServer server) {
+		ServerPlayer player = player(server);
+		ServerLevel level = server.overworld();
+		BlockPos one = player.blockPosition().above(38);
+		BlockPos two = player.blockPosition().above(40);
+		level.setBlockAndUpdate(one, MistinnBlocks.ORE_BELL.defaultBlockState());
+		level.setBlockAndUpdate(two, MistinnBlocks.ORE_BELL.defaultBlockState());
+		Mate hunter = new Mate(level, "hoarder");
+		check(BellService.rest(hunter, one), "a hunter rings a one-time bell");
+		BodyService.set(hunter, BodyService.get(hunter).with(BodyPart.TORSO, 10.0F));
+		check(BellService.rest(hunter, two), "and at once another, which takes them");
+		check(GlobalPos.of(level.dimension(), two).equals(hunter.getAttached(MistinnAttachments.BELL)), "as the place to wake");
+		check(BodyService.get(hunter).get(BodyPart.TORSO) == 10.0F, "but does not mend them a second time in one fight");
 	}
 
 	/** What a respawn does with the hunter's bell, without dying. */

@@ -87,6 +87,15 @@ public final class MinimapHud implements HudElement {
 			g.fill(at[0] - 2, at[1] - 2, at[0] + 3, at[1] + 3, BELL_EDGE);
 			g.fill(at[0] - 1, at[1] - 1, at[0] + 2, at[1] + 2, BELL);
 		}
+		// the bed, while it comes before the bell: a small white pillow over a red cover
+		life.shizune.mistinn.bell.Rest rest = player.getAttached(MistinnAttachments.REST);
+		if (rest != null && rest.bedLast() && rest.bed().get().dimension() == player.level().dimension()) {
+			net.minecraft.core.BlockPos bed = rest.bed().get().pos();
+			int[] at = place(bed.getX() + 0.5 - originX, bed.getZ() + 0.5 - originZ, scale, cx, cy, size);
+			g.fill(at[0] - 2, at[1] - 3, at[0] + 3, at[1] + 4, 0xFF2A1210);
+			g.fill(at[0] - 1, at[1] - 2, at[0] + 2, at[1], 0xFFECE6DA);
+			g.fill(at[0] - 1, at[1], at[0] + 2, at[1] + 3, 0xFFA8382E);
+		}
 
 		// the story's next place: an amber diamond, pinned to the edge when it is far
 		life.shizune.mistinn.story.StoryProgress story = player.getAttached(life.shizune.mistinn.story.StoryService.PROGRESS);

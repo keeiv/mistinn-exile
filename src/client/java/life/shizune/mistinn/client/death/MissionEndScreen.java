@@ -1,7 +1,9 @@
 package life.shizune.mistinn.client.death;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.bell.RestService;
 import life.shizune.mistinn.registry.MistinnSounds;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -49,6 +51,8 @@ public class MissionEndScreen extends DeathScreen {
 	private static final int QUOTE_AT = 52;
 	private static final int CHOICES_AT = 74;
 	private static final int HEART_AT = 124;
+	/** One choice's height, with the gap under it. */
+	private static final int CHOICE_STEP = 22;
 
 	private final @Nullable Component cause;
 	private final boolean hardcore;
@@ -61,6 +65,8 @@ public class MissionEndScreen extends DeathScreen {
 	/** What going on means now, on the tillers' way: the next one walking, or what is left when no one is. */
 	private final String onward;
 	private boolean shown;
+	/** The hunter's bell and bed, when they have both to come back to; the first is the one they rested at last. */
+	private final java.util.List<Wake> wakes;
 	/** Where in its beat the drawn heart was last tick; negative before the first. */
 	private float beatPhase = -1.0F;
 	private final java.util.List<Choice> choices = new java.util.ArrayList<>();
@@ -80,6 +86,33 @@ public class MissionEndScreen extends DeathScreen {
 			: this.home ? Component.translatable("death.mistinn.quote.home." + player.getRandom().nextInt(HOME_LINES))
 			: Component.translatable("death.mistinn.quote." + kind + "." + player.getRandom().nextInt(LINES));
 		this.onward = this.path ? onward(view) : this.home ? "death.mistinn.return.home" : "death.mistinn.return";
+		this.wakes = this.path ? java.util.List.of() : wakes(player);
+	}
+
+	/** A place to come back to: the bed or the bell, and where it stands. */
+	private record Wake(boolean bed, net.minecraft.core.GlobalPos at) {
+	}
+
+	/** Both places, the later first; none when there is nothing to choose, or the world would not hear the choice. */
+	private static java.util.List<Wake> wakes(final LocalPlayer player) {
+		net.minecraft.core.GlobalPos bell = player.getAttached(life.shizune.mistinn.registry.MistinnAttachments.BELL);
+		life.shizune.mistinn.bell.Rest rest = player.getAttached(life.shizune.mistinn.registry.MistinnAttachments.REST);
+		if (bell == null || rest == null || rest.bed().isEmpty() || !ClientPlayNetworking.canSend(RestService.WakePayload.TYPE)) {
+			return java.util.List.of();
+		}
+		Wake byBell = new Wake(false, bell);
+		Wake byBed = new Wake(true, rest.bed().get());
+		return rest.bedLast() ? java.util.List.of(byBed, byBell) : java.util.List.of(byBell, byBed);
+	}
+
+	/** "Return to the mission: golden bell, 320 blocks off", or without the distance when it is in another world. */
+	private Component wakeText(final Wake wake) {
+		Component place = Component.translatable(wake.bed() ? "death.mistinn.wake.bed" : "death.mistinn.wake.bell");
+		if (wake.at().dimension() != this.player.level().dimension()) {
+			return Component.translatable("death.mistinn.wake.elsewhere", Component.translatable(this.onward), place);
+		}
+		int away = (int) Math.round(Math.sqrt(wake.at().pos().distToCenterSqr(this.player.position())));
+		return Component.translatable("death.mistinn.wake.away", Component.translatable(this.onward), place, away);
 	}
 
 	/** Whether this world's story ended at the Mist Inn's fire: the story is over, and its last call was the inn's. */
@@ -132,23 +165,45 @@ public class MissionEndScreen extends DeathScreen {
 
 	/** The top of the whole column: title, cause, line, choices, heart. */
 	private int top() {
-		return Math.max(6, (this.height - (HEART_AT + this.heartSize())) / 2);
+		return Math.max(6, (this.height - (this.heartAt() + this.heartSize())) / 2);
+	}
+
+	/** Where the heart is drawn: a second place to come back to moves it down by one choice. */
+	private int heartAt() {
+		return HEART_AT + (this.wakes.isEmpty() ? 0 : CHOICE_STEP);
 	}
 
 	@Override
 	protected void init() {
-		int w = 150;
+		int w = this.wakes.isEmpty() ? 150 : 260;
 		int x = this.width / 2 - w / 2;
 		int y = this.top() + CHOICES_AT;
 		this.choices.clear();
-		this.choices.add(this.addRenderableWidget(new Choice(x, y, w, Component.translatable(this.onward), () -> {
-			this.player.respawn();
-			DeathScene.end();
-		})));
-		this.choices.add(this.addRenderableWidget(new Choice(x, y + 22, w, Component.translatable(this.path ? "death.mistinn.rest.path" : "death.mistinn.rest"), this::rest)));
+		if (this.wakes.isEmpty()) {
+			this.choices.add(this.addRenderableWidget(new Choice(x, y, w, Component.translatable(this.onward), this::goOn)));
+			y += CHOICE_STEP;
+		}
+		for (Wake wake : this.wakes) {
+			this.choices.add(this.addRenderableWidget(new Choice(x, y, w, this.wakeText(wake), () -> {
+				ClientPlayNetworking.send(new RestService.WakePayload(wake.bed()));
+				this.goOn();
+			})));
+			y += CHOICE_STEP;
+		}
+		this.choices.add(this.addRenderableWidget(new Choice(x, y, w, Component.translatable(this.path ? "death.mistinn.rest.path" : "death.mistinn.rest"), this::rest)));
 	}
 
-	/** For the client game test: the centre of a choice (0 return, 1 rest), in GUI pixels. */
+	private void goOn() {
+		this.player.respawn();
+		DeathScene.end();
+	}
+
+	/** For the client game test: how many choices there are; the last is always to rest. */
+	public int choiceCount() {
+		return this.choices.size();
+	}
+
+	/** For the client game test: the centre of a choice (the ways back first, then rest), in GUI pixels. */
 	public double[] choiceCentre(final int index) {
 		Choice choice = this.choices.get(index);
 		return new double[] {choice.getX() + choice.getWidth() / 2.0, choice.getY() + choice.getHeight() / 2.0};
@@ -260,7 +315,7 @@ public class MissionEndScreen extends DeathScreen {
 		float slowing = Mth.clamp(since / 12.0F, 0.0F, 1.0F);
 		float beat = 1.0F + (0.06F - 0.03F * slowing) * life.shizune.mistinn.client.anim.Motion.heartbeat(since, 1.1F + 0.9F * slowing);
 		int size = Math.round(this.heartSize() * beat);
-		int hy = top + HEART_AT + (this.heartSize() - size) / 2;
+		int hy = top + this.heartAt() + (this.heartSize() - size) / 2;
 		Identifier heart = DeathScene.cause() == DeathScene.Cause.EXECUTION ? TORN_HEART : HEART;
 		g.blit(RenderPipelines.GUI_TEXTURED, heart, cx - size / 2, hy, 0.0F, 0.0F, size, size, HEART_SIZE, HEART_SIZE, HEART_SIZE, HEART_SIZE, alpha << 24 | 0xFFFFFF);
 	}
