@@ -32,6 +32,8 @@ public final class Tiers {
 		FIXED.put(MistinnItems.SPLINT, Tier.N);
 		FIXED.put(MistinnItems.TOURNIQUET, Tier.I);
 		FIXED.put(MistinnItems.PAINKILLERS, Tier.III);
+		// by its id alone it would pass for a piece of iron gear
+		FIXED.put(MistinnItems.IRON_LIMB, Tier.III);
 		FIXED.put(MistinnItems.POTENT_INJECTOR, Tier.IV);
 		FIXED.put(MistinnItems.SURGERY_KIT, Tier.V);
 		for (int i = 0; i < MistinnItems.ARMOR_REPAIR_KITS.size(); i++) {
