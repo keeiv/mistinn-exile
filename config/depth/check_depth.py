@@ -9,12 +9,14 @@ Run by CI on every pull request. Each rule comes from a fault this project had, 
 - words: every whole translation key in the code has its text, and a text takes the same arguments in every language.
   A lone '%' in a text with arguments makes the game show the raw line;
 - data: what recipes, loot tables and advancements name of the mod's own exists;
+- worth: an item whose id reads like plain iron or gold has a tier of its own;
 - lists: every game test and every mixin is in the file that has it run, and nothing listed is missing;
 - quiet: no exception is swallowed without a word on why, and the server's thread never sleeps;
 - company: salt and achievements for a kill go to everyone who had a hand in it (Spoils), not to whoever struck last;
 - keys: no two of the mod's keys start out on the same one, for the game presses both;
 - hearing: every sound that is not music or a menu's has a subtitle, and its text, for a player who cannot hear it;
-- bridge: the Fabric API classes in use are ones the NeoForge edition has a stand-in for (config/depth/bridged.txt).
+- bridge: the Fabric API classes in use are ones the NeoForge edition has a stand-in for (config/depth/bridged.txt);
+- guide: no file names a folder on somebody's own computer, and no Python line is over 140 columns.
 
 A static collection that has to outlive a world goes in config/depth/kept.json with the reason: "Class.FIELD": "why".
 Two keys that share one on purpose go in config/depth/shared_keys.json: "KEY_X": "why".
@@ -23,6 +25,7 @@ usage: python config/depth/check_depth.py
 """
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -40,6 +43,10 @@ NAMES_ONLY = re.compile(r"ResourceKey<Level>|\w*(?:Function|Supplier|Consumer|Pr
 LEAVES = re.compile(r"\b(?:LEAVE|DISCONNECT|SERVER_STOPPED|SERVER_STOPPING)\b")
 HOLDERS = r"(?:player|hunter|casualty|owner|rescuer|newPlayer)"
 FABRIC = re.compile(r"\bnet\.fabricmc\.(?:fabric\.api|loader\.api|api)\.(?:[a-z0-9_]+\.)*([A-Z]\w*)")
+MATERIAL = re.compile(r"^(?:iron|gold|golden|chainmail)_|netherite|diamond|emerald")
+# a drive or a home folder, unless it is where everybody's Java is
+FOLDER = re.compile(r"(?<![\w.:/])(?:[A-Za-z]:[\\/]+(?!Program Files)[\w.]|/(?:home|Users|[a-z])/[A-Za-z]\w*/)")
+WRITTEN = {".java", ".py", ".ps1", ".md", ".txt", ".json", ".yml", ".xml", ".gradle", ".properties", ".toml"}
 ARGUMENT = re.compile(r"%(?:(\d+)\$)?([A-Za-z%])")
 
 
@@ -89,14 +96,15 @@ def memory(code):
                 about += " " + NAMES_ONLY.sub("", held.group(1)) if held else ""
             if not LIVING.search(about):
                 continue
-            own = re.search(rf"\b{name}\.(?:clear\(\)|forEach\(\w+::clear\))", text) or LEAVES.search(text) and re.search(rf"\b{name}\.(?:remove|removeIf)\(", text)
-            if own or field in elsewhere:
+            emptied = re.search(rf"\b{name}\.(?:clear\(\)|forEach\(\w+::clear\))", text)
+            let_go = LEAVES.search(text) and re.search(rf"\b{name}\.(?:remove|removeIf)\(", text)
+            if emptied or let_go or field in elsewhere:
                 continue
             seen.add(field)
             if field not in kept:
                 yield (f"{place(path, text, found.start(2))}: {name} remembers the living and never forgets them. The next world opened in "
-                       "this process inherits the lot. Make it with Fleeting.byHunter() or Fleeting.inWorld(), clear it on SERVER_STOPPED, key it "
-                       "weakly, or, if it truly has to outlive a world, say why in config/depth/kept.json.")
+                       "this process inherits the lot. Make it with Fleeting.byHunter() or Fleeting.inWorld(), clear it on "
+                       "SERVER_STOPPED, key it weakly, or, if it truly has to outlive a world, say why in config/depth/kept.json.")
     for field in sorted(set(kept) - seen):
         yield f"config/depth/kept.json: {field} is excused from being forgotten, and no longer needs to be. Take the line out."
 
@@ -119,8 +127,8 @@ def death(code):
             before = text[:found.start()]
             doc = before[before.rfind("/**"):] if "/**" in before else ""
             if not re.search(r"\bdeath|\bdies?\b|\bdying\b|\brespawn", doc, re.I):
-                yield (f"{place(path, text, found.start(1))}: {name} is saved with the hunter and gone the moment they die. That may be the idea. "
-                       "Add .copyOnDeath(), or say in its Javadoc that death ends it, so that the next reader need not guess.")
+                yield (f"{place(path, text, found.start(1))}: {name} is saved with the hunter and gone the moment they die. That may be "
+                       "the idea. Add .copyOnDeath(), or say in its Javadoc that death ends it, so that the next reader need not guess.")
 
 
 def wire(code):
@@ -132,9 +140,9 @@ def wire(code):
                 continue
             if f"{found.group(1)} < 0" in before and f"{found.group(1)} >= " in before:
                 continue
-            yield (f"{place(path, text, found.start())}: {found.group(2)}() picks an enum constant without anyone asking whether there is one. "
-                   "A message from another version, or from someone curious, crashes whoever reads it. Check it is at least 0 and below "
-                   "values().length first, and drop the message when it is not.")
+            yield (f"{place(path, text, found.start())}: {found.group(2)}() picks an enum constant without anyone asking whether there is "
+                   "one. A message from another version, or from someone curious, crashes whoever reads it. Check it is at least 0 and "
+                   "below values().length first, and drop the message when it is not.")
 
 
 def arguments(text):
@@ -154,8 +162,8 @@ def words(code):
     for path, text in code.items():
         for found in re.finditer(r"\b(?:translatable|I18n\.get)\(\s*\"([^\"\s]*\bmistinn\b[^\"\s]*)\"\s*[,)]", text):
             if found.group(1) not in known:
-                yield (f"{place(path, text, found.start(1))}: {found.group(1)} is in no language file. Players would be shown the key, which is "
-                       "not a language anybody speaks. Add it to en_gb, zh_tw and ja_jp, and derive the rest.")
+                yield (f"{place(path, text, found.start(1))}: {found.group(1)} is in no language file. Players would be shown the key, "
+                       "which is not a language anybody speaks. Add it to en_gb, zh_tw and ja_jp, and derive the rest.")
     for key, line in known.items():
         wanted, _ = arguments(line)
         for code_name, lines in lang.items():
@@ -166,8 +174,8 @@ def words(code):
                 yield (f"lang/{code_name}.json: {key} takes arguments {sorted(taken)}, en_gb takes {sorted(wanted)}. "
                        "Somebody's number is going to go missing in one of them. Give both the same placeholders.")
             if stray and taken:
-                yield (f"lang/{code_name}.json: {key} has a bare '%' beside its arguments. The game gives up on such a line and shows it raw. "
-                       "Write it as '%%'.")
+                yield (f"lang/{code_name}.json: {key} has a bare '%' beside its arguments. The game gives up on such a line and shows it "
+                       "raw. Write it as '%%'.")
 
 
 def data():
@@ -176,8 +184,18 @@ def data():
         for path in sorted((RES / "data").glob(f"*/{kind}/**/*.json")):
             for name in sorted(set(re.findall(r"\"(?:id|item|items|name|result)\":\s*\"mistinn:([a-z0-9_]+)\"", read(path)))):
                 if name not in items:
-                    yield (f"{path.relative_to(ROOT).as_posix()}: names mistinn:{name}, and there is no such thing. The game drops the whole "
-                           "file and mentions it once, in a log. Correct the id, or register the item.")
+                    yield (f"{path.relative_to(ROOT).as_posix()}: names mistinn:{name}, and there is no such thing. The game drops the "
+                           "whole file and mentions it once, in a log. Correct the id, or register the item.")
+
+
+def worth(code):
+    """Items the tier table leaves to be judged by their id, which would take them for plain iron or gold."""
+    tiers = next(text for path, text in code.items() if path.stem == "Tiers")
+    for path, text in code.items():
+        for found in re.finditer(r"\bItem (\w+) = register\(\"([a-z0-9_]+)\"", text):
+            if MATERIAL.search(found.group(2)) and not re.search(rf"\b{found.group(1)}\b", tiers):
+                yield (f"{place(path, text, found.start(1))}: {found.group(2)} has no tier of its own, and its id alone makes it a piece "
+                       "of plain metal, coloured to match. Give it one in Tiers.")
 
 
 def lists(code, tests):
@@ -188,7 +206,8 @@ def lists(code, tests):
         yield (f"{name}: a test in no entrypoint of src/gametest/resources/fabric.mod.json. It has never failed, because it has never run. "
                "List it there.")
     for name in sorted(listed - {path.stem for path in tests}):
-        yield f"src/gametest/resources/fabric.mod.json: lists {name}, which does not exist. The test run ends before it begins. Take it out."
+        yield (f"src/gametest/resources/fabric.mod.json: lists {name}, which does not exist. The test run ends before it begins. Take it "
+               "out.")
     java = {path.relative_to(path.parents[len(path.relative_to(ROOT).parts) - 4]).with_suffix("").as_posix() for path in [*code, *tests]}
     for path in sorted((ROOT / "src").glob("*/resources/*mixins.json")):
         config = json.loads(read(path))
@@ -196,9 +215,11 @@ def lists(code, tests):
         there = {name[len(package):].replace("/", ".") for name in java if name.startswith(package) and "/" not in name[len(package):]}
         named = {name for side in ("mixins", "client", "server") for name in config.get(side, [])}
         for name in sorted(there - named):
-            yield f"{path.relative_to(ROOT).as_posix()}: does not list {name}. A mixin nobody applies is a very long comment. List it, or delete it."
+            yield (f"{path.relative_to(ROOT).as_posix()}: does not list {name}. A mixin nobody applies is a very long comment. List it, "
+                   "or delete it.")
         for name in sorted(n for n in named - there if "." not in n):
-            yield f"{path.relative_to(ROOT).as_posix()}: lists {name}, which does not exist. The game stops at its own front door. Take it out."
+            yield (f"{path.relative_to(ROOT).as_posix()}: lists {name}, which does not exist. The game stops at its own front door. Take "
+                   "it out.")
 
 
 def quiet(code):
@@ -208,8 +229,8 @@ def quiet(code):
                    "saying why it does not matter.")
         for found in re.finditer(r"\bThread\.sleep\(|\bSystem\.exit\(", text):
             if "/src/main/" in path.as_posix():
-                yield (f"{place(path, text, found.start())}: {found.group(0)}...) in the mod's own code. Everyone in the world stops with it. "
-                       "Count ticks instead.")
+                yield (f"{place(path, text, found.start())}: {found.group(0)}...) in the mod's own code. Everyone in the world stops with "
+                       "it. Count ticks instead.")
 
 
 def company(code):
@@ -217,14 +238,15 @@ def company(code):
     for path, text in code.items():
         for found in re.finditer(r"\b(?:SaltService\.(?:add|reward|share)|AchievementService\.grant)\((killer|player)\b", text):
             # a hunter called player is one like any other, unless the damage has just named them
-            if found.group(1) == "player" and "source.getEntity() instanceof ServerPlayer player" not in text[max(0, found.start() - 400):found.start()]:
+            before = text[max(0, found.start() - 400):found.start()]
+            if found.group(1) == "player" and "source.getEntity() instanceof ServerPlayer player" not in before:
                 continue
             above = text[:found.start()].split("\n")[-2].strip()
             if above.startswith("//") and "alone" in above:
                 continue
-            yield (f"{place(path, text, found.start())}: this goes to whoever struck last, and to nobody they fought beside. One hunter does the "
-                   "work, another gets the salt, and a friendship ends. Pay with Spoils.split, or grant it to each of Spoils.sharers. If it "
-                   "really is one hunter's alone, say so in a // line above it, with the word alone.")
+            yield (f"{place(path, text, found.start())}: this goes to whoever struck last, and to nobody they fought beside. One hunter "
+                   "does the work, another gets the salt, and a friendship ends. Pay with Spoils.split, or grant it to each of "
+                   "Spoils.sharers. If it really is one hunter's alone, say so in a // line above it, with the word alone.")
 
 
 def keys(code):
@@ -236,8 +258,8 @@ def keys(code):
             taken.setdefault(found.group(2), []).append((found.group(1), place(path, text, found.start())))
     for key, uses in sorted(taken.items()):
         if len(uses) > 1 and key not in shared:
-            yield (f"{uses[-1][1]}: {uses[-1][0]} starts out on {key}, where {uses[0][0]} already lives ({uses[0][1]}). The game presses both. "
-                   "Choose another key, or make sure only one of them ever answers and say how in config/depth/shared_keys.json.")
+            yield (f"{uses[-1][1]}: {uses[-1][0]} starts out on {key}, where {uses[0][0]} already lives ({uses[0][1]}). The game presses "
+                   "both. Choose another key, or make sure only one of them ever answers and say how in config/depth/shared_keys.json.")
     for key in sorted(shared):
         if len(taken.get(key, [])) < 2:
             yield f"config/depth/shared_keys.json: {key} is excused for being shared, and is not shared. Take the line out."
@@ -254,7 +276,8 @@ def hearing():
             yield (f"sounds.json: {name} has no subtitle. A player who cannot hear it is attacked by nothing in particular. Give it one, "
                    "with its text in every language.")
         elif "mistinn" in subtitle and subtitle not in known:
-            yield f"sounds.json: {name} is captioned {subtitle}, which is in no language file. The caption reads exactly like that. Add its text."
+            yield (f"sounds.json: {name} is captioned {subtitle}, which is in no language file. The caption reads exactly like that. Add "
+                   "its text.")
 
 
 def bridge(code):
@@ -265,17 +288,32 @@ def bridge(code):
             name = found.group(1)
             if name not in bridged and name not in told:
                 told.add(name)
-                yield (f"{place(path, text, found.start())}: {name} is new here, and the NeoForge edition has nothing by that name, so its next "
-                       "sync will not compile. Give it a stand-in there (life.shizune.mistinn.platform), then add the name to "
+                yield (f"{place(path, text, found.start())}: {name} is new here, and the NeoForge edition has nothing by that name, so "
+                       "its next sync will not compile. Give it a stand-in there (life.shizune.mistinn.platform), then add the name to "
                        "config/depth/bridged.txt.")
+
+
+def guide():
+    """What the contributing guide and the code style ask of every file, and no other check looks at."""
+    listed = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout.splitlines()
+    for name in listed:
+        path = ROOT / name
+        if path.suffix not in WRITTEN or not path.is_file():
+            continue
+        for number, line in enumerate(read(path).splitlines(), 1):
+            if FOLDER.search(line):
+                yield (f"{name}:{number}: a folder on somebody's own computer. Nobody else has it, and now everybody knows about it. "
+                       "Write the path from the repository's root, or leave it out.")
+            if path.suffix == ".py" and len(line) > 140:
+                yield f"{name}:{number}: {len(line)} columns. Python here stops at 140, this check included. Break the line."
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     main_code, client, tests = sources("main"), sources("client"), sources("gametest")
     code = {**main_code, **client}
-    problems = [*memory(code), *death(code), *wire(code), *words(code), *data(), *lists(code, tests), *quiet(code), *company(code), *keys(code),
-                *hearing(), *bridge(code)]
+    problems = [*memory(code), *death(code), *wire(code), *words(code), *data(), *worth(code), *lists(code, tests), *quiet(code),
+                *company(code), *keys(code), *hearing(), *bridge(code), *guide()]
     for problem in problems:
         print(problem)
     if problems:

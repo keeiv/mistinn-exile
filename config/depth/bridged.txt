@@ -1,5 +1,3 @@
-/d/MistinnWork/wt-neo/src/main/life/shizune/mistinn/client/platform:
-/d/MistinnWork/wt-neo/src/main/life/shizune/mistinn/platform:
 AttachmentRegistry
 AttachmentSyncPredicate
 AttachmentTarget
