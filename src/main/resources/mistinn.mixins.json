@@ -6,6 +6,7 @@
 		"DrillRecipeBookMixin", "SpearContactMixin", "BedLastMixin", "AnchorAgainMixin",
 		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "CreakingHeartLogsMixin", "SpeleothemTagMixin", "VillagerBedPoiMixin", "VillagerBedClaimMixin", "VillagerBedSleepMixin", "RandomizedIntRangeMixin", "ChunkSendMixin", "DarkHidesMixin", "EditionCrafterMixin", "EditionCraftingMixin", "EditionSmithingMixin", "FurnaceRecipesMixin", "RegistrySyncPassMixin",
 		"FoodDataMixin", "StalkUnseenMixin", "StalkStepMixin", "StalkStrikeMixin",
+		"GearBreakMixin",
 		"GiantSoundMixin",
 		"HoglinWindupMixin",
 		"InventoryMixin",

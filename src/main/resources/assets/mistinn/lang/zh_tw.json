@@ -1920,6 +1920,7 @@
   "message.mistinn.helm.off_deck": "錨替它擋下了。要打它，就上來。",
   "message.mistinn.repair.no_helmet": "頭上沒有可以修的頭盔。",
   "message.mistinn.repair.whole": "這件裝備完好無缺，不用修。",
+  "message.mistinn.gear.battered": "%s撐不住了，從身上鬆脫下來。修好還能用。",
   "message.mistinn.repair.done": "%s 修好了：耐久 %s / %s",
   "message.mistinn.repair.poor": "%s 勉強補上了，但再也回不到原樣：耐久 %s / %s",
   "message.mistinn.repair.red": "%s 煥然一新，只是骨子裡又鏽蝕了一些：耐久 %s / %s",

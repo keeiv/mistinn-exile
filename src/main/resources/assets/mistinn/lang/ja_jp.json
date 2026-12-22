@@ -1920,6 +1920,7 @@
   "message.mistinn.helm.off_deck": "錨がその一撃を受け止めた。戦うなら、上がってこい。",
   "message.mistinn.repair.no_helmet": "直せる兜をかぶっていない。",
   "message.mistinn.repair.whole": "その装備は無傷だ。直すところはない。",
+  "message.mistinn.gear.battered": "%sはもう持たず、身から外れた。直せばまた使える。",
   "message.mistinn.repair.done": "%s を直した：耐久値 %s / %s",
   "message.mistinn.repair.poor": "%s をどうにか繕ったが、もう元どおりにはならない：耐久値 %s / %s",
   "message.mistinn.repair.red": "%s は新品同様になった。ただ、錆が少し深く入り込んだ：耐久値 %s / %s",

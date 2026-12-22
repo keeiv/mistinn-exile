@@ -39,7 +39,7 @@ public final class BodyGear {
 	}
 
 	/**
-	 * A hit on one half of the face wears down what guards that half, like any armour piece; a broken one is gone. The
+	 * A hit on one half of the face wears down what guards that half, like any armour piece; one worn through comes away. The
 	 * detector's wear is its charge, spent by touching it, not by blows.
 	 */
 	public static void wearMask(final ServerPlayer player, final float damage, final boolean lower) {
@@ -59,6 +59,9 @@ public final class BodyGear {
 		});
 		ItemStack left = piece.isEmpty() ? ItemStack.EMPTY : piece;
 		GridService.set(player, own ? inv.withMouth(left) : inv.withMask(left));
+		if (left.isEmpty()) {
+			life.shizune.mistinn.gear.Battered.comeAway(player, inv.guarding(lower));
+		}
 		// night-vision goggles worn through on the face burst there, and take the hunter's sight a while
 		if (goggles && left.isEmpty()) {
 			life.shizune.mistinn.gear.FlashBlind.burst(player);
