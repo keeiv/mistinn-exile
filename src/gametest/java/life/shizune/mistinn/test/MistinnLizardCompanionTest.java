@@ -4,6 +4,8 @@ import java.util.Set;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.terra.CrystalLizard;
+import life.shizune.mistinn.terra.LizardCracks;
+import life.shizune.mistinn.terra.LizardOrders;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -153,7 +155,7 @@ public final class MistinnLizardCompanionTest implements FabricClientGameTest {
 				java.util.List<CrystalLizard> with = CrystalLizard.companionsOf(player, 16.0, false);
 				check(with.contains(lizard[0]), "keeping with its hunter");
 				player.teleportTo(level, floor[0].getX() - 30.5, floor[0].getY() + 1.0, floor[0].getZ() + 0.5, Set.of(), 90.0F, 0.0F, true);
-				CrystalLizard.bring(player, with);
+				LizardOrders.bring(player, with);
 				check(lizard[0].distanceTo(player) < 3.0F, "and comes along when the hunter is taken home: " + lizard[0].distanceTo(player));
 			});
 
@@ -192,6 +194,35 @@ public final class MistinnLizardCompanionTest implements FabricClientGameTest {
 				near[0].discard();
 				near[1].discard();
 			});
+
+			// brought down, it cracks and lies there, and grit binds it up again
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = player(server);
+				near[1] = net.minecraft.world.entity.EntityTypes.ZOMBIE.spawn(level, lizard[0].blockPosition().offset(0, 0, 4), EntitySpawnReason.COMMAND);
+				lizard[0].hurtServer(level, level.damageSources().mobAttack(near[1]), 500.0F);
+				check(lizard[0].isAlive() && lizard[0].cracked(), "brought down, it cracks instead of going to pieces");
+				check(!near[1].canAttack(lizard[0]), "and nothing goes for it");
+				check(!CrystalLizard.companionsOf(player, 64.0, true).contains(lizard[0]), "nor does it answer its hunter");
+				near[1].discard();
+				player.teleportTo(level, lizard[0].getX() + 2.5, floor[0].getY() + 1.0, lizard[0].getZ(), Set.of(), 90.0F, 35.0F, true);
+			});
+			context.waitTicks(40);
+			context.takeScreenshot("lizard-cracked");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				int left = lizard[0].crackedFor();
+				check(left > 0 && left < LizardCracks.HOLDS && lizard[0].isStill(), "it holds together for a while: " + left);
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.CRYSTAL_DUST, 1));
+				player.interactOn(lizard[0], InteractionHand.MAIN_HAND, lizard[0].position());
+				check(lizard[0].cracked() && player.getMainHandItem().getCount() == 1, "one piece of grit is not enough, and is not taken");
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.CRYSTAL_DUST, 3));
+				player.interactOn(lizard[0], InteractionHand.MAIN_HAND, lizard[0].position());
+				check(!lizard[0].cracked() && player.getMainHandItem().getCount() == 1, "two bind it up");
+				check(lizard[0].getHealth() == lizard[0].getMaxHealth() * LizardCracks.RISES_WITH && lizard[0].staying(), "with half its health, where it was told to stay");
+			});
+			context.waitTicks(20);
+			context.takeScreenshot("lizard-bound-up");
 
 			// across a save it knows its hunter
 			world.getServer().runOnServer(server -> {

@@ -8,4 +8,6 @@ public class CrystalLizardRenderState extends LivingEntityRenderState {
 	public float still;
 	/** 0 jaw shut, 1 open to bite. */
 	public float bite;
+	/** Brought down and lying dull, waiting to be bound up. */
+	public boolean cracked;
 }
