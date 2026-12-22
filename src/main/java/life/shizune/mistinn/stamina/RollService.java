@@ -142,7 +142,7 @@ public final class RollService {
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);
 		if (kind == Kind.ROLL) {
-			DODGE.put(player.getUUID(), dodgeTicks(player, body));
+			DODGE.put(player.getUUID(), dodgeTicks(player, body) + life.shizune.mistinn.net.Latency.grace(player));
 		}
 		if (numb && body.destroyedCount() > 0) {
 			// the body pays for what it cannot feel, all over and heavier
