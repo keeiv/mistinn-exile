@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
@@ -12,6 +13,7 @@ import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -36,7 +38,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 /**
  * Rust Anchor's food rule: a hunter eats only what the station feeds them. Ordinary food goes
  * damp the moment it is in a hunter's hands, and cake cannot be eaten. To make up for it, the
- * animals drop the station's scraps instead of their meat, and the crates hold its biscuits.
+ * animals drop the station's scraps instead of their meat, and the crates hold its biscuits. What is
+ * planted, brewed or fed to beasts keeps ({@link #STOCK}), but no hunter there eats it.
  */
 public final class RustAnchorFood {
 	/** What an animal, a catch or a crate gives in a Rust Anchor world instead of ordinary food. */
@@ -59,6 +62,10 @@ public final class RustAnchorFood {
 	private static final Map<Item, StationFood> RATIONS = Map.of(
 		Items.BREAD, StationFood.HARDTACK,
 		Items.APPLE, StationFood.RATION_BISCUIT);
+	/** 種子與材料: food that is worth more planted, brewed or given to a beast. It stays as it is in the hand, and is not eaten. */
+	private static final Set<Item> STOCK = Set.of(Items.CARROT, Items.POTATO, Items.POISONOUS_POTATO, Items.BEETROOT, Items.SWEET_BERRIES, Items.GLOW_BERRIES,
+		Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE, Items.SPIDER_EYE, Items.ROTTEN_FLESH, Items.PUFFERFISH, Items.CHORUS_FRUIT,
+		Items.DRIED_KELP);
 	/** A cow gives sinew as well as tallow, this often. */
 	private static final float SINEW_CHANCE = 0.5F;
 	private static final ResourceKey<LootTable> COW = ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.withDefaultNamespace("entities/cow"));
@@ -69,6 +76,11 @@ public final class RustAnchorFood {
 	/** Ordinary food: anything edible the base game makes. The station's own food is not. */
 	public static boolean ordinary(final ItemStack stack) {
 		return !stack.isEmpty() && stack.has(DataComponents.FOOD) && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("minecraft");
+	}
+
+	/** Whether this ordinary food goes damp in the hand: all but what is planted, brewed or fed to beasts. */
+	public static boolean spoils(final ItemStack stack) {
+		return ordinary(stack) && !STOCK.contains(stack.getItem());
 	}
 
 	/** The same amount, gone damp. */
@@ -100,13 +112,13 @@ public final class RustAnchorFood {
 		Inventory inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			ItemStack stack = inventory.getItem(slot);
-			if (ordinary(stack)) {
+			if (spoils(stack)) {
 				first = first.isEmpty() ? stack.copy() : first;
 				inventory.setItem(slot, damp(stack));
 			}
 		}
 		ItemStack carried = player.containerMenu.getCarried();
-		if (ordinary(carried)) {
+		if (spoils(carried)) {
 			first = first.isEmpty() ? carried.copy() : first;
 			player.containerMenu.setCarried(damp(carried));
 		}
@@ -117,7 +129,7 @@ public final class RustAnchorFood {
 			List<Placed> changed = new ArrayList<>(items.size());
 			boolean any = false;
 			for (Placed placed : items) {
-				if (ordinary(placed.stack())) {
+				if (spoils(placed.stack())) {
 					first = first.isEmpty() ? placed.stack().copy() : first;
 					changed.add(placed.withStack(damp(placed.stack())));
 					any = true;
@@ -167,6 +179,17 @@ public final class RustAnchorFood {
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(RustAnchorFood::tick);
 		LootTableEvents.MODIFY_DROPS.register(RustAnchorFood::swapDrops);
+		// seed and stock is planted, brewed and fed to beasts as ever; only the mouth is closed to it
+		UseItemCallback.EVENT.register((player, level, hand) -> {
+			ItemStack stack = player.getItemInHand(hand);
+			if (!STOCK.contains(stack.getItem()) || !applies(player)) {
+				return InteractionResult.PASS;
+			}
+			if (!level.isClientSide()) {
+				player.sendSystemMessage(Component.translatable("message.mistinn.food.stock", stack.getHoverName()));
+			}
+			return InteractionResult.FAIL;
+		});
 		// a cake is ordinary food too: eaten from the block, it is not eaten at all
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(hit.getBlockPos());

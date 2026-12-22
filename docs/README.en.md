@@ -264,6 +264,7 @@ The Road of Rust and Hunter Training ask how hard the world will be when you cre
 
 - **Station food only**:
   - Vanilla food turns into red-named Damp Food the moment it is in your hands; each one eaten takes a drumstick off the hunger bar, down to four, and the lost ones are drawn mouldy; a whole night in a bed brings one back. Cake cannot be eaten.
+  - What can be planted, brewed or fed to animals (carrots, potatoes, berries, spider eyes, golden apples, chorus fruit and the like) does not go damp: plant it and use it as ever, only it cannot be eaten.
   - Animals and catches drop pig, beef and mutton fat, sinew, chicken scraps and fish offal instead; cook them, or make hardtack, kelp cake, drippings porridge, bone broth, offal soup and mushroom mash.
   - Crates hold ration biscuits and rusted cans. All twenty foods exist on every difficulty.
 - **Weapons from outside**: vanilla weapons (netherite aside) hit for half and wear 2.5 times as fast; the station's own hit 5% harder and wear 1.15 times as fast.

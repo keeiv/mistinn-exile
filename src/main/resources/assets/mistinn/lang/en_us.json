@@ -1349,6 +1349,7 @@
   "item.mistinn.damp_food.usage": "Eat it and your stomach never stretches as far again.",
   "item.mistinn.damp_food.lore.1": "Food from outside: the moment it's in your hands, you feel it has spoiled.",
   "message.mistinn.food.damp": "The %s in your hands has gone damp.",
+  "message.mistinn.food.stock": "%s is for planting, brewing and feeding beasts. The station never taught you to eat it.",
   "message.mistinn.food.spoiled": "Your stomach turns. It holds less now, and only a night in a bed will bring some of it back.",
   "message.mistinn.food.spoiled_floor": "Your stomach turns, but it can't get any worse.",
   "message.mistinn.food.settled": "A night's sleep, and your stomach has settled a little. It holds a bit more again.",

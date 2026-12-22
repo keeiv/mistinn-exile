@@ -202,12 +202,19 @@ public class MistinnHardshipTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				check(player.getInventory().getItem(7).is(Items.COOKED_BEEF), "in a normal world a steak stays a steak");
+				player.getInventory().setItem(8, new ItemStack(Items.CARROT, 4));
 				server.overworld().setAttached(Hardship.WORLD, Hardship.RUST_ANCHOR);
 			});
 			context.waitTicks(3);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				check(player.getInventory().getItem(7).is(MistinnItems.DAMP_FOOD), "and in Rust Anchor it goes damp");
+				// seed keeps, but is not eaten
+				check(player.getInventory().getItem(8).is(Items.CARROT), "a carrot is still there to plant");
+				player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.CARROT, 4));
+				player.getFoodData().setFoodLevel(4);
+				player.gameMode.useItem(player, server.overworld(), player.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND);
+				check(!player.isUsingItem(), "and no hunter there eats it");
 				// a damp meal takes a drumstick for good
 				player.getFoodData().setFoodLevel(4);
 				new ItemStack(MistinnItems.DAMP_FOOD).finishUsingItem(server.overworld(), player);

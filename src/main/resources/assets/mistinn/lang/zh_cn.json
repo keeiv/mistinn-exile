@@ -1349,6 +1349,7 @@
   "item.mistinn.damp_food.usage": "吃下去，胃就再也撑不回原本那么大了。",
   "item.mistinn.damp_food.lore.1": "外头的东西一拿到手上，就觉得它坏了。",
   "message.mistinn.food.damp": "手上的%s受潮了。",
+  "message.mistinn.food.stock": "%s是拿来种、拿来煮、拿来喂牲口的。站上没教过怎么吃。",
   "message.mistinn.food.spoiled": "胃一阵翻搅。吃得下的变少了，要睡上一夜才养得回来一些。",
   "message.mistinn.food.spoiled_floor": "胃一阵翻搅，但已经不能再坏了。",
   "message.mistinn.food.settled": "睡了一夜，胃好了一些，又多吃得下一点。",
