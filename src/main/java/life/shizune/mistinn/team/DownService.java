@@ -332,7 +332,7 @@ public final class DownService {
 			|| !RescueHands.withinReach(rescuer, casualty) || !RescueHands.available(rescuer, casualty)) {
 			return false;
 		}
-		casualty.setAttached(DOWN, down.helped(rescuer.getId(), down.rescuer() == rescuer.getId() ? down.progress() : 0, drag, MindPerks.quickHands(rescuer)));
+		casualty.setAttached(DOWN, down.helped(rescuer.getId(), down.progress(), drag, MindPerks.quickHands(rescuer)));
 		if (drag) {
 			slowDragging(rescuer);
 		} else {
@@ -345,7 +345,7 @@ public final class DownService {
 	public static void aid(final FactionFighter helper, final ServerPlayer casualty) {
 		Down down = get(casualty);
 		if (down != null && down.rescuer() < 0) {
-			casualty.setAttached(DOWN, down.helped(helper.getId(), 0, false));
+			casualty.setAttached(DOWN, down.helped(helper.getId(), down.progress(), false));
 		}
 	}
 
@@ -394,11 +394,11 @@ public final class DownService {
 		}
 	}
 
-	/** The rescuer lets go: what was done is lost. */
+	/** The rescuer lets go: what was done fades as fast as it was gained, so whoever takes over soon goes on from there. */
 	public static void stopRescue(final ServerPlayer rescuer, final ServerPlayer casualty) {
 		Down down = get(casualty);
 		if (down != null && down.rescuer() == rescuer.getId()) {
-			casualty.setAttached(DOWN, down.helped(-1, 0, false));
+			casualty.setAttached(DOWN, down.helped(-1, down.progress(), false));
 			stopDragging(rescuer);
 		}
 	}
@@ -484,7 +484,6 @@ public final class DownService {
 			}
 			helper = null;
 			by = -1;
-			progress = 0;
 			dragging = false;
 		}
 		if (helper != null) {
@@ -497,6 +496,8 @@ public final class DownService {
 				revive(casualty, helper);
 				return;
 			}
+		} else {
+			progress = Math.max(0, progress - 1);
 		}
 		// with a teammate's hands on them the time does not run: what is left is for getting to them, not for the ten
 		// seconds the rescue itself takes (a third downing leaves less than that)

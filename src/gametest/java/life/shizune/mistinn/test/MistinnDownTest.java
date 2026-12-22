@@ -231,7 +231,8 @@ public final class MistinnDownTest implements FabricClientGameTest {
 		}
 		mate.setPos(player.getX() + 6.0, player.getY(), player.getZ());
 		DownService.tick(mate);
-		check(DownService.get(mate).rescuer() == -1 && DownService.get(mate).progress() == 0, "out of reach, the rescue breaks off and starts over");
+		check(DownService.get(mate).rescuer() == -1 && DownService.get(mate).progress() == 49,
+			"out of reach, the rescue breaks off, and what was done begins to fade: " + DownService.get(mate).progress());
 		mate.setPos(player.getX() + 9.0, player.getY(), player.getZ());
 		check(!DownService.startRescue(player, mate, false), "and cannot start from afar");
 		DownService.revive(mate, null);

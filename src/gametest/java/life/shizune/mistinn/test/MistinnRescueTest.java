@@ -38,6 +38,40 @@ public final class MistinnRescueTest {
 		helper.succeed();
 	}
 
+	/** A rescue broken off fades at the pace it was gained, and whoever takes it up goes on from what is left. */
+	@GameTest
+	public void keptForTheNextPair(final GameTestHelper helper) {
+		ServerPlayer casualty = beside(helper, 0.0);
+		ServerPlayer first = beside(helper, 1.0);
+		ServerPlayer second = beside(helper, -1.0);
+		DownService.knockDown(casualty);
+		helper.assertTrue(DownService.startRescue(first, casualty, false), "the first kneels");
+		tick(casualty, 100);
+		helper.assertTrue(DownService.get(casualty).progress() == 100, "half done: " + DownService.get(casualty).progress());
+		int left = DownService.get(casualty).left();
+		DownService.letGo(first);
+		tick(casualty, 20);
+		helper.assertTrue(DownService.get(casualty).progress() == 80, "a second without hands loses a second of it: " + DownService.get(casualty).progress());
+		helper.assertTrue(DownService.get(casualty).left() == left - 20, "and the time runs again: " + DownService.get(casualty).left());
+		helper.assertTrue(DownService.startRescue(second, casualty, false), "another takes over");
+		tick(casualty, DownService.RESCUE_TICKS - 81);
+		helper.assertTrue(DownService.isDown(casualty), "not a tick early");
+		tick(casualty, 1);
+		helper.assertFalse(DownService.isDown(casualty), "and up after what was left");
+
+		DownService.knockDown(casualty);
+		tick(casualty, 5);
+		helper.assertTrue(DownService.get(casualty).progress() == 0, "a new fall starts from nothing, and never below it");
+		DownService.revive(casualty, null);
+		helper.succeed();
+	}
+
+	private static void tick(final ServerPlayer casualty, final int ticks) {
+		for (int i = 0; i < ticks; i++) {
+			DownService.tick(casualty);
+		}
+	}
+
 	@GameTest
 	public void leavingDoesNotWeighTheRescuerDown(final GameTestHelper helper) {
 		ServerPlayer hunter = beside(helper, 0.0);
