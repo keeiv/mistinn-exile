@@ -2500,6 +2500,7 @@
   "life.shizune.mistinn.client.duel.DuelClient",
   "life.shizune.mistinn.client.duel.DuelCutscene",
   "life.shizune.mistinn.client.duel.DuelCutsceneScreen",
+  "life.shizune.mistinn.client.duel.DuelDraw",
   "life.shizune.mistinn.client.duel.DuelFx",
   "life.shizune.mistinn.client.duel.DuelLoadoutScreen",
   "life.shizune.mistinn.client.duel.DuelLoadoutStore",

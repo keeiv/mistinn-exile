@@ -29,6 +29,14 @@ public abstract class HumanoidHeavyMixin {
 		}
 	}
 
+	/** The draw of a fight's opening, over the pose the opening has the body in. */
+	@Inject(method = "setupAnim", at = @At("TAIL"), order = 1100)
+	private void mistinn$draw(final HumanoidRenderState state, final CallbackInfo ci) {
+		if (state.getData(DuelStage.KEY) != null) {
+			this.mistinn$pose(state);
+		}
+	}
+
 	@org.spongepowered.asm.mixin.Unique
 	private void mistinn$pose(final HumanoidRenderState state) {
 		Blow blow = Blow.of(state);

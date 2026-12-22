@@ -174,13 +174,13 @@ public abstract class AvatarRollMixin {
 		state.leftArmPose = net.minecraft.client.model.HumanoidModel.ArmPose.EMPTY;
 		net.minecraft.client.renderer.item.ItemModelResolver items = net.minecraft.client.Minecraft.getInstance().getItemModelResolver();
 		if (staged.blade()) {
-			items.updateForLiving(state.rightHandItemState, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.ANCHOR_BLADE),
+			items.updateForLiving(state.rightHandItemState, life.shizune.mistinn.client.duel.DuelDraw.weapon(entity),
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
 		} else {
 			state.rightHandItemState.clear();
 			// not yet drawn: it is on the back
 			net.minecraft.client.renderer.item.ItemStackRenderState sheathed = new net.minecraft.client.renderer.item.ItemStackRenderState();
-			items.updateForLiving(sheathed, new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.ANCHOR_BLADE),
+			items.updateForLiving(sheathed, life.shizune.mistinn.client.duel.DuelDraw.weapon(entity),
 				net.minecraft.world.item.ItemDisplayContext.FIXED, entity);
 			state.setData(life.shizune.mistinn.client.duel.SheathLayer.KEY, sheathed);
 		}
