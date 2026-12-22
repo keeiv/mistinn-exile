@@ -15,6 +15,7 @@ import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.grid.Placed;
+import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.SpecialWeapon;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -223,12 +224,15 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 		stowed(player, when);
 	}
 
-	/** What is stowed for the fight is carried, wherever it found room. */
+	/** What is stowed for the fight is carried, and the medicine of it lies where the quick-use wheel reaches. */
 	private static void stowed(final ServerPlayer player, final String when) {
 		int tourniquets = count(player, MistinnItems.TOURNIQUET) - pouched(player, MistinnItems.TOURNIQUET);
 		int splints = count(player, MistinnItems.SPLINT) - pouched(player, MistinnItems.SPLINT);
 		check(tourniquets == 2 && splints == 2 && count(player, MistinnItems.SURGERY_KIT) == 1,
 			when + ", the tourniquets, splints and surgery kit are carried: " + tourniquets + " " + splints + " " + count(player, MistinnItems.SURGERY_KIT));
+		for (Item medicine : List.of(MistinnItems.TOURNIQUET, MistinnItems.SPLINT, MistinnItems.SURGERY_KIT)) {
+			check(QuickUse.spots(player).stream().anyMatch(spot -> QuickUse.at(player, spot).is(medicine)), when + ", the wheel reaches " + medicine);
+		}
 	}
 
 	/** How many of a thing lie in the pouches on the hotbar, over what is stowed. */
