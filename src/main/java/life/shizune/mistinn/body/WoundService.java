@@ -1,15 +1,22 @@
 package life.shizune.mistinn.body;
 
+import java.util.ArrayList;
+import java.util.List;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnSounds;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 出血與骨折: wounds a part can carry before it is destroyed.
@@ -17,11 +24,12 @@ import net.minecraft.world.entity.player.Player;
  * <li><b>Bleeding</b> comes from blows and shots. A bleeding part loses
  * {@link #BLEED_PER_SECOND} a second until it is destroyed. A tourniquet stops it, but a
  * tourniquet left on longer than {@link #TOURNIQUET_SAFE} starves the part, which then dies
- * at {@link #NECROSIS_PER_SECOND} a second. Surgery takes the tourniquet off.</li>
+ * at {@link #NECROSIS_PER_SECOND} a second. After {@link #CLOT_TICKS} the blood under it has
+ * clotted, and the hunter can let it off with their own hands; surgery closes the wound at once.</li>
  * <li><b>A broken bone</b> (arms and legs only) comes from falls, explosions and crushing blows.
  * Until it is set, the limb works as if it were destroyed: a broken leg means no rolling, only
  * the dive; a broken arm weakens blows and work. A splint holds it for {@link #SPLINT_TICKS}.
- * Surgery sets the bone.</li>
+ * Surgery sets the bone, and so does a night slept through with the splint on.</li>
  * </ul>
  * A destroyed part has nothing left to bleed or break: its wounds are gone with it.
  */
@@ -30,6 +38,10 @@ public final class WoundService {
 	public static final float BLEED_PER_SECOND = 0.5F;
 	/** Ticks a tourniquet can stay on before the part starts to die: three minutes. */
 	public static final int TOURNIQUET_SAFE = 3 * 60 * 20;
+	/** Ticks before the wound under a tourniquet has clotted and the strap can come off: a minute and a half. */
+	public static final int CLOT_TICKS = 90 * 20;
+	/** How long before a part starts to die the hunter is told of it. */
+	private static final int WARN_TICKS = 30 * 20;
 	/** Part health a part starved by a tourniquet loses each second. */
 	public static final float NECROSIS_PER_SECOND = 0.4F;
 	/** Ticks a splint holds a broken bone: four minutes. */
@@ -107,6 +119,71 @@ public final class WoundService {
 	/** Either leg broken and not held: no roll, only the dive. */
 	public static boolean legBroken(final Player player) {
 		return broken(player, BodyPart.LEFT_LEG) || broken(player, BodyPart.RIGHT_LEG);
+	}
+
+	// ── The hunter's own hands ────────────────────────────────────
+
+	/** The strap has been on long enough for the wound under it to have clotted. */
+	public static boolean clotted(final Wounds.Wound wound, final long now) {
+		return wound.tied() && now - wound.tourniquet() >= CLOT_TICKS;
+	}
+
+	/** The part whose strap has been on the longest; null when none is tied. */
+	private static @Nullable BodyPart longestTied(final Player player) {
+		Wounds wounds = get(player);
+		BodyPart longest = null;
+		for (BodyPart part : BodyPart.values()) {
+			if (wounds.get(part).tied() && (longest == null || wounds.get(part).tourniquet() < wounds.get(longest).tourniquet())) {
+				longest = part;
+			}
+		}
+		return longest;
+	}
+
+	/** Kneeling with nothing in either hand lets off the oldest strap, once the blood under it has clotted. */
+	private static InteractionResult loosen(final Player player, final InteractionHand hand) {
+		if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty()
+			|| !BodyService.applies(player)) {
+			return InteractionResult.PASS;
+		}
+		BodyPart part = longestTied(player);
+		if (part == null) {
+			return InteractionResult.PASS;
+		}
+		Wounds wounds = get(player);
+		long now = player.level().getGameTime();
+		boolean ready = clotted(wounds.get(part), now);
+		if (player instanceof ServerPlayer hunter) {
+			if (ready) {
+				set(hunter, wounds.with(part, wounds.get(part).tourniquet(0L).bleeding(false)));
+				hunter.level().playSound(null, hunter.getX(), hunter.getY(), hunter.getZ(), MistinnSounds.REPAIR_STRAP, SoundSource.PLAYERS, 0.7F, 0.75F);
+				hunter.sendSystemMessage(Component.translatable("message.mistinn.tourniquet.off", partName(part)), true);
+			} else {
+				long left = (CLOT_TICKS - (now - wounds.get(part).tourniquet()) + 19) / 20;
+				hunter.sendSystemMessage(Component.translatable("message.mistinn.tourniquet.wait", partName(part), left), true);
+			}
+		}
+		// a wound that is not ready keeps no one from the door they reached for
+		return ready ? InteractionResult.SUCCESS : InteractionResult.PASS;
+	}
+
+	public static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(WoundService::tick);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> loosen(player, hand));
+	}
+
+	/** Bones held by a splint through a whole night have knit by the morning; returns the parts that did. */
+	public static List<BodyPart> knit(final ServerPlayer player) {
+		Wounds wounds = get(player);
+		List<BodyPart> knit = new ArrayList<>();
+		for (BodyPart part : BodyPart.values()) {
+			if (wounds.get(part).fractured() && wounds.get(part).splinted(player.level().getGameTime())) {
+				wounds = wounds.with(part, wounds.get(part).fractured(false).splint(0L));
+				knit.add(part);
+			}
+		}
+		set(player, wounds);
+		return knit;
 	}
 
 	// ── New wounds ────────────────────────────────────────────────
@@ -200,7 +277,13 @@ public final class WoundService {
 					}
 					continue;
 				}
-				if (wound.tied() && now - wound.tourniquet() > TOURNIQUET_SAFE) {
+				long on = now - wound.tourniquet();
+				if (wound.tied() && on >= CLOT_TICKS && on < CLOT_TICKS + 20) {
+					player.sendSystemMessage(Component.translatable("message.mistinn.tourniquet.clotted", partName(part)), true);
+				} else if (wound.tied() && on >= TOURNIQUET_SAFE - WARN_TICKS && on < TOURNIQUET_SAFE - WARN_TICKS + 20) {
+					player.sendSystemMessage(Component.translatable("message.mistinn.tourniquet.late", partName(part), WARN_TICKS / 20), true);
+				}
+				if (wound.tied() && on > TOURNIQUET_SAFE) {
 					hurt = hurt.with(part, hurt.get(part) - NECROSIS_PER_SECOND);
 					if (hurt.get(part) <= 0.0F) {
 						starved.add(part);

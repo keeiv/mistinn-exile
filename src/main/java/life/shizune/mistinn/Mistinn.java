@@ -253,7 +253,7 @@ public class Mistinn implements ModInitializer {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(BellService::tick);
 		ServerTickEvents.END_SERVER_TICK.register(BodyService::tick);
-		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.body.WoundService::tick);
+		life.shizune.mistinn.body.WoundService.register();
 		ServerTickEvents.END_SERVER_TICK.register(life.shizune.mistinn.residue.ResidueService::tick);
 		life.shizune.mistinn.residue.ResidueService.register();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(server -> life.shizune.mistinn.residue.ResidueService.placeNow());

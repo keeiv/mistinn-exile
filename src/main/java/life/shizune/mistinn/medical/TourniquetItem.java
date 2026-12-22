@@ -12,7 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 止血帶: stops one part's bleeding, the most bled first. Surgery takes it off.
+ * 止血帶: stops one part's bleeding, the most bled first. Once the wound has clotted
+ * ({@link WoundService#CLOT_TICKS}) the hunter lets it off by hand; surgery takes it off at once.
  * If left on longer than {@link WoundService#TOURNIQUET_SAFE}, the part starts to die.
  */
 public class TourniquetItem extends TreatmentItem {
@@ -62,7 +63,8 @@ public class TourniquetItem extends TreatmentItem {
 		// 0 means no tourniquet, so a world's first tick counts as its second
 		WoundService.set(player, wounds.with(part, wounds.get(part).tourniquet(Math.max(1L, player.level().getGameTime()))));
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.REPAIR_STRAP, SoundSource.PLAYERS, 0.8F, 0.9F);
-		player.sendSystemMessage(Component.translatable("message.mistinn.tourniquet.done", WoundService.partName(part), WoundService.TOURNIQUET_SAFE / 1200), true);
+		player.sendSystemMessage(Component.translatable("message.mistinn.tourniquet.done", WoundService.partName(part), WoundService.CLOT_TICKS / 20,
+			WoundService.TOURNIQUET_SAFE / 1200), true);
 		stack.consume(1, player);
 	}
 }

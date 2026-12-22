@@ -14,8 +14,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * 手術包: one operation on the part that needs it most. A destroyed part comes back to
  * {@link #REVIVE} health; otherwise a broken bone is set, a tourniquet taken off and the wound
- * under it closed, or a bleeding wound stitched. Destroyed parts first, then broken bones, then
- * tourniquets, then bleeding; within each, in {@link #ORDER}: head, torso, legs, then arms.
+ * under it closed, or a bleeding wound stitched. A part about to be lost comes before everything
+ * ({@link #URGENT}), then destroyed parts, broken bones, tourniquets and bleeding; within each, in
+ * {@link #ORDER}: head, torso, legs, then arms.
  * Three operations to a kit.
  */
 public class SurgeryKitItem extends TreatmentItem {
@@ -23,6 +24,8 @@ public class SurgeryKitItem extends TreatmentItem {
 	public static final int USE_TICKS = 160;
 	/** Health the part comes back with: 30% of a whole part. */
 	public static final float REVIVE = 24.0F;
+	/** A part still losing health with no more than this left is seen to first: under a minute of bleeding. */
+	public static final float URGENT = 25.0F;
 	/** Operations in one kit (its durability). */
 	public static final int USES = 3;
 	/** Which destroyed part is operated on first. */
@@ -32,9 +35,18 @@ public class SurgeryKitItem extends TreatmentItem {
 		super(properties);
 	}
 
-	/** The part an operation on this body would restore, or null when none is destroyed. */
-	public static @Nullable BodyPart next(final Body body) {
-		return next(body, life.shizune.mistinn.body.Wounds.NONE);
+	/** The part an operation on this hunter would treat now, or null when nothing needs it. */
+	public static @Nullable BodyPart next(final ServerPlayer player) {
+		// a lost limb is past an operation
+		Body body = life.shizune.mistinn.body.LostLimbs.treatable(player, BodyService.get(player));
+		BodyPart urgent = null;
+		for (BodyPart part : ORDER) {
+			float left = body.get(part);
+			if (left > 0.0F && left <= URGENT && life.shizune.mistinn.body.WoundService.drains(player, part) && (urgent == null || left < body.get(urgent))) {
+				urgent = part;
+			}
+		}
+		return urgent != null ? urgent : next(body, life.shizune.mistinn.body.WoundService.get(player));
 	}
 
 	/** The part an operation would treat, or null when nothing needs it. */
@@ -69,9 +81,7 @@ public class SurgeryKitItem extends TreatmentItem {
 
 	@Override
 	public @Nullable String refusal(final ServerPlayer player, final ItemStack stack) {
-		// a lost limb is past an operation
-		Body body = life.shizune.mistinn.body.LostLimbs.treatable(player, BodyService.get(player));
-		return next(body, life.shizune.mistinn.body.WoundService.get(player)) == null ? "message.mistinn.surgery.none" : null;
+		return next(player) == null ? "message.mistinn.surgery.none" : null;
 	}
 
 	@Override
@@ -82,7 +92,7 @@ public class SurgeryKitItem extends TreatmentItem {
 	@Override
 	public void finish(final ServerPlayer player, final ItemStack stack, final InteractionHand hand) {
 		Body body = BodyService.get(player);
-		BodyPart part = next(life.shizune.mistinn.body.LostLimbs.treatable(player, body), life.shizune.mistinn.body.WoundService.get(player));
+		BodyPart part = next(player);
 		if (part == null) {
 			return;
 		}

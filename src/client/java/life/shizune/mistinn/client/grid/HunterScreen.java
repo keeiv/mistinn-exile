@@ -322,7 +322,9 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		}
 		if (wound.tied()) {
 			long left = life.shizune.mistinn.body.WoundService.TOURNIQUET_SAFE - (now - wound.tourniquet());
-			line.append(left > 0
+			line.append(left > 0 && life.shizune.mistinn.body.WoundService.clotted(wound, now)
+				? Component.translatable("gui.mistinn.wound.clotted", time(left)).withColor(0x9CC48A)
+				: left > 0
 				? Component.translatable("gui.mistinn.wound.tourniquet", time(left)).withColor(0xE0A050)
 				: Component.translatable("gui.mistinn.wound.necrosis").withColor(0xE0503C)).append(" ");
 		}

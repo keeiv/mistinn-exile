@@ -8,6 +8,8 @@ import life.shizune.mistinn.bell.Rest;
 import life.shizune.mistinn.bell.RestService;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.body.Wounds;
 import life.shizune.mistinn.client.death.MissionEndScreen;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -97,6 +99,7 @@ public final class MistinnRestTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				goTo(player, this.bed);
 				BodyService.set(player, BodyService.get(player).with(BodyPart.TORSO, 10.0F).with(BodyPart.LEFT_ARM, 0.0F));
+				WoundService.set(player, Wounds.NONE.with(BodyPart.LEFT_LEG, Wounds.Wound.NONE.fractured(true).splint(player.level().getGameTime() + WoundService.SPLINT_TICKS)));
 			});
 			// the test world holds its clock still; a night has to be able to pass
 			world.getServer().runCommand("gamerule advance_time true");
@@ -114,6 +117,7 @@ public final class MistinnRestTest implements FabricClientGameTest {
 				float torso = BodyService.get(player).get(BodyPart.TORSO);
 				check(torso >= 10.0F + max * RestService.NIGHT_SHARE - 0.01F && torso < max, "a little better, not whole: " + torso);
 				check(BodyService.get(player).get(BodyPart.LEFT_ARM) == 0.0F, "a destroyed part is not slept away");
+				check(!WoundService.get(player).get(BodyPart.LEFT_LEG).any(), "the leg in the splint has knit: " + WoundService.get(player));
 				check(RestService.get(player).nights().size() == 1, "one night counted: " + RestService.get(player).nights());
 			});
 		}

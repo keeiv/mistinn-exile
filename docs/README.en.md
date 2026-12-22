@@ -385,10 +385,10 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 
 | Wound | From | What it does | What to do |
 | --- | --- | --- | --- |
-| Bleeding | Creatures' blows, arrows | The part loses 0.5 a second until it is destroyed, and does not mend by itself | A **tourniquet** stops it. After 3 minutes under a tourniquet, the part starts to die. Only a surgery kit takes it off |
-| Broken bone (arms and legs) | Falls, explosions, very heavy blows | The limb works as if destroyed before it is: a broken leg cannot roll, only dive, and slows you; a broken arm weakens blows and mining | A **splint** holds it for 4 minutes, then it is broken again; a **surgery kit** sets it |
+| Bleeding | Creatures' blows, arrows | The part loses 0.5 a second until it is destroyed, and does not mend by itself | A **tourniquet** stops it. The wound clots in 90 seconds; then crouch and right-click a block with both hands empty to let it off. After 3 minutes under it, the part starts to die |
+| Broken bone (arms and legs) | Falls, explosions, very heavy blows | The limb works as if destroyed before it is: a broken leg cannot roll, only dive, and slows you; a broken arm weakens blows and mining | A **splint** holds it for 4 minutes, then it is broken again; sleep a whole night with it on and the bone knits; a **surgery kit** sets it at once |
 
-- A **surgery kit** treats one part at a time, in order of priority: destroyed parts, broken bones, tourniquets, then bleeding. A destroyed part comes back with 24 health.
+- A **surgery kit** treats one part at a time, in order of priority: a part about to be lost (25 health or less and still falling), destroyed parts, broken bones, tourniquets, then bleeding. A destroyed part comes back with 24 health.
 - **Painkillers** temporarily suppress the effects of destroyed parts.
 
 ## Vanilla monsters and executions
