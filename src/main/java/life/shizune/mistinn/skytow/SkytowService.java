@@ -12,7 +12,6 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.grid.GridService;
-import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.stamina.RollService;
@@ -206,8 +205,7 @@ public final class SkytowService {
 		// the hunter by is not fallen either, down to where the pull began; below that a fall is a fall
 		player.resetFallDistance();
 		LIFT.put(player.getUUID(), new Lift(player.getY(), LIFT_TICKS, !player.onGround()));
-		TreatmentService.moved(player);
-		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
+		life.shizune.mistinn.body.Hands.moved(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);
 		player.level().playSound(null, player.blockPosition(), kind == Kind.PULL ? MistinnSounds.SKYTOW_CAST : MistinnSounds.SKYTOW_CATCH, SoundSource.PLAYERS,
 			0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);

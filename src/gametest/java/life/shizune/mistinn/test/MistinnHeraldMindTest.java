@@ -94,11 +94,17 @@ public final class MistinnHeraldMindTest {
 		herald.setTarget(hunter);
 		helper.getLevel().addFreshEntity(herald);
 		boolean[] hauled = new boolean[1];
-		helper.onEachTick(() -> hauled[0] |= herald.cast() == RiftHerald.Cast.DRAG);
+		helper.onEachTick(() -> {
+			hauled[0] |= herald.cast() == RiftHerald.Cast.DRAG;
+			if (!hunter.isUsingItem()) {
+				// a heavy blow of its own broke the drink off: they drink again
+				hunter.startUsingItem(InteractionHand.MAIN_HAND);
+			}
+		});
 		helper.runAfterDelay(60, () -> {
 			helper.assertTrue(HeraldMind.acts(life.shizune.mistinn.hardship.Ferocity.of(helper.getLevel())) || !hauled[0],
 				"a world as made has no haul for a hunter caught drinking: target " + (herald.getTarget() == hunter) + ", drinking " + hunter.isUsingItem());
-			helper.assertTrue(herald.getTarget() == hunter && hunter.isUsingItem(), "the hunter was its quarry, and drinking, all along");
+			helper.assertTrue(herald.getTarget() == hunter, "the hunter was its quarry all along: " + herald.getTarget());
 			helper.succeed();
 		});
 	}

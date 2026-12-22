@@ -9,9 +9,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.enemy.WindupService;
-import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.Stat;
@@ -161,9 +161,10 @@ public final class HeavyService {
 	/**
 	 * A roll or a slide ends a charge in progress, on the server and on the hunter's own client alike,
 	 * without letting it go: no heavy blow is ever let go mid-roll, so neither side has to judge that.
+	 * A meal in the hand ends the same way, as one from the pouch does.
 	 */
 	public static void breakCharge(final Player player) {
-		if (player.isUsingItem() && player.getUseItem().getItem() instanceof WeaponItem) {
+		if (player.isUsingItem() && player.getUseItem().getItem() instanceof WeaponItem || Hands.feeding(player)) {
 			player.stopUsingItem();
 		}
 	}
@@ -209,7 +210,7 @@ public final class HeavyService {
 		if (StaminaService.applies(player)) {
 			StaminaService.spend(player, cost(stack, charge) * life.shizune.mistinn.skill.Masteries.heavyCost(player));
 		}
-		TreatmentService.interrupt(player);
+		Hands.free(player);
 		player.resetAttackStrengthTicker();
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.HEAVY);
 		ServerLevel level = player.level();

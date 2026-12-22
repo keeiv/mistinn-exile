@@ -129,9 +129,7 @@ public final class RollService {
 		}
 		StaminaService.spend(player, cost(player, kind));
 		LAST.put(player.getUUID(), now);
-		// a roll breaks off any treatment in hand, and a heavy blow being charged
-		TreatmentService.moved(player);
-		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
+		life.shizune.mistinn.body.Hands.moved(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);
 		if (kind == Kind.ROLL) {
 			DODGE.put(player.getUUID(), dodgeTicks(player, body) + life.shizune.mistinn.net.Latency.grace(player));
@@ -199,6 +197,8 @@ public final class RollService {
 			ServerPlayer player = context.player();
 			if (StaminaService.applies(player) && !player.isDeadOrDying()) {
 				StaminaService.spend(player, life.shizune.mistinn.skill.StrengthPerks.swingCost(player, StaminaService.swingCost(player.getMainHandItem())));
+				// a swing at nothing wants the hands as much as one that lands
+				life.shizune.mistinn.body.Hands.free(player);
 				life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SWING);
 			}
 		});
