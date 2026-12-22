@@ -122,11 +122,7 @@ public final class RestService {
 
 	/** A night slept through: each part that can mend by itself does, a little, and every bell is ready sooner. */
 	static void slept(final ServerPlayer player) {
-		long now = System.currentTimeMillis();
-		List<Long> nights = new ArrayList<>(get(player).nights());
-		nights.removeIf(at -> now - at >= BellBlockEntity.COOLDOWN_MS);
-		nights.add(now);
-		set(player, get(player).withNights(nights));
+		sooner(player);
 		life.shizune.mistinn.food.HungerCap.settle(player);
 		if (!BodyService.applies(player)) {
 			return;
@@ -144,6 +140,15 @@ public final class RestService {
 			player.sendSystemMessage(Component.translatable("message.mistinn.bed.knit", WoundService.partName(part)), false);
 		}
 		player.sendSystemMessage(Component.translatable("message.mistinn.bed.slept", TimeUnit.MILLISECONDS.toMinutes(NIGHT_MS)), true);
+	}
+
+	/** Every bell is ready for the hunter {@link #NIGHT_MS} sooner: a night slept through, or stood through in a fog tide. */
+	public static void sooner(final ServerPlayer player) {
+		long now = System.currentTimeMillis();
+		List<Long> nights = new ArrayList<>(get(player).nights());
+		nights.removeIf(at -> now - at >= BellBlockEntity.COOLDOWN_MS);
+		nights.add(now);
+		set(player, get(player).withNights(nights));
 	}
 
 	/** What is left of a wait that began at {@code since} and lasts {@code length}, with the nights slept since taken off it. */

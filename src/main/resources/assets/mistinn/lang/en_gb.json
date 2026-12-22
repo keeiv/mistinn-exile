@@ -4369,6 +4369,7 @@
   "title.mistinn.tide.sub": "Tonight the fog will not lift",
   "message.mistinn.tide.rise": "A bell tolls far off. The fog rolls in on every side: a fog tide. Hold out till dawn.",
   "message.mistinn.tide.fall": "Dawn. The fog ebbs.",
+  "message.mistinn.tide.through": "You stood through the tide. The ebb leaves salt at your feet (%s), and every golden bell will ring for you %s minutes sooner.",
   "message.mistinn.corpse_road.appear": "One low bell in the mist. A column of salt corpses crosses the road ahead; not one looks round. Keep low, keep near, and watch them by; or bar the road.",
   "message.mistinn.corpse_road.alert": "The column stops. Every one of them turns.",
   "message.mistinn.corpse_road.escort_down": "The escort is down. The column loses a step.",

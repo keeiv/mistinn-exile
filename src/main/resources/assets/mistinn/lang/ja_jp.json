@@ -4369,6 +4369,7 @@
   "title.mistinn.tide.sub": "今夜の霧は晴れない",
   "message.mistinn.tide.rise": "遠くで鐘が鳴った。霧が四方から押し寄せてくる。霧潮だ。夜明けまで持ちこたえろ。",
   "message.mistinn.tide.fall": "夜が明けた。霧が引いていく。",
+  "message.mistinn.tide.through": "霧潮の夜を立ったまま越えた。引いた潮が足元に塩を %s 残していった。金の鐘はどれも、%s 分早くまた鳴る。",
   "message.mistinn.corpse_road.appear": "霧の奥で、低い鐘がひとつ。塩屍の列が前の道を横切っていく。振り返るものはいない。身を低くして近くで見送るか、道を塞ぐか。",
   "message.mistinn.corpse_road.alert": "列が止まった。一体残らず、こちらを向く。",
   "message.mistinn.corpse_road.escort_down": "護衛が倒れた。列の足並みが乱れる。",

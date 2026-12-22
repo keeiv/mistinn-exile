@@ -4,6 +4,8 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.client.tide.TideClient;
 import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.registry.MistinnAttachments;
+import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.tide.TideService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -13,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
@@ -108,6 +111,14 @@ public final class MistinnTideTest implements FabricClientGameTest {
 			world.getServer().runCommand("gamerule spawn_mobs false");
 
 			// dawn: the fog ebbs and the witness has come through
+			int[] salt = new int[1];
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				// the achievement's own salt is out of the way
+				AchievementService.grant(player, Achievement.TIDE);
+				salt[0] = SaltService.get(player);
+				player.getStats().setValue(player, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 90000);
+			});
 			world.getServer().runCommand("time set day");
 			context.waitTicks(45);
 			world.getServer().runOnServer(server -> {
@@ -115,6 +126,11 @@ public final class MistinnTideTest implements FabricClientGameTest {
 				check(!TideService.up(server), "at dawn the tide is down");
 				check(!player.getAttachedOrElse(TideService.FOG, false), "and the hunter is out from under it");
 				check(AchievementService.has(player, Achievement.TIDE), "having come through the fog tide");
+				check(SaltService.get(player) == salt[0] + TideService.SALT, "with the ebb's salt: " + salt[0] + " to " + SaltService.get(player));
+				check(player.getStats().getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)) < 1000, "and no sleepless night held against them");
+				check(player.getAttachedOrThrow(MistinnAttachments.REST).nights().size() == 1, "and every bell sooner");
+				TideService.Tide tide = TideService.tide(server);
+				check(!TideService.rested(tide, tide.last() + 1) && TideService.rested(tide, tide.last() + 2), "the night after a tide is a quiet one");
 			});
 			context.waitTicks(40);
 			check(context.computeOnClient(mc -> TideClient.haze() < 0.9F), "and the fog ebbs on screen");

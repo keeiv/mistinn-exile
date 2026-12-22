@@ -6,11 +6,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.bell.RestService;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -32,6 +35,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -51,13 +55,16 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * 霧潮: some nights the fog does not lift. A bell tolls at dusk and the fog rolls in on every side
  * (each hunter's client draws it close); creatures walk out of it around every hunter, elites come
  * twice as often and pirates land on the shore more readily. At dawn it ebbs, and a hunter who was
- * there when it rose and never fell in it has come through the tide.
+ * there when it rose and never fell in it has come through the tide: the ebb leaves them salt, and the
+ * night does for their bells what a night in bed would have. No two nights running are tide nights.
  */
 public final class TideService {
 	/** The chance, on a normal world, that a night is a tide night; easy worlds see fewer, Rust Anchor more. */
 	public static final float CHANCE = 0.15F;
 	/** No tide before the world's third night. */
 	public static final long FIRST_NIGHT = 3;
+	/** The salt the ebb leaves each hunter who came through. */
+	public static final int SALT = 200;
 	/** Every this many ticks, creatures walk out of the fog round each hunter. */
 	public static final int EVERY = 400;
 	/** How far off they come out of it. */
@@ -67,13 +74,16 @@ public final class TideService {
 	public static final int CROWD = 16;
 	public static final double CROWD_RANGE = 48.0;
 
-	/** The world's tide: the night last weighed, whether the fog is up, and who was there when it rose and has not fallen since. */
-	public record Tide(long night, boolean up, List<UUID> witnesses) {
-		public static final Tide NONE = new Tide(-1L, false, List.of());
+	/** The world's tide: the night last weighed, whether the fog is up, who was there when it rose and has not fallen since, and the last night it rose. */
+	public record Tide(long night, boolean up, List<UUID> witnesses, long last) {
+		/** No tide has risen here yet. */
+		static final long NEVER = -1000L;
+		public static final Tide NONE = new Tide(-1L, false, List.of(), NEVER);
 		public static final Codec<Tide> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.LONG.fieldOf("night").forGetter(Tide::night),
 			Codec.BOOL.fieldOf("up").forGetter(Tide::up),
-			UUIDUtil.CODEC.listOf().optionalFieldOf("witnesses", List.of()).forGetter(Tide::witnesses)
+			UUIDUtil.CODEC.listOf().optionalFieldOf("witnesses", List.of()).forGetter(Tide::witnesses),
+			Codec.LONG.optionalFieldOf("last", NEVER).forGetter(Tide::last)
 		).apply(i, Tide::new));
 	}
 
@@ -101,7 +111,7 @@ public final class TideService {
 				if (tide.up() && tide.witnesses().contains(player.getUUID())) {
 					List<UUID> left = new ArrayList<>(tide.witnesses());
 					left.remove(player.getUUID());
-					set(player.level().getServer(), new Tide(tide.night(), true, List.copyOf(left)));
+					set(player.level().getServer(), new Tide(tide.night(), true, List.copyOf(left), tide.last()));
 				}
 			}
 		});
@@ -146,8 +156,8 @@ public final class TideService {
 			}
 		} else if (level.isDarkOutside() && tide.night() != night) {
 			// each night is weighed once, as it falls
-			set(server, new Tide(night, false, List.of()));
-			if (certain || allowed(level, night) && level.getRandom().nextFloat() < chance(server)) {
+			set(server, new Tide(night, false, List.of(), tide.last()));
+			if (certain || allowed(level, night) && rested(tide, night) && level.getRandom().nextFloat() < chance(server)) {
 				certain = false;
 				raise(level);
 			}
@@ -169,6 +179,11 @@ public final class TideService {
 		return night >= FIRST_NIGHT && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill();
 	}
 
+	/** Whether the night before this one was quiet: nobody is kept from their bed two nights running. */
+	public static boolean rested(final Tide tide, final long night) {
+		return night - tide.last() > 1;
+	}
+
 	/** The fog comes in: a bell, a title, and everyone in the overworld now is a witness. */
 	public static void raise(final ServerLevel level) {
 		long night = Math.floorDiv(level.getOverworldClockTime(), 24000L);
@@ -186,17 +201,22 @@ public final class TideService {
 			}
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.5F);
 		}
-		set(level.getServer(), new Tide(night, true, List.copyOf(there)));
+		set(level.getServer(), new Tide(night, true, List.copyOf(there), night));
 	}
 
 	/** Dawn: the fog ebbs, and those who were there when it rose and never fell in it come through. */
 	public static void lower(final ServerLevel level) {
 		Tide tide = tide(level.getServer());
-		set(level.getServer(), new Tide(tide.night(), false, List.of()));
+		set(level.getServer(), new Tide(tide.night(), false, List.of(), tide.last()));
 		for (ServerPlayer player : level.players()) {
 			player.sendSystemMessage(Component.translatable("message.mistinn.tide.fall"));
+			// the tide kept them from their bed, so the sleepless night is not held against them
+			player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
 			if (player.isAlive() && tide.witnesses().contains(player.getUUID())) {
 				AchievementService.grant(player, Achievement.TIDE);
+				SaltService.add(player, SALT);
+				RestService.sooner(player);
+				player.sendSystemMessage(Component.translatable("message.mistinn.tide.through", SALT, TimeUnit.MILLISECONDS.toMinutes(RestService.NIGHT_MS)));
 			}
 		}
 	}

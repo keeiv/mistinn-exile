@@ -4369,6 +4369,7 @@
   "title.mistinn.tide.sub": "今晚的雾不会散",
   "message.mistinn.tide.rise": "远处的钟响了。雾从四面八方涌来——雾潮来了，撑到天亮。",
   "message.mistinn.tide.fall": "天亮了，雾退了。",
+  "message.mistinn.tide.through": "你熬过了这一夜。潮退之后，脚边留下 %s 盐；每口金钟也早 %s 分钟再为你响。",
   "message.mistinn.corpse_road.appear": "雾里一声低钟。一列盐尸横过前面的路，没有一具回头。蹲低靠近，看着它们走完；或者拦路。",
   "message.mistinn.corpse_road.alert": "队伍停了。每一具都转过来。",
   "message.mistinn.corpse_road.escort_down": "护卫倒了。队伍乱了一步。",
