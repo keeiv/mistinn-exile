@@ -179,7 +179,7 @@ public class MireLeech extends Monster {
 	}
 
 	private static boolean hunts(final Player player) {
-		return !player.isSpectator() && !player.isCreative();
+		return !player.isSpectator() && !player.isCreative() && !life.shizune.mistinn.team.DownService.isDown(player);
 	}
 
 	/** Whether a hunter stands in the mire. */

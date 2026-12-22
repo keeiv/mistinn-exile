@@ -269,7 +269,7 @@ public final class BodyService {
 		if (life.shizune.mistinn.team.DownService.isDown(player)) {
 			if (!life.shizune.mistinn.team.DownService.killsOutright(source)) {
 				// no part gives out further on the ground; each hit costs them time instead
-				life.shizune.mistinn.team.DownService.hitWhileDown(player);
+				life.shizune.mistinn.team.DownService.hitWhileDown(player, source);
 				return;
 			}
 			// the void, /kill or a finisher's last blow: no more lying there, it ends now
