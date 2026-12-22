@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -71,6 +72,7 @@ public class CrystalLizard extends Monster {
 	private static final EntityDataAccessor<Boolean> DATA_STILL = SynchedEntityData.defineId(CrystalLizard.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_BITE = SynchedEntityData.defineId(CrystalLizard.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> DATA_TAMED = SynchedEntityData.defineId(CrystalLizard.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_CRACKED = SynchedEntityData.defineId(CrystalLizard.class, EntityDataSerializers.BOOLEAN);
 
 	/** How many keep together. */
 	public static final int PACK = 3;
@@ -108,6 +110,7 @@ public class CrystalLizard extends Monster {
 	private int restless = 100;
 	private @Nullable UUID owner;
 	boolean staying;
+	private int crackedFor;
 	private float stillO;
 	private float stillAmount;
 	private float biteO;
@@ -134,6 +137,7 @@ public class CrystalLizard extends Monster {
 		builder.define(DATA_STILL, false);
 		builder.define(DATA_BITE, 0);
 		builder.define(DATA_TAMED, false);
+		builder.define(DATA_CRACKED, false);
 	}
 
 	@Override
@@ -181,6 +185,9 @@ public class CrystalLizard extends Monster {
 		@Override
 		public boolean canUse() {
 			CrystalLizard self = CrystalLizard.this;
+			if (self.cracked()) {
+				return true;
+			}
 			if (self.getTarget() != null) {
 				return false;
 			}
@@ -194,6 +201,9 @@ public class CrystalLizard extends Monster {
 		@Override
 		public boolean canContinueToUse() {
 			CrystalLizard self = CrystalLizard.this;
+			if (self.cracked()) {
+				return true;
+			}
 			if (self.tamed() && !self.staying && (self.owner() == null || self.distanceTo(self.owner()) > FOLLOW)) {
 				return false;
 			}
@@ -229,6 +239,10 @@ public class CrystalLizard extends Monster {
 	@Override
 	protected void customServerAiStep(final ServerLevel level) {
 		super.customServerAiStep(level);
+		if (this.cracked()) {
+			LizardCracks.tick(level, this);
+			return;
+		}
 		if (this.still > 0 && !this.staying) {
 			this.still--;
 		}
@@ -326,11 +340,18 @@ public class CrystalLizard extends Monster {
 			// its own hunter's blows pass it by, and those of the hunter's own team
 			return false;
 		}
+		if (this.cracked() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
 		return super.hurtServer(level, source, amount * CrystalDrake.facets(source));
 	}
 
 	@Override
 	public void die(final DamageSource source) {
+		if (this.tamed() && !this.cracked() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.level() instanceof ServerLevel level) {
+			LizardCracks.crack(level, this);
+			return;
+		}
 		super.die(source);
 		if (this.tamed() && this.owner() instanceof ServerPlayer hunter) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.lizard.lost").withStyle(ChatFormatting.GRAY));
@@ -398,6 +419,7 @@ public class CrystalLizard extends Monster {
 			output.putString("owner", this.owner.toString());
 		}
 		output.putBoolean("staying", this.staying);
+		output.putInt("cracked", this.crackedFor);
 	}
 
 	@Override
@@ -408,6 +430,7 @@ public class CrystalLizard extends Monster {
 		this.owner = owner.isEmpty() ? null : UUID.fromString(owner);
 		this.entityData.set(DATA_TAMED, this.owner != null);
 		this.staying = input.getBooleanOr("staying", false);
+		this.setCracked(input.getIntOr("cracked", 0));
 	}
 
 	// ── A companion ───────────────────────────────────────────────
@@ -419,6 +442,25 @@ public class CrystalLizard extends Monster {
 	/** Whether this is someone's companion lizard. */
 	public static boolean companion(final Entity entity) {
 		return entity instanceof CrystalLizard lizard && lizard.tamed();
+	}
+
+	/** Whether it was brought down and lies cracked, waiting to be bound up ({@link LizardCracks}). */
+	public boolean cracked() {
+		return this.entityData.get(DATA_CRACKED);
+	}
+
+	public int crackedFor() {
+		return this.crackedFor;
+	}
+
+	void setCracked(final int ticks) {
+		this.crackedFor = ticks;
+		this.entityData.set(DATA_CRACKED, ticks > 0);
+	}
+
+	@Override
+	public boolean canBeSeenAsEnemy() {
+		return !this.cracked() && super.canBeSeenAsEnemy();
 	}
 
 	public boolean staying() {
@@ -443,6 +485,12 @@ public class CrystalLizard extends Monster {
 	@Override
 	protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
 		ItemStack held = player.getItemInHand(hand);
+		if (this.cracked() && LizardCracks.mayBind(this, player)) {
+			if (this.level() instanceof ServerLevel level && player instanceof ServerPlayer hunter) {
+				LizardCracks.bind(level, this, hunter, held);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (this.tamed()) {
 			if (!player.getUUID().equals(this.owner)) {
 				return InteractionResult.PASS;
@@ -514,7 +562,7 @@ public class CrystalLizard extends Monster {
 	@Override
 	public void setTarget(final @Nullable LivingEntity target) {
 		// a companion is never set on a hunter, nor on another companion, by its pack or anything else
-		if (target != null && this.tamed() && (target instanceof Player || companion(target))) {
+		if (target != null && (this.cracked() || this.tamed() && (target instanceof Player || companion(target)))) {
 			return;
 		}
 		super.setTarget(target);
@@ -541,33 +589,9 @@ public class CrystalLizard extends Monster {
 		return !this.tamed() && super.removeWhenFarAway(distance);
 	}
 
-	/** A hunter's companions about them: those within reach, and (unless {@code staying} too) not told to stay. */
+	/** A hunter's companions about them: those on their feet within reach, and (unless {@code staying} too) not told to stay. */
 	public static List<CrystalLizard> companionsOf(final ServerPlayer hunter, final double reach, final boolean staying) {
 		return hunter.level().getEntitiesOfClass(CrystalLizard.class, hunter.getBoundingBox().inflate(reach),
-			l -> l.isAlive() && l.tamed() && hunter.getUUID().equals(l.owner) && (staying || !l.staying));
-	}
-
-	/** Its hunter has marked a quarry: up and at it, those near enough (even one told to stay). */
-	public static void sic(final ServerPlayer hunter, final LivingEntity quarry) {
-		if (companion(quarry) || quarry instanceof Player) {
-			return;
-		}
-		for (CrystalLizard lizard : companionsOf(hunter, ORDERS, true)) {
-			lizard.lieStill(0);
-			lizard.setTarget(quarry);
-			lizard.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8F, 1.8F);
-		}
-	}
-
-	/** Its hunter has gone home along the way: those that kept with them come too, round their feet. */
-	public static void bring(final ServerPlayer hunter, final List<CrystalLizard> lizards) {
-		for (int i = 0; i < lizards.size(); i++) {
-			CrystalLizard lizard = lizards.get(i);
-			double angle = i * Math.PI * 2.0 / Math.max(1, lizards.size());
-			lizard.teleportTo(hunter.level(), hunter.getX() + Math.cos(angle) * 1.5, hunter.getY(), hunter.getZ() + Math.sin(angle) * 1.5, java.util.Set.of(),
-				lizard.getYRot(), lizard.getXRot(), true);
-			lizard.getNavigation().stop();
-			lizard.setTarget(null);
-		}
+			l -> l.isAlive() && l.tamed() && !l.cracked() && hunter.getUUID().equals(l.owner) && (staying || !l.staying));
 	}
 }

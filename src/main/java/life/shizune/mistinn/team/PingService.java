@@ -103,7 +103,7 @@ public final class PingService {
 				kind = target instanceof Enemy ? ENEMY : target instanceof ItemEntity ? ITEM : PLACE;
 				if (kind == ENEMY && target instanceof net.minecraft.world.entity.LivingEntity quarry) {
 					// a hunter's lizards go for what they mark
-					life.shizune.mistinn.terra.CrystalLizard.sic(player, quarry);
+					life.shizune.mistinn.terra.LizardOrders.sic(player, quarry);
 				}
 			}
 		}

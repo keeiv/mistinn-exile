@@ -17,13 +17,14 @@ final class LizardFollowGoal extends Goal {
 	@Override
 	public boolean canUse() {
 		Player owner = this.self.owner();
-		return this.self.tamed() && !this.self.staying && owner != null && !owner.isSpectator() && this.self.getTarget() == null && this.self.distanceTo(owner) > CrystalLizard.FOLLOW;
+		return this.self.tamed() && !this.self.cracked() && !this.self.staying && owner != null && !owner.isSpectator()
+			&& this.self.getTarget() == null && this.self.distanceTo(owner) > CrystalLizard.FOLLOW;
 	}
 
 	@Override
 	public boolean canContinueToUse() {
 		Player owner = this.self.owner();
-		return this.self.tamed() && !this.self.staying && owner != null && this.self.getTarget() == null && this.self.distanceTo(owner) > 3.0F;
+		return this.self.tamed() && !this.self.cracked() && !this.self.staying && owner != null && this.self.getTarget() == null && this.self.distanceTo(owner) > 3.0F;
 	}
 
 	@Override

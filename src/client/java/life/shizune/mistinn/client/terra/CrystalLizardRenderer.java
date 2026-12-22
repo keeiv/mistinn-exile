@@ -12,6 +12,8 @@ import net.minecraft.resources.Identifier;
 /** Draws a crystal lizard, its eyes and the seams and tips of its shards glowing in the dark. */
 public class CrystalLizardRenderer extends MobRenderer<CrystalLizard, CrystalLizardRenderState, CrystalLizardModel> {
 	private static final Identifier TEXTURE = Mistinn.id("textures/entity/terra/crystal_lizard.png");
+	/** The light gone out of the stone. */
+	private static final int CRACKED_TINT = 0xFF7A7482;
 	private static final RenderType GLOW = RenderTypes.eyes(Mistinn.id("textures/entity/terra/crystal_lizard_glow.png"));
 
 	public CrystalLizardRenderer(final EntityRendererProvider.Context context) {
@@ -34,6 +36,12 @@ public class CrystalLizardRenderer extends MobRenderer<CrystalLizard, CrystalLiz
 		super.extractRenderState(entity, state, partialTicks);
 		state.still = entity.still(partialTicks);
 		state.bite = entity.bite(partialTicks);
+		state.cracked = entity.cracked();
+	}
+
+	@Override
+	protected int getModelTint(final CrystalLizardRenderState state) {
+		return state.cracked ? CRACKED_TINT : super.getModelTint(state);
 	}
 
 	@Override
