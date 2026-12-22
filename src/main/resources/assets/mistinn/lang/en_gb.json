@@ -4403,7 +4403,7 @@
   "elite.mistinn.affix.volatile": "Volatile",
   "elite.mistinn.affix.warchief": "Warchief",
   "message.mistinn.raid.landing": "Oars on the shore. Pirates are landing!",
-  "message.mistinn.raid.held": "The landing party is down. The shore is held.",
+  "message.mistinn.raid.held": "The landing party is down. The shore is held, and what they carried is worth %s salt.",
   "notice.mistinn.pirates": "Pirates sail the fog sea: far out of sight of land, a black-sailed ship may come for a hunter's salt. Take it, and its guns are yours.",
   "hud.mistinn.naval.crew": "crew %s",
   "hud.mistinn.naval.notoriety": "notoriety %s",

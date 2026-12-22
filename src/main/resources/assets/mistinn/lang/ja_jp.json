@@ -4400,7 +4400,7 @@
   "elite.mistinn.affix.volatile": "塩爆",
   "elite.mistinn.affix.warchief": "号令",
   "message.mistinn.raid.landing": "岸に櫂の音。海賊が上陸してくる！",
-  "message.mistinn.raid.held": "上陸した海賊は倒れた。岸を守りきった。",
+  "message.mistinn.raid.held": "上陸した海賊は倒れた。岸を守りきった。残された荷は塩 %s になった。",
   "notice.mistinn.pirates": "霧海には海賊がいる。陸の見えない沖へ出ると、黒帆の船が狩人の塩を狙ってくることがある。奪えば、船の銃はあなたのものだ。",
   "hud.mistinn.naval.crew": "船員 %s",
   "hud.mistinn.naval.notoriety": "名声 %s",

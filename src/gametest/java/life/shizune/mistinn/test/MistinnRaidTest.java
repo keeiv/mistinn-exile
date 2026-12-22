@@ -7,6 +7,7 @@ import life.shizune.mistinn.naval.GunShot;
 import life.shizune.mistinn.naval.Pirate;
 import life.shizune.mistinn.naval.PirateRole;
 import life.shizune.mistinn.naval.RaidService;
+import life.shizune.mistinn.salt.SaltService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -92,6 +93,21 @@ public final class MistinnRaidTest implements FabricClientGameTest {
 			check(world.getServer().computeOnServer(server -> raiders(server).isEmpty()), "and are gone back to the sea");
 			check(world.getServer().computeOnServer(server -> !AchievementService.has(player(server), AchievementService.SHORE_HELD)),
 				"two of three got away: the shore was not held");
+			// a world's first nights are left alone, and so is a hunter hurt badly
+			world.getServer().runCommand("time set 18000");
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> check(!RaidService.fair(server.overworld(), player(server)), "no landing on the first night"));
+			world.getServer().runCommand("time set 66000");
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(RaidService.fair(server.overworld(), player), "from the third they may come");
+				float health = player.getHealth();
+				player.setHealth(player.getMaxHealth() * 0.2F);
+				check(!RaidService.fair(server.overworld(), player), "but not on one badly hurt");
+				player.setHealth(health);
+			});
+			int[] salt = new int[1];
 			// another night, another party, and every one of it brought down: the shore is held
 			world.getServer().runCommand("time set midnight");
 			context.waitTicks(5);
@@ -103,8 +119,10 @@ public final class MistinnRaidTest implements FabricClientGameTest {
 				for (Pirate pirate : raiders(server)) {
 					pirate.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);
 				}
+				salt[0] = SaltService.get(player);
 			});
 			context.waitTicks(40);
+			world.getServer().runOnServer(server -> check(SaltService.get(player(server)) >= salt[0] + RaidService.SALT, "and holding it pays"));
 			world.getServer().runOnServer(server -> check(AchievementService.has(player(server), AchievementService.SHORE_HELD), "the shore is held"));
 			// a raider whose raid the world has forgotten (closed mid-raid) goes too
 			world.getServer().runOnServer(server -> {

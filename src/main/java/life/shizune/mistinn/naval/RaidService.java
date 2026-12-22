@@ -8,7 +8,9 @@ import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.team.DownService;
 import life.shizune.mistinn.team.PartyScale;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -41,13 +43,20 @@ import org.jspecify.annotations.Nullable;
  * Beat them all and the shore is held; at dawn, or if the fight drags on, what is left of them
  * goes back into the sea, and a party that got away (some of it, or all) held nothing. Only the sea
  * brings them: the open sea must be in reach, and they land on the shore, not on a deck.
- * Each hunter is raided at most once every two days.
+ * Each hunter is raided at most once every two days, never in a world's first nights unless hunters have
+ * already taken a ship, and never while down or badly hurt.
  */
 public final class RaidService {
 	/** After a raid on a hunter, the next comes no sooner than this. */
 	public static final long COOLDOWN = 48000L;
 	/** The chance, every few seconds, that a hunter on the shore at night is raided. */
 	public static final float CHANCE = 0.06F;
+	/** No party lands before the world's third night, unless hunters have taken a ship of theirs. */
+	public static final long FIRST_NIGHT = 3L;
+	/** Pirates like a fight: they leave alone a hunter with less of their health than this. */
+	public static final float HURT = 0.4F;
+	/** What each hunter who held the shore is paid. */
+	public static final int SALT = 150;
 	/** How far off along the shore they land, at the least and the most. */
 	public static final int NEAR = 22;
 	public static final int FAR = 36;
@@ -129,10 +138,16 @@ public final class RaidService {
 		for (ServerPlayer player : level.players()) {
 			// the fog tide brings them in twice as readily
 			float chance = life.shizune.mistinn.tide.TideService.up(server) ? CHANCE * 2.0F : CHANCE;
-			if (eligible(level, player) && (certain || level.getRandom().nextFloat() < chance)) {
+			if ((certain || fair(level, player)) && eligible(level, player) && (certain || level.getRandom().nextFloat() < chance)) {
 				land(level, player);
 			}
 		}
+	}
+
+	/** Whether a landing is a fair fight: the world old enough, or the pirates already provoked, and the hunter fit to stand. */
+	public static boolean fair(final ServerLevel level, final ServerPlayer player) {
+		boolean known = Math.floorDiv(level.getOverworldClockTime(), 24000L) >= FIRST_NIGHT - 1L || NavalService.sea(level.getServer()).taken() > 0;
+		return known && !DownService.isDown(player) && player.getHealth() >= player.getMaxHealth() * HURT;
 	}
 
 	/** Whether pirates may land on this hunter now: night, on the shore, not raided lately, nothing already after them. */
@@ -297,7 +312,8 @@ public final class RaidService {
 						|| (target != null && target.level() == level && hunter.distanceToSqr(target) < 64.0 * 64.0)
 						|| hunter.getUUID().equals(raid.target);
 					if (near && !hunter.isSpectator()) {
-						hunter.sendSystemMessage(Component.translatable("message.mistinn.raid.held"));
+						SaltService.add(hunter, SALT);
+						hunter.sendSystemMessage(Component.translatable("message.mistinn.raid.held", SALT));
 						life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.AchievementService.SHORE_HELD);
 					}
 				}
