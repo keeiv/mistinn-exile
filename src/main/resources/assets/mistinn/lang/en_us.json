@@ -1918,6 +1918,7 @@
   "hud.mistinn.seconds": "%ss",
   "hud.mistinn.numb": "Painkillers %ss",
   "message.mistinn.treatment.interrupted": "The treatment was interrupted.",
+  "message.mistinn.treatment.kept": "Interrupted. Take it up again within fifteen seconds to go on from there.",
   "message.mistinn.repair.no_armor": "You are not wearing body armor to mend.",
   "message.mistinn.helm.off_deck": "The anchor takes the blow. Come up here and fight.",
   "message.mistinn.repair.no_helmet": "You are not wearing a helmet to mend.",

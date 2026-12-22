@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import life.shizune.mistinn.medical.TreatmentItem;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.supply.SupplyService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -58,6 +59,33 @@ public final class MistinnPaidForTest {
 					helper.getLevel().getServer().getPlayerList().remove(hunter);
 					helper.assertTrue(going && still, "a repair goes on while its piece is worn, struck or not");
 					helper.assertFalse(on, "and stops when another is put on in its place");
+					helper.succeed();
+				});
+			});
+		});
+	}
+
+	/** A treatment broken off half way goes on from there when it is taken up again, and is not done any sooner than that. */
+	@GameTest(maxTicks = 200)
+	public void brokenOffIsNotAllLost(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		BlockPos at = helper.absolutePos(new BlockPos(2, 2, 2));
+		hunter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		ItemStack pills = new ItemStack(MistinnItems.PAINKILLERS);
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, pills);
+		TreatmentItem item = (TreatmentItem) pills.getItem();
+		int whole = SkillService.treatmentTicks(hunter, item.ticks(hunter, pills));
+		TreatmentService.start(hunter, InteractionHand.MAIN_HAND, pills, item);
+		helper.runAfterDelay(whole * 3 / 4, () -> {
+			TreatmentService.interrupt(hunter);
+			TreatmentService.start(hunter, InteractionHand.MAIN_HAND, pills, item);
+			helper.runAfterDelay(whole / 4, () -> {
+				boolean going = TreatmentService.active(hunter);
+				helper.runAfterDelay(whole / 2, () -> {
+					boolean over = !TreatmentService.active(hunter) && TreatmentService.numb(hunter);
+					helper.getLevel().getServer().getPlayerList().remove(hunter);
+					helper.assertTrue(going, "only half of it is kept");
+					helper.assertTrue(over, "and the rest takes the time that is left");
 					helper.succeed();
 				});
 			});
