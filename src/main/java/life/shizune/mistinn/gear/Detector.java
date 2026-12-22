@@ -33,7 +33,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 探測儀: worn where a mask is worn, it gives the face no armour. With an empty hand and nothing in reach to use, the
  * hunter reaches up and touches it: for four minutes they see the ores about them, iron and finer, each kind outlined in
- * its own colour, through stone. It is worn out after five touches, and between two it needs five minutes.
+ * its own colour, through stone. Five touches spend its charge, and between two it needs five minutes. Spent, it stays where
+ * it is worn, dark, until a homestead's workshop bench has charged it again ({@code HomesteadWorks}).
  */
 public final class Detector {
 	/** How many times it can be touched before it is spent. */
@@ -133,6 +134,10 @@ public final class Detector {
 		if (!is(worn)) {
 			return false;
 		}
+		if (worn.getDamageValue() >= worn.getMaxDamage()) {
+			player.sendOverlayMessage(Component.translatable("message.mistinn.detector.dark").withStyle(ChatFormatting.GRAY));
+			return false;
+		}
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
 		long ready = player.getAttachedOrElse(READY, 0L);
@@ -142,9 +147,10 @@ public final class Detector {
 		}
 		player.setAttached(READY, now + COOLDOWN);
 		ItemStack spent = worn.copy();
-		spent.hurtAndBreak(1, level, player, item -> {
-		});
-		GridService.set(player, inv.withMask(spent.isEmpty() ? ItemStack.EMPTY : spent));
+		if (!player.hasInfiniteMaterials()) {
+			spent.setDamageValue(spent.getDamageValue() + 1);
+		}
+		GridService.set(player, inv.withMask(spent));
 		// the hand comes up to it, seen by all
 		ReachPayload reach = new ReachPayload(player.getId());
 		ServerPlayNetworking.send(player, reach);
@@ -156,7 +162,7 @@ public final class Detector {
 		level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.6F, 1.9F);
 		level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.4F);
 		ServerPlayNetworking.send(player, scan(level, player.blockPosition()));
-		if (spent.isEmpty()) {
+		if (spent.getDamageValue() >= spent.getMaxDamage()) {
 			player.sendSystemMessage(Component.translatable("message.mistinn.detector.spent").withStyle(ChatFormatting.GRAY));
 		}
 		return true;

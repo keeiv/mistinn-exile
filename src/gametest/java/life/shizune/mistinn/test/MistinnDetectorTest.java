@@ -115,7 +115,10 @@ public final class MistinnDetectorTest implements FabricClientGameTest {
 					player.setAttached(Detector.READY, 0L);
 					check(Detector.touch(player), "touched again (" + (i + 2) + ")");
 				}
-				check(GridService.get(player).mask().isEmpty(), "after five it is spent and gone");
+				ItemStack dark = GridService.get(player).mask();
+				check(Detector.is(dark) && dark.getDamageValue() == Detector.USES, "after five its charge is spent, and it is still theirs");
+				player.setAttached(Detector.READY, 0L);
+				check(!Detector.touch(player), "dark, it shows nothing");
 			});
 		}
 	}
