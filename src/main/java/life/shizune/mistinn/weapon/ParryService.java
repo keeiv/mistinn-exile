@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
  * struck at arm's length, that lands in the guard's first few ticks is parried: it is turned aside whole, the attacker
  * rocks back on its heels and some of the stamina comes back. Later in the guard the blow is only
  * blocked, half of it coming through. A great foe's blow is never turned aside whole: a parry
- * takes seven tenths off it and, on a keeper, wears at its balance as a full heavy blow does.
+ * takes seven tenths off it and, on a keeper, wears at its balance as a full heavy blow does; a great beast stumbles
+ * at the third in a row.
  * The guard wants a weapon in hand, costs stamina and has a cooldown. The client asks; the server
  * keeps the guard's time and shows it to everyone watching.
  */
@@ -124,7 +125,8 @@ public final class ParryService {
 		return foe instanceof life.shizune.mistinn.keeper.Keeper || foe instanceof life.shizune.mistinn.rift.RiftHerald
 			|| foe instanceof life.shizune.mistinn.terra.CrystalElder || foe instanceof EnderDragon || foe instanceof WitherBoss
 			|| foe instanceof Warden || foe instanceof ElderGuardian || foe instanceof life.shizune.mistinn.path.RustApostle
-			|| foe instanceof life.shizune.mistinn.terra.GateSentry || foe instanceof life.shizune.mistinn.rift.RiftChild;
+			|| foe instanceof life.shizune.mistinn.terra.GateSentry || foe instanceof life.shizune.mistinn.rift.RiftChild
+			|| foe instanceof life.shizune.mistinn.hunt.GreatBeast;
 	}
 
 	/**
@@ -164,6 +166,8 @@ public final class ParryService {
 			StaminaService.restore(player, REFUND);
 			if (attacker instanceof life.shizune.mistinn.keeper.Keeper keeper) {
 				keeper.takeHeavyBlow(level);
+			} else if (attacker instanceof life.shizune.mistinn.hunt.GreatBeast beast) {
+				life.shizune.mistinn.hunt.BeastBalance.parried(beast, level);
 			} else if (!great && attacker instanceof Mob mob) {
 				life.shizune.mistinn.enemy.WindupService.interrupt(mob);
 				StaggerService.stagger(mob, STAGGER, toward.normalize());
