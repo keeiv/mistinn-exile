@@ -5,5 +5,8 @@
   "result": {
     "id": "mistinn:carbon_silver_hammer"
   },
-  "template": "mistinn:carbon_silver_template"
+  "template": [
+    "mistinn:carbon_stone_template",
+    "mistinn:carbon_silver_template"
+  ]
 }

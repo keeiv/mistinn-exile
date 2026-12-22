@@ -71,8 +71,8 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			Bestiary.Entry skeleton = Bestiary.of(EntityTypes.SKELETON);
 			Bestiary.Record allBut = Bestiary.Record.EMPTY;
 			for (Bestiary.Entry entry : Bestiary.ENTRIES) {
-				// a gilded hunter alone never meets the frostsilver edition's rime hermit: it is left out
-				if (entry != skeleton && entry.type() != life.shizune.mistinn.registry.MistinnEntities.RIME_HERMIT) {
+				// nobody meets the rime hermit any more: it is left out
+				if (entry != skeleton && !life.shizune.mistinn.edition.Vanished.is(entry.type())) {
 					allBut = allBut.with(entry.id(), 0);
 				}
 			}
@@ -80,12 +80,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			AchievementService.clear(player);
 			check(!AchievementService.has(player, Achievement.BESTIARY_FULL), "one creature short is not yet every one");
 			BestiaryService.met(player, spawn(server.overworld(), player, EntityTypes.SKELETON));
-			check(AchievementService.has(player, Achievement.BESTIARY_FULL), "the last one met fills the bestiary: naturalist, without the other edition's own creature");
-			Bestiary.Entry hermit = Bestiary.of(life.shizune.mistinn.registry.MistinnEntities.RIME_HERMIT);
-			Bestiary.Entry moth = Bestiary.of(life.shizune.mistinn.registry.MistinnEntities.GILT_MOTH);
-			check(!Bestiary.meets(life.shizune.mistinn.edition.Edition.GOLD, hermit) && Bestiary.meets(life.shizune.mistinn.edition.Edition.GOLD, moth)
-				&& !Bestiary.meets(life.shizune.mistinn.edition.Edition.SILVER, moth) && Bestiary.meets(life.shizune.mistinn.edition.Edition.SILVER, hermit),
-				"each edition's own shore creature is left out of the other's full bestiary, and only that one");
+			check(AchievementService.has(player, Achievement.BESTIARY_FULL), "the last one met fills the bestiary: naturalist");
 		});
 	}
 

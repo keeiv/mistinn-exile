@@ -1,12 +1,15 @@
 package life.shizune.mistinn.test;
 
 import io.netty.buffer.Unpooled;
+import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.block.GoldenBellBlock;
 import life.shizune.mistinn.edition.Edition;
-import life.shizune.mistinn.edition.Exclusives;
+import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.net.Mirror;
 import life.shizune.mistinn.net.Mnp;
+import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.shore.ShoreSpawner;
@@ -15,6 +18,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
@@ -23,14 +27,22 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
- * The two editions. A world made by this (the gilded) build is gilded and keeps it in its save. A gilded hunter makes
- * the bell's and the anchor's gear and not the tide's, the mist's and the frost's, and a frostsilver one the other way
- * round. A gilded world raises every lighthouse and none of the second round of fog-bell stations; a frostsilver one
- * raises that second round and about half the lighthouses, and its buildings hold the frostsilver bell. The mist gives
- * up more shades and fewer lamps round a frostsilver hunter than round a gilded one. And what the
+ * One edition, where there were two. A world made by this (the gilded) build is gilded and keeps it in its save, and one
+ * made in the frostsilver edition is taken over: what stands of its silver turns to gold. A hunter makes the gear once
+ * kept to either edition at a crafting table. The mist gives up no rime hermits. And what the
  * protocol's mirror writes for a client on another loader reads back the same.
  */
 @SuppressWarnings("UnstableApiUsage")
@@ -48,49 +60,25 @@ public final class MistinnEditionTest implements FabricClientGameTest {
 				check(Edition.of(server) == Edition.GOLD && level.getAttached(Edition.WORLD) == Edition.GOLD, "a world it makes is gilded, and keeps that in its save");
 
 				ServerPlayer player = player(server);
-				check(Exclusives.canMake(player, recipe(server, "bell_greatsword")) && Exclusives.canMake(player, recipe(server, "shock_arrow")),
-					"a gilded hunter makes the bell's and the anchor's gear");
-				check(!Exclusives.canMake(player, recipe(server, "tide_maul")) && !Exclusives.canMake(player, recipe(server, "frost_arrow")),
-					"but not the tide's and the frost's");
-				check(Exclusives.canMake(player, recipe(server, "iron_blade")), "and everything else, like anyone");
 				check(Mnp.peer(player) != null && Mnp.edition(player) == Edition.GOLD, "the host of a world of their own answered the protocol at login too");
-				check(Exclusives.allows(Edition.SILVER, recipe(server, "tide_maul").id()) && !Exclusives.allows(Edition.SILVER, recipe(server, "bell_greatsword").id()),
-					"a frostsilver hunter the other way round");
-
-				RandomSource random = RandomSource.create(7);
-				boolean every = true;
-				for (int i = 0; i < 40; i++) {
-					every &= Exclusives.stands("lighthouse", level, random);
-				}
-				check(every && !Exclusives.stands("bell_tower_frost", level, random), "a gilded world raises every lighthouse, and no second round of fog-bell stations");
-				BlockPos at = player.blockPosition();
-				check(new Builder(level, at, random).bell() == MistinnBlocks.GOLDEN_BELL, "and its buildings hold the golden bell");
-
-				Edition.remember(server, Edition.SILVER);
-				try {
-					int raised = 0;
-					for (int i = 0; i < 400; i++) {
-						raised += Exclusives.stands("lighthouse", level, random) ? 1 : 0;
-					}
-					check(raised > 140 && raised < 260, "a frostsilver world raises about half the lighthouses (" + raised + " of 400)");
-					check(Exclusives.stands("bell_tower_frost", level, random), "and the second round of fog-bell stations");
-					check(new Builder(level, at, random).bell() == MistinnBlocks.FROST_BELL, "and its buildings hold the frostsilver bell");
-				} finally {
-					Edition.remember(server, Edition.GOLD);
+				for (String name : List.of("bell_greatsword", "anchor_blade", "bell_lure", "shock_arrow", "tide_maul", "mist_spear", "salt_fang", "frost_arrow")) {
+					check(made(level, player, recipe(server, name)), "a hunter makes " + name + ", whichever edition it was once kept to");
 				}
 
-				int[] gilded = new int[5];
-				int[] frost = new int[5];
+				// one made in the other edition is taken over as it is opened, and its land goes on as any other's
+				level.setAttached(Edition.WORLD, Edition.SILVER);
+				Edition.forget();
+				Edition.remember(server);
+				check(Edition.of(server) == Edition.GOLD && level.getAttached(Edition.WORLD) == Edition.GOLD, "a frostsilver world becomes a gilded one");
+				check(new Builder(level, player.blockPosition(), RandomSource.create(7)).bell() == MistinnBlocks.GOLDEN_BELL, "and its buildings hold the golden bell");
+				gilding(level, player.blockPosition());
+
+				int[] mist = new int[5];
 				for (int i = 0; i < 100; i++) {
-					gilded[slot(ShoreSpawner.kind(Edition.GOLD, i / 100.0F))]++;
-					frost[slot(ShoreSpawner.kind(Edition.SILVER, i / 100.0F))]++;
+					mist[slot(ShoreSpawner.kind((i + 0.5F) / 100.0F))]++;
 				}
-				check(gilded[0] == 30 && gilded[1] == 20 && gilded[3] == 15 && gilded[2] == 35,
-					"the mist round a gilded hunter gives up lamps, shades, its own gilt moths and corpses");
-				check(gilded[4] == 0, "and never a rime hermit");
-				check(frost[0] == 15 && frost[1] == 35 && frost[4] == 15 && frost[2] == 35,
-					"round a frostsilver hunter more shades, fewer lamps, its own rime hermits and corpses");
-				check(frost[3] == 0, "and never a gilt moth");
+				check(mist[0] == 30 && mist[1] == 20 && mist[3] == 15 && mist[2] == 35, "the mist gives up lamps, shades, gilt moths and corpses");
+				check(mist[4] == 0, "and never a rime hermit");
 
 				Mirror.Payload sent = new Mirror.Payload(List.of(new Mirror.Change(false, 42, Mistinn.id("salt"), new byte[] {1, 2, 3}),
 					new Mirror.Change(true, 0, Mistinn.id("squall_sky"), null)));
@@ -101,6 +89,58 @@ public final class MistinnEditionTest implements FabricClientGameTest {
 					&& read.changes().get(1).world() && read.changes().get(1).value() == null, "what the mirror writes reads back the same");
 			});
 		}
+	}
+
+	/** Whether a crafting table finds this recipe for the hunter when what it asks for lies in the grid. */
+	private static boolean made(final ServerLevel level, final ServerPlayer player, final RecipeHolder<?> holder) {
+		List<ItemStack> laid = new ArrayList<>();
+		int width = 3;
+		if (holder.value() instanceof ShapedRecipe shaped) {
+			width = shaped.getWidth();
+			shaped.getIngredients().forEach(one -> laid.add(one.map(MistinnEditionTest::first).orElse(ItemStack.EMPTY)));
+		} else {
+			holder.value().placementInfo().ingredients().forEach(one -> laid.add(first(one)));
+			while (laid.size() % width != 0) {
+				laid.add(ItemStack.EMPTY);
+			}
+		}
+		CraftingMenu menu = new CraftingMenu(0, player.getInventory(), ContainerLevelAccess.create(level, player.blockPosition()));
+		for (int i = 0; i < laid.size(); i++) {
+			menu.getInputGridSlots().get(i / width * 3 + i % width).set(laid.get(i));
+		}
+		ItemStack out = menu.getResultSlot().getItem().copy();
+		menu.getInputGridSlots().forEach(slot -> slot.set(ItemStack.EMPTY));
+		return BuiltInRegistries.ITEM.getKey(out.getItem()).equals(holder.id().identifier());
+	}
+
+	private static ItemStack first(final Ingredient ingredient) {
+		return new ItemStack(ingredient.items().findFirst().orElseThrow());
+	}
+
+	/** What stands of the other edition's blocks turns to gold as its chunk is loaded; a bell keeps what it remembers. */
+	private static void gilding(final ServerLevel level, final BlockPos by) {
+		BlockPos at = by.above(20);
+		Block[][] pairs = {{HuntBlocks.SILVER_ORE, Blocks.GOLD_ORE}, {HuntBlocks.DEEPSLATE_SILVER_ORE, Blocks.DEEPSLATE_GOLD_ORE},
+			{HuntBlocks.RAW_SILVER_BLOCK, Blocks.RAW_GOLD_BLOCK}, {HuntBlocks.SILVER_BLOCK, Blocks.GOLD_BLOCK}};
+		LevelChunk chunk = level.getChunkAt(at);
+		Vanished.gild(chunk);
+		BlockPos corner = chunk.getPos().getBlockAt(3, at.getY(), 5);
+		for (int i = 0; i < pairs.length; i++) {
+			level.setBlockAndUpdate(corner.above(i), pairs[i][0].defaultBlockState());
+		}
+		BlockPos bell = corner.offset(4, 0, 0);
+		level.setBlockAndUpdate(bell, MistinnBlocks.FROST_BELL.defaultBlockState().setValue(GoldenBellBlock.OILED, true));
+		BlockEntity remembers = level.getBlockEntity(bell);
+		check(Vanished.gild(chunk) == pairs.length + 1, "four kinds of silver and a bell are turned");
+		for (int i = 0; i < pairs.length; i++) {
+			check(level.getBlockState(corner.above(i)).is(pairs[i][1]), pairs[i][0] + " turns to " + pairs[i][1]);
+			level.removeBlock(corner.above(i), false);
+		}
+		BlockState now = level.getBlockState(bell);
+		check(now.is(MistinnBlocks.GOLDEN_BELL) && now.getValue(GoldenBellBlock.OILED), "a frostsilver bell turns to a golden one, oiled as it was");
+		check(remembers != null && level.getBlockEntity(bell) == remembers && remembers.getBlockState() == now, "and it is the same bell, with all it remembers");
+		check(Vanished.gild(chunk) == 0, "there is nothing left to turn");
+		level.removeBlock(bell, false);
 	}
 
 	private static RecipeHolder<?> recipe(final MinecraftServer server, final String name) {

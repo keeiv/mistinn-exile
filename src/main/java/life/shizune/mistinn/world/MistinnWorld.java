@@ -50,9 +50,6 @@ public final class MistinnWorld {
 
 		@Override
 		public boolean place(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
-			if (!life.shizune.mistinn.edition.Exclusives.stands(this.name, level.getLevel(), random)) {
-				return false;
-			}
 			BlockPos floor = origin.below();
 			if (!level.getBlockState(floor).getFluidState().isEmpty() || floor.getY() < level.getSeaLevel() - 1) {
 				return false;
@@ -86,9 +83,6 @@ public final class MistinnWorld {
 
 		@Override
 		public boolean place(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
-			if (!life.shizune.mistinn.edition.Exclusives.stands(this.name, level.getLevel(), random)) {
-				return false;
-			}
 			int sea = level.getSeaLevel();
 			int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, origin.getX(), origin.getZ()) - 1;
 			if (floor > sea - this.shallowest || floor < sea - this.deepest) {
@@ -136,7 +130,7 @@ public final class MistinnWorld {
 		feature("watchpost", 2, 4, false, Watchpost::watchpost);
 		feature("lighthouse", 3, 6, true, Lighthouse::lighthouse);
 		reef("bell_tower", 1, 7, BellTower::build);
-		// a frostsilver world's second round of fog-bell stations (Exclusives)
+		// the frostsilver edition raised a second round of them: no land asks for it now, but the data still names it
 		reef("bell_tower_frost", 1, 7, BellTower::build);
 		feature("salt_works", 3, 12, false, SaltWorks::build);
 
@@ -160,9 +154,6 @@ public final class MistinnWorld {
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_BEACH)
 			.or(BiomeSelectors.includeByKey(net.minecraft.world.level.biome.Biomes.OCEAN, net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
 				net.minecraft.world.level.biome.Biomes.WARM_OCEAN, net.minecraft.world.level.biome.Biomes.COLD_OCEAN)), step, placed("bell_tower"));
-		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_BEACH)
-			.or(BiomeSelectors.includeByKey(net.minecraft.world.level.biome.Biomes.OCEAN, net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN,
-				net.minecraft.world.level.biome.Biomes.WARM_OCEAN, net.minecraft.world.level.biome.Biomes.COLD_OCEAN)), step, placed("bell_tower_frost"));
 
 		// inland on level ground, rarest of the keepers' places: the salt works
 		BiomeModifications.addFeature(
@@ -171,10 +162,8 @@ public final class MistinnWorld {
 			placed("salt_works")
 		);
 
-		// silver, as deep as gold and as often, but only in a frostsilver world (SilverOre)
+		// silver ore: no land holds it any more, but the data still names its kind
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Mistinn.id("silver_ore"), SilverOre.CODEC);
-		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed("silver_ore"));
-		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed("silver_ore_lower"));
 
 		// redstone soil, so the radio's redstone is never far: grassy patches on the surface, veins in the dirt beneath
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES, placed("redstone_soil_grass"));

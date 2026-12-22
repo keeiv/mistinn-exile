@@ -430,7 +430,7 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 			Achievement.COMMISSION_DONE.id,
 			// the expedition tests earn them as the game does
 			Achievement.EXTRACTED.id, Achievement.SKY_LENS.id, Achievement.RELIC_SHOWN.id, Achievement.ALL_RELICS.id, Achievement.RIFT_CHILD_SLAIN.id,
-			// the two editions' shore creatures (MistinnShoreKinTest earns the first two as the game does)
+			// the shore's own creatures (MistinnShoreKinTest earns the first two as the game does)
 			Achievement.GILT_DUSTED.id, Achievement.BELL_BEHIND.id, Achievement.TRADED.id,
 			// the shore's arrows (MistinnArrowsTest earns them as the game does)
 			Achievement.GILT_MARKED.id, Achievement.CHIME_LURE.id,
