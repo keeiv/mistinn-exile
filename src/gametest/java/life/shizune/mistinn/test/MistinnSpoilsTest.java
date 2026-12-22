@@ -37,6 +37,24 @@ public final class MistinnSpoilsTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 40)
+	public void aPrizeCountsThoseBeside(final GameTestHelper helper) {
+		ServerPlayer first = hunter(helper);
+		ServerPlayer last = hunter(helper);
+		ServerPlayer beside = hunter(helper);
+		ServerPlayer away = hunter(helper);
+		away.snapTo(away.position().add(0.0, 40.0, 0.0));
+		Husk husk = helper.spawn(EntityTypes.HUSK, new BlockPos(2, 2, 2));
+		husk.setNoAi(true);
+		husk.hurtServer(helper.getLevel(), first.damageSources().playerAttack(first), 5.0F);
+		java.util.List<ServerPlayer> paid = Spoils.split(last, husk, 800, 32.0);
+		helper.assertTrue(paid.contains(first) && paid.contains(last) && paid.contains(beside) && !paid.contains(away), "all who struck or stood by, and no one far off: " + paid);
+		int each = Spoils.share(800, paid.size());
+		helper.assertTrue(SaltService.get(first) == each && SaltService.get(last) == each && SaltService.get(beside) == each, "and each the same: "
+			+ SaltService.get(first) + ", " + SaltService.get(last) + ", " + SaltService.get(beside));
+		helper.succeed();
+	}
+
 	/** A hunter past their first hunt, whose own reward would be counted in otherwise. */
 	private static ServerPlayer hunter(final GameTestHelper helper) {
 		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);

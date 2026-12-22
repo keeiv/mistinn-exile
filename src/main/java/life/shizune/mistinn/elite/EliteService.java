@@ -511,9 +511,11 @@ public final class EliteService {
 			List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(Math.min(3, affixes.size()));
 			mob.spawnAtLocation(level, new ItemStack(pieces.get(mob.getRandom().nextInt(pieces.size()))));
 		}
-		AchievementService.grant(hunter, AchievementService.ELITE_SLAIN);
-		if (affixes.size() >= 3) {
-			AchievementService.grant(hunter, AchievementService.ELITE_TRIPLE);
+		for (ServerPlayer sharer : life.shizune.mistinn.salt.Spoils.sharers(hunter, mob, 0.0)) {
+			AchievementService.grant(sharer, AchievementService.ELITE_SLAIN);
+			if (affixes.size() >= 3) {
+				AchievementService.grant(sharer, AchievementService.ELITE_TRIPLE);
+			}
 		}
 	}
 
