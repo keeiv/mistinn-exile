@@ -3,9 +3,13 @@ package life.shizune.mistinn.client.worldmap;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.client.map.MinimapHud;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
+import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.residue.DeathMark;
+import life.shizune.mistinn.residue.OldStones;
 import life.shizune.mistinn.supply.SupplyService;
 import life.shizune.mistinn.terra.HomesteadTravel;
 import life.shizune.mistinn.terra.Settlements;
@@ -23,6 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -323,11 +328,18 @@ public class ExploredMapScreen extends Screen {
 		return false;
 	}
 
-	/** A standing bounty and a supply barrel. */
+	/** The hunter's gravestones, a standing bounty and a supply barrel. */
 	private void marks(final GuiGraphicsExtractor g) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) {
 			return;
+		}
+		for (DeathMark old : OldStones.of(player)) {
+			this.stone(g, old, MinimapHud.OLD_STONE);
+		}
+		DeathMark newest = player.getAttached(MistinnAttachments.DEATH_MARK);
+		if (newest != null) {
+			this.stone(g, newest, MinimapHud.RESIDUE);
 		}
 		BlockPos bounty = player.getAttached(life.shizune.mistinn.bounty.BountyService.MARK);
 		if (bounty != null) {
@@ -338,6 +350,13 @@ public class ExploredMapScreen extends Screen {
 		if (drop != null) {
 			double[] at = this.toScreen(drop.at().getX() + 0.5, drop.at().getZ() + 0.5);
 			drawSupply(g, (int) at[0], (int) at[1]);
+		}
+	}
+
+	private void stone(final GuiGraphicsExtractor g, final DeathMark mark, final int colour) {
+		if (mark.pos().dimension() == Level.OVERWORLD) {
+			double[] at = this.toScreen(mark.pos().pos().getX() + 0.5, mark.pos().pos().getZ() + 0.5);
+			MinimapHud.drawResidue(g, (int) at[0], (int) at[1], colour);
 		}
 	}
 
@@ -380,6 +399,8 @@ public class ExploredMapScreen extends Screen {
 			new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, true), Component.translatable("gui.mistinn.map.homestead")),
 			new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, false), Component.translatable("gui.mistinn.map.settlement")),
 			new MapChrome.Entry(ExploredMapScreen::drawRift, Component.translatable("biome.mistinn.rift_open")),
+			new MapChrome.Entry((g, x, y) -> MinimapHud.drawResidue(g, x, y, MinimapHud.RESIDUE), Component.translatable("gui.mistinn.map.legend.residue")),
+			new MapChrome.Entry((g, x, y) -> MinimapHud.drawResidue(g, x, y, MinimapHud.OLD_STONE), Component.translatable("gui.mistinn.map.legend.old_stone")),
 			new MapChrome.Entry(ExploredMapScreen::drawBounty, Component.translatable("gui.mistinn.map.legend.bounty")),
 			new MapChrome.Entry(ExploredMapScreen::drawSupply, Component.translatable("gui.mistinn.map.legend.supply")));
 	}

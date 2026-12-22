@@ -331,12 +331,13 @@ public final class Expedition {
 		return near;
 	}
 
-	/** Takes away a hunter's map mark if it points into {@code ground}: the stone it marked has been swept. */
+	/** Takes away a hunter's map marks if they point into {@code ground}: the stones they marked have been swept. */
 	static void forget(final ServerPlayer player, final ResourceKey<Level> ground) {
 		DeathMark mark = player.getAttached(MistinnAttachments.DEATH_MARK);
 		if (mark != null && mark.pos().dimension().equals(ground)) {
 			player.removeAttached(MistinnAttachments.DEATH_MARK);
 		}
+		life.shizune.mistinn.residue.OldStones.forget(player, ground);
 	}
 
 	// ── in a ground ──────────────────────────────────────────────

@@ -27,7 +27,9 @@ public final class MinimapHud implements HudElement {
 	private static final int FRAME_LINE = 0xFF6B5B3A;
 	private static final int TEXT = 0xFFE9E6EA;
 	private static final int SALT_TEXT = 0xFFF0DC8C;
-	private static final int RESIDUE = 0xFFFFFFFF;
+	public static final int RESIDUE = 0xFFFFFFFF;
+	/** An old stone: grey, its salt gone. */
+	public static final int OLD_STONE = 0xFF8A8690;
 	private static final int RESIDUE_EDGE = 0xFF94461F;
 	private static final int BELL = 0xFFF0DC8C;
 	private static final int BELL_EDGE = 0xFF7A6326;
@@ -115,6 +117,14 @@ public final class MinimapHud implements HudElement {
 			}
 		}
 
+		// an old stone with the hunter's things still in it, under the newest one's mark
+		for (DeathMark old : life.shizune.mistinn.residue.OldStones.of(player)) {
+			if (old.pos().dimension() == player.level().dimension()) {
+				int[] at = place(old.pos().pos().getX() + 0.5 - originX, old.pos().pos().getZ() + 0.5 - originZ, scale, cx, cy, size);
+				drawResidue(g, at[0], at[1], OLD_STONE);
+			}
+		}
+
 		DeathMark mark = player.getAttached(MistinnAttachments.DEATH_MARK);
 		Font font = minecraft.font;
 		int textY = y + size + 6;
@@ -123,7 +133,7 @@ public final class MinimapHud implements HudElement {
 			double dz = mark.pos().pos().getZ() + 0.5 - originZ;
 			int[] at = place(dx, dz, scale, cx, cy, size);
 			boolean blink = (player.tickCount / 8) % 2 == 0;
-			drawResidue(g, at[0], at[1], blink || at[2] == 0);
+			drawResidue(g, at[0], at[1], blink || at[2] == 0 ? RESIDUE : 0xFFC7C4CC);
 			int distance = (int) Math.round(Math.sqrt(Math.pow(mark.pos().pos().getX() + 0.5 - px, 2) + Math.pow(mark.pos().pos().getZ() + 0.5 - pz, 2)));
 			Component line = Component.translatable("hud.mistinn.residue", mark.salt(), distance);
 			g.text(font, line, x + size - font.width(line), textY + 12, TEXT, true);
@@ -273,8 +283,7 @@ public final class MinimapHud implements HudElement {
 	}
 
 	/** The residue marker: a small salt-white X with a rust rim. */
-	private static void drawResidue(final GuiGraphicsExtractor g, final int x, final int y, final boolean bright) {
-		int core = bright ? RESIDUE : 0xFFC7C4CC;
+	public static void drawResidue(final GuiGraphicsExtractor g, final int x, final int y, final int core) {
 		for (int i = -2; i <= 2; i++) {
 			g.fill(x + i - 1, y + i - 1, x + i + 2, y + i + 2, RESIDUE_EDGE);
 			g.fill(x + i - 1, y - i - 1, x + i + 2, y - i + 2, RESIDUE_EDGE);
