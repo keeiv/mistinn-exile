@@ -71,6 +71,8 @@ public final class Expedition {
 	public static final double REACH = HomesteadTravel.AT_HOME;
 	/** How long each hunter has in a ground. */
 	public static final long LIMIT = 20L * 60L * 20L;
+	/** How often each hunter out there is looked after. */
+	private static final int WATCH = 5;
 	/** Between two waves at an exit. */
 	public static final int WAVE_EVERY = 160;
 	/** The warnings, in ticks left. */
@@ -134,6 +136,12 @@ public final class Expedition {
 			ByteBufCodecs.VAR_INT, Away::serial,
 			ByteBufCodecs.VAR_LONG, Away::leaving,
 			Away::new);
+
+		/** Off the way out, the count runs back twice as fast as it ran on; none is left once it reaches {@code now}. */
+		Away slipping(final long now) {
+			long since = this.leaving + WATCH * 3L;
+			return this.holding(since >= now ? 0L : since);
+		}
 
 		Away holding(final long since) {
 			return new Away(this.ground, this.from, this.ends, this.serial, since);
@@ -376,7 +384,7 @@ public final class Expedition {
 				entry.getValue().tick(level, now);
 			}
 		}
-		if (server.getTickCount() % 5 == 0) {
+		if (server.getTickCount() % WATCH == 0) {
 			for (ResourceKey<Level> key : Grounds.ALL) {
 				ServerLevel level = server.getLevel(key);
 				if (level != null) {
@@ -425,7 +433,7 @@ public final class Expedition {
 		protect(player);
 		long left = away.ends() - now;
 		for (long warning : WARNINGS) {
-			if (left <= warning && left + 5L > warning) {
+			if (left <= warning && left + WATCH > warning) {
 				player.sendSystemMessage(Component.translatable("message.mistinn.expedition.left." + warning / 1200L).withStyle(ChatFormatting.GOLD));
 			}
 		}
@@ -447,8 +455,10 @@ public final class Expedition {
 		}
 		if (at < 0) {
 			if (away.leaving() != 0L) {
-				player.setAttached(AWAY, away.holding(0L));
-				player.sendSystemMessage(Component.translatable("message.mistinn.expedition.exit.broken").withStyle(ChatFormatting.GRAY));
+				// knocked off by a blow, or gone to pull a teammate in: not all of it is lost at once
+				player.setAttached(AWAY, away.slipping(now));
+				boolean gone = away.slipping(now).leaving() == 0L;
+				player.sendSystemMessage(Component.translatable("message.mistinn.expedition.exit." + (gone ? "broken" : "slipping")), !gone);
 			}
 			return;
 		}

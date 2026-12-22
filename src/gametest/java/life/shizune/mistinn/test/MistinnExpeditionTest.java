@@ -144,9 +144,9 @@ public final class MistinnExpeditionTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> mc.getSituationalMusic().sound().value() == life.shizune.mistinn.registry.MistinnSounds.MUSIC_EXPEDITION),
 				"out there, the expedition's music plays");
 
-			// a way out: stepping off stops the count; holding it to the end brings the hunter home
+			// a way out: stepping off, the count runs back; holding it to the end brings the hunter home
 			world.getServer().runOnServer(server -> toExit(server.getLevel(Grounds.DAM), player(server)));
-			context.waitTicks(20);
+			context.waitTicks(45);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				check(player.getAttached(Expedition.AWAY).leaving() != 0L, "standing in the way out begins the count");
@@ -157,10 +157,15 @@ public final class MistinnExpeditionTest implements FabricClientGameTest {
 				"holding the way out, the music turns to the getting out");
 			world.getServer().runOnServer(server -> player(server).teleportTo(server.getLevel(Grounds.DAM), Arena.START.getX() + 0.5, Arena.START.getY(),
 				Arena.START.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true));
-			context.waitTicks(10);
+			// off it, what was held runs back instead of being lost at a stroke
+			long held = world.getServer().computeOnServer(server -> server.overworld().getGameTime() - player(server).getAttached(Expedition.AWAY).leaving());
+			context.waitTicks(6);
+			long after = world.getServer().computeOnServer(server -> server.overworld().getGameTime() - player(server).getAttached(Expedition.AWAY).leaving());
+			check(after > 0L && after < held, "stepping off, the count runs back: " + held + " to " + after);
+			context.waitTicks(30);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
-				check(player.getAttached(Expedition.AWAY).leaving() == 0L, "stepping off stops it");
+				check(player.getAttached(Expedition.AWAY).leaving() == 0L, "and in the end nothing is left of it");
 				toExit(server.getLevel(Grounds.DAM), player);
 			});
 			context.waitTicks(Expedition.exitTicks + 30);
