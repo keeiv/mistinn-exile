@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * A finisher seizes a hunter whose legs are gone: the striker takes its move's stance, both bodies are held
  * for the whole move, each contact leaves its wound, and only another player can break the hold before the
- * fatal blow. The server owns every tick of it; clients play the move's two animations on the same clock.
+ * fatal blow, or the hunter once, as it takes hold ({@link BreakFree}). The server owns every tick of it; clients play the move's two animations on the same clock.
  */
 public final class ExecutionService {
 	public static final int REPEAT_DELAY = 40;
@@ -148,6 +148,7 @@ public final class ExecutionService {
 		player.stopUsingItem();
 		TreatmentService.interrupt(player);
 		seize(player, source);
+		BreakFree.seized(player, move);
 		return true;
 	}
 
@@ -319,6 +320,7 @@ public final class ExecutionService {
 
 	private static void tick(final ServerLevel level) {
 		for (ServerPlayer player : level.players()) {
+			BreakFree.tick(player);
 			Sequence sequence = player.getAttached(SEQUENCE);
 			if (sequence == null) {
 				continue;
@@ -466,6 +468,11 @@ public final class ExecutionService {
 	public static void release(final ServerPlayer player) {
 		clear(player, player.getAttached(SEQUENCE));
 		unhold(player);
+	}
+
+	/** No creature takes hold of this hunter for so long. */
+	static void respite(final ServerPlayer player, final int ticks) {
+		player.setAttached(NEXT_ATTEMPT, player.level().getGameTime() + ticks);
 	}
 
 	private static void clear(final ServerPlayer player, final @Nullable Sequence sequence) {

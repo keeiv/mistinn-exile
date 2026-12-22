@@ -90,6 +90,11 @@ public final class ParryClient {
 	}
 
 	private static EarlyPress.Answer raise(final LocalPlayer player) {
+		if (life.shizune.mistinn.enemy.ExecutionService.gripped(player)) {
+			// the server knows whether there is still time to throw it off
+			ClientPlayNetworking.send(new ParryService.RaisePayload());
+			return EarlyPress.Answer.SPENT;
+		}
 		if (!StaminaService.applies(player) || WeaponStyle.of(player.getMainHandItem()) == null || player.isPassenger()
 			|| life.shizune.mistinn.path.Floored.bound(player)) {
 			return EarlyPress.Answer.SPENT;

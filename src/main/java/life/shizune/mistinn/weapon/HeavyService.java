@@ -497,7 +497,7 @@ if (!life.shizune.mistinn.skill.StrengthPerks.heavy(() -> target.hurtServer(leve
 	}
 
 	/** Knocks a target along (x, z) as vanilla knockback does, its resistance taken off. */
-	static void shove(final LivingEntity target, final double x, final double z, final double strength) {
+	public static void shove(final LivingEntity target, final double x, final double z, final double strength) {
 		double push = strength * (1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
 		if (push <= 0.0) {
 			return;

@@ -83,6 +83,11 @@ public final class ParryService {
 
 	/** Raises the hunter's guard: returns whether it went up. */
 	public static boolean raise(final ServerPlayer player) {
+		if (life.shizune.mistinn.enemy.ExecutionService.gripped(player)) {
+			// in a creature's hold the same key is the way out of it, not a guard
+			life.shizune.mistinn.enemy.BreakFree.attempt(player);
+			return false;
+		}
 		if (!StaminaService.applies(player) || player.isDeadOrDying() || life.shizune.mistinn.path.Floored.bound(player)
 			|| WeaponStyle.of(player.getMainHandItem()) == null || life.shizune.mistinn.board.BoardService.playing(player)) {
 			// nor their guard: a place is struck as the board strikes it

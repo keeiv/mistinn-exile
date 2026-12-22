@@ -489,6 +489,8 @@
   "bind.mistinn.turn": "轉刃",
   "bind.mistinn.slip": "脫開",
   "message.mistinn.no_stamina": "沒力氣了。",
+  "message.mistinn.break_free": "按 %s 掙脫！",
+  "message.mistinn.break_free.done": "掙脫了。下一次，牠不會再鬆手。",
   "message.mistinn.skytow.no_case": "沒有曳空蟲匣。找螢火蟲灌木，翻追獵者手冊第 64 頁。",
   "message.mistinn.skytow.mode": "要在生存或冒險模式才能放出曳空蟲。",
   "tooltip.mistinn.skytow.keys": "%1$s 曳空　%2$s + %1$s 絆絲或曳救",

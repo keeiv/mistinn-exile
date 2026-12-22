@@ -432,7 +432,9 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 | Neck twist | Endermen | Wrenches both wrists, lifts the hunter by the head and breaks the neck |
 | Headshot | Skeletons, strays, bogged and parched with a bow | Stands still, aims, and puts an arrow through the head |
 
-- Another hunter's blow on the monster saves the victim; the victim's own blows do not. Where the monster has no room to stand (a corridor, a cave) there is no execution and the blow is an ordinary one.
+- Another hunter's blow on the monster saves the victim.
+- **Breaking free**: in the first 0.8 seconds of the hold (0.55 in a Rust Anchor world) the guard key `Z` throws the monster off, for 25 stamina, with a weapon in hand and at least one arm that still works. It reels for two seconds and nothing can execute you for eight. There is one chance each time your legs are lost, and another only once a leg has been saved; an archer's headshot cannot be thrown off.
+- Where the monster has no room to stand (a corridor, a cave) there is no execution and the blow is an ordinary one.
 - Bodies do not pass through each other: every move is measured against every monster, tick by tick, and no model box goes more than 0.1 blocks into another.
 
 ### Elites

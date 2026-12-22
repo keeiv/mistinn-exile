@@ -489,6 +489,8 @@
   "bind.mistinn.turn": "转刃",
   "bind.mistinn.slip": "脱开",
   "message.mistinn.no_stamina": "没力气了。",
+  "message.mistinn.break_free": "按 %s 挣脱！",
+  "message.mistinn.break_free.done": "挣脱了。下一次，它不会再松手。",
   "message.mistinn.skytow.no_case": "没有曳空虫匣。找萤火虫灌木，翻追猎者手册第 64 页。",
   "message.mistinn.skytow.mode": "要在生存或冒险模式才能放出曳空虫。",
   "tooltip.mistinn.skytow.keys": "%1$s 曳空　%2$s + %1$s 绊丝或曳救",
