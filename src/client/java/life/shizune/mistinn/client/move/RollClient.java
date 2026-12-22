@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.path.Floored;
 import life.shizune.mistinn.skill.SlideService;
 import life.shizune.mistinn.stamina.RollService;
@@ -130,7 +130,7 @@ public final class RollClient {
 		if (!player.onGround() || busy() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
 		}
-		Body body = BodyService.get(player);
+		Body body = UsableBody.of(player);
 		RollService.Kind kind = RollService.kind(player);
 		if (!StaminaService.has(player, RollService.cost(player, kind))) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.no_stamina"));
@@ -148,8 +148,8 @@ public final class RollClient {
 		player.setSprinting(false);
 		lastRoll = System.nanoTime();
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
-		ANIMS.put(player.getId(), new Anim(kind, System.nanoTime(), yaw, Math.min(1.0F, body.get(BodyPart.LEFT_ARM) / BodyService.max(player)), Math.min(1.0F,
-			body.get(BodyPart.RIGHT_ARM) / BodyService.max(player))));
+		ANIMS.put(player.getId(), new Anim(kind, System.nanoTime(), yaw, UsableBody.share(player, body, BodyPart.LEFT_ARM),
+			UsableBody.share(player, body, BodyPart.RIGHT_ARM)));
 		ClientPlayNetworking.send(new RollService.RollPayload(yaw));
 		return EarlyPress.Answer.SPENT;
 	}
@@ -166,7 +166,7 @@ public final class RollClient {
 		if (System.nanoTime() - lastSlide < SlideService.COOLDOWN * 50_000_000L || !StaminaService.has(player, SlideService.COST)) {
 			return;
 		}
-		Body body = BodyService.get(player);
+		Body body = UsableBody.of(player);
 		Vec3 moving = player.getDeltaMovement();
 		// along the run; with no motion to speak of, the way the hunter faces
 		float yaw = moving.horizontalDistanceSqr() > 1.0E-3 ? (float) Math.toDegrees(Math.atan2(-moving.x, moving.z)) : player.getYRot();
@@ -178,8 +178,8 @@ public final class RollClient {
 		player.setSprinting(false);
 		lastSlide = System.nanoTime();
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
-		ANIMS.put(player.getId(), new Anim(RollService.Kind.SLIDE, System.nanoTime(), yaw, Math.min(1.0F, body.get(BodyPart.LEFT_ARM) / BodyService.max(player)), Math.min(1.0F,
-			body.get(BodyPart.RIGHT_ARM) / BodyService.max(player))));
+		ANIMS.put(player.getId(), new Anim(RollService.Kind.SLIDE, System.nanoTime(), yaw, UsableBody.share(player, body, BodyPart.LEFT_ARM),
+			UsableBody.share(player, body, BodyPart.RIGHT_ARM)));
 		ClientPlayNetworking.send(new SlideService.SlidePayload(yaw));
 	}
 

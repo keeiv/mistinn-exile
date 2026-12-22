@@ -9,10 +9,11 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 止疼片: for {@link #NUMB_TICKS} the hunter stops feeling destroyed parts: no slowed legs, no
- * weak arms, no torso hunger, and a roll is possible even on two dead legs. The body still
- * pays: while any part is destroyed, every roll or dive lands {@link TreatmentService#NUMB_STRAIN}
- * on the whole body, split evenly over the living parts. Four doses to a bottle.
+ * 止疼片: for {@link #NUMB_TICKS} the hunter stops feeling what is destroyed or broken: no slowed
+ * legs, no weak arms, no darkened view, no short breath or torso hunger, and a roll as good as
+ * on whole legs. The body still pays: while there is anything to feel, every roll, dive or slide
+ * lands {@link TreatmentService#NUMB_STRAIN} on the whole body, split evenly over the living
+ * parts. Four doses to a bottle.
  */
 public class PainkillerItem extends TreatmentItem {
 	/** 2 s to take. */
@@ -36,10 +37,10 @@ public class PainkillerItem extends TreatmentItem {
 		return null;
 	}
 
-	/** A teammate who can feel a part they lost, and not one merely standing in the way. */
+	/** A teammate with something to feel, and not one merely standing in the way. */
 	@Override
 	public boolean helps(final ServerPlayer patient, final ItemStack stack) {
-		return life.shizune.mistinn.body.BodyService.get(patient).destroyedCount() > 0 && !TreatmentService.numb(patient);
+		return life.shizune.mistinn.body.UsableBody.hurts(patient) && !TreatmentService.numb(patient);
 	}
 
 	@Override

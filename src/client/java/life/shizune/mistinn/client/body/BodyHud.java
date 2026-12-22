@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.body;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.UsableBody;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -51,11 +52,6 @@ public final class BodyHud implements HudElement {
 		return player != null && BodyService.applies(player);
 	}
 
-	public static boolean headDestroyed() {
-		LocalPlayer player = Minecraft.getInstance().player;
-		return active(player) && BodyService.get(player).destroyed(BodyPart.HEAD);
-	}
-
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
@@ -65,7 +61,7 @@ public final class BodyHud implements HudElement {
 			return;
 		}
 		Body body = BodyService.get(player);
-		if (body.destroyed(BodyPart.HEAD)) {
+		if (UsableBody.of(player).destroyed(BodyPart.HEAD)) {
 			vignette(g);
 		}
 		// left of the hotbar, resting on the bottom edge, and clear of the off-hand slot when that is on the left

@@ -8,6 +8,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -27,9 +28,9 @@ import net.minecraft.world.entity.player.Player;
  * long it protects depends on the legs, how it looks on the arms. With both legs destroyed a
  * hunter cannot roll, only throw themselves forward: the dive protects nothing, and the landing,
  * which the legs can no longer take, is shared out over head, torso and arms.
- * Under painkillers the dead legs are not felt: the hunter rolls on them anyway, and while any
- * part is destroyed each roll or dive lands {@link TreatmentService#NUMB_STRAIN} on the whole
- * body instead, split evenly. Movement is the client's, as in vanilla: the client moves the hunter and asks; the server
+ * Under painkillers dead or broken legs are not felt: the hunter rolls on them as on whole ones, and
+ * while there is anything to feel each roll, dive or slide lands {@link TreatmentService#NUMB_STRAIN}
+ * on the whole body instead, split evenly. Movement is the client's, as in vanilla: the client moves the hunter and asks; the server
  * charges stamina, grants the dodge and shows the move to everyone watching.
  */
 public final class RollService {
@@ -71,20 +72,16 @@ public final class RollService {
 
 	/** Both legs destroyed: no roll, only the dive. */
 	public static Kind kind(final Body body) {
-		return kind(body, false);
+		return body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG) ? Kind.DIVE : Kind.ROLL;
 	}
 
-	/** As {@link #kind(Body)}; a numb hunter (painkillers) rolls even on two dead legs. */
-	public static Kind kind(final Body body, final boolean numb) {
-		return !numb && body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG) ? Kind.DIVE : Kind.ROLL;
-	}
-
-	/** The hunter's own roll kind, painkillers counted; a broken leg not held by a splint only dives. */
+	/** The hunter's own roll kind: a missing leg only dives, and so does a broken one that is felt and not held by a splint. */
 	public static Kind kind(final Player player) {
-		if (life.shizune.mistinn.body.WoundService.legBroken(player) || life.shizune.mistinn.body.LostLimbs.legs(player) > 0) {
+		if (life.shizune.mistinn.body.LostLimbs.legs(player) > 0
+			|| life.shizune.mistinn.body.WoundService.legBroken(player) && !TreatmentService.numb(player)) {
 			return Kind.DIVE;
 		}
-		return kind(life.shizune.mistinn.body.IronLimbs.standing(player), TreatmentService.numb(player));
+		return kind(UsableBody.of(player));
 	}
 
 	/** How much of the legs is left, 0 to 1. */
@@ -129,8 +126,7 @@ public final class RollService {
 		if (now - LAST.getOrDefault(player.getUUID(), -COOLDOWN) < COOLDOWN - SLACK) {
 			return;
 		}
-		Body body = life.shizune.mistinn.body.IronLimbs.standing(player);
-		boolean numb = TreatmentService.numb(player);
+		Body body = UsableBody.of(player);
 		Kind kind = kind(player);
 		if (!StaminaService.has(player, cost(player, kind))) {
 			return;
@@ -144,22 +140,27 @@ public final class RollService {
 		if (kind == Kind.ROLL) {
 			DODGE.put(player.getUUID(), dodgeTicks(player, body) + life.shizune.mistinn.net.Latency.grace(player));
 		}
-		if (numb && body.destroyedCount() > 0) {
-			// the body pays for what it cannot feel, all over and heavier
-			LANDING.put(player.getUUID(), new Landing(kind == Kind.ROLL ? ROLL_LANDING : DIVE_LANDING, TreatmentService.NUMB_STRAIN, true));
-		} else if (kind == Kind.DIVE) {
+		if (!payNumb(player, kind == Kind.ROLL ? ROLL_LANDING : DIVE_LANDING) && kind == Kind.DIVE) {
 			LANDING.put(player.getUUID(), new Landing(DIVE_LANDING, DIVE_IMPACT, false));
 		}
 		player.level().playSound(null, player.blockPosition(), kind == Kind.ROLL ? MistinnSounds.ROLL : MistinnSounds.DIVE, SoundSource.PLAYERS, 0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 		life.shizune.mistinn.voice.Voice.effort(player);
 		// a broken arm hangs like a dead one
 		RollAnimPayload anim = new RollAnimPayload(player.getId(), kind.ordinal(), payload.yaw(),
-			life.shizune.mistinn.body.WoundService.broken(player, BodyPart.LEFT_ARM) ? 0.0F : Math.min(1.0F, body.get(BodyPart.LEFT_ARM) / BodyService.max(player)),
-			life.shizune.mistinn.body.WoundService.broken(player, BodyPart.RIGHT_ARM) ? 0.0F : Math.min(1.0F, body.get(BodyPart.RIGHT_ARM) / BodyService.max(player)));
+			UsableBody.share(player, body, BodyPart.LEFT_ARM), UsableBody.share(player, body, BodyPart.RIGHT_ARM));
 		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
 			ServerPlayNetworking.send(watcher, anim);
 		}
 		ServerPlayNetworking.send(player, anim);
+	}
+
+	/** The body pays for what it cannot feel, all over, {@code ticks} from now; returns whether it had anything to pay for. */
+	public static boolean payNumb(final ServerPlayer player, final int ticks) {
+		if (!TreatmentService.numb(player) || !UsableBody.hurts(player)) {
+			return false;
+		}
+		LANDING.put(player.getUUID(), new Landing(ticks, TreatmentService.NUMB_STRAIN, true));
+		return true;
 	}
 
 	public static void tick(final MinecraftServer server) {

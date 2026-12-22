@@ -511,7 +511,7 @@ public final class BodyService {
 				set(player, TotemCatch.revived(body));
 				continue;
 			}
-			if (body.destroyed(BodyPart.TORSO) && !TreatmentService.numb(player)) {
+			if (UsableBody.of(player).destroyed(BodyPart.TORSO)) {
 				player.causeFoodExhaustion(TORSO_HUNGER);
 			}
 			if (regenTick && player.getFoodData().getFoodLevel() >= REGEN_FOOD) {
@@ -540,22 +540,17 @@ public final class BodyService {
 	// ── Destroyed parts ───────────────────────────────────────────
 
 	/**
-	 * Each dead leg slows and weighs down; each dead arm weakens blows and work. Painkillers
-	 * hide all of it while they last. A broken limb not held by a splint counts as dead, and
-	 * painkillers do nothing for it: the bone does not hold whether it hurts or not. Nor for a
-	 * lost limb ({@link LostLimbs}): a lost leg takes the jump and half the pace, and with both
-	 * gone the hunter crawls. An iron one ({@link IronLimbs}) is only a part of that burden.
+	 * Each dead leg slows and weighs down; each dead arm weakens blows and work. A broken limb not
+	 * held by a splint counts as dead. Painkillers hide all of it while they last, all but a lost
+	 * leg ({@link LostLimbs}): that takes the jump and half the pace, and with both gone the hunter
+	 * crawls. An iron limb ({@link IronLimbs}) is a part of that burden, and its weight is no pain.
 	 */
 	public static void applyPenalties(final ServerPlayer player, final Body body) {
 		boolean numb = TreatmentService.numb(player);
 		int lost = LostLimbs.mask(player);
 		int iron = IronLimbs.mask(player);
-		// 忍痛: one who bears the pain limps less on a broken leg
-		double broken = life.shizune.mistinn.skill.BodyPerks.brokenLeg(player);
-		double legs = felt(body, numb, lost, iron, BodyPart.LEFT_LEG) + felt(body, numb, lost, iron, BodyPart.RIGHT_LEG)
-			+ (WoundService.broken(player, BodyPart.LEFT_LEG) ? broken : 0) + (WoundService.broken(player, BodyPart.RIGHT_LEG) ? broken : 0);
-		double arms = felt(body, numb, lost, iron, BodyPart.LEFT_ARM) + felt(body, numb, lost, iron, BodyPart.RIGHT_ARM)
-			+ (WoundService.broken(player, BodyPart.LEFT_ARM) ? 1 : 0) + (WoundService.broken(player, BodyPart.RIGHT_ARM) ? 1 : 0);
+		double legs = felt(player, body, numb, lost, iron, BodyPart.LEFT_LEG) + felt(player, body, numb, lost, iron, BodyPart.RIGHT_LEG);
+		double arms = felt(player, body, numb, lost, iron, BodyPart.LEFT_ARM) + felt(player, body, numb, lost, iron, BodyPart.RIGHT_ARM);
 		int lostLegs = LostLimbs.legs(player);
 		// both legs lost: crawling, which is slow of itself (see the pose), a little slower still
 		double pace = lostLegs == 2 ? -0.5 : lostLegs == 1 ? Math.min(-0.5, -0.25 * legs) : -0.25 * legs;
@@ -566,12 +561,20 @@ public final class BodyService {
 		penalty(player, Attributes.BLOCK_BREAK_SPEED, ARMS_ID, -0.3 * arms);
 	}
 
-	/** One if this part is felt as dead: destroyed and not numbed, or lost whatever numbs it; less for one made good in iron. */
-	private static double felt(final Body body, final boolean numb, final int lost, final int iron, final BodyPart part) {
+	/** How much of a limb's burden is felt: one for a dead, broken or lost limb, less for an iron one, none for pain that is numbed. */
+	private static double felt(final ServerPlayer player, final Body body, final boolean numb, final int lost, final int iron, final BodyPart part) {
 		if (LostLimbs.lost(iron, part)) {
 			return IronLimbs.BURDEN;
 		}
-		return LostLimbs.lost(lost, part) || !numb && body.destroyed(part) ? 1 : 0;
+		if (numb) {
+			// there is no leg to stand on; a lost arm only aches, and the other strikes as hard as ever
+			return LostLimbs.lost(lost, part) && part.isLeg() ? 1 : 0;
+		}
+		if (LostLimbs.lost(lost, part) || body.destroyed(part)) {
+			return 1;
+		}
+		// 忍痛: one who bears the pain limps less on a broken leg
+		return !WoundService.broken(player, part) ? 0 : part.isLeg() ? life.shizune.mistinn.skill.BodyPerks.brokenLeg(player) : 1;
 	}
 
 	private static void penalty(final ServerPlayer player, final Holder<Attribute> attribute, final Identifier id, final double amount) {

@@ -3,6 +3,7 @@ package life.shizune.mistinn.stamina;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -127,7 +128,7 @@ public final class StaminaService {
 
 	/** How much the hunter gets back each tick of recovery. */
 	public static float rate(final ServerPlayer player) {
-		Body body = BodyService.get(player);
+		Body body = UsableBody.of(player);
 		// a destroyed torso breathes badly
 		float rate = body.destroyed(BodyPart.TORSO) ? REGEN * 0.6F : REGEN;
 		// light gear lets the hunter breathe, heavy gear sits on the chest
@@ -145,7 +146,7 @@ public final class StaminaService {
 
 	/** Sprinting on a destroyed leg costs half again as much per dead leg. */
 	private static float legStrain(final ServerPlayer player) {
-		Body body = life.shizune.mistinn.body.IronLimbs.standing(player);
+		Body body = UsableBody.of(player);
 		int dead = (body.destroyed(BodyPart.LEFT_LEG) ? 1 : 0) + (body.destroyed(BodyPart.RIGHT_LEG) ? 1 : 0);
 		return 1.0F + 0.5F * dead;
 	}
