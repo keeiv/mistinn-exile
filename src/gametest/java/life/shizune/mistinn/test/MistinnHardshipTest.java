@@ -368,7 +368,27 @@ public class MistinnHardshipTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
 			context.waitTicks(10);
 			context.takeScreenshot("hardship-lost-legs");
+			// an arm gone too: three iron limbs, each strapped on in its own time, and the hunter stands
+			for (int i = 0; i < 3; i++) {
+				world.getServer().runOnServer(server -> {
+					ServerPlayer player = player(server);
+					player.setAttached(LostLimbs.LOST, LostLimbs.mask(player) | 1 << BodyPart.RIGHT_ARM.ordinal());
+					player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.IRON_LIMB));
+					MistinnItems.IRON_LIMB.use(server.overworld(), player, InteractionHand.MAIN_HAND);
+				});
+				context.waitTicks(life.shizune.mistinn.medical.IronLimbItem.USE_TICKS + 5);
+			}
+			check(world.getServer().computeOnServer(server -> LostLimbs.missing(player(server)) == 0 && player(server).getPose() == Pose.STANDING), "on iron legs the hunter stands again");
+			check(context.computeOnClient(mc -> life.shizune.mistinn.body.IronLimbs.fitted(mc.player, BodyPart.RIGHT_ARM)), "the client knows the iron arm");
+			context.takeScreenshot("hardship-iron-limbs");
+			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			context.waitTicks(5);
+			context.takeScreenshot("hardship-iron-limbs-back");
 			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD)));
+			context.waitTicks(15);
+			context.takeScreenshot("hardship-iron-limbs-own");
+			world.getServer().runOnServer(server -> player(server).removeAttached(life.shizune.mistinn.body.IronLimbs.FITTED));
 			// one leg lost, kept to the end: death gives it back
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);

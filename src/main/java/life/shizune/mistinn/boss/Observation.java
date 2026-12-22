@@ -1,7 +1,7 @@
 package life.shizune.mistinn.boss;
 
 import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.IronLimbs;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.stamina.RollService;
@@ -39,7 +39,7 @@ public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerA
 	public static Observation of(final ServerPlayer player, final long time, final @Nullable Observation last) {
 		Vec3 pos = player.position();
 		Vec3 velocity = last == null || time <= last.time() ? Vec3.ZERO : pos.subtract(last.pos()).scale(1.0 / (time - last.time()));
-		Body body = BodyService.get(player);
+		Body body = IronLimbs.standing(player);
 		return new Observation(time, pos, velocity, player.getYRot(), action(player, velocity), StaminaService.get(player),
 			body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG), player.entityInteractionRange(),
 			!player.onGround() && !player.isInWater() && !player.onClimbable(), player.isSwinging() ? Math.round(player.getSwingAnimation(0.0F) * 100.0F) : NO_SWING,

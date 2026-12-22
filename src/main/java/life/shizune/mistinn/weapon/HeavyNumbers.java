@@ -2,7 +2,7 @@ package life.shizune.mistinn.weapon;
 
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.IronLimbs;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SlideService;
 import life.shizune.mistinn.skill.Stat;
@@ -99,7 +99,7 @@ public final class HeavyNumbers {
 		if (busy) {
 			return Refusal.BUSY;
 		}
-		Body body = BodyService.get(player);
+		Body body = IronLimbs.standing(player);
 		if (body.destroyed(BodyPart.LEFT_ARM) && body.destroyed(BodyPart.RIGHT_ARM)) {
 			return Refusal.NO_ARMS;
 		}

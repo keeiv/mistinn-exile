@@ -248,7 +248,7 @@ public final class ExecutionService {
 	public static boolean finalBlow(final ServerPlayer player, final DamageSource source) {
 		Sequence sequence = player.getAttached(SEQUENCE);
 		return source.is(DAMAGE) && source.getDirectEntity() instanceof Mob mob && sequence != null
-			&& sequence.counterpart() == mob.getId() && downed(BodyService.get(player))
+			&& sequence.counterpart() == mob.getId() && downed(life.shizune.mistinn.body.IronLimbs.standing(player))
 			&& (sequence.finisher().ranged() || player.level().getGameTime() - sequence.start() == sequence.finisher().kill());
 	}
 
@@ -273,7 +273,7 @@ public final class ExecutionService {
 	private static boolean victimReady(final ServerPlayer player, final Mob mob) {
 		return BodyService.applies(player) && player.isAlive() && !player.isSleeping() && !player.isPassenger()
 			&& !player.isVehicle() && !RollService.dodging(player) && player.level() == mob.level()
-			&& player.level().getDifficulty() != Difficulty.PEACEFUL && downed(BodyService.get(player));
+			&& player.level().getDifficulty() != Difficulty.PEACEFUL && downed(life.shizune.mistinn.body.IronLimbs.standing(player));
 	}
 
 	/**
@@ -298,7 +298,7 @@ public final class ExecutionService {
 	/** A seized hunter stays held while both are alive in the same world and the legs are still gone. */
 	private static boolean held(final ServerPlayer player, final Mob mob) {
 		return BodyService.applies(player) && player.isAlive() && mob.isAlive() && !mob.isRemoved()
-			&& player.level() == mob.level() && downed(BodyService.get(player));
+			&& player.level() == mob.level() && downed(life.shizune.mistinn.body.IronLimbs.standing(player));
 	}
 
 	/** Another player striking the striker before the fatal blow breaks the hold; the hunter's own blows do not. */

@@ -72,7 +72,7 @@ public final class SlideService {
 		if (!StaminaService.applies(player) || !SkillService.get(player).has(SkillTree.ROOT)) {
 			return false;
 		}
-		Body body = BodyService.get(player);
+		Body body = life.shizune.mistinn.body.IronLimbs.standing(player);
 		// a lost leg takes the slide with it
 		return life.shizune.mistinn.body.LostLimbs.legs(player) == 0 && !(body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG));
 	}

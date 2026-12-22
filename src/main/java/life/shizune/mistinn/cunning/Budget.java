@@ -31,7 +31,7 @@ public final class Budget {
 	/** Whether a trick may be used on this hunter now. */
 	public static boolean open(final ServerPlayer hunter) {
 		if (!hunter.isAlive() || !BodyService.applies(hunter) || DownService.isDown(hunter) || hunter.hasAttached(ExecutionService.SEQUENCE)
-			|| ExecutionService.downed(BodyService.get(hunter))) {
+			|| ExecutionService.downed(life.shizune.mistinn.body.IronLimbs.standing(hunter))) {
 			return false;
 		}
 		return hunter.level().getGameTime() >= NEXT.getOrDefault(hunter.getUUID(), Long.MIN_VALUE);

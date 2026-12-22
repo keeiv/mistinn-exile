@@ -35,6 +35,8 @@ public final class BodyHud implements HudElement {
 	private static final int CRACK = 0xFFF2EEE4;
 	private static final int CRACK_HELD = 0xFF9C9488;
 	private static final int SPLINT = 0xFFB88A52;
+	private static final int IRON = 0xFF7C828A;
+	private static final int IRON_STRAP = 0xFF5A3A22;
 	private static final int STRAP = 0xFF1A1714;
 	private static final int STRAP_LATE = 0xFFE0A050;
 	private static final int STRAP_READY = 0xFF5E8A50;
@@ -89,7 +91,8 @@ public final class BodyHud implements HudElement {
 	 */
 	public static void figure(final GuiGraphicsExtractor g, final Body body, final life.shizune.mistinn.body.Wounds wounds, final long now, final int x, final int y, final int scale) {
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
-		int lost = player == null ? 0 : life.shizune.mistinn.body.LostLimbs.mask(player);
+		int lost = player == null ? 0 : life.shizune.mistinn.body.LostLimbs.missing(player);
+		int iron = player == null ? 0 : life.shizune.mistinn.body.IronLimbs.mask(player);
 		for (BodyPart part : BodyPart.values()) {
 			int[] s = SHAPE[part.ordinal()];
 			int px = x + s[0] * scale;
@@ -103,6 +106,12 @@ public final class BodyHud implements HudElement {
 				continue;
 			}
 			g.fill(px - 1, py - 1, px + w + 1, py + h + 1, OUTLINE);
+			if (life.shizune.mistinn.body.LostLimbs.lost(iron, part)) {
+				// an iron one: bare metal below its strap, whatever the body's health
+				g.fill(px, py, px + w, py + h, IRON);
+				g.fill(px, py + h / 4, px + w, py + h / 4 + Math.max(1, scale / 2), IRON_STRAP);
+				continue;
+			}
 			life.shizune.mistinn.body.Wounds.Wound wound = wounds.get(part);
 			boolean flash = wound.bleeding() && !wound.tied() && !body.destroyed(part) && (now / 8) % 2 == 0;
 			g.fill(px, py, px + w, py + h, flash ? BLEED : colour(body.get(part)));

@@ -219,6 +219,8 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.gear.GearLayer::rigDefinition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.CASE_LAYER,
 			life.shizune.mistinn.client.gear.GearLayer::caseDefinition);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.body.IronLimbLayer.WIDE, life.shizune.mistinn.client.body.IronLimbLayer::wide);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.body.IronLimbLayer.SLIM, life.shizune.mistinn.client.body.IronLimbLayer::slim);
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				@SuppressWarnings("unchecked")
@@ -228,6 +230,7 @@ public class MistinnClient implements ClientModInitializer {
 				helper.register(new life.shizune.mistinn.client.gear.MaskLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.GearLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.duel.SheathLayer(parent));
+				helper.register(new life.shizune.mistinn.client.body.IronLimbLayer(parent, context));
 			}
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.keeper.SnufferModel.LAYER,

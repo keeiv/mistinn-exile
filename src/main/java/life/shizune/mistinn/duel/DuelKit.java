@@ -64,6 +64,7 @@ public final class DuelKit {
 	public static void mend(final ServerPlayer player) {
 		ExecutionService.release(player);
 		player.removeAttached(LostLimbs.LOST);
+		player.removeAttached(life.shizune.mistinn.body.IronLimbs.FITTED);
 		WoundService.clearAll(player);
 		BodyService.restoreAll(player);
 		TreatmentService.reset(player);

@@ -11,7 +11,7 @@ import java.util.function.BooleanSupplier;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.IronLimbs;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnSounds;
@@ -180,7 +180,7 @@ public final class HeavyService {
 		if (special != null && !special.fits(player)) {
 			return false;
 		}
-		Body body = BodyService.get(player);
+		Body body = IronLimbs.standing(player);
 		return !(body.destroyed(BodyPart.LEFT_ARM) && body.destroyed(BodyPart.RIGHT_ARM));
 	}
 

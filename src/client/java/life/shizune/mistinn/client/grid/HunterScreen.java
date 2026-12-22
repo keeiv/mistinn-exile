@@ -298,10 +298,11 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 			float health = body.get(part);
 			Component name = Component.translatable("gui.mistinn.part." + part.id);
 			boolean lost = life.shizune.mistinn.body.LostLimbs.lost(this.minecraft.player, part);
-			String value = lost ? Component.translatable("gui.mistinn.part.lost").getString()
+			boolean iron = life.shizune.mistinn.body.IronLimbs.fitted(this.minecraft.player, part);
+			String value = iron ? Component.translatable("gui.mistinn.part.iron").getString() : lost ? Component.translatable("gui.mistinn.part.lost").getString()
 				: health <= 0.0F ? "×" : Mth.ceil(health) + "/" + (int) BodyService.max(this.minecraft.player);
 			g.text(this.font, name, x + 8, ly, GridPanel.LABEL, false);
-			g.text(this.font, value, x + RIGHT_W - 8 - this.font.width(value), ly, BodyHud.colour(health), false);
+			g.text(this.font, value, x + RIGHT_W - 8 - this.font.width(value), ly, iron ? 0xFFA8AEB6 : BodyHud.colour(health), false);
 			// what the part carries, beside its name: bleeding, a broken bone, a tourniquet or splint with its time
 			Component state = woundState(wounds.get(part), health <= 0.0F, now);
 			if (state != null) {

@@ -84,7 +84,7 @@ public final class RollService {
 		if (life.shizune.mistinn.body.WoundService.legBroken(player) || life.shizune.mistinn.body.LostLimbs.legs(player) > 0) {
 			return Kind.DIVE;
 		}
-		return kind(BodyService.get(player), TreatmentService.numb(player));
+		return kind(life.shizune.mistinn.body.IronLimbs.standing(player), TreatmentService.numb(player));
 	}
 
 	/** How much of the legs is left, 0 to 1. */
@@ -129,7 +129,7 @@ public final class RollService {
 		if (now - LAST.getOrDefault(player.getUUID(), -COOLDOWN) < COOLDOWN - SLACK) {
 			return;
 		}
-		Body body = BodyService.get(player);
+		Body body = life.shizune.mistinn.body.IronLimbs.standing(player);
 		boolean numb = TreatmentService.numb(player);
 		Kind kind = kind(player);
 		if (!StaminaService.has(player, cost(player, kind))) {
