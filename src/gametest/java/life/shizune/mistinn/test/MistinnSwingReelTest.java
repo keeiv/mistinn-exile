@@ -6,7 +6,9 @@ import java.util.Set;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.anim.WeaponSwings;
+import life.shizune.mistinn.client.combat.ParryClient;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -32,13 +34,15 @@ import net.minecraft.world.level.block.Blocks;
  * 揮擊膠卷: every branch's light swings and its heavy blow, a few frames to the tick, for a film: on two bodies at once
  * from outside (one from the weapon side, one from the front quarter), then through the hunter's own eyes with a husk
  * in front of them. Not a pass or fail: the pictures are the result, in {@code swingreel/}. Runs only when picked with
- * {@code -PonlyTest=MistinnSwingReelTest}; {@code mistinn.reel.moves} narrows it to some branches.
+ * {@code -PonlyTest=MistinnSwingReelTest}; {@code mistinn.reel.moves} narrows it to some branches, or to the {@code guard}.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnSwingReelTest implements FabricClientGameTest {
 	private static final Path OUT = Path.of("swingreel");
 	/** Frames to a tick: 60 a second at the game's own speed. */
 	private static final int PER_TICK = 3;
+	/** When a filmed guard meets its blow, in ticks. */
+	private static final float MET = 4.0F;
 	private static final String ONLY = System.getProperty("mistinn.reel.moves", "");
 
 	@Override
@@ -81,6 +85,9 @@ public final class MistinnSwingReelTest implements FabricClientGameTest {
 				hold(context, world, style, false);
 				film(context, style, "3p", false);
 			}
+			if (ONLY.isEmpty() || ONLY.equals("guard")) {
+				guards(context, world);
+			}
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -105,6 +112,21 @@ public final class MistinnSwingReelTest implements FabricClientGameTest {
 				}
 			});
 		}
+	}
+
+	/** Each branch's guard from outside: raised, then one blow turned aside and one only stopped. */
+	private static void guards(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		for (WeaponStyle style : WeaponStyle.values()) {
+			hold(context, world, style, false);
+			for (int kind : new int[] {ParryService.PARRIED, ParryService.BLOCKED_BLOW}) {
+				for (int i = 0; i <= (ParryService.GUARD + 6) * PER_TICK; i++) {
+					float tick = i / (float) PER_TICK;
+					context.runOnClient(mc -> ParryClient.preview = ParryClient.posed(kind, tick, tick < MET ? -1.0F : tick - MET));
+					shot(context, style.id + (kind == ParryService.PARRIED ? "-parried-3p" : "-blocked-3p"), i);
+				}
+			}
+		}
+		context.runOnClient(mc -> ParryClient.preview = null);
 	}
 
 	private static boolean skipped(final WeaponStyle style) {

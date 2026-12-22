@@ -269,7 +269,7 @@ public final class MistinnParryTest implements FabricClientGameTest {
 	private static void pictures(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
 		stand(context, world, arena);
 		context.runOnClient(mc -> {
-			ParryClient.preview = 0.0F;
+			ParryClient.preview = ParryClient.posed(ParryService.RAISED, 6.0F, -1.0F);
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
 		});
 		context.waitTicks(5);
@@ -278,7 +278,7 @@ public final class MistinnParryTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		context.takeScreenshot(TestScreenshotOptions.of("guard-front").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("parry")));
 		context.runOnClient(mc -> {
-			ParryClient.preview = -1.0F;
+			ParryClient.preview = null;
 			mc.options.setCameraType(CameraType.FIRST_PERSON);
 		});
 	}
@@ -335,6 +335,8 @@ public final class MistinnParryTest implements FabricClientGameTest {
 			player.getInventory().setSelectedSlot(0);
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON)));
 			BodyService.restoreAll(player);
+			// a wound from the last blow would go on bleeding into the next
+			player.removeAttached(MistinnAttachments.WOUNDS);
 			player.setAttached(MistinnAttachments.STAMINA, StaminaService.max(player));
 			player.setInvulnerableTime(0);
 		});
