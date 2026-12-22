@@ -261,6 +261,8 @@ public final class BodyService {
 
 	/** Replaces vanilla's {@code actuallyHurt} for hunters: armour by part, then parts. */
 	public static void hurt(final ServerPlayer player, final ServerLevel level, final DamageSource source, final float incoming) {
+		// taken first: a blow that comes to nothing here leaves no aim behind for the next one
+		Hit aimed = AIMED.remove(player.getUUID());
 		if (player.isInvulnerableTo(level, source) || ExecutionService.holdsBlow(player, source) || ExecutionService.headshotLands(player, source)) {
 			return;
 		}
@@ -275,7 +277,7 @@ public final class BodyService {
 		}
 		float damage = Math.min(incoming, 1.0E6F);
 		boolean execution = ExecutionService.finalBlow(player, source);
-		Hit hit = execution ? Hit.on(BodyPart.TORSO, false) : locate(player, source);
+		Hit hit = execution ? Hit.on(BodyPart.TORSO, false) : aimed != null ? aimed : locate(player, source);
 		if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
 			EquipmentSlot[] slots = coveringSlots(hit);
 			float armor = 0.0F;

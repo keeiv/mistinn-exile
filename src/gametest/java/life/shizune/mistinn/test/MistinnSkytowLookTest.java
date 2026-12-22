@@ -134,6 +134,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			context.getInput().releaseKey(options -> options.keyUp);
 			check(ran, "the pull met the wall and the hunter ran up it");
 			check(top - ground > 4.0, "high up the wall: " + (top - ground));
+			spentOnTheWall(context, world, at[0]);
 			// both bugs come home on the server's own clock
 			world.getServer().waitFor(server -> Skytow.of(server.getPlayerList().getPlayers().getFirst()).ready() == SkytowService.BUGS, SkytowService.BACK_TICKS + 60);
 			context.waitTicks(5);
@@ -239,7 +240,7 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 				"the hunter sees the teammate down");
 			context.getInput().holdKey(options -> options.keyShift);
 			context.waitTicks(3);
-			check(!colour(shot(context, "rescue-aim"), 0x96E7DF), "no snare sight over a downed teammate");
+			behindTheWall(context, world, at[0]);
 			context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
 			context.waitTicks(3);
 			context.getInput().releaseKey(options -> options.keyShift);
@@ -488,6 +489,45 @@ public final class MistinnSkytowLookTest implements FabricClientGameTest {
 			return -1;
 		} catch (java.io.IOException error) {
 			throw new AssertionError(error);
+		}
+	}
+
+	/** Up the wall with less breath left than another step takes: the legs give out there and then, on both sides. */
+	private static void spentOnTheWall(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos p) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.teleportTo(server.overworld(), p.getX() + 7.5, Y, p.getZ() + 1.5, Set.of(), 0.0F, -5.0F, true);
+			player.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0));
+			life.shizune.mistinn.stamina.StaminaService.restore(player, 1000.0F);
+		});
+		context.waitTicks(30);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.getInput().pressKey(MistinnSkytowLookTest::skytowKey);
+		context.waitFor(mc -> SkytowClient.wallTicks() >= 3, 20);
+		world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst()
+			.setAttached(life.shizune.mistinn.registry.MistinnAttachments.STAMINA, SkytowService.WALL_COST - 0.4F));
+		context.waitTicks(4);
+		int still = context.computeOnClient(mc -> SkytowClient.wallTicks());
+		context.getInput().releaseKey(options -> options.keyUp);
+		check(still < 0, "without the breath for another step the hunter comes off the wall: " + still);
+		world.getServer().runOnServer(server -> life.shizune.mistinn.stamina.StaminaService.restore(server.getPlayerList().getPlayers().getFirst(), 1000.0F));
+	}
+
+	/** A wall between the hunter and a downed teammate: what is aimed at is the wall, and a line can be strung before it. */
+	private static void behindTheWall(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos p) {
+		for (boolean up : new boolean[] {true, false}) {
+			world.getServer().runOnServer(server -> {
+				for (int x = -2; x <= 2; x++) {
+					for (int y = 0; y < 3; y++) {
+						server.overworld().setBlock(p.offset(x, y, 4), (up ? Blocks.STONE : Blocks.AIR).defaultBlockState(), 3);
+					}
+				}
+			});
+			// the words of the fall lie over the case
+			context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(false));
+			context.waitTicks(5);
+			check(colour(shot(context, up ? "rescue-walled" : "rescue-clear"), 0x96E7DF) == up,
+				up ? "before a wall the snare sight shows, whoever lies behind it" : "with the wall gone the teammate is aimed at again");
 		}
 	}
 

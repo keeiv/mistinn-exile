@@ -358,9 +358,10 @@ public final class SkytowClient {
 		return hit.getType() == HitResult.Type.MISS ? null : SkytowSnares.span(player, hit.getLocation());
 	}
 
-	/** The nearest downed teammate along the hunter's look, within a bug's reach, or null. */
+	/** The nearest downed teammate along the hunter's look, within a bug's reach and with no wall between, or null. */
 	private static net.minecraft.world.entity.player.@Nullable Player downedAhead(final LocalPlayer player, final Vec3 eye, final Vec3 look) {
-		Vec3 far = eye.add(look.scale(REACH + 3.0));
+		// a wall in the way is what the hunter is looking at, not the body behind it
+		Vec3 far = player.level().clip(new ClipContext(eye, eye.add(look.scale(REACH + 3.0)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
 		net.minecraft.world.entity.player.Player best = null;
 		double nearest = Double.MAX_VALUE;
 		for (net.minecraft.world.entity.player.Player other : player.level().players()) {
@@ -417,7 +418,7 @@ public final class SkytowClient {
 	private static void climbing(final Minecraft mc, final LocalPlayer player) {
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
 		Vec3 facing = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
-		boolean held = mc.options.keyUp.isDown() && SkytowService.free(player) && StaminaService.get(player) > 0.0F && wall < SkytowService.WALL_TICKS;
+		boolean held = mc.options.keyUp.isDown() && SkytowService.free(player) && StaminaService.has(player, SkytowService.WALL_COST) && wall < SkytowService.WALL_TICKS;
 		if (held && player.horizontalCollision) {
 			player.setDeltaMovement(facing.x * 0.08, 0.32, facing.z * 0.08);
 			player.resetFallDistance();
