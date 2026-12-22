@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.Set;
 import java.util.function.ToIntFunction;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
@@ -44,6 +45,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -88,6 +90,9 @@ public final class DownService {
 	public static final double DRAG_SLOW = -0.4;
 
 	public static final ResourceKey<DamageType> BLED_OUT = ResourceKey.create(Registries.DAMAGE_TYPE, Mistinn.id("bled_out"));
+	/** What works in a hunter from within, whoever began it. */
+	private static final Set<ResourceKey<DamageType>> AILMENTS = Set.of(DamageTypes.ON_FIRE, DamageTypes.MAGIC, DamageTypes.WITHER, DamageTypes.STARVE,
+		DamageTypes.FREEZE);
 	private static final Identifier HOLD = Mistinn.id("downed_hold");
 	private static final Identifier DRAGGING = Mistinn.id("dragging");
 
@@ -307,10 +312,13 @@ public final class DownService {
 		player.die(source);
 	}
 
-	/** A hit taken while down: no part gives out further, but it costs time, at most once a second. */
-	public static void hitWhileDown(final ServerPlayer player) {
+	/**
+	 * A hit taken while down: no part gives out further, but it costs time, at most once a second. What only goes on
+	 * working in them (poison, a burn, hunger, cold) costs nothing: nobody can pull them out of that.
+	 */
+	public static void hitWhileDown(final ServerPlayer player, final DamageSource source) {
 		Down down = get(player);
-		if (down == null) {
+		if (down == null || AILMENTS.stream().anyMatch(source::is)) {
 			return;
 		}
 		long now = player.level().getGameTime();

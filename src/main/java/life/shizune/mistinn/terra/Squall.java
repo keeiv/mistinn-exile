@@ -232,7 +232,7 @@ public final class Squall {
 			if (player.isCreative() || !player.isAlive()) {
 				continue;
 			}
-			if (cut && exposed(level, player)) {
+			if (cut && exposed(level, player) && !life.shizune.mistinn.team.DownService.isDown(player)) {
 				cut(level, player);
 			}
 			if (fall && random.nextInt(3) != 0) {

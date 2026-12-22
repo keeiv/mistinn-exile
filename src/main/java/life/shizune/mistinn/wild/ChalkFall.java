@@ -86,7 +86,8 @@ public final class ChalkFall {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (player.level() != level || player.isSpectator() || player.isCreative() || RESTING.containsKey(player.getUUID())) {
+			if (player.level() != level || player.isSpectator() || player.isCreative() || RESTING.containsKey(player.getUUID())
+				|| life.shizune.mistinn.team.DownService.isDown(player)) {
 				continue;
 			}
 			Domain domain = DomainService.at(server, player.getX(), player.getZ());

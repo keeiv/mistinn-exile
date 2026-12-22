@@ -76,7 +76,8 @@ public final class FenGas {
 	}
 
 	private static boolean flame(final ServerPlayer player) {
-		return !player.isInWater() && (bare(player.getMainHandItem()) || bare(player.getOffhandItem()));
+		// one who lies there cannot put the flame away
+		return !player.isInWater() && !life.shizune.mistinn.team.DownService.isDown(player) && (bare(player.getMainHandItem()) || bare(player.getOffhandItem()));
 	}
 
 	private static void tick(final MinecraftServer server) {
