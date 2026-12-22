@@ -99,6 +99,7 @@ public final class MistinnRestTest implements FabricClientGameTest {
 				ServerPlayer player = player(server);
 				goTo(player, this.bed);
 				BodyService.set(player, BodyService.get(player).with(BodyPart.TORSO, 10.0F).with(BodyPart.LEFT_ARM, 0.0F));
+				player.setAttached(life.shizune.mistinn.food.HungerCap.CAP, 12);
 				WoundService.set(player, Wounds.NONE.with(BodyPart.LEFT_LEG, Wounds.Wound.NONE.fractured(true).splint(player.level().getGameTime() + WoundService.SPLINT_TICKS)));
 			});
 			// the test world holds its clock still; a night has to be able to pass
@@ -118,6 +119,7 @@ public final class MistinnRestTest implements FabricClientGameTest {
 				check(torso >= 10.0F + max * RestService.NIGHT_SHARE - 0.01F && torso < max, "a little better, not whole: " + torso);
 				check(BodyService.get(player).get(BodyPart.LEFT_ARM) == 0.0F, "a destroyed part is not slept away");
 				check(!WoundService.get(player).get(BodyPart.LEFT_LEG).any(), "the leg in the splint has knit: " + WoundService.get(player));
+				check(life.shizune.mistinn.food.HungerCap.of(player) == 14, "the stomach has settled by a drumstick: " + life.shizune.mistinn.food.HungerCap.of(player));
 				check(RestService.get(player).nights().size() == 1, "one night counted: " + RestService.get(player).nights());
 			});
 		}

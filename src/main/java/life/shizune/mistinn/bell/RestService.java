@@ -127,6 +127,7 @@ public final class RestService {
 		nights.removeIf(at -> now - at >= BellBlockEntity.COOLDOWN_MS);
 		nights.add(now);
 		set(player, get(player).withNights(nights));
+		life.shizune.mistinn.food.HungerCap.settle(player);
 		if (!BodyService.applies(player)) {
 			return;
 		}
