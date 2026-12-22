@@ -2,11 +2,15 @@ package life.shizune.mistinn.keeper;
 
 import java.util.List;
 import java.util.UUID;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.boss.BossBrain;
 import life.shizune.mistinn.boss.BossMove;
 import life.shizune.mistinn.boss.MoveRunner;
 import life.shizune.mistinn.boss.MoveSet;
 import life.shizune.mistinn.boss.Planner;
+import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.salt.Spoils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -26,6 +30,8 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -45,6 +51,8 @@ public abstract class Keeper extends Monster {
 
 	/** Players this close to the keeper see its health bar. */
 	protected static final double BAR_RANGE = 32.0;
+	/** How often it leaves a piece of gear besides. */
+	private static final float GEAR = 0.3F;
 	/** Off balance: how long, and how much harder it is hit meanwhile. */
 	public static final int STAGGER_TICKS = 100;
 	public static final float STAGGER_DAMAGE = 1.5F;
@@ -391,6 +399,34 @@ public abstract class Keeper extends Monster {
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
 		return super.hurtServer(level, source, this.staggered > 0 ? damage * STAGGER_DAMAGE : damage);
+	}
+
+	// ── Spoils ────────────────────────────────────────────────────
+
+	/**
+	 * What it leaves behind: the Rust God's salt, one weapon for each hunter who fought it, its salt split among them
+	 * ({@link Spoils}), now and then a piece of gear of the given tier or the next, and the memory of it for everyone near.
+	 * After a practice fight there is nothing to carry away and nothing is remembered.
+	 */
+	public final void leave(final ServerLevel level, final DamageSource source, final Item weapon, final int salt, final String remembered,
+		final int tier) {
+		if (!DuelService.practice(level)) {
+			this.spawnAtLocation(level, new ItemStack(MistinnItems.RUST_GOD_SALT));
+			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player : this.getLastHurtByPlayer() instanceof ServerPlayer player ? player : null;
+			int hunters = killer == null ? 1 : Spoils.split(killer, this, salt, BAR_RANGE).size();
+			for (int i = 0; i < hunters; i++) {
+				this.spawnAtLocation(level, new ItemStack(weapon));
+			}
+			for (ServerPlayer near : level.getPlayers(p -> p.isAlive() && p.distanceTo(this) <= BAR_RANGE)) {
+				AchievementService.grant(near, remembered);
+			}
+			if (this.random.nextFloat() < GEAR) {
+				// any line's: the standard issue, the light or the heavy
+				List<Item> pool = MistinnItems.gearOfTier(tier + this.random.nextInt(2));
+				this.spawnAtLocation(level, new ItemStack(pool.get(this.random.nextInt(pool.size()))));
+			}
+		}
+		this.bar.removeAllPlayers();
 	}
 
 	// ── Health bar ────────────────────────────────────────────────

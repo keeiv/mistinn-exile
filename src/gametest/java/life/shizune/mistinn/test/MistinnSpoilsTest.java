@@ -1,5 +1,9 @@
 package life.shizune.mistinn.test;
 
+import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.keeper.RustWheel;
+import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.salt.Spoils;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -7,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -52,6 +57,23 @@ public final class MistinnSpoilsTest {
 		int each = Spoils.share(800, paid.size());
 		helper.assertTrue(SaltService.get(first) == each && SaltService.get(last) == each && SaltService.get(beside) == each, "and each the same: "
 			+ SaltService.get(first) + ", " + SaltService.get(last) + ", " + SaltService.get(beside));
+		helper.succeed();
+	}
+
+	/** A keeper brought down together leaves each hunter its weapon and the same salt. */
+	@GameTest(maxTicks = 40)
+	public void aKeeperPaysAllWhoFought(final GameTestHelper helper) {
+		ServerPlayer first = hunter(helper);
+		ServerPlayer last = hunter(helper);
+		RustWheel wheel = helper.spawn(MistinnEntities.RUST_WHEEL, new BlockPos(2, 2, 2));
+		wheel.setNoAi(true);
+		wheel.leave(helper.getLevel(), last.damageSources().playerAttack(last), MistinnItems.RUST_RIM, 4000, AchievementService.RUST_WHEEL, 4);
+		int rims = helper.getLevel().getEntitiesOfClass(ItemEntity.class, wheel.getBoundingBox().inflate(4.0), e -> e.getItem().is(MistinnItems.RUST_RIM))
+			.stream().mapToInt(e -> e.getItem().getCount()).sum();
+		wheel.discard();
+		helper.assertTrue(rims >= 2, "a rim for each: " + rims);
+		helper.assertTrue(SaltService.get(first) == SaltService.get(last) && SaltService.get(last) > 0, "and the salt split evenly: "
+			+ SaltService.get(first) + ", " + SaltService.get(last));
 		helper.succeed();
 	}
 

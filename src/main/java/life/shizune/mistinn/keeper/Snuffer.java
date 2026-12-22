@@ -5,7 +5,6 @@ import java.util.List;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
-import life.shizune.mistinn.salt.SaltService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -211,25 +210,8 @@ public class Snuffer extends Keeper {
 	@Override
 	protected void dropCustomDeathLoot(final ServerLevel level, final DamageSource source, final boolean killedByPlayer) {
 		super.dropCustomDeathLoot(level, source, killedByPlayer);
-		if (life.shizune.mistinn.duel.DuelService.practice(level)) {
-			// a practice fight: nothing to carry away, nothing remembered
-			this.bar.removeAllPlayers();
-			return;
-		}
-		this.spawnAtLocation(level, new ItemStack(MistinnItems.RUST_GOD_SALT));
 		// its hook, for a hunter strong enough to swing it
-		this.spawnAtLocation(level, new ItemStack(MistinnItems.SNUFFER_HOOK));
-		// every hunter near enough to see it fall remembers it
-		for (ServerPlayer near : level.getPlayers(p -> p.isAlive() && p.distanceTo(this) <= BAR_RANGE)) {
-			life.shizune.mistinn.achievement.AchievementService.grant(near, life.shizune.mistinn.achievement.AchievementService.SNUFFER);
-		}
-		if (this.random.nextFloat() < 0.3F) {
-			this.spawnAtLocation(level, new ItemStack(this.gearDrop()));
-		}
-		if (source.getEntity() instanceof ServerPlayer player) {
-			SaltService.add(player, 3000);
-		}
-		this.bar.removeAllPlayers();
+		this.leave(level, source, MistinnItems.SNUFFER_HOOK, 3000, life.shizune.mistinn.achievement.AchievementService.SNUFFER, 3);
 	}
 
 	/** How long the fallen keeper lies before it is gone, in a story world: its last words play over it. */
@@ -247,12 +229,5 @@ public class Snuffer extends Keeper {
 			level.broadcastEntityEvent(this, (byte) 60);
 			this.remove(RemovalReason.KILLED);
 		}
-	}
-
-	/** One piece of tier III or IV gear, of any line. */
-	private net.minecraft.world.item.Item gearDrop() {
-		int tier = 3 + this.random.nextInt(2);
-		List<net.minecraft.world.item.Item> pool = MistinnItems.gearOfTier(tier);
-		return pool.get(this.random.nextInt(pool.size()));
 	}
 }

@@ -1,9 +1,7 @@
 package life.shizune.mistinn.keeper;
 
-import java.util.List;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
-import life.shizune.mistinn.salt.SaltService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -21,7 +19,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -262,27 +259,7 @@ public class SunkenBell extends Keeper {
 	@Override
 	protected void dropCustomDeathLoot(final ServerLevel level, final DamageSource source, final boolean killedByPlayer) {
 		super.dropCustomDeathLoot(level, source, killedByPlayer);
-		if (life.shizune.mistinn.duel.DuelService.practice(level)) {
-			// a practice fight: nothing to carry away, nothing remembered
-			this.bar.removeAllPlayers();
-			return;
-		}
-		this.spawnAtLocation(level, new ItemStack(MistinnItems.RUST_GOD_SALT));
 		// its clapper, for a hunter strong enough to swing it
-		this.spawnAtLocation(level, new ItemStack(MistinnItems.BELL_CLAPPER));
-		// every hunter near enough to see it fall remembers it
-		for (ServerPlayer near : level.getPlayers(p -> p.isAlive() && p.distanceTo(this) <= BAR_RANGE)) {
-			life.shizune.mistinn.achievement.AchievementService.grant(near, life.shizune.mistinn.achievement.AchievementService.SUNKEN_BELL);
-		}
-		if (this.random.nextFloat() < 0.3F) {
-			int tier = 3 + this.random.nextInt(2);
-			// any line's: the standard issue, the light or the heavy
-			List<net.minecraft.world.item.Item> pool = MistinnItems.gearOfTier(tier);
-			this.spawnAtLocation(level, new ItemStack(pool.get(this.random.nextInt(pool.size()))));
-		}
-		if (source.getEntity() instanceof ServerPlayer player) {
-			SaltService.add(player, 3500);
-		}
-		this.bar.removeAllPlayers();
+		this.leave(level, source, MistinnItems.BELL_CLAPPER, 3500, life.shizune.mistinn.achievement.AchievementService.SUNKEN_BELL, 3);
 	}
 }
