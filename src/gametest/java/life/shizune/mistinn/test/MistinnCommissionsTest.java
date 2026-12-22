@@ -133,6 +133,28 @@ public final class MistinnCommissionsTest implements FabricClientGameTest {
 				check(offers.stream().anyMatch(o -> o.getResult().is(MistinnItems.CRYSTAL_CORE)), "the elder now sells crystal cores for grit");
 			});
 
+			// a delivery half made and let go comes back; time out of the world is not counted
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				ServerPlayer player = player(server);
+				Tiller elder = Commissions.keeper(level, home[0]);
+				Commissions.post(server, home[0].domain(), List.of(new Commissions.Commission("t2b", Commissions.Kind.DELIVER, "mistinn:crystal_dust", 10, 120, 0)));
+				walkTo(player, elder);
+				check(Commissions.take(player, elder, "t2b") == Commissions.Result.TAKEN, "another delivery taken");
+				player.getInventory().clearContent();
+				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.CRYSTAL_DUST, 7));
+				check(Commissions.handIn(player, elder) == Commissions.Result.HANDED && player.getInventory().countItem(MistinnItems.CRYSTAL_DUST) == 0, "seven of ten handed over");
+				long until = player.getAttached(Commissions.TAKEN).until();
+				life.shizune.mistinn.terra.CommissionProgress.left(player);
+				level.getServer().getWorldData().overworldData().setGameTime(level.getGameTime() + 5000L);
+				life.shizune.mistinn.terra.CommissionProgress.back(player);
+				check(player.getAttached(Commissions.TAKEN).until() == until + 5000L, "five thousand ticks away, five thousand later: "
+					+ (player.getAttached(Commissions.TAKEN).until() - until));
+				check(Commissions.abandon(player) == Commissions.Result.ABANDONED, "let go");
+				check(player.getInventory().countItem(MistinnItems.CRYSTAL_DUST) == 7, "and the seven come back");
+				player.getInventory().clearContent();
+			});
+
 			// let go, and held too long
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();

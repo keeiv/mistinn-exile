@@ -1830,6 +1830,7 @@
   "message.mistinn.commission.done": "Commission done: %1$s. %2$s salt.",
   "message.mistinn.commission.handed": "Handed in part of it.",
   "message.mistinn.commission.abandoned": "You let the commission go.",
+  "message.mistinn.commission.returned": "What you had handed over comes back to you: %1$s ×%2$s",
   "message.mistinn.commission.no_keeper": "No one here has anything to ask of you.",
   "message.mistinn.commission.not_here": "This commission was not asked here.",
   "message.mistinn.commission.busy": "You already have a commission.",
