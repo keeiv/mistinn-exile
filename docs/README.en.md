@@ -74,7 +74,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Area | What it does |
 | --- | --- |
 | Salt | The currency. Defeating a hostile creature gives salt equal to its maximum health; others give a fifth (at least 1), and an elite that again for each of its affixes. Brought down together, everyone still near who hurt it in the last minute has a share: the pot grows by half for each hunter past the first and is split evenly. Salt found in structures is worth 10 each when used. |
-| Residue and gravestones | When you fall, all the salt you carry becomes residue, and everything else you carry (gear, hotbar, pockets, chest rig and backpack; not the safe box) goes into the same gravestone instead of onto the ground; right-click it to take it all back. Fall again first and the old residue fades: the salt is lost, but the things stay in the old stone, which the minimap and the big map mark in grey; right-click it and they fall at your feet. |
+| Residue and gravestones | When you fall, all the salt you carry becomes residue, and everything else you carry (gear, hotbar, pockets, chest rig and backpack; not the safe box) goes into the same gravestone instead of onto the ground; right-click it to take it all back. Fall again first and most of the old residue fades: half of its salt follows you to the new stone on Easy, a quarter on Normal and none in a Rust Anchor world; the things stay in the old stone, which the minimap and the big map mark in grey; right-click it and they fall at your feet. |
 | Death scene | Killed by a creature, every other creature vanishes; the hunter drops to one knee, topples onto one side and turns to smoke. Other deaths are a plain fall. Then the mission ends: the cause, a line from Rust Anchor, and the choice to return or to rest. |
 | Story mode | Three roads. The Road of Rust is a prologue and seven chapters with objectives, radio calls, tags left by the hunters before you, pixel-art story cards and in-world scenes, with a mission journal on `K`. Chapter 5's ending is yours to choose: send the Rust God's salt up to Rust Anchor, or throw it into the Mist Inn's fire; sent up, the story goes on down into the Nether and the End. The other two are the Path of Longing and An Epic Written. |
 | Difficulty | Story and training worlds choose Easy, Normal or Rust Anchor. Rust Anchor feeds you only the station's twenty foods, makes weapons from outside hit soft and break fast, can cost you a limb, wears your gear down and takes four tenths of your salt when you fall, and sets creatures and keepers on you without mercy (shorter tells, blows twice as often, feints); the safe box is 3x3. See [Difficulty and Rust Anchor](#difficulty-and-rust-anchor). |
@@ -264,6 +264,7 @@ Chose wrong? Press Esc → **World & Multiplayer**: the world's hardship is in t
 | Bleeding speed | x0.75 | x1 | x1.5 | x0.5 |
 | Natural healing | twice as fast | as before | half as fast | two and a half times as fast |
 | Hunger | x0.8 | x1 | x1.25 | x0.6 |
+| Salt that follows you from an old residue when you fall again | a half | a quarter | none | no salt is lost |
 
 **Rust Anchor** also lives by the station's rules:
 
