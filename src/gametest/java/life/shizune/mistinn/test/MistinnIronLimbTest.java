@@ -8,6 +8,8 @@ import life.shizune.mistinn.body.LostLimbs;
 import life.shizune.mistinn.medical.IronLimbItem;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.tier.Tier;
+import life.shizune.mistinn.tier.Tiers;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,6 +55,13 @@ public final class MistinnIronLimbTest {
 		helper.assertTrue(LostLimbs.refuses(player, InteractionHand.MAIN_HAND), "a bow still wants the other");
 		strap(player);
 		helper.assertFalse(LostLimbs.refuses(player, InteractionHand.MAIN_HAND), "and has it");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void itIsWorthMoreThanIron(final GameTestHelper helper) {
+		Tier tier = Tiers.of(new ItemStack(MistinnItems.IRON_LIMB));
+		helper.assertTrue(tier == Tier.III, "a limb is no piece of iron gear, whatever its id: " + tier);
 		helper.succeed();
 	}
 
