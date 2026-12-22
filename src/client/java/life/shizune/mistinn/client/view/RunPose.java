@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.view;
 
 import java.util.HashMap;
 import java.util.Map;
+import life.shizune.mistinn.client.anim.Carry;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -68,14 +69,14 @@ public final class RunPose {
 		return (preview != null ? preview[1] : state.walkAnimationPos) * 0.6662F;
 	}
 
-	/** Arms, legs and shoulders at a run; {@code amount} 0 to 1 of a sprint. Hands busy with a swing keep their arm. */
+	/** Arms, legs and shoulders at a run; {@code amount} 0 to 1 of a sprint. Hands busy with a swing keep their arm, and a carried weapon has its own ({@link Carry}). */
 	public static void limbs(final HumanoidModel<?> model, final HumanoidRenderState state, final float amount) {
 		float a = amount * (preview != null ? 1.0F : Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F));
 		if (a <= 0.0F) {
 			return;
 		}
 		float phase = phase(state);
-		boolean swinging = state.swingAnimation > 0.0F;
+		boolean swinging = state.swingAnimation > 0.0F || state.getData(Carry.KEY) != null;
 		boolean rightLaden = !state.rightHandItemStack.isEmpty();
 		boolean leftLaden = !state.leftHandItemStack.isEmpty();
 		if (!(swinging && state.mainArm == HumanoidArm.RIGHT)) {
