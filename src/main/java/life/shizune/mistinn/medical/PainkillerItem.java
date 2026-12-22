@@ -36,6 +36,12 @@ public class PainkillerItem extends TreatmentItem {
 		return null;
 	}
 
+	/** A teammate who can feel a part they lost, and not one merely standing in the way. */
+	@Override
+	public boolean helps(final ServerPlayer patient, final ItemStack stack) {
+		return life.shizune.mistinn.body.BodyService.get(patient).destroyedCount() > 0 && !TreatmentService.numb(patient);
+	}
+
 	@Override
 	public int ticks(final ServerPlayer player, final ItemStack stack) {
 		return USE_TICKS;

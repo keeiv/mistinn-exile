@@ -43,6 +43,17 @@ public class InjectorItem extends TreatmentItem {
 		return "message.mistinn.injector.whole";
 	}
 
+	/** Not for a teammate's scratch: a good part of the dose has to have somewhere to go. */
+	@Override
+	public boolean helps(final ServerPlayer patient, final ItemStack stack) {
+		life.shizune.mistinn.body.Body body = BodyService.get(patient);
+		float room = 0.0F;
+		for (BodyPart part : BodyPart.values()) {
+			room += body.destroyed(part) ? 0.0F : Math.max(0.0F, BodyService.max(patient) - body.get(part));
+		}
+		return room >= HEAL / 3.0F;
+	}
+
 	@Override
 	public int ticks(final ServerPlayer player, final ItemStack stack) {
 		return USE_TICKS;

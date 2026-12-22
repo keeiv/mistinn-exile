@@ -20,7 +20,7 @@ final class LeftOff {
 	/** Work barely begun is not worth remembering. */
 	private static final float LEAST = 0.1F;
 
-	private record Work(Item item, ItemStack target, float share, long at) {
+	private record Work(UUID patient, Item item, ItemStack target, float share, long at) {
 	}
 
 	private static final Map<UUID, Work> WORK = new HashMap<>();
@@ -29,20 +29,20 @@ final class LeftOff {
 	}
 
 	/** A use of this item was broken off with this share of it done; returns whether any of that is kept. */
-	static boolean at(final ServerPlayer player, final Item item, final ItemStack target, final float done) {
+	static boolean at(final ServerPlayer player, final UUID patient, final Item item, final ItemStack target, final float done) {
 		float share = done * (Hardship.rustAnchor(player) ? KEPT_RUST_ANCHOR : KEPT);
 		if (share < LEAST) {
 			WORK.remove(player.getUUID());
 			return false;
 		}
-		WORK.put(player.getUUID(), new Work(item, target, share, player.level().getGameTime()));
+		WORK.put(player.getUUID(), new Work(patient, item, target, share, player.level().getGameTime()));
 		return true;
 	}
 
 	/** The share already done of a use beginning now; whatever was left off is forgotten either way. */
-	static float take(final ServerPlayer player, final Item item, final ItemStack target) {
+	static float take(final ServerPlayer player, final UUID patient, final Item item, final ItemStack target) {
 		Work work = WORK.remove(player.getUUID());
-		boolean same = work != null && work.item() == item && ItemStack.isSameItem(work.target(), target)
+		boolean same = work != null && work.patient().equals(patient) && work.item() == item && ItemStack.isSameItem(work.target(), target)
 			&& player.level().getGameTime() - work.at() <= GOOD_FOR;
 		return same ? work.share() : 0.0F;
 	}
