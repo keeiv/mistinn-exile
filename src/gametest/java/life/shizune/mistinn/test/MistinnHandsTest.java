@@ -1,10 +1,12 @@
 package life.shizune.mistinn.test;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.boss.Observation;
 import life.shizune.mistinn.boss.PlayerAction;
 import life.shizune.mistinn.cunning.Wits;
@@ -25,6 +27,10 @@ import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SkillTree;
 import life.shizune.mistinn.skill.Skills;
 import life.shizune.mistinn.skill.SlideService;
+import life.shizune.mistinn.skytow.Skytow;
+import life.shizune.mistinn.skytow.SkytowRescue;
+import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.skytow.SkytowSnares;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.team.DownService;
 import life.shizune.mistinn.weapon.ParryService;
@@ -159,6 +165,37 @@ public final class MistinnHandsTest {
 		helper.assertTrue(ApostleEyes.loud(hunter, 0.0) > 0.0, "3412 hears it, blinded or not");
 		gone(hunter);
 		helper.succeed();
+	}
+
+	/** A line strung between two bugs, or thrown to a teammate, takes both hands: a bandage or a meal is put down for it. */
+	@GameTest(maxTicks = 40)
+	public void silkTakesBothHands(final GameTestHelper helper) {
+		for (Consumer<ServerPlayer> busy : List.<Consumer<ServerPlayer>>of(MistinnHandsTest::treat, MistinnHandsTest::eat)) {
+			ServerPlayer hunter = beside(helper, 0.0);
+			ServerPlayer mate = beside(helper, 5.0);
+			hunter.getInventory().add(new ItemStack(MistinnItems.SKYTOW_CASE));
+			SkytowService.keepNow(hunter);
+			busy.accept(hunter);
+			helper.assertTrue(Hands.mending(hunter), "busy with a wound or a meal");
+			boolean strung = SkytowSnares.string(hunter, hunter.position().add(4.0, 0.0, 0.0));
+			boolean stringing = Hands.mending(hunter);
+			hunter.setAttached(Skytow.BUGS, new Skytow(SkytowService.BUGS, List.of(), 0, 0));
+			busy.accept(hunter);
+			DownService.knockDown(mate);
+			boolean hauled = SkytowRescue.haul(hunter, mate.getId());
+			boolean hauling = Hands.mending(hunter);
+			gone(hunter);
+			gone(mate);
+			helper.assertTrue(strung && hauled, "a line is strung and a mate hauled: " + strung + ", " + hauled);
+			helper.assertFalse(stringing, "stringing a line puts it down");
+			helper.assertFalse(hauling, "and so does hauling a mate");
+		}
+		helper.succeed();
+	}
+
+	private static void eat(final ServerPlayer hunter) {
+		pouch(hunter, new ItemStack(Items.BREAD));
+		QuickUse.request(hunter, QuickUse.spots(hunter).getFirst());
 	}
 
 	/** Held in a finisher a hunter can neither treat themselves nor eat. */

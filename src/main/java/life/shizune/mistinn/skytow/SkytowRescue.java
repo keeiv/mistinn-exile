@@ -51,6 +51,7 @@ public final class SkytowRescue {
 			|| Skytow.of(rescuer).ready() <= 0 || !StaminaService.has(rescuer, COST) || hauled(casualty) || !inReach(rescuer, casualty)) {
 			return false;
 		}
+		life.shizune.mistinn.body.Hands.take(rescuer);
 		rescuer.setAttached(Skytow.BUGS, Skytow.of(rescuer).spend(SkytowService.BACK_TICKS));
 		StaminaService.spend(rescuer, COST);
 		HAULS.put(casualty.getUUID(), new Haul(rescuer.getUUID(), casualtyId, rescuer.level().getServer().getTickCount() + HAUL_TICKS));
