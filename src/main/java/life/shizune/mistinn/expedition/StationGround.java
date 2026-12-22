@@ -489,13 +489,10 @@ public final class StationGround implements Layout {
 				}
 				BlockPos under = BlockPos.containing(entity.getX(), entity.getY() - 0.2, entity.getZ());
 				if (cells.contains(under) && this.struck.add(entity.getUUID())) {
-					if (entity instanceof ServerPlayer player) {
-						// the current comes up through the feet
-						life.shizune.mistinn.body.BodyService.aim(player, life.shizune.mistinn.body.BodyService.Hit.LEGS);
-					}
 					// heavy plate carries the current the further in
 					float harm = entity instanceof ServerPlayer metal && life.shizune.mistinn.gear.GearBurden.metal(metal) ? SURGE_HARM * METAL : SURGE_HARM;
-					entity.hurtServer(level, level.damageSources().lightningBolt(), harm);
+					// the current comes up through the feet
+					life.shizune.mistinn.body.Blows.hurt(level, entity, level.damageSources().lightningBolt(), harm, true);
 					entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1));
 					level.playSound(null, entity.blockPosition(), SoundEvents.TRIDENT_HIT, SoundSource.HOSTILE, 0.6F, 1.8F);
 				}

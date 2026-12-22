@@ -40,7 +40,9 @@ public final class MistinnHomesteadTravelTest implements FabricClientGameTest {
 			world.getServer().runCommand("difficulty normal");
 			world.getServer().runCommand("gamerule spawn_mobs false");
 			world.getServer().runCommand("time set day");
-			context.waitTicks(20);
+			// away from where the world begins: what stands there is in a settlement's way, and it would not be built
+			world.getServer().runCommand("tp @a 300 -60 0");
+			context.waitTicks(60);
 
 			// two homesteads, one near and one far
 			Settlements.Settlement[] home = new Settlements.Settlement[2];
@@ -94,6 +96,27 @@ public final class MistinnHomesteadTravelTest implements FabricClientGameTest {
 				check(!HomesteadTravel.channeling(player), "moving breaks it");
 				check(player.getMainHandItem().getCount() == 2, "and the chip is kept");
 				check(HomesteadTravel.ask(player, home[0].domain()) == HomesteadTravel.Result.CHANNELING, "sought again");
+			});
+			context.waitTicks(20);
+
+			// a teammate goes down beside the hunter: hands that go to them do not leave with the chip
+			ServerPlayer[] mate = new ServerPlayer[1];
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(HomesteadTravel.channeling(player), "still seeking before the rescue");
+				mate[0] = MockHunter.in(server.overworld(), GameType.SURVIVAL);
+				mate[0].teleportTo(server.overworld(), player.getX() + 1.0, player.getY(), player.getZ(), Set.of(), 0.0F, 0.0F, true);
+				life.shizune.mistinn.team.DownService.knockDown(mate[0]);
+				check(life.shizune.mistinn.team.DownService.startRescue(player, mate[0], false), "the hunter takes hold of the teammate");
+			});
+			context.waitTicks(3);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				check(!HomesteadTravel.channeling(player), "helping someone up breaks the way home");
+				check(player.getMainHandItem().getCount() == 2, "and that chip is kept too");
+				life.shizune.mistinn.team.DownService.revive(mate[0], player);
+				server.getPlayerList().remove(mate[0]);
+				check(HomesteadTravel.ask(player, home[0].domain()) == HomesteadTravel.Result.CHANNELING, "sought once more");
 			});
 			context.waitTicks(HomesteadTravel.CHANNEL + 10);
 			world.getServer().runOnServer(server -> {

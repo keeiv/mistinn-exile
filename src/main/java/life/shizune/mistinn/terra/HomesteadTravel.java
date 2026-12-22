@@ -43,8 +43,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Travel to a homestead, chosen on the map. From one homestead to another the way is open and
  * quick. From anywhere else it takes a homeward chip and eight seconds standing still while the
- * crystal finds the way; moving or being hurt breaks it. Not while down, while helping someone up
- * or dragging them, nor within ten seconds of being hurt; and not again for two minutes after.
+ * crystal finds the way; moving, being hurt or helping someone up breaks it. Not while down, while
+ * helping someone up or dragging them, nor within ten seconds of being hurt; and not again for two minutes after.
  */
 public final class HomesteadTravel {
 	/** How long the way home takes to find from out in the world, how long before the next, and how lately hurt is too lately. */
@@ -183,7 +183,8 @@ public final class HomesteadTravel {
 				CHANNELS.remove(entry.getKey());
 				continue;
 			}
-			if (player.position().distanceTo(channel.from()) > STILL) {
+			// hands that go to a teammate stay with them
+			if (player.position().distanceTo(channel.from()) > STILL || helping(player)) {
 				CHANNELS.remove(entry.getKey());
 				player.sendSystemMessage(Component.translatable("message.mistinn.travel.broken").withStyle(ChatFormatting.RED), true);
 				continue;
