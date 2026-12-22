@@ -3167,6 +3167,7 @@
   "life.shizune.mistinn.naval.ShipFrame",
   "life.shizune.mistinn.naval.ShipPlan",
   "life.shizune.mistinn.net.Atlas",
+  "life.shizune.mistinn.net.Latency",
   "life.shizune.mistinn.net.Mirror",
   "life.shizune.mistinn.net.Mnp",
   "life.shizune.mistinn.net.Synced",

@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * rocks back on its heels and some of the stamina comes back. Later in the guard the blow is only
  * blocked, half of it coming through. A great foe's blow is never turned aside whole: a parry
  * takes seven tenths off it and, on a keeper, wears at its balance as a full heavy blow does; a great beast stumbles
- * at the third in a row.
+ * at the third in a row. A slow connection is given a few ticks more ({@link life.shizune.mistinn.net.Latency}).
  * The guard wants a weapon in hand, costs stamina and has a cooldown. The client asks; the server
  * keeps the guard's time and shows it to everyone watching.
  */
@@ -153,7 +153,7 @@ public final class ParryService {
 		if (look.lengthSqr() < 1.0E-6 || toward.lengthSqr() < 1.0E-6 || look.normalize().dot(toward.normalize()) < FRONT) {
 			return null;
 		}
-		boolean perfect = held < life.shizune.mistinn.skill.Masteries.perfectGuard(player, PERFECT);
+		boolean perfect = held < life.shizune.mistinn.skill.Masteries.perfectGuard(player, PERFECT) + life.shizune.mistinn.net.Latency.grace(player);
 		boolean great = great(attacker);
 		float share = perfect ? (great ? GREAT : 0.0F) : BLOCKED;
 		lastFull = damage;
