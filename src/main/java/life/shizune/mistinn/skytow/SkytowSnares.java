@@ -106,6 +106,7 @@ public final class SkytowSnares {
 		if (span == null) {
 			return false;
 		}
+		life.shizune.mistinn.body.Hands.take(player);
 		player.setAttached(Skytow.BUGS, Skytow.of(player).string(BUGS));
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);
 		player.level().playSound(null, player.blockPosition(), MistinnSounds.SKYTOW_CAST, SoundSource.PLAYERS, 0.7F, 0.8F);
