@@ -119,7 +119,7 @@ public final class RollService {
 	}
 
 	private static void handle(final ServerPlayer player, final RollPayload payload) {
-		if (!StaminaService.applies(player) || player.isDeadOrDying() || life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player)
+		if (!StaminaService.applies(player) || player.isDeadOrDying() || life.shizune.mistinn.path.Floored.bound(player)
 			|| life.shizune.mistinn.board.BoardService.playing(player)) {
 			// at the board a hunter's place moves as the board says: their own footwork does not come with them
 			return;

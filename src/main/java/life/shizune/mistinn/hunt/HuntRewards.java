@@ -1,10 +1,12 @@
 package life.shizune.mistinn.hunt;
 
+import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.grid.GridService;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +25,9 @@ import net.minecraft.world.item.ItemStack;
 public final class HuntRewards {
 	/** How many times each hunter draws. */
 	public static final int DRAWS = 3;
+
+	/** What each hunter has dealt a beast, saved with it: whoever wore it down is paid even when it falls another day. */
+	public static final Codec<Map<UUID, Float>> SHARES = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.FLOAT);
 
 	/** One line of a beast's table: so many of an item, this often against the others. */
 	public record Reward(Item item, int count, int weight) {

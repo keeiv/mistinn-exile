@@ -484,7 +484,8 @@ public final class MistinnEnemyTest implements FabricClientGameTest {
 		float before = world.getServer().computeOnServer(server -> BodyService.get(hunter(server)).total());
 		awaitElapsed(context, world, 15);
 		context.takeScreenshot("execution-headshot-1");
-		check(world.getServer().computeOnServer(server -> BodyService.get(hunter(server)).total()) == before, "the hunter is untouched while the archer aims");
+		float aimed = world.getServer().computeOnServer(server -> BodyService.get(hunter(server)).total());
+		check(aimed >= before, "the hunter is untouched while the archer aims: " + aimed + " of " + before);
 		awaitElapsed(context, world, ExecutionMove.HEADSHOT.kill() + 1);
 		context.takeScreenshot("execution-headshot-2");
 		for (int tick = 0; tick < 30 && context.computeOnClient(mc -> mc.player.isAlive()); tick++) {

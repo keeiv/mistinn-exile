@@ -173,6 +173,8 @@ public final class PackService {
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
+		// a creature after someone else, or no one, holds no place round this hunter: one who has left the game takes nobody's turn with them
+		ROLES.entrySet().removeIf(e -> e.getKey().getTarget() == null || !e.getKey().getTarget().getUUID().equals(e.getValue().hunter()));
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
 			UUID id = hunter.getUUID();
 			// a downed hunter is left to whoever can finish them: no turns, no holding back

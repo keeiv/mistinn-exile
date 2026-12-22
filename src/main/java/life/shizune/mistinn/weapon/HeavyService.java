@@ -125,11 +125,11 @@ public final class HeavyService {
 	static final Shape BURST = new Shape(Kind.BURST, 0.0F, BURST_RADIUS, 0.0, 1, 1.0, 0.0, 0.6, 0.0, 14, 0.25F);
 	static final Shape TOLL = new Shape(Kind.RING, 360.0F, TOLL_RADIUS, 0.0, 1, 1.0, 0.0, 0.6, 0.0, 18, 0.3F);
 
-	/** A blow on its way: let go in {@code world}, waiting for its contact. */
-	private record Strike(UUID player, ResourceKey<Level> world, WeaponStyle style, @Nullable SpecialWeapon special, Shape shape, float charge,
+	/** A blow on its way: let go in {@code world} with {@code weapon}, waiting for its contact. Another drawn meanwhile adds nothing to it. */
+	private record Strike(UUID player, ResourceKey<Level> world, ItemStack weapon, WeaponStyle style, @Nullable SpecialWeapon special, Shape shape, float charge,
 		double damage, long landAt, int hitsLeft, @Nullable SilkArt art) {
 		Strike next(final long at) {
-			return new Strike(this.player, this.world, this.style, this.special, this.shape, this.charge, this.damage, at, this.hitsLeft - 1, this.art);
+			return new Strike(this.player, this.world, this.weapon, this.style, this.special, this.shape, this.charge, this.damage, at, this.hitsLeft - 1, this.art);
 		}
 	}
 
@@ -216,7 +216,7 @@ public final class HeavyService {
 		player.resetAttackStrengthTicker();
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.HEAVY);
 		ServerLevel level = player.level();
-		PENDING.add(new Strike(player.getUUID(), level.dimension(), style, special, shape, charge, damage, level.getGameTime() + shape.landTicks(), shape.hits(), art));
+		PENDING.add(new Strike(player.getUUID(), level.dimension(), stack.copy(), style, special, shape, charge, damage, level.getGameTime() + shape.landTicks(), shape.hits(), art));
 		life.shizune.mistinn.voice.Voice.effort(player);
 		Weapons.Profile profile = Weapons.profile(stack);
 		if (profile != null) {
@@ -243,9 +243,9 @@ public final class HeavyService {
 		for (Iterator<Strike> it = PENDING.iterator(); it.hasNext();) {
 			Strike strike = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(strike.player());
-			// a blow does not follow the hunter into another world
+			// a blow does not follow the hunter into another world, nor to the ground
 			if (player == null || player.isDeadOrDying() || player.level().dimension() != strike.world()
-				|| strike.art() != null && (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player))) {
+				|| life.shizune.mistinn.path.Floored.bound(player)) {
 				it.remove();
 				continue;
 			}
@@ -275,7 +275,7 @@ public final class HeavyService {
 		LivingEntity farthest = null;
 		int struck = 0;
 		for (LivingEntity target : hit) {
-			if (!blow(player, target, amount, shape, full, strike.special())) {
+			if (!blow(player, strike.weapon(), target, amount, shape, full, strike.special())) {
 				continue;
 			}
 			struck++;
@@ -300,7 +300,7 @@ public final class HeavyService {
 			Vec3 at = player.position().add(look.scale(player.entityInteractionRange() + shape.reach()));
 			for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(shape.impact(), 1.5, shape.impact()),
 				e -> attackable(player, e) && !hit.contains(e) && flat(e.position().subtract(at)).length() - e.getBbWidth() / 2.0 <= shape.impact())) {
-				blow(player, target, amount * 0.5, shape, false, null);
+				blow(player, strike.weapon(), target, amount * 0.5, shape, false, null);
 			}
 			level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.1, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		}
@@ -324,7 +324,7 @@ public final class HeavyService {
 			for (LivingEntity target : hit) {
 				struckAlready.add(target.getId());
 			}
-			ROLLS.add(new Roll(player.getUUID(), flatLook(player), amount * RIM_SHARE, shape, struckAlready, player.position()));
+			ROLLS.add(new Roll(player.getUUID(), strike.weapon(), flatLook(player), amount * RIM_SHARE, shape, struckAlready, player.position()));
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.RUST_WHEEL_SPIN, SoundSource.PLAYERS, 0.9F, 1.4F);
 		}
 		if (strike.special() == SpecialWeapon.TIDE_MAUL) {
@@ -339,6 +339,7 @@ public final class HeavyService {
 	 */
 	private static final class Roll {
 		final UUID player;
+		final ItemStack weapon;
 		final Vec3 dir;
 		final double damage;
 		final Shape shape;
@@ -346,8 +347,9 @@ public final class HeavyService {
 		int left = RIM_TICKS;
 		Vec3 at;
 
-		Roll(final UUID player, final Vec3 dir, final double damage, final Shape shape, final Set<Integer> struck, final Vec3 at) {
+		Roll(final UUID player, final ItemStack weapon, final Vec3 dir, final double damage, final Shape shape, final Set<Integer> struck, final Vec3 at) {
 			this.player = player;
+			this.weapon = weapon;
 			this.dir = dir;
 			this.damage = damage;
 			this.shape = shape;
@@ -396,7 +398,7 @@ public final class HeavyService {
 					continue;
 				}
 				roll.struck.add(target.getId());
-				if (blow(player, target, roll.damage, roll.shape, false, SpecialWeapon.RUST_RIM)) {
+				if (blow(player, roll.weapon, target, roll.damage, roll.shape, false, SpecialWeapon.RUST_RIM)) {
 					// run over and thrown to the side it was on, as the wheel does
 					double away = Math.signum(side.dot(flat(target.position()).subtract(from)));
 					target.setDeltaMovement(side.scale((away == 0.0 ? 1.0 : away) * 0.6).add(0.0, 0.3, 0.0));
@@ -445,13 +447,12 @@ public final class HeavyService {
 	}
 
 	/** Strikes one target; returns whether it was hurt. */
-	private static boolean blow(final ServerPlayer player, final LivingEntity target, final double amount, final Shape shape,
+	private static boolean blow(final ServerPlayer player, final ItemStack weapon, final LivingEntity target, final double amount, final Shape shape,
 		final boolean full, final @Nullable SpecialWeapon special) {
 		ServerLevel level = player.level();
 		// a heavy blow is not swallowed by the grace a light hit just gave
 		target.damageCooldownTime = 0;
 		DamageSource source = player.damageSources().playerAttack(player);
-		ItemStack weapon = player.getMainHandItem();
 		// the weapon's enchantments count as they do for a light hit: sharpness adds, fire aspect sets alight
 		float dealt = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) amount);
 		float through = life.shizune.mistinn.skill.StrengthPerks.armourBreak(player, target, source, dealt);

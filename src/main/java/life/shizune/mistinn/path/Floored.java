@@ -92,6 +92,14 @@ public final class Floored {
 		return is(entity) || BladeBind.is(entity);
 	}
 
+	/**
+	 * Whether their body is not their own to move: any of that, down, or held in a finisher. They neither roll, slide, guard
+	 * nor cast; a light blow struck from inside a finisher is still theirs, for the one holding them may yet fall to it.
+	 */
+	public static boolean bound(final Player player) {
+		return helpless(player) || life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.enemy.ExecutionService.gripped(player);
+	}
+
 	public static @Nullable State get(final Player player) {
 		return player.getAttached(STATE);
 	}
@@ -115,6 +123,7 @@ public final class Floored {
 		player.setAttached(STATE, new State(player.level().getGameTime(), Math.max(FALL_TICKS + RISE_TICKS, ticks), by.getId(), pinned, yaw));
 		hold(player, true);
 		player.setSprinting(false);
+		player.stopRiding();
 		player.stopUsingItem();
 		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
 		return true;

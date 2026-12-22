@@ -76,8 +76,7 @@ public abstract class GreatBeast extends Monster {
 
 	private static final net.minecraft.core.particles.DustParticleOptions EYES = new net.minecraft.core.particles.DustParticleOptions(0xE0202A, 1.2F);
 
-	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED,
-		BossEvent.BossBarOverlay.NOTCHED_12);
+	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_12);
 	private final Map<UUID, Float> dealt = new HashMap<>();
 	private float[] wear;
 	private @Nullable BlockPos home;
@@ -378,8 +377,7 @@ public abstract class GreatBeast extends Monster {
 		Vec3 at = part.centre(this, this.size());
 		for (BeastPart.Drop drop : part.drops()) {
 			if (this.random.nextFloat() < drop.chance() && !life.shizune.mistinn.duel.DuelService.practice(level)) {
-				net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z,
-					new ItemStack(drop.item(), drop.count()));
+				net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, new ItemStack(drop.item(), drop.count()));
 				item.setDefaultPickUpDelay();
 				level.addFreshEntity(item);
 			}
@@ -576,6 +574,7 @@ public abstract class GreatBeast extends Monster {
 		output.putBoolean("limping", this.limping);
 		output.putBoolean("sleeping", this.sleeping());
 		output.putInt("mark", this.entityData.get(DATA_MARK));
+		output.store("dealt", HuntRewards.SHARES, this.dealt);
 		for (int i = 0; i < this.wear.length; i++) {
 			output.putFloat("wear_" + i, this.wear[i]);
 		}
@@ -588,6 +587,7 @@ public abstract class GreatBeast extends Monster {
 		this.home = home == Long.MIN_VALUE ? null : BlockPos.of(home);
 		this.entityData.set(DATA_BROKEN, input.getIntOr("broken", 0));
 		this.limping = input.getBooleanOr("limping", false);
+		input.read("dealt", HuntRewards.SHARES).ifPresent(this.dealt::putAll);
 		this.entityData.set(DATA_SLEEP, input.getBooleanOr("sleeping", false));
 		this.entityData.set(DATA_MARK, input.getIntOr("mark", 0));
 		this.named();
