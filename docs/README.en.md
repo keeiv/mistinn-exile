@@ -172,8 +172,8 @@ Each of the six branches has its own swing, footprint and feel; the material set
 | Wood | N | 59 | 4 | 7 | 4.5 | 2.5 | 6 | 5.5 |
 | Stone | N | 131 | 5 | 8 | 5.5 | 3.5 | 7 | 6.5 |
 | Iron | I | 250 | 6 | 9 | 6.5 | 4.5 | 8 | 7.5 |
-| Diamond | IV | 1561 | 7 | 10 | 7.5 | 5.5 | 9 | 8.5 |
-| Netherite | V | 2031 | 8 | 11 | 8.5 | 6.5 | 10 | 9.5 |
+| Diamond | IV | 1561 | 7 | 11 | 8 | 5.25 | 9.5 | 9 |
+| Netherite | V | 2031 | 8 | 13 | 9.5 | 6 | 11 | 10.5 |
 
 Materials match vanilla tools (any planks, cobblestone-like stones, iron ingots, diamonds); netherite weapons are upgraded from diamond ones at a smithing table. Named weapons:
 
@@ -184,7 +184,7 @@ Materials match vanilla tools (any planks, cobblestone-like stones, iron ingots,
 | Mistwalker Spear | Draw back, then thrust | 8 | 1.1 | 4.5 |
 | Salt Fang | Two crossing cuts in one swing | 5 | 2.6 | 2.6 |
 
-Damage is the tooltip value (including the 1 point of a bare hand).
+Damage is the tooltip value (including the 1 point of a bare hand). Past iron, slow branches gain more with each blow and the dagger less, so a better metal is worth having in every one.
 
 ### Special weapons
 
