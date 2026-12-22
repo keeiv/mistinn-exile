@@ -1918,6 +1918,7 @@
   "hud.mistinn.seconds": "%s秒",
   "hud.mistinn.numb": "止痛中 %s秒",
   "message.mistinn.treatment.interrupted": "處置被打斷了。",
+  "message.mistinn.treatment.kept": "處置被打斷了，十五秒內再用一次可以接著做。",
   "message.mistinn.repair.no_armor": "身上沒有可以修的護甲。",
   "message.mistinn.helm.off_deck": "錨替它擋下了。要打它，就上來。",
   "message.mistinn.repair.no_helmet": "頭上沒有可以修的頭盔。",

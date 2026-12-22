@@ -36,7 +36,7 @@ import net.minecraft.world.item.ItemStack;
  * right click and runs its full time unless it is broken off: by switching the held item, by
  * rolling, by attacking, or by a hit of at least {@link #FLINCH} (vanilla
  * points, after armour). While it runs the hunter walks slower (by the treatment's share) and
- * cannot sprint. Everyone who can see the hunter is told, so the animation plays for them too.
+ * cannot sprint. What was done is not all lost when it is broken off ({@link LeftOff}). Everyone who can see the hunter is told, so the animation plays for them too.
  *
  * <p>Also keeps the lasting effects: the injector's mending over time and the painkillers'
  * numbness ({@link MistinnAttachments#PAINKILLER}).
@@ -49,8 +49,8 @@ public final class TreatmentService {
 
 	private static final Identifier SLOW_ID = Mistinn.id("treatment_slow");
 
-	/** 引導中: one use in progress; {@code source} is the grid spot of an item used from the pouch, null for one in hand. */
-	private record Channel(Item item, InteractionHand hand, int slot, ItemStack target, Treatment treatment, int ticks, int[] elapsed,
+	/** 引導中: one use in progress, {@code before} the share of it done before it was last broken off; {@code source} is the grid spot of an item used from the pouch, null for one in hand. */
+	private record Channel(Item item, InteractionHand hand, int slot, ItemStack target, Treatment treatment, float before, int ticks, int[] elapsed,
 		int[] shrugged, life.shizune.mistinn.grid.QuickUse.@org.jspecify.annotations.Nullable Spot source) {
 	}
 
@@ -78,7 +78,8 @@ public final class TreatmentService {
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
 		Treatment treatment = item.treatment(player, stack);
 		int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : -1;
-		begin(player, new Channel(item, hand, slot, item.target(player), treatment, ticks, new int[] {0}, new int[] {0}, null));
+		float before = LeftOff.take(player, item, item.target(player));
+		begin(player, new Channel(item, hand, slot, item.target(player), treatment, before, left(ticks, before), new int[] {0}, new int[] {0}, null));
 	}
 
 	/**
@@ -90,7 +91,13 @@ public final class TreatmentService {
 			return;
 		}
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
-		begin(player, new Channel(item, InteractionHand.MAIN_HAND, -1, item.target(player), item.treatment(player, stack), ticks, new int[] {0}, new int[] {0}, spot));
+		float before = LeftOff.take(player, item, item.target(player));
+		begin(player, new Channel(item, InteractionHand.MAIN_HAND, -1, item.target(player), item.treatment(player, stack), before, left(ticks, before),
+			new int[] {0}, new int[] {0}, spot));
+	}
+
+	private static int left(final int ticks, final float before) {
+		return Math.max(1, Math.round(ticks * (1.0F - before)));
 	}
 
 	private static void begin(final ServerPlayer player, final Channel channel) {
@@ -113,10 +120,13 @@ public final class TreatmentService {
 
 	/** Breaks off the hunter's use, if one runs. */
 	public static void interrupt(final ServerPlayer player) {
-		if (CHANNELS.remove(player.getUUID()) != null) {
+		Channel channel = CHANNELS.remove(player.getUUID());
+		if (channel != null) {
+			float done = channel.before() + (1.0F - channel.before()) * channel.elapsed()[0] / channel.ticks();
+			boolean kept = LeftOff.at(player, channel.item(), channel.target(), done);
 			slow(player, 0.0);
 			broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_INTERRUPTED));
-			player.sendSystemMessage(Component.translatable("message.mistinn.treatment.interrupted"), true);
+			player.sendSystemMessage(Component.translatable(kept ? "message.mistinn.treatment.kept" : "message.mistinn.treatment.interrupted"), true);
 		}
 	}
 
@@ -239,6 +249,7 @@ public final class TreatmentService {
 	/** Death, respawn or leaving: nothing carries over but the saved numbness. */
 	public static void reset(final ServerPlayer player) {
 		CHANNELS.remove(player.getUUID());
+		LeftOff.forget(player.getUUID());
 		MENDING.remove(player.getUUID());
 		slow(player, 0.0);
 	}
@@ -291,6 +302,7 @@ public final class TreatmentService {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CHANNELS.clear();
+			LeftOff.clear();
 			MENDING.clear();
 			NUMB.clear();
 		});

@@ -3077,6 +3077,7 @@
   "life.shizune.mistinn.ledger.LedgerService",
   "life.shizune.mistinn.medical.InjectorItem",
   "life.shizune.mistinn.medical.IronLimbItem",
+  "life.shizune.mistinn.medical.LeftOff",
   "life.shizune.mistinn.medical.PainkillerItem",
   "life.shizune.mistinn.medical.RepairKitItem",
   "life.shizune.mistinn.medical.RepairRules",
