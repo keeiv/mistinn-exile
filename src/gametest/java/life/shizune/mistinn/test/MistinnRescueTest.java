@@ -10,6 +10,7 @@ import life.shizune.mistinn.team.Respite;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -87,6 +88,25 @@ public final class MistinnRescueTest {
 		helper.succeed();
 	}
 
+	/** One who dies where they lie, of what nobody can lift them from, leaves their rescuer's hands; one who lives through it is let up. */
+	@GameTest
+	public void endedInTheirHands(final GameTestHelper helper) {
+		ServerPlayer hunter = beside(helper, 0.0);
+		ServerPlayer mate = beside(helper, 1.5);
+		DownService.knockDown(mate);
+		helper.assertTrue(DownService.startRescue(hunter, mate, true) && slow(hunter), "the body slows the hunter");
+		mate.hurtServer(helper.getLevel(), mate.damageSources().fellOutOfWorld(), 0.5F);
+		helper.assertTrue(mate.isAlive() && !DownService.isDown(mate), "the first touch of the void takes them off the ground, still alive");
+		helper.assertFalse(slow(hunter), "nobody hangs on the hunter any more");
+		helper.assertFalse(mate.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(Mistinn.id("downed_hold")), "and nothing holds the other still");
+
+		DownService.knockDown(mate);
+		helper.assertTrue(DownService.startRescue(hunter, mate, true) && slow(hunter), "taken hold of again");
+		mate.hurtServer(helper.getLevel(), mate.damageSources().genericKill(), 1.0E5F);
+		helper.assertTrue(!mate.isAlive() && !slow(hunter), "the dead do not weigh on them either");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void aWallInTheWay(final GameTestHelper helper) {
 		ServerPlayer hunter = beside(helper, 0.0);
@@ -156,6 +176,7 @@ public final class MistinnRescueTest {
 
 	private static ServerPlayer beside(final GameTestHelper helper, final double dx) {
 		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		Vec3 feet = helper.absoluteVec(new Vec3(2.5, 2.0, 1.5));
 		player.snapTo(feet.x + dx, feet.y, feet.z, 0.0F, 0.0F);
 		return player;
