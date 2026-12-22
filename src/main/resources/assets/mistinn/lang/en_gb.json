@@ -1920,6 +1920,7 @@
   "message.mistinn.helm.off_deck": "The anchor takes the blow. Come up here and fight.",
   "message.mistinn.repair.no_helmet": "You are not wearing a helmet to mend.",
   "message.mistinn.repair.whole": "That piece is whole; there is nothing to mend.",
+  "message.mistinn.gear.battered": "%s has worn through and come away from you. Mended, it will serve again.",
   "message.mistinn.repair.done": "%s mended: durability %s / %s",
   "message.mistinn.repair.poor": "%s patched, but it will never be what it was: durability %s / %s",
   "message.mistinn.repair.red": "%s like new, though the rust sits a little deeper: durability %s / %s",
