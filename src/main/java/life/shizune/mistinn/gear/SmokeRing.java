@@ -263,8 +263,8 @@ public final class SmokeRing {
 		if (now % 5 != 0) {
 			return;
 		}
-		int memory = memory(Cunning.level(level));
 		for (ServerPlayer hunter : level.players()) {
+			int memory = memory(Cunning.level(hunter));
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(32.0), m -> m.getTarget() == hunter && m.isAlive())) {
 				if (!hides(level, mob.getEyePosition(), hunter.getEyePosition())) {
 					LOST.remove(mob);
@@ -293,7 +293,7 @@ public final class SmokeRing {
 				continue;
 			}
 			Vec3 last = entry.getValue();
-			if (memory > FORGETS) {
+			if (memory(Cunning.level(level)) > FORGETS) {
 				mob.getNavigation().moveTo(last.x, last.y, last.z, 1.0);
 			} else {
 				mob.getNavigation().stop();

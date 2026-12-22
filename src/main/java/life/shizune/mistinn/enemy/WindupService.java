@@ -138,8 +138,8 @@ public final class WindupService {
 			return kind;
 		}
 		// the days teach a normal world's creatures to feint and hold too, never more than the world's ferocity already does
-		float feint = life.shizune.mistinn.cunning.Wits.feint(mob.level(), ferocity.feint());
-		float hold = life.shizune.mistinn.cunning.Wits.hold(mob.level(), ferocity.hold());
+		float feint = life.shizune.mistinn.cunning.Wits.feint(mob, ferocity.feint());
+		float hold = life.shizune.mistinn.cunning.Wits.hold(mob, ferocity.hold());
 		if (feint <= 0.0F && hold <= 0.0F) {
 			return Kind.PLAIN;
 		}

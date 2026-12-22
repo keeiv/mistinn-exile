@@ -111,7 +111,7 @@ public final class Moves {
 		if (forced != null) {
 			return forced;
 		}
-		return mob.getRandom().nextFloat() < Mth.lerp(Cunning.level(mob.level()), least, most);
+		return mob.getRandom().nextFloat() < Mth.lerp(Cunning.level(mob), least, most);
 	}
 
 	// ── The roll ──────────────────────────────────────────────────
@@ -158,7 +158,7 @@ public final class Moves {
 		}
 		mob.getNavigation().stop();
 		Tell.show(mob, Tell.ROLL, Tell.CROUCH + ROLL, side);
-		COOL.put(mob, now + Math.round(Mth.lerp(Cunning.level(mob.level()), SLOW_COOL, QUICK_COOL)));
+		COOL.put(mob, now + Math.round(Mth.lerp(Cunning.level(mob), SLOW_COOL, QUICK_COOL)));
 		mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.HOSTILE, 0.8F, 0.7F);
 		return true;
 	}
@@ -202,7 +202,7 @@ public final class Moves {
 	private static void tick(final ServerLevel level) {
 		long now = level.getGameTime();
 		for (ServerPlayer hunter : level.players()) {
-			if (!BodyService.applies(hunter) || !hunter.isAlive() || Cunning.level(level) <= 0.0F && forcedRoll == null) {
+			if (!BodyService.applies(hunter) || !hunter.isAlive() || Cunning.level(hunter) <= 0.0F && forcedRoll == null) {
 				continue;
 			}
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(8.0), m -> m.getTarget() == hunter && knows(m) && m.isAlive())) {
@@ -228,7 +228,7 @@ public final class Moves {
 	 * when). Null when there is none, or the creature has not had time to take it in.
 	 */
 	private static @Nullable Long threat(final Mob mob, final ServerPlayer hunter, final long now) {
-		int reaction = Cunning.reaction(Cunning.level(mob.level()));
+		int reaction = Cunning.reaction(Cunning.level(mob));
 		if (hunter.isUsingItem() && hunter.getUseItem().getItem() instanceof WeaponItem && hunter.getTicksUsingItem() >= reaction
 			&& mob.distanceTo(hunter) <= HEAVY_NEAR && Wits.aimedAt(hunter, mob)) {
 			return now - hunter.getTicksUsingItem();

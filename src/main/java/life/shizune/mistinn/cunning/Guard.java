@@ -141,7 +141,7 @@ public final class Guard {
 					continue;
 				}
 				WEIGHED.put(mob, threat);
-				boolean takes = forced != null ? forced : mob.getRandom().nextFloat() < Mth.lerp(Cunning.level(level), LEAST, MOST);
+				boolean takes = forced != null ? forced : mob.getRandom().nextFloat() < Mth.lerp(Cunning.level(hunter), LEAST, MOST);
 				if (takes) {
 					raise(mob);
 				}
@@ -158,7 +158,7 @@ public final class Guard {
 		if (mob.distanceTo(hunter) > NEAR || !inFront(mob, hunter)) {
 			return null;
 		}
-		int reaction = Cunning.reaction(Cunning.level(mob.level()));
+		int reaction = Cunning.reaction(Cunning.level(mob));
 		// a heavy blow, a bow, or something held ready to throw, its pin out
 		boolean drawing = hunter.isUsingItem() && (hunter.getUseItem().getItem() instanceof WeaponItem || Wits.drawing(hunter)
 			|| life.shizune.mistinn.tool.ThrowableToolItem.primed(hunter));
