@@ -79,7 +79,8 @@ public final class MistinnBountyTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				Mob mob = wanted[0];
 				check(EliteService.affixes(mob).size() == 3, "an elite of three affixes");
-				check(mob.getMaxHealth() >= 59.0F, "with twice an elite's life: " + mob.getMaxHealth());
+				double own = mob.getAttributeBaseValue(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+				check(mob.getMaxHealth() >= own * (1.0 + EliteService.LIFE) * 2.0 - 0.01, "with twice an elite's life: " + mob.getMaxHealth() + " from " + own);
 				check(BountyService.board(server).bounty().orElseThrow().creature().isPresent(), "the board knows it is out");
 			});
 
