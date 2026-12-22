@@ -24,7 +24,6 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -67,19 +66,19 @@ public final class Wits {
 		ServerTickEvents.END_LEVEL_TICK.register(Wits::tick);
 	}
 
-	/** The chance a windup is a feint here: a normal world's grows with the days, never past what the world already rolls. */
-	public static float feint(final Level level, final float made) {
-		return Math.max(made, Cunning.level(level) * FEINT);
+	/** The chance this creature's windup is a feint: a normal world's grows with the days, never past what the world already rolls. */
+	public static float feint(final Mob mob, final float made) {
+		return Math.max(made, Cunning.level(mob) * FEINT);
 	}
 
-	/** The chance a blow is held past its windup here. */
-	public static float hold(final Level level, final float made) {
-		return Math.max(made, Cunning.level(level) * HOLD);
+	/** The chance this creature holds a blow past its windup. */
+	public static float hold(final Mob mob, final float made) {
+		return Math.max(made, Cunning.level(mob) * HOLD);
 	}
 
-	/** How many of a pack go in at once here. */
-	public static int strikers(final Level level, final int made) {
-		return Cunning.level(level) >= PINCER ? Math.max(made, 3) : made;
+	/** How many of a pack go in at once at this hunter. */
+	public static int strikers(final ServerPlayer hunter, final int made) {
+		return Cunning.level(hunter) >= PINCER ? Math.max(made, 3) : made;
 	}
 
 	/** Whether the hunter is drawing a bow or a crossbow. */
@@ -110,17 +109,18 @@ public final class Wits {
 	}
 
 	private static void tick(final ServerLevel level) {
-		float cunning = Cunning.level(level);
-		if (cunning <= 0.0F && PACED.isEmpty()) {
+		float world = Cunning.level(level);
+		if (world <= 0.0F && PACED.isEmpty()) {
 			return;
 		}
 		Set<Mob> seen = new HashSet<>();
-		if (cunning > 0.0F) {
+		if (world > 0.0F) {
 			long now = level.getGameTime();
 			for (ServerPlayer hunter : level.players()) {
 				if (!BodyService.applies(hunter) || !hunter.isAlive()) {
 					continue;
 				}
+				float cunning = Cunning.level(hunter);
 				boolean drawing = drawing(hunter);
 				boolean mending = mending(hunter);
 				for (Mob mob : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(RANGE), m -> closeFighter(m, hunter))) {

@@ -3,6 +3,8 @@ package life.shizune.mistinn.cunning;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.training.TrainingGround;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
@@ -18,6 +20,9 @@ import org.jspecify.annotations.Nullable;
  * their other hand from the twenty-fifth. Easy and the epic's hunts learn more slowly in everything they do; the
  * station's course never does, as it teaches the fight as made.
  *
+ * <p>What a creature shows a hunter also goes by how long that hunter has been in the world: whoever joins friends in
+ * an old one meets creatures that are only a little ahead of them, and catches up with its days {@link #CATCH_UP} times as fast.
+ *
  * <p>Everything a creature learns has to stay fair to the hunter who meets it: each new move shows itself before it
  * comes, a pack uses one trick at a time ({@link Budget}), nothing reacts at once ({@link #reaction}), and what a
  * creature can do is in its hands for the hunter to see.
@@ -26,6 +31,8 @@ public final class Cunning {
 	/** The day the creatures start to learn, and the day they have learnt all they will. */
 	public static final int WAKES = 10;
 	public static final int PEAK = 100;
+	/** How many of the world's days a hunter gets through in each day spent in it, until they are level with it. */
+	public static final int CATCH_UP = 4;
 	/** A weapon in the hand. */
 	public static final int ARMED = 15;
 	/** The walking dead roll and charge their blows as hunters do. */
@@ -99,6 +106,31 @@ public final class Cunning {
 			return 0.0F;
 		}
 		return learnt(day(server)) * share(Hardship.of(server));
+	}
+
+	/** How cunning the creatures are towards this hunter: no more than the days they have spent here have shown them. */
+	public static float level(final ServerPlayer hunter) {
+		float world = level(hunter.level());
+		if (world <= 0.0F || forcedDay != null) {
+			return world;
+		}
+		MinecraftServer server = hunter.level().getServer();
+		return shown(day(server), hunter.getStats().getValue(Stats.CUSTOM.get(Stats.PLAY_TIME))) * share(Hardship.of(server));
+	}
+
+	/** How cunning this creature is now: towards the hunter it is after, or as the world has it. */
+	public static float level(final Mob mob) {
+		return mob.getTarget() instanceof ServerPlayer hunter ? level(hunter) : level(mob.level());
+	}
+
+	/** How far along their learning creatures are on a given day of the world, towards a hunter who has spent so many ticks in it. */
+	public static float shown(final int day, final int ticks) {
+		return learnt(Math.min(day, known(ticks)));
+	}
+
+	/** The day a hunter counts as having come to, after so many ticks in the world. */
+	private static int known(final int ticks) {
+		return (int) Math.min(Integer.MAX_VALUE, (long) ticks * CATCH_UP / 24000L + 1L);
 	}
 
 	/** Whether a world has come to the given day (and is not the course). */

@@ -99,6 +99,10 @@ public final class MistinnLearningTest implements FabricClientGameTest {
 		check(Cunning.learnt(Cunning.PEAK) == 1.0F && Cunning.learnt(400) == 1.0F, "all should be learnt by the hundredth day");
 		check(Math.abs(Cunning.learnt(55) - 0.5F) < 0.01F, "half should be learnt halfway, was " + Cunning.learnt(55));
 		check(Cunning.learnt(20) < 0.05F, "the twentieth day should still be early in the learning, was " + Cunning.learnt(20));
+		int day = 24000;
+		check(Cunning.shown(60, 0) == 0.0F && Cunning.shown(60, day) == 0.0F, "a hunter new to an old world meets creatures as they were made");
+		check(Cunning.shown(60, 10 * day) == Cunning.learnt(41) && Cunning.shown(60, 15 * day) == Cunning.learnt(60), "and catches up four days at a time");
+		check(Cunning.shown(60, 90 * day) == Cunning.learnt(60), "and never gets ahead of the world");
 		check(Cunning.reaction(0.0F) == Cunning.SLOW_REACTION && Cunning.reaction(1.0F) == Cunning.QUICK_REACTION,
 			"reaction should go from slow to quick, never instant");
 	}

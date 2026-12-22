@@ -168,7 +168,7 @@ public final class Flashbang {
 					// a raised shield is between its eyes and the flash
 					seen *= GUARDED;
 				} else if (life.shizune.mistinn.cunning.Moves.knows(mob)
-					&& mob.getRandom().nextFloat() < Mth.lerp(life.shizune.mistinn.cunning.Cunning.level(level), COVER_LEAST, COVER_MOST)) {
+					&& mob.getRandom().nextFloat() < Mth.lerp(life.shizune.mistinn.cunning.Cunning.level(mob), COVER_LEAST, COVER_MOST)) {
 					// it saw the throw and turned its face away behind its arm: shown, so the hunter learns it
 					seen *= GUARDED;
 					life.shizune.mistinn.cunning.Tell.show(mob, life.shizune.mistinn.cunning.Tell.COVER, COVERED, 0.0F);
@@ -240,7 +240,7 @@ public final class Flashbang {
 		Vec3 to = target.position().add(0.0, 0.4, 0.0);
 		double flat = Math.hypot(to.x - from.x, to.z - from.z);
 		// the more cunning, the more it throws where the hunter is going rather than where they stand
-		float lead = life.shizune.mistinn.cunning.Cunning.level(level);
+		float lead = life.shizune.mistinn.cunning.Cunning.level(mob);
 		if (lead > 0.0F) {
 			Vec3 going = target.getKnownMovement().multiply(1.0, 0.0, 1.0);
 			to = to.add(going.scale(flat / 0.9 * lead));
