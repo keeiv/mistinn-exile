@@ -533,7 +533,7 @@ Rust Anchor says the coasts at the world's edge are lined with dead lighthouses,
 
 - 300 health, 8 armour, and a boss health bar.
 - Below half health every lamp in the room goes out and you are in darkness. Right-click the four lamp stands to light them; with all four lit it staggers for five seconds and takes half again as much damage, then snuffs them out one by one. In the dark, the ◆ marks on its health bar are the lamps lit.
-- It drops **the Rust God's salt block**, 3000 salt, and a 30% chance of one piece of tier III–IV gear.
+- It drops **the Rust God's salt block**, its hook, 3000 salt (hunters who fight it together split a larger pot, 2250 each for two and 2000 for three, and each gets a hook), and a 30% chance of one piece of tier III–IV gear.
 - In the lamp room, or within 32 blocks once it is wounded, the keeper's fight music plays. Below half health, a low bell marks the blackout and leads into the dark track. The music stops when the fight is over.
 
 ## The fog-bell station and the Sunken Bell
@@ -549,7 +549,7 @@ The Sunken Bell is a drowned bell-ringer, his head and shoulders sealed in a cra
 - Below half health the bell cracks: his tolls come double and the mist is slower to thin, and he leaps to bring the bell down over you: shut in under it you can neither see nor move, and he tolls with you inside. Roll out before he lands.
 - Once you are up in the belfry, the mist closes the stair behind you until he falls.
 - Left alone at night, he now and then tolls his bell by himself: it carries a long way, but no ring rolls out and no mist comes of it. Lost in the mist, you can follow the sound.
-- He drops the **Rust God's salt block**, 3500 salt, and a 30% chance of a piece of tier III–IV gear.
+- He drops the **Rust God's salt block**, his clapper, 3500 salt (split from a larger pot among hunters who fight together, a clapper each), and a 30% chance of a piece of tier III–IV gear.
 
 ## The salt works and the Rust Wheel
 
@@ -568,7 +568,7 @@ The Rust Wheel is the great brine wheel itself, still turning: an iron-shod rim 
 - **Close in**: a rim sweep, a hop and slam (the shock runs along the floor; jump or roll), and a back-roll when a run overshoots. Stay at its back too long and the man lashes out with his chain; after a lash the chain rests three seconds, and the wheel comes round.
 - Below half health the man tears a chain loose and plates fall from the rim: its front takes 55% now; its runs turn toward you once halfway, its slams and crashes spill brine that slows you, and it runs a lap round the edge of the yard before cutting in.
 - Once you are in the yard, the mist closes the gate behind you until it falls.
-- It drops the **Rust God's salt block**, the special weapon **Rust Rim**, 4000 salt, and a 30% chance of a piece of tier IV–V gear.
+- It drops the **Rust God's salt block**, the special weapon **Rust Rim**, 4000 salt (split from a larger pot among hunters who fight together, a rim each), and a 30% chance of a piece of tier IV–V gear.
 
 ## Stats and skills
 
