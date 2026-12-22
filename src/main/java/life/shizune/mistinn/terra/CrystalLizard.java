@@ -94,7 +94,7 @@ public class CrystalLizard extends Monster {
 	private static final int BITE_SHOWN = 8;
 	/** How near a crouching hunter comes to a still lizard before it stirs. */
 	public static final double CREEP = 1.5;
-	/** One offering of grit in this many tames it (a test may make it every one). */
+	/** One first offering of grit in this many tames it, likelier after each refusal (a test may make it every one). */
 	public static int tameOdds = 3;
 	/** How many companions a hunter may keep, how much grit mends one, how far it lets its hunter go before following, and before slipping to their side. */
 	public static final int MOST = 3;
@@ -522,7 +522,7 @@ public class CrystalLizard extends Monster {
 			}
 			held.consume(1, hunter);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1.0F, 1.8F);
-			if (this.random.nextInt(Math.max(1, tameOdds)) == 0) {
+			if (LizardTrust.takes(this, hunter)) {
 				this.tame(level, hunter);
 			} else {
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.lizard.refused"), true);

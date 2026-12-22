@@ -152,6 +152,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.domain.DomainService.register();
 		life.shizune.mistinn.rift.RiftService.register();
 		life.shizune.mistinn.terra.TerraService.register();
+		life.shizune.mistinn.terra.LizardTrust.init();
 		life.shizune.mistinn.wild.WildService.register();
 		life.shizune.mistinn.deep.DeepService.register();
 		life.shizune.mistinn.deep.DeepSpawner.init();
