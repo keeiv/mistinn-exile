@@ -30,13 +30,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 拿法: how a hunter carries their weapon while nothing is being done with it, seen from outside: a greatsword over the
- * shoulder, a spear upright, a hammer hung beside the leg ({@code anim/carry/<branch>.json}). Only the weapon arm and
- * the weapon in its fist are posed, so the walk is still the walk; a blow or a guard sets out from here and comes back
- * to it, and whatever else needs the arms has them.
+ * shoulder, a spear upright, a hammer hung beside the leg ({@code anim/carry/<branch>.json}, whose first key is at a
+ * walk and whose last is at a sprint: a blade trailed behind, a spear levelled at the hip). Only the weapon arm and the
+ * weapon in its fist are posed, so the walk is still the walk; a blow or a guard sets out from here and comes back to
+ * it, and whatever else needs the arms has them.
  */
 public final class Carry {
-	/** The branch carried and how much of the pose is its own, 0 to 1. */
-	public record State(WeaponStyle style, float weight) {
+	/** The branch carried, how much of the pose is its own, and how much of a sprint it is carried at, both 0 to 1. */
+	public record State(WeaponStyle style, float weight, float run) {
 	}
 
 	public static final RenderStateDataKey<State> KEY = RenderStateDataKey.create(() -> "mistinn:carry");
@@ -81,9 +82,7 @@ public final class Carry {
 		}
 		arm.amount = held == null ? 0.0F : Mth.clamp(arm.amount + (free ? dt : -dt) / EASE, 0.0F, 1.0F);
 		Float run = state.getData(RunPose.KEY);
-		// a sprint's arms pump, whatever is in them
-		float weight = Blow.smooth(arm.amount) * (1.0F - (run == null ? 0.0F : run));
-		return arm.style == null || weight <= 0.0F ? null : new State(arm.style, weight);
+		return arm.style == null || arm.amount <= 0.0F ? null : new State(arm.style, Blow.smooth(arm.amount), run == null ? 0.0F : Blow.smooth(run));
 	}
 
 	private static boolean busy(final Avatar entity, final HumanoidRenderState state) {
@@ -95,7 +94,7 @@ public final class Carry {
 			|| state.getData(ThrowClient.KEY) != null || state.getData(DetectorClient.KEY) != null;
 	}
 
-	/** Lays the weapon arm as the branch is carried, a little of the walk's own swing left in it. */
+	/** Lays the weapon arm as the branch is carried, a little of the walk's own swing left in it, or of the run's pump. */
 	public static void limbs(final HumanoidRenderState state, final HumanoidModel<?> model) {
 		State carried = state.getData(KEY);
 		if (carried == null) {
@@ -104,11 +103,24 @@ public final class Carry {
 		Clip clip = clip(carried.style());
 		int side = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
 		ModelPart arm = side > 0 ? model.rightArm : model.leftArm;
-		float swing = (arm.xRot + LADEN) * clip.number("sway", 0.5F);
-		Quaternionf to = new Quaternionf().rotationX(swing)
-			.rotateZ(side * clip.rad("third_person.arm_z", 0.0F)).rotateY(side * clip.rad("third_person.arm_y", 0.0F)).rotateX(clip.rad("third_person.arm_x", 0.0F));
+		float walk = (arm.xRot + LADEN) * clip.number("sway", 0.5F);
+		float pump = Mth.cos(RunPose.phase(state) + (side > 0 ? Mth.PI : 0.0F)) * RunPose.ARM_PUMP * RunPose.LADEN * clip.number("run_sway", 0.5F);
+		Quaternionf to = held(clip, 0.0F, walk, side);
+		if (carried.run() > 0.0F) {
+			to.slerp(held(clip, 1.0F, pump, side), carried.run());
+		}
 		Vector3f turned = new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot).slerp(to, carried.weight()).getEulerAnglesZYX(new Vector3f());
 		arm.setRotation(turned.x, turned.y, turned.z);
+	}
+
+	/** The arm at one end of the clip, swung about the shoulder by {@code swing}. */
+	private static Quaternionf held(final Clip clip, final float at, final float swing, final int side) {
+		return new Quaternionf().rotationX(swing).rotateZ(side * clip.rad("third_person.arm_z", at)).rotateY(side * clip.rad("third_person.arm_y", at))
+			.rotateX(clip.rad("third_person.arm_x", at));
+	}
+
+	private static Quaternionf turned(final Clip clip, final float at, final int side) {
+		return new Quaternionf().rotationX(clip.rad("third_person.item_x", at)).rotateY(side * clip.rad("third_person.item_roll", at));
 	}
 
 	/** How the weapon is turned in the fist as it is carried. */
@@ -119,8 +131,7 @@ public final class Carry {
 		}
 		Clip clip = clip(carried.style());
 		int side = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
-		return new Quaternionf().slerp(new Quaternionf().rotationX(clip.rad("third_person.item_x", 0.0F))
-			.rotateY(side * clip.rad("third_person.item_roll", 0.0F)), carried.weight());
+		return new Quaternionf().slerp(turned(clip, 0.0F, side).slerp(turned(clip, 1.0F, side), carried.run()), carried.weight());
 	}
 
 	private static Clip clip(final WeaponStyle style) {

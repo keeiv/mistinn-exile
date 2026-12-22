@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.anim.Blow;
+import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwordQi;
@@ -110,8 +111,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 	private static void poseSandbox(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		List<String> faults = new ArrayList<>();
 		for (WeaponStyle style : WeaponStyle.values()) {
-			Item weapon = MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON);
-			world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(weapon)));
+			world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON))));
 			context.waitTicks(3);
 			List<String> found = context.computeOnClient(mc -> {
 				List<String> out = new ArrayList<>();
@@ -121,6 +121,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 				}
 				for (int i = 0; i <= 28; i++) {
 					float p = i / 28.0F;
+					measure(mc, style + " carried, walk to sprint", p, out, state -> state.setData(Carry.KEY, new Carry.State(style, 1.0F, p)));
 					measure(mc, style + " strike", p, out, state -> state.setData(HeavyClient.KEY, new HeavyClient.Pose(HeavyClient.Phase.STRIKE, style, p, 1.0F, 0.0F)));
 				}
 				// every light swing of the branch's chain as well, and each setting out from the last one's follow-through
