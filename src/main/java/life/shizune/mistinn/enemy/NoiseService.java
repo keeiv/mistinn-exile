@@ -7,6 +7,7 @@ import java.util.WeakHashMap;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.sound.LoadedBlocks;
 import life.shizune.mistinn.sound.SoundRays;
 import life.shizune.mistinn.terra.CrystalLizard;
@@ -96,6 +97,8 @@ public final class NoiseService {
 	/** How far off a hunter shining with gilt dust (or anything that makes them glow) is seen, dark or not. */
 	public static final double SHINING_SEEN = 14.0;
 
+	/** Nearer than this to its quarry, no noise draws a creature off. */
+	public static final double UPON = 5.0;
 	/** How much of a noise's reach is left past one solid block in its way; each further block takes as much again. */
 	public static final double THROUGH_A_BLOCK = 0.58;
 	/** The server's own walker of lines, for the creatures' ears; on the server thread only. */
@@ -152,6 +155,20 @@ public final class NoiseService {
 	/** As {@link #hear(ServerLevel, Vec3, double)}, telling {@code each} of every creature that comes. */
 	public static int hear(final ServerLevel level, final Vec3 at, final double radius, final java.util.function.@Nullable Consumer<Mob> each) {
 		return reach(level, at, radius, true, each);
+	}
+
+	/**
+	 * Every listening creature in range that chases a hunter it cannot see, and is not right upon, lets them go: for a
+	 * noise so plain (a bell ringing on the ground) that it seems the likelier place to look.
+	 */
+	public static void distract(final ServerLevel level, final Vec3 at, final double radius) {
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(radius),
+			m -> m.isAlive() && !m.isNoAi() && m.getTarget() instanceof ServerPlayer && !(m instanceof GreatBeast) && listens(m))) {
+			if (mob.distanceTo(mob.getTarget()) > UPON && !mob.hasLineOfSight(mob.getTarget()) && !ExecutionService.holdsMob(mob) && carries(level, at, radius, mob)) {
+				mob.setTarget(null);
+				mob.getNavigation().stop();
+			}
+		}
 	}
 
 	/** Every listening creature in range with nothing to chase comes after a scent, whatever stands between. */

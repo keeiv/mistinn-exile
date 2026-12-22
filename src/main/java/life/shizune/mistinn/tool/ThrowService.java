@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * 投擲道具 as they land: a salt bomb bursts and rocks every creature near it back on its heels; a
  * flare burns for half a minute, lighting the ground and showing every creature within reach
- * through the fog; a bell lure rings where it fell and draws the creatures with nothing to chase; a flashbang goes off
+ * through the fog; a bell lure rings where it fell and draws the creatures with nothing to chase, or that have lost sight of what they chase; a flashbang goes off
  * in a white flash ({@link life.shizune.mistinn.gear.Flashbang}); a ring of smoke raises a wall round where it fell
  * ({@link life.shizune.mistinn.gear.SmokeRing}).
  */
@@ -188,9 +188,10 @@ public final class ThrowService {
 		}
 	}
 
-	/** 響鈴誘餌: a ring, and every creature in earshot with nothing to chase comes to look. */
+	/** 響鈴誘餌: a ring, and every creature in earshot with nothing to chase, or whose quarry is out of its sight, comes to look. */
 	private static void ring(final ServerLevel level, final BlockPos at) {
 		level.playSound(null, at, SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 2.0F, 1.5F);
+		NoiseService.distract(level, Vec3.atCenterOf(at), LURE);
 		NoiseService.hear(level, Vec3.atCenterOf(at), LURE);
 	}
 
