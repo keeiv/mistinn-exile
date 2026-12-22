@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Clip;
@@ -14,21 +15,23 @@ import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 姿勢檢查: every pose a weapon puts the hunter in, measured on the model itself: a heavy blow, a light swing, a guard and
- * the way it is carried. Part of the combat test.
+ * 姿勢檢查: every pose a weapon puts the hunter in, measured on the model itself: a heavy blow, a light swing, a guard,
+ * the way it is carried and the way it is taken in hand. Part of the combat test.
  */
 @SuppressWarnings("UnstableApiUsage")
 final class PoseSandbox {
 	private PoseSandbox() {
 	}
 
-	/** Poses the hunter's model through every heavy blow, swing, guard and carry, frame by frame: nothing sinks into the floor, and neither arm runs into the head or torso. */
+	/** Poses the hunter's model through every heavy blow, swing, guard, carry and draw, frame by frame: nothing sinks into the floor, and neither arm runs into the head or torso. */
 	static void run(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		List<String> faults = new ArrayList<>();
 		for (WeaponStyle style : WeaponStyle.values()) {
@@ -54,6 +57,16 @@ final class PoseSandbox {
 						measure(mc, style + met, tick, out, state -> state.setData(ParryClient.KEY, ParryClient.posed(kind, tick + 3.0F, tick)));
 					}
 				}
+				// each weapon taken in hand from the way every other was carried, at a walk and at a sprint
+				for (WeaponStyle was : WeaponStyle.values()) {
+					for (int i = -8; i <= 20; i++) {
+						float drawn = i < 0 ? i / 8.0F : i / 20.0F;
+						for (float run : new float[] {0.0F, 1.0F}) {
+							Carry.State drawing = new Carry.State(style, 1.0F, run, drawn, was);
+							measure(mc, style + " drawn after " + was + (run > 0.0F ? ", at a sprint" : ""), drawn, out, state -> state.setData(Carry.KEY, drawing));
+						}
+					}
+				}
 				// every light swing of the branch's chain as well, and each setting out from the last one's follow-through
 				for (int step = 0; step < WeaponSwings.steps(style); step++) {
 					Clip clip = WeaponSwings.clip(style, step);
@@ -72,6 +85,42 @@ final class PoseSandbox {
 		}
 		world.getServer().runOnServer(server -> MistinnCombatTest.player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 		MistinnCombatTest.check(faults.isEmpty(), "every heavy blow, swing, guard and carry stays clear of the floor, the head and the torso: " + faults);
+	}
+
+	/** A weapon changed for another is drawn, seen from outside: the hand goes back for it empty. Through the hunter's own eyes it is in hand at once. */
+	static void swapped(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		for (CameraType view : new CameraType[] {CameraType.THIRD_PERSON_BACK, CameraType.FIRST_PERSON}) {
+			boolean own = view.isFirstPerson();
+			context.runOnClient(mc -> mc.options.setCameraType(view));
+			take(context, world, WeaponStyle.SLASH, 20);
+			MistinnCombatTest.check(hunter(context, state -> state.getData(Carry.KEY).drawn()) == 1.0F, "a weapon held a while is carried");
+			take(context, world, WeaponStyle.THRUST, 0);
+			boolean emptied = false;
+			boolean drawing = false;
+			for (int tick = 0; tick < 6; tick++) {
+				context.waitTick();
+				drawing |= hunter(context, state -> state.getData(Carry.KEY).style() == WeaponStyle.THRUST && state.getData(Carry.KEY).drawn() < 1.0F);
+				emptied |= hunter(context, state -> state.rightHandItemState.isEmpty());
+			}
+			MistinnCombatTest.check(drawing, "a weapon just taken in hand is being drawn, " + view);
+			MistinnCombatTest.check(emptied != own, "the hand goes back for it empty only as others see it, " + view);
+			context.waitTicks(20);
+			MistinnCombatTest.check(hunter(context, state -> state.getData(Carry.KEY).drawn()) == 1.0F, "and then it is carried, " + view);
+		}
+		world.getServer().runOnServer(server -> MistinnCombatTest.player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+		context.waitTicks(3);
+	}
+
+	private static void take(final ClientGameTestContext context, final TestSingleplayerContext world, final WeaponStyle style, final int ticks) {
+		world.getServer().runOnServer(server -> MistinnCombatTest.player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON))));
+		if (ticks > 0) {
+			context.waitTicks(ticks);
+		}
+	}
+
+	/** Something of the hunter as the picture has them now. */
+	private static <T> T hunter(final ClientGameTestContext context, final Function<AvatarRenderState, T> asked) {
+		return context.computeOnClient(mc -> asked.apply((AvatarRenderState) mc.getEntityRenderDispatcher().getRenderer(mc.player).createRenderState(mc.player, 1.0F)));
 	}
 
 	private static void measure(final Minecraft mc, final String what, final float p, final List<String> faults,
