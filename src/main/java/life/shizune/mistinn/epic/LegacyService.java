@@ -7,6 +7,7 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
+import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -30,7 +31,8 @@ import net.minecraft.world.item.Items;
  * what they wear and the arms in their hands, and the pack goes to their own game, which keeps it outside any world (as
  * the ledger is kept). In another world the hunter's game offers the pack back, a piece at a time, from the guide; the
  * server takes a piece only in the hunter's own single-player world of the story or free exploration (never the path's
- * rules or training, nor another epic), only the mod's gear and arms and a bow, one of each, and only where it fits.
+ * rules or training, nor another epic), only the mod's gear and arms and a bow, one of each kind for each hunter in a world
+ * however often the pack is sealed again, and only where it fits.
  */
 public final class LegacyService {
 	private LegacyService() {
@@ -144,14 +146,31 @@ public final class LegacyService {
 			ServerPlayNetworking.send(player, new ClaimedPayload(index, false, "epic.mistinn.legacy.not_gear"));
 			return;
 		}
-		ItemStack giving = stack.copyWithCount(1);
-		GridService.insert(player, giving);
-		if (!giving.isEmpty() && !player.getInventory().add(giving)) {
-			ServerPlayNetworking.send(player, new ClaimedPayload(index, false, "epic.mistinn.legacy.no_room"));
+		String refused = give(player, stack);
+		if (!refused.isEmpty()) {
+			ServerPlayNetworking.send(player, new ClaimedPayload(index, false, refused));
 			return;
 		}
 		player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
 		ServerPlayNetworking.send(player, new ClaimedPayload(index, true, ""));
+	}
+
+	/** Gives one piece of its kind to the hunter and writes it down; the key of why not when it cannot, or an empty string. */
+	public static String give(final ServerPlayer player, final ItemStack stack) {
+		String kind = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+		List<String> opened = player.getAttachedOrElse(MistinnAttachments.PACK_OPENED, List.of());
+		if (opened.contains(kind)) {
+			return "epic.mistinn.legacy.already";
+		}
+		ItemStack giving = stack.copyWithCount(1);
+		GridService.insert(player, giving);
+		if (!giving.isEmpty() && !player.getInventory().add(giving)) {
+			return "epic.mistinn.legacy.no_room";
+		}
+		List<String> now = new ArrayList<>(opened);
+		now.add(kind);
+		player.setAttached(MistinnAttachments.PACK_OPENED, List.copyOf(now));
+		return "";
 	}
 
 	/** Server to client: the sealed pack, for the hunter's own game to keep. */
