@@ -148,7 +148,7 @@ public final class QuickUse {
 	}
 
 	private static void eat(final ServerPlayer player, final Spot spot, final ItemStack stack) {
-		if (life.shizune.mistinn.hardship.Hardship.rustAnchor(player) && life.shizune.mistinn.food.RustAnchorFood.ordinary(stack)) {
+		if (life.shizune.mistinn.food.RustAnchorFood.applies(player) && life.shizune.mistinn.food.RustAnchorFood.ordinary(stack)) {
 			player.sendSystemMessage(Component.translatable("message.mistinn.quick.damp"), true);
 			return;
 		}
