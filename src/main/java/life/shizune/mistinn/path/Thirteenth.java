@@ -46,7 +46,7 @@ public final class Thirteenth {
 	public static final float TAKEN = 0.12F;
 	/** Ticks after the stitching before the hunter is seen coming. */
 	public static final int COMING = 160;
-	/** Whether this hunter walks as the thirteenth (every client knows, for its skin). */
+	/** Whether this hunter walks as the thirteenth (every client knows, for its skin). It ends with the fight, or with a death. */
 	public static final AttachmentType<Boolean> STITCHED = Synced.of(AttachmentRegistry.<Boolean>create(life.shizune.mistinn.Mistinn.id("stitched"), builder -> builder
 		.persistent(com.mojang.serialization.Codec.BOOL)
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())), ByteBufCodecs.BOOL, Synced.Reach.ALL);

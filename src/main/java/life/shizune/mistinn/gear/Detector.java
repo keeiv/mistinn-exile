@@ -60,7 +60,7 @@ public final class Detector {
 		}
 	}
 
-	/** When this hunter may touch it again (game time). */
+	/** When this hunter may touch it again (game time). Death ends it. */
 	public static final AttachmentType<Long> READY = AttachmentRegistry.<Long>create(Mistinn.id("detector_ready"), builder -> builder
 		.persistent(Codec.LONG));
 

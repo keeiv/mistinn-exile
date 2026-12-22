@@ -144,7 +144,6 @@ final class BoardPlay {
 
 	/** Clears what a game left: every place, every post, every count. */
 	static void end(final ServerLevel board) {
-		playing = false;
 		for (BoardSlot slot : SLOTS) {
 			if (slot.hunter != null) {
 				ServerPlayer player = board.getServer().getPlayerList().getPlayer(slot.hunter);
@@ -153,12 +152,17 @@ final class BoardPlay {
 				}
 			}
 		}
+		forget();
+	}
+
+	/** Lets go of the game without touching anyone: done with, or gone with the world it was played in. */
+	static void forget() {
+		playing = false;
 		SLOTS.clear();
 		POSTS.clear();
 		CALLS.clear();
 		STRUCK.clear();
-		UNITS.get(0).clear();
-		UNITS.get(1).clear();
+		UNITS.forEach(List::clear);
 		WELLS[0] = null;
 		WELLS[1] = null;
 		WELL_HELD[0] = 0;

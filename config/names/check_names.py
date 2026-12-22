@@ -110,10 +110,17 @@ def current():
     lang = langs()
     data = sorted(str(p.relative_to(RES / "data")).replace("\\", "/") for p in (RES / "data").rglob("*.json"))
     attachments = set()
+    messages = set()
+    entries = set()
     classes = set()
     for source in java_sources():
         text = source.read_text(encoding="utf-8")
-        attachments.update(re.findall(r"buildAndRegister\(\s*Mistinn\.id\(\s*\"([a-z0-9_./]+)\"", text))
+        # what saves are written under, and what the two editions call the messages they send each other
+        attachments.update(re.findall(r"(?:buildAndRegister\(|\bAttachmentRegistry\.(?:<[^;(]*>)?create\w*\()\s*(?:[\w.]+\.)?Mistinn\.id\(\s*\"([a-z0-9_./]+)\"", text))
+        messages.update(re.findall(r"\bType<(?:[\w.]*)>\(\s*(?:[\w.]+\.)?Mistinn\.id\(\s*\"([a-z0-9_./]+)\"", text))
+        # everything else handed to a registry by its id: components, menus, block entities
+        entries.update(f"{kind.lower()}/{name}" for kind, name in re.findall(
+            r"\bRegistry\.register\(\s*BuiltInRegistries\.(\w+),\s*(?:[\w.]+\.)?Mistinn\.id\(\s*\"([a-z0-9_./]+)\"", text))
         for base in JAVA:
             if base in source.parents:
                 classes.add(str(source.relative_to(base).with_suffix("")).replace("\\", "/").replace("/", "."))
@@ -126,6 +133,8 @@ def current():
         "entities": registered("MistinnEntities.java", r"register\(\s*\"([a-z0-9_]+)\""),
         "sound_events": sorted(read_json(MOD / "sounds.json")),
         "attachments": sorted(attachments),
+        "messages": sorted(messages),
+        "registry_entries": sorted(entries),
         "data": data,
         "classes": sorted(classes),
         "names": names,
@@ -270,7 +279,7 @@ def locked(now):
             continue
         gone = sorted(set(values) - set(now.get(kind, [])))
         new = sorted(set(now.get(kind, [])) - set(values))
-        what = kind[:-1].replace("_", " ") if kind.endswith("s") else kind
+        what = "registry entry" if kind == "registry_entries" else kind[:-1].replace("_", " ") if kind.endswith("s") else kind
         problems += [f"locked {what} {v}: removed or renamed. Saves and players were counting on it. If that is truly meant, "
                      "run --update and let the diff say so." for v in gone]
         problems += [f"new {what} {v}: not in the lock yet. Run --update and commit locked.json with it." for v in new]

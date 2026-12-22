@@ -82,6 +82,9 @@ public final class RollClient {
 
 	/** Another player rolled (or the server echoes the player's own roll). */
 	public static void received(final RollService.RollAnimPayload payload) {
+		if (payload.kind() < 0 || payload.kind() >= RollService.Kind.values().length) {
+			return;
+		}
 		Anim existing = ANIMS.get(payload.entity());
 		if (existing != null && existing.t() < 0.5F) {
 			// the hunter's own roll, already started when the key was pressed

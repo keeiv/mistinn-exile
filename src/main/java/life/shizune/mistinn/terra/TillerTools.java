@@ -48,7 +48,7 @@ public final class TillerTools {
 	public static final int GLOW = 200;
 	public static final int RINGING = 200;
 
-	/** On a hunter whose blade has an edge of crystal grit: the game tick it wears off. */
+	/** On a hunter whose blade has an edge of crystal grit: the game tick it wears off. Death ends it. */
 	public static final AttachmentType<Long> EDGED = AttachmentRegistry.<Long>create(Mistinn.id("crystal_edge"), builder -> builder
 		.persistent(com.mojang.serialization.Codec.LONG));
 

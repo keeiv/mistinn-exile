@@ -74,6 +74,8 @@ public final class DeathSnapshot {
 			owner = server;
 			inFlight = false;
 			lastTaken = -SPACING;
+			// counted for the last world's files
+			VANILLA_SAVES.clear();
 		}
 		if (!requested || inFlight || server.getTickCount() - lastTaken < SPACING) {
 			return;

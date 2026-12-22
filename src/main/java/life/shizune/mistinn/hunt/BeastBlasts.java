@@ -1,8 +1,8 @@
 package life.shizune.mistinn.hunt;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import life.shizune.mistinn.fix.Fleeting;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +22,7 @@ public final class BeastBlasts {
 	private record Fuse(ServerLevel level, LivingEntity victim, GreatBeast by, float damage, int at) {
 	}
 
-	private static final List<Fuse> LIT = new ArrayList<>();
+	private static final List<Fuse> LIT = Fleeting.inWorld();
 
 	private BeastBlasts() {
 	}

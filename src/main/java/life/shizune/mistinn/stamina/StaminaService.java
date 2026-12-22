@@ -94,7 +94,7 @@ public final class StaminaService {
 		return get(player) >= cost;
 	}
 
-	private static final java.util.Map<java.util.UUID, Integer> DELAY = new java.util.HashMap<>();
+	private static final java.util.Map<java.util.UUID, Integer> DELAY = life.shizune.mistinn.fix.Fleeting.byHunter();
 
 	public static void tick(final MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {

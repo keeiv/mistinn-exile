@@ -109,6 +109,7 @@ public final class BoardService {
 			game = null;
 			laying = null;
 			held = false;
+			BoardPlay.forget();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (game != null) {

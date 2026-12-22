@@ -75,7 +75,7 @@ public final class NightVision {
 	public static final int PROVOKED = 200;
 	private static final Identifier STALK_SPEED_ID = Mistinn.id("night_vision_stalk");
 
-	/** Whether this hunter has them switched on (only the hunter needs to know: the others see the lit lenses). */
+	/** Whether this hunter has them switched on (only the hunter needs to know: the others see the lit lenses). A death takes them off. */
 	public static final AttachmentType<Boolean> ON = Synced.of(AttachmentRegistry.<Boolean>create(Mistinn.id("night_vision_on"), builder -> builder
 		.persistent(Codec.BOOL)
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.BOOL, Synced.Reach.SELF);
@@ -87,7 +87,7 @@ public final class NightVision {
 	/** How long this hunter's stalking mode was given (ticks), for the time left shown in their view. Not saved. */
 	public static final AttachmentType<Integer> STALK_SPAN = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("night_vision_stalk_span"), builder -> builder
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
-	/** When the tube may be pushed again (game time). */
+	/** When the tube may be pushed again (game time). Death ends it. */
 	public static final AttachmentType<Long> STALK_READY = Synced.of(AttachmentRegistry.<Long>create(Mistinn.id("night_vision_stalk_ready"), builder -> builder
 		.persistent(Codec.LONG)
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);

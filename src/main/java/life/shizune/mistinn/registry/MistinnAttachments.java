@@ -121,7 +121,7 @@ public final class MistinnAttachments {
 	public static final AttachmentType<Float> STAMINA = Synced.of(AttachmentRegistry.<Float>create(Mistinn.id("stamina"), builder -> builder
 		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.FLOAT, Synced.Reach.SELF);
 
-	/** 止痛: the game time until which painkillers keep destroyed parts from being felt. */
+	/** 止痛: the game time until which painkillers keep destroyed parts from being felt. Death ends it. */
 	public static final AttachmentType<Long> PAINKILLER = Synced.of(AttachmentRegistry.<Long>create(Mistinn.id("painkiller"), builder -> builder
 		.persistent(Codec.LONG)
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);
