@@ -6,10 +6,14 @@ import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowRescue;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.Respite;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -121,6 +125,29 @@ public final class MistinnRescueTest {
 		DownService.revive(first, null);
 		DownService.revive(second, hunter);
 		helper.succeed();
+	}
+
+	/** One just lifted is let be until they strike, or for three seconds. */
+	@GameTest(maxTicks = 100)
+	public void letBeOnTheWayUp(final GameTestHelper helper) {
+		ServerPlayer patient = beside(helper, 0.0);
+		ServerPlayer fighter = beside(helper, 1.5);
+		Husk husk = helper.spawn(EntityTypes.HUSK, new BlockPos(1, 2, 4));
+		husk.setNoAi(true);
+		helper.assertTrue(husk.canAttack(patient) && husk.canAttack(fighter), "prey, on their feet");
+		for (ServerPlayer hunter : new ServerPlayer[] {patient, fighter}) {
+			DownService.knockDown(hunter);
+			helper.assertFalse(husk.canAttack(hunter), "none on the ground");
+			DownService.revive(hunter, null);
+			helper.assertFalse(husk.canAttack(hunter), "nor straight after");
+		}
+		husk.hurtServer(helper.getLevel(), fighter.damageSources().playerAttack(fighter), 1.0F);
+		helper.assertTrue(husk.canAttack(fighter), "one who strikes is prey again");
+		helper.assertFalse(husk.canAttack(patient), "and one who does not still has their breath");
+		helper.runAfterDelay(Respite.TICKS + 1, () -> {
+			helper.assertTrue(husk.canAttack(patient), "until it runs out");
+			helper.succeed();
+		});
 	}
 
 	private static boolean slow(final ServerPlayer hunter) {
