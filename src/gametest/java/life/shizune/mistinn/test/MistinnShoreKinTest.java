@@ -27,7 +27,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import life.shizune.mistinn.world.Lighthouse;
 
 /**
- * The two editions' own shore creatures and what they leave. A gilt moth finds a hunter by the light they carry and
+ * The shore's own two creatures and what they leave. A gilt moth finds a hunter by the light they carry and
  * leaves them dusted gold and shining, and loses them when the light is put away. A rime hermit lies dug in until a
  * hunter comes close, turns most of a blow on its bell from the front and none from behind, and its grip slows and
  * chills. Gilt dust scattered sets the fog's creatures near shining; a rime shard struck slows and chills them.
@@ -207,26 +207,22 @@ public final class MistinnShoreKinTest implements FabricClientGameTest {
 				life.shizune.mistinn.grid.GridService.set(player, life.shizune.mistinn.grid.GridService.get(player).with(life.shizune.mistinn.grid.Area.POCKETS,
 					java.util.List.of(new life.shizune.mistinn.grid.Placed(0, 3, 0, false, new ItemStack(life.shizune.mistinn.registry.MistinnItems.GILT_DUST)))));
 				check(player.getRecipeBook().contains(giltArrow), "gilt dust in the pockets unlocks the gilt arrow's recipe");
-				// a gilded hunter's own is the gilt dust; the shard is had only in trade
+				// either of the shore's keepsakes earns it
 				player.setGameMode(GameType.SURVIVAL);
 				check(!life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "nothing traded yet");
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(life.shizune.mistinn.registry.MistinnItems.GILT_DUST));
 				player.getItemInHand(InteractionHand.MAIN_HAND).use(level, player, InteractionHand.MAIN_HAND);
-				check(!life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "a gilded hunter's own gilt dust is not a trade");
-				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(life.shizune.mistinn.registry.MistinnItems.RIME_SHARD));
-				player.getItemInHand(InteractionHand.MAIN_HAND).use(level, player, InteractionHand.MAIN_HAND);
-				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "but a rime shard, had from the other edition, is");
+				check(life.shizune.mistinn.achievement.AchievementService.has(player, life.shizune.mistinn.achievement.Achievement.TRADED), "gilt dust scattered is one of them put to use");
 				player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 				player.removeAllEffects();
 				player.setGameMode(GameType.CREATIVE);
 				near.discard();
 				far.discard();
 
-				// and how a hunter alone comes by the other edition's: now and then the station packs some in with an order
-				check(life.shizune.mistinn.supply.SupplyService.traded(life.shizune.mistinn.edition.Edition.GOLD, 0.0F).is(life.shizune.mistinn.registry.MistinnItems.RIME_SHARD)
-					&& life.shizune.mistinn.supply.SupplyService.traded(life.shizune.mistinn.edition.Edition.SILVER, 0.0F).is(life.shizune.mistinn.registry.MistinnItems.GILT_DUST),
-					"a supply barrel now and then holds the other edition's: a rime shard for a gilded hunter, gilt dust for a frostsilver one");
-				check(life.shizune.mistinn.supply.SupplyService.traded(life.shizune.mistinn.edition.Edition.GOLD, 0.99F).isEmpty(), "and most often nothing more");
+				// and now and then the station packs one in with an order
+				check(life.shizune.mistinn.supply.SupplyService.traded(0.0F).is(life.shizune.mistinn.registry.MistinnItems.GILT_DUST),
+					"a supply barrel now and then holds gilt dust");
+				check(life.shizune.mistinn.supply.SupplyService.traded(0.99F).isEmpty(), "and most often nothing more");
 			});
 
 			// a look at each, up close

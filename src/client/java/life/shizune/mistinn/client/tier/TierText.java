@@ -122,6 +122,10 @@ public final class TierText {
 		if (Language.getInstance().has(usage)) {
 			lines.add(at++, Component.translatable(usage).withColor(0xFFE9E6EA));
 		}
+		if (life.shizune.mistinn.edition.Vanished.is(stack)) {
+			lines.add(at, Component.translatable("tooltip.mistinn.vanished").withColor(0xFF8D8A94).withStyle(s -> s.withItalic(true)));
+			return;
+		}
 		for (int i = 1; i <= 3; i++) {
 			String key = base + ".lore." + i;
 			if (Language.getInstance().has(key)) {

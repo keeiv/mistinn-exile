@@ -2,8 +2,6 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.edition.Edition;
-import life.shizune.mistinn.edition.Exclusives;
 import life.shizune.mistinn.forge.CarbonFurnaceBlockEntity;
 import life.shizune.mistinn.forge.CarbonFurnaceRecipes;
 import life.shizune.mistinn.forge.Liberation;
@@ -29,6 +27,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,10 +38,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 /**
- * The frostsilver edition's silver and its high-carbon line: silver ore is laid down only in a frostsilver world and
- * gives raw silver; the carbon furnace makes the world's edition's metal and not the other's; each edition's hunters
- * forge only their own line at the smithing table; a liberated silver blade's burst freezes, and two liberated silver
- * pieces keep the cold off. A last picture shows the line as a hunter sees it.
+ * The high-carbon silver line, every hunter's since the frostsilver edition closed. No land holds silver ore any more, but
+ * the ore a hunter still has gives raw silver; the carbon furnace makes silver as well as gold, one is traded for the
+ * other at a crafting table, and either template forges either line; a liberated silver blade's burst freezes, and two
+ * liberated silver pieces keep the cold off. A last picture shows the line as a hunter sees it.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnSilverTest implements FabricClientGameTest {
@@ -113,10 +113,7 @@ public final class MistinnSilverTest implements FabricClientGameTest {
 			for (String line : List.of("carbon_silver_", "liberated_silver_")) {
 				ResourceKey<Recipe<?>> key = ResourceKey.create(Registries.RECIPE, Mistinn.id(line + piece + "_smithing"));
 				check(server.getRecipeManager().byKey(key).isPresent(), "the smithing step " + key.identifier());
-				check(Exclusives.allows(Edition.SILVER, key) && !Exclusives.allows(Edition.GOLD, key), "only a frostsilver hunter forges " + key.identifier());
 			}
-			ResourceKey<Recipe<?>> gold = ResourceKey.create(Registries.RECIPE, Mistinn.id("carbon_gold_" + piece + "_smithing"));
-			check(Exclusives.allows(Edition.GOLD, gold) && !Exclusives.allows(Edition.SILVER, gold), "and only a gilded one " + gold.identifier());
 		}
 		for (String name : List.of("silver_ingot_from_smelting_raw_silver", "silver_ingot_from_blasting_raw_silver",
 			"silver_ingot_from_smelting_deepslate_silver_ore", "silver_block", "silver_ingot_from_silver_block", "silver_ingot_from_nuggets",
@@ -124,12 +121,30 @@ public final class MistinnSilverTest implements FabricClientGameTest {
 			check(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name))).isPresent(), "silver is worked like gold: " + name);
 		}
 
-		// at a real smithing table: a gilded hunter (as every hunter in a test is) forges gold and never silver
+		// at a real smithing table: silver as well as gold
 		ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
-		check(forged(hunter, HuntItems.CARBON_SILVER_TEMPLATE, Items.NETHERITE_HELMET, HuntItems.CARBON_SILVER).isEmpty(),
-			"a gilded hunter's smithing table shows nothing for high-carbon silver");
+		check(forged(hunter, HuntItems.CARBON_SILVER_TEMPLATE, Items.NETHERITE_HELMET, HuntItems.CARBON_SILVER).is(HuntItems.CARBON_SILVER_ARMOR.get(0)),
+			"high-carbon silver makes its helmet at the smithing table");
 		check(forged(hunter, HuntItems.CARBON_STONE_TEMPLATE, Items.NETHERITE_HELMET, HuntItems.CARBON_GOLD).is(HuntItems.CARBON_GOLD_ARMOR.get(0)),
 			"and the high-carbon gold helmet for gold");
+		check(forged(hunter, HuntItems.CARBON_STONE_TEMPLATE, Items.NETHERITE_HELMET, HuntItems.CARBON_SILVER).is(HuntItems.CARBON_SILVER_ARMOR.get(0))
+			&& forged(hunter, HuntItems.CARBON_SILVER_TEMPLATE, Items.NETHERITE_HELMET, HuntItems.CARBON_GOLD).is(HuntItems.CARBON_GOLD_ARMOR.get(0)),
+			"either template forges either metal");
+		check(forged(hunter, HuntItems.CARBON_STONE_TEMPLATE, HuntItems.CARBON_SILVER_ARMOR.get(0), HuntItems.REFINED_DIAMOND).is(HuntItems.LIBERATED_SILVER_ARMOR.get(0)),
+			"a silver helmet goes on to liberated with the gold line's template");
+		check(new ItemStack(HuntItems.CARBON_SILVER_ARMOR.get(0)).isValidRepairItem(new ItemStack(HuntItems.CARBON_GOLD))
+			&& new ItemStack(HuntItems.CARBON_GOLD_ARMOR.get(0)).isValidRepairItem(new ItemStack(HuntItems.CARBON_SILVER)), "and either metal mends either");
+		check(traded(hunter, HuntItems.CARBON_GOLD).is(HuntItems.CARBON_SILVER) && traded(hunter, HuntItems.CARBON_SILVER).is(HuntItems.CARBON_GOLD),
+			"high-carbon gold and silver trade one for one");
+	}
+
+	/** What a crafting table gives for one of an item alone. */
+	private static ItemStack traded(final ServerPlayer hunter, final Item item) {
+		CraftingMenu menu = new CraftingMenu(0, hunter.getInventory(), ContainerLevelAccess.create(hunter.level(), hunter.blockPosition()));
+		menu.getInputGridSlots().getFirst().set(new ItemStack(item));
+		ItemStack out = menu.getResultSlot().getItem().copy();
+		menu.getInputGridSlots().getFirst().set(ItemStack.EMPTY);
+		return out;
 	}
 
 	private static ItemStack forged(final ServerPlayer hunter, final Item template, final Item base, final Item addition) {
@@ -146,15 +161,13 @@ public final class MistinnSilverTest implements FabricClientGameTest {
 		return out;
 	}
 
-	/** In a frostsilver world the placed feature lays silver ore down deep; in a gilded one, never. */
+	/** No land asks for silver ore any more, but its feature is still there and still lays it, and it still drops what it did. */
 	private static void ore(final MinecraftServer server) {
 		ServerLevel level = server.overworld();
 		ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 		// well away from where the hunter stands, so the stone laid for it buries nothing they need
 		BlockPos at = new BlockPos(player.getBlockX() + 96, -40, player.getBlockZ() + 96);
-		check(laid(level, at, Edition.GOLD) == 0, "a gilded world's stone holds no silver");
-		int frost = laid(level, at, Edition.SILVER);
-		check(frost > 0, "a frostsilver world's does: " + frost + " ores");
+		check(laid(level, at) > 0, "the ore's own kind still lays it, for the data that names it");
 
 		List<ItemStack> drops = Block.getDrops(HuntBlocks.DEEPSLATE_SILVER_ORE.defaultBlockState(), level, at, null, player, new ItemStack(Items.IRON_PICKAXE));
 		check(drops.size() == 1 && drops.getFirst().is(HuntItems.RAW_SILVER), "silver ore gives raw silver: " + drops);
@@ -164,65 +177,55 @@ public final class MistinnSilverTest implements FabricClientGameTest {
 		}
 	}
 
-	private static int laid(final ServerLevel level, final BlockPos at, final Edition edition) {
-		Edition.remember(level.getServer(), edition);
-		try {
-			// clear stone and deepslate to lay into, fresh each time
-			for (BlockPos pos : BlockPos.betweenClosed(at.offset(-24, -20, -24), at.offset(24, 20, 24))) {
-				level.setBlock(pos, pos.getY() < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
-			}
-			check(level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
-				.get(ResourceKey.create(Registries.PLACED_FEATURE, Mistinn.id("silver_ore_lower"))).isPresent(), "both silver placements are there");
-			// the ore itself, without the placement's biome check (which only a chunk being made answers)
-			Feature silver = level.registryAccess().lookupOrThrow(Registries.FEATURE)
-				.getValueOrThrow(ResourceKey.create(Registries.FEATURE, Mistinn.id("silver_ore")));
-			RandomSource random = RandomSource.create(11);
-			for (int i = 0; i < 30; i++) {
-				silver.place(level, level.getChunkSource().getGenerator(), random, at.offset(random.nextInt(17) - 8, random.nextInt(17) - 8, random.nextInt(17) - 8));
-			}
-			int count = 0;
-			for (BlockPos pos : BlockPos.betweenClosed(at.offset(-24, -20, -24), at.offset(24, 20, 24))) {
-				if (level.getBlockState(pos).is(HuntBlocks.SILVER_ORE) || level.getBlockState(pos).is(HuntBlocks.DEEPSLATE_SILVER_ORE)) {
-					count++;
-				}
-			}
-			return count;
-		} finally {
-			Edition.remember(level.getServer(), Edition.GOLD);
+	private static int laid(final ServerLevel level, final BlockPos at) {
+		// clear stone and deepslate to lay into, fresh each time
+		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-24, -20, -24), at.offset(24, 20, 24))) {
+			level.setBlock(pos, pos.getY() < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState(), 2);
 		}
+		check(level.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE)
+			.get(ResourceKey.create(Registries.PLACED_FEATURE, Mistinn.id("silver_ore_lower"))).isPresent(), "both silver placements are there");
+		// the ore itself, without the placement's biome check (which only a chunk being made answers)
+		Feature silver = level.registryAccess().lookupOrThrow(Registries.FEATURE)
+			.getValueOrThrow(ResourceKey.create(Registries.FEATURE, Mistinn.id("silver_ore")));
+		RandomSource random = RandomSource.create(11);
+		for (int i = 0; i < 30; i++) {
+			silver.place(level, level.getChunkSource().getGenerator(), random, at.offset(random.nextInt(17) - 8, random.nextInt(17) - 8, random.nextInt(17) - 8));
+		}
+		int count = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-24, -20, -24), at.offset(24, 20, 24))) {
+			if (level.getBlockState(pos).is(HuntBlocks.SILVER_ORE) || level.getBlockState(pos).is(HuntBlocks.DEEPSLATE_SILVER_ORE)) {
+				count++;
+			}
+		}
+		return count;
 	}
 
-	/** A frostsilver world's furnace makes high-carbon silver from a silver block, and nothing from a gold one; a gilded world's the other way. */
+	/** The furnace makes high-carbon silver from a silver block and high-carbon gold from a gold one. */
 	private static void furnace(final MinecraftServer server) {
 		ItemStack heart = new ItemStack(HuntItems.CINDER_HEART);
 		ItemStack coal = new ItemStack(Items.COAL_BLOCK, 4);
-		CarbonFurnaceRecipes.Recipe silver = CarbonFurnaceRecipes.find(Edition.SILVER, new ItemStack(HuntItems.SILVER_BLOCK), heart, coal);
-		check(silver != null && silver.result() == HuntItems.CARBON_SILVER, "a frostsilver forge makes high-carbon silver");
-		check(CarbonFurnaceRecipes.find(Edition.SILVER, new ItemStack(Items.GOLD_BLOCK), heart, coal) == null, "and no high-carbon gold");
-		check(CarbonFurnaceRecipes.find(Edition.GOLD, new ItemStack(HuntItems.SILVER_BLOCK), heart, coal) == null, "a gilded forge no high-carbon silver");
-		CarbonFurnaceRecipes.Recipe template = CarbonFurnaceRecipes.find(Edition.SILVER, new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+		CarbonFurnaceRecipes.Recipe silver = CarbonFurnaceRecipes.find(new ItemStack(HuntItems.SILVER_BLOCK), heart, coal);
+		check(silver != null && silver.result() == HuntItems.CARBON_SILVER, "a silver block makes high-carbon silver");
+		CarbonFurnaceRecipes.Recipe gold = CarbonFurnaceRecipes.find(new ItemStack(Items.GOLD_BLOCK), heart, coal);
+		check(gold != null && gold.result() == HuntItems.CARBON_GOLD, "and a gold block high-carbon gold");
+		CarbonFurnaceRecipes.Recipe template = CarbonFurnaceRecipes.find(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
 			new ItemStack(HuntItems.CARBON_SILVER), new ItemStack(HuntItems.REFINED_DIAMOND));
 		check(template != null && template.result() == HuntItems.CARBON_SILVER_TEMPLATE, "and the silver template from high-carbon silver");
 
-		// the real block, in a frostsilver world, burns it through
+		// the real block burns it through
 		ServerLevel level = server.overworld();
-		Edition.remember(server, Edition.SILVER);
-		try {
-			BlockPos at = server.getPlayerList().getPlayers().getFirst().blockPosition().offset(3, 0, 0);
-			level.setBlockAndUpdate(at, HuntBlocks.CARBON_FURNACE.defaultBlockState());
-			CarbonFurnaceBlockEntity forge = (CarbonFurnaceBlockEntity) level.getBlockEntity(at);
-			forge.setItem(CarbonFurnaceBlockEntity.BASE, new ItemStack(HuntItems.SILVER_BLOCK, 1));
-			forge.setItem(CarbonFurnaceBlockEntity.CATALYST, new ItemStack(HuntItems.CINDER_HEART, 1));
-			forge.setItem(CarbonFurnaceBlockEntity.ADDITIVE, new ItemStack(Items.COAL_BLOCK, 4));
-			forge.setItem(CarbonFurnaceBlockEntity.FUEL, new ItemStack(Items.COAL_BLOCK, 64));
-			for (int i = 0; i < CarbonFurnaceRecipes.CARBON_GOLD_TIME + 4; i++) {
-				CarbonFurnaceBlockEntity.tick(level, at, level.getBlockState(at), forge);
-			}
-			check(forge.getItem(CarbonFurnaceBlockEntity.OUTPUT).is(HuntItems.CARBON_SILVER), "out comes high-carbon silver");
-			level.removeBlock(at, false);
-		} finally {
-			Edition.remember(server, Edition.GOLD);
+		BlockPos at = server.getPlayerList().getPlayers().getFirst().blockPosition().offset(3, 0, 0);
+		level.setBlockAndUpdate(at, HuntBlocks.CARBON_FURNACE.defaultBlockState());
+		CarbonFurnaceBlockEntity forge = (CarbonFurnaceBlockEntity) level.getBlockEntity(at);
+		forge.setItem(CarbonFurnaceBlockEntity.BASE, new ItemStack(HuntItems.SILVER_BLOCK, 1));
+		forge.setItem(CarbonFurnaceBlockEntity.CATALYST, new ItemStack(HuntItems.CINDER_HEART, 1));
+		forge.setItem(CarbonFurnaceBlockEntity.ADDITIVE, new ItemStack(Items.COAL_BLOCK, 4));
+		forge.setItem(CarbonFurnaceBlockEntity.FUEL, new ItemStack(Items.COAL_BLOCK, 64));
+		for (int i = 0; i < CarbonFurnaceRecipes.CARBON_GOLD_TIME + 4; i++) {
+			CarbonFurnaceBlockEntity.tick(level, at, level.getBlockState(at), forge);
 		}
+		check(forge.getItem(CarbonFurnaceBlockEntity.OUTPUT).is(HuntItems.CARBON_SILVER), "out comes high-carbon silver");
+		level.removeBlock(at, false);
 	}
 
 	/** Ten blows from a liberated silver blade: the tenth freezes the creature through; two silver pieces shed the cold. */

@@ -37,9 +37,10 @@ public final class UpdateNotice {
 		new Notice("gear_lines"), new Notice("throwables"), new Notice("bounty"), new Notice("supply"), new Notice("rift"), new Notice("terra"),
 		new Notice("achievement_tabs"), new Notice("commissions"), new Notice("expeditions"),
 		new Notice("station"), new Notice("dam_vents"), new Notice("counters"), new Notice("senses"), new Notice("pressure"),
-		new Notice("rift_edge"), new Notice("light"), new Notice("editions"), new Notice("cunning"), new Notice("throwing"),
+		new Notice("rift_edge"), new Notice("light"), new Notice("cunning"), new Notice("throwing"),
 		new Notice("duel"), new Notice("company"), new Notice("blinded"), new Notice("factions"), new Notice("rest"),
-		new Notice("treatment"), new Notice("blows"), new Notice("together"), new Notice("handy"), new Notice("hardship"));
+		new Notice("treatment"), new Notice("blows"), new Notice("together"), new Notice("handy"), new Notice("hardship"),
+		new Notice("silver"));
 
 	/** The most read out at once: past this, only the newest are, and the rest are counted. */
 	public static final int MOST = 6;

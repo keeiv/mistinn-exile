@@ -1,7 +1,6 @@
 package life.shizune.mistinn.world;
 
 import com.mojang.serialization.MapCodec;
-import life.shizune.mistinn.edition.Exclusives;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -10,9 +9,9 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.OreFeature;
 
 /**
- * Silver ore, laid down the way gold is, in stone and in deepslate; but only in a frostsilver world's land
- * ({@link Exclusives#stands}). A gilded world's stone never holds it, so its hunters come by silver in trade. Written
- * in the data exactly as a vanilla ore is, under its own type.
+ * Silver ore, laid down the way gold is, in stone and in deepslate. Written in the data exactly as a
+ * vanilla ore is, under its own type: only frostsilver worlds held it once, no land does now, and the data
+ * still names it.
  */
 public final class SilverOre implements Feature {
 	public static final MapCodec<SilverOre> CODEC = OreFeature.CODEC.xmap(SilverOre::new, silver -> silver.ore);
@@ -30,6 +29,6 @@ public final class SilverOre implements Feature {
 
 	@Override
 	public boolean place(final WorldGenLevel level, final ChunkGenerator generator, final RandomSource random, final BlockPos origin) {
-		return Exclusives.stands("silver_ore", level.getLevel(), random) && this.ore.place(level, generator, random, origin);
+		return this.ore.place(level, generator, random, origin);
 	}
 }

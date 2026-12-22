@@ -187,7 +187,8 @@ public final class GuideRecipes {
 		String type = json.get("type").getAsString();
 		JsonObject result = json.getAsJsonObject("result");
 		Optional<Item> made = BuiltInRegistries.ITEM.getOptional(Identifier.parse(result.get("id").getAsString()));
-		if (made.isEmpty()) {
+		// what nobody comes by any more would only send a hunter looking for it
+		if (made.isEmpty() || life.shizune.mistinn.edition.Vanished.is(made.get())) {
 			return null;
 		}
 		int count = result.has("count") ? result.get("count").getAsInt() : 1;

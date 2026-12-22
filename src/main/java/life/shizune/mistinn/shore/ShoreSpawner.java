@@ -1,7 +1,5 @@
 package life.shizune.mistinn.shore;
 
-import life.shizune.mistinn.edition.Edition;
-import life.shizune.mistinn.net.Mnp;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.world.ShoreMist;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -37,19 +35,8 @@ public final class ShoreSpawner {
 	/** The share of them that are lamp thralls, and that are shades; the rest are corpses. */
 	private static final float THRALLS = 0.3F;
 	private static final float SHADES = 0.2F;
-	/**
-	 * Round a hunter of the frostsilver edition the mist gives up more of its shades and fewer of its lamps: as the
-	 * creatures round a player of one of a pair of games are that game's, what comes up round a hunter is their own
-	 * edition's mix ({@link Edition}). Every kind still comes, in either.
-	 */
-	private static final float FROST_THRALLS = 0.15F;
-	private static final float FROST_SHADES = 0.35F;
-	/**
-	 * And each edition has one creature of the mist that only its own hunters meet, as each of a pair of games keeps a
-	 * few creatures to itself: round a gilded hunter the gilt moth, drawn to their light; round a frostsilver hunter
-	 * the rime hermit, dug into the shore in its frosted bell. They take their share from the corpses.
-	 */
-	private static final float OWN = 0.15F;
+	/** And of the gilt moth, drawn to a hunter's light, out of the corpses' share. */
+	private static final float MOTHS = 0.15F;
 	/** How often a gilt moth brings a second up with it. */
 	public static final float PAIRED = 0.5F;
 
@@ -77,29 +64,21 @@ public final class ShoreSpawner {
 
 	/** One try at bringing one of them up in the mist round the hunter; what came up, or null. */
 	public static @Nullable Mob tryOnce(final ServerPlayer hunter) {
-		return tryOnce(hunter, kind(Mnp.edition(hunter), hunter.getRandom().nextFloat()));
+		return tryOnce(hunter, kind(hunter.getRandom().nextFloat()));
 	}
 
-	/** Which of the mist's creatures a roll brings up round a hunter of an edition. */
-	public static EntityType<? extends Mob> kind(final Edition edition, final float roll) {
-		boolean silver = edition == Edition.SILVER;
-		float thralls = silver ? FROST_THRALLS : THRALLS;
-		float shades = silver ? FROST_SHADES : SHADES;
-		if (roll < thralls) {
+	/** Which of the mist's creatures a roll brings up. */
+	public static EntityType<? extends Mob> kind(final float roll) {
+		if (roll < THRALLS) {
 			return MistinnEntities.LAMP_THRALL;
 		}
-		if (roll < thralls + shades) {
+		if (roll < THRALLS + SHADES) {
 			return MistinnEntities.MIST_SHADE;
 		}
-		if (roll < thralls + shades + OWN) {
-			return own(edition);
+		if (roll < THRALLS + SHADES + MOTHS) {
+			return MistinnEntities.GILT_MOTH;
 		}
 		return MistinnEntities.SALT_CORPSE;
-	}
-
-	/** The mist's creature only hunters of an edition meet. */
-	public static EntityType<? extends Mob> own(final Edition edition) {
-		return edition == Edition.SILVER ? MistinnEntities.RIME_HERMIT : MistinnEntities.GILT_MOTH;
 	}
 
 	/** One try at bringing one of this kind up in the mist round the hunter (also a test hook). */

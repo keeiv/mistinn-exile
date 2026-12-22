@@ -2,8 +2,6 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.edition.Edition;
-import life.shizune.mistinn.edition.Exclusives;
 import life.shizune.mistinn.forge.GoggleBenchMenu;
 import life.shizune.mistinn.forge.Liberation;
 import life.shizune.mistinn.forge.MountedGoggles;
@@ -109,18 +107,16 @@ public final class MistinnCarbonToolsTest implements FabricClientGameTest {
 			.filter(entry -> entry.attribute().is(Attributes.ATTACK_DAMAGE)).mapToDouble(entry -> entry.modifier().amount()).sum();
 	}
 
-	/** At a real smithing table, vanilla and the mod's own gear both forge over; a gilded hunter forges gold and not silver. */
+	/** At a real smithing table, vanilla and the mod's own gear both forge over. */
 	private static void smithing(final MinecraftServer server) {
 		for (String kind : List.of("sword", "pickaxe", "axe", "shovel", "hoe")) {
 			for (String line : List.of("carbon_gold_", "liberated_")) {
 				ResourceKey<Recipe<?>> key = recipe(line + kind);
 				check(server.getRecipeManager().byKey(key).isPresent(), "the smithing step " + key.identifier());
-				check(Exclusives.allows(Edition.GOLD, key) && !Exclusives.allows(Edition.SILVER, key), "only a gilded hunter forges " + key.identifier());
 			}
 			for (String line : List.of("carbon_silver_", "liberated_silver_")) {
 				ResourceKey<Recipe<?>> key = recipe(line + kind);
 				check(server.getRecipeManager().byKey(key).isPresent(), "the smithing step " + key.identifier());
-				check(Exclusives.allows(Edition.SILVER, key) && !Exclusives.allows(Edition.GOLD, key), "only a frostsilver hunter forges " + key.identifier());
 			}
 		}
 
@@ -132,8 +128,8 @@ public final class MistinnCarbonToolsTest implements FabricClientGameTest {
 			check(forged(hunter, template, new ItemStack(NETHERITE[i]), HuntItems.CARBON_GOLD).is(carbon), "a netherite " + kind.id + " forges into high-carbon gold");
 			check(forged(hunter, template, new ItemStack(carbon), HuntItems.REFINED_DIAMOND).is(HuntTools.TOOLS.get(WeaponMaterial.LIBERATED).get(kind)),
 				"and that into liberated");
-			check(forged(hunter, HuntItems.CARBON_SILVER_TEMPLATE, new ItemStack(NETHERITE[i]), HuntItems.CARBON_SILVER).isEmpty(),
-				"a gilded hunter forges no high-carbon silver " + kind.id);
+			check(forged(hunter, HuntItems.CARBON_SILVER_TEMPLATE, new ItemStack(NETHERITE[i]), HuntItems.CARBON_SILVER)
+				.is(HuntTools.TOOLS.get(WeaponMaterial.CARBON_SILVER).get(kind)), "or into high-carbon silver");
 		}
 
 		// enchantments go over with it
@@ -150,6 +146,8 @@ public final class MistinnCarbonToolsTest implements FabricClientGameTest {
 			Item piece = BuiltInRegistries.ITEM.getValue(Mistinn.id(base[0]));
 			Item carbon = HuntItems.CARBON_GOLD_ARMOR.get(Integer.parseInt(base[1]));
 			check(forged(hunter, template, new ItemStack(piece), HuntItems.CARBON_GOLD).is(carbon), "the mod's " + base[0] + " forges into high-carbon gold");
+			check(forged(hunter, HuntItems.CARBON_SILVER_TEMPLATE, new ItemStack(piece), HuntItems.CARBON_SILVER)
+				.is(HuntItems.CARBON_SILVER_ARMOR.get(Integer.parseInt(base[1]))), "or into high-carbon silver");
 		}
 		for (Item piece : new Item[] {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}) {
 			check(!forged(hunter, template, new ItemStack(piece), HuntItems.CARBON_GOLD).isEmpty(), "vanilla " + piece + " still forges over");

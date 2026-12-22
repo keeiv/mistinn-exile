@@ -36,7 +36,6 @@ public final class MistinnTab {
 				output.accept(MistinnItems.HUNTER_GUIDE);
 				output.accept(MistinnItems.SKYTOW_CASE);
 				output.accept(MistinnItems.GOLDEN_BELL);
-				output.accept(MistinnItems.FROST_BELL);
 				output.accept(MistinnItems.ORE_BELL);
 				output.accept(MistinnItems.POTENT_INJECTOR);
 				output.accept(MistinnItems.SURGERY_KIT);
@@ -72,7 +71,6 @@ public final class MistinnTab {
 				output.accept(MistinnItems.FROST_ARROW);
 				output.accept(MistinnItems.SHOCK_ARROW);
 				output.accept(MistinnItems.GILT_ARROW);
-				output.accept(MistinnItems.CHIME_ARROW);
 				output.accept(MistinnItems.DETECTOR);
 				output.accept(MistinnItems.NIGHT_VISION);
 				output.accept(MistinnItems.MOUTH_PLATE);
@@ -148,7 +146,6 @@ public final class MistinnTab {
 				output.accept(MistinnItems.RUST_GOD_SALT);
 				output.accept(MistinnItems.LAMP_OIL);
 				output.accept(MistinnItems.GILT_DUST);
-				output.accept(MistinnItems.RIME_SHARD);
 				output.accept(MistinnItems.FLINTLOCK);
 				output.accept(MistinnItems.FLINTLOCK_PISTOL);
 				output.accept(MistinnItems.PAPER_CARTRIDGE);

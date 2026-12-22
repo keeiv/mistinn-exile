@@ -10,6 +10,7 @@
     "description": {
       "translate": "achievement.mistinn.bell_behind.desc"
     },
+    "hidden": true,
     "icon": {
       "id": "mistinn:rime_shard"
     },

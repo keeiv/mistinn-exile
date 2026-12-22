@@ -321,22 +321,18 @@ public final class SupplyService {
 	}
 
 	/**
-	 * What a hunter of the other edition left at the station in trade, packed in with an order now and then (for a roll
-	 * under {@link #TRADE}): a gilded hunter gets a shard of a rime hermit's bell, a frostsilver one a phial of gilt
-	 * moth's dust; each the creature only the other edition meets. Nothing, for any other roll.
+	 * What another hunter left at the station in trade, packed in with an order now and then (for a roll under
+	 * {@link #TRADE}): a phial of gilt moth's dust. Nothing, for any other roll.
 	 */
-	public static ItemStack traded(final life.shizune.mistinn.edition.Edition edition, final float roll) {
-		if (roll >= TRADE) {
-			return ItemStack.EMPTY;
-		}
-		return new ItemStack(edition == life.shizune.mistinn.edition.Edition.SILVER ? MistinnItems.GILT_DUST : MistinnItems.RIME_SHARD);
+	public static ItemStack traded(final float roll) {
+		return roll < TRADE ? new ItemStack(MistinnItems.GILT_DUST) : ItemStack.EMPTY;
 	}
 
 	/** The barrel comes down: placed and filled, heard far off. */
 	private static void land(final ServerLevel level, final ServerPlayer player, final Drop drop, final List<Offer> goods) {
 		// whatever was put there meanwhile, it comes down on top; it never breaks anything
 		BlockPos at = free(level, player, drop.at());
-		ItemStack trade = traded(life.shizune.mistinn.net.Mnp.edition(player), fixedTrade >= 0.0F ? fixedTrade : player.getRandom().nextFloat());
+		ItemStack trade = traded(fixedTrade >= 0.0F ? fixedTrade : player.getRandom().nextFloat());
 		Vec3 c;
 		if (at == null) {
 			// nowhere to stand: the crate burst, and what was in it lies on the ground

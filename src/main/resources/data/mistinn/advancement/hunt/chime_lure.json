@@ -10,6 +10,7 @@
     "description": {
       "translate": "achievement.mistinn.chime_lure.desc"
     },
+    "hidden": true,
     "icon": {
       "id": "mistinn:chime_arrow"
     },

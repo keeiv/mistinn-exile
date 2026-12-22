@@ -3,6 +3,7 @@ package life.shizune.mistinn.bestiary;
 import java.util.Map;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -100,13 +101,9 @@ public final class BestiaryService {
 		}
 	}
 
-	/**
-	 * 博物: every creature the bestiary lists has crossed the hunter's path; all but the one only the other edition's
-	 * hunters meet, which a hunter alone can never come across.
-	 */
+	/** 博物: every creature the bestiary lists has crossed the hunter's path, but the one nobody meets any more. */
 	private static void full(final ServerPlayer player, final Bestiary.Record record) {
-		life.shizune.mistinn.edition.Edition edition = life.shizune.mistinn.net.Mnp.edition(player);
-		if (Bestiary.ENTRIES.stream().filter(each -> Bestiary.meets(edition, each)).allMatch(each -> record.seen(each.id()))) {
+		if (Bestiary.ENTRIES.stream().allMatch(each -> Vanished.is(each.type()) || record.seen(each.id()))) {
 			AchievementService.grant(player, Achievement.BESTIARY_FULL);
 		}
 	}

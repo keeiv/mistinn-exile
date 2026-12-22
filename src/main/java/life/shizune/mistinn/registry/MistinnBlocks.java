@@ -52,8 +52,8 @@ public final class MistinnBlocks {
 			.pushReaction(PushReaction.POPPED)
 	);
 	/**
-	 * 霜銀鐘: the save point of a world made in the frostsilver edition, where the golden one stands in the gilded
-	 * edition's. The same bell in a colder metal; it does all the golden bell does, and cannot be crafted either.
+	 * 霜銀鐘: the save point of a world made in the frostsilver edition. The same bell in a colder metal; one still standing
+	 * turns to a golden bell as its land is loaded ({@link life.shizune.mistinn.edition.Vanished}).
 	 */
 	public static final Block FROST_BELL = register(
 		"frost_bell",

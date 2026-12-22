@@ -113,11 +113,8 @@ public enum Edition {
 		last = null;
 	}
 
-	/** A world that has no edition yet takes this build's, the first time it starts. */
+	/** A world is of the build that opens it: one made in the other edition is taken over, and its land goes on as this one's. */
 	public static void remember(final MinecraftServer server) {
-		ServerLevel overworld = server.overworld();
-		if (overworld.getAttached(WORLD) == null) {
-			overworld.setAttached(WORLD, of(server));
-		}
+		remember(server, build());
 	}
 }

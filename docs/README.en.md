@@ -207,16 +207,16 @@ To install it yourself: you need Minecraft Java Edition 26.3, [Fabric Loader](ht
 ### Gilded and Frostsilver
 
 > [!CAUTION]
-> **Frostsilver (NeoForge) is no longer supported as of 22 December 2026**; 1.2.9 is its last version. It had too many faults: parts of the interface overlap, the movement system hardly works on NeoForge, and we no longer have the capacity to go on supporting it. Updates go on here, in Gilded on Fabric. A Frostsilver world can be turned into a Gilded one with the [world converter](https://hydrogen.shizune.life/convert).
+> **Frostsilver (NeoForge) is no longer supported as of 22 December 2026**; 1.2.9 is its last version and can no longer be downloaded. It had too many faults: parts of the interface overlap, the movement system hardly works on NeoForge, and we no longer have the capacity to go on supporting it. Updates go on here, in Gilded on Fabric. A Frostsilver world can be turned into a Gilded one with the [world converter](https://hydrogen.shizune.life/convert).
 
-Mistinn came as a pair of editions, like two versions of one game: this Fabric build is **Mistinn: Exile - Gilded**, the [NeoForge build](https://github.com/keeiv/mistinn-exile-neoforge) is **Mistinn: Exile - Frostsilver**. Both hold the same blocks, items and creatures, the same story and play; they differ only in what can be come by where:
+Mistinn came as a pair of editions, each with a few things only its own hunters could get. Only Gilded is left now; some of what was Frostsilver's has joined it, and some is gone:
 
-- **Edition gear**: a Gilded hunter can forge the bell's and the anchor's gear (the Sunken Bell Greatsword, the Anchor Blade, the Bell Lure, the Shock Arrow), a Frostsilver hunter the tide's, the mist's and the frost's (the Tide-Bell Maul, the Mistwalker Spear, the Salt Fang, the Frost Arrow). This follows your own edition, not the world's; what is made works in anyone's hands, so hunters of the two trade what the other cannot make.
-- **The land**: a world remembers the edition it was made in, and what is raised on it follows that edition. A Frostsilver world holds frostsilver bells in place of golden ones, twice the fog-bell stations out at sea, and half the lighthouses.
-- **What the mist gives up**: what rises out of the shore's fog follows your own edition. Round a Frostsilver hunter there are more Mist Shades and fewer Lamp Thralls; Gilded stays as it was. Every kind still comes in both.
-- **Each edition's own shore creature**: round a Gilded hunter, **Gilt Moths** come out of the fog drawn to carried light, and their touch leaves you dusted gold and shining in the mist; round a Frostsilver hunter, **Rime Hermits** lie dug in under old bells, come up when you walk close, turn most of a blow from the front on the bell, and their grip slows and chills you. Moths leave **Gilt Dust** (scatter it and the fog's creatures near you shine); hermits leave **Rime Bell Shards** (strike one and whatever is close is slowed and starts to freeze). Anyone can use either, but only the other edition's hunters can get them, so they are worth trading; playing alone, a supply drop from the anchor station now and then holds one that a hunter of the other edition left there in trade. Either material with four arrows makes **Gilt Arrows** (what they strike shines through the mist for thirty seconds and cannot be lost) or **Chime Arrows** (they ring where they land, and what hunts by ear within 24 blocks and is not yet on you goes there instead: a way to draw things off).
-- **Playing together**: the two connect to each other on the same version number, so a Gilded newer than 1.2.9 no longer plays with Frostsilver; and joining a world of the other edition says which it is first. The connection is the mod's own Mistinn Network Protocol: Fabric and NeoForge only carry the bytes, and who may come in and how the state is kept in step is the mod's decision; when the two sides' protocol, mod version or content do not match, the join screen says exactly what differs.
-- **Saves**: a world does not open in the other edition as it is; turn it over with the [world converter](https://hydrogen.shizune.life/convert). The Mistinn Launcher has not offered Frostsilver since 0.4.3.
+- **Weapons**: the Sunken Bell Greatsword, the Anchor Blade, the Bell Lure and the Shock Arrow that were Gilded's, and the Tide-Bell Maul, the Mistwalker Spear, the Salt Fang and the Frost Arrow that were Frostsilver's, are anyone's to make.
+- **High-carbon gear**: high-carbon gold and high-carbon silver trade one for one at a crafting table, and either mends gear of the other. Either template serves both: with the gold it forges the gold line, with the silver the silver one, and both go on up to liberated.
+- **What is gone**: silver ore, frostsilver bells and Rime Hermits no longer appear. Silver, Rime Bell Shards and Chime Arrows you carry or keep in a chest are yours and still work, though all their description says is that they are lost in the long river of history. Silver ore, silver blocks and frostsilver bells standing in a world turn to gold the next time that land is loaded, and a bell keeps all it remembers. The bestiary is whole without the hermit, and its two achievements are left to those who have them.
+- **Gilt Moths**: they come out of the shore's fog drawn to carried light, and their touch leaves you dusted gold and shining in the mist. They leave **Gilt Dust** (scatter it and the fog's creatures near you shine), which with four arrows makes **Gilt Arrows** (what they strike shines through the mist for thirty seconds and cannot be lost); a supply drop from the anchor station now and then holds a phial another hunter left there in trade.
+- **A world that came from Frostsilver**: once turned over it is a Gilded world, and the land you explore from then on is Gilded's.
+- **Playing together**: the connection is the mod's own Mistinn Network Protocol, and who may come in and how the state is kept in step is the mod's decision; when the two sides' protocol, mod version or content do not match, the join screen says exactly what differs. So a Gilded newer than 1.2.9 no longer plays with Frostsilver.
 
 > [!NOTE]
 > Only Minecraft 26.3 is supported. Creative mode keeps the vanilla inventory; the grid inventory is active in survival and adventure.
@@ -699,15 +699,13 @@ Achievements are the game's own **advancements**: press `L` and the mod's achiev
 | A Lizard's Friend | Tame a crystal lizard with grit | 200 |
 | What Was Left | Open the chest in a vein ruin | 300 |
 
-**The shore** (each edition's own shore creature)
+**The shore**
 
 | Achievement | How | Salt |
 | --- | --- | --- |
 | Gilt-Dusted | Be dusted gold by a gilt moth | 100 |
-| Round the Bell | Strike a rime hermit from behind, where its bell does not cover it | 200 |
-| Fair Exchange | Use the other edition's shore keepsake: gilt dust or a rime bell shard | 150 |
+| Fair Exchange | Scatter a phial of gilt dust | 150 |
 | Lit Quarry | Bring down a creature while it shines with a gilt arrow's dust | 200 |
-| Feint by Ear | Draw three or more creatures to look with one chime arrow's ring | 300 |
 | Not a Sound | Bring down a mist heron before it can cry | 200 |
 | Seen Through | Strike a salt mimic before it stirs | 200 |
 | Chain Cut | Bring down a rust jelly while its tendrils hold you | 300 |

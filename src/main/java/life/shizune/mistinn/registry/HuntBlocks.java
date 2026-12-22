@@ -45,7 +45,7 @@ public final class HuntBlocks {
 		.sound(SoundType.WOOD)
 		.ignitedByLava());
 
-	/** 銀礦: only a frostsilver world's land holds it (see {@link life.shizune.mistinn.edition.Exclusives#stands}). */
+	/** 銀礦: no land holds it any more (see {@link life.shizune.mistinn.edition.Vanished}). */
 	public static final Block SILVER_ORE = register("silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
 		BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE));
 	public static final Block DEEPSLATE_SILVER_ORE = register("deepslate_silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
