@@ -77,7 +77,8 @@ public final class SlideService {
 
 	/** The client asked to slide towards {@code yaw}; returns whether the slide happens. */
 	public static boolean handle(final ServerPlayer player, final float yaw) {
-		if (player.isDeadOrDying() || player.isPassenger() || !able(player) || !Float.isFinite(yaw) || life.shizune.mistinn.path.Floored.bound(player)) {
+		if (player.isDeadOrDying() || player.isPassenger() || !able(player) || !Float.isFinite(yaw) || life.shizune.mistinn.path.Floored.bound(player)
+			|| life.shizune.mistinn.board.BoardService.playing(player)) {
 			return false;
 		}
 		int now = player.level().getServer().getTickCount();
