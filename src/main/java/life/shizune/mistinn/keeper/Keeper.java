@@ -190,8 +190,8 @@ public abstract class Keeper extends Monster {
 
 	/** Named on its bar as the one met at 歷戰, who remembers, and holding nothing back for long: its second half comes sooner. */
 	public void veteran() {
-		this.bar.setName(Component.translatable("duel.mistinn.veteran.name", this.bar.getName()));
 		this.veteran = true;
+		this.bar.setName(this.plainName());
 	}
 
 	/** The share of its health at which its second half begins (the lamp out, the bell cracked, the wheel broken). */
@@ -453,9 +453,15 @@ public abstract class Keeper extends Monster {
 		this.shownKey = key;
 		this.shownFilled = filled;
 		this.shownOf = of;
-		Component name = this.getType().getDescription();
+		Component name = this.plainName();
 		this.bar.setName(key == null ? name
 			: Component.translatable(key, name, "◆".repeat(Math.max(0, filled)) + "◇".repeat(Math.max(0, of - filled))));
+	}
+
+	/** What its bar calls it before any count: its name, and at 歷戰 that it is the one who remembers. */
+	private Component plainName() {
+		Component name = this.getType().getDescription();
+		return this.veteran ? Component.translatable("duel.mistinn.veteran.name", name) : name;
 	}
 
 	/** The hunters who see its health bar. */
