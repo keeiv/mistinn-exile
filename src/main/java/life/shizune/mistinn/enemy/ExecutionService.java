@@ -145,6 +145,7 @@ public final class ExecutionService {
 		STANCES.put(attacker, new Stance(attacker.position(), spot, yaw));
 		attacker.getNavigation().stop();
 		hold(player);
+		player.stopUsingItem();
 		TreatmentService.interrupt(player);
 		seize(player, source);
 		return true;
@@ -170,6 +171,12 @@ public final class ExecutionService {
 			}
 		}
 		return null;
+	}
+
+	/** Whether a finisher has this hunter in its hold. */
+	public static boolean gripped(final Player player) {
+		Sequence sequence = player.getAttached(SEQUENCE);
+		return sequence != null && !sequence.striker();
 	}
 
 	/** The hunter cannot walk or jump out of a move; the hold leaves with the move. */

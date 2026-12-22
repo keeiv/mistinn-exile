@@ -90,7 +90,8 @@ public final class ParryClient {
 	}
 
 	private static EarlyPress.Answer raise(final LocalPlayer player) {
-		if (!StaminaService.applies(player) || WeaponStyle.of(player.getMainHandItem()) == null || player.isPassenger()) {
+		if (!StaminaService.applies(player) || WeaponStyle.of(player.getMainHandItem()) == null || player.isPassenger()
+			|| life.shizune.mistinn.path.Floored.bound(player)) {
 			return EarlyPress.Answer.SPENT;
 		}
 		if (RollClient.busy() || System.nanoTime() - last < ParryService.COOLDOWN * 50_000_000L) {

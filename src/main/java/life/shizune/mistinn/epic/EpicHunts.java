@@ -75,6 +75,9 @@ public final class EpicHunts {
 		.persistent(Hunt.CODEC)
 		.copyOnDeath());
 
+	/** When a quarry's hunt is over, kept with the quarry too: a hunter may be away when it comes back into the world. */
+	public static final AttachmentType<Long> OVER = AttachmentRegistry.create(Mistinn.id("epic_hunt_over"), builder -> builder.persistent(Codec.LONG));
+
 	/** A kind of quarry: who it is, how large, what it wears on its head (so the sun spares it). */
 	private record Kind(String id, EntityType<? extends Mob> type, double scale, @Nullable ItemStack helmet) {
 	}
@@ -95,8 +98,12 @@ public final class EpicHunts {
 		});
 		// a quarry whose hunt ended while it lay out of reach is gone when it comes back into the world
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity.entityTags().contains(TAG) && !hunted(level.getServer(), entity.getUUID())) {
-				entity.discard();
+			if (entity.entityTags().contains(TAG)) {
+				// one from before this was kept has a whole hunt left, counted from now
+				long over = entity.getAttachedOrSet(OVER, level.getGameTime() + LASTS);
+				if (level.getGameTime() >= over || !hunted(level.getServer(), entity.getUUID())) {
+					entity.discard();
+				}
 			}
 		});
 	}
@@ -224,6 +231,7 @@ public final class EpicHunts {
 			grow(mob, kind, random);
 			// the hunter is on its trail before it comes into the world, or the world would take it for one left behind
 			hunter.setAttached(HUNT, new Hunt(Optional.of(mob.getUUID()), now + LASTS, 0L));
+			mob.setAttached(OVER, now + LASTS);
 			level.addFreshEntityWithPassengers(mob);
 			// a far bell, not a roar: the land tells of it, it does not leap out
 			level.playSound(null, hunter.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 0.8F, 0.6F);

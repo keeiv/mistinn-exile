@@ -5,6 +5,7 @@ import java.util.Map;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.path.Floored;
 import life.shizune.mistinn.skill.SlideService;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -114,13 +115,13 @@ public final class RollClient {
 			double fade = 1.0 - pose.t() / travel;
 			player.setDeltaMovement(push.x * fade, player.getDeltaMovement().y, push.z * fade);
 		}
-		if (pose == null) {
+		if (pose == null || Floored.bound(player)) {
 			push = null;
 		}
 	}
 
 	private static EarlyPress.Answer tryRoll(final LocalPlayer player) {
-		if (!StaminaService.applies(player) || player.isPassenger()) {
+		if (!StaminaService.applies(player) || player.isPassenger() || Floored.bound(player)) {
 			return EarlyPress.Answer.SPENT;
 		}
 		if (!player.onGround() || busy() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
@@ -156,7 +157,7 @@ public final class RollClient {
 	 * stamina, and shows the slide to everyone else.
 	 */
 	private static void trySlide(final LocalPlayer player) {
-		if (!SlideService.able(player) || !player.onGround() || busy() || player.isPassenger()) {
+		if (!SlideService.able(player) || !player.onGround() || busy() || player.isPassenger() || Floored.bound(player)) {
 			return;
 		}
 		if (System.nanoTime() - lastSlide < SlideService.COOLDOWN * 50_000_000L || !StaminaService.has(player, SlideService.COST)) {

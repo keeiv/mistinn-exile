@@ -229,6 +229,11 @@ public final class SkytowClient {
 		}
 		WANTED.tick(() -> tryTow(mc, player));
 		sight = aim(mc, player);
+		if (life.shizune.mistinn.path.Floored.bound(player)) {
+			// knocked down or seized on the line: it carries them no further
+			pullLeft = 0;
+			catchLeft = 0;
+		}
 		if (pullLeft > 0) {
 			pulling(mc, player);
 		} else if (wall >= 0) {

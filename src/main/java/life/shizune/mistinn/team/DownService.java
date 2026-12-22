@@ -229,6 +229,7 @@ public final class DownService {
 	/** Puts the hunter on the ground. Called by {@link BodyService#set} for the blow that would have killed them. */
 	public static void knockDown(final ServerPlayer player) {
 		letGo(player);
+		player.stopRiding();
 		long now = player.level().getGameTime();
 		int previous = strainCount(player, now);
 		int bleed = bleedFor(previous);
@@ -459,6 +460,8 @@ public final class DownService {
 			unhold(casualty);
 			return;
 		}
+		// one who left the game in the saddle comes back in it
+		casualty.stopRiding();
 		boolean station = StationAid.near(casualty);
 		boolean stranded = standing.applyAsInt(casualty) <= 0;
 		if (stranded && station) {

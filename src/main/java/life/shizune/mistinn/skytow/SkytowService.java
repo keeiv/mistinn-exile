@@ -148,7 +148,7 @@ public final class SkytowService {
 	/** Whether the hunter is in a state to let a bug go at all, bugs aside. */
 	public static boolean free(final Player player) {
 		return StaminaService.applies(player) && !player.isDeadOrDying() && !player.isPassenger() && !player.isFallFlying()
-			&& !player.isInWater() && !life.shizune.mistinn.team.DownService.isDown(player) && !life.shizune.mistinn.path.Floored.helpless(player)
+			&& !player.isInWater() && !life.shizune.mistinn.path.Floored.bound(player)
 			&& !life.shizune.mistinn.board.BoardService.playing(player) && life.shizune.mistinn.team.RescueHands.helping(player) == null;
 	}
 
