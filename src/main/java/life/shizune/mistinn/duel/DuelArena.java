@@ -104,6 +104,30 @@ public final class DuelArena {
 		}
 	}
 
+	/** How high the rail nobody sees stands: past anywhere two bugs and a run up it could carry a hunter. */
+	private static final int RAIL = 26;
+
+	/**
+	 * A rail that cannot be seen round a place with an open edge, from {@code from} up, in the ring past {@code inner}
+	 * blocks out: a skytow line carries a hunter eight blocks, further than any rail of iron is high. Only air is filled.
+	 */
+	private static void rail(final Builder b, final double inner, final int from) {
+		int reach = (int) Math.ceil(inner + 1.0);
+		for (int x = -reach; x <= reach; x++) {
+			for (int z = -reach; z <= reach; z++) {
+				double r = Math.sqrt(x * x + z * z);
+				if (r <= inner || r > inner + 1.1) {
+					continue;
+				}
+				for (int y = from; y <= from + RAIL; y++) {
+					if (b.get(x, y, z).isAir()) {
+						b.set(x, y, z, Blocks.BARRIER);
+					}
+				}
+			}
+		}
+	}
+
 	// ── 裡面: the floor behind closed eyes ───────────────────────────
 
 	/** How far the floor inside reaches, where the chains hang over its rim, and how low they come. */
@@ -125,11 +149,6 @@ public final class DuelArena {
 				if (r > INNER + 0.5) {
 					continue;
 				}
-				if (r > INNER - 0.5) {
-					for (int y = 1; y <= 4; y++) {
-						b.set(x, y, z, Blocks.BARRIER);
-					}
-				}
 				boolean ring = Math.abs(r - 7.0) < 0.5 || r > INNER - 0.5;
 				b.set(x, 0, z, ring ? Blocks.POLISHED_BLACKSTONE : life.shizune.mistinn.registry.MistinnBlocks.SALT_CRUST);
 				if (r <= INNER - 1.5) {
@@ -145,6 +164,7 @@ public final class DuelArena {
 				b.set(chain[0], y, chain[1], Blocks.IRON_CHAIN);
 			}
 		}
+		rail(b, INNER - 0.5, 1);
 		b.settle();
 	}
 
@@ -169,6 +189,8 @@ public final class DuelArena {
 		b.set(SaltWorks.GATE + 1, 5, SaltWorks.YARD + 1, Blocks.LANTERN);
 		b.set(7, 5, -7, Blocks.LANTERN);
 		b.set(-7, 5, 7, Blocks.LANTERN);
+		// from the wall's own top: the gate below stays open until the grate comes down in it
+		rail(b, SaltWorks.YARD + 0.5, GRATE + 1);
 		b.settle();
 	}
 
@@ -192,6 +214,15 @@ public final class DuelArena {
 		// lanterns on two of the posts: the deck is seen by
 		b.hanging(-5, BellTower.DECK + 6, 4, Blocks.LANTERN);
 		b.hanging(5, BellTower.DECK + 6, -4, Blocks.LANTERN);
+		rail(b, BellTower.DECK_RADIUS, BellTower.DECK);
+		// the open air between the eaves and the rail is shut as well: the roof is out of the keeper's reach
+		for (int x = -9; x <= 9; x++) {
+			for (int z = -9; z <= 9; z++) {
+				if (x * x + z * z <= BellTower.DECK_RADIUS * BellTower.DECK_RADIUS && b.get(x, BellTower.ROOF, z).isAir()) {
+					b.set(x, BellTower.ROOF, z, Blocks.BARRIER);
+				}
+			}
+		}
 		b.settle();
 	}
 
@@ -312,6 +343,7 @@ public final class DuelArena {
 		b.set(5, 1, -2, Blocks.DECORATED_POT);
 		b.set(5, 1, -3, Blocks.DECORATED_POT);
 		b.axis(-6, 1, 1, Blocks.IRON_CHAIN, Direction.Axis.Z);
+		rail(b, LAMP_ROOM_REACH, 0);
 		b.settle();
 	}
 }

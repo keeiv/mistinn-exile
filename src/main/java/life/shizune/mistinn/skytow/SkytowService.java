@@ -337,6 +337,14 @@ public final class SkytowService {
 		return pulled != null && player.level().getServer().getTickCount() - pulled.at() <= pullTicks(player);
 	}
 
+	/** Every bug of the hunter's home and every line of theirs down, as if none had been let go. */
+	public static void rest(final ServerPlayer player) {
+		forget(player);
+		SkytowSnares.leave(player);
+		player.setAttached(Skytow.BUGS, new Skytow(carriesCase(player) ? BUGS : 0, List.of(), 0));
+		GridService.showCase(player, GridService.get(player));
+	}
+
 	/** Test hook: performs a pull or a catch as if the client had sent it, towards {@code at}. */
 	public static boolean request(final ServerPlayer player, final Kind kind, final Vec3 at) {
 		LAST.remove(player.getUUID());
