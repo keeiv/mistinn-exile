@@ -14,7 +14,6 @@ import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.registry.VanillaCreatureSounds;
 import life.shizune.mistinn.registry.MistinnTab;
 import life.shizune.mistinn.residue.ResidueService;
-import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.training.TrainingService;
 import life.shizune.mistinn.weapon.Weapons;
 import life.shizune.mistinn.world.MistinnWorld;
@@ -101,6 +100,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.weapon.HeavyService.register();
 		life.shizune.mistinn.weapon.BlowPace.register();
 		life.shizune.mistinn.stamina.Stride.register();
+		life.shizune.mistinn.salt.Spoils.register();
 		life.shizune.mistinn.weapon.ParryService.register();
 		life.shizune.mistinn.enemy.NoiseService.register();
 		life.shizune.mistinn.enemy.PackService.register();
@@ -196,7 +196,7 @@ public class Mistinn implements ModInitializer {
 				ResidueService.onDeath(player);
 			} else if ((source.getEntity() instanceof ServerPlayer ? source.getEntity() : entity.getLastHurtByPlayer()) instanceof ServerPlayer killer) {
 				// a creature that dies of what a hunter's blow left it (the lantern's fire, a fall) is still their kill
-				SaltService.reward(killer, entity);
+				life.shizune.mistinn.salt.Spoils.pay(killer, entity);
 				life.shizune.mistinn.bestiary.BestiaryService.killed(killer, entity);
 				life.shizune.mistinn.terra.CommissionProgress.killed(killer, entity);
 				if (entity instanceof life.shizune.mistinn.naval.Pirate && source.is(life.shizune.mistinn.naval.GunShot.GUNSHOT)) {
