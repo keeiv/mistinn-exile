@@ -177,15 +177,15 @@ public final class CameraSwing {
 		if (enabled() && back >= 0.0F && back < STRUCK_TIME) {
 			// a heavy blow taken: the head is thrown back and aside, and comes back slower than it went
 			float k = 1.0F - back / STRUCK_TIME;
-			float kick = Mth.sin(Math.min(back / 0.05F, 1.0F) * Mth.HALF_PI) * k * k * struck;
+			float kick = Mth.sin(Math.min(back / 0.05F, 1.0F) * Mth.HALF_PI) * k * k * struck * Minecraft.getInstance().options.damageTiltStrength().get().floatValue();
 			pitch -= 3.2F * kick;
 			roll += 2.4F * kick * struckSide;
 		}
 		float shake = tremorLeft(System.nanoTime());
 		if (enabled() && shake > 0.0F) {
-			// the ground shakes: a quick tremble, dying away (no shake at all with the swing motion turned off)
+			// the ground shakes: a quick tremble, dying away (none with the swing motion turned off, less with screen effects turned down)
 			float t = (System.nanoTime() - tremorAt) / 1.0E9F;
-			float k = shake * shake * tremor * TREMOR_DEGREES;
+			float k = shake * shake * tremor * TREMOR_DEGREES * Minecraft.getInstance().options.screenEffectScale().get().floatValue();
 			pitch += Mth.sin(t * 61.0F) * k;
 			roll += Mth.sin(t * 47.0F + 1.3F) * k * 0.7F;
 		}

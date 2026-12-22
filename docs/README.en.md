@@ -489,7 +489,7 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 | --- | --- |
 | ![Heavy blows seen from behind: the scythe and the hammer drawn far back to the right, the other hand off the haft, then swept round to the left with a low cut of light](images/heavy-blows.png) | ![Heavy blows' sword qi in first person: the blade's diagonal, the greatsword's chop and its ground wave, the dagger's crossing cuts, the scythe's low sweep](images/sword-qi.png) |
 
-- **View**: in first person the view turns, dips and tilts with the swing and jolts on a hit (harder for a heavy blow). Press `J` to turn this off; the setting is kept in `config/mistinn-client.properties`.
+- **View**: in first person the view turns, dips and tilts with the swing and jolts on a hit (harder for a heavy blow). Press `J` to turn this off; the setting is kept in `config/mistinn-client.properties`. The game's own accessibility options count too: hiding lightning flashes dims every white flash, screen effects set how hard the ground shakes, and damage tilt how far a heavy blow throws the view back.
 - **Stamina**: 100 at most (3 more per point of constitution). Swings (misses too), sprinting and rolls cost it, and it starts coming back a second after you stop spending. At zero you cannot sprint or swing.
 - **On the road**: with no blow given or taken for eight seconds and nothing within 32 blocks after you, running costs a third of the stamina and always leaves you two fifths for a fight that starts without warning. Your feet are as loud as ever.
 
