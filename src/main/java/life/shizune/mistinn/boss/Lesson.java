@@ -6,8 +6,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * One tell being watched, from its first movement to the end of the move: whom it was aimed at, where they stood,
- * and everything they did about it. Before the blow: a roll and where it went, a jump, a swing begun early, or
- * ground given. After a roll: whether it came out swinging. Through the recovery: whether they were near enough to
+ * and everything they did about it. Before the blow: a roll and where it went, a skytow line and whether it took them
+ * off or in, a jump, a swing begun early, or ground given. After a roll: whether it came out swinging. Through the recovery: whether they were near enough to
  * take it, whether they did, how soon, and for how many swings. What is read goes into the hunter's
  * {@link PlayerModel} as it becomes known, and the rest when the lesson is {@link #finish finished}.
  */
@@ -16,6 +16,8 @@ final class Lesson {
 	private static final double ROLL_SPEED = 0.35;
 	/** Ticks a roll is given to carry the hunter before it is read for its direction. */
 	private static final int ROLL_SETTLE = 6;
+	/** Ticks a skytow line is given to carry them before it is read for its direction. */
+	private static final int TOW_SETTLE = 7;
 	/** A roll comes out swinging if a swing begins in these ticks after the roll began. */
 	private static final int ROLL_OUT = 6;
 	private static final int ROLL_OUT_END = 24;
@@ -38,6 +40,7 @@ final class Lesson {
 	private double distance;
 	private boolean pressed;
 	private long rolledAt = -1;
+	private long towedAt = -1;
 	private long jumpedAt = -1;
 	private long swungAt = -1;
 	private boolean answered;
@@ -70,17 +73,22 @@ final class Lesson {
 		}
 		boolean swingBegan = o.swingBegan(last);
 		if (!this.answered) {
-			boolean rolling = o.action() == PlayerAction.ROLL || o.velocity().horizontalDistance() > ROLL_SPEED;
-			if (rolling && this.rolledAt < 0) {
+			if (o.action() == PlayerAction.TOW && this.towedAt < 0 && this.rolledAt < 0) {
+				this.towedAt = o.time();
+			}
+			// what a line leaves them flying at is no roll, though it is faster than one
+			boolean rolling = o.action() == PlayerAction.ROLL || this.towedAt < 0 && o.velocity().horizontalDistance() > ROLL_SPEED;
+			if (rolling && this.rolledAt < 0 && this.towedAt < 0) {
 				this.rolledAt = o.time();
 			}
-			if (!rolling && this.jumpedAt < 0 && o.airborne() && last != null && !last.airborne() && o.pos().y >= last.pos().y) {
+			if (!rolling && this.towedAt < 0 && this.jumpedAt < 0 && o.airborne() && last != null && !last.airborne() && o.pos().y >= last.pos().y) {
 				this.jumpedAt = o.time();
 			}
 			if (swingBegan && this.swungAt < 0 && o.time() < this.strike) {
 				this.swungAt = o.time();
 			}
-			boolean settled = this.rolledAt >= 0 && o.time() >= this.rolledAt + ROLL_SETTLE;
+			boolean settled = this.rolledAt >= 0 && o.time() >= this.rolledAt + ROLL_SETTLE
+				|| this.towedAt >= 0 && o.time() >= this.towedAt + TOW_SETTLE;
 			if (settled || o.time() >= this.strike + 2) {
 				this.answered = true;
 				this.learn(model, o);
@@ -121,7 +129,10 @@ final class Lesson {
 		double lateral = moved.dot(left);
 		double radial = moved.dot(away);
 		Response response;
-		if (this.rolledAt >= 0) {
+		if (this.towedAt >= 0) {
+			// carried off is off, however far to a side; in past the boss, the line's end may lie as far out as its start
+			response = radial > 0.0 ? Response.TOW_OUT : Response.TOW_IN;
+		} else if (this.rolledAt >= 0) {
 			if (Math.abs(radial) > Math.abs(lateral)) {
 				response = radial > 0.0 ? Response.ROLL_BACK : Response.ROLL_IN;
 			} else {

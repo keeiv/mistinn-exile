@@ -4,8 +4,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * What a hunter did once a tell began. A roll is told apart by where it went (to a side, away, or in past the
- * boss), a walk by whether it only stepped aside, gave ground, or turned and ran; a jump, a swing begun before the
- * blow fell (a trade), and taking it standing are the rest. Each starts a fight a little likely ({@link #prior}),
+ * boss), a walk by whether it only stepped aside, gave ground, or turned and ran, a skytow line by whether it carried
+ * them off or in past the boss; a jump, a swing begun before the blow fell (a trade), and taking it standing are the rest. Each starts a fight a little likely ({@link #prior}),
  * the plain answers more than the rare ones.
  */
 public enum Response {
@@ -19,12 +19,16 @@ public enum Response {
 	RUN(0.1),
 	JUMP(0.1),
 	TRADE(0.4),
-	STAY(0.5);
+	STAY(0.5),
+	TOW_OUT(0.02),
+	TOW_IN(0.02);
 
 	/** How high a jump has a hunter's feet as a blow falls: a low sweep passes under. */
 	public static final double JUMP_HEIGHT = 1.1;
 	/** How far a roll carries a hunter, in blocks. */
 	public static final double ROLL_DISTANCE = 3.2;
+	/** How far a skytow line carries a hunter before it lets go, in blocks. */
+	public static final double TOW_DISTANCE = 6.5;
 	/** How far a hunter steps aside, at most, and how fast, blocks per tick. */
 	private static final double STEP = 1.8;
 	private static final double STEP_SPEED = 0.13;
@@ -65,6 +69,8 @@ public enum Response {
 			case STEP_RIGHT -> left.scale(-Math.min(STEP, STEP_SPEED * ticks));
 			case BACK_OFF -> back.scale(Math.min(BACK, BACK_SPEED * ticks));
 			case RUN -> back.scale(Math.min(FLED, RUN_SPEED * ticks));
+			case TOW_OUT -> back.scale(TOW_DISTANCE);
+			case TOW_IN -> back.scale(-TOW_DISTANCE);
 			case JUMP, TRADE, STAY -> Vec3.ZERO;
 		};
 	}

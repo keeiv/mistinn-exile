@@ -81,7 +81,7 @@ public final class ApostleChoice {
 	/** How likely a swing that can reach is in the next few ticks, 0 to 1: nothing at all for one that would fall short. */
 	public static double threat(final Situation s) {
 		// an arm already swinging comes with a step behind it, and reaches that much further
-		boolean begun = s.action() == PlayerAction.SWING && s.sinceSwing() <= 2;
+		boolean begun = (s.action() == PlayerAction.SWING || s.action() == PlayerAction.TOW) && s.sinceSwing() <= 2;
 		if (!s.facing() || s.distance() > s.reach() + (begun ? 1.2 : 0.5) + Math.max(0.0, s.closing()) * 6.0) {
 			return 0.0;
 		}
@@ -237,6 +237,8 @@ public final class ApostleChoice {
 			case STEP_LEFT, STEP_RIGHT -> round ? 1.0 : arc >= 120.0F ? 0.8 : 0.25;
 			case ROLL_BACK, BACK_OFF, RUN -> crossesGround(move) ? 0.8 : band(move)[1] >= 5.0 ? 0.55 : move.impulses.size() >= 2 ? 0.4 : 0.15;
 			case ROLL_IN -> round ? 0.9 : move == ApostleMove.HILT_CHECK ? 0.7 : 0.3;
+			case TOW_OUT -> crossesGround(move) ? 0.5 : 0.05;
+			case TOW_IN -> round ? 0.8 : 0.25;
 		};
 	}
 
@@ -266,6 +268,8 @@ public final class ApostleChoice {
 			case TREAT -> worth *= at <= 12 ? 1.8 : 1.0;
 			// mid-roll nothing reaches them: a cut that comes all round, or one that falls after they are up
 			case ROLL -> worth *= round || at >= 13 ? 1.6 : 0.4;
+			// on a line they are through where they are now and gone: only what comes all round, or late, meets them
+			case TOW -> worth *= round || at >= 13 ? 1.2 : 0.4;
 			default -> {
 			}
 		}

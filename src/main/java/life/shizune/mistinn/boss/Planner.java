@@ -185,7 +185,7 @@ public final class Planner {
 		}
 		double ready = switch (now.hunterAction()) {
 			case TREAT -> 0.25;
-			case ROLL -> 0.2;
+			case ROLL, TOW -> 0.2;
 			case SWING -> 0.6;
 			default -> 1.0;
 		};
@@ -557,7 +557,8 @@ public final class Planner {
 
 	/** Where the hunter is believed to be {@code ticks} from now: running on for up to a second, pushed by the tells so far, then drifting to the distance they keep. */
 	private Vec3 hunterAt(final Situation now, final Node node, final int ticks) {
-		int carried = Math.min(Math.max(0, ticks), 20);
+		// a line goes no further than its bug, however fast it goes
+		int carried = Math.min(Math.max(0, ticks), now.hunterAction() == PlayerAction.TOW ? PlayerModel.carry(PlayerAction.TOW) : 20);
 		Vec3 at = now.hunterPos().add(now.hunterVelocity().x * carried, 0.0, now.hunterVelocity().z * carried).add(node.shift);
 		return now.hunter().drift(node.boss, at, ticks);
 	}
