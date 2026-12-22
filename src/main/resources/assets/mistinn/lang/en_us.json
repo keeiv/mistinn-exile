@@ -2617,7 +2617,7 @@
   "bestiary.mistinn.lamp_thrall.tell": "Its lamp turns orange: it lunges. Roll.",
   "bestiary.mistinn.mist_shade.desc": "A figure of the mist. One blow scatters it.",
   "bestiary.mistinn.mist_shade.weak": "Out of the mist, it comes apart.",
-  "bestiary.mistinn.mist_shade.tell": "Its touch blinds. It comes when a keeper's lamps die.",
+  "bestiary.mistinn.mist_shade.tell": "Its touch blinds, but not twice running. It comes when a keeper's lamps die.",
   "bestiary.mistinn.gilt_moth.desc": "A great dusk moth, drawn to carried light. Harmless itself.",
   "bestiary.mistinn.gilt_moth.weak": "One blow fells it. Hide your light and it loses you.",
   "bestiary.mistinn.gilt_moth.tell": "Its touch dusts you gold: you shine in the fog.",

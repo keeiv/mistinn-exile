@@ -2617,7 +2617,7 @@
   "bestiary.mistinn.lamp_thrall.tell": "灯が橙に変われば飛びかかってくる。転がって避ける。",
   "bestiary.mistinn.mist_shade.desc": "霧の中にだけ現れる人の形。ひと打ちで散る。",
   "bestiary.mistinn.mist_shade.weak": "霧から出れば、それも散る。",
-  "bestiary.mistinn.mist_shade.tell": "触れられると一時的に目が見えなくなる。灯守の灯が消えると、これらも来る。",
+  "bestiary.mistinn.mist_shade.tell": "触れられると目が見えなくなるが、続けては来ない。灯守の灯が消えると、これらも来る。",
   "bestiary.mistinn.gilt_moth.desc": "持ち歩く灯りに寄ってくる大きな夕暮れの蛾。それ自体は害をなさない。",
   "bestiary.mistinn.gilt_moth.weak": "ひと打ちで落ちる。灯りをしまえば、こちらを見失う。",
   "bestiary.mistinn.gilt_moth.tell": "触れられると金の粉をまとい、霧の中で光る。霧で狩るものすべてに見える。",
