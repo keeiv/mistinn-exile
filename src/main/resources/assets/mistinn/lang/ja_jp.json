@@ -3818,6 +3818,8 @@
   "bar.mistinn.reactor.core": "コア覚醒",
   "bar.mistinn.siege.coming": "晶潮が来る",
   "bar.mistinn.siege.wave": "晶潮・第 %s／%s 波・残り %s 体",
+  "bar.mistinn.rift.coming": "裂け目が開いていく",
+  "bar.mistinn.rift.wave": "空裂・第 %s／%s 波・残り %s 体",
   "message.mistinn.reactor.active": "起動！",
   "message.mistinn.reactor.pattern": "パターンが正しくありません！",
   "message.mistinn.reactor.players": "全員がリアクターの近くにいる必要があります。",

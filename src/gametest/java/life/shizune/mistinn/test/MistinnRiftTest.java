@@ -12,6 +12,7 @@ import life.shizune.mistinn.rift.RiftHerald;
 import life.shizune.mistinn.rift.RiftService;
 import life.shizune.mistinn.rift.RiftShaper;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.world.WaveBar;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -143,6 +144,8 @@ public final class MistinnRiftTest implements FabricClientGameTest {
 					check(hounds >= 2, "a pack of hounds comes down with wave " + wave + ": " + hounds);
 				}
 				List<UUID> down = guardians;
+				String bar = world.getServer().computeOnServer(server -> RiftService.battle(server).map(b -> WaveBar.text(RiftService.fight(b.domain()))).orElse(""));
+				check(bar.contains(String.valueOf(wave)) && bar.contains(String.valueOf(down.size())), "a bar tells the wave and how many are left: " + bar);
 				if (wave == 1 || wave == RiftService.WAVES) {
 					// face to face with one of them, held still for the picture
 					boolean herald = wave == RiftService.WAVES;
