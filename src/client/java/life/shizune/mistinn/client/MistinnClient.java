@@ -40,6 +40,7 @@ public class MistinnClient implements ClientModInitializer {
 				}
 			});
 		HostRoomScreen.register();
+		life.shizune.mistinn.client.title.MistinnSettingsScreen.register();
 		life.shizune.mistinn.client.multiplayer.RoomGate.register();
 		life.shizune.mistinn.client.net.MnpClient.register();
 		life.shizune.mistinn.client.multiplayer.Invites.load();
@@ -485,7 +486,12 @@ public class MistinnClient implements ClientModInitializer {
 				}
 			}
 			while (zoom.consumeClick()) {
-				scaleIndex = (scaleIndex + 1) % SCALES.length;
+				if (ClientSettings.on(ClientSettings.MINIMAP)) {
+					scaleIndex = (scaleIndex + 1) % SCALES.length;
+				} else {
+					// put away in the settings: the key brings it back as it was
+					ClientSettings.set(ClientSettings.MINIMAP, true);
+				}
 				refreshTimer = 0;
 				if (minecraft.player != null) {
 					minecraft.player.sendOverlayMessage(Component.translatable("message.mistinn.minimap_zoom", SCALES[scaleIndex]));

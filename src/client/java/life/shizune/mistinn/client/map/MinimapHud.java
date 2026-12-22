@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.map;
 
+import life.shizune.mistinn.client.ClientSettings;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.residue.DeathMark;
@@ -41,11 +42,11 @@ public final class MinimapHud implements HudElement {
 	private String saltText;
 
 	/**
-	 * Whether the minimap is drawn now: always in a world, with a screen open or a head destroyed too;
-	 * only the debug screen, which fills that corner with its text, covers it.
+	 * Whether the minimap is drawn now: always in a world, with a screen open or a head destroyed too, unless the
+	 * hunter has put it away in the settings; only the debug screen, which fills that corner with its text, covers it.
 	 */
 	public static boolean showing(final Minecraft minecraft) {
-		return minecraft.player != null && !minecraft.getDebugOverlay().showDebugScreen() && MinimapTexture.ready();
+		return minecraft.player != null && ClientSettings.on(ClientSettings.MINIMAP) && !minecraft.getDebugOverlay().showDebugScreen() && MinimapTexture.ready();
 	}
 
 	/** How much of the top right the minimap takes now, frame and margin included, in GUI pixels; 0 when it is not drawn. */

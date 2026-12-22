@@ -21,6 +21,8 @@ public final class ClientSettings {
 	public static final String HELD_LIGHT = "held_light";
 	/** Whether being hunted is felt: the heart heard, the edges of the view closing in. */
 	public static final String PRESSURE = "pressure";
+	/** Whether the minimap stands in the corner. */
+	public static final String MINIMAP = "minimap";
 	/** Developer mode (3412．鏽錨使徒's thoughts on the screen), and whether it is put in plain words; both off unless set on. */
 	public static final String DEVELOPER = "developer";
 	public static final String PLAIN_WORDS = "plain_words";
