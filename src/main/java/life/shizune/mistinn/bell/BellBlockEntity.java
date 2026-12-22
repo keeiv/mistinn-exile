@@ -55,6 +55,11 @@ public final class BellBlockEntity extends BlockEntity {
 		return !this.claimants.contains(hunter) && !this.spent.contains(hunter);
 	}
 
+	/** Whether this one-time bell has yet to bring the hunter back. */
+	boolean holds(final UUID hunter) {
+		return this.claimants.contains(hunter);
+	}
+
 	void claim(final UUID hunter) {
 		this.claimants.add(hunter);
 		this.setChanged();

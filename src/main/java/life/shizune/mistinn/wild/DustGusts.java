@@ -73,6 +73,11 @@ public final class DustGusts {
 			}
 			UUID id = player.getUUID();
 			Gust gust = COMING.get(id);
+			if (gust != null && !DustStorm.raging(level, player.getX(), player.getZ())) {
+				// gone from the storm, or the storm from them: there is nothing left to strike
+				COMING.remove(id);
+				continue;
+			}
 			if (gust != null) {
 				streak(level, player, gust.way());
 				if (gust.left() <= 1) {

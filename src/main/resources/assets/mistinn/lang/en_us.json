@@ -38,6 +38,7 @@
   "key.mistinn.minimap_zoom": "Minimap zoom",
   "message.mistinn.bell.rest": "You rest at the golden bell. Your wounds close and your body mends. The bell remembers you.",
   "message.mistinn.bell.rest_once": "The one-time bell remembers you, and your wounds are mended. It will call you back once.",
+  "message.mistinn.bell.rest_again": "The one-time bell still remembers you. It will call you back once, but will not mend you again.",
   "message.mistinn.bell.cooldown": "This golden bell will ring for you again in %s minutes.",
   "message.mistinn.bell.claimed": "This one-time bell already remembers you, or has already called you back.",
   "message.mistinn.bell.returned": "The bell's echo calls you back.",

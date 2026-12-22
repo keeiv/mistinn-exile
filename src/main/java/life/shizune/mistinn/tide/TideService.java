@@ -16,6 +16,7 @@ import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -40,6 +41,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -89,6 +91,9 @@ public final class TideService {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(TideService::tick);
+		// nobody sleeps a tide away
+		EntitySleepEvents.ALLOW_SLEEPING.register((player, pos) ->
+			player.level() instanceof ServerLevel level && level == level.getServer().overworld() && up(level.getServer()) ? Player.BedSleepingProblem.NOT_SAFE : null);
 		// falling in the fog is not coming through it
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player && player.level().getServer() != null) {
@@ -176,6 +181,9 @@ public final class TideService {
 			player.connection.send(new ClientboundSetTitleTextPacket(Component.translatable("title.mistinn.tide")));
 			player.connection.send(new ClientboundSetSubtitleTextPacket(Component.translatable("title.mistinn.tide.sub")));
 			player.sendSystemMessage(Component.translatable("message.mistinn.tide.rise"));
+			if (player.isSleeping()) {
+				player.stopSleepInBed(false, true);
+			}
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.5F);
 		}
 		set(level.getServer(), new Tide(night, true, List.copyOf(there)));

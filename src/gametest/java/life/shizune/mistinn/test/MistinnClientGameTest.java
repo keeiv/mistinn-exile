@@ -354,8 +354,10 @@ public class MistinnClientGameTest implements FabricClientGameTest {
 		check(!injured.equals(BodyService.get(player)) && !WoundService.get(player).any(), "and restores the hunter as well");
 		check(Block.getDrops(level.getBlockState(ore), level, ore, level.getBlockEntity(ore)).isEmpty(), "a claimed one-time bell cannot be picked up to reset it");
 		player.setAttached(MistinnAttachments.BELL, secondBell);
+		BodyService.set(player, injured);
 		ringBell(player, ore);
-		check(secondBell.equals(player.getAttached(MistinnAttachments.BELL)), "a one-time bell cannot be rung again, even by its owner");
+		check(GlobalPos.of(level.dimension(), ore).equals(player.getAttached(MistinnAttachments.BELL)), "a one-time bell still holds its owner after they rested elsewhere");
+		check(injured.equals(BodyService.get(player)), "but mends no one twice");
 		level.setBlockAndUpdate(first, Blocks.AIR.defaultBlockState());
 		level.setBlockAndUpdate(second, Blocks.AIR.defaultBlockState());
 		level.setBlockAndUpdate(ore, Blocks.AIR.defaultBlockState());
