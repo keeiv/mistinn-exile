@@ -3,8 +3,10 @@ package life.shizune.mistinn.test;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.client.grid.GridButtons;
 import life.shizune.mistinn.client.grid.GridPanel;
 import life.shizune.mistinn.grid.Area;
+import life.shizune.mistinn.grid.GridActionPayload;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.grid.Placed;
@@ -62,6 +64,7 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			keysOnTheHunterScreen(context, world);
 			shiftClickIntoAnOpenChest(context, world);
+			puttingAwayTheLike(context, world);
 		}
 	}
 
@@ -281,6 +284,41 @@ public final class MistinnGridControlsTest implements FabricClientGameTest {
 			check(CHEST.countItem(Items.COAL) == 8, "shift-click beside a chest moves the coal into it: " + CHEST.countItem(Items.COAL));
 			check(GridService.get(player(server)).pockets().isEmpty(), "and out of the pocket");
 			player(server).closeContainer();
+		});
+		context.waitTicks(3);
+	}
+
+	/** The button beside an open chest: what it holds the like of goes in from the backpack, and nothing else. */
+	private static void puttingAwayTheLike(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = reset(server);
+			CHEST.clearContent();
+			CHEST.setItem(0, new ItemStack(Items.ARROW, 60));
+			CHEST.setItem(1, new ItemStack(Items.COAL, 1));
+			GridService.set(player, GridService.get(player).with(Area.BACKPACK, List.of(
+				new Placed(0, 0, 0, false, new ItemStack(Items.ARROW, 10)),
+				new Placed(0, 1, 0, false, new ItemStack(Items.IRON_SWORD)),
+				new Placed(0, 2, 0, false, new ItemStack(Items.COAL, 5))))
+				.with(Area.RIG, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.ARROW, 7)))));
+			player.openMenu(new SimpleMenuProvider((id, inventory, p) -> ChestMenu.threeRows(id, inventory, CHEST), Component.literal("chest")));
+		});
+		context.waitTicks(6);
+		context.takeScreenshot("mistinn-grid-put-away");
+		context.runOnClient(mc -> {
+			net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> screen = (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) mc.gui.screen();
+			GridButtons.Button button = GridButtons.shown().stream().filter(b -> b.action() == GridActionPayload.STOW).findFirst().orElseThrow();
+			check(button.y() + button.height() <= screen.height, "the button is on the screen: " + button);
+			check(GridPanel.click(screen.getMenu(), button.x() + 2.0, button.y() + 2.0, GridPanel.LEFT, false, false), "the click lands on it");
+			GridPanel.release(screen.getMenu(), button.x() + 2.0, button.y() + 2.0, GridPanel.LEFT);
+		});
+		context.waitTicks(4);
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			check(CHEST.countItem(Items.ARROW) == 70 && CHEST.getItem(0).getCount() == 64, "the arrows go in, begun stacks first: " + CHEST.countItem(Items.ARROW));
+			check(CHEST.countItem(Items.COAL) == 6 && CHEST.countItem(Items.IRON_SWORD) == 0, "so does the coal, and not the sword");
+			check(GridService.get(player).items(Area.BACKPACK).size() == 1 && count(player, Area.BACKPACK, Items.IRON_SWORD) == 1, "only the sword is left in the backpack");
+			check(count(player, Area.RIG, Items.ARROW) == 7, "the rig keeps its arrows");
+			player.closeContainer();
 		});
 		context.waitTicks(3);
 	}

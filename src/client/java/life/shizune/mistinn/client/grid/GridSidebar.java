@@ -9,7 +9,9 @@ import life.shizune.mistinn.client.grid.GridPanel.Socket;
 import life.shizune.mistinn.client.grid.GridPanel.SocketBox;
 import life.shizune.mistinn.client.tier.TierText;
 import life.shizune.mistinn.grid.Area;
+import life.shizune.mistinn.grid.GridActionPayload;
 import life.shizune.mistinn.grid.GridInventory;
+import life.shizune.mistinn.grid.GridStow;
 import life.shizune.mistinn.tier.Tiers;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -95,7 +97,13 @@ record GridSidebar(Layout layout, int packTitleY) {
 		caption(g, font, packTitle, right[0] + 4, titleY, packRoom, worn.isEmpty() ? LABEL_DIM : Tiers.of(worn).color);
 		GridPanel.draw(g, menu, l, leftPos, topPos, mouseX, mouseY);
 		int rigTitle = right[1] + 3;
-		GridPanel.sortButtons(g, inv, mouseX, mouseY, new int[] {Area.RIG.ordinal(), right[2] - 3, rigTitle}, new int[] {Area.BACKPACK.ordinal(), right[2] - 3, this.packTitleY});
+		List<GridButtons.Row> rows = new ArrayList<>(List.of(new GridButtons.Row(GridActionPayload.SORT, Area.RIG, right[2] - 3, rigTitle),
+			new GridButtons.Row(GridActionPayload.SORT, Area.BACKPACK, right[2] - 3, this.packTitleY)));
+		if (GridStow.storage(menu) && menu.getCarried().isEmpty()) {
+			// under the backpack it empties, and on the screen however tall that is
+			rows.add(new GridButtons.Row(GridActionPayload.STOW, Area.BACKPACK, right[2], Math.min(right[3] + 5, g.guiHeight() - 11)));
+		}
+		GridButtons.draw(g, inv, mouseX, mouseY, rows);
 		if (!menu.getCarried().isEmpty()) {
 			g.text(font, Component.translatable("gui.mistinn.rotate_hint"), right[0] + 4, right[3] + 3, LABEL_DIM, true);
 		}

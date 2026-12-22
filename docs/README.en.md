@@ -763,6 +763,7 @@ The epic's achievements are sealed into the pack with its gear: in a world where
 | Click a different item while carrying | Swap the two |
 | Double-click | Gather the same item from the grid and the hotbar into one stack (not the safe box) |
 | The Sort button (by the backpack's and rig's titles) | Stacks of a kind merged, the largest laid first; if it all would not fit again, nothing moves |
+| The Put away button (below the backpack, with a chest or shulker box open) | Everything in the backpack that the chest already holds some of goes in with it; rig, pockets and hotbar stay as they are |
 | `Q` over an item | Throw one; `Ctrl`+`Q` the whole stack |
 | Number keys, `F` over a cell | Swap with that hotbar slot or the offhand |
 | Shift-click | Grid item: into the open chest, armour onto the body, else to the hotbar; chest item: the hotbar first, then the grid; hotbar item: into the grid, a backpack or rig put on |

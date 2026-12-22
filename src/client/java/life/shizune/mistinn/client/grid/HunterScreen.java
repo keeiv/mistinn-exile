@@ -10,6 +10,7 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.body.BodyHud;
 import life.shizune.mistinn.client.tier.TierText;
 import life.shizune.mistinn.grid.Area;
+import life.shizune.mistinn.grid.GridActionPayload;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.mixin.SlotAccessor;
 import life.shizune.mistinn.tier.Tiers;
@@ -249,8 +250,8 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		this.labels(g, inv);
 		GridPanel.draw(g, this.menu, this.gridLayout, this.leftPos, this.topPos, mouseX, mouseY);
 		int right = this.leftPos + CENTRE_X + CENTRE_W - 3;
-		GridPanel.sortButtons(g, inv, mouseX, mouseY, new int[] {life.shizune.mistinn.grid.Area.RIG.ordinal(), right, this.rigTitleY},
-			new int[] {life.shizune.mistinn.grid.Area.BACKPACK.ordinal(), right, this.packTitleY});
+		GridButtons.draw(g, inv, mouseX, mouseY, List.of(new GridButtons.Row(GridActionPayload.SORT, Area.RIG, right, this.rigTitleY),
+			new GridButtons.Row(GridActionPayload.SORT, Area.BACKPACK, right, this.packTitleY)));
 		this.body(g);
 		if (!this.menu.getCarried().isEmpty()) {
 			g.text(this.font, Component.translatable("gui.mistinn.rotate_hint"), this.leftPos + CENTRE_X + 4, this.topPos + this.panelHeight + 3, GridPanel.LABEL_DIM, true);

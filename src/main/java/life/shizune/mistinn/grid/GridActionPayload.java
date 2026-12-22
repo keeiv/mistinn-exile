@@ -37,6 +37,8 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 	public static final int COLLECT = 11;
 	/** The sort button over a backpack or a rig. */
 	public static final int SORT = 12;
+	/** The button beside an open chest: what the backpack holds the like of goes into it. */
+	public static final int STOW = 15;
 
 	public static final Type<GridActionPayload> TYPE = new Type<>(Mistinn.id("grid_action"));
 	public static final StreamCodec<RegistryFriendlyByteBuf, GridActionPayload> CODEC = StreamCodec.composite(
@@ -80,6 +82,7 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 				case ONE -> GridShuffle.placeOne(player, area, payload.a(), payload.b(), payload.c(), payload.rotated());
 				case COLLECT -> GridShuffle.collect(player);
 				case SORT -> GridShuffle.sort(player, area);
+				case STOW -> GridStow.stow(player);
 				default -> {
 				}
 			}
