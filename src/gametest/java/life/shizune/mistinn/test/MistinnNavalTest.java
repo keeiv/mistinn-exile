@@ -151,7 +151,26 @@ public final class MistinnNavalTest implements FabricClientGameTest {
 		check(player.getInventory().getItem(3).getCount() == 1, "and spends one");
 		check(target.getHealth() < before, "the zombie in its sights is hit: " + target.getHealth());
 		check(player.getCooldowns().isOnCooldown(gun), "then it must be reloaded");
+		// let off as soon as it is up, then held until it clicks: the steady one hits harder and breaks off a windup
+		player.getInventory().setItem(3, new ItemStack(MistinnItems.PAPER_CARTRIDGE, 2));
 		target.discard();
+		float[] taken = new float[2];
+		for (int shot = 0; shot < 2; shot++) {
+			// a fresh one for each: a creature struck again at once takes nothing from the same hunter
+			Zombie stood = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+			stood.snapTo(at.x, at.y, at.z + 6.0, 180.0F, 0.0F);
+			stood.setNoAi(true);
+			stood.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200.0);
+			stood.setHealth(200.0F);
+			level.addFreshEntity(stood);
+			player.getCooldowns().removeCooldown(player.getCooldowns().getCooldownGroup(gun));
+			player.startUsingItem(InteractionHand.MAIN_HAND);
+			check(gun.getItem().releaseUsing(gun, level, player, 72000 - (shot == 0 ? 15 : 28)), "it fires: " + shot);
+			taken[shot] = 200.0F - stood.getHealth();
+			check(life.shizune.mistinn.enemy.StaggerService.staggered(stood) == (shot == 1), "only a steady shot rocks it back: " + shot);
+			stood.discard();
+		}
+		check(taken[1] > taken[0] * 1.3F, "and hits harder: " + taken[1] + " over " + taken[0]);
 		player.getInventory().clearContent();
 		check(FlintlockItem.class.isInstance(MistinnItems.FLINTLOCK_PISTOL), "the pistol is a flintlock too");
 	}
