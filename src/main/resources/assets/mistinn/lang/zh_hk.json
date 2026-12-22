@@ -638,7 +638,7 @@
   "portrait.mistinn.across": "左右：%s",
   "portrait.mistinn.up": "上下：%s",
   "portrait.mistinn.light": "環境光",
-  "portrait.mistinn.light.tooltip": "讓場景的光也照在立繪上：鎏金版是黃昏的暖光，霜銀版是夜裏的冷光。",
+  "portrait.mistinn.light.tooltip": "讓場景的光也照在立繪上：黃昏的暖光。",
   "portrait.mistinn.flip": "左右翻轉",
   "portrait.mistinn.parallax": "視差：%s",
   "portrait.mistinn.parallax.tooltip": "整個場景跟着滑鼠移動的幅度。調到 0% 就完全靜止。",

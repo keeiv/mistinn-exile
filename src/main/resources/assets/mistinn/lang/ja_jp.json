@@ -638,7 +638,7 @@
   "portrait.mistinn.across": "左右：%s",
   "portrait.mistinn.up": "上下：%s",
   "portrait.mistinn.light": "環境光",
-  "portrait.mistinn.light.tooltip": "場面の光を立ち絵にも当てます。鎏金版は夕暮れの暖かい光、霜銀版は夜の冷たい光です。",
+  "portrait.mistinn.light.tooltip": "場面の光を立ち絵にも当てます。夕暮れの暖かい光です。",
   "portrait.mistinn.flip": "左右反転",
   "portrait.mistinn.parallax": "視差：%s",
   "portrait.mistinn.parallax.tooltip": "場面全体がポインターに合わせて動く量です。0%で完全に止まります。",
