@@ -29,6 +29,7 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -39,6 +40,7 @@ import org.jspecify.annotations.Nullable;
  * blocked, half of it coming through. A great foe's blow is never turned aside whole: a parry
  * takes seven tenths off it and, on a keeper, wears at its balance as a full heavy blow does; a great beast stumbles
  * at the third in a row. A slow connection is given a few ticks more ({@link life.shizune.mistinn.net.Latency}).
+ * An arrow from in front is knocked aside by a guard timed to it, and by nothing less.
  * The guard wants a weapon in hand, costs stamina and has a cooldown. The client asks; the server
  * keeps the guard's time and shows it to everyone watching.
  */
@@ -70,6 +72,7 @@ public final class ParryService {
 	/** Counts and the last blow met (for tests). */
 	public static int perfects;
 	public static int blocks;
+	public static int turned;
 	public static float lastFull;
 	public static float lastTaken;
 
@@ -143,7 +146,13 @@ public final class ParryService {
 			return null;
 		}
 		int held = held(player);
-		if (held < 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || !melee(source)) {
+		if (held < 0 || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return null;
+		}
+		if (source.is(DamageTypes.ARROW) && source.getDirectEntity() instanceof AbstractArrow arrow) {
+			return perfect(player, held) && turn(player, level, arrow) ? false : null;
+		}
+		if (!melee(source)) {
 			return null;
 		}
 		// struck by the one who means it, at arm's length: a keeper's wave or charge from across the floor is no blow to meet
@@ -158,7 +167,7 @@ public final class ParryService {
 		if (look.lengthSqr() < 1.0E-6 || toward.lengthSqr() < 1.0E-6 || look.normalize().dot(toward.normalize()) < FRONT) {
 			return null;
 		}
-		boolean perfect = held < life.shizune.mistinn.skill.Masteries.perfectGuard(player, PERFECT) + life.shizune.mistinn.net.Latency.grace(player);
+		boolean perfect = perfect(player, held);
 		boolean great = great(attacker);
 		float share = perfect ? (great ? GREAT : 0.0F) : BLOCKED;
 		lastFull = damage;
@@ -200,6 +209,25 @@ public final class ParryService {
 		} finally {
 			passing = false;
 		}
+	}
+
+	private static boolean perfect(final ServerPlayer player, final int held) {
+		return held < life.shizune.mistinn.skill.Masteries.perfectGuard(player, PERFECT) + life.shizune.mistinn.net.Latency.grace(player);
+	}
+
+	/** 撥箭: a guard timed to the arrow knocks it aside, if it comes from the front, and costs nothing. Returns whether it did. */
+	private static boolean turn(final ServerPlayer player, final ServerLevel level, final AbstractArrow arrow) {
+		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
+		Vec3 from = arrow.getDeltaMovement().multiply(-1.0, 0.0, -1.0);
+		if (look.lengthSqr() < 1.0E-6 || from.lengthSqr() < 1.0E-6 || look.normalize().dot(from.normalize()) < FRONT) {
+			return false;
+		}
+		turned++;
+		StaminaService.restore(player, COST);
+		level.playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.7F);
+		level.sendParticles(ParticleTypes.CRIT, arrow.getX(), arrow.getY(), arrow.getZ(), 8, 0.1, 0.1, 0.1, 0.3);
+		show(player, PARRIED);
+		return true;
 	}
 
 	/** A blow of hand or weapon: a creature's or a hunter's attack, not thorns, a beam, a shot or a blast. */
