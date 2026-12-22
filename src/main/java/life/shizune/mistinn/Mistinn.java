@@ -200,6 +200,7 @@ public class Mistinn implements ModInitializer {
 				life.shizune.mistinn.bestiary.BestiaryService.killed(killer, entity);
 				life.shizune.mistinn.terra.CommissionProgress.killed(killer, entity);
 				if (entity instanceof life.shizune.mistinn.naval.Pirate && source.is(life.shizune.mistinn.naval.GunShot.GUNSHOT)) {
+					// a shot is its shooter's alone
 					life.shizune.mistinn.achievement.AchievementService.grant(killer, life.shizune.mistinn.achievement.AchievementService.SHARPSHOOTER);
 				}
 				life.shizune.mistinn.achievement.AchievementService.killed(killer, entity instanceof net.minecraft.world.entity.monster.Enemy);

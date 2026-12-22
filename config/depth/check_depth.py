@@ -11,9 +11,13 @@ Run by CI on every pull request. Each rule comes from a fault this project had, 
 - data: what recipes, loot tables and advancements name of the mod's own exists;
 - lists: every game test and every mixin is in the file that has it run, and nothing listed is missing;
 - quiet: no exception is swallowed without a word on why, and the server's thread never sleeps;
+- company: salt and achievements for a kill go to everyone who had a hand in it (Spoils), not to whoever struck last;
+- keys: no two of the mod's keys start out on the same one, for the game presses both;
+- hearing: every sound that is not music or a menu's has a subtitle, and its text, for a player who cannot hear it;
 - bridge: the Fabric API classes in use are ones the NeoForge edition has a stand-in for (config/depth/bridged.txt).
 
 A static collection that has to outlive a world goes in config/depth/kept.json with the reason: "Class.FIELD": "why".
+Two keys that share one on purpose go in config/depth/shared_keys.json: "KEY_X": "why".
 
 usage: python config/depth/check_depth.py
 """
@@ -208,6 +212,51 @@ def quiet(code):
                        "Count ticks instead.")
 
 
+def company(code):
+    """Rewards for a kill that only the last blow gets."""
+    for path, text in code.items():
+        for found in re.finditer(r"\b(?:SaltService\.(?:add|reward|share)|AchievementService\.grant)\((killer|player)\b", text):
+            # a hunter called player is one like any other, unless the damage has just named them
+            if found.group(1) == "player" and "source.getEntity() instanceof ServerPlayer player" not in text[max(0, found.start() - 400):found.start()]:
+                continue
+            above = text[:found.start()].split("\n")[-2].strip()
+            if above.startswith("//") and "alone" in above:
+                continue
+            yield (f"{place(path, text, found.start())}: this goes to whoever struck last, and to nobody they fought beside. One hunter does the "
+                   "work, another gets the salt, and a friendship ends. Pay with Spoils.split, or grant it to each of Spoils.sharers. If it "
+                   "really is one hunter's alone, say so in a // line above it, with the word alone.")
+
+
+def keys(code):
+    """Two of the mod's keys that start out on the same one."""
+    shared = json.loads(read(HERE / "shared_keys.json"))
+    taken = {}
+    for path, text in code.items():
+        for found in re.finditer(r"\bnew KeyMapping\(\s*\"([\w.]+)\",\s*InputConstants\.(\w+)", text):
+            taken.setdefault(found.group(2), []).append((found.group(1), place(path, text, found.start())))
+    for key, uses in sorted(taken.items()):
+        if len(uses) > 1 and key not in shared:
+            yield (f"{uses[-1][1]}: {uses[-1][0]} starts out on {key}, where {uses[0][0]} already lives ({uses[0][1]}). The game presses both. "
+                   "Choose another key, or make sure only one of them ever answers and say how in config/depth/shared_keys.json.")
+    for key in sorted(shared):
+        if len(taken.get(key, [])) < 2:
+            yield f"config/depth/shared_keys.json: {key} is excused for being shared, and is not shared. Take the line out."
+
+
+def hearing():
+    """Sounds a player who cannot hear them would never know of."""
+    known = json.loads(read(MOD / "lang/en_gb.json"))
+    for name, sound in json.loads(read(MOD / "sounds.json")).items():
+        if name.startswith(("music.", "ui.")):
+            continue
+        subtitle = sound.get("subtitle")
+        if subtitle is None:
+            yield (f"sounds.json: {name} has no subtitle. A player who cannot hear it is attacked by nothing in particular. Give it one, "
+                   "with its text in every language.")
+        elif "mistinn" in subtitle and subtitle not in known:
+            yield f"sounds.json: {name} is captioned {subtitle}, which is in no language file. The caption reads exactly like that. Add its text."
+
+
 def bridge(code):
     bridged = set(read(HERE / "bridged.txt").split())
     told = set()
@@ -225,7 +274,8 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     main_code, client, tests = sources("main"), sources("client"), sources("gametest")
     code = {**main_code, **client}
-    problems = [*memory(code), *death(code), *wire(code), *words(code), *data(), *lists(code, tests), *quiet(code), *bridge(code)]
+    problems = [*memory(code), *death(code), *wire(code), *words(code), *data(), *lists(code, tests), *quiet(code), *company(code), *keys(code),
+                *hearing(), *bridge(code)]
     for problem in problems:
         print(problem)
     if problems:
