@@ -43,6 +43,13 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 		if (apostle.twoHanded) {
 			WeaponSwings.grip(this, this.rightArm, this.leftArm, 1, Mth.clamp(a[ApostleRenderState.GRIP], 0.0F, 1.0F));
 		}
+		if (apostle.reaching > 0.0F) {
+			// the arm hangs down +y; turned back by x and round by y it points along the line
+			float down = Mth.clamp(apostle.reach.y, -1.0F, 1.0F);
+			this.leftArm.xRot = toward(apostle.reaching, this.leftArm.xRot, (float) -Math.acos(down));
+			this.leftArm.yRot = toward(apostle.reaching, this.leftArm.yRot, (float) Math.atan2(-apostle.reach.x, -apostle.reach.z));
+			this.leftArm.zRot *= 1.0F - apostle.reaching;
+		}
 		// a leg that is felt is not swung as far
 		this.leftLeg.xRot *= 1.0F - 0.5F * apostle.wounds[life.shizune.mistinn.body.BodyPart.LEFT_LEG.ordinal()];
 		this.rightLeg.xRot *= 1.0F - 0.5F * apostle.wounds[life.shizune.mistinn.body.BodyPart.RIGHT_LEG.ordinal()];
@@ -64,6 +71,11 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 			part.y += neck[1] * apostle.ageScale;
 			part.z += neck[2] * apostle.ageScale;
 		}
+	}
+
+	/** From one angle toward another by the short way round (radians). */
+	private static float toward(final float by, final float from, final float to) {
+		return from + by * Mth.wrapDegrees((to - from) / D) * D;
 	}
 
 	/** How far the neck is carried, in pixels, when a torso twelve high turns about its hips by these angles (radians). */

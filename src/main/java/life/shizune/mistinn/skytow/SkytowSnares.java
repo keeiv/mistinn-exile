@@ -194,6 +194,39 @@ public final class SkytowSnares {
 		}
 	}
 
+	/** Whether a body going from one place to another would run into a line strung low. */
+	public static boolean across(final ServerLevel level, final AABB body, final Vec3 by) {
+		for (Snare snare : SNARES) {
+			if (snare.level() == level.dimension() && meets(snare.span(), body, by)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Brings down the first line a body going this way runs into; whether there was one. */
+	public static boolean run(final ServerLevel level, final AABB body, final Vec3 by) {
+		return SNARES.removeIf(snare -> {
+			if (snare.level() != level.dimension() || !meets(snare.span(), body, by)) {
+				return false;
+			}
+			level.playSound(null, snare.middle().x, snare.middle().y, snare.middle().z, MistinnSounds.SKYTOW_SNAP, SoundSource.PLAYERS, 1.0F, 0.7F);
+			down(level.getServer(), level, snare);
+			return true;
+		});
+	}
+
+	private static boolean meets(final Span span, final AABB body, final Vec3 by) {
+		int steps = Math.max(1, (int) Math.ceil(by.length() / 0.4));
+		for (int i = 1; i <= steps; i++) {
+			AABB there = body.move(by.scale((double) i / steps));
+			if (there.contains(span.a()) || there.contains(span.b()) || there.clip(span.a(), span.b()).isPresent()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The hunter's own lines come down, and they see no one else's. */
 	static void leave(final ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();

@@ -43,6 +43,7 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		this.addLayer(new ApostleGear.Armour(this, context, PlayerModelType.WIDE));
 		this.addLayer(new ApostleGear.Armour(this, context, PlayerModelType.SLIM));
 		this.addLayer(new ApostleGear.Case(this, context));
+		this.addLayer(new ApostleGear.Silk(this));
 	}
 
 	/** The Helm's skin: hunter No. 0001, in the station's oldest plate and the anchor's chain. */
@@ -242,6 +243,35 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			state.yRot = 0.0F;
 			state.xRot = 0.0F;
 		}
+		state.silk = ApostleLine.of(entity, partialTicks);
+		this.reach(state);
+	}
+
+	/** Which way the free arm has to be held for the hand to be on the line, in the body's own terms as its root has it turned this frame. */
+	private void reach(final ApostleRenderState state) {
+		state.reaching = 0.0F;
+		if (state.silk.isEmpty() || state.move == null) {
+			return;
+		}
+		ApostleLine.Silk silk = state.silk.getLast();
+		PoseStack body = new PoseStack();
+		this.setupRotations(state, body, state.bodyRot, state.scale);
+		body.scale(-0.9375F, -0.9375F, 0.9375F);
+		body.translate(0.0F, -1.501F, 0.0F);
+		org.joml.Matrix4f back = body.last().pose().invert(new org.joml.Matrix4f());
+		org.joml.Vector3f end = back.transformPosition(new org.joml.Vector3f((float) (silk.end().x - state.x), (float) (silk.end().y - state.y), (float) (silk.end().z - state.z)));
+		// from the shoulder, near enough: how the back is turned moves it a hand's breadth
+		end.sub(0.3F, 0.15F, 0.0F);
+		if (end.lengthSquared() > 0.01F) {
+			state.reach.set(end.normalize());
+			state.reaching = ApostleLine.reach(state.move, state.moveTicks, silk);
+		}
+	}
+
+	@Override
+	protected boolean affectedByCulling(final RustApostle entity) {
+		// the silk may be in sight when they are not
+		return !ApostleLine.any(entity) && super.affectedByCulling(entity);
 	}
 
 	@Override

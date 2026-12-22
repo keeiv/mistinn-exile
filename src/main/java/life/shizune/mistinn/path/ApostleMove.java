@@ -104,7 +104,22 @@ public enum ApostleMove {
 	 * forward has to go somewhere: the front foot stamps it into the floor, it is held, and pushed back into the stance.
 	 * Eyes on the other all through; nothing reaches out.
 	 */
-	LET_GO("let_go", 12, null, 12, List.of(), List.of(), -1, -1);
+	LET_GO("let_go", 12, null, 12, List.of(), List.of(), -1, -1),
+	// ── 曳空 ────────────────────────────────────────────────────────────
+	/** 曳空・入: the bug let go off the hip at where they will be; low along the line behind it, and down already in the next blow. */
+	TOW_IN("tow_in", 24, null, 24, List.of(), List.of(), -1, -1),
+	/** 曳空・回: the bug past their shoulder, the whole body swung round on it, and set down behind them. */
+	TOW_ROUND("tow_round", 25, null, 25, List.of(), List.of(), -1, -1),
+	/** 曳空・折: on one line, the second bug let go across it; the way turns in the air. */
+	TOW_FOLD("tow_fold", 15, null, 15, List.of(), List.of(), -1, -1),
+	/** 曳空・退: up and back out from under a blow, the eyes and the point never leaving them. */
+	TOW_OUT("tow_out", 15, null, 15, List.of(), List.of(), -1, -1),
+	/** 曳空・落: straight up over them, a breath held at the top of it, the great sword over the head; and down. */
+	TOW_FALL("tow_fall", 46, null, 25, List.of(new Hit(30, 3.4, 130.0F, 22.0F, 1.0, 0.0)), List.of(), -1, -1),
+	/** 曳空・手繰: the bug bites the other and the line is hauled in, hand and hip, until they are at arm's length. */
+	TOW_REEL("tow_reel", 20, null, 5, List.of(), List.of(), -1, -1),
+	/** 断線: struck on the line. The silk goes, the hand with it, and what carried them drops them; they are a long time getting up out of it. */
+	TOW_SNAPPED("tow_snapped", 28, null, 0, List.of(), List.of(), -1, -1);
 
 	/** A blow: when it lands, how far and how wide it reaches (degrees, about the facing), what it takes, and how it throws. */
 	public record Hit(int tick, double reach, float arc, float damage, double knockback, double pull) {
@@ -168,6 +183,11 @@ public enum ApostleMove {
 	/** Whether this move is meant to put the other on their back. */
 	public boolean floors() {
 		return this == BARGE || this == POUNCE;
+	}
+
+	/** Whether this move goes along a line of silk. */
+	public boolean tows() {
+		return this == TOW_IN || this == TOW_ROUND || this == TOW_FOLD || this == TOW_OUT || this == TOW_FALL || this == TOW_REEL;
 	}
 
 	/** Whether this move is part of 鎖刃. */

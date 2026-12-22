@@ -65,7 +65,7 @@ final class ThoughtCode {
 		add(out, "  if (rush(s)) return closeIn();", "inside " + p.counts().inside(), now == Thought.RUSH);
 		add(out, "  if (pause-- > 0) return walk(s);", "pause " + p.counts().pause() + (p.counts().opening() > 0 ? ", opening " + p.counts().opening() : ""), now == Thought.WAIT);
 		add(out, "  Move m = blow(s, learned, recent);", p.made() != null ? p.made().name() : now == Thought.NO_FIT ? "null" : "", now == Thought.BLOW || now == Thought.BLUFF
-			|| now == Thought.NO_FIT);
+			|| now == Thought.NO_FIT || now == Thought.LINE);
 		for (ThoughtPayload.Option option : p.blows().subList(0, Math.min(BLOWS, p.blows().size()))) {
 			out.add(new Line(code("    " + option.name()), code(two(option.worth()) + "  " + Math.round(option.odds() * 100.0F) + "%"), false, option.odds()));
 		}

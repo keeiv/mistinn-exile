@@ -3,6 +3,8 @@ package life.shizune.mistinn.test;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
@@ -47,5 +49,19 @@ final class MockHunter {
 		mode.updatePlayerAbilities(player.getAbilities());
 		player.onUpdateAbilities();
 		return player;
+	}
+
+	/** Keeps all the ground this far round {@code middle} at work until the server stops: where nobody real stands, whoever walks past the test's own ground is left standing in mid-step. */
+	static void hold(final ServerLevel level, final BlockPos middle, final int half) {
+		force(level, middle, half, true);
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> force(level, middle, half, false));
+	}
+
+	private static void force(final ServerLevel level, final BlockPos middle, final int half, final boolean in) {
+		for (int x = (middle.getX() - half) >> 4; x <= (middle.getX() + half) >> 4; x++) {
+			for (int z = (middle.getZ() - half) >> 4; z <= (middle.getZ() + half) >> 4; z++) {
+				level.setChunkForced(x, z, in);
+			}
+		}
 	}
 }

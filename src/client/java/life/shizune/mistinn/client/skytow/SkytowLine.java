@@ -42,7 +42,7 @@ public final class SkytowLine {
 	private static final float OUT_TICKS = 2.0F;
 
 	/** One line to draw: from the hand to the bug, how far it sags, how much of it is left, and the bug's wing beat. */
-	record Strand(Vec3 hand, Vec3 bug, double sag, float alpha, int frame, Vec3 flight) {
+	public record Strand(Vec3 hand, Vec3 bug, double sag, float alpha, int frame, Vec3 flight) {
 	}
 
 	/** Taut or slack silk visible to everyone, and a dashed sight for this hunter alone. */
@@ -177,6 +177,14 @@ public final class SkytowLine {
 				bug(pose, buffer, camera, strand);
 			}
 		});
+	}
+
+	/** One strand and its bug drawn by whoever holds the other end of it, seen from {@code camera}, with nothing turned or moved under it. */
+	public static void one(final net.minecraft.client.renderer.SubmitNodeCollector collector, final Vec3 camera, final Strand strand) {
+		float width = Minecraft.getInstance().gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
+		PoseStack still = new PoseStack();
+		collector.submitCustomGeometry(still, RenderTypes.lines(), (pose, buffer) -> line(pose, buffer, camera, strand, width));
+		collector.submitCustomGeometry(still, BUG, (pose, buffer) -> bug(pose, buffer, camera, strand));
 	}
 
 	private static Vec3 along(final Strand strand, final float a) {
