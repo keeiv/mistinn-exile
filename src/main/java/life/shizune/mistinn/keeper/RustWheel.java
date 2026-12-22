@@ -129,6 +129,11 @@ public class RustWheel extends Keeper {
 		return this.broken ? BROKEN : WHOLE;
 	}
 
+	@Override
+	protected boolean turned() {
+		return this.broken;
+	}
+
 	public boolean broken() {
 		return this.level().isClientSide() ? this.entityData.get(DATA_BROKEN) : this.broken;
 	}

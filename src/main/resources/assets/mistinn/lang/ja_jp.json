@@ -3317,6 +3317,7 @@
   "training.mistinn.broadcast.8": "第3412号、着席してください。",
   "training.mistinn.board.wait": "第3411号がまだ出ていない。待て。",
   "entity.mistinn.sunken_bell": "沈鐘",
+  "message.mistinn.keeper.rested": "%s はあなたのいない間に息を整え、傷がいくらかふさがった。",
   "message.mistinn.sunken_bell.cracked": "鐘がひび割れた。音がかすれて、せわしなくなる。",
   "message.mistinn.sunken_bell.stagger_blows": "自分の鐘が耳もとで鳴り響き、沈鐘がよろめいた！",
   "subtitles.mistinn.entity.sunken_bell.ring": "大鐘が鳴り響く",

@@ -3317,6 +3317,7 @@
   "training.mistinn.broadcast.8": "Number 3412, take your seat.",
   "training.mistinn.board.wait": "3411 hasn't gone yet. Wait.",
   "entity.mistinn.sunken_bell": "The Sunken Bell",
+  "message.mistinn.keeper.rested": "%s has had time to rest. Some of its wounds have closed.",
   "message.mistinn.sunken_bell.cracked": "The bell cracks. Its tolls come sour and quick.",
   "message.mistinn.sunken_bell.stagger_blows": "Its own bell rings in its ears: the Sunken Bell reels!",
   "subtitles.mistinn.entity.sunken_bell.ring": "A great bell tolls",
