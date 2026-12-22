@@ -53,6 +53,11 @@ public final class Hands {
 		return using.has(DataComponents.FOOD) || using.has(DataComponents.CONSUMABLE);
 	}
 
+	/** Whether the hunter has stopped to treat a wound, eat or drink, from the hand or the pouch: what every creature that waits for it looks for. */
+	public static boolean mending(final Player player) {
+		return TreatmentService.active(player) || QuickUse.eating(player) || feeding(player);
+	}
+
 	/** The game's own uses ask nobody: one begun in the hand puts down whatever else was in them. */
 	private static void tick(final MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {

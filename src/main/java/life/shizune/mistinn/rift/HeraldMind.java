@@ -127,7 +127,7 @@ public final class HeraldMind {
 	/** Whether the quarry's hands are full (drinking, eating, drawing, behind a shield, treating a wound): the moment to haul them in. */
 	public static boolean busy(final LivingEntity target) {
 		return target.isUsingItem() || target.isBlocking()
-			|| target instanceof net.minecraft.world.entity.player.Player player && life.shizune.mistinn.medical.TreatmentService.active(player);
+			|| target instanceof net.minecraft.world.entity.player.Player player && life.shizune.mistinn.body.Hands.mending(player);
 	}
 
 	/** Whether what it makes of its quarry is acted on in a fight this hard: Rust Anchor and past it, never as it was made. */

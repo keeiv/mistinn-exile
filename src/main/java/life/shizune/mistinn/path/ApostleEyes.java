@@ -213,7 +213,7 @@ public final class ApostleEyes {
 		if (hunter.isSwinging()) {
 			far = Math.max(far, HEARS_SWING);
 		}
-		return hunter.isUsingItem() ? Math.max(far, HEARS_HANDS) : far;
+		return hunter.isUsingItem() || life.shizune.mistinn.body.Hands.mending(hunter) ? Math.max(far, HEARS_HANDS) : far;
 	}
 
 	/** A blow came from this one: blind or not, they know where from. */

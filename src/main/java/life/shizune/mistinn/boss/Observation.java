@@ -3,6 +3,7 @@ package life.shizune.mistinn.boss;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.IronLimbs;
 import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.stamina.RollService;
@@ -54,7 +55,7 @@ public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerA
 		if (SkytowService.towed(player)) {
 			return PlayerAction.TOW;
 		}
-		if (TreatmentService.active(player)) {
+		if (TreatmentService.active(player) || QuickUse.eating(player)) {
 			return PlayerAction.TREAT;
 		}
 		if (player.isSwinging()) {

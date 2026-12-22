@@ -6,13 +6,12 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.enemy.EnemyRig;
 import life.shizune.mistinn.enemy.ExecutionService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
-import life.shizune.mistinn.medical.TreatmentService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -92,7 +91,7 @@ public final class Wits {
 
 	/** Whether the hunter has stopped to eat, drink or bind a wound. */
 	public static boolean mending(final ServerPlayer hunter) {
-		return TreatmentService.active(hunter) || hunter.isUsingItem() && hunter.getUseItem().has(DataComponents.CONSUMABLE);
+		return Hands.mending(hunter);
 	}
 
 	/** Whether the hunter is looking at this creature, near enough to aim. */
