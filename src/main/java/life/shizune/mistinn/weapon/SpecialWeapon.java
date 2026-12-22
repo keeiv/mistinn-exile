@@ -24,7 +24,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * 特殊武器: named weapons that only answer a hunter who has earned them. Short of a requirement,
  * the weapon hits at half strength, swings slowly and gives no heavy blow; each has a heavy blow of
- * its own (see {@link HeavyService}).
+ * its own (see {@link HeavyService}). Past what it asks, it grows with them: every point of the stat it leans on makes it
+ * hit a little harder, so a keeper's weapon is still worth carrying beside the best a forge can make.
  */
 public enum SpecialWeapon {
 	/** 熄燈鉤鐮: torn from the Snuffer. Drags the farthest foe it reaps to the hunter's feet. */
@@ -67,6 +68,10 @@ public enum SpecialWeapon {
 	/** Strength and swing taken from a hunter who does not meet the weapon's requirements. */
 	public static final double UNFIT_DAMAGE = -0.5;
 	public static final double UNFIT_SPEED = -0.3;
+	/** 契合: what each point past the requirement adds to its blows, and the most it comes to. */
+	public static final double ATTUNED = 0.03;
+	public static final double MOST_ATTUNED = 0.3;
+	private static final Identifier ATTUNED_ID = Mistinn.id("attuned");
 	private static final Identifier UNFIT_DAMAGE_ID = Mistinn.id("unfit_damage");
 	private static final Identifier UNFIT_SPEED_ID = Mistinn.id("unfit_speed");
 
@@ -121,29 +126,47 @@ public enum SpecialWeapon {
 		return null;
 	}
 
+	/** The stat this weapon leans on: the first it asks for. */
+	public Requirement leansOn() {
+		return this.requirements.stream().filter(requirement -> requirement.stat() != null).findFirst().orElseThrow();
+	}
+
+	/** How much harder this weapon hits for the hunter's growth past what it asks: 0 to {@link #MOST_ATTUNED}. */
+	public double attunement(final Player player) {
+		if (!this.fits(player) || player.level().dimension() == DuelGround.KEY) {
+			// head on, every hunter's weapon is the same
+			return 0.0;
+		}
+		Requirement leans = this.leansOn();
+		return Math.clamp((SkillService.stat(player, leans.stat()) - leans.value()) * ATTUNED, 0.0, MOST_ATTUNED);
+	}
+
 	/** True when the hunter's main hand holds a special weapon they have not earned. */
 	public static boolean unfit(final Player player) {
 		SpecialWeapon special = of(player.getMainHandItem());
 		return special != null && !special.fits(player);
 	}
 
-	/** Each tick: a special weapon held by an unfit hunter loses half its strength and a third of its pace. */
+	/** Each tick: a special weapon held by an unfit hunter loses half its strength and a third of its pace; a fit one's grows with them. */
 	public static void tick(final MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			boolean unfit = unfit(player);
-			penalize(player.getAttribute(Attributes.ATTACK_DAMAGE), UNFIT_DAMAGE_ID, UNFIT_DAMAGE, unfit);
-			penalize(player.getAttribute(Attributes.ATTACK_SPEED), UNFIT_SPEED_ID, UNFIT_SPEED, unfit);
+			SpecialWeapon special = of(player.getMainHandItem());
+			boolean unfit = special != null && !special.fits(player);
+			double attuned = special == null ? 0.0 : special.attunement(player);
+			sway(player.getAttribute(Attributes.ATTACK_DAMAGE), ATTUNED_ID, attuned, attuned > 0.0);
+			sway(player.getAttribute(Attributes.ATTACK_DAMAGE), UNFIT_DAMAGE_ID, UNFIT_DAMAGE, unfit);
+			sway(player.getAttribute(Attributes.ATTACK_SPEED), UNFIT_SPEED_ID, UNFIT_SPEED, unfit);
 		}
 	}
 
-	private static void penalize(final @Nullable AttributeInstance attribute, final Identifier id, final double amount, final boolean on) {
+	private static void sway(final @Nullable AttributeInstance attribute, final Identifier id, final double amount, final boolean on) {
 		if (attribute == null) {
 			return;
 		}
-		boolean has = attribute.getModifier(id) != null;
-		if (on && !has) {
-			attribute.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-		} else if (!on && has) {
+		AttributeModifier had = attribute.getModifier(id);
+		if (on && (had == null || had.amount() != amount)) {
+			attribute.addOrUpdateTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		} else if (!on && had != null) {
 			attribute.removeModifier(id);
 		}
 	}

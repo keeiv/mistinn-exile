@@ -2554,6 +2554,7 @@
   "tooltip.mistinn.special.bell_clapper": "Heavy blow: full, it rings back, breaking off every windup around you",
   "tooltip.mistinn.special.rust_rim": "Heavy blow: full, it rolls you on over everything in the path; a wall stops you dazed",
   "tooltip.mistinn.requires": "Requires:",
+  "tooltip.mistinn.attuned": "Each %1$s past this: +%2$s%% damage, up to +%3$s%% (now +%4$s%%)",
   "tooltip.mistinn.unfit": "Not met: half damage, slow swings, no heavy blow",
   "weapon.mistinn.requires.stat": "%s %s",
   "achievement.mistinn.snuffer": "Snuffer Slain",

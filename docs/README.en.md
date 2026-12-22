@@ -188,7 +188,7 @@ Damage is the tooltip value (including the 1 point of a bare hand). Past iron, s
 
 ### Special weapons
 
-Five special weapons only answer a hunter who meets their requirements. Short of them, the weapon hits at half strength, swings slowly and gives no heavy blow; its tooltip lists the requirements, green when met and red when not.
+Five special weapons only answer a hunter who meets their requirements. Short of them, the weapon hits at half strength, swings slowly and gives no heavy blow; its tooltip lists the requirements, green when met and red when not. Once they are met it grows with its hunter: each point past the first stat it asks for adds 3% to its damage, up to 30%.
 
 | Weapon | Branch | Requires | Special heavy blow | Found |
 | --- | --- | --- | --- | --- |

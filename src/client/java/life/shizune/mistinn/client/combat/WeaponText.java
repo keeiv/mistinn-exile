@@ -38,6 +38,10 @@ public final class WeaponText {
 		}
 		if (player != null && !special.fits(player)) {
 			lines.add(Component.translatable("tooltip.mistinn.unfit").withColor(UNMET));
+		} else {
+			int now = player == null ? 0 : (int) Math.round(special.attunement(player) * 100.0);
+			lines.add(Component.translatable("tooltip.mistinn.attuned", Component.translatable(special.leansOn().stat().key()),
+				Math.round(SpecialWeapon.ATTUNED * 100.0), Math.round(SpecialWeapon.MOST_ATTUNED * 100.0), now).withColor(now > 0 ? MET : PLAIN));
 		}
 	}
 }

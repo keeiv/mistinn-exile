@@ -2554,6 +2554,7 @@
   "tooltip.mistinn.special.bell_clapper": "重い一撃：溜めきると鳴り返し、周りの予備動作をすべて断ち切る",
   "tooltip.mistinn.special.rust_rim": "重い一撃：溜めきると前へ転がり出て、道にいるものをすべて轢く。壁にぶつかると目が回る",
   "tooltip.mistinn.requires": "必要：",
+  "tooltip.mistinn.attuned": "%1$sが上回るごとにダメージ +%2$s%%、最大 +%3$s%%（現在 +%4$s%%）",
   "tooltip.mistinn.unfit": "条件不足：攻撃力半減、振りが遅い、重い一撃が出せない",
   "weapon.mistinn.requires.stat": "%s %s",
   "achievement.mistinn.snuffer": "灯消しを倒す",
