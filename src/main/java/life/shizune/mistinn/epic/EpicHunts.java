@@ -8,6 +8,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.udasru.UdasruMap;
 import life.shizune.mistinn.udasru.UdasruPlaces;
 import life.shizune.mistinn.udasru.UdasruRegion;
@@ -32,6 +33,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -270,16 +272,19 @@ public final class EpicHunts {
 		mob.setHealth(mob.getMaxHealth());
 	}
 
-	/** A quarry down: whoever it was sent after is paid, and rests before the next. */
+	/** A quarry down: those who drew its blood split its salt, and whoever it was sent after rests before the next. */
 	private static void downed(final ServerLevel level, final Entity quarry, final @Nullable ServerPlayer killer) {
 		for (ServerPlayer hunter : level.getServer().getPlayerList().getPlayers()) {
 			Hunt hunt = hunter.getAttachedOrElse(HUNT, Hunt.NONE);
 			if (hunt.quarry().isPresent() && hunt.quarry().get().equals(quarry.getUUID())) {
 				rest(hunter, level.getGameTime());
-				ServerPlayer paid = killer != null ? killer : hunter;
-				SaltService.share(paid, SALT);
-				life.shizune.mistinn.achievement.AchievementService.grant(paid, life.shizune.mistinn.achievement.Achievement.EPIC_HUNT);
-				paid.sendSystemMessage(Component.translatable("epic.mistinn.hunt.done", quarry.getDisplayName(), SALT).withStyle(ChatFormatting.GOLD));
+				List<ServerPlayer> hunters = quarry instanceof LivingEntity fallen ? Spoils.sharers(killer != null ? killer : hunter, fallen, 0.0) : List.of(hunter);
+				int each = Spoils.share(SALT, hunters.size());
+				for (ServerPlayer paid : hunters) {
+					SaltService.share(paid, each);
+					life.shizune.mistinn.achievement.AchievementService.grant(paid, life.shizune.mistinn.achievement.Achievement.EPIC_HUNT);
+					paid.sendSystemMessage(Component.translatable("epic.mistinn.hunt.done", quarry.getDisplayName(), each).withStyle(ChatFormatting.GOLD));
+				}
 				level.playSound(null, quarry.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 2.0F, 1.2F);
 			}
 		}

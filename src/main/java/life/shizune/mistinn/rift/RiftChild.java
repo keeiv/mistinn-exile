@@ -427,7 +427,9 @@ public class RiftChild extends Monster implements RiftTouched {
 			ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player
 				: this.getLastHurtByPlayer() instanceof ServerPlayer striker ? striker : null;
 			if (killer != null) {
-				life.shizune.mistinn.achievement.AchievementService.grant(killer, life.shizune.mistinn.achievement.Achievement.RIFT_CHILD_SLAIN);
+				for (ServerPlayer hunter : life.shizune.mistinn.salt.Spoils.sharers(killer, this, 0.0)) {
+					life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.RIFT_CHILD_SLAIN);
+				}
 			}
 		}
 	}
