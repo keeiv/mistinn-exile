@@ -4416,6 +4416,8 @@
   "hud.mistinn.ping.line": "%1$s %2$sm",
   "gui.mistinn.sort": "Sort",
   "gui.mistinn.sort.hint": "Stacks of a kind merged, the largest laid first; if it all would not fit again, nothing moves",
+  "gui.mistinn.stow": "Put away",
+  "gui.mistinn.stow.hint": "Puts everything in your backpack that this chest already holds some of in with it; rig, pockets and hotbar stay as they are",
   "advancement.mistinn.tab_epic": "An Epic Written",
   "advancement.mistinn.tab_epic.desc": "Beyond the fog wall, all of Udasru, written into one tale.",
   "achievement.mistinn.epic_wake": "The First Line",

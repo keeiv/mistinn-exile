@@ -4413,6 +4413,8 @@
   "hud.mistinn.ping.line": "%1$s %2$sマス",
   "gui.mistinn.sort": "整理",
   "gui.mistinn.sort.hint": "同じ物をまとめ、大きいものから並べる。全部入りきらないときは何も動かさない",
+  "gui.mistinn.stow": "しまう",
+  "gui.mistinn.stow.hint": "バックパックの中で、この箱に既にある物をまとめて入れる。リグ・ポケット・ホットバーはそのまま",
   "advancement.mistinn.tab_epic": "叙事詩、成る",
   "advancement.mistinn.tab_epic.desc": "霧の壁の向こう、ウダスルのすべてを、ひとつの篇に書き記す。",
   "achievement.mistinn.epic_wake": "篇の首",

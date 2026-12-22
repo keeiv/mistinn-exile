@@ -4413,6 +4413,8 @@
   "hud.mistinn.ping.line": "%1$s %2$sm",
   "gui.mistinn.sort": "整理",
   "gui.mistinn.sort.hint": "同樣的東西疊起來，大的先放；放不回去就不動",
+  "gui.mistinn.stow": "歸位",
+  "gui.mistinn.stow.hint": "背包裡箱子已經有的東西，一次放進去；胸掛、口袋與快捷欄不動",
   "advancement.mistinn.tab_epic": "史詩成篇",
   "advancement.mistinn.tab_epic.desc": "霧牆之後，烏達斯魯的一切，都寫在這一篇裡。",
   "achievement.mistinn.epic_wake": "篇首",

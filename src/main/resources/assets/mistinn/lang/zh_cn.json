@@ -4413,6 +4413,8 @@
   "hud.mistinn.ping.line": "%1$s %2$sm",
   "gui.mistinn.sort": "整理",
   "gui.mistinn.sort.hint": "同样的东西叠起来，大的先放；放不回去就不动",
+  "gui.mistinn.stow": "归位",
+  "gui.mistinn.stow.hint": "背包里箱子已经有的东西，一次放进去；胸挂、口袋与快捷栏不动",
   "advancement.mistinn.tab_epic": "史诗成篇",
   "advancement.mistinn.tab_epic.desc": "雾墙之后，乌达斯鲁的一切，都写在这一篇里。",
   "achievement.mistinn.epic_wake": "篇首",

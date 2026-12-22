@@ -57,16 +57,6 @@ public final class GridPanel {
 	public static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT;
 	public static final int RIGHT = InputConstants.MOUSE_BUTTON_RIGHT;
 
-	/** A sort button: the compartment it sorts and where it is on screen. */
-	public record SortButton(Area area, int x, int y, int width, int height) {
-		boolean contains(final double mx, final double my) {
-			return mx >= this.x && my >= this.y && mx < this.x + this.width && my < this.y + this.height;
-		}
-	}
-
-	/** The sort buttons drawn this frame, set by whoever draws the panel. */
-	private static List<SortButton> sortButtons = List.of();
-
 	/** Whether the carried item is turned on its side; reset when the cursor is empty. */
 	private static boolean rotated;
 	private static @Nullable Layout layout;
@@ -456,36 +446,9 @@ public final class GridPanel {
 
 	// ── Input ──────────────────────────────────────────────────────
 
-	/**
-	 * Draws the small sort buttons at the right end of a compartment's title row ({@code right} is the
-	 * row's right edge), one for each compartment that holds anything, and remembers them for clicks.
-	 */
-	public static void sortButtons(final GuiGraphicsExtractor g, final GridInventory inv, final int mouseX, final int mouseY, final int[]... rows) {
-		Font font = Minecraft.getInstance().font;
-		Component label = Component.translatable("gui.mistinn.sort");
-		List<SortButton> buttons = new ArrayList<>();
-		for (int[] row : rows) {
-			Area area = Area.byId(row[0]);
-			if (inv.items(area).isEmpty()) {
-				continue;
-			}
-			int w = font.width(label) + 6;
-			SortButton sort = new SortButton(area, row[1] - w, row[2] - 2, w, 11);
-			boolean hover = sort.contains(mouseX, mouseY);
-			g.fill(sort.x(), sort.y(), sort.x() + sort.width(), sort.y() + sort.height(), hover ? 0xC06B5B3A : 0x80302820);
-			g.outline(sort.x(), sort.y(), sort.width(), sort.height(), hover ? 0xFFE9C46A : PANEL_LINE);
-			g.text(font, label, sort.x() + 3, sort.y() + 2, hover ? 0xFFE9C46A : LABEL_DIM, false);
-			if (hover) {
-				g.setTooltipForNextFrame(font, Component.translatable("gui.mistinn.sort.hint"), mouseX, mouseY);
-			}
-			buttons.add(sort);
-		}
-		sortButtons = List.copyOf(buttons);
-	}
-
 	/** Forgets the layout, so input stops reaching a panel that is no longer shown. */
 	public static void clear() {
-		sortButtons = List.of();
+		GridButtons.clear();
 		layout = null;
 		hover = null;
 		pressedOnPanel = false;
@@ -504,15 +467,14 @@ public final class GridPanel {
 		if (l == null || mc.player == null || !active()) {
 			return false;
 		}
-		for (SortButton sort : sortButtons) {
-			if (sort.contains(mx, my)) {
-				if (button == LEFT && menu.getCarried().isEmpty()) {
-					send(GridActionPayload.SORT, sort.area(), 0, 0, 0);
-				}
-				pressedOnPanel = button == LEFT;
-				pressedAt = null;
-				return true;
+		GridButtons.Button asked = GridButtons.at(mx, my);
+		if (asked != null) {
+			if (button == LEFT && menu.getCarried().isEmpty()) {
+				send(asked.action(), asked.area(), 0, 0, 0);
 			}
+			pressedOnPanel = button == LEFT;
+			pressedAt = null;
+			return true;
 		}
 		SocketBox socket = l.socketAt(mx, my);
 		if (socket != null) {
