@@ -3272,6 +3272,7 @@
   "life.shizune.mistinn.sound.Surfaces",
   "life.shizune.mistinn.stamina.RollService",
   "life.shizune.mistinn.stamina.StaminaService",
+  "life.shizune.mistinn.stamina.Stride",
   "life.shizune.mistinn.station.RouteGoal",
   "life.shizune.mistinn.station.StaffRole",
   "life.shizune.mistinn.station.StationBarks",

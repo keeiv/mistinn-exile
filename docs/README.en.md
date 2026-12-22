@@ -484,6 +484,7 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 
 - **View**: in first person the view turns, dips and tilts with the swing and jolts on a hit (harder for a heavy blow). Press `J` to turn this off; the setting is kept in `config/mistinn-client.properties`.
 - **Stamina**: 100 at most (3 more per point of constitution). Swings (misses too), sprinting and rolls cost it, and it starts coming back a second after you stop spending. At zero you cannot sprint or swing.
+- **On the road**: with no blow given or taken for eight seconds and nothing within 32 blocks after you, running costs a third of the stamina and always leaves you two fifths for a fight that starts without warning. Your feet are as loud as ever.
 
 | Weapon | Stamina per swing |
 | --- | --- |

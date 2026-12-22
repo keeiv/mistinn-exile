@@ -23,7 +23,7 @@ public final class StaminaService {
 	/** Ticks after spending before recovery starts; longer when spent to nothing. */
 	public static final int REGEN_DELAY = 20;
 	public static final int SPENT_DELAY = 40;
-	/** Sprinting costs this per tick. */
+	/** Sprinting costs this per tick in a fight; the road takes less ({@link Stride}). */
 	public static final float SPRINT = 0.22F;
 	public static final float ROLL = 22.0F;
 	public static final float DIVE = 28.0F;
@@ -102,7 +102,7 @@ public final class StaminaService {
 				continue;
 			}
 			if (player.isSprinting()) {
-				spend(player, life.shizune.mistinn.skill.SpeedPerks.sprintCost(player, SPRINT * legStrain(player)));
+				spend(player, life.shizune.mistinn.skill.SpeedPerks.sprintCost(player, Stride.cost(player, SPRINT * legStrain(player))));
 				// running feet carry; the service lets one through every half second
 				life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SPRINT);
 				if (get(player) <= 0.0F) {
