@@ -185,9 +185,11 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 
 	/** Lit again, a core crowded by creatures shakes apart: the reaction melts down for nothing and takes them away. */
 	private static void meltdown(final TestSingleplayerContext world, final BlockPos core) {
+		world.getServer().runCommand("time set midnight");
 		world.getServer().runOnServer(server -> {
 			ServerLevel level = server.overworld();
 			NetherReactorBlockEntity reactor = reactor(level, core);
+			long night = level.getOverworldClockTime();
 			reactor.light(level);
 			run(level, core, reactor, NetherReactorBlockEntity.HEAT_AT + 1);
 			for (int i = 0; i < 24; i++) {
@@ -201,6 +203,7 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 			check(reactor.phase() == NetherReactorBlockEntity.Phase.IDLE, "crowded, the core melted down: " + reactor.steadiness());
 			check(ReactorWaves.alive(level, core, Mob.class).isEmpty(), "and took away all it brought");
 			check(level.getBlockState(core).getValue(NetherReactorBlock.STAGE) == ReactorStage.NORMAL, "a melted core is not a finished one");
+			check(level.getOverworldClockTime() == night, "over by night, it does not skip the day after: " + (level.getOverworldClockTime() - night));
 		});
 	}
 
