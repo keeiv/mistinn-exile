@@ -102,6 +102,7 @@ public final class ResidueService {
 	public static void register() {
 		java.util.Objects.requireNonNull(WAITING);
 		java.util.Objects.requireNonNull(HUNTER_KEPT);
+		OldStones.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(ResidueService::restore);
 		// what is still waiting was saved as the server stopped; nothing of this world is left for the next one opened
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -232,7 +233,9 @@ public final class ResidueService {
 		BlockPos pos = findSpot(level, player.blockPosition());
 
 		player.setAttached(MistinnAttachments.RESIDUE_SERIAL, serial);
-		player.setAttached(MistinnAttachments.DEATH_MARK, new DeathMark(GlobalPos.of(level.dimension(), pos), serial, salt));
+		DeathMark mark = new DeathMark(GlobalPos.of(level.dimension(), pos), serial, salt);
+		player.setAttached(MistinnAttachments.DEATH_MARK, mark);
+		OldStones.fell(player, mark, !items.isEmpty());
 		if (!ground) {
 			SaltService.set(player, 0);
 		}
@@ -380,6 +383,7 @@ public final class ResidueService {
 		if (owner == null) {
 			return;
 		}
+		OldStones.moved(owner, stone.serial(), GlobalPos.of(level.dimension(), pos));
 		DeathMark mark = owner.getAttached(MistinnAttachments.DEATH_MARK);
 		if (mark != null && mark.serial() == stone.serial()) {
 			owner.setAttached(MistinnAttachments.DEATH_MARK, new DeathMark(GlobalPos.of(level.dimension(), pos), mark.serial(), mark.salt()));
@@ -411,6 +415,7 @@ public final class ResidueService {
 
 		DeathMark mark = player.getAttached(MistinnAttachments.DEATH_MARK);
 		boolean newest = mark != null && mark.serial() == stone.serial();
+		OldStones.gone(player, stone.serial());
 		if (newest) {
 			// the stone is emptied and gone before anything is handed back: nothing can be taken from it twice
 			int salt = stone.salt();
@@ -427,8 +432,9 @@ public final class ResidueService {
 				: Component.translatable("message.mistinn.residue.recovered", salt), true);
 			life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.RESIDUE);
 		} else {
+			boolean things = !stone.items().isEmpty();
 			crumble(level, pos);
-			player.sendSystemMessage(Component.translatable("message.mistinn.residue.faded"), true);
+			player.sendSystemMessage(Component.translatable(things ? "message.mistinn.residue.faded_items" : "message.mistinn.residue.faded"), true);
 		}
 		return true;
 	}

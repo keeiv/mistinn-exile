@@ -253,6 +253,7 @@ public final class TrainingService {
 		player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
 		player.removeAttached(life.shizune.mistinn.skytow.Skytow.BUGS);
 		player.removeAttached(MistinnAttachments.DEATH_MARK);
+		player.removeAttached(life.shizune.mistinn.residue.OldStones.STONES);
 		for (Mob mob : range.getEntitiesOfClass(Mob.class, new AABB(BlockPos.ZERO).inflate(256.0),
 			mob -> mob instanceof StationHand || mob.entityTags().stream().anyMatch(tag -> tag.startsWith("mistinn.training")))) {
 			mob.discard();
@@ -465,6 +466,7 @@ public final class TrainingService {
 		player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
 		player.removeAttached(life.shizune.mistinn.skytow.Skytow.BUGS);
 		player.removeAttached(MistinnAttachments.DEATH_MARK);
+		player.removeAttached(life.shizune.mistinn.residue.OldStones.STONES);
 		player.removeAttached(MistinnAttachments.PAINKILLER);
 		SaltService.set(player, 0);
 		// the lent slide, practice stat points and achievements earned in training do not go down with the hunter

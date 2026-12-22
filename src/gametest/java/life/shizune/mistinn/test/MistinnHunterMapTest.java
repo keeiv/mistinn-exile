@@ -5,6 +5,9 @@ import java.nio.file.Path;
 import life.shizune.mistinn.bounty.BountyService;
 import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
 import life.shizune.mistinn.domain.Domain;
+import life.shizune.mistinn.registry.MistinnAttachments;
+import life.shizune.mistinn.residue.DeathMark;
+import life.shizune.mistinn.residue.OldStones;
 import life.shizune.mistinn.supply.SupplyService;
 import life.shizune.mistinn.terra.Settlements;
 import life.shizune.mistinn.terra.TerraService;
@@ -14,6 +17,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +32,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * The hunter's map in the station's frame, and the hunger bar beside AppleSkin. M opens the map on the hunter with a
- * homestead, a bounty and a supply drop marked; a drag moves it away and Space glides it back; M closes it. The hunger
+ * homestead, a bounty, a supply drop and two gravestones marked; a drag moves it away and Space glides it back; M closes it. The hunger
  * bar is photographed half full with food in hand; with AppleSkin in the game (-PwithAppleSkin) its icons are the
  * station's, drawn from the mod rather than from AppleSkin itself.
  */
@@ -61,6 +65,11 @@ public final class MistinnHunterMapTest implements FabricClientGameTest {
 				player.setAttached(BountyService.MARK, player.blockPosition().offset(-70, 0, 40));
 				long now = level.getGameTime();
 				player.setAttached(SupplyService.DROP, new SupplyService.Drop(player.blockPosition().offset(30, 0, -50), now + 600, now + 6000));
+				// the newest stone, and one from the fall before with things still in it
+				DeathMark old = new DeathMark(GlobalPos.of(level.dimension(), player.blockPosition().offset(-24, 0, -36)), 1, 0);
+				DeathMark newest = new DeathMark(GlobalPos.of(level.dimension(), player.blockPosition().offset(-40, 0, -10)), 2, 140);
+				player.setAttached(OldStones.STONES, java.util.List.of(old, newest));
+				player.setAttached(MistinnAttachments.DEATH_MARK, newest);
 				// half fed, bread in hand, so AppleSkin (when there) shows what it would give
 				player.getFoodData().setFoodLevel(11);
 				player.getFoodData().setSaturation(5.0F);
@@ -74,6 +83,7 @@ public final class MistinnHunterMapTest implements FabricClientGameTest {
 			context.waitForScreen(ExploredMapScreen.class);
 			context.waitTicks(20);
 			check(this.offCentre(context) < 2.0, "the map opens on the hunter");
+			check(context.computeOnClient(mc -> OldStones.of(mc.player).size()) == 1, "the client knows the old stone from the newest");
 			context.takeScreenshot(TestScreenshotOptions.of("hunter-map").disableCounterPrefix().withDestinationDir(PHOTOS));
 
 			// dragged away, then Space glides back to the hunter
