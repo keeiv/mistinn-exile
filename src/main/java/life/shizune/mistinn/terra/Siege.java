@@ -13,6 +13,7 @@ import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.world.Present;
+import life.shizune.mistinn.world.WaveBar;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -30,6 +31,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -170,6 +172,7 @@ public final class Siege {
 			if (watch.on()) {
 				watch = go(level, home, watch, now);
 				set(server, watch);
+				tell(level, home, watch, now);
 				continue;
 			}
 			if (night(level) && watch.night() != night) {
@@ -252,6 +255,24 @@ public final class Siege {
 			return wave(level, home, watch, watch.wave() + 1, standing, now, seen);
 		}
 		return new Watch(watch.domain(), watch.night(), watch.wave(), watch.at(), standing, seen);
+	}
+
+	/** The bar those near the hub see of it. */
+	private static void tell(final ServerLevel level, final Settlements.Settlement home, final Watch watch, final long now) {
+		String fight = fight(home.domain());
+		if (!watch.on()) {
+			WaveBar.over(fight);
+		} else if (watch.wave() == 0) {
+			WaveBar.coming(fight, BossEvent.BossBarColor.BLUE, Component.translatable("bar.mistinn.siege.coming"), watch.at(), now, near(level, home.hub(), GONE));
+		} else {
+			Component name = Component.translatable("bar.mistinn.siege.wave", watch.wave(), WAVES, watch.foes().size());
+			WaveBar.wave(level, fight, BossEvent.BossBarColor.BLUE, name, watch.wave(), watch.foes(), near(level, home.hub(), GONE));
+		}
+	}
+
+	/** What a homestead's siege goes by on its bar. */
+	public static String fight(final int domain) {
+		return "siege/" + domain;
 	}
 
 	/** How many lizards, and drakes, in a wave. */

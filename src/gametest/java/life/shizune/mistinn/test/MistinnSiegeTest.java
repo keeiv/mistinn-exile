@@ -11,6 +11,7 @@ import life.shizune.mistinn.terra.CrystalLizard;
 import life.shizune.mistinn.terra.Settlements;
 import life.shizune.mistinn.terra.Siege;
 import life.shizune.mistinn.terra.TerraService;
+import life.shizune.mistinn.world.WaveBar;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -99,6 +100,13 @@ public final class MistinnSiegeTest implements FabricClientGameTest {
 					check(drakes == Siege.drakes(expected), "and drakes after the first: " + drakes);
 					check(watch.foes().stream().map(level::getEntity).allMatch(e -> !(e instanceof LivingEntity mob) || mob instanceof net.minecraft.world.entity.Mob m && m.getTarget() != null),
 						"each goes for the hunter");
+				});
+				if (wave == 1) {
+					theLastShine(context, world, home[0]);
+				}
+				world.getServer().runOnServer(server -> {
+					ServerLevel level = server.overworld();
+					Siege.Watch watch = Siege.watch(server, home[0].domain());
 					// the hunters bring them all down
 					for (UUID id : watch.foes()) {
 						if (level.getEntity(id) instanceof LivingEntity foe) {
@@ -113,6 +121,7 @@ public final class MistinnSiegeTest implements FabricClientGameTest {
 				held = world.getServer().computeOnServer(server -> !Siege.watch(server, home[0].domain()).on());
 			}
 			check(held, "all three held, the siege is over");
+			check(WaveBar.text(Siege.fight(home[0].domain())).isEmpty(), "and its bar comes down with it");
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				check(SaltService.get(player) >= salt[0] + Siege.SALT, "the hunter has salt of the tillers' thanks: " + salt[0] + " -> " + SaltService.get(player));
@@ -195,6 +204,34 @@ public final class MistinnSiegeTest implements FabricClientGameTest {
 				}
 			});
 		}
+	}
+
+	/** The bar tells the wave and how many are left; the last two shine once the wave has gone on a while. */
+	private static void theLastShine(final ClientGameTestContext context, final TestSingleplayerContext world, final Settlements.Settlement home) {
+		context.waitTicks(25);
+		context.takeScreenshot("mistinn-siege-bar");
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			List<UUID> foes = Siege.watch(server, home.domain()).foes();
+			String text = WaveBar.text(Siege.fight(home.domain()));
+			check(text.contains(String.valueOf(foes.size())) && text.contains("1"), "a bar tells the wave and how many are left: " + text);
+			check(foes.stream().map(level::getEntity).noneMatch(foe -> foe instanceof LivingEntity mob && mob.hasEffect(MobEffects.GLOWING)), "a fresh wave keeps to the dark");
+			// the homestead's own guard would bring the last two down first
+			foes.subList(0, WaveBar.LAST).forEach(id -> ((LivingEntity) level.getEntity(id)).addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1200, 4)));
+			for (UUID id : foes.subList(WaveBar.LAST, foes.size())) {
+				if (level.getEntity(id) instanceof LivingEntity foe) {
+					foe.hurtServer(level, level.damageSources().playerAttack(player(server)), 10000.0F);
+				}
+			}
+		});
+		context.waitTicks(WaveBar.SOUGHT + 10);
+		world.getServer().runOnServer(server -> {
+			List<UUID> foes = Siege.watch(server, home.domain()).foes();
+			check(!foes.isEmpty() && foes.stream().map(server.overworld()::getEntity).allMatch(foe -> foe instanceof LivingEntity mob && mob.hasEffect(MobEffects.GLOWING)),
+				"the last of a wave shine: " + foes.size());
+			foes.forEach(id -> ((LivingEntity) server.overworld().getEntity(id)).removeEffect(MobEffects.RESISTANCE));
+		});
+		context.takeScreenshot("mistinn-siege-last");
 	}
 
 	private static ServerPlayer player(final MinecraftServer server) {
