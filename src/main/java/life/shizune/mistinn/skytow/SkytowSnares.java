@@ -194,7 +194,8 @@ public final class SkytowSnares {
 		}
 	}
 
-	private static void leave(final ServerPlayer player) {
+	/** The hunter's own lines come down, and they see no one else's. */
+	static void leave(final ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
 		SNARES.removeIf(snare -> {
 			snare.watchers().remove(player.getUUID());

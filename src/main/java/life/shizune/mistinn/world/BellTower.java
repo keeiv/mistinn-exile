@@ -21,7 +21,7 @@ public final class BellTower {
 	public static final double DECK_RADIUS = 8.4;
 	/** The great bell: the height of its lip, and of the roof it hangs from. */
 	public static final int BELL_LIP = DECK + 4;
-	private static final int ROOF = DECK + 9;
+	public static final int ROOF = DECK + 9;
 	/** Half the width of the tower, walls included. */
 	private static final int HALF = 4;
 

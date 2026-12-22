@@ -8,6 +8,7 @@ import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.skytow.SkytowService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -19,7 +20,8 @@ import net.minecraft.world.item.Items;
  * What a hunter is handed before every head-on fight: the same kit each time, whole and full, whatever the last
  * fight cost. The anchor blade is in hand (it is the blade drawn in the openings); the other three named weapons
  * ride on the hotbar for a hunter who would rather practise with them. A hunter who has said otherwise carries
- * what they chose in those places instead ({@link DuelLoadout}); what heals and what is thrown is always the same.
+ * what they chose in those places instead ({@link DuelLoadout}); what heals, what is thrown and the skytow case on the
+ * belt, every bug of it at home, are always the same.
  */
 public final class DuelKit {
 	/** The hotbar slot the anchor blade is in, and the one a fight begins on. */
@@ -37,7 +39,8 @@ public final class DuelKit {
 		GridService.set(player, GridInventory.EMPTY
 			.withBackpack(DuelLoadout.stack(player, DuelLoadout.Slot.BACKPACK))
 			.withRig(DuelLoadout.stack(player, DuelLoadout.Slot.RIG))
-			.withMask(DuelLoadout.stack(player, DuelLoadout.Slot.MASK)));
+			.withMask(DuelLoadout.stack(player, DuelLoadout.Slot.MASK))
+			.withBelt(new ItemStack(MistinnItems.SKYTOW_CASE)));
 		player.setItemSlot(EquipmentSlot.HEAD, DuelLoadout.stack(player, DuelLoadout.Slot.HEAD));
 		player.setItemSlot(EquipmentSlot.CHEST, DuelLoadout.stack(player, DuelLoadout.Slot.CHEST));
 		player.setItemSlot(EquipmentSlot.LEGS, DuelLoadout.stack(player, DuelLoadout.Slot.LEGS));
@@ -56,6 +59,7 @@ public final class DuelKit {
 		stow(player, MistinnItems.SURGERY_KIT, 1);
 		stow(player, MistinnItems.ARMOR_REPAIR_KITS.getFirst(), 1);
 		inventory.setSelectedSlot(BLADE_SLOT);
+		SkytowService.rest(player);
 		GridService.applyWeight(player);
 		player.inventoryMenu.broadcastChanges();
 	}
