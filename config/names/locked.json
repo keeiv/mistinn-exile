@@ -3240,6 +3240,7 @@
   "life.shizune.mistinn.room.RoomKey",
   "life.shizune.mistinn.salt.SaltItem",
   "life.shizune.mistinn.salt.SaltService",
+  "life.shizune.mistinn.salt.Spoils",
   "life.shizune.mistinn.shore.GiltMoth",
   "life.shizune.mistinn.shore.HeronSpawner",
   "life.shizune.mistinn.shore.LampThrall",

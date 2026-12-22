@@ -53,7 +53,8 @@ public final class SaltService {
 		return Math.max(1, Math.round(health * share)) * life.shizune.mistinn.elite.EliteService.saltFactor(victim);
 	}
 
-	public static void reward(final ServerPlayer player, final LivingEntity victim) {
+	/** Gives a hunter their share of what {@code victim} is worth ({@link Spoils}). */
+	static void reward(final ServerPlayer player, final LivingEntity victim, final int amount) {
 		if (victim instanceof life.shizune.mistinn.faction.FactionFighter fighter && fighter.faction().kind()) {
 			// there is nothing to be had from the ones who leave hunters be
 			return;
@@ -62,7 +63,6 @@ public final class SaltService {
 			// nor from what falls on the salt board, which keeps its own salt in each hunter's box: not even the sound
 			return;
 		}
-		int amount = rewardFor(victim);
 		add(player, amount);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.SALT_GAIN, SoundSource.PLAYERS, 0.35F, 0.9F + player.getRandom().nextFloat() * 0.3F);
 	}
