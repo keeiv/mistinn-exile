@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 3412．鏽錨使徒 in the player's shape, wearing the skin of whoever is looking: the hunter is you, as you would be if no
- * one moved you. The armour they carry is not drawn. They move by their own choreography ({@link ApostleModel}); the
+ * one moved you, with the chestplate and the skytow case they came in ({@link ApostleGear}); nothing else worn is drawn. They move by their own choreography ({@link ApostleModel}); the
  * whole body is carried by a move's root (a roll's turn, a leap's rise and flip, a spin) here.
  */
 public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, ApostleRenderState, ApostleModel> {
@@ -40,6 +40,9 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		super(context, new ApostleModel(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
 		this.wide = this.model;
 		this.slim = new ApostleModel(context.bakeLayer(ModelLayers.PLAYER_SLIM));
+		this.addLayer(new ApostleGear.Armour(this, context, PlayerModelType.WIDE));
+		this.addLayer(new ApostleGear.Armour(this, context, PlayerModelType.SLIM));
+		this.addLayer(new ApostleGear.Case(this, context));
 	}
 
 	/** The Helm's skin: hunter No. 0001, in the station's oldest plate and the anchor's chain. */
@@ -167,6 +170,11 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		state.style = WeaponStyle.of(entity.getMainHandItem());
 		state.move = entity.move();
 		state.drawn = entity.drawn();
+		// the face, the legs and the feet stay as they are: of what is worn, only the chestplate and the case show
+		state.headEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+		state.legsEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+		state.feetEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+		state.bugs = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_CASE, -1);
 		state.moveTicks = state.move == null ? 0.0F
 			: Math.max(0.0F, (float) (entity.level().getGameTime() - entity.moveStart()) + partialTicks - 1.0F);
 		if (previewMove != null) {

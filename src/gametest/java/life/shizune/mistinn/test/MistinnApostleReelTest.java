@@ -24,6 +24,9 @@ import net.minecraft.world.level.block.Blocks;
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnApostleReelTest implements FabricClientGameTest {
+	/** The moves to photograph, by id; all of them when none is named. */
+	private static final java.util.List<String> ONLY = System.getProperty("mistinn.reel.moves", "").isEmpty() ? java.util.List.of()
+		: java.util.List.of(System.getProperty("mistinn.reel.moves").split(","));
 	/** Ticks between frames. */
 	private static final int STEP = 2;
 
@@ -95,7 +98,7 @@ public final class MistinnApostleReelTest implements FabricClientGameTest {
 					});
 					context.waitTicks(3);
 					shot(context, prefix + "ready_" + style.id + "_00");
-					if (style == WeaponStyle.SLASH && prefix.isEmpty()) {
+					if (style == WeaponStyle.SLASH && prefix.isEmpty() && ONLY.isEmpty()) {
 						// how each wound is carried, one at a time and then all of them
 						for (life.shizune.mistinn.body.BodyPart part : life.shizune.mistinn.body.BodyPart.values()) {
 							context.runOnClient(mc -> life.shizune.mistinn.client.path.ApostleWounds.preview = 1 << part.ordinal() + 6);
@@ -109,6 +112,9 @@ public final class MistinnApostleReelTest implements FabricClientGameTest {
 					}
 				}
 				for (ApostleMove move : ApostleMove.values()) {
+					if (!ONLY.isEmpty() && !ONLY.contains(move.id)) {
+						continue;
+					}
 					WeaponStyle style = move.style != null ? move.style : WeaponStyle.SLASH;
 					hold(context, world, style);
 					for (int t = 0; t <= move.length; t += STEP) {
@@ -140,7 +146,7 @@ public final class MistinnApostleReelTest implements FabricClientGameTest {
 			for (RustApostle hunter : server.overworld().getEntitiesOfClass(RustApostle.class,
 				server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(32.0))) {
 				hunter.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
-					new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.WEAPONS.get(style).get(life.shizune.mistinn.weapon.WeaponMaterial.NETHERITE)));
+					new net.minecraft.world.item.ItemStack(life.shizune.mistinn.registry.MistinnItems.WEAPONS.get(style).get(life.shizune.mistinn.weapon.WeaponMaterial.LIBERATED)));
 			}
 		});
 		context.waitTicks(2);
@@ -153,6 +159,9 @@ public final class MistinnApostleReelTest implements FabricClientGameTest {
 		hunter.snapTo(x, y, z, yaw, 0.0F);
 		hunter.setYHeadRot(yaw);
 		hunter.setYBodyRot(yaw);
+		if (!Boolean.getBoolean("mistinn.apostle.bare")) {
+			life.shizune.mistinn.path.ApostleArms.dress(hunter);
+		}
 		level.addFreshEntity(hunter);
 	}
 

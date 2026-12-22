@@ -1,5 +1,6 @@
 package life.shizune.mistinn.path;
 
+import java.util.UUID;
 import life.shizune.mistinn.epic.EpicBeasts;
 import life.shizune.mistinn.udasru.UdasruPlaces;
 import net.minecraft.core.BlockPos;
@@ -32,6 +33,9 @@ final class HelmPost {
 	/** Ticks between being told why. */
 	private static final int TELLS = 100;
 
+	/** How far the Helm looks for a hunter to fight. */
+	private static final double SEES = 48.0;
+
 	private final RustApostle self;
 	private int off;
 	private int told;
@@ -45,6 +49,16 @@ final class HelmPost {
 		BlockPos crown = UdasruPlaces.ANCHOR_CROWN;
 		return this.self.helm() && this.self.level() instanceof ServerLevel level && level == level.getServer().overworld()
 			&& Math.hypot(this.self.getX() - crown.getX(), this.self.getZ() - crown.getZ()) < NEAR ? EpicBeasts.crownDeck(level) : null;
+	}
+
+	/** Whom the Helm fights: the one it is on while they are alive and near, else the nearest; null when there is nobody. */
+	@Nullable UUID nearest(final ServerLevel level, final @Nullable UUID on) {
+		if (on != null && level.getServer().getPlayerList().getPlayer(on) instanceof ServerPlayer kept && kept.isAlive() && !kept.isSpectator()
+			&& kept.distanceToSqr(this.self) <= SEES * SEES) {
+			return on;
+		}
+		return level.getNearestPlayer(this.self.getX(), this.self.getY(), this.self.getZ(), SEES,
+			p -> p instanceof ServerPlayer s && s.isAlive() && !s.isSpectator() && !s.isCreative()) instanceof ServerPlayer s ? s.getUUID() : null;
 	}
 
 	private static boolean on(final BlockPos deck, final Entity who) {

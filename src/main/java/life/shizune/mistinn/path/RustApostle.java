@@ -3,8 +3,6 @@ package life.shizune.mistinn.path;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
-import life.shizune.mistinn.registry.MistinnItems;
-import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -18,14 +16,12 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -79,8 +75,6 @@ public class RustApostle extends PathfinderMob {
 	/** What a blow takes from them in a practice fight, of what it would take, and how many things they say in one. */
 	public static final float SPAR_TAKEN = 0.8F;
 	public static final int SPAR_MUTTERINGS = 6;
-	/** How far the Helm looks for a hunter to fight. */
-	private static final double HELM_SEES = 48.0;
 
 	private @Nullable ApostleMove move;
 	int moveTicks;
@@ -100,6 +94,7 @@ public class RustApostle extends PathfinderMob {
 	public final ApostleMedic medic = new ApostleMedic(this);
 	public final ApostleBind bind = new ApostleBind(this);
 	public final ApostleEyes eyes = new ApostleEyes(this);
+	public final ApostleArms arms = new ApostleArms(this);
 	private final HelmPost post = new HelmPost(this);
 	/** Ticks left before they are gone, once the work is done; -1 while it is not. */
 	private int leaving = -1;
@@ -221,10 +216,7 @@ public class RustApostle extends PathfinderMob {
 
 	/** Takes the branch in hand: the best of the station's arms. */
 	private void arm(final WeaponStyle branch) {
-		java.util.Map<WeaponMaterial, net.minecraft.world.item.Item> weapons = MistinnItems.WEAPONS.get(branch);
-		ItemStack weapon = weapons == null ? ItemStack.EMPTY : new ItemStack(weapons.get(WeaponMaterial.NETHERITE));
-		this.setItemSlot(EquipmentSlot.MAINHAND, weapon);
-		this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+		this.arms.take(branch);
 	}
 
 	/**
@@ -242,6 +234,7 @@ public class RustApostle extends PathfinderMob {
 		this.flesh.wake(this);
 		this.medic.wake(share);
 		this.bind.wake(binds);
+		this.arms.wake();
 		this.hunt(hunter);
 		this.draw();
 	}
@@ -260,11 +253,8 @@ public class RustApostle extends PathfinderMob {
 		if (!(this.level() instanceof ServerLevel level)) {
 			return null;
 		}
-		if (this.helm() && (this.quarry == null || !(level.getServer().getPlayerList().getPlayer(this.quarry) instanceof ServerPlayer kept)
-			|| !kept.isAlive() || kept.isSpectator() || kept.distanceToSqr(this) > HELM_SEES * HELM_SEES)) {
-			ServerPlayer nearest = level.getNearestPlayer(this.getX(), this.getY(), this.getZ(), HELM_SEES,
-				p -> p instanceof ServerPlayer s && s.isAlive() && !s.isSpectator() && !s.isCreative()) instanceof ServerPlayer s ? s : null;
-			this.quarry = nearest == null ? null : nearest.getUUID();
+		if (this.helm()) {
+			this.quarry = this.post.nearest(level, this.quarry);
 		}
 		if (this.quarry == null) {
 			return null;
@@ -314,6 +304,7 @@ public class RustApostle extends PathfinderMob {
 		// what the blow took from them is taken from the body, where it fell
 		this.flesh.took(this, source, before - this.getHealth());
 		this.medic.struck(before - this.getHealth());
+		this.arms.struck(level);
 	}
 
 	@Override
@@ -328,6 +319,7 @@ public class RustApostle extends PathfinderMob {
 		super.customServerAiStep(level);
 		ServerPlayer target = this.quarry();
 		this.flesh.tick(this, level.getGameTime());
+		this.arms.tick(level);
 		this.entityData.set(DATA_FELT, this.flesh.felt(level.getGameTime()));
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		if (target == null) {
@@ -521,7 +513,11 @@ public class RustApostle extends PathfinderMob {
 	}
 
 	boolean land(final ServerLevel level, final ServerPlayer target, final float damage, final double knockback, final double pull) {
-		boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F) * this.flesh.hurt().power());
+		boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F) * this.flesh.hurt().power()
+			* this.arms.bite());
+		if (hurt) {
+			this.arms.landed(level, target);
+		}
 		ApostleActs.sent(this, target, knockback, pull);
 		return hurt;
 	}
