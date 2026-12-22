@@ -539,6 +539,7 @@ Rust Anchor says the coasts at the world's edge are lined with dead lighthouses,
 
 - 300 health, 8 armour, and a boss health bar.
 - Below half health every lamp in the room goes out and you are in darkness. Right-click the four lamp stands to light them; with all four lit it staggers for five seconds and takes half again as much damage, then snuffs them out one by one. In the dark, the ◆ marks on its health bar are the lamps lit.
+- **It mends while you are away**: all three keepers do. With no living hunter near for a minute, their wounds begin to close, 1% a second. Once the second half has begun they close only as far as where it began, so the first half stays won. On Easy they do not close.
 - It drops **the Rust God's salt block**, its hook, 3000 salt (hunters who fight it together split a larger pot, 2250 each for two and 2000 for three, and each gets a hook), and a 30% chance of one piece of tier III–IV gear.
 - In the lamp room, or within 32 blocks once it is wounded, the keeper's fight music plays. Below half health, a low bell marks the blackout and leads into the dark track. The music stops when the fight is over.
 

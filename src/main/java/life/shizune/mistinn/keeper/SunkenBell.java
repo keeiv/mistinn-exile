@@ -97,6 +97,11 @@ public class SunkenBell extends Keeper {
 		return this.cracked ? CRACKED : WHOLE;
 	}
 
+	@Override
+	protected boolean turned() {
+		return this.cracked;
+	}
+
 	public boolean cracked() {
 		return this.cracked;
 	}

@@ -3317,6 +3317,7 @@
   "training.mistinn.broadcast.8": "第3412號，請入座。",
   "training.mistinn.board.wait": "第3411號還沒走。等一下。",
   "entity.mistinn.sunken_bell": "沉鐘",
+  "message.mistinn.keeper.rested": "%s趁你不在時喘了口氣，傷口合上了一些。",
   "message.mistinn.sunken_bell.cracked": "鐘裂開了。它的鐘聲變得又啞又急。",
   "message.mistinn.sunken_bell.stagger_blows": "它自己的鐘在耳邊炸響，沉鐘站不穩了！",
   "subtitles.mistinn.entity.sunken_bell.ring": "鐘聲響徹",

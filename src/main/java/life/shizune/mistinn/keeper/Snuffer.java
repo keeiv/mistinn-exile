@@ -113,6 +113,11 @@ public class Snuffer extends Keeper {
 		return this.dark ? "dark" : "light";
 	}
 
+	@Override
+	protected boolean turned() {
+		return this.dark;
+	}
+
 	// ── The dark half ─────────────────────────────────────────────
 
 	private void goDark(final ServerLevel level) {

@@ -88,6 +88,7 @@ public abstract class Keeper extends Monster {
 	private life.shizune.mistinn.hardship.Ferocity ferocity = life.shizune.mistinn.hardship.Ferocity.MADE;
 	/** Met at 歷戰 ({@link #veteran}). */
 	private boolean veteran;
+	private final KeeperRest rest = new KeeperRest(this);
 
 	protected Keeper(final EntityType<? extends Keeper> type, final Level level, final MoveSet set, final BossEvent.BossBarColor color) {
 		super(type, level);
@@ -105,6 +106,9 @@ public abstract class Keeper extends Monster {
 
 	/** The phase of the fight, as its moves know it. */
 	protected abstract String phase();
+
+	/** Whether its second half has begun. */
+	protected abstract boolean turned();
 
 	/** Its room's own rules, each tick before it thinks (the dark, the mist): it may perform or stagger from here. */
 	protected void roomRules(final ServerLevel level) {
@@ -144,6 +148,7 @@ public abstract class Keeper extends Monster {
 	@Override
 	protected void addAdditionalSaveData(final ValueOutput output) {
 		super.addAdditionalSaveData(output);
+		this.rest.save(output);
 		if (this.home != null) {
 			output.putDouble("KeeperHomeX", this.home.x);
 			output.putDouble("KeeperHomeY", this.home.y);
@@ -154,6 +159,7 @@ public abstract class Keeper extends Monster {
 	@Override
 	protected void readAdditionalSaveData(final ValueInput input) {
 		super.readAdditionalSaveData(input);
+		this.rest.load(input);
 		double x = input.getDoubleOr("KeeperHomeX", Double.NaN);
 		if (!Double.isNaN(x)) {
 			this.leash(new Vec3(x, input.getDoubleOr("KeeperHomeY", 0.0), input.getDoubleOr("KeeperHomeZ", 0.0)), this.roomRadius() * Planner.ROOM_REACH);
@@ -259,6 +265,7 @@ public abstract class Keeper extends Monster {
 		this.bar.setProgress(this.getHealth() / this.getMaxHealth());
 		this.updateBarViewers(level);
 		MistWall.tick(this, level);
+		this.rest.tick(level);
 		this.roomRules(level);
 		if (this.home == null) {
 			this.home = this.position();
@@ -326,6 +333,11 @@ public abstract class Keeper extends Monster {
 	private @Nullable LivingEntity aimed() {
 		LivingEntity target = this.aimedAt;
 		return target != null && target.isAlive() && !target.isRemoved() && target.level() == this.level() ? target : null;
+	}
+
+	/** As if no hunter had been near for {@code seconds} past the minute it waits: for the game tests. */
+	public void leftAlone(final ServerLevel level, final int seconds) {
+		this.rest.close(level, seconds);
 	}
 
 	/** Whether a move is being run now. */
