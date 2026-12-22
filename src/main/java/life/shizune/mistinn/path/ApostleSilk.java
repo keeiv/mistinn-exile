@@ -34,6 +34,8 @@ public final class ApostleSilk {
 	public static final double CARRIES = 10.5;
 	public static final double REEL_NEAR = 5.0;
 	public static final double REEL_FAR = 10.5;
+	/** How far off one hauled in is brought to a stand. */
+	public static final double HAULED = 3.0;
 	/** What a bug is worth kept, what the last one is worth on top while the other still has theirs, and more when badly hurt. */
 	private static final double PRICE = 0.3;
 	private static final double LAST = 0.25;
@@ -86,7 +88,7 @@ public final class ApostleSilk {
 		int land = beat(line).land();
 		// a wound takes longer to tend than any line takes to fly; whatever else they are doing is over by then
 		PlayerAction doing = s.action() == PlayerAction.TREAT ? PlayerAction.TREAT : PlayerAction.IDLE;
-		return new ApostleChoice.Situation(stands(blow), s.reach(), line != ApostleMove.TOW_ROUND, doing, s.stamina(),
+		return new ApostleChoice.Situation(line == ApostleMove.TOW_REEL ? HAULED : stands(blow), s.reach(), line != ApostleMove.TOW_ROUND, doing, s.stamina(),
 			Math.min(200, s.sinceSwing() + land), s.cooldown(), 0.0, s.beat(), s.serious(), s.sharp());
 	}
 
