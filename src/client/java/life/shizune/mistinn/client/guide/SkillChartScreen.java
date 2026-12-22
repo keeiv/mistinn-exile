@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.team.RescueClient;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SkillTree;
@@ -84,12 +85,13 @@ public class SkillChartScreen extends Screen {
 		this.key = key;
 	}
 
-	/** The chart's key: opens it in the world, and closes it again. */
+	/** The chart's key: opens it in the world, and closes it again; not while there is a teammate down within reach. */
 	public static void register(final KeyMapping.Category category) {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.skill_chart", InputConstants.KEY_H, category));
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (key.consumeClick()) {
-				if (mc.level != null && mc.player != null && mc.gui.screen() == null) {
+				// beside a fallen teammate the same key takes hold of them, and nothing may cover the view
+				if (mc.level != null && mc.player != null && mc.gui.screen() == null && RescueClient.target(mc) == null) {
 					mc.gui.setScreen(new SkillChartScreen(key));
 				}
 			}
