@@ -37,6 +37,7 @@ public final class BodyHud implements HudElement {
 	private static final int SPLINT = 0xFFB88A52;
 	private static final int STRAP = 0xFF1A1714;
 	private static final int STRAP_LATE = 0xFFE0A050;
+	private static final int STRAP_READY = 0xFF5E8A50;
 
 	private final HudElement vanilla;
 
@@ -83,8 +84,8 @@ public final class BodyHud implements HudElement {
 
 	/**
 	 * The figure with its wounds: a bleeding part flashes red, a broken limb has a pale crack
-	 * across it, a tourniquet is a dark band at the top of the part (amber once it has been on
-	 * too long), a splint two wooden slats down its sides.
+	 * across it, a tourniquet is a dark band at the top of the part (green once it can come off,
+	 * amber when it has been on too long), a splint two wooden slats down its sides.
 	 */
 	public static void figure(final GuiGraphicsExtractor g, final Body body, final life.shizune.mistinn.body.Wounds wounds, final long now, final int x, final int y, final int scale) {
 		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
@@ -123,7 +124,8 @@ public final class BodyHud implements HudElement {
 			}
 			if (wound.tied()) {
 				boolean starving = now - wound.tourniquet() > life.shizune.mistinn.body.WoundService.TOURNIQUET_SAFE;
-				g.fill(px, py, px + w, py + Math.max(1, scale), starving ? STRAP_LATE : STRAP);
+				g.fill(px, py, px + w, py + Math.max(1, scale), starving ? STRAP_LATE
+					: life.shizune.mistinn.body.WoundService.clotted(wound, now) ? STRAP_READY : STRAP);
 			}
 		}
 	}

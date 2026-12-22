@@ -139,6 +139,9 @@ public final class RestService {
 			}
 		}
 		BodyService.set(player, body);
+		for (BodyPart part : WoundService.knit(player)) {
+			player.sendSystemMessage(Component.translatable("message.mistinn.bed.knit", WoundService.partName(part)), false);
+		}
 		player.sendSystemMessage(Component.translatable("message.mistinn.bed.slept", TimeUnit.MILLISECONDS.toMinutes(NIGHT_MS)), true);
 	}
 
