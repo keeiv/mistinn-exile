@@ -116,7 +116,8 @@ def current():
     for source in java_sources():
         text = source.read_text(encoding="utf-8")
         # what saves are written under, and what the two editions call the messages they send each other
-        attachments.update(re.findall(r"(?:buildAndRegister\(|\bAttachmentRegistry\.(?:<[^;(]*>)?create\w*\()\s*(?:[\w.]+\.)?Mistinn\.id\(\s*\"([a-z0-9_./]+)\"", text))
+        attachments.update(re.findall(r"(?:buildAndRegister\(|\bAttachmentRegistry\.(?:<[^;(]*>)?create\w*\()\s*"
+                                      r"(?:[\w.]+\.)?Mistinn\.id\(\s*\"([a-z0-9_./]+)\"", text))
         messages.update(re.findall(r"\bType<(?:[\w.]*)>\(\s*(?:[\w.]+\.)?Mistinn\.id\(\s*\"([a-z0-9_./]+)\"", text))
         # everything else handed to a registry by its id: components, menus, block entities
         entries.update(f"{kind.lower()}/{name}" for kind, name in re.findall(
@@ -142,7 +143,8 @@ def current():
 
 
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
-TEXT = re.compile(r"\.(java|json|mcmeta|gradle|xml|ya?ml|py|ps1|properties|toml|md|txt|cfg|snbt)$|(^|/)(gradlew|\.gitignore|\.gitattributes|\.editorconfig)$")
+TEXT = re.compile(r"\.(java|json|mcmeta|gradle|xml|ya?ml|py|ps1|properties|toml|md|txt|cfg|snbt)$"
+                  r"|(^|/)(gradlew|\.gitignore|\.gitattributes|\.editorconfig)$")
 
 
 def tracked():
@@ -201,12 +203,13 @@ def unsynced():
 def consistency():
     problems = layout()
     for rel, name in unsynced():
-        problems.append(f"{rel}: declares a synced attachment, and nothing calls {name}.register() or init(). The class loads on first use, "
-                        f"so a hunter who joined before that never hears of it. Add register() and call it from Mistinn.onInitialize.")
+        problems.append(f"{rel}: declares a synced attachment, and nothing calls {name}.register() or init(). The class loads on first "
+                        f"use, so a hunter who joined before that never hears of it. Add register() and call it from Mistinn.onInitialize.")
     for path in RES.rglob("*"):
         rel = str(path.relative_to(RES)).replace("\\", "/")
         if path.is_file() and not re.fullmatch(r"[a-z0-9_./-]+", rel) and not rel.endswith("fabric.mod.json"):
-            problems.append(f"{rel}: capital letters or spaces in a resource path. The game reads lower case only, and will not say so nicely.")
+            problems.append(f"{rel}: capital letters or spaces in a resource path. The game reads lower case only, and will not say so "
+                            "nicely.")
     lang = langs()
     for code in REQUIRED:
         if code not in lang:
@@ -215,7 +218,8 @@ def consistency():
     for code, lines in sorted(lang.items()):
         for key in sorted(every - set(lines)):
             holders = ", ".join(sorted(c for c, other in lang.items() if key in other))
-            problems.append(f"{key}: in {holders}, missing from {code}.json. Players in that language would read the key instead of the text.")
+            problems.append(f"{key}: in {holders}, missing from {code}.json. Players in that language would read the key instead of the "
+                            "text.")
     if "en_gb" in lang and "en_us" in lang:
         problems.extend(derive_en_us.differences())
     if "zh_tw" in lang and ("zh_cn" in lang or "zh_hk" in lang):
@@ -226,14 +230,16 @@ def consistency():
         definition = read_json(MOD / f"items/{item}.json")
         for model in re.findall(r"\"model\":\s*\"mistinn:([a-z0-9_/]+)\"", json.dumps(definition)):
             if not (MOD / f"models/{model}.json").exists():
-                problems.append(f"item {item}: its definition names the model {model}, which does not exist. It would show as the purple-and-black cube.")
+                problems.append(f"item {item}: its definition names the model {model}, which does not exist. It would show as the "
+                                "purple-and-black cube.")
         for code in lang:
             if f"item.mistinn.{item}" not in lang[code] and f"block.mistinn.{item}" not in lang[code]:
                 problems.append(f"item {item}: no name in {code}.json. Players would read item.mistinn.{item} instead.")
     for model in (MOD / "models").rglob("*.json"):
         for texture in re.findall(r"\"mistinn:([a-z0-9_/]+)\"", json.dumps(read_json(model).get("textures", {}))):
             if not (MOD / f"textures/{texture}.png").exists():
-                problems.append(f"{model.relative_to(MOD).as_posix()}: names the texture {texture}, which does not exist. Purple and black it is.")
+                problems.append(f"{model.relative_to(MOD).as_posix()}: names the texture {texture}, which does not exist. Purple and "
+                                "black it is.")
     for block in sorted(p.stem for p in (MOD / "blockstates").glob("*.json")):
         # a wall sign is named after its sign, as the game does
         shown = block.replace("_wall_", "_") if "_wall_" in block and block.endswith("sign") else block
@@ -243,7 +249,8 @@ def consistency():
     refs = sound_refs()
     files = sorted(str(p.relative_to(MOD / "sounds")).replace("\\", "/") for p in (MOD / "sounds").rglob("*.ogg"))
     for ref in sorted(refs - set(files)):
-        problems.append(f"sounds/{ref}: named in a sounds.json, but the file is not there. The game would play silence and log a warning nobody reads.")
+        problems.append(f"sounds/{ref}: named in a sounds.json, but the file is not there. The game would play silence and log a warning "
+                        "nobody reads.")
     for file in sorted(set(files) - refs):
         problems.append(f"sounds/{file}: in the repository, named by no sounds.json. Either it plays somewhere, or it is only weight.")
     for file in credited(files):
@@ -252,7 +259,8 @@ def consistency():
     # (sounds.json also holds events registered elsewhere: the vanilla creatures' windups, the executions)
     in_json = set(read_json(MOD / "sounds.json"))
     for event in sorted(in_code - in_json):
-        problems.append(f"sound event {event}: registered in MistinnSounds, missing from sounds.json. It would play nothing, very reliably.")
+        problems.append(f"sound event {event}: registered in MistinnSounds, missing from sounds.json. It would play nothing, very "
+                        "reliably.")
     for entity in registered("MistinnEntities.java", r"register\(\s*\"([a-z0-9_]+)\""):
         for code in lang:
             if f"entity.mistinn.{entity}" not in lang[code]:
@@ -271,9 +279,11 @@ def locked(now):
                 have = now["names"].get(code, {})
                 for key, text in keys.items():
                     if key not in have:
-                        problems.append(f"locked name {key} ({code}): removed. Players know this name; it does not get to quietly disappear.")
+                        problems.append(f"locked name {key} ({code}): removed. Players know this name; it does not get to quietly "
+                                        "disappear.")
                     elif have[key] != text:
-                        problems.append(f"locked name {key} ({code}): changed from {text!r} to {have[key]!r}. Players already know it by the first one.")
+                        problems.append(f"locked name {key} ({code}): changed from {text!r} to {have[key]!r}. Players already know it by "
+                                        "the first one.")
                 for key in sorted(set(have) - set(keys)):
                     problems.append(f"new name {key} ({code}): not in the lock yet. Run --update and commit locked.json with it.")
             continue

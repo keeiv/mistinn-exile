@@ -52,7 +52,8 @@ def plan(now):
     last = max(released, key=number)
     count = int(git("rev-list", "--count", f"v{last}..HEAD"))
     if number(version) > number(last):
-        return {"action": "tag", "version": version, "commit": git("log", "-1", "--format=%H", "-G^version=", "--", "gradle.properties"), "count": count}
+        commit = git("log", "-1", "--format=%H", "-G^version=", "--", "gradle.properties")
+        return {"action": "tag", "version": version, "commit": commit, "count": count}
     if number(version) < number(last):
         sys.exit(f"::error file=gradle.properties::version is {version}, but v{last} is already out. "
                  f"Versions go up. Set it to {last} through a pull request.")

@@ -64,7 +64,8 @@ def derived():
 
 
 def write(lines):
-    text = "{\n" + ",\n".join(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" for k, v in lines.items()) + "\n}\n"
+    rows = (f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" for k, v in lines.items())
+    text = "{\n" + ",\n".join(rows) + "\n}\n"
     (LANG / "en_us.json").write_text(text, encoding="utf-8", newline="\n")
 
 

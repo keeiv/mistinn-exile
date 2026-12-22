@@ -125,7 +125,8 @@ def simplified(text):
 
 
 def write(code, lines):
-    text = "{\n" + ",\n".join(f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" for k, v in lines.items()) + "\n}\n"
+    rows = (f"  {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" for k, v in lines.items())
+    text = "{\n" + ",\n".join(rows) + "\n}\n"
     (LANG / f"{code}.json").write_text(text, encoding="utf-8", newline="\n")
 
 
