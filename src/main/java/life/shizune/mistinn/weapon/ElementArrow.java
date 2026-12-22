@@ -151,7 +151,9 @@ public class ElementArrow extends AbstractArrow {
 	@Override
 	protected void onHitEntity(final EntityHitResult result) {
 		super.onHitEntity(result);
-		if (this.level() instanceof ServerLevel level) {
+		// still in the air: rolled past or knocked aside, so its head bit no one (a charge goes off all the same)
+		boolean missed = result.getEntity() instanceof net.minecraft.world.entity.player.Player && !this.isRemoved() && this.getPierceLevel() == 0;
+		if (this.level() instanceof ServerLevel level && (!missed || this.kind() == Kind.BLAST)) {
 			this.struck(level, result.getEntity());
 		}
 	}

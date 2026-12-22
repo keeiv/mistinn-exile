@@ -12,6 +12,7 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.HeavyService;
+import life.shizune.mistinn.weapon.ElementArrow;
 import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -86,6 +87,8 @@ public final class MistinnParryTest implements FabricClientGameTest {
 			bareHanded(context, world, arena);
 			keeper(context, world, arena);
 			onlyWithinReach(context, world, arena);
+			arrow(context, world, arena, 0);
+			arrow(context, world, arena, ParryService.PERFECT + 1);
 			pictures(context, world, arena);
 		}
 	}
@@ -153,6 +156,40 @@ public final class MistinnParryTest implements FabricClientGameTest {
 			WindupService.land((ServerLevel) mob.level(), mob, player);
 			check(ParryService.perfects + ParryService.blocks == met, "a blow from behind meets no guard");
 			check(BodyService.get(player).total() < body, "and lands whole");
+		});
+	}
+
+	/** A frost arrow from in front: met by a guard just up it is knocked aside, frost and all, for nothing; by an older one it bites. */
+	private static void arrow(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena, final int age) {
+		stand(context, world, arena);
+		int turned = ParryService.turned;
+		float[] before = new float[2];
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			ServerLevel level = server.overworld();
+			before[0] = BodyService.get(player).total();
+			before[1] = StaminaService.get(player);
+			ElementArrow frost = new ElementArrow(ElementArrow.Kind.FROST, mob(server, spawnOn(server, arena, EntityTypes.SKELETON, 9.0, 180.0F)), level,
+				new ItemStack(ElementArrow.Kind.FROST.item()), null);
+			frost.setPos(player.getX(), player.getY() + 1.2, player.getZ() + 2.0);
+			frost.setDeltaMovement(0.0, 0.0, -1.6);
+			level.addFreshEntity(frost);
+			check(ParryService.raise(player), "the guard goes up");
+			ParryService.age(player, age);
+		});
+		context.waitTicks(4);
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			boolean aside = age == 0;
+			check((ParryService.turned == turned + 1) == aside, "a guard " + age + " ticks old: " + (aside ? "the arrow is knocked aside" : "the arrow comes through"));
+			check((BodyService.get(player).total() < before[0]) != aside, "hurt or not: " + BodyService.get(player).total() + " of " + before[0]);
+			check(ElementArrow.frozen(player) != aside, "and its frost bites only when it does");
+			if (aside) {
+				check(StaminaService.get(player) >= before[1] - 0.01F, "for nothing: " + StaminaService.get(player) + " of " + before[1]);
+			}
+			player.removeAllEffects();
+			player.setTicksFrozen(0);
+			player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(16.0)).forEach(net.minecraft.world.entity.Entity::discard);
 		});
 	}
 
