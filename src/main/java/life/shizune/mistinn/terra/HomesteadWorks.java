@@ -7,6 +7,8 @@ import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.tier.Tier;
+import life.shizune.mistinn.tier.Tiers;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -37,7 +39,7 @@ public final class HomesteadWorks {
 	public static final int GRIT_PER_CORE = 8;
 	public static final int HOLDS = 32;
 	public static final int CORES_HELD = 8;
-	/** Grit to mend a thing worn all the way through (less, by how worn it is; never under one). */
+	/** Grit to mend a thing worn all the way through (less, by how worn it is; never under one), up to tier III; finer work takes more. */
 	public static final int MEND = 6;
 	/** How long a core takes to press (a test seam: shortened in tests). */
 	public static int refining = 2400;
@@ -166,9 +168,19 @@ public final class HomesteadWorks {
 		return Component.translatable(loaded > 0 ? "message.mistinn.refinery.loaded" : "message.mistinn.refinery.working", loaded, refinery.grit(), seconds);
 	}
 
-	/** How much crystal grit mending a thing costs: by how worn it is, never under one. */
+	/** Grit to mend a thing of this tier worn all the way through: the best gear is not kept whole on a morning's grit. */
+	public static int mendAtMost(final Tier tier) {
+		return switch (tier) {
+			case IV -> 8;
+			case V -> 12;
+			case VI -> 16;
+			default -> MEND;
+		};
+	}
+
+	/** How much crystal grit mending a thing costs: by its tier and how worn it is, never under one. */
 	public static int mendCost(final ItemStack stack) {
-		return Math.max(1, Mth.ceil((float) stack.getDamageValue() / stack.getMaxDamage() * MEND));
+		return Math.max(1, Mth.ceil((float) stack.getDamageValue() / stack.getMaxDamage() * mendAtMost(Tiers.of(stack))));
 	}
 
 	/** A hunter at the workshop's bench with their worn gear in hand: mended whole, for grit. */
@@ -182,7 +194,7 @@ public final class HomesteadWorks {
 			return;
 		}
 		if (held.isEmpty() || !held.isDamageableItem() || !held.isDamaged()) {
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.bench.what", MEND).withStyle(ChatFormatting.GRAY), true);
+			hunter.sendSystemMessage(Component.translatable("message.mistinn.bench.what", MEND, mendAtMost(Tier.VI)).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
 		int cost = mendCost(held);

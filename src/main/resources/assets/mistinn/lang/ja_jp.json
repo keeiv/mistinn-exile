@@ -4240,7 +4240,7 @@
   "message.mistinn.refinery.loaded": "晶屑を %1$s 入れた。炉の中は全部で %2$s。次の晶核はおよそ %3$s 秒後。",
   "message.mistinn.refinery.working": "炉の晶屑は %2$s。次の晶核はおよそ %3$s 秒後。",
   "message.mistinn.bench.asleep": "作業台の灯がついていない。先に晶核三つで枢を目覚めさせて。",
-  "message.mistinn.bench.what": "傷んだ装備を手に持って作業台を使うと、晶屑で新品まで直る（最大 %s）。",
+  "message.mistinn.bench.what": "傷んだ装備を手に持って作業台を使うと、晶屑で新品まで直る（最大 %1$s、IV 級以上は最大 %2$s）。",
   "message.mistinn.bench.short": "直すには晶屑が %s 要る。",
   "message.mistinn.bench.mended": "%1$s を直した。晶屑 %2$s を使った。",
   "entity.mistinn.tiller": "晶耕の民",

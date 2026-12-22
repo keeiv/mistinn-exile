@@ -100,6 +100,9 @@ public final class MistinnHomesteadWorksTest implements FabricClientGameTest {
 				sword.setDamageValue(200);
 				int cost = HomesteadWorks.mendCost(sword);
 				check(cost == 5, "a sword four fifths worn costs five grit: " + cost);
+				ItemStack fine = new ItemStack(Items.NETHERITE_SWORD);
+				fine.setDamageValue(fine.getMaxDamage() - 1);
+				check(HomesteadWorks.mendCost(fine) == 12, "finer work takes more: " + HomesteadWorks.mendCost(fine));
 				// the sword in hand first: the grit must not land in the slot the hand holds
 				player.setItemInHand(InteractionHand.MAIN_HAND, sword);
 				player.getInventory().add(new ItemStack(MistinnItems.CRYSTAL_DUST, 3));

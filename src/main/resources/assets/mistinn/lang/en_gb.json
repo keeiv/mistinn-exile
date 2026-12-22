@@ -4243,7 +4243,7 @@
   "message.mistinn.refinery.loaded": "Loaded %1$s grit, %2$s in all; the next core in about %3$s seconds.",
   "message.mistinn.refinery.working": "The refinery holds %2$s grit; the next core in about %3$s seconds.",
   "message.mistinn.bench.asleep": "The workbench's lamp is dark: wake the hub with three crystal cores first.",
-  "message.mistinn.bench.what": "Hold worn gear and use the bench to mend it whole for crystal grit (%s at the most).",
+  "message.mistinn.bench.what": "Hold worn gear and use the bench to mend it whole for crystal grit (%1$s at the most, up to %2$s from tier IV on).",
   "message.mistinn.bench.short": "Mending it takes %s crystal grit.",
   "message.mistinn.bench.mended": "%1$s is mended, for %2$s crystal grit.",
   "entity.mistinn.tiller": "Crystal Tiller",
