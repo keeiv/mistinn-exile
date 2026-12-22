@@ -352,7 +352,7 @@ public final class FlashBlindClient implements HudElement {
 		Minecraft mc = Minecraft.getInstance();
 		float partial = deltaTracker.getGameTimeDeltaPartialTick(true);
 		float dark = dark(partial);
-		float white = white(partial);
+		float white = FlashbangClient.shown(Minecraft.getInstance(), white(partial));
 		if (dark <= 0.0F && white <= 0.0F) {
 			return;
 		}

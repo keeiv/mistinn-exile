@@ -60,6 +60,12 @@ public final class FlashbangClient implements HudElement {
 		return strength * left * left;
 	}
 
+	/** How much of a white flash this player is shown: far less with the game's own lightning flashes hidden, less with its screen effects turned down. */
+	public static float shown(final Minecraft mc, final float white) {
+		float most = mc.options.hideLightningFlash().get() ? 0.35F : 1.0F;
+		return Math.min(most, white) * Mth.lerp(mc.options.screenEffectScale().get().floatValue(), 0.4F, 1.0F);
+	}
+
 	/** Whether the last flash was clamped by the goggles (for tests). */
 	public static boolean suppressed() {
 		return suppressed;
@@ -73,9 +79,7 @@ public final class FlashbangClient implements HudElement {
 		if (white <= 0.0F) {
 			return;
 		}
-		float most = mc.options.hideLightningFlash().get() ? 0.35F : 1.0F;
-		float scale = Mth.lerp(mc.options.screenEffectScale().get().floatValue(), 0.4F, 1.0F);
-		float a = Math.min(most, white) * scale;
+		float a = shown(mc, white);
 		int colour = suppressed ? 0x8FA6B8 : 0xFFFFFF;
 		g.fill(0, 0, g.guiWidth(), g.guiHeight(), Math.round(255 * Mth.clamp(suppressed ? a * 1.4F : a, 0.0F, 1.0F)) << 24 | colour);
 		if (suppressed && mc.options.getCameraType().isFirstPerson()) {

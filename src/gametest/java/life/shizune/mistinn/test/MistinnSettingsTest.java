@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.nio.file.Path;
 import life.shizune.mistinn.client.ClientSettings;
 import life.shizune.mistinn.client.anim.CameraSwing;
+import life.shizune.mistinn.client.gear.FlashbangClient;
 import life.shizune.mistinn.client.ledger.Haunting;
 import life.shizune.mistinn.client.title.MistinnSettingsScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -35,6 +36,11 @@ public final class MistinnSettingsTest implements FabricClientGameTest {
 			ClientSettings.set(ClientSettings.SWING_CAMERA, true);
 		});
 		check(context.computeOnClient(mc -> Haunting.scares() && CameraSwing.enabled()), "and both come back on");
+		float open = context.computeOnClient(mc -> FlashbangClient.shown(mc, 1.0F));
+		context.runOnClient(mc -> mc.options.hideLightningFlash().set(true));
+		float hidden = context.computeOnClient(mc -> FlashbangClient.shown(mc, 1.0F));
+		context.runOnClient(mc -> mc.options.hideLightningFlash().set(false));
+		check(open > 0.9F && hidden < 0.4F, "white flashes are dimmed with the game's own hidden: " + open + " to " + hidden);
 	}
 
 	private static void check(final boolean condition, final String what) {
