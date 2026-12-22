@@ -2617,7 +2617,7 @@
   "bestiary.mistinn.lamp_thrall.tell": "燈火轉成橘色就是要撲過來了，翻滾躲開。",
   "bestiary.mistinn.mist_shade.desc": "只在霧裡出現的人形，一擊就散。",
   "bestiary.mistinn.mist_shade.weak": "離開霧，它就跟著散了。",
-  "bestiary.mistinn.mist_shade.tell": "碰到它會暫時看不見；燈守的燈熄時它們也會來。",
+  "bestiary.mistinn.mist_shade.tell": "碰到它會看不見一下，但不會接連著來；燈守的燈熄時它們也會來。",
   "bestiary.mistinn.gilt_moth.desc": "被提著的燈火引來的大暮蛾，本身不傷人。",
   "bestiary.mistinn.gilt_moth.weak": "一擊就落。把燈收起來，它就找不到你。",
   "bestiary.mistinn.gilt_moth.tell": "被它碰到會沾上金粉，在霧裡發亮，霧中狩獵的東西都看得見你。",

@@ -1,5 +1,9 @@
 package life.shizune.mistinn.shore;
 
+import java.util.Map;
+import java.util.UUID;
+import life.shizune.mistinn.fix.Fleeting;
+import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.minecraft.core.BlockPos;
@@ -8,6 +12,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -36,6 +41,8 @@ public class MistShade extends Zombie {
 	public static final int FADE_TICKS = 20;
 	/** How long its touch blinds. */
 	public static final int BLIND_TICKS = 50;
+	/** Until when each hunter keeps their sight, in game time. */
+	private static final Map<UUID, Long> SEES = Fleeting.byHunter();
 	/** The Snuffer's shades last this long before they thin away. */
 	private static final int CLONE_TICKS = 600;
 	public static final String CLONE_TAG = "mistinn.snuffer_shade";
@@ -77,11 +84,33 @@ public class MistShade extends Zombie {
 		return in * out * waver;
 	}
 
+	/** Whether a touch now takes this one's sight: a hunter's not again so soon, however many shades there are about them. */
+	public static boolean takesSight(final ServerLevel level, final LivingEntity touched) {
+		if (!(touched instanceof ServerPlayer hunter)) {
+			return true;
+		}
+		long now = level.getGameTime();
+		if (now < SEES.getOrDefault(hunter.getUUID(), 0L)) {
+			return false;
+		}
+		SEES.put(hunter.getUUID(), now + BLIND_TICKS + respite(Hardship.of(level.getServer())));
+		return true;
+	}
+
+	/** How long a hunter is sure to see again before a shade can take their sight once more. */
+	public static int respite(final Hardship hardship) {
+		return switch (hardship) {
+			case EASY -> 200;
+			case NORMAL, HUNTER -> 120;
+			case RUST_ANCHOR -> 60;
+		};
+	}
+
 	/** Its touch takes the sight for a moment. */
 	@Override
 	public boolean doHurtTarget(final ServerLevel level, final Entity target) {
 		boolean hit = super.doHurtTarget(level, target);
-		if (hit && target instanceof LivingEntity living) {
+		if (hit && target instanceof LivingEntity living && takesSight(level, living)) {
 			living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND_TICKS, 0, false, true), this);
 		}
 		return hit;
