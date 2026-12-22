@@ -54,6 +54,12 @@ public class RepairKitItem extends TreatmentItem {
 		return RepairRules.ticks(this.tier, Tiers.of(this.target(player)));
 	}
 
+	/** Each hunter mends their own gear. */
+	@Override
+	public boolean helps(final ServerPlayer patient, final ItemStack stack) {
+		return false;
+	}
+
 	@Override
 	public boolean stillValid(final ServerPlayer player, final ItemStack stack) {
 		ItemStack worn = this.target(player);

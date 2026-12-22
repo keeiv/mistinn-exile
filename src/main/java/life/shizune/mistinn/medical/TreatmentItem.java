@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,10 +44,26 @@ public abstract class TreatmentItem extends Item {
 		return ItemStack.EMPTY;
 	}
 
+	/** Whether a teammate has a use for it; whether they may be treated with it at all is up to the item too. */
+	public boolean helps(final ServerPlayer patient, final ItemStack stack) {
+		return this.refusal(patient, stack) == null;
+	}
+
+	/** On a teammate who needs it, it is theirs; the client passes, so the click goes on to {@link #use} and changes nothing there. */
+	@Override
+	public InteractionResult interactLivingEntity(final ItemStack stack, final Player player, final LivingEntity target, final InteractionHand hand) {
+		if (player instanceof ServerPlayer hunter && target instanceof ServerPlayer patient && !TreatmentService.active(hunter) && !Tending.settling(hunter)
+			&& Tending.wanted(hunter, patient, stack, this)) {
+			TreatmentService.start(hunter, patient, hand, stack, this);
+			return InteractionResult.CONSUME;
+		}
+		return InteractionResult.PASS;
+	}
+
 	@Override
 	public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			if (TreatmentService.active(serverPlayer)) {
+			if (TreatmentService.active(serverPlayer) || Tending.settling(serverPlayer)) {
 				return InteractionResult.CONSUME;
 			}
 			ItemStack stack = player.getItemInHand(hand);

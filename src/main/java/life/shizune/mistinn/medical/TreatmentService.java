@@ -49,8 +49,11 @@ public final class TreatmentService {
 
 	private static final Identifier SLOW_ID = Mistinn.id("treatment_slow");
 
-	/** 引導中: one use in progress, {@code before} the share of it done before it was last broken off; {@code source} is the grid spot of an item used from the pouch, null for one in hand. */
-	private record Channel(Item item, InteractionHand hand, int slot, ItemStack target, Treatment treatment, float before, int ticks, int[] elapsed,
+	/**
+	 * 引導中: one use in progress on {@code patient} (the hunter themself, or a teammate: {@link Tending}),
+	 * {@code before} the share of it done before it was last broken off; {@code source} is the grid spot of an item used from the pouch, null for one in hand.
+	 */
+	private record Channel(ServerPlayer patient, Item item, InteractionHand hand, int slot, ItemStack target, Treatment treatment, float before, int ticks, int[] elapsed,
 		int[] shrugged, life.shizune.mistinn.grid.QuickUse.@org.jspecify.annotations.Nullable Spot source) {
 	}
 
@@ -71,6 +74,11 @@ public final class TreatmentService {
 
 	/** Begins a use; the item has already agreed it can be used. */
 	public static void start(final ServerPlayer player, final InteractionHand hand, final ItemStack stack, final TreatmentItem item) {
+		start(player, player, hand, stack, item);
+	}
+
+	/** Begins a use on {@code patient}. How fast it goes is up to the hunter who does it; the good of it is the patient's. */
+	static void start(final ServerPlayer player, final ServerPlayer patient, final InteractionHand hand, final ItemStack stack, final TreatmentItem item) {
 		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player)) {
 			return;
 		}
@@ -78,8 +86,11 @@ public final class TreatmentService {
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
 		Treatment treatment = item.treatment(player, stack);
 		int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : -1;
-		float before = LeftOff.take(player, item, item.target(player));
-		begin(player, new Channel(item, hand, slot, item.target(player), treatment, before, left(ticks, before), new int[] {0}, new int[] {0}, null));
+		float before = LeftOff.take(player, patient.getUUID(), item, item.target(player));
+		begin(player, new Channel(patient, item, hand, slot, item.target(player), treatment, before, left(ticks, before), new int[] {0}, new int[] {0}, null));
+		if (patient != player) {
+			Tending.begun(player, patient, stack);
+		}
 	}
 
 	/**
@@ -91,8 +102,8 @@ public final class TreatmentService {
 			return;
 		}
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
-		float before = LeftOff.take(player, item, item.target(player));
-		begin(player, new Channel(item, InteractionHand.MAIN_HAND, -1, item.target(player), item.treatment(player, stack), before, left(ticks, before),
+		float before = LeftOff.take(player, player.getUUID(), item, item.target(player));
+		begin(player, new Channel(player, item, InteractionHand.MAIN_HAND, -1, item.target(player), item.treatment(player, stack), before, left(ticks, before),
 			new int[] {0}, new int[] {0}, spot));
 	}
 
@@ -123,7 +134,7 @@ public final class TreatmentService {
 		Channel channel = CHANNELS.remove(player.getUUID());
 		if (channel != null) {
 			float done = channel.before() + (1.0F - channel.before()) * channel.elapsed()[0] / channel.ticks();
-			boolean kept = LeftOff.at(player, channel.item(), channel.target(), done);
+			boolean kept = LeftOff.at(player, channel.patient().getUUID(), channel.item(), channel.target(), done);
 			slow(player, 0.0);
 			broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_INTERRUPTED));
 			player.sendSystemMessage(Component.translatable(kept ? "message.mistinn.treatment.kept" : "message.mistinn.treatment.interrupted"), true);
@@ -197,7 +208,7 @@ public final class TreatmentService {
 		}
 		ItemStack held = player.getItemInHand(channel.hand());
 		boolean slotMoved = channel.slot() >= 0 && player.getInventory().getSelectedSlot() != channel.slot();
-		if (!player.isAlive() || slotMoved || !held.is(channel.item()) || !((TreatmentItem) channel.item()).stillValid(player, held)) {
+		if (!player.isAlive() || slotMoved || !Tending.together(player, channel.patient()) || !held.is(channel.item()) || !((TreatmentItem) channel.item()).stillValid(player, held)) {
 			interrupt(player);
 			return;
 		}
@@ -207,7 +218,10 @@ public final class TreatmentService {
 		}
 		CHANNELS.remove(player.getUUID());
 		slow(player, 0.0);
-		((TreatmentItem) channel.item()).finish(player, held, channel.hand());
+		((TreatmentItem) channel.item()).finish(channel.patient(), held, channel.hand());
+		if (channel.patient() != player) {
+			Tending.done(player, channel.patient());
+		}
 		life.shizune.mistinn.training.TrainingKit.treated(player, channel.treatment());
 		life.shizune.mistinn.skill.MindPerks.treated(player, channel.treatment());
 		broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_DONE));
@@ -250,6 +264,7 @@ public final class TreatmentService {
 	public static void reset(final ServerPlayer player) {
 		CHANNELS.remove(player.getUUID());
 		LeftOff.forget(player.getUUID());
+		Tending.forget(player.getUUID());
 		MENDING.remove(player.getUUID());
 		slow(player, 0.0);
 	}
@@ -303,6 +318,7 @@ public final class TreatmentService {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			CHANNELS.clear();
 			LeftOff.clear();
+			Tending.clear();
 			MENDING.clear();
 			NUMB.clear();
 		});
