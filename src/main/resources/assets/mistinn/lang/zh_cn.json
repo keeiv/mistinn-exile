@@ -4240,7 +4240,7 @@
   "message.mistinn.refinery.loaded": "放进 %1$s 份晶屑，炉里共 %2$s 份；下一颗晶核约 %3$s 秒后炼成。",
   "message.mistinn.refinery.working": "炉里有 %2$s 份晶屑；下一颗晶核约 %3$s 秒后炼成。",
   "message.mistinn.bench.asleep": "工作台的灯还没亮：先用三颗晶核点亮枢纽。",
-  "message.mistinn.bench.what": "把磨损的装备拿在手上再用工作台，用晶屑修到全新（最多 %s 份）。",
+  "message.mistinn.bench.what": "把磨损的装备拿在手上再用工作台，用晶屑修到全新（最多 %1$s 份，IV 级以上最多 %2$s 份）。",
   "message.mistinn.bench.short": "修好它要 %s 份晶屑。",
   "message.mistinn.bench.mended": "%1$s 修好了，用了 %2$s 份晶屑。",
   "entity.mistinn.tiller": "晶耕族",
