@@ -6,7 +6,7 @@
 
 # Mistinn Code Style
 
-The code style shared by every Mistinn project ([霧宿：追放 / Mistinn: Exile](https://github.com/keeiv/mistinn-exile) and its [NeoForge version](https://github.com/keeiv/mistinn-exile-neoforge), the [Mistinn Launcher](https://github.com/keeiv/mistinn-launcher), and every one after them). The NeoForge version keeps the Java rules here and the same Checkstyle configuration.
+The code style shared by every Mistinn project ([霧宿：追放 / Mistinn: Exile](https://github.com/keeiv/mistinn-exile), the [Mistinn Launcher](https://github.com/keeiv/mistinn-launcher), and every one after them).
 
 - Part one is the **common rules**, for every language.
 - The parts after it are the **language rules**, which add to or tighten the common rules and never overturn them.
@@ -115,7 +115,6 @@ The rules above are about how the code looks. These are about mistakes that **co
 - **What if it stops halfway?** A player may leave, die, walk away or close the world at any moment. What was taken is owed until it is given; with nobody there, nothing is won and nothing is lost.
 - **Who else is there?** Think of every feature as played by several: whoever did the work has a share. Some players cannot hear the sounds, some cannot bear a bright flash, and some find halfway through that it is too hard. Do not leave them there.
 - **Does an old save still open?** The ids of saved data keep their names, a new field has a default, and old data that makes no sense falls back to it rather than keep a whole world shut.
-- **Can the other edition follow?** Gold and Silver play together. Messages keep the same ids and layout on both, and what is used of a loader has its counterpart on the other.
 - **Who hears of it when it fails?** No exception is swallowed. If it does not matter, a line says why not; if it does, it goes in the log, and the player sees what they can do.
 - **Does the test run?** A test that no list names never fails. A fault put right leaves behind a test that would have failed before. When a number changes, the guide and the descriptions change with it.
 
@@ -148,10 +147,9 @@ The deeper rules are checked by `config/depth/check_depth.py`, which CI runs bef
 | Company      | Salt and achievements for a kill go to everyone who had a hand in it (`Spoils`), not to the last blow; what is truly one hunter's says so in a comment above, with the word `alone`                                                                        |
 | Keys         | No two of the mod's keys start out on the same one, for the game presses both; a shared one gives its reason in `shared_keys.json`                                                                                                                         |
 | Hearing      | Every sound that is not music or a menu's has a subtitle, and the subtitle has its text                                                                                                                                                                    |
-| Two editions | Every Fabric class in use is in `bridged.txt`, the ones Silver has a counterpart for                                                                                                                                                                       |
 | Guide        | No file names a folder on somebody's own computer; a line of Python is at most 140 columns                                                                                                                                                                 |
 
-The ids of saved attachments, of the messages between the editions, and of components, menus and block entities are held by `config/names/locked.json`.
+The ids of saved attachments, of the network messages, and of components, menus and block entities are held by `config/names/locked.json`.
 
 ## Part three: Rust (Mistinn Launcher)
 

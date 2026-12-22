@@ -15,7 +15,6 @@ Run by CI on every pull request. Each rule comes from a fault this project had, 
 - company: salt and achievements for a kill go to everyone who had a hand in it (Spoils), not to whoever struck last;
 - keys: no two of the mod's keys start out on the same one, for the game presses both;
 - hearing: every sound that is not music or a menu's has a subtitle, and its text, for a player who cannot hear it;
-- bridge: the Fabric API classes in use are ones the NeoForge edition has a stand-in for (config/depth/bridged.txt);
 - guide: no file names a folder on somebody's own computer, and no Python line is over 140 columns.
 
 A static collection that has to outlive a world goes in config/depth/kept.json with the reason: "Class.FIELD": "why".
@@ -42,7 +41,6 @@ LIVING = re.compile(r"\b(?:UUID|ServerPlayer|LocalPlayer|Player|LivingEntity|Ent
 NAMES_ONLY = re.compile(r"ResourceKey<Level>|\w*(?:Function|Supplier|Consumer|Predicate)<[^<>]*(?:<[^<>]*>[^<>]*)*>")
 LEAVES = re.compile(r"\b(?:LEAVE|DISCONNECT|SERVER_STOPPED|SERVER_STOPPING)\b")
 HOLDERS = r"(?:player|hunter|casualty|owner|rescuer|newPlayer)"
-FABRIC = re.compile(r"\bnet\.fabricmc\.(?:fabric\.api|loader\.api|api)\.(?:[a-z0-9_]+\.)*([A-Z]\w*)")
 MATERIAL = re.compile(r"^(?:iron|gold|golden|chainmail)_|netherite|diamond|emerald")
 # a drive or a home folder, unless it is where everybody's Java is
 FOLDER = re.compile(r"(?<![\w.:/])(?:[A-Za-z]:[\\/]+(?!Program Files)[\w.]|/(?:home|Users|[a-z])/[A-Za-z]\w*/)")
@@ -280,19 +278,6 @@ def hearing():
                    "its text.")
 
 
-def bridge(code):
-    bridged = set(read(HERE / "bridged.txt").split())
-    told = set()
-    for path, text in code.items():
-        for found in FABRIC.finditer(text):
-            name = found.group(1)
-            if name not in bridged and name not in told:
-                told.add(name)
-                yield (f"{place(path, text, found.start())}: {name} is new here, and the NeoForge edition has nothing by that name, so "
-                       "its next sync will not compile. Give it a stand-in there (life.shizune.mistinn.platform), then add the name to "
-                       "config/depth/bridged.txt.")
-
-
 def guide():
     """What the contributing guide and the code style ask of every file, and no other check looks at."""
     listed = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout.splitlines()
@@ -313,7 +298,7 @@ def main():
     main_code, client, tests = sources("main"), sources("client"), sources("gametest")
     code = {**main_code, **client}
     problems = [*memory(code), *death(code), *wire(code), *words(code), *data(), *worth(code), *lists(code, tests), *quiet(code),
-                *company(code), *keys(code), *hearing(), *bridge(code), *guide()]
+                *company(code), *keys(code), *hearing(), *guide()]
     for problem in problems:
         print(problem)
     if problems:
