@@ -43,6 +43,8 @@ public final class MistinnGuidePagesTest implements FabricClientGameTest {
 			return;
 		}
 		context.runOnClient(mc -> {
+			// every page that runs over is told at once, not the first alone
+			StringBuilder over = new StringBuilder();
 			for (String code : Languages.codes(mc)) {
 				ClientLanguage language = ClientLanguage.loadFrom(mc.getResourceManager(), List.of(code), false);
 				for (int page = 1; page <= MistinnItems.GUIDE_PAGES; page++) {
@@ -51,8 +53,9 @@ public final class MistinnGuidePagesTest implements FabricClientGameTest {
 					check(!text.isEmpty(), code + " has no page " + page);
 					int rows = mc.font.split(Component.literal(text), HunterGuideScreen.PAGE_WIDTH).size();
 					check(page != 64 || rows <= HunterGuideScreen.PAGE_ROWS - 6, code + " leaves room for the case recipe below the text: " + rows);
-					check(rows <= HunterGuideScreen.PAGE_ROWS,
-						code + " page " + page + " runs to " + rows + " rows, past the " + HunterGuideScreen.PAGE_ROWS + " a page holds");
+					if (rows > HunterGuideScreen.PAGE_ROWS) {
+						over.append(' ').append(code).append(" page ").append(page).append('=').append(rows);
+					}
 					// the epic's own copy of a page fits as well
 					if (language.has(key + ".epic")) {
 						int epic = mc.font.split(Component.literal(language.getOrDefault(key + ".epic", "")), HunterGuideScreen.PAGE_WIDTH).size();
@@ -63,6 +66,7 @@ public final class MistinnGuidePagesTest implements FabricClientGameTest {
 					check(language.has("item.mistinn.hunter_guide.page." + page + ".epic"), code + " the epic rewrites page " + page);
 				}
 			}
+			check(over.isEmpty(), "pages past the " + HunterGuideScreen.PAGE_ROWS + " rows a page holds:" + over);
 			// the contents hold every chapter, in order: each on a line of its own on its spread, none down over the link
 			java.util.Set<String> lines = new java.util.HashSet<>();
 			for (int i = 0; i < GuideContents.CHAPTERS.size(); i++) {
