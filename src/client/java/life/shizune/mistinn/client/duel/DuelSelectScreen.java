@@ -519,10 +519,10 @@ public class DuelSelectScreen extends Screen {
 		}
 		this.modelOf = duel;
 		this.model = null;
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.level != null && duel.foe().create(mc.level, EntitySpawnReason.LOAD) instanceof LivingEntity made) {
+		if (Minecraft.getInstance().level != null && duel.foe().create(Minecraft.getInstance().level, EntitySpawnReason.LOAD) instanceof LivingEntity made) {
 			// never in the world: an id of its own, clear of every real body and of the guide's models
 			made.setId(-5000 - duel.ordinal());
+			DuelStage.dress(made);
 			this.model = made;
 		}
 		return this.model;

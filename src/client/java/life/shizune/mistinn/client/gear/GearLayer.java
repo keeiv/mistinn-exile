@@ -36,7 +36,6 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("gear"), "main");
 	public static final ModelLayerLocation RIG_LAYER = new ModelLayerLocation(Mistinn.id("gear"), "rig");
 	public static final ModelLayerLocation CASE_LAYER = new ModelLayerLocation(Mistinn.id("gear"), "skytow_case");
-	private static final Identifier CASE_TEXTURE = Mistinn.id("textures/entity/gear/skytow_case.png");
 	/** Which backpack and rig a player wears, by its index in Gear's lists; absent when none. */
 	public static final RenderStateDataKey<Integer> BACKPACK = RenderStateDataKey.create(() -> "mistinn:backpack");
 	public static final RenderStateDataKey<Integer> RIG = RenderStateDataKey.create(() -> "mistinn:rig");
@@ -57,7 +56,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		this.backpack = new GearModel(context.bakeLayer(LAYER), "backpack_", BACKPACK, BACKPACKS, null);
 		RigFit fit = new RigFit(context.getEquipmentAssets());
 		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS, fit);
-		this.belt = new CaseModel(context.bakeLayer(CASE_LAYER), fit);
+		this.belt = new CaseModel(context.bakeLayer(CASE_LAYER), context);
 	}
 
 	/**
@@ -139,7 +138,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			coloredCutoutModelCopyLayerRender(this.rig, rig, poseStack, collector, light, state, -1, 2);
 		}
 		if (state.getData(CASE) != null) {
-			coloredCutoutModelCopyLayerRender(this.belt, CASE_TEXTURE, poseStack, collector, light, state, -1, 2);
+			coloredCutoutModelCopyLayerRender(this.belt, CaseShape.TEXTURE, poseStack, collector, light, state, -1, 2);
 		}
 	}
 
@@ -160,33 +159,21 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		model.leftLeg.visible = false;
 	}
 
-	/** The case pivots at its top loop, on the outside of the left hip. */
+	/** The body with the case hung on it. */
 	private static final class CaseModel extends HumanoidModel<AvatarRenderState> {
-		private final ModelPart loop;
-		private final RigFit fit;
+		private final CaseShape shape;
 
-		CaseModel(final ModelPart root, final RigFit fit) {
+		CaseModel(final ModelPart root, final EntityRendererProvider.Context context) {
 			super(root);
-			this.fit = fit;
-			this.loop = this.body.getChild("loop");
+			this.shape = new CaseShape(this.body, context);
 		}
 
 		@Override
 		public void setupAnim(final AvatarRenderState state) {
 			super.setupAnim(state);
 			bodyOnly(this);
-			this.fit.placeCase(this.loop, state, state.getData(RIG));
-			this.loop.xScale = 0.235F;
-			this.loop.yScale = 0.235F;
-			this.loop.zScale = 0.235F;
-			float step = net.minecraft.util.Mth.sin(state.walkAnimationPos * 0.6662F - 0.6F) * Math.min(1.0F, state.walkAnimationSpeed);
-			this.loop.yRot = -0.65F;
-			this.loop.zRot = -0.10F + step * 0.13F;
-			this.loop.xRot = -0.16F - 0.20F * Math.abs(step) - (state.isCrouching ? this.body.xRot : 0.0F);
 			Integer count = state.getData(CASE);
-			this.loop.getChild("first").visible = count != null && count >= 1;
-			this.loop.getChild("second").visible = count != null && count >= 2;
-			this.loop.getChild("wild").visible = count != null && count >= 3;
+			this.shape.hang(state, state.getData(RIG), state.isCrouching ? this.body.xRot : 0.0F, count == null ? 0 : count);
 		}
 	}
 

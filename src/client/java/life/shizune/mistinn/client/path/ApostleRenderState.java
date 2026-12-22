@@ -44,6 +44,8 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public @Nullable WeaponStyle style;
 	/** Whether the blade is out yet: before it, they walk up carrying it low. */
 	public boolean drawn = true;
+	/** How many bugs are home in the case at their hip; -1 when they carry none. */
+	public int bugs = -1;
 	/** Whether anything poses them (a stance or a move). */
 	public boolean posed;
 	public boolean twoHanded;

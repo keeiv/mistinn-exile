@@ -155,7 +155,8 @@ public final class MistinnApostleBodyTest implements FabricClientGameTest {
 			blows++;
 			check(!apostle.isAlive() || apostle.flesh.body().total() > 0.0F, "they stand while anything of them is left");
 		}
-		check(blows == 20, "four hundred of health is twenty blows of twenty wherever they fall, as it always was: " + blows);
+		// twenty for the four hundred of health, and one for the shell the armour gives back under a quarter of it
+		check(blows == 21, "twenty blows of twenty wherever they fall, and one more for the shell: " + blows);
 		check(apostle.flesh.body().total() <= 0.5F, "and they fall with nothing left: " + apostle.flesh.body().health());
 		apostle.discard();
 	}

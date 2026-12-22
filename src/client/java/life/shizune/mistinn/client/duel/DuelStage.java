@@ -39,6 +39,13 @@ public final class DuelStage {
 		return scene == null ? null : scene.pose(entity, partial);
 	}
 
+	/** Gives a body made only to be drawn what it comes to its fight in. */
+	static void dress(final net.minecraft.world.entity.LivingEntity made) {
+		if (made instanceof life.shizune.mistinn.path.RustApostle) {
+			life.shizune.mistinn.path.ApostleArms.dress(made);
+		}
+	}
+
 	/** Stands this body on the list's right in this pose; null takes it down. */
 	public static void portrait(final @Nullable Entity entity, final @Nullable Pose pose) {
 		portrait = entity;
