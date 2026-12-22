@@ -193,6 +193,12 @@ public final class LostLimbs {
 		return !stack.isEmpty() && !stack.is(MistinnItems.IRON_LIMB) && (handLost(player, hand) || twoHanded(stack) && arms(player) > 0);
 	}
 
+	/** As {@link #refuses(Player, InteractionHand)} for what is used from the pouch, held by whichever hand is left. */
+	public static boolean refusesPouch(final Player player, final ItemStack stack) {
+		int gone = arms(player);
+		return !stack.is(MistinnItems.IRON_LIMB) && (gone == 2 || twoHanded(stack) && gone > 0);
+	}
+
 	public static void init() {
 		IronLimbs.init();
 		// without the working arm there is no striking and no digging

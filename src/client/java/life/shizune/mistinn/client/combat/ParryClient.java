@@ -102,6 +102,10 @@ public final class ParryClient {
 		if (RollClient.busy() || System.nanoTime() - last < ParryService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
 		}
+		if (!life.shizune.mistinn.body.UsableBody.swings(player)) {
+			player.sendOverlayMessage(Component.translatable("message.mistinn.no_arms"));
+			return EarlyPress.Answer.SPENT;
+		}
 		if (!StaminaService.has(player, ParryService.COST)) {
 			player.sendOverlayMessage(Component.translatable("message.mistinn.no_stamina"));
 			return EarlyPress.Answer.SPENT;

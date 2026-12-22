@@ -185,7 +185,7 @@ public final class ClientMedicalChecks {
 
 	/**
 	 * Bleeding drains a part until a tourniquet stops it; a tourniquet left on too long kills the
-	 * part; a broken leg allows only the dive until a splint holds it, and again once the splint
+	 * part; a broken leg shortens the roll until a splint holds it, and again once the splint
 	 * loosens; surgery deals with the worst first; bells preserve injuries; heavy falls
 	 * break legs. The items are used with the real use key.
 	 */
@@ -203,7 +203,8 @@ public final class ClientMedicalChecks {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			float torso = BodyService.get(player).get(BodyPart.TORSO);
 			check(torso <= BodyPart.MAX - 0.9F && torso >= BodyPart.MAX - 1.6F, "a bleeding torso loses half a point a second: " + torso);
-			check(life.shizune.mistinn.stamina.RollService.kind(player) == life.shizune.mistinn.stamina.RollService.Kind.DIVE, "a broken leg can only dive");
+			check(life.shizune.mistinn.stamina.RollService.kind(player) == life.shizune.mistinn.stamina.RollService.Kind.ROLL, "one broken leg still rolls");
+			check(life.shizune.mistinn.stamina.RollService.legShare(player, life.shizune.mistinn.body.UsableBody.of(player)) < 0.51F, "but only on the other one");
 			check(player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED).getModifier(life.shizune.mistinn.Mistinn.id("body_legs")) != null,
 				"and it slows like a dead leg");
 		});
@@ -252,7 +253,8 @@ public final class ClientMedicalChecks {
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			check(life.shizune.mistinn.body.WoundService.get(player).get(BodyPart.LEFT_LEG).splinted(player.level().getGameTime()), "the leg is splinted");
-			check(life.shizune.mistinn.stamina.RollService.kind(player) == life.shizune.mistinn.stamina.RollService.Kind.ROLL, "a splinted leg rolls again");
+			check(life.shizune.mistinn.stamina.RollService.kind(player) == life.shizune.mistinn.stamina.RollService.Kind.ROLL
+				&& life.shizune.mistinn.stamina.RollService.legShare(player, life.shizune.mistinn.body.UsableBody.of(player)) > 0.9F, "a splinted leg rolls as a whole one");
 			// the splint loosens: the bone is broken again
 			life.shizune.mistinn.body.Wounds wounds = life.shizune.mistinn.body.WoundService.get(player);
 			life.shizune.mistinn.body.WoundService.set(player, wounds.with(BodyPart.LEFT_LEG, wounds.get(BodyPart.LEFT_LEG).splint(player.level().getGameTime() - 1)));
@@ -260,7 +262,8 @@ public final class ClientMedicalChecks {
 		context.waitTicks(21);
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-			check(life.shizune.mistinn.stamina.RollService.kind(player) == life.shizune.mistinn.stamina.RollService.Kind.DIVE, "once the splint loosens, only the dive again");
+			check(life.shizune.mistinn.stamina.RollService.kind(player) == life.shizune.mistinn.stamina.RollService.Kind.ROLL
+				&& life.shizune.mistinn.stamina.RollService.legShare(player, life.shizune.mistinn.body.UsableBody.of(player)) < 0.51F, "once the splint loosens, the short roll again");
 		});
 		context.runOnClient(mc -> mc.player.snapTo(mc.player.getX(), mc.player.getY(), mc.player.getZ(), mc.player.getYRot(), 0.0F));
 		context.waitTicks(5);

@@ -1,6 +1,7 @@
 package life.shizune.mistinn.body;
 
 import life.shizune.mistinn.medical.TreatmentService;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -37,6 +38,12 @@ public final class UsableBody {
 	/** How whole a part is to use, 0 to 1. */
 	public static float share(final Player player, final Body usable, final BodyPart part) {
 		return Math.min(1.0F, usable.get(part) / BodyService.max(player));
+	}
+
+	/** Whether the hunter can put a weapon to use, to strike hard or to guard: the hand that holds it is there, and one arm at least works. */
+	public static boolean swings(final Player player) {
+		Body body = of(player);
+		return !LostLimbs.handLost(player, InteractionHand.MAIN_HAND) && !(body.destroyed(BodyPart.LEFT_ARM) && body.destroyed(BodyPart.RIGHT_ARM));
 	}
 
 	/** Whether there is something to feel: a part dead or missing, or a bone with nothing to hold it. Iron feels nothing. */

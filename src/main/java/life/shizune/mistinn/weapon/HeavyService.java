@@ -9,8 +9,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.body.Body;
-import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.medical.TreatmentService;
@@ -180,8 +178,7 @@ public final class HeavyService {
 		if (special != null && !special.fits(player)) {
 			return false;
 		}
-		Body body = UsableBody.of(player);
-		return !(body.destroyed(BodyPart.LEFT_ARM) && body.destroyed(BodyPart.RIGHT_ARM));
+		return UsableBody.swings(player);
 	}
 
 	/** The hunter let go after charging for {@code ticks}; returns whether a heavy blow is on its way. */

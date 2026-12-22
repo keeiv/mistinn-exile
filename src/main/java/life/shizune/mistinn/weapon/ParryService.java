@@ -96,7 +96,8 @@ public final class ParryService {
 			// nor their guard: a place is struck as the board strikes it
 			return false;
 		}
-		if (life.shizune.mistinn.stamina.RollService.dodging(player) || life.shizune.mistinn.skill.SlideService.sliding(player)) {
+		if (life.shizune.mistinn.stamina.RollService.dodging(player) || life.shizune.mistinn.skill.SlideService.sliding(player)
+			|| !life.shizune.mistinn.body.UsableBody.swings(player)) {
 			return false;
 		}
 		int now = player.level().getServer().getTickCount();

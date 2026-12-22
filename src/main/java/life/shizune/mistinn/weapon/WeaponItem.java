@@ -53,6 +53,8 @@ public class WeaponItem extends Item {
 			if (lacking != null) {
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.unfit", lacking.describe()), true);
 			}
+		} else if (refusal == HeavyService.Refusal.NO_ARMS) {
+			hunter.sendSystemMessage(Component.translatable("message.mistinn.no_arms"), true);
 		}
 	}
 
