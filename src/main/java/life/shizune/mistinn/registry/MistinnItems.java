@@ -447,7 +447,7 @@ public final class MistinnItems {
 		for (WeaponStyle style : WeaponStyle.values()) {
 			Map<WeaponMaterial, Item> byMaterial = new EnumMap<>(WeaponMaterial.class);
 			for (WeaponMaterial material : WeaponMaterial.values()) {
-				Item.Properties properties = weaponProperties(style, style.baseDamage + material.bonus, style.reach, material.durability)
+				Item.Properties properties = weaponProperties(style, style.damage(material), style.reach, material.durability)
 					.repairable(material.repair);
 				if (material.ordinal() >= WeaponMaterial.NETHERITE.ordinal()) {
 					properties.fireResistant();
