@@ -9,6 +9,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.IronLimbs;
 import life.shizune.mistinn.body.LostLimbs;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.grid.Carried;
@@ -123,7 +124,7 @@ public final class SkytowService {
 	}
 
 	private static boolean holds(final Player player, final BodyPart arm) {
-		return !LostLimbs.lost(player, arm) && !BodyService.get(player).destroyed(arm) && !WoundService.broken(player, arm);
+		return !LostLimbs.lost(LostLimbs.missing(player), arm) && !IronLimbs.standing(player).destroyed(arm) && !WoundService.broken(player, arm);
 	}
 
 	/** Whether the line is in the right hand: the hand the hunter favours, unless only the other can hold it. */

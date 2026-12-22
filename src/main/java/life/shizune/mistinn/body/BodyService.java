@@ -544,18 +544,19 @@ public final class BodyService {
 	 * hide all of it while they last. A broken limb not held by a splint counts as dead, and
 	 * painkillers do nothing for it: the bone does not hold whether it hurts or not. Nor for a
 	 * lost limb ({@link LostLimbs}): a lost leg takes the jump and half the pace, and with both
-	 * gone the hunter crawls.
+	 * gone the hunter crawls. An iron one ({@link IronLimbs}) is only a part of that burden.
 	 */
 	public static void applyPenalties(final ServerPlayer player, final Body body) {
 		boolean numb = TreatmentService.numb(player);
 		int lost = LostLimbs.mask(player);
+		int iron = IronLimbs.mask(player);
 		// 忍痛: one who bears the pain limps less on a broken leg
 		double broken = life.shizune.mistinn.skill.BodyPerks.brokenLeg(player);
-		double legs = felt(body, numb, lost, BodyPart.LEFT_LEG) + felt(body, numb, lost, BodyPart.RIGHT_LEG)
+		double legs = felt(body, numb, lost, iron, BodyPart.LEFT_LEG) + felt(body, numb, lost, iron, BodyPart.RIGHT_LEG)
 			+ (WoundService.broken(player, BodyPart.LEFT_LEG) ? broken : 0) + (WoundService.broken(player, BodyPart.RIGHT_LEG) ? broken : 0);
-		int arms = felt(body, numb, lost, BodyPart.LEFT_ARM) + felt(body, numb, lost, BodyPart.RIGHT_ARM)
+		double arms = felt(body, numb, lost, iron, BodyPart.LEFT_ARM) + felt(body, numb, lost, iron, BodyPart.RIGHT_ARM)
 			+ (WoundService.broken(player, BodyPart.LEFT_ARM) ? 1 : 0) + (WoundService.broken(player, BodyPart.RIGHT_ARM) ? 1 : 0);
-		int lostLegs = (LostLimbs.lost(lost, BodyPart.LEFT_LEG) ? 1 : 0) + (LostLimbs.lost(lost, BodyPart.RIGHT_LEG) ? 1 : 0);
+		int lostLegs = LostLimbs.legs(player);
 		// both legs lost: crawling, which is slow of itself (see the pose), a little slower still
 		double pace = lostLegs == 2 ? -0.5 : lostLegs == 1 ? Math.min(-0.5, -0.25 * legs) : -0.25 * legs;
 		penalty(player, Attributes.MOVEMENT_SPEED, LEGS_ID, pace);
@@ -565,8 +566,11 @@ public final class BodyService {
 		penalty(player, Attributes.BLOCK_BREAK_SPEED, ARMS_ID, -0.3 * arms);
 	}
 
-	/** One if this part is felt as dead: destroyed and not numbed, or lost whatever numbs it. */
-	private static int felt(final Body body, final boolean numb, final int lost, final BodyPart part) {
+	/** One if this part is felt as dead: destroyed and not numbed, or lost whatever numbs it; less for one made good in iron. */
+	private static double felt(final Body body, final boolean numb, final int lost, final int iron, final BodyPart part) {
+		if (LostLimbs.lost(iron, part)) {
+			return IronLimbs.BURDEN;
+		}
 		return LostLimbs.lost(lost, part) || !numb && body.destroyed(part) ? 1 : 0;
 	}
 

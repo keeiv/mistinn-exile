@@ -43,6 +43,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.PAINKILLERS);
 				output.accept(MistinnItems.TOURNIQUET);
 				output.accept(MistinnItems.SPLINT);
+				output.accept(MistinnItems.IRON_LIMB);
 				MistinnItems.ARMOR_REPAIR_KITS.forEach(output::accept);
 				life.shizune.mistinn.registry.HuntItems.shown().forEach(output::accept);
 				MistinnItems.HELMET_REPAIR_KITS.forEach(output::accept);

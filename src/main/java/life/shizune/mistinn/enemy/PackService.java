@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.IronLimbs;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -178,7 +179,7 @@ public final class PackService {
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
 			UUID id = hunter.getUUID();
 			// a downed hunter is left to whoever can finish them: no turns, no holding back
-			if (!BodyService.applies(hunter) || hunter.isDeadOrDying() || ExecutionService.downed(BodyService.get(hunter)) || life.shizune.mistinn.team.DownService.isDown(hunter)) {
+			if (!BodyService.applies(hunter) || hunter.isDeadOrDying() || ExecutionService.downed(IronLimbs.standing(hunter)) || life.shizune.mistinn.team.DownService.isDown(hunter)) {
 				ROLES.entrySet().removeIf(e -> e.getValue().hunter().equals(id));
 				continue;
 			}

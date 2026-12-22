@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 /** A player's lost limbs on the way to the renderer: the model leaves them off, and what they held. */
 public final class LostLimbsView {
-	/** The lost limbs of the player being drawn, as {@link LostLimbs#LOST} has them; absent for none. */
+	/** The limbs the player being drawn is missing, as {@link LostLimbs#missing} has them; absent for none. */
 	public static final RenderStateDataKey<Integer> KEY = RenderStateDataKey.create(() -> "mistinn:lost_limbs");
 
 	/** Whether each armour part was shown as the game made it, before any lost limb hid it. */

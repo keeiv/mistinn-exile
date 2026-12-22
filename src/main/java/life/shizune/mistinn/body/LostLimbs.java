@@ -38,7 +38,8 @@ import net.minecraft.world.level.block.Blocks;
  * 斷肢: in a Rust Anchor world, out past the station, an arm or a leg can be lost for good, until
  * death. A lost limb stays at nothing whatever mends the body, and it counts as a destroyed part.
  * A lost leg takes the sprint, the jump, the roll and the slide; both leave only crawling. A
- * lost arm holds nothing; without the working arm there is no striking or digging.
+ * lost arm holds nothing; without the working arm there is no striking or digging. An iron limb
+ * ({@link IronLimbs}) gives all of that back, though never the health.
  */
 public final class LostLimbs {
 	/** A dead limb struck this hard again may come off. */
@@ -68,15 +69,20 @@ public final class LostLimbs {
 		return lost(mask(player), part);
 	}
 
-	/** How many legs are lost: 0, 1 or 2. */
+	/** The limbs lost with no iron one in their place: those that cannot be used. */
+	public static int missing(final Player player) {
+		return mask(player) & ~IronLimbs.mask(player);
+	}
+
+	/** How many legs are missing: 0, 1 or 2. */
 	public static int legs(final Player player) {
-		int mask = mask(player);
+		int mask = missing(player);
 		return (lost(mask, BodyPart.LEFT_LEG) ? 1 : 0) + (lost(mask, BodyPart.RIGHT_LEG) ? 1 : 0);
 	}
 
-	/** How many arms are lost: 0, 1 or 2. */
+	/** How many arms are missing: 0, 1 or 2. */
 	public static int arms(final Player player) {
-		int mask = mask(player);
+		int mask = missing(player);
 		return (lost(mask, BodyPart.LEFT_ARM) ? 1 : 0) + (lost(mask, BodyPart.RIGHT_ARM) ? 1 : 0);
 	}
 
@@ -85,10 +91,10 @@ public final class LostLimbs {
 		return side == HumanoidArm.RIGHT ? BodyPart.RIGHT_ARM : BodyPart.LEFT_ARM;
 	}
 
-	/** Whether the arm that would hold what is in this hand is lost. */
+	/** Whether the arm that would hold what is in this hand is missing. */
 	public static boolean handLost(final Player player, final InteractionHand hand) {
 		HumanoidArm side = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
-		return lost(player, arm(side));
+		return lost(missing(player), arm(side));
 	}
 
 	/** A body as it can be: lost limbs at nothing, whatever tried to mend them. */
@@ -181,13 +187,14 @@ public final class LostLimbs {
 			|| stack.is(MistinnItems.TOURNIQUET) || stack.is(MistinnItems.SPLINT) || stack.is(MistinnItems.SURGERY_KIT);
 	}
 
-	/** Whether this hunter cannot use what is in this hand: its arm is lost, or it takes two hands and one is. */
+	/** Whether this hunter cannot use what is in this hand: its arm is missing, or it takes two hands and one is. An iron limb goes on whichever is. */
 	public static boolean refuses(final Player player, final InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
-		return !stack.isEmpty() && (handLost(player, hand) || twoHanded(stack) && arms(player) > 0);
+		return !stack.isEmpty() && !stack.is(MistinnItems.IRON_LIMB) && (handLost(player, hand) || twoHanded(stack) && arms(player) > 0);
 	}
 
 	public static void init() {
+		IronLimbs.init();
 		// without the working arm there is no striking and no digging
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> handLost(player, InteractionHand.MAIN_HAND) ? InteractionResult.FAIL : InteractionResult.PASS);
 		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> handLost(player, InteractionHand.MAIN_HAND) ? InteractionResult.FAIL : InteractionResult.PASS);

@@ -62,6 +62,7 @@ public final class SupplyService {
 	public static final List<Offer> OFFERS = List.of(
 		new Offer("tourniquet", () -> MistinnItems.TOURNIQUET, 2, 60),
 		new Offer("splint", () -> MistinnItems.SPLINT, 1, 50),
+		new Offer("iron_limb", () -> MistinnItems.IRON_LIMB, 1, 500),
 		new Offer("painkillers", () -> MistinnItems.PAINKILLERS, 1, 120),
 		new Offer("potent_injector", () -> MistinnItems.POTENT_INJECTOR, 1, 400),
 		new Offer("surgery_kit", () -> MistinnItems.SURGERY_KIT, 1, 600),

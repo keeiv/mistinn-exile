@@ -145,7 +145,7 @@ public final class StaminaService {
 
 	/** Sprinting on a destroyed leg costs half again as much per dead leg. */
 	private static float legStrain(final ServerPlayer player) {
-		Body body = BodyService.get(player);
+		Body body = life.shizune.mistinn.body.IronLimbs.standing(player);
 		int dead = (body.destroyed(BodyPart.LEFT_LEG) ? 1 : 0) + (body.destroyed(BodyPart.RIGHT_LEG) ? 1 : 0);
 		return 1.0F + 0.5F * dead;
 	}

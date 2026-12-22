@@ -284,6 +284,9 @@ public final class MistinnItems {
 	/** 夾板: holds one broken limb for a while. */
 	public static final Item SPLINT = register("splint", life.shizune.mistinn.medical.SplintItem::new, new Item.Properties()
 		.stacksTo(4));
+	/** 鏽錨義肢: strapped on where a limb was lost. */
+	public static final Item IRON_LIMB = register("iron_limb", life.shizune.mistinn.medical.IronLimbItem::new, new Item.Properties()
+		.stacksTo(1));
 
 	/**
 	 * Helmets, body armour and backpacks in the order of their lists in {@link Gear}: each tier's
