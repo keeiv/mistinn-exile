@@ -125,6 +125,11 @@ public final class SkillTree {
 		public boolean capstone() {
 			return this.kind == Kind.MAJOR && !this.rustSalt;
 		}
+
+		/** Whether a hunter may forget it: whatever salt bought, and never what a rust god salt taught the team. */
+		public boolean forgettable() {
+			return this.kind == Kind.MINOR || this.kind == Kind.NOTABLE || this.capstone();
+		}
 	}
 
 	/** A road's notables, in the order they hang along it: id and the spine node each hangs from. */
