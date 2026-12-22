@@ -331,6 +331,12 @@ public final class SkytowService {
 		ServerPlayNetworking.send(player, anim);
 	}
 
+	/** Whether the hunter is on the line this tick, going where its bug bit. */
+	public static boolean towed(final ServerPlayer player) {
+		Pulled pulled = PULLED.get(player.getUUID());
+		return pulled != null && player.level().getServer().getTickCount() - pulled.at() <= pullTicks(player);
+	}
+
 	/** Test hook: performs a pull or a catch as if the client had sent it, towards {@code at}. */
 	public static boolean request(final ServerPlayer player, final Kind kind, final Vec3 at) {
 		LAST.remove(player.getUUID());

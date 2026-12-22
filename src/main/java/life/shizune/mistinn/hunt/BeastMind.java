@@ -335,6 +335,8 @@ public final class BeastMind {
 			case STEP_RIGHT -> left.scale(-1.5);
 			case BACK_OFF -> out.scale(2.0);
 			case RUN -> out.scale(4.0);
+			case TOW_OUT -> out.scale(Response.TOW_DISTANCE);
+			case TOW_IN -> out.scale(-Response.TOW_DISTANCE);
 			case JUMP, TRADE, STAY -> Vec3.ZERO;
 		};
 	}

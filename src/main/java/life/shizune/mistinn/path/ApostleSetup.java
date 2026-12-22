@@ -49,6 +49,8 @@ public final class ApostleSetup {
 			case ROLL_BACK -> distance + Response.ROLL_DISTANCE;
 			case BACK_OFF -> distance + 2.0;
 			case RUN -> distance + 4.0;
+			case TOW_OUT -> distance + Response.TOW_DISTANCE;
+			case TOW_IN -> Math.abs(distance - Response.TOW_DISTANCE);
 			case ROLL_IN -> Math.abs(distance - Response.ROLL_DISTANCE);
 			case ROLL_LEFT, ROLL_RIGHT -> Math.hypot(distance, Response.ROLL_DISTANCE);
 			case STEP_LEFT, STEP_RIGHT -> Math.hypot(distance, 1.5);

@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  * What a boss believes about one hunter, learned over one fight and gone with it, unless the one who fights them keeps
  * it ({@link #save}, {@link #load}): 3412 remembers every fight.
  *
- * <p>What they do when a tell begins ({@link Habits}): eleven answers, counted by the tell's family and by where
+ * <p>What they do when a tell begins ({@link Habits}): thirteen answers, counted by the tell's family and by where
  * the tell found them (near, at a blade's length or far; fresh or hard pressed). When they dodge ({@link Timings}):
  * on the tell or on the blow, for rolls and for jumps apart. What they do with an opening: whether they take a
  * family's recovery at all, how many ticks into it, and how many swings they stay for. Whether they swing before a
@@ -27,6 +27,8 @@ public final class PlayerModel {
 	private static final int SPEED_WINDOW = 6;
 	/** A roll carries on for about this many ticks past where it is seen, then stops. */
 	private static final int ROLL_CARRY = 6;
+	/** What a skytow line leaves of its speed carries a hunter for about this many ticks past where they are seen. */
+	private static final int TOW_CARRY = 5;
 	/** How quickly the slow habits follow the latest sighting. */
 	private static final double HABIT_RATE = 0.1;
 	/** How quickly what is done with an opening follows the latest one. */
@@ -91,8 +93,17 @@ public final class PlayerModel {
 				velocity = last.pos().subtract(first.pos()).scale(1.0 / (last.time() - first.time()));
 			}
 		}
-		long span = Math.min(now - seen.time() + ahead, seen.action() == PlayerAction.ROLL ? ROLL_CARRY : HORIZON);
+		long span = Math.min(now - seen.time() + ahead, carry(seen.action()));
 		return seen.pos().add(velocity.x * span, 0.0, velocity.z * span);
+	}
+
+	/** How many ticks ahead a hunter doing this can be carried on: a roll and a skytow line stop where they end. */
+	static int carry(final PlayerAction doing) {
+		return switch (doing) {
+			case ROLL -> ROLL_CARRY;
+			case TOW -> TOW_CARRY;
+			default -> HORIZON;
+		};
 	}
 
 	// ── At the tell ───────────────────────────────────────────────

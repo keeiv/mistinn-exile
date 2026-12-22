@@ -10,6 +10,7 @@ import life.shizune.mistinn.boss.Observation;
 import life.shizune.mistinn.boss.Planner;
 import life.shizune.mistinn.boss.PlayerAction;
 import life.shizune.mistinn.boss.PlayerModel;
+import life.shizune.mistinn.boss.PlayerTrace;
 import life.shizune.mistinn.boss.Response;
 import life.shizune.mistinn.keeper.SnufferMoves;
 import net.minecraft.util.RandomSource;
@@ -38,6 +39,7 @@ public final class BossMemoryChecks {
 		aLightLevelBelievesLittle();
 		theDistanceKeptIsDriftedBackTo();
 		aRollInIsNotAStrike();
+		aLineIsNotARoll();
 		aJumpIsSeen();
 		anEarlySwingIsATrade();
 		aTakenRecoveryIsCounted();
@@ -192,6 +194,26 @@ public final class BossMemoryChecks {
 			return new Observation(0, pos, Vec3.ZERO, 180.0F, rolling ? PlayerAction.ROLL : PlayerAction.IDLE, 100.0F, false, 3.0);
 		});
 		check(seen.get(Response.ROLL_IN) > 0.6, "six rolls in toward the boss: " + seen);
+	}
+
+	/** A skytow line is faster than any roll and is not one: it covers no blow, and what it leaves them flying at is no run. */
+	private static void aLineIsNotARoll() {
+		for (int way : new int[] {1, -1}) {
+			Map<Response, Double> seen = watch(6, (t, hunter) -> {
+				boolean towed = t >= 6 && t < 13;
+				Vec3 pos = new Vec3(0.0, towed ? 1.0 : 0.0, 3.5 + way * 1.1 * Math.clamp(t - 5, 0, 7));
+				return new Observation(0, pos, Vec3.ZERO, 180.0F, towed ? PlayerAction.TOW : PlayerAction.IDLE, 100.0F, false, 3.0, towed, Observation.NO_SWING, 1.0F);
+			});
+			Response expected = way > 0 ? Response.TOW_OUT : Response.TOW_IN;
+			check(seen.get(expected) > 0.6, "six lines cast " + (way > 0 ? "away" : "in past the boss") + ": " + seen);
+		}
+		PlayerTrace trace = new PlayerTrace();
+		trace.sight(0);
+		for (int t = 0; t < 4; t++) {
+			trace.record(new Observation(t, new Vec3(0.0, 1.0, 3.0 + 1.15 * t), new Vec3(0.0, 0.0, 1.15), 180.0F, PlayerAction.TOW, 100.0F, false, 3.0));
+		}
+		double far = new PlayerModel().predict(trace, 3, 20).z;
+		check(far > 7.0 && far < 13.0, "a second on, the line's end is where it was going, not twenty blocks past it: " + far);
 	}
 
 	/** Feet off the ground a few ticks into the tell, with no roll: a jump. */

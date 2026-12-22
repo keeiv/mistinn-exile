@@ -7,5 +7,7 @@ public enum PlayerAction {
 	SPRINT,
 	SWING,
 	ROLL,
-	TREAT
+	TREAT,
+	/** On a skytow line, going where its bug bit. */
+	TOW
 }

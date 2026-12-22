@@ -75,6 +75,7 @@ public final class ApostleVeteran {
 			case JUMP -> "jump";
 			case TRADE -> "trade";
 			case STAY -> "stay";
+			case TOW_OUT, TOW_IN -> "tow";
 		};
 	}
 }
