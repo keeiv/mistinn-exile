@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.anim.Blow;
+import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.client.keeper.SnufferModel;
 import life.shizune.mistinn.client.keeper.SnufferRenderState;
@@ -60,6 +61,10 @@ public abstract class ThirdPersonItemSwingMixin {
 			if (blow.side() > 0 == (arm == HumanoidArm.RIGHT)) {
 				blow.item(body, poseStack);
 			}
+			return;
+		}
+		if (body.getData(Carry.KEY) != null && arm == body.mainArm) {
+			WeaponSwings.turnInHand(poseStack, Carry.grip(body));
 			return;
 		}
 		if (state.currentSwing == null || state.swingAnimation <= 0.0F || state.currentSwing.hand().asArm(state.mainArm) != arm) {
