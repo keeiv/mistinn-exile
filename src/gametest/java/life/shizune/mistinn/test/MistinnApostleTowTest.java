@@ -17,6 +17,7 @@ import life.shizune.mistinn.skytow.SkytowService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -162,7 +163,8 @@ public final class MistinnApostleTowTest {
 		});
 	}
 
-	@GameTest(maxTicks = 120)
+	// over before anything but the drop could have hurt them
+	@GameTest(maxTicks = 45)
 	public void upAndDownOnThem(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 110, 6.0);
 		float whole = fight.hunter.getHealth();
@@ -214,6 +216,8 @@ public final class MistinnApostleTowTest {
 			}
 			Vec3 at = Vec3.atBottomCenterOf(middle);
 			this.hunter = MockHunter.in(helper, net.minecraft.world.level.GameType.SURVIVAL);
+			// one still loading the world is not to be hurt, for three seconds
+			this.hunter.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 			this.hunter.teleportTo(level, at.x, at.y, at.z - off / 2.0, Set.of(), 0.0F, 0.0F, true);
 			this.apostle = MistinnEntities.RUST_APOSTLE.create(level, EntitySpawnReason.COMMAND);
 			helper.assertTrue(this.apostle != null, "one of them can be made");
