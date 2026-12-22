@@ -224,13 +224,17 @@ Every pull request also has three checks that must pass:
 CI's first step is the name check (`config/names/check_names.py`), and any one broken rule fails it:
 
 - **Consistent files**: resource paths use only lower-case letters, digits, `_`, `-` and `.`; every language file holds exactly the same keys; every item has its item model and every texture a model names exists; every item, block and creature has a name in every language; every sound file `sounds.json` names exists, and every sound file is named in a `sounds.json` and credited in `CREDITS.md`.
-- **The lock** (`config/names/locked.json`): the ids saves and players depend on, and the names players know, do not change. That is the ids of items, blocks, creatures, sound events, attachments and data files (recipes, loot tables, advancements, world generation), the mod's class names, and in every language the names of items, blocks, creatures, places, chapters, modes, skills and achievements. A locked id may not disappear or be renamed, a locked name's text may not change, and anything new must be added.
+- **The lock** (`config/names/locked.json`): the ids saves and players depend on, and the names players know, do not change. That is the ids of items, blocks, creatures, sound events, attachments, network messages, components, menus, block entities and data files (recipes, loot tables, advancements, world generation), the mod's class names, and in every language the names of items, blocks, creatures, places, chapters, modes, skills and achievements. A locked id may not disappear or be renamed, a locked name's text may not change, and anything new must be added.
 
 To add something new, or when a rename is truly meant, run `python config/names/check_names.py --update` and commit `locked.json` with the change; the pull request's diff then shows exactly what was renamed or removed. To run only the name check: `python config/names/check_names.py`.
 
 ### File length
 
 After the name check comes the length check (`config/sizes/check_sizes.py`): a Java file under `src/` runs to at most 600 lines. The files that were already longer before this rule are listed in `config/sizes/oversized.json` with the length they had, and may only get shorter. When you split one below 600 lines, or shorten it, run `python config/sizes/check_sizes.py --update` so the list follows; it never adds a file or raises a mark.
+
+### Deeper check
+
+Then comes the deeper check (`config/depth/check_depth.py`), for mistakes that compile and still go wrong in a player's hands: static data that outlives its world, saved data that does not say what death does to it, numbers from the network used unchecked, arguments that differ between languages, tests and mixins no list names, and Fabric classes Silver has no counterpart for yet. The rules and the reasons are under "Deeper rules" in [CODE_STYLE.en.md](CODE_STYLE.en.md). To run it: `python config/depth/check_depth.py`.
 
 ### About the check messages
 

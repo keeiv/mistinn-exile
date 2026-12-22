@@ -35,7 +35,7 @@ public final class FlashBlind {
 	/** How long the eyes are gone, and how long of that sight takes to come back. */
 	public static final int DURATION = 2400;
 	public static final int RECOVER = 400;
-	/** When this hunter's eyes are their own again (game time); absent when they see. Saved: a rejoin does not cure it. */
+	/** When this hunter's eyes are their own again (game time); absent when they see. Saved: a rejoin does not cure it. Death ends it. */
 	public static final AttachmentType<Long> UNTIL = Synced.of(AttachmentRegistry.<Long>create(Mistinn.id("flash_blind"), builder -> builder
 		.persistent(Codec.LONG)
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);

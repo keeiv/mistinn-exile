@@ -61,7 +61,7 @@ public final class HomesteadTravel {
 		GONE, CHANNELING, UNKNOWN, ASLEEP, ELSEWHERE, DOWN, BUSY, HURT, COOLING, NO_CHIP, ALREADY_THERE
 	}
 
-	/** When the hunter may travel again, on the hunter (and their client, for the map). */
+	/** When the hunter may travel again, on the hunter (and their client, for the map). Death ends it. */
 	public static final AttachmentType<Long> READY_AT = Synced.of(AttachmentRegistry.<Long>create(Mistinn.id("homestead_ready_at"), builder -> builder
 		.persistent(com.mojang.serialization.Codec.LONG)
 		.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_LONG, Synced.Reach.SELF);

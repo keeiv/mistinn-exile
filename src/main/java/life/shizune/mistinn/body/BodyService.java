@@ -197,7 +197,7 @@ public final class BodyService {
 	public static final double LOWER_FACE = 0.85;
 
 	/** Hits aimed by an attacker that knows where it strikes; used once, by the next hit on that hunter. */
-	private static final java.util.Map<java.util.UUID, Hit> AIMED = new java.util.HashMap<>();
+	private static final java.util.Map<java.util.UUID, Hit> AIMED = life.shizune.mistinn.fix.Fleeting.byHunter();
 
 	/**
 	 * Aims the next hit on this hunter at a part. A tall keeper would otherwise land every blow

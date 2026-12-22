@@ -39,6 +39,7 @@ public record Skytow(int held, List<Integer> away, int wild, int strung) {
 		Skytow::new
 	);
 
+	/** The hunter's bugs, as they stand. A respawned hunter has them all back. */
 	public static final AttachmentType<Skytow> BUGS = Synced.of(AttachmentRegistry.<Skytow>create(Mistinn.id("skytow"), builder -> builder
 		.persistent(CODEC)
 		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), STREAM_CODEC, Synced.Reach.SELF);

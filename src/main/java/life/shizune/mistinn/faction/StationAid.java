@@ -30,7 +30,7 @@ public final class StationAid {
 	/** Ticks one of them tries to walk over before getting there some way of their own. */
 	private static final int TRIES = 260;
 
-	/** A hunter who went down with only the station to help: with the patrol gone, their time runs, and they are not dead at once. */
+	/** A hunter who went down with only the station to help: with the patrol gone, their time runs, and they are not dead at once. Death ends it. */
 	public static final AttachmentType<Boolean> LONE = AttachmentRegistry.<Boolean>create(Mistinn.id("station_aid"), builder -> builder
 		.persistent(Codec.BOOL));
 

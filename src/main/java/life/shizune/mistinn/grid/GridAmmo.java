@@ -22,7 +22,7 @@ public final class GridAmmo {
 	private record Lent(ServerPlayer player, Area area, int index, ItemStack original, ItemStack handed) {
 	}
 
-	private static final List<Lent> LENT = new ArrayList<>();
+	private static final List<Lent> LENT = life.shizune.mistinn.fix.Fleeting.inWorld();
 
 	private GridAmmo() {
 	}

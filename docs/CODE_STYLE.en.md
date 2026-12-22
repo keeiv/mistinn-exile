@@ -21,6 +21,7 @@ Every rule a tool can check is checked by CI; what no tool can see (whether a co
 | Comments: no full stop on line comments, British spelling, no first person | Checkstyle | `scripts/check_comments.py`          |
 | Locked names                                                               | `config/names/locked.json`                | `scripts/locked-names.json`          |
 | File length: at most 600 lines a Java file                                 | `config/sizes/check_sizes.py`             |                                      |
+| Deeper rules: lifetimes, death, messages, texts, tests                     | `config/depth/check_depth.py`             |                                      |
 | AI disclosure, co-authors, art review                                      | `.github/workflows/contribution.yml`      | `.github/workflows/contribution.yml` |
 
 ## Part one: common rules
@@ -104,6 +105,21 @@ The failure messages of CI and every check have one voice: **dry, a little sarca
 - A co-author trailer names only a person's GitHub account. An AI tool is not a co-author.
 - The PR description follows the template: what changed, the related issue, AI assistance, art, and what was verified. Verification lists only what was really run and really looked at.
 
+### 8. Deeper rules
+
+The rules above are about how the code looks. These are about mistakes that **compile, pass review and are found by a player**. Each comes from a fault a Mistinn project had, or was one line away from. Put these questions to every new feature:
+
+- **How long does it live?** Anything kept in memory needs someone whose job is to forget it. A singleplayer game opens world after world in one process, and a static collection does not empty itself: the last world's cooldowns and creatures walk into the next. Anything counted in game time is worse, for a new world's clock starts from nothing and an old mark may take days to pass.
+- **What does death do to it?** Whatever is saved on a hunter either goes with them or stays, and the code says which. Either answer will do; no answer will not.
+- **Can the other side be believed?** Every number, index, distance and item that came over the network is checked before it is used. The server decides; a client only asks. The other end may be another version, or may mean harm.
+- **What if it stops halfway?** A player may leave, die, walk away or close the world at any moment. What was taken is owed until it is given; with nobody there, nothing is won and nothing is lost.
+- **Does an old save still open?** The ids of saved data keep their names, a new field has a default, and old data that makes no sense falls back to it rather than keep a whole world shut.
+- **Can the other edition follow?** Gold and Silver play together. Messages keep the same ids and layout on both, and what is used of a loader has its counterpart on the other.
+- **Who hears of it when it fails?** No exception is swallowed. If it does not matter, a line says why not; if it does, it goes in the log, and the player sees what they can do.
+- **Does the test run?** A test that no list names never fails. A fault put right leaves behind a test that would have failed before. When a number changes, the guide and the descriptions change with it.
+
+What a tool can see is each project's deeper check (Exile's is in the next part); the rest is asked in review.
+
 ## Part two: Java (Mistinn: Exile)
 
 Checked by `config/checkstyle/checkstyle.xml`, which `./gradlew build` runs.
@@ -115,6 +131,21 @@ Checked by `config/checkstyle/checkstyle.xml`, which `./gradlew build` runs.
 - **Javadoc**: every class, interface, enum and record has one, its first sentence ending in a full stop or a colon. No `@param` or `@return`.
 - **Output**: no `System.out` in the main or client code; log through a logger.
 - **Sides**: server logic in `src/main`, screens and animation in `src/client`, and shared code never refers to a client class. A mixin only where no event will do, with the smallest injection point and a note on why it is needed.
+
+The deeper rules are checked by `config/depth/check_depth.py`, which CI runs before anything is compiled:
+
+| Rule         | What it checks                                                                                                                                                                                                                                             |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Memory       | A static collection that remembers players, creatures or worlds is made with `Fleeting.byHunter()` or `Fleeting.inWorld()`, cleared on `SERVER_STOPPED`, or keyed weakly. One that truly has to outlive a world gives its reason in `kept.json`            |
+| Death        | Saved data on a hunter has `.copyOnDeath()`, or a Javadoc that says death ends it                                                                                                                                                                          |
+| Messages     | A number from a message is known to be in range before it picks an enum constant                                                                                                                                                                           |
+| Texts        | Every translation key written whole in the code exists; a line takes the same arguments in every language; no lone `%` in a line with arguments                                                                                                            |
+| Data files   | Whatever of the mod's a recipe, loot table or advancement names exists                                                                                                                                                                                     |
+| Lists        | Every game test and every mixin is listed where it takes effect, and everything listed exists                                                                                                                                                              |
+| Exceptions   | No empty `catch`; the server's thread never sleeps                                                                                                                                                                                                         |
+| Two editions | Every Fabric class in use is in `bridged.txt`, the ones Silver has a counterpart for                                                                                                                                                                       |
+
+The ids of saved attachments, of the messages between the editions, and of components, menus and block entities are held by `config/names/locked.json`.
 
 ## Part three: Rust (Mistinn Launcher)
 

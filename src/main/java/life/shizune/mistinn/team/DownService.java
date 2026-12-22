@@ -132,7 +132,7 @@ public final class DownService {
 		}
 	}
 
-	/** Sent to everyone, so a downed hunter is drawn lying and their teammates are offered the rescue. */
+	/** Sent to everyone, so a downed hunter is drawn lying and their teammates are offered the rescue. Death ends it. */
 	public static final AttachmentType<Down> DOWN = Synced.of(AttachmentRegistry.<Down>create(Mistinn.id("down"), builder -> builder
 		.persistent(Down.CODEC)
 		.syncWith(Down.STREAM_CODEC, AttachmentSyncPredicate.all())), Down.STREAM_CODEC, Synced.Reach.ALL);
@@ -145,7 +145,7 @@ public final class DownService {
 		).apply(i, Strain::new));
 	}
 
-	/** Tracks repeated downings within {@link #STRAIN_WINDOW} so bleed-out shortens and a fourth kills outright. */
+	/** Tracks repeated downings within {@link #STRAIN_WINDOW} so bleed-out shortens and a fourth kills outright. A death settles it: the count starts again. */
 	public static final AttachmentType<Strain> STRAIN = AttachmentRegistry.<Strain>create(Mistinn.id("down_strain"), builder -> builder
 		.persistent(Strain.CODEC));
 
