@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.anim;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.combat.ParryClient;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
 import life.shizune.mistinn.client.enemy.ExecutionView;
@@ -46,7 +47,19 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 		if (heavy != null) {
 			return HeavyClient.blow(heavy, state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1 : -1);
 		}
-		return state.swimAmount > 0.0F || state.isFallFlying ? null : state.getData(KEY);
+		Blow swing = state.swimAmount > 0.0F || state.isFallFlying ? null : state.getData(KEY);
+		ParryClient.Pose guard = guard(state);
+		if (guard == null) {
+			return swing;
+		}
+		return own(state) ? null : ParryClient.blow(guard, state);
+	}
+
+	/** The guard this body has up, or null: a swing struck since it was raised has taken its place. */
+	public static ParryClient.@Nullable Pose guard(final HumanoidRenderState state) {
+		ParryClient.Pose guard = state.getData(ParryClient.KEY);
+		Blow swing = state.getData(KEY);
+		return guard != null && swing != null && swing.tick < guard.tick() ? null : guard;
 	}
 
 	/** Whether this body is the one behind the viewer's own eyes: it does not lean, step or turn, or it would come up into them. */
