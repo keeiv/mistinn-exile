@@ -31,6 +31,8 @@ final class MapChrome {
 	private static final int[] SCALES = {8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096};
 	private static final int GRID_MIN = 40;
 	private static final int SCALE_MIN = 36;
+	/** The fewest lines a legend is worth opening for. */
+	private static final int LEGEND_LEAST = 6;
 
 	/** One line of the legend: its mark, drawn about a point, and what it means. */
 	interface Mark {
@@ -181,8 +183,9 @@ final class MapChrome {
 	 * The legend in the lower right, above the footer: what each mark means, then how the map is used. Closed, or when
 	 * the window is too short for it, a small tab says how to open it.
 	 */
-	static void legend(final GuiGraphicsExtractor g, final Font font, final int width, final int height, final List<Entry> entries,
+	static void legend(final GuiGraphicsExtractor g, final Font font, final int width, final int height, final List<Entry> lines,
 		final boolean open) {
+		List<Entry> entries = lines;
 		List<Component> keys = List.of(Component.translatable("gui.mistinn.map.keys.zoom"), Component.translatable("gui.mistinn.map.keys.move"),
 			Component.translatable("gui.mistinn.map.keys.home"), Component.translatable("gui.mistinn.map.keys.go"),
 			Component.translatable("gui.mistinn.map.keys.hide"));
@@ -192,6 +195,13 @@ final class MapChrome {
 			keys = keys.subList(keys.size() - 1, keys.size());
 			h = entries.size() * 11 + keys.size() * 10 + 15;
 		}
+		int shown = entries.size();
+		while (shown > LEGEND_LEAST && height - BOTTOM - h - 10 < TOP + 52) {
+			// still too short: the last lines matter least
+			shown--;
+			h -= 11;
+		}
+		entries = entries.subList(0, shown);
 		int textW = 0;
 		for (Entry entry : entries) {
 			textW = Math.max(textW, font.width(entry.name()) + 22);
