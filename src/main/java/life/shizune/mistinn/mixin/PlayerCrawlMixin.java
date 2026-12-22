@@ -25,10 +25,10 @@ public abstract class PlayerCrawlMixin {
 		}
 	}
 
-	/** Monsters let a downed hunter be: they turn to whoever is still standing. */
+	/** Monsters let a downed hunter be, and one just lifted: they turn to whoever is still standing. */
 	@Inject(method = "canBeSeenAsEnemy", at = @At("RETURN"), cancellable = true)
 	private void mistinn$downedIsNoPrey(final CallbackInfoReturnable<Boolean> cir) {
-		if (cir.getReturnValueZ() && DownService.isDown((Player) (Object) this)) {
+		if (cir.getReturnValueZ() && (DownService.isDown((Player) (Object) this) || life.shizune.mistinn.team.Respite.has((Player) (Object) this))) {
 			cir.setReturnValue(false);
 		}
 	}

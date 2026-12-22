@@ -276,6 +276,7 @@ public final class DownService {
 			}
 		}
 		BodyService.set(player, body);
+		Respite.begin(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 0.7F);
 		if (helper instanceof FactionFighter) {
 			StationAid.bind(player);
@@ -407,6 +408,7 @@ public final class DownService {
 
 	public static void register() {
 		RescueHands.register();
+		Respite.register();
 		PayloadTypeRegistry.serverboundPlay().register(RescuePayload.TYPE, RescuePayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(RescuePayload.TYPE, (payload, context) -> handle(context.player(), payload));
 		ServerTickEvents.END_SERVER_TICK.register(DownService::tickAll);
