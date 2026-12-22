@@ -123,7 +123,8 @@ public final class GuideSupplyPage {
 		g.text(font, Component.translatable("gui.mistinn.guide.supply.title"), x + 20, y + 18, HunterGuideScreen.INK, false);
 		g.text(font, Component.translatable("gui.mistinn.guide.salt", salt), x + 20, y + 30, HunterGuideScreen.FADED, false);
 		g.fill(x + 20, y + 41, x + 148, y + 42, HunterGuideScreen.LINE_DARK);
-		boolean pending = player.hasAttached(SupplyService.ORDER);
+		SupplyService.Order order = player.getAttached(SupplyService.ORDER);
+		boolean pending = order != null && order.room(player.level().getGameTime()) == 0;
 		int[] shown = shown();
 		for (int i = shown[0]; i < shown[1]; i++) {
 			row(g, font, SupplyService.OFFERS.get(i), x + rowAt(i)[0], y + rowAt(i)[1], salt, pending, mouseX, mouseY);
@@ -164,7 +165,9 @@ public final class GuideSupplyPage {
 		SupplyService.Order order = player.getAttached(SupplyService.ORDER);
 		long now = player.level().getGameTime();
 		if (order != null) {
-			return Component.translatable("gui.mistinn.guide.supply.coming", SupplyService.secondsLeft(order, now));
+			int room = order.room(now);
+			return room > 0 ? Component.translatable("gui.mistinn.guide.supply.packing", SupplyService.secondsLeft(order, now), room)
+				: Component.translatable("gui.mistinn.guide.supply.coming", SupplyService.secondsLeft(order, now));
 		}
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		if (drop != null) {
