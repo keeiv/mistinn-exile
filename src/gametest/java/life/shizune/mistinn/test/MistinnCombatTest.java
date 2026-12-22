@@ -367,7 +367,21 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			check(!SpecialWeapon.unfit(player), "strength 5 and constitution 3: it answers");
 			check(near(player.getAttributeValue(Attributes.ATTACK_DAMAGE), 13.0 * 1.15), "at its full 13, strength added: " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
 			check(HeavyNumbers.refusal(player, player.getMainHandItem()) == HeavyService.Refusal.NONE, "and it charges");
+			SkillService.set(player, skills(8, 3, 0));
 		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			check(near(SpecialWeapon.TIDE_MAUL.attunement(player), 0.09), "three strength past its five: nine in a hundred harder");
+			// five points at the full three in a hundred, and three at half
+			check(near(player.getAttributeValue(Attributes.ATTACK_DAMAGE), 13.0 * (1.0 + 0.15 + 0.045) * 1.09), "and so it hits: " + player.getAttributeValue(Attributes.ATTACK_DAMAGE));
+			SkillService.set(player, skills(20, 3, 0));
+			check(near(SpecialWeapon.TIDE_MAUL.attunement(player), SpecialWeapon.MOST_ATTUNED), "and three tenths at the most");
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+		});
+		context.waitTicks(2);
+		world.getServer().runOnServer(server -> check(player(server).getAttribute(Attributes.ATTACK_DAMAGE).getModifier(life.shizune.mistinn.Mistinn.id("attuned")) == null,
+			"put down, it takes its strength with it"));
 	}
 
 	// ── Found in review ───────────────────────────────────────────

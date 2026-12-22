@@ -2554,6 +2554,7 @@
   "tooltip.mistinn.special.bell_clapper": "重击：反鸣，蓄满时打断身边所有正在预备出手的敌人",
   "tooltip.mistinn.special.rust_rim": "重击：辗势，蓄满时往前滚出一段，辗过路上每一个；撞上墙会晕",
   "tooltip.mistinn.requires": "需要：",
+  "tooltip.mistinn.attuned": "%1$s每多一点，伤害 +%2$s%%，最多 +%3$s%%（现在 +%4$s%%）",
   "tooltip.mistinn.unfit": "条件不足：攻击力减半、挥得慢、不能重击",
   "weapon.mistinn.requires.stat": "%s %s",
   "achievement.mistinn.snuffer": "打倒熄灯人",
