@@ -47,6 +47,8 @@ public final class MistinnApostleLineTest implements FabricClientGameTest {
 			film(context, world, ApostleMove.TOW_FALL, 6.0, -1);
 			film(context, world, ApostleMove.TOW_REEL, 8.5, -1);
 			film(context, world, ApostleMove.TOW_IN, 9.0, 14);
+			ended(context, world, "brought down in the air", server -> apostle(server).hurtServer(server.overworld(), server.overworld().damageSources().genericKill(), 4000.0F));
+			ended(context, world, "left with nobody to go to", server -> server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
 		}
 	}
 
@@ -103,6 +105,27 @@ public final class MistinnApostleLineTest implements FabricClientGameTest {
 		check(most < 0.35, name + " is never drawn going back the way it came: " + most);
 		check(astray < 1.5, name + " is seen where it is: " + astray);
 		context.runOnClient(mc -> mc.setCameraEntity(mc.player));
+	}
+
+	/** A line that comes to nothing on the way: they are seen to fall from there, not to go on to where it led. */
+	private static void ended(final ClientGameTestContext context, final TestSingleplayerContext world, final String how, final java.util.function.Consumer<MinecraftServer> what) {
+		world.getServer().runOnServer(server -> place(server, 9.0));
+		context.waitTicks(15);
+		world.getServer().runOnServer(server -> apostle(server).tow.go(ApostleMove.TOW_IN, ApostleMove.CROSS_CUT));
+		context.waitTicks(ApostleSilk.beat(ApostleMove.TOW_IN).pull() + 2);
+		Vec3 last = world.getServer().computeOnServer(server -> {
+			check(apostle(server).isNoGravity(), "on the line when " + how);
+			what.accept(server);
+			return apostle(server).position();
+		});
+		double most = 0.0;
+		for (int tick = 0; tick < 10; tick++) {
+			context.waitTick();
+			Vec3 at = context.computeOnClient(mc -> drawn(mc.level.entitiesForRendering()));
+			most = tick < 3 ? most : Math.max(most, at.subtract(last).horizontalDistance());
+		}
+		Vec3 there = world.getServer().computeOnServer(server -> apostle(server).position());
+		check(most < there.subtract(last).horizontalDistance() + 1.2, how + ", they are drawn where they fall: " + most + " against " + there.subtract(last).horizontalDistance());
 	}
 
 	private static Vec3 drawn(final Iterable<Entity> all) {

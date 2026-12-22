@@ -58,7 +58,6 @@ public final class ApostleTow {
 	private static final int LOOKS_AGAIN = 3;
 	/** How near the bug has to pass a body to bite it, and how near one is hauled. */
 	private static final double BITES = 1.3;
-	private static final double HAULED = 3.0;
 	/** How far into it a swing still counts as one sent at the line. */
 	private static final float FRESH = 0.35F;
 
@@ -292,7 +291,7 @@ public final class ApostleTow {
 	boolean run(final ServerLevel level, final @Nullable ServerPlayer target, final ApostleMove move, final int t) {
 		if (!move.tows() || target == null) {
 			// no one left to go to: nothing holds them up either
-			this.lift(false);
+			this.drop();
 			return false;
 		}
 		ApostleSilk.Beat beat = ApostleSilk.beat(move);
@@ -376,6 +375,18 @@ public final class ApostleTow {
 		this.self.move(MoverType.SELF, by);
 		this.self.resetFallDistance();
 		return false;
+	}
+
+	/** Off the line in mid-air with nothing to come of it: they fall from here, and whoever watches is told so, or they would be drawn going on to where it led. */
+	private void drop() {
+		if (!this.lifted) {
+			return;
+		}
+		this.lift(false);
+		Vec3 here = this.self.position();
+		this.tell(new ApostleLinePayload(this.self.getId(), -1, this.self.level().getGameTime(), 0, 0, 0, 0, false, here, here, here, Vec3.ZERO,
+			this.way == null ? here.add(0.0, 2.0, 0.0) : this.way.bug));
+		this.way = null;
 	}
 
 	private void lift(final boolean on) {
@@ -467,7 +478,7 @@ public final class ApostleTow {
 				return true;
 			}
 			Vec3 to = this.self.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
-			double left = to.length() - HAULED - this.pulled;
+			double left = to.length() - ApostleSilk.HAULED - this.pulled;
 			if (t >= beat.pull()) {
 				// less and less as they come: they are to stop at the blade's length, not to run into the one who pulls
 				this.pulled = left <= 0.4 || t == beat.land() - 1 ? 0.0 : Math.min(1.2, left * 0.35);
@@ -490,7 +501,7 @@ public final class ApostleTow {
 	/** A blow found them: on a line, it goes; one that ends them there lets them fall. */
 	void struck(final DamageSource source, final float lost) {
 		if (!this.self.isAlive()) {
-			this.lift(false);
+			this.drop();
 			return;
 		}
 		if (lost > 0.0F && this.self.move() != null && strung(this.self.move(), this.self.moveTicks)
@@ -531,7 +542,7 @@ public final class ApostleTow {
 		}
 		ApostleMove move = this.self.move();
 		if (move == null || !move.tows()) {
-			this.lift(false);
+			this.drop();
 			this.going = Vec3.ZERO;
 		}
 		int out = this.away.size();
