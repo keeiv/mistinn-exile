@@ -41,12 +41,24 @@ public final class Spoils {
 
 	/** Pays every hunter with a share in this creature; {@code killer} always has one. */
 	public static void pay(final ServerPlayer killer, final LivingEntity victim) {
-		List<ServerPlayer> hunters = sharers(killer, victim);
+		List<ServerPlayer> hunters = sharers(killer, victim, 0.0);
 		int each = share(SaltService.rewardFor(victim), hunters.size());
 		for (ServerPlayer hunter : hunters) {
 			SaltService.reward(hunter, victim, each);
 		}
-		BLED.remove(victim);
+	}
+
+	/**
+	 * Splits a prize of {@code whole} salt for this creature among those with a share in it and those within {@code beside}
+	 * blocks of it, who may have held it off or kept the others standing; returns them all, {@code killer} first.
+	 */
+	public static List<ServerPlayer> split(final ServerPlayer killer, final LivingEntity victim, final int whole, final double beside) {
+		List<ServerPlayer> hunters = sharers(killer, victim, beside);
+		int each = share(whole, hunters.size());
+		for (ServerPlayer hunter : hunters) {
+			SaltService.add(hunter, each);
+		}
+		return hunters;
 	}
 
 	/** What each of {@code hunters} gets of what one hunter alone would. */
@@ -54,16 +66,18 @@ public final class Spoils {
 		return Math.max(1, Math.round(whole * (1.0F + EACH * (hunters - 1)) / hunters));
 	}
 
-	private static List<ServerPlayer> sharers(final ServerPlayer killer, final LivingEntity victim) {
+	/** Everyone who drew its blood lately and is still near, and anyone else within {@code beside} blocks of it; {@code killer} first. */
+	public static List<ServerPlayer> sharers(final ServerPlayer killer, final LivingEntity victim, final double beside) {
 		List<ServerPlayer> hunters = new ArrayList<>(List.of(killer));
 		if (!(victim.level() instanceof ServerLevel level)) {
 			return hunters;
 		}
-		Map<UUID, Long> bled = BLED.getOrDefault(victim, Map.of());
+		Map<UUID, Long> blows = BLED.getOrDefault(victim, Map.of());
 		for (ServerPlayer hunter : level.players()) {
-			Long last = bled.get(hunter.getUUID());
-			if (hunter != killer && last != null && level.getGameTime() - last <= REMEMBERED && hunter.isAlive() && !hunter.isSpectator()
-				&& hunter.distanceToSqr(victim) <= NEAR * NEAR) {
+			Long struck = blows.get(hunter.getUUID());
+			double away = hunter.distanceToSqr(victim);
+			boolean bled = struck != null && level.getGameTime() - struck <= REMEMBERED && away <= NEAR * NEAR;
+			if (hunter != killer && hunter.isAlive() && !hunter.isSpectator() && (bled || away < beside * beside)) {
 				hunters.add(hunter);
 			}
 		}

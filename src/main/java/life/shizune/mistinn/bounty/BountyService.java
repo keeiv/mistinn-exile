@@ -13,7 +13,7 @@ import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
-import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -26,6 +26,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -68,9 +69,8 @@ public final class BountyService {
 	public static final double WAKE = 48.0;
 	/** How long a bounty stands. */
 	public static final long LASTS = 72000L;
-	/** What it pays its killer, and every other hunter this near. */
+	/** What it pays one hunter alone; more split a larger pot evenly ({@link Spoils#split}), those this near counted in. */
 	public static final int REWARD = 800;
-	public static final int SHARE = 400;
 	public static final double SHARE_RANGE = 32.0;
 	/** The kinds a bounty may be: fighters that walk the land. */
 	private static final List<EntityType<? extends Mob>> KINDS = List.of(net.minecraft.world.entity.EntityTypes.ZOMBIE, net.minecraft.world.entity.EntityTypes.HUSK,
@@ -294,14 +294,16 @@ public final class BountyService {
 			}
 			return;
 		}
-		SaltService.add(killer, REWARD);
+		List<ServerPlayer> hunters = Spoils.split(killer, entity, REWARD, SHARE_RANGE);
+		Component names = ComponentUtils.formatList(hunters, Component.literal("、"), ServerPlayer::getDisplayName);
+		Component news = Component.translatable(hunters.size() == 1 ? "message.mistinn.bounty.claimed" : "message.mistinn.bounty.claimed_together",
+			names, name, Spoils.share(REWARD, hunters.size())).withStyle(ChatFormatting.GOLD);
 		for (ServerPlayer player : level.players()) {
-			if (player != killer && player.isAlive() && !player.isSpectator() && player.distanceTo(entity) <= SHARE_RANGE) {
-				SaltService.add(player, SHARE);
-			}
-			player.sendSystemMessage(Component.translatable("message.mistinn.bounty.claimed", killer.getDisplayName(), name, REWARD).withStyle(ChatFormatting.GOLD));
+			player.sendSystemMessage(news);
 		}
-		AchievementService.grant(killer, Achievement.BOUNTY);
+		for (ServerPlayer hunter : hunters) {
+			AchievementService.grant(hunter, Achievement.BOUNTY);
+		}
 		// and good gear: tier III or IV, any line's
 		List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(3 + level.getRandom().nextInt(2));
 		entity.spawnAtLocation(level, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
