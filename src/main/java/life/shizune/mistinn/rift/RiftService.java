@@ -19,6 +19,7 @@ import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.world.Present;
+import life.shizune.mistinn.world.WaveBar;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -37,6 +38,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -342,12 +344,14 @@ public final class RiftService {
 				}
 			}
 			level.removeAttached(BATTLE);
+			WaveBar.over(fight(domain.id()));
 			DomainService.enter(server, domain, Domain.Phase.OPEN);
 			return;
 		}
 		if (nearest > LEAVE) {
 			// nobody is near, and the ground may have gone out of the world with everyone on it: the fight stands as it was
 			level.setAttached(BATTLE, new Battle(domain.id(), battle.wave(), battle.guardians(), battle.next(), lonely));
+			tell(level, domain, battle, now);
 			return;
 		}
 		if (standing.isEmpty() && now >= battle.next()) {
@@ -363,6 +367,24 @@ public final class RiftService {
 			battle = new Battle(domain.id(), battle.wave(), standing, standing.isEmpty() && battle.guardians().size() > standing.size() ? now + 80 : battle.next(), lonely);
 		}
 		level.setAttached(BATTLE, battle);
+		tell(level, domain, battle, now);
+	}
+
+	/** The bar those under the rift see of the fight. */
+	private static void tell(final ServerLevel level, final Domain domain, final Battle battle, final long now) {
+		List<ServerPlayer> near = level.players().stream()
+			.filter(player -> player.isAlive() && !player.isSpectator() && domain.distance(player.getX(), player.getZ()) <= LEAVE).toList();
+		if (battle.wave() == 0) {
+			WaveBar.coming(fight(domain.id()), BossEvent.BossBarColor.PINK, Component.translatable("bar.mistinn.rift.coming"), battle.next(), now, near);
+		} else {
+			Component name = Component.translatable("bar.mistinn.rift.wave", battle.wave(), WAVES, battle.guardians().size());
+			WaveBar.wave(level, fight(domain.id()), BossEvent.BossBarColor.PINK, name, battle.wave(), battle.guardians(), near);
+		}
+	}
+
+	/** What the fight under a rift goes by on its bar. */
+	public static String fight(final int domain) {
+		return "rift/" + domain;
 	}
 
 	/** One wave down out of the rift: walkers, more for every hunter near; from the second on, a pack of hounds too; the last led by the herald. */
@@ -460,6 +482,7 @@ public final class RiftService {
 
 	/** The last of them is down: the rift seals, and what it scarred stays. */
 	public static void seal(final ServerLevel level, final Domain domain) {
+		WaveBar.over(fight(domain.id()));
 		DomainService.enter(level.getServer(), domain, Domain.Phase.SCAR);
 		LightningBolt bolt = net.minecraft.world.entity.EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
 		if (bolt != null) {

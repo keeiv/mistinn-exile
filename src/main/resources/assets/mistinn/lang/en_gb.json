@@ -3821,6 +3821,8 @@
   "bar.mistinn.reactor.core": "Core Awake",
   "bar.mistinn.siege.coming": "A crystal tide is coming",
   "bar.mistinn.siege.wave": "Crystal tide · wave %s of %s · %s left",
+  "bar.mistinn.rift.coming": "The rift is opening",
+  "bar.mistinn.rift.wave": "Sky rift · wave %s of %s · %s left",
   "message.mistinn.reactor.active": "Active!",
   "message.mistinn.reactor.pattern": "Not the correct pattern!",
   "message.mistinn.reactor.players": "All players need to be close to the reactor.",
