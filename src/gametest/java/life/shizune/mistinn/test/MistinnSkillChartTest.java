@@ -123,4 +123,22 @@ public final class MistinnSkillChartTest {
 		helper.assertTrue(SkillService.forget(player, "strength_1") == SkillService.Result.FORGOTTEN, "a team-taught major off another road holds nothing here");
 		helper.succeed();
 	}
+
+	/** A capstone holds its whole road, and can itself be let go: then the road comes loose again. */
+	@GameTest(maxTicks = 20)
+	public void aCapstoneCanBeForgotten(final GameTestHelper helper) {
+		ServerPlayer player = MockHunter.in(helper);
+		Set<String> road = new HashSet<>(Set.of(SkillTree.ROOT, SkillTree.THOUSAND_WEIGHT));
+		SkillTree.road(SkillTree.Road.HEAVY).forEach(node -> road.add(node.id()));
+		String capstone = SkillTree.Road.HEAVY.capstone();
+		road.add(capstone);
+		SkillService.set(player, new Skills(road));
+		SaltService.set(player, 0);
+		helper.assertTrue(SkillService.forget(player, "strength_10") == SkillService.Result.HOLDS_OTHERS, "the road's end is held by its capstone");
+		helper.assertTrue(SkillService.forget(player, capstone) == SkillService.Result.FORGOTTEN, "which goes first");
+		helper.assertTrue(SaltService.get(player) == SkillService.CAPSTONE_PRICE / 2, "for half its salt: " + SaltService.get(player));
+		helper.assertTrue(SkillService.forget(player, "strength_10") == SkillService.Result.FORGOTTEN, "and the road comes loose");
+		helper.assertTrue(SkillService.forget(player, SkillTree.THOUSAND_WEIGHT) == SkillService.Result.CANNOT_FORGET, "what the team was taught stays");
+		helper.succeed();
+	}
 }

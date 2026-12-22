@@ -29,9 +29,9 @@ public final class SkillText {
 		return "skill.mistinn.minor." + id;
 	}
 
-	/** Whether a learned node can be forgotten at all: stat points and notables, never the slide or a major. */
+	/** Whether a learned node can be forgotten at all: what salt bought, never the slide or what a rust god salt taught the team. */
 	public static boolean forgettable(final SkillTree.Node node) {
-		return node.kind() == SkillTree.Kind.MINOR || node.kind() == SkillTree.Kind.NOTABLE;
+		return node.forgettable();
 	}
 
 	/**

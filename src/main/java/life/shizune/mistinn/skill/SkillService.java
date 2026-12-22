@@ -224,10 +224,10 @@ public final class SkillService {
 	}
 
 	/**
-	 * Forgets a minor node or a notable and gives back half its price, unless something else learned is reached only
+	 * Forgets a minor node, a notable or a capstone and gives back half its price, unless something else learned is reached only
 	 * through it. What was reachable from the slide before is compared with what is after: a node learned some other way
 	 * (taught by the team, lent at the drill yard, from an old save) never stops a hunter forgetting what lies elsewhere.
-	 * A node on a road whose capstone is learned stays, since the capstone took the whole road.
+	 * A node on a road whose capstone is learned stays, since the capstone took the whole road: the capstone goes first.
 	 */
 	public static Result forget(final ServerPlayer player, final String id) {
 		SkillTree.Node node = SkillTree.node(id);
@@ -235,10 +235,10 @@ public final class SkillService {
 			return Result.UNKNOWN;
 		}
 		Skills skills = get(player);
-		if (!skills.has(id) || (node.kind() != SkillTree.Kind.MINOR && node.kind() != SkillTree.Kind.NOTABLE)) {
+		if (!skills.has(id) || !node.forgettable()) {
 			return Result.CANNOT_FORGET;
 		}
-		if (node.road() != null && skills.has(node.road().capstone())) {
+		if (!node.capstone() && node.road() != null && skills.has(node.road().capstone())) {
 			return Result.HOLDS_OTHERS;
 		}
 		Skills after = skills.without(id);
