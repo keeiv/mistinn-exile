@@ -273,7 +273,7 @@ public final class BodyService {
 				return;
 			}
 			// the void, /kill or a finisher's last blow: no more lying there, it ends now
-			player.removeAttached(life.shizune.mistinn.team.DownService.DOWN);
+			life.shizune.mistinn.team.DownService.letUp(player);
 		}
 		float damage = Math.min(incoming, 1.0E6F);
 		boolean execution = ExecutionService.finalBlow(player, source);

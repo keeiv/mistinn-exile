@@ -269,9 +269,7 @@ public final class DownService {
 			life.shizune.mistinn.ledger.LedgerService.tell(by, "revive", false);
 			life.shizune.mistinn.achievement.AchievementService.grant(by, life.shizune.mistinn.achievement.Achievement.RESCUE);
 		}
-		RescueHands.release(player);
-		player.removeAttached(DOWN);
-		unhold(player);
+		letUp(player);
 		Body body = BodyService.get(player);
 		float floor = BodyService.max(player) * REVIVED_SHARE;
 		for (BodyPart part : BodyPart.values()) {
@@ -299,13 +297,21 @@ public final class DownService {
 		dieOutright(player, new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(BLED_OUT)));
 	}
 
-	/** The hunter dies where they lie or stand, of {@code source}: no one can lift them from it, down or not. */
-	public static void dieOutright(final ServerPlayer player, final DamageSource source) {
+	/**
+	 * No longer down, whichever way it ended: whoever was helping has their hands free and nothing holds the hunter still.
+	 * The only way out of being down, since the record is all that says who was helping.
+	 */
+	public static void letUp(final ServerPlayer player) {
 		if (isDown(player)) {
 			RescueHands.release(player);
 			player.removeAttached(DOWN);
 			unhold(player);
 		}
+	}
+
+	/** The hunter dies where they lie or stand, of {@code source}: no one can lift them from it, down or not. */
+	public static void dieOutright(final ServerPlayer player, final DamageSource source) {
+		letUp(player);
 		player.removeAttached(STRAIN);
 		player.setHealth(0.0F);
 		player.die(source);
@@ -457,9 +463,7 @@ public final class DownService {
 			return;
 		}
 		if (!casualty.isAlive() || !BodyService.applies(casualty)) {
-			RescueHands.release(casualty);
-			casualty.removeAttached(DOWN);
-			unhold(casualty);
+			letUp(casualty);
 			return;
 		}
 		// one who left the game in the saddle comes back in it
