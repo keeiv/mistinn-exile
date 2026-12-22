@@ -88,7 +88,7 @@ public final class MistinnChargeDownTest implements FabricClientGameTest {
 	}
 
 	private static float at(final HeavyClient.Pose pose, final String track) {
-		return HeavyClient.clip(pose).at("first_person." + track, pose.progress());
+		return HeavyClient.blow(pose, 1).track("first_person." + track);
 	}
 
 	/** How far the weapon is turned across the hunter's view, in degrees. */

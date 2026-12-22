@@ -1,22 +1,22 @@
 package life.shizune.mistinn.client.anim;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import java.util.EnumMap;
+import java.util.Map;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
 
 /**
- * 揮擊: each weapon branch's swing, read from its clip ({@code anim/swing/<branch>.json}).
- * A swing has four beats: a short anticipation (the weapon is cocked), the strike (it
- * accelerates into the target and connects at the clip's {@code contact}), the follow-through
- * (momentum carries it past and the body with it) and a slow recovery. The hit itself lands on
- * the click, so the anticipation is kept short and the weight lives in the follow-through.
- *
- * <p>First person moves the held item; third person poses arms, torso and legs (two-handed
- * weapons bring the other hand onto the grip) and tilts the item about the grip. {@code side}
- * is 1 for the right arm and -1 for the left; it mirrors every sideways value.
+ * 揮擊: each weapon branch's light swings, a short chain of them ({@code anim/swing/<branch>.json}, {@code <branch>_2} and
+ * on; {@link SwingChain} says which is next). A swing has four beats: a short anticipation, the strike (it accelerates
+ * into the target and connects at the clip's {@code contact}), the follow-through, held a moment with the feet set, and
+ * a slow recovery. The hit itself lands on the click, so the anticipation is kept short and the weight lives in the
+ * follow-through. {@link Blow} poses the body from it. {@code side} is 1 for the right arm and -1 for the left; it
+ * mirrors every sideways value.
  */
 public final class WeaponSwings {
 	/** The middle of the fist, from where a held item is placed: two pixels back toward the palm, one up the arm. */
@@ -32,6 +32,8 @@ public final class WeaponSwings {
 	/** 握點: where the hand closes, from the shoulder pivot, in model pixels (right arm). */
 	private static final float HAND_REACH = 10.0F;
 
+	private static final Map<WeaponStyle, Integer> STEPS = new EnumMap<>(WeaponStyle.class);
+
 	private WeaponSwings() {
 	}
 
@@ -44,99 +46,52 @@ public final class WeaponSwings {
 		return Clip.get("swing/" + style.id);
 	}
 
-	/** When the weapon meets the target, as swing progress. */
+	/** When the weapon meets the target, as swing progress: the same all through a branch's chain. */
 	public static float contact(final WeaponStyle style) {
-		return clip(style).number("contact", 0.2F);
-	}
-
-	// ── 第一人稱 First person ─────────────────────────────────────
-
-	/** Moves the held item; called in place of the vanilla swing, after the arm transform. */
-	public static void firstPerson(final WeaponStyle style, final float p, final PoseStack pose, final int side) {
-		firstPerson(clip(style), p, pose, side);
-	}
-
-	/** {@link #firstPerson(WeaponStyle, float, PoseStack, int)} for any clip with a first-person group. */
-	public static void firstPerson(final Clip clip, final float p, final PoseStack pose, final int side) {
-		pose.translate(side * clip.at("first_person.tx", p), clip.at("first_person.ty", p), clip.at("first_person.tz", p));
-		// the whole motion tipped up toward the eye, so a level sweep is seen from above its plane and not along it
-		pose.rotateDegrees(Axis.XP, clip.at("first_person.lift", p));
-		pose.rotateDegrees(Axis.YP, side * clip.at("first_person.ry", p));
-		pose.rotateDegrees(Axis.ZP, side * clip.at("first_person.rz", p));
-		pose.rotateDegrees(Axis.XP, clip.at("first_person.rx", p));
-	}
-
-	/** The view's sway with the swing: yaw, pitch and roll in degrees. */
-	public static void camera(final WeaponStyle style, final float p, final int side, final float[] out) {
-		camera(clip(style), p, side, out);
-	}
-
-	public static void camera(final Clip clip, final float p, final int side, final float[] out) {
-		out[0] += side * clip.at("camera.yaw", p);
-		out[1] += clip.at("camera.pitch", p);
-		out[2] += side * clip.at("camera.roll", p);
-	}
-
-	// ── 第三人稱 Third person ─────────────────────────────────────
-
-	/**
-	 * Poses the model through the swing, in place of vanilla's attack animation. The clip's
-	 * arm values are the arm's pose relative to the turning torso; they are blended in from (and
-	 * back out to) whatever pose the arms had, so walking or crouching flows into the swing.
-	 */
-	public static void thirdPerson(final WeaponStyle style, final float p, final HumanoidModel<?> model, final ModelPart arm, final ModelPart other, final int side, final float ageScale) {
 		Clip clip = clip(style);
-		thirdPerson(clip, p, clip.weight(p), model, arm, other, side, ageScale);
+		return clip.number("contact", 0.2F) * clip.number("length", style.swingTicks) / style.swingTicks;
+	}
+
+	// ── 連段 The chain ───────────────────────────────────────────
+
+	/** One of a branch's chain of light swings, from 0: {@code anim/swing/<branch>.json}, then {@code <branch>_2} and on. */
+	public static Clip clip(final WeaponStyle style, final int step) {
+		return step <= 0 ? clip(style) : Clip.get("swing/" + style.id + "_" + (step + 1));
+	}
+
+	/** How many light swings a branch has before the first comes round again. */
+	public static int steps(final WeaponStyle style) {
+		return STEPS.computeIfAbsent(style, branch -> {
+			int n = 1;
+			while (Clip.find("swing/" + branch.id + "_" + (n + 1)) != null) {
+				n++;
+			}
+			return n;
+		});
 	}
 
 	/**
-	 * Poses the model from any swing-shaped clip, owning the pose by {@code w} (1 replaces the
-	 * arms' pose outright, 0 leaves it).
+	 * Poses a body that has only arms and a torso to swing with (a creature's, whose legs and place are its own):
+	 * the branch's first swing, at the hunter's own quick pace so that it is over with the swing.
 	 */
-	public static void thirdPerson(final Clip clip, final float p, final float w, final HumanoidModel<?> model, final ModelPart arm, final ModelPart other, final int side, final float ageScale) {
-		float bodyY = side * clip.rad("third_person.body_y", p);
-		model.body.yRot = bodyY;
-		model.body.xRot += clip.rad("third_person.body_x", p);
-		// the shoulders ride on the turning torso, as vanilla keeps them
-		model.rightArm.z = Mth.sin(bodyY) * 5.0F * ageScale;
-		model.rightArm.x = -Mth.cos(bodyY) * 5.0F * ageScale;
-		model.leftArm.z = -Mth.sin(bodyY) * 5.0F * ageScale;
-		model.leftArm.x = Mth.cos(bodyY) * 5.0F * ageScale;
-		// the swing goes where the head looks, more for a thrust than for a cut
-		float look = clip.number("pitch_follow", 0.0F) * model.head.xRot;
-		arm.xRot = Mth.lerp(w, arm.xRot, clip.rad("third_person.arm_x", p) + look);
-		arm.yRot = Mth.lerp(w, arm.yRot, side * clip.rad("third_person.arm_y", p)) + bodyY;
-		arm.zRot = Mth.lerp(w, arm.zRot, side * clip.rad("third_person.arm_z", p));
-		if (clip.flag("two_handed")) {
-			// a clip may let the other hand off the grip (its "grip" track below 1) where the
-			// model's arms could not reach it without passing through the head or the torso
-			float hold = clip.has("third_person.grip") ? Mth.clamp(clip.at("third_person.grip", p), 0.0F, 1.0F) : 1.0F;
-			if (hold < 1.0F) {
-				other.xRot = Mth.lerp(w, other.xRot, clip.rad("third_person.other_x", p));
-				other.yRot = Mth.lerp(w, other.yRot, side * clip.rad("third_person.other_y", p)) + bodyY;
-				other.zRot = Mth.lerp(w, other.zRot, side * clip.rad("third_person.other_z", p));
-			}
-			grip(model, arm, other, side, w * hold);
-		} else {
-			other.xRot = Mth.lerp(w, other.xRot, clip.rad("third_person.other_x", p));
-			other.yRot = Mth.lerp(w, other.yRot, side * clip.rad("third_person.other_y", p)) + bodyY;
-			other.zRot = Mth.lerp(w, other.zRot, side * clip.rad("third_person.other_z", p));
-		}
-		// the leg opposite the weapon arm steps into the blow, the other braces
-		ModelPart front = side > 0 ? model.leftLeg : model.rightLeg;
-		ModelPart back = side > 0 ? model.rightLeg : model.leftLeg;
-		front.xRot += clip.rad("third_person.front_leg", p);
-		back.xRot += clip.rad("third_person.back_leg", p);
+	public static void thirdPerson(final WeaponStyle style, final float p, final HumanoidRenderState state, final HumanoidModel<?> model, final int side) {
+		still(style, p, side).limbs(state, model);
 	}
 
-	/** Tilts the held item about the grip (degrees about the hand's x axis), before it is drawn. */
-	public static void thirdPersonItem(final WeaponStyle style, final float p, final PoseStack pose) {
-		thirdPersonItem(clip(style), p, pose);
+	/** {@link #thirdPerson}'s weapon, turned in the hand. */
+	public static void thirdPersonItem(final WeaponStyle style, final float p, final HumanoidRenderState state, final PoseStack pose, final int side) {
+		still(style, p, side).item(state, pose);
 	}
 
-	public static void thirdPersonItem(final Clip clip, final float p, final PoseStack pose) {
-		// turned about the fist, and about its own length so a blow swept across leads with the edge
-		turnInHand(pose, clip.at("third_person.item_x", p), clip.at("third_person.item_roll", p));
+	/** Moves the held item in the game's own hand pass, in place of the vanilla swing and after the arm transform. */
+	public static void firstPerson(final WeaponStyle style, final float p, final PoseStack pose, final int side) {
+		new Blow(clip(style), p * style.swingTicks, null, 0.0F, 1.0F, 1.0F, false, 0.0F, side).firstPerson(pose);
+	}
+
+	private static Blow still(final WeaponStyle style, final float p, final int side) {
+		Clip clip = clip(style);
+		float tick = Blow.quick(clip, p * style.swingTicks);
+		return new Blow(clip, tick, null, 0.0F, 1.0F, Blow.smooth(tick / clip.number("blend_in", 1.5F)), true, 0.0F, side);
 	}
 
 	/**
@@ -153,12 +108,15 @@ public final class WeaponSwings {
 	 * weapon is flat, its flat to the side, so a cut swept across leads with the flat unless the wrist turns it.
 	 */
 	public static void turnInHand(final PoseStack pose, final float degrees, final float roll) {
-		if (degrees == 0.0F && roll == 0.0F) {
-			return;
+		if (degrees != 0.0F || roll != 0.0F) {
+			turnInHand(pose, new Quaternionf().rotationX(degrees * Mth.DEG_TO_RAD).rotateY(roll * Mth.DEG_TO_RAD));
 		}
+	}
+
+	/** {@link #turnInHand(PoseStack, float, float)} by any turn. */
+	public static void turnInHand(final PoseStack pose, final Quaternionf turn) {
 		pose.translate(0.0F, GRIP_Y, GRIP_Z);
-		pose.rotateDegrees(Axis.XP, degrees);
-		pose.rotateDegrees(Axis.YP, roll);
+		pose.rotate(turn);
 		pose.translate(0.0F, -GRIP_Y, -GRIP_Z);
 	}
 

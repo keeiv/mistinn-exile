@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -55,12 +54,23 @@ public final class SwordQi {
 	private SwordQi() {
 	}
 
-	public static Lay lay(final WeaponStyle style, final boolean heavy, final int cut) {
+	/** A branch's cut laid the way the clip's own cut {@code cut} goes ({@code cut<n>_roll}, {@code _drop}, {@code _line}). */
+	public static Lay lay(final WeaponStyle style, final boolean heavy, final Clip clip, final int cut) {
+		Lay plain = lay(style, heavy);
+		String name = "cut" + Math.min(cut, Math.max(0, (int) clip.number("cuts", 1.0F) - 1));
+		boolean line = clip.flag(name + "_line");
+		// a branch that stabs once in its chain cuts the air as a thrust does then, and one that thrusts sweeps
+		double width = line && !plain.line() ? plain.width() * 1.1 : !line && plain.line() ? plain.width() * 0.9 : plain.width();
+		double height = line && !plain.line() ? plain.height() * 0.4 : !line && plain.line() ? plain.height() * 2.2 : plain.height();
+		return new Lay(clip.number(name + "_roll", plain.roll()), clip.number(name + "_drop", (float) plain.drop()), width, height, line, plain.color());
+	}
+
+	private static Lay lay(final WeaponStyle style, final boolean heavy) {
 		return switch (style) {
 			case SLASH -> new Lay(35.0F, 0.15, heavy ? 3.4 : 2.2, heavy ? 1.7 : 1.1, false, 0xDEC38C);
 			case CLEAVE -> new Lay(90.0F, 0.1, heavy ? 3.6 : 2.4, heavy ? 1.6 : 1.1, false, 0xF1AA62);
 			case THRUST -> new Lay(0.0F, 0.35, heavy ? 3.8 : 2.6, heavy ? 0.75 : 0.5, true, 0xABDED6);
-			case FLURRY -> new Lay(cut == 0 ? 30.0F : 150.0F, 0.15, heavy ? 2.8 : 1.8, heavy ? 1.4 : 0.9, false, 0xECD9AF);
+			case FLURRY -> new Lay(30.0F, 0.15, heavy ? 2.8 : 1.8, heavy ? 1.4 : 0.9, false, 0xECD9AF);
 			case SMASH -> new Lay(0.0F, 0.25, heavy ? 4.4 : 2.9, heavy ? 1.8 : 1.2, false, 0xCC8A53);
 			case REAP -> heavy ? new Lay(0.0F, 0.65, 4.6, 1.6, false, 0xC9D7B2) : new Lay(205.0F, 0.2, 2.5, 1.2, false, 0xC9D7B2);
 		};
@@ -87,24 +97,14 @@ public final class SwordQi {
 				addHeavy(cuts, player, partial, heavy.style(), side, since, heavy.charge());
 				continue;
 			}
-			if (!player.isSwinging()) {
-				continue;
-			}
-			net.minecraft.world.entity.LivingEntity.SwingDescription swing = player.getCurrentSwing();
-			if (swing == null) {
-				continue;
-			}
-			WeaponStyle style = WeaponStyle.of(player.getItemInHand(swing.hand()));
+			Blow swing = SwingChain.sample(player, partial);
+			WeaponStyle style = swing == null ? null : SwingChain.style(player);
 			if (style == null) {
 				continue;
 			}
-			boolean main = swing.hand() == InteractionHand.MAIN_HAND;
-			int handSide = (player.getMainArm() == HumanoidArm.RIGHT) == main ? 1 : -1;
-			float progress = WeaponSwings.progress(player.getSwingAnimation(partial));
-			float since = (progress - WeaponSwings.contact(style)) * style.swingTicks + 1.0F;
-			add(cuts, player, partial, style, false, 0, handSide, since / LIGHT_TICKS, 0xFF);
-			if (style == WeaponStyle.FLURRY) {
-				add(cuts, player, partial, style, false, 1, handSide, (since - 3.0F) / LIGHT_TICKS, 0xFF);
+			for (int cut = 0; cut < (int) swing.clip().number("cuts", 1.0F); cut++) {
+				float since = swing.tick() - swing.clip().number("cut" + cut + "_at", 0.0F) + 1.0F;
+				add(cuts, player, partial, lay(style, false, swing.clip(), cut), false, cut, swing.side(), since / LIGHT_TICKS, 0xFF);
 			}
 		}
 		frame.setData(CUTS, cuts);
@@ -112,16 +112,17 @@ public final class SwordQi {
 
 	private static void addHeavy(final List<Cut> cuts, final Player player, final float partial, final WeaponStyle style,
 		final int side, final float since, final float charge) {
-		add(cuts, player, partial, style, true, 0, side, since / HEAVY_TICKS, 0xFF);
+		Clip clip = HeavyClient.strikeClip(style);
+		add(cuts, player, partial, lay(style, true, clip, 0), true, 0, side, since / HEAVY_TICKS, 0xFF);
 		if (style == WeaponStyle.FLURRY) {
-			add(cuts, player, partial, style, true, 1, side, (since - HeavyService.FLURRY_GAP) / HEAVY_TICKS, 0xFF);
+			add(cuts, player, partial, lay(style, true, clip, 1), true, 1, side, (since - HeavyService.FLURRY_GAP) / HEAVY_TICKS, 0xFF);
 		}
 		if (style == WeaponStyle.CLEAVE) {
 			// the chop meets the ground and a level wave runs out from it
-			add(cuts, player, partial, WeaponStyle.SMASH, true, 0, side, (since - 1.0F) / HEAVY_TICKS, 0xFF);
+			add(cuts, player, partial, lay(WeaponStyle.SMASH, true), true, 0, side, (since - 1.0F) / HEAVY_TICKS, 0xFF);
 		}
 		if (charge >= 0.999F) {
-			add(cuts, player, partial, style, true, -1, side, since / HEAVY_TICKS, 0xFFFFFF);
+			add(cuts, player, partial, lay(style, true, clip, 0), true, -1, side, since / HEAVY_TICKS, 0xFFFFFF);
 		}
 	}
 
@@ -129,13 +130,12 @@ public final class SwordQi {
 	 * Adds one cut {@code life} of the way through (0..1). {@code cut} 1 is the second of two;
 	 * -1 is a full charge's white core, drawn smaller over the first.
 	 */
-	private static void add(final List<Cut> cuts, final Player player, final float partial, final WeaponStyle style,
+	private static void add(final List<Cut> cuts, final Player player, final float partial, final Lay lay,
 		final boolean heavy, final int cut, final int side, final float life, final int tint) {
 		float at = preview >= 0.0F ? preview : life;
 		if (at < 0.0F || at >= 1.0F) {
 			return;
 		}
-		Lay lay = lay(style, heavy, Math.max(cut, 0));
 		Vec3 forward = player.getViewVector(partial);
 		Vec3 right = forward.cross(UP);
 		right = right.lengthSqr() < 1.0E-6 ? Vec3.directionFromRotation(0.0F, player.getYRot(partial) + 90.0F) : right.normalize();

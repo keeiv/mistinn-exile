@@ -8,8 +8,6 @@ import life.shizune.mistinn.weapon.WeaponItem;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -47,13 +45,10 @@ public final class HeavyClient {
 	private record Drawn(WeaponStyle style, float progress, double at) {
 	}
 
-	/** How finely a strike's start is told apart by how far the weapon was drawn. */
-	private static final int STARTS = 24;
 	private static final Map<Integer, Strike> STRIKES = new HashMap<>();
 	private static final Map<Integer, Drawn> DRAWN = new HashMap<>();
-	private static final Map<Integer, Clip> PART_DRAWN = new HashMap<>();
 
-	/** For the frame sheets only: when set, the local hunter is drawn frozen in this pose. */
+	/** For the frame sheets only: when set, the local hunter and every mannequin are drawn frozen in this pose. */
 	public static @Nullable Pose preview;
 
 	private HeavyClient() {
@@ -67,13 +62,19 @@ public final class HeavyClient {
 		return Clip.get("heavy/" + style.id);
 	}
 
-	public static Clip clip(final Pose pose) {
+	/** This frame of a heavy blow as the whole body makes it; one let go half drawn sets out from as far as it was drawn. */
+	public static Blow blow(final Pose pose, final int side) {
+		Clip charge = chargeClip(pose.style());
+		float full = charge.number("length", pose.style().chargeTicks);
 		if (pose.phase() != Phase.STRIKE) {
-			return chargeClip(pose.style());
+			float tick = pose.progress() * full;
+			return new Blow(charge, tick, null, 0.0F, 1.0F, Blow.smooth(tick / charge.number("blend_in", 1.5F)), false, tremble(pose), side);
 		}
-		int start = Math.round(pose.charge() * STARTS);
-		return start >= STARTS ? strikeClip(pose.style())
-			: PART_DRAWN.computeIfAbsent(pose.style().ordinal() * STARTS + start, key -> strikeClip(pose.style()).from(chargeClip(pose.style()), start / (float) STARTS));
+		Clip strike = strikeClip(pose.style());
+		float tick = pose.progress() * strike.number("length", strikeTicks(pose.style()));
+		boolean part = pose.charge() < 1.0F;
+		float taken = part ? Blow.smooth(pose.progress() / (strike.number("contact", 0.3F) * 0.7F)) : 1.0F;
+		return new Blow(strike, tick, part ? charge : null, pose.charge() * full, taken, 1.0F, true, 0.0F, side);
 	}
 
 	public static int strikeTicks(final WeaponStyle style) {
@@ -123,7 +124,7 @@ public final class HeavyClient {
 
 	/** The heavy blow this entity is in now, or null. */
 	public static @Nullable Pose sample(final Entity entity, final float partial) {
-		if (preview != null && entity == Minecraft.getInstance().player) {
+		if (preview != null && (entity == Minecraft.getInstance().player || entity instanceof net.minecraft.world.entity.decoration.Mannequin)) {
 			return preview;
 		}
 		long now = now();
@@ -177,28 +178,9 @@ public final class HeavyClient {
 		return Mth.sin(pose.time() * 2.7F) * 0.025F;
 	}
 
-	public static void thirdPerson(final Pose pose, final HumanoidModel<?> model, final ModelPart arm, final ModelPart other, final int side, final float ageScale) {
-		Clip clip = clip(pose);
-		float w = pose.phase() == Phase.STRIKE ? clip.weightOut(pose.progress()) : clip.weightIn(pose.progress());
-		WeaponSwings.thirdPerson(clip, pose.progress(), w, model, arm, other, side, ageScale);
-		arm.xRot += tremble(pose);
-	}
-
-	/**
-	 * How far the hips are turned under the blow, in degrees: the whole body goes round on its feet by this much while
-	 * the torso ({@code body_y}) carries the rest of the twist. {@code side} is 1 for a right-handed hunter.
-	 */
-	public static float hips(final Pose pose, final int side) {
-		Clip clip = clip(pose);
-		return clip.has("third_person.hips") ? side * clip.at("third_person.hips", pose.progress()) : 0.0F;
-	}
-
-	public static void thirdPersonItem(final Pose pose, final PoseStack stack) {
-		WeaponSwings.thirdPersonItem(clip(pose), pose.progress(), stack);
-	}
-
+	/** Moves the weapon in the game's own hand pass, where the body is not drawn. */
 	public static void firstPerson(final Pose pose, final PoseStack stack, final int side) {
-		WeaponSwings.firstPerson(clip(pose), pose.progress(), stack, side);
+		blow(pose, side).firstPerson(stack);
 		float shake = tremble(pose);
 		if (shake != 0.0F) {
 			stack.translate(shake * 0.3F, shake * 0.2F, 0.0F);
@@ -206,6 +188,6 @@ public final class HeavyClient {
 	}
 
 	public static void camera(final Pose pose, final int side, final float[] out) {
-		WeaponSwings.camera(clip(pose), pose.progress(), side, out);
+		blow(pose, side).camera(out);
 	}
 }

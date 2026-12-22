@@ -135,12 +135,10 @@ public final class CameraSwing {
 		float yaw = extra[0];
 		float pitch = extra[1];
 		float roll = extra[2];
-		WeaponStyle style = WeaponStyle.of(player.getMainHandItem());
-		float p = HitStop.progress(WeaponSwings.progress(player.getSwingAnimation(partialTicks)));
-		if (enabled() && style != null && p > 0.0F) {
-			int side = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+		Blow swing = SwingChain.sample(player, partialTicks);
+		if (enabled() && swing != null) {
 			float[] sway = {0.0F, 0.0F, 0.0F};
-			WeaponSwings.camera(style, p, side, sway);
+			swing.camera(sway);
 			yaw += sway[0];
 			pitch += sway[1];
 			roll += sway[2];
