@@ -1055,6 +1055,7 @@
   "epic.mistinn.legacy.taken": "ひとつ取り出した。",
   "epic.mistinn.legacy.not_here": "このワールドでは行李を受け取れない。自分のシングルプレイの物語か自由探索のワールドだけ。",
   "epic.mistinn.legacy.not_gear": "それは行李に入れて運べない。",
+  "epic.mistinn.legacy.already": "この種類の装備は、このワールドではもう取り出している。",
   "epic.mistinn.legacy.no_room": "持ち物に空きがない。先に少し場所を空けること。",
   "sign.mistinn.udasru.tea.0": "森茶館",
   "sign.mistinn.udasru.tea.1": "MoriTeahouse",

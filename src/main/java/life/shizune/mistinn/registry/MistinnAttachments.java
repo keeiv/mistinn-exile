@@ -28,6 +28,11 @@ public final class MistinnAttachments {
 		.syncWith(DeathMark.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
 		.copyOnDeath()), DeathMark.STREAM_CODEC, Synced.Reach.SELF);
 
+	/** The kinds of gear this hunter has already taken out of an epic's pack in this world. */
+	public static final AttachmentType<java.util.List<String>> PACK_OPENED = AttachmentRegistry.<java.util.List<String>>create(Mistinn.id("epic_pack_opened"), builder -> builder
+		.persistent(Codec.STRING.listOf())
+		.copyOnDeath());
+
 	/** When 不屈 last held the hunter up, in game time; it comes again ten minutes after, death and leaving included. */
 	public static final AttachmentType<Long> UNYIELDING = AttachmentRegistry.<Long>create(Mistinn.id("unyielding"), builder -> builder
 		.persistent(Codec.LONG)
