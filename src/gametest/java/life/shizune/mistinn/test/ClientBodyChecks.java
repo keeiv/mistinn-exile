@@ -161,7 +161,7 @@ public final class ClientBodyChecks {
 		context.getInput().pressKey(options -> options.keyAttack);
 		context.waitTicks(3);
 		float swung = world.getServer().computeOnServer(server -> life.shizune.mistinn.stamina.StaminaService.get(server.getPlayerList().getPlayers().getFirst()));
-		check(rested - swung >= 23.9F, "a hammer swing at the sky costs 24 stamina, it cost " + (rested - swung));
+		check(rested - swung >= 19.9F, "a hammer swing at the sky costs 20 stamina, it cost " + (rested - swung));
 
 		// after rolling, dying and coming back (a new player entity), a roll still costs stamina
 		world.getServer().runCommand("kill @a");

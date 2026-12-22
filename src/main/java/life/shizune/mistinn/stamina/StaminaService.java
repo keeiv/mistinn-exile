@@ -40,12 +40,12 @@ public final class StaminaService {
 			return FIST;
 		}
 		return switch (style) {
-			case FLURRY -> 7.0F;
+			case FLURRY -> 10.0F;
 			case SLASH -> 11.0F;
-			case THRUST -> 13.0F;
-			case CLEAVE -> 22.0F;
-			case SMASH -> 24.0F;
-			case REAP -> 15.0F;
+			case THRUST -> 12.0F;
+			case CLEAVE -> 19.0F;
+			case SMASH -> 20.0F;
+			case REAP -> 14.0F;
 		};
 	}
 
