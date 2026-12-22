@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.duel;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
@@ -127,6 +128,10 @@ public final class DuelClient {
 					state.outcome() == DuelService.WON ? MistinnSounds.DUEL_WON : MistinnSounds.DUEL_LOST, 1.0F, 0.9F));
 			}
 			resultTicks++;
+			// Enter is nobody's key out of a screen: it asks for the same fight again
+			if (resultTicks > DuelService.AGAIN_FROM && mc.gui.screen() == null && InputConstants.isKeyDown(InputConstants.KEY_RETURN)) {
+				ClientPlayNetworking.send(new DuelService.PassPayload(DuelService.RESULT));
+			}
 		}
 		lastPhase = phase;
 	}
@@ -206,6 +211,10 @@ public final class DuelClient {
 		g.pose().popMatrix();
 		Component under = Component.translatable(won ? "duel.mistinn.won.under" : "duel.mistinn.lost.under");
 		g.text(mc.font, under, (w - mc.font.width(under)) / 2, mid + 15, a << 24 | colour, true);
+		if (t > DuelService.AGAIN_FROM) {
+			Component again = Component.translatable("duel.mistinn.again");
+			g.text(mc.font, again, (w - mc.font.width(again)) / 2, mid + 36, a << 24 | PAPER, true);
+		}
 		// the picture goes dark as the hunter is taken back
 		float dark = 1.0F - Mth.clamp((DuelService.RESULT_TICKS - t) / 10.0F, 0.0F, 1.0F);
 		if (dark > 0.0F) {

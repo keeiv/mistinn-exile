@@ -69,8 +69,9 @@ public final class DuelService {
 	public static final int LOST = 2;
 	/** The opening begins this long after the fight is picked: the client has the place and the other by then. */
 	public static final int LEAD = 12;
-	/** How long the breath after a fight is. */
+	/** How long the breath after a fight is, and how far into it the same fight may be asked for again. */
 	public static final int RESULT_TICKS = 90;
+	public static final int AGAIN_FROM = 15;
 	/** Everything the service puts into a place carries this, and goes with the fight. */
 	public static final String FOE = "mistinn.duel_foe";
 
@@ -108,7 +109,7 @@ public final class DuelService {
 		}
 	}
 
-	/** The hunter asks to be past something: the opening (skipped), or the fight (given up). */
+	/** The hunter asks to be past something: the opening (skipped), the fight (given up), or the breath after it (the same fight again). */
 	public record PassPayload(int phase) implements CustomPacketPayload {
 		public static final Type<PassPayload> TYPE = new Type<>(Mistinn.id("duel_pass"));
 		public static final StreamCodec<ByteBuf, PassPayload> CODEC = ByteBufCodecs.VAR_INT.map(PassPayload::new, PassPayload::phase);
@@ -272,14 +273,10 @@ public final class DuelService {
 				// then is put away with it and comes back as another, so the other is called only once it is awake
 				if (ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
 					sweep(ground);
-					DuelLevel level = DuelLevel.byIndex(state.level());
-					Mob foe = summon(ground, duel, level);
+					Mob foe = summon(player, ground, duel, DuelLevel.byIndex(state.level()));
 					if (foe == null) {
 						home(player, ground, 0);
 					} else {
-						if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
-							apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity, level.apostleBind, level == DuelLevel.VETERAN);
-						}
 						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0, state.level()));
 					}
 				} else if (now - state.start() > ARRIVE_TICKS) {
@@ -343,7 +340,7 @@ public final class DuelService {
 	}
 
 	/** Stands the other on its mark, as the opening leaves it, with the health the level gives it. */
-	private static @Nullable Mob summon(final ServerLevel ground, final Duel duel, final DuelLevel level) {
+	private static @Nullable Mob summon(final ServerPlayer player, final ServerLevel ground, final Duel duel, final DuelLevel level) {
 		Mob foe = duel.foe().create(ground, EntitySpawnReason.EVENT);
 		if (foe == null) {
 			return null;
@@ -376,6 +373,9 @@ public final class DuelService {
 			keeper.brain().remembers((hunter, model) -> life.shizune.mistinn.path.ApostleMemory.recallFoe(hunter, duel.id, model));
 		}
 		ground.addFreshEntity(foe);
+		if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
+			apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity, level.apostleBind, level == DuelLevel.VETERAN);
+		}
 		return foe;
 	}
 
@@ -393,6 +393,29 @@ public final class DuelService {
 			}
 		} else if (phase == FIGHT) {
 			home(player, ground, 0);
+		} else if (phase == RESULT && ground.getGameTime() - state.start() >= AGAIN_FROM) {
+			again(player, ground, duel, state);
+		}
+	}
+
+	/** The same fight once more, from the place it ended in: everything as new, and straight to it, without the road or the opening. */
+	private static void again(final ServerPlayer player, final ServerLevel ground, final Duel duel, final State state) {
+		if (state.outcome() == WON) {
+			paid(player, state);
+		}
+		DuelLevel level = DuelLevel.byIndex(state.level());
+		if (!ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
+			embark(player, ground, duel, level);
+			return;
+		}
+		sweep(ground);
+		DuelArena.build(ground, duel);
+		DuelKit.equip(player);
+		Mob foe = summon(player, ground, duel, level);
+		if (foe == null) {
+			home(player, ground, 0);
+		} else {
+			begin(player, ground, duel, foe);
 		}
 	}
 
@@ -461,10 +484,14 @@ public final class DuelService {
 		player.teleportTo(ground, square.x, square.y, square.z, Set.of(), 180.0F, 0.0F, true);
 		VillageRites.welcome(ground, player, outcome);
 		if (outcome == WON) {
-			State won = state(player);
-			player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("village.mistinn.paid",
-				VillagePurse.worth(Duel.values()[won.duel()], won.level()), VillagePurse.held(player)));
+			paid(player, state(player));
 		}
+	}
+
+	/** Tells what the village paid for a fight won. */
+	private static void paid(final ServerPlayer player, final State won) {
+		player.sendSystemMessage(net.minecraft.network.chat.Component.translatable("village.mistinn.paid",
+			VillagePurse.worth(Duel.values()[won.duel()], won.level()), VillagePurse.held(player)));
 	}
 
 	/** Every place emptied, the village standing and its people in it, the hunter whole and free to ask for a fight. */
