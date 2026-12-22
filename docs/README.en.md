@@ -233,6 +233,7 @@ The host enters a Story or Free exploration world, presses Esc, and chooses **Wo
 - **Same version**: everyone needs the same Mistinn version; the join screen says so when they differ.
 - **Skins**: the launcher account's skin is shown to everyone in the room, and a signed-in Microsoft account's cape with it.
 - **Six at most**: a world takes six hunters at most; a seventh is turned away at the door with a message saying so.
+- **The more hunters, the heavier the foe**: each hunter past the first gives a keeper 70% more health, the Crown Elder 75%, great beasts, the Rift Herald and the Child of the Rift 65%, and other hostile creatures 20%; their blows are no harder. The great ones count the hunters fighting them: more coming up adds to it, and someone leaving does not lighten it.
 - **Growing together**: major skills (the ones a rust god salt unlocks, such as the slide) belong to the whole team: when one hunter learns one, everyone has it, those who join later included. Minor skills and salt are still each hunter's own. Major skills already learned in an old world are handed to the others the next time they arrive.
 - **No friendly fire**: the first time a world is loaded, friendly fire is turned off (old worlds too); the host can turn it back on with `/gamerule pvp true`.
 - **Knowing who is who**: every hunter's name has a colour of its own (name tag, chat, player list), and the minimap marks the others in the same colour, pinned to its edge when they are far.

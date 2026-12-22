@@ -2,8 +2,11 @@ package life.shizune.mistinn.team;
 
 import com.mojang.serialization.Codec;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.keeper.Keeper;
+import life.shizune.mistinn.mixin.RangedAttributeAccessor;
 import life.shizune.mistinn.path.RustApostle;
+import life.shizune.mistinn.rift.RiftChild;
 import life.shizune.mistinn.rift.RiftHerald;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.terra.CrystalElder;
@@ -19,14 +22,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Scales bosses, hostile packs and nightly events for parties of up to six hunters. Solo play stays
@@ -36,10 +42,13 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class PartyScale {
 	/** Extra max-health share added per additional hunter for each boss class and for ordinary foes. */
-	public static final double KEEPER_HP = 0.55;
-	public static final double ELDER_HP = 0.60;
-	public static final double HERALD_HP = 0.50;
-	public static final double FOE_HP = 0.10;
+	public static final double KEEPER_HP = 0.70;
+	public static final double ELDER_HP = 0.75;
+	public static final double HERALD_HP = 0.65;
+	public static final double BEAST_HP = 0.65;
+	public static final double FOE_HP = 0.20;
+	/** The most health a creature may have. The game stops at 1024, short of what a keeper has for four hunters or more. */
+	public static final double CEILING = 4096.0;
 	/** Extra poise share per additional hunter on a lighthouse keeper (slower than health). */
 	public static final float KEEPER_POISE = 0.35F;
 	/** How far out hunters count towards an ordinary creature's party size on load. */
@@ -54,11 +63,15 @@ public final class PartyScale {
 	}
 
 	public static void register() {
+		if (Attributes.MAX_HEALTH.value() instanceof RangedAttribute health && health.getMaxValue() < CEILING) {
+			((RangedAttributeAccessor) health).mistinn$setMaxValue(CEILING);
+		}
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (!(entity instanceof Mob mob) || mob instanceof RustApostle || !(mob instanceof Enemy) || CrystalLizard.companion(mob)) {
 				return;
 			}
-			if (mob instanceof Keeper || mob instanceof CrystalElder || mob instanceof RiftHerald || mob instanceof WitherBoss || mob instanceof EnderDragon) {
+			if (mob instanceof Keeper || mob instanceof CrystalElder || mob instanceof RiftHerald || mob instanceof RiftChild || mob instanceof GreatBeast
+				|| mob instanceof WitherBoss || mob instanceof EnderDragon) {
 				reapplyBoss(mob);
 				return;
 			}
@@ -118,6 +131,13 @@ public final class PartyScale {
 		return count;
 	}
 
+	/** A great beast awake and after a quarry grows for the whole party hunting it, not for who was about when it came. */
+	public static void hunted(final GreatBeast beast, final ServerLevel level, final @Nullable LivingEntity quarry) {
+		if (quarry != null) {
+			engage(beast, level, FOE_RANGE, BEAST_HP);
+		}
+	}
+
 	/** Sets the party size a creature is scaled for, its health kept at the share it had (for {@link #engage} and tests). */
 	public static void lock(final Mob mob, final int hunters, final double hpPerExtra) {
 		int count = Math.max(1, Math.min(TeamService.MAX_HUNTERS, hunters));
@@ -159,7 +179,7 @@ public final class PartyScale {
 		if (count <= 1) {
 			return;
 		}
-		double share = mob instanceof Keeper ? KEEPER_HP : mob instanceof CrystalElder ? ELDER_HP : HERALD_HP;
+		double share = mob instanceof Keeper ? KEEPER_HP : mob instanceof CrystalElder ? ELDER_HP : mob instanceof GreatBeast ? BEAST_HP : HERALD_HP;
 		applyHealth(mob, count, share, false);
 	}
 

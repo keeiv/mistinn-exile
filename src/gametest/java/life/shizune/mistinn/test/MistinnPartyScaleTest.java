@@ -1,6 +1,7 @@
 package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.keeper.RustWheel;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.team.DownService;
@@ -56,6 +57,11 @@ public final class MistinnPartyScaleTest implements FabricClientGameTest {
 
 	private static void health(final MinecraftServer server) {
 		ServerLevel level = server.overworld();
+		RustWheel wheel = MistinnEntities.RUST_WHEEL.create(level, EntitySpawnReason.COMMAND);
+		PartyScale.lock(wheel, 6, PartyScale.KEEPER_HP);
+		float six = (float) (RustWheel.MAX_HEALTH * (1.0 + PartyScale.KEEPER_HP * 5.0));
+		check(six > 1024.0F && Math.abs(wheel.getMaxHealth() - six) < 0.1F && Math.abs(wheel.getHealth() - six) < 0.1F,
+			"for six, the heaviest keeper has all its health, past where the game stops: " + wheel.getMaxHealth() + " of " + six);
 		ServerPlayer player = player(server);
 		SaltCorpse one = MistinnEntities.SALT_CORPSE.create(level, EntitySpawnReason.COMMAND);
 		check(one != null, "a creature can be made");
