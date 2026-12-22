@@ -9,9 +9,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
-import life.shizune.mistinn.body.IronLimbs;
-import life.shizune.mistinn.body.LostLimbs;
-import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.medical.TreatmentService;
@@ -118,13 +116,13 @@ public final class SkytowService {
 		return hands(player) > 0;
 	}
 
-	/** Arms that can hold the line: there, not destroyed, and not broken without a splint. */
+	/** Arms that can hold the line: there, and neither dead nor broken without a splint, or not felt to be. */
 	public static int hands(final Player player) {
 		return (holds(player, BodyPart.LEFT_ARM) ? 1 : 0) + (holds(player, BodyPart.RIGHT_ARM) ? 1 : 0);
 	}
 
 	private static boolean holds(final Player player, final BodyPart arm) {
-		return !LostLimbs.lost(LostLimbs.missing(player), arm) && !IronLimbs.standing(player).destroyed(arm) && !WoundService.broken(player, arm);
+		return !UsableBody.of(player).destroyed(arm);
 	}
 
 	/** Whether the line is in the right hand: the hand the hunter favours, unless only the other can hold it. */

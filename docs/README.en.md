@@ -398,7 +398,7 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 | Broken bone (arms and legs) | Falls, explosions, very heavy blows | The limb works as if destroyed before it is: a broken leg cannot roll, only dive, and slows you; a broken arm weakens blows and mining | A **splint** holds it for 4 minutes, then it is broken again; sleep a whole night with it on and the bone knits; a **surgery kit** sets it at once |
 
 - A **surgery kit** treats one part at a time, in order of priority: a part about to be lost (25 health or less and still falling), destroyed parts, broken bones, tourniquets, then bleeding. A destroyed part comes back with 24 health.
-- **Painkillers** temporarily suppress the effects of destroyed parts.
+- **Painkillers** keep you from feeling destroyed parts and broken bones for 90 seconds: no slowing, no weakness, no darkened view, stamina recovers as usual, and broken legs roll as if unhurt. The body still pays: while you carry such a wound, every roll, dive or slide spreads 18 damage over the whole of it. A leg that has come off does not grow back, and an iron limb weighs what it weighs.
 
 ## Vanilla monsters and executions
 
@@ -510,7 +510,7 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 - **Roll** (Left Alt): 22 stamina, in the direction you are moving, or a step back if you are not. You cannot be hit for 10 ticks on whole legs, fewer as they are hurt, and the roll gets shorter too.
 - **Guard** (`Z`): 10 stamina, held 0.6 seconds; the first 0.25 seconds parry (18 stamina back), later only half is stopped.
 - **The arms shape the roll**: a whole arm tucks in and pushes off; a destroyed arm hangs and is flung about, and the roll leans to that side; with both arms destroyed you roll over a shoulder.
-- **Dive**: an unsplinted broken leg or two destroyed legs without painkillers force a dive. It costs 28 stamina and gives no protection from blows. The usual landing spreads 12 points of damage over the living parts of the upper body.
+- **Dive**: without painkillers, an unsplinted broken leg or two destroyed legs force a dive. It costs 28 stamina and gives no protection from blows. The usual landing spreads 12 points of damage over the living parts of the upper body.
 - A destroyed torso slows stamina recovery; destroyed legs make sprinting cost more.
 
 ### Through your own eyes

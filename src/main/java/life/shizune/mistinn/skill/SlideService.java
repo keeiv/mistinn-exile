@@ -9,8 +9,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.body.BodyService;
-import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.stamina.RollService;
@@ -72,7 +71,7 @@ public final class SlideService {
 		if (!StaminaService.applies(player) || !SkillService.get(player).has(SkillTree.ROOT)) {
 			return false;
 		}
-		Body body = life.shizune.mistinn.body.IronLimbs.standing(player);
+		Body body = UsableBody.of(player);
 		// a lost leg takes the slide with it
 		return life.shizune.mistinn.body.LostLimbs.legs(player) == 0 && !(body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG));
 	}
@@ -93,10 +92,11 @@ public final class SlideService {
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SLIDE);
 		SLIDES.put(player.getUUID(), new Slide(TICKS, Mth.wrapDegrees(yaw), new HashSet<>()));
 		player.level().playSound(null, player.blockPosition(), MistinnSounds.SLIDE, SoundSource.PLAYERS, 0.9F, 0.95F + player.getRandom().nextFloat() * 0.1F);
-		Body body = BodyService.get(player);
+		// a slide on legs that only the pills carry is paid for as a roll is
+		RollService.payNumb(player, TICKS);
+		Body body = UsableBody.of(player);
 		RollService.RollAnimPayload anim = new RollService.RollAnimPayload(player.getId(), RollService.Kind.SLIDE.ordinal(), yaw,
-			WoundService.broken(player, BodyPart.LEFT_ARM) ? 0.0F : Math.min(1.0F, body.get(BodyPart.LEFT_ARM) / BodyService.max(player)),
-			WoundService.broken(player, BodyPart.RIGHT_ARM) ? 0.0F : Math.min(1.0F, body.get(BodyPart.RIGHT_ARM) / BodyService.max(player)));
+			UsableBody.share(player, body, BodyPart.LEFT_ARM), UsableBody.share(player, body, BodyPart.RIGHT_ARM));
 		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
 			ServerPlayNetworking.send(watcher, anim);
 		}
