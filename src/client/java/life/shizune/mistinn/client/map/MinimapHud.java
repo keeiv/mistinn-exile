@@ -87,17 +87,14 @@ public final class MinimapHud implements HudElement {
 		GlobalPos bell = player.getAttached(MistinnAttachments.BELL);
 		if (bell != null && bell.dimension() == player.level().dimension()) {
 			int[] at = place(bell.pos().getX() + 0.5 - originX, bell.pos().getZ() + 0.5 - originZ, scale, cx, cy, size);
-			g.fill(at[0] - 2, at[1] - 2, at[0] + 3, at[1] + 3, BELL_EDGE);
-			g.fill(at[0] - 1, at[1] - 1, at[0] + 2, at[1] + 2, BELL);
+			drawBell(g, at[0], at[1]);
 		}
-		// the bed, while it comes before the bell: a small white pillow over a red cover
+		// the bed, while it comes before the bell
 		life.shizune.mistinn.bell.Rest rest = player.getAttached(MistinnAttachments.REST);
 		if (rest != null && rest.bedLast() && rest.bed().get().dimension() == player.level().dimension()) {
 			net.minecraft.core.BlockPos bed = rest.bed().get().pos();
 			int[] at = place(bed.getX() + 0.5 - originX, bed.getZ() + 0.5 - originZ, scale, cx, cy, size);
-			g.fill(at[0] - 2, at[1] - 3, at[0] + 3, at[1] + 4, 0xFF2A1210);
-			g.fill(at[0] - 1, at[1] - 2, at[0] + 2, at[1], 0xFFECE6DA);
-			g.fill(at[0] - 1, at[1], at[0] + 2, at[1] + 3, 0xFFA8382E);
+			drawBed(g, at[0], at[1]);
 		}
 
 		// the story's next place: an amber diamond, pinned to the edge when it is far
@@ -263,8 +260,21 @@ public final class MinimapHud implements HudElement {
 		}
 	}
 
+	/** The hunter's golden bell: a small gold square with a dark rim. */
+	public static void drawBell(final GuiGraphicsExtractor g, final int x, final int y) {
+		g.fill(x - 2, y - 2, x + 3, y + 3, BELL_EDGE);
+		g.fill(x - 1, y - 1, x + 2, y + 2, BELL);
+	}
+
+	/** The hunter's bed: a small white pillow over a red cover. */
+	public static void drawBed(final GuiGraphicsExtractor g, final int x, final int y) {
+		g.fill(x - 2, y - 3, x + 3, y + 4, 0xFF2A1210);
+		g.fill(x - 1, y - 2, x + 2, y, 0xFFECE6DA);
+		g.fill(x - 1, y, x + 2, y + 3, 0xFFA8382E);
+	}
+
 	/** The story's goal: a small amber diamond with a dark rim. */
-	private static void drawGoal(final GuiGraphicsExtractor g, final int x, final int y) {
+	public static void drawGoal(final GuiGraphicsExtractor g, final int x, final int y) {
 		for (int i = 0; i <= 3; i++) {
 			g.fill(x - (3 - i) - 1, y - i - 1, x + (3 - i) + 2, y - i + 1, 0xFF2A1E0E);
 			g.fill(x - (3 - i) - 1, y + i - 1, x + (3 - i) + 2, y + i + 1, 0xFF2A1E0E);
@@ -296,7 +306,7 @@ public final class MinimapHud implements HudElement {
 	}
 
 	/** Another hunter: a dot in their colour with a dark rim; a downed one blinks white. */
-	private static void drawTeammate(final GuiGraphicsExtractor g, final int x, final int y, final int colour, final boolean blink) {
+	public static void drawTeammate(final GuiGraphicsExtractor g, final int x, final int y, final int colour, final boolean blink) {
 		g.fill(x - 2, y - 2, x + 3, y + 3, 0xFF000000);
 		g.fill(x - 1, y - 1, x + 2, y + 2, blink ? 0xFFFFFFFF : 0xFF000000 | colour);
 	}

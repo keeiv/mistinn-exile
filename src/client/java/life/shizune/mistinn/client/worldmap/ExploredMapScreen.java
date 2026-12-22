@@ -236,6 +236,7 @@ public class ExploredMapScreen extends Screen {
 		}
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player != null) {
+			MapCompany.draw(g, this, player);
 			double[] at = this.toScreen(player.getX(), player.getZ());
 			MapChrome.hunter(g, (int) at[0], (int) at[1], player.getYRot());
 		}
@@ -243,7 +244,7 @@ public class ExploredMapScreen extends Screen {
 		MapChrome.edges(g, this.width, this.height);
 		MapChrome.compass(g, this.font, this.width);
 		MapChrome.scaleBar(g, this.font, this.height, this.scale());
-		MapChrome.legend(g, this.font, this.width, this.height, legend(), this.legendShown());
+		MapChrome.legend(g, this.font, this.width, this.height, legend(player), this.legendShown());
 		Component here = player == null ? Component.empty()
 			: Component.translatable("gui.mistinn.map.here", player.getBlockX(), player.getBlockZ());
 		Component pointer = null;
@@ -258,6 +259,10 @@ public class ExploredMapScreen extends Screen {
 		List<Component> tower = life.shizune.mistinn.client.epic.EpicMap.tooltip(this, mouseX, mouseY);
 		if (tower != null) {
 			g.setTooltipForNextFrame(this.font, tower, java.util.Optional.empty(), mouseX, mouseY);
+		}
+		List<Component> company = player == null ? null : MapCompany.tooltip(this, player, mouseX, mouseY);
+		if (company != null) {
+			g.setTooltipForNextFrame(this.font, company, java.util.Optional.empty(), mouseX, mouseY);
 		}
 		Settlements.Settlement under = this.homeUnder(mouseX, mouseY);
 		if (under != null) {
@@ -393,16 +398,20 @@ public class ExploredMapScreen extends Screen {
 	}
 
 	/** What the map's marks mean, in the order they matter on the way. */
-	private static List<MapChrome.Entry> legend() {
-		return List.of(
-			new MapChrome.Entry((g, x, y) -> MapChrome.hunter(g, x, y, 180.0F), Component.translatable("gui.mistinn.map.legend.you")),
-			new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, true), Component.translatable("gui.mistinn.map.homestead")),
-			new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, false), Component.translatable("gui.mistinn.map.settlement")),
-			new MapChrome.Entry(ExploredMapScreen::drawRift, Component.translatable("biome.mistinn.rift_open")),
-			new MapChrome.Entry((g, x, y) -> MinimapHud.drawResidue(g, x, y, MinimapHud.RESIDUE), Component.translatable("gui.mistinn.map.legend.residue")),
-			new MapChrome.Entry((g, x, y) -> MinimapHud.drawResidue(g, x, y, MinimapHud.OLD_STONE), Component.translatable("gui.mistinn.map.legend.old_stone")),
-			new MapChrome.Entry(ExploredMapScreen::drawBounty, Component.translatable("gui.mistinn.map.legend.bounty")),
-			new MapChrome.Entry(ExploredMapScreen::drawSupply, Component.translatable("gui.mistinn.map.legend.supply")));
+	private static List<MapChrome.Entry> legend(final @Nullable LocalPlayer player) {
+		List<MapChrome.Entry> lines = new ArrayList<>();
+		lines.add(new MapChrome.Entry((g, x, y) -> MapChrome.hunter(g, x, y, 180.0F), Component.translatable("gui.mistinn.map.legend.you")));
+		if (player != null) {
+			lines.addAll(MapCompany.legend(player));
+		}
+		lines.add(new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, true), Component.translatable("gui.mistinn.map.homestead")));
+		lines.add(new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, false), Component.translatable("gui.mistinn.map.settlement")));
+		lines.add(new MapChrome.Entry((g, x, y) -> MinimapHud.drawResidue(g, x, y, MinimapHud.RESIDUE), Component.translatable("gui.mistinn.map.legend.residue")));
+		lines.add(new MapChrome.Entry((g, x, y) -> MinimapHud.drawResidue(g, x, y, MinimapHud.OLD_STONE), Component.translatable("gui.mistinn.map.legend.old_stone")));
+		lines.add(new MapChrome.Entry(ExploredMapScreen::drawRift, Component.translatable("biome.mistinn.rift_open")));
+		lines.add(new MapChrome.Entry(ExploredMapScreen::drawBounty, Component.translatable("gui.mistinn.map.legend.bounty")));
+		lines.add(new MapChrome.Entry(ExploredMapScreen::drawSupply, Component.translatable("gui.mistinn.map.legend.supply")));
+		return lines;
 	}
 
 	private static void drawBounty(final GuiGraphicsExtractor g, final int x, final int y) {

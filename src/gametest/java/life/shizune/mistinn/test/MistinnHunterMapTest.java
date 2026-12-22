@@ -3,11 +3,15 @@ package life.shizune.mistinn.test;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
 import life.shizune.mistinn.bounty.BountyService;
+import life.shizune.mistinn.bell.Rest;
+import life.shizune.mistinn.client.team.TeamClient;
 import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
+import life.shizune.mistinn.client.worldmap.MapCompany;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.residue.DeathMark;
 import life.shizune.mistinn.residue.OldStones;
+import life.shizune.mistinn.team.TeamPayload;
 import life.shizune.mistinn.supply.SupplyService;
 import life.shizune.mistinn.terra.Settlements;
 import life.shizune.mistinn.terra.TerraService;
@@ -70,6 +74,10 @@ public final class MistinnHunterMapTest implements FabricClientGameTest {
 				DeathMark newest = new DeathMark(GlobalPos.of(level.dimension(), player.blockPosition().offset(-40, 0, -10)), 2, 140);
 				player.setAttached(OldStones.STONES, java.util.List.of(old, newest));
 				player.setAttached(MistinnAttachments.DEATH_MARK, newest);
+				// the bell in reach, the bed far off to the east
+				player.setAttached(MistinnAttachments.BELL, GlobalPos.of(level.dimension(), player.blockPosition().offset(12, 0, 20)));
+				player.setAttached(MistinnAttachments.REST, new Rest(java.util.Optional.of(GlobalPos.of(level.dimension(), player.blockPosition().offset(4000, 0, 300))),
+					true, java.util.Optional.empty(), false, java.util.List.of(), 0L));
 				// half fed, bread in hand, so AppleSkin (when there) shows what it would give
 				player.getFoodData().setFoodLevel(11);
 				player.getFoodData().setSaturation(5.0F);
@@ -78,12 +86,30 @@ public final class MistinnHunterMapTest implements FabricClientGameTest {
 			context.waitTicks(80);
 			context.takeScreenshot(TestScreenshotOptions.of("hunger-bar").disableCounterPrefix().withDestinationDir(PHOTOS));
 
+			// one teammate near, one far to the north and down
+			context.runOnClient(mc -> TeamClient.show(java.util.List.of(
+				new TeamPayload.Member(new java.util.UUID(0, 1), "Near", 0x5CE1E6, mc.level.dimension().identifier(), mc.player.getX() - 18, mc.player.getZ() + 26, 0.0F, false, 1.0F, 0),
+				new TeamPayload.Member(new java.util.UUID(0, 2), "Far", 0xE6A05C, mc.level.dimension().identifier(), mc.player.getX() + 60, mc.player.getZ() - 5000, 0.0F, true, 0.0F, 40))));
+
 			// M opens the map, on the hunter
 			context.getInput().pressKey(InputConstants.KEY_M);
 			context.waitForScreen(ExploredMapScreen.class);
 			context.waitTicks(20);
 			check(this.offCentre(context) < 2.0, "the map opens on the hunter");
 			check(context.computeOnClient(mc -> OldStones.of(mc.player).size()) == 1, "the client knows the old stone from the newest");
+			context.runOnClient(mc -> {
+				ExploredMapScreen map = (ExploredMapScreen) mc.gui.screen();
+				java.util.List<MapCompany.Spot> spots = MapCompany.spots(mc.player);
+				check(spots.size() >= 4, "bell, bed and two teammates are on it: " + spots.size());
+				for (MapCompany.Spot spot : spots) {
+					int[] at = MapCompany.place(map, spot);
+					check(at[0] >= 0 && at[0] < map.width && at[1] >= ExploredMapScreen.TOP && at[1] < map.height - ExploredMapScreen.BOTTOM,
+						spot.name().getString() + " is held on the map: " + at[0] + ", " + at[1]);
+				}
+				MapCompany.Spot far = spots.getLast();
+				int[] at = MapCompany.place(map, far);
+				check(at[1] <= ExploredMapScreen.TOP + 9 && Math.abs(at[0] - map.width / 2) < 8, "one far to the north is at the top edge: " + at[0] + ", " + at[1]);
+			});
 			context.takeScreenshot(TestScreenshotOptions.of("hunter-map").disableCounterPrefix().withDestinationDir(PHOTOS));
 
 			// dragged away, then Space glides back to the hunter
@@ -133,6 +159,7 @@ public final class MistinnHunterMapTest implements FabricClientGameTest {
 			context.getInput().pressKey(InputConstants.KEY_M);
 			context.waitTicks(3);
 			check(context.computeOnClient(mc -> mc.gui.screen() == null), "M closes the map again");
+			context.runOnClient(mc -> TeamClient.show(java.util.List.of()));
 		}
 	}
 
