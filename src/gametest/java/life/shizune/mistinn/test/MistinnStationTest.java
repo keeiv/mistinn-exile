@@ -1,6 +1,8 @@
 package life.shizune.mistinn.test;
 
 import java.util.Set;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.List;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.body.BodyService;
@@ -227,6 +229,27 @@ public final class MistinnStationTest implements FabricClientGameTest {
 		context.takeScreenshot("staff-asks");
 		int asks = context.computeOnClient(mc -> mc.gui.screen().children().size());
 		check(asks == StationTalk.topics(StaffRole.QUARTERMASTER).size() + 1, "then every question, and goodbye: " + asks);
+		// what is answered is dimmed, here and the next time they are spoken to
+		String first = StationTalk.topics(StaffRole.QUARTERMASTER).getFirst();
+		check(context.computeOnClient(mc -> !((StationTalkScreen) mc.gui.screen()).heard(first)), "nothing has been asked yet");
+		context.getInput().pressKey(InputConstants.KEY_1);
+		context.waitTicks(2);
+		check(context.computeOnClient(mc -> first.equals(((StationTalkScreen) mc.gui.screen()).topic())), "the number key asks the first question");
+		for (int i = 0; i < 40 && context.computeOnClient(mc -> ((StationTalkScreen) mc.gui.screen()).topic() != null); i++) {
+			context.runOnClient(mc -> ((StationTalkScreen) mc.gui.screen()).advance());
+		}
+		context.waitTicks(4);
+		context.takeScreenshot("staff-asked");
+		context.runOnClient(mc -> mc.gui.setScreen(null));
+		world.getServer().runOnServer(server -> {
+			check(StationTalk.known(player(server), StaffRole.QUARTERMASTER).equals(List.of(first)), "the answer heard is remembered, and only that one");
+			check(StationTalk.known(player(server), StaffRole.COOK).isEmpty(), "and not for somebody else");
+			StationTalk.heard(player(server), id, "no such question");
+			check(player(server).getAttachedOrElse(StationTalk.HEARD, List.of()).size() == 1, "what is no question of theirs is not kept");
+			server.overworld().getEntity(id).interact(player(server), InteractionHand.MAIN_HAND, Vec3.ZERO);
+		});
+		context.waitFor(mc -> mc.gui.screen() instanceof StationTalkScreen);
+		check(context.computeOnClient(mc -> ((StationTalkScreen) mc.gui.screen()).heard(first)), "spoken to again, they show what was asked before");
 		context.runOnClient(mc -> mc.gui.setScreen(null));
 	}
 
