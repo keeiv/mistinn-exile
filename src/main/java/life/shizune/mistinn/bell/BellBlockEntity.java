@@ -11,6 +11,7 @@ import java.util.concurrent.TimeUnit;
 import life.shizune.mistinn.registry.MistinnBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -36,8 +37,10 @@ public final class BellBlockEntity extends BlockEntity {
 		super(MistinnBlockEntities.BELL, pos, state);
 	}
 
-	long remainingCooldown(final UUID hunter, final long now) {
-		return Math.max(0L, this.nextRingAt.getOrDefault(hunter, 0L) - now);
+	/** How long this bell is still quiet for the hunter; the nights they slept since they rang it are taken off. */
+	long remainingCooldown(final ServerPlayer hunter, final long now) {
+		Long next = this.nextRingAt.get(hunter.getUUID());
+		return next == null ? 0L : RestService.left(hunter, next - COOLDOWN_MS, COOLDOWN_MS, now);
 	}
 
 	void startCooldown(final UUID hunter, final long now) {

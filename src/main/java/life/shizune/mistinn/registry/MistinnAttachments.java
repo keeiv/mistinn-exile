@@ -2,6 +2,7 @@ package life.shizune.mistinn.registry;
 
 import com.mojang.serialization.Codec;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.bell.Rest;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.net.Synced;
@@ -47,6 +48,12 @@ public final class MistinnAttachments {
 	public static final AttachmentType<Boolean> ONE_TIME_BELL = AttachmentRegistry.<Boolean>create(Mistinn.id("one_time_bell"), builder -> builder
 		.persistent(Codec.BOOL)
 		.copyOnDeath());
+
+	/** The bed the hunter has, which of bed and bell came last, and what a night's sleep left them. */
+	public static final AttachmentType<Rest> REST = Synced.of(AttachmentRegistry.<Rest>create(Mistinn.id("rest"), builder -> builder
+		.persistent(Rest.CODEC)
+		.syncWith(Rest.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())
+		.copyOnDeath()), Rest.STREAM_CODEC, Synced.Reach.SELF);
 
 	/** Pockets, safe box and worn backpack. Copied on death; the death handler empties all but the safe box. */
 	public static final AttachmentType<GridInventory> GRID = Synced.of(AttachmentRegistry.<GridInventory>create(Mistinn.id("grid"), builder -> builder

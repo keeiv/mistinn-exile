@@ -62,6 +62,7 @@ public class Mistinn implements ModInitializer {
 			BellService.clear();
 		});
 		GridActionPayload.register();
+		life.shizune.mistinn.bell.RestService.register();
 		life.shizune.mistinn.grid.GridAmmo.register();
 		life.shizune.mistinn.stamina.RollService.register();
 		life.shizune.mistinn.medical.TreatmentService.register();

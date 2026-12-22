@@ -30,7 +30,8 @@ public final class BellService {
 	 * Binds the hunter to a bell that is ready for them, and the bell restores them: every part
 	 * whole again (a lost limb stays lost), wounds closed, fed, the fire out, and every harmful
 	 * effect gone. Each hunter has their own cooldown and their own claim on a one-time bell.
-	 * One who has rested elsewhere since may bind to a one-time bell that still holds them, but is not restored again.
+	 * One who has rested elsewhere since may bind again to a bell that is still cooling, or to a one-time bell that still
+	 * holds them, but is not restored again.
 	 */
 	public static boolean rest(final ServerPlayer player, final BlockPos pos) {
 		ServerLevel level = player.level();
@@ -40,46 +41,60 @@ public final class BellService {
 		}
 		boolean oneTime = block.isOneTime();
 		GlobalPos here = GlobalPos.of(level.dimension(), pos);
-		if (oneTime && bell.holds(player.getUUID())
-			&& !(here.equals(player.getAttached(MistinnAttachments.BELL)) && player.getAttachedOrElse(MistinnAttachments.ONE_TIME_BELL, false))) {
-			// bound elsewhere since: it still owes them their one return, but mends no one twice
-			player.setAttached(MistinnAttachments.BELL, here);
-			player.setAttached(MistinnAttachments.ONE_TIME_BELL, true);
-			level.playSound(null, pos, MistinnSounds.GOLDEN_BELL_REST, SoundSource.BLOCKS, 0.3F, 1.2F);
-			player.sendSystemMessage(Component.translatable("message.mistinn.bell.rest_again"), true);
-			StoryObjectives.rested(player);
-			return true;
-		}
+		boolean bound = RestService.bound(player, here, oneTime);
+		long now = System.currentTimeMillis();
+		boolean mends = true;
 		if (oneTime) {
+			if (!bound && bell.holds(player.getUUID())) {
+				// bound elsewhere since: it still owes them their one return, but mends no one twice
+				return bindAgain(player, level, here, true, Component.translatable("message.mistinn.bell.rest_again"));
+			}
 			if (!bell.mayClaim(player.getUUID())) {
 				player.sendSystemMessage(Component.translatable("message.mistinn.bell.claimed"), true);
 				return false;
 			}
 			bell.claim(player.getUUID());
-			player.setAttached(MistinnAttachments.ONE_TIME_BELL, true);
+			mends = RestService.oneTimeMends(player, now);
 		} else {
-			long now = System.currentTimeMillis();
-			long remaining = bell.remainingCooldown(player.getUUID(), now);
+			long remaining = bell.remainingCooldown(player, now);
 			if (remaining > 0L) {
 				long minutes = Math.ceilDiv(remaining, TimeUnit.MINUTES.toMillis(1));
+				if (!bound) {
+					// the way back is theirs at once; only the mending has to wait
+					return bindAgain(player, level, here, false, Component.translatable("message.mistinn.bell.rest_cooling", minutes));
+				}
 				player.sendSystemMessage(Component.translatable("message.mistinn.bell.cooldown", minutes), true);
 				// other hunters can complete the lighthouse objective while the bell is quiet
 				StoryObjectives.rested(player);
 				return false;
 			}
 			bell.startCooldown(player.getUUID(), now);
-			player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
 		}
-		player.setAttached(MistinnAttachments.BELL, here);
-		restore(player);
+		RestService.bind(player, here, oneTime);
+		if (mends) {
+			restore(player);
+			if (oneTime) {
+				RestService.set(player, RestService.get(player).withMended(now));
+			}
+		}
 		level.playSound(null, pos, MistinnSounds.GOLDEN_BELL_REST, SoundSource.BLOCKS, oneTime ? 0.35F : 1.0F, oneTime ? 1.12F : 1.0F);
 		level.sendParticles(oneTime ? ParticleTypes.WAX_ON : ParticleTypes.END_ROD,
 			pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, oneTime ? 6 : 24, 0.4, 0.5, 0.4, 0.02);
-		player.sendSystemMessage(Component.translatable(oneTime ? "message.mistinn.bell.rest_once" : "message.mistinn.bell.rest"), true);
+		player.sendSystemMessage(Component.translatable(!oneTime ? "message.mistinn.bell.rest"
+			: mends ? "message.mistinn.bell.rest_once" : "message.mistinn.bell.rest_once_unmended"), true);
 		StoryObjectives.rested(player);
 		life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.BELL);
 		// the bell carries over the shore, and the dead come to it
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.BELL);
+		return true;
+	}
+
+	/** Rung again after resting elsewhere: the bell takes the hunter back, softly, and mends nothing. */
+	private static boolean bindAgain(final ServerPlayer player, final ServerLevel level, final GlobalPos here, final boolean oneTime, final Component said) {
+		RestService.bind(player, here, oneTime);
+		level.playSound(null, here.pos(), MistinnSounds.GOLDEN_BELL_REST, SoundSource.BLOCKS, 0.3F, 1.2F);
+		player.sendSystemMessage(said, true);
+		StoryObjectives.rested(player);
 		return true;
 	}
 
@@ -135,18 +150,24 @@ public final class BellService {
 		}
 	}
 
-	/** After a death, bring the player back to the bell they rested at, if it still stands. */
+	/**
+	 * After a death, bring the player back to the bell they rested at, if it still stands. One whose bed came last is
+	 * already beside it; a bed that is gone leaves them to the bell.
+	 */
 	static void onRespawn(final ServerPlayer player) {
+		boolean bedLast = RestService.refresh(player).bedLast();
 		GlobalPos bell = player.getAttached(MistinnAttachments.BELL);
-		if (bell == null) {
+		if (bell == null || bedLast) {
 			return;
 		}
 		ServerLevel level = player.level().getServer().getLevel(bell.dimension());
 		if (level == null || !(level.getBlockState(bell.pos()).getBlock() instanceof GoldenBellBlock block)
 			|| !matchesBinding(player, level, bell.pos(), block)) {
-			player.removeAttached(MistinnAttachments.BELL);
-			player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
 			player.sendSystemMessage(Component.translatable("message.mistinn.bell.gone"), false);
+			if (RestService.release(player)) {
+				// the bell a one-time bell stood in front of is still theirs
+				onRespawn(player);
+			}
 			return;
 		}
 		BlockPos stand = standingSpot(level, bell.pos());
@@ -156,8 +177,7 @@ public final class BellService {
 		if (block.isOneTime()) {
 			// each hunter it took is brought back once; it cracks when the last of them has been
 			boolean last = !(level.getBlockEntity(bell.pos()) instanceof BellBlockEntity entity) || entity.spend(player.getUUID());
-			player.removeAttached(MistinnAttachments.BELL);
-			player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
+			boolean another = RestService.release(player);
 			if (last) {
 				level.setBlockAndUpdate(bell.pos(), Blocks.AIR.defaultBlockState());
 				level.playSound(null, bell.pos(), MistinnSounds.ORE_BELL_BREAK, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -166,6 +186,9 @@ public final class BellService {
 			} else {
 				level.playSound(null, bell.pos(), MistinnSounds.GOLDEN_BELL_REST, SoundSource.BLOCKS, 0.3F, 1.2F);
 				player.sendSystemMessage(Component.translatable("message.mistinn.bell.spent"), false);
+			}
+			if (another) {
+				player.sendSystemMessage(Component.translatable("message.mistinn.bell.before"), false);
 			}
 		} else {
 			level.playSound(null, bell.pos(), MistinnSounds.GOLDEN_BELL_REST, SoundSource.BLOCKS, 0.6F, 0.8F);
