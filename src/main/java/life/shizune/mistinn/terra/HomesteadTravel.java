@@ -26,6 +26,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -43,7 +44,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Travel to a homestead, chosen on the map. From one homestead to another the way is open and
  * quick. From anywhere else it takes a homeward chip and eight seconds standing still while the
- * crystal finds the way; moving, being hurt or helping someone up breaks it. Not while down, while
+ * crystal finds the way; moving, being hurt or helping someone up breaks it. One chip takes along whoever crouches close
+ * by as the way opens, and could have gone themselves. Not while down, while
  * helping someone up or dragging them, nor within ten seconds of being hurt; and not again for two minutes after.
  */
 public final class HomesteadTravel {
@@ -53,6 +55,9 @@ public final class HomesteadTravel {
 	public static final long CALM = 200L;
 	/** How far from a homestead's hub counts as being there. */
 	public static final double AT_HOME = Settlements.DECK + 2.0;
+	/** How near a hunter crouches to be taken along, and how near to be told of it. */
+	public static final double CLOSE = 3.0;
+	private static final double TOLD = 12.0;
 	/** How far one may drift while the way is found. */
 	private static final double STILL = 0.6;
 
@@ -81,8 +86,7 @@ public final class HomesteadTravel {
 		ServerPlayNetworking.registerGlobalReceiver(TravelPayload.TYPE, (payload, context) -> {
 			Result result = ask(context.player(), payload.domain());
 			if (result != Result.GONE && result != Result.CHANNELING) {
-				context.player().sendSystemMessage(Component.translatable("message.mistinn.travel." + result.name().toLowerCase(java.util.Locale.ROOT))
-					.withStyle(ChatFormatting.GRAY), true);
+				context.player().sendSystemMessage(answer(context.player(), result).withStyle(ChatFormatting.GRAY), true);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
@@ -100,6 +104,38 @@ public final class HomesteadTravel {
 		});
 	}
 
+	private static MutableComponent answer(final ServerPlayer player, final Result result) {
+		if (result == Result.COOLING) {
+			long left = player.getAttachedOrElse(READY_AT, 0L) - player.level().getGameTime();
+			return Component.translatable("message.mistinn.travel.cooling", Math.max(1L, (left + 19L) / 20L));
+		}
+		return Component.translatable("message.mistinn.travel." + result.name().toLowerCase(java.util.Locale.ROOT));
+	}
+
+	/** What keeps a hunter from any journey just now, or null. */
+	private static @Nullable Result kept(final ServerPlayer player) {
+		if (player.level().dimension() != Level.OVERWORLD || player.isSpectator()) {
+			return Result.ELSEWHERE;
+		}
+		if (!player.isAlive() || DownService.isDown(player)) {
+			return Result.DOWN;
+		}
+		if (helping(player)) {
+			return Result.BUSY;
+		}
+		long now = player.level().getGameTime();
+		if (now - HURT.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) < CALM) {
+			return Result.HURT;
+		}
+		return now < player.getAttachedOrElse(READY_AT, 0L) ? Result.COOLING : null;
+	}
+
+	/** Whoever crouches close by and could go themselves: they come along on the one chip. */
+	public static List<ServerPlayer> company(final ServerPlayer player) {
+		return player.level().players().stream()
+			.filter(other -> other != player && other.isShiftKeyDown() && other.distanceTo(player) <= CLOSE && kept(other) == null).toList();
+	}
+
 	/** The hunter asks to go to the homestead of this highland: off at once, starting to find the way, or why not. */
 	public static Result ask(final ServerPlayer player, final int domain) {
 		if (!player.isAlive()) {
@@ -113,21 +149,9 @@ public final class HomesteadTravel {
 		if (!target.lit()) {
 			return Result.ASLEEP;
 		}
-		if (player.level().dimension() != Level.OVERWORLD || player.isSpectator()) {
-			return Result.ELSEWHERE;
-		}
-		if (DownService.isDown(player)) {
-			return Result.DOWN;
-		}
-		if (helping(player)) {
-			return Result.BUSY;
-		}
-		long now = player.level().getGameTime();
-		if (now - HURT.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) < CALM) {
-			return Result.HURT;
-		}
-		if (now < player.getAttachedOrElse(READY_AT, 0L)) {
-			return Result.COOLING;
+		Result kept = kept(player);
+		if (kept != null) {
+			return kept;
 		}
 		Settlements.Settlement here = homeHere(server, player);
 		if (here != null && here.domain() == domain) {
@@ -141,7 +165,12 @@ public final class HomesteadTravel {
 		if (!hasChip(player)) {
 			return Result.NO_CHIP;
 		}
-		CHANNELS.put(player.getUUID(), new Channel(domain, player.position(), now));
+		CHANNELS.put(player.getUUID(), new Channel(domain, player.position(), player.level().getGameTime()));
+		for (ServerPlayer other : player.level().players()) {
+			if (other != player && other.distanceTo(player) <= TOLD && !other.isSpectator()) {
+				other.sendSystemMessage(Component.translatable("message.mistinn.travel.company", player.getDisplayName()).withStyle(ChatFormatting.AQUA));
+			}
+		}
 		player.sendSystemMessage(Component.translatable("message.mistinn.travel.finding").withStyle(ChatFormatting.AQUA), true);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 1.4F);
 		return Result.CHANNELING;
@@ -204,7 +233,12 @@ public final class HomesteadTravel {
 				CHANNELS.remove(entry.getKey());
 				Settlements.Settlement target = Settlements.of(server, channel.domain());
 				if (target != null && target.lit() && takeChip(player)) {
+					List<ServerPlayer> company = company(player);
 					go(player, target);
+					company.forEach(other -> {
+						CHANNELS.remove(other.getUUID());
+						go(other, target);
+					});
 				}
 			}
 		}
