@@ -11,10 +11,10 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The two editions of the mod, as a pair of games are two versions of one: the gold bell's and the silver bell's. Both
- * carry every block, item and creature, so either can play with the other and anything one has works in the other; an
- * edition only decides what can be come by where. A world keeps the edition it was made in, and its land is laid out,
- * and its creatures come, by that; a hunter crafts what their own edition knows how to make.
+ * The editions the mod has had, as a pair of games are two versions of one: the gold bell's, and the silver bell's, which
+ * closed at 1.2.9. Only the gold one is made now, and what the silver one kept to itself is every hunter's or gone
+ * ({@link Vanished}). The silver one is still named here because worlds made in it say so in their save; a world is taken
+ * over by the build that opens it.
  *
  * <p>Which edition a build is, the build says: gold unless the loader's entry point declares otherwise before the mod
  * starts ({@link #declare}). {@code -Dmistinn.edition=silver} (or gold) overrides it, for tests. Nothing asks which

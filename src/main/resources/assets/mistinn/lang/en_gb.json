@@ -638,7 +638,7 @@
   "portrait.mistinn.across": "Across: %s",
   "portrait.mistinn.up": "Height: %s",
   "portrait.mistinn.light": "Scene Light",
-  "portrait.mistinn.light.tooltip": "Lets the scene's light fall on the portrait too: warm dusk in the Gilded edition, cold night in the Frostsilver.",
+  "portrait.mistinn.light.tooltip": "Lets the scene's light fall on the portrait too: the warmth of dusk.",
   "portrait.mistinn.flip": "Mirror",
   "portrait.mistinn.parallax": "Parallax: %s",
   "portrait.mistinn.parallax.tooltip": "How much the whole scene moves with the pointer. At 0% it holds still.",
