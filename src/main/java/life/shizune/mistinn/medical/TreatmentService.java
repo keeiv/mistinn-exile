@@ -133,11 +133,12 @@ public final class TreatmentService {
 		}
 	}
 
-	/** For repairs: the piece worn now is the one the use began on. */
+	/** For repairs: the piece worn now is the one the use began on, or a copy of it, and not another of its kind in better repair. */
 	public static boolean sameTarget(final ServerPlayer player, final ItemStack worn) {
 		Channel channel = CHANNELS.get(player.getUUID());
 		return channel == null || channel.target().isEmpty() || channel.target() == worn
-			|| ItemStack.isSameItem(channel.target(), worn);
+			|| ItemStack.isSameItem(channel.target(), worn) && channel.target().getMaxDamage() == worn.getMaxDamage()
+				&& channel.target().getDamageValue() <= worn.getDamageValue();
 	}
 
 	public static void tick(final MinecraftServer server) {

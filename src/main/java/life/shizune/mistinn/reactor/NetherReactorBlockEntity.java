@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.registry.ReactorBlocks;
+import life.shizune.mistinn.world.Present;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -166,7 +167,7 @@ public class NetherReactorBlockEntity extends BlockEntity {
 			this.fail(level, "spent", true);
 		} else if (level.getGameTime() - this.lastSeen > ABANDON) {
 			this.fail(level, "abandoned", true);
-		} else if (this.beastCalled && ReactorWaves.alive(level, core, GreatBeast.class).isEmpty()) {
+		} else if (this.beastCalled && Present.around(level, core, ReactorSpire.HALL) && ReactorWaves.alive(level, core, GreatBeast.class).isEmpty()) {
 			this.succeed(level);
 		}
 	}
