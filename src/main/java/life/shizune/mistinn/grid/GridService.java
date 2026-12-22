@@ -129,14 +129,19 @@ public final class GridService {
 	 * {@code stack} keeps the rest.
 	 */
 	public static boolean insert(final ServerPlayer player, final ItemStack stack) {
+		return insert(player, stack, ORDER);
+	}
+
+	/** The same, looking for room in the given places in their order. */
+	public static boolean insert(final ServerPlayer player, final ItemStack stack, final Area... order) {
 		int before = stack.getCount();
 		GridInventory inv = get(player);
-		for (Area area : ORDER) {
+		for (Area area : order) {
 			if (!stack.isEmpty() && !inv.shape(area).sections().isEmpty()) {
 				inv = inv.with(area, GridLogic.topUp(inv.items(area), stack));
 			}
 		}
-		for (Area area : ORDER) {
+		for (Area area : order) {
 			if (!stack.isEmpty() && !inv.shape(area).sections().isEmpty()) {
 				inv = inv.with(area, GridLogic.insert(inv.shape(area), inv.items(area), stack));
 			}
