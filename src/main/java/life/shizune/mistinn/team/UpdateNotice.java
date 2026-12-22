@@ -18,11 +18,16 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * What changed for a hunter who played before: when an update changes how an old world plays, a
  * hunter who already knew it reads a few lines about it in the chat the next time they arrive,
- * once. A hunter new to the world has nothing to unlearn and reads none of them.
+ * once; one who was away through many updates reads the newest few, not a wall of them. A hunter new to the world has
+ * nothing to unlearn and reads none of them.
  */
 public final class UpdateNotice {
 	/** One update's notice: one line, {@code notice.mistinn.<id>}; the README tells the rest. */
 	public record Notice(String id) {
+	}
+
+	/** What is read out on an arrival, oldest first, and how many came before it. */
+	public record Reading(List<Notice> shown, int older) {
 	}
 
 	/** Every notice, oldest first. */
@@ -34,9 +39,12 @@ public final class UpdateNotice {
 		new Notice("station"), new Notice("dam_vents"), new Notice("counters"), new Notice("senses"), new Notice("pressure"),
 		new Notice("rift_edge"), new Notice("light"), new Notice("editions"), new Notice("cunning"), new Notice("throwing"),
 		new Notice("duel"), new Notice("company"), new Notice("blinded"), new Notice("factions"), new Notice("rest"),
-		new Notice("treatment"), new Notice("blows"));
+		new Notice("treatment"), new Notice("blows"), new Notice("together"), new Notice("handy"), new Notice("hardship"));
 
-	/** The notices this hunter has read. */
+	/** The most read out at once: past this, only the newest are, and the rest are counted. */
+	public static final int MOST = 6;
+
+	/** The notices this hunter has read, or was told are older. */
 	public static final AttachmentType<List<String>> SEEN = AttachmentRegistry.<List<String>>create(Mistinn.id("notices_seen"), builder -> builder
 		.persistent(Codec.STRING.listOf())
 		.copyOnDeath());
@@ -59,21 +67,28 @@ public final class UpdateNotice {
 			player.setAttached(SEEN, NOTICES.stream().map(Notice::id).toList());
 			return;
 		}
-		Set<String> read = new LinkedHashSet<>(seen == null ? List.of() : seen);
-		int shown = 0;
-		for (Notice notice : NOTICES) {
-			if (read.add(notice.id())) {
-				show(player, notice);
-				shown++;
-			}
+		Reading reading = unread(seen == null ? List.of() : seen);
+		int shown = reading.shown().size();
+		if (reading.older() > 0) {
+			player.sendSystemMessage(Component.translatable("notice.mistinn.older", reading.older()).withStyle(ChatFormatting.DARK_GRAY));
 		}
+		reading.shown().forEach(notice -> show(player, notice));
 		if (shown > 0) {
 			// last, so it is the line still on screen however many came before it
 			player.sendSystemMessage(Component.translatable("notice.mistinn.heading", shown).withStyle(ChatFormatting.GOLD));
 		}
 		if (shown > 0 || seen == null) {
+			Set<String> read = new LinkedHashSet<>(seen == null ? List.of() : seen);
+			NOTICES.forEach(notice -> read.add(notice.id()));
 			player.setAttached(SEEN, List.copyOf(read));
 		}
+	}
+
+	/** What a hunter who has read {@code seen} is still to read: the newest few, and how many older ones are only counted. */
+	public static Reading unread(final List<String> seen) {
+		List<Notice> unread = NOTICES.stream().filter(notice -> !seen.contains(notice.id())).toList();
+		int older = Math.max(0, unread.size() - MOST);
+		return new Reading(unread.subList(older, unread.size()), older);
 	}
 
 	private static void show(final ServerPlayer player, final Notice notice) {
