@@ -240,12 +240,27 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		});
 		context.waitTicks(30);
 		shot(context, "duel-" + duel.id + "-06-lost");
+		if (duel.stage == null) {
+			again(context, duel);
+		}
 		DuelBoard.list(context);
 		kept(context, before, "a fight lost");
 		if (duel.stage != null) {
 			int[] now = context.computeOnClient(mc -> ApostleMemory.record(mc.player, duel));
 			check(now[0] == fought[0] + 2 && now[1] == fought[1] + 1, "and a fight lost is counted, not won: " + now[0] + "/" + now[1]);
 		}
+	}
+
+	/** Enter, while the word is still up: the same fight at once, whole, with one opponent; then it is given up. */
+	private static void again(final ClientGameTestContext context, final Duel duel) {
+		context.getInput().holdKeyFor(InputConstants.KEY_RETURN, 3);
+		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.FIGHT, 40);
+		context.waitTicks(3);
+		handedOver(context, duel, "again");
+		shot(context, "duel-" + duel.id + "-07-again");
+		context.runOnClient(mc -> check(DuelCutscene.current() == null, "asked for again, a fight has no opening"));
+		context.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new DuelService.PassPayload(DuelService.FIGHT)));
+		context.waitFor(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).phase() == DuelService.SELECT, 40);
 	}
 
 	/**
