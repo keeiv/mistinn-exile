@@ -7,9 +7,11 @@ import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
+import net.minecraft.world.entity.HumanoidArm;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,6 +30,11 @@ public abstract class AvatarHeavyMixin {
 		state.setData(Blow.KEY, SwingChain.sample(entity, partialTicks));
 		state.setData(DuelDraw.KEY, DuelDraw.sample(entity, state.getData(DuelStage.KEY)));
 		state.setData(Carry.KEY, Carry.sample(entity, state));
+		Minecraft mc = Minecraft.getInstance();
+		// the picture through their own eyes is made from a state of this body too: there the weapon is in hand at once
+		if (Carry.reaching(state) && !(entity == mc.player && mc.options.getCameraType().isFirstPerson())) {
+			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
+		}
 		Blow blow = Blow.of(state);
 		if (blow != null) {
 			// a blow is turned from the hips: the whole body goes round on its feet, the head kept on what it looks at

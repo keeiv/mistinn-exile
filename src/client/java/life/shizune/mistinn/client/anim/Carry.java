@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.anim;
 
 import java.util.HashMap;
 import java.util.Map;
+import life.shizune.mistinn.client.combat.ParryClient;
 import life.shizune.mistinn.client.death.DeathScene;
 import life.shizune.mistinn.client.duel.DuelStage;
 import life.shizune.mistinn.client.enemy.ExecutionView;
@@ -24,6 +25,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.Item;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -34,22 +36,43 @@ import org.jspecify.annotations.Nullable;
  * walk and whose last is at a sprint: a blade trailed behind, a spear levelled at the hip). Only the weapon arm and the
  * weapon in its fist are posed, so the walk is still the walk; a blow or a guard sets out from here and comes back to
  * it, and whatever else needs the arms has them.
+ *
+ * <p>A weapon newly taken in hand is drawn first ({@code anim/carry/draw/<branch>.json}): the hand goes back over the
+ * shoulder for it, or for a dagger to the small of the back, and brings it out into the way it is carried.
  */
 public final class Carry {
-	/** The branch carried, how much of the pose is its own, and how much of a sprint it is carried at, both 0 to 1. */
-	public record State(WeaponStyle style, float weight, float run) {
+	/**
+	 * The branch carried, how much of the pose is its own, and how much of a sprint it is carried at, both 0 to 1; then
+	 * how far it is drawn: from -1 to 0 the empty hand goes back for it, letting go of {@code was}, from 0 to 1 it comes out.
+	 */
+	public record State(WeaponStyle style, float weight, float run, float drawn, @Nullable WeaponStyle was) {
+		public State(final WeaponStyle style, final float weight, final float run) {
+			this(style, weight, run, 1.0F, null);
+		}
 	}
 
 	public static final RenderStateDataKey<State> KEY = RenderStateDataKey.create(() -> "mistinn:carry");
-	/** Seconds the arm takes to come to it, and to leave it. */
-	private static final float EASE = 0.2F;
+	/** Ticks the arm takes to come to it, and to leave it. */
+	private static final float EASE = 4.0F;
 	/** An arm with something in its hand hangs this far forward in the game's own pose, in radians. */
 	private static final float LADEN = Mth.PI / 10.0F;
 
+	/** Ticks the empty hand takes to go back to the hilt. */
+	private static final float REACH = 2.0F;
+	/** A body not seen for this many ticks is taken as it stands: what it changed meanwhile it does not draw now. */
+	private static final float UNSEEN = 5.0F;
+
+	/** A draw held at one moment for a picture, from -1 to 1; not a number when nothing is filmed. */
+	public static float preview = Float.NaN;
+
 	private static final class Arm {
 		private @Nullable WeaponStyle style;
+		private @Nullable WeaponStyle was;
+		private @Nullable Item item;
 		private float amount;
-		private long last = System.nanoTime();
+		/** Ticks since the hand went back for the weapon it holds. */
+		private float since = Float.MAX_VALUE;
+		private float last;
 	}
 
 	private static final Map<Integer, Arm> ARMS = new HashMap<>();
@@ -62,7 +85,7 @@ public final class Carry {
 		ARMS.clear();
 	}
 
-	/** How this body carries what it holds now, eased by the clock; null when it carries nothing its own way. */
+	/** How this body carries what it holds now, eased by its own ticks; null when it carries nothing its own way. */
 	public static @Nullable State sample(final Avatar entity, final HumanoidRenderState state) {
 		if (Boolean.TRUE.equals(state.getData(OwnBody.KEY)) || state.getData(DuelStage.KEY) != null) {
 			return null;
@@ -71,18 +94,36 @@ public final class Carry {
 			ARMS.clear();
 		}
 		Arm arm = ARMS.computeIfAbsent(entity.getId(), id -> new Arm());
-		long now = System.nanoTime();
-		float dt = Mth.clamp((now - arm.last) / 1.0E9F, 0.0F, 0.1F);
-		arm.last = now;
+		float gone = state.ageInTicks - arm.last;
+		float dt = Mth.clamp(gone, 0.0F, 2.0F);
+		arm.last = state.ageInTicks;
 		WeaponStyle held = WeaponStyle.of(entity.getMainHandItem());
 		boolean free = held != null && !busy(entity, state);
-		if (held != null && held != arm.style) {
+		arm.since += dt;
+		if (entity.getMainHandItem().getItem() != arm.item) {
+			// a body come back from death counts its ticks from nothing again
+			boolean seen = arm.item != null && Math.abs(gone) < UNSEEN;
+			arm.item = entity.getMainHandItem().getItem();
+			arm.was = arm.amount > 0.0F ? arm.style : null;
 			arm.style = held;
-			arm.amount = 0.0F;
+			arm.since = seen && free ? 0.0F : Float.MAX_VALUE;
+			arm.amount = seen && free ? 1.0F : 0.0F;
 		}
 		arm.amount = held == null ? 0.0F : Mth.clamp(arm.amount + (free ? dt : -dt) / EASE, 0.0F, 1.0F);
 		Float run = state.getData(RunPose.KEY);
-		return arm.style == null || arm.amount <= 0.0F ? null : new State(arm.style, Blow.smooth(arm.amount), run == null ? 0.0F : Blow.smooth(run));
+		return arm.style == null || arm.amount <= 0.0F ? null : new State(arm.style, Blow.smooth(arm.amount), run == null ? 0.0F : Blow.smooth(run),
+			Float.isNaN(preview) ? drawn(arm.style, arm.since) : preview, arm.was);
+	}
+
+	private static float drawn(final WeaponStyle style, final float since) {
+		return since < REACH ? since / REACH - 1.0F : Math.min(1.0F, (since - REACH) / draw(style).number("length", 7.0F));
+	}
+
+	/** Whether the hand is still on its way to the hilt, and so has nothing in it yet; a blow or a guard has the weapon out at once. */
+	public static boolean reaching(final HumanoidRenderState state) {
+		State carried = state.getData(KEY);
+		return carried != null && carried.drawn() < 0.0F && state.getData(Blow.KEY) == null && state.getData(HeavyClient.KEY) == null
+			&& state.getData(ParryClient.KEY) == null;
 	}
 
 	private static boolean busy(final Avatar entity, final HumanoidRenderState state) {
@@ -100,17 +141,34 @@ public final class Carry {
 		if (carried == null) {
 			return;
 		}
-		Clip clip = clip(carried.style());
 		int side = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
 		ModelPart arm = side > 0 ? model.rightArm : model.leftArm;
+		Quaternionf here = new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot);
+		Quaternionf to;
+		if (carried.drawn() < 0.0F) {
+			to = (carried.was() == null ? new Quaternionf(here) : carried(state, arm, carried.was(), carried.run(), side))
+				.slerp(held(draw(carried.style()), 0.0F, 0.0F, side), Blow.smooth(1.0F + carried.drawn()));
+		} else {
+			to = carried(state, arm, carried.style(), carried.run(), side);
+			if (carried.drawn() < 1.0F) {
+				to = held(draw(carried.style()), carried.drawn(), 0.0F, side).slerp(to, settled(carried.drawn()));
+			}
+		}
+		Vector3f turned = here.slerp(to, carried.weight()).getEulerAnglesZYX(new Vector3f());
+		arm.setRotation(turned.x, turned.y, turned.z);
+	}
+
+	/** How much of the last half of a draw is the carry's own already, with the step and the sprint in it. */
+	private static float settled(final float drawn) {
+		return Blow.smooth(drawn * 2.0F - 1.0F);
+	}
+
+	private static Quaternionf carried(final HumanoidRenderState state, final ModelPart arm, final WeaponStyle style, final float run, final int side) {
+		Clip clip = clip(style);
 		float walk = (arm.xRot + LADEN) * clip.number("sway", 0.5F);
 		float pump = Mth.cos(RunPose.phase(state) + (side > 0 ? Mth.PI : 0.0F)) * RunPose.ARM_PUMP * RunPose.LADEN * clip.number("run_sway", 0.5F);
 		Quaternionf to = held(clip, 0.0F, walk, side);
-		if (carried.run() > 0.0F) {
-			to.slerp(held(clip, 1.0F, pump, side), carried.run());
-		}
-		Vector3f turned = new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot).slerp(to, carried.weight()).getEulerAnglesZYX(new Vector3f());
-		arm.setRotation(turned.x, turned.y, turned.z);
+		return run > 0.0F ? to.slerp(held(clip, 1.0F, pump, side), run) : to;
 	}
 
 	/** The arm at one end of the clip, swung about the shoulder by {@code swing}. */
@@ -131,7 +189,16 @@ public final class Carry {
 		}
 		Clip clip = clip(carried.style());
 		int side = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
-		return new Quaternionf().slerp(turned(clip, 0.0F, side).slerp(turned(clip, 1.0F, side), carried.run()), carried.weight());
+		Quaternionf to = turned(clip, 0.0F, side).slerp(turned(clip, 1.0F, side), carried.run());
+		if (carried.drawn() < 1.0F) {
+			float drawn = Math.max(0.0F, carried.drawn());
+			to = turned(draw(carried.style()), drawn, side).slerp(to, settled(drawn));
+		}
+		return new Quaternionf().slerp(to, carried.weight());
+	}
+
+	private static Clip draw(final WeaponStyle style) {
+		return Clip.get("carry/draw/" + style.id);
 	}
 
 	private static Clip clip(final WeaponStyle style) {

@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Set;
+import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.anim.WeaponSwings;
@@ -36,7 +37,8 @@ import net.minecraft.world.level.block.Blocks;
  * 揮擊膠卷: every branch's light swings and its heavy blow, a few frames to the tick, for a film: on two bodies at once
  * from outside (one from the weapon side, one from the front quarter), then through the hunter's own eyes with a husk
  * in front of them. Not a pass or fail: the pictures are the result, in {@code swingreel/}. Runs only when picked with
- * {@code -PonlyTest=MistinnSwingReelTest}; {@code mistinn.reel.moves} narrows it to some branches, to the {@code guard} or to how each is carried ({@code carry}).
+ * {@code -PonlyTest=MistinnSwingReelTest}; {@code mistinn.reel.moves} narrows it to some branches, to the {@code guard},
+ * to how each is carried ({@code carry}) or taken in hand ({@code draw}).
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnSwingReelTest implements FabricClientGameTest {
@@ -96,6 +98,9 @@ public final class MistinnSwingReelTest implements FabricClientGameTest {
 			if (ONLY.isEmpty() || ONLY.equals("carry")) {
 				carried(context, world);
 			}
+			if (ONLY.isEmpty() || ONLY.equals("draw")) {
+				drawn(context, world);
+			}
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -151,6 +156,22 @@ public final class MistinnSwingReelTest implements FabricClientGameTest {
 			}
 			context.runOnClient(mc -> RunPose.preview = null);
 		}
+	}
+
+	/** Each branch taken in hand after the one before it: the hand going back for it, and the weapon coming out. */
+	private static void drawn(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		WeaponStyle[] all = WeaponStyle.values();
+		hold(context, world, all[all.length - 1], false);
+		for (WeaponStyle style : all) {
+			context.runOnClient(mc -> Carry.preview = -1.0F);
+			hold(context, world, style, false);
+			for (int i = 0; i <= 8 * PER_TICK; i++) {
+				int frame = i;
+				context.runOnClient(mc -> Carry.preview = frame < 6 ? frame / 6.0F - 1.0F : (frame - 6) / 18.0F);
+				shot(context, style.id + "-draw-3p", i);
+			}
+		}
+		context.runOnClient(mc -> Carry.preview = Float.NaN);
 	}
 
 	private static boolean skipped(final WeaponStyle style) {

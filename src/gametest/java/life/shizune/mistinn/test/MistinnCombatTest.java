@@ -66,6 +66,7 @@ public final class MistinnCombatTest implements FabricClientGameTest {
 			context.runOnClient(MistinnCombatTest::clipsJoin);
 			BlockPos arena = world.getServer().computeOnServer(MistinnCombatTest::arena);
 			PoseSandbox.run(context, world);
+			PoseSandbox.swapped(context, world);
 			CombatHeavyChecks.run(context, world, arena);
 			realKeysChargeAndStrike(context, world, arena);
 			noChargeWithoutStamina(context, world, arena);
