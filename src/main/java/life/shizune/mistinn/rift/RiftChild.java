@@ -207,6 +207,9 @@ public class RiftChild extends Monster implements RiftTouched {
 			this.call(level);
 		}
 		List<ServerPlayer> near = this.hunters(level, PULL_REACH);
+		if (!near.isEmpty()) {
+			life.shizune.mistinn.team.PartyScale.engage(this, level, PULL_REACH, life.shizune.mistinn.team.PartyScale.HERALD_HP);
+		}
 		this.drift(near);
 		this.tickRings(level);
 		Move move = this.move();

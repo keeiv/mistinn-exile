@@ -433,6 +433,7 @@ public abstract class GreatBeast extends Monster {
 			}
 			return;
 		}
+		life.shizune.mistinn.team.PartyScale.hunted(this, level, target);
 		if (!this.limping && this.getHealth() < this.getMaxHealth() * LIMP_AT && !this.mind.standsLast()) {
 			this.limping = true;
 			this.setMove(0);

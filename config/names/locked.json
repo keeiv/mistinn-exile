@@ -3126,6 +3126,7 @@
   "life.shizune.mistinn.mixin.ProjectileDrawMixin",
   "life.shizune.mistinn.mixin.PunchSoundMixin",
   "life.shizune.mistinn.mixin.RandomizedIntRangeMixin",
+  "life.shizune.mistinn.mixin.RangedAttributeAccessor",
   "life.shizune.mistinn.mixin.RegistrySyncPassMixin",
   "life.shizune.mistinn.mixin.RiposteMixin",
   "life.shizune.mistinn.mixin.SeizedBlowMixin",
