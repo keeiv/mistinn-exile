@@ -157,9 +157,13 @@ public final class TrainingService {
 	}
 
 	static boolean at(final ServerPlayer player, final TrainingLesson lesson) {
+		return on(player, lesson) && near(player, lesson.target, COURSE_REACH);
+	}
+
+	/** Whether the hunter is on this lesson, wherever on the course they stand. */
+	static boolean on(final ServerPlayer player, final TrainingLesson lesson) {
 		return player.getAttached(LESSON) == lesson && player.isAlive() && owner(player)
-			&& player.level().dimension().equals(TrainingGround.KEY)
-			&& near(player, lesson.target, COURSE_REACH);
+			&& player.level().dimension().equals(TrainingGround.KEY);
 	}
 
 	static boolean near(final ServerPlayer player, final BlockPos pos, final double radius) {

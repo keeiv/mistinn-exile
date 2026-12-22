@@ -17,9 +17,11 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.world.Present;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -72,6 +74,8 @@ public final class RiftService {
 	/** How long the guardians wait for a hunter who has walked off before going back. */
 	public static final long PATIENCE = 1200L;
 	public static final int WAVES = 3;
+	/** How far from the middle the guardians come down. */
+	private static final int GROUND = 16;
 	/** What sealing it pays every hunter there, and what the herald's killer gets besides. */
 	public static final int REWARD = 600;
 	public static final int HERALD_BONUS = 400;
@@ -124,6 +128,15 @@ public final class RiftService {
 		DomainService.shaper(Domain.Kind.RIFT, new RiftShaper());
 		ServerTickEvents.END_SERVER_TICK.register(RiftService::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(RiftService::died);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity.hasAttached(GUARDS)) {
+				Battle battle = level.getAttached(BATTLE);
+				if (battle == null || !battle.guardians().contains(entity.getUUID())) {
+					// left behind by a fight that ended while it was out of the world: it went up with the others
+					entity.discard();
+				}
+			}
+		});
 	}
 
 	private static double chance(final MinecraftServer server) {
@@ -305,6 +318,11 @@ public final class RiftService {
 		if (battle == null) {
 			battle = new Battle(domain.id(), 0, List.of(), now + 60, now);
 		}
+		if (nearest <= LEAVE && !Present.around(level, domain.centre(), GROUND)) {
+			// just come back to, and not all of it here yet: a guardian not in the world is not a dead one
+			level.setAttached(BATTLE, new Battle(domain.id(), battle.wave(), battle.guardians(), battle.next(), now));
+			return;
+		}
 		List<UUID> standing = new ArrayList<>();
 		for (UUID id : battle.guardians()) {
 			Entity guardian = level.getEntity(id);
@@ -324,6 +342,11 @@ public final class RiftService {
 			}
 			level.removeAttached(BATTLE);
 			DomainService.enter(server, domain, Domain.Phase.OPEN);
+			return;
+		}
+		if (nearest > LEAVE) {
+			// nobody is near, and the ground may have gone out of the world with everyone on it: the fight stands as it was
+			level.setAttached(BATTLE, new Battle(domain.id(), battle.wave(), battle.guardians(), battle.next(), lonely));
 			return;
 		}
 		if (standing.isEmpty() && now >= battle.next()) {
@@ -389,7 +412,7 @@ public final class RiftService {
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < 12; i++) {
 			double angle = random.nextDouble() * Math.PI * 2.0;
-			double reach = 4.0 + random.nextDouble() * 12.0;
+			double reach = 4.0 + random.nextDouble() * (GROUND - 4.0);
 			BlockPos column = BlockPos.containing(domain.centre().getX() + Math.cos(angle) * reach, 0, domain.centre().getZ() + Math.sin(angle) * reach);
 			if (!level.isLoaded(column)) {
 				continue;

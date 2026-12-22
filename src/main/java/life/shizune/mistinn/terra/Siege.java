@@ -12,6 +12,7 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.world.Present;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -129,17 +130,9 @@ public final class Siege {
 		return time >= 13000L && time < 23000L;
 	}
 
-	/** Whether all the ground a siege's creatures come up on is in the world. */
+	/** Whether all the ground a siege's creatures come up on is in the world, and they with it. */
 	private static boolean loaded(final ServerLevel level, final BlockPos hub) {
-		int reach = RING_FAR + 16;
-		for (int dx = -reach; dx <= reach; dx += 16) {
-			for (int dz = -reach; dz <= reach; dz += 16) {
-				if (!level.isLoaded(hub.offset(dx, 0, dz))) {
-					return false;
-				}
-			}
-		}
-		return true;
+		return Present.around(level, hub, RING_FAR + 16);
 	}
 
 	public static Watch watch(final MinecraftServer server, final int domain) {

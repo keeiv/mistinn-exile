@@ -19,7 +19,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import static life.shizune.mistinn.training.TrainingService.announce;
-import static life.shizune.mistinn.training.TrainingService.at;
 
 /** What the training range hands a recruit: the kit chest stocked with gear, practice supplies topped up, and the infirmary's lesson on treating a wound. */
 public final class TrainingKit {
@@ -147,7 +146,8 @@ public final class TrainingKit {
 			case ARMOR_REPAIR -> TrainingLesson.REPAIR;
 			case HELMET_REPAIR -> null;
 		};
-		if (current != null && at(player, current)) {
+		// wherever they walked to while it ran: a wound tied off cannot be tied again beside the bed
+		if (current != null && TrainingService.on(player, current)) {
 			announce(player, current == TrainingLesson.REPAIR ? StationRefit.afterRepair(player.level()) : TrainingLesson.values()[current.ordinal() + 1]);
 		}
 	}

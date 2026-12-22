@@ -287,8 +287,11 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 		go(context, TrainingLesson.TOURNIQUET);
 		context.waitTicks(20);
 		context.takeScreenshot("training-03-infirmary");
+		// tied while walking off: it counts wherever it is done
 		holdAndUse(context, MistinnItems.TOURNIQUET, 1);
+		go(context, TrainingLesson.SNEAK, 1);
 		waitLesson(context, TrainingLesson.SPLINT);
+		go(context, TrainingLesson.TOURNIQUET);
 		holdAndUse(context, MistinnItems.SPLINT, 1);
 		waitLesson(context, TrainingLesson.PAINKILLER);
 		holdAndUse(context, MistinnItems.PAINKILLERS, 1);
