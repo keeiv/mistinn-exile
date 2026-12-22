@@ -125,7 +125,7 @@ public final class Floored {
 		player.setSprinting(false);
 		player.stopRiding();
 		player.stopUsingItem();
-		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
+		life.shizune.mistinn.body.Hands.free(player);
 		return true;
 	}
 

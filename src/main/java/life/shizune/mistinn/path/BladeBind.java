@@ -240,8 +240,7 @@ public final class BladeBind {
 		hold(player, true);
 		player.setSprinting(false);
 		player.stopUsingItem();
-		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
-		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
+		life.shizune.mistinn.body.Hands.free(player);
 		player.level().playSound(null, player.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.55F, 1.7F);
 		return true;
 	}

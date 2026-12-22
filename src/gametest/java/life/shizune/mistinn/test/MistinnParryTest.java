@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Set;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.client.combat.ParryClient;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
@@ -84,6 +85,7 @@ public final class MistinnParryTest implements FabricClientGameTest {
 			tooSoon(context, world, arena);
 			fromBehind(context, world, arena);
 			goneDown(context, world, arena);
+			putAside(context, world, arena);
 			bareHanded(context, world, arena);
 			keeper(context, world, arena);
 			onlyWithinReach(context, world, arena);
@@ -91,6 +93,25 @@ public final class MistinnParryTest implements FabricClientGameTest {
 			arrow(context, world, arena, ParryService.PERFECT + 1);
 			pictures(context, world, arena);
 		}
+	}
+
+	/** Hands that take up something else put the guard down, and the hunter sees it go. */
+	private static void putAside(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
+		stand(context, world, arena);
+		context.waitTicks(2);
+		long raised = System.nanoTime();
+		world.getServer().runOnServer(server -> check(ParryService.raise(player(server)), "the guard goes up"));
+		context.waitFor(mc -> {
+			ParryClient.Pose pose = ParryClient.sample(mc.player.getId());
+			return pose != null && pose.weight() >= 1.0F;
+		}, 40);
+		world.getServer().runOnServer(server -> Hands.take(player(server)));
+		context.waitFor(mc -> {
+			ParryClient.Pose pose = ParryClient.sample(mc.player.getId());
+			return pose == null || pose.weight() < 0.95F;
+		}, 60);
+		long took = (System.nanoTime() - raised) / 50_000_000L;
+		check(took < ParryService.GUARD, "it is seen to come down before its time is up: " + took + " ticks");
 	}
 
 	/** Just as the blow lands: nothing taken, the zombie rocked back, stamina back. */

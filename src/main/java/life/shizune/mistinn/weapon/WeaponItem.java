@@ -40,7 +40,7 @@ public class WeaponItem extends Item {
 			return InteractionResult.PASS;
 		}
 		if (player instanceof ServerPlayer hunter) {
-			life.shizune.mistinn.medical.TreatmentService.interrupt(hunter);
+			life.shizune.mistinn.body.Hands.take(hunter);
 		}
 		player.startUsingItem(hand);
 		return InteractionResult.CONSUME;

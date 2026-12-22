@@ -233,7 +233,7 @@ public final class DownService {
 
 	/** Puts the hunter on the ground. Called by {@link BodyService#set} for the blow that would have killed them. */
 	public static void knockDown(final ServerPlayer player) {
-		letGo(player);
+		life.shizune.mistinn.body.Hands.free(player);
 		player.stopRiding();
 		long now = player.level().getGameTime();
 		int previous = strainCount(player, now);
@@ -245,8 +245,6 @@ public final class DownService {
 		player.setAttached(StationAid.LONE, lone ? Boolean.TRUE : null);
 		hold(player);
 		Respite.lose(player);
-		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
-		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		player.stopUsingItem();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.LIMB_DESTROYED, SoundSource.PLAYERS, 1.0F, 0.8F);
 		tellEveryone(player.level().getServer(), Component.translatable(lone ? "message.mistinn.down.fell_station" : fellKey(previous), player.getDisplayName()).withStyle(ChatFormatting.RED));
@@ -334,14 +332,15 @@ public final class DownService {
 
 	/**
 	 * {@code rescuer} starts bringing {@code casualty} back, in place or dragging them; false when they
-	 * may not (too far, already helped by someone else, or down themselves).
+	 * may not (too far, already helped by someone else, or not their own to move themselves).
 	 */
 	public static boolean startRescue(final ServerPlayer rescuer, final ServerPlayer casualty, final boolean drag) {
 		Down down = get(casualty);
-		if (down == null || rescuer == casualty || isDown(rescuer) || !rescuer.isAlive() || rescuer.isSpectator()
+		if (down == null || rescuer == casualty || life.shizune.mistinn.path.Floored.bound(rescuer) || !rescuer.isAlive() || rescuer.isSpectator()
 			|| !RescueHands.withinReach(rescuer, casualty) || !RescueHands.available(rescuer, casualty)) {
 			return false;
 		}
+		life.shizune.mistinn.body.Hands.take(rescuer);
 		casualty.setAttached(DOWN, down.helped(rescuer.getId(), down.progress(), drag, MindPerks.quickHands(rescuer)));
 		if (drag) {
 			slowDragging(rescuer);
@@ -435,16 +434,8 @@ public final class DownService {
 			newPlayer.removeAttached(STRAIN);
 			unhold(newPlayer);
 		});
-		// a downed hunter cannot fight or use anything; a rescuer who swings lets go
-		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (isDown(player)) {
-				return InteractionResult.FAIL;
-			}
-			if (player instanceof ServerPlayer rescuer) {
-				letGo(rescuer);
-			}
-			return InteractionResult.PASS;
-		});
+		// a downed hunter cannot fight or use anything
+		AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> isDown(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		UseItemCallback.EVENT.register((player, level, hand) -> isDown(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> isDown(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> isDown(player) ? InteractionResult.FAIL : InteractionResult.PASS);

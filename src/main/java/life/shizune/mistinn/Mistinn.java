@@ -281,9 +281,9 @@ public class Mistinn implements ModInitializer {
 
 		// each weapon branch has its own impact sound
 		AttackEntityCallback.EVENT.register((player, level, hand, target, hitResult) -> {
-			// striking breaks off a treatment in progress
+			// striking wants the hands: whatever was in them is put down
 			if (player instanceof ServerPlayer striker) {
-				life.shizune.mistinn.medical.TreatmentService.interrupt(striker);
+				life.shizune.mistinn.body.Hands.free(striker);
 			}
 			Weapons.Profile weapon = Weapons.profile(player.getItemInHand(hand));
 			if (weapon != null && !level.isClientSide()) {
@@ -295,6 +295,7 @@ public class Mistinn implements ModInitializer {
 
 		life.shizune.mistinn.skin.SkinSync.register();
 		life.shizune.mistinn.hardship.Ferocity.register();
+		life.shizune.mistinn.body.Hands.register();
 
 		LOGGER.info("Mistinn: Exile loaded");
 	}

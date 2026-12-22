@@ -126,7 +126,7 @@ public final class QuickUse {
 
 	/** The hunter picked {@code spot} on the wheel. */
 	public static void request(final ServerPlayer player, final Spot spot) {
-		if (!REACH.contains(spot.area()) || !player.isAlive() || life.shizune.mistinn.path.Floored.helpless(player) || life.shizune.mistinn.team.DownService.isDown(player)
+		if (!REACH.contains(spot.area()) || !player.isAlive() || life.shizune.mistinn.path.Floored.bound(player)
 			|| TreatmentService.active(player) || EATING.containsKey(player.getUUID()) || player.isUsingItem()) {
 			return;
 		}
@@ -158,6 +158,7 @@ public final class QuickUse {
 			return;
 		}
 		Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+		life.shizune.mistinn.body.Hands.take(player);
 		EATING.put(player.getUUID(), new Eating(spot, stack.getItem(), consumable == null ? 32 : consumable.consumeTicks(), new int[] {0}));
 		slow(player, EATING_SLOW);
 		player.setSprinting(false);

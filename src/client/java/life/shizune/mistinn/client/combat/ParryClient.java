@@ -128,6 +128,15 @@ public final class ParryClient {
 			ANIMS.put(payload.entity(), new Anim(ParryService.RAISED, System.nanoTime(), 0L));
 			return;
 		}
+		if (payload.kind() == ParryService.PUT_DOWN) {
+			if (existing != null && existing.ticks() < ParryService.GUARD) {
+				// from as far up as it had come
+				float up = Math.min(1.0F, existing.ticks() / UP);
+				long ago = (long) ((ParryService.GUARD + (1.0F - up) * DOWN) * 50_000_000L);
+				ANIMS.put(payload.entity(), new Anim(existing.kind(), System.nanoTime() - ago, 0L));
+			}
+			return;
+		}
 		// a blow met: the guard stays where it is and shows it
 		long start = existing != null ? existing.start() : System.nanoTime();
 		ANIMS.put(payload.entity(), new Anim(payload.kind(), start, System.nanoTime()));

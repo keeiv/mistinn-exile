@@ -10,7 +10,6 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
-import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -87,8 +86,7 @@ public final class SlideService {
 		}
 		StaminaService.spend(player, COST);
 		LAST.put(player.getUUID(), now);
-		TreatmentService.moved(player);
-		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
+		life.shizune.mistinn.body.Hands.moved(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SLIDE);
 		SLIDES.put(player.getUUID(), new Slide(TICKS, Mth.wrapDegrees(yaw), new HashSet<>()));
 		player.level().playSound(null, player.blockPosition(), MistinnSounds.SLIDE, SoundSource.PLAYERS, 0.9F, 0.95F + player.getRandom().nextFloat() * 0.1F);

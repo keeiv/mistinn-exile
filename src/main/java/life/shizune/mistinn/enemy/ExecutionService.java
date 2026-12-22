@@ -8,7 +8,6 @@ import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
-import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.stamina.RollService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -146,7 +145,7 @@ public final class ExecutionService {
 		attacker.getNavigation().stop();
 		hold(player);
 		player.stopUsingItem();
-		TreatmentService.interrupt(player);
+		life.shizune.mistinn.body.Hands.free(player);
 		seize(player, source);
 		BreakFree.seized(player, move);
 		return true;

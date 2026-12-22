@@ -2,7 +2,9 @@ package life.shizune.mistinn.weapon;
 
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.enemy.StaggerService;
@@ -68,6 +70,8 @@ public final class ParryService {
 	public static final int RAISED = 0;
 	public static final int PARRIED = 1;
 	public static final int BLOCKED_BLOW = 2;
+	/** The guard came down before its time. */
+	public static final int PUT_DOWN = 3;
 
 	/** Counts and the last blow met (for tests). */
 	public static int perfects;
@@ -78,6 +82,8 @@ public final class ParryService {
 
 	/** When each hunter's guard went up, in the server's ticks. */
 	private static final Map<UUID, Integer> UP = new HashMap<>();
+	/** Whose guard came down early, for something else they did; when it may go up again is counted from its raising as ever. */
+	private static final Set<UUID> LOWERED = new HashSet<>();
 	/** While a met blow's share is being let through, the guard does not meet it again. */
 	private static boolean passing;
 
@@ -107,9 +113,10 @@ public final class ParryService {
 		}
 		StaminaService.spend(player, COST);
 		UP.put(player.getUUID(), now);
-		// raising the weapon across the body breaks off a heavy blow being charged, and any treatment in hand
+		LOWERED.remove(player.getUUID());
+		// raising the weapon across the body breaks off a heavy blow being charged, and wants both hands
 		HeavyService.breakCharge(player);
-		life.shizune.mistinn.medical.TreatmentService.interrupt(player);
+		life.shizune.mistinn.body.Hands.free(player);
 		show(player, RAISED);
 		return true;
 	}
@@ -122,7 +129,7 @@ public final class ParryService {
 	/** Ticks the guard has been up, or -1 when it is down. */
 	private static int held(final Player player) {
 		Integer up = UP.get(player.getUUID());
-		if (up == null || player.level().getServer() == null) {
+		if (up == null || LOWERED.contains(player.getUUID()) || player.level().getServer() == null) {
 			return -1;
 		}
 		int held = player.level().getServer().getTickCount() - up;
@@ -241,9 +248,18 @@ public final class ParryService {
 		UP.computeIfPresent(player.getUUID(), (id, up) -> up - ticks);
 	}
 
+	/** The hunter's guard comes down for something else they do with their body: a roll, a dive or a charge is not covered by it. */
+	public static void lower(final ServerPlayer player) {
+		if (guarding(player)) {
+			LOWERED.add(player.getUUID());
+			show(player, PUT_DOWN);
+		}
+	}
+
 	/** Lowers and forgets the hunter's guard and its cooldown. */
 	public static void forget(final ServerPlayer player) {
 		UP.remove(player.getUUID());
+		LOWERED.remove(player.getUUID());
 	}
 
 	private static void show(final ServerPlayer player, final int kind) {

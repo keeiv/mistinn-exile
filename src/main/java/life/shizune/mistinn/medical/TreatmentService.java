@@ -79,9 +79,10 @@ public final class TreatmentService {
 
 	/** Begins a use on {@code patient}. How fast it goes is up to the hunter who does it; the good of it is the patient's. */
 	static void start(final ServerPlayer player, final ServerPlayer patient, final InteractionHand hand, final ItemStack stack, final TreatmentItem item) {
-		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player)) {
+		if (life.shizune.mistinn.path.Floored.bound(player)) {
 			return;
 		}
+		life.shizune.mistinn.body.Hands.take(player);
 		// intellect shortens every treatment and repair
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
 		Treatment treatment = item.treatment(player, stack);
@@ -98,9 +99,10 @@ public final class TreatmentService {
 	 * stays there until the use is done, and is spent there.
 	 */
 	public static void startFrom(final ServerPlayer player, final life.shizune.mistinn.grid.QuickUse.Spot spot, final ItemStack stack, final TreatmentItem item) {
-		if (life.shizune.mistinn.team.DownService.isDown(player) || life.shizune.mistinn.path.Floored.helpless(player)) {
+		if (life.shizune.mistinn.path.Floored.bound(player)) {
 			return;
 		}
+		life.shizune.mistinn.body.Hands.take(player);
 		int ticks = life.shizune.mistinn.skill.SkillService.treatmentTicks(player, item.ticks(player, stack));
 		float before = LeftOff.take(player, player.getUUID(), item, item.target(player));
 		begin(player, new Channel(player, item, InteractionHand.MAIN_HAND, -1, item.target(player), item.treatment(player, stack), before, left(ticks, before),
@@ -141,7 +143,7 @@ public final class TreatmentService {
 		}
 	}
 
-	/** A hit landed: a heavy one breaks the use off, unless a steady hand keeps it going. */
+	/** A hit landed: a heavy one breaks the use off, unless a steady hand keeps it going, and any meal, wherever it is eaten from. */
 	public static void hurt(final ServerPlayer player, final float vanillaDamage) {
 		if (vanillaDamage >= FLINCH) {
 			Channel channel = CHANNELS.get(player.getUUID());
@@ -151,6 +153,9 @@ public final class TreatmentService {
 				interrupt(player);
 			}
 			life.shizune.mistinn.grid.QuickUse.stopEating(player);
+			if (life.shizune.mistinn.body.Hands.feeding(player)) {
+				player.stopUsingItem();
+			}
 		}
 	}
 
