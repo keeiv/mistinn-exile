@@ -1,5 +1,6 @@
 package life.shizune.mistinn.medical;
 
+import life.shizune.mistinn.body.LostLimbs;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -53,7 +54,7 @@ public abstract class TreatmentItem extends Item {
 	@Override
 	public InteractionResult interactLivingEntity(final ItemStack stack, final Player player, final LivingEntity target, final InteractionHand hand) {
 		if (player instanceof ServerPlayer hunter && target instanceof ServerPlayer patient && !TreatmentService.active(hunter) && !Tending.settling(hunter)
-			&& Tending.wanted(hunter, patient, stack, this)) {
+			&& !LostLimbs.refuses(hunter, hand) && Tending.wanted(hunter, patient, stack, this)) {
 			TreatmentService.start(hunter, patient, hand, stack, this);
 			return InteractionResult.CONSUME;
 		}

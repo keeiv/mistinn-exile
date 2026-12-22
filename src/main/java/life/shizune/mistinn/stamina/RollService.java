@@ -25,7 +25,7 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Rolls and dives. A roll gives a few ticks in which blows pass through; how far it goes and how
- * long it protects depends on the legs, how it looks on the arms. With both legs destroyed a
+ * long it protects depends on the legs, how it looks on the arms. With both legs destroyed or broken a
  * hunter cannot roll, only throw themselves forward: the dive protects nothing, and the landing,
  * which the legs can no longer take, is shared out over head, torso and arms.
  * Under painkillers dead or broken legs are not felt: the hunter rolls on them as on whole ones, and
@@ -75,13 +75,9 @@ public final class RollService {
 		return body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG) ? Kind.DIVE : Kind.ROLL;
 	}
 
-	/** The hunter's own roll kind: a missing leg only dives, and so does a broken one that is felt and not held by a splint. */
+	/** The hunter's own roll kind: a missing leg only dives; one bad leg, broken or dead, still rolls, though not as far. */
 	public static Kind kind(final Player player) {
-		if (life.shizune.mistinn.body.LostLimbs.legs(player) > 0
-			|| life.shizune.mistinn.body.WoundService.legBroken(player) && !TreatmentService.numb(player)) {
-			return Kind.DIVE;
-		}
-		return kind(UsableBody.of(player));
+		return life.shizune.mistinn.body.LostLimbs.legs(player) > 0 ? Kind.DIVE : kind(UsableBody.of(player));
 	}
 
 	/** How much of the legs is left, 0 to 1. */

@@ -1,9 +1,8 @@
 package life.shizune.mistinn.enemy;
 
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.body.Body;
-import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.IronLimbs;
+import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.net.Latency;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -42,9 +41,8 @@ public final class BreakFree {
 
 	/** Whether this hunter could throw off a creature taking hold of them now. */
 	public static boolean able(final ServerPlayer player) {
-		Body body = BodyService.get(player);
 		return !player.getAttachedOrElse(SPENT, false) && WeaponStyle.of(player.getMainHandItem()) != null
-			&& !(body.destroyed(BodyPart.LEFT_ARM) && body.destroyed(BodyPart.RIGHT_ARM)) && StaminaService.has(player, COST);
+			&& UsableBody.swings(player) && StaminaService.has(player, COST);
 	}
 
 	/** A finisher has just begun: whoever can still throw it off is told the key. */
@@ -82,7 +80,7 @@ public final class BreakFree {
 
 	/** A hunter with a leg under them again can throw off the next one. */
 	static void tick(final ServerPlayer player) {
-		if (player.hasAttached(SPENT) && !ExecutionService.downed(BodyService.get(player))) {
+		if (player.hasAttached(SPENT) && !ExecutionService.downed(IronLimbs.standing(player))) {
 			player.removeAttached(SPENT);
 		}
 	}

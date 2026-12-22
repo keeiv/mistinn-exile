@@ -1,7 +1,5 @@
 package life.shizune.mistinn.weapon;
 
-import life.shizune.mistinn.body.Body;
-import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SlideService;
@@ -99,8 +97,7 @@ public final class HeavyNumbers {
 		if (busy) {
 			return Refusal.BUSY;
 		}
-		Body body = UsableBody.of(player);
-		if (body.destroyed(BodyPart.LEFT_ARM) && body.destroyed(BodyPart.RIGHT_ARM)) {
+		if (!UsableBody.swings(player)) {
 			return Refusal.NO_ARMS;
 		}
 		return Refusal.NONE;

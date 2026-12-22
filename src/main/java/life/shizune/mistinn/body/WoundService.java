@@ -116,11 +116,6 @@ public final class WoundService {
 		return wound.bleeding() && !wound.tied() || wound.tied() && player.level().getGameTime() - wound.tourniquet() > TOURNIQUET_SAFE;
 	}
 
-	/** Either leg broken and not held: no roll, only the dive. */
-	public static boolean legBroken(final Player player) {
-		return broken(player, BodyPart.LEFT_LEG) || broken(player, BodyPart.RIGHT_LEG);
-	}
-
 	// ── The hunter's own hands ────────────────────────────────────
 
 	/** The strap has been on long enough for the wound under it to have clotted. */

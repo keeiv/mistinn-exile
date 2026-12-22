@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.LostLimbs;
 import life.shizune.mistinn.medical.TreatmentItem;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnAttachments;
@@ -130,6 +131,10 @@ public final class QuickUse {
 			return;
 		}
 		ItemStack stack = at(player, spot);
+		if (LostLimbs.refusesPouch(player, stack)) {
+			player.sendSystemMessage(Component.translatable(LostLimbs.arms(player) == 2 ? "message.mistinn.limb.no_hand" : "message.mistinn.limb.two_hands"), true);
+			return;
+		}
 		if (stack.getItem() instanceof TreatmentItem treatment) {
 			String refusal = treatment.refusal(player, stack);
 			if (refusal != null) {
