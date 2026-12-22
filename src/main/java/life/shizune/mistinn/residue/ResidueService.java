@@ -54,7 +54,7 @@ import life.shizune.mistinn.grid.GridWear;
  * than onto the ground (in an expedition's ground the salt is spared: it stays on the hunter, and only the gear is
  * left to the ground's sweep). Using the stone gives it all back, to the living only. Falling again first
  * leaves the old residue to fade: only the newest stone can be opened, and an old one crumbles,
- * its salt lost and its things spilled where it stood.
+ * its things spilled where it stood and its salt lost, but for what follows the hunter ({@link OldStones#follows}).
  *
  * <p>A stone waiting to rise is kept with the world, not only in memory: one that could not stand when
  * the server stopped is saved and rises when the world is opened again. A stone always finds somewhere to stand: near
@@ -228,7 +228,7 @@ public final class ResidueService {
 		boolean ground = life.shizune.mistinn.expedition.Grounds.is(level);
 		int carried = ground ? 0 : SaltService.get(player);
 		// a Rust Anchor world keeps only part of it
-		int salt = Hardship.rustAnchorAfield(player) ? RustAnchorDeath.saltKept(carried) : carried;
+		int salt = (Hardship.rustAnchorAfield(player) ? RustAnchorDeath.saltKept(carried) : carried) + OldStones.follows(player);
 		int serial = player.getAttachedOrElse(MistinnAttachments.RESIDUE_SERIAL, 0) + 1;
 		BlockPos pos = findSpot(level, player.blockPosition());
 

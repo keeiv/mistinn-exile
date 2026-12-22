@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -21,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 /**
- * 舊墓碑: when a hunter falls again, the salt in their last stone fades but their things stay in it. This remembers where
+ * 舊墓碑: when a hunter falls again, the salt in their last stone fades, but for a part that follows them, and their things stay in it. This remembers where
  * every stone that holds things stands, so the maps can still show the hunter the way to an old one.
  */
 public final class OldStones {
@@ -46,6 +47,28 @@ public final class OldStones {
 	public static List<DeathMark> of(final Player player) {
 		DeathMark newest = player.getAttached(MistinnAttachments.DEATH_MARK);
 		return player.getAttachedOrElse(STONES, List.of()).stream().filter(stone -> newest == null || stone.serial() != newest.serial()).toList();
+	}
+
+	/** How much of a residue not yet claimed follows its hunter when they fall again: none of it in a Rust Anchor world. */
+	public static int kept(final Hardship hardship, final int salt) {
+		return switch (hardship) {
+			case EASY -> salt / 2;
+			case NORMAL -> salt / 4;
+			case RUST_ANCHOR -> 0;
+			case HUNTER -> salt;
+		};
+	}
+
+	/** What of the hunter's last residue goes into the stone about to rise; the rest fades, and they are told. Asked before the new stone is marked. */
+	static int follows(final ServerPlayer player) {
+		DeathMark last = player.getAttached(MistinnAttachments.DEATH_MARK);
+		if (last == null || last.salt() <= 0) {
+			return 0;
+		}
+		int kept = kept(Hardship.of(player), last.salt());
+		player.sendSystemMessage(kept > 0 ? Component.translatable("message.mistinn.residue.follows", last.salt() - kept, kept).withStyle(ChatFormatting.GRAY)
+			: Component.translatable("message.mistinn.residue.lost", last.salt()).withStyle(ChatFormatting.GRAY), false);
+		return kept;
 	}
 
 	/** A hunter fell, and this stone will rise for them. One left behind from before is told of, once, as it becomes an old one. */

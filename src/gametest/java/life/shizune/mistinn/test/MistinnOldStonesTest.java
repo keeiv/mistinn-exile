@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.residue.DeathMark;
@@ -30,6 +31,9 @@ public final class MistinnOldStonesTest {
 		SaltService.set(player, 20);
 		DeathMark second = fall(helper, player, new Vec3(5.5, 2.0, 5.5));
 		helper.assertTrue(OldStones.of(player).size() == 1 && OldStones.of(player).getFirst().equals(first), "the first stone is still marked: " + OldStones.of(player));
+
+		helper.assertTrue(second.salt() == 20 + OldStones.kept(Hardship.of(player), first.salt()) && second.salt() > 20, "part of the first's salt came along: " + second.salt());
+		helper.assertTrue(OldStones.kept(Hardship.EASY, 80) == 40 && OldStones.kept(Hardship.RUST_ANCHOR, 80) == 0, "more on easy, none at the Rust Anchor");
 
 		// the third had nothing in it either: only stones with things are kept in mind
 		fall(helper, player, new Vec3(1.5, 2.0, 5.5));
