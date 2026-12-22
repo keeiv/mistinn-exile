@@ -5,6 +5,9 @@ import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.boss.Observation;
+import life.shizune.mistinn.boss.PlayerAction;
+import life.shizune.mistinn.cunning.Wits;
 import life.shizune.mistinn.enemy.ExecutionMove;
 import life.shizune.mistinn.enemy.ExecutionService;
 import life.shizune.mistinn.grid.GridInventory;
@@ -13,8 +16,10 @@ import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.medical.PainkillerItem;
 import life.shizune.mistinn.medical.TreatmentItem;
 import life.shizune.mistinn.medical.TreatmentService;
+import life.shizune.mistinn.path.ApostleEyes;
 import life.shizune.mistinn.path.Floored;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.rift.HeraldMind;
 import life.shizune.mistinn.skill.MindPerks;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SkillTree;
@@ -138,6 +143,22 @@ public final class MistinnHandsTest {
 			helper.assertTrue(done && asked[0] > 10, "one dose taken, asked for " + asked[0] + " times on the way");
 			helper.succeed();
 		});
+	}
+
+	/** Whatever waits for a hunter to stop and eat sees it from the pouch as from the hand. */
+	@GameTest(maxTicks = 40)
+	public void seenEatingFromThePouch(final GameTestHelper helper) {
+		ServerPlayer hunter = beside(helper, 0.0);
+		helper.assertTrue(!Wits.mending(hunter) && !HeraldMind.busy(hunter) && ApostleEyes.loud(hunter, 0.0) == 0.0
+			&& Observation.of(hunter, 0L, null).action() == PlayerAction.IDLE, "idle hands");
+		pouch(hunter, new ItemStack(Items.BREAD));
+		QuickUse.request(hunter, QuickUse.spots(hunter).getFirst());
+		helper.assertTrue(Wits.mending(hunter), "the clever ones see it");
+		helper.assertTrue(HeraldMind.busy(hunter), "the Herald does");
+		helper.assertTrue(Observation.of(hunter, 0L, null).action() == PlayerAction.TREAT, "and the keepers and great beasts");
+		helper.assertTrue(ApostleEyes.loud(hunter, 0.0) > 0.0, "3412 hears it, blinded or not");
+		gone(hunter);
+		helper.succeed();
 	}
 
 	/** Held in a finisher a hunter can neither treat themselves nor eat. */
