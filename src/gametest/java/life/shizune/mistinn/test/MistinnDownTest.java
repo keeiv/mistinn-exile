@@ -132,6 +132,12 @@ public final class MistinnDownTest implements FabricClientGameTest {
 			context.getInput().releaseKey(InputConstants.KEY_F);
 			context.waitTicks(4);
 			check(world.getServer().computeOnServer(server -> DownService.get(crowd[0]).rescuer() < 0), "letting go frees the hands");
+			context.getInput().pressKey(InputConstants.KEY_H);
+			context.waitTicks(6);
+			check(context.computeOnClient(mc -> mc.gui.screen() == null), "taking hold of them opens no chart over the view");
+			check(world.getServer().computeOnServer(server -> DownService.get(crowd[0]).dragging()), "it only drags them");
+			context.getInput().pressKey(InputConstants.KEY_H);
+			context.waitTicks(6);
 		} finally {
 			context.getInput().releaseKey(InputConstants.KEY_F);
 			world.getServer().runOnServer(server -> {
