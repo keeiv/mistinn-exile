@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import life.shizune.mistinn.board.Board;
+import life.shizune.mistinn.board.BoardOrders;
 import life.shizune.mistinn.board.BoardResult;
 import life.shizune.mistinn.board.BoardService;
 import life.shizune.mistinn.board.Seat;
@@ -160,12 +161,22 @@ public final class MistinnBoardSeatTest implements FabricClientGameTest {
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Board.KEY && mc.player != null, 400);
 			context.waitTicks(10);
 			world.getServer().runOnServer(server -> check(nothingOfTheirOwn(hunter(server)), "with nothing of their own again"));
+			// and this one is decided, but they leave while everyone is still looking at the board
+			world.getServer().runOnServer(server -> {
+				BoardService.doneTicks = 100000;
+				BoardService.end(server, Board.Side.LAMP);
+				check(BoardService.stage() == BoardService.DONE && hunter(server).getAttachedOrElse(BoardOrders.GAMES, 0) == 1, "the game is decided, and not yet handed over");
+			});
+			context.waitTicks(5);
 		}
 
 		try (TestSingleplayerContext world = save.open()) {
 			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD && mc.player != null, 600);
 			context.waitTicks(20);
-			world.getServer().runOnServer(server -> same(hunter(server), "after the world was closed under the game and opened again"));
+			world.getServer().runOnServer(server -> {
+				same(hunter(server), "after the world was closed under the game and opened again");
+				check(hunter(server).getAttachedOrElse(BoardOrders.GAMES, 0) == 2, "and the game they saw decided still counts");
+			});
 		}
 	}
 

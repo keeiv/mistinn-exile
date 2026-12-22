@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.Blocks;
 
 /** Golden bells for each hunter apart, and the ring that restores them. */
 @SuppressWarnings("UnstableApiUsage")
@@ -36,6 +37,7 @@ public final class MistinnBellTest implements FabricClientGameTest {
 			world.getServer().runOnServer(MistinnBellTest::theRingRestores);
 			world.getServer().runOnServer(MistinnBellTest::eachHunterHasTheirOwnCooldown);
 			world.getServer().runOnServer(MistinnBellTest::aOneTimeBellTakesEachHunterOnce);
+			world.getServer().runOnServer(MistinnBellTest::aOneTimeBellKeepsWhoRestedElsewhere);
 		}
 	}
 
@@ -91,6 +93,25 @@ public final class MistinnBellTest implements FabricClientGameTest {
 		check(!BellService.rest(first, pos), "a hunter it brought back cannot claim it again");
 		respawn(second);
 		check(!level.getBlockState(pos).is(MistinnBlocks.ORE_BELL), "it cracks after bringing back the last one it held");
+	}
+
+	private static void aOneTimeBellKeepsWhoRestedElsewhere(final MinecraftServer server) {
+		ServerPlayer player = player(server);
+		ServerLevel level = server.overworld();
+		BlockPos pos = player.blockPosition().above(26);
+		BlockPos other = player.blockPosition().above(28);
+		level.setBlockAndUpdate(pos, MistinnBlocks.ORE_BELL.defaultBlockState());
+		level.setBlockAndUpdate(other, MistinnBlocks.GOLDEN_BELL.defaultBlockState());
+		Mate hunter = new Mate(level, "wanderer");
+		check(BellService.rest(hunter, pos) && BellService.rest(hunter, other), "one hunter rests at a one-time bell, then at another");
+		BodyService.set(hunter, BodyService.get(hunter).with(BodyPart.TORSO, 10.0F));
+		check(BellService.rest(hunter, pos), "the one-time bell still remembers them");
+		check(GlobalPos.of(level.dimension(), pos).equals(hunter.getAttached(MistinnAttachments.BELL)), "and is theirs again");
+		check(BodyService.get(hunter).get(BodyPart.TORSO) == 10.0F, "but mends no one twice");
+		check(!BellService.rest(hunter, pos), "bound to it already, there is nothing more to take");
+		respawn(hunter);
+		check(!level.getBlockState(pos).is(MistinnBlocks.ORE_BELL), "it brings them back once, and cracks");
+		level.setBlockAndUpdate(other, Blocks.AIR.defaultBlockState());
 	}
 
 	/** What a respawn does with the hunter's bell, without dying. */

@@ -6,6 +6,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -75,6 +76,7 @@ public final class PingService {
 		PayloadTypeRegistry.clientboundPlay().register(ShowPayload.TYPE, ShowPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PingPayload.TYPE, (payload, context) -> ping(context.player(), payload));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST.clear());
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.getPlayer().getUUID()));
 	}
 
 	/** Checks a hunter's mark and shows it to everyone in their world. Returns whether it was shown. */

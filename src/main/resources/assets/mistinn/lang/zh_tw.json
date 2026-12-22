@@ -38,6 +38,7 @@
   "key.mistinn.minimap_zoom": "小地圖縮放",
   "message.mistinn.bell.rest": "你在金鐘旁歇息。傷口癒合，身體恢復了。鐘聲記住了你。",
   "message.mistinn.bell.rest_once": "一次性金鐘記住了你，傷也好了。它會喚回你一次。",
+  "message.mistinn.bell.rest_again": "一次性金鐘還記得你。它會喚回你一次，但不會再治好你的傷。",
   "message.mistinn.bell.cooldown": "這口金鐘對你還要 %s 分鐘才能再敲。",
   "message.mistinn.bell.claimed": "這口一次性金鐘已經記住你了，或已經喚回過你。",
   "message.mistinn.bell.returned": "金鐘的回聲把你喚了回來。",

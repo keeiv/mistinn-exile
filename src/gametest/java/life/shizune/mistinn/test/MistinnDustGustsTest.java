@@ -121,6 +121,29 @@ public final class MistinnDustGustsTest implements FabricClientGameTest {
 			float lee = (float) Math.hypot(moved.x - still.x, moved.z - still.z);
 			check(lee < 0.3F, "in the lee of it, the gust does not touch them: " + lee);
 
+			// the last, seen coming by a hunter who is out of the storm before it strikes, does not follow them
+			came = false;
+			for (int i = 0; i < 240 && !came; i++) {
+				context.waitTick();
+				came = world.getServer().computeOnServer(server -> DustGusts.coming(player(server)));
+			}
+			check(came, "one more gust comes");
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				BlockPos away = at[0].offset(0, 0, 600);
+				for (BlockPos pos : BlockPos.betweenClosed(away.offset(-4, -1, -4), away.offset(4, -1, 4))) {
+					server.overworld().setBlock(pos, MistinnBlocks.CHALK_STONE.defaultBlockState(), 2);
+				}
+				player.teleportTo(server.overworld(), away.getX() + 0.5, away.getY(), away.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
+				check(!DustStorm.raging(server.overworld(), player.getX(), player.getZ()), "they are out of the storm");
+			});
+			context.waitTicks(2);
+			Vec3 clear = world.getServer().computeOnServer(server -> player(server).position());
+			check(!world.getServer().computeOnServer(server -> DustGusts.coming(player(server))), "and the gust with it");
+			context.waitTicks(DustGusts.WARNS + 20);
+			Vec3 stood = world.getServer().computeOnServer(server -> player(server).position());
+			check(Math.hypot(stood.x - clear.x, stood.z - clear.z) < 0.1, "nothing shoves them where they went");
+
 			world.getServer().runOnServer(server -> {
 				DustStorm.WEATHER.stop(server.overworld(), spires[0]);
 				DustGusts.certain = false;

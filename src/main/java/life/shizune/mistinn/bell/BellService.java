@@ -30,6 +30,7 @@ public final class BellService {
 	 * Binds the hunter to a bell that is ready for them, and the bell restores them: every part
 	 * whole again (a lost limb stays lost), wounds closed, fed, the fire out, and every harmful
 	 * effect gone. Each hunter has their own cooldown and their own claim on a one-time bell.
+	 * One who has rested elsewhere since may bind to a one-time bell that still holds them, but is not restored again.
 	 */
 	public static boolean rest(final ServerPlayer player, final BlockPos pos) {
 		ServerLevel level = player.level();
@@ -38,6 +39,17 @@ public final class BellService {
 			return false;
 		}
 		boolean oneTime = block.isOneTime();
+		GlobalPos here = GlobalPos.of(level.dimension(), pos);
+		if (oneTime && bell.holds(player.getUUID())
+			&& !(here.equals(player.getAttached(MistinnAttachments.BELL)) && player.getAttachedOrElse(MistinnAttachments.ONE_TIME_BELL, false))) {
+			// bound elsewhere since: it still owes them their one return, but mends no one twice
+			player.setAttached(MistinnAttachments.BELL, here);
+			player.setAttached(MistinnAttachments.ONE_TIME_BELL, true);
+			level.playSound(null, pos, MistinnSounds.GOLDEN_BELL_REST, SoundSource.BLOCKS, 0.3F, 1.2F);
+			player.sendSystemMessage(Component.translatable("message.mistinn.bell.rest_again"), true);
+			StoryObjectives.rested(player);
+			return true;
+		}
 		if (oneTime) {
 			if (!bell.mayClaim(player.getUUID())) {
 				player.sendSystemMessage(Component.translatable("message.mistinn.bell.claimed"), true);
@@ -58,7 +70,7 @@ public final class BellService {
 			bell.startCooldown(player.getUUID(), now);
 			player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
 		}
-		player.setAttached(MistinnAttachments.BELL, GlobalPos.of(level.dimension(), pos));
+		player.setAttached(MistinnAttachments.BELL, here);
 		restore(player);
 		level.playSound(null, pos, MistinnSounds.GOLDEN_BELL_REST, SoundSource.BLOCKS, oneTime ? 0.35F : 1.0F, oneTime ? 1.12F : 1.0F);
 		level.sendParticles(oneTime ? ParticleTypes.WAX_ON : ParticleTypes.END_ROD,

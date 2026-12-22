@@ -38,6 +38,7 @@
   "key.mistinn.minimap_zoom": "ミニマップの拡大縮小",
   "message.mistinn.bell.rest": "金の鐘のそばで休んだ。傷は塞がり、体が戻っていく。鐘があなたを覚えた。",
   "message.mistinn.bell.rest_once": "一度きりの金の鐘があなたを覚え、傷も癒えた。一度だけ、あなたを呼び戻してくれる。",
+  "message.mistinn.bell.rest_again": "一度きりの金の鐘は、まだあなたを覚えている。一度だけ呼び戻してくれるが、傷はもう癒えない。",
   "message.mistinn.bell.cooldown": "この金の鐘があなたのために再び鳴るまで、あと %s 分。",
   "message.mistinn.bell.claimed": "この一度きりの鐘は、もうあなたを覚えているか、すでにあなたを呼び戻した。",
   "message.mistinn.bell.returned": "鐘の残響が、あなたを呼び戻した。",

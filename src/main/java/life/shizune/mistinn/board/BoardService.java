@@ -102,13 +102,13 @@ public final class BoardService {
 
 	public static void register() {
 		Seat.init();
+		BoardFeats.init();
 		BoardTable.register();
 		ServerTickEvents.END_SERVER_TICK.register(BoardService::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			game = null;
 			laying = null;
 			held = false;
-			BoardFeats.clear();
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			if (game != null) {
@@ -505,7 +505,7 @@ public final class BoardService {
 		}
 		game.stage = DONE;
 		game.won = won;
-		BoardFeats.decided(game, won);
+		BoardFeats.decided(server, game, won);
 		if (server.getLevel(Board.KEY) instanceof ServerLevel board) {
 			BoardOrders.decided(board, won);
 		}
