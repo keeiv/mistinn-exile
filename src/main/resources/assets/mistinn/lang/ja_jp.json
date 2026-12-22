@@ -489,6 +489,8 @@
   "bind.mistinn.turn": "刃を返す",
   "bind.mistinn.slip": "体を外す",
   "message.mistinn.no_stamina": "気力が尽きた。",
+  "message.mistinn.break_free": "%s で振りほどけ！",
+  "message.mistinn.break_free.done": "振りほどいた。次は、離してくれない。",
   "message.mistinn.skytow.no_case": "匣がない。ホタルの低木を探そう。狩人の手引き64頁。",
   "message.mistinn.skytow.mode": "曳空蟲はサバイバルかアドベンチャーで放とう。",
   "tooltip.mistinn.skytow.keys": "%1$s で曳空　%2$s + %1$s で足止め・救出",

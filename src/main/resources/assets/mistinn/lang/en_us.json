@@ -489,6 +489,8 @@
   "bind.mistinn.turn": "Turn the edge",
   "bind.mistinn.slip": "Slip off the line",
   "message.mistinn.no_stamina": "Out of stamina.",
+  "message.mistinn.break_free": "Press %s to break free!",
+  "message.mistinn.break_free.done": "You broke free. The next one will not let go.",
   "message.mistinn.skytow.no_case": "No case. Find a firefly bush. See guide p. 64.",
   "message.mistinn.skytow.mode": "Skytow bugs only fly in Survival or Adventure.",
   "tooltip.mistinn.skytow.keys": "%1$s to fly · %2$s + %1$s to snare or rescue",
