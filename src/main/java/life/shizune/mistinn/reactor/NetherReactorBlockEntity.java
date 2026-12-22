@@ -57,6 +57,9 @@ public class NetherReactorBlockEntity extends BlockEntity {
 	/** Hunters this near the core count as in the fight. */
 	public static final double FIGHT = 28.0;
 
+	/** The hour the clock's own night begins. */
+	private static final long DUSK = 13000L;
+
 	private Phase phase = Phase.IDLE;
 	private int ticks;
 	private float steadiness = STEADY;
@@ -260,8 +263,11 @@ public class NetherReactorBlockEntity extends BlockEntity {
 		if (state.is(ReactorBlocks.CORE)) {
 			level.setBlockAndUpdate(core, state.setValue(NetherReactorBlock.STAGE, well ? ReactorStage.FINISHED : ReactorStage.NORMAL));
 		}
-		level.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).get(WorldClocks.OVERWORLD)
-			.ifPresent(clock -> level.getServer().overworld().clockManager().moveToTimeMarker(clock, ClockTimeMarkers.NIGHT));
+		// night comes on, unless it is here already: the next one would be a whole day gone
+		if (Math.floorMod(level.getOverworldClockTime(), 24000L) < DUSK) {
+			level.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).get(WorldClocks.OVERWORLD)
+				.ifPresent(clock -> level.getServer().overworld().clockManager().moveToTimeMarker(clock, ClockTimeMarkers.NIGHT));
+		}
 		this.setChanged();
 	}
 
