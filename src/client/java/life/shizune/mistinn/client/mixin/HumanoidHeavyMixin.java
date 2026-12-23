@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.anim.AirPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Grasp;
@@ -19,6 +20,7 @@ public abstract class HumanoidHeavyMixin {
 	/** Before the run's, which takes the arm over as it comes in. */
 	@Inject(method = "setupAnim", at = @At("TAIL"), order = 890)
 	private void mistinn$carry(final HumanoidRenderState state, final CallbackInfo ci) {
+		AirPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		Reins.limbs(state, (HumanoidModel<?>) (Object) this);
 		Carry.limbs(state, (HumanoidModel<?>) (Object) this);
 	}

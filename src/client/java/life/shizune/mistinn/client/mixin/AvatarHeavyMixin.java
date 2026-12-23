@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.anim.AirPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Grasp;
@@ -34,6 +35,7 @@ public abstract class AvatarHeavyMixin {
 		state.setData(Grasp.KEY, state.getData(DuelStage.KEY) != null ? null : Grasp.sample(entity, state, partialTicks));
 		state.setData(Carry.KEY, Carry.sample(entity, state));
 		state.setData(Reins.KEY, Reins.sample(entity, state, partialTicks));
+		state.setData(AirPose.KEY, state.getData(DuelStage.KEY) != null ? null : AirPose.sample(entity, state));
 		if (Grasp.stowed(state) && Grasp.puts(entity)) {
 			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
 		}
