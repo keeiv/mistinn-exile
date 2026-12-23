@@ -1,9 +1,11 @@
 package life.shizune.mistinn.hunt;
 
 import java.util.List;
+import life.shizune.mistinn.boss.MoveRunner;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.HuntSounds;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +27,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -297,8 +298,13 @@ public class Cinderback extends GreatBeast {
 				this.begin(ERUPT, 16);
 				double reach = ERUPT_REACH * this.size();
 				this.strike(level, this.position().add(0.0, 1.0, 0.0), reach, ERUPT_DAMAGE, 1.4);
-				for (LivingEntity burnt : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(reach), e -> e != this)) {
-					burnt.igniteForSeconds(5);
+				for (LivingEntity burnt : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(reach),
+					e -> e != this && !(e instanceof GreatBeast) && !(e instanceof Player player && !MoveRunner.reaches(player)))) {
+					// only those the blast has just hurt, not one who rolled through it or stood clear
+					DamageSource last = burnt.getLastDamageSource();
+					if (burnt.hurtTime > 0 && burnt.hurtTime == burnt.hurtDuration && last != null && last.getEntity() == this) {
+						burnt.igniteForSeconds(5);
+					}
 				}
 				level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 2.6, this.getZ(), 40, 1.2, 0.4, 1.2, 0.0);
 				level.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 1.0, this.getZ(), 120, reach * 0.5, 0.4, reach * 0.5, 0.05);
@@ -353,12 +359,14 @@ public class Cinderback extends GreatBeast {
 			level.sendParticles(EMBER, p.x, p.y, p.z, 1, 0.1, 0.1, 0.1, 0.0);
 		}
 		if (this.moveTimer % 3 == 0) {
-			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(reach), e -> e != this && e.isAlive())) {
+			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(reach),
+				e -> e != this && e.isAlive() && !(e instanceof GreatBeast))) {
 				Vec3 to = victim.position().add(0.0, victim.getBbHeight() * 0.5, 0.0).subtract(mouth);
 				double dist = to.length();
 				if (dist <= reach && dist > 0.01 && to.normalize().dot(forward.normalize()) > 0.82) {
-					this.hit(level, victim, SPEW_DAMAGE);
-					victim.igniteForSeconds(4);
+					if (this.hit(level, victim, SPEW_DAMAGE)) {
+						victim.igniteForSeconds(4);
+					}
 				}
 			}
 		}

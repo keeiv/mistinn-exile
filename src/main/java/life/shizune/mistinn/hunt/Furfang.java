@@ -90,11 +90,6 @@ public class Furfang extends HuntBeast {
 		return (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * times;
 	}
 
-	@Override
-	public boolean causeFallDamage(final double distance, final float multiplier, final DamageSource source) {
-		return false;
-	}
-
 	// ── Choosing ───────────────────────────────────────────────────
 
 	/** The blows it can take back: those thrown from where it stands. */

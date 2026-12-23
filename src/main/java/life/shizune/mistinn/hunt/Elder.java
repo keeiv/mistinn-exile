@@ -16,6 +16,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.WeatherData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -95,8 +97,15 @@ public class Elder extends HuntBeast {
 	}
 
 	@Override
-	public boolean causeFallDamage(final double distance, final float multiplier, final DamageSource source) {
-		return false;
+	protected void addAdditionalSaveData(final ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putBoolean("risen", this.risen);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.risen = input.getBooleanOr("risen", false);
 	}
 
 	@Override
@@ -111,7 +120,7 @@ public class Elder extends HuntBeast {
 	@Override
 	protected void customServerAiStep(final ServerLevel level) {
 		super.customServerAiStep(level);
-		if (!this.risen && this.getHealth() < this.getMaxHealth() * 0.5F) {
+		if (!this.risen && !this.sleeping() && !this.limping() && this.getHealth() < this.getMaxHealth() * 0.5F) {
 			this.risen = true;
 			this.perform(ROAR);
 			this.sky(level);
@@ -373,10 +382,17 @@ public class Elder extends HuntBeast {
 		}
 		if (age == SKYFALL_DIVE) {
 			Vec3 to = target == null ? this.forward().scale(8.0).add(0.0, -SKYFALL_HEIGHT, 0.0) : target.position().subtract(this.position());
-			this.rush = to.scale(1.0 / 10.0);
+			// always down, however high its quarry stands: it comes to earth, and the dive has an end
+			this.rush = new Vec3(to.x, Math.min(to.y, -SKYFALL_HEIGHT), to.z).scale(1.0 / 10.0);
 			this.struck.clear();
 		}
 		if (!this.onGround()) {
+			if (this.moveTimer <= 0) {
+				this.rush = Vec3.ZERO;
+				this.setDeltaMovement(Vec3.ZERO);
+				this.end(30);
+				return;
+			}
 			this.setDeltaMovement(this.rush);
 			return;
 		}

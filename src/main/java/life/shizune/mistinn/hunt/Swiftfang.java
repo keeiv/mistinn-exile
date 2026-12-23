@@ -96,11 +96,6 @@ public class Swiftfang extends HuntBeast {
 	}
 
 	@Override
-	public boolean causeFallDamage(final double distance, final float multiplier, final DamageSource source) {
-		return false;
-	}
-
-	@Override
 	protected void afflict(final ServerLevel level, final LivingEntity victim, final float strength) {
 		super.afflict(level, victim, this.charged() ? Math.max(1.0F, strength * 2.0F) : strength);
 	}

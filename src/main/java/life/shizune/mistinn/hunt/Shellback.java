@@ -215,10 +215,11 @@ public class Shellback extends HuntBeast {
 			Vec3 at = this.claw();
 			this.playSound(SoundEvents.ANVIL_LAND, 2.0F, 0.5F);
 			this.held = level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(2.4 * this.size()),
-				e -> e != this && e.isAlive() && !(e instanceof GreatBeast)).stream().min((a, b) ->
+				e -> e != this && e.isAlive() && !e.isSpectator() && !(e instanceof GreatBeast)).stream().min((a, b) ->
 				Double.compare(a.distanceToSqr(at), b.distanceToSqr(at))).orElse(null);
-			if (this.held != null) {
-				this.hit(level, this.held, this.damage(0.6F));
+			if (this.held != null && !this.hit(level, this.held, this.damage(0.6F))) {
+				// rolled through it, or not to be hurt: the claw shuts on nothing
+				this.held = null;
 			}
 		}
 		LivingEntity in = this.held;
@@ -228,7 +229,10 @@ public class Shellback extends HuntBeast {
 			} else {
 				// lifted up in the claw and squeezed
 				Vec3 at = this.claw().add(0.0, 1.0 + Math.min(1.0, (age - GRAB_AT) / 8.0) * 2.0, 0.0);
-				in.teleportTo(at.x, at.y - in.getBbHeight() * 0.5, at.z);
+				Vec3 to = new Vec3(at.x, at.y - in.getBbHeight() * 0.5, at.z);
+				if (level.noCollision(in, in.getBoundingBox().move(to.subtract(in.position())))) {
+					in.teleportTo(to.x, to.y, to.z);
+				}
 				in.setDeltaMovement(Vec3.ZERO);
 				in.fallDistance = 0.0;
 				if ((age - GRAB_AT) % 8 == 0) {
