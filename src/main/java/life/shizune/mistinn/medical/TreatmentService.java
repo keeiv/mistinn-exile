@@ -30,6 +30,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 處置引導: timed uses of the medical and repair items, run by the server. A use starts on a
@@ -60,6 +61,8 @@ public final class TreatmentService {
 	private static final Map<UUID, Channel> CHANNELS = new HashMap<>();
 	private static final Map<UUID, Integer> MENDING = new HashMap<>();
 	private static final Set<UUID> NUMB = new HashSet<>();
+
+	private static @Nullable ServerPlayer medic;
 
 	private TreatmentService() {
 	}
@@ -223,12 +226,14 @@ public final class TreatmentService {
 		}
 		CHANNELS.remove(player.getUUID());
 		slow(player, 0.0);
+		medic = player;
 		((TreatmentItem) channel.item()).finish(channel.patient(), held, channel.hand());
+		medic = null;
 		if (channel.patient() != player) {
 			Tending.done(player, channel.patient());
 		}
 		life.shizune.mistinn.training.TrainingKit.treated(player, channel.treatment());
-		life.shizune.mistinn.skill.MindPerks.treated(player, channel.treatment());
+		life.shizune.mistinn.skill.MindPerks.treated(player, channel.patient(), channel.treatment());
 		broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_DONE));
 	}
 
@@ -249,8 +254,13 @@ public final class TreatmentService {
 		((TreatmentItem) channel.item()).finish(player, used, channel.hand());
 		life.shizune.mistinn.grid.QuickUse.put(player, channel.source(), used);
 		life.shizune.mistinn.training.TrainingKit.treated(player, channel.treatment());
-		life.shizune.mistinn.skill.MindPerks.treated(player, channel.treatment());
+		life.shizune.mistinn.skill.MindPerks.treated(player, player, channel.treatment());
 		broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_DONE));
+	}
+
+	/** Who is doing the treating that is being finished: the patient themself, unless a mate is at it. */
+	static ServerPlayer medic(final ServerPlayer patient) {
+		return medic == null ? patient : medic;
 	}
 
 	private static void slow(final ServerPlayer player, final double share) {
@@ -267,7 +277,10 @@ public final class TreatmentService {
 
 	/** Death, respawn or leaving: nothing carries over but the saved numbness. */
 	public static void reset(final ServerPlayer player) {
-		CHANNELS.remove(player.getUUID());
+		if (CHANNELS.remove(player.getUUID()) != null && !player.hasDisconnected()) {
+			// or their own client, and everyone else's, would have them at it for ever
+			broadcast(player, new TreatmentPayload(player.getId(), -1, 0, 0, RESULT_INTERRUPTED));
+		}
 		LeftOff.forget(player.getUUID());
 		Tending.forget(player.getUUID());
 		MENDING.remove(player.getUUID());

@@ -12,6 +12,9 @@ public interface LivingEntityInvoker {
 	@Invoker("getDamageAfterMagicAbsorb")
 	float mistinn$getDamageAfterMagicAbsorb(DamageSource source, float damage);
 
+	@Invoker("checkTotemDeathProtection")
+	boolean mistinn$checkTotemDeathProtection(DamageSource source);
+
 	@Invoker("doHurtEquipment")
 	void mistinn$doHurtEquipment(DamageSource source, float damage, EquipmentSlot... slots);
 

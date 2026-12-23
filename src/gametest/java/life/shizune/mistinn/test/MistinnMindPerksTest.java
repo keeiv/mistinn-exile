@@ -61,9 +61,9 @@ public final class MistinnMindPerksTest {
 
 		SkillService.set(player, with(MindPerks.FIELD));
 		helper.assertTrue(MindPerks.steady(player, 5) && MindPerks.keepsTreating(player), "戰地醫師: no hit, roll or slide breaks a treatment off");
-		MindPerks.treated(player, Treatment.ARMOR_REPAIR);
+		MindPerks.treated(player, player, Treatment.ARMOR_REPAIR);
 		helper.assertTrue(!player.hasEffect(MobEffects.REGENERATION), "a repair is not a treatment");
-		MindPerks.treated(player, Treatment.PILLS);
+		MindPerks.treated(player, player, Treatment.PILLS);
 		helper.assertTrue(player.hasEffect(MobEffects.REGENERATION), "戰地醫師: a treatment done leaves a moment's mending");
 		helper.succeed();
 	}
