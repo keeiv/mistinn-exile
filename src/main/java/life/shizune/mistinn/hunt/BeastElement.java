@@ -65,7 +65,7 @@ public enum BeastElement {
 		switch (this) {
 			case FIRE -> victim.igniteForSeconds(Math.max(2.0F, strength * 6.0F));
 			case ICE -> {
-				victim.setTicksFrozen(Math.min(victim.getTicksRequiredToFreeze() * 3, victim.getTicksFrozen() + Math.round(strength * 140)));
+				life.shizune.mistinn.body.Chill.further(victim, Math.round(strength * 140), victim.getTicksRequiredToFreeze() * 3);
 				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, time, 1));
 			}
 			case THUNDER -> {

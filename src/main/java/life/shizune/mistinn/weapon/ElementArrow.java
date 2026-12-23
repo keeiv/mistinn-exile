@@ -115,7 +115,7 @@ public class ElementArrow extends AbstractArrow {
 				if (!living.isAlive() || living.level().getGameTime() > entry.getValue()) {
 					it.remove();
 				} else {
-					living.setTicksFrozen(Math.max(living.getTicksFrozen(), living.getTicksRequiredToFreeze() + 20));
+					life.shizune.mistinn.body.Chill.to(living, living.getTicksRequiredToFreeze() + 20);
 				}
 			}
 		});
@@ -211,8 +211,9 @@ public class ElementArrow extends AbstractArrow {
 
 	private void frost(final ServerLevel level, final LivingEntity living) {
 		living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, FROST_SLOW, 3), this.getEffectSource());
-		living.setTicksFrozen(Math.max(living.getTicksFrozen(), living.getTicksRequiredToFreeze() + 20));
-		FROZEN.put(living, level.getGameTime() + FROST_FREEZE);
+		if (life.shizune.mistinn.body.Chill.to(living, living.getTicksRequiredToFreeze() + 20)) {
+			FROZEN.put(living, level.getGameTime() + FROST_FREEZE);
+		}
 		level.sendParticles(ParticleTypes.SNOWFLAKE, living.getX(), living.getY(0.6), living.getZ(), 24, 0.35, 0.5, 0.35, 0.03);
 		level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.8F, 1.6F);
 	}

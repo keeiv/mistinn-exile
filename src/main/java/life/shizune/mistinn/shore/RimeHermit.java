@@ -223,7 +223,7 @@ public class RimeHermit extends Monster {
 		}
 		if (hit && target instanceof LivingEntity living) {
 			living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, GRIP_TICKS, 1, false, true), this);
-			living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze() + 40, living.getTicksFrozen() + FROST));
+			life.shizune.mistinn.body.Chill.further(living, FROST, living.getTicksRequiredToFreeze() + 40);
 		}
 		return hit;
 	}

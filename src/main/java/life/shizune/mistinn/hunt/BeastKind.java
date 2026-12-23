@@ -217,6 +217,11 @@ public final class BeastKind {
 		return this.element == BeastElement.FIRE || this.element == BeastElement.BLAST || this.second == BeastElement.FIRE;
 	}
 
+	/** Whether the cold does it no harm. */
+	public boolean frostproof() {
+		return this.element == BeastElement.ICE || this.second == BeastElement.ICE;
+	}
+
 	public Item hideItem() {
 		return java.util.Objects.requireNonNull(this.hideItem, this.id);
 	}

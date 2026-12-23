@@ -76,7 +76,7 @@ public class ShoreDustItem extends Item {
 				level.sendParticles(GOLD, living.getX(), living.getY() + living.getBbHeight() * 0.6, living.getZ(), 6, 0.3, 0.4, 0.3, 0.01);
 			} else {
 				living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, RIME_TICKS, 2, false, true), by);
-				living.setTicksFrozen(Math.min(living.getTicksRequiredToFreeze() + 40, living.getTicksFrozen() + RIME_FROST));
+				life.shizune.mistinn.body.Chill.further(living, RIME_FROST, living.getTicksRequiredToFreeze() + 40);
 				level.sendParticles(ParticleTypes.SNOWFLAKE, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 8, 0.3, 0.4, 0.3, 0.02);
 			}
 		}
