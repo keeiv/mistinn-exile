@@ -120,8 +120,8 @@ def simplified(text):
     for i, word in held:
         out = out.replace(f"{i}", word)
     out = back(out)
-    # a traditional form the word tables let through (擡), and the animal's 牠, which the mainland writes 它
-    return out.replace("擡", "抬").replace("牠", "它").translate(QUOTES)
+    # a traditional form the word tables let through (擡), the animal's 牠, which the mainland writes 它, and 喔 for 哦
+    return out.replace("擡", "抬").replace("牠", "它").replace("喔", "哦").translate(QUOTES)
 
 
 def write(code, lines):
