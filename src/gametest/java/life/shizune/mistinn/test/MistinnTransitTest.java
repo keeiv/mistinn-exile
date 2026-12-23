@@ -143,7 +143,9 @@ public final class MistinnTransitTest implements FabricClientGameTest {
 				new StationGround().wave(station, StationGround.PAD_EXIT, 2, station.getRandom());
 				List<CrystalLizard> after = station.getEntitiesOfClass(CrystalLizard.class, about);
 				check(after.size() - before == 5, "the third wave at the pad is five lizards: " + before + " then " + after.size());
-				check(station.getEntitiesOfClass(GateSentry.class, about).size() == sentries + 1, "and a sentry walks in with them");
+				check(station.getEntitiesOfClass(GateSentry.class, about).size() == sentries, "and no sentry walks in with them");
+				new StationGround().wave(station, StationGround.PAD_EXIT, StationGround.SENTRY_WAVES.getFirst(), station.getRandom());
+				check(station.getEntitiesOfClass(GateSentry.class, about).size() == sentries + 1, "but one does with the wave that has one");
 				check(after.stream().noneMatch(l -> StationGround.PAD_EXIT.holds(l)), "none of them comes up in the way out itself");
 				for (CrystalLizard lizard : after.stream().filter(l -> !there.contains(l.getUUID())).toList()) {
 					net.minecraft.world.level.pathfinder.Path path = lizard.getNavigation().createPath(StationGround.PAD_EXIT.centre(), 1);

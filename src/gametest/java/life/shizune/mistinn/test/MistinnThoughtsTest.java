@@ -82,16 +82,16 @@ public final class MistinnThoughtsTest implements FabricClientGameTest {
 
 			// as the way finds them: a new walker, half the twelve gone, the elder near
 			List<String> plain = walk(context, world, 3, "thoughts-plain");
-			check(plain.contains("……身體好像不是自己的。") && plain.contains("大概是太累了吧。"), "a new walker feels their body is not their own: " + plain);
-			check(plain.contains("已經走了一半的人了。"), "they count the gone");
-			int might = plain.indexOf("我或許能打過。");
-			check(might >= 0 && plain.indexOf("……我為什麼會這樣想？") == might + 1, "near the elder they think they might win, and wonder why");
+			check(plain.contains(said("takeover.0")) && plain.contains(said("takeover.1")), "a new walker feels their body is not their own: " + plain);
+			check(plain.contains(said("half.0")), "they count the gone");
+			int might = plain.indexOf(said("elder.0"));
+			check(might >= 0 && plain.indexOf(said("elder.1")) == might + 1, "near the elder they think they might win, and wonder why");
 
 			// one who let the settlement fall in another world: the mover, plainly
 			context.runOnClient(mc -> LedgerClient.ledger().event("00000000-0000-4000-8000-000000000001", "path.cut", true));
 			List<String> cruel = walk(context, world, 4, "thoughts-cruel");
-			check(cruel.contains("換我了。") && cruel.contains("反正還有人。") && cruel.contains("我或許能打過。"), "the mover, plainly: " + cruel);
-			check(!cruel.contains("大概是太累了吧。") && !cruel.contains("……我為什麼會這樣想？"), "and never wondering");
+			check(cruel.contains(said("takeover.0.cruel")) && cruel.contains(said("half.0.cruel")) && cruel.contains(said("elder.0.cruel")), "the mover, plainly: " + cruel);
+			check(!cruel.contains(said("takeover.1")) && !cruel.contains(said("elder.1")), "and never wondering");
 
 			// one who brought everyone to the sea: a tiller careful for the others
 			context.runOnClient(mc -> {
@@ -99,9 +99,14 @@ public final class MistinnThoughtsTest implements FabricClientGameTest {
 				LedgerClient.ledger().event("00000000-0000-4000-8000-000000000003", "path.sea.whole", true);
 			});
 			List<String> kind = walk(context, world, 5, "thoughts-kind");
-			check(kind.contains("……我會小心的。為了走在前面的人。") && kind.contains("不會再少任何一個了。") && kind.contains("不要逞強。我們要一起到海邊。"),
+			check(kind.contains(said("takeover.0.kind")) && kind.contains(said("half.0.kind")) && kind.contains(said("elder.0.kind")),
 				"a tiller careful for the others: " + kind);
 		}
+	}
+
+	/** What the hunter reads of a thought, whatever its words are by now. */
+	private static String said(final String thought) {
+		return Component.translatable("path.mistinn.thought." + thought).getString();
 	}
 
 	/** The hunter walks as {@code walker} with half the twelve gone, near the elder; what comes into their head, in order. */
