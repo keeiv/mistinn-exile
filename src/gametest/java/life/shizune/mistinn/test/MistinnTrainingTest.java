@@ -126,6 +126,13 @@ public class MistinnTrainingTest implements FabricClientGameTest {
 				check(!player.hasAttached(MistinnAttachments.BELL), "with no bell from the old quays");
 				check(player.distanceToSqr(Vec3.atBottomCenterOf(TrainingGround.ENTRY)) < 4.0, "back in the barracks");
 			});
+			// a lesson done quickly does not cut the radio short, nor does the next one speak in its place
+			server(context, player -> player.setAttached(TrainingService.LESSON, TrainingLesson.SPRINT));
+			context.waitTicks(5);
+			server(context, player -> player.setAttached(TrainingService.LESSON, TrainingLesson.ROLL));
+			context.waitTicks(5);
+			context.runOnClient(mc -> check(net.minecraft.network.chat.Component.translatable(TrainingLesson.SPRINT.key() + ".radio").equals(TrainingClient.said()),
+				"the radio finishes the line of the lesson before"));
 			server(context, player -> player.setAttached(TrainingService.LESSON, TrainingLesson.BOARD));
 			board(context);
 			deploy(context, WorldMode.FREE);

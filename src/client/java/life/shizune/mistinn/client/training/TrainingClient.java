@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.training;
 import java.io.IOException;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.training.TrainingGround;
@@ -30,7 +31,11 @@ public final class TrainingClient {
 	private static final int PAPER = 0xFFECE3D2;
 	private static final int ASH = 0xFFB8B0A0;
 	private static @Nullable TrainingLesson last;
+	/** The least a line from the radio stays, however short it is. */
+	private static final int LINE_TICKS = 120;
 	private static int radioTicks;
+	/** Whose line the radio is saying: it is heard out even when the hunter is already on the next lesson. */
+	private static @Nullable TrainingLesson speaking;
 	/** Helm's announcement on screen: which line, how long it has left, and the last one heard in this save. */
 	private static final int BROADCAST_TICKS = 160;
 	private static int broadcastLine;
@@ -105,11 +110,18 @@ public final class TrainingClient {
 		} else if (broadcastTicks > 0 && radioTicks <= 0 && mc.gui.screen() == null) {
 			broadcastTicks--;
 		}
+		if (radioTicks > 0 && mc.gui.screen() == null) {
+			radioTicks--;
+		}
 		if (current != last) {
 			last = current;
-			radioTicks = current != null && current.radio ? 120 : 0;
-		} else if (radioTicks > 0 && mc.gui.screen() == null) {
-			radioTicks--;
+			if (current == null) {
+				speaking = null;
+				radioTicks = 0;
+			} else if (current.radio) {
+				speaking = current;
+				radioTicks = Math.max(LINE_TICKS, 40 + Reading.ticks(radioLine(current).getString(), 9.0F));
+			}
 		}
 		if (mc.gui.screen() instanceof TrainingCompleteScreen && current != TrainingLesson.DEPLOY) {
 			mc.gui.setScreen(null);
@@ -153,7 +165,7 @@ public final class TrainingClient {
 		}
 		int textBottom = y + 2;
 		if (radioTicks > 0 || broadcastTicks > 0) {
-			textBottom = caption(g, mc, lesson, width, textBottom);
+			textBottom = caption(g, mc, width, textBottom);
 		}
 		TrainingGuide.drawDirection(g, mc, lesson, textBottom);
 	}
@@ -163,9 +175,10 @@ public final class TrainingClient {
 	}
 
 	/** Use one subtitle at a time. On small screens it fits under the instructions, away from the reticle. */
-	private static int caption(final GuiGraphicsExtractor g, final Minecraft mc, final TrainingLesson lesson, final int panelWidth, final int panelBottom) {
-		boolean radio = radioTicks > 0;
-		Component line = radio ? Component.translatable(lesson.key() + ".radio") : announcement();
+	private static int caption(final GuiGraphicsExtractor g, final Minecraft mc, final int panelWidth, final int panelBottom) {
+		Component said = said();
+		boolean radio = said != null;
+		Component line = said != null ? said : announcement();
 		Component source = Component.translatable(radio ? "training.mistinn.instructor" : "training.mistinn.broadcast");
 		boolean compact = g.guiWidth() < 2 * (panelWidth + 16) + 300 || g.guiHeight() < 280;
 		int width = compact ? panelWidth : radio ? 350 : 300;
@@ -182,6 +195,15 @@ public final class TrainingClient {
 			y += 11;
 		}
 		return compact ? top + height : panelBottom;
+	}
+
+	/** What the radio is saying, or null while it is silent. */
+	public static @Nullable Component said() {
+		return radioTicks > 0 && speaking != null ? radioLine(speaking) : null;
+	}
+
+	private static Component radioLine(final TrainingLesson lesson) {
+		return Component.translatable(lesson.key() + ".radio");
 	}
 
 	private static Component announcement() {
