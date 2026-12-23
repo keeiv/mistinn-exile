@@ -16,20 +16,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.BaseEntityBlock;
-import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.BellBlock;
-import net.minecraft.world.level.block.ButtonBlock;
-import net.minecraft.world.level.block.CakeBlock;
-import net.minecraft.world.level.block.CraftingTableBlock;
-import net.minecraft.world.level.block.DiodeBlock;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.LeverBlock;
-import net.minecraft.world.level.block.NoteBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -72,7 +58,7 @@ public final class DetectorClient implements HudElement {
 			(payload, context) -> REACHES.put(payload.entity(), System.nanoTime()));
 	}
 
-	/** Right click with this hand: when it is empty and used on nothing that answers, the hunter touches their detector. */
+	/** The use key came to nothing, on a block or in either hand: with the main hand empty the hunter touches their detector. */
 	public static void used(final Minecraft mc) {
 		if (mc.player == null || mc.level == null || !mc.player.getMainHandItem().isEmpty()) {
 			return;
@@ -84,9 +70,6 @@ public final class DetectorClient implements HudElement {
 		}
 		HitResult hit = mc.hitResult;
 		if (hit != null && hit.getType() == HitResult.Type.ENTITY) {
-			return;
-		}
-		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK && answers(mc.level.getBlockState(block.getBlockPos()))) {
 			return;
 		}
 		if (!released || System.nanoTime() - asked < 400_000_000L) {
@@ -136,15 +119,6 @@ public final class DetectorClient implements HudElement {
 	/** For the client game test: hold the use button down, or let it go. */
 	public static void holdForTest(final boolean held) {
 		testHeld = held;
-	}
-
-	/** Whether a block does something when used with an empty hand (a door, a chest, a lever...). */
-	private static boolean answers(final BlockState state) {
-		return state.getBlock() instanceof BaseEntityBlock || state.getBlock() instanceof DoorBlock || state.getBlock() instanceof TrapDoorBlock
-			|| state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof ButtonBlock || state.getBlock() instanceof LeverBlock
-			|| state.getBlock() instanceof BedBlock || state.getBlock() instanceof BellBlock || state.getBlock() instanceof CraftingTableBlock
-			|| state.getBlock() instanceof NoteBlock || state.getBlock() instanceof DiodeBlock || state.getBlock() instanceof CakeBlock
-			|| state.getMenuProvider(Minecraft.getInstance().level, BlockPos.ZERO) != null;
 	}
 
 	private static void found(final Detector.OresPayload payload) {
