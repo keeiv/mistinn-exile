@@ -7,6 +7,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.map.MinimapHud;
+import life.shizune.mistinn.client.team.TeamHud;
 import life.shizune.mistinn.dev.DevPayloads;
 import life.shizune.mistinn.dev.DevRow;
 import life.shizune.mistinn.dev.DevWorld;
@@ -126,8 +128,11 @@ public final class DevClient implements HudElement {
 		}
 		width = Math.min(width, g.guiWidth() / 2);
 		int height = reading.size() * 10 + 6;
-		int x = g.guiWidth() - width - 12;
-		int y = Math.max(4, (g.guiHeight() - height) / 2);
+		int below = TeamHud.bottom(mc) + 4;
+		// under the minimap and the teammates, or beside them when there is no room left below
+		boolean fits = below + height <= g.guiHeight() - 4;
+		int x = g.guiWidth() - width - 12 - (fits ? 0 : Math.max(MinimapHud.reserved(), TeamHud.reserved()));
+		int y = Math.max(fits ? below : 4, (g.guiHeight() - height) / 2);
 		g.fill(x, y, x + width + 8, y + height, 0xB0101418);
 		g.fill(x, y, x + 1, y + height, DevScreen.EDGE);
 		g.enableScissor(x, y, x + width + 6, y + height);
