@@ -184,6 +184,7 @@ public final class MistinnDownTest implements FabricClientGameTest {
 	private static void lyingOnTheSide(final ClientGameTestContext context) {
 		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
 		context.waitTicks(50);
+		check(context.computeOnClient(mc -> life.shizune.mistinn.client.path.Thoughts.showing() == null), "nobody down goes on telling themself they can still move");
 		context.takeScreenshot("mistinn-downed");
 		context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
 	}
