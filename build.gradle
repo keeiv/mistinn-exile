@@ -218,6 +218,16 @@ if (project.hasProperty("duelLang")) {
 	}
 }
 
+// Words that cannot be read (-PtextSpills=ja_jp): any test, played in that language, notes what is drawn past the edge of the
+// screen, cut off at the side or over other words; writes text-spills-<language>.txt.
+if (project.hasProperty("textSpills")) {
+	loom.runs.configureEach {
+		if (name == "clientGameTest") {
+			vmArg "-Dmistinn.textspills=${project.textSpills}"
+		}
+	}
+}
+
 // Keeper sheet (-PkeeperSheet, or -PkeeperSheet=snuffer / =bell for one keeper): every keeper clip frozen at its beats,
 // side and front, to judge its body and moves.
 if (project.hasProperty("keeperSheet")) {
