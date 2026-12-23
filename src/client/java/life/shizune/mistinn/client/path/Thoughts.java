@@ -202,6 +202,12 @@ public final class Thoughts implements HudElement {
 		return strength(shownTicks + partial);
 	}
 
+	/** A line's colour, faded where a thought stands in its way ({@link #over}); 0 when nothing of it is left to draw. */
+	public static int behind(final GuiGraphicsExtractor g, final Font font, final int colour, final int right, final int bottom, final float partial) {
+		float left = 1.0F - over(font, g.guiWidth(), g.guiHeight(), right, bottom, partial);
+		return left <= 0.05F ? 0 : Math.round((colour >>> 24) * left) << 24 | colour & 0xFFFFFF;
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
 		Component line = showing;

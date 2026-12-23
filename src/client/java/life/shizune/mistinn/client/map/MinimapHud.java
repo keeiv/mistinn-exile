@@ -134,7 +134,12 @@ public final class MinimapHud implements HudElement {
 			drawResidue(g, at[0], at[1], blink || at[2] == 0 ? RESIDUE : 0xFFC7C4CC);
 			int distance = (int) Math.round(Math.sqrt(Math.pow(mark.pos().pos().getX() + 0.5 - px, 2) + Math.pow(mark.pos().pos().getZ() + 0.5 - pz, 2)));
 			Component line = Component.translatable("hud.mistinn.residue", mark.salt(), distance);
-			g.text(font, line, x + size - font.width(line), textY + 12, TEXT, true);
+			// a thought is in the middle of the screen, so it reaches as far this way as the other
+			int left = x + size - font.width(line);
+			int colour = life.shizune.mistinn.client.path.Thoughts.behind(g, font, TEXT, g.guiWidth() - left, textY + 22, deltaTracker.getGameTimeDeltaPartialTick(false));
+			if (colour != 0) {
+				g.text(font, line, left, textY + 12, colour, true);
+			}
 		}
 
 		// a standing bounty: a red cross, pinned to the edge when far
