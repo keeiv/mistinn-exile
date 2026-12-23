@@ -79,6 +79,7 @@ public final class Territory {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			TOLD.remove(handler.getPlayer().getUUID());
 			Comings.gone(handler.getPlayer().getUUID());
+			Clashes.gone(handler.getPlayer().getUUID());
 		});
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> TOLD.remove(player.getUUID()));
 	}

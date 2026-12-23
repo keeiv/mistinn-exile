@@ -1,5 +1,6 @@
 package life.shizune.mistinn.faction;
 
+import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +14,8 @@ import net.minecraft.world.phys.Vec3;
 final class BandMarch {
 	/** Ticks on ground that is not theirs before it counts for something. */
 	private static final int STAYS = 1200;
+	/** How far off a band knows of another. */
+	private static final double KNOWS = 72.0;
 	/** Ticks between two looks at where the hunter they came to see has got to, and how long they go after one. */
 	private static final int FOLLOWS = 200;
 	private static final int FOLLOWED = 1800;
@@ -37,6 +40,9 @@ final class BandMarch {
 		if (band.toward != null && band.about % FOLLOWS == 0) {
 			follow(level, band);
 		}
+		if (!band.leaving && band.post == null && meets(level, band, leader)) {
+			return;
+		}
 		RandomSource random = level.getRandom();
 		if (leader.distanceToSqr(Vec3.atCenterOf(band.bound)) < 64.0 || random.nextInt(45) == 0) {
 			BlockPos next = band.leaving ? away(level, leader) : band.post != null ? band.post.somewhere(level)
@@ -45,6 +51,26 @@ final class BandMarch {
 				band.bound = next;
 			}
 		}
+	}
+
+	/** A band that knows of one it has a quarrel with goes for it, or, with less than half its number, the other way. Whether it does either. */
+	private static boolean meets(final ServerLevel level, final Band band, final Mob leader) {
+		Band other = Bands.near(leader.position(), KNOWS).stream().filter(near -> near.stands() && !near.leaving && near.faction.hostile(band.faction))
+			.min(Comparator.comparingDouble(near -> near.people.getFirst().distanceToSqr(leader))).orElse(null);
+		if (other == null) {
+			return false;
+		}
+		Mob theirs = other.people.getFirst();
+		if (band.people.size() * 2 < other.people.size()) {
+			band.leaving = true;
+			band.bound = away(level, leader);
+			return true;
+		}
+		if (BandGround.keepsOff(level, theirs.blockPosition(), band.faction)) {
+			return false;
+		}
+		band.bound = theirs.blockPosition();
+		return true;
 	}
 
 	/** A hunter who walks on is walked after, for a while; one who has gone home, or in among people they would fight, is let go. */

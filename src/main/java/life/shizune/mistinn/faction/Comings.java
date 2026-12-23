@@ -108,6 +108,12 @@ final class Comings {
 
 	/** Whose band it is: anyone with ground here or beside it, the holder of this square the likeliest, and those who would fight a band already about. */
 	private static @Nullable Faction who(final ServerLevel level, final ServerPlayer player, final List<Band> about) {
+		List<Faction> drawn = round(level, player, about);
+		return drawn.isEmpty() ? null : drawn.get(level.getRandom().nextInt(drawn.size()));
+	}
+
+	/** Everyone with ground at or round this hunter's, each as often as they are likely. */
+	static List<Faction> round(final ServerLevel level, final ServerPlayer player, final List<Band> about) {
 		Map<Long, Hold> land = Territory.all(level);
 		int x = Hold.square(player.getX());
 		int z = Hold.square(player.getZ());
@@ -131,7 +137,7 @@ final class Comings {
 				}
 			}
 		}
-		return drawn.isEmpty() ? null : drawn.get(level.getRandom().nextInt(drawn.size()));
+		return drawn;
 	}
 
 	// ── A village's watch ─────────────────────────────────────────

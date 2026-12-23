@@ -13,7 +13,7 @@ final class Band {
 	static final int QUIET = 30;
 	/** Ticks since a blow that the fight still counts as one, and seconds without any before it is given up as out of reach. */
 	private static final int BLOWS = 200;
-	private static final int STARES = 30;
+	static final int STARES = 30;
 
 	final Faction faction;
 	final List<Mob> people = new ArrayList<>();
@@ -26,6 +26,9 @@ final class Band {
 	/** Ticks it has been about, and whether it is on its way off again. */
 	int about;
 	boolean leaving;
+	/** How many of them came, and whether they have had enough: too few left of too many. */
+	int came;
+	boolean beaten;
 	/** Seconds they have had somebody in their eye with no blow given or taken. */
 	int staring;
 	/** The hunter it came to look at, whom it follows about for its first minutes. */
@@ -40,6 +43,19 @@ final class Band {
 		this.bound = bound;
 	}
 
+	/** Whether it is still somebody to reckon with: there are some of them left, and they have not turned and run. */
+	boolean stands() {
+		return !this.people.isEmpty() && !this.beaten;
+	}
+
+	/**
+	 * Whether they have just had enough: at least two of them down, and no more than a third left. What comes out of the rifts knows no
+	 * fear, and a village's watch has its own people behind it: those stay to the last.
+	 */
+	boolean breaks() {
+		return !this.beaten && this.faction != Faction.RIFT && this.post == null && this.came - this.people.size() >= 2 && this.people.size() * 3 <= this.came;
+	}
+
 	/** Whether any of them has given or taken a blow in the last few seconds. */
 	private boolean trading() {
 		return this.people.stream().anyMatch(mob -> mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < BLOWS
@@ -48,7 +64,7 @@ final class Band {
 
 	/** Whether they are at a fight: they have somebody to go for, and have not only been looking at them across a river all this while. */
 	boolean fighting() {
-		return this.staring < STARES && this.people.stream().anyMatch(mob -> mob.getTarget() != null);
+		return !this.beaten && this.staring < STARES && this.people.stream().anyMatch(mob -> mob.getTarget() != null);
 	}
 
 	/** One more second: a quarry nobody has come to blows with for long is let go of. */

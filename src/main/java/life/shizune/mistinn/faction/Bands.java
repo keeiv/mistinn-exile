@@ -18,9 +18,11 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The factions' bands as hunters meet them: three or four of one faction walking the land near them, over their own ground and onto
@@ -62,6 +64,7 @@ public final class Bands {
 				adopt(mob);
 			}
 		});
+		Clashes.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> forget());
 	}
 
@@ -72,9 +75,9 @@ public final class Bands {
 		Comings.forget();
 	}
 
-	/** How many bands of a faction are about. */
+	/** How many bands of a faction are about, leaving out any that have been beaten and are on the run. */
 	public static int count(final Faction faction) {
-		return (int) BANDS.stream().filter(band -> band.faction == faction).count();
+		return (int) BANDS.stream().filter(band -> band.faction == faction && band.stands()).count();
 	}
 
 	/** One of a band from before the world was closed: back with the others. */
@@ -86,11 +89,15 @@ public final class Bands {
 		for (Band band : BANDS) {
 			if (band.faction == faction && band.post != null == mob.entityTags().contains(WATCH) && !band.people.isEmpty() && band.people.getFirst().distanceToSqr(mob) < 24.0 * 24.0) {
 				band.people.add(mob);
+				band.came++;
+				BandGoals.join(mob);
 				return;
 			}
 		}
 		Band band = new Band(faction, mob.blockPosition());
 		band.people.add(mob);
+		band.came = 1;
+		BandGoals.join(mob);
 		if (mob.entityTags().contains(WATCH) && mob.level() instanceof ServerLevel level) {
 			band.post = Villages.at(level, mob.getX(), mob.getZ(), 32.0);
 		}
@@ -159,8 +166,10 @@ public final class Bands {
 			}
 			mob.addTag(MARK);
 			mob.setPersistenceRequired();
+			BandGoals.join(mob);
 			band.people.add(mob);
 		}
+		band.came = band.people.size();
 		// known before they come in, or each would be taken for a stray
 		BANDS.add(band);
 		List.copyOf(band.people).forEach(level::addFreshEntity);
@@ -175,6 +184,51 @@ public final class Bands {
 	/** The bands with somebody no further than this from here. */
 	static List<Band> near(final Vec3 at, final double off) {
 		return BANDS.stream().filter(band -> band.people.stream().anyMatch(mob -> mob.position().closerThan(at, off))).toList();
+	}
+
+	/** The band this one is of, or null. */
+	static @Nullable Band of(final Mob mob) {
+		for (Band band : BANDS) {
+			if (band.people.contains(mob)) {
+				return band;
+			}
+		}
+		return null;
+	}
+
+	/** Whether this one's band has had enough and is running. */
+	static boolean beaten(final Mob mob) {
+		Band band = of(mob);
+		return band != null && band.beaten;
+	}
+
+	/** Whom one who is running runs from: the nearest hunter, or the nearest of a band it has a quarrel with. */
+	static @Nullable LivingEntity feared(final ServerLevel level, final Mob mob, final double off) {
+		LivingEntity nearest = level.getNearestPlayer(mob, off);
+		for (Band band : BANDS) {
+			if (band.beaten || !band.faction.hostile(Faction.of(mob))) {
+				continue;
+			}
+			for (Mob other : band.people) {
+				if (other.distanceTo(mob) < (nearest == null ? off : nearest.distanceTo(mob))) {
+					nearest = other;
+				}
+			}
+		}
+		return nearest;
+	}
+
+	/** Too few left of a band: they turn and run, and the ground under them is held the less for it. */
+	private static void breaks(final ServerLevel level, final Band band) {
+		band.beaten = true;
+		band.leaving = true;
+		band.toward = null;
+		band.about = Math.max(band.about, VISIT);
+		Mob one = band.people.getFirst();
+		level.playSound(null, one.blockPosition(), call(band.faction), SoundSource.HOSTILE, 2.5F, 0.75F);
+		if (band.clash == null) {
+			Territory.lost(level, Hold.square(one.getX()), Hold.square(one.getZ()), band.faction);
+		}
 	}
 
 	/** Whether this village's watch is out. */
@@ -210,10 +264,13 @@ public final class Bands {
 			if (fell != null && band.post != null) {
 				Comings.fell(level, band.post);
 			}
-			if (fell != null && band.clash == null) {
+			if (fell != null && band.clash == null && !band.beaten) {
 				Territory.lost(level, Hold.square(fell.getX()), Hold.square(fell.getZ()), band.faction);
 			}
 			return;
+		}
+		if (fell != null && band.breaks()) {
+			breaks(level, band);
 		}
 		band.look();
 		if (band.post == null && band.clash == null && on(level, band)) {
@@ -222,6 +279,10 @@ public final class Bands {
 		Mob leader = band.people.stream().min(Comparator.comparingDouble(mob -> mob.distanceToSqr(Vec3.atCenterOf(band.bound)))).orElseThrow();
 		if (band.clash == null) {
 			BandMarch.stay(level, band, leader);
+		}
+		if (band.beaten) {
+			// they find their own way, as fast as they can
+			return;
 		}
 		BandMarch.halted(level, band, leader);
 		sighted(level, band);

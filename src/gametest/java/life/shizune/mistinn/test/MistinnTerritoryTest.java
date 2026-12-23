@@ -55,6 +55,10 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 			lost(context, server);
 			sighted(context, server);
 			wander(context, server);
+			// from here on the world is a day old, and things spawn in it
+			sides(context, server);
+			beaten(context, server);
+			thanked(context, server);
 		}
 		WorldMode.choose(WorldMode.DUEL);
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -183,6 +187,84 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 		});
 		context.waitTicks(30);
 		check(server.computeOnServer(s -> Territory.at(s.overworld(), player(s).getX(), player(s).getZ()).owner().isEmpty()), "a band wiped out on its own ground loses it");
+	}
+
+	/** Two bands in a fight for a square go for each other, with a hunter they would both hunt standing by, until the hunter strikes one. */
+	private static void sides(final ClientGameTestContext context, final TestServerContext server) {
+		server.runCommand("effect give @a minecraft:resistance 600 255 true");
+		server.runCommand("gamemode survival @a");
+		server.runOnServer(s -> {
+			Bands.forget();
+			ServerPlayer player = player(s);
+			player.teleportTo(s.overworld(), player.getX(), -60.0, player.getZ(), Set.of(), 0.0F, 0.0F, true);
+			here(s, Faction.ILLAGER, 5);
+			check(Clashes.stage(s.overworld(), player), "a fight comes to a hunter, wherever they stand");
+			check(!Clashes.stage(s.overworld(), player), "and one at a time");
+		});
+		int atHunter = 0;
+		int atEachOther = 0;
+		for (int i = 0; i < 12; i++) {
+			context.waitTicks(10);
+			int[] eyes = server.computeOnServer(s -> new int[] {(int) people(s).stream().filter(mob -> mob.getTarget() == player(s)).count(),
+				(int) people(s).stream().filter(mob -> mob.getTarget() != null && Faction.of(mob.getTarget()) != null && Faction.of(mob).hostile(Faction.of(mob.getTarget()))).count()});
+			atHunter += eyes[0];
+			atEachOther += eyes[1];
+		}
+		check(atHunter == 0 && atEachOther > 24, "they have eyes for each other, not for the hunter looking on: " + atEachOther + " to " + atHunter);
+		server.runOnServer(s -> people(s).forEach(Mob::discard));
+	}
+
+	/** Four bandits, three of them down: the last runs, fights nobody, and is gone once it is well away. */
+	private static void beaten(final ClientGameTestContext context, final TestServerContext server) {
+		int last = server.computeOnServer(s -> {
+			Bands.forget();
+			here(s, Faction.BANDIT, 3);
+			BlockPos at = player(s).blockPosition().offset(7, 0, 0).atY(-60);
+			List<Mob> four = Bands.raise(s.overworld(), Faction.BANDIT, at, at, 4);
+			int id = four.get(3).getId();
+			List.copyOf(four).subList(0, 3).forEach(mob -> mob.kill(s.overworld()));
+			return id;
+		});
+		context.waitTicks(40);
+		double before = server.computeOnServer(s -> s.overworld().getEntity(last).distanceTo(player(s)));
+		context.waitTicks(80);
+		String after = server.computeOnServer(s -> {
+			Mob mob = (Mob) s.overworld().getEntity(last);
+			return mob.distanceTo(player(s)) + (mob.getTarget() == null ? "" : " fighting");
+		});
+		check(!after.endsWith("fighting") && Double.parseDouble(after) > before + 8.0, "the last of four runs, from " + (int) before + " blocks off to " + after);
+		check(server.computeOnServer(s -> Bands.count(Faction.BANDIT) == 0 && Territory.at(s.overworld(), player(s).getX(), player(s).getZ()).strength() == 2),
+			"a band on the run holds nothing, and their ground is held the less for it, once");
+		int ticks = 0;
+		while (ticks < 1200 && server.computeOnServer(s -> s.overworld().getEntity(last) != null)) {
+			context.waitTicks(20);
+			ticks += 20;
+		}
+		check(ticks < 1200, "and it is gone after " + ticks + " ticks more");
+	}
+
+	/** A hunter who strikes at the bandits while the militia fight them is given something when the militia have won, and only then. */
+	private static void thanked(final ClientGameTestContext context, final TestServerContext server) {
+		for (boolean helps : new boolean[] {false, true}) {
+			server.runCommand("clear @a");
+			server.runOnServer(s -> {
+				Bands.forget();
+				Hold hold = here(s, Faction.VILLAGE, 3);
+				check(Clashes.clash(s.overworld(), Faction.BANDIT, hold, player(s)), "bandits come for the villagers' ground");
+				List<Mob> bandits = people(s).stream().filter(mob -> Faction.of(mob) == Faction.BANDIT).toList();
+				if (helps) {
+					bandits.getFirst().hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1.0F);
+				}
+				bandits.forEach(mob -> mob.kill(s.overworld()));
+			});
+			context.waitTicks(60);
+			int emeralds = server.computeOnServer(s -> player(s).getInventory().countItem(net.minecraft.world.item.Items.EMERALD)
+				+ s.overworld().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, player(s).getBoundingBox().inflate(40.0),
+					item -> item.getItem().is(net.minecraft.world.item.Items.EMERALD)).stream().mapToInt(item -> item.getItem().getCount()).sum());
+			check(helps ? emeralds >= 2 && emeralds <= 4 : emeralds == 0, (helps ? "a hunter who helped is thanked: " : "one who only looked on is not: ") + emeralds + " emeralds");
+			server.runOnServer(s -> people(s).forEach(Mob::discard));
+		}
+		server.runCommand("gamemode creative @a");
 	}
 
 	/** A band that hunts calls out the moment one of them has the hunter in their eye; a kind one never does. */
