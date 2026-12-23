@@ -134,7 +134,8 @@ public final class StrengthPerks {
 	 */
 	public static float blow(final LivingEntity target, final DamageSource source, final float amount) {
 		ServerPlayer player = meleeHunter(source);
-		if (amount <= 0.0F || player == null || target == player) {
+		if (amount <= 0.0F || player == null || target == player || SlideService.kicking()
+			|| life.shizune.mistinn.forge.Liberation.letting()) {
 			return amount;
 		}
 		float bonus = 0.0F;

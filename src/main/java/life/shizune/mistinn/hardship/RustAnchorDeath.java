@@ -57,7 +57,8 @@ public final class RustAnchorDeath {
 	}
 
 	private static boolean gear(final ItemStack stack) {
-		return stack.isDamageableItem() && !stack.is(MistinnItems.SURGERY_KIT) && !stack.is(MistinnItems.PAINKILLERS);
+		return stack.isDamageableItem() && !stack.is(MistinnItems.SURGERY_KIT) && !stack.is(MistinnItems.PAINKILLERS)
+			&& !life.shizune.mistinn.gear.Detector.is(stack);
 	}
 
 	/** Of the salt a fallen hunter carried, what the gravestone keeps. */

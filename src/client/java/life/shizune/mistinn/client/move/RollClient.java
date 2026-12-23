@@ -48,11 +48,13 @@ public final class RollClient {
 	public static float preview = -1.0F;
 
 	private static final Map<Integer, Anim> ANIMS = new HashMap<>();
+	/** How long after the hunter's own roll or slide the server's word of it may still be on its way, in nanoseconds. */
+	private static final long ECHO = 2_000_000_000L;
 	/** The roll key, pressed and not yet answered. */
 	private static final EarlyPress WANTED = new EarlyPress();
 	private static @Nullable Vec3 push;
-	private static long lastRoll;
-	private static long lastSlide;
+	private static long lastRoll = Long.MIN_VALUE / 2;
+	private static long lastSlide = Long.MIN_VALUE / 2;
 	private static boolean wasSprinting;
 	private static boolean wasCrouching;
 	/** Share of the slide clip over which the slide travels; after it the hunter gets up. */
@@ -86,8 +88,10 @@ public final class RollClient {
 			return;
 		}
 		Anim existing = ANIMS.get(payload.entity());
-		if (existing != null && existing.t() < 0.5F) {
-			// the hunter's own roll, already started when the key was pressed
+		LocalPlayer self = Minecraft.getInstance().player;
+		boolean own = self != null && payload.entity() == self.getId() && System.nanoTime() - Math.max(lastRoll, lastSlide) < ECHO;
+		if (own || existing != null && existing.t() < 0.5F) {
+			// the hunter's own roll, already started when the key was pressed, however late the server's word of it comes
 			return;
 		}
 		ANIMS.put(payload.entity(), new Anim(RollService.Kind.values()[payload.kind()], System.nanoTime(), payload.yaw(), payload.leftArm(), payload.rightArm()));
@@ -147,6 +151,9 @@ public final class RollClient {
 		player.setDeltaMovement(push.x, kind == RollService.Kind.DIVE ? 0.32 : 0.12, push.z);
 		player.setSprinting(false);
 		lastRoll = System.nanoTime();
+		if (player.isUsingItem()) {
+			life.shizune.mistinn.client.anim.SpentUse.begin();
+		}
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		ANIMS.put(player.getId(), new Anim(kind, System.nanoTime(), yaw, UsableBody.share(player, body, BodyPart.LEFT_ARM),
 			UsableBody.share(player, body, BodyPart.RIGHT_ARM)));
@@ -177,6 +184,9 @@ public final class RollClient {
 		player.setDeltaMovement(push.x, player.getDeltaMovement().y, push.z);
 		player.setSprinting(false);
 		lastSlide = System.nanoTime();
+		if (player.isUsingItem()) {
+			life.shizune.mistinn.client.anim.SpentUse.begin();
+		}
 		life.shizune.mistinn.weapon.HeavyService.breakCharge(player);
 		ANIMS.put(player.getId(), new Anim(RollService.Kind.SLIDE, System.nanoTime(), yaw, UsableBody.share(player, body, BodyPart.LEFT_ARM),
 			UsableBody.share(player, body, BodyPart.RIGHT_ARM)));

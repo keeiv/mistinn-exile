@@ -38,7 +38,8 @@ public final class Shock {
 	/** The jolted hand lets go: the main hand's weapon flies out and lands a little way off. False when nothing was let go. */
 	public static boolean disarm(final ServerLevel level, final LivingEntity living) {
 		ItemStack held = living.getMainHandItem();
-		if (held.isEmpty() || ParryService.great(living)) {
+		// a thrall's lantern and a station hand's tool come back to the hand of themselves: nothing falls from it
+		if (held.isEmpty() || ParryService.great(living) || living instanceof life.shizune.mistinn.shore.LampThrall || living instanceof life.shizune.mistinn.station.StationHand) {
 			return false;
 		}
 		ItemStack thrown = held.copy();

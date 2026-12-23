@@ -92,12 +92,20 @@ public final class WindupService {
 		return releasing;
 	}
 
+	/** Whether it is winding up a blow. One that turned into something else, or came through a portal, halfway through begins afresh. */
+	private static boolean wound(final Mob mob) {
+		if (mob.hasAttached(WINDUP) && !ACTIVE.contains(mob)) {
+			clear(mob);
+		}
+		return mob.hasAttached(WINDUP);
+	}
+
 	/** Takes over a melee blow at a hunter: returns true when the blow is now being wound up instead. */
 	public static boolean intercept(final Mob mob, final ServerLevel level, final Entity target) {
 		if (releasing) {
 			return false;
 		}
-		if (mob.hasAttached(WINDUP)) {
+		if (wound(mob)) {
 			return true;
 		}
 		// the one gate for "may this creature strike now": a pack member waiting its turn may not
@@ -199,7 +207,7 @@ public final class WindupService {
 
 	/** Runs after the creature's own AI each tick: it plants and creeps, turned toward its target. */
 	public static void holdStance(final Mob mob) {
-		Windup windup = mob.getAttached(WINDUP);
+		Windup windup = winding(mob) ? mob.getAttached(WINDUP) : null;
 		if (windup == null || windup.released()) {
 			return;
 		}
@@ -258,7 +266,7 @@ public final class WindupService {
 	}
 
 	private static boolean valid(final Mob mob, final ServerPlayer hunter) {
-		return mob.isAlive() && !mob.isRemoved() && !mob.isPassenger() && !ExecutionService.holdsMob(mob)
+		return mob.isAlive() && !mob.isRemoved() && !ExecutionService.holdsMob(mob)
 			&& !(mob instanceof Ravager ravager && ravager.getStunnedTick() > 0)
 			&& hunter.isAlive() && hunter.level() == mob.level() && BodyService.applies(hunter);
 	}
@@ -271,8 +279,10 @@ public final class WindupService {
 		Vec3 direction = toward.lengthSqr() < 1.0E-6 ? Vec3.directionFromRotation(0.0F, mob.getYRot()) : toward.normalize();
 		mob.setAttached(WINDUP, new Windup(windup.start(), windup.length(), windup.target(), true));
 		mob.swingForAttack(InteractionHand.MAIN_HAND);
-		mob.setDeltaMovement(mob.getDeltaMovement().add(direction.scale(reach * LUNGE_SPEED)));
-		mob.needsSync = true;
+		if (!mob.isPassenger()) {
+			mob.setDeltaMovement(mob.getDeltaMovement().add(direction.scale(reach * LUNGE_SPEED)));
+			mob.needsSync = true;
+		}
 		boolean inReach = ((MobAttackBoxInvoker) mob).mistinn$attackBox(MELEE_REACH + reach).intersects(hunter.getBoundingBox())
 			&& EnemyRig.perceives(mob, hunter);
 		if (inReach) {

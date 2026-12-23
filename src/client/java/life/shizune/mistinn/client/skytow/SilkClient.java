@@ -71,6 +71,7 @@ public final class SilkClient {
 		}
 		ClientPlayNetworking.send(new SilkArts.AskPayload(art.ordinal()));
 		HeavyClient.released(hunter, hunter.getTicksUsingItem());
+		life.shizune.mistinn.client.anim.SpentUse.begin();
 		hunter.stopUsingItem();
 		hunter.getCooldowns().addCooldown(hunter.getMainHandItem(), art.shape().strikeTicks());
 		FLIGHTS.put(hunter.getId(), new Flight(art, hunter.level().getGameTime()));

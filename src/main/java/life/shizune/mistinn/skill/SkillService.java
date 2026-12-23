@@ -76,6 +76,8 @@ public final class SkillService {
 	public static void set(final ServerPlayer player, final Skills skills) {
 		player.setAttached(MistinnAttachments.SKILLS, skills);
 		refresh(player);
+		// what a broken leg costs is weighed again too: grit eases it
+		BodyService.applyPenalties(player, BodyService.get(player));
 	}
 
 	/** Puts the attribute modifiers back and keeps parts and stamina within their ceilings. */
@@ -190,7 +192,8 @@ public final class SkillService {
 	 */
 	public static Result unlock(final ServerPlayer player, final String id) {
 		SkillTree.Node node = SkillTree.node(id);
-		if (node == null) {
+		// at the salt board the skills are the piece's, and what is learned there would be put away with it
+		if (node == null || life.shizune.mistinn.board.Seat.taken(player)) {
 			return Result.UNKNOWN;
 		}
 		Skills skills = get(player);
@@ -231,7 +234,8 @@ public final class SkillService {
 	 */
 	public static Result forget(final ServerPlayer player, final String id) {
 		SkillTree.Node node = SkillTree.node(id);
-		if (node == null) {
+		// at the salt board the skills are the piece's, and what is learned there would be put away with it
+		if (node == null || life.shizune.mistinn.board.Seat.taken(player)) {
 			return Result.UNKNOWN;
 		}
 		Skills skills = get(player);

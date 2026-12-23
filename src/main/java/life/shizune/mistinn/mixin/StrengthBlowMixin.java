@@ -13,6 +13,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class StrengthBlowMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float mistinn$strengthBlow(final float amount, final ServerLevel level, final DamageSource source, final float original) {
-		return StrengthPerks.blow((LivingEntity) (Object) this, source, amount);
+		return StrengthPerks.blow((LivingEntity) (Object) this, source, life.shizune.mistinn.hardship.RustAnchorWeapons.loosed(source, amount));
 	}
 }

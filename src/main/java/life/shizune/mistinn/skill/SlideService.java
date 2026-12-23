@@ -57,6 +57,8 @@ public final class SlideService {
 	private static final Map<UUID, Slide> SLIDES = new HashMap<>();
 	private static final Map<UUID, Integer> LAST = new HashMap<>();
 
+	private static boolean kicking;
+
 	private SlideService() {
 	}
 
@@ -131,12 +133,24 @@ public final class SlideService {
 			if (!slide.struck().add(target.getId())) {
 				continue;
 			}
-			if (target.hurtServer(level, player.damageSources().playerAttack(player), KICK)) {
+			kicking = true;
+			boolean kicked;
+			try {
+				kicked = target.hurtServer(level, player.damageSources().playerAttack(player), KICK);
+			} finally {
+				kicking = false;
+			}
+			if (kicked) {
 				life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.SLIDE_KICK);
 			}
 			// a lighthouse keeper or a great beast is too heavy to be lifted off its feet
 			life.shizune.mistinn.weapon.Footing.hurl(target, target.getDeltaMovement().add(0.0, LIFT, 0.0));
 		}
+	}
+
+	/** Whether the blow landing now is the slide's own kick, which is no cut: it spends nothing kept for one. */
+	public static boolean kicking() {
+		return kicking;
 	}
 
 	/** Test hook: performs a slide request as if the client had sent it. */

@@ -9,9 +9,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -74,6 +76,15 @@ public final class RustAnchorWeapons {
 		float scaled = amount * kind.wear;
 		int whole = (int) Math.floor(scaled);
 		return whole + (random.nextFloat() < scaled - whole ? 1 : 0);
+	}
+
+	/** What an arrow or a thrown trident does in a Rust Anchor world: as with a blow, by the kind of weapon that sent it. */
+	public static float loosed(final DamageSource source, final float amount) {
+		if (!(source.getDirectEntity() instanceof AbstractArrow shot) || !(source.getEntity() instanceof ServerPlayer hunter)
+			|| shot.getWeaponItem() == null || !Hardship.rustAnchor(hunter)) {
+			return amount;
+		}
+		return amount * (float) (1.0 + kind(shot.getWeaponItem()).attack);
 	}
 
 	/** Every tick: the weapon in hand sets the hunter's attack, in a Rust Anchor world only. */
