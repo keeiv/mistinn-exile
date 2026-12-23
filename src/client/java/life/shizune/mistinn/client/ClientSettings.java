@@ -11,7 +11,7 @@ import net.fabricmc.loader.api.FabricLoader;
  * whole whenever one changes, so changing one never forgets another.
  */
 public final class ClientSettings {
-	/** Whether the camera follows the body's motion through a swing. */
+	/** Whether the camera follows the body's motion: a swing, a stride, a landing, a blow taken, the ground shaking. */
 	public static final String SWING_CAMERA = "swing_camera";
 	/** Whether the frightening parts are shown: the faces, the stings. */
 	public static final String SCARES = "scares";
