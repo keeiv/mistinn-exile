@@ -1,31 +1,37 @@
 package life.shizune.mistinn.client.hunt;
 
 import java.util.List;
-import life.shizune.mistinn.client.forge.GoggleBenchScreen;
 import life.shizune.mistinn.client.forge.CarbonFurnaceScreen;
+import life.shizune.mistinn.client.forge.GoggleBenchScreen;
+import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.forge.Liberation;
 import life.shizune.mistinn.forge.MountedGoggles;
+import life.shizune.mistinn.hunt.BeastKind;
+import life.shizune.mistinn.hunt.BeastReach;
+import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.hunt.HuntBeast;
+import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.HuntItems;
-import life.shizune.mistinn.hunt.BeastReach;
-import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.stamina.StaminaService;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.phys.HitResult;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import life.shizune.mistinn.hunt.BeastKind;
-import life.shizune.mistinn.hunt.HuntBeast;
-import life.shizune.mistinn.hunt.HuntKinds;
+import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.HitResult;
 
 /** The great beasts' looks and their reach past their boxes, the carbon furnace's and goggle bench's screens, and what the new gear tells of itself. */
 public final class HuntClient {
+	private static int reachedAt = -1;
+
 	private HuntClient() {
 	}
 
@@ -68,11 +74,24 @@ public final class HuntClient {
 			if (beast == null) {
 				return false;
 			}
+			if (StaminaService.applies(player)) {
+				if (RollClient.busy() || StaminaService.get(player) <= 0.0F) {
+					// the ordinary swing says no to this, or keeps it for the end of the roll
+					return false;
+				}
+				reachedAt = player.tickCount;
+				ClientPlayNetworking.send(new RollService.SwingPayload());
+			}
 			ClientPlayNetworking.send(new BeastReach.Payload(beast.getId()));
 			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			player.resetAttackStrengthTicker();
 			return true;
 		});
+	}
+
+	/** Whether this tick's swing was one at a part past the box, and has been paid for. */
+	public static boolean paid(final Player player) {
+		return reachedAt == player.tickCount;
 	}
 
 	/** Liberated gear names its potentials; a helmet with goggles lashed on says so. */

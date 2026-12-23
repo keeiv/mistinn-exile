@@ -103,11 +103,6 @@ public class Wingclaw extends HuntBeast {
 		}
 	}
 
-	@Override
-	public boolean causeFallDamage(final double distance, final float multiplier, final DamageSource source) {
-		return false;
-	}
-
 	// ── Choosing ───────────────────────────────────────────────────
 
 	/** The blows it can take back: those thrown from where it stands. */
@@ -414,7 +409,8 @@ public class Wingclaw extends HuntBeast {
 	private double groundBelow() {
 		net.minecraft.core.BlockPos.MutableBlockPos pos = this.blockPosition().mutable();
 		for (int i = 0; i < 20 && pos.getY() > this.level().getMinY(); i++) {
-			if (!this.level().getBlockState(pos.below()).getCollisionShape(this.level(), pos.below()).isEmpty()) {
+			// water is ground enough to hover over
+			if (!this.level().getBlockState(pos.below()).getCollisionShape(this.level(), pos.below()).isEmpty() || !this.level().getFluidState(pos.below()).isEmpty()) {
 				return pos.getY();
 			}
 			pos.move(0, -1, 0);

@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.combat.ParryClient;
+import life.shizune.mistinn.client.hunt.HuntClient;
 import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.stamina.RollService;
@@ -9,6 +10,7 @@ import life.shizune.mistinn.weapon.HeavyNumbers;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.ShieldHand;
 import life.shizune.mistinn.weapon.WeaponItem;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -32,6 +34,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Minecraft.class)
 public abstract class StaminaInputMixin {
+	@Shadow
+	protected int missTime;
+
 	@Shadow
 	public @Nullable LocalPlayer player;
 
@@ -92,7 +97,7 @@ public abstract class StaminaInputMixin {
 	/** Both hands are on the weapon while it guards; the shield, its key still held, comes up again after. */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void mistinn$afterTheGuard(final CallbackInfo ci) {
-		if (this.player != null && ShieldHand.takesUse(this.player) && ParryClient.guarding(this.player)) {
+		if (this.player != null && (ShieldHand.takesUse(this.player) || WeaponStyle.of(this.player.getMainHandItem()) != null) && ParryClient.guarding(this.player)) {
 			ci.cancel();
 		}
 	}
@@ -101,6 +106,9 @@ public abstract class StaminaInputMixin {
 	private void mistinn$payForSwing(final CallbackInfoReturnable<Boolean> cir) {
 		LocalPlayer self = this.player;
 		if (self == null || !StaminaService.applies(self)) {
+			return;
+		}
+		if (HuntClient.paid(self)) {
 			return;
 		}
 		if (RollClient.busy()) {
@@ -113,6 +121,10 @@ public abstract class StaminaInputMixin {
 		}
 		if (StaminaService.get(self) <= 0.0F) {
 			cir.setReturnValue(false);
+			return;
+		}
+		if (this.missTime > 0 || self.isHandsBusy() || self.cannotAttackWithItem(self.getMainHandItem(), 0)) {
+			// the game itself is about to refuse this one: nothing is swung, nothing is paid
 			return;
 		}
 		ClientPlayNetworking.send(new RollService.SwingPayload());

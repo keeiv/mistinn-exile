@@ -54,6 +54,7 @@ public abstract class GreatBeast extends Monster {
 	private static final EntityDataAccessor<Integer> DATA_BROKEN = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
 	static final EntityDataAccessor<Boolean> DATA_ANGRY = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Boolean> DATA_SLEEP = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Boolean> DATA_LIMP = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_MARK = SynchedEntityData.defineId(GreatBeast.class, EntityDataSerializers.INT);
 
 	/** Under this share of its strength it rages for good; under this it limps home. */
@@ -79,9 +80,11 @@ public abstract class GreatBeast extends Monster {
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_12);
 	private final Map<UUID, Float> dealt = new HashMap<>();
 	private float[] wear;
-	private @Nullable BlockPos home;
+	protected @Nullable BlockPos home;
 	private int rage;
-	private boolean limping;
+	/** Whether a blow has woken it since it last lay down: it goes home to sleep once, and then it fights to the end. */
+	private boolean roused;
+	private final BeastLimp limp = new BeastLimp();
 	private boolean firstBlowAsleep;
 	protected int moveTimer;
 	protected int gap = 40;
@@ -125,6 +128,7 @@ public abstract class GreatBeast extends Monster {
 		builder.define(DATA_BROKEN, 0);
 		builder.define(DATA_ANGRY, false);
 		builder.define(DATA_SLEEP, false);
+		builder.define(DATA_LIMP, false);
 		builder.define(DATA_MARK, 0);
 	}
 
@@ -248,7 +252,7 @@ public abstract class GreatBeast extends Monster {
 	}
 
 	public boolean limping() {
-		return this.limping;
+		return this.entityData.get(DATA_LIMP);
 	}
 
 	/** A windup of this many ticks, quicker in a rage. */
@@ -315,6 +319,7 @@ public abstract class GreatBeast extends Monster {
 		float landed = amount * this.resist(source, part);
 		if (this.sleeping()) {
 			landed *= 2.0F;
+			this.roused = true;
 			this.wake(level);
 		}
 		float before = this.getHealth();
@@ -434,37 +439,28 @@ public abstract class GreatBeast extends Monster {
 			return;
 		}
 		life.shizune.mistinn.team.PartyScale.hunted(this, level, target);
-		if (!this.limping && this.getHealth() < this.getMaxHealth() * LIMP_AT && !this.mind.standsLast()) {
-			this.limping = true;
+		if (this.roused && this.getHealth() >= this.getMaxHealth() * WAKES_AT) {
+			this.roused = false;
+		}
+		if (!this.limping() && this.getHealth() < this.getMaxHealth() * LIMP_AT && !this.roused && !this.mind.standsLast()) {
+			this.entityData.set(DATA_LIMP, true);
 			this.setMove(0);
 			this.playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.6F);
 		}
-		if (this.limping) {
-			this.limpHome(level);
+		if (this.limping()) {
+			// worn down, it limps back to its lair and lies down there
+			this.setMove(0);
+			if (this.limp.there(level, this, this.home == null ? this.blockPosition() : this.home)) {
+				this.entityData.set(DATA_LIMP, false);
+				this.firstBlowAsleep = true;
+				this.entityData.set(DATA_SLEEP, true);
+				this.setTarget(null);
+				this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.0F, 0.4F);
+			}
 			return;
 		}
 		this.mind.tick(level, target);
 		this.fight(level, target);
-	}
-
-	/** Worn down, it limps back to its lair and lies down there. */
-	private void limpHome(final ServerLevel level) {
-		this.setMove(0);
-		BlockPos lair = this.home == null ? this.blockPosition() : this.home;
-		if (this.blockPosition().closerThan(lair, 3.0 + this.getBbWidth())) {
-			this.limping = false;
-			this.firstBlowAsleep = true;
-			this.entityData.set(DATA_SLEEP, true);
-			this.setTarget(null);
-			this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.0F, 0.4F);
-			return;
-		}
-		if (this.tickCount % 20 == 0) {
-			this.getNavigation().moveTo(lair.getX() + 0.5, lair.getY(), lair.getZ() + 0.5, 0.7);
-		}
-		if (this.tickCount % 12 == 0) {
-			level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, this.getX(), this.getY() + this.getBbHeight() * 0.6, this.getZ(), 2, 0.6, 0.3, 0.6, 0.0);
-		}
 	}
 
 	private void wake(final ServerLevel level) {
@@ -572,8 +568,9 @@ public abstract class GreatBeast extends Monster {
 			output.putLong("home", this.home.asLong());
 		}
 		output.putInt("broken", this.entityData.get(DATA_BROKEN));
-		output.putBoolean("limping", this.limping);
+		output.putBoolean("limping", this.limping());
 		output.putBoolean("sleeping", this.sleeping());
+		output.putBoolean("roused", this.roused);
 		output.putInt("mark", this.entityData.get(DATA_MARK));
 		output.store("dealt", HuntRewards.SHARES, this.dealt);
 		for (int i = 0; i < this.wear.length; i++) {
@@ -587,9 +584,11 @@ public abstract class GreatBeast extends Monster {
 		long home = input.getLongOr("home", Long.MIN_VALUE);
 		this.home = home == Long.MIN_VALUE ? null : BlockPos.of(home);
 		this.entityData.set(DATA_BROKEN, input.getIntOr("broken", 0));
-		this.limping = input.getBooleanOr("limping", false);
+		this.entityData.set(DATA_LIMP, input.getBooleanOr("limping", false));
 		input.read("dealt", HuntRewards.SHARES).ifPresent(this.dealt::putAll);
 		this.entityData.set(DATA_SLEEP, input.getBooleanOr("sleeping", false));
+		this.roused = input.getBooleanOr("roused", false);
+		this.entityData.set(DATA_ANGRY, this.getHealth() < this.getMaxHealth() * ANGRY_AT);
 		this.entityData.set(DATA_MARK, input.getIntOr("mark", 0));
 		this.named();
 		this.wear = new float[this.parts().size()];

@@ -95,6 +95,8 @@ public class Boulder extends Entity {
 		return at < 0 ? null : BeastElement.values()[at];
 	}
 
+	private boolean stale;
+
 	@Override
 	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
 		builder.define(DATA_BLOCK, Block.getId(Blocks.STONE.defaultBlockState()));
@@ -116,6 +118,10 @@ public class Boulder extends Entity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (this.stale) {
+			this.discard();
+			return;
+		}
 		Vec3 v = this.getDeltaMovement();
 		this.setDeltaMovement(v.x, v.y - this.entityData.get(DATA_FALL), v.z);
 		this.move(MoverType.SELF, this.getDeltaMovement());
@@ -141,7 +147,7 @@ public class Boulder extends Entity {
 			}
 		}
 		boolean struck = !level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(this.scale() * 0.4),
-			e -> e.isAlive() && !(e instanceof GreatBeast)).isEmpty();
+			e -> e.isAlive() && !e.isSpectator() && !(e instanceof GreatBeast)).isEmpty();
 		if (this.onGround() || this.horizontalCollision || this.verticalCollision || struck || this.tickCount > LONGEST || this.isInWater()) {
 			this.burst(level);
 		}
@@ -167,8 +173,8 @@ public class Boulder extends Entity {
 
 	@Override
 	protected void readAdditionalSaveData(final ValueInput input) {
-		// a boulder in the air when the world was left is gone when it comes back
-		this.discard();
+		// a boulder in the air when the world was left is gone when it comes back; taken away before it is in the world, it would hang there as a ghost
+		this.stale = true;
 	}
 
 	@Override

@@ -101,6 +101,7 @@ public class Grindmaw extends GreatBeast {
 	private boolean roared;
 	/** Loaded from a save: it may have been under the ground, and comes up first. */
 	private boolean surface;
+	private boolean dug;
 
 	public Grindmaw(final EntityType<? extends Grindmaw> type, final Level level) {
 		super(type, level);
@@ -188,11 +189,26 @@ public class Grindmaw extends GreatBeast {
 
 	// ── The fight ──────────────────────────────────────────────────
 
+	/** Whatever broke off its digging, it is a thing of flesh again, and out of the ground. */
+	@Override
+	public void tick() {
+		super.tick();
+		if (!this.level().isClientSide() && this.noPhysics && this.move() != BURROW && this.move() != UNDER) {
+			this.noPhysics = false;
+			this.setNoGravity(false);
+			this.setInvisible(false);
+			for (int i = 0; i < 6 && this.isInWall(); i++) {
+				this.setPos(this.getX(), this.getY() + 0.5, this.getZ());
+			}
+		}
+	}
+
 	/** It starts under the ground, digging toward this hunter, and bursts up under them a while later. */
 	@Override
 	public void dig(final LivingEntity quarry) {
 		this.setTarget(quarry);
 		this.roared = true;
+		this.dug = true;
 		this.noPhysics = true;
 		this.setNoGravity(true);
 		this.setInvisible(true);
@@ -364,6 +380,11 @@ public class Grindmaw extends GreatBeast {
 		this.setInvisible(false);
 		this.setPos(at.x, at.y, at.z);
 		this.grind(level, this.getBoundingBox());
+		if (this.dug) {
+			// its lair is where it came up, not the solid rock it came from
+			this.dug = false;
+			this.home = this.blockPosition();
+		}
 		this.begin(EMERGE, 16);
 		this.spot = null;
 		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(EMERGE_REACH * this.size()),
@@ -426,12 +447,14 @@ public class Grindmaw extends GreatBeast {
 		}
 		if (this.moveTimer % 4 == 0) {
 			level.playSound(null, mouth.x, mouth.y, mouth.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 1.6F, 0.6F);
-			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(reach), e -> e != this && e.isAlive())) {
+			for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(reach),
+				e -> e != this && e.isAlive() && !(e instanceof GreatBeast))) {
 				Vec3 to = victim.position().add(0.0, victim.getBbHeight() * 0.5, 0.0).subtract(mouth);
 				double dist = to.length();
 				if (dist <= reach && dist > 0.01 && to.normalize().dot(forward) > 0.8) {
-					this.hit(level, victim, SPRAY_DAMAGE);
-					victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+					if (this.hit(level, victim, SPRAY_DAMAGE)) {
+						victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
+					}
 				}
 			}
 		}

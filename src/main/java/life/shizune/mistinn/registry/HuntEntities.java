@@ -32,6 +32,7 @@ public final class HuntEntities {
 	public static final EntityType<Boulder> BOULDER = register("boulder",
 		EntityType.Builder.<Boulder>of(Boulder::new, MobCategory.MISC)
 		.sized(1.0F, 1.0F)
+		.noSave()
 		.clientTrackingRange(10)
 		.updateInterval(1));
 

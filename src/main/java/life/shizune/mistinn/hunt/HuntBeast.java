@@ -336,10 +336,16 @@ public abstract class HuntBeast extends GreatBeast {
 		this.snapTo(at.x, Math.floor(quarry.getY()), at.z, this.getYRot(), 0.0F);
 		AABB box = this.getBoundingBox();
 		if (level.getGameRules().get(GameRules.MOB_GRIEFING) && !life.shizune.mistinn.duel.DuelService.practice(level)) {
-			for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
-				BlockState state = level.getBlockState(pos);
-				float hardness = state.getDestroySpeed(level, pos);
-				if (!state.isAir() && hardness >= 0.0F && hardness < 50.0F && !state.hasBlockEntity() && state.getFluidState().isEmpty()) {
+			Iterable<BlockPos> hollow = BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ));
+			// looked over first: rock it cannot get through is not left half torn open
+			for (BlockPos pos : hollow) {
+				if (!tears(level, pos) && !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+					this.discard();
+					return;
+				}
+			}
+			for (BlockPos pos : hollow) {
+				if (tears(level, pos)) {
 					level.destroyBlock(pos, false, this);
 				}
 			}
@@ -540,5 +546,18 @@ public abstract class HuntBeast extends GreatBeast {
 	@Override
 	protected void playStepSound(final BlockPos pos, final BlockState state) {
 		this.playSound(this.voice("step"), 2.0F, this.getVoicePitch());
+	}
+
+	/** Whether it can tear this block out: nothing too hard, nothing with contents, no water. */
+	private static boolean tears(final ServerLevel level, final BlockPos pos) {
+		BlockState state = level.getBlockState(pos);
+		float hardness = state.getDestroySpeed(level, pos);
+		return !state.isAir() && hardness >= 0.0F && hardness < 50.0F && !state.hasBlockEntity() && state.getFluidState().isEmpty();
+	}
+
+	/** They leap, dive and drop from cliffs as part of the fight: none of them is hurt by it. */
+	@Override
+	public boolean causeFallDamage(final double distance, final float multiplier, final DamageSource source) {
+		return false;
 	}
 }

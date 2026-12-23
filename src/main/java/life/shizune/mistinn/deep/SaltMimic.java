@@ -102,6 +102,16 @@ public class SaltMimic extends Monster {
 			public boolean canContinueToUse() {
 				return SaltMimic.this.hunting() && super.canContinueToUse();
 			}
+
+			/** Letting go of a chase drops the path; the way it runs off after a bite is not to go with it. */
+			@Override
+			public void stop() {
+				super.stop();
+				Vec3 to = SaltMimic.this.runTo;
+				if (to != null) {
+					SaltMimic.this.getNavigation().moveTo(to.x, to.y, to.z, 1.6);
+				}
+			}
 		});
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F) {
 			@Override
