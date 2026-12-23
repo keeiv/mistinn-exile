@@ -115,6 +115,7 @@ public final class MistinnThoughtsTest implements FabricClientGameTest {
 			new PathService.View(PathService.Step.ELDER.ordinal(), PathService.PEOPLE / 2, walker, 0, 0, -1)));
 		List<String> seen = new ArrayList<>();
 		boolean shot = false;
+		int still = 0;
 		for (int t = 0; t < 1400; t += 2) {
 			context.waitTicks(2);
 			String now = context.computeOnClient(mc -> {
@@ -129,7 +130,9 @@ public final class MistinnThoughtsTest implements FabricClientGameTest {
 					context.takeScreenshot(TestScreenshotOptions.of(photo).disableCounterPrefix().withDestinationDir(Path.of("photos", "thoughts")));
 				}
 			}
-			if (seen.size() >= 4 && now == null && t > 900) {
+			// quiet for longer than the pause between two thoughts: there is nothing more to come
+			still = now == null ? still + 1 : 0;
+			if (seen.size() >= 4 && still > 40 && t > 900) {
 				break;
 			}
 		}

@@ -130,6 +130,9 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 				mended++;
 			}
 		}
+		String belt = "綁好要 2 秒，會先止住流血最多的部位。綁久了要記得鬆開。";
+		List<String> rows = LineBreak.lines(mc.font, belt, 60);
+		check(rows.stream().noneMatch(row -> row.endsWith("2")) && mc.font.width(rows.getFirst()) > 40, "a number stays with what it counts, and a row is filled: " + rows);
 		check(mc.font.split(Component.literal("one\n\ntwo"), 100).size() == 3, "an empty line stays");
 		System.out.println("[mistinn marks] ok: " + mended + " wrapped");
 	}
