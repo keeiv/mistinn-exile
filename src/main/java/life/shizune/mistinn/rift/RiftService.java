@@ -49,6 +49,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.PathType;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -132,6 +133,11 @@ public final class RiftService {
 		ServerTickEvents.END_SERVER_TICK.register(RiftService::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(RiftService::died);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && entity instanceof RiftTouched) {
+				// the thorns let it pass, so it need not go round them
+				mob.setPathfindingMalus(PathType.DAMAGING, 0.0F);
+				mob.setPathfindingMalus(PathType.DAMAGING_IN_NEIGHBOR, 0.0F);
+			}
 			if (entity.hasAttached(GUARDS)) {
 				Battle battle = level.getAttached(BATTLE);
 				if (battle == null || !battle.guardians().contains(entity.getUUID())) {
