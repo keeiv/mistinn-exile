@@ -1329,6 +1329,7 @@
   "menu/carbon_furnace",
   "menu/goggle_bench",
   "menu/search",
+  "particle_type/sweep",
   "ticket_type/board",
   "ticket_type/expedition",
   "ticket_type/terra_lake_shore"
@@ -2491,6 +2492,7 @@
   "life.shizune.mistinn.client.anim.PoseCarry",
   "life.shizune.mistinn.client.anim.Poser",
   "life.shizune.mistinn.client.anim.Reins",
+  "life.shizune.mistinn.client.anim.SweepParticle",
   "life.shizune.mistinn.client.anim.SwingChain",
   "life.shizune.mistinn.client.anim.SwingWhoosh",
   "life.shizune.mistinn.client.anim.SwordQi",
@@ -3319,6 +3321,7 @@
   "life.shizune.mistinn.registry.MistinnComponents",
   "life.shizune.mistinn.registry.MistinnEntities",
   "life.shizune.mistinn.registry.MistinnItems",
+  "life.shizune.mistinn.registry.MistinnParticles",
   "life.shizune.mistinn.registry.MistinnSounds",
   "life.shizune.mistinn.registry.MistinnTab",
   "life.shizune.mistinn.registry.PlainUses",

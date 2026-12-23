@@ -39,6 +39,7 @@ public class Mistinn implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		MistinnSounds.init();
+		life.shizune.mistinn.registry.MistinnParticles.init();
 		VanillaCreatureSounds.init();
 		MistinnComponents.init();
 		MistinnBlocks.init();
