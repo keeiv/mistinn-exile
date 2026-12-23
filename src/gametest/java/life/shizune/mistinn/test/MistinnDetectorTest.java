@@ -80,7 +80,16 @@ public final class MistinnDetectorTest implements FabricClientGameTest {
 			});
 			context.waitTicks(10);
 			// an empty hand at the open air touches it
-			context.runOnClient(DetectorClient::used);
+			// but not while the other hand has something to do with the key
+			world.getServer().runOnServer(server -> player(server).setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(net.minecraft.world.item.Items.SHIELD)));
+			context.waitTicks(5);
+			context.getInput().holdKey(options -> options.keyUse);
+			context.waitTicks(10);
+			check(context.computeOnClient(mc -> mc.player.isUsingItem() && DetectorClient.shown() == 0), "a shield is raised, and the detector left alone");
+			context.getInput().releaseKey(options -> options.keyUse);
+			world.getServer().runOnServer(server -> player(server).setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ItemStack.EMPTY));
+			context.waitTicks(10);
+			context.getInput().pressKey(options -> options.keyUse);
 			boolean shown = false;
 			for (int i = 0; i < 40 && !shown; i++) {
 				context.waitTick();
