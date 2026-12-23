@@ -92,9 +92,9 @@ public class StoryHud implements HudElement {
 		ty += 12;
 		for (net.minecraft.util.FormattedCharSequence row : hintRows) {
 			// a thought in the hunter's head comes before what they already know they have to do
-			float left = 1.0F - Thoughts.over(font, g.guiWidth(), g.guiHeight(), x + 7 + font.width(row), ty + 10, deltaTracker.getGameTimeDeltaPartialTick(false));
-			if (left > 0.05F) {
-				g.text(font, row, x + 7, ty, Math.round(255 * left) << 24 | HINT & 0xFFFFFF, false);
+			int colour = Thoughts.behind(g, font, HINT, x + 7 + font.width(row), ty + 10, deltaTracker.getGameTimeDeltaPartialTick(false));
+			if (colour != 0) {
+				g.text(font, row, x + 7, ty, colour, false);
 			}
 			ty += 10;
 		}

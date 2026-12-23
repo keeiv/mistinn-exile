@@ -52,14 +52,24 @@ public class PathHud implements HudElement {
 		ty += 12;
 		g.text(font, objective, x + 7, ty, OBJECTIVE, true);
 		ty += 12;
+		float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
 		for (net.minecraft.util.FormattedCharSequence row : hintRows) {
-			g.text(font, row, x + 7, ty, HINT, false);
+			line(g, font, row, x + 7, ty, HINT, partial);
 			ty += 10;
 		}
 		ty += 2;
-		g.text(font, fallen, x + 7, ty, FALLEN, false);
+		line(g, font, fallen.getVisualOrderText(), x + 7, ty, FALLEN, partial);
 		ty += 10;
-		g.text(font, traits, x + 7, ty, HINT, false);
+		line(g, font, traits.getVisualOrderText(), x + 7, ty, HINT, partial);
+	}
+
+	/** One of the lower lines: it gives way to a thought that stands across it. */
+	private static void line(final GuiGraphicsExtractor g, final Font font, final net.minecraft.util.FormattedCharSequence words, final int x, final int y, final int plain,
+			final float partial) {
+		int colour = Thoughts.behind(g, font, plain, x + font.width(words), y + 10, partial);
+		if (colour != 0) {
+			g.text(font, words, x, y, colour, false);
+		}
 	}
 
 	/** The walker's strength and flaw, and a strength taken up at a memorial. */

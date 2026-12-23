@@ -83,8 +83,10 @@ public final class MistinnRelicTest implements FabricClientGameTest {
 				player.getAbilities().mayfly = true;
 				player.getAbilities().flying = true;
 				player.onUpdateAbilities();
+				// near enough for the people of the place to be there
+				player.teleportTo(level, home[0].hub().getX() + 2.5, home[0].hub().getY() + 6.0, home[0].hub().getZ() + 2.5, Set.of(), 0.0F, 0.0F, true);
 			});
-			context.waitTicks(10);
+			context.waitTicks(40);
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
 				ServerPlayer player = player(server);
