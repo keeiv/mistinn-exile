@@ -53,6 +53,7 @@ public final class MistinnQuickUseTest implements FabricClientGameTest {
 			eatenAsFromTheHand(context, world);
 			aRepairKitFromThePouch(context, world);
 			theWheelPicksWithTheMouse(context, world);
+			theMouseKeysAreTheWheels(context, world);
 			theMiddlePutsTheWheelAway(context, world);
 			aScreenPutsTheWheelAway(context, world);
 			context.getInput().pressKey(InputConstants.KEY_B);
@@ -245,6 +246,31 @@ public final class MistinnQuickUseTest implements FabricClientGameTest {
 		check(!context.computeOnClient(mc -> QuickWheel.open()), "letting go in the middle puts the wheel away");
 		context.waitTicks(40);
 		world.getServer().runOnServer(server -> check(QuickUse.at(player(server), SECOND).getCount() == 2, "and nothing was eaten"));
+	}
+
+	/** A click on the wheel is the wheel's: the attack key eats the bread at once, the use key puts it all away, and neither strikes. */
+	private static void theMouseKeysAreTheWheels(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		for (boolean take : new boolean[] {true, false}) {
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				pockets(player, Items.STICK, new ItemStack(Items.BREAD, 2), Items.APPLE, null);
+				player.getFoodData().setFoodLevel(10);
+			});
+			context.waitTicks(5);
+			context.getInput().holdKey(InputConstants.KEY_R);
+			context.waitTicks(3);
+			context.runOnClient(mc -> QuickWheel.mouse(0.0, -200.0));
+			context.waitTicks(2);
+			context.getInput().holdKey(options -> take ? options.keyAttack : options.keyUse);
+			context.waitTicks(3);
+			check(context.computeOnClient(mc -> !QuickWheel.open() && !mc.player.isSwinging() && !mc.player.isUsingItem()), "a click closes the wheel and does nothing else");
+			context.getInput().releaseKey(options -> take ? options.keyAttack : options.keyUse);
+			context.waitTicks(3);
+			check(!context.computeOnClient(mc -> QuickWheel.open()), "nor does it open again while its key stays down");
+			context.getInput().releaseKey(InputConstants.KEY_R);
+			context.waitTicks(40);
+			world.getServer().runOnServer(server -> check(QuickUse.at(player(server), SECOND).getCount() == (take ? 1 : 2), take ? "and the bread is eaten" : "and nothing is eaten"));
+		}
 	}
 
 	/** A screen opening while the wheel is up puts it away without using what was picked. */
