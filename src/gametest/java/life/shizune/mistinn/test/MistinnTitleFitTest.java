@@ -173,6 +173,8 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 		check(chat.size() == rows.size() && mc.font.splitIgnoringLanguage(Component.literal(belt), 60).size() == rows.size(), "and so it is in the chat and the game's own notices");
 		check(ComponentRenderUtils.wrapComponents(Component.literal("the quick brown fox jumps over"), 60, mc.font).size() > 1, "English stays the game's own");
 		check(mc.font.split(Component.literal("one\n\ntwo"), 100).size() == 3, "an empty line stays");
+		List<String> company = LineBreak.lines(mc.font, "一二三四五六七八。", 9 * 7);
+		check(company.equals(List.of("一二三四五", "六七八。")), "a last row is not left with a letter or two: " + company);
 		System.out.println("[mistinn marks] ok: " + mended + " wrapped");
 	}
 
