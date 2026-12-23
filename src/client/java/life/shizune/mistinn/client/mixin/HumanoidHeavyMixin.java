@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
+import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.model.HumanoidModel;
@@ -18,6 +19,12 @@ public abstract class HumanoidHeavyMixin {
 	@Inject(method = "setupAnim", at = @At("TAIL"), order = 890)
 	private void mistinn$carry(final HumanoidRenderState state, final CallbackInfo ci) {
 		Carry.limbs(state, (HumanoidModel<?>) (Object) this);
+	}
+
+	/** Hands on a ladder or on oars; a blow struck from there has its arm. */
+	@Inject(method = "setupAnim", at = @At("TAIL"), order = 930)
+	private void mistinn$grasp(final HumanoidRenderState state, final CallbackInfo ci) {
+		Grasp.limbs(state, (HumanoidModel<?>) (Object) this);
 	}
 
 	/** After the run's pumping arms and before the lantern's, so a lantern is still held up through a light swing. */
