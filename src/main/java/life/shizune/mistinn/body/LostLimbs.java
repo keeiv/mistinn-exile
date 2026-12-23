@@ -9,6 +9,7 @@ import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -19,6 +20,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -33,6 +35,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 斷肢: in a Rust Anchor world, out past the station, an arm or a leg can be lost for good, until
@@ -48,6 +51,9 @@ public final class LostLimbs {
 	/** A blow that carries this far past what a limb had left may take it off. */
 	public static final float SEVER_THROUGH = 20.0F;
 	public static final float SEVER_THROUGH_CHANCE = 0.5F;
+
+	/** After everything else that answers for a block. */
+	private static final Identifier LAST = Mistinn.id("last");
 
 	/** Which parts are lost, one bit each by {@link BodyPart#ordinal()}. Seen by everyone, so it can be drawn; gone with death. */
 	public static final AttachmentType<Integer> LOST = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("lost_limbs"), builder -> builder
@@ -210,12 +216,27 @@ public final class LostLimbs {
 			if (!refuses(player, hand)) {
 				return InteractionResult.PASS;
 			}
-			if (player instanceof ServerPlayer server) {
-				server.sendSystemMessage(Component.translatable(handLost(player, hand) ? "message.mistinn.limb.no_hand" : "message.mistinn.limb.two_hands"), true);
+			// refused on the hunter's own side, the use never reaches the server: they are told there, unless the other hand can do something
+			InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+			if (level.isClientSide() && (player.getItemInHand(other).isEmpty() || refuses(player, other))) {
+				player.sendOverlayMessage(Component.translatable(handLost(player, hand) ? "message.mistinn.limb.no_hand" : "message.mistinn.limb.two_hands"));
 			}
 			return InteractionResult.FAIL;
 		});
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> refuses(player, hand) ? InteractionResult.FAIL : InteractionResult.PASS);
+		// a door, a chest or a bell needs no more than an elbow: what is pointed at is used as with an empty hand, once everything
+		// else that answers for a block has had its turn, and the thing in the hand is not
+		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> refuses(player, hand) && (hand == InteractionHand.OFF_HAND || player.isSecondaryUseActive())
+			? InteractionResult.FAIL : InteractionResult.PASS);
+		UseBlockCallback.EVENT.register(LAST, (player, level, hand, hit) -> {
+			if (!refuses(player, hand)) {
+				return InteractionResult.PASS;
+			}
+			BlockState state = level.getBlockState(hit.getBlockPos());
+			InteractionResult used = player.isSpectator() || !state.getBlock().isEnabled(level.enabledFeatures()) ? InteractionResult.FAIL
+				: state.useWithoutItem(level, player, hit);
+			return used.consumesAction() ? used : InteractionResult.FAIL;
+		});
 		// no sprint on a lost leg (the client stops it too)
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {

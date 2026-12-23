@@ -1,6 +1,7 @@
 package life.shizune.mistinn.test;
 
 import java.util.function.BooleanSupplier;
+import life.shizune.mistinn.body.LostLimbs;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -164,6 +165,17 @@ public final class MistinnShieldHandTest implements FabricClientGameTest {
 		picture(context, "torch");
 		check(context.computeOnClient(mc -> HeavyClient.sample(mc.player, 0.0F)) == null, "and strikes no blow");
 
+		// the working arm gone, with something still in its place on the hotbar: the hand that is left sets its torch all the same
+		lose(world, true);
+		world.getServer().runCommand("execute as @a at @s run tp @s ~3 ~ ~ 180 60");
+		context.waitTicks(10);
+		use(context, true);
+		context.waitTicks(3);
+		use(context, false);
+		context.waitTicks(8);
+		check(torches(world) == 6 && context.computeOnClient(mc -> mc.player.getOffhandItem().getCount()) == 6, "the hand that is left sets one, on both sides");
+		lose(world, false);
+
 		hands(world, new ItemStack(Items.SNOWBALL, 8));
 		world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 180 -30");
 		context.waitTicks(10);
@@ -174,6 +186,14 @@ public final class MistinnShieldHandTest implements FabricClientGameTest {
 		check(torches(world) == 7, "a tap at the sky throws what can be thrown");
 		hands(world, ItemStack.EMPTY);
 		context.waitTicks(5);
+	}
+
+	private static void lose(final TestSingleplayerContext world, final boolean lost) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
+			hunter.setAttached(LostLimbs.LOST, lost ? 1 << LostLimbs.arm(hunter.getMainArm()).ordinal() : 0);
+			hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
+		});
 	}
 
 	private static int torches(final TestSingleplayerContext world) {
