@@ -35,6 +35,9 @@ public final class CameraSwing {
 	/** How long the view takes to come back from a heavy blow taken, in seconds. */
 	public static final float STRUCK_TIME = 0.4F;
 
+	/** How much of a roll's nod is left with the camera's motion switched off. */
+	private static final float NOD = 0.2F;
+
 	private CameraSwing() {
 	}
 
@@ -115,6 +118,11 @@ public final class CameraSwing {
 		return tremorLeft(System.nanoTime()) > 0.0F && tremor > 0.0F;
 	}
 
+	/** A roll's turn of the view as it is shown: all of it, or for a hunter who has the camera's motion off a small nod and no tilt. */
+	public static float[] calmed(final float[] turn, final boolean moving) {
+		return moving ? turn : new float[] {0.0F, turn[1] * NOD, 0.0F};
+	}
+
 	/** Adds the swing and jolt to the view; called while vanilla tilts the view for damage. */
 	public static void apply(final PoseStack pose, final float partialTicks) {
 		Minecraft mc = Minecraft.getInstance();
@@ -122,8 +130,8 @@ public final class CameraSwing {
 		if (player == null || !mc.options.getCameraType().isFirstPerson()) {
 			return;
 		}
-		// rolls and dives move the view whatever the swing setting: it is where the body goes
-		float[] extra = life.shizune.mistinn.client.move.RollClient.viewOffsets();
+		// rolls and dives move the view whatever the setting, as it is where the body goes; switched off, only by a nod
+		float[] extra = calmed(life.shizune.mistinn.client.move.RollClient.viewOffsets(), enabled());
 		// a slide takes the eye down near the floor
 		float drop = life.shizune.mistinn.client.move.RollClient.viewDrop();
 		if (drop > 0.0F) {

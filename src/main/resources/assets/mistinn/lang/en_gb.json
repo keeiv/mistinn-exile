@@ -538,7 +538,7 @@
   "settings.mistinn.level.light": "Gentle",
   "settings.mistinn.level.light.about": "The story's heavy lines are told gently and its heavy pictures left out; the fourth-wall moments are all still there.",
   "settings.mistinn.swing_camera": "Swing Camera",
-  "settings.mistinn.swing_camera.tooltip": "The camera turns with the body as a weapon swings.",
+  "settings.mistinn.swing_camera.tooltip": "The camera moves with the body: swinging a weapon, running, landing, being struck, the ground shaking. Turn it off if it makes you dizzy; a roll then only nods the view a little.",
   "settings.mistinn.acoustics": "Acoustics",
   "settings.mistinn.acoustics.tooltip": "Sound rings in caves and rooms, comes dull through walls, and finds its way round doorways and corners.",
   "settings.mistinn.held_light": "Carried Light",
