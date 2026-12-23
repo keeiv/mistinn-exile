@@ -240,7 +240,7 @@ public final class GridPanel {
 			return;
 		}
 		GridInventory inv = inventory(player);
-		GridSidebar sidebar = GridSidebar.beside(inv, leftPos, topPos, imageWidth, g.guiWidth());
+		GridSidebar sidebar = GridSidebar.beside(inv, leftPos, topPos, imageWidth, g.guiWidth(), mc.font);
 		sidebar.render(g, mc.font, inv, menu, leftPos, topPos, mouseX, mouseY);
 	}
 

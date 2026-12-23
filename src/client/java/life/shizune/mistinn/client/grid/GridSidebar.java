@@ -15,7 +15,10 @@ import life.shizune.mistinn.grid.GridStow;
 import life.shizune.mistinn.tier.Tiers;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import static life.shizune.mistinn.client.grid.GridPanel.CELL;
@@ -27,8 +30,11 @@ import static life.shizune.mistinn.client.grid.GridPanel.PANEL_LINE;
 
 /** The two inventory panels beside an open container. */
 record GridSidebar(Layout layout, int packTitleY) {
+	/** Names are never made smaller than this; one that is still too long is cut short. */
+	private static final float SMALLEST = 0.7F;
+
 	/** The layout beside a container screen: pockets, sockets and safe box left, rig and backpack right. */
-	static GridSidebar beside(final GridInventory inv, final int leftPos, final int topPos, final int imageWidth, final int guiWidth) {
+	static GridSidebar beside(final GridInventory inv, final int leftPos, final int topPos, final int imageWidth, final int guiWidth, final Font font) {
 		List<Box> boxes = new ArrayList<>();
 		List<SocketBox> sockets = new ArrayList<>();
 		int colWidth = 4 * CELL + 3 * GAP;
@@ -60,10 +66,21 @@ record GridSidebar(Layout layout, int packTitleY) {
 				right = Math.max(right, box.x() + box.width() * CELL);
 			}
 		}
+		// as wide as the names above the cells need, where the window has the room
+		right = Math.max(right, Math.min(guiWidth - 6, rx + Math.max(titleWidth(font, inv.rig()), titleWidth(font, inv.backpack()))));
 		return new GridSidebar(new Layout(List.copyOf(boxes), List.copyOf(sockets), List.of(
 			new int[] {lx - 4, topPos, lx + colWidth + 4, leftBottom},
 			new int[] {rx - 4, topPos, right + 4, Math.max(bottom, topPos + 30) + 6}
 		), true), packTitle);
+	}
+
+	/** The room a worn pack's name and the button beside it take. */
+	private static int titleWidth(final Font font, final ItemStack worn) {
+		return worn.isEmpty() ? 0 : font.width(TierText.name(worn)) + sortWidth(font);
+	}
+
+	private static int sortWidth(final Font font) {
+		return font.width(Component.translatable("gui.mistinn.sort")) + 9;
 	}
 
 	void render(final GuiGraphicsExtractor g, final Font font, final GridInventory inv, final AbstractContainerMenu menu,
@@ -85,16 +102,16 @@ record GridSidebar(Layout layout, int packTitleY) {
 		g.text(font, Component.translatable("gui.mistinn.safe"), left[0] + 4, pack.y() + 18 + 12, LABEL, false);
 		int titleY = right[1] + 3;
 		int titleWidth = right[2] - right[0] - 8;
-		int sortWidth = font.width(Component.translatable("gui.mistinn.sort")) + 9;
+		int sortWidth = sortWidth(font);
 		if (!inv.rig().isEmpty()) {
 			int room = inv.items(Area.RIG).isEmpty() ? titleWidth : titleWidth - sortWidth;
-			caption(g, font, TierText.name(inv.rig()), right[0] + 4, titleY, room, Tiers.of(inv.rig()).color);
+			title(g, font, TierText.name(inv.rig()), right[0] + 4, titleY, room, Tiers.of(inv.rig()).color);
 			titleY = this.packTitleY;
 		}
 		ItemStack worn = inv.backpack();
 		Component packTitle = worn.isEmpty() ? Component.translatable("gui.mistinn.no_backpack") : TierText.name(worn);
 		int packRoom = inv.items(Area.BACKPACK).isEmpty() ? titleWidth : titleWidth - sortWidth;
-		caption(g, font, packTitle, right[0] + 4, titleY, packRoom, worn.isEmpty() ? LABEL_DIM : Tiers.of(worn).color);
+		title(g, font, packTitle, right[0] + 4, titleY, packRoom, worn.isEmpty() ? LABEL_DIM : Tiers.of(worn).color);
 		GridPanel.draw(g, menu, l, leftPos, topPos, mouseX, mouseY);
 		int rigTitle = right[1] + 3;
 		List<GridButtons.Row> rows = new ArrayList<>(List.of(new GridButtons.Row(GridActionPayload.SORT, Area.RIG, right[2] - 3, rigTitle),
@@ -109,9 +126,23 @@ record GridSidebar(Layout layout, int packTitleY) {
 		}
 	}
 
+	/** A worn pack's name, kept inside the room it has: a little smaller, and past that cut short. */
+	private static void title(final GuiGraphicsExtractor g, final Font font, final Component text, final int x, final int y, final int width, final int colour) {
+		int room = (int) (width / SMALLEST);
+		if (font.width(text) <= room) {
+			caption(g, font, text, x, y, width, colour);
+			return;
+		}
+		FormattedText cut = FormattedText.composite(font.substrByWidth(text, Math.max(0, room - font.width("…"))), FormattedText.of("…"));
+		written(g, font, Language.getInstance().getVisualOrder(cut), x, y, SMALLEST, colour);
+	}
+
 	/** Keep longer translations inside the space between adjacent sockets. */
 	static void caption(final GuiGraphicsExtractor g, final Font font, final Component text, final int x, final int y, final int width, final int colour) {
-		float scale = Math.min(1.0F, (float) Math.max(1, width) / Math.max(1, font.width(text)));
+		written(g, font, text.getVisualOrderText(), x, y, Math.min(1.0F, (float) Math.max(1, width) / Math.max(1, font.width(text))), colour);
+	}
+
+	private static void written(final GuiGraphicsExtractor g, final Font font, final FormattedCharSequence text, final int x, final int y, final float scale, final int colour) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y + (1.0F - scale) * 4.0F);
 		g.pose().scale(scale, scale);
