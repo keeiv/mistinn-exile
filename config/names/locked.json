@@ -2989,6 +2989,7 @@
   "life.shizune.mistinn.enemy.ExecutionMove",
   "life.shizune.mistinn.enemy.ExecutionService",
   "life.shizune.mistinn.enemy.FallService",
+  "life.shizune.mistinn.enemy.Foes",
   "life.shizune.mistinn.enemy.GreatDeath",
   "life.shizune.mistinn.enemy.Hunted",
   "life.shizune.mistinn.enemy.InvestigateGoal",

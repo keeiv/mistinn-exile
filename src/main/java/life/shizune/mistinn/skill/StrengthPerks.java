@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.body.Blows;
+import life.shizune.mistinn.enemy.Foes;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.keeper.Keeper;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -220,7 +221,7 @@ public final class StrengthPerks {
 		}
 		int rocked = 0;
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(target.position(), target.position()).inflate(SPLITTER_REACH, 1.5, SPLITTER_REACH),
-			mob -> mob != target && mob.isAlive() && mob instanceof net.minecraft.world.entity.monster.Enemy && StaggerService.staggers(mob)
+			mob -> mob != target && mob.isAlive() && Foes.is(mob) && StaggerService.staggers(mob)
 				&& mob.distanceTo(target) <= SPLITTER_REACH)) {
 			Vec3 away = mob.position().subtract(target.position()).multiply(1.0, 0.0, 1.0);
 			StaggerService.stagger(mob, SPLITTER_STAGGER, away.lengthSqr() < 1.0E-4 ? new Vec3(1.0, 0.0, 0.0) : away.normalize());

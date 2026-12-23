@@ -3,11 +3,11 @@ package life.shizune.mistinn.tool;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import life.shizune.mistinn.enemy.Foes;
 import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.registry.MistinnItems;
-import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -23,7 +23,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -125,7 +124,7 @@ public final class ThrowService {
 		DamageSource source = thrown != null ? level.damageSources().thrown(thrown, thrower) : level.damageSources().generic();
 		int rocked = 0;
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(BURST),
-			m -> m.isAlive() && m instanceof Enemy && !CrystalLizard.companion(m) && m.position().distanceTo(at) <= BURST)) {
+			m -> m.isAlive() && Foes.is(m) && m.position().distanceTo(at) <= BURST)) {
 			rocked++;
 			WindupService.interrupt(mob);
 			Vec3 away = mob.position().subtract(at).multiply(1.0, 0.0, 1.0);
@@ -183,7 +182,7 @@ public final class ThrowService {
 			}
 		}
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(REVEAL),
-			m -> m.isAlive() && m instanceof Enemy && !CrystalLizard.companion(m) && m.position().distanceTo(centre) <= REVEAL)) {
+			m -> m.isAlive() && Foes.is(m) && m.position().distanceTo(centre) <= REVEAL)) {
 			mob.addEffect(new MobEffectInstance(MobEffects.GLOWING, REVEAL_EVERY + 20, 0, false, false));
 		}
 	}

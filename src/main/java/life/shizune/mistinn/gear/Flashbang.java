@@ -4,13 +4,13 @@ import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.EnumSet;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.enemy.Foes;
 import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
-import life.shizune.mistinn.terra.CrystalLizard;
 import life.shizune.mistinn.tool.ThrownTool;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -33,7 +33,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -162,7 +161,7 @@ public final class Flashbang {
 		}
 		if (thrower instanceof ServerPlayer) {
 			for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(MOB_REACH),
-				m -> m.isAlive() && m instanceof Enemy && !CrystalLizard.companion(m))) {
+				m -> m.isAlive() && Foes.is(m))) {
 				float seen = strength(level, mob, light, MOB_REACH);
 				if (life.shizune.mistinn.cunning.Guard.guarding(mob)) {
 					// a raised shield is between its eyes and the flash
