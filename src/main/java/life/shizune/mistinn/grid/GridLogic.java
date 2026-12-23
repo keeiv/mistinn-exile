@@ -134,8 +134,13 @@ public final class GridLogic {
 		if (GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null) {
 			return false;
 		}
+		return !holdsThings(stack);
+	}
+
+	/** Whether this is a pack or a rig with something in it. */
+	public static boolean holdsThings(final ItemStack stack) {
 		List<Placed> contents = stack.get(life.shizune.mistinn.registry.MistinnComponents.BACKPACK_CONTENTS);
-		return contents == null || contents.isEmpty();
+		return contents != null && !contents.isEmpty();
 	}
 
 	/**
