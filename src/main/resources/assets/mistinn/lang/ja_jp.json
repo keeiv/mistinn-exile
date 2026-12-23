@@ -1368,7 +1368,7 @@
   "item.mistinn.rust_can": "錆びた缶詰",
   "item.mistinn.rust_can.lore.1": "継ぎ目が錆びている。食べる前に深く考えないこと。",
   "item.mistinn.damp_food": "湿気た食べ物",
-  "item.mistinn.damp_food.usage": "食べると、胃はもう元の大きさまで戻らない。",
+  "item.mistinn.damp_food.usage": "食べると胃が小さくなる。戻るには、幾晩か眠るしかない。",
   "item.mistinn.damp_food.lore.1": "外の食べ物は、手にしたとたん傷んでいる気がする。",
   "message.mistinn.food.damp": "手の中の%sが湿気た。",
   "message.mistinn.food.stock": "%sは植えて、煮て、家畜にやるもの。食べ方は、基地では教わらなかった。",

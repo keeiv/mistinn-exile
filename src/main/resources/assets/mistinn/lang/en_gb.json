@@ -1368,7 +1368,7 @@
   "item.mistinn.rust_can": "Rusted Can",
   "item.mistinn.rust_can.lore.1": "The seam has rusted. Best not to think about it.",
   "item.mistinn.damp_food": "Damp Food",
-  "item.mistinn.damp_food.usage": "Eat it and your stomach never stretches as far again.",
+  "item.mistinn.damp_food.usage": "Eat it and your stomach holds less, until you have slept it off.",
   "item.mistinn.damp_food.lore.1": "Food from outside: the moment it's in your hands, you feel it has spoiled.",
   "message.mistinn.food.damp": "The %s in your hands has gone damp.",
   "message.mistinn.food.stock": "%s is for planting, brewing and feeding beasts. The station never taught you to eat it.",

@@ -1368,7 +1368,7 @@
   "item.mistinn.rust_can": "锈罐头",
   "item.mistinn.rust_can.lore.1": "接缝锈了，吃之前别想太多。",
   "item.mistinn.damp_food": "受潮的食物",
-  "item.mistinn.damp_food.usage": "吃下去，胃就再也撑不回原本那么大了。",
+  "item.mistinn.damp_food.usage": "吃下去，胃会撑不回原本那么大，要睡过几夜才慢慢养回来。",
   "item.mistinn.damp_food.lore.1": "外头的东西一拿到手上，就觉得它坏了。",
   "message.mistinn.food.damp": "手上的%s受潮了。",
   "message.mistinn.food.stock": "%s是拿来种、拿来煮、拿来喂牲口的。站上没教过怎么吃。",
