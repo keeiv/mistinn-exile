@@ -208,6 +208,16 @@ To reshoot only some scenes, add `-PphotoSet=`, for example `-PphotoSet=death,ex
 
 Photo mode adds Sodium and Iris and shoots each scene at 1920×1080 on the highest settings into `build/run/clientGameTest/photos`. The shader pack is not shipped; put Meridian or Complementary Reimagined r5.9.3 in `build/run/clientGameTest/shaderpacks` and enable it in `config/iris.properties` in the same run folder.
 
+### The developer world
+
+The quickest way to try something by hand is the Mistinn Developer World: Create New World → **Free exploration** → the **World** tab → set the world type to "Mistinn Developer World". Nothing happens there by itself; you call up whatever you want.
+
+- Press `F8` for the developer panel, or use the command directly: `/dev <page> <tool> [count]`. Right-click a line on the panel to copy its command.
+- The galleries round the spawn point hold every creature, block, item and building in the mod. Right-click one to take it.
+- With the crosshair on a creature or a block, its details are shown at the right of the screen, and each blow you deal shows its damage.
+
+New creatures, blocks, items, skills, feats and lines of the story appear on the panel and in the galleries by themselves, with nothing to register, and are listed on the New page the next time an old developer world is opened. **A new system** adds its own tools: one entry through `DevCatalog.page(...)` and one line for its name (`dev.mistinn.tool.<id>`). `MistinnDevWorldTest` presses every tool once.
+
 ## Checks
 
 Run `.\build.ps1 build` before committing. CI runs `./gradlew build` on Linux with JDK 25, and starts the server and the game once each (see Tests); the full client game test suite is long and runs locally.
