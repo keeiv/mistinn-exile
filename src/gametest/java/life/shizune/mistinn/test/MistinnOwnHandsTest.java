@@ -13,17 +13,21 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
 /**
  * 自己的手: films what a hunter sees of their own hands, tick by tick, through the real keys: a swing, a bare-handed
  * punch and dig, a swing looking down and turned, a block mined, food eaten, a bow drawn, an injector used. Nothing is asserted; the frames in {@code hands/} are for judging the
- * motion by eye, and where each fist was on the screen is printed with them. Runs only when picked with {@code -PonlyTest=MistinnOwnHandsTest}.
+ * motion by eye, and where each fist was on the screen is printed with them. Runs only when picked with {@code -PonlyTest=MistinnOwnHandsTest};
+ * {@code -Dmistinn.hands.bulky=true} films only what is no flat tool: a dispenser, a shield, a crossbow, a bow.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnOwnHandsTest implements FabricClientGameTest {
@@ -52,6 +56,11 @@ public final class MistinnOwnHandsTest implements FabricClientGameTest {
 				return pos;
 			});
 			context.runOnClient(mc -> mc.mouseHandler.grabMouse());
+
+			bulky(context, world, stage);
+			if (Boolean.getBoolean("mistinn.hands.bulky")) {
+				return;
+			}
 
 			for (WeaponStyle style : WeaponStyle.values()) {
 				hold(world, new ItemStack(MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON)), ItemStack.EMPTY);
@@ -145,6 +154,53 @@ public final class MistinnOwnHandsTest implements FabricClientGameTest {
 			click(context, false);
 			film(context, "inject", 11, 6);
 		}
+	}
+
+	/** What is no flat picture: a dispenser and a shield, in either hand, at rest and at work, looking ahead and down. */
+	private static void bulky(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos stage) {
+		ItemStack blade = new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON));
+		for (Item item : new Item[] {Items.DISPENSER, Items.SHIELD}) {
+			for (boolean main : new boolean[] {true, false}) {
+				String name = "bulky_" + BuiltInRegistries.ITEM.getKey(item).getPath() + (main ? "_main" : "_off");
+				hold(world, main ? new ItemStack(item, 1) : blade.copy(), main ? ItemStack.EMPTY : new ItemStack(item, 1));
+				for (float pitch : new float[] {0.0F, 30.0F, 60.0F}) {
+					look(context, world, stage, 180.0F, pitch);
+					film(context, name + "_rest" + (int) pitch, 1, 1);
+				}
+				for (float pitch : new float[] {0.0F, 30.0F}) {
+					look(context, world, stage, item == Items.SHIELD ? 180.0F : 0.0F, pitch);
+					if (item == Items.SHIELD) {
+						context.runOnClient(mc -> mc.options.keyUse.setDown(true));
+						film(context, name + "_use" + (int) pitch, 5, 2);
+						context.runOnClient(mc -> mc.options.keyUse.setDown(false));
+					} else {
+						context.runOnClient(mc -> mc.player.swing(main ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false));
+						film(context, name + "_use" + (int) pitch, 7, 1);
+					}
+				}
+			}
+		}
+		// a crossbow: empty, wound, and loaded
+		hold(world, new ItemStack(Items.CROSSBOW), new ItemStack(Items.ARROW, 8));
+		for (float pitch : new float[] {0.0F, 30.0F, 60.0F}) {
+			look(context, world, stage, 180.0F, pitch);
+			film(context, "bulky_crossbow_empty" + (int) pitch, 1, 1);
+		}
+		look(context, world, stage, 180.0F, 0.0F);
+		context.runOnClient(mc -> mc.options.keyUse.setDown(true));
+		film(context, "bulky_crossbow_wind", 5, 6);
+		context.runOnClient(mc -> mc.options.keyUse.setDown(false));
+		for (float pitch : new float[] {0.0F, 30.0F, 60.0F}) {
+			look(context, world, stage, 180.0F, pitch);
+			film(context, "bulky_crossbow_loaded" + (int) pitch, 1, 1);
+		}
+		click(context, false);
+		film(context, "bulky_crossbow_shot", 4, 1);
+		hold(world, new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 8));
+		look(context, world, stage, 180.0F, 0.0F);
+		context.runOnClient(mc -> mc.options.keyUse.setDown(true));
+		film(context, "bulky_bow_draw", 5, 5);
+		context.runOnClient(mc -> mc.options.keyUse.setDown(false));
 	}
 
 	private static void hold(final TestSingleplayerContext world, final ItemStack main, final ItemStack off) {

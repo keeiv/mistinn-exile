@@ -15,7 +15,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * One of the mod's weapons. The attack key swings it; holding the use key charges a heavy blow
- * ({@link HeavyService}) that lands when the key is let go.
+ * ({@link HeavyService}) that lands when the key is let go. With a shield in the other hand the use key raises that first
+ * ({@link ShieldHand}).
  */
 public class WeaponItem extends Item {
 	/** Long enough that a charge is only ever ended by letting go. */
@@ -27,7 +28,7 @@ public class WeaponItem extends Item {
 
 	@Override
 	public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
-		if (hand != InteractionHand.MAIN_HAND) {
+		if (hand != InteractionHand.MAIN_HAND || ShieldHand.takesUse(player)) {
 			return InteractionResult.PASS;
 		}
 		ItemStack stack = player.getItemInHand(hand);
@@ -41,6 +42,9 @@ public class WeaponItem extends Item {
 		}
 		if (player instanceof ServerPlayer hunter) {
 			life.shizune.mistinn.body.Hands.take(hunter);
+		}
+		if (ShieldHand.raised(player)) {
+			player.stopUsingItem();
 		}
 		player.startUsingItem(hand);
 		return InteractionResult.CONSUME;

@@ -85,9 +85,17 @@ public final class OwnArms {
 	/**
 	 * What a hand is doing in front of the eye: where its fist closes ({@code fist}), which way what it holds runs on out
 	 * of the fist ({@code along}), and what it holds as it is drawn there (from the item's model to the view's space;
-	 * null for an empty hand). For a tool put to the other arm, {@code tip} is its working point.
+	 * null for an empty hand). For a tool put to the other arm, {@code tip} is its working point. {@code at} is where the
+	 * fist really goes, for a thing whose place was not found by the hand pass ({@link OwnStance}).
 	 */
-	public record Hold(Vector3f fist, Vector3f along, @Nullable Matrix4f item, @Nullable Vector3f tip) {
+	public record Hold(Vector3f fist, Vector3f along, @Nullable Matrix4f item, @Nullable Vector3f tip, @Nullable At at) {
+		public Hold(final Vector3f fist, final Vector3f along, final @Nullable Matrix4f item, final @Nullable Vector3f tip) {
+			this(fist, along, item, tip, null);
+		}
+	}
+
+	/** A fist's own place in the view, and how large what it holds is drawn there against how large the game draws it. */
+	public record At(Vector3f fist, float size) {
 	}
 
 	/**
@@ -201,6 +209,8 @@ public final class OwnArms {
 				// a tool put to the arm held out is reached for where it is, the shoulder leaning in if it must
 				hold = putTo(hold, design, heldOut, shoulderView, sign);
 				toward = lean(part, hold.fist(), toView, toModel, raised);
+			} else if (hold.at() != null) {
+				toward = lean(part, new Vector3f(hold.at().fist()), toView, toModel, raised);
 			} else {
 				toward = forward(part, reach(hold.fist(), shoulderView, sign), toView, toModel, raised, DEPTH);
 			}
@@ -213,7 +223,7 @@ public final class OwnArms {
 				Vector3f grip = hold.fist();
 				// a tool put to the arm held out is already drawn to size, about its working point
 				PLACED[arm.ordinal()] = tool ? new Matrix4f().translation(new Vector3f(fist).sub(grip)).mul(item)
-					: new Matrix4f().translation(fist).scale(ITEM_SIZE).translate(-grip.x, -grip.y, -grip.z).mul(item);
+					: new Matrix4f().translation(fist).scale(hold.at() == null ? ITEM_SIZE : hold.at().size()).translate(-grip.x, -grip.y, -grip.z).mul(item);
 				if (tool) {
 					OwnHand.worked(new Vector3f(hold.tip()).sub(grip).add(fist));
 				}

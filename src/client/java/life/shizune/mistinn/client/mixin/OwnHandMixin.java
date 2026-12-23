@@ -6,6 +6,7 @@ import life.shizune.mistinn.client.medical.TreatmentClient;
 import life.shizune.mistinn.client.view.OwnArms;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.client.view.OwnHand;
+import life.shizune.mistinn.client.view.OwnStance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
@@ -151,6 +152,11 @@ public abstract class OwnHandMixin {
 		if (hands == null) {
 			return;
 		}
+		if (work == null && OwnBody.idle(hand)) {
+			// only the other hand is at work: this one keeps to the body's own pose, and is not drawn here
+			this.mistinn$found = true;
+			return;
+		}
 		ItemStackRenderState item = hand == InteractionHand.MAIN_HAND ? state.mainHandRenderState : state.offHandRenderState;
 		ItemLayersAccessor layers = (ItemLayersAccessor) item;
 		if (layers.mistinn$layerCount() == 0) {
@@ -170,7 +176,13 @@ public abstract class OwnHandMixin {
 			this.mistinn$held = new Matrix4f(model);
 			OwnArms.hold(hand, mistinn$hold(TreatmentClient.tool(work, model, mistinn$side(playerState, hand)), TreatmentClient.grip(work.clip()), work));
 		} else {
-			OwnArms.hold(hand, mistinn$hold(model, grip, null));
+			OwnArms.Hold found = mistinn$hold(model, grip, null);
+			LocalPlayer player = Minecraft.getInstance().player;
+			OwnStance.Stance stance = player == null || !OwnBody.reaching() ? null : OwnStance.of(player, itemStack, found, mistinn$side(playerState, hand), partialTicks);
+			OwnArms.hold(hand, stance == null ? found : stance.hold());
+			if (stance != null && stance.other() != null) {
+				OwnArms.hold(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, stance.other());
+			}
 		}
 		this.mistinn$found = true;
 	}
@@ -208,7 +220,9 @@ public abstract class OwnHandMixin {
 		Vector3f fist = model.transformPosition(new Vector3f(-sign / 16.0F, OwnHand.REACH, 0.0F)).add(sign * OwnHand.VIEW_X, OwnHand.VIEW_Y, OwnHand.VIEW_Z);
 		Vector3f front = model.transformDirection(new Vector3f(0.0F, 0.0F, -1.0F)).normalize();
 		InteractionHand hand = arm == playerState.avatarRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-		OwnArms.hold(hand, new OwnArms.Hold(fist, front, null, null));
+		if (!OwnBody.idle(hand)) {
+			OwnArms.hold(hand, new OwnArms.Hold(fist, front, null, null));
+		}
 		return false;
 	}
 

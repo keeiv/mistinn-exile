@@ -4,11 +4,19 @@ import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.HeavyNumbers;
+import life.shizune.mistinn.weapon.HeavyService;
+import life.shizune.mistinn.weapon.ShieldHand;
+import life.shizune.mistinn.weapon.WeaponItem;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -19,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Every swing (hit or miss) is paid for with stamina; with none left, or mid-roll, the hunter
- * cannot swing. Digging at a block is not a swing.
+ * cannot swing. Digging at a block is not a swing. Behind a raised shield the attack key begins a heavy blow.
  */
 @Mixin(Minecraft.class)
 public abstract class StaminaInputMixin {
@@ -28,6 +36,13 @@ public abstract class StaminaInputMixin {
 
 	@Shadow
 	public @Nullable HitResult hitResult;
+
+	@Shadow
+	public @Nullable MultiPlayerGameMode gameMode;
+
+	@Shadow
+	@Final
+	public Options options;
 
 	/** A swing pressed as a roll ends, kept until it has. */
 	@Unique
@@ -50,6 +65,27 @@ public abstract class StaminaInputMixin {
 			}
 			return EarlyPress.Answer.SPENT;
 		});
+	}
+
+	/** The attack key does nothing behind a raised shield in the game itself: here it puts the shield down for a heavy blow. */
+	@Inject(method = "handleKeybinds", at = @At("HEAD"))
+	private void mistinn$fromBehindTheShield(final CallbackInfo ci) {
+		LocalPlayer self = this.player;
+		if (self == null || this.gameMode == null || !ShieldHand.raised(self) || !(self.getMainHandItem().getItem() instanceof WeaponItem) || !this.options.keyUse.isDown()) {
+			return;
+		}
+		boolean pressed = false;
+		while (this.options.keyAttack.consumeClick()) {
+			pressed = true;
+		}
+		if (!pressed) {
+			return;
+		}
+		HeavyService.Refusal refusal = HeavyNumbers.refusal(self, self.getMainHandItem());
+		// not now: the server is not asked either, or it could draw the weapon back behind a shield still up here
+		if (refusal != HeavyService.Refusal.BUSY && refusal != HeavyService.Refusal.NO_STAMINA) {
+			this.gameMode.useItem(self, InteractionHand.MAIN_HAND);
+		}
 	}
 
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)

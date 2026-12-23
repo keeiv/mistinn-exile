@@ -4,6 +4,7 @@ import java.util.List;
 import life.shizune.mistinn.weapon.SpecialWeapon;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -24,14 +25,15 @@ public final class WeaponText {
 		if (stack.isEmpty() || lines.isEmpty() || WeaponStyle.of(stack) == null) {
 			return;
 		}
-		lines.add(Component.translatable("tooltip.mistinn.heavy").withColor(PLAIN));
+		Player player = Minecraft.getInstance().player;
+		boolean shield = player != null && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
+		lines.add(Component.translatable(shield ? "tooltip.mistinn.heavy_shield" : "tooltip.mistinn.heavy").withColor(PLAIN));
 		SpecialWeapon special = SpecialWeapon.of(stack);
 		if (special == null) {
 			return;
 		}
 		lines.add(Component.translatable("tooltip.mistinn.special." + special.id).withColor(0xFFE0C27A));
 		lines.add(Component.translatable("tooltip.mistinn.requires").withColor(PLAIN));
-		Player player = Minecraft.getInstance().player;
 		for (SpecialWeapon.Requirement requirement : special.requirements) {
 			boolean met = player != null && requirement.met(player);
 			lines.add(Component.literal(met ? "  ✔ " : "  ✘ ").append(requirement.describe()).withColor(met ? MET : UNMET));

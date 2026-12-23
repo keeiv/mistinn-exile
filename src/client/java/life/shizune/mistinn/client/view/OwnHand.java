@@ -65,8 +65,8 @@ public final class OwnHand {
 		public static final Grip HANDLE = diagonal(3.0F);
 		/** A bow: the middle of its stave, which curves from the lower left to the upper right. */
 		public static final Grip STAVE = new Grip(5.5F / 16.0F, 10.5F / 16.0F, 0.5F, 1.0F, 1.0F, 0.0F);
-		/** A crossbow: its stock, behind the bow. */
-		public static final Grip STOCK = diagonal(5.0F);
+		/** A crossbow: the end of its stock, at the lower right of its picture where a tool's handle is at the left; the bow is up and to the left. */
+		public static final Grip STOCK = new Grip(13.5F / 16.0F, 2.5F / 16.0F, 0.5F, -1.0F, 1.0F, 0.0F);
 
 		/**
 		 * A grip on a model that is not a picture (a shield, a trident, a head): its middle, the model standing up out
