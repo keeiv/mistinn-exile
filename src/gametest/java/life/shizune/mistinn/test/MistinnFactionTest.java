@@ -4,6 +4,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.faction.FactionLook;
@@ -61,6 +62,7 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 			line(context, server);
 			village(context, server);
 			armed(context, server);
+			blow(context, server);
 			meet(context, server, MistinnEntities.BANDIT, MistinnEntities.MILITIA, true);
 			meet(context, server, MistinnEntities.STATION_PATROL, MistinnEntities.RIFT_WALKER, true);
 			meet(context, server, EntityTypes.PILLAGER, MistinnEntities.BANDIT, true);
@@ -127,6 +129,43 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 		for (int i = 0; i < 6; i++) {
 			context.waitTicks(2);
 			context.takeScreenshot(TestScreenshotOptions.of("armed_swing_" + i).disableCounterPrefix().withDestinationDir(Path.of("photos", "faction")));
+		}
+		server.runOnServer(s -> clear());
+	}
+
+	/** A whole blow as it is thrown in a fight, tick by tick: raised, let go, and struck. */
+	private static void blow(final ClientGameTestContext context, final TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			FactionLook[] looks = {FactionLook.BANDIT_1, FactionLook.PATROL_1};
+			for (int i = 0; i < looks.length; i++) {
+				FactionFighter fighter = (FactionFighter) still(put(level, i == 0 ? MistinnEntities.BANDIT : MistinnEntities.STATION_PATROL, i * 2.4 - 1.2, 2.4));
+				fighter.become(looks[i]);
+				fighter.setAggressive(true);
+				fighter.snapTo(fighter.getX(), fighter.getY(), fighter.getZ(), 120.0F, 0.0F);
+				fighter.setYHeadRot(120.0F);
+				fighter.setYBodyRot(120.0F);
+			}
+			s.getPlayerList().getPlayers().getFirst().teleportTo(level, 0.5, 200.2, -1.2, Set.of(), 0.0F, 6.0F, true);
+		});
+		context.waitTicks(20);
+		int length = 12;
+		server.runOnServer(s -> PUT.forEach(mob -> mob.setAttached(WindupService.WINDUP, new WindupService.Windup(s.overworld().getGameTime(), length, 0, false))));
+		context.waitTicks(length - 1);
+		for (int i = -1; i < 11; i++) {
+			context.takeScreenshot(TestScreenshotOptions.of("blow_" + (char) ('b' + i)).disableCounterPrefix().withDestinationDir(Path.of("photos", "faction")));
+			boolean now = i == -1;
+			boolean over = i == WindupService.FOLLOW_THROUGH;
+			server.runOnServer(s -> PUT.forEach(mob -> {
+				if (now) {
+					WindupService.Windup windup = mob.getAttached(WindupService.WINDUP);
+					mob.setAttached(WindupService.WINDUP, new WindupService.Windup(windup.start(), length, 0, true));
+					mob.swingForAttack(InteractionHand.MAIN_HAND);
+				} else if (over) {
+					mob.removeAttached(WindupService.WINDUP);
+				}
+			}));
+			context.waitTick();
 		}
 		server.runOnServer(s -> clear());
 	}
