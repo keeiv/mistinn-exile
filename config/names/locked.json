@@ -2476,6 +2476,7 @@
   "life.shizune.mistinn.client.anim.HeavyClient",
   "life.shizune.mistinn.client.anim.HitStop",
   "life.shizune.mistinn.client.anim.Lying",
+  "life.shizune.mistinn.client.anim.MealPose",
   "life.shizune.mistinn.client.anim.Motion",
   "life.shizune.mistinn.client.anim.PoseCarry",
   "life.shizune.mistinn.client.anim.Poser",

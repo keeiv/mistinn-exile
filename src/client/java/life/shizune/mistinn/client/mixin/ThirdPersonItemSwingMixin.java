@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Lying;
+import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.client.keeper.SnufferModel;
 import life.shizune.mistinn.client.keeper.SnufferRenderState;
@@ -17,6 +18,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -64,6 +66,11 @@ public abstract class ThirdPersonItemSwingMixin {
 			if (blow.side() > 0 == (arm == HumanoidArm.RIGHT)) {
 				blow.item(body, poseStack);
 			}
+			return;
+		}
+		Quaternionf meal = MealPose.grip(body, arm);
+		if (meal != null) {
+			WeaponSwings.turnInHand(poseStack, meal);
 			return;
 		}
 		boolean struck = state.currentSwing != null && state.swingAnimation > 0.0F && state.currentSwing.hand().asArm(state.mainArm) == arm;
