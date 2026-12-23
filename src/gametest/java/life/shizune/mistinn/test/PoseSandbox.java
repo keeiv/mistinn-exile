@@ -62,7 +62,7 @@ final class PoseSandbox {
 					for (int i = -8; i <= 20; i++) {
 						float drawn = i < 0 ? i / 8.0F : i / 20.0F;
 						for (float run : new float[] {0.0F, 1.0F}) {
-							Carry.State drawing = new Carry.State(style, 1.0F, run, drawn, was);
+							Carry.State drawing = new Carry.State(style, 1.0F, run, 0.0F, drawn, was);
 							measure(mc, style + " drawn after " + was + (run > 0.0F ? ", at a sprint" : ""), drawn, out, state -> state.setData(Carry.KEY, drawing));
 						}
 					}

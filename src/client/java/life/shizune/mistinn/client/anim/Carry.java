@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * 拿法: how a hunter carries their weapon while nothing is being done with it, seen from outside: a greatsword over the
  * shoulder, a spear upright, a hammer hung beside the leg ({@code anim/carry/<branch>.json}, whose first key is at a
- * walk and whose last is at a sprint: a blade trailed behind, a spear levelled at the hip). Only the weapon arm and the
+ * walk and whose last is at a sprint: a blade trailed behind, a spear levelled at the hip), and low, clear of the
+ * ground, by one who crouches ({@code anim/carry/low/<branch>.json}). Only the weapon arm and the
  * weapon in its fist are posed, so the walk is still the walk; a blow or a guard sets out from here and comes back to
  * it, and whatever else needs the arms has them.
  *
@@ -42,12 +43,12 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Carry {
 	/**
-	 * The branch carried, how much of the pose is its own, and how much of a sprint it is carried at, both 0 to 1; then
+	 * The branch carried, how much of the pose is its own, how much of a sprint it is carried at and how low, all 0 to 1; then
 	 * how far it is drawn: from -1 to 0 the empty hand goes back for it, letting go of {@code was}, from 0 to 1 it comes out.
 	 */
-	public record State(WeaponStyle style, float weight, float run, float drawn, @Nullable WeaponStyle was) {
+	public record State(WeaponStyle style, float weight, float run, float low, float drawn, @Nullable WeaponStyle was) {
 		public State(final WeaponStyle style, final float weight, final float run) {
-			this(style, weight, run, 1.0F, null);
+			this(style, weight, run, 0.0F, 1.0F, null);
 		}
 	}
 
@@ -56,6 +57,9 @@ public final class Carry {
 	private static final float EASE = 4.0F;
 	/** An arm with something in its hand hangs this far forward in the game's own pose, in radians. */
 	private static final float LADEN = Mth.PI / 10.0F;
+
+	/** How much further forward the game has the arms of a body that crouches. */
+	private static final float CROUCHED = 0.4F;
 
 	/** Ticks the empty hand takes to go back to the hilt. */
 	private static final float REACH = 2.0F;
@@ -70,6 +74,8 @@ public final class Carry {
 		private @Nullable WeaponStyle was;
 		private @Nullable Item item;
 		private float amount;
+		/** How far down into a crouch the weapon has come. */
+		private float low;
 		/** Put away while the hands have hold of something ({@link Grasp}). */
 		private boolean stowed;
 		/** Ticks since the hand went back for the weapon it holds. */
@@ -127,9 +133,10 @@ public final class Carry {
 			}
 		}
 		arm.amount = held == null ? 0.0F : Mth.clamp(arm.amount + (free ? dt : -dt) / EASE, 0.0F, 1.0F);
+		arm.low = Mth.clamp(arm.low + (state.isCrouching ? dt : -dt) / EASE, 0.0F, 1.0F);
 		Float run = state.getData(RunPose.KEY);
 		return arm.style == null || arm.amount <= 0.0F ? null : new State(arm.style, Blow.smooth(arm.amount), run == null ? 0.0F : Blow.smooth(run),
-			Float.isNaN(preview) ? drawn(arm.style, arm.since) : preview, arm.was);
+			Blow.smooth(arm.low), Float.isNaN(preview) ? drawn(arm.style, arm.since) : preview, arm.was);
 	}
 
 	private static float drawn(final WeaponStyle style, final float since) {
@@ -164,10 +171,10 @@ public final class Carry {
 		Quaternionf here = new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot);
 		Quaternionf to;
 		if (carried.drawn() < 0.0F) {
-			to = (carried.was() == null ? new Quaternionf(here) : carried(state, arm, carried.was(), carried.run(), side))
+			to = (carried.was() == null ? new Quaternionf(here) : carried(state, arm, carried.was(), carried, side))
 				.slerp(held(draw(carried.style()), 0.0F, 0.0F, side), Blow.smooth(1.0F + carried.drawn()));
 		} else {
-			to = carried(state, arm, carried.style(), carried.run(), side);
+			to = carried(state, arm, carried.style(), carried, side);
 			if (carried.drawn() < 1.0F) {
 				to = held(draw(carried.style()), carried.drawn(), 0.0F, side).slerp(to, settled(carried.drawn()));
 			}
@@ -181,12 +188,17 @@ public final class Carry {
 		return Blow.smooth(drawn * 2.0F - 1.0F);
 	}
 
-	private static Quaternionf carried(final HumanoidRenderState state, final ModelPart arm, final WeaponStyle style, final float run, final int side) {
+	private static Quaternionf carried(final HumanoidRenderState state, final ModelPart arm, final WeaponStyle style, final State how, final int side) {
 		Clip clip = clip(style);
-		float walk = (arm.xRot + LADEN) * clip.number("sway", 0.5F);
+		// a crouch has its arms further forward to begin with
+		float step = arm.xRot + LADEN - (state.isCrouching ? CROUCHED : 0.0F);
+		float walk = step * clip.number("sway", 0.5F);
 		float pump = Mth.cos(RunPose.phase(state) + (side > 0 ? Mth.PI : 0.0F)) * RunPose.ARM_PUMP * RunPose.LADEN * clip.number("run_sway", 0.5F);
 		Quaternionf to = held(clip, 0.0F, walk, side);
-		return run > 0.0F ? to.slerp(held(clip, 1.0F, pump, side), run) : to;
+		if (how.run() > 0.0F) {
+			to.slerp(held(clip, 1.0F, pump, side), how.run());
+		}
+		return how.low() > 0.0F ? to.slerp(held(low(style), 0.0F, step * low(style).number("sway", 0.5F), side), how.low()) : to;
 	}
 
 	/** The arm at one end of the clip, swung about the shoulder by {@code swing}. */
@@ -207,7 +219,8 @@ public final class Carry {
 		}
 		Clip clip = clip(carried.style());
 		int side = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
-		Quaternionf to = turned(clip, 0.0F, side).slerp(turned(clip, 1.0F, side), carried.run());
+		Quaternionf to = turned(clip, 0.0F, side).slerp(turned(clip, 1.0F, side), carried.run())
+			.slerp(turned(low(carried.style()), 0.0F, side), carried.low());
 		if (carried.drawn() < 1.0F) {
 			float drawn = Math.max(0.0F, carried.drawn());
 			to = turned(draw(carried.style()), drawn, side).slerp(to, settled(drawn));
@@ -217,6 +230,10 @@ public final class Carry {
 
 	private static Clip draw(final WeaponStyle style) {
 		return Clip.get("carry/draw/" + style.id);
+	}
+
+	private static Clip low(final WeaponStyle style) {
+		return Clip.get("carry/low/" + style.id);
 	}
 
 	private static Clip clip(final WeaponStyle style) {
