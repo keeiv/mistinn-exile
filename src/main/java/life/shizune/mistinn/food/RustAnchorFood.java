@@ -55,7 +55,6 @@ public final class RustAnchorFood {
 		Map.entry(Items.COD, StationFood.FISH_OFFAL),
 		Map.entry(Items.SALMON, StationFood.FISH_OFFAL),
 		Map.entry(Items.TROPICAL_FISH, StationFood.FISH_OFFAL),
-		Map.entry(Items.PUFFERFISH, StationFood.FISH_OFFAL),
 		Map.entry(Items.COOKED_COD, StationFood.GRILLED_OFFAL),
 		Map.entry(Items.COOKED_SALMON, StationFood.GRILLED_OFFAL));
 	/** Crates only: bread and apples in a station's crates are its own biscuits. */

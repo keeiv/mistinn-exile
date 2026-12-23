@@ -7,6 +7,7 @@ import life.shizune.mistinn.weapon.ElementArrowItem;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
@@ -15,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Compostable;
 import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.levelgen.feature.stateproviders.CopyPropertiesProvider;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -57,6 +59,16 @@ public final class PlainUses {
 				DispenserBlock.registerProjectileBehavior(item);
 			}
 		}
+		// as easily as any other wood
+		FlammableBlockRegistry fire = FlammableBlockRegistry.getDefaultInstance();
+		for (Block plank : List.of(MistinnBlocks.MIST_PINE_PLANKS, MistinnBlocks.MIST_PINE_STAIRS, MistinnBlocks.MIST_PINE_SLAB, MistinnBlocks.MIST_PINE_FENCE,
+			MistinnBlocks.MIST_PINE_FENCE_GATE)) {
+			fire.add(plank, 5, 20);
+		}
+		for (Block log : List.of(MistinnBlocks.MIST_PINE_LOG, MistinnBlocks.STRIPPED_MIST_PINE_LOG)) {
+			fire.add(log, 5, 5);
+		}
+		fire.add(MistinnBlocks.MIST_PINE_LEAVES, 30, 60);
 		// creatures walk round the rift's thorns as they do round a berry bush
 		LandPathTypeRegistry.register(MistinnBlocks.BLOOD_THORN, PathType.DAMAGING, PathType.DAMAGING_IN_NEIGHBOR);
 		DispenserBlock.registerBehavior(MistinnItems.MIST_PINE_BOAT, new BoatDispenseItemBehavior(MistinnEntities.MIST_PINE_BOAT));

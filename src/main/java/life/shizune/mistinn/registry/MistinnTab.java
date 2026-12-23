@@ -149,6 +149,11 @@ public final class MistinnTab {
 				output.accept(MistinnItems.FLINTLOCK);
 				output.accept(MistinnItems.FLINTLOCK_PISTOL);
 				output.accept(MistinnItems.PAPER_CARTRIDGE);
+				output.accept(MistinnItems.SALT_BOMB);
+				output.accept(MistinnItems.FLARE);
+				output.accept(MistinnItems.FLASHBANG);
+				output.accept(MistinnItems.BELL_LURE);
+				output.accept(MistinnItems.RING_SMOKE);
 				output.accept(MistinnItems.CANNONBALL);
 				for (life.shizune.mistinn.food.StationFood food : life.shizune.mistinn.food.StationFood.values()) {
 					output.accept(MistinnItems.FOODS.get(food));

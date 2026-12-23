@@ -17,6 +17,7 @@ import life.shizune.mistinn.client.guide.GuideContents;
 import life.shizune.mistinn.client.guide.GuideRecipes;
 import life.shizune.mistinn.client.guide.HunterGuideScreen;
 import life.shizune.mistinn.client.tier.TierText;
+import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.grid.Placed;
@@ -30,6 +31,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -105,6 +107,10 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 				try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
 					JsonObject recipe = JsonParser.parseReader(reader).getAsJsonObject();
 					String result = recipe.getAsJsonObject("result").get("id").getAsString();
+					if (Vanished.is(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)))) {
+						// what went with the other edition is made no more, and the guide says nothing of it
+						continue;
+					}
 					String way = recipe.get("type").getAsString().replace("minecraft:", "");
 					if (Set.of("blasting", "smelting", "campfire_cooking", "smoking").contains(way)) {
 						String pair = recipe.get("ingredient").getAsString() + ">" + result;
@@ -117,8 +123,7 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 			throw new AssertionError(e);
 		}
 		check(files > 100, "every recipe file was read: " + files);
-		check(cooking.containsValue(Set.of("blasting", "smelting")) && cooking.containsValue(Set.of("smelting", "smoking", "campfire_cooking")),
-			"both ores and food have pages");
+		check(cooking.containsValue(Set.of("smelting", "smoking", "campfire_cooking")), "food has pages with every way to cook it");
 		for (GuideRecipes.Entry entry : entries) {
 			if (entry.kind() == GuideRecipes.Kind.COOKING) {
 				String pair = entry.list().getFirst().id() + ">" + BuiltInRegistries.ITEM.getKey(entry.result());

@@ -4,7 +4,7 @@
   "key": {
     "X": "minecraft:iron_ingot",
     "P": "minecraft:leather",
-    "I": "minecraft:iron_ingot"
+    "I": "minecraft:iron_bars"
   },
   "pattern": [
     "XXX",
