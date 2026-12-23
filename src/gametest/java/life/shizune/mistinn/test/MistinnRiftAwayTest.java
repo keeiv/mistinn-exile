@@ -26,21 +26,33 @@ public final class MistinnRiftAwayTest {
 		ServerLevel level = helper.getLevel();
 		BlockPos centre = helper.absolutePos(BlockPos.ZERO).offset(4000, 0, 4000).atY(64);
 		Domain rift = DomainService.add(level.getServer(), Domain.Kind.RIFT, centre, RiftService.RADIUS, Domain.Phase.BATTLE);
+		// a second one that thinks its fight is on too, as a world could be left with
+		Domain second = DomainService.add(level.getServer(), Domain.Kind.RIFT, centre.offset(1000, 0, 0), RiftService.RADIUS, Domain.Phase.BATTLE);
 		long now = level.getGameTime();
 		Mob guardian = MistinnEntities.RIFT_WALKER.create(level, EntitySpawnReason.EVENT);
 		level.setAttached(RiftService.BATTLE, new RiftService.Battle(rift.id(), RiftService.WAVES, List.of(guardian.getUUID()), now, now));
 		boolean[] kept = {stays(helper, guardian, rift.id()), stays(helper, MistinnEntities.RIFT_WALKER.create(level, EntitySpawnReason.EVENT), rift.id())};
 		guardian.discard();
 		ServerPlayer hunter = MockHunter.in(helper, GameType.CREATIVE);
-		Domain.Phase[] away = new Domain.Phase[1];
+		Domain.Phase[] away = new Domain.Phase[2];
 		int[] ticks = {0};
 		boolean[] early = {false};
+		// what the rift went through and when, for the day this fails
+		StringBuilder told = new StringBuilder();
+		Domain.Phase[] last = new Domain.Phase[1];
 		helper.onEachTick(() -> {
 			Domain.Phase phase = phase(level, rift);
 			if (++ticks[0] == 40) {
 				away[0] = phase;
+				away[1] = phase(level, second);
+				DomainService.enter(level.getServer(), second, Domain.Phase.SCAR);
 				hunter.teleportTo(level, centre.getX() + 0.5, 100.0, centre.getZ() + 0.5, Set.of(), 0.0F, 0.0F, true);
 				ground(level, centre, true);
+			}
+			if (phase != last[0]) {
+				last[0] = phase;
+				told.append(' ').append(phase).append(" at ").append(ticks[0]).append(Present.around(level, centre, 16) ? " (there)" : " (away)")
+					.append(" in ").append(level.getDifficulty()).append(" with ").append(level.getAttached(RiftService.BATTLE)).append(';');
 			}
 			early[0] |= phase != Domain.Phase.BATTLE && !Present.around(level, centre, 16);
 			if (ticks[0] > 40 && (phase == Domain.Phase.SCAR || ticks[0] == 600)) {
@@ -49,8 +61,9 @@ public final class MistinnRiftAwayTest {
 				ground(level, centre, false);
 				DomainService.enter(level.getServer(), rift, Domain.Phase.SCAR);
 				helper.assertTrue(away[0] == Domain.Phase.BATTLE, "a rift is not sealed while its guardians are out of the world");
-				helper.assertFalse(early[0], "nor before they are back in it");
-				helper.assertTrue(phase == Domain.Phase.SCAR, "with everyone there and no guardian left it is sealed");
+				helper.assertTrue(away[1] == Domain.Phase.OPEN, "and a second rift waits for the first one's fight: " + away[1]);
+				helper.assertFalse(early[0], "nor before they are back in it:" + told);
+				helper.assertTrue(phase == Domain.Phase.SCAR, "with everyone there and no guardian left it is sealed:" + told);
 				helper.assertTrue(kept[0] && !kept[1], "a guardian of the fight stays, and one left from another does not");
 				helper.succeed();
 			}
