@@ -495,7 +495,7 @@ public final class HeavyService {
 				from.lengthSqr() < 1.0E-4 ? flatLook(player) : from.normalize());
 			life.shizune.mistinn.skill.StrengthPerks.split(player, target);
 		}
-		Weapons.Profile profile = Weapons.profile(player.getMainHandItem());
+		Weapons.Profile profile = Weapons.profile(weapon);
 		if (profile != null) {
 			level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), profile.hit(), SoundSource.PLAYERS, 1.0F, profile.pitch() * 0.85F);
 		}
