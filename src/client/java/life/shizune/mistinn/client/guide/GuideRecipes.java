@@ -185,6 +185,10 @@ public final class GuideRecipes {
 
 	private static @Nullable Entry parse(final String id, final JsonObject json) {
 		String type = json.get("type").getAsString();
+		if (!json.has("result")) {
+			// a lining comes out as whatever went in: the hide's own words tell of it
+			return null;
+		}
 		JsonObject result = json.getAsJsonObject("result");
 		Optional<Item> made = BuiltInRegistries.ITEM.getOptional(Identifier.parse(result.get("id").getAsString()));
 		// what nobody comes by any more would only send a hunter looking for it

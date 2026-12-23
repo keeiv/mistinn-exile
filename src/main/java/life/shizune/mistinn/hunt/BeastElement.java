@@ -58,12 +58,18 @@ public enum BeastElement {
 
 	/**
 	 * Leaves this element's mark on a victim caught by it, at a strength from 0 to 1 (a full breath is 1, a brush with a
-	 * trail a little). The beast who carried it is {@code by}, for a blow that comes after (blast, thunder).
+	 * trail a little). What they wear may be lined against it ({@link HideLining}). The beast who carried it is {@code by}, for a
+	 * blow that comes after (blast, thunder).
 	 */
-	public void afflict(final ServerLevel level, final LivingEntity victim, final GreatBeast by, final float strength) {
+	public void afflict(final ServerLevel level, final LivingEntity victim, final GreatBeast by, final float full) {
+		float through = HideLining.through(victim, this);
+		float strength = full * through;
+		if (through < 1.0F && strength < HideLining.SHRUGGED) {
+			return;
+		}
 		int time = Math.max(10, Math.round(strength * 100));
 		switch (this) {
-			case FIRE -> victim.igniteForSeconds(Math.max(2.0F, strength * 6.0F));
+			case FIRE -> victim.igniteForSeconds(Math.max(2.0F * through, strength * 6.0F));
 			case ICE -> {
 				life.shizune.mistinn.body.Chill.further(victim, Math.round(strength * 140), victim.getTicksRequiredToFreeze() * 3);
 				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, time, 1));

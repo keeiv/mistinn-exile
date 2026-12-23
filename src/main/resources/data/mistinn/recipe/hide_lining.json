@@ -1,0 +1,5 @@
+{
+  "type": "mistinn:smithing_lining",
+  "base": "#mistinn:takes_lining",
+  "addition": "#mistinn:beast_hides"
+}

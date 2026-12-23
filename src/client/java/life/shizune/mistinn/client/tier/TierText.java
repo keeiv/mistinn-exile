@@ -5,6 +5,7 @@ import life.shizune.mistinn.gear.Gear;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridShape;
 import life.shizune.mistinn.grid.ItemSizes;
+import life.shizune.mistinn.hunt.HideLining;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.tier.Tier;
@@ -13,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** "◆ name" in the tier's colour, and the tier, size and story lines of the tooltip. */
@@ -46,6 +48,18 @@ public final class TierText {
 	private static String signed(final float fraction) {
 		int percent = Math.round(fraction * 100.0F);
 		return percent > 0 ? "+" + percent : Integer.toString(percent);
+	}
+
+	/** What a hide keeps off as a lining: each element and how much of it. */
+	private static Component guards(final Item hide) {
+		MutableComponent all = Component.empty();
+		for (HideLining.Guard guard : HideLining.guards(hide)) {
+			if (!all.getSiblings().isEmpty()) {
+				all.append(" · ");
+			}
+			all.append(Component.translatable("element.mistinn." + guard.element().id())).append(" " + Math.round(guard.share() * 100.0F) + "%");
+		}
+		return all;
 	}
 
 	public static MutableComponent name(final ItemStack stack) {
@@ -113,6 +127,13 @@ public final class TierText {
 		}
 		if (line == Gear.Line.LIGHT || line == Gear.Line.HEAVY) {
 			lines.add(at++, Component.translatable("tooltip.mistinn.set." + line.id).withColor(SET));
+		}
+		// what lines it, or what it would keep off as a lining
+		Item hide = HideLining.of(stack);
+		if (hide != null) {
+			lines.add(at++, Component.translatable("tooltip.mistinn.lining", new ItemStack(hide).getHoverName(), guards(hide)).withColor(GOOD));
+		} else if (!HideLining.guards(stack.getItem()).isEmpty()) {
+			lines.add(at++, Component.translatable("tooltip.mistinn.lining.hide", guards(stack.getItem())).withColor(GOOD));
 		}
 		String base = "item." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace() + "." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 		String usage = base + ".usage";
