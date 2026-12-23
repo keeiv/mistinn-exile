@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
@@ -40,6 +41,9 @@ public final class HeronSpawner {
 			return;
 		}
 		ServerLevel overworld = server.overworld();
+		if (!overworld.getGameRules().get(GameRules.SPAWN_MOBS)) {
+			return;
+		}
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
 			if (hunter.level() == overworld && !hunter.isSpectator() && !hunter.isCreative() && hunter.getRandom().nextFloat() < CHANCE) {
 				tryOnce(hunter);

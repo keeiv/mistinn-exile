@@ -279,7 +279,7 @@ public final class NavalService {
 		if (sailed < seaTime || level.getGameTime() < player.getAttachedOrElse(NEXT, 0L)) {
 			return;
 		}
-		if (!certain && level.getRandom().nextFloat() >= CHANCE) {
+		if (!certain && (!level.isSpawningMonsters() || level.getRandom().nextFloat() >= CHANCE)) {
 			return;
 		}
 		for (Ship ship : sea(level.getServer()).ships()) {

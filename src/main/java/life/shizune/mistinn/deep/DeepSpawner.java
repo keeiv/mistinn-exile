@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import org.jspecify.annotations.Nullable;
 
@@ -40,7 +41,8 @@ public final class DeepSpawner {
 			return;
 		}
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
-			if (hunter.isAlive() && !hunter.isSpectator() && !hunter.isCreative() && hunter.getRandom().nextFloat() < CHANCE) {
+			if (hunter.level().getDifficulty() != Difficulty.PEACEFUL && hunter.level().isSpawningMonsters()
+				&& hunter.isAlive() && !hunter.isSpectator() && !hunter.isCreative() && hunter.getRandom().nextFloat() < CHANCE) {
 				tryOnce(hunter);
 			}
 		}

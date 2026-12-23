@@ -31,6 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -517,7 +518,7 @@ public final class BodyService {
 			if (UsableBody.of(player).destroyed(BodyPart.TORSO)) {
 				player.causeFoodExhaustion(TORSO_HUNGER);
 			}
-			if (regenTick && player.getFoodData().getFoodLevel() >= REGEN_FOOD) {
+			if (regenTick && player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION) && player.getFoodData().getFoodLevel() >= REGEN_FOOD) {
 				Body mended = body;
 				float max = max(player);
 				for (BodyPart part : BodyPart.values()) {

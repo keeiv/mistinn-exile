@@ -52,7 +52,7 @@ public final class ShoreSpawner {
 			return;
 		}
 		ServerLevel overworld = server.overworld();
-		if (overworld.getDifficulty() == Difficulty.PEACEFUL) {
+		if (overworld.getDifficulty() == Difficulty.PEACEFUL || !overworld.isSpawningMonsters()) {
 			return;
 		}
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {

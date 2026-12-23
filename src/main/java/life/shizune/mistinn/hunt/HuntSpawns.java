@@ -116,7 +116,7 @@ public final class HuntSpawns {
 					beast.setAttached(ABOUT, level.getGameTime());
 				}
 			}
-			if (level.getDifficulty() == Difficulty.PEACEFUL) {
+			if (level.getDifficulty() == Difficulty.PEACEFUL || !level.isSpawningMonsters()) {
 				return;
 			}
 			for (ServerPlayer player : level.players()) {
