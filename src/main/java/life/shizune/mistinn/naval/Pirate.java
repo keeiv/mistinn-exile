@@ -210,6 +210,14 @@ public class Pirate extends Monster implements Voiced {
 			this.abandon(20);
 			return;
 		}
+		if (this.ship >= 0 && this.tickCount % 20 == 0) {
+			NavalService.Ship ship = NavalService.ship(level.getServer(), this.ship);
+			if (ship == null || ship.state() == NavalService.TAKEN || ship.state() == NavalService.LOST) {
+				// theirs no more, and the word to jump was lost with a closed world
+				this.abandon(20);
+				return;
+			}
+		}
 		if (this.role() == PirateRole.CAPTAIN && !this.rallied && this.getHealth() <= this.getMaxHealth() / 2.0F) {
 			this.rally(level);
 		}

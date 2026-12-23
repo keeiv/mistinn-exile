@@ -140,7 +140,7 @@ public class RiftHound extends Monster implements RiftTouched {
 		this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.9));
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(RiftHound.class));
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
 	}
 

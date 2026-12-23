@@ -416,8 +416,25 @@ public final class NavalService {
 		}
 	}
 
+	/** Whoever has got into its berth since it was picked, boat and all, is shouldered aside by the bow. */
+	private static void clear(final ServerLevel level, final net.minecraft.world.phys.AABB hull) {
+		net.minecraft.world.phys.AABB berth = hull.inflate(1.5);
+		for (net.minecraft.world.entity.Entity entity : level.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, berth,
+			e -> !e.isPassenger() && !e.isSpectator() && (e instanceof ServerPlayer || e instanceof net.minecraft.world.entity.vehicle.boat.AbstractBoat))) {
+			double west = entity.getX() - berth.minX;
+			double east = berth.maxX - entity.getX();
+			double north = entity.getZ() - berth.minZ;
+			double south = berth.maxZ - entity.getZ();
+			double least = Math.min(Math.min(west, east), Math.min(north, south));
+			double x = least == west ? berth.minX - 1.0 : least == east ? berth.maxX + 1.0 : entity.getX();
+			double z = least == west || least == east ? entity.getZ() : least == north ? berth.minZ - 1.0 : berth.maxZ + 1.0;
+			entity.teleportTo(x, entity.getY(), z);
+		}
+	}
+
 	/** Raises a ship that was sailing in, crews it, and starts its fight. */
 	private static void arrive(final ServerLevel level, final Ship ship) {
+		clear(level, ship.frame().box());
 		UUID captain = raise(level, ship.frame(), ship.id(), ship.name(), ship.notoriety());
 		MinecraftServer server = level.getServer();
 		Sea sea = sea(server);

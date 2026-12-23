@@ -47,6 +47,10 @@ public final class NavalFight {
 		ShipFrame frame = ship.frame();
 		Vec3 middle = frame.middle();
 		if (!level.isLoaded(BlockPos.containing(middle))) {
+			Battle left = BATTLES.get(ship.id());
+			if (left != null) {
+				left.bar.removeAllPlayers();
+			}
 			return;
 		}
 		Battle battle = BATTLES.computeIfAbsent(ship.id(), id -> new Battle(ship));
@@ -58,9 +62,9 @@ public final class NavalFight {
 			}
 		}
 		if (near.isEmpty()) {
+			battle.bar.removeAllPlayers();
 			if (++battle.quiet > SET_ASIDE && !battle.asleep) {
 				battle.asleep = true;
-				battle.bar.removeAllPlayers();
 			}
 			return;
 		}
@@ -79,6 +83,9 @@ public final class NavalFight {
 		if (captain != null && captain.isAlive()) {
 			battle.missing = 0;
 			battle.bar.setProgress(Mth.clamp(captain.getHealth() / captain.getMaxHealth(), 0.0F, 1.0F));
+		} else if (!level.isPositionEntityTicking(frame.world(ShipPlan.CAPTAIN))) {
+			// his end of the ship is out of the world just now, and he with it
+			battle.missing = 0;
 		} else if (++battle.missing > 200) {
 			// the captain is gone with no one seeing him fall (a command, peaceful): the fight is over, with no prize
 			end(level, ship, LOST);

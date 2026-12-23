@@ -161,7 +161,11 @@ public final class BountyService {
 			if (level.getGameTime() - bounty.posted() > LASTS) {
 				withdraw(level, bounty);
 				bounty = null;
-			} else if (bounty.creature().isEmpty() && someoneNear(level, bounty.at())) {
+			} else if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL && bounty.creature().isPresent() && level.getEntity(bounty.creature().get()) == null) {
+				// peace took it away, unbeaten: it is out there again once the peace is over
+				bounty = new Bounty(bounty.posted(), bounty.at(), bounty.kind(), bounty.affixes(), Optional.empty());
+				set(server, new Board(board.day(), Optional.of(bounty)));
+			} else if (bounty.creature().isEmpty() && level.getDifficulty() != net.minecraft.world.Difficulty.PEACEFUL && someoneNear(level, bounty.at())) {
 				bounty = rouse(level, bounty);
 			}
 		}
@@ -248,6 +252,9 @@ public final class BountyService {
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
 		mob.snapTo(at.getX() + 0.5, y, at.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
 		EliteService.make(mob, bounty.affixes().stream().map(Affix::byId).filter(a -> a != null).toList());
+		if (mob instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton) {
+			mob.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BOW));
+		}
 		AttributeInstance life = mob.getAttribute(Attributes.MAX_HEALTH);
 		if (life != null && !life.hasModifier(LIFE)) {
 			life.addPermanentModifier(new AttributeModifier(LIFE, 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));

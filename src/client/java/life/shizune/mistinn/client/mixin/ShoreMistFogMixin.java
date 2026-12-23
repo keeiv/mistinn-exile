@@ -21,6 +21,11 @@ public abstract class ShoreMistFogMixin {
 	private void mistinn$shoreMist(final Camera camera, final int renderDistance, final DeltaTracker deltaTracker, final float darken,
 		final ClientLevel level, final CallbackInfoReturnable<FogData> cir) {
 		ShoreMistClient.apply(cir.getReturnValue(), camera);
+		if (camera.getFluidInCamera() != net.minecraft.world.level.material.FogType.NONE) {
+			// under water none of them has a say
+			life.shizune.mistinn.client.gear.NightVisionClient.fog(cir.getReturnValue(), deltaTracker.getGameTimeDeltaPartialTick(false));
+			return;
+		}
 		life.shizune.mistinn.client.naval.NavalClient.fog(cir.getReturnValue(), deltaTracker.getGameTimeDeltaPartialTick(false));
 		life.shizune.mistinn.client.tide.TideClient.fog(cir.getReturnValue());
 		life.shizune.mistinn.client.terra.SquallClient.fog(cir.getReturnValue());

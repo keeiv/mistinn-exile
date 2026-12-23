@@ -95,7 +95,7 @@ public final class Aftershock {
 		}
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {
-			if (player.isSpectator() || player.isCreative()) {
+			if (player.isSpectator() || player.isCreative() || !player.isAlive()) {
 				continue;
 			}
 			Domain over = WEATHER.ragingOver(level, player.getX(), player.getZ());
@@ -106,7 +106,7 @@ public final class Aftershock {
 			Integer met = MET.get(player.getUUID());
 			if (met == null || met != over.id()) {
 				MET.put(player.getUUID(), over.id());
-				for (int i = 0; i < FIRST_WALKERS; i++) {
+				for (int i = 0; i < FIRST_WALKERS && walkers(level, player) < MOST_WALKERS; i++) {
 					walker(level, player, random);
 				}
 			} else if (random.nextInt(WALKER_EVERY) == 0 && walkers(level, player) < MOST_WALKERS) {
@@ -127,6 +127,10 @@ public final class Aftershock {
 			at = at.add(Math.cos(angle) * reach, 0.0, Math.sin(angle) * reach);
 		}
 		BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(at));
+		if (top.getY() - at.y >= 6.0) {
+			// deep under the scar, or under a mountain of roof: it does not reach down there
+			return;
+		}
 		Vec3 ground = new Vec3(at.x, Math.abs(top.getY() - at.y) < 6.0 ? top.getY() : at.y, at.z);
 		RINGS_BURNING.add(new Ring(ground, player.getUUID()));
 		level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.HOSTILE, 1.2F, 0.7F);
