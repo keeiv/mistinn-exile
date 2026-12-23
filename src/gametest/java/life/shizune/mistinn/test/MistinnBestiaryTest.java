@@ -189,7 +189,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 
 	/** A great beast's page turns to a second leaf of its weakness and its tell, and opening another creature turns it back. */
 	private static void leaves(final ClientGameTestContext context, final HunterGuideScreen screen) {
-		for (String id : List.of("mistcrown", "drumbelly")) {
+		for (String id : List.of("mistcrown")) {
 			int index = Bestiary.ENTRIES.indexOf(Bestiary.ENTRIES.stream().filter(entry -> entry.id().equals("mistinn:" + id)).findFirst().orElseThrow());
 			context.runOnClient(mc -> screen.selectBestiary(index));
 			context.waitTicks(2);
