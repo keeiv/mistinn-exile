@@ -188,7 +188,7 @@ public final class Grasp {
 	}
 
 	/** Points an arm at a grip, its shoulder drawn back for one nearer than the arm is long. */
-	private static void hold(final ModelPart arm, final Vector3f grip, final float weight) {
+	static void hold(final ModelPart arm, final Vector3f grip, final float weight) {
 		Vector3f way = new Vector3f(grip).sub(arm.x, arm.y, arm.z);
 		float far = way.length();
 		if (far < 1.0F) {

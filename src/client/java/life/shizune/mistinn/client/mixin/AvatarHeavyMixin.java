@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import life.shizune.mistinn.client.anim.AirPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
+import life.shizune.mistinn.client.anim.DigPose;
 import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.MealPose;
@@ -40,6 +41,7 @@ public abstract class AvatarHeavyMixin {
 		state.setData(Reins.KEY, Reins.sample(entity, state, partialTicks));
 		state.setData(AirPose.KEY, state.getData(DuelStage.KEY) != null ? null : AirPose.sample(entity, state));
 		state.setData(MealPose.KEY, MealPose.sample(entity, state));
+		state.setData(DigPose.KEY, DigPose.sample(entity, state));
 		state.setData(WoundPose.KEY, WoundPose.sample(entity, state));
 		if (Grasp.stowed(state) && Grasp.puts(entity)) {
 			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
