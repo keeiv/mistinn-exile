@@ -3,6 +3,7 @@ package life.shizune.mistinn.forge;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.Weapons;
@@ -135,8 +136,7 @@ public final class Liberation {
 		float extra = taken * BURST_SHARE;
 		bursting = true;
 		try {
-			target.setInvulnerableTime(0);
-			target.hurtServer(level, level.damageSources().playerAttack(hunter), extra);
+			Blows.again(level, target, level.damageSources().playerAttack(hunter), extra);
 			if (frost) {
 				target.setTicksFrozen(target.getTicksRequiredToFreeze() + BURST_FROST);
 				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BURST_FROST, 2));
@@ -148,7 +148,7 @@ public final class Liberation {
 			}
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(BURST_REACH),
 				e -> e != target && e != hunter && e instanceof Enemy && e.isAlive())) {
-				near.hurtServer(level, level.damageSources().playerAttack(hunter), BURST_SCORCH);
+				Blows.again(level, near, level.damageSources().playerAttack(hunter), BURST_SCORCH);
 				if (frost) {
 					near.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BURST_FROST / 2, 1));
 				}
