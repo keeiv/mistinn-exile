@@ -15,6 +15,7 @@ import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.world.WorldDay;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -147,7 +148,7 @@ public final class BountyService {
 			// each morning is weighed once
 			board = new Board(day, board.bounty());
 			set(server, board);
-			if (board.bounty().isEmpty() && (certain || allowed(level, day) && level.getRandom().nextFloat() < CHANCE)) {
+			if (board.bounty().isEmpty() && (certain || allowed(level) && level.getRandom().nextFloat() < CHANCE)) {
 				certain = false;
 				ServerPlayer near = anyone(level);
 				if (near != null) {
@@ -179,8 +180,8 @@ public final class BountyService {
 		}
 	}
 
-	private static boolean allowed(final ServerLevel level, final long day) {
-		return day >= FIRST_DAY && level.getDifficulty() != Difficulty.PEACEFUL && level.isSpawningMonsters() && !WorldMode.still(level.getServer());
+	private static boolean allowed(final ServerLevel level) {
+		return WorldDay.reached(level, FIRST_DAY) && level.getDifficulty() != Difficulty.PEACEFUL && level.isSpawningMonsters() && !WorldMode.still(level.getServer());
 	}
 
 	private static @Nullable ServerPlayer anyone(final ServerLevel level) {

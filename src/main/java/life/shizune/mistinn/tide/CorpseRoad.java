@@ -16,6 +16,7 @@ import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.team.PartyScale;
+import life.shizune.mistinn.world.WorldDay;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -181,7 +182,7 @@ public final class CorpseRoad {
 		if (weighed == night) {
 			return;
 		}
-		if (!certain && !allowed(level, night)) {
+		if (!certain && !allowed(level)) {
 			return;
 		}
 		ServerPlayer anchor = pickAnchor(level);
@@ -195,9 +196,9 @@ public final class CorpseRoad {
 		}
 	}
 
-	private static boolean allowed(final ServerLevel level, final long night) {
+	private static boolean allowed(final ServerLevel level) {
 		MinecraftServer server = level.getServer();
-		return night >= FIRST_NIGHT
+		return WorldDay.reached(level, FIRST_NIGHT)
 			&& level.getDifficulty() != Difficulty.PEACEFUL
 			&& !WorldMode.still(server)
 			&& !TideService.up(server)
