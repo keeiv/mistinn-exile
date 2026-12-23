@@ -147,11 +147,18 @@ public final class MistinnBandsVillageTest implements FabricClientGameTest {
 				return null;
 			});
 			check(ends != null, "there is open ground on both sides of the village");
-			server.runOnServer(s -> Bands.raise(s.overworld(), Faction.ILLAGER, ends[0], ends[1], 4));
 			int crossed = 0;
 			double began = ends[0].distManhattan(ends[1]);
 			double nearest = began;
-			for (int i = 0; i < 80; i++) {
+			for (int i = 0; i < 200 && nearest > began - 60; i++) {
+				if (i % 40 == 0) {
+					// a band may think of somewhere else to go on the way: another is sent then
+					server.runOnServer(s -> {
+						people(s).forEach(Mob::discard);
+						Bands.forget();
+						Bands.raise(s.overworld(), Faction.ILLAGER, ends[0], ends[1], 4);
+					});
+				}
 				context.waitTicks(20);
 				int[] seen = server.computeOnServer(s -> {
 					List<Mob> band = people(s).stream().filter(mob -> Faction.of(mob) == Faction.ILLAGER).toList();

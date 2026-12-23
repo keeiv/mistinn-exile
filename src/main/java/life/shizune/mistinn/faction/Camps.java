@@ -1,6 +1,7 @@
 package life.shizune.mistinn.faction;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
@@ -32,7 +33,7 @@ public final class Camps {
 	/** How far from every hunter it is put up, how far out it is looked for, and how many places are tried at a time. */
 	private static final double UNSEEN = 64.0;
 	private static final double OUT = 128.0;
-	private static final int TRIES = 6;
+	private static final int TRIES = 48;
 	/** How far one camp keeps from the next, on whosever ground. */
 	private static final double APART = 80.0;
 	/** Ticks hunters have spent on ground before it counts as somebody's own, and is not camped on. */
@@ -40,6 +41,9 @@ public final class Camps {
 	/** How near a hunter must be for its people to be about, and ticks before a camp that was cleared is moved into again. */
 	private static final double KEPT = 72.0;
 	private static final long EMPTY = 72000L;
+	/** How far from their fire its people may have got after somebody, and how near a hunter none of them is put down. */
+	private static final double STRAYS = 56.0;
+	private static final double BESIDE = 8.0;
 
 	public static final AttachmentType<List<Camp>> BOOK = AttachmentRegistry.<List<Camp>>create(Mistinn.id("camps"), builder -> builder
 		.persistent(Camp.CODEC.listOf()));
@@ -53,7 +57,7 @@ public final class Camps {
 	public static void register() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			if (!all(server.overworld()).isEmpty()) {
-				server.overworld().setAttached(VIEW, all(server.overworld()));
+				server.overworld().setAttached(VIEW, standing(all(server.overworld())));
 			}
 		});
 	}
@@ -62,16 +66,21 @@ public final class Camps {
 		return level.getAttachedOrElse(BOOK, List.<Camp>of());
 	}
 
+	/** Those of them that are camps still. */
+	private static List<Camp> standing(final List<Camp> all) {
+		return all.stream().filter(camp -> !camp.gone()).toList();
+	}
+
 	private static void keep(final ServerLevel level, final List<Camp> all) {
 		if (!all.equals(all(level))) {
 			level.setAttached(BOOK, List.copyOf(all));
-			level.setAttached(VIEW, List.copyOf(all));
+			level.setAttached(VIEW, standing(all));
 		}
 	}
 
-	/** The camp whose people keep to this place, or null. */
+	/** The camp whose people one found here may be, chasing somebody or at home: the nearest that is kept, or null. */
 	static @Nullable Camp at(final ServerLevel level, final BlockPos at) {
-		return all(level).stream().filter(camp -> camp.fire().closerThan(at, Camp.ROUND * 3.0)).findFirst().orElse(null);
+		return all(level).stream().filter(camp -> camp.kept() && camp.fire().closerThan(at, STRAYS)).min(Comparator.comparingDouble(camp -> camp.fire().distSqr(at))).orElse(null);
 	}
 
 	// ── Each few seconds ──────────────────────────────────────────
@@ -88,8 +97,8 @@ public final class Camps {
 			}
 		}
 		all.replaceAll(camp -> seen(level, camp, land));
-		// one whose fire has been broken up is a camp no longer
-		all.removeIf(camp -> level.isLoaded(camp.fire()) && !CampPlans.stands(level, camp));
+		// one whose fire has been broken up is a camp no longer, but it is remembered: nobody puts up the next one beside it
+		all.replaceAll(camp -> !camp.gone() && level.isLoaded(camp.fire()) && !CampPlans.stands(level, camp) ? camp.broken() : camp);
 		keep(level, all);
 	}
 
@@ -152,7 +161,7 @@ public final class Camps {
 
 	/** A camp with a hunter coming near it: its people are about it, or whoever holds the ground by now has moved in. */
 	private static Camp seen(final ServerLevel level, final Camp camp, final Map<Long, Hold> land) {
-		if (level.getNearestPlayer(camp.fire().getX(), camp.fire().getY(), camp.fire().getZ(), KEPT, false) == null || !CampPlans.stands(level, camp)) {
+		if (camp.gone() || level.getNearestPlayer(camp.fire().getX(), camp.fire().getY(), camp.fire().getZ(), KEPT, false) == null || !CampPlans.stands(level, camp)) {
 			return camp;
 		}
 		if (camp.kept()) {
@@ -161,7 +170,7 @@ public final class Camps {
 		}
 		Hold hold = land.get(Hold.key(Hold.square(camp.fire().getX()), Hold.square(camp.fire().getZ())));
 		Faction now = hold == null ? null : hold.owner().orElse(null);
-		if (now == null || !CampPlans.camps(now) || level.getGameTime() - camp.cleared() < EMPTY
+		if (now == null || !CampPlans.camps(now) || level.getGameTime() - camp.cleared() < EMPTY || BandGround.keepsOff(level, camp.fire(), now)
 			|| level.getNearestPlayer(camp.fire().getX(), camp.fire().getY(), camp.fire().getZ(), KEPT / 2.0, false) != null) {
 			return camp;
 		}
@@ -178,7 +187,7 @@ public final class Camps {
 		}
 		for (int i = 0; i < 12; i++) {
 			BlockPos at = camp.somewhere(level);
-			if (at != null) {
+			if (at != null && level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), BESIDE, false) == null) {
 				Bands.raised(level, camp.whose(), at, at, 3 + level.getRandom().nextInt(2)).posted(camp);
 				return;
 			}

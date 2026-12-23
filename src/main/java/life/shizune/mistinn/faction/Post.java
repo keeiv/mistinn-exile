@@ -14,4 +14,7 @@ interface Post {
 
 	/** Whether this is the same place, though it may have been built on since. */
 	boolean same(Post other);
+
+	/** How many blocks outside it this is, 0 within. */
+	double past(BlockPos at);
 }

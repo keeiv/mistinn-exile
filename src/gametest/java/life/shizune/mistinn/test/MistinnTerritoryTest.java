@@ -181,8 +181,9 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 	private static void lost(final ClientGameTestContext context, final TestServerContext server) {
 		server.runOnServer(s -> {
 			Bands.forget();
-			here(s, Faction.BANDIT, 1);
-			BlockPos at = player(s).blockPosition().atY(-60);
+			Hold hold = here(s, Faction.BANDIT, 1);
+			// in the middle of it: the hunter may stand at its very edge, and they beside them on the next one
+			BlockPos at = new BlockPos(hold.x() * Hold.SIDE + Hold.SIDE / 2, -60, hold.z() * Hold.SIDE + Hold.SIDE / 2);
 			Bands.raise(s.overworld(), Faction.BANDIT, at, at, 3).forEach(mob -> mob.kill(s.overworld()));
 		});
 		context.waitTicks(30);

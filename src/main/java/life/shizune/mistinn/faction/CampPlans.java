@@ -1,7 +1,6 @@
 package life.shizune.mistinn.faction;
 
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -126,9 +125,10 @@ final class CampPlans {
 
 	private static void station(final Site site) {
 		site.canopy(-4, 0, DyeColor.ORANGE);
-		site.stack(3, 1, MistinnBlocks.FACILITY_CRATE.defaultBlockState(), MistinnBlocks.FACILITY_LAMP.defaultBlockState());
-		site.put(3, 2, MistinnBlocks.FACILITY_CRATE.defaultBlockState());
-		site.stack(0, 4, MistinnBlocks.FACILITY_CRATE.defaultBlockState(), MistinnBlocks.RADIO.defaultBlockState());
+		// nothing of the facility's own: that cannot be broken, and a camp is not there for good
+		site.stack(3, 1, Blocks.SMITHING_TABLE.defaultBlockState(), Blocks.LANTERN.defaultBlockState());
+		site.put(3, 2, Blocks.STONECUTTER.defaultBlockState());
+		site.stack(0, 4, Blocks.CARTOGRAPHY_TABLE.defaultBlockState(), Blocks.LIGHTNING_ROD.weathering().unaffected().defaultBlockState());
 		site.tent(0, -4, false, DyeColor.WHITE);
 	}
 
@@ -246,7 +246,7 @@ final class CampPlans {
 					this.set(at.above(2), Blocks.WOOL_SLAB.pick((dx + dz) % 2 == 0 ? colour : DyeColor.WHITE).defaultBlockState());
 				}
 			}
-			this.set(this.column(x - 1, z).atY(y), MistinnBlocks.FACILITY_CRATE.defaultBlockState());
+			this.set(this.column(x - 1, z).atY(y), Blocks.LOOM.defaultBlockState());
 		}
 	}
 }

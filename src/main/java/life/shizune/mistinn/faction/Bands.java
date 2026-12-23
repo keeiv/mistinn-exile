@@ -40,6 +40,10 @@ public final class Bands {
 	private static final double GONE = 112.0;
 	private static final int MOST = 30;
 	private static final int SHARES = 3;
+	/** How far outside the place they keep its people go after anyone. */
+	private static final double KEEPS = 20.0;
+	/** Seconds without getting any nearer before the one in front goes on without those behind. */
+	private static final int WAITS = 5;
 	/** Ticks a band walks about near hunters before it goes on its way, and how far off it is out of mind; after as long again, a little nearer. */
 	private static final int VISIT = 3600;
 	private static final int LINGERS = 1200;
@@ -100,6 +104,9 @@ public final class Bands {
 		BandGoals.join(mob);
 		if (mob.entityTags().contains(WATCH) && mob.level() instanceof ServerLevel level) {
 			band.post = faction == Faction.VILLAGE ? Villages.at(level, mob.getX(), mob.getZ(), 32.0) : Camps.at(level, mob.blockPosition());
+			if (band.post == null) {
+				mob.removeTag(WATCH);
+			}
 		}
 		BANDS.add(band);
 	}
@@ -226,6 +233,8 @@ public final class Bands {
 			Camps.cleared(level, camp);
 		}
 		band.post = null;
+		// saved with them, it would have them taken for its keepers still
+		band.people.forEach(mob -> mob.removeTag(WATCH));
 	}
 
 	/** Too few left of a band: they turn and run, and the ground under them is held the less for it. */
@@ -240,6 +249,12 @@ public final class Bands {
 		if (band.clash == null) {
 			Territory.lost(level, Hold.square(one.getX()), Hold.square(one.getZ()), band.faction);
 		}
+	}
+
+	/** Whether going after this one would take a keeper too far from the place they keep, and leave it empty. */
+	static boolean astray(final Mob mob, final LivingEntity quarry) {
+		return BANDS.stream().anyMatch(band -> band.post != null && band.people.contains(mob)
+			&& band.post.past(mob.blockPosition()) > KEEPS && band.post.past(quarry.blockPosition()) > KEEPS);
 	}
 
 	/** Whether the people who keep this place are about. */
@@ -303,8 +318,11 @@ public final class Bands {
 			return;
 		}
 		for (Mob mob : band.people) {
-			// the one in front waits for the ones behind
-			boolean ahead = mob == leader && band.people.stream().anyMatch(other -> other.distanceTo(mob) > 12.0F);
+			if (mob.getTarget() != null && astray(mob, mob.getTarget())) {
+				mob.setTarget(null);
+			}
+			// the one in front waits for the ones behind, but not for ever: one who is stuck somewhere does not hold up the rest
+			boolean ahead = mob == leader && band.halted < WAITS && band.people.stream().anyMatch(other -> other.distanceTo(mob) > 12.0F);
 			if (mob.getTarget() == null && !ahead && mob.distanceToSqr(Vec3.atCenterOf(band.bound)) > 25.0) {
 				BandMarch.walk(level, mob, band.bound, band.faction);
 			}

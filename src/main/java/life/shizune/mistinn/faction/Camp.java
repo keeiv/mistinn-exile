@@ -15,6 +15,8 @@ public record Camp(BlockPos fire, Faction whose, long cleared) implements Post {
 	/** How far from the fire its people walk. */
 	static final int ROUND = 7;
 	static final long KEPT = -1L;
+	/** One whose fire has been broken up: nobody comes back to it, and its square gets no other. */
+	private static final long GONE = -2L;
 
 	public static final Codec<Camp> CODEC = RecordCodecBuilder.create(i -> i.group(
 		BlockPos.CODEC.fieldOf("fire").forGetter(Camp::fire),
@@ -33,7 +35,16 @@ public record Camp(BlockPos fire, Faction whose, long cleared) implements Post {
 	}
 
 	Camp cleared(final long when) {
-		return new Camp(this.fire, this.whose, when);
+		return this.gone() ? this : new Camp(this.fire, this.whose, when);
+	}
+
+	/** Whether its fire has been broken up: a camp no longer, only remembered. */
+	boolean gone() {
+		return this.cleared == GONE;
+	}
+
+	Camp broken() {
+		return new Camp(this.fire, this.whose, GONE);
 	}
 
 	/** Moved into by these. */
@@ -49,6 +60,11 @@ public record Camp(BlockPos fire, Faction whose, long cleared) implements Post {
 	@Override
 	public boolean same(final Post other) {
 		return other instanceof Camp camp && camp.fire.equals(this.fire);
+	}
+
+	@Override
+	public double past(final BlockPos at) {
+		return Math.max(0.0, Math.hypot(at.getX() - this.fire.getX(), at.getZ() - this.fire.getZ()) - ROUND);
 	}
 
 	@Override

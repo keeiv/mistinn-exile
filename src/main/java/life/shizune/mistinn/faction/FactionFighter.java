@@ -14,14 +14,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -170,6 +171,11 @@ public class FactionFighter extends PathfinderMob implements Voiced {
 		}
 	}
 
+	@Override
+	public boolean canAttack(final LivingEntity target) {
+		return super.canAttack(target) && !Bands.astray(this, target);
+	}
+
 	/** Whether the kind ones have done with this one: a hunter struck back at long enough, or down. A lesson, not a killing. */
 	boolean forgives(final @Nullable LivingEntity target) {
 		return this.faction().kind() && target instanceof Player player && (DownService.isDown(player) || this.tickCount - this.struckAt > FORGIVES);
@@ -245,6 +251,15 @@ public class FactionFighter extends PathfinderMob implements Voiced {
 		@Override
 		public boolean canContinueToUse() {
 			return !this.self.forgives(this.targetMob) && super.canContinueToUse();
+		}
+
+		/** Called to by one who was struck: a grudge from now, as if struck themselves. */
+		@Override
+		protected void alertOther(final Mob other, final LivingEntity by) {
+			if (other instanceof FactionFighter comrade) {
+				comrade.struckAt = comrade.tickCount;
+			}
+			super.alertOther(other, by);
 		}
 	}
 

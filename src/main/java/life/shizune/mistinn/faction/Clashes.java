@@ -67,6 +67,12 @@ public final class Clashes {
 				struck(mob, hunter);
 			}
 		});
+		// the blow that kills is not told of above
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (!CLASHES.isEmpty() && entity instanceof Mob mob && source.getEntity() instanceof ServerPlayer hunter) {
+				struck(mob, hunter);
+			}
+		});
 	}
 
 	static void forget() {

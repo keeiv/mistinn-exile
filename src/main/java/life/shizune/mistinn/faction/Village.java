@@ -62,6 +62,11 @@ public record Village(int west, int north, int east, int south, boolean lived) i
 	}
 
 	@Override
+	public double past(final BlockPos at) {
+		return Math.hypot(Math.max(0, Math.max(this.west - at.getX(), at.getX() - this.east)), Math.max(0, Math.max(this.north - at.getZ(), at.getZ() - this.south)));
+	}
+
+	@Override
 	public @Nullable BlockPos somewhere(final ServerLevel level) {
 		return BandGround.ground(level, level.getRandom().nextIntBetweenInclusive(this.west, this.east), level.getRandom().nextIntBetweenInclusive(this.north, this.south));
 	}
