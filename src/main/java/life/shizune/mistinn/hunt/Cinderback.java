@@ -303,7 +303,7 @@ public class Cinderback extends GreatBeast {
 					// only those the blast has just hurt, not one who rolled through it or stood clear
 					DamageSource last = burnt.getLastDamageSource();
 					if (burnt.hurtTime > 0 && burnt.hurtTime == burnt.hurtDuration && last != null && last.getEntity() == this) {
-						burnt.igniteForSeconds(5);
+						HideLining.burn(burnt, 5.0F);
 					}
 				}
 				level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 2.6, this.getZ(), 40, 1.2, 0.4, 1.2, 0.0);
@@ -365,7 +365,7 @@ public class Cinderback extends GreatBeast {
 				double dist = to.length();
 				if (dist <= reach && dist > 0.01 && to.normalize().dot(forward.normalize()) > 0.82) {
 					if (this.hit(level, victim, SPEW_DAMAGE)) {
-						victim.igniteForSeconds(4);
+						HideLining.burn(victim, 4.0F);
 					}
 				}
 			}
