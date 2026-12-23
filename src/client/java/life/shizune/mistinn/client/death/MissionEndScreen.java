@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.death;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bell.RestService;
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.Font;
@@ -313,7 +314,7 @@ public class MissionEndScreen extends DeathScreen {
 
 		// Rust Anchor's line, typed out
 		String line = this.quote.getString();
-		int shown = Mth.clamp((int) ((since - 0.6F) * 22.0F), 0, line.length());
+		int shown = Reading.typed(line, since - 0.6F, 22.0F);
 		if (shown > 0) {
 			String open = Component.translatable("quote.mistinn.open").getString();
 			String close = Component.translatable("quote.mistinn.close").getString();

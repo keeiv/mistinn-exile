@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.TitleFit;
 import life.shizune.mistinn.client.text.LineBreak;
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.client.text.TooltipWrap;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -58,6 +59,7 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.gui.hud.clearTitles());
 			context.runOnClient(MistinnTitleFitTest::tooltips);
 			context.runOnClient(MistinnTitleFitTest::marks);
+			pace();
 			for (Item item : List.of(MistinnItems.TOURNIQUET, MistinnItems.SURGERY_KIT, MistinnItems.ANCHOR_BLADE)) {
 				context.setScreen(() -> new Shown(new ItemStack(item)));
 				context.waitTicks(3);
@@ -84,6 +86,19 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 		List<Component> rows = TooltipWrap.fit(mc.font, List.of(two), WIDE, TALL);
 		check(rows.getFirst().getSiblings().getFirst().getStyle().getColor().getValue() == 0xFF0000
 			&& rows.getLast().getSiblings().getLast().getStyle().getColor().getValue() == 0x0000FF, "each piece keeps its own colour");
+	}
+
+	/** The same thing said in two languages takes about as long to read, and no line is ever typed past its end. */
+	private static void pace() {
+		String chinese = "我昨天在田裡彎腰彎太久了，回去要早點睡。";
+		String english = "I must have been bent over in the field too long yesterday. I'll go to bed early when I'm back.";
+		check(Reading.weight(chinese) == chinese.length(), "a character is a character");
+		check(Reading.weight(english) < chinese.length() * 2.2F, "an English line does not stand for twice as long: " + Reading.weight(english));
+		for (String text : new String[] {chinese, english}) {
+			check(Reading.typed(text, -1.0F, 26.0F) == 0 && Reading.typed(text, 60.0F, 26.0F) == text.length(), "from nothing to all of it");
+			check(Reading.typed(text, (Reading.ticks(text, 26.0F) + 1) / 20.0F, 26.0F) == text.length(), "all of it once its time is up");
+		}
+		check(Reading.typed("", 1.0F, 26.0F) == 0, "nothing takes no time");
 	}
 
 	/** Every long line there is in Chinese and Japanese: wrapped by the game itself, no row begins on a full stop, and nothing is lost. */

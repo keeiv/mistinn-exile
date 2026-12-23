@@ -8,6 +8,7 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.ledger.Haunting;
 import life.shizune.mistinn.client.ledger.Ledger;
 import life.shizune.mistinn.client.ledger.LedgerClient;
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.path.PathService;
 import life.shizune.mistinn.terra.CrystalElder;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -174,7 +175,7 @@ public final class Thoughts implements HudElement {
 			}
 			showing = line.copy().withStyle(ChatFormatting.ITALIC);
 			shownTicks = 0;
-			shownFor = IN + 50 + text.length() * 4 + OUT;
+			shownFor = IN + 50 + Math.round(Reading.weight(text) * 4.0F) + OUT;
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_RESONATE, 0.55F, 0.22F));
 			return;
 		}

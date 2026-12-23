@@ -2910,6 +2910,7 @@
   "life.shizune.mistinn.client.terra.TillerRenderer",
   "life.shizune.mistinn.client.terra.ZoneTitle",
   "life.shizune.mistinn.client.text.LineBreak",
+  "life.shizune.mistinn.client.text.Reading",
   "life.shizune.mistinn.client.text.TooltipWrap",
   "life.shizune.mistinn.client.tide.TideClient",
   "life.shizune.mistinn.client.tier.TierText",

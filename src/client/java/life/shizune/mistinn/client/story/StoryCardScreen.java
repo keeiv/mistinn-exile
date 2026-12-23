@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.story;
 
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.story.StoryScript;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -88,7 +89,7 @@ public class StoryCardScreen extends Screen {
 	}
 
 	private int typed() {
-		return (int) (this.lineTicks / 20.0F * StoryClient.TYPE_SPEED);
+		return Reading.typed(this.lineText(), this.lineTicks / 20.0F, StoryClient.TYPE_SPEED);
 	}
 
 	@Override
@@ -115,7 +116,7 @@ public class StoryCardScreen extends Screen {
 	/** Shows the rest of the line, or moves to the next; past the last line the card closes. */
 	public void advance() {
 		if (this.typed() < this.lineText().length()) {
-			this.lineTicks = Math.round(this.lineText().length() / StoryClient.TYPE_SPEED * 20.0F) + 1;
+			this.lineTicks = Reading.ticks(this.lineText(), StoryClient.TYPE_SPEED) + 1;
 			return;
 		}
 		this.line++;
@@ -178,7 +179,7 @@ public class StoryCardScreen extends Screen {
 
 		if (this.line < this.card.lines() && fade >= 1.0F) {
 			String full = this.lineText();
-			String shown = full.substring(0, Mth.clamp(this.typed(), 0, full.length()));
+			String shown = full.substring(0, this.typed());
 			int ty = y + h + gap;
 			// wrap on the full line so the text does not jump as it types (no line begins with a closing mark)
 			int used = 0;
