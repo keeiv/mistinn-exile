@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
+import life.shizune.mistinn.client.anim.DigPose;
 import life.shizune.mistinn.client.anim.Lying;
 import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.WeaponSwings;
@@ -71,6 +72,11 @@ public abstract class ThirdPersonItemSwingMixin {
 		Quaternionf meal = MealPose.grip(body, arm);
 		if (meal != null) {
 			WeaponSwings.turnInHand(poseStack, meal);
+			return;
+		}
+		Quaternionf dig = DigPose.grip(body, arm);
+		if (dig != null) {
+			WeaponSwings.turnInHand(poseStack, dig);
 			return;
 		}
 		boolean struck = state.currentSwing != null && state.swingAnimation > 0.0F && state.currentSwing.hand().asArm(state.mainArm) == arm;
