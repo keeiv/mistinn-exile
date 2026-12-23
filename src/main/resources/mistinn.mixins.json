@@ -30,6 +30,7 @@
 		"PlayerProjectileMixin",
 		"ProjectileDrawMixin",
 		"InventoryCraftingMixin", "QuickMoveOutMixin", "TradeFromPacksMixin", "PickFromPacksMixin",
+		"PackInShulkerSlotMixin", "PackInShulkerHopperMixin", "PackInBundleMixin",
 		"PlaceRecipeMixin",
 		"PlayerGroundMixin",
 		"PlayerHungerMixin",

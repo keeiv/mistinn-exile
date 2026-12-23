@@ -8,6 +8,7 @@ import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,13 +20,16 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.MerchantMenu;
+import net.minecraft.world.inventory.ShulkerBoxSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 
 /** Where vanilla reaches into the storage a hunter no longer has, the packs answer. */
 public final class MistinnPacksInScreensTest {
@@ -117,6 +121,23 @@ public final class MistinnPacksInScreensTest {
 		hunter.connection.handlePickItemFromBlock(new ServerboundPickItemFromBlockPacket(at, false));
 		helper.assertTrue(hunter.getMainHandItem().is(Items.COBBLESTONE) && hunter.getMainHandItem().getCount() == 32, "the cobblestone is in hand");
 		helper.assertTrue(Carried.count(hunter, Items.STICK) == 9 && Carried.count(hunter, Items.COBBLESTONE) == 32, "and nothing is lost");
+		helper.succeed();
+	}
+
+	/** A pack with something in it goes into no shulker box, by hand or by hopper, and no bundle; an empty one still does. */
+	@GameTest
+	public void fullPacksGoIntoNoBox(final GameTestHelper helper) {
+		ItemStack empty = new ItemStack(MistinnItems.BACKPACKS.get(1));
+		ServerPlayer hunter = full(helper);
+		GridService.insert(hunter, new ItemStack(Items.WHEAT), Area.BACKPACK);
+		ItemStack packed = GridService.get(hunter).backpack();
+		helper.setBlock(new BlockPos(1, 1, 1), Blocks.SHULKER_BOX);
+		ShulkerBoxBlockEntity box = helper.getBlockEntity(new BlockPos(1, 1, 1), ShulkerBoxBlockEntity.class);
+		ShulkerBoxSlot slot = new ShulkerBoxSlot(box, 0, 0, 0);
+		helper.assertTrue(slot.mayPlace(empty) && box.canPlaceItemThroughFace(0, empty, Direction.UP) && BundleContents.canItemBeInBundle(empty), "an empty pack goes in");
+		helper.assertFalse(slot.mayPlace(packed), "a full one does not, by hand");
+		helper.assertFalse(box.canPlaceItemThroughFace(0, packed, Direction.UP), "nor by hopper");
+		helper.assertFalse(BundleContents.canItemBeInBundle(packed), "nor into a bundle");
 		helper.succeed();
 	}
 
