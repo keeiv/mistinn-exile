@@ -59,8 +59,9 @@ public class ShoreDustItem extends Item {
 			if (player instanceof net.minecraft.server.level.ServerPlayer hunter) {
 				life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.TRADED);
 			}
-			stack.consume(1, player);
+			// before it is spent: the last of a stack is nothing once it is, and nothing rests
 			player.getCooldowns().addCooldown(stack, COOLDOWN);
+			stack.consume(1, player);
 		}
 		return InteractionResult.SUCCESS;
 	}

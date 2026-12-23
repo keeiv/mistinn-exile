@@ -7,8 +7,8 @@
     "L": "minecraft:leather"
   },
   "pattern": [
-    "SIS",
-    "ILI"
+    "ILI",
+    "SIS"
   ],
   "result": {
     "id": "mistinn:mouth_plate"
