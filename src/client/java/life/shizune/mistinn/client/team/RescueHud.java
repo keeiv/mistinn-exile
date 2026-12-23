@@ -88,7 +88,7 @@ public final class RescueHud implements HudElement {
 			this.bar(g, font, (w - WIDTH) / 2, y + 34, by, down.progress() / (float) DownService.RESCUE_TICKS,
 				down.secondsToUp(), HELP);
 		} else {
-			Component wait = Component.translatable(RescueClient.key(StationAid.near(mc.player) ? "wait_station" : mc.level.players().size() > 1 ? "wait" : "wait_alone"));
+			Component wait = life.shizune.mistinn.text.KeyNames.say(RescueClient.key(StationAid.near(mc.player) ? "wait_station" : mc.level.players().size() > 1 ? "wait" : "wait_alone"));
 			g.text(font, wait, (w - font.width(wait)) / 2, y + 34, HINT, true);
 		}
 	}

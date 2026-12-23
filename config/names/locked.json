@@ -3529,6 +3529,7 @@
   "life.shizune.mistinn.terra.Tiller",
   "life.shizune.mistinn.terra.TillerRoutine",
   "life.shizune.mistinn.terra.TillerTools",
+  "life.shizune.mistinn.text.KeyNames",
   "life.shizune.mistinn.tide.CorpseRoad",
   "life.shizune.mistinn.tide.TideService",
   "life.shizune.mistinn.tier.Tier",

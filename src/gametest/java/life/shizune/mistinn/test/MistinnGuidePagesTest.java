@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -10,11 +11,16 @@ import life.shizune.mistinn.client.guide.GuideLeaf;
 import life.shizune.mistinn.client.guide.GuideLeafScreen;
 import life.shizune.mistinn.client.guide.HunterGuideScreen;
 import life.shizune.mistinn.client.ledger.LedgerClient;
+import life.shizune.mistinn.client.station.StationTalkScreen;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.station.StaffRole;
+import life.shizune.mistinn.text.KeyNames;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.nbt.CompoundTag;
@@ -77,7 +83,30 @@ public final class MistinnGuidePagesTest implements FabricClientGameTest {
 				check(at[1] + 4.0 < GuideContents.LINK_Y - 4, "contents line " + i + " runs down over the link");
 			}
 		});
+		context.runOnClient(MistinnGuidePagesTest::keys);
 		loose(context);
+	}
+
+	/** The lines that say which key to press have a place for each in every language, and name the one it is really on. */
+	private static void keys(final Minecraft mc) {
+		for (String code : Languages.codes(mc)) {
+			ClientLanguage language = ClientLanguage.loadFrom(mc.getResourceManager(), List.of(code), false);
+			KeyNames.LINES.forEach((line, keys) -> {
+				String text = language.getOrDefault(line, "");
+				int places = (int) java.util.regex.Pattern.compile("%\\d\\$s").matcher(text).results().map(java.util.regex.MatchResult::group).distinct().count();
+				check(places == keys.length + (text.contains("%" + (keys.length + 1) + "$s") ? 1 : 0), code + ": " + line + " has " + places + " places");
+			});
+		}
+		KeyMapping journal = KeyMapping.get("key.mistinn.journal");
+		String line = "staff.mistinn.archivist.map.1";
+		String before = KeyNames.say(line).getString();
+		check(before.contains(journal.getTranslatedKeyMessage().getString()) && !before.contains("%"), "the archivist names the journal's key: " + before);
+		journal.setKey(InputConstants.getKey("key.keyboard.f9"));
+		KeyMapping.resetMapping();
+		check(KeyNames.say(line).getString().contains("F9"), "and the one it was moved to: " + KeyNames.say(line).getString());
+		check(StationTalkScreen.lines(StaffRole.ARCHIVIST, "map").get(1).contains("F9"), "in their own words too");
+		journal.setKey(journal.getDefaultKey());
+		KeyMapping.resetMapping();
 	}
 
 	/**

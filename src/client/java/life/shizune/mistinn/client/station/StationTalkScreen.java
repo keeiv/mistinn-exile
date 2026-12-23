@@ -94,7 +94,7 @@ public final class StationTalkScreen extends Screen {
 			if (!language.has(key)) {
 				break;
 			}
-			lines.add(language.getOrDefault(life.shizune.mistinn.client.ledger.Haunting.key(key)));
+			lines.add(life.shizune.mistinn.text.KeyNames.say(life.shizune.mistinn.client.ledger.Haunting.key(key)).getString());
 		}
 		return lines;
 	}

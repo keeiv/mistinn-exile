@@ -72,7 +72,7 @@ public class MistinnSettingsScreen extends Screen {
 
 	private static CycleButton<Boolean> switchFor(final boolean now, final String label, final int x, final int y, final Consumer<Boolean> set) {
 		return CycleButton.onOffBuilder(now)
-			.withTooltip(on -> Tooltip.create(Component.translatable(label + ".tooltip")))
+			.withTooltip(on -> Tooltip.create(life.shizune.mistinn.text.KeyNames.say(label + ".tooltip")))
 			.create(x, y, HALF, 20, Component.translatable(label), (button, on) -> set.accept(on));
 	}
 

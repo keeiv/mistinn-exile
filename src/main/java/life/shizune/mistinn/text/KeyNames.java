@@ -1,0 +1,55 @@
+package life.shizune.mistinn.text;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Stream;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+
+/**
+ * The lines that tell a hunter which key to press. Each names the key it is on for that hunter, who may have moved it,
+ * and not the letter it was once given.
+ */
+public final class KeyNames {
+	private static final String RESCUE = "key.mistinn.rescue";
+	private static final String DRAG = "key.mistinn.drag";
+	private static final String WHEEL = "key.mistinn.quick_use";
+	private static final String MAP = "key.mistinn.map";
+	private static final String ZOOM = "key.mistinn.minimap_zoom";
+	private static final String JOURNAL = "key.mistinn.journal";
+	private static final String ADVANCEMENTS = "key.advancements";
+
+	/** Each line with keys in it, and the keys in the order of its places, after whatever else it is told. */
+	public static final Map<String, String[]> LINES = Map.ofEntries(
+		line("settings.mistinn.developer.tooltip", "key.mistinn.thoughts"),
+		line("notice.mistinn.heading", "key.chat"),
+		line("notice.mistinn.downed", RESCUE, DRAG),
+		line("notice.mistinn.quick", WHEEL, "key.mistinn.guide"),
+		line("notice.mistinn.controls", WHEEL),
+		line("notice.mistinn.pings", "key.mistinn.ping"),
+		line("notice.mistinn.terra", MAP, ZOOM),
+		line("notice.mistinn.achievement_tabs", ADVANCEMENTS),
+		line("message.mistinn.down.fell", RESCUE, DRAG),
+		line("message.mistinn.down.fell_second", RESCUE, DRAG),
+		line("hud.mistinn.down.wait", RESCUE, DRAG),
+		line("staff.mistinn.quartermaster.grid.0", "key.inventory"),
+		line("staff.mistinn.quartermaster.grid.1", "key.drop"),
+		line("staff.mistinn.archivist.achievements.0", ADVANCEMENTS),
+		line("staff.mistinn.archivist.map.0", ZOOM, MAP),
+		line("staff.mistinn.archivist.map.1", JOURNAL),
+		line("item.mistinn.hunter_guide.page.38", MAP),
+		line("item.mistinn.hunter_guide.page.54", "key.mistinn.parry"));
+
+	private KeyNames() {
+	}
+
+	private static Map.Entry<String, String[]> line(final String text, final String... keys) {
+		return Map.entry(text, keys);
+	}
+
+	/** This line, told {@code first} and then the names of its keys. */
+	public static MutableComponent say(final String text, final Object... first) {
+		Stream<Object> keys = Arrays.stream(LINES.getOrDefault(text, new String[0])).map(Component::keybind);
+		return Component.translatable(text, Stream.concat(Arrays.stream(first), keys).toArray());
+	}
+}
