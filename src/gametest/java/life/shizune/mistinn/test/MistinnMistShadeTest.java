@@ -94,7 +94,8 @@ public final class MistinnMistShadeTest implements FabricClientGameTest {
 			java.util.UUID held = world.getServer().computeOnServer(server -> {
 				ServerPlayer player = player(server);
 				ServerLevel level = server.overworld();
-				player.setGameMode(GameType.SURVIVAL);
+				// no prey yet: a touch of its own now would leave the one below with nothing to take
+				player.setGameMode(GameType.CREATIVE);
 				MistShade shade = MistinnEntities.MIST_SHADE.create(level, EntitySpawnReason.COMMAND);
 				shade.snapTo(player.getX() + 2.0, player.getY(), player.getZ(), 90.0F, 0.0F);
 				level.addFreshEntity(shade);
@@ -106,6 +107,7 @@ public final class MistinnMistShadeTest implements FabricClientGameTest {
 				MistShade shade = server.overworld().getEntity(held) instanceof MistShade found ? found : null;
 				check(shade != null && shade.isAlive() && !shade.fading(), "in the mist, a shade stays");
 				ServerPlayer player = player(server);
+				player.setGameMode(GameType.SURVIVAL);
 				player.removeEffect(MobEffects.BLINDNESS);
 				check(WindupService.land(server.overworld(), shade, player), "its blow lands");
 				check(player.hasEffect(MobEffects.BLINDNESS), "and its touch takes the hunter's sight");

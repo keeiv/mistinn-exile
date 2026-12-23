@@ -64,6 +64,11 @@ public final class Breath {
 	private Breath() {
 	}
 
+	/** The dead that jerk as they stand. The mist's own have motions of their own, and one of them lying still must not give itself away. */
+	public static boolean restless(final LivingEntity entity) {
+		return entity.is(EntityTypeTags.UNDEAD) && !entity.is(BREATHLESS);
+	}
+
 	/** How many puffs have been made since the game started. */
 	public static int puffs() {
 		return puffs;

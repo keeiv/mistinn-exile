@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "mistinn:gate_sentry",
+    "mistinn:sunken_bell",
+    "mistinn:rust_wheel"
+  ]
+}

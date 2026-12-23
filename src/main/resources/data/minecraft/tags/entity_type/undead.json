@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "mistinn:salt_corpse",
+    "mistinn:lamp_thrall",
+    "mistinn:mist_shade",
+    "mistinn:rift_walker"
+  ]
+}
