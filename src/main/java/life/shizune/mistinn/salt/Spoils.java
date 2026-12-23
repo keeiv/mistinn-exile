@@ -11,6 +11,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
 
 /**
  * 分鹽: a creature's salt goes to every hunter who drew its blood, not to whoever happened to strike last. The pot grows
@@ -59,6 +61,13 @@ public final class Spoils {
 			SaltService.add(hunter, each);
 		}
 		return hunters;
+	}
+
+	/** Leaves a thing where this creature fell, unless the world lets creatures leave nothing. */
+	public static void leave(final ServerLevel level, final LivingEntity victim, final ItemStack stack) {
+		if (level.getGameRules().get(GameRules.MOB_DROPS)) {
+			victim.spawnAtLocation(level, stack);
+		}
 	}
 
 	/** What each of {@code hunters} gets of what one hunter alone would. */

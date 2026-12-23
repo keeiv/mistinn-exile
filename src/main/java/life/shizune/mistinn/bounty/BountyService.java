@@ -320,7 +320,7 @@ public final class BountyService {
 		}
 		// and good gear: tier III or IV, any line's
 		List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(3 + level.getRandom().nextInt(2));
-		entity.spawnAtLocation(level, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
+		Spoils.leave(level, entity, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
 		level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.5F, 1.0F);
 	}
 

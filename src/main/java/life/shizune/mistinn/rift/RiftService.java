@@ -511,7 +511,7 @@ public final class RiftService {
 		}
 		Spoils.split(killer, entity, HERALD_BONUS, 0.0);
 		List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(3 + level.getRandom().nextInt(3));
-		entity.spawnAtLocation(level, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
+		Spoils.leave(level, entity, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
 	}
 
 	/** The fight under a rift, if one is on. */

@@ -508,13 +508,13 @@ public final class EliteService {
 		}
 		for (int i = 0; i < affixes.size(); i++) {
 			if (mob.getRandom().nextFloat() < SPOILS) {
-				mob.spawnAtLocation(level, spoil(mob.getRandom()));
+				life.shizune.mistinn.salt.Spoils.leave(level, mob, spoil(mob.getRandom()));
 			}
 		}
 		// and now and then a piece of gear, of the tier its affixes make it (I to III), any line's
 		if (mob.getRandom().nextFloat() < GEAR) {
 			List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(Math.min(3, affixes.size()));
-			mob.spawnAtLocation(level, new ItemStack(pieces.get(mob.getRandom().nextInt(pieces.size()))));
+			life.shizune.mistinn.salt.Spoils.leave(level, mob, new ItemStack(pieces.get(mob.getRandom().nextInt(pieces.size()))));
 		}
 		for (ServerPlayer sharer : life.shizune.mistinn.salt.Spoils.sharers(hunter, mob, 0.0)) {
 			AchievementService.grant(sharer, AchievementService.ELITE_SLAIN);

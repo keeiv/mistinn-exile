@@ -266,10 +266,10 @@ public class RiftHound extends Monster implements RiftTouched {
 						life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.AchievementService.ALPHA_SLAIN);
 					}
 				}
-				this.spawnAtLocation(level, new ItemStack(MistinnItems.RIFT_SHARD, 2 + this.random.nextInt(2)));
+				life.shizune.mistinn.salt.Spoils.leave(level, this, new ItemStack(MistinnItems.RIFT_SHARD, 2 + this.random.nextInt(2)));
 				if (this.random.nextInt(4) == 0) {
 					List<Item> pieces = MistinnItems.gearOfTier(3 + this.random.nextInt(2));
-					this.spawnAtLocation(level, new ItemStack(pieces.get(this.random.nextInt(pieces.size()))));
+					life.shizune.mistinn.salt.Spoils.leave(level, this, new ItemStack(pieces.get(this.random.nextInt(pieces.size()))));
 				}
 			}
 		}

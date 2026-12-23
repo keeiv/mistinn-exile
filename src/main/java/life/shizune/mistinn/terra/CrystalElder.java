@@ -534,7 +534,7 @@ public class CrystalElder extends CrystalDrake {
 					AchievementService.grant(hunter, AchievementService.ELDER_SLAIN);
 				}
 				List<net.minecraft.world.item.Item> pieces = MistinnItems.gearOfTier(5);
-				this.spawnAtLocation(level, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
+				life.shizune.mistinn.salt.Spoils.leave(level, this, new ItemStack(pieces.get(level.getRandom().nextInt(pieces.size()))));
 			}
 		}
 	}

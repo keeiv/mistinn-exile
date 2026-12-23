@@ -50,7 +50,7 @@ public final class SkeletonAmmo {
 				ElementArrow.Kind kind = of(skeleton);
 				int count = kind == null ? 0 : skeleton.getRandom().nextInt(3);
 				if (count > 0) {
-					skeleton.spawnAtLocation(level, new ItemStack(kind.item(), count));
+					life.shizune.mistinn.salt.Spoils.leave(level, skeleton, new ItemStack(kind.item(), count));
 				}
 			}
 		});
