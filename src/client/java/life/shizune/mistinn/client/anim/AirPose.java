@@ -166,13 +166,20 @@ public final class AirPose {
 			arm.zRot = Mth.lerp(air.rise(), arm.zRot, side * OUT_UP);
 			arm.xRot = Mth.lerp(air.fall(), arm.xRot, ARMS_FALL + Mth.sin(air.beat() + (lead ? 0.0F : 2.0F)) * ARMS_BEAT * air.flail());
 			arm.zRot = Mth.lerp(air.fall(), arm.zRot, side * (OUT_FALL + Mth.cos(air.beat() + (lead ? 0.0F : 2.0F)) * 0.35F * air.flail()));
-			float down = air.landing();
-			arm.xRot += SWING * down;
-			arm.y += TORSO * down;
-			leg.z += HIPS * down;
 		}
-		model.body.xRot += LEAN * air.landing();
-		model.body.y += TORSO * air.landing();
-		model.head.y += HEAD * air.landing();
+		bend(model, air.landing());
+	}
+
+	/** Bends the body as a crouch does, by a share of one. */
+	static void bend(final HumanoidModel<?> model, final float share) {
+		for (ModelPart arm : new ModelPart[] {model.rightArm, model.leftArm}) {
+			arm.xRot += SWING * share;
+			arm.y += TORSO * share;
+		}
+		model.rightLeg.z += HIPS * share;
+		model.leftLeg.z += HIPS * share;
+		model.body.xRot += LEAN * share;
+		model.body.y += TORSO * share;
+		model.head.y += HEAD * share;
 	}
 }

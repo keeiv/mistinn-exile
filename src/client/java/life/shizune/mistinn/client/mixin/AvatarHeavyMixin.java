@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import life.shizune.mistinn.client.anim.AirPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
@@ -9,6 +10,7 @@ import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.Reins;
 import life.shizune.mistinn.client.anim.SwingChain;
+import life.shizune.mistinn.client.anim.WoundPose;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.Minecraft;
@@ -38,6 +40,7 @@ public abstract class AvatarHeavyMixin {
 		state.setData(Reins.KEY, Reins.sample(entity, state, partialTicks));
 		state.setData(AirPose.KEY, state.getData(DuelStage.KEY) != null ? null : AirPose.sample(entity, state));
 		state.setData(MealPose.KEY, MealPose.sample(entity, state));
+		state.setData(WoundPose.KEY, WoundPose.sample(entity, state));
 		if (Grasp.stowed(state) && Grasp.puts(entity)) {
 			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
 		}
@@ -60,6 +63,12 @@ public abstract class AvatarHeavyMixin {
 		Blow blow = Blow.of(state);
 		if (blow != null) {
 			blow.root(state, pose, entityScale);
+		}
+		WoundPose.State wounds = state.getData(WoundPose.KEY);
+		if (wounds != null) {
+			float[] root = WoundPose.root(state, wounds);
+			pose.translate(0.0F, -root[1] * entityScale, 0.0F);
+			pose.rotateDegrees(Axis.ZP, root[0]);
 		}
 	}
 }
