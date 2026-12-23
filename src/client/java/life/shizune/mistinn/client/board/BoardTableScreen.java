@@ -423,7 +423,7 @@ public class BoardTableScreen extends Screen {
 
 	/** The text wrapped to the width in at most so many lines, the last ending in an ellipsis where any was left out. */
 	private List<FormattedCharSequence> capped(final Component text, final int width, final int most) {
-		List<FormattedText> parts = this.font.getSplitter().splitLines(text, width, Style.EMPTY);
+		List<FormattedText> parts = this.font.splitIgnoringLanguage(text, width);
 		List<FormattedCharSequence> lines = new ArrayList<>();
 		for (int i = 0; i < Math.min(most, parts.size()); i++) {
 			String line = parts.get(i).getString();
