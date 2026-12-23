@@ -2,13 +2,16 @@ package life.shizune.mistinn.forge;
 
 import life.shizune.mistinn.registry.HuntBlocks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
@@ -20,19 +23,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 精煉爐: the base, catalyst and additive go in, the fuel under them, and the batch comes out after minutes of burning
  * (see {@link CarbonFurnaceRecipes}). Taking anything out of the three input places before the batch is done loses what had
  * been burnt so far; letting the fire go out only holds it.
  */
-public class CarbonFurnaceBlockEntity extends BaseContainerBlockEntity {
+public class CarbonFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
 	public static final int BASE = 0;
 	public static final int CATALYST = 1;
 	public static final int ADDITIVE = 2;
 	public static final int FUEL = 3;
 	public static final int OUTPUT = 4;
 	public static final int SLOTS = 5;
+	/** What a hopper reaches: the inputs from above, the fuel from the sides, what is made (and a spent bucket) from below. */
+	private static final int[] ABOVE = {BASE, CATALYST, ADDITIVE};
+	private static final int[] BESIDE = {FUEL};
+	private static final int[] BELOW = {OUTPUT, FUEL};
 	/** The menu's numbers: fire left, the last fuel's whole burn, ticks into the batch, and the batch's whole time. */
 	public static final int DATA = 4;
 
@@ -41,6 +49,8 @@ public class CarbonFurnaceBlockEntity extends BaseContainerBlockEntity {
 	private int litTotal;
 	private int progress;
 	private int total;
+	/** What is being made; null until the first tick after loading. */
+	private CarbonFurnaceRecipes.@Nullable Recipe making;
 	private final ContainerData data = new ContainerData() {
 		@Override
 		public int get(final int index) {
@@ -99,13 +109,30 @@ public class CarbonFurnaceBlockEntity extends BaseContainerBlockEntity {
 
 	@Override
 	public boolean canPlaceItem(final int slot, final ItemStack stack) {
-		if (slot == OUTPUT) {
-			return false;
-		}
-		return slot != FUEL || stack.has(DataComponents.COOKING_FUEL);
+		return fits(slot, stack);
 	}
 
-	private CarbonFurnaceRecipes.@org.jspecify.annotations.Nullable Recipe recipe() {
+	/** Whether this belongs in that place: fuel under the rest, and each part of a recipe in its own. */
+	public static boolean fits(final int slot, final ItemStack stack) {
+		return slot == FUEL ? stack.has(DataComponents.COOKING_FUEL) : slot != OUTPUT && CarbonFurnaceRecipes.takes(slot, stack);
+	}
+
+	@Override
+	public int[] getSlotsForFace(final Direction direction) {
+		return direction == Direction.UP ? ABOVE : direction == Direction.DOWN ? BELOW : BESIDE;
+	}
+
+	@Override
+	public boolean canPlaceItemThroughFace(final int slot, final ItemStack stack, final @Nullable Direction direction) {
+		return this.canPlaceItem(slot, stack);
+	}
+
+	@Override
+	public boolean canTakeItemThroughFace(final int slot, final ItemStack stack, final Direction direction) {
+		return slot == OUTPUT || slot == FUEL && direction == Direction.DOWN && stack.is(ItemTags.FURNACE_FUEL_BOTTOM_TAKEABLE);
+	}
+
+	private CarbonFurnaceRecipes.@Nullable Recipe recipe() {
 		return CarbonFurnaceRecipes.find(this.items.get(BASE), this.items.get(CATALYST), this.items.get(ADDITIVE));
 	}
 
@@ -126,10 +153,11 @@ public class CarbonFurnaceBlockEntity extends BaseContainerBlockEntity {
 		CarbonFurnaceRecipes.Recipe recipe = forge.recipe();
 		boolean changed = false;
 		// a batch broken into partway (an input taken out, or swapped for another) starts over
-		if (recipe == null || recipe.time() != forge.total) {
+		if (recipe == null || recipe.time() != forge.total || forge.making != null && !recipe.equals(forge.making)) {
 			forge.progress = 0;
 			forge.total = recipe == null ? 0 : recipe.time();
 		}
+		forge.making = recipe;
 		if (recipe != null && forge.room(recipe)) {
 			if (forge.lit <= 0) {
 				changed |= forge.refuel(server);

@@ -37,7 +37,7 @@ public final class CarbonFurnaceMenu extends AbstractContainerMenu {
 			this.addSlot(new Slot(forge, i, AT[i][0], AT[i][1]) {
 				@Override
 				public boolean mayPlace(final ItemStack stack) {
-					return index != CarbonFurnaceBlockEntity.OUTPUT && (index != CarbonFurnaceBlockEntity.FUEL || stack.has(DataComponents.COOKING_FUEL));
+					return CarbonFurnaceBlockEntity.fits(index, stack);
 				}
 			});
 		}
