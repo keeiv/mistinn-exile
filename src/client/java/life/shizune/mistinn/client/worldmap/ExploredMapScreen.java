@@ -411,6 +411,8 @@ public class ExploredMapScreen extends Screen {
 		lines.add(new MapChrome.Entry(ExploredMapScreen::drawRift, Component.translatable("biome.mistinn.rift_open")));
 		lines.add(new MapChrome.Entry(ExploredMapScreen::drawBounty, Component.translatable("gui.mistinn.map.legend.bounty")));
 		lines.add(new MapChrome.Entry(ExploredMapScreen::drawSupply, Component.translatable("gui.mistinn.map.legend.supply")));
+		lines.add(new MapChrome.Entry((g, x, y) -> life.shizune.mistinn.client.faction.TerritoryMap.camp(g, x, y, 0xFF000000 | life.shizune.mistinn.faction.Faction.BANDIT.colour),
+			Component.translatable("gui.mistinn.map.legend.camp")));
 		return lines;
 	}
 

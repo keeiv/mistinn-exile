@@ -126,7 +126,7 @@ final class Comings {
 					if (whose == null || TerraTruce.closed(level, player.getX(), player.getZ(), whose)) {
 						continue;
 					}
-					if (whose == Faction.VILLAGE && about.stream().anyMatch(band -> band.post != null)) {
+					if (whose == Faction.VILLAGE && about.stream().anyMatch(band -> band.post instanceof Village)) {
 						// the village's watch is out already
 						continue;
 					}

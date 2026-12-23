@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.client.worldmap.ExploredMap;
 import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
+import life.shizune.mistinn.faction.Camp;
+import life.shizune.mistinn.faction.Camps;
 import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.Hold;
 import life.shizune.mistinn.faction.Territory;
@@ -72,6 +74,7 @@ public final class TerritoryMap {
 			}
 		}
 		villages(g, map, mc.level.getAttached(Villages.VIEW));
+		camps(g, map, mc.level.getAttached(Camps.VIEW));
 	}
 
 	/** The villages as they lie, whichever squares they are on: a line round each in the villagers' colour, or grey round one with nobody left in it. */
@@ -88,6 +91,31 @@ public final class TerritoryMap {
 			g.outline((int) Math.floor(from[0]), (int) Math.floor(from[1]), (int) Math.ceil(to[0] - from[0]), (int) Math.ceil(to[1] - from[1]),
 				village.lived() ? 0xFF000000 | Faction.VILLAGE.colour : EMPTIED);
 		}
+	}
+
+	/** The camps come upon: a fire in the colour of those who keep it, grey once it is out. */
+	private static void camps(final GuiGraphicsExtractor g, final ExploredMapScreen map, final @Nullable List<Camp> view) {
+		if (view == null) {
+			return;
+		}
+		for (Camp camp : view) {
+			if (ExploredMap.seen(camp.fire().getX(), camp.fire().getZ())) {
+				double[] at = map.toScreen(camp.fire().getX() + 0.5, camp.fire().getZ() + 0.5);
+				camp(g, (int) Math.floor(at[0]), (int) Math.floor(at[1]), camp.kept() ? 0xFF000000 | camp.whose().colour : EMPTIED);
+			}
+		}
+	}
+
+	/** A camp's mark: a tent, dark round the edge. */
+	public static void camp(final GuiGraphicsExtractor g, final int x, final int y, final int colour) {
+		for (int row = 0; row <= 4; row++) {
+			g.fill(x - row - 1, y - 3 + row, x + row + 2, y - 2 + row, 0xFF14100C);
+		}
+		g.fill(x - 5, y + 2, x + 6, y + 3, 0xFF14100C);
+		for (int row = 1; row <= 4; row++) {
+			g.fill(x - row + 1, y - 3 + row, x + row, y - 2 + row, colour);
+		}
+		g.fill(x, y, x + 1, y + 2, 0xFF14100C);
 	}
 
 	/** Whether some of the square has been seen: its middle, or halfway out to a corner. */

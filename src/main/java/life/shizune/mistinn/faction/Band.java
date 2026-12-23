@@ -33,8 +33,8 @@ final class Band {
 	int staring;
 	/** The hunter it came to look at, whom it follows about for its first minutes. */
 	@Nullable UUID toward;
-	/** The village it keeps watch in, if it is one's watch. */
-	@Nullable Village post;
+	/** The village or camp it keeps to, if it is the watch of one. */
+	@Nullable Post post;
 	/** Seconds since any of them had a hunter in their eye; they call out when one comes into it after a while without. */
 	int unseen = QUIET;
 
@@ -53,7 +53,7 @@ final class Band {
 	 * fear, and a village's watch has its own people behind it: those stay to the last.
 	 */
 	boolean breaks() {
-		return !this.beaten && this.faction != Faction.RIFT && this.post == null && this.came - this.people.size() >= 2 && this.people.size() * 3 <= this.came;
+		return !this.beaten && this.faction != Faction.RIFT && !(this.post instanceof Village) && this.came - this.people.size() >= 2 && this.people.size() * 3 <= this.came;
 	}
 
 	/** Whether any of them has given or taken a blow in the last few seconds. */
@@ -77,9 +77,9 @@ final class Band {
 		}
 	}
 
-	/** Sets it to watch this village: it goes from house to house there, and nowhere else. */
-	void posted(final Village village) {
-		this.post = village;
+	/** Sets it to keep this place: it walks about there, and nowhere else. */
+	void posted(final Post place) {
+		this.post = place;
 		this.people.forEach(mob -> mob.addTag(Bands.WATCH));
 	}
 }

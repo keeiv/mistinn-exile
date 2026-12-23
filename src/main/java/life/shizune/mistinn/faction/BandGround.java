@@ -41,6 +41,12 @@ public final class BandGround {
 			&& level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty() ? at : null;
 	}
 
+	/** Whether this is ground as the land made it: earth, sand, stone, snow, and nothing anyone laid. */
+	static boolean natural(final BlockState floor) {
+		return floor.is(BlockTags.SUBSTRATE_OVERWORLD) || floor.is(BlockTags.SAND) || floor.is(BlockTags.BASE_STONE_OVERWORLD) || floor.is(BlockTags.SNOW)
+			|| floor.is(BlockTags.BADLANDS_TERRACOTTA) || floor.is(Blocks.GRAVEL) || floor.is(Blocks.SANDSTONE);
+	}
+
 	/**
 	 * Open ground round a hunter, between {@code near} and {@code far} off, out of everyone's way and everyone's home (and out of the
 	 * villages, for a faction that would fight their people), and in this square if one is given; or null.
