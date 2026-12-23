@@ -1,9 +1,11 @@
 package life.shizune.mistinn.test;
 
+import com.mojang.brigadier.tree.CommandNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.dev.DevClient;
 import life.shizune.mistinn.client.dev.DevScreen;
 import life.shizune.mistinn.dev.DevCatalog;
 import life.shizune.mistinn.dev.DevCatalog.Tool;
@@ -19,6 +21,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
@@ -48,6 +51,14 @@ public final class MistinnDevWorldTest implements FabricClientGameTest {
 				check(WorldMode.of(server) == WorldMode.DEV && WorldMode.still(server), "a developer world, and nothing comes of itself");
 				check(player(server).gameMode.getGameModeForPlayer() == GameType.CREATIVE, "whoever makes one is in creative");
 			});
+			world.getServer().runOnServer(server -> {
+				ServerPlayer guest = MockHunter.in(server.overworld(), GameType.SURVIVAL);
+				CommandNode<CommandSourceStack> dev = server.getCommands().getDispatcher().getRoot().getChild("dev");
+				check(dev.canUse(player(server).createCommandSourceStack()), "whoever made the world may use its tools");
+				check(!dev.canUse(guest.createCommandSourceStack()), "a guest may not, until they are trusted with commands");
+				guest.discard();
+			});
+			check(context.computeOnClient(DevClient::allowed), "and the owner's own game knows that they may");
 			long from = System.currentTimeMillis();
 			context.waitFor(mc -> DevWorld.laid(mc.getSingleplayerServer()), 1800);
 			Mistinn.LOGGER.info("[dev] galleries in {} ms", System.currentTimeMillis() - from);

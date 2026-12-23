@@ -5350,6 +5350,8 @@
   "dev.mistinn.nothing": "這裡沒有東西。",
   "dev.mistinn.copied": "指令已複製",
   "dev.mistinn.welcome": "這裡是霧宿開發者世界。按 %s 打開開發者面板，也可以用 /dev 指令。",
+  "dev.mistinn.welcome.guest": "這裡是霧宿開發者世界。展區可以隨意參觀；想用開發者面板和 /dev 指令，要請房主給你管理員權限。",
+  "dev.mistinn.not_allowed": "需要管理員權限才能用開發者面板。",
   "dev.mistinn.fresh": "這次更新多了 %s 項新東西，都列在面板的「新的」那一頁。",
   "dev.mistinn.page.new": "新的",
   "dev.mistinn.page.recent": "最近用過",
