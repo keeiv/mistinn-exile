@@ -155,7 +155,8 @@ public final class Carry {
 		return entity.isUsingItem() || occupied(entity, state);
 	}
 
-	private static boolean occupied(final Avatar entity, final HumanoidRenderState state) {
+	/** Whether the whole body, not a hand alone, has other work now. */
+	static boolean occupied(final Avatar entity, final HumanoidRenderState state) {
 		Pose pose = entity.getPose();
 		return pose != Pose.STANDING && pose != Pose.CROUCHING || state.swimAmount > 0.0F || state.isFallFlying
 			|| state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null || state.getData(TreatmentClient.KEY) != null

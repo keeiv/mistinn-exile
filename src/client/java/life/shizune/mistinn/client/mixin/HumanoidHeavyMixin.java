@@ -7,6 +7,7 @@ import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.Reins;
+import life.shizune.mistinn.client.anim.WoundPose;
 import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -24,6 +25,7 @@ public abstract class HumanoidHeavyMixin {
 		AirPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		Reins.limbs(state, (HumanoidModel<?>) (Object) this);
 		Carry.limbs(state, (HumanoidModel<?>) (Object) this);
+		WoundPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		MealPose.limbs(state, (HumanoidModel<?>) (Object) this);
 	}
 
