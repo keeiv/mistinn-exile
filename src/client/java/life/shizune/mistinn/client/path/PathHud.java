@@ -15,7 +15,6 @@ import life.shizune.mistinn.path.PathChronicle;
  */
 public class PathHud implements HudElement {
 	private static final int MARGIN = 6;
-	private static final int WIDTH = 220;
 	private static final int CHAPTER = 0xFF8FC8C0;
 	private static final int OBJECTIVE = 0xFFEDE6D8;
 	private static final int HINT = 0xFF9A948A;
@@ -39,8 +38,9 @@ public class PathHud implements HudElement {
 		Component hint = Component.translatable(step.key() + ".hint");
 		Component fallen = Component.translatable("path.mistinn.hud.walker", view.fallen(), PathService.PEOPLE, PathChronicle.name(view.walker()));
 		Component traits = traits(view);
-		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, WIDTH);
-		int width = Math.max(Math.max(Math.max(font.width(chapter), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(fallen))),
+		int room = life.shizune.mistinn.client.story.StoryHud.room(g);
+		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, room);
+		int width = Math.max(Math.max(Math.max(font.width(chapter), font.width(objective)), Math.max(Math.min(font.width(hint), room), font.width(fallen))),
 			font.width(traits)) + 14;
 		int height = 52 + hintRows.size() * 10;
 		int x = MARGIN;
