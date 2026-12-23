@@ -38,6 +38,10 @@ public final class BoardHand {
 	static long markedAt;
 	static boolean markedFoe;
 
+	/** Where whoever they are after stood a tick ago, and who that was. */
+	private static @Nullable Vec3 foeAt;
+	private static int foeSeen = -1;
+
 	private BoardHand() {
 	}
 
@@ -216,6 +220,14 @@ public final class BoardHand {
 				target = -1;
 				return still;
 			}
+			if (foeAt != null && foeSeen == target && foeAt.distanceToSqr(foe.position()) > 64.0) {
+				// beaten, and back at their own press: nobody is walked after all the way there
+				target = -1;
+				foeAt = null;
+				return still;
+			}
+			foeSeen = target;
+			foeAt = foe.position();
 			to = foe.position();
 			stopAt = Math.max(1.2, kind(mc).reach * 0.9 + foe.getBbWidth() * 0.5);
 		}

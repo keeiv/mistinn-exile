@@ -432,9 +432,11 @@ public final class BoardService {
 		int[] placed = new int[2];
 		for (Map.Entry<UUID, Side> seat : List.copyOf(game.seats.entrySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(seat.getKey());
-			if (player == null || fit(player) != BoardResult.SEATED) {
+			BoardResult fit = player == null ? null : fit(player);
+			if (fit != BoardResult.SEATED) {
 				game.seats.remove(seat.getKey());
 				if (player != null) {
+					player.sendSystemMessage(Component.translatable("message.mistinn.board.refused." + fit.name().toLowerCase(java.util.Locale.ROOT)));
 					player.removeAttached(VIEW);
 				}
 				continue;

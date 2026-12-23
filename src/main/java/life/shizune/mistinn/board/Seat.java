@@ -110,6 +110,8 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		// and so is the story: whatever the team reached while they sat is theirs, not taken back by the hand-back
 		StoryProgress story = player.getAttached(StoryService.PROGRESS);
+		// and the quarry sent after them, which may have been brought down meanwhile
+		life.shizune.mistinn.epic.EpicHunts.Hunt quarry = player.getAttached(life.shizune.mistinn.epic.EpicHunts.HUNT);
 		// and so is their salt: nothing is paid in at the board itself, so every grain more on them now is a share
 		// from outside (a great beast hunted down while they sat) and stays
 		Integer salt = player.getAttached(MistinnAttachments.SALT);
@@ -144,7 +146,11 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		keep(player, SupplyService.ORDER, order);
 		keep(player, MistinnAttachments.SALT, salt);
 		keep(player, SupplyService.DROP, drop);
+		StoryProgress sat = player.getAttached(StoryService.PROGRESS);
 		keep(player, StoryService.PROGRESS, story);
+		keep(player, life.shizune.mistinn.epic.EpicHunts.HUNT, quarry);
+		// what the team has learnt by now, they know too
+		life.shizune.mistinn.team.TeamSkills.joined(player);
 		player.setDeltaMovement(0.0, 0.0, 0.0);
 		player.fallDistance = 0.0;
 		ServerLevel home = server.getLevel(seat.from());
@@ -163,6 +169,7 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		// what the body and the skills lay on the hunter is never written down, only worked out from them: worked out again
 		BodyService.applyPenalties(player, BodyService.get(player));
 		SkillService.refresh(player);
+		life.shizune.mistinn.story.StoryAnchor.missed(player, sat, story);
 		return true;
 	}
 

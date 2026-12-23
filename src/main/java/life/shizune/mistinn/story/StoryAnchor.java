@@ -3,6 +3,8 @@ package life.shizune.mistinn.story;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.ledger.LedgerService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.world.Builder;
 import life.shizune.mistinn.world.MistInn;
@@ -17,7 +19,10 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+import static life.shizune.mistinn.story.StoryCards.cardWhenCalm;
 import static life.shizune.mistinn.story.StoryGround.findInnGround;
+import static life.shizune.mistinn.story.StorySaltRoad.road;
+import static life.shizune.mistinn.story.StorySaltWorks.works;
 import static life.shizune.mistinn.story.StoryService.CardPayload;
 import static life.shizune.mistinn.story.StoryService.DROP_BELL_PITCH;
 import static life.shizune.mistinn.story.StoryService.ENDING;
@@ -25,16 +30,23 @@ import static life.shizune.mistinn.story.StoryService.INN;
 import static life.shizune.mistinn.story.StoryService.INN_AT;
 import static life.shizune.mistinn.story.StoryService.active;
 import static life.shizune.mistinn.story.StoryService.advanceTeam;
-import static life.shizune.mistinn.story.StoryCards.cardWhenCalm;
 import static life.shizune.mistinn.story.StoryService.get;
 import static life.shizune.mistinn.story.StoryService.later;
 import static life.shizune.mistinn.story.StoryService.nearby;
 import static life.shizune.mistinn.story.StoryService.play;
-import static life.shizune.mistinn.story.StorySaltRoad.road;
-import static life.shizune.mistinn.story.StorySaltWorks.works;
 
 /** Chapter 5 of the story: Rust Anchor's call, the choice at the inn's fire or the anchor, and how the world's story ends. */
 public final class StoryAnchor {
+	/** Ticks the station's call is listened to before the salt can go up: what cannot be taken back is not done by a key held down. */
+	private static final int LISTENED = 100;
+	private static long calledAt = Long.MIN_VALUE / 2;
+
+	/** Whether the station's call has only just come through. */
+	static boolean calling(final net.minecraft.world.level.Level level) {
+		long since = level.getGameTime() - calledAt;
+		return since >= 0L && since < LISTENED;
+	}
+
 	private StoryAnchor() {
 	}
 
@@ -75,6 +87,7 @@ public final class StoryAnchor {
 			return false;
 		}
 		ensureInn(server);
+		calledAt = server.overworld().getGameTime();
 		play(player, advanceTeam(player, StoryStep.CHOOSE), StoryScript.STATION_CALL, -1, StoryScript.THE_CALL.id());
 		return true;
 	}
@@ -93,6 +106,26 @@ public final class StoryAnchor {
 		}
 		stack.consume(1, player);
 		return end(player, StoryEnding.INN);
+	}
+
+	/** What the team earned while this hunter sat at the salt board, theirs now that they are up: they stood at {@code from}, and the story at {@code to}. */
+	public static void missed(final ServerPlayer player, final @Nullable StoryProgress from, final @Nullable StoryProgress to) {
+		if (from == null || to == null) {
+			return;
+		}
+		int was = from.step().ordinal();
+		int now = to.step().ordinal();
+		StoryEnding ending = ending(player.level().getServer());
+		if (ending != null && was <= StoryStep.CHOOSE.ordinal() && now > StoryStep.CHOOSE.ordinal()) {
+			AchievementService.grant(player, achievement(ending));
+			LedgerService.tell(player, "ending." + ending.name().toLowerCase(java.util.Locale.ROOT), true);
+		}
+		if (was <= StoryStep.HEART.ordinal() && now > StoryStep.HEART.ordinal()) {
+			AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.VEIN);
+		}
+		if (was <= StoryStep.LAST_SALT.ordinal() && now > StoryStep.LAST_SALT.ordinal()) {
+			AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.ANCHOR_CHAIN);
+		}
 	}
 
 	/** The story of this world ends, the way {@code ending} goes, for the hunter who chose it. */
