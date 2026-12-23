@@ -80,6 +80,16 @@ public final class CarbonFurnaceRecipes {
 		return false;
 	}
 
+	/** Whether any recipe takes this in that one of its places: the base, the catalyst or the additive. */
+	public static boolean takes(final int place, final ItemStack stack) {
+		for (Recipe recipe : all()) {
+			if (stack.is(place == CarbonFurnaceBlockEntity.BASE ? recipe.base() : place == CarbonFurnaceBlockEntity.CATALYST ? recipe.catalyst() : recipe.additive())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** The recipe these three stacks make, or null. */
 	public static @Nullable Recipe find(final ItemStack base, final ItemStack catalyst, final ItemStack additive) {
 		for (Recipe recipe : all()) {

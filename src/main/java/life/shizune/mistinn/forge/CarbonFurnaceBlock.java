@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -81,6 +82,16 @@ public class CarbonFurnaceBlock extends BaseEntityBlock {
 	@Override
 	public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(final Level level, final BlockState state, final BlockEntityType<T> type) {
 		return level.isClientSide() ? null : createTickerHelper(type, HuntBlocks.CARBON_FURNACE_ENTITY, CarbonFurnaceBlockEntity::tick);
+	}
+
+	@Override
+	protected boolean hasAnalogOutputSignal(final BlockState state) {
+		return true;
+	}
+
+	@Override
+	protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction) {
+		return AbstractContainerMenu.getRedstoneSignalFromBlockEntity(level.getBlockEntity(pos));
 	}
 
 	@Override
