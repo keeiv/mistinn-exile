@@ -217,4 +217,14 @@ public final class StoryScript {
 		return List.of(FIRST_CALL, SNUFFER_END, NO_ANSWER, NIGHT_TOLL, TAG_1, TAG_2, TAG_3, SUNKEN_BELL_END, RANG, SUPPLY_CALL, RUST_WHEEL_END, STATION_CALL,
 			ANCHOR_END, INN_END, DEEP_CALL, EMBERS_ENTER, VEIN_WAKE, VEIN_HEART, REEF_ENTER, ANCHOR_TAUT, ANCHOR_BROKEN, LAST_SALT);
 	}
+
+	/** Every sequence there is, whichever telling it belongs to, by name. */
+	public static List<String> everySequence() {
+		return SPEAKERS.keySet().stream().sorted().toList();
+	}
+
+	/** Every card there is, whichever telling it belongs to, by name. */
+	public static List<String> everyCard() {
+		return CARDS.keySet().stream().sorted().toList();
+	}
 }

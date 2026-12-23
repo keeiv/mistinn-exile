@@ -202,6 +202,11 @@ public final class EliteService {
 			&& level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill();
 	}
 
+	/** Whether this kind of creature may be an elite. */
+	public static boolean kind(final EntityType<?> type) {
+		return KINDS.contains(type);
+	}
+
 	/** Whether the creature is of a kind that may be an elite. */
 	static boolean fights(final Mob mob) {
 		return KINDS.contains(mob.getType());
