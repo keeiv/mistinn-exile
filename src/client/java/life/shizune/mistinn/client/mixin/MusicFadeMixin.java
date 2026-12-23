@@ -25,6 +25,15 @@ public abstract class MusicFadeMixin {
 	@Shadow
 	private SoundInstance currentMusic;
 
+	@Inject(method = "getCurrentMusicTranslationKey", at = @At("RETURN"), cancellable = true)
+	private void mistinn$oneNameForBothParts(final CallbackInfoReturnable<String> cir) {
+		String key = cir.getReturnValue();
+		// a piece's opening is a file of its own, and still the same piece
+		if (key != null && key.startsWith("mistinn.music/") && key.endsWith("_intro")) {
+			cir.setReturnValue(key.substring(0, key.length() - "_intro".length()));
+		}
+	}
+
 	@Redirect(method = "startPlaying", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD,
 		target = "Lnet/minecraft/client/sounds/MusicManager;currentMusic:Lnet/minecraft/client/resources/sounds/SoundInstance;"))
 	private void mistinn$asItPlays(final MusicManager self, final SoundInstance made) {

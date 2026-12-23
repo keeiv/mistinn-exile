@@ -278,6 +278,22 @@ def hearing():
                    "its text.")
 
 
+def titles():
+    """Things the game itself shows by their file's name, where nobody wrote them a better one."""
+    known = json.loads(read(MOD / "lang/en_gb.json"))
+    named = {sound["name"] if isinstance(sound, dict) else sound for name, event in json.loads(read(MOD / "sounds.json")).items()
+             if not name.startswith("ui.") for sound in event["sounds"]}
+    for name in sorted(n for n in named if n.startswith("mistinn:music/")):
+        key = name.replace(":", ".").replace("/", ".").removesuffix("_intro")
+        if key not in known:
+            yield (f"sounds.json: {name} has no title. The pause screen will announce that {key} is playing. Name it in every language.")
+    tags = ROOT / "src/main/resources/data/mistinn/tags/item"
+    for path in sorted(tags.rglob("*.json")):
+        key = "tag.item.mistinn." + path.relative_to(tags).with_suffix("").as_posix().replace("/", ".")
+        if key not in known:
+            yield f"{path.relative_to(ROOT).as_posix()}: a tag without a name. Recipe viewers show it as {key}. Name it in every language."
+
+
 def guide():
     """What the contributing guide and the code style ask of every file, and no other check looks at."""
     listed = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout.splitlines()
@@ -298,7 +314,7 @@ def main():
     main_code, client, tests = sources("main"), sources("client"), sources("gametest")
     code = {**main_code, **client}
     problems = [*memory(code), *death(code), *wire(code), *words(code), *data(), *worth(code), *lists(code, tests), *quiet(code),
-                *company(code), *keys(code), *hearing(), *guide()]
+                *company(code), *keys(code), *hearing(), *titles(), *guide()]
     for problem in problems:
         print(problem)
     if problems:
