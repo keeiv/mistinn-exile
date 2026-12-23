@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.WorldOptionsScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
@@ -25,6 +26,17 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class ScreenSwapMixin {
 	@ModifyVariable(method = "setScreen", at = @At("HEAD"), argsOnly = true)
 	private Screen mistinn$ourScreens(final Screen screen) {
+		return mistinn$ours(screen);
+	}
+
+	/** Asked for no screen while the hunter is dead, the game makes its own death screen in here. */
+	@ModifyVariable(method = "setScreen", at = @At("STORE"), argsOnly = true)
+	private Screen mistinn$madeHere(final Screen screen) {
+		return mistinn$ours(screen);
+	}
+
+	@Unique
+	private static Screen mistinn$ours(final Screen screen) {
 		if (screen == null) {
 			return null;
 		}

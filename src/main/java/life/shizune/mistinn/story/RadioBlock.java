@@ -81,6 +81,10 @@ public class RadioBlock extends Block {
 		if (StoryObjectives.radioMended(hunter) || StoryAnchor.radioCall(hunter)) {
 			return InteractionResult.SUCCESS;
 		}
+		if (StoryAnchor.calling(level)) {
+			// the call is still being heard: a key held down does not answer it
+			return InteractionResult.SUCCESS;
+		}
 		if (stack.is(MistinnItems.RUST_GOD_SALT)
 			&& (StoryObjectives.deliver(hunter) || life.shizune.mistinn.training.TrainingService.deliver(hunter, pos))) {
 			stack.consume(1, hunter);

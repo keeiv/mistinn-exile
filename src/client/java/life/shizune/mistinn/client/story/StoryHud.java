@@ -48,7 +48,7 @@ public class StoryHud implements HudElement {
 		Component chapter = Component.literal("◆ ").append(Component.translatable("story.mistinn.chapter." + step.chapter));
 		Component objective = Component.translatable(step.key());
 		Component hint = Component.translatable(step.key() + ".hint");
-		if (progress.target().isPresent() && mc.player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {
+		if (progress.target().isPresent() && mc.player.level().dimension() == life.shizune.mistinn.story.StoryDeep.dimension(step)) {
 			BlockPos at = progress.target().get();
 			int metres = (int) Math.round(Math.sqrt(Math.pow(at.getX() + 0.5 - mc.player.getX(), 2) + Math.pow(at.getZ() + 0.5 - mc.player.getZ(), 2)));
 			objective = objective.copy().append(Component.literal("  " + metres + " m").withColor(HINT));

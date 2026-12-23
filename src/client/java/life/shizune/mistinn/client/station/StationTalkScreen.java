@@ -53,6 +53,8 @@ public final class StationTalkScreen extends Screen {
 	/** The questions answered before, in this talk or an earlier one. */
 	private final Set<String> heard;
 	private String topic = StationTalk.HELLO;
+	/** How many rows of words fit in the box. */
+	private static final int ROWS = 4;
 	private List<String> lines = List.of();
 	private int line;
 	private float shown;
@@ -96,9 +98,20 @@ public final class StationTalkScreen extends Screen {
 		return lines;
 	}
 
+	/** What they say in one breath, cut to what the box holds. */
+	private List<String> pages(final String whole) {
+		List<String> rows = net.minecraft.client.Minecraft.getInstance().font.getSplitter().splitLines(whole, TEXT_WIDTH, net.minecraft.network.chat.Style.EMPTY).stream()
+			.map(net.minecraft.network.chat.FormattedText::getString).toList();
+		List<String> pages = new ArrayList<>();
+		for (int at = 0; at < rows.size(); at += ROWS) {
+			pages.add(String.join("\n", rows.subList(at, Math.min(rows.size(), at + ROWS))));
+		}
+		return pages;
+	}
+
 	private void tell(final String topic) {
 		this.topic = topic;
-		this.lines = lines(this.role, topic);
+		this.lines = lines(this.role, topic).stream().flatMap(whole -> this.pages(whole).stream()).toList();
 		this.line = 0;
 		this.shown = 0.0F;
 		this.asking = this.lines.isEmpty();

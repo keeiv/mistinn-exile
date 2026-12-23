@@ -1,12 +1,5 @@
 package life.shizune.mistinn.story;
 
-import static life.shizune.mistinn.story.StoryAnchor.ending;
-import static life.shizune.mistinn.story.StorySaltWorks.works;
-import static life.shizune.mistinn.story.StoryService.active;
-import static life.shizune.mistinn.story.StoryService.advanceTeam;
-import static life.shizune.mistinn.story.StoryService.get;
-import static life.shizune.mistinn.story.StoryService.play;
-
 import java.util.List;
 import java.util.Optional;
 import life.shizune.mistinn.Mistinn;
@@ -31,8 +24,15 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
+import static life.shizune.mistinn.story.StoryAnchor.ending;
+import static life.shizune.mistinn.story.StorySaltWorks.works;
+import static life.shizune.mistinn.story.StoryService.active;
+import static life.shizune.mistinn.story.StoryService.advanceTeam;
+import static life.shizune.mistinn.story.StoryService.get;
+import static life.shizune.mistinn.story.StoryService.play;
 
 /**
  * Chapters 6 and 7: after the ending, down the shaft beside the salt works to the salt vein under the Nether, then up
@@ -140,8 +140,17 @@ public final class StoryDeep {
 			case KEEPERS -> {
 				BlockPos vein = depths.vein().orElse(null);
 				// counted only while the hunter is there to see it, so keepers out of loaded ground are not taken as gone
-				if (vein != null && in(player, Level.NETHER) && near(player, vein, VEIN_REACH * 2.0) && keepers(level, vein).isEmpty()) {
-					advanceTeam(player, StoryStep.HEART);
+				if (vein != null && in(player, Level.NETHER) && near(player, vein, VEIN_REACH * 2.0)) {
+					beats(level, vein);
+					if (keepers(level, vein).isEmpty()) {
+						advanceTeam(player, StoryStep.HEART);
+					}
+				}
+			}
+			case HEART -> {
+				BlockPos vein = depths.vein().orElse(null);
+				if (vein != null && in(player, Level.NETHER) && near(player, vein, VEIN_REACH * 2.0)) {
+					beats(level, vein);
 				}
 			}
 			case STRONGHOLD -> {
@@ -194,6 +203,13 @@ public final class StoryDeep {
 		BlockPos anchor = DepthsGround.anchor(end, ending(server) == StoryEnding.INN);
 		server.overworld().setAttached(DEPTHS, depths.withAnchor(anchor));
 		Mistinn.LOGGER.info("Story anchor: {}", anchor);
+	}
+
+	/** The heart grows back when it has been broken out or blown up: without it the way on would be shut. */
+	private static void beats(final ServerLevel level, final BlockPos heart) {
+		if (!level.getBlockState(heart).is(Blocks.SEA_LANTERN)) {
+			level.setBlockAndUpdate(heart, Blocks.SEA_LANTERN.defaultBlockState());
+		}
 	}
 
 	/** Salt corpses climb out of the vein's walls, round its heart. */
