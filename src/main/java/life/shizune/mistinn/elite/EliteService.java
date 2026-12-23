@@ -6,7 +6,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -544,12 +543,11 @@ public final class EliteService {
 
 	/** Volatile elites' last breaths: salt gathering where they fell, then the burst. */
 	private static void bursts(final MinecraftServer server) {
-		Iterator<Burst> it = BURSTS.iterator();
-		while (it.hasNext()) {
-			Burst burst = it.next();
+		// a burst that brings down another volatile elite lights that one's fuse as this goes on
+		for (Burst burst : List.copyOf(BURSTS)) {
 			ServerLevel level = server.getLevel(burst.dimension());
 			if (level == null) {
-				it.remove();
+				BURSTS.remove(burst);
 				continue;
 			}
 			Vec3 at = burst.at();
@@ -560,7 +558,7 @@ public final class EliteService {
 				}
 				continue;
 			}
-			it.remove();
+			BURSTS.remove(burst);
 			DamageSource cause = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(SALT_BURST));
 			level.explode(null, cause, SPARES_LOOT, at.x, at.y, at.z, BURST, false, Level.ExplosionInteraction.NONE);
 			level.sendParticles(SALT, at.x, at.y, at.z, 40, 1.2, 0.8, 1.2, 0.0);
