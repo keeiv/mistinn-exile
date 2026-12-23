@@ -10,12 +10,16 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleSmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.SmithingRecipeDisplay;
 import net.minecraft.world.level.Level;
 
 /**
@@ -75,6 +79,14 @@ public final class HideLiningRecipe extends SimpleSmithingRecipe {
 	@Override
 	public RecipeSerializer<HideLiningRecipe> getSerializer() {
 		return SERIALIZER;
+	}
+
+	/** For the notice that it can be done: the armour comes out as the armour that went in. */
+	@Override
+	public List<RecipeDisplay> display() {
+		SlotDisplay armour = this.base.display();
+		return List.of(new SmithingRecipeDisplay(SlotDisplay.Empty.INSTANCE, armour, this.addition.display(), armour,
+			new SlotDisplay.ItemSlotDisplay(Items.SMITHING_TABLE)));
 	}
 
 	@Override

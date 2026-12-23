@@ -106,6 +106,10 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 					"the recipe book can learn " + file.getFileName());
 				try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
 					JsonObject recipe = JsonParser.parseReader(reader).getAsJsonObject();
+					if (!recipe.has("result")) {
+						// a lining comes out as whatever went in: there is no one thing to give a page to
+						continue;
+					}
 					String result = recipe.getAsJsonObject("result").get("id").getAsString();
 					if (Vanished.is(BuiltInRegistries.ITEM.getValue(Identifier.parse(result)))) {
 						// what went with the other edition is made no more, and the guide says nothing of it
