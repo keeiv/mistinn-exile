@@ -18,12 +18,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * 踉蹌: a fully charged heavy blow rocks an ordinary creature back on its heels. For a moment it
- * cannot strike or start winding up a blow, and it stands where it was knocked; the hunter has
- * earned that moment with a long, costly charge. Keepers keep their feet (they have their own
+ * does nothing at all: the blow it was winding up is lost, a bow half drawn goes slack, a creeper's
+ * fuse burns back, and it stands where it was knocked; the hunter has earned that moment with a
+ * long, costly charge. Keepers keep their feet (they have their own
  * balance to break), and so do the great bosses.
  */
 public final class StaggerService {
@@ -64,7 +66,7 @@ public final class StaggerService {
 	/**
 	 * Rocks the creature back for {@code ticks}, away from a blow travelling along {@code blow}
 	 * (flat): leaning toward whichever of its sides the blow pushes it. A creature already rocked
-	 * is rocked afresh.
+	 * is rocked afresh, never for less than it still had to come.
 	 */
 	public static void stagger(final Mob mob, final int ticks, final Vec3 blow) {
 		if (!staggers(mob) || !(mob.level() instanceof ServerLevel level)) {
@@ -73,8 +75,13 @@ public final class StaggerService {
 		float yaw = mob.getYRot() * Mth.DEG_TO_RAD;
 		// the creature's right, as it faces: yaw 0 faces south, and its right is to the west
 		double side = Mth.clamp(blow.x * -Mth.cos(yaw) + blow.z * -Mth.sin(yaw), -1.0, 1.0);
-		mob.setAttached(STAGGER, new Stagger(level.getGameTime(), ticks, (float) side));
+		WindupService.interrupt(mob);
+		mob.setAttached(STAGGER, new Stagger(level.getGameTime(), Math.max(ticks, remaining(mob)), (float) side));
 		mob.getNavigation().stop();
+		mob.stopUsingItem();
+		if (mob instanceof Creeper creeper) {
+			creeper.setSwellDir(-1);
+		}
 		ACTIVE.add(mob);
 	}
 
@@ -92,7 +99,7 @@ public final class StaggerService {
 		return (int) Math.max(0L, stagger.start() + stagger.length() - mob.level().getGameTime());
 	}
 
-	/** Runs after the creature's own AI each tick: a rocked creature goes nowhere. */
+	/** Runs in place of the creature's own AI each tick: a rocked creature goes nowhere and does nothing. */
 	public static void holdStance(final Mob mob) {
 		if (!staggered(mob)) {
 			return;
