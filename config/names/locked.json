@@ -2681,6 +2681,7 @@
   "life.shizune.mistinn.client.mixin.OwnBodyExtractMixin",
   "life.shizune.mistinn.client.mixin.OwnBodyHandsMixin",
   "life.shizune.mistinn.client.mixin.OwnBodyModelMixin",
+  "life.shizune.mistinn.client.mixin.OwnFishingLineMixin",
   "life.shizune.mistinn.client.mixin.OwnHandHeightMixin",
   "life.shizune.mistinn.client.mixin.OwnHandMixin",
   "life.shizune.mistinn.client.mixin.OwnerIdentityMixin",

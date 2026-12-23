@@ -5,6 +5,7 @@ import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.medical.TreatmentClient;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.client.view.OwnHand;
+import life.shizune.mistinn.client.view.OwnStance;
 import life.shizune.mistinn.client.view.ViewMotion;
 import life.shizune.mistinn.medical.Treatment;
 import life.shizune.mistinn.medical.TreatmentService;
@@ -21,6 +22,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
@@ -130,6 +133,8 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 
 			treatsWithOwnHands(context, world, stage);
 
+			holdsUpWhatIsLookedAt(context, world, stage);
+
 			// seen from outside nothing is left out
 			context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 			context.waitTicks(3);
@@ -141,6 +146,45 @@ public final class MistinnOwnBodyTest implements FabricClientGameTest {
 			context.runOnClient(mc -> check(!OwnBody.active(), "a spectator has no body"));
 			world.getServer().runCommand("gamemode survival @a");
 		}
+	}
+
+	/** A map is held up to be read, in both hands or in one beside a weapon; a rod is held out over its line, and the line runs from its end. */
+	private static void holdsUpWhatIsLookedAt(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos stage) {
+		look(context, world, stage, 60.0F);
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.setItemInHand(InteractionHand.MAIN_HAND, MapItem.create(server.overworld(), 0, 0, (byte) 1, true, false));
+			player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+		});
+		context.waitTicks(25);
+		context.runOnClient(mc -> check(OwnBody.raised(1.0F) == 1.0F && new OwnBody.Hands(true, true).equals(OwnBody.handsUp(mc.player, 1.0F)), "both hands hold a map open to be read"));
+		context.takeScreenshot("ownbody-07-map");
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.setItemInHand(InteractionHand.OFF_HAND, player.getMainHandItem());
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON)));
+		});
+		context.waitTicks(25);
+		context.runOnClient(mc -> check(new OwnBody.Hands(false, true).equals(OwnBody.handsUp(mc.player, 1.0F)), "beside a weapon one hand holds it, and the weapon stays where it was"));
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.FISHING_ROD));
+		});
+		look(context, world, stage, 0.0F);
+		context.waitTicks(25);
+		context.runOnClient(mc -> check(OwnBody.raised(1.0F) == 0.0F, "a rod hangs at the side"));
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(15);
+		context.runOnClient(mc -> {
+			check(mc.player.fishing != null && OwnBody.reaching(), "with its line out it is held up");
+			org.joml.Vector3f tip = OwnStance.rodTip(mc.player.getMainArm());
+			check(tip != null && tip.z < -0.6F && Math.abs(tip.x) < 0.4F && tip.y > -0.1F, "and the line runs from its end, in sight: " + tip);
+		});
+		context.takeScreenshot("ownbody-08-rod");
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(30);
+		context.runOnClient(mc -> check(OwnBody.raised(1.0F) == 0.0F, "reeled in, it hangs again"));
 	}
 
 	/** The view rolls from foot to foot and nods at each footfall, more at a sprint; a landing dips it, harder from higher. */

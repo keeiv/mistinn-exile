@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.block.Blocks;
  * 自己的手: films what a hunter sees of their own hands, tick by tick, through the real keys: a swing, a bare-handed
  * punch and dig, a swing looking down and turned, a block mined, food eaten, a bow drawn, an injector used. Nothing is asserted; the frames in {@code hands/} are for judging the
  * motion by eye, and where each fist was on the screen is printed with them. Runs only when picked with {@code -PonlyTest=MistinnOwnHandsTest};
- * {@code -Dmistinn.hands.bulky=true} films only what is no flat tool: a dispenser, a shield, a crossbow, a bow.
+ * {@code -Dmistinn.hands.bulky=true} films only what is no flat tool: a dispenser, a shield, a crossbow, a bow, a rod.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnOwnHandsTest implements FabricClientGameTest {
@@ -201,6 +202,30 @@ public final class MistinnOwnHandsTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.options.keyUse.setDown(true));
 		film(context, "bulky_bow_draw", 5, 5);
 		context.runOnClient(mc -> mc.options.keyUse.setDown(false));
+		used(context, world, stage, "right");
+		mainHand(context, HumanoidArm.LEFT);
+		used(context, world, stage, "left");
+		mainHand(context, HumanoidArm.RIGHT);
+	}
+
+	/** The game's own things with a use of their own, in the main hand. */
+	private static void used(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos stage, final String side) {
+		for (Item item : new Item[] {Items.TRIDENT, Items.IRON_SPEAR, Items.FISHING_ROD, Items.BRUSH, Items.CROSSBOW, Items.BOW}) {
+			String name = "bulky_" + side + "_" + BuiltInRegistries.ITEM.getKey(item).getPath();
+			hold(world, new ItemStack(item), new ItemStack(item == Items.BOW || item == Items.CROSSBOW ? Items.ARROW : Items.AIR));
+			look(context, world, stage, item == Items.BRUSH ? 0.0F : 180.0F, 0.0F);
+			click(context, false);
+			context.runOnClient(mc -> mc.options.keyUse.setDown(item != Items.FISHING_ROD));
+			film(context, name, 3, 6);
+			context.runOnClient(mc -> mc.options.keyUse.setDown(false));
+		}
+	}
+
+	private static void mainHand(final ClientGameTestContext context, final HumanoidArm arm) {
+		context.runOnClient(mc -> {
+			mc.options.mainHand().set(arm);
+			mc.options.broadcastOptions();
+		});
 	}
 
 	private static void hold(final TestSingleplayerContext world, final ItemStack main, final ItemStack off) {

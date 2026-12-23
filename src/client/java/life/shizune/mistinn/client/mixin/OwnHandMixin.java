@@ -14,7 +14,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
@@ -67,7 +66,7 @@ public abstract class OwnHandMixin {
 		this.mistinn$hands = null;
 		this.mistinn$found = false;
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (!mistinn$ours(playerState, state) || player == null) {
+		if (!mistinn$ours(playerState, state, hand) || player == null) {
 			return;
 		}
 		TreatmentClient.InHands work = TreatmentClient.inHands(player);
@@ -118,7 +117,7 @@ public abstract class OwnHandMixin {
 		final int lightCoords,
 		final CallbackInfo ci
 	) {
-		if (!mistinn$ours(playerState, state)) {
+		if (!mistinn$ours(playerState, state, hand)) {
 			return;
 		}
 		this.mistinn$hands = poseStack.last().copy();
@@ -235,11 +234,11 @@ public abstract class OwnHandMixin {
 		return new OwnArms.Hold(fist, along, model, tip);
 	}
 
-	/** Whether this hand pass is the hunter's own body's to stand in for: their body is in view and nothing in hand is a map. */
+	/** Whether this hand pass is the hunter's own body's to stand in for: their body is in view and what this hand has is not a map. */
 	@Unique
-	private static boolean mistinn$ours(final PlayerRenderState playerState, final FirstPersonHandsAndItemsRenderState state) {
+	private static boolean mistinn$ours(final PlayerRenderState playerState, final FirstPersonHandsAndItemsRenderState state, final InteractionHand hand) {
 		return OwnBody.active() && playerState.avatarRenderState != null && !playerState.avatarRenderState.isInvisible
-			&& !state.mainHandItem.has(DataComponents.MAP_ID) && !state.offHandItem.has(DataComponents.MAP_ID);
+			&& !OwnBody.map(hand == InteractionHand.MAIN_HAND ? state.mainHandItem : state.offHandItem);
 	}
 
 	/** 1 if {@code hand} is the hunter's right arm, -1 if their left. */
