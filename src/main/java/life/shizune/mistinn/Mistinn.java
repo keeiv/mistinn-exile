@@ -52,6 +52,7 @@ public class Mistinn implements ModInitializer {
 		MistinnAttachments.init();
 		MistinnTab.init();
 		life.shizune.mistinn.net.Mnp.init();
+		life.shizune.mistinn.registry.PlainUses.register();
 		life.shizune.mistinn.fix.Fleeting.register();
 		life.shizune.mistinn.edition.Vanished.register();
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(server -> {
