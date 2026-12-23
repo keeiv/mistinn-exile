@@ -79,10 +79,15 @@ public class ExploredMapScreen extends Screen {
 	@Override
 	protected void init() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player != null && this.centreX == 0.0 && this.centreZ == 0.0) {
+		if (here(player) && this.centreX == 0.0 && this.centreZ == 0.0) {
 			this.centreX = player.getX();
 			this.centreZ = player.getZ();
 		}
+	}
+
+	/** Whether the hunter stands on the land the map shows: it is the overworld's, wherever it is opened. */
+	private static boolean here(final @Nullable LocalPlayer player) {
+		return player != null && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD;
 	}
 
 	@Override
@@ -119,7 +124,7 @@ public class ExploredMapScreen extends Screen {
 	@Override
 	public boolean keyPressed(final KeyEvent event) {
 		if (event.key() == InputConstants.KEY_SPACE) {
-			this.gliding = true;
+			this.gliding = here(Minecraft.getInstance().player);
 			return true;
 		}
 		if (event.key() == InputConstants.KEY_TAB) {
@@ -177,6 +182,9 @@ public class ExploredMapScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (event.y() <= TOP || event.y() >= this.height - BOTTOM) {
+			return super.mouseClicked(event, doubleClick);
+		}
 		if (life.shizune.mistinn.client.epic.EpicMap.click(this, event.x(), event.y())) {
 			return true;
 		}
@@ -192,6 +200,9 @@ public class ExploredMapScreen extends Screen {
 
 	/** The homestead (or sleeping settlement the hunter has seen) under the pointer. */
 	public Settlements.@Nullable Settlement homeUnder(final double mx, final double my) {
+		if (my <= TOP || my >= this.height - BOTTOM) {
+			return null;
+		}
 		for (Settlements.Settlement settlement : settlements()) {
 			double[] at = this.toScreen(settlement.hub().getX() + 0.5, settlement.hub().getZ() + 0.5);
 			if (Math.abs(mx - at[0]) <= PICK && Math.abs(my - at[1]) <= PICK) {
@@ -235,7 +246,7 @@ public class ExploredMapScreen extends Screen {
 			drawHome(g, (int) at[0], (int) at[1], settlement.lit());
 		}
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player != null) {
+		if (here(player)) {
 			MapCompany.draw(g, this, player);
 			double[] at = this.toScreen(player.getX(), player.getZ());
 			MapChrome.hunter(g, (int) at[0], (int) at[1], player.getYRot());
@@ -245,7 +256,7 @@ public class ExploredMapScreen extends Screen {
 		MapChrome.compass(g, this.font, this.width);
 		MapChrome.scaleBar(g, this.font, this.height, this.scale());
 		MapChrome.legend(g, this.font, this.width, this.height, legend(player), this.legendShown());
-		Component here = player == null ? Component.empty()
+		Component here = player == null ? Component.empty() : !here(player) ? Component.translatable("gui.mistinn.map.elsewhere")
 			: Component.translatable("gui.mistinn.map.here", player.getBlockX(), player.getBlockZ());
 		Component pointer = null;
 		if (mouseY > TOP && mouseY < this.height - BOTTOM) {
@@ -260,7 +271,7 @@ public class ExploredMapScreen extends Screen {
 		if (tower != null) {
 			g.setTooltipForNextFrame(this.font, tower, java.util.Optional.empty(), mouseX, mouseY);
 		}
-		List<Component> company = player == null ? null : MapCompany.tooltip(this, player, mouseX, mouseY);
+		List<Component> company = !here(player) ? null : MapCompany.tooltip(this, player, mouseX, mouseY);
 		if (company != null) {
 			g.setTooltipForNextFrame(this.font, company, java.util.Optional.empty(), mouseX, mouseY);
 		}
@@ -438,7 +449,7 @@ public class ExploredMapScreen extends Screen {
 		if (wait > 0) {
 			return Component.translatable("gui.mistinn.map.cooling", (wait + 19) / 20);
 		}
-		int chips = player.getInventory().countItem(MistinnItems.LATTICE_CHIP);
+		int chips = life.shizune.mistinn.grid.Carried.count(player, MistinnItems.LATTICE_CHIP);
 		return Component.translatable("gui.mistinn.map.ready", chips);
 	}
 

@@ -4395,6 +4395,7 @@
   "gui.mistinn.map.help": "滚轮缩放・拖曳移动・空白键回到自己・点家园前往",
   "gui.mistinn.map.cooling": "归途还要 %1$s 秒才会再开。",
   "gui.mistinn.map.ready": "可以出发。身上有 %1$s 片归途晶片（从野外出发要消耗一片）。",
+  "gui.mistinn.map.elsewhere": "主世界的地图；你现在不在那里",
   "gui.mistinn.map.homestead": "家园",
   "gui.mistinn.map.settlement": "晶耕族聚落",
   "gui.mistinn.map.distance": "约 %1$s 格",

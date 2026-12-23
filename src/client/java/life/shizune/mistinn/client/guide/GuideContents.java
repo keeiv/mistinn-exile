@@ -137,4 +137,17 @@ public final class GuideContents {
 			g.text(font, number, px + 128 - font.width(number), py, i == hovered ? HunterGuideScreen.RED : HunterGuideScreen.FADED, false);
 		}
 	}
+
+	/**
+	 * Where the pack's button goes, and how wide it is: below the book where the window has room for it, else in the corner
+	 * beside it, else over the spine at the foot of the spread.
+	 */
+	static int[] packButton(final int width, final int height, final int left, final int top) {
+		int below = top + HunterGuideScreen.H + 2;
+		if (below + 18 <= height - 1) {
+			return new int[] {width / 2 - 60, below, 120};
+		}
+		int beside = left - 6;
+		return beside >= 40 ? new int[] {3, height - 22, beside} : new int[] {width / 2 - 60, top + HunterGuideScreen.H - 26, 120};
+	}
 }

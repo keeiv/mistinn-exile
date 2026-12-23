@@ -31,7 +31,7 @@ public final class ShoreAmbience {
 			}
 			return;
 		}
-		if (ShoreMistClient.density() > HEARD && (playing == null || playing.isStopped())) {
+		if (ShoreMistClient.density() > HEARD && (playing == null || playing.isStopped() || !mc.getSoundManager().isActive(playing))) {
 			playing = new Loop();
 			mc.getSoundManager().play(playing);
 		}
@@ -39,7 +39,7 @@ public final class ShoreAmbience {
 
 	/** Whether the shore is being heard now. */
 	public static boolean playing() {
-		return playing != null && !playing.isStopped();
+		return playing != null && !playing.isStopped() && Minecraft.getInstance().getSoundManager().isActive(playing);
 	}
 
 	/** The loop itself: it follows the mist from tick to tick, and stops when the mist is gone. */
@@ -51,6 +51,11 @@ public final class ShoreAmbience {
 			this.relative = true;
 			this.attenuation = SoundInstance.Attenuation.NONE;
 			this.volume = volumeFor(ShoreMistClient.density());
+		}
+
+		@Override
+		public boolean canStartSilent() {
+			return true;
 		}
 
 		@Override

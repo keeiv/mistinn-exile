@@ -76,7 +76,9 @@ public final class Invites {
 			} catch (IOException unreadable) {
 				Mistinn.LOGGER.warn("Could not read {}", file, unreadable);
 			}
-			for (String name : saved.stringPropertyNames()) {
+			// in the order they were written, the oldest first
+			for (String name : saved.stringPropertyNames().stream().sorted(java.util.Comparator.comparingInt(String::length)
+				.thenComparing(java.util.Comparator.naturalOrder())).toList()) {
 				Invite invite = Invite.parse(saved.getProperty(name));
 				if (invite != null) {
 					BY_ADDRESS.put(invite.address(), invite);

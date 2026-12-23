@@ -34,11 +34,13 @@ record GridSidebar(Layout layout, int packTitleY) {
 	private static final float SMALLEST = 0.7F;
 
 	/** The layout beside a container screen: pockets, sockets and safe box left, rig and backpack right. */
-	static GridSidebar beside(final GridInventory inv, final int leftPos, final int topPos, final int imageWidth, final int guiWidth, final Font font) {
+	static GridSidebar beside(final GridInventory inv, final int leftPos, final int topPos, final int imageWidth, final int guiWidth, final int guiHeight,
+		final boolean book, final Font font) {
 		List<Box> boxes = new ArrayList<>();
 		List<SocketBox> sockets = new ArrayList<>();
 		int colWidth = 4 * CELL + 3 * GAP;
-		int lx = Math.max(4, leftPos - colWidth - 10);
+		// an open recipe book lies where the left panel does: the panel is put away until it is shut
+		int lx = book ? -1000 : Math.max(4, leftPos - colWidth - 10);
 		int ly = topPos + 12;
 		for (int i = 0; i < 4; i++) {
 			boxes.add(new Box(Area.POCKETS, i, lx + i * (CELL + GAP), ly, 1, 1));
@@ -54,12 +56,23 @@ record GridSidebar(Layout layout, int packTitleY) {
 
 		int rx = leftPos + imageWidth + 10;
 		int maxWidth = Math.max(4 * CELL, guiWidth - 6 - rx);
-		int y = topPos + 12;
-		if (!inv.shape(Area.RIG).sections().isEmpty()) {
-			y = GridPanel.placeSections(boxes, Area.RIG, inv.shape(Area.RIG), rx, y, maxWidth, Arrange.SMALL_ABOVE)[1] + 12;
+		// the first arrangement the window has the height for, else the shortest; one still too tall starts higher up
+		Arrange chosen = Arrange.SMALL_ABOVE;
+		int tall = Integer.MAX_VALUE;
+		for (Arrange arrange : new Arrange[] {Arrange.SMALL_ABOVE, Arrange.SMALL_BESIDE, Arrange.FLOW}) {
+			int needs = packs(new ArrayList<>(), inv, rx, topPos, maxWidth, arrange)[1] + 6 - topPos;
+			if (needs < tall) {
+				chosen = arrange;
+				tall = needs;
+			}
+			if (topPos + needs <= guiHeight - 4) {
+				break;
+			}
 		}
-		int packTitle = y - 10;
-		int bottom = GridPanel.placeSections(boxes, Area.BACKPACK, inv.shape(Area.BACKPACK), rx, y, maxWidth, Arrange.SMALL_ABOVE)[1];
+		int top = Math.min(topPos, Math.max(2, guiHeight - 4 - tall));
+		int[] placed = packs(boxes, inv, rx, top, maxWidth, chosen);
+		int packTitle = placed[0];
+		int bottom = placed[1];
 		int right = rx + 4 * CELL;
 		for (Box box : boxes) {
 			if (box.area() == Area.RIG || box.area() == Area.BACKPACK) {
@@ -70,8 +83,23 @@ record GridSidebar(Layout layout, int packTitleY) {
 		right = Math.max(right, Math.min(guiWidth - 6, rx + Math.max(titleWidth(font, inv.rig()), titleWidth(font, inv.backpack()))));
 		return new GridSidebar(new Layout(List.copyOf(boxes), List.copyOf(sockets), List.of(
 			new int[] {lx - 4, topPos, lx + colWidth + 4, leftBottom},
-			new int[] {rx - 4, topPos, right + 4, Math.max(bottom, topPos + 30) + 6}
+			new int[] {rx - 4, top, right + 4, Math.max(bottom, top + 30) + 6}
 		), true), packTitle);
+	}
+
+	/** The rig's cells and the backpack's under them, from {@code top} down: where the backpack's name goes, and the foot of it all. */
+	private static int[] packs(final List<Box> boxes, final GridInventory inv, final int x, final int top, final int maxWidth, final Arrange arrange) {
+		int y = top + 12;
+		if (!inv.shape(Area.RIG).sections().isEmpty()) {
+			y = GridPanel.placeSections(boxes, Area.RIG, inv.shape(Area.RIG), x, y, maxWidth, arrange)[1] + 12;
+		}
+		return new int[] {y - 10, GridPanel.placeSections(boxes, Area.BACKPACK, inv.shape(Area.BACKPACK), x, y, maxWidth, arrange)[1]};
+	}
+
+	/** Whether a recipe book lies open beside the window. */
+	static boolean book(final net.minecraft.client.Minecraft mc) {
+		return mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen<?> screen
+			&& ((life.shizune.mistinn.client.mixin.RecipeBookScreenAccessor) screen).mistinn$book().isVisible();
 	}
 
 	/** The room a worn pack's name and the button beside it take. */

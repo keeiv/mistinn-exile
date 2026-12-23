@@ -559,6 +559,10 @@ public final class FlashBlindClient implements HudElement {
 			return false;
 		}
 		java.util.List<Placed> items = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player).items(area);
+		if (action == GridActionPayload.SORT || action == GridActionPayload.STOW || action == GridActionPayload.COLLECT) {
+			// these lay hands on everything there at once
+			return items.stream().anyMatch(placed -> !told(placed.stack()));
+		}
 		int index = switch (action) {
 			case GridActionPayload.PICK, GridActionPayload.QUICK, GridActionPayload.HALF, GridActionPayload.DROP -> a;
 			case GridActionPayload.SWAP, GridActionPayload.PLACE, GridActionPayload.ONE -> GridLogic.itemAt(items, a, b, c);

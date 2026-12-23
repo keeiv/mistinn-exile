@@ -69,6 +69,7 @@ public final class ViewMotion {
 		if (player == null) {
 			sprint = 0.0F;
 			winded = 0.0F;
+			fallen = 0.0F;
 			wasOnGround = true;
 			return;
 		}
@@ -76,7 +77,9 @@ public final class ViewMotion {
 		boolean breathless = StaminaService.applies(player) && StaminaService.get(player) < StaminaService.max(player) * WINDED;
 		winded += Mth.clamp((breathless ? 1.0F : 0.0F) - winded, -0.03F, 0.08F);
 		if (!player.onGround()) {
-			fallen = Math.max(fallen, (float) player.fallDistance);
+			// water, a ladder, wings or a line take the fall out of it: only what is fallen after that lands
+			boolean caught = player.isInWater() || player.onClimbable() || player.isFallFlying() || player.getAbilities().flying || player.isPassenger();
+			fallen = caught ? 0.0F : Math.max(fallen, (float) player.fallDistance);
 		} else if (!wasOnGround) {
 			landing = impact(fallen);
 			landedAt = landing > 0.0F ? System.nanoTime() : Long.MIN_VALUE;

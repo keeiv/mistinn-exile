@@ -189,7 +189,8 @@ public class SkillChartScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
-		SkillTree.Node node = this.nodeUnder(event.x(), event.y());
+		// what lies under the bands is not to be seen, nor clicked
+		SkillTree.Node node = event.y() <= BAND || event.y() >= this.height - this.foot ? null : this.nodeUnder(event.x(), event.y());
 		Minecraft mc = Minecraft.getInstance();
 		if (node == null || mc.player == null) {
 			this.armed = null;

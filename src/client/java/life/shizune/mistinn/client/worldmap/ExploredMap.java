@@ -39,6 +39,11 @@ public final class ExploredMap {
 	/** How many waiting chunks are drawn each tick, and how often the regions are written out. */
 	private static final int PER_TICK = 6;
 	private static final int SAVE_EVERY = 600;
+	/** A world younger than this many ticks has not been played before. */
+	private static final int NEW_WORLD = 1200;
+	/** The pictures of far regions are read from disk at least this many nanoseconds apart, so that a wide view fills in instead of stalling. */
+	private static final long BETWEEN_READS = 8_000_000L;
+	private static long read;
 	/**
 	 * A region not used for this many ticks, and not next to the hunter's, is written out and let go (each holds a
 	 * megabyte, and a long journey would otherwise keep every one it passed); it is read back when wanted again.
@@ -100,7 +105,7 @@ public final class ExploredMap {
 			// a different world (or none): the last one's map is written out and put away
 			forget(mc);
 			seen = level;
-			folder = level == null ? null : ROOT.resolve(worldName(mc));
+			folder = level == null ? null : folderOf(mc);
 		}
 		if (level == null || mc.player == null || level.dimension() != Level.OVERWORLD) {
 			return;
@@ -153,6 +158,50 @@ public final class ExploredMap {
 		}
 	}
 
+	/**
+	 * The folder of this world's map. A world played here keeps the name of its folder in its own save, so that another
+	 * world made later under the same name does not open with its map.
+	 */
+	private static Path folderOf(final Minecraft mc) {
+		String plain = worldName(mc);
+		String name = plain.replaceAll("[^A-Za-z0-9_.-]", "_");
+		if (plain.chars().anyMatch(c -> c > 127)) {
+			// names in other scripts all come out as underscores: told apart by what they were
+			String own = name + "_" + Integer.toHexString(plain.hashCode());
+			move(ROOT.resolve(name), ROOT.resolve(own));
+			name = own;
+		}
+		net.minecraft.client.server.IntegratedServer server = mc.getSingleplayerServer();
+		if (server == null) {
+			return ROOT.resolve(name);
+		}
+		Path note = server.getWorldPath(LevelResource.ROOT).resolve("mistinn-map.txt");
+		try {
+			if (Files.exists(note)) {
+				return ROOT.resolve(Files.readString(note).strip().replaceAll("[^A-Za-z0-9_.-]", "_"));
+			}
+			if (server.overworld().getGameTime() < NEW_WORLD && Files.exists(ROOT.resolve(name))) {
+				// left by a world of this name that is gone
+				name += "_" + Long.toHexString(System.currentTimeMillis());
+			}
+			Files.writeString(note, name);
+		} catch (IOException e) {
+			Mistinn.LOGGER.warn("Could not keep which explored map is this world's", e);
+		}
+		return ROOT.resolve(name);
+	}
+
+	private static void move(final Path from, final Path to) {
+		if (!Files.exists(from) || Files.exists(to)) {
+			return;
+		}
+		try {
+			Files.move(from, to);
+		} catch (IOException e) {
+			Mistinn.LOGGER.warn("Could not move the explored map {}", from, e);
+		}
+	}
+
 	private static String worldName(final Minecraft mc) {
 		String name;
 		if (mc.getSingleplayerServer() != null) {
@@ -162,7 +211,7 @@ public final class ExploredMap {
 		} else {
 			name = "world";
 		}
-		return name.replaceAll("[^A-Za-z0-9_.-]", "_");
+		return name;
 	}
 
 	/** Draws one chunk's columns into its region, shaded against the column to the north. */
@@ -228,10 +277,22 @@ public final class ExploredMap {
 
 	/** The texture for a region the map shows, or null if nothing of it has been seen (or remembered). */
 	public static @Nullable Identifier texture(final int rx, final int rz) {
-		Region region = region(rx, rz, folder != null && Files.exists(file(rx, rz)));
+		long key = ChunkPos.pack(rx, rz);
+		Region region = REGIONS.get(key);
 		if (region == null) {
-			return null;
+			if (folder == null || UNSEEN.contains(key) || System.nanoTime() - read < BETWEEN_READS) {
+				return null;
+			}
+			if (!Files.exists(file(rx, rz))) {
+				if (writing.isDone()) {
+					UNSEEN.add(key);
+				}
+				return null;
+			}
+			region = region(rx, rz, true);
+			read = System.nanoTime();
 		}
+		region.used = ticks;
 		if (region.texture == null) {
 			region.texture = new DynamicTexture(() -> "mistinn explored map", region.pixels);
 			Minecraft.getInstance().getTextureManager().register(region.id(), region.texture);
@@ -311,6 +372,12 @@ public final class ExploredMap {
 		} catch (IOException e) {
 			Mistinn.LOGGER.warn("Could not write the explored map {}", file, e);
 		}
+	}
+
+	/** The game is closing: what is not yet on disk is written before it goes. */
+	public static void finish() {
+		save();
+		writing.join();
 	}
 
 	private static void forget(final Minecraft mc) {

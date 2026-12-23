@@ -2735,6 +2735,7 @@
   "life.shizune.mistinn.client.mixin.QuickWheelClickMixin",
   "life.shizune.mistinn.client.mixin.QuickWheelMouseMixin",
   "life.shizune.mistinn.client.mixin.RecipeBookGridMixin",
+  "life.shizune.mistinn.client.mixin.RecipeBookScreenAccessor",
   "life.shizune.mistinn.client.mixin.RelayChatMixin",
   "life.shizune.mistinn.client.mixin.RoomLoginMixin",
   "life.shizune.mistinn.client.mixin.ScareSoundMixin",

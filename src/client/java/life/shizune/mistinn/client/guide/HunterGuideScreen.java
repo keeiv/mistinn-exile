@@ -114,9 +114,10 @@ public class HunterGuideScreen extends Screen {
 		life.shizune.mistinn.epic.EpicState epic = life.shizune.mistinn.client.epic.EpicClient.state(this.minecraft);
 		boolean seal = epic != null && epic.at() == life.shizune.mistinn.epic.EpicStep.ENDED;
 		if (seal || epic == null && !life.shizune.mistinn.client.epic.Legacy.pack().isEmpty()) {
+			int[] at = GuideContents.packButton(this.width, this.height, this.left(), this.top());
 			this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(Component.translatable("epic.mistinn.legacy.title"),
 				b -> this.minecraft.gui.setScreen(new life.shizune.mistinn.client.epic.LegacyScreen(this)))
-				.bounds(this.width / 2 - 60, this.packButtonY(), 120, 18).build());
+				.bounds(at[0], at[1], at[2], 18).build());
 		}
 	}
 
@@ -218,12 +219,6 @@ public class HunterGuideScreen extends Screen {
 		return life.shizune.mistinn.client.epic.EpicClient.inEpic() && net.minecraft.locale.Language.getInstance().has(key + ".epic") ? key + ".epic" : key;
 	}
 
-	/** Below the book where the window has room for it; on a short window, over the spine at the foot of the spread. */
-	private int packButtonY() {
-		int below = this.top() + H + 6;
-		return below + 18 <= this.height - 2 ? below : this.top() + H - 26;
-	}
-
 	private int left() {
 		return (this.width - W) / 2;
 	}
@@ -292,6 +287,10 @@ public class HunterGuideScreen extends Screen {
 		double my = event.y();
 		// a button laid over the book (the epic's pack, on a short window) answers before the page under it
 		if (this.children().stream().anyMatch(child -> child.isMouseOver(mx, my))) {
+			return super.mouseClicked(event, doubleClick);
+		}
+		if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
+			// nothing in the book is bought or ordered with any other button
 			return super.mouseClicked(event, doubleClick);
 		}
 		for (Tab each : Tab.values()) {

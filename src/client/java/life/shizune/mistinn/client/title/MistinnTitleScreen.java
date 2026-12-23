@@ -299,13 +299,13 @@ public class MistinnTitleScreen extends TitleScreen {
 	private void bar(final GuiGraphicsExtractor g, final int accent) {
 		g.fill(0, BAR - 1, this.width, BAR, 0x30FFFFFF);
 		g.fill(EDGE + 50, 9, EDGE + 52, 13, 0xFF000000 | accent);
-		g.text(this.font, "RUST ANCHOR STATION // FOG SHORE TERMINAL", EDGE + 58, 7, 0xFFC8C4BA, true);
 		String right = LocalDateTime.now().format(CLOCK) + "   v" + Mnp.modVersion();
 		int rightX = this.width - EDGE - this.font.width(right);
 		g.text(this.font, right, rightX, 7, 0xFFE8E4DA, true);
 		Component edition = Component.translatable("edition.mistinn." + Edition.build().key());
 		int chipW = this.font.width(edition) + 12;
 		int chipX = rightX - 10 - chipW;
+		g.text(this.font, life.shizune.mistinn.client.look.StationLook.fitted(this.font, "RUST ANCHOR STATION // FOG SHORE TERMINAL", chipX - 10 - EDGE - 58), EDGE + 58, 7, 0xFFC8C4BA, true);
 		// a chip in the accent, its left end cut on the slant
 		for (int i = 0; i < 12; i++) {
 			g.fill(chipX - i / 3, 5 + i, chipX + chipW, 6 + i, 0xFF000000 | accent);

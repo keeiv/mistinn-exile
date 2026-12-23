@@ -205,7 +205,8 @@ public final class QuickWheel implements HudElement {
 		int py = cy + (int) Math.round(pickY / REACH * (RADIUS - 6));
 		g.fill(px - 1, py - 1, px + 2, py + 2, 0xFFE9E6EA);
 		// what letting go would do, above the ring: clear of the hotbar and the bars under it
-		Component name = middle ? Component.translatable("hud.mistinn.quick.away") : entries.get(pick).stack().getHoverName();
+		Component name = middle ? Component.translatable("hud.mistinn.quick.away")
+			: life.shizune.mistinn.client.gear.FlashBlindClient.told(entries.get(pick).stack()) ? entries.get(pick).stack().getHoverName() : Component.translatable("gui.mistinn.felt.unknown");
 		g.text(font, name, cx - font.width(name) / 2, cy - RADIUS - 28, middle ? 0xFFB8B2A8 : 0xFFE9C46A, true);
 		Component hint = Component.translatable(middle ? "hud.mistinn.quick.hint_away" : "hud.mistinn.quick.hint", key.getTranslatedKeyMessage(),
 			(middle ? mc.options.keyUse : mc.options.keyAttack).getTranslatedKeyMessage());

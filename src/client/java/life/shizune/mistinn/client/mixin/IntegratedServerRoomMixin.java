@@ -42,6 +42,8 @@ public abstract class IntegratedServerRoomMixin implements RoomHosting {
 		// every opening gets a new key, so an old invite stops working once the room has been closed
 		if (cir.getReturnValueZ() && this.mistinn$key == null) {
 			this.mistinn$key = RoomKey.newKey();
+			// however it was opened: this screen, the game's own or a command
+			RelayWatch.opened();
 		}
 	}
 
