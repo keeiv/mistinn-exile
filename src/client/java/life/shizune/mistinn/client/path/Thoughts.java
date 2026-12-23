@@ -10,6 +10,7 @@ import life.shizune.mistinn.client.ledger.Ledger;
 import life.shizune.mistinn.client.ledger.LedgerClient;
 import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.path.PathService;
+import life.shizune.mistinn.team.DownService;
 import life.shizune.mistinn.terra.CrystalElder;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.ChatFormatting;
@@ -88,10 +89,26 @@ public final class Thoughts implements HudElement {
 			return;
 		}
 		PathService.View view = mc.player.getAttached(PathService.VIEW);
+		if (DownService.get(mc.player) != null) {
+			down();
+			return;
+		}
 		if (view != null && view.stage().ordinal() < PathService.Step.ENDED.ordinal() && mc.player.isAlive() && !mc.player.isSpectator()) {
 			way(mc, view);
 		}
 		advance(mc);
+	}
+
+	/** One who goes down has nothing left to think with: what is there goes, and what was still coming is let go. */
+	private static void down() {
+		COMING.clear();
+		if (showing != null) {
+			shownFor = Math.min(shownFor, shownTicks + OUT);
+			if (++shownTicks >= shownFor) {
+				showing = null;
+				quiet = GAP;
+			}
+		}
 	}
 
 	/** What the way brings to its walker now. */

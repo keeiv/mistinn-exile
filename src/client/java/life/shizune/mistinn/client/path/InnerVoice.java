@@ -4,6 +4,7 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.client.ledger.LedgerClient;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.path.PathService;
+import life.shizune.mistinn.team.DownService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
 
@@ -38,7 +39,8 @@ public final class InnerVoice {
 		}
 		String mode = LedgerClient.ledger().mode(world);
 		// the tillers on their way think their own thoughts; a training ground is not the zone
-		if (!"story".equals(mode) && !"free".equals(mode) || mc.player.hasAttached(PathService.VIEW) || !mc.player.isAlive() || mc.player.isSpectator()) {
+		if (!"story".equals(mode) && !"free".equals(mode) || mc.player.hasAttached(PathService.VIEW) || !mc.player.isAlive() || mc.player.isSpectator()
+			|| DownService.get(mc.player) != null) {
 			return;
 		}
 		String hardship = Hardship.of(mc.player).id;
