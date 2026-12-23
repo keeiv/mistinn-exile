@@ -1,5 +1,6 @@
 package life.shizune.mistinn.path;
 
+import life.shizune.mistinn.registry.MistinnParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -81,7 +82,7 @@ public final class ApostleActs {
 		for (int i = 0; i < sweeps; i++) {
 			float angle = arc >= 360.0F ? i * 60.0F : (i - 0.5F) * 30.0F;
 			Vec3 dir = forward.yRot((float) Math.toRadians(angle));
-			level.sendParticles(ParticleTypes.SWEEP_ATTACK, self.getX() + dir.x * 1.7, self.getY() + 1.0, self.getZ() + dir.z * 1.7, 1, 0.0, 0.0, 0.0, 0.0);
+			level.sendParticles(MistinnParticles.sweep(self.getMainHandItem()), self.getX() + dir.x * 1.7, self.getY() + 1.0, self.getZ() + dir.z * 1.7, 1, 0.0, 0.0, 0.0, 0.0);
 		}
 	}
 
@@ -177,7 +178,7 @@ public final class ApostleActs {
 			Vec3 past = through(level, self, target.position(), dir);
 			for (int i = 0; i <= 10; i++) {
 				Vec3 p = from.lerp(past, i / 10.0);
-				level.sendParticles(ParticleTypes.SWEEP_ATTACK, p.x, p.y + 1.1, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+				level.sendParticles(MistinnParticles.sweep(self.getMainHandItem()), p.x, p.y + 1.1, p.z, 1, 0.0, 0.0, 0.0, 0.0);
 				level.sendParticles(ParticleTypes.CLOUD, p.x, p.y + 0.6, p.z, 2, 0.1, 0.2, 0.1, 0.01);
 			}
 			self.teleportTo(past.x, past.y, past.z);

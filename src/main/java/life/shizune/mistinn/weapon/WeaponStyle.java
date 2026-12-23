@@ -71,6 +71,18 @@ public enum WeaponStyle {
 		};
 	}
 
+	/** The colour of the arc this branch's sweeps leave in the air. */
+	public int cutColor() {
+		return switch (this) {
+			case SLASH -> 0xFFD36B;
+			case CLEAVE -> 0xFFA04D;
+			case THRUST -> 0x8CF0E4;
+			case FLURRY -> 0xFFF2BE;
+			case SMASH -> 0xF08A4B;
+			case REAP -> 0xC0F08E;
+		};
+	}
+
 	public static @Nullable WeaponStyle of(final ItemStack stack) {
 		Weapons.Profile profile = Weapons.profile(stack);
 		return profile == null ? null : profile.style();

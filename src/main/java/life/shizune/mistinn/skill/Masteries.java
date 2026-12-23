@@ -148,7 +148,7 @@ public final class Masteries {
 			player.syncVelocity = true;
 		}
 		Vec3 at = entity.position().add(0.0, entity.getBbHeight() * 0.6, 0.0);
-		level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+		level.sendParticles(life.shizune.mistinn.registry.MistinnParticles.sweep(player.getMainHandItem()), at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.2, 0.2, 0.2, 0.3);
 		level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.0F, 1.3F);
 		return amount * (1.0F + RIPOSTE);
