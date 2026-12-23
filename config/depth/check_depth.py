@@ -47,6 +47,9 @@ FOLDER = re.compile(r"(?<![\w.:/])(?:[A-Za-z]:[\\/]+(?!Program Files)[\w.]|/(?:h
 WRITTEN = {".java", ".py", ".ps1", ".md", ".txt", ".json", ".yml", ".xml", ".gradle", ".properties", ".toml"}
 ARGUMENT = re.compile(r"%(?:(\d+)\$)?([A-Za-z%])")
 
+# Chinese or Japanese put straight on the screen: literal("…"), append("…"), append(first ? " " : "…")
+FIXED = re.compile(r"\b(?:literal|append)\((?:[^\"()]*\"[^\"]*\" : )?\"([^\"]*[\u3000-\u30ff\u4e00-\u9fff\uff00-\uffef][^\"]*)\"")
+
 
 def read(path):
     return path.read_bytes().decode("utf-8").replace("\r\n", "\n")
@@ -162,6 +165,11 @@ def words(code):
             if found.group(1) not in known:
                 yield (f"{place(path, text, found.start(1))}: {found.group(1)} is in no language file. Players would be shown the key, "
                        "which is not a language anybody speaks. Add it to en_gb, zh_tw and ja_jp, and derive the rest.")
+        # words for before any language is known are written in both, with " / " between them
+        for found in FIXED.finditer(text):
+            if " / " not in found.group(1):
+                yield (f"{place(path, text, found.start(1))}: \"{found.group(1)}\" is written into the code. An English player gets it "
+                       "too, and wonders. Give it a key and let each language write its own.")
     for key, line in known.items():
         wanted, _ = arguments(line)
         for code_name, lines in lang.items():

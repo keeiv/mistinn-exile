@@ -93,6 +93,6 @@ public final class UpdateNotice {
 	}
 
 	private static void show(final ServerPlayer player, final Notice notice) {
-		player.sendSystemMessage(Component.literal("・").append(Component.translatable("notice.mistinn." + notice.id())).withStyle(ChatFormatting.GRAY));
+		player.sendSystemMessage(Component.literal("• ").append(Component.translatable("notice.mistinn." + notice.id())).withStyle(ChatFormatting.GRAY));
 	}
 }

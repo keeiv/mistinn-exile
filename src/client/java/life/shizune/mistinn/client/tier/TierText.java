@@ -37,7 +37,7 @@ public final class TierText {
 		StringBuilder layout = new StringBuilder();
 		for (GridShape.Section section : shape.sections()) {
 			if (!layout.isEmpty()) {
-				layout.append("、");
+				layout.append(Component.translatable("list.mistinn.comma").getString());
 			}
 			layout.append(section.width()).append("×").append(section.height());
 		}
