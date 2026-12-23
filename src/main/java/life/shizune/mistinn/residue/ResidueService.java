@@ -40,10 +40,7 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.levelgen.Heightmap;
 import life.shizune.mistinn.grid.GridWear;
 
 /**
@@ -63,10 +60,6 @@ import life.shizune.mistinn.grid.GridWear;
  * keep-inventory rule says.
  */
 public final class ResidueService {
-	private static final int SEARCH_RADIUS = 3;
-	/** How far up a stone looks for room when nothing round the death spot will hold it. */
-	private static final int CLIMB = 48;
-
 	private ResidueService() {
 	}
 
@@ -109,7 +102,7 @@ public final class ResidueService {
 			PENDING.clear();
 			CARRIED.clear();
 		});
-		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+		ServerPlayerEvents.AFTER_RESPAWN.register(life.shizune.mistinn.Mistinn.RISEN, (oldPlayer, newPlayer, alive) -> {
 			if (!alive) {
 				giveBackHunter(oldPlayer, newPlayer);
 			}
@@ -178,7 +171,8 @@ public final class ResidueService {
 	 */
 	private static void putAway(final ServerPlayer player) {
 		if (player.containerMenu != player.inventoryMenu) {
-			player.closeContainer();
+			// without word to the client: it would shut the death screen it has just been sent
+			player.doCloseContainer();
 		}
 		Inventory inventory = player.getInventory();
 		ItemStack carried = player.inventoryMenu.getCarried();
@@ -230,9 +224,15 @@ public final class ResidueService {
 		boolean ground = life.shizune.mistinn.expedition.Grounds.is(level);
 		int carried = ground ? 0 : SaltService.get(player);
 		// a Rust Anchor world keeps only part of it
-		int salt = (Hardship.rustAnchorAfield(player) ? RustAnchorDeath.saltKept(carried) : carried) + OldStones.follows(player);
+		int follows = OldStones.follows(player);
+		if (ground) {
+			// a stone in a ground goes with it: what was still owed from an older one is theirs now
+			SaltService.add(player, follows);
+			follows = 0;
+		}
+		int salt = (Hardship.rustAnchorAfield(player) ? RustAnchorDeath.saltKept(carried) : carried) + follows;
 		int serial = player.getAttachedOrElse(MistinnAttachments.RESIDUE_SERIAL, 0) + 1;
-		BlockPos pos = findSpot(level, player.blockPosition());
+		BlockPos pos = StoneSpot.find(level, player.blockPosition());
 
 		player.setAttached(MistinnAttachments.RESIDUE_SERIAL, serial);
 		DeathMark mark = new DeathMark(GlobalPos.of(level.dimension(), pos), serial, salt);
@@ -342,13 +342,13 @@ public final class ResidueService {
 		}
 		ServerLevel level = stone.level();
 		BlockPos pos = stone.pos();
-		if (!canHold(level, pos)) {
-			BlockPos moved = findSpot(level, pos);
-			if (!canHold(level, moved)) {
-				moved = climb(level, pos);
+		if (!StoneSpot.canHold(level, pos)) {
+			BlockPos moved = StoneSpot.find(level, pos);
+			if (!StoneSpot.canHold(level, moved)) {
+				moved = StoneSpot.climb(level, pos);
 			}
-			if (moved == null || !canHold(level, moved) && !canDrown(level, moved)) {
-				moved = canDrown(level, pos) ? pos : null;
+			if (moved == null || !StoneSpot.canHold(level, moved) && !StoneSpot.canDrown(level, moved)) {
+				moved = StoneSpot.canDrown(level, pos) ? pos : null;
 			}
 			if (moved == null) {
 				return false;
@@ -365,18 +365,6 @@ public final class ResidueService {
 		level.playSound(null, pos, MistinnSounds.RESIDUE_FORM, SoundSource.PLAYERS, 1.0F, 1.0F);
 		level.sendParticles(ParticleTypes.WHITE_SMOKE, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 40, 0.3, 0.6, 0.3, 0.02);
 		return true;
-	}
-
-	/** The first spot above {@code from}, in its own column, that can hold a stone (for a death in deep lava or water). */
-	private static BlockPos climb(final ServerLevel level, final BlockPos from) {
-		int top = Math.min(level.getMaxY() - 1, from.getY() + CLIMB);
-		for (int y = from.getY() + 1; y <= top; y++) {
-			BlockPos up = from.atY(y);
-			if (canHold(level, up)) {
-				return up;
-			}
-		}
-		return null;
 	}
 
 	/** Points the owner's map mark at the stone's new spot, if it still marks this stone. */
@@ -526,75 +514,5 @@ public final class ResidueService {
 		}
 		level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
 		level.sendParticles(ParticleTypes.ASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.01);
-	}
-
-	/**
-	 * Where the gravestone goes: the death spot if it is free, otherwise the nearest free spot
-	 * around it, and for a fall into the void the top of the nearest column with ground in it.
-	 */
-	public static BlockPos findSpot(final ServerLevel level, final BlockPos death) {
-		int minY = level.getMinY() + 1;
-		int maxY = level.getMaxY() - 1;
-		BlockPos start = death;
-		if (death.getY() < minY || death.getY() > maxY) {
-			start = ground(level, death, minY, maxY);
-		}
-		for (int r = 0; r <= SEARCH_RADIUS; r++) {
-			for (int dy = 0; dy <= SEARCH_RADIUS; dy++) {
-				for (int sign : new int[] {1, -1}) {
-					for (int dx = -r; dx <= r; dx++) {
-						for (int dz = -r; dz <= r; dz++) {
-							if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-								continue;
-							}
-							BlockPos candidate = start.offset(dx, dy * sign, dz);
-							if (candidate.getY() >= minY && candidate.getY() <= maxY && canHold(level, candidate)) {
-								return candidate;
-							}
-						}
-					}
-				}
-			}
-		}
-		return start;
-	}
-
-	/** How far from a fall into the void the nearest ground is looked for. */
-	private static final int VOID_REACH = 64;
-
-	/**
-	 * Where a stone for a hunter who fell out of the world starts looking: the top of their column, or, when that column
-	 * has nothing in it at all (the End's void, an island's edge), the top of the nearest column within reach that does,
-	 * so the stone stands on ground a hunter can walk to rather than hanging over nothing.
-	 */
-	private static BlockPos ground(final ServerLevel level, final BlockPos death, final int minY, final int maxY) {
-		for (int r = 0; r <= VOID_REACH; r += r < 8 ? 1 : 4) {
-			for (int dx = -r; dx <= r; dx += Math.max(1, r / 8)) {
-				for (int dz = -r; dz <= r; dz += Math.max(1, r / 8)) {
-					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
-						continue;
-					}
-					int x = death.getX() + dx;
-					int z = death.getZ() + dz;
-					int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-					if (surface > minY) {
-						return new BlockPos(x, Math.min(surface, maxY), z);
-					}
-				}
-			}
-		}
-		return new BlockPos(death.getX(), minY, death.getZ());
-	}
-
-	private static boolean canHold(final ServerLevel level, final BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		return (state.isAir() || state.canBeReplaced()) && level.getBlockEntity(pos) == null && !state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
-	}
-
-	/** The last resort: a block of liquid (lava too) that a stone may stand in rather than nowhere. */
-	private static boolean canDrown(final ServerLevel level, final BlockPos pos) {
-		BlockState state = level.getBlockState(pos);
-		return state.getBlock() instanceof LiquidBlock && level.getBlockEntity(pos) == null
-			&& pos.getY() > level.getMinY() && pos.getY() < level.getMaxY();
 	}
 }

@@ -78,9 +78,9 @@ public final class MindPerks {
 	}
 
 	/** 戰地醫師: a treatment done; mending follows for a moment. Repairs are not treatments. */
-	public static void treated(final ServerPlayer player, final Treatment treatment) {
+	public static void treated(final ServerPlayer player, final ServerPlayer patient, final Treatment treatment) {
 		if (has(player, FIELD) && treatment != Treatment.ARMOR_REPAIR && treatment != Treatment.HELMET_REPAIR) {
-			player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, FIELD_MENDING, 1, false, true));
+			patient.addEffect(new MobEffectInstance(MobEffects.REGENERATION, FIELD_MENDING, 1, false, true));
 		}
 	}
 

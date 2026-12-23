@@ -62,6 +62,7 @@ public final class BodyService {
 
 	/** True while {@link #hurt} runs: vanilla's own death check follows it. */
 	private static boolean hurting;
+	private static boolean held;
 	/** The blow being taken while {@link #hurting}: whether it may put the hunter down instead of killing them. */
 	private static @Nullable DamageSource hurtingSource;
 
@@ -115,27 +116,31 @@ public final class BodyService {
 		Body before = get(player);
 		if (body.lethal() && (life.shizune.mistinn.duel.DuelService.spares(player) || life.shizune.mistinn.board.BoardService.spares(player))) {
 			// a practice fight is lost, not died in: the hunter is whole again on the quay
+			held = true;
 			return;
 		}
 		// 不屈: once in ten minutes the blow that would kill leaves the hunter on the last of their strength;
 		// not for one already down (going down holds them anyway), and not against a finisher's last blow
 		boolean finisher = hurting && hurtingSource != null && hurtingSource.is(ExecutionService.DAMAGE);
 		if (!finisher && !life.shizune.mistinn.team.DownService.isDown(player)) {
-			body = life.shizune.mistinn.skill.BodyPerks.unyielding(player, body);
+			Body stood = life.shizune.mistinn.skill.BodyPerks.unyielding(player, body);
+			held |= stood != body;
+			body = stood;
 		}
 		if (body.lethal()) {
 			// with a teammate on their feet the hunter goes down instead; once down, nothing here kills them
 			boolean down = life.shizune.mistinn.team.DownService.isDown(player);
 			if (down || life.shizune.mistinn.team.DownService.goesDown(player, hurting ? hurtingSource : null)) {
-				Body held = life.shizune.mistinn.team.DownService.held(player, body);
-				if (!held.lethal()) {
-					player.setAttached(MistinnAttachments.BODY, held);
-					syncHealth(player, held);
+				Body last = life.shizune.mistinn.team.DownService.held(player, body);
+				if (!last.lethal()) {
+					held = true;
+					player.setAttached(MistinnAttachments.BODY, last);
+					syncHealth(player, last);
 					if (!down) {
 						life.shizune.mistinn.team.DownService.knockDown(player);
 					}
-					if (!held.equals(before)) {
-						applyPenalties(player, held);
+					if (!last.equals(before)) {
+						applyPenalties(player, last);
 					}
 					return;
 				}
@@ -146,7 +151,10 @@ public final class BodyService {
 			player.setHealth(0.0F);
 			if (!hurting && !player.isRemoved()) {
 				// outside a hit nothing else would notice: die properly (drops, residue, death screen)
-				player.die(player.damageSources().generic());
+				DamageSource worn = player.damageSources().generic();
+				if (!((LivingEntityInvoker) player).mistinn$checkTotemDeathProtection(worn)) {
+					player.die(worn);
+				}
 			}
 		} else {
 			syncHealth(player, body);
@@ -283,8 +291,8 @@ public final class BodyService {
 		boolean execution = ExecutionService.finalBlow(player, source);
 		Hit hit = execution ? Hit.on(BodyPart.TORSO, false) : aimed != null ? aimed : locate(player, source);
 		if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-			EquipmentSlot[] slots = coveringSlots(hit);
-			float armor = 0.0F;
+			EquipmentSlot[] slots = Covering.slots(hit);
+			float armor = life.shizune.mistinn.path.PathTraits.armour(player);
 			float toughness = 0.0F;
 			for (EquipmentSlot slot : slots) {
 				armor += attribute(player.getItemBySlot(slot), slot, Attributes.ARMOR);
@@ -329,6 +337,7 @@ public final class BodyService {
 		player.awardStat(Stats.DAMAGE_TAKEN, Math.round(Math.min(damage, 1.0E5F) * 10.0F));
 		hurting = true;
 		hurtingSource = source;
+		held = false;
 		Body body = get(player);
 		try {
 			set(player, execution ? body.with(BodyPart.TORSO, 0.0F) : apply(body, hit, damage * DAMAGE_SCALE));
@@ -336,7 +345,8 @@ public final class BodyService {
 			hurting = false;
 			hurtingSource = null;
 		}
-		if (player.isAlive()) {
+		// a blow held at the last (gone down, unyielding, a practice fight lost) has done all it does
+		if (player.isAlive() && !held) {
 			// blows may open a bleeding wound, falls and crushing blows may break a limb
 			WoundService.afterHit(player, hit, source, damage * DAMAGE_SCALE);
 			// and in a Rust Anchor world, out in the field, take one off
@@ -345,28 +355,6 @@ public final class BodyService {
 			life.shizune.mistinn.elite.EliteService.struck(player, hit, source, damage);
 		}
 		player.gameEvent(GameEvent.ENTITY_DAMAGE);
-	}
-
-	/** The equipment that covers a hit: helmet for the crown, body armour for the torso, leg gear for legs. */
-	private static EquipmentSlot[] coveringSlots(final Hit hit) {
-		if (hit.whole()) {
-			return new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-		}
-		if (hit.legs()) {
-			return new EquipmentSlot[] {EquipmentSlot.LEGS, EquipmentSlot.FEET};
-		}
-		BodyPart part = hit.part();
-		if (part == BodyPart.HEAD) {
-			// the face is the mask's, not the helmet's
-			return hit.face() ? new EquipmentSlot[0] : new EquipmentSlot[] {EquipmentSlot.HEAD};
-		}
-		if (part == BodyPart.TORSO) {
-			return new EquipmentSlot[] {EquipmentSlot.CHEST};
-		}
-		if (part != null && part.isLeg()) {
-			return new EquipmentSlot[] {EquipmentSlot.LEGS, EquipmentSlot.FEET};
-		}
-		return new EquipmentSlot[0];
 	}
 
 	private static float attribute(final ItemStack stack, final EquipmentSlot slot, final Holder<Attribute> attribute) {

@@ -77,7 +77,8 @@ public final class LostLimbs {
 
 	/** The limbs lost with no iron one in their place: those that cannot be used. */
 	public static int missing(final Player player) {
-		return mask(player) & ~IronLimbs.mask(player);
+		// in creative nothing binds them
+		return player.isCreative() ? 0 : mask(player) & ~IronLimbs.mask(player);
 	}
 
 	/** How many legs are missing: 0, 1 or 2. */

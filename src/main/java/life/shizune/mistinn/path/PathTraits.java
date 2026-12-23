@@ -101,6 +101,19 @@ public final class PathTraits {
 		}
 	}
 
+	/** The armour a walker's own strength, and the one they carry on, give every part of them. */
+	public static float armour(final ServerPlayer player) {
+		net.minecraft.world.entity.ai.attributes.AttributeInstance armour = player.getAttribute(Attributes.ARMOR);
+		if (armour == null) {
+			return 0.0F;
+		}
+		double sum = 0.0;
+		for (Identifier id : java.util.List.of(OWN, LEGACY)) {
+			sum += armour.getModifier(id) == null ? 0.0 : armour.getModifier(id).amount();
+		}
+		return (float) sum;
+	}
+
 	/** Whether a hunter carries a walker's own strength on their body (a night-eyed one carries it only in the dark). */
 	public static boolean carries(final ServerPlayer player) {
 		for (Holder<Attribute> attribute : java.util.List.of(Attributes.ATTACK_DAMAGE, Attributes.MOVEMENT_SPEED, Attributes.ARMOR, Attributes.BLOCK_BREAK_SPEED)) {

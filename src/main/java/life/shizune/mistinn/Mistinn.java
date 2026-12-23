@@ -36,6 +36,9 @@ public class Mistinn implements ModInitializer {
 	public static final String MOD_ID = "mistinn";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	/** After a respawn, once everything kept on the hunter has been handed to their new body. */
+	public static final Identifier RISEN = id("risen");
+
 	@Override
 	public void onInitialize() {
 		MistinnSounds.init();
@@ -225,6 +228,10 @@ public class Mistinn implements ModInitializer {
 					life.shizune.mistinn.hardship.RustAnchorDeath.respawned(newPlayer);
 				}
 			}
+		});
+		// read off what the new body has been given of the old one: only once that is there
+		ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, RISEN);
+		ServerPlayerEvents.AFTER_RESPAWN.register(RISEN, (oldPlayer, newPlayer, alive) -> {
 			GridService.applyWeight(newPlayer);
 			GridService.showWorn(newPlayer, GridService.get(newPlayer));
 			life.shizune.mistinn.medical.TreatmentService.reset(newPlayer);
