@@ -4,6 +4,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.Map;
 import java.util.WeakHashMap;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
@@ -31,7 +32,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -108,7 +108,7 @@ public final class ExecutionService {
 	public static boolean begins(final ServerPlayer player, final DamageSource source) {
 		Mob attacker;
 		boolean shot;
-		if (source.getDirectEntity() instanceof Mob mob && source.getEntity() == mob && contact(source)) {
+		if (source.getDirectEntity() instanceof Mob mob && source.getEntity() == mob && Blows.byHand(source)) {
 			attacker = mob;
 			shot = false;
 		} else if (source.getDirectEntity() instanceof AbstractArrow arrow && !arrow.entityTags().contains(HEADSHOT_ARROW)
@@ -204,7 +204,7 @@ public final class ExecutionService {
 
 	/** The striker's own blows during the move are held back; contact comes from the move itself. */
 	public static boolean holdsBlow(final ServerPlayer player, final DamageSource source) {
-		if (source.getDirectEntity() instanceof Mob mob && source.getEntity() == mob && contact(source) && holdsMob(mob)) {
+		if (source.getDirectEntity() instanceof Mob mob && source.getEntity() == mob && Blows.byHand(source) && holdsMob(mob)) {
 			seize(player, source);
 			return true;
 		}
@@ -225,10 +225,6 @@ public final class ExecutionService {
 		seizedHunter = null;
 		seizedBlow = null;
 		return seized;
-	}
-
-	private static boolean contact(final DamageSource source) {
-		return source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO);
 	}
 
 	public static boolean holdsMob(final Mob mob) {

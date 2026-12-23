@@ -2,7 +2,9 @@ package life.shizune.mistinn.body;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -11,6 +13,15 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public final class Blows {
 	private Blows() {
+	}
+
+	/**
+	 * Whether this is a blow of someone's own hand or what is in it: a creature's or a hunter's, and with a vanilla spear
+	 * or a falling mace as much as with a fist, though the game names those apart. Not thorns, a beam, a shot or a blast.
+	 */
+	public static boolean byHand(final DamageSource source) {
+		return source.getDirectEntity() != null && source.getDirectEntity() == source.getEntity()
+			&& (source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypeTags.IS_PLAYER_ATTACK));
 	}
 
 	/** Hurts one, at the legs if the blow comes from the ground and it is a hunter; whether it was hurt. */

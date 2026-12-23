@@ -3,6 +3,7 @@ package life.shizune.mistinn.skill;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.keeper.Keeper;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -13,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -95,7 +95,7 @@ public final class StrengthPerks {
 
 	/** The hunter behind a blow of their own hand, or null for anything else (an arrow, a fall, another's blow). */
 	private static @org.jspecify.annotations.Nullable ServerPlayer meleeHunter(final DamageSource source) {
-		if (source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player) {
+		if (Blows.byHand(source) && source.getEntity() instanceof ServerPlayer player) {
 			return player;
 		}
 		return null;
