@@ -2,6 +2,7 @@ package life.shizune.mistinn.grid;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
@@ -41,6 +42,13 @@ public final class Carried {
 				left -= taken;
 			}
 		}
+		left -= takeStowed(player, stack -> stack.is(item), left);
+		return amount - left;
+	}
+
+	/** Takes up to {@code amount} of what matches out of the pockets, the rig and the backpack; how many were taken. */
+	private static int takeStowed(final ServerPlayer player, final Predicate<ItemStack> matches, final int amount) {
+		int left = amount;
 		GridInventory grid = GridService.get(player);
 		for (Area area : GridService.ORDER) {
 			if (left <= 0) {
@@ -50,7 +58,7 @@ public final class Carried {
 			boolean changed = false;
 			for (int i = items.size() - 1; i >= 0 && left > 0; i--) {
 				ItemStack there = items.get(i).stack();
-				if (there.is(item)) {
+				if (matches.test(there)) {
 					int taken = Math.min(left, there.getCount());
 					left -= taken;
 					changed = true;
@@ -67,6 +75,44 @@ public final class Carried {
 		}
 		GridService.set(player, grid);
 		return amount - left;
+	}
+
+	/**
+	 * What the clear command does to the packs, after it has been through the vanilla inventory: what is stowed goes first,
+	 * then what is worn, a pack with all that is in it. The safe box is left alone, as an ender chest is.
+	 */
+	public static int clear(final ServerPlayer player, final Predicate<ItemStack> matches, final boolean countingOnly, final int amount) {
+		GridInventory grid = GridService.get(player);
+		if (countingOnly) {
+			int count = 0;
+			for (Area area : GridService.ORDER) {
+				for (Placed placed : grid.items(area)) {
+					count += matches.test(placed.stack()) ? placed.stack().getCount() : 0;
+				}
+			}
+			for (ItemStack worn : new ItemStack[] {grid.backpack(), grid.rig(), grid.mask(), grid.mouth(), grid.belt()}) {
+				count += !worn.isEmpty() && matches.test(worn) ? worn.getCount() : 0;
+			}
+			return count;
+		}
+		int most = amount < 0 ? Integer.MAX_VALUE : amount;
+		int gone = takeStowed(player, matches, most);
+		grid = GridService.get(player);
+		boolean[] off = new boolean[5];
+		ItemStack[] worn = {grid.backpack(), grid.rig(), grid.mask(), grid.mouth(), grid.belt()};
+		for (int i = 0; i < worn.length; i++) {
+			if (gone < most && !worn[i].isEmpty() && matches.test(worn[i])) {
+				gone += worn[i].getCount();
+				off[i] = true;
+			}
+		}
+		grid = off[0] ? grid.withBackpack(ItemStack.EMPTY) : grid;
+		grid = off[1] ? grid.withRig(ItemStack.EMPTY) : grid;
+		grid = off[2] ? grid.withMask(ItemStack.EMPTY) : grid;
+		grid = off[3] ? grid.withMouth(ItemStack.EMPTY) : grid;
+		grid = off[4] ? grid.withBelt(ItemStack.EMPTY) : grid;
+		GridService.set(player, grid);
+		return gone;
 	}
 
 	/** Gives a hunter something: into the inventory, then the grid, and what still will not fit is dropped at their feet. */

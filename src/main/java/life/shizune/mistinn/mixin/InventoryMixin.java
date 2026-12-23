@@ -1,9 +1,13 @@
 package life.shizune.mistinn.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import java.util.function.Predicate;
+import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.grid.GridRules;
 import life.shizune.mistinn.grid.GridService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -47,6 +51,16 @@ public abstract class InventoryMixin {
 		if (stack.isEmpty()) {
 			ci.cancel();
 		}
+	}
+
+	/** The clear command, and what counts with it, reaches into the packs too. */
+	@ModifyReturnValue(method = "clearOrCountMatchingItems", at = @At("RETURN"))
+	private int mistinn$clearPacks(final int cleared, final Predicate<ItemStack> predicate, final boolean countingOnly, final int amountToRemove,
+		final Container craftSlots) {
+		if (!(this.player instanceof ServerPlayer serverPlayer) || !countingOnly && amountToRemove >= 0 && cleared >= amountToRemove) {
+			return cleared;
+		}
+		return cleared + Carried.clear(serverPlayer, predicate, countingOnly, amountToRemove < 0 ? amountToRemove : amountToRemove - cleared);
 	}
 
 	@Inject(method = "getFreeSlot", at = @At("HEAD"), cancellable = true)
