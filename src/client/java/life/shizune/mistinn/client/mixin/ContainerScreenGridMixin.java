@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.grid.GridFit;
 import life.shizune.mistinn.client.grid.GridPanel;
 import life.shizune.mistinn.client.grid.HunterScreen;
 import life.shizune.mistinn.client.look.ContainerInk;
@@ -65,6 +66,11 @@ public abstract class ContainerScreenGridMixin {
 			}
 		}
 		GridPanel.render(graphics, this.menu, this.leftPos, this.topPos, this.imageWidth, mouseX, mouseY);
+	}
+
+	@Inject(method = "tick", at = @At("TAIL"))
+	private void mistinn$keepWhole(final CallbackInfo ci) {
+		GridFit.during((AbstractContainerScreen<?>) (Object) this);
 	}
 
 	@Inject(method = "extractSlot", at = @At("HEAD"))
