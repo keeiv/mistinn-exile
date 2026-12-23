@@ -138,7 +138,7 @@ public final class RaidService {
 		for (ServerPlayer player : level.players()) {
 			// the fog tide brings them in twice as readily
 			float chance = life.shizune.mistinn.tide.TideService.up(server) ? CHANCE * 2.0F : CHANCE;
-			if ((certain || fair(level, player)) && eligible(level, player) && (certain || level.getRandom().nextFloat() < chance)) {
+			if ((certain || fair(level, player)) && eligible(level, player) && (certain || level.isSpawningMonsters() && level.getRandom().nextFloat() < chance)) {
 				land(level, player);
 			}
 		}

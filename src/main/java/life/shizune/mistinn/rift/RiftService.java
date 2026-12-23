@@ -191,7 +191,7 @@ public final class RiftService {
 	}
 
 	private static boolean allowed(final ServerLevel level, final long day) {
-		return !AUTOMATED && day >= FIRST_DAY && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill()
+		return !AUTOMATED && day >= FIRST_DAY && level.getDifficulty() != Difficulty.PEACEFUL && level.isSpawningMonsters() && !WorldMode.of(level.getServer()).drill()
 			&& life.shizune.mistinn.epic.EpicService.allowsRifts(level.getServer())
 			&& DomainService.of(level.getServer(), Domain.Kind.RIFT).stream().noneMatch(Domain::open);
 	}

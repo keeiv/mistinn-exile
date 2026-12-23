@@ -182,7 +182,7 @@ public final class Siege {
 				List<ServerPlayer> there = near(level, home.hub(), NEAR);
 				// a hunter who took its guard brings the tide that night; otherwise it may come, as it will
 				boolean called = CommissionProgress.guarding(there, home.domain());
-				if (allowed(level, home) && !there.isEmpty() && (called || !AUTOMATED && level.getRandom().nextFloat() < chance(server))) {
+				if (allowed(level, home) && !there.isEmpty() && (called || !AUTOMATED && level.isSpawningMonsters() && level.getRandom().nextFloat() < chance(server))) {
 					begin(level, home, WARNING);
 				}
 			}
