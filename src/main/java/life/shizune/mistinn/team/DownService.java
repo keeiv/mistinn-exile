@@ -209,6 +209,17 @@ public final class DownService {
 		return count;
 	}
 
+	/** Whether someone who could still come back for them stands further off, or in another dimension. */
+	private static boolean elsewhere(final ServerPlayer player) {
+		for (ServerPlayer other : player.level().getServer().getPlayerList().getPlayers()) {
+			if (other != player && other.isAlive() && !other.isSpectator() && BodyService.applies(other) && !isDown(other)
+				&& (other.level() != player.level() || other.distanceToSqr(player) > RESCUE_RANGE * RESCUE_RANGE)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	// ── Going down and getting up ─────────────────────────────────
 
 	/**
@@ -232,6 +243,7 @@ public final class DownService {
 	public static void knockDown(final ServerPlayer player) {
 		life.shizune.mistinn.body.Hands.free(player);
 		player.stopRiding();
+		player.stopFallFlying();
 		long now = player.level().getGameTime();
 		int previous = strainCount(player, now);
 		int bleed = bleedFor(previous);
@@ -468,7 +480,7 @@ public final class DownService {
 		// one who left the game in the saddle comes back in it
 		casualty.stopRiding();
 		boolean station = StationAid.near(casualty);
-		boolean stranded = standing.applyAsInt(casualty) <= 0;
+		boolean stranded = standing.applyAsInt(casualty) <= 0 && !elsewhere(casualty);
 		if (stranded && station) {
 			casualty.setAttached(StationAid.LONE, true);
 		}

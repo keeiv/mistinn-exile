@@ -25,6 +25,8 @@ public final class RescueClient {
 	private static KeyMapping drag;
 	/** Whom F is held for now, or -1. */
 	private static int holding = -1;
+	/** Whether the drag key was already down last tick. */
+	private static boolean dragging;
 
 	private RescueClient() {
 	}
@@ -78,8 +80,8 @@ public final class RescueClient {
 			return;
 		}
 		Player target = target(mc);
-		if (target != null) {
-			// F is the rescue here, not the hand swap
+		if (target != null || holding >= 0) {
+			// F is the rescue here, not the hand swap, until it is let go
 			while (mc.options.keySwapOffhand.consumeClick()) {
 				// dropped
 			}
@@ -93,7 +95,14 @@ public final class RescueClient {
 			ClientPlayNetworking.send(new DownService.RescuePayload(DownService.RescuePayload.RELEASE, holding));
 			holding = -1;
 		}
+		boolean asked = false;
 		while (drag.consumeClick()) {
+			// a key held down goes on clicking: one press asks once
+			asked = true;
+		}
+		boolean fresh = asked && !dragging;
+		dragging = drag.isDown();
+		if (fresh) {
 			Player helped = helping(mc);
 			Player who = helped != null ? helped : target;
 			if (who != null) {
