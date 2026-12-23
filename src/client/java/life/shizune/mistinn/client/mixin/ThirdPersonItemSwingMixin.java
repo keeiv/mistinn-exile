@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.anim.AsleepPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.DigPose;
@@ -72,6 +73,10 @@ public abstract class ThirdPersonItemSwingMixin {
 		Quaternionf meal = MealPose.grip(body, arm);
 		if (meal != null) {
 			WeaponSwings.turnInHand(poseStack, meal);
+			return;
+		}
+		if (AsleepPose.of(body)) {
+			WeaponSwings.turnInHand(poseStack, AsleepPose.grip());
 			return;
 		}
 		Quaternionf dig = DigPose.grip(body, arm);

@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.anim.AirPose;
+import life.shizune.mistinn.client.anim.AsleepPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Grasp;
@@ -11,6 +12,7 @@ import life.shizune.mistinn.client.anim.Reins;
 import life.shizune.mistinn.client.anim.WoundPose;
 import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -29,6 +31,9 @@ public abstract class HumanoidHeavyMixin {
 		WoundPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		MealPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		DigPose.limbs(state, (HumanoidModel<?>) (Object) this);
+		if (state instanceof AvatarRenderState) {
+			AsleepPose.limbs(state, (HumanoidModel<?>) (Object) this);
+		}
 	}
 
 	/** Hands on a ladder or on oars; a blow struck from there has its arm. */
