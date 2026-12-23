@@ -1,12 +1,14 @@
 package life.shizune.mistinn.client.combat;
 
 import java.util.List;
+import life.shizune.mistinn.gear.LanternHold;
 import life.shizune.mistinn.weapon.SpecialWeapon;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -28,6 +30,9 @@ public final class WeaponText {
 		Player player = Minecraft.getInstance().player;
 		boolean shield = player != null && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
 		lines.add(Component.translatable(shield ? "tooltip.mistinn.heavy_shield" : "tooltip.mistinn.heavy").withColor(PLAIN));
+		if (player != null && player.getOffhandItem().getItem() instanceof BlockItem && !LanternHold.lantern(player.getOffhandItem())) {
+			lines.add(Component.translatable("tooltip.mistinn.heavy_tap").withColor(PLAIN));
+		}
 		SpecialWeapon special = SpecialWeapon.of(stack);
 		if (special == null) {
 			return;

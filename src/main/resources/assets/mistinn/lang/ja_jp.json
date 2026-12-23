@@ -2581,6 +2581,7 @@
   "item.mistinn.tide_maul.lore.1": "海に沈んでいた鐘。これで打てば、岸じゅうに聞こえる。",
   "tooltip.mistinn.heavy": "右クリックを長押しして溜め、離すと重い一撃",
   "tooltip.mistinn.heavy_shield": "右クリックで盾を構える。構えたまま左クリックで溜め、右を離すと重い一撃",
+  "tooltip.mistinn.heavy_tap": "右クリックを短く押すと、オフハンドの物を使う",
   "tooltip.mistinn.rust_anchor.ordinary_weapon": "錆錨：外の品。攻撃力は半分、耐久値の減りは 2.5 倍",
   "tooltip.mistinn.rust_anchor.station_weapon": "錆錨：基地の仕事。攻撃力 +5%、耐久値の減りは 1.15 倍",
   "tooltip.mistinn.special.snuffer_hook": "重い一撃：薙ぎ払いのあと、いちばん遠い敵を足もとへ引っかけて寄せる",
