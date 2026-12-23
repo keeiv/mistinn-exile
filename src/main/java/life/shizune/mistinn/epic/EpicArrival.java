@@ -102,6 +102,7 @@ final class EpicArrival {
 		}
 		int x = door.getX() + 4;
 		int z = door.getZ() + 2;
+		level.getChunk(x >> 4, z >> 4);
 		horse.snapTo(x + 0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5, 90.0F, 0.0F);
 		horse.tameWithName(player);
 		horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));

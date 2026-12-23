@@ -105,6 +105,17 @@ public class StationHand extends PathfinderMob {
 	}
 
 	@Override
+	public InteractionResult interact(final Player player, final InteractionHand hand, final net.minecraft.world.phys.Vec3 at) {
+		// neither a lead nor a name tag stands between a hunter and a word with them
+		return this.isAlive() ? this.mobInteract(player, hand) : InteractionResult.PASS;
+	}
+
+	@Override
+	public boolean canBeLeashed() {
+		return false;
+	}
+
+	@Override
 	protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
 		if (player instanceof ServerPlayer hunter && hand == InteractionHand.MAIN_HAND) {
 			StationTalk.open(hunter, this);
