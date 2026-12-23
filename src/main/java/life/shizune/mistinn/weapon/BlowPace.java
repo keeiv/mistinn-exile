@@ -4,10 +4,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import life.shizune.mistinn.body.Blows;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -58,6 +58,6 @@ public final class BlowPace {
 		if (entity instanceof Player || !(source.getEntity() instanceof ServerPlayer player)) {
 			return null;
 		}
-		return source.is(DamageTypes.PLAYER_ATTACK) && source.getDirectEntity() == player || source.getDirectEntity() instanceof Projectile ? player : null;
+		return Blows.byHand(source) || source.getDirectEntity() instanceof Projectile ? player : null;
 	}
 }

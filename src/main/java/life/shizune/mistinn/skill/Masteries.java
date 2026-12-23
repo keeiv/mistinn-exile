@@ -3,6 +3,7 @@ package life.shizune.mistinn.skill;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.mixin.LivingEntityInvoker;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,7 +13,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -136,8 +136,8 @@ public final class Masteries {
 	 * and goes in deeper; what it comes to is returned.
 	 */
 	public static float riposte(final LivingEntity entity, final DamageSource source, final float amount) {
-		if (amount <= 0.0F || !source.is(DamageTypes.PLAYER_ATTACK) || !(source.getEntity() instanceof ServerPlayer player)
-			|| source.getDirectEntity() != player || entity == player || !riposteReady(player) || !(entity.level() instanceof ServerLevel level)) {
+		if (amount <= 0.0F || !Blows.byHand(source) || !(source.getEntity() instanceof ServerPlayer player)
+			|| entity == player || !riposteReady(player) || !(entity.level() instanceof ServerLevel level)) {
 			return amount;
 		}
 		RIPOSTE_UNTIL.remove(player.getUUID());

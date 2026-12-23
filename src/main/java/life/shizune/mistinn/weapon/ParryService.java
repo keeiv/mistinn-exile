@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.stamina.StaminaService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -160,7 +161,7 @@ public final class ParryService {
 		if (source.is(DamageTypes.ARROW) && source.getDirectEntity() instanceof AbstractArrow arrow) {
 			return perfect(player, held) && turn(player, level, arrow) ? false : null;
 		}
-		if (!melee(source)) {
+		if (!Blows.byHand(source)) {
 			return null;
 		}
 		// struck by the one who means it, at arm's length: a keeper's wave or charge from across the floor is no blow to meet
@@ -236,11 +237,6 @@ public final class ParryService {
 		level.sendParticles(ParticleTypes.CRIT, arrow.getX(), arrow.getY(), arrow.getZ(), 8, 0.1, 0.1, 0.1, 0.3);
 		show(player, PARRIED);
 		return true;
-	}
-
-	/** A blow of hand or weapon: a creature's or a hunter's attack, not thorns, a beam, a shot or a blast. */
-	private static boolean melee(final DamageSource source) {
-		return source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypes.PLAYER_ATTACK);
 	}
 
 	/** Test hook: the hunter's guard went up this many ticks ago. */
