@@ -67,6 +67,7 @@ public final class DuelKit {
 	/** Every part whole, no wound, nothing holding them, fed and rested. */
 	public static void mend(final ServerPlayer player) {
 		ExecutionService.release(player);
+		life.shizune.mistinn.path.Floored.release(player);
 		player.removeAttached(LostLimbs.LOST);
 		player.removeAttached(life.shizune.mistinn.body.IronLimbs.FITTED);
 		WoundService.clearAll(player);

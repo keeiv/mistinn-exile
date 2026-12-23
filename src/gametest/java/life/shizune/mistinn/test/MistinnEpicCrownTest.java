@@ -112,7 +112,7 @@ public final class MistinnEpicCrownTest implements FabricClientGameTest {
 				float before = helm.getHealth();
 				helm.hurtServer(server.overworld(), helm.damageSources().playerAttack(player), 100.0F);
 				float took = before - helm.getHealth();
-				check(took > 0.0F && took <= 100.0F * life.shizune.mistinn.path.RustApostle.HELM_TAKEN * 0.11F, "and the anchor takes most of a blow from there: " + took + " of 100");
+				check(took > 0.0F && took <= 100.0F * life.shizune.mistinn.path.ApostleTerms.HELM_TAKEN * 0.11F, "and the anchor takes most of a blow from there: " + took + " of 100");
 				// off the deck itself, the chain hauls it back
 				helm.teleportTo(player.getX(), player.getY(), player.getZ());
 			});

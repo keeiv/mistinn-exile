@@ -2,6 +2,7 @@ package life.shizune.mistinn.path;
 
 import java.util.UUID;
 import life.shizune.mistinn.epic.EpicBeasts;
+import life.shizune.mistinn.team.DownService;
 import life.shizune.mistinn.udasru.UdasruPlaces;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -53,12 +54,12 @@ final class HelmPost {
 
 	/** Whom the Helm fights: the one it is on while they are alive and near, else the nearest; null when there is nobody. */
 	@Nullable UUID nearest(final ServerLevel level, final @Nullable UUID on) {
-		if (on != null && level.getServer().getPlayerList().getPlayer(on) instanceof ServerPlayer kept && kept.isAlive() && !kept.isSpectator()
+		if (on != null && level.getServer().getPlayerList().getPlayer(on) instanceof ServerPlayer kept && kept.isAlive() && !kept.isSpectator() && !DownService.isDown(kept)
 			&& kept.distanceToSqr(this.self) <= SEES * SEES) {
 			return on;
 		}
 		return level.getNearestPlayer(this.self.getX(), this.self.getY(), this.self.getZ(), SEES,
-			p -> p instanceof ServerPlayer s && s.isAlive() && !s.isSpectator() && !s.isCreative()) instanceof ServerPlayer s ? s.getUUID() : null;
+			p -> p instanceof ServerPlayer s && s.isAlive() && !s.isSpectator() && !s.isCreative() && !DownService.isDown(s)) instanceof ServerPlayer s ? s.getUUID() : null;
 	}
 
 	private static boolean on(final BlockPos deck, final Entity who) {
@@ -79,7 +80,7 @@ final class HelmPost {
 			return false;
 		}
 		for (ServerPlayer other : level.players()) {
-			if (other.isAlive() && !other.isSpectator() && !other.isCreative() && on(deck, other)) {
+			if (other.isAlive() && !other.isSpectator() && !other.isCreative() && !DownService.isDown(other) && on(deck, other)) {
 				this.self.hunt(other);
 				return false;
 			}

@@ -107,6 +107,10 @@ public final class Floored {
 	/** Whether this hunter can be put down now: on their feet, alive, and not only just up. */
 	public static boolean can(final ServerPlayer player) {
 		Long rose = ROSE.get(player.getUUID());
+		if (life.shizune.mistinn.duel.DuelService.practice(player.level()) && life.shizune.mistinn.duel.DuelService.state(player).phase() == life.shizune.mistinn.duel.DuelService.RESULT) {
+			// the blow that would have floored them has lost them the fight
+			return false;
+		}
 		return player.isAlive() && !player.isSpectator() && !player.isCreative() && !is(player) && !life.shizune.mistinn.team.DownService.isDown(player)
 			&& (rose == null || player.level().getGameTime() - rose >= GRACE);
 	}

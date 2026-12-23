@@ -254,4 +254,24 @@ public final class ApostleActs {
 			target.syncVelocity = true;
 		}
 	}
+
+	/** A blow lands, or misses: the sound and the cut in the air either way. */
+	static void strike(final ServerLevel level, final RustApostle self, final @Nullable ServerPlayer target, final ApostleMove.Hit hit, final Vec3 forward) {
+		ApostleMove move = self.move();
+		life.shizune.mistinn.weapon.WeaponStyle style = self.held();
+		if (style != null && (move == null || !move.floors())) {
+			self.struckWith.add(style);
+			level.playSound(null, self.blockPosition(), style.swingSound(), SoundSource.HOSTILE, 1.0F, 0.95F + self.getRandom().nextFloat() * 0.1F);
+		}
+		if (move == null || !move.floors()) {
+			sweep(level, self, hit.arc(), forward);
+		}
+		boolean sweep = self.eyes.sweepsSmoke(level, move, hit, forward);
+		boolean found = !sweep && target != null && self.eyes.canStrike(level, target) && covers(self, target, hit.reach(), hit.arc(), forward)
+			&& self.land(level, target, hit.damage(), hit.knockback(), hit.pull());
+		self.mind.cut(found);
+		if (found && move != null) {
+			self.medic.landed(target, move, self.moveTicks);
+		}
+	}
 }
