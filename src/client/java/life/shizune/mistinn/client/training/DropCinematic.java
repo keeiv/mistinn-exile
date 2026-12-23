@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.training;
 
+import life.shizune.mistinn.client.gear.FlashbangClient;
 import life.shizune.mistinn.training.StationArrival;
 import life.shizune.mistinn.world.MistinnWorld;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -293,7 +294,7 @@ public final class DropCinematic {
 					streaks = 1.0F;
 				} else {
 					float under = t - splash;
-					flash = Math.max(0.0F, 1.0F - under / 10.0F) * 0.85F;
+					flash = FlashbangClient.shown(Minecraft.getInstance(), Math.max(0.0F, 1.0F - under / 10.0F) * 0.85F);
 					dark = 0.3F + 0.7F * Mth.clamp((under - 8.0F) / 32.0F, 0.0F, 1.0F);
 				}
 			}
