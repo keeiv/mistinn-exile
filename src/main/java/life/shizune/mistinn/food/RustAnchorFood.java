@@ -185,8 +185,9 @@ public final class RustAnchorFood {
 			if (!STOCK.contains(stack.getItem()) || !applies(player)) {
 				return InteractionResult.PASS;
 			}
-			if (!level.isClientSide()) {
-				player.sendSystemMessage(Component.translatable("message.mistinn.food.stock", stack.getHoverName()));
+			// a use refused on the hunter's own side never reaches the server, so it is said there
+			if (level.isClientSide()) {
+				player.sendOverlayMessage(Component.translatable("message.mistinn.food.stock", stack.getHoverName()));
 			}
 			return InteractionResult.FAIL;
 		});
@@ -194,8 +195,8 @@ public final class RustAnchorFood {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(hit.getBlockPos());
 			if ((state.getBlock() instanceof CakeBlock || state.getBlock() instanceof CandleCakeBlock) && applies(player)) {
-				if (!level.isClientSide()) {
-					player.sendSystemMessage(Component.translatable("message.mistinn.food.cake"));
+				if (level.isClientSide()) {
+					player.sendOverlayMessage(Component.translatable("message.mistinn.food.cake"));
 				}
 				return InteractionResult.FAIL;
 			}
