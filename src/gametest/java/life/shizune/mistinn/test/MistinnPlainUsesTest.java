@@ -49,8 +49,7 @@ public final class MistinnPlainUsesTest {
 
 	private static void strips(final GameTestHelper helper, final ServerPlayer hunter, final Block log, final Block stripped) {
 		helper.setBlock(AT, log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X));
-		BlockPos at = helper.absolutePos(AT);
-		hunter.getMainHandItem().useOn(new UseOnContext(hunter, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
+		use(helper, hunter);
 		helper.assertTrue(helper.getBlockState(AT).is(stripped), log + " is stripped: " + helper.getBlockState(AT));
 		helper.assertTrue(helper.getBlockState(AT).getValue(RotatedPillarBlock.AXIS) == Direction.Axis.X, "and lies as it lay");
 	}
@@ -101,6 +100,44 @@ public final class MistinnPlainUsesTest {
 		boolean[] seen = {false};
 		helper.onEachTick(() -> seen[0] |= !helper.getLevel().getEntities(sent, new AABB(helper.absolutePos(AT)).inflate(1.5, 24.0, 1.5), Entity::isAlive).isEmpty());
 		helper.succeedWhen(() -> helper.assertTrue(seen[0], what + " leaves it as " + sent));
+	}
+
+	@GameTest(maxTicks = 60)
+	public void waterRunsOverThePlants(final GameTestHelper helper) {
+		Block[] plants = {MistinnBlocks.JADE_GRASS, MistinnBlocks.JADE_FERN, MistinnBlocks.CRYSTAL_SPROUT, MistinnBlocks.BLOOD_THORN, MistinnBlocks.CRIMSON_MOSS_CARPET};
+		// a walled ditch, so the water has nowhere to go but along it
+		for (int z = 0; z < 7; z++) {
+			helper.setBlock(new BlockPos(0, 2, z), Blocks.STONE);
+			helper.setBlock(new BlockPos(1, 1, z), MistinnBlocks.JADE_TURF);
+			helper.setBlock(new BlockPos(2, 2, z), Blocks.STONE);
+			helper.setBlock(new BlockPos(1, 2, z), z == 0 ? Blocks.WATER : z == 6 ? Blocks.STONE : plants[z - 1]);
+		}
+		helper.succeedWhen(() -> {
+			for (int z = 1; z < 6; z++) {
+				helper.assertTrue(helper.getBlockState(new BlockPos(1, 2, z)).is(Blocks.WATER), plants[z - 1] + " does not dam the water");
+			}
+		});
+	}
+
+	@GameTest
+	public void jadeTurfIsTilled(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		for (Block ground : new Block[] {MistinnBlocks.JADE_TURF, MistinnBlocks.VEIN_SOIL, MistinnBlocks.FEN_PEAT}) {
+			helper.setBlock(AT, ground);
+			hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_HOE));
+			use(helper, hunter);
+			helper.assertTrue(helper.getBlockState(AT).is(Blocks.FARMLAND), ground + " is tilled: " + helper.getBlockState(AT));
+			helper.setBlock(AT, ground);
+			hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SHOVEL));
+			use(helper, hunter);
+			helper.assertTrue(helper.getBlockState(AT).is(Blocks.DIRT_PATH), ground + " is trodden to a path: " + helper.getBlockState(AT));
+		}
+		helper.succeed();
+	}
+
+	private static void use(final GameTestHelper helper, final ServerPlayer hunter) {
+		BlockPos at = helper.absolutePos(AT);
+		hunter.getMainHandItem().useOn(new UseOnContext(hunter, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
 	}
 
 	@GameTest
