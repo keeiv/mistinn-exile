@@ -256,7 +256,8 @@ public final class DownService {
 		Respite.lose(player);
 		player.stopUsingItem();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.LIMB_DESTROYED, SoundSource.PLAYERS, 1.0F, 0.8F);
-		tellEveryone(player.level().getServer(), Component.translatable(lone ? "message.mistinn.down.fell_station" : fellKey(previous), player.getDisplayName()).withStyle(ChatFormatting.RED));
+		tellEveryone(player.level().getServer(),
+			life.shizune.mistinn.text.KeyNames.say(lone ? "message.mistinn.down.fell_station" : fellKey(previous), player.getDisplayName()).withStyle(ChatFormatting.RED));
 	}
 
 	/** The line for a hunter going down who has been down {@code previous} times already inside the window: it says how little time is left. */

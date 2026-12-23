@@ -76,7 +76,7 @@ public final class UpdateNotice {
 		reading.shown().forEach(notice -> show(player, notice));
 		if (shown > 0) {
 			// last, so it is the line still on screen however many came before it
-			player.sendSystemMessage(Component.translatable("notice.mistinn.heading", shown).withStyle(ChatFormatting.GOLD));
+			player.sendSystemMessage(life.shizune.mistinn.text.KeyNames.say("notice.mistinn.heading", shown).withStyle(ChatFormatting.GOLD));
 		}
 		if (shown > 0 || seen == null) {
 			Set<String> read = new LinkedHashSet<>(seen == null ? List.of() : seen);
@@ -93,6 +93,6 @@ public final class UpdateNotice {
 	}
 
 	private static void show(final ServerPlayer player, final Notice notice) {
-		player.sendSystemMessage(Component.literal("• ").append(Component.translatable("notice.mistinn." + notice.id())).withStyle(ChatFormatting.GRAY));
+		player.sendSystemMessage(Component.literal("• ").append(life.shizune.mistinn.text.KeyNames.say("notice.mistinn." + notice.id())).withStyle(ChatFormatting.GRAY));
 	}
 }

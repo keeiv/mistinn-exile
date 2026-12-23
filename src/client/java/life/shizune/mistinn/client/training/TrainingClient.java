@@ -139,7 +139,7 @@ public final class TrainingClient {
 		Component name = Component.translatable(lesson.key());
 		Component station = distance == 0 ? name : Component.translatable("training.mistinn.station", name, distance);
 		Component hint = Component.translatable(lesson.key() + ".hint",
-			key("key.mistinn.roll"), key("key.sprint"), key("key.inventory"), key("key.use"), key("key.mistinn.skytow"), key("key.sneak"));
+			key("key.mistinn.roll"), key("key.sprint"), key("key.inventory"), key("key.use"), key("key.mistinn.skytow"), key("key.sneak"), key("key.mistinn.journal"));
 		int width = Math.min(220, g.guiWidth() / 2 - 12);
 		List<net.minecraft.util.FormattedCharSequence> rows = mc.font.split(hint, width - 14);
 		g.fill(6, 6, 6 + width, 35 + rows.size() * 10, 0xAA080A0E);

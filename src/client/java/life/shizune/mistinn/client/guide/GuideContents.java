@@ -4,7 +4,6 @@ import java.util.List;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -32,7 +31,7 @@ public final class GuideContents {
 	/** A written page and its illustration, if any. */
 	static void page(final GuiGraphicsExtractor g, final Font font, final int page, final int x, final int y, final int mouseX, final int mouseY) {
 		int py = y;
-		for (FormattedCharSequence row : font.split(Component.translatable(HunterGuideScreen.pageKey(page)), HunterGuideScreen.PAGE_WIDTH)) {
+		for (FormattedCharSequence row : font.split(life.shizune.mistinn.text.KeyNames.say(HunterGuideScreen.pageKey(page)), HunterGuideScreen.PAGE_WIDTH)) {
 			g.text(font, row, x, py, HunterGuideScreen.INK, false);
 			py += 10;
 		}
@@ -45,7 +44,7 @@ public final class GuideContents {
 
 	/** A chapter's title: the first line of its first page, without the brackets round it. */
 	static String title(final int page) {
-		String text = Language.getInstance().getOrDefault(HunterGuideScreen.pageKey(page));
+		String text = life.shizune.mistinn.text.KeyNames.say(HunterGuideScreen.pageKey(page)).getString();
 		String first = text.split("\n", 2)[0].strip();
 		if (first.startsWith("【") && first.endsWith("】") || first.startsWith("[") && first.endsWith("]")) {
 			first = first.substring(1, first.length() - 1);
