@@ -2,6 +2,8 @@ package life.shizune.mistinn.client.anim;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -10,6 +12,9 @@ import net.minecraft.world.entity.LivingEntity;
  * when it strikes.
  */
 public final class PeopleArms {
+	/** Ticks a swing takes to have the limbs from the windup before it. */
+	private static final float TAKEN = 2.0F;
+
 	private PeopleArms() {
 	}
 
@@ -23,6 +28,12 @@ public final class PeopleArms {
 			state.bodyRot += hips;
 			state.yRot -= hips;
 		}
+	}
+
+	/** How much of a blow wound up is left in the limbs: all of it, until the swing it was raised for has them. */
+	public static float raised(final LivingEntityRenderState state) {
+		Blow blow = state.getData(Blow.KEY);
+		return blow == null ? 1.0F : 1.0F - Blow.smooth(Mth.clamp(blow.tick() / TAKEN, 0.0F, 1.0F));
 	}
 
 	/** Carries the body over its feet through a blow. */

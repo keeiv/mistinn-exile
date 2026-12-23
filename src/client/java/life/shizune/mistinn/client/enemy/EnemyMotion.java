@@ -315,7 +315,7 @@ public final class EnemyMotion {
 		}
 		if (windup != null && motion.windup >= 0.0F) {
 			Clip clip = Clip.get(windup);
-			bones.clip(clip, motion.windup, clip.weight(motion.windup), motion.size, 0.0F);
+			bones.clip(clip, WindupPose.held(living, motion.windup), WindupPose.weight(living, clip, motion.windup), motion.size, 0.0F);
 			// the strain shows as a tremor that builds toward the release
 			float strain = motion.windup < RELEASE_KEY ? Mth.square(motion.windup / RELEASE_KEY) * 0.06F * Mth.sin(time * 2.3F) : 0.0F;
 			bones.turn("right_arm", strain, 0, 0);

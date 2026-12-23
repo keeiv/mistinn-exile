@@ -2,6 +2,8 @@ package life.shizune.mistinn.client.enemy;
 
 import java.util.Map;
 import java.util.WeakHashMap;
+import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.PeopleArms;
 import life.shizune.mistinn.enemy.WindupService;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -49,6 +51,16 @@ public final class WindupPose {
 			return EnemyMotion.RELEASE_KEY * Math.max(0.0F, elapsed) / windup.length();
 		}
 		return EnemyMotion.RELEASE_KEY + (1.0F - EnemyMotion.RELEASE_KEY) * Mth.clamp((elapsed - windup.length()) / WindupService.FOLLOW_THROUGH, 0.0F, 1.0F);
+	}
+
+	/** Where in its clip a windup is shown: a swing of the creature's own brings the weapon down, so it is held up until that does. */
+	static float held(final LivingEntityRenderState state, final float progress) {
+		return PeopleArms.raised(state) < 1.0F ? Math.min(progress, EnemyMotion.RELEASE_KEY) : progress;
+	}
+
+	/** How much of a windup is in the limbs, less what the creature's own swing has taken over. */
+	static float weight(final LivingEntityRenderState state, final Clip clip, final float progress) {
+		return clip.weight(held(state, progress)) * PeopleArms.raised(state);
 	}
 
 	/** Watches a creature's windup for the moment it is cut off. Returns how far through one it is now, as {@link #progress}. */
