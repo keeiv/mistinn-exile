@@ -36,9 +36,11 @@ public final class TrainingClient {
 	private static int radioTicks;
 	/** Whose line the radio is saying: it is heard out even when the hunter is already on the next lesson. */
 	private static @Nullable TrainingLesson speaking;
-	/** Helm's announcement on screen: which line, how long it has left, and the last one heard in this save. */
+	/** The least an announcement stays. */
 	private static final int BROADCAST_TICKS = 160;
+	/** Helm's announcement on screen: which line, how long it is up and has left, and the last one heard in this save. */
 	private static int broadcastLine;
+	private static int broadcastFor;
 	private static int broadcastTicks;
 	private static int lastBroadcast = -1;
 
@@ -78,7 +80,8 @@ public final class TrainingClient {
 	/** Helm speaks over the station's speakers: a chime, then the line typed out at the top of the screen. */
 	public static void broadcast(final int line) {
 		broadcastLine = line;
-		broadcastTicks = BROADCAST_TICKS;
+		broadcastFor = Math.max(BROADCAST_TICKS, stay(words(line)));
+		broadcastTicks = broadcastFor;
 		lastBroadcast = line;
 		Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
 			net.minecraft.sounds.SoundEvents.NOTE_BLOCK_CHIME.value(), 0.75F, 0.6F));
@@ -120,7 +123,7 @@ public final class TrainingClient {
 				radioTicks = 0;
 			} else if (current.radio) {
 				speaking = current;
-				radioTicks = Math.max(LINE_TICKS, 40 + Reading.ticks(radioLine(current).getString(), 9.0F));
+				radioTicks = Math.max(LINE_TICKS, stay(radioLine(current).getString()));
 			}
 		}
 		if (mc.gui.screen() instanceof TrainingCompleteScreen && current != TrainingLesson.DEPLOY) {
@@ -206,9 +209,18 @@ public final class TrainingClient {
 		return Component.translatable(lesson.key() + ".radio");
 	}
 
+	private static String words(final int line) {
+		return net.minecraft.locale.Language.getInstance().getOrDefault(life.shizune.mistinn.station.StationBroadcast.key(line));
+	}
+
+	/** Ticks a line needs to be read: a moment to see it, and then as long as its words take. */
+	private static int stay(final String words) {
+		return 40 + Reading.ticks(words, 9.0F);
+	}
+
 	private static Component announcement() {
-		String text = net.minecraft.locale.Language.getInstance().getOrDefault(life.shizune.mistinn.station.StationBroadcast.key(broadcastLine));
-		int shown = Math.min(text.length(), (int) ((BROADCAST_TICKS - broadcastTicks) * 1.5F));
+		String text = words(broadcastLine);
+		int shown = Math.min(text.length(), (int) ((broadcastFor - broadcastTicks) * 1.5F));
 		return Component.literal(text.substring(0, shown));
 	}
 }
