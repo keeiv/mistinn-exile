@@ -18,6 +18,8 @@ public final class BandGround {
 	private static final double HOMES = 48.0;
 	/** How many sections off a village's houses and work places those who would fight its people keep. */
 	private static final int VILLAGE_SECTIONS = 2;
+	/** And how many blocks off its outermost houses. */
+	private static final double VILLAGE_ROUND = 24.0;
 
 	private BandGround() {
 	}
@@ -72,6 +74,7 @@ public final class BandGround {
 	 * nobody but the station sets foot in the Terra highlands ({@link TerraTruce}).
 	 */
 	public static boolean keepsOff(final ServerLevel level, final BlockPos at, final Faction faction) {
-		return home(level, at) || faction.hostile(Faction.VILLAGE) && level.isCloseToVillage(at, VILLAGE_SECTIONS) || TerraTruce.closed(level, at.getX(), at.getZ(), faction);
+		return home(level, at) || faction.hostile(Faction.VILLAGE) && (level.isCloseToVillage(at, VILLAGE_SECTIONS) || Villages.at(level, at.getX(), at.getZ(), VILLAGE_ROUND) != null)
+			|| TerraTruce.closed(level, at.getX(), at.getZ(), faction);
 	}
 }

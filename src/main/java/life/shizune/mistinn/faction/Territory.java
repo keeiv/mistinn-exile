@@ -6,6 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.domain.Domain;
@@ -143,6 +144,12 @@ public final class Territory {
 		for (ServerPlayer player : level.players()) {
 			if (!player.isSpectator()) {
 				learn(level, all, player);
+			}
+		}
+		// after the squares are learnt, so that a village's are the villagers' whatever the seed had made of them
+		Villages.tick(level, all);
+		for (ServerPlayer player : level.players()) {
+			if (!player.isSpectator()) {
 				tell(player, all.get(Hold.key(Hold.square(player.getX()), Hold.square(player.getZ()))));
 			}
 		}
@@ -161,11 +168,6 @@ public final class Territory {
 					all.put(Hold.key(x, z), first(level, x, z));
 				}
 			}
-		}
-		Hold here = all.get(Hold.key(px, pz));
-		if (here.home().orElse(null) != Faction.VILLAGE && level.isVillage(player.blockPosition()) && !TerraTruce.closed(level, here, Faction.VILLAGE)) {
-			// a village come upon: it was theirs all along
-			all.put(here.key(), new Hold(px, pz, Optional.of(Faction.VILLAGE), Optional.of(Faction.VILLAGE), 4));
 		}
 	}
 
@@ -222,7 +224,8 @@ public final class Territory {
 		if (ours > held * THIN || Clashes.clash(level, mine, to)) {
 			return;
 		}
-		all.putAll(settle(from, to, random));
+		Set<Long> villages = Villages.squares(level);
+		settle(from, to, random).forEach((key, now) -> all.put(key, Villages.stands(villages, all.get(key), now)));
 	}
 
 	/** An attack nobody is there to see: what it makes of the two squares. */
@@ -245,6 +248,11 @@ public final class Territory {
 			set(level, hold.firmer(-hard));
 			return;
 		}
+		Hold stands = Villages.stands(Villages.squares(level), hold, hold.taken(by, 1));
+		if (stands.heldBy(Faction.VILLAGE) && by != Faction.VILLAGE) {
+			set(level, stands);
+			return;
+		}
 		set(level, hold.taken(by, 1));
 		for (ServerPlayer player : level.players()) {
 			if (Math.abs(Hold.square(player.getX()) - x) <= 1 && Math.abs(Hold.square(player.getZ()) - z) <= 1) {
@@ -260,7 +268,7 @@ public final class Territory {
 		if (hold == null || !hold.heldBy(theirs)) {
 			return;
 		}
-		Hold now = hold.firmer(-1);
+		Hold now = Villages.stands(Villages.squares(level), hold, hold.firmer(-1));
 		set(level, now);
 		if (now.owner().isEmpty()) {
 			for (ServerPlayer player : level.players()) {

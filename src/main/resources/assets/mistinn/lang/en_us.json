@@ -4523,6 +4523,8 @@
   "message.mistinn.territory.claimed": "%s: this ground is theirs now.",
   "message.mistinn.territory.held": "%1$s: the line held against %2$s.",
   "message.mistinn.territory.driven": "%s: driven off this ground.",
+  "message.mistinn.village.fallen": "Nobody is left in this village. The ground is anybody's now.",
+  "message.mistinn.village.again": "Someone is living in this village again.",
   "notice.mistinn.factions": "Five powers now fight over the land: the Riftborn, bandits, villagers, illagers and the Rust Anchor Station. Your map shows who holds what. The station's patrols will not raise a hand to you, and if you fall near them they will come for you.",
   "notice.mistinn.treatment": "Treatment: 90 seconds under a tourniquet and the wound clots; crouch and right-click a block with both hands empty to let it off yourself. Sleep a whole night in a splint and the bone knits. A surgery kit sees to a part about to be lost first. Lost a limb in a Rust Anchor world? Strap on an iron one: craft it, or order it from the station.",
   "notice.mistinn.blows": "Blows: every cut of a dagger now lands, and teammates striking together no longer cancel each other out. Heavy weapons tire you a little less, daggers a little more; the more hunters, the longer keepers and great beasts last, and everyone who hurt a creature shares its salt. With nothing after you, running tires you far less and leaves you breath for a fight.",
