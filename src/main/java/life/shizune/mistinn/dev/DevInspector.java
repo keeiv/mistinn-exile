@@ -150,6 +150,9 @@ public final class DevInspector {
 		List<Component> lines = new ArrayList<>();
 		lines.add(entity.getName().copy().withStyle(ChatFormatting.GOLD));
 		lines.add(Component.literal(DevContent.id(entity.getType()).toString()).withStyle(ChatFormatting.DARK_GRAY));
+		if (DevWorld.exhibit(entity)) {
+			lines.add(said("exhibit"));
+		}
 		if (entity instanceof LivingEntity living) {
 			lines.add(said("life", number(living.getHealth()), number(living.getMaxHealth()), living.getArmorValue()));
 		}
@@ -178,6 +181,13 @@ public final class DevInspector {
 
 	private static List<Component> block(final ServerLevel level, final BlockPos at) {
 		List<Component> lines = new ArrayList<>();
+		DevGalleries.Shown shown = DevGalleries.shown(at);
+		if (shown != null) {
+			lines.add(shown.title().copy().withStyle(ChatFormatting.GOLD));
+			lines.add(Component.literal(shown.id().toString()).withStyle(ChatFormatting.DARK_GRAY));
+			lines.add(said("take"));
+			return lines;
+		}
 		BlockState state = level.getBlockState(at);
 		lines.add(state.getBlock().getName().withStyle(ChatFormatting.GOLD));
 		lines.add(Component.literal(BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString()).withStyle(ChatFormatting.DARK_GRAY));

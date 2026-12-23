@@ -36,7 +36,7 @@ public final class ElderMusic {
 			return null;
 		}
 		for (CrystalElder elder : mc.level.getEntitiesOfClass(CrystalElder.class, player.getBoundingBox().inflate(FIGHT_RANGE))) {
-			if (!elder.isAlive()) {
+			if (!elder.isAlive() || life.shizune.mistinn.dev.DevWorld.exhibit(elder)) {
 				continue;
 			}
 			long now = mc.level.getGameTime();

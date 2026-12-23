@@ -55,7 +55,7 @@ public final class KeeperMusic {
 		double best = Double.MAX_VALUE;
 		for (Keeper candidate : mc.level.getEntitiesOfClass(Keeper.class, player.getBoundingBox().inflate(FIGHT_RANGE))) {
 			double distance = candidate.distanceToSqr(player);
-			if (candidate.isAlive() && distance < best) {
+			if (candidate.isAlive() && distance < best && !life.shizune.mistinn.dev.DevWorld.exhibit(candidate)) {
 				keeper = candidate;
 				best = distance;
 			}

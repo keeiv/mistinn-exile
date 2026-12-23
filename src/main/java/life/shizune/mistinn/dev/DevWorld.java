@@ -2,12 +2,16 @@ package life.shizune.mistinn.dev;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.Synced;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -18,11 +22,14 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClocks;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
@@ -37,6 +44,8 @@ public final class DevWorld {
 	public static final ResourceKey<WorldPreset> PRESET = ResourceKey.create(Registries.WORLD_PRESET, Mistinn.id("developer"));
 	/** Ordinary land, as any world has it, to see what the mod puts there of itself. */
 	public static final ResourceKey<Level> WILDS = ResourceKey.create(Registries.DIMENSION, Mistinn.id("dev_wilds"));
+	/** Whether this client is in the developer world, set by the client: it can't see the generator. */
+	public static BooleanSupplier clientHere = () -> false;
 
 	/**
 	 * What the world remembers of the mod: every tool it knew when last opened, those that were new to it then, and which
@@ -54,6 +63,12 @@ public final class DevWorld {
 
 	public static final AttachmentType<Memory> MEMORY = AttachmentRegistry.<Memory>create(Mistinn.id("dev_memory"), builder -> builder.persistent(Memory.CODEC));
 
+	private static final StreamCodec<ByteBuf, Boolean> SHOWN_CODEC = ByteBufCodecs.BOOL.cast();
+	/** On something put out to be looked at: it neither moves nor acts, and what follows a fight leaves it alone. */
+	public static final AttachmentType<Boolean> EXHIBIT = Synced.of(AttachmentRegistry.<Boolean>create(Mistinn.id("dev_exhibit"), builder -> builder
+		.persistent(Codec.BOOL)
+		.syncWith(SHOWN_CODEC, AttachmentSyncPredicate.all())), SHOWN_CODEC, Synced.Reach.ALL);
+
 	private DevWorld() {
 	}
 
@@ -63,11 +78,22 @@ public final class DevWorld {
 		return overworld != null && overworld.getChunkSource().getGenerator() instanceof DevGround;
 	}
 
+	/** Whether the galleries stand, with nothing left to put out. */
+	public static boolean laid(final MinecraftServer server) {
+		return is(server) && !DevGalleries.laying();
+	}
+
+	/** Whether this is something put out to be looked at. */
+	public static boolean exhibit(final Entity entity) {
+		return entity.getAttachedOrElse(EXHIBIT, false);
+	}
+
 	public static void register() {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Mistinn.id("developer"), DevGround.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, Mistinn.id("developer"), DevBiomes.CODEC);
 		DevPayloads.register();
 		DevCommands.register();
+		DevGalleries.register();
 		DevInspector.register();
 		ServerLifecycleEvents.SERVER_STARTED.register(DevWorld::open);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
@@ -97,6 +123,7 @@ public final class DevWorld {
 			level.setAttached(MEMORY, memory);
 			Mistinn.LOGGER.info("Developer world: {} tools, {} of them new", now.size(), memory.fresh().size());
 		}
+		DevGalleries.open(level);
 	}
 
 	/** A developer world just made: noon and clear until told otherwise, and nothing comes of itself. */
