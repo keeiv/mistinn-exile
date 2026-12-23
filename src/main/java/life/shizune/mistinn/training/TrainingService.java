@@ -307,6 +307,10 @@ public final class TrainingService {
 			startOver(player, range);
 		}
 		StationRefit.resume(player, range);
+		if (range.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) {
+			// nothing to practise on stays in a peaceful world
+			range.getServer().setDifficulty(net.minecraft.world.Difficulty.EASY, true);
+		}
 		TrainingLesson lesson = player.getAttached(LESSON);
 		if (player.gameMode() != GameType.SURVIVAL) {
 			// training saves made before the interaction change still have Adventure on the hunter
@@ -328,12 +332,17 @@ public final class TrainingService {
 			announce(player, lesson);
 		}
 		if (lesson == TrainingLesson.DEPLOY) {
-			if (!inSeat(player)) {
-				board(player);
+			if (!inSeat(player) || !near(player, SEAT, 3.0)) {
+				// left hanging where a drop was broken off, too
+				player.stopRiding();
+				if (near(player, SEAT, 3.0) || move(player, range, SEAT)) {
+					board(player);
+				}
 			}
 			return;
 		}
-		if (near(player, lesson.target, COURSE_REACH)) {
+		// the stone lies wherever they fell, which may be far from the end of the course
+		if (lesson == TrainingLesson.RECOVER || near(player, lesson.target, COURSE_REACH)) {
 			TrainingLessons.run(player, range, lesson);
 		}
 	}
@@ -462,6 +471,10 @@ public final class TrainingService {
 		player.containerMenu.setCarried(ItemStack.EMPTY);
 		player.getInventory().setItem(0, new ItemStack(MistinnItems.HUNTER_GUIDE));
 		GridService.set(player, GridInventory.EMPTY);
+		if (life.shizune.mistinn.hardship.Hardship.rustAnchor(player)) {
+			// the larger safe box of that hardship is theirs from the first day
+			life.shizune.mistinn.hardship.RustAnchorDeath.joined(player);
+		}
 		player.removeAttached(MistinnAttachments.BELL);
 		player.removeAttached(MistinnAttachments.ONE_TIME_BELL);
 		player.removeAttached(life.shizune.mistinn.skytow.Skytow.BUGS);

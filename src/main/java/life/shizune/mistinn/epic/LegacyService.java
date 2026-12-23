@@ -73,7 +73,7 @@ public final class LegacyService {
 		GridInventory grid = GridService.get(player);
 		for (ItemStack worn : new ItemStack[] {grid.mask(), grid.mouth(), grid.rig(), grid.backpack(), grid.belt()}) {
 			if (!worn.isEmpty()) {
-				pack.add(worn.copyWithCount(1));
+				pack.add(empty(worn.copyWithCount(1)));
 			}
 		}
 		for (int i = 0; i < 9; i++) {
@@ -155,6 +155,12 @@ public final class LegacyService {
 		ServerPlayNetworking.send(player, new ClaimedPayload(index, true, ""));
 	}
 
+	/** A pack is sealed, and handed on, with nothing in it: the bag is the gift, not a second copy of what it held. */
+	private static ItemStack empty(final ItemStack piece) {
+		piece.remove(life.shizune.mistinn.registry.MistinnComponents.BACKPACK_CONTENTS);
+		return piece;
+	}
+
 	/** Gives one piece of its kind to the hunter and writes it down; the key of why not when it cannot, or an empty string. */
 	public static String give(final ServerPlayer player, final ItemStack stack) {
 		String kind = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
@@ -162,7 +168,7 @@ public final class LegacyService {
 		if (opened.contains(kind)) {
 			return "epic.mistinn.legacy.already";
 		}
-		ItemStack giving = stack.copyWithCount(1);
+		ItemStack giving = empty(stack.copyWithCount(1));
 		GridService.insert(player, giving);
 		if (!giving.isEmpty() && !player.getInventory().add(giving)) {
 			return "epic.mistinn.legacy.no_room";
