@@ -36,7 +36,7 @@
 		"PlayerHungerMixin",
 		"PlayerListCapMixin",
 		"PlayerResidueMixin",
-		"PlayerVoiceMixin",
+		"PlayerVoiceMixin", "PlayerSweepMixin",
 		"PunchSoundMixin", "PlayerHeldAccessor", "RangedAttributeAccessor", "AttributeSwapMixin", "HealthReloadMixin", "GhostItemMixin", "TotemBodyMixin", "TotemTickMixin", "AtomicSaveMixin",
 		"RiposteMixin",
 		"StrengthBlowMixin",

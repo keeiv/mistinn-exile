@@ -301,7 +301,7 @@ public final class HeavyService {
 			Vec3 look = flatLook(player);
 			Vec3 at = player.position().add(look.scale(player.entityInteractionRange() + shape.reach()));
 			for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(shape.impact(), 1.5, shape.impact()),
-				e -> attackable(player, e) && !hit.contains(e) && flat(e.position().subtract(at)).length() - e.getBbWidth() / 2.0 <= shape.impact())) {
+				e -> attackable(player, e) && !HeavyReach.bystander(player, e) && !hit.contains(e) && flat(e.position().subtract(at)).length() - e.getBbWidth() / 2.0 <= shape.impact())) {
 				blow(player, strike.weapon(), target, amount * 0.5, shape, false, null);
 			}
 			level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.1, at.z, 1, 0.0, 0.0, 0.0, 0.0);
@@ -395,7 +395,7 @@ public final class HeavyService {
 			roll.at = roll.at.add(step);
 			Vec3 side = new Vec3(-roll.dir.z, 0.0, roll.dir.x);
 			for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, here.expandTowards(step).inflate(RIM_PATH + 0.5, 1.0, RIM_PATH + 0.5),
-				e -> attackable(player, e) && !roll.struck.contains(e.getId()))) {
+				e -> attackable(player, e) && !HeavyReach.bystander(player, e) && !roll.struck.contains(e.getId()))) {
 				if (alongPath(from, to, flat(target.position())) - target.getBbWidth() / 2.0 > RIM_PATH) {
 					continue;
 				}

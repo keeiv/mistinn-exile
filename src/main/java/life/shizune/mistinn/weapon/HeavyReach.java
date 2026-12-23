@@ -4,11 +4,20 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.faction.FactionFighter;
+import life.shizune.mistinn.station.StationHand;
+import life.shizune.mistinn.terra.Tiller;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -22,8 +31,17 @@ public final class HeavyReach {
 	private HeavyReach() {
 	}
 
-	/** Every creature this heavy blow would hit, from where the hunter stands and looks now. */
+	/**
+	 * Every creature this heavy blow would hit, from where the hunter stands and looks now. Those who only stand by
+	 * ({@link #bystander}) are passed over, unless the blow reaches no one else and the hunter looks straight at them.
+	 */
 	public static List<LivingEntity> targets(final ServerPlayer player, final Shape shape) {
+		List<LivingEntity> reached = reached(player, shape);
+		List<LivingEntity> meant = reached.stream().filter(target -> !bystander(player, target)).toList();
+		return meant.isEmpty() ? reached.stream().filter(target -> aimedAt(player, target, player.entityInteractionRange() + shape.reach())).toList() : meant;
+	}
+
+	private static List<LivingEntity> reached(final ServerPlayer player, final Shape shape) {
 		ServerLevel level = player.level();
 		double reach = player.entityInteractionRange();
 		double radius = switch (shape.kind()) {
@@ -84,7 +102,39 @@ public final class HeavyReach {
 		return player.getEyePosition().add(player.getLookAngle().scale(BURST_AHEAD));
 	}
 
-	/** Who a heavy blow may hit: the living, not the hunter, not their pets, not other hunters unless the server allows it. */
+	private static boolean aimedAt(final ServerPlayer player, final LivingEntity target, final double length) {
+		Vec3 eye = player.getEyePosition();
+		AABB box = target.getBoundingBox().inflate(target.getPickRadius());
+		return box.contains(eye) || box.clip(eye, eye.add(player.getLookAngle().scale(length))).isPresent();
+	}
+
+	/**
+	 * One who minds their own business, or the hunter's: a villager, their golems, the militia and the patrol, a hand of the
+	 * station, a crystal tiller. No longer once they come for the hunter.
+	 */
+	public static boolean bystander(final Player player, final Entity target) {
+		return (target instanceof AbstractVillager || target instanceof IronGolem || target instanceof SnowGolem || target instanceof Tiller
+			|| target instanceof StationHand || target instanceof FactionFighter && !(target instanceof Enemy)) && ((Mob) target).getTarget() != player;
+	}
+
+	/** Whether this is a beast the hunter keeps or rides, or one of another hunter they cannot hurt. */
+	public static boolean kept(final Player player, final Entity target) {
+		if (target instanceof OwnableEntity beast && beast.getOwner() instanceof Player owner && spared(player, owner)) {
+			return true;
+		}
+		for (Entity rider : target.getIndirectPassengers()) {
+			if (rider instanceof Player other && spared(player, other)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean spared(final Player player, final Player other) {
+		return other == player || !player.canHarmPlayer(other);
+	}
+
+	/** Who a heavy blow may hit: the living, not the hunter, not other hunters unless the server allows it, nor the beasts of either. */
 	public static boolean attackable(final ServerPlayer player, final LivingEntity target) {
 		if (target == player || !target.isAlive() || target.isSpectator() || target instanceof ArmorStand || target.isInvulnerable()) {
 			return false;
@@ -92,7 +142,7 @@ public final class HeavyReach {
 		if (target instanceof Player other && !player.canHarmPlayer(other)) {
 			return false;
 		}
-		if (target instanceof TamableAnimal pet && pet.isOwnedBy(player)) {
+		if (kept(player, target)) {
 			return false;
 		}
 		return player.hasLineOfSight(target);
