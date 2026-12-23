@@ -97,6 +97,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.anim.SwingChain.forgetAll();
 			life.shizune.mistinn.client.anim.Carry.forgetAll();
 			life.shizune.mistinn.client.anim.Grasp.forgetAll();
+			life.shizune.mistinn.client.anim.AirPose.forgetAll();
 			life.shizune.mistinn.client.combat.ParryClient.forgetAll();
 			life.shizune.mistinn.client.path.BindClient.forget();
 			life.shizune.mistinn.client.gear.SmokeRingClient.forgetAll();
