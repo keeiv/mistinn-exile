@@ -82,7 +82,7 @@ public class DuelCutsceneScreen extends Screen {
 			if (this.veteran() != null && shown.stage == null) {
 				text = Component.translatable("duel.mistinn.veteran.name", text);
 			}
-			float scale = 3.0F;
+			float scale = life.shizune.mistinn.client.TitleFit.scale(text, 3.0F, this.width - this.width / 10);
 			float ease = 1.0F - (1.0F - in) * (1.0F - in) * (1.0F - in);
 			int wide = (int) (font.width(text) * scale);
 			int x = this.width / 10;
@@ -102,7 +102,7 @@ public class DuelCutsceneScreen extends Screen {
 			int y = this.height - bar - 30 - (this.veteran() != null ? 11 : 0);
 			g.fill(x, y - 4, x + 2, y + 21, a << 24 | GOLD);
 			g.text(font, text, x + 8, y, a << 24 | PAPER, true);
-			g.text(font, Component.translatable(card.key() + ".under"), x + 8, y + 11, a << 24 | 0xB8B0A0, true);
+			DuelSteps.fitted(g, font, Component.translatable(card.key() + ".under"), x + 8, y + 11, this.width - x - 16, a << 24 | 0xB8B0A0, true);
 			life.shizune.mistinn.duel.Duel duel = this.veteran();
 			if (duel != null && this.minecraft.player != null) {
 				// at 歷戰 the telling ends on how many times this has been fought, and that it is remembered
@@ -110,7 +110,7 @@ public class DuelCutsceneScreen extends Screen {
 				g.fill(x, y + 21, x + 2, y + 32, a << 24 | GOLD);
 				Component count = fought == 0 ? Component.translatable("duel.mistinn.veteran.pretext.first")
 					: Component.translatable("duel.mistinn.veteran.pretext", fought + 1);
-				g.text(font, count, x + 8, y + 22, a << 24 | GOLD, true);
+				DuelSteps.fitted(g, font, count, x + 8, y + 22, this.width - x - 16, a << 24 | GOLD, true);
 			}
 		}
 	}
