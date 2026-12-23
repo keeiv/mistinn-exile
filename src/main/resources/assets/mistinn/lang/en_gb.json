@@ -5350,6 +5350,8 @@
   "dev.mistinn.nothing": "Nothing here.",
   "dev.mistinn.copied": "Command copied",
   "dev.mistinn.welcome": "This is the Mistinn Developer World. Press %s for the developer panel, or use the /dev command.",
+  "dev.mistinn.welcome.guest": "This is the Mistinn developer world. Look round the galleries as you like. The developer panel and /dev need operator permission, which the host can give you.",
+  "dev.mistinn.not_allowed": "You need operator permission to use the developer panel.",
   "dev.mistinn.fresh": "%s things are new since this world was last updated. They are on the panel's New page.",
   "dev.mistinn.page.new": "New",
   "dev.mistinn.page.recent": "Recent",

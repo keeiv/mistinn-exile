@@ -57,8 +57,13 @@ public final class DevClient implements HudElement {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (key.consumeClick()) {
-				if (here() && mc.gui.screen() == null) {
+				if (!here() || mc.gui.screen() != null || mc.player == null) {
+					continue;
+				}
+				if (allowed(mc)) {
 					mc.gui.setScreen(new DevScreen());
+				} else {
+					mc.player.sendOverlayMessage(Component.translatable("dev.mistinn.not_allowed"));
 				}
 			}
 		});
@@ -68,6 +73,11 @@ public final class DevClient implements HudElement {
 	/** Whether this is the developer world: only it sends a catalogue. */
 	public static boolean here() {
 		return !ROWS.isEmpty();
+	}
+
+	/** Whether the server takes the panel's commands from this player: it only tells them of those they may use. */
+	public static boolean allowed(final Minecraft mc) {
+		return mc.player.connection.getCommands().getRoot().getChild("dev") != null;
 	}
 
 	static KeyMapping key() {

@@ -154,9 +154,12 @@ public final class DevWorld {
 		if (!is(server)) {
 			return;
 		}
-		player.sendSystemMessage(Component.translatable("dev.mistinn.welcome", Component.keybind("key.mistinn.dev_panel").withStyle(ChatFormatting.GOLD)));
+		// the galleries are for anyone; what the panel does is for whoever the host trusts with the world's commands
+		boolean host = DevCommands.allowed(player.createCommandSourceStack());
+		player.sendSystemMessage(!host ? Component.translatable("dev.mistinn.welcome.guest")
+			: Component.translatable("dev.mistinn.welcome", Component.keybind("key.mistinn.dev_panel").withStyle(ChatFormatting.GOLD)));
 		int fresh = server.overworld().getAttachedOrElse(MEMORY, Memory.NONE).fresh().size();
-		if (fresh > 0) {
+		if (host && fresh > 0) {
 			player.sendSystemMessage(Component.translatable("dev.mistinn.fresh", fresh).withStyle(ChatFormatting.AQUA));
 		}
 		DevPayloads.sendCatalog(player);

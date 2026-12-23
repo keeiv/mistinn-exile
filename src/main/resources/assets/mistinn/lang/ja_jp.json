@@ -5350,6 +5350,8 @@
   "dev.mistinn.nothing": "何もありません。",
   "dev.mistinn.copied": "コマンドをコピーしました",
   "dev.mistinn.welcome": "霧宿の開発者ワールドです。%s で開発者パネルを開けます。/dev コマンドも使えます。",
+  "dev.mistinn.welcome.guest": "ここは霧宿開発者ワールド。展示は自由に見て回れる。開発者パネルと /dev コマンドを使うには、ホストに管理者権限をもらおう。",
+  "dev.mistinn.not_allowed": "開発者パネルを使うには管理者権限が必要です。",
   "dev.mistinn.fresh": "前回から %s 件増えました。パネルの「新着」にまとめてあります。",
   "dev.mistinn.page.new": "新着",
   "dev.mistinn.page.recent": "最近",
