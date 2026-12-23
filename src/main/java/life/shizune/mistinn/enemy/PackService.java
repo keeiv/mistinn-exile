@@ -18,6 +18,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -209,11 +211,16 @@ public final class PackService {
 		}
 	}
 
+	/** Whether it fights from where it stands, with a bow, a crossbow or a trident to throw: it has no turn to wait for. */
+	private static boolean shoots(final Mob mob) {
+		return mob.isHolding(held -> held.getItem() instanceof ProjectileWeaponItem || held.getItem() instanceof TridentItem);
+	}
+
 	/** A melee creature hunting this hunter from near enough, not held by a finisher. */
 	static boolean belongs(final Mob mob, final ServerPlayer hunter) {
 		EnemyRig rig = EnemyRig.of(mob.getType());
 		return mob.isAlive() && !mob.isNoAi() && mob.getTarget() == hunter && rig != null && rig.windupTicks() > 0
-			&& mob instanceof PathfinderMob && NoiseService.listens(mob) && !ExecutionService.holdsMob(mob) && !RetreatGoal.retreating(mob)
+			&& mob instanceof PathfinderMob && !shoots(mob) && NoiseService.listens(mob) && !ExecutionService.holdsMob(mob) && !RetreatGoal.retreating(mob)
 			&& mob.position().distanceTo(hunter.position()) <= RANGE;
 	}
 

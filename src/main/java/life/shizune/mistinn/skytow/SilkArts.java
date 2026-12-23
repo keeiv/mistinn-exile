@@ -15,7 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -40,8 +40,9 @@ public final class SilkArts {
 		Skytow bugs = Skytow.of(hunter);
 		ItemStack weapon = hunter.getMainHandItem();
 		int full = HeavyNumbers.chargeTicks(hunter, art.style());
-		// the press follows the start of use over the same connection, allowing a tick of jitter either side
-		if (hunter.getTicksUsingItem() + 1 < full || bugs.ready() < art.bugs() || !SilkArt.rested(hunter) || HeavyNumbers.refusal(hunter, weapon) != HeavyService.Refusal.NONE) {
+		// the press follows the start of use over the same connection, allowing for the jitter a roll or a guard is allowed
+		if (hunter.getTicksUsingItem() + life.shizune.mistinn.stamina.RollService.SLACK < full || bugs.ready() < art.bugs()
+			|| !SilkArt.rested(hunter) || HeavyNumbers.refusal(hunter, weapon) != HeavyService.Refusal.NONE) {
 			return false;
 		}
 		if (!HeavyService.release(hunter, weapon, full, art)) {
@@ -87,8 +88,8 @@ public final class SilkArts {
 		Vec3 front = Vec3.directionFromRotation(0.0F, hunter.getYRot());
 		double reach = hunter.entityInteractionRange() + SilkArt.SHEAR.shape().reach();
 		double edge = Math.cos(Math.toRadians(SilkArt.SHEAR.shape().arc() / 2.0));
-		for (Arrow arrow : hunter.level().getEntitiesOfClass(Arrow.class, hunter.getBoundingBox().inflate(reach, 0.35, reach))) {
-			if (!Foes.is(arrow.getOwner()) || hunter.isAlliedTo(arrow.getOwner())) {
+		for (AbstractArrow arrow : hunter.level().getEntitiesOfClass(AbstractArrow.class, hunter.getBoundingBox().inflate(reach, 0.35, reach))) {
+			if (arrow instanceof net.minecraft.world.entity.projectile.arrow.ThrownTrident || !Foes.is(arrow.getOwner()) || hunter.isAlliedTo(arrow.getOwner())) {
 				continue;
 			}
 			Vec3 offset = arrow.position().subtract(hunter.getBoundingBox().getCenter());

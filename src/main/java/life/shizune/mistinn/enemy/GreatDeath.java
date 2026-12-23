@@ -84,6 +84,9 @@ public final class GreatDeath {
 		if (!(entity.level() instanceof ServerLevel level) || entity.isRemoved()) {
 			return true;
 		}
+		if (entity.deathTime >= length && staged(level, entity)) {
+			return true;
+		}
 		if (entity.deathTime >= length) {
 			end(level, entity);
 			level.broadcastEntityEvent(entity, (byte) 60);
@@ -92,6 +95,12 @@ public final class GreatDeath {
 		}
 		heard(level, entity, entity.deathTime);
 		return true;
+	}
+
+	/** Whether a keeper still lies there for its scene, in a world of the story: its last words are said over it. */
+	private static boolean staged(final ServerLevel level, final LivingEntity entity) {
+		return (entity instanceof SunkenBell || entity instanceof RustWheel) && entity.deathTime < Snuffer.STORY_DEATH_TICKS
+			&& life.shizune.mistinn.story.StoryService.active(level.getServer());
 	}
 
 	/** What is heard and thrown up on one tick of its dying. */

@@ -13,6 +13,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class RiposteMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float mistinn$riposte(final float amount, final ServerLevel level, final DamageSource source, final float original) {
+		if (life.shizune.mistinn.skill.SlideService.kicking() || life.shizune.mistinn.forge.Liberation.letting()) {
+			// neither a slide's kick nor heat let go is a cut of its own
+			return amount;
+		}
 		return Masteries.riposte((LivingEntity) (Object) this, source, amount);
 	}
 }

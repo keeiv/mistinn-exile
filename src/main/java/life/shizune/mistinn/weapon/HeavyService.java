@@ -379,7 +379,13 @@ public final class HeavyService {
 				it.remove();
 				continue;
 			}
+			if (life.shizune.mistinn.path.Floored.bound(player)) {
+				it.remove();
+				continue;
+			}
 			ServerLevel level = player.level();
+			// up a stair or down a slope the ground it rolls on is the hunter's own
+			roll.at = new Vec3(roll.at.x, player.getY(), roll.at.z);
 			Vec3 step = roll.dir.scale(RIM_SPEED);
 			AABB here = player.getBoundingBox().move(roll.at.subtract(player.position()));
 			AABB ahead = here.move(step).deflate(0.05, 0.0, 0.05).move(0.0, 0.01, 0.0);

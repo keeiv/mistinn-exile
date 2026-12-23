@@ -132,6 +132,11 @@ public final class Liberation {
 		}
 	}
 
+	/** Whether banked heat is being let go: it was weighed with the blow it follows, and is not weighed again. */
+	public static boolean letting() {
+		return bursting;
+	}
+
 	/** The banked heat (or, in silver, the banked cold) goes into this blow. */
 	private static void burst(final ServerLevel level, final ServerPlayer hunter, final LivingEntity target, final float taken, final boolean frost) {
 		float extra = taken * BURST_SHARE;

@@ -138,7 +138,9 @@ public final class ParryClient {
 	public static void received(final ParryService.GuardPayload payload) {
 		Anim existing = ANIMS.get(payload.entity());
 		if (payload.kind() == ParryService.RAISED) {
-			if (existing != null && existing.ticks() < ParryService.GUARD / 2.0F) {
+			LocalPlayer self = Minecraft.getInstance().player;
+			if (self != null && payload.entity() == self.getId() && System.nanoTime() - last < 2_000_000_000L
+				|| existing != null && existing.ticks() < ParryService.GUARD / 2.0F) {
 				// the hunter's own guard, already up since the key was pressed
 				return;
 			}
