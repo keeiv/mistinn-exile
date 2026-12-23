@@ -764,11 +764,13 @@ The epic's achievements are sealed into the pack with its gear: in a world where
 | Crouch while running | Slide (once learned) |
 | Hold use with a weapon | Charge; let go for a heavy blow |
 | Use the Hunter's Guide, or `B` | Open the guide: pages, stats, skills and recipes |
+| `H` | Open the Hunter's Chart: every skill on one map (beside a downed teammate it drags them instead) |
 | Hold `R` | Quick-use wheel: food, medicine and repair kits in the pockets and rig, used where they lie; move the mouse to pick, let go to use, or bring it back to the middle and let go to put it away; keep walking |
 | Hold `F` (by a downed teammate) | Bring them back where they lie, ten seconds |
 | `H` (by a downed teammate) | Drag them along while bringing them back, ten seconds; `H` again lets go |
 | `G` | Mark what is under the crosshair (a place, a creature or a thing) for the whole team |
 | `J` | Toggle the first-person swing view |
+| `F7` | In a fight with No. 3412, see what they are thinking: off, code, plain words |
 | `V` | Change your voice (a man's, a girl's, none) |
 | Click a cell | Pick up or put down |
 | Drag | Move between cells, or between the grid and the hotbar or a chest |
