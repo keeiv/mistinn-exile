@@ -35,6 +35,20 @@ public final class TeamHud implements HudElement {
 	/** The eight ways another hunter can lie, turning with this hunter's view: ahead, ahead right, right, ... */
 	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
+	/** Where the column on the right ends, with the minimap, the lines under it and the list of teammates, for what goes below. */
+	public static int bottom(final Minecraft mc) {
+		return top(mc) + TeamClient.members().size() * ROW;
+	}
+
+	/** How much of the right side the list of teammates takes, margin included; 0 with no teammates. */
+	public static int reserved() {
+		return TeamClient.members().isEmpty() ? 0 : WIDTH + MARGIN + 3;
+	}
+
+	private static int top(final Minecraft mc) {
+		return MinimapHud.showing(mc) ? MARGIN + MinimapTexture.SIZE + BELOW_MAP : MARGIN;
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
 		// read off the screen, so gone while flash-blind
@@ -49,7 +63,7 @@ public final class TeamHud implements HudElement {
 		}
 		Font font = mc.font;
 		int x = g.guiWidth() - WIDTH - MARGIN;
-		int y = MinimapHud.showing(mc) ? MARGIN + MinimapTexture.SIZE + BELOW_MAP : MARGIN;
+		int y = top(mc);
 		g.fill(x - 3, y - 3, x + WIDTH + 3, y + members.size() * ROW, BACK);
 		for (TeamPayload.Member member : members) {
 			row(g, font, player, member, x, y);
