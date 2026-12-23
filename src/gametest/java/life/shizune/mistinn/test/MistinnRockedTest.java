@@ -31,7 +31,9 @@ public final class MistinnRockedTest {
 				StaggerService.stagger(skeleton, 20, BLOW);
 				rocked[0] = 0;
 			} else if (rocked[0] >= 0 && ++rocked[0] <= 19) {
-				helper.assertTrue(helper.getLevel().getEntitiesOfClass(AbstractArrow.class, skeleton.getBoundingBox().inflate(16.0)).isEmpty(), "it shot, " + rocked[0] + " ticks rocked");
+				// only its own: the tests beside this one shoot too
+				helper.assertTrue(helper.getLevel().getEntitiesOfClass(AbstractArrow.class, skeleton.getBoundingBox().inflate(16.0), arrow -> arrow.getOwner() == skeleton).isEmpty(),
+					"it shot, " + rocked[0] + " ticks rocked");
 			} else if (rocked[0] == 21) {
 				skeleton.discard();
 				helper.succeed();
