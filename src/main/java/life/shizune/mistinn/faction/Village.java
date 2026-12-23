@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import org.jspecify.annotations.Nullable;
 
 /** A village as the land has it: how far its houses, streets and fields reach, and whether anyone lives there. */
-public record Village(int west, int north, int east, int south, boolean lived) {
+public record Village(int west, int north, int east, int south, boolean lived) implements Post {
 	/** How wide a village grows at the most, for one that hunters and villagers go on building. */
 	private static final int WIDEST = 256;
 
@@ -51,13 +51,18 @@ public record Village(int west, int north, int east, int south, boolean lived) {
 		return new Village(this.west, this.north, this.east, this.south, now);
 	}
 
-	/** Which village it is, by where it lies. */
-	long key() {
+	@Override
+	public long key() {
 		return (long) this.middleX() << 32 | this.middleZ() & 0xFFFFFFFFL;
 	}
 
-	/** Ground to stand on somewhere among its houses, or null if this try found none. */
-	@Nullable BlockPos somewhere(final ServerLevel level) {
+	@Override
+	public boolean same(final Post other) {
+		return other instanceof Village village && village.joins(this, 0);
+	}
+
+	@Override
+	public @Nullable BlockPos somewhere(final ServerLevel level) {
 		return BandGround.ground(level, level.getRandom().nextIntBetweenInclusive(this.west, this.east), level.getRandom().nextIntBetweenInclusive(this.north, this.south));
 	}
 

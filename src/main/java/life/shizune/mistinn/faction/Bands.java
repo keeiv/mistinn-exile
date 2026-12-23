@@ -34,7 +34,7 @@ public final class Bands {
 	public static final long QUIET_DAY = 24000L;
 	/** The mark of one of a band, kept with it. */
 	public static final String MARK = "mistinn.band";
-	/** The mark of one of a village's watch, besides. */
+	/** The mark of one who keeps a village or a camp, besides. */
 	public static final String WATCH = "mistinn.watch";
 	/** How far off they are given up, and how many of them there may be for each hunter, up to so many hunters. */
 	private static final double GONE = 112.0;
@@ -99,7 +99,7 @@ public final class Bands {
 		band.came = 1;
 		BandGoals.join(mob);
 		if (mob.entityTags().contains(WATCH) && mob.level() instanceof ServerLevel level) {
-			band.post = Villages.at(level, mob.getX(), mob.getZ(), 32.0);
+			band.post = faction == Faction.VILLAGE ? Villages.at(level, mob.getX(), mob.getZ(), 32.0) : Camps.at(level, mob.blockPosition());
 		}
 		BANDS.add(band);
 	}
@@ -218,6 +218,16 @@ public final class Bands {
 		return nearest;
 	}
 
+	/** The keepers of a village or a camp are no more: it takes a village a while to find others, and a camp is left empty. */
+	private static void fallen(final ServerLevel level, final Band band) {
+		if (band.post instanceof Village village) {
+			Comings.fell(level, village);
+		} else if (band.post instanceof Camp camp) {
+			Camps.cleared(level, camp);
+		}
+		band.post = null;
+	}
+
 	/** Too few left of a band: they turn and run, and the ground under them is held the less for it. */
 	private static void breaks(final ServerLevel level, final Band band) {
 		band.beaten = true;
@@ -226,20 +236,22 @@ public final class Bands {
 		band.about = Math.max(band.about, VISIT);
 		Mob one = band.people.getFirst();
 		level.playSound(null, one.blockPosition(), call(band.faction), SoundSource.HOSTILE, 2.5F, 0.75F);
+		fallen(level, band);
 		if (band.clash == null) {
 			Territory.lost(level, Hold.square(one.getX()), Hold.square(one.getZ()), band.faction);
 		}
 	}
 
-	/** Whether this village's watch is out. */
-	static boolean posted(final Village village) {
-		return BANDS.stream().anyMatch(band -> band.post != null && band.post.joins(village, 0));
+	/** Whether the people who keep this place are about. */
+	static boolean posted(final Post place) {
+		return BANDS.stream().anyMatch(band -> band.post != null && band.post.same(place));
 	}
 
 	// ── Each second ───────────────────────────────────────────────
 
 	private static void tick(final ServerLevel level) {
 		Comings.tick(level);
+		Camps.tick(level);
 		for (Band band : List.copyOf(BANDS)) {
 			follow(level, band);
 		}
@@ -261,8 +273,8 @@ public final class Bands {
 		}
 		if (band.people.isEmpty()) {
 			BANDS.remove(band);
-			if (fell != null && band.post != null) {
-				Comings.fell(level, band.post);
+			if (fell != null) {
+				fallen(level, band);
 			}
 			if (fell != null && band.clash == null && !band.beaten) {
 				Territory.lost(level, Hold.square(fell.getX()), Hold.square(fell.getZ()), band.faction);
