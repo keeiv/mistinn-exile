@@ -3203,6 +3203,7 @@
   "life.shizune.mistinn.mixin.PlayerListCapMixin",
   "life.shizune.mistinn.mixin.PlayerProjectileMixin",
   "life.shizune.mistinn.mixin.PlayerResidueMixin",
+  "life.shizune.mistinn.mixin.PlayerSweepMixin",
   "life.shizune.mistinn.mixin.PlayerVoiceMixin",
   "life.shizune.mistinn.mixin.PoisonMobEffectMixin",
   "life.shizune.mistinn.mixin.ProjectileDrawMixin",
