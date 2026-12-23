@@ -4523,6 +4523,8 @@
   "message.mistinn.territory.claimed": "%s占下了這一帶。",
   "message.mistinn.territory.held": "%1$s守住了，%2$s退了回去。",
   "message.mistinn.territory.driven": "%s被趕出了這一帶。",
+  "message.mistinn.village.fallen": "這座村子已經沒有人了，這塊地誰都能來占。",
+  "message.mistinn.village.again": "這座村子又有人住了。",
   "notice.mistinn.factions": "霧外有五股勢力在搶地盤：裂地者、土匪、村民、窳民、鏽錨站。誰占了哪裡，地圖上看得到。鏽錨站的巡邏隊不會對你動手，你在他們附近倒下，他們會來救。",
   "notice.mistinn.treatment": "治傷：止血帶綁 90 秒後傷口會凝住，蹲下空著雙手對著方塊按右鍵就能自己鬆開；夾著夾板睡滿一夜，骨頭會長好；手術包先救快要失去的部位。鏽錨難度裡斷了手腳，可以裝上鏽錨義肢：自己做，或向站裡訂。",
   "notice.mistinn.blows": "攻擊：短刃的每一刀現在都算數，隊友同時砍也不會互相抵銷。重武器揮起來省力一些，短刃費力一些；同行的人越多，燈守與巨獸就越耐打；一起打倒的怪物，出過手的人都分得到鹽。四下無事時跑步省力，還會留一口氣給戰鬥。",

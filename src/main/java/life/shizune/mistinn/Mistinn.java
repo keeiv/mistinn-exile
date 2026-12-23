@@ -185,6 +185,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.path.ApostleThoughts.register();
 		life.shizune.mistinn.path.ApostleTow.register();
 		life.shizune.mistinn.faction.Rivals.register();
+		life.shizune.mistinn.faction.Villages.register();
 		life.shizune.mistinn.faction.Territory.register();
 		life.shizune.mistinn.faction.Bands.register();
 		life.shizune.mistinn.faction.TerraTruce.register();

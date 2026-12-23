@@ -8,16 +8,20 @@ import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
 import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.Hold;
 import life.shizune.mistinn.faction.Territory;
+import life.shizune.mistinn.faction.Village;
+import life.shizune.mistinn.faction.Villages;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /** The factions' ground on the hunter's map: each square that has been seen, washed in its holder's colour, with a line where it meets another's. */
 public final class TerritoryMap {
 	private static final int WASH = 0x38000000;
 	private static final int LINE = 0xC0000000;
+	private static final int EMPTIED = 0xFF8A8A8A;
 
 	private TerritoryMap() {
 	}
@@ -66,6 +70,23 @@ public final class TerritoryMap {
 			if (west && font.width(name) + 6 < x1 - x0) {
 				g.text(font, name, x0 + 4, y0 + 4, 0xFFFFFFFF, true);
 			}
+		}
+		villages(g, map, mc.level.getAttached(Villages.VIEW));
+	}
+
+	/** The villages as they lie, whichever squares they are on: a line round each in the villagers' colour, or grey round one with nobody left in it. */
+	private static void villages(final GuiGraphicsExtractor g, final ExploredMapScreen map, final @Nullable List<Village> view) {
+		if (view == null) {
+			return;
+		}
+		for (Village village : view) {
+			if (!ExploredMap.seen(village.middleX(), village.middleZ())) {
+				continue;
+			}
+			double[] from = map.toScreen(village.west(), village.north());
+			double[] to = map.toScreen(village.east() + 1.0, village.south() + 1.0);
+			g.outline((int) Math.floor(from[0]), (int) Math.floor(from[1]), (int) Math.ceil(to[0] - from[0]), (int) Math.ceil(to[1] - from[1]),
+				village.lived() ? 0xFF000000 | Faction.VILLAGE.colour : EMPTIED);
 		}
 	}
 
