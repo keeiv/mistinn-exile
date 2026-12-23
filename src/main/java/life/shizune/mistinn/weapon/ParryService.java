@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -118,8 +119,16 @@ public final class ParryService {
 		// raising the weapon across the body breaks off a heavy blow being charged, and wants both hands
 		HeavyService.breakCharge(player);
 		life.shizune.mistinn.body.Hands.free(player);
+		putDown(player);
 		show(player, RAISED);
 		return true;
+	}
+
+	/** The other hand comes to the weapon: a shield is put down for the length of the guard, a meal for good. */
+	public static void putDown(final Player player) {
+		if (player.isUsingItem() && player.getUsedItemHand() == InteractionHand.OFF_HAND) {
+			player.stopUsingItem();
+		}
 	}
 
 	/** Whether the hunter's guard is up right now. */

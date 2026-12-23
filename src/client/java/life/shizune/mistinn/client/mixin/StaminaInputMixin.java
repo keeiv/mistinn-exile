@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.combat.ParryClient;
 import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.stamina.RollService;
@@ -85,6 +86,14 @@ public abstract class StaminaInputMixin {
 		// not now: the server is not asked either, or it could draw the weapon back behind a shield still up here
 		if (refusal != HeavyService.Refusal.BUSY && refusal != HeavyService.Refusal.NO_STAMINA) {
 			this.gameMode.useItem(self, InteractionHand.MAIN_HAND);
+		}
+	}
+
+	/** Both hands are on the weapon while it guards; the shield, its key still held, comes up again after. */
+	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+	private void mistinn$afterTheGuard(final CallbackInfo ci) {
+		if (this.player != null && ShieldHand.takesUse(this.player) && ParryClient.guarding(this.player)) {
+			ci.cancel();
 		}
 	}
 
