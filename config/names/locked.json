@@ -2693,6 +2693,7 @@
   "life.shizune.mistinn.client.mixin.OwnHandMixin",
   "life.shizune.mistinn.client.mixin.OwnerIdentityMixin",
   "life.shizune.mistinn.client.mixin.PlayerInfoSkinMixin",
+  "life.shizune.mistinn.client.mixin.QuickWheelClickMixin",
   "life.shizune.mistinn.client.mixin.QuickWheelMouseMixin",
   "life.shizune.mistinn.client.mixin.RecipeBookGridMixin",
   "life.shizune.mistinn.client.mixin.RelayChatMixin",

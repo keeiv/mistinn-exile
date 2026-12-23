@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -41,6 +42,8 @@ public final class QuickWheel implements HudElement {
 	private static double pickY;
 	/** Put away while the key was still held: it opens again only after the key comes up. */
 	private static boolean waitingForRelease;
+	/** A mouse key pressed on the wheel is still down. */
+	private static boolean clicked;
 
 	public static void register(final KeyMapping.Category category) {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.quick_use", InputConstants.KEY_R, category));
@@ -103,12 +106,7 @@ public final class QuickWheel implements HudElement {
 			pickY = 0.0;
 			open = true;
 		} else if (!held && open) {
-			int pick = picked();
-			List<Entry> shown = entries;
-			close();
-			if (pick >= 0) {
-				ClientPlayNetworking.send(new QuickUse.QuickUsePayload(shown.get(pick).spot()));
-			}
+			take();
 		}
 		if (!key.isDown()) {
 			waitingForRelease = false;
@@ -116,6 +114,42 @@ public final class QuickWheel implements HudElement {
 		while (key.consumeClick()) {
 			// the press itself does nothing more
 		}
+	}
+
+	/** Uses what is picked, if anything is, and puts the wheel away. */
+	private static void take() {
+		int pick = picked();
+		List<Entry> shown = entries;
+		close();
+		if (pick >= 0) {
+			ClientPlayNetworking.send(new QuickUse.QuickUsePayload(shown.get(pick).spot()));
+		}
+	}
+
+	/**
+	 * The mouse's own keys while the wheel is open: the attack key takes what is picked, the use key puts the wheel away. They
+	 * strike and raise nothing until they have come up again. Whether the game is to leave them alone now.
+	 */
+	public static boolean clicks(final Options options) {
+		if (open) {
+			boolean took = false;
+			boolean left = false;
+			while (options.keyAttack.consumeClick()) {
+				took = true;
+			}
+			while (options.keyUse.consumeClick()) {
+				left = true;
+			}
+			if (took) {
+				take();
+			} else if (left) {
+				close();
+			}
+			clicked |= took || left;
+		} else if (!options.keyAttack.isDown() && !options.keyUse.isDown()) {
+			clicked = false;
+		}
+		return clicked;
 	}
 
 	/** Puts the wheel away without using anything; the key must come up before it opens again. */
@@ -173,7 +207,8 @@ public final class QuickWheel implements HudElement {
 		// what letting go would do, above the ring: clear of the hotbar and the bars under it
 		Component name = middle ? Component.translatable("hud.mistinn.quick.away") : entries.get(pick).stack().getHoverName();
 		g.text(font, name, cx - font.width(name) / 2, cy - RADIUS - 28, middle ? 0xFFB8B2A8 : 0xFFE9C46A, true);
-		Component hint = Component.translatable(middle ? "hud.mistinn.quick.hint_away" : "hud.mistinn.quick.hint", key.getTranslatedKeyMessage());
+		Component hint = Component.translatable(middle ? "hud.mistinn.quick.hint_away" : "hud.mistinn.quick.hint", key.getTranslatedKeyMessage(),
+			(middle ? mc.options.keyUse : mc.options.keyAttack).getTranslatedKeyMessage());
 		g.text(font, hint, cx - font.width(hint) / 2, cy - RADIUS - 40, 0xFF8D8A94, true);
 	}
 }
