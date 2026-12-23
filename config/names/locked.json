@@ -2698,6 +2698,7 @@
   "life.shizune.mistinn.client.mixin.LanternInHandMixin",
   "life.shizune.mistinn.client.mixin.LevelLoadingLookMixin",
   "life.shizune.mistinn.client.mixin.LightTextMixin",
+  "life.shizune.mistinn.client.mixin.LostHandClickMixin",
   "life.shizune.mistinn.client.mixin.LostLimbArmorMixin",
   "life.shizune.mistinn.client.mixin.MessageBoxLookMixin",
   "life.shizune.mistinn.client.mixin.MusicFadeMixin",
