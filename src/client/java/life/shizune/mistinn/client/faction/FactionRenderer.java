@@ -3,6 +3,9 @@ package life.shizune.mistinn.client.faction;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;
 import java.util.Map;
+import life.shizune.mistinn.client.anim.Blow;
+import life.shizune.mistinn.client.anim.Carry;
+import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.team.AidPose;
 import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.faction.FactionLook;
@@ -25,7 +28,7 @@ import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
  * Draws the bandits and the station's patrol in the player model ({@link MilitiaRenderer} draws the militia as villagers), wide or slim armed as their
- * skins were painted, the bow drawn or the gun brought up to aim.
+ * skins were painted, the bow drawn or the gun brought up to aim. A blade or a hammer they carry and swing as a hunter does.
  */
 public class FactionRenderer extends HumanoidMobRenderer<FactionFighter, AvatarRenderState, PlayerModel> {
 	private static final Map<FactionLook, PlayerSkin> SKINS = new EnumMap<>(FactionLook.class);
@@ -68,6 +71,14 @@ public class FactionRenderer extends HumanoidMobRenderer<FactionFighter, AvatarR
 			state.rightHandItemState.clear();
 			state.leftHandItemState.clear();
 		}
+		Blow blow = aid == null && !entity.aiming() ? SwingChain.sample(entity, partialTicks) : null;
+		state.setData(Blow.KEY, blow);
+		state.setData(Carry.KEY, entity.aiming() ? null : Carry.sample(entity, state));
+		if (blow != null) {
+			float hips = blow.hips(state);
+			state.bodyRot += hips;
+			state.yRot -= hips;
+		}
 		state.skin = skin(entity.look());
 		state.showHat = true;
 		state.showJacket = true;
@@ -83,6 +94,10 @@ public class FactionRenderer extends HumanoidMobRenderer<FactionFighter, AvatarR
 		AidPose.State aid = state.getData(AidPose.KEY);
 		if (aid != null) {
 			AidPose.root(aid, pose, entityScale);
+		}
+		Blow blow = Blow.of(state);
+		if (blow != null) {
+			blow.root(state, pose, entityScale);
 		}
 	}
 

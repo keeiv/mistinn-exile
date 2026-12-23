@@ -16,14 +16,15 @@ import life.shizune.mistinn.client.team.DownPose;
 import life.shizune.mistinn.client.team.DragPose;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.client.view.RunPose;
+import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.Item;
 import org.joml.Quaternionf;
@@ -36,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * walk and whose last is at a sprint: a blade trailed behind, a spear levelled at the hip), and low, clear of the
  * ground, by one who crouches ({@code anim/carry/low/<branch>.json}). Only the weapon arm and the
  * weapon in its fist are posed, so the walk is still the walk; a blow or a guard sets out from here and comes back to
- * it, and whatever else needs the arms has them.
+ * it, and whatever else needs the arms has them. The bandits and the station's patrol carry theirs the same way.
  *
  * <p>A weapon newly taken in hand is drawn first ({@code anim/carry/draw/<branch>.json}): the hand goes back over the
  * shoulder for it, or for a dagger to the small of the back, and brings it out into the way it is carried.
@@ -94,7 +95,7 @@ public final class Carry {
 	}
 
 	/** How this body carries what it holds now, eased by its own ticks; null when it carries nothing its own way. */
-	public static @Nullable State sample(final Avatar entity, final HumanoidRenderState state) {
+	public static @Nullable State sample(final LivingEntity entity, final HumanoidRenderState state) {
 		if (Boolean.TRUE.equals(state.getData(OwnBody.KEY)) || state.getData(DuelStage.KEY) != null) {
 			return null;
 		}
@@ -151,18 +152,19 @@ public final class Carry {
 	}
 
 	/** Whether the arms have other work than carrying a weapon now. */
-	static boolean busy(final Avatar entity, final HumanoidRenderState state) {
+	static boolean busy(final LivingEntity entity, final HumanoidRenderState state) {
 		return entity.isUsingItem() || occupied(entity, state);
 	}
 
 	/** Whether the whole body, not a hand alone, has other work now. */
-	static boolean occupied(final Avatar entity, final HumanoidRenderState state) {
+	static boolean occupied(final LivingEntity entity, final HumanoidRenderState state) {
 		Pose pose = entity.getPose();
 		return pose != Pose.STANDING && pose != Pose.CROUCHING || state.swimAmount > 0.0F || state.isFallFlying
 			|| state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null || state.getData(TreatmentClient.KEY) != null
 			|| state.getData(DeathScene.KEY) != null || state.getData(DownPose.KEY) != null || state.getData(BoundPose.KEY) != null
 			|| state.getData(AidPose.KEY) != null || state.getData(DragPose.KEY) != null || state.getData(SkytowPose.KEY) != null
-			|| state.getData(ThrowClient.KEY) != null || state.getData(DetectorClient.KEY) != null;
+			|| state.getData(ThrowClient.KEY) != null || state.getData(DetectorClient.KEY) != null
+			|| entity.getAttached(WindupService.WINDUP) != null;
 	}
 
 	/** Lays the weapon arm as the branch is carried, a little of the walk's own swing left in it, or of the run's pump. */
