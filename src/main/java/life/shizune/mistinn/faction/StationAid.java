@@ -40,7 +40,7 @@ public final class StationAid {
 	/** Those of the station's patrol within {@code range}, on either side of the wire. */
 	private static List<FactionFighter> patrol(final Player player, final double range) {
 		return player.level().getEntitiesOfClass(FactionFighter.class, player.getBoundingBox().inflate(range),
-			fighter -> fighter.getType() == MistinnEntities.STATION_PATROL && fighter.isAlive() && !fighter.isNoAi() && fighter.distanceTo(player) <= range);
+			fighter -> fighter.getType() == MistinnEntities.STATION_PATROL && fighter.isAlive() && !fighter.isNoAi() && !Bands.beaten(fighter) && fighter.distanceTo(player) <= range);
 	}
 
 	/** Whether one of the patrol is near enough to help: to one already down, a little further off. */

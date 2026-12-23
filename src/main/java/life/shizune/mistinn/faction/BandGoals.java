@@ -84,7 +84,8 @@ final class BandGoals {
 
 		@Override
 		public boolean canUse() {
-			return Bands.beaten(this.mob);
+			// one of the patrol with a hunter down near them does not run from that
+			return Bands.beaten(this.mob) && !(this.mob instanceof FactionFighter fighter && StationAid.patient(fighter) != null);
 		}
 
 		@Override

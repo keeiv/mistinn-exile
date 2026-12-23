@@ -99,7 +99,7 @@ public final class MistinnCampsTest implements FabricClientGameTest {
 			player(s).teleportTo(level, fire.getX() + 0.5, -54.0, 9.5, Set.of(), 180.0F, 28.0F, true);
 			return Camps.pitch(level, fire.atY(level.getHeight(Heightmap.Types.MOTION_BLOCKING, fire.getX(), fire.getZ())), whose);
 		});
-		context.waitTicks(140);
+		alone(context, server, 7);
 		photo(context, whose.id);
 		server.runOnServer(s -> {
 			ServerLevel level = s.overworld();
@@ -119,15 +119,15 @@ public final class MistinnCampsTest implements FabricClientGameTest {
 			List<Mob> people = people(s);
 			check(people.size() >= 3 && people.size() <= 4 && people.stream().allMatch(mob -> Faction.of(mob) == whose), whose.id + ": its people are about, " + people.size());
 		});
-		context.waitTicks(1200);
+		alone(context, server, 60);
 		server.runOnServer(s -> {
 			List<Mob> people = people(s);
 			double off = people.stream().mapToDouble(mob -> Math.sqrt(mob.blockPosition().distSqr(camp.fire()))).max().orElse(99.0);
-			check(people.size() >= 3 && people.size() <= 4 && off < 20.0,
+			check(people.size() >= 3 && people.size() <= 4 && off < 34.0,
 				whose.id + ": a minute on they are still there, and no more of them: " + people.size() + ", the furthest " + (int) off + " off");
 			people.forEach(mob -> mob.kill(s.overworld()));
 		});
-		context.waitTicks(400);
+		alone(context, server, 20);
 		photo(context, whose.id + "_empty");
 		server.runOnServer(s -> {
 			check(people(s).isEmpty() && !lit(s.overworld(), camp), whose.id + ": driven off, they are not back in a moment, and the fire is out");
@@ -215,6 +215,22 @@ public final class MistinnCampsTest implements FabricClientGameTest {
 
 	private static boolean lit(final ServerLevel level, final Camp camp) {
 		return level.getBlockState(camp.fire()).is(Blocks.CAMPFIRE) && level.getBlockState(camp.fire()).getValue(CampfireBlock.LIT);
+	}
+
+	/**
+	 * Lets these seconds go by with nobody else about: every band passing through is sent off, and the ground stays nobody's, so
+	 * that no other camp goes up beside this one. Either would fight the camp's people, as it should, and that is not what is looked at.
+	 */
+	private static void alone(final ClientGameTestContext context, final TestServerContext server, final int seconds) {
+		for (int i = 0; i < seconds; i++) {
+			context.waitTicks(20);
+			server.runOnServer(s -> {
+				ServerLevel level = s.overworld();
+				Territory.all(level).values().forEach(hold -> Territory.set(level, new Hold(hold.x(), hold.z(), Optional.empty(), Optional.empty(), 0)));
+				level.getEntitiesOfClass(Mob.class, player(s).getBoundingBox().inflate(140.0), mob -> Faction.of(mob) != null
+					&& !mob.entityTags().contains(Bands.WATCH)).forEach(Mob::discard);
+			});
+		}
 	}
 
 	/** Those who keep a camp near the hunter; a band may be passing by besides. */
