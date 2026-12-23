@@ -219,7 +219,7 @@ public final class Territory {
 		}
 		long held = all.values().stream().filter(hold -> hold.owner().isPresent()).count();
 		long ours = all.values().stream().filter(hold -> hold.heldBy(mine)).count();
-		if (ours > held * THIN || Bands.clash(level, mine, to)) {
+		if (ours > held * THIN || Clashes.clash(level, mine, to)) {
 			return;
 		}
 		all.putAll(settle(from, to, random));

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import life.shizune.mistinn.faction.Bands;
+import life.shizune.mistinn.faction.Clashes;
 import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.Hold;
 import life.shizune.mistinn.faction.Territory;
@@ -164,7 +165,7 @@ public final class MistinnBandsWildTest implements FabricClientGameTest {
 			Hold hold = new Hold(Hold.square(player.getX()), Hold.square(player.getZ()), Optional.of(Faction.ILLAGER), Optional.of(Faction.ILLAGER), 2);
 			Territory.set(s.overworld(), hold);
 			for (int i = 0; i < 6; i++) {
-				if (Bands.clash(s.overworld(), Faction.BANDIT, hold, player)) {
+				if (Clashes.clash(s.overworld(), Faction.BANDIT, hold, player)) {
 					return true;
 				}
 			}

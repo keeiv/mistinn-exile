@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
 import life.shizune.mistinn.faction.Bands;
+import life.shizune.mistinn.faction.Clashes;
 import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.Hold;
 import life.shizune.mistinn.faction.Territory;
@@ -121,7 +122,7 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 			Bands.forget();
 			ServerPlayer player = player(s);
 			Hold hold = here(s, Faction.ILLAGER, 2);
-			check(Bands.clash(s.overworld(), Faction.BANDIT, hold, player), "two bands march on a place before a hunter");
+			check(Clashes.clash(s.overworld(), Faction.BANDIT, hold, player), "two bands march on a place before a hunter");
 			check(Bands.count(Faction.BANDIT) == 1 && Bands.count(Faction.ILLAGER) == 1, "one of each");
 			List<Mob> near = people(s);
 			double x = near.stream().mapToDouble(Mob::getX).average().orElseThrow();
