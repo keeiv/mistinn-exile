@@ -1,5 +1,7 @@
 package life.shizune.mistinn.client.story;
 
+import life.shizune.mistinn.client.map.MinimapHud;
+import life.shizune.mistinn.client.path.Thoughts;
 import life.shizune.mistinn.story.StoryProgress;
 import life.shizune.mistinn.story.StoryStep;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -17,6 +19,13 @@ import net.minecraft.util.Mth;
  */
 public class StoryHud implements HudElement {
 	private static final int MARGIN = 6;
+	/** Left and right of the words together. */
+	private static final int PADDING = 14;
+	/** How wide the hint may run, and how narrow it may be made. */
+	private static final int HINT_MOST = 220;
+	private static final int HINT_LEAST = 140;
+	/** The width of one of the game's notices. */
+	private static final int NOTICE = 160;
 	private static final int CHAPTER = 0xFFB89A62;
 	private static final int OBJECTIVE = 0xFFEDE6D8;
 	private static final int HINT = 0xFF9A948A;
@@ -55,8 +64,10 @@ public class StoryHud implements HudElement {
 		}
 		int flash = StoryClient.flash();
 		boolean fresh = flash > 0;
-		int width = Math.max(Math.max(font.width(chapter), font.width(objective)), Math.min(font.width(hint), 220)) + 14;
-		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, 220);
+		// in a small window the hint keeps clear of the notices, which slide in on the other side beside the minimap
+		int room = Mth.clamp(g.guiWidth() - MinimapHud.reserved() - NOTICE - MARGIN * 2 - PADDING, HINT_LEAST, HINT_MOST);
+		int width = Math.max(Math.max(font.width(chapter), font.width(objective)), Math.min(font.width(hint), room)) + PADDING;
+		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, room);
 		int height = 30 + hintRows.size() * 10 + (fresh ? 11 : 0);
 		// a new objective slides in from the edge and settles; the panel otherwise stays put
 		float arrive = fresh ? life.shizune.mistinn.client.anim.Motion.outBack(Mth.clamp((StoryClient.FLASH_TICKS - flash + deltaTracker.getGameTimeDeltaPartialTick(false)) / 10.0F, 0.0F,
@@ -80,7 +91,11 @@ public class StoryHud implements HudElement {
 		g.text(font, objective, x + 7, ty, OBJECTIVE, true);
 		ty += 12;
 		for (net.minecraft.util.FormattedCharSequence row : hintRows) {
-			g.text(font, row, x + 7, ty, HINT, false);
+			// a thought in the hunter's head comes before what they already know they have to do
+			float left = 1.0F - Thoughts.over(font, g.guiWidth(), g.guiHeight(), x + 7 + font.width(row), ty + 10, deltaTracker.getGameTimeDeltaPartialTick(false));
+			if (left > 0.05F) {
+				g.text(font, row, x + 7, ty, Math.round(255 * left) << 24 | HINT & 0xFFFFFF, false);
+			}
 			ty += 10;
 		}
 	}

@@ -61,6 +61,9 @@ public final class Thoughts implements HudElement {
 
 	/** Ticks after a walker takes up the way before anything comes to them. */
 	public static final int SETTLE = 80;
+	/** How far down the screen a thought stands, and how wide it may run. */
+	private static final float HEIGHT = 0.31F;
+	private static final int WIDEST = 300;
 	/** Ticks a thought takes to come up, and to go. */
 	private static final int IN = 14;
 	private static final int OUT = 24;
@@ -186,6 +189,19 @@ public final class Thoughts implements HudElement {
 		quiet = 0;
 	}
 
+	private static float strength(final float t) {
+		return Math.min(Mth.clamp(t / IN, 0.0F, 1.0F), Mth.clamp((shownFor - t) / OUT, 0.0F, 1.0F));
+	}
+
+	/** How strongly a thought stands in the way of words that reach this far right, this far down: 0 for not at all. */
+	public static float over(final Font font, final int guiWidth, final int guiHeight, final int right, final int bottom, final float partial) {
+		Component line = showing;
+		if (line == null || bottom < guiHeight * HEIGHT || right < (guiWidth - Math.min(font.width(line), Math.min(WIDEST, guiWidth - 40))) / 2) {
+			return 0.0F;
+		}
+		return strength(shownTicks + partial);
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
 		Component line = showing;
@@ -194,14 +210,14 @@ public final class Thoughts implements HudElement {
 			return;
 		}
 		float t = shownTicks + deltaTracker.getGameTimeDeltaPartialTick(false);
-		float alpha = Math.min(Mth.clamp(t / IN, 0.0F, 1.0F), Mth.clamp((shownFor - t) / OUT, 0.0F, 1.0F));
+		float alpha = strength(t);
 		int a = Math.max(4, Math.round(220 * alpha * alpha));
 		Font font = mc.font;
 		int width = g.guiWidth();
-		int y = Math.round(g.guiHeight() * 0.31F);
+		int y = Math.round(g.guiHeight() * HEIGHT);
 		// it drifts up a little as it comes
 		y += Math.round(4.0F * (1.0F - Mth.clamp(t / (IN * 2.0F), 0.0F, 1.0F)));
-		for (net.minecraft.util.FormattedCharSequence part : font.split(line, Math.min(300, width - 40))) {
+		for (net.minecraft.util.FormattedCharSequence part : font.split(line, Math.min(WIDEST, width - 40))) {
 			g.text(font, part, (width - font.width(part)) / 2, y, a << 24 | COLOUR, true);
 			y += 11;
 		}
