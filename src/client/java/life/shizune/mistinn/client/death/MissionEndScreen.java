@@ -75,6 +75,11 @@ public class MissionEndScreen extends DeathScreen {
 		super(cause, hardcore, player);
 		this.hardcore = hardcore;
 		this.player = player;
+		// a scene still on the screen gives the view and the HUD back first, or it would do so over this one
+		net.minecraft.client.gui.screens.Screen before = net.minecraft.client.Minecraft.getInstance().gui.screen();
+		if (before instanceof life.shizune.mistinn.client.story.SceneScreen || before instanceof life.shizune.mistinn.client.naval.NavalIntro) {
+			before.removed();
+		}
 		DeathScene.begin(player);
 		this.cause = DeathScene.cause() == DeathScene.Cause.EXECUTION ? executed(cause) : cause;
 		String kind = DeathScene.cause().name().toLowerCase(java.util.Locale.ROOT);
@@ -264,6 +269,17 @@ public class MissionEndScreen extends DeathScreen {
 		}
 	}
 
+	/** One centred line, drawn smaller when it is wider than the screen; it is {@code full} wide once all of it is there. */
+	private void line(final GuiGraphicsExtractor g, final Component text, final int full, final int cx, final int y, final int colour) {
+		float fit = Math.min(1.0F, (this.width - 16.0F) / Math.max(1, full));
+		Matrix3x2fStack pose = g.pose();
+		pose.pushMatrix();
+		pose.translate(cx, y);
+		pose.scale(fit, fit);
+		g.text(this.font, text, -full / 2, 0, colour, false);
+		pose.popMatrix();
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
 		float since = this.shownFor();
@@ -292,7 +308,7 @@ public class MissionEndScreen extends DeathScreen {
 		// the cause, in quotation marks
 		if (this.cause != null) {
 			Component cause = Component.literal("“").append(this.cause).append("”");
-			g.text(font, cause, cx - font.width(cause) / 2, top + CAUSE_AT, alpha << 24 | 0xC8B8B0, false);
+			this.line(g, cause, font.width(cause), cx, top + CAUSE_AT, alpha << 24 | 0xC8B8B0);
 		}
 
 		// Rust Anchor's line, typed out
@@ -300,7 +316,7 @@ public class MissionEndScreen extends DeathScreen {
 		int shown = Mth.clamp((int) ((since - 0.6F) * 22.0F), 0, line.length());
 		if (shown > 0) {
 			String typed = "「" + line.substring(0, shown) + (shown == line.length() ? "」" : "");
-			g.text(font, typed, cx - font.width("「" + line + "」") / 2, top + QUOTE_AT, alpha << 24 | 0xE8E0D2, false);
+			this.line(g, Component.literal(typed), font.width("「" + line + "」"), cx, top + QUOTE_AT, alpha << 24 | 0xE8E0D2);
 		}
 
 		if (!this.shown && since > 1.4F) {

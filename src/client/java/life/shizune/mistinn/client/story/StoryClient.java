@@ -30,6 +30,8 @@ public final class StoryClient {
 	private static int line;
 	private static int lineTicks;
 	private static final Deque<String> CARDS = new ArrayDeque<>();
+	/** What has been sent and not yet begun, in the order it came. */
+	private static final Deque<StoryService.LinesPayload> WAITING = new ArrayDeque<>();
 	private static @Nullable StoryStep lastStep;
 	private static int flash;
 
@@ -38,12 +40,24 @@ public final class StoryClient {
 
 	/** Whether no story card or line is on screen or waiting: the story has nothing more to show for now. */
 	public static boolean idle() {
-		return CARDS.isEmpty() && playing == null && !(net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof StoryCardScreen);
+		return CARDS.isEmpty() && WAITING.isEmpty() && playing == null && !(net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof StoryCardScreen);
 	}
 
 	public static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(StoryService.CardPayload.TYPE, (payload, context) -> CARDS.add(payload.card()));
-		ClientPlayNetworking.registerGlobalReceiver(StoryService.LinesPayload.TYPE, (payload, context) -> start(payload));
+		ClientPlayNetworking.registerGlobalReceiver(StoryService.LinesPayload.TYPE, (payload, context) -> hear(payload));
+	}
+
+	/** Lines from the server: words over the radio wait for what is being said; a scene does not wait, and what it breaks off still has its card. */
+	private static void hear(final StoryService.LinesPayload payload) {
+		if (payload.focus() < 0 && (playing != null || !WAITING.isEmpty())) {
+			WAITING.add(payload);
+			return;
+		}
+		if (playing != null && !playing.cardAfter().isEmpty()) {
+			CARDS.add(playing.cardAfter());
+		}
+		start(payload);
 	}
 
 	private static void start(final StoryService.LinesPayload payload) {
@@ -124,16 +138,26 @@ public final class StoryClient {
 		}
 	}
 
-	/** Ends whatever is playing at once (a scene skipped with Esc). */
-	public static void skip() {
-		if (playing != null) {
+	/** Ends the scene that has this creature in it at once (skipped with Esc), and no other that has begun since. */
+	public static void skip(final int focus) {
+		if (playing != null && playing.focus() == focus) {
 			line = playing.lines().size();
 		}
+	}
+
+	/** Test hook: ends whatever is playing, and whatever waits behind it, leaving only their cards. */
+	public static void skip() {
+		if (playing != null) {
+			skip(playing.focus());
+		}
+		WAITING.stream().map(StoryService.LinesPayload::cardAfter).filter(card -> !card.isEmpty()).forEach(CARDS::add);
+		WAITING.clear();
 	}
 
 	public static void tick(final Minecraft mc) {
 		if (mc.player == null) {
 			playing = null;
+			WAITING.clear();
 			CARDS.clear();
 			life.shizune.mistinn.client.ledger.SnufferScare.forget();
 			lastStep = null;
@@ -150,6 +174,7 @@ public final class StoryClient {
 			flash--;
 		}
 		StoryScript.Line shown = line();
+		boolean looking = life.shizune.mistinn.client.ledger.SnufferScare.phase() != life.shizune.mistinn.client.ledger.SnufferScare.Phase.NONE;
 		if (life.shizune.mistinn.client.ledger.SnufferScare.tick(playing != null && line >= StoryScript.sequence(StoryScript.SNUFFER_END).size(),
 			shown != null && (life.shizune.mistinn.client.ledger.SnufferScare.COUNT.equals(shown.key()) || life.shizune.mistinn.client.ledger.SnufferScare.KEPT.equals(shown.key())),
 			typed())
@@ -162,20 +187,24 @@ public final class StoryClient {
 			}
 			playing = null;
 		}
-		if (playing != null && shown != null && life.shizune.mistinn.client.ledger.SnufferScare.KEPT.equals(shown.key())
+		// only once what goes with that line has played: at the gentler levels there is nothing, and the line is read as any other
+		if (looking && playing != null && shown != null && life.shizune.mistinn.client.ledger.SnufferScare.KEPT.equals(shown.key())
 			&& life.shizune.mistinn.client.ledger.SnufferScare.phase() == life.shizune.mistinn.client.ledger.SnufferScare.Phase.NONE) {
 			line++;
 			lineTicks = 0;
 		}
 		if (playing != null) {
 			StoryScript.Line current = line();
-			if (current != null && ++lineTicks > lineLength(current)) {
+			// words over the radio wait while something covers them
+			boolean covered = playing.focus() < 0 && (mc.isPaused() || mc.gui.screen() != null);
+			if (current != null && !covered && ++lineTicks > lineLength(current)) {
 				line++;
 				lineTicks = 0;
 			}
 			if (line() == null) {
 				if (!playing.cardAfter().isEmpty()) {
-					CARDS.add(playing.cardAfter());
+					// before any that came in while it was being said
+					CARDS.addFirst(playing.cardAfter());
 				}
 				boolean scene = playing.focus() >= 0;
 				playing = null;
@@ -183,6 +212,9 @@ public final class StoryClient {
 					mc.gui.setScreen(null);
 				}
 			}
+		}
+		if (playing == null && CARDS.isEmpty() && !WAITING.isEmpty() && mc.gui.screen() == null) {
+			start(WAITING.poll());
 		}
 		if (!CARDS.isEmpty() && playing == null && mc.gui.screen() == null) {
 			StoryScript.Card card = StoryScript.card(CARDS.poll());

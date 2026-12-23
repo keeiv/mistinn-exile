@@ -79,7 +79,10 @@ public class SceneScreen extends Screen {
 		if (!this.hudWasHidden && mc.gui.hud.isHidden()) {
 			mc.gui.hud.toggle();
 		}
-		StoryClient.skip();
+		// given back once, however often it is asked
+		this.camera = null;
+		this.hudWasHidden = true;
+		StoryClient.skip(this.focus);
 	}
 
 	@Override

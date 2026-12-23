@@ -42,6 +42,16 @@ public class EpicNameScreen extends Screen {
 	}
 
 	@Override
+	public void tick() {
+		super.tick();
+		life.shizune.mistinn.epic.EpicState state = EpicClient.state(this.minecraft);
+		if (state == null || state.at() != life.shizune.mistinn.epic.EpicStep.NAME) {
+			// somebody else has written it
+			this.onClose();
+		}
+	}
+
+	@Override
 	public boolean shouldCloseOnEsc() {
 		return false;
 	}

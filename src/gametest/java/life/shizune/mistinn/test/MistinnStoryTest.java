@@ -130,9 +130,10 @@ public class MistinnStoryTest implements FabricClientGameTest {
 			check(step(world) == StoryStep.BELL, "reaching the lighthouse moves on to the bell");
 			world.getServer().runOnServer(server -> {
 				ServerPlayer hunter = player(server);
-				check(!BellService.rest(hunter, places(server).lighthouse().offset(0, 1, 7))
-					&& hunter.getAttached(life.shizune.mistinn.registry.MistinnAttachments.BELL) == null,
-					"approaching a cooling bell does not ring or bind it again");
+				hunter.getFoodData().setFoodLevel(10);
+				check(BellService.rest(hunter, places(server).lighthouse().offset(0, 1, 7))
+					&& hunter.getAttached(life.shizune.mistinn.registry.MistinnAttachments.BELL) != null && hunter.getFoodData().getFoodLevel() == 10,
+					"a bell that is cooling is the way back of whoever comes to it, but mends nobody yet");
 			});
 			check(step(world) == StoryStep.LAMP_ROOM, "a cooling bell still allows a hunter to proceed with the lighthouse objective");
 			world.getServer().runOnServer(server -> {

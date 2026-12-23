@@ -60,6 +60,9 @@ public class NavalIntro extends Screen {
 		if (mc.player == null) {
 			return;
 		}
+		if (mc.player.containerMenu != mc.player.inventoryMenu) {
+			mc.player.closeContainer();
+		}
 		mc.gui.setScreen(new NavalIntro(payload));
 	}
 
@@ -98,6 +101,9 @@ public class NavalIntro extends Screen {
 		if (!this.hudWasHidden && mc.gui.hud.isHidden()) {
 			mc.gui.hud.toggle();
 		}
+		// given back once, however often it is asked
+		this.camera = null;
+		this.hudWasHidden = true;
 	}
 
 	@Override
