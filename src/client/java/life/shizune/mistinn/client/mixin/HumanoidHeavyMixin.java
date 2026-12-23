@@ -4,6 +4,7 @@ import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
+import life.shizune.mistinn.client.anim.Reins;
 import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -18,6 +19,7 @@ public abstract class HumanoidHeavyMixin {
 	/** Before the run's, which takes the arm over as it comes in. */
 	@Inject(method = "setupAnim", at = @At("TAIL"), order = 890)
 	private void mistinn$carry(final HumanoidRenderState state, final CallbackInfo ci) {
+		Reins.limbs(state, (HumanoidModel<?>) (Object) this);
 		Carry.limbs(state, (HumanoidModel<?>) (Object) this);
 	}
 

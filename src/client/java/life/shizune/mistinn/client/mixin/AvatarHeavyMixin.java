@@ -5,6 +5,7 @@ import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
+import life.shizune.mistinn.client.anim.Reins;
 import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
@@ -32,6 +33,7 @@ public abstract class AvatarHeavyMixin {
 		state.setData(DuelDraw.KEY, DuelDraw.sample(entity, state.getData(DuelStage.KEY)));
 		state.setData(Grasp.KEY, state.getData(DuelStage.KEY) != null ? null : Grasp.sample(entity, state, partialTicks));
 		state.setData(Carry.KEY, Carry.sample(entity, state));
+		state.setData(Reins.KEY, Reins.sample(entity, state, partialTicks));
 		if (Grasp.stowed(state) && Grasp.puts(entity)) {
 			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
 		}
