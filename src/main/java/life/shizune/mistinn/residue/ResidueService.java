@@ -149,7 +149,9 @@ public final class ResidueService {
 		}
 		GridInventory grid = GridService.get(player);
 		for (Placed placed : grid.pockets()) {
-			kept.add(new Kept(Kept.POCKET, 0, worn.apply(placed.stack().copy())));
+			if (!EnchantmentHelper.has(placed.stack(), EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) {
+				kept.add(new Kept(Kept.POCKET, 0, worn.apply(placed.stack().copy())));
+			}
 		}
 		if (!grid.mask().isEmpty()) {
 			kept.add(new Kept(Kept.MASK, 0, worn.apply(grid.mask().copy())));
