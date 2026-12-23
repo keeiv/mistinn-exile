@@ -21,6 +21,14 @@ public abstract class LineBreakMixin {
 		}
 	}
 
+	/** The same for the words of the game's own questions and notices, which are put into order later. */
+	@Inject(method = "splitIgnoringLanguage", at = @At("RETURN"), cancellable = true)
+	private void mistinn$notices(final FormattedText text, final int width, final CallbackInfoReturnable<List<FormattedText>> cir) {
+		if (cir.getReturnValue().size() > 1 && LineBreak.ours(text.getString())) {
+			cir.setReturnValue(List.copyOf(LineBreak.wrap((Font) (Object) this, text, width)));
+		}
+	}
+
 	/** What asks how tall the text will be is told of the same rows. */
 	@Inject(method = "wordWrapHeight", at = @At("RETURN"), cancellable = true)
 	private void mistinn$height(final FormattedText text, final int width, final CallbackInfoReturnable<Integer> cir) {

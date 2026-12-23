@@ -19,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -133,6 +134,9 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 		String belt = "綁好要 2 秒，會先止住流血最多的部位。綁久了要記得鬆開。";
 		List<String> rows = LineBreak.lines(mc.font, belt, 60);
 		check(rows.stream().noneMatch(row -> row.endsWith("2")) && mc.font.width(rows.getFirst()) > 40, "a number stays with what it counts, and a row is filled: " + rows);
+		List<FormattedCharSequence> chat = ComponentRenderUtils.wrapComponents(Component.literal(belt), 60, mc.font);
+		check(chat.size() == rows.size() && mc.font.splitIgnoringLanguage(Component.literal(belt), 60).size() == rows.size(), "and so it is in the chat and the game's own notices");
+		check(ComponentRenderUtils.wrapComponents(Component.literal("the quick brown fox jumps over"), 60, mc.font).size() > 1, "English stays the game's own");
 		check(mc.font.split(Component.literal("one\n\ntwo"), 100).size() == 3, "an empty line stays");
 		System.out.println("[mistinn marks] ok: " + mended + " wrapped");
 	}
