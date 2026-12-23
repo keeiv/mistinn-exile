@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.naval;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;
 import java.util.Map;
+import life.shizune.mistinn.client.anim.PeopleArms;
 import life.shizune.mistinn.naval.Pirate;
 import life.shizune.mistinn.naval.PirateLook;
 import net.minecraft.client.model.HumanoidModel;
@@ -53,6 +54,13 @@ public class PirateRenderer extends HumanoidMobRenderer<Pirate, AvatarRenderStat
 		state.showRightPants = true;
 		state.showLeftSleeve = true;
 		state.showRightSleeve = true;
+		PeopleArms.extract(entity, state, partialTicks, entity.aiming());
+	}
+
+	@Override
+	protected void setupRotations(final AvatarRenderState state, final PoseStack pose, final float bodyRot, final float entityScale) {
+		super.setupRotations(state, pose, bodyRot, entityScale);
+		PeopleArms.root(state, pose, entityScale);
 	}
 
 	@Override

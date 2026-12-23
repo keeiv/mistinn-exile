@@ -101,6 +101,10 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 		server.runOnServer(s -> {
 			ServerLevel level = s.overworld();
 			FactionLook[] looks = {FactionLook.BANDIT_1, FactionLook.BANDIT_2, FactionLook.PATROL_1, FactionLook.PATROL_2};
+			life.shizune.mistinn.naval.Pirate pirate = (life.shizune.mistinn.naval.Pirate) still(put(level, MistinnEntities.PIRATE, -4.0, 3.0));
+			pirate.enlist(0, life.shizune.mistinn.naval.PirateRole.BOARDER, life.shizune.mistinn.naval.PirateLook.CUTLASS_1, pirate.blockPosition(), 0);
+			life.shizune.mistinn.terra.Tiller guard = (life.shizune.mistinn.terra.Tiller) still(put(level, MistinnEntities.TILLER, 4.0, 3.0));
+			guard.settle(java.util.Arrays.stream(life.shizune.mistinn.terra.Tiller.Role.values()).filter(role -> role.guards()).findFirst().orElseThrow(), guard.blockPosition());
 			for (int i = 0; i < looks.length; i++) {
 				((FactionFighter) still(put(level, i < 2 ? MistinnEntities.BANDIT : MistinnEntities.STATION_PATROL, (i - 1.5) * 1.6, 3.0))).become(looks[i]);
 			}

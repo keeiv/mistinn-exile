@@ -4,6 +4,8 @@ import java.util.EnumSet;
 import life.shizune.mistinn.enemy.Voiced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -181,7 +183,7 @@ public class Pirate extends Monster implements Voiced {
 		this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(switch (role) {
 			case MARKSMAN -> MistinnItems.FLINTLOCK;
 			case GUNNER -> Items.IRON_AXE;
-			default -> Items.IRON_SWORD;
+			default -> MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON);
 		}));
 		if (role == PirateRole.CAPTAIN) {
 			this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(MistinnItems.FLINTLOCK_PISTOL));

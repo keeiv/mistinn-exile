@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.EnumMap;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.PeopleArms;
 import life.shizune.mistinn.terra.Tiller;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.player.PlayerModel;
@@ -57,6 +58,13 @@ public class TillerRenderer extends HumanoidMobRenderer<Tiller, AvatarRenderStat
 		state.showRightPants = true;
 		state.showLeftSleeve = true;
 		state.showRightSleeve = true;
+		PeopleArms.extract(entity, state, partialTicks, false);
+	}
+
+	@Override
+	protected void setupRotations(final AvatarRenderState state, final PoseStack pose, final float bodyRot, final float entityScale) {
+		super.setupRotations(state, pose, bodyRot, entityScale);
+		PeopleArms.root(state, pose, entityScale);
 	}
 
 	@Override
