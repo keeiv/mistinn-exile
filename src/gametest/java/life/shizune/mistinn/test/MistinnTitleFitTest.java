@@ -61,6 +61,7 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 			context.runOnClient(MistinnTitleFitTest::tooltips);
 			context.runOnClient(MistinnTitleFitTest::marks);
 			pace();
+			notices(context);
 			for (Item item : List.of(MistinnItems.TOURNIQUET, MistinnItems.SURGERY_KIT, MistinnItems.ANCHOR_BLADE)) {
 				context.setScreen(() -> new Shown(new ItemStack(item)));
 				context.waitTicks(3);
@@ -90,6 +91,40 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 	}
 
 	/** The same thing said in two languages takes about as long to read, and no line is ever typed past its end. */
+	private static void notices(final ClientGameTestContext context) {
+		Component shortOne = Component.literal("Fog");
+		Component longOne = Component.translatable("message.mistinn.tourniquet.done", "Left arm", 40, 5);
+		context.runOnClient(mc -> {
+			mc.gui.hud.setOverlayMessage(shortOne, false);
+			check(left(mc) == 60, "a short notice stays as long as the game keeps it: " + left(mc));
+			mc.gui.hud.setOverlayMessage(longOne, false);
+			check(left(mc) > 80 && left(mc) <= 160, "a long one stays until it is read: " + left(mc));
+			List<Component> rows = LineBreak.wrap(mc.font, Component.literal(LONG), 200);
+			check(rows.size() > 1 && rows.stream().allMatch(row -> mc.font.width(row) <= 200), "English takes rows of its own: " + rows);
+			check(bare(rows).equals(LONG.replace(" ", "")), "and loses no words: " + rows);
+		});
+		context.waitTicks(70);
+		context.takeScreenshot("notice-long");
+		context.runOnClient(mc -> {
+			check(left(mc) > 0, "it is still there after three seconds");
+			mc.gui.hud.setOverlayMessage(Component.literal(LONG + " " + LONG + " " + LONG), false);
+		});
+		context.waitTicks(3);
+		context.takeScreenshot("notice-rows");
+		context.runOnClient(mc -> mc.gui.hud.setOverlayMessage(shortOne, false));
+	}
+
+	/** How many ticks the line over the hotbar still has. */
+	private static int left(final Minecraft mc) {
+		try {
+			java.lang.reflect.Field time = net.minecraft.client.gui.Hud.class.getDeclaredField("overlayMessageTime");
+			time.setAccessible(true);
+			return time.getInt(mc.gui.hud);
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+	}
+
 	private static void pace() {
 		String chinese = "我昨天在田裡彎腰彎太久了，回去要早點睡。";
 		String english = "I must have been bent over in the field too long yesterday. I'll go to bed early when I'm back.";

@@ -2748,6 +2748,7 @@
   "life.shizune.mistinn.client.mixin.NightVisionReachMixin",
   "life.shizune.mistinn.client.mixin.NightVisionSkyMixin",
   "life.shizune.mistinn.client.mixin.NightVisionWhiteMixin",
+  "life.shizune.mistinn.client.mixin.NoticeFitMixin",
   "life.shizune.mistinn.client.mixin.OpeningScreensMixin",
   "life.shizune.mistinn.client.mixin.OwnArmItemMixin",
   "life.shizune.mistinn.client.mixin.OwnArmsViewMixin",
