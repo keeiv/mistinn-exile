@@ -20,6 +20,7 @@ import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.world.Present;
 import life.shizune.mistinn.world.WaveBar;
+import life.shizune.mistinn.world.WorldDay;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -184,7 +185,7 @@ public final class RiftService {
 		}
 		if (certain || weighing.at() >= 0 && hour >= weighing.at()) {
 			level.setAttached(WEIGHING, new Weighing(weighing.day(), -1L, weighing.widened()));
-			if (certain || allowed(level, day) && level.getRandom().nextDouble() < chance(server)) {
+			if (certain || allowed(level) && level.getRandom().nextDouble() < chance(server)) {
 				certain = false;
 				tear(level);
 			}
@@ -196,8 +197,8 @@ public final class RiftService {
 		}
 	}
 
-	private static boolean allowed(final ServerLevel level, final long day) {
-		return !AUTOMATED && day >= FIRST_DAY && level.getDifficulty() != Difficulty.PEACEFUL && level.isSpawningMonsters() && !WorldMode.still(level.getServer())
+	private static boolean allowed(final ServerLevel level) {
+		return !AUTOMATED && WorldDay.reached(level, FIRST_DAY) && level.getDifficulty() != Difficulty.PEACEFUL && level.isSpawningMonsters() && !WorldMode.still(level.getServer())
 			&& life.shizune.mistinn.epic.EpicService.allowsRifts(level.getServer())
 			&& DomainService.of(level.getServer(), Domain.Kind.RIFT).stream().noneMatch(Domain::open);
 	}

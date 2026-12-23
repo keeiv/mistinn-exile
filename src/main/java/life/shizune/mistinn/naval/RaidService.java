@@ -12,6 +12,7 @@ import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.team.DownService;
 import life.shizune.mistinn.team.PartyScale;
+import life.shizune.mistinn.world.WorldDay;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -145,7 +146,7 @@ public final class RaidService {
 
 	/** Whether a landing is a fair fight: the world old enough, or the pirates already provoked, and the hunter fit to stand. */
 	public static boolean fair(final ServerLevel level, final ServerPlayer player) {
-		boolean known = Math.floorDiv(level.getOverworldClockTime(), 24000L) >= FIRST_NIGHT - 1L || NavalService.sea(level.getServer()).taken() > 0;
+		boolean known = WorldDay.reached(level, FIRST_NIGHT) || NavalService.sea(level.getServer()).taken() > 0;
 		return known && !DownService.isDown(player) && player.getHealth() >= player.getMaxHealth() * HURT;
 	}
 

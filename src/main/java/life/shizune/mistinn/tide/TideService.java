@@ -15,6 +15,7 @@ import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.world.WorldDay;
 import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -163,7 +164,7 @@ public final class TideService {
 		} else if (night(level) && tide.night() != night) {
 			// each night is weighed once, as it falls
 			set(server, new Tide(night, false, List.of(), tide.last()));
-			if (certain || allowed(level, night) && rested(tide, night) && level.getRandom().nextFloat() < chance(server)) {
+			if (certain || allowed(level) && rested(tide, night) && level.getRandom().nextFloat() < chance(server)) {
 				certain = false;
 				raise(level);
 			}
@@ -181,8 +182,8 @@ public final class TideService {
 		}
 	}
 
-	private static boolean allowed(final ServerLevel level, final long night) {
-		return night >= FIRST_NIGHT && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.still(level.getServer());
+	private static boolean allowed(final ServerLevel level) {
+		return WorldDay.reached(level, FIRST_NIGHT) && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.still(level.getServer());
 	}
 
 	/** Whether the night before this one was quiet: nobody is kept from their bed two nights running. */

@@ -77,7 +77,7 @@ public final class Cunning {
 		if (forcedDay != null) {
 			return forcedDay;
 		}
-		return (int) Math.min(Integer.MAX_VALUE, Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L) + 1L);
+		return (int) Math.min(Integer.MAX_VALUE, life.shizune.mistinn.world.WorldDay.of(server.overworld().getOverworldClockTime()));
 	}
 
 	/** How far along its learning a world's creatures are on a given day, from 0 to 1, before the hardship. */
