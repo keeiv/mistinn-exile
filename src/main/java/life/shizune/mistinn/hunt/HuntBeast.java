@@ -123,6 +123,11 @@ public abstract class HuntBeast extends GreatBeast {
 		return this.beastKind().fireproof() || super.fireImmune();
 	}
 
+	@Override
+	public boolean canFreeze() {
+		return !this.beastKind().frostproof() && super.canFreeze();
+	}
+
 	/** What a hunter's share is drawn from: its hide most often, its trophy less, its gem seldom, and a little of the world's. */
 	private static List<HuntRewards.Reward> table(final BeastKind kind) {
 		List<HuntRewards.Reward> table = new ArrayList<>();

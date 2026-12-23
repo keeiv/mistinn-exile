@@ -140,7 +140,7 @@ public final class Liberation {
 			// what is let go on top of a blow is no blow of its own in a row of them
 			StrengthPerks.heavy(() -> Blows.again(level, target, level.damageSources().playerAttack(hunter), extra));
 			if (frost) {
-				target.setTicksFrozen(target.getTicksRequiredToFreeze() + BURST_FROST);
+				life.shizune.mistinn.body.Chill.to(target, target.getTicksRequiredToFreeze() + BURST_FROST);
 				target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BURST_FROST, 2));
 			} else {
 				target.igniteForSeconds(BURST_FIRE);

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "mistinn:gunshot",
+    "mistinn:cannon",
+    "mistinn:salt_burst",
+    "mistinn:crystal_shards",
+    "mistinn:crystal_squall"
+  ]
+}

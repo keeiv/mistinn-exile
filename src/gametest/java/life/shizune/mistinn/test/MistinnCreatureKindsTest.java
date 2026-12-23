@@ -2,6 +2,8 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.Chill;
+import life.shizune.mistinn.naval.GunShot;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.weapon.ElementArrow;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -19,11 +21,15 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** What a creature is, the game knows too: the dead feel a blade made for them, neither drown nor sicken, and come on their own feet. */
 public final class MistinnCreatureKindsTest {
@@ -92,6 +98,43 @@ public final class MistinnCreatureKindsTest {
 			helper.assertTrue(rider.canUsePortal(false) == small, type + (small ? " may leave by a portal" : " may not leave by a portal"));
 		}
 		helper.succeed();
+	}
+
+	/** What is made of cold is not frozen by any of it, nor whoever goes in leather; and every other body is. */
+	@GameTest(maxTicks = 20)
+	public void theColdDoesNotFreeze(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (String name : List.of("frostmane", "frostabyss", "rime_hermit", "salt_corpse", "cinderback")) {
+			LivingEntity living = (LivingEntity) BuiltInRegistries.ENTITY_TYPE.getValue(Mistinn.id(name)).create(level, EntitySpawnReason.COMMAND);
+			boolean warm = name.equals("salt_corpse") || name.equals("cinderback");
+			helper.assertTrue(Chill.to(living, 200) == warm && living.isFullyFrozen() == warm, name + (warm ? " freezes" : " does not freeze"));
+		}
+		LivingEntity clad = MistinnEntities.SALT_CORPSE.create(level, EntitySpawnReason.COMMAND);
+		clad.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
+		helper.assertTrue(!Chill.further(clad, 200, 200) && clad.getTicksFrozen() == 0, "leather keeps the cold out");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aShotSetsAnAnimalRunning(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(x, 1, z, Blocks.STONE);
+			}
+		}
+		boolean[] ran = new boolean[1];
+		Mob pig = new Pig(EntityTypes.PIG, level) {
+			@Override
+			public void aiStep() {
+				super.aiStep();
+				ran[0] |= this.goalSelector.getAvailableGoals().stream().anyMatch(goal -> goal.isRunning() && goal.getGoal() instanceof PanicGoal);
+			}
+		};
+		pig.snapTo(helper.absoluteVec(new Vec3(4.5, 2.0, 4.5)));
+		level.addFreshEntity(pig);
+		helper.runAfterDelay(2, () -> pig.hurtServer(level, GunShot.source(level, null), 1.0F));
+		helper.succeedWhen(() -> helper.assertTrue(ran[0], "it runs from the shot"));
 	}
 
 	private static boolean feels(final ServerLevel level, final LivingEntity target, final net.minecraft.resources.ResourceKey<Enchantment> key) {
