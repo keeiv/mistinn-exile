@@ -60,6 +60,7 @@ public class MistinnRustWheelTest implements FabricClientGameTest {
 			});
 			context.waitTicks(10);
 			theYardStands(world, centre);
+			theGateShuts(context, world, centre);
 			photographed(context, world, centre);
 			frontAndBack(world, centre);
 			momentumShowsOnItsBar(context, world, centre);
@@ -163,6 +164,27 @@ public class MistinnRustWheelTest implements FabricClientGameTest {
 			check(chest, "the boiling house keeps its stores");
 			check(wheel(server, centre) != null, "the Rust Wheel stands in its yard");
 		});
+	}
+
+	/** A hunter in the yard: the mist shuts the gate behind them, and lets it go again once they are out. */
+	private static void theGateShuts(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos centre) {
+		BlockPos gate = centre.offset(0, 1, SaltWorks.YARD + 1);
+		world.getServer().runOnServer(server -> {
+			net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.RESISTANCE, 200, 4, false, false));
+			player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			player.teleportTo(server.overworld(), centre.getX() + 0.5, centre.getY() + 1.0, centre.getZ() + 9.5, java.util.Set.of(), 180.0F, 0.0F, true);
+		});
+		context.waitTicks(12);
+		world.getServer().runOnServer(server -> {
+			for (int dx = -SaltWorks.GATE; dx <= SaltWorks.GATE; dx++) {
+				check(server.overworld().getBlockState(gate.east(dx)).is(net.minecraft.world.level.block.Blocks.BARRIER), "with a hunter in the yard the gate is shut at " + dx);
+			}
+			net.minecraft.server.level.ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+		});
+		context.waitTicks(60);
+		world.getServer().runOnServer(server -> check(server.overworld().getBlockState(gate).isAir(), "and open again with nobody in it"));
 	}
 
 	private static void photographed(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos centre) {

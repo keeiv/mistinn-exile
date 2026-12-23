@@ -83,6 +83,9 @@ public final class WheelMoves {
 				if (side.dot(player.position().subtract(boss.position())) < 0.0) {
 					side = side.scale(-1.0);
 				}
+				if (!MoveRunner.reaches(player)) {
+					continue;
+				}
 				player.setDeltaMovement(side.x * 0.9, 0.35, side.z * 0.9);
 				if (player instanceof ServerPlayer hunter) {
 					hunter.syncVelocity = true;
@@ -162,7 +165,8 @@ public final class WheelMoves {
 				context.note("dir", null);
 				return;
 			}
-			if (tick == RAM_SPIN + RAM_ROLL - 1 && context.boss instanceof RustWheel wheel) {
+			Set<UUID> struck = context.note("run");
+			if (tick == RAM_SPIN + RAM_ROLL - 1 && context.boss instanceof RustWheel wheel && (struck == null || struck.isEmpty())) {
 				wheel.gainMomentum();
 			}
 		})

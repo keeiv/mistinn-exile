@@ -90,6 +90,13 @@ public final class MistinnMistWallTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				Snuffer keeper = keeper(server, room);
 				check(MistWall.shut(keeper, server.overworld()), "shut again");
+				// over the rail and down
+				keeper.teleportTo(room.getX() + 0.5, room.getY() - 20.0, room.getZ() + 0.5);
+			});
+			context.waitTicks(25);
+			world.getServer().runOnServer(server -> {
+				Snuffer keeper = keeper(server, room);
+				check(keeper.getY() > room.getY() - 2.0, "a keeper gone over the edge is back in its room: " + (int) (room.getY() - keeper.getY()) + " below it");
 				keeper.kill(server.overworld());
 			});
 			context.waitTicks(2);

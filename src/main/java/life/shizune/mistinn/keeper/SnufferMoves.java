@@ -3,10 +3,11 @@ package life.shizune.mistinn.keeper;
 import java.util.List;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
-import life.shizune.mistinn.boss.BossMove;
 import life.shizune.mistinn.boss.BossMove.Kind;
 import life.shizune.mistinn.boss.BossMove.Weight;
+import life.shizune.mistinn.boss.BossMove;
 import life.shizune.mistinn.boss.HitShape;
+import life.shizune.mistinn.boss.MoveRunner;
 import life.shizune.mistinn.boss.MoveSet;
 import life.shizune.mistinn.boss.PartRule;
 import life.shizune.mistinn.registry.MistinnSounds;
@@ -228,7 +229,7 @@ public final class SnufferMoves {
 		.script(context -> {
 			if (context.tick() == 8) {
 				for (Player player : context.level.getEntitiesOfClass(Player.class, context.boss.getBoundingBox().inflate(3.0))) {
-					if (context.move().strikes().getFirst().shape().hits(context.boss, player)) {
+					if (MoveRunner.reaches(player) && context.move().strikes().getFirst().shape().hits(context.boss, player)) {
 						Vec3 away = player.position().subtract(context.boss.position()).multiply(1.0, 0.0, 1.0);
 						Vec3 push = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(1.1);
 						player.setDeltaMovement(push.x, 0.35, push.z);
@@ -252,7 +253,7 @@ public final class SnufferMoves {
 				context.level.playSound(null, context.boss.blockPosition(), SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 0.8F, 0.6F);
 				if (context.boss instanceof Snuffer keeper && keeper.dark()) {
 					for (Player player : context.level.getEntitiesOfClass(Player.class, context.boss.getBoundingBox().inflate(4.0))) {
-						if (context.move().strikes().getFirst().shape().hits(context.boss, player)) {
+						if (MoveRunner.reaches(player) && context.move().strikes().getFirst().shape().hits(context.boss, player)) {
 							player.igniteForSeconds(3.0F);
 						}
 					}
@@ -456,7 +457,7 @@ public final class SnufferMoves {
 				}
 			}
 			for (Player player : context.level.getEntitiesOfClass(Player.class, context.boss.getBoundingBox().inflate(8.0))) {
-				if (context.move().strikes().getFirst().shape().hits(context.boss, player)) {
+				if (MoveRunner.reaches(player) && context.move().strikes().getFirst().shape().hits(context.boss, player)) {
 					player.igniteForSeconds(4.0F);
 				}
 			}

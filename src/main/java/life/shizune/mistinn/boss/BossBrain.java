@@ -48,8 +48,9 @@ public final class BossBrain {
 		final PlayerTrace trace = new PlayerTrace();
 		final PlayerModel model = new PlayerModel();
 		@Nullable Observation latest;
-		long struckUs = Long.MIN_VALUE;
-		long hurtAt = Long.MIN_VALUE;
+		// long ago, but not so long that the time since runs over
+		long struckUs = Long.MIN_VALUE / 2;
+		long hurtAt = Long.MIN_VALUE / 2;
 		/** Whether what was kept of them from earlier fights has been given back. */
 		boolean recalled;
 	}

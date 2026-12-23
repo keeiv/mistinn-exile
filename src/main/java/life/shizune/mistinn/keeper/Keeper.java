@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -55,6 +56,8 @@ public abstract class Keeper extends Monster {
 	private static final float GEAR = 0.3F;
 	/** Off balance: how long, and how much harder it is hit meanwhile. */
 	public static final int STAGGER_TICKS = 100;
+	/** How far below its room it must have come down to have gone over the edge. */
+	private static final double FALLEN = 5.0;
 	public static final float STAGGER_DAMAGE = 1.5F;
 	/** Full heavy blows that throw it off balance, each landing within {@link #POISE_WINDOW} ticks of the last. */
 	public static final int POISE_BREAK = 3;
@@ -272,6 +275,9 @@ public abstract class Keeper extends Monster {
 			// a dash may carry it into the corners of its room, not out of it
 			this.runner.leash(this.home, this.roomRadius() * Planner.ROOM_REACH);
 		}
+		if (this.tickCount % 20 == 0) {
+			this.keepToRoom(level, this.home);
+		}
 		this.brain.observe(level, this, this.home, this.roomRadius());
 		UUID chosen = this.brain.target();
 		Player hunter = chosen == null ? null : level.getPlayerByUUID(chosen);
@@ -304,7 +310,7 @@ public abstract class Keeper extends Monster {
 			// a move in the window where it may hand over: the brain may chain the next one in
 			BossBrain.Decision next = this.brain.decide(level, this, this.runner, this.phase());
 			if (next != null && next.move() != Planner.WALK) {
-				this.perform(next.move().id(), next.delay());
+				this.strike(next);
 			}
 			this.runner.tick(level, this, this.aimed());
 			this.syncMove();
@@ -326,7 +332,40 @@ public abstract class Keeper extends Monster {
 			this.getNavigation().moveTo(target, this.ferocity.pursuit());
 			return;
 		}
+		this.strike(decision);
+	}
+
+	/** Whether it turns to whom it strikes as a move begins; one that turns slowly does not. */
+	protected boolean facesToStrike() {
+		return true;
+	}
+
+	/** A move it has chosen: it turns to the hunter first, or it would strike the way it last walked. */
+	private void strike(final BossBrain.Decision decision) {
+		LivingEntity target = this.getTarget();
+		if (target != null && this.facesToStrike() && this.distanceToSqr(target) > 0.01) {
+			float yaw = (float) (Mth.atan2(target.getZ() - this.getZ(), target.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+			this.setYRot(yaw);
+			this.setYBodyRot(yaw);
+			this.setYHeadRot(yaw);
+		}
 		this.perform(decision.move().id(), decision.delay());
+	}
+
+	/** One that has gone over the edge of its room and down is back in the middle of it; its moves are kept to a room whose bounds are known. */
+	private void keepToRoom(final ServerLevel level, final Vec3 home) {
+		MistWall.Room room = this.sealedRoom(level);
+		if (room != null) {
+			this.runner.leash(home, Math.min(this.roomRadius() * Planner.ROOM_REACH, room.inside()));
+		}
+		if (this.isAlive() && this.getY() < home.y - FALLEN && !level.noCollision(this.getType().getSpawnAABB(home.x, home.y - 1.0, home.z))) {
+			this.runner.stop();
+			level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 1.0, this.getZ(), 20, 0.4, 0.8, 0.4, 0.02);
+			this.teleportTo(home.x, home.y, home.z);
+			this.setDeltaMovement(Vec3.ZERO);
+			this.resetFallDistance();
+			level.sendParticles(ParticleTypes.LARGE_SMOKE, home.x, home.y + 1.0, home.z, 20, 0.4, 0.8, 0.4, 0.02);
+		}
 	}
 
 	/** The move's target, while it is still there to be struck. */
@@ -487,7 +526,7 @@ public abstract class Keeper extends Monster {
 				this.bar.removePlayer(player);
 			}
 		}
-		for (ServerPlayer player : level.getPlayers(p -> p.distanceTo(this) <= BAR_RANGE)) {
+		for (ServerPlayer player : level.getPlayers(p -> p.isAlive() && p.distanceTo(this) <= BAR_RANGE)) {
 			this.bar.addPlayer(player);
 		}
 	}
@@ -501,6 +540,10 @@ public abstract class Keeper extends Monster {
 	@Override
 	public void remove(final RemovalReason reason) {
 		this.bar.removeAllPlayers();
+		if (reason.shouldDestroy() && this.level() instanceof ServerLevel level) {
+			// gone without a fight (a world turned peaceful): the way out is not left shut
+			MistWall.fallen(this, level);
+		}
 		super.remove(reason);
 	}
 }
