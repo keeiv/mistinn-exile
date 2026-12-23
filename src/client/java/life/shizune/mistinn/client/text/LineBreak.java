@@ -15,13 +15,16 @@ import net.minecraft.util.FormattedCharSequence;
  * Wrapping by the rules of Chinese and Japanese typesetting. A line of characters may break between any two of them, so it
  * is filled to its width, where the game would break it early at whatever space stands beside a number. A closing mark
  * (。，、」 and the like) never begins a line, an opening one (「 and the like) never ends one, a word is not cut in two,
- * and a number stays with what it counts.
+ * and a number stays with what it counts. A last line of a letter or two is given company from the one before it.
  */
 public final class LineBreak {
 	/** The marks that close or follow what is before them, none of which may begin a line. */
 	private static final String NO_START = "。，、．：；！？」』）〕】〉》…‥～.,:;!?)]}%ぁぃぅぇぉっゃゅょァィゥェォッャュョー々";
 	/** The marks that open what comes after them, none of which may end a line. */
 	private static final String NO_END = "「『（〔【〈《([{";
+
+	/** The fewest letters a last line is left with, where the one before it can spare some. */
+	private static final int COMPANY = 4;
 
 	private LineBreak() {
 	}
@@ -70,7 +73,11 @@ public final class LineBreak {
 	private static List<String> lines(final String text, final int width, final Int2FloatFunction wide) {
 		List<String> rows = new ArrayList<>();
 		int from = 0;
+		int before = 0;
+		int start = 0;
 		while (from < text.length()) {
+			before = start;
+			start = from;
 			int end = from;
 			for (float taken = wide.get(from); end < text.length() && (end == from || taken <= width); taken += end < text.length() ? wide.get(end) : 0.0F) {
 				end++;
@@ -93,7 +100,26 @@ public final class LineBreak {
 				from++;
 			}
 		}
+		if (rows.size() > 1 && text.length() - start < COMPANY) {
+			company(rows, text, before, start, width, wide);
+		}
 		return rows;
+	}
+
+	/** Moves the last break back, so that the last line is not a letter or two alone; the line before keeps the greater part of itself. */
+	private static void company(final List<String> rows, final String text, final int before, final int start, final int width, final Int2FloatFunction wide) {
+		int cut = text.length() - COMPANY;
+		while (cut > before && !breaks(text, cut)) {
+			cut--;
+		}
+		float taken = 0.0F;
+		for (int i = cut; i < text.length(); i++) {
+			taken += wide.get(i);
+		}
+		if (cut - before > (start - before) / 2 && taken <= width) {
+			rows.set(rows.size() - 2, text.substring(before, cut).replaceAll(" +$", ""));
+			rows.set(rows.size() - 1, text.substring(cut).replaceAll("^ +", ""));
+		}
 	}
 
 	/** The same for styled text, each piece in its own colours; a line already broken by hand stays broken there. */
