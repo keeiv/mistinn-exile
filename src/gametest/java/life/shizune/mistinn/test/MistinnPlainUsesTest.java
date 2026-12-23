@@ -1,6 +1,8 @@
 package life.shizune.mistinn.test;
 
+import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -11,6 +13,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -52,6 +56,19 @@ public final class MistinnPlainUsesTest {
 		furnace.setItem(0, new ItemStack(Items.RAW_IRON));
 		furnace.setItem(1, new ItemStack(MistinnItems.MIST_PINE_PLANKS));
 		helper.succeedWhen(() -> helper.assertTrue(helper.getBlockState(AT).getValue(AbstractFurnaceBlock.LIT), "the furnace burns"));
+	}
+
+	@GameTest
+	public void highCarbonGoldIsGoldToPiglins(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		helper.assertTrue(!PiglinAi.isWearingSafeArmor(hunter), "a bare hunter wears no gold");
+		for (Item piece : List.of(HuntItems.CARBON_GOLD_ARMOR.getFirst(), HuntItems.LIBERATED_ARMOR.getFirst())) {
+			hunter.setItemSlot(EquipmentSlot.HEAD, new ItemStack(piece));
+			helper.assertTrue(PiglinAi.isWearingSafeArmor(hunter), piece + " is gold");
+		}
+		hunter.setItemSlot(EquipmentSlot.HEAD, new ItemStack(HuntItems.CARBON_SILVER_ARMOR.getFirst()));
+		helper.assertTrue(!PiglinAi.isWearingSafeArmor(hunter), "silver is not");
+		helper.succeed();
 	}
 
 	@GameTest
