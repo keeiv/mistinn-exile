@@ -154,6 +154,10 @@ public final class StrengthPerks {
 	private static float chain(final ServerPlayer player, final LivingEntity target) {
 		long now = player.level().getGameTime();
 		Chain before = CHAINS.get(player.getUUID());
+		if (before != null && before.at() == now && !before.target().equals(target.getUUID())) {
+			// the same swing still, sweeping over whoever stands close: the row goes on with the one it was meant for
+			return 0.0F;
+		}
 		int count = before != null && before.target().equals(target.getUUID()) && now - before.at() <= CHAIN_GAP ? before.count() + 1 : 0;
 		CHAINS.put(player.getUUID(), new Chain(target.getUUID(), count, now));
 		return Math.min(CHAIN_MAX, CHAIN_STEP * count);
