@@ -4,8 +4,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.level.ServerLevel;
+import org.jspecify.annotations.Nullable;
 
 /** A village as the land has it: how far its houses, streets and fields reach, and whether anyone lives there. */
 public record Village(int west, int north, int east, int south, boolean lived) {
@@ -46,6 +49,16 @@ public record Village(int west, int north, int east, int south, boolean lived) {
 
 	public Village lived(final boolean now) {
 		return new Village(this.west, this.north, this.east, this.south, now);
+	}
+
+	/** Which village it is, by where it lies. */
+	long key() {
+		return (long) this.middleX() << 32 | this.middleZ() & 0xFFFFFFFFL;
+	}
+
+	/** Ground to stand on somewhere among its houses, or null if this try found none. */
+	@Nullable BlockPos somewhere(final ServerLevel level) {
+		return BandGround.ground(level, level.getRandom().nextIntBetweenInclusive(this.west, this.east), level.getRandom().nextIntBetweenInclusive(this.north, this.south));
 	}
 
 	public int middleX() {

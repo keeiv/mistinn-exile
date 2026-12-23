@@ -214,7 +214,7 @@ public final class Villages {
 
 	/** A village with a hunter by it, its people counted: given up when nobody has been found for a while, and lived in again when somebody is. */
 	private static Village counted(final ServerLevel level, final Village village, final Map<Long, Hold> land) {
-		long key = Hold.key(village.middleX(), village.middleZ());
+		long key = village.key();
 		if (level.players().stream().noneMatch(player -> village.covers(player.getX(), player.getZ(), ROUND)) || !loaded(level, village)) {
 			EMPTY.remove(key);
 			return village;

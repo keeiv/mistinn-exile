@@ -2,15 +2,20 @@ package life.shizune.mistinn.faction;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /** How a band ({@link Band}) gets about: where it is bound, the way there, and what standing on a square does for it. */
 final class BandMarch {
 	/** Ticks on ground that is not theirs before it counts for something. */
 	private static final int STAYS = 1200;
+	/** Ticks between two looks at where the hunter they came to see has got to, and how long they go after one. */
+	private static final int FOLLOWS = 200;
+	private static final int FOLLOWED = 1800;
 	/** Seconds without getting nearer before a band gives a place up for somewhere it can reach. */
 	private static final int HALTED = 15;
 	/** The ways round tried, in degrees off the straight line, when the straight line has nothing to stand on. */
@@ -29,13 +34,46 @@ final class BandMarch {
 			band.stood = 0;
 			Territory.pressed(level, x, z, band.faction, 1);
 		}
+		if (band.toward != null && band.about % FOLLOWS == 0) {
+			follow(level, band);
+		}
 		RandomSource random = level.getRandom();
 		if (leader.distanceToSqr(Vec3.atCenterOf(band.bound)) < 64.0 || random.nextInt(45) == 0) {
-			BlockPos next = BandGround.ground(level, leader.getBlockX() + random.nextInt(81) - 40, leader.getBlockZ() + random.nextInt(81) - 40);
+			BlockPos next = band.leaving ? away(level, leader) : band.post != null ? band.post.somewhere(level)
+				: BandGround.ground(level, leader.getBlockX() + random.nextInt(81) - 40, leader.getBlockZ() + random.nextInt(81) - 40);
 			if (next != null && !BandGround.keepsOff(level, next, band.faction)) {
 				band.bound = next;
 			}
 		}
+	}
+
+	/** A hunter who walks on is walked after, for a while; one who has gone home, or in among people they would fight, is let go. */
+	private static void follow(final ServerLevel level, final Band band) {
+		if (!(level.getPlayerByUUID(band.toward) instanceof ServerPlayer hunter) || band.about >= FOLLOWED) {
+			band.toward = null;
+			return;
+		}
+		BlockPos by = BandGround.spot(level, hunter, 0.0, 10.0, null, band.faction);
+		if (by != null) {
+			band.bound = by;
+		}
+	}
+
+	/** Ground further from the nearest hunter than this one stands, or failing that where they stand. */
+	static BlockPos away(final ServerLevel level, final Mob mob) {
+		Player hunter = level.getNearestPlayer(mob, -1.0);
+		if (hunter == null) {
+			return mob.blockPosition();
+		}
+		double from = Math.atan2(mob.getZ() - hunter.getZ(), mob.getX() - hunter.getX());
+		for (int turn : ROUND) {
+			double angle = from + Math.toRadians(turn);
+			BlockPos next = BandGround.ground(level, Mth.floor(mob.getX() + Math.cos(angle) * 40.0), Mth.floor(mob.getZ() + Math.sin(angle) * 40.0));
+			if (next != null && !BandGround.keepsOff(level, next, Faction.of(mob))) {
+				return next;
+			}
+		}
+		return mob.blockPosition();
 	}
 
 	/**
@@ -46,7 +84,7 @@ final class BandMarch {
 		// all of them together: the one in front waits for the rest, and is not halted by that
 		Vec3 bound = Vec3.atCenterOf(band.bound);
 		double off = band.people.stream().mapToDouble(mob -> Math.sqrt(mob.distanceToSqr(bound))).average().orElse(0.0);
-		if (off < band.nearest - 1.5 || off < 8.0 || band.people.stream().anyMatch(mob -> mob.getTarget() != null)) {
+		if (off < band.nearest - 1.5 || off < 8.0 || band.fighting()) {
 			band.nearest = Math.min(band.nearest, off);
 			band.halted = 0;
 			return;

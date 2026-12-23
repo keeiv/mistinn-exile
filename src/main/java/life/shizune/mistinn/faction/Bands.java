@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -33,14 +32,17 @@ public final class Bands {
 	public static final long QUIET_DAY = 24000L;
 	/** The mark of one of a band, kept with it. */
 	public static final String MARK = "mistinn.band";
-	/** How often it is asked whether a band walks near a hunter, and how likely it is. */
-	private static final int ASKED = 600;
-	private static final float CHANCE = 0.35F;
-	/** How near and how far off they come into the world, how far off they are given up, and how many of them there may be. */
-	private static final double NEAR = 34.0;
-	private static final double FAR = 58.0;
+	/** The mark of one of a village's watch, besides. */
+	public static final String WATCH = "mistinn.watch";
+	/** How far off they are given up, and how many of them there may be for each hunter, up to so many hunters. */
 	private static final double GONE = 112.0;
 	private static final int MOST = 30;
+	private static final int SHARES = 3;
+	/** Ticks a band walks about near hunters before it goes on its way, and how far off it is out of mind; after as long again, a little nearer. */
+	private static final int VISIT = 3600;
+	private static final int LINGERS = 1200;
+	private static final double AWAY = 72.0;
+	private static final double SLIPS_AWAY = 40.0;
 	/** How loud a band's call is: a sound carries sixteen blocks for each one of it, so this is heard from where bands come in. */
 	private static final float CARRIES = 4.5F;
 
@@ -67,6 +69,7 @@ public final class Bands {
 	public static void forget() {
 		BANDS.clear();
 		Clashes.forget();
+		Comings.forget();
 	}
 
 	/** How many bands of a faction are about. */
@@ -81,13 +84,16 @@ public final class Bands {
 			return;
 		}
 		for (Band band : BANDS) {
-			if (band.faction == faction && !band.people.isEmpty() && band.people.getFirst().distanceToSqr(mob) < 24.0 * 24.0) {
+			if (band.faction == faction && band.post != null == mob.entityTags().contains(WATCH) && !band.people.isEmpty() && band.people.getFirst().distanceToSqr(mob) < 24.0 * 24.0) {
 				band.people.add(mob);
 				return;
 			}
 		}
 		Band band = new Band(faction, mob.blockPosition());
 		band.people.add(mob);
+		if (mob.entityTags().contains(WATCH) && mob.level() instanceof ServerLevel level) {
+			band.post = Villages.at(level, mob.getX(), mob.getZ(), 32.0);
+		}
 		BANDS.add(band);
 	}
 
@@ -95,7 +101,7 @@ public final class Bands {
 
 	static boolean may(final ServerLevel level) {
 		return level.getDifficulty() != Difficulty.PEACEFUL && level.getGameTime() >= QUIET_DAY && level.getGameRules().get(GameRules.SPAWN_MOBS)
-			&& BANDS.stream().mapToInt(band -> band.people.size()).sum() < MOST;
+			&& BANDS.stream().mapToInt(band -> band.people.size()).sum() < MOST * Math.clamp(level.players().size(), 1, SHARES);
 	}
 
 	/** The people of a band: the factions' own, the rift's husks with a hound, or pillagers with an axe among them. */
@@ -142,7 +148,7 @@ public final class Bands {
 				continue;
 			}
 			BlockPos spot = BandGround.ground(level, at.getX() + i % 2 * 2, at.getZ() + i / 2 * 2);
-			if (spot == null || Math.abs(spot.getY() - at.getY()) > 3) {
+			if (spot == null || Math.abs(spot.getY() - at.getY()) > 3 || BandGround.keepsOff(level, spot, faction)) {
 				spot = at;
 			}
 			mob.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360.0F, 0.0F);
@@ -161,38 +167,25 @@ public final class Bands {
 		return band;
 	}
 
-	/** Now and then a band walks near a hunter: whoever holds the ground, or a neighbour come to look at it. Whether one does. */
+	/** A band walks near this hunter now, if the dice ({@code chance}) and the land allow it. Whether one does. */
 	public static boolean wander(final ServerLevel level, final ServerPlayer player, final float chance) {
-		RandomSource random = level.getRandom();
-		if (player.isSpectator() || !may(level) || random.nextFloat() >= chance
-			|| BANDS.stream().filter(band -> !band.people.isEmpty() && band.people.getFirst().distanceTo(player) < 96.0F).count() >= 2) {
-			return false;
-		}
-		int aside = random.nextInt(3) == 0 ? Hold.SIDE : 0;
-		Hold whose = Territory.at(level, player.getX() + (random.nextBoolean() ? aside : -aside), player.getZ() + (random.nextBoolean() ? aside : -aside));
-		if (whose != null && whose.owner().isPresent()) {
-			Faction faction = whose.owner().get();
-			BlockPos at = BandGround.spot(level, player, NEAR, FAR, null, faction);
-			// bound for ground by the hunter: a hunter in a boat or on a roof is not somewhere a band can walk to
-			BlockPos by = BandGround.spot(level, player, 0.0, 10.0, null, faction);
-			if (by == null && BandGround.keepsOff(level, player.blockPosition(), faction)) {
-				// a hunter among villagers is not walked to by those who would fight them
-				return false;
-			}
-			if (at != null) {
-				heard(level, raised(level, faction, at, by != null ? by : player.blockPosition(), 3 + random.nextInt(2)), at);
-				return true;
-			}
-		}
-		return false;
+		return Comings.wander(level, player, chance);
+	}
+
+	/** The bands with somebody no further than this from here. */
+	static List<Band> near(final Vec3 at, final double off) {
+		return BANDS.stream().filter(band -> band.people.stream().anyMatch(mob -> mob.position().closerThan(at, off))).toList();
+	}
+
+	/** Whether this village's watch is out. */
+	static boolean posted(final Village village) {
+		return BANDS.stream().anyMatch(band -> band.post != null && band.post.joins(village, 0));
 	}
 
 	// ── Each second ───────────────────────────────────────────────
 
 	private static void tick(final ServerLevel level) {
-		if (level.getServer().getTickCount() % ASKED == 0) {
-			List.copyOf(level.players()).forEach(player -> wander(level, player, CHANCE));
-		}
+		Comings.tick(level);
 		for (Band band : List.copyOf(BANDS)) {
 			follow(level, band);
 		}
@@ -214,9 +207,16 @@ public final class Bands {
 		}
 		if (band.people.isEmpty()) {
 			BANDS.remove(band);
+			if (fell != null && band.post != null) {
+				Comings.fell(level, band.post);
+			}
 			if (fell != null && band.clash == null) {
 				Territory.lost(level, Hold.square(fell.getX()), Hold.square(fell.getZ()), band.faction);
 			}
+			return;
+		}
+		band.look();
+		if (band.post == null && band.clash == null && on(level, band)) {
 			return;
 		}
 		Mob leader = band.people.stream().min(Comparator.comparingDouble(mob -> mob.distanceToSqr(Vec3.atCenterOf(band.bound)))).orElseThrow();
@@ -236,6 +236,29 @@ public final class Bands {
 				BandMarch.walk(level, mob, band.bound, band.faction);
 			}
 		}
+	}
+
+	/**
+	 * A band that has walked about long enough goes on its way, and out of mind once it is well off and nobody's quarry; left standing
+	 * for ever, two of them would keep everybody else from coming. Whether it is gone.
+	 */
+	private static boolean on(final ServerLevel level, final Band band) {
+		band.about += 20;
+		if (band.about < VISIT) {
+			return false;
+		}
+		// one with its hands full makes room for others all the same: the station's patrols have the dead to see to all night
+		if (!band.leaving) {
+			band.leaving = true;
+			band.bound = BandMarch.away(level, band.people.getFirst());
+		}
+		double off = band.about < VISIT + LINGERS ? AWAY : SLIPS_AWAY;
+		if (band.fighting() && band.about < VISIT * 2 || band.people.stream().anyMatch(mob -> level.getNearestPlayer(mob, off) != null)) {
+			return false;
+		}
+		band.people.forEach(Mob::discard);
+		BANDS.remove(band);
+		return true;
 	}
 
 	/**

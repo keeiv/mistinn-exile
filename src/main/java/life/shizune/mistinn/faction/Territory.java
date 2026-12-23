@@ -76,7 +76,10 @@ public final class Territory {
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TOLD.clear());
 		// one who comes back into the game, or into this world, is told again whose ground they are on
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> TOLD.remove(handler.getPlayer().getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			TOLD.remove(handler.getPlayer().getUUID());
+			Comings.gone(handler.getPlayer().getUUID());
+		});
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> TOLD.remove(player.getUUID()));
 	}
 
