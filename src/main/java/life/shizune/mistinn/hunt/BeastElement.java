@@ -75,7 +75,7 @@ public enum BeastElement {
 					bolt.setVisualOnly(true);
 					level.addFreshEntity(bolt);
 				}
-				victim.hurtServer(level, by.damageSources().lightningBolt(), 3.0F * strength);
+				life.shizune.mistinn.body.Blows.again(level, victim, level.damageSources().lightningBolt(), 3.0F * strength);
 				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, time / 3, 2));
 			}
 			case WATER -> {

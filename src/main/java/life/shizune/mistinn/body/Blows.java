@@ -24,6 +24,15 @@ public final class Blows {
 			&& (source.is(DamageTypes.MOB_ATTACK) || source.is(DamageTypes.MOB_ATTACK_NO_AGGRO) || source.is(DamageTypeTags.IS_PLAYER_ATTACK));
 	}
 
+	/**
+	 * Hurts one on top of the blow they have just taken: the grace that keeps one blow from landing twice would otherwise
+	 * swallow whatever is no harder than it. Whether it was hurt.
+	 */
+	public static boolean again(final ServerLevel level, final LivingEntity hit, final DamageSource source, final float damage) {
+		hit.damageCooldownTime = 0;
+		return hit.hurtServer(level, source, damage);
+	}
+
 	/** Hurts one, at the legs if the blow comes from the ground and it is a hunter; whether it was hurt. */
 	public static boolean hurt(final ServerLevel level, final LivingEntity hit, final DamageSource source, final float damage, final boolean fromGround) {
 		ServerPlayer hunter = fromGround && hit instanceof ServerPlayer player ? player : null;

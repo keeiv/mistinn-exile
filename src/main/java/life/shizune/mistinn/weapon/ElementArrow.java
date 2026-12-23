@@ -222,9 +222,7 @@ public class ElementArrow extends AbstractArrow {
 		FROZEN.remove(living);
 		living.setTicksFrozen(0);
 		living.removeEffect(MobEffects.SLOWNESS);
-		// the blow it rode in on leaves no cooldown that would swallow this
-		living.damageCooldownTime = 0;
-		living.hurtServer(level, level.damageSources().indirectMagic(this, this.getOwner()), SHATTER);
+		life.shizune.mistinn.body.Blows.again(level, living, level.damageSources().indirectMagic(this, this.getOwner()), SHATTER);
 		level.sendParticles(ParticleTypes.ITEM_SNOWBALL, living.getX(), living.getY(0.6), living.getZ(), 30, 0.4, 0.5, 0.4, 0.15);
 		level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 1.2F, 0.7F);
 	}
@@ -252,10 +250,8 @@ public class ElementArrow extends AbstractArrow {
 	}
 
 	private void shock(final ServerLevel level, final LivingEntity living) {
-		// the blow it rode in on leaves no cooldown that would swallow this
-		living.damageCooldownTime = 0;
 		// ice carries a current: one frozen stiff takes it the harder
-		living.hurtServer(level, level.damageSources().indirectMagic(this, this.getOwner()), frozen(living) ? SHOCK * FROZEN_SHOCK : SHOCK);
+		life.shizune.mistinn.body.Blows.again(level, living, level.damageSources().indirectMagic(this, this.getOwner()), frozen(living) ? SHOCK * FROZEN_SHOCK : SHOCK);
 		Shock.jolt(level, living);
 	}
 }
