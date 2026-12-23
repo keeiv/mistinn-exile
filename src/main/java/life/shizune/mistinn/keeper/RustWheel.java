@@ -23,12 +23,14 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +70,8 @@ public class RustWheel extends Keeper {
 	public static final int LASH_REST = 60;
 	/** How fast it turns when it is not rolling, degrees a tick: a heavy wheel comes round slowly, and that is the way to its back. */
 	public static final float TURN = 2.5F;
+	/** Where it faced at the end of the last tick. */
+	private float faced = Float.NaN;
 	/** How long a pool of brine lies, and how far it spreads. */
 	public static final int BRINE_TICKS = 300;
 	public static final double BRINE_RADIUS = 2.2;
@@ -224,8 +228,11 @@ public class RustWheel extends Keeper {
 			this.stagger(level, "message.mistinn.rust_wheel.stagger_stuck");
 			return;
 		}
+		boolean behind = this.lastFromBehind;
+		// said of the blow just dealt, not of a parry from the front later on
+		this.lastFromBehind = false;
 		super.takeHeavyBlow(level);
-		if (this.lastFromBehind && !this.staggered()) {
+		if (behind && !this.staggered()) {
 			super.takeHeavyBlow(level);
 		}
 	}
@@ -272,7 +279,10 @@ public class RustWheel extends Keeper {
 				return null;
 			}
 		}
-		return new MistWall.Room(centre, centre.getY() - 1, life.shizune.mistinn.world.SaltWorks.YARD + 0.5, life.shizune.mistinn.world.SaltWorks.YARD - 0.8);
+		int gate = life.shizune.mistinn.world.SaltWorks.GATE;
+		int out = centre.getZ() + life.shizune.mistinn.world.SaltWorks.YARD + 1;
+		return new MistWall.Room(centre, centre.getY() - 1, life.shizune.mistinn.world.SaltWorks.YARD + 0.5, life.shizune.mistinn.world.SaltWorks.YARD - 0.8,
+			new BoundingBox(centre.getX() - gate, centre.getY(), out, centre.getX() + gate, centre.getY() + 2, out));
 	}
 
 	@Override
@@ -368,20 +378,27 @@ public class RustWheel extends Keeper {
 
 	/** It does not wheel round on the spot like a beast: outside its runs it turns at {@link #TURN} a tick at most. */
 	@Override
-	protected void customServerAiStep(final ServerLevel level) {
-		float before = this.getYRot();
-		super.customServerAiStep(level);
+	protected boolean facesToStrike() {
+		return false;
+	}
+
+	/** Its turn, once everything that would have it face somewhere has had its say: walking as well as standing. */
+	private void turnSlowly() {
 		BossMove move = this.currentMove();
 		boolean rolling = move != null && (WheelMoves.spinsUp(move.id()) && this.moveTicks() >= move.windup() || "back_roll".equals(move.id()));
-		if (!rolling) {
-			float delta = Mth.wrapDegrees(this.getYRot() - before);
-			if (Math.abs(delta) > TURN) {
-				float yaw = before + Math.copySign(TURN, delta);
-				this.setYRot(yaw);
-				this.setYBodyRot(yaw);
-				this.setYHeadRot(yaw);
-			}
+		if (rolling || Float.isNaN(this.faced)) {
+			this.faced = this.getYRot();
+			return;
 		}
+		LivingEntity target = this.getTarget();
+		float wanted = this.staggered() || this.stuck() ? this.faced : this.getYRot();
+		if (move == null && target != null && !this.staggered()) {
+			wanted = (float) (Mth.atan2(target.getZ() - this.getZ(), target.getX() - this.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		}
+		this.faced = Mth.approachDegrees(this.faced, wanted, TURN);
+		this.setYRot(this.faced);
+		this.setYBodyRot(this.faced);
+		this.setYHeadRot(this.faced);
 	}
 
 	// ── The turning wheel, on the client ──────────────────────────
@@ -389,6 +406,9 @@ public class RustWheel extends Keeper {
 	@Override
 	public void tick() {
 		super.tick();
+		if (!this.level().isClientSide()) {
+			this.turnSlowly();
+		}
 		if (this.level().isClientSide()) {
 			this.turnedBefore = this.turned;
 			float yaw = this.getYRot() * Mth.DEG_TO_RAD;

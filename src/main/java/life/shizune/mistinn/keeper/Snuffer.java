@@ -26,6 +26,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * 熄燈人, the first Lighthouse Keeper: tall and thin, an unlit lantern for a head, a long hook in
@@ -41,6 +43,8 @@ public class Snuffer extends Keeper {
 	private static final int ROOM_RADIUS = 12;
 
 	private boolean dark;
+	/** Whether the lamps that burn now have thrown it off balance already: the same four do it once. */
+	private boolean lampsSpent;
 	private int snuffTimer;
 
 	public Snuffer(final EntityType<? extends Snuffer> type, final Level level) {
@@ -118,6 +122,19 @@ public class Snuffer extends Keeper {
 		return this.dark;
 	}
 
+	/** Once dark, it stays dark through a save, and calls no second pair of shades when it is loaded. */
+	@Override
+	protected void addAdditionalSaveData(final ValueOutput output) {
+		super.addAdditionalSaveData(output);
+		output.putBoolean("SnufferDark", this.dark);
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final ValueInput input) {
+		super.readAdditionalSaveData(input);
+		this.dark = input.getBooleanOr("SnufferDark", false);
+	}
+
 	// ── The dark half ─────────────────────────────────────────────
 
 	private void goDark(final ServerLevel level) {
@@ -144,7 +161,10 @@ public class Snuffer extends Keeper {
 		long lit = lamps.stream().filter(pos -> level.getBlockState(pos).getValue(LampStandBlock.LIT)).count();
 		// in the dark, the lamps it has to be beaten by
 		this.showOnBar(lamps.isEmpty() ? null : "entity.mistinn.snuffer.lamps", (int) lit, lamps.size());
-		if (this.staggered <= 0 && lamps.size() >= 4 && lit == lamps.size()) {
+		if (lit < lamps.size()) {
+			this.lampsSpent = false;
+		} else if (this.staggered <= 0 && lamps.size() >= 4 && !this.lampsSpent) {
+			this.lampsSpent = true;
 			this.stagger(level, "message.mistinn.snuffer.stagger");
 		}
 		// after a stagger it snuffs the lamps again, one at a time: as soon as it is free between moves, it turns to one

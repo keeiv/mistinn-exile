@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.stamina.RollService;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -89,6 +90,11 @@ public final class MoveRunner {
 		if (move.tell() != null && boss.level() instanceof ServerLevel level) {
 			level.playSound(null, boss.blockPosition(), move.tell(), SoundSource.HOSTILE, 1.3F, 1.0F);
 		}
+	}
+
+	/** Whether what comes with a blow (fire, a shove) gets this one: not one rolling through it, nor one no blow can hurt. */
+	public static boolean reaches(final Player player) {
+		return player.isAlive() && !player.isSpectator() && !player.isCreative() && !RollService.dodging(player);
 	}
 
 	public boolean running() {

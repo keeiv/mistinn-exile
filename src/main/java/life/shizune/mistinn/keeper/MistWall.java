@@ -1,5 +1,7 @@
 package life.shizune.mistinn.keeper;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -10,10 +12,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 霧牆: once a hunter has come up into a keeper's room, the mist fills the way they came up by, and there is no going
- * back down until one of them falls. While the hunter is in the room, every opening in its floor is shut, unseen, and
+ * back down until one of them falls. While the hunter is in the room, every opening in its floor, and its gate, is shut, unseen, and
  * mist pours up out of it; when the keeper dies, or no hunter is left in the room for a breath (they fell, or they left by
  * some other way), the way opens again. A world closed mid-fight opens it again too, since no one is in the room then.
  * Each keeper says where its room is ({@link Keeper#sealedRoom}); a keeper standing in no such room shuts nothing.
@@ -22,8 +26,28 @@ public final class MistWall {
 	/** How long the room must stand empty before the way opens. */
 	private static final int EMPTY = 40;
 
-	/** A keeper's room: the middle of its floor, the floor's height, how far the floor reaches, and how far in a hunter counts as in it. */
-	public record Room(BlockPos centre, int floor, double reach, double inside) {
+	/** A keeper's room: the middle of its floor, the floor's height, how far the floor reaches, how far in a hunter counts as in it, and its gate if it has one. */
+	public record Room(BlockPos centre, int floor, double reach, double inside, @Nullable BoundingBox gate) {
+		Room(final BlockPos centre, final int floor, final double reach, final double inside) {
+			this(centre, floor, reach, inside, null);
+		}
+
+		/** Every place the mist may have to shut: the floor, and the gate if the room has one. */
+		private List<BlockPos> places() {
+			List<BlockPos> places = new ArrayList<>();
+			int r = (int) Math.ceil(this.reach);
+			for (int x = -r; x <= r; x++) {
+				for (int z = -r; z <= r; z++) {
+					if (x * x + z * z <= this.reach * this.reach) {
+						places.add(new BlockPos(this.centre.getX() + x, this.floor, this.centre.getZ() + z));
+					}
+				}
+			}
+			if (this.gate != null) {
+				BlockPos.betweenClosedStream(this.gate).map(BlockPos::immutable).forEach(places::add);
+			}
+			return places;
+		}
 	}
 
 	private static final Map<Keeper, State> STATES = new WeakHashMap<>();
@@ -32,7 +56,7 @@ public final class MistWall {
 		private boolean sealed;
 		private int empty;
 		/** The room as it was when the mist shut it: opened again from this, even if the room can no longer be told. */
-		private @org.jspecify.annotations.Nullable Room room;
+		private @Nullable Room room;
 	}
 
 	private MistWall() {
@@ -102,32 +126,21 @@ public final class MistWall {
 
 	/** Shuts every opening in the floor, and mist pours up out of each. */
 	private static void shut(final ServerLevel level, final Room room) {
-		int r = (int) Math.ceil(room.reach());
-		for (int x = -r; x <= r; x++) {
-			for (int z = -r; z <= r; z++) {
-				if (x * x + z * z > room.reach() * room.reach()) {
-					continue;
-				}
-				BlockPos at = new BlockPos(room.centre().getX() + x, room.floor(), room.centre().getZ() + z);
-				if (level.getBlockState(at).isAir()) {
-					level.setBlockAndUpdate(at, Blocks.BARRIER.defaultBlockState());
-				}
-				if (level.getBlockState(at).is(Blocks.BARRIER)) {
-					level.sendParticles(ParticleTypes.CLOUD, at.getX() + 0.5, room.floor() + 1.1, at.getZ() + 0.5, 2, 0.3, 0.2, 0.3, 0.01);
-				}
+		for (BlockPos at : room.places()) {
+			if (level.getBlockState(at).isAir()) {
+				level.setBlockAndUpdate(at, Blocks.BARRIER.defaultBlockState());
+			}
+			if (level.getBlockState(at).is(Blocks.BARRIER)) {
+				level.sendParticles(ParticleTypes.CLOUD, at.getX() + 0.5, at.getY() + (at.getY() == room.floor() ? 1.1 : 0.5), at.getZ() + 0.5, 2, 0.3, 0.2, 0.3, 0.01);
 			}
 		}
 	}
 
 	/** Opens the floor again: what the mist shut goes back to air. */
 	private static void open(final ServerLevel level, final Room room) {
-		int r = (int) Math.ceil(room.reach());
-		for (int x = -r; x <= r; x++) {
-			for (int z = -r; z <= r; z++) {
-				BlockPos at = new BlockPos(room.centre().getX() + x, room.floor(), room.centre().getZ() + z);
-				if (level.getBlockState(at).is(Blocks.BARRIER)) {
-					level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
-				}
+		for (BlockPos at : room.places()) {
+			if (level.getBlockState(at).is(Blocks.BARRIER)) {
+				level.setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
 			}
 		}
 	}
@@ -135,17 +148,6 @@ public final class MistWall {
 	/** Whether the keeper's room has its floor shut right now (a test hook). */
 	public static boolean shut(final Keeper keeper, final ServerLevel level) {
 		Room room = keeper.sealedRoom(level);
-		if (room == null) {
-			return false;
-		}
-		int r = (int) Math.ceil(room.reach());
-		for (int x = -r; x <= r; x++) {
-			for (int z = -r; z <= r; z++) {
-				if (level.getBlockState(new BlockPos(room.centre().getX() + x, room.floor(), room.centre().getZ() + z)).is(Blocks.BARRIER)) {
-					return true;
-				}
-			}
-		}
-		return false;
+		return room != null && room.places().stream().anyMatch(at -> level.getBlockState(at).is(Blocks.BARRIER));
 	}
 }

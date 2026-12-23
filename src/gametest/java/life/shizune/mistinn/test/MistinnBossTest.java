@@ -531,6 +531,9 @@ public final class MistinnBossTest implements FabricClientGameTest {
 	static void clear(final MinecraftServer server, final BlockPos stage) {
 		server.overworld().getEntitiesOfClass(Snuffer.class, new AABB(stage).inflate(40), keeper -> keeper.entityTags().contains(TAG))
 			.forEach(net.minecraft.world.entity.Entity::discard);
+		// the shades it called go with it, or they would hit the hunter all through the next check
+		server.overworld().getEntitiesOfClass(life.shizune.mistinn.shore.MistShade.class, new AABB(stage).inflate(40))
+			.forEach(net.minecraft.world.entity.Entity::discard);
 		BodyService.restoreAll(player(server));
 		// a wound left open by one check would go on bleeding into the next
 		life.shizune.mistinn.body.WoundService.clearAll(player(server));

@@ -43,6 +43,10 @@ final class BossRoomChecks {
 			MistinnBossTest.check(MistinnBossTest.keeper(server, stage).staggered(), "four lit lamps stagger it, wherever in its room it stands");
 			String bar = MistinnBossTest.keeper(server, stage).barName().getString();
 			MistinnBossTest.check(bar.contains("◆◆◆◆"), "and its bar shows all four lit: " + bar);
+		});
+		context.waitTicks(Snuffer.STAGGER_TICKS + 10);
+		world.getServer().runOnServer(server -> {
+			MistinnBossTest.check(!MistinnBossTest.keeper(server, stage).staggered(), "but the same four throw it off balance only once: it is on its feet again");
 			for (BlockPos lamp : lamps) {
 				server.overworld().setBlockAndUpdate(lamp, Blocks.AIR.defaultBlockState());
 			}
