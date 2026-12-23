@@ -140,6 +140,11 @@ public final class GoggleBenchMenu extends AbstractContainerMenu {
 				return ItemStack.EMPTY;
 			}
 			if (!this.moveItemStackTo(moving, RESULT + 1, this.slots.size(), true)) {
+				// no room in the hotbar: the packs may have some
+				if (index == RESULT && player instanceof ServerPlayer hunter && GridService.store(hunter, moving) && moving.isEmpty()) {
+					slot.setByPlayer(ItemStack.EMPTY);
+					slot.onTake(player, before);
+				}
 				return ItemStack.EMPTY;
 			}
 			if (index == RESULT) {

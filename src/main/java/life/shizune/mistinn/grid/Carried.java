@@ -17,9 +17,9 @@ public final class Carried {
 	}
 
 	/** How many of an item a hunter has about them. */
-	public static int count(final ServerPlayer player, final Item item) {
+	public static int count(final net.minecraft.world.entity.player.Player player, final Item item) {
 		int count = player.getInventory().countItem(item);
-		GridInventory grid = GridService.get(player);
+		GridInventory grid = player.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.GRID, GridInventory.EMPTY);
 		for (Area area : GridService.ORDER) {
 			for (Placed placed : grid.items(area)) {
 				if (placed.stack().is(item)) {

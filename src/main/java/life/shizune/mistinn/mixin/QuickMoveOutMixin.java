@@ -37,7 +37,8 @@ public abstract class QuickMoveOutMixin {
 	@Inject(method = "doClick", at = @At("HEAD"))
 	private void mistinn$begin(final int slotIndex, final int buttonNum, final ContainerInput input, final Player player, final CallbackInfo ci) {
 		this.mistinn$taking = input == ContainerInput.QUICK_MOVE && player instanceof ServerPlayer hunter && GridRules.usesGrid(player)
-			&& slotIndex >= 0 && slotIndex < this.slots.size() && !(this.slots.get(slotIndex).container instanceof Inventory) ? hunter : null;
+			&& slotIndex >= 0 && slotIndex < this.slots.size()
+			&& (!(this.slots.get(slotIndex).container instanceof Inventory) || this.slots.get(slotIndex).getContainerSlot() >= Inventory.INVENTORY_SIZE) ? hunter : null;
 	}
 
 	@Inject(method = "doClick", at = @At("RETURN"))

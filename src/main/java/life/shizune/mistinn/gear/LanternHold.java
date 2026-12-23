@@ -1,8 +1,6 @@
 package life.shizune.mistinn.gear;
 
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.LanternBlock;
@@ -21,9 +19,8 @@ public final class LanternHold {
 		return stack.getItem() instanceof BlockItem item && item.getBlock() instanceof LanternBlock;
 	}
 
-	public static void init() {
-		// on both sides, so the client never shows one set down that the server then takes back
-		UseBlockCallback.EVENT.register((player, level, hand, hit) ->
-			hand == InteractionHand.OFF_HAND && !player.isSpectator() && lantern(player.getItemInHand(hand)) ? InteractionResult.FAIL : InteractionResult.PASS);
+	/** Whether what this hand holds is only carried: using it on a block does nothing, and the press goes on to whatever else it may be for. */
+	public static boolean carried(final InteractionHand hand, final ItemStack stack) {
+		return hand == InteractionHand.OFF_HAND && lantern(stack);
 	}
 }

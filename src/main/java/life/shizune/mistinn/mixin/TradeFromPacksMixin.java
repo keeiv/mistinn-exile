@@ -41,6 +41,14 @@ public abstract class TradeFromPacksMixin {
 		}
 	}
 
+	/** The screen has already moved the old payment where it would go without the packs: it is told where things really lie. */
+	@Inject(method = "tryMoveItems", at = @At("RETURN"))
+	private void mistinn$tell(final int newTradeIndex, final CallbackInfo ci) {
+		if (this.mistinn$hunter() instanceof ServerPlayer hunter) {
+			hunter.containerMenu.sendAllDataToRemote();
+		}
+	}
+
 	@Inject(method = "moveFromInventoryToPaymentSlot", at = @At("TAIL"))
 	private void mistinn$pay(final int paymentSlot, final ItemCost cost, final CallbackInfo ci) {
 		if (this.mistinn$hunter() instanceof ServerPlayer hunter) {
