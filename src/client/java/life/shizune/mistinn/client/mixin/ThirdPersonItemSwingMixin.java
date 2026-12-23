@@ -3,12 +3,15 @@ package life.shizune.mistinn.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
+import life.shizune.mistinn.client.anim.Lying;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.client.keeper.SnufferModel;
 import life.shizune.mistinn.client.keeper.SnufferRenderState;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -63,11 +66,16 @@ public abstract class ThirdPersonItemSwingMixin {
 			}
 			return;
 		}
+		boolean struck = state.currentSwing != null && state.swingAnimation > 0.0F && state.currentSwing.hand().asArm(state.mainArm) == arm;
+		if (arm == body.mainArm && !struck && ((RenderLayer<?, ?>) (Object) this).getParentModel() instanceof HumanoidModel<?> model) {
+			WeaponSwings.turnInHand(poseStack, Lying.grip(body, model, itemStack, Carry.grip(body)));
+			return;
+		}
 		if (body.getData(Carry.KEY) != null && arm == body.mainArm) {
 			WeaponSwings.turnInHand(poseStack, Carry.grip(body));
 			return;
 		}
-		if (state.currentSwing == null || state.swingAnimation <= 0.0F || state.currentSwing.hand().asArm(state.mainArm) != arm) {
+		if (!struck) {
 			return;
 		}
 		WeaponStyle style = WeaponStyle.of(itemStack);
