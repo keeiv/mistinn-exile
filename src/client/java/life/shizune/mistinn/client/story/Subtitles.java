@@ -58,7 +58,7 @@ public final class Subtitles {
 				w = Math.max(w, font.width(part));
 			}
 			w = Math.max(w, 80) + 24;
-			g.fill(width / 2 - w / 2, top - 6, width / 2 + w / 2, top + lines * 10 + (narration ? 0 : 12) + 4, 0xA0080A0E);
+			g.fill(width / 2 - w / 2, top - 6, width / 2 + w / 2, top + lines * 10 + (narration ? 0 : 12) + 4, 0xD8080A0E);
 		}
 		int y = top;
 		if (!narration) {
