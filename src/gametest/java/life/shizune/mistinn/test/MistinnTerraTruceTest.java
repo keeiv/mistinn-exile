@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.faction.Bands;
+import life.shizune.mistinn.faction.BandGround;
 import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.Hold;
 import life.shizune.mistinn.faction.TerraTruce;
@@ -81,7 +81,7 @@ public final class MistinnTerraTruceTest implements FabricClientGameTest {
 			Territory.round(level);
 		}
 		check(Territory.all(level).get(Hold.key(x, z)).owner().isEmpty(), "in two hundred rounds no faction takes a highland square");
-		check(Bands.keepsOff(level, player.blockPosition(), Faction.BANDIT) && Bands.keepsOff(level, player.blockPosition(), Faction.RIFT),
+		check(BandGround.keepsOff(level, player.blockPosition(), Faction.BANDIT) && BandGround.keepsOff(level, player.blockPosition(), Faction.RIFT),
 			"no band but the station's sets foot in the highlands");
 		check(!TerraTruce.closed(level, player.getX(), player.getZ(), Faction.STATION), "the station's may");
 	}
