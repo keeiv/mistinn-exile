@@ -38,6 +38,11 @@ public class StoryHud implements HudElement {
 		return bottom;
 	}
 
+	/** How wide the hint of a panel on this side may run: in a small window it keeps clear of the notices, which slide in on the other side beside the minimap. */
+	public static int room(final GuiGraphicsExtractor g) {
+		return Mth.clamp(g.guiWidth() - MinimapHud.reserved() - NOTICE - MARGIN * 2 - PADDING, HINT_LEAST, HINT_MOST);
+	}
+
 	@Override
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
@@ -64,8 +69,7 @@ public class StoryHud implements HudElement {
 		}
 		int flash = StoryClient.flash();
 		boolean fresh = flash > 0;
-		// in a small window the hint keeps clear of the notices, which slide in on the other side beside the minimap
-		int room = Mth.clamp(g.guiWidth() - MinimapHud.reserved() - NOTICE - MARGIN * 2 - PADDING, HINT_LEAST, HINT_MOST);
+		int room = room(g);
 		int width = Math.max(Math.max(font.width(chapter), font.width(objective)), Math.min(font.width(hint), room)) + PADDING;
 		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows = font.split(hint, room);
 		int height = 30 + hintRows.size() * 10 + (fresh ? 11 : 0);

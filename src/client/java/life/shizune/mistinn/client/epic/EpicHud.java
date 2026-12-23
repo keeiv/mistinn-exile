@@ -18,7 +18,6 @@ import org.jspecify.annotations.Nullable;
  */
 public class EpicHud implements HudElement {
 	private static final int MARGIN = 6;
-	private static final int WIDTH = 220;
 	private static final int PART = 0xFF8FC8C0;
 	private static final int OBJECTIVE = 0xFFEDE6D8;
 	private static final int HINT = 0xFF9A948A;
@@ -40,7 +39,7 @@ public class EpicHud implements HudElement {
 			return;
 		}
 		Font font = mc.font;
-		Layout layout = layout(font, state, mc.options.languageCode);
+		Layout layout = layout(font, state, mc.options.languageCode, life.shizune.mistinn.client.story.StoryHud.room(g));
 		Component part = layout.part();
 		Component objective = layout.objective();
 		Component tally = layout.tally();
@@ -73,20 +72,20 @@ public class EpicHud implements HudElement {
 	}
 
 	/** The panel's text for the tale as it stands, laid out again only when the step, the tally or the language changes. */
-	private static Layout layout(final Font font, final EpicState state, final String language) {
+	private static Layout layout(final Font font, final EpicState state, final String language, final int room) {
 		EpicStep step = state.at();
 		int towers = Integer.bitCount(state.towers());
 		int bells = state.bellsRung();
 		Layout last = laidOut;
-		if (last != null && last.step() == step && last.towers() == towers && last.bells() == bells && last.language().equals(language)) {
+		if (last != null && last.step() == step && last.towers() == towers && last.bells() == bells && last.language().equals(language) && last.room() == room) {
 			return last;
 		}
 		Component part = Component.literal("◆ ").append(Component.translatable("epic.mistinn.part." + step.part));
 		Component objective = Component.translatable(step.key());
 		Component hint = life.shizune.mistinn.text.KeyNames.say(step.key() + ".hint");
 		Component tally = Component.translatable("epic.mistinn.hud.tally", towers, 8, bells, 4);
-		int width = Math.max(Math.max(font.width(part), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(tally))) + 14;
-		laidOut = new Layout(step, towers, bells, language, part, objective, tally, font.split(hint, WIDTH), width);
+		int width = Math.max(Math.max(font.width(part), font.width(objective)), Math.max(Math.min(font.width(hint), room), font.width(tally))) + 14;
+		laidOut = new Layout(step, towers, bells, language, part, objective, tally, font.split(hint, room), width, room);
 		return laidOut;
 	}
 
@@ -111,6 +110,6 @@ public class EpicHud implements HudElement {
 
 	/** What the panel shows for one step of the tale, laid out once (measuring text every frame was most of its cost). */
 	private record Layout(EpicStep step, int towers, int bells, String language, Component part, Component objective, Component tally,
-		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows, int width) {
+		java.util.List<net.minecraft.util.FormattedCharSequence> hintRows, int width, int room) {
 	}
 }
