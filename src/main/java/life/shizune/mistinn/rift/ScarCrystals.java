@@ -3,6 +3,7 @@ package life.shizune.mistinn.rift;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnBlocks;
@@ -12,12 +13,16 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +42,7 @@ public final class ScarCrystals {
 	public static final double BURSTS = 2.5;
 	/** How hard the shards hit, and how long a burst cluster rests before it can wake again. */
 	public static final float SHARDS = 4.0F;
+	public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Mistinn.id("crystal_shards"));
 	private static final int RESTS = 400;
 	private static final DustParticleOptions GLOW = new DustParticleOptions(0xE03A1E, 1.0F);
 
@@ -141,12 +147,13 @@ public final class ScarCrystals {
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 24, 0.4, 0.4, 0.4, 0.6);
 		level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.4F, 0.5F);
 		level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.8F, 0.7F);
+		DamageSource shards = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DAMAGE), at);
 		for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(BURSTS), e -> !(e instanceof RiftTouched)
 			&& e.distanceToSqr(at) <= BURSTS * BURSTS)) {
 			if (hit instanceof ServerPlayer player && (player.isCreative() || player.isSpectator())) {
 				continue;
 			}
-			hit.hurtServer(level, level.damageSources().magic(), SHARDS);
+			hit.hurtServer(level, shards, SHARDS);
 			Vec3 away = hit.position().subtract(at).multiply(1.0, 0.0, 1.0).normalize().scale(0.5);
 			hit.push(away.x, 0.25, away.z);
 			if (hit instanceof ServerPlayer player) {

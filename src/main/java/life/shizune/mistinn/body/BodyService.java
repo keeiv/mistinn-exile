@@ -220,7 +220,10 @@ public final class BodyService {
 		if (source.is(DamageTypeTags.IS_FALL) || source.is(DamageTypes.STALAGMITE)) {
 			return Hit.LEGS;
 		}
-		if (source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.FLY_INTO_WALL)) {
+		if (Ailments.airless(source)) {
+			return Hit.on(Ailments.breathless(get(player)), false);
+		}
+		if (source.is(DamageTypes.FLY_INTO_WALL)) {
 			return Hit.on(BodyPart.HEAD, false);
 		}
 		if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.IS_FREEZING)
@@ -230,7 +233,7 @@ public final class BodyService {
 		Entity direct = source.getDirectEntity();
 		Vec3 from = source.getSourcePosition();
 		if (direct == null && from == null) {
-			// drowning, starving, poison, wither and the like
+			// starving, poison, wither and the like
 			return Hit.on(BodyPart.TORSO, false);
 		}
 		RandomSource random = player.getRandom();

@@ -3575,6 +3575,8 @@
   "death.attack.mistinn.salt_burst": "%1$s 被精英死前的鹽爆炸倒",
   "death.attack.mistinn.salt_burst.player": "%1$s 在和 %2$s 戰鬥時，被精英死前的鹽爆炸倒",
   "death.attack.mistinn.cannon": "%1$s 被 %2$s 的船炮炸飛",
+  "death.attack.mistinn.crystal_shards": "%1$s 被迸開的晶片劃倒了",
+  "death.attack.mistinn.crystal_shards.player": "%1$s 在和 %2$s 戰鬥時被迸開的晶片劃倒了",
   "death.attack.mistinn.crystal_squall": "%1$s 被晶嵐割倒了",
   "death.attack.mistinn.crystal_squall.player": "%1$s 在和 %2$s 戰鬥時被晶嵐割倒了",
   "message.mistinn.squall.gathers": "高地上的風變了，晶體一片鳴響：晶嵐要來了。找個屋檐，或趁亂去撿落下的晶屑。",
