@@ -125,8 +125,13 @@ public final class EpicBeasts {
 		if (!level.isLoaded(crown) || !UdasruSites.built(level.getServer()).contains("crown")) {
 			return null;
 		}
-		int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, crown.getX() + 3, crown.getZ() + 3);
-		return new BlockPos(crown.getX(), top, crown.getZ());
+		// by most of its corners, so that a pillar put up on one, or a hole in another, does not move the deck
+		int[] tops = new int[4];
+		for (int i = 0; i < tops.length; i++) {
+			tops[i] = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, crown.getX() + (i % 2 == 0 ? 3 : -3), crown.getZ() + (i < 2 ? 3 : -3));
+		}
+		java.util.Arrays.sort(tops);
+		return new BlockPos(crown.getX(), tops[1], crown.getZ());
 	}
 
 	/** The Helm stands up on the crown's deck: hunter No. 0001, the anchor's voice, and the last to be fought. */

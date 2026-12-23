@@ -19,7 +19,12 @@ import net.minecraft.world.phys.Vec3;
  * brought down, or in a practice fight between equals. They decide whether a blow can bring them down, how much of
  * it they take, and whose lines they say to themself, each once round before any comes again.
  */
-final class ApostleTerms {
+public final class ApostleTerms {
+	/** What a blow takes from the Helm and from one sparring, of what it would take, and how many things each says to themself. */
+	public static final float HELM_TAKEN = 0.6F;
+	public static final int HELM_MUTTERINGS = 8;
+	public static final float SPAR_TAKEN = 0.8F;
+	public static final int SPAR_MUTTERINGS = 6;
 	/** Whether they can be brought down, and what a blow takes from them of what it would take. */
 	boolean mortal;
 	float taken = RustApostle.TAKEN;
@@ -56,15 +61,19 @@ final class ApostleTerms {
 	}
 
 	/** A raised guard turns a blow aside: the ring of it, the sparks, and the one who struck slowed and pushed off. */
-	static void turnedAside(final ServerLevel level, final RustApostle apostle, final ServerPlayer hitter) {
+	static boolean turnedAside(final ServerLevel level, final RustApostle apostle, final ServerPlayer hitter, final boolean close) {
 		level.playSound(null, apostle.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 1.0F, 1.5F);
 		level.playSound(null, apostle.blockPosition(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.4F, 1.9F);
 		Vec3 at = apostle.getEyePosition().add(Vec3.directionFromRotation(0.0F, apostle.getYRot()).scale(0.8));
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y - 0.3, at.z, 14, 0.15, 0.15, 0.15, 0.4);
+		if (!close) {
+			return false;
+		}
 		hitter.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 24, 3));
 		Vec3 push = hitter.position().subtract(apostle.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.7);
 		hitter.setDeltaMovement(push.x, 0.2, push.z);
 		hitter.syncVelocity = true;
+		return close;
 	}
 
 	/** Whether another stands in front of them, where a guard would meet their blow. */

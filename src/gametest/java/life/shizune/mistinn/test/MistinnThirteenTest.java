@@ -46,6 +46,8 @@ import net.minecraft.world.level.block.Blocks;
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnThirteenTest implements FabricClientGameTest {
 	private static final int FIGHT_TICKS = 900;
+	/** How much longer it may go on until they have been seen to roll and guard, which they do when they think it best. */
+	private static final int LONGEST = 2700;
 	/** The most the thirteenth is left to stand, untended, before they are told to finish it. */
 	private static final int STAND_TICKS = 2400;
 	/** When, left to it, three of its parts are made to give out at once. */
@@ -124,7 +126,7 @@ public final class MistinnThirteenTest implements FabricClientGameTest {
 			Set<ApostleMove> shotActs = new HashSet<>();
 			boolean mutterShot = false;
 			float least = 1.0F;
-			for (int t = 0; t < FIGHT_TICKS; t += 4) {
+			for (int t = 0; t < FIGHT_TICKS || t < LONGEST && !evaded(world, hunterId); t += 4) {
 				least = Math.min(least, step(context, world, hunterId, true));
 				ApostleMove act = act(world, hunterId);
 				if (act != null && act != ApostleMove.IAI && shotActs.add(act)) {
@@ -285,6 +287,11 @@ public final class MistinnThirteenTest implements FabricClientGameTest {
 			}
 		});
 		return left;
+	}
+
+	private static boolean evaded(final TestSingleplayerContext world, final int hunterId) {
+		return world.getServer().computeOnServer(server -> server.overworld().getEntity(hunterId) instanceof RustApostle hunter
+			&& hunter.rolled + hunter.guarded >= 2);
 	}
 
 	private static @org.jspecify.annotations.Nullable ApostleMove act(final TestSingleplayerContext world, final int hunterId) {

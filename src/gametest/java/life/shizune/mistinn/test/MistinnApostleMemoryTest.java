@@ -59,7 +59,7 @@ public final class MistinnApostleMemoryTest {
 		helper.succeed();
 	}
 
-	/** Five fights and enough answers open 歷戰, against 3412 alone; the end of one fight is not counted twice. */
+	/** Five fights open 歷戰, against 3412 alone, whatever was seen in them; the end of one fight is not counted twice. */
 	@GameTest(maxTicks = 20)
 	public void enoughFightsOpenTheVeteran(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper);
@@ -79,7 +79,7 @@ public final class MistinnApostleMemoryTest {
 			ApostleMemory.remember(hunter, learned(50), fight % 2 == 0);
 		}
 		helper.assertTrue(ApostleMemory.fights(hunter) == ApostleMemory.FIGHTS && ApostleMemory.open(hunter) && DuelLevel.VETERAN.earned(hunter, Duel.RUST_APOSTLE),
-			"five fights with enough seen open 歷戰: " + ApostleMemory.fights(hunter));
+			"five fights open 歷戰: " + ApostleMemory.fights(hunter));
 		ServerPlayer quick = MockHunter.in(helper);
 		for (int fight = 0; fight < ApostleMemory.FIGHTS; fight++) {
 			CompoundTag kept = quick.getAttachedOrElse(ApostleMemory.MEMORY, new CompoundTag()).copy();
@@ -87,7 +87,7 @@ public final class MistinnApostleMemoryTest {
 			quick.setAttached(ApostleMemory.MEMORY, kept);
 			ApostleMemory.remember(quick, learned(3), false);
 		}
-		helper.assertTrue(!ApostleMemory.open(quick), "five quick fights with almost nothing seen do not");
+		helper.assertTrue(ApostleMemory.open(quick), "five quick fights with almost nothing seen open it too, as the lock says");
 		// the other great ones of the duel ground keep their own, apart from 3412's
 		ApostleMemory.keepFoe(quick, Duel.SNUFFER.id, learned(20), true);
 		PlayerModel snuffer = new PlayerModel();

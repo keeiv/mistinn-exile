@@ -46,6 +46,11 @@ public final class ApostleBind {
 		this.ready = this.self.level().getGameTime() + FIRST;
 	}
 
+	/** The fight begins now, whatever was shown before it: their first moments are theirs. */
+	public void grace() {
+		this.ready = this.self.level().getGameTime() + FIRST;
+	}
+
 	/** Test hook: ready to be tried now. */
 	public void ready() {
 		this.ready = 0L;

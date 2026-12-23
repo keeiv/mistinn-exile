@@ -47,6 +47,7 @@ public final class DuelClient {
 	private static int lastPhase = -1;
 	/** Ticks the result has been up. */
 	private static int resultTicks;
+	private static boolean enterHeld = true;
 	/** Ticks since the hunter came into the village's world, while its name is still up; -1 once it is down. */
 	private static int arrived = -1;
 	private static final int ARRIVED_TICKS = 110;
@@ -124,12 +125,17 @@ public final class DuelClient {
 		if (phase == DuelService.RESULT) {
 			if (lastPhase != DuelService.RESULT) {
 				resultTicks = 0;
+				enterHeld = true;
 				mc.getSoundManager().play(SimpleSoundInstance.forUI(
 					state.outcome() == DuelService.WON ? MistinnSounds.DUEL_WON : MistinnSounds.DUEL_LOST, 1.0F, 0.9F));
 			}
 			resultTicks++;
 			// Enter is nobody's key out of a screen: it asks for the same fight again
-			if (resultTicks > DuelService.AGAIN_FROM && mc.gui.screen() == null && InputConstants.isKeyDown(InputConstants.KEY_RETURN)) {
+			boolean enter = InputConstants.isKeyDown(InputConstants.KEY_RETURN) || InputConstants.isKeyDown(InputConstants.KEY_NUMPADENTER);
+			// and only a press of its own: the one that sent a line of chat is still down when the chat has closed
+			boolean pressed = enter && !enterHeld;
+			enterHeld = enter;
+			if (pressed && resultTicks > DuelService.AGAIN_FROM && mc.gui.screen() == null) {
 				ClientPlayNetworking.send(new DuelService.PassPayload(DuelService.RESULT));
 			}
 		}

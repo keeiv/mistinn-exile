@@ -27,8 +27,6 @@ import org.jspecify.annotations.Nullable;
 public final class ApostleMemory {
 	/** Fights, won or lost, before there is enough to go on. */
 	public static final int FIGHTS = 5;
-	/** And blows answered in front of them, over all of those. */
-	public static final int ANSWERS = 40;
 	/** Ticks after one fight is remembered in which its end is not remembered again (the death, then the duel's close). */
 	private static final int ONCE = 100;
 
@@ -99,7 +97,7 @@ public final class ApostleMemory {
 		}
 		hunter.setAttached(MEMORY, kept);
 		told(hunter);
-		if (kept.getIntOr("fights", 0) >= FIGHTS && kept.getCompoundOrEmpty("model").getIntOr("answered", 0) >= ANSWERS) {
+		if (kept.getIntOr("fights", 0) >= FIGHTS) {
 			hunter.setAttached(OPEN, true);
 		}
 	}

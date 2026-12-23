@@ -1,6 +1,8 @@
 package life.shizune.mistinn.path;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.achievement.Achievement;
@@ -44,6 +46,8 @@ public final class Thirteenth {
 	public static final int CRUEL_STORY = 8;
 	/** What a blow takes from the thirteenth, of what it would take; the armour it wears under its skin. */
 	public static final float TAKEN = 0.12F;
+	/** Farther off than this, the hunter has lost it, and comes at it anew. */
+	private static final double LOST = 128.0;
 	/** Ticks after the stitching before the hunter is seen coming. */
 	public static final int COMING = 160;
 	/** Whether this hunter walks as the thirteenth (every client knows, for its skin). It ends with the fight, or with a death. */
@@ -55,8 +59,9 @@ public final class Thirteenth {
 	private static long comesAt = -1L;
 	/** The last scream of each thirteenth, so it does not drown itself. */
 	private static final Map<UUID, Long> SCREAMED = new HashMap<>();
-	/** Hunters whose thirteenth fell, to be told how it ended once they wake (not over its face). */
-	private static final java.util.Set<UUID> WAKING = new java.util.HashSet<>();
+	/** Kept on a hunter whose thirteenth fell, to be told how it ended once they wake (not over its face), however long that takes them. */
+	private static final AttachmentType<Boolean> WAKING = AttachmentRegistry.<Boolean>create(life.shizune.mistinn.Mistinn.id("thirteenth_waking"), builder -> builder
+		.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
 	/** The thirteenths the hunter's last blow has reached: nothing else lets them fall. */
 	private static final java.util.Set<UUID> FINISHED = new java.util.HashSet<>();
 
@@ -125,7 +130,14 @@ public final class Thirteenth {
 	/** The twelve are stitched into one, and every hunter here walks on as it, from {@code at}. */
 	public static void begin(final MinecraftServer server, final BlockPos at) {
 		ServerLevel level = server.overworld();
-		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+		for (ServerPlayer each : List.copyOf(server.getPlayerList().getPlayers())) {
+			ServerPlayer player = each;
+			if (!each.isAlive()) {
+				// one still looking at how they died is stood up first, as their own button would do it
+				each.connection.handleClientCommand(new net.minecraft.network.protocol.game.ServerboundClientCommandPacket(
+					net.minecraft.network.protocol.game.ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+				player = each.connection.player;
+			}
 			// one sat at the salt board gets up from it first: handed back later, they would be handed back out of this
 			life.shizune.mistinn.board.BoardService.resign(player);
 			player.setGameMode(GameType.SURVIVAL);
@@ -150,7 +162,6 @@ public final class Thirteenth {
 
 	/** The hunter, sent up the highland, comes at the thirteenth. */
 	private static void comes(final MinecraftServer server) {
-		ServerLevel level = server.overworld();
 		ServerPlayer target = null;
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (stitched(player) && player.isAlive()) {
@@ -160,6 +171,7 @@ public final class Thirteenth {
 		if (target == null) {
 			return;
 		}
+		ServerLevel level = target.level();
 		// out of the fog: some way off, toward the highland's edge or wherever there is ground
 		Vec3 from = target.position().add(target.getLookAngle().multiply(1.0, 0.0, 1.0).normalize().scale(-26.0));
 		BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(from));
@@ -196,14 +208,51 @@ public final class Thirteenth {
 			LedgerService.tell(each, "path.thirteen", true);
 			if (each == player) {
 				// the one it was wakes first, and is told then
-				WAKING.add(each.getUUID());
+				each.setAttached(WAKING, true);
 			} else {
 				told(each);
 			}
 		}
 		// the hunter goes home
-		for (RustApostle hunter : server.overworld().getEntitiesOfClass(RustApostle.class, player.getBoundingBox().inflate(96.0))) {
-			hunter.goHome();
+		sent(server).forEach(RustApostle::goHome);
+	}
+
+	/** Everyone sent for a thirteenth and still at it, wherever they are. */
+	private static List<RustApostle> sent(final MinecraftServer server) {
+		List<RustApostle> sent = new ArrayList<>();
+		for (ServerLevel level : server.getAllLevels()) {
+			sent.addAll(level.getEntities(MistinnEntities.RUST_APOSTLE, hunter -> !hunter.helm() && !hunter.terms.mortal && hunter.sentFor() != null));
+		}
+		return sent;
+	}
+
+	/** A thirteenth always has its hunter: one lost to a closed world, a portal or a long run comes again, and one with nobody left to hunt goes home. */
+	private static void watched(final MinecraftServer server) {
+		List<RustApostle> sent = sent(server);
+		for (RustApostle hunter : sent) {
+			ServerPlayer player = server.getPlayerList().getPlayer(hunter.sentFor());
+			if (player != null && !stitched(player) && player.isAlive()) {
+				hunter.goHome();
+			}
+		}
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			if (!stitched(player) || !player.isAlive() || player.isSpectator()) {
+				continue;
+			}
+			List<RustApostle> theirs = sent.stream().filter(hunter -> hunter.hunts(player)).toList();
+			boolean met = false;
+			for (RustApostle hunter : theirs) {
+				if (met || hunter.level() != player.level() || hunter.distanceTo(player) > LOST) {
+					hunter.goHome();
+				} else {
+					met = true;
+				}
+			}
+			// in a team one hunter is enough for them all
+			boolean hunted = met || server.getPlayerList().getPlayers().stream().anyMatch(mate -> mate != player && sent.stream().anyMatch(hunter -> hunter.hunts(mate)));
+			if (!hunted && comesAt < 0L) {
+				comesAt = server.overworld().getGameTime() + COMING;
+			}
 		}
 	}
 
@@ -214,15 +263,23 @@ public final class Thirteenth {
 	}
 
 	public static void register() {
-		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, woke, alive) -> {
-			if (WAKING.remove(woke.getUUID())) {
+		// once the new body has been given what was kept on the old one, or there would be nothing to read
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register(life.shizune.mistinn.Mistinn.RISEN, (old, woke, alive) -> {
+			if (woke.removeAttached(WAKING) != null) {
 				told(woke);
+			}
+		});
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			if (handler.getPlayer().isAlive() && handler.getPlayer().removeAttached(WAKING) != null) {
+				told(handler.getPlayer());
 			}
 		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (comesAt >= 0L && server.overworld().getGameTime() >= comesAt) {
 				comesAt = -1L;
 				comes(server);
+			} else if (server.getTickCount() % 20 == 0) {
+				watched(server);
 			}
 		});
 		// it does not fall to anything but the hunter's last blow: what would have killed it brings that blow on
@@ -266,7 +323,6 @@ public final class Thirteenth {
 			comesAt = -1L;
 			SCREAMED.clear();
 			FINISHED.clear();
-			WAKING.clear();
 		});
 	}
 }

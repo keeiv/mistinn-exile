@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,7 +12,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -66,15 +66,9 @@ public class RustApostle extends PathfinderMob {
 	/** Whether this is the Helm, hunter No. 0001, the epic's last opponent, rather than 3412 (on either side). */
 	private static final EntityDataAccessor<Boolean> DATA_HELM = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.BOOLEAN);
 	private static final EntityDataAccessor<Integer> DATA_FELT = SynchedEntityData.defineId(RustApostle.class, EntityDataSerializers.INT);
-	/** What a blow takes from the Helm, of what it would take; the Helm's strength; how much bigger the Helm stands. */
-	public static final float HELM_TAKEN = 0.6F;
+	/** The Helm's strength; how much bigger the Helm stands. */
 	public static final double HELM_HEALTH = 1000.0;
 	public static final double HELM_SCALE = 1.15;
-	/** How many things the Helm says as it fights. */
-	public static final int HELM_MUTTERINGS = 8;
-	/** What a blow takes from them in a practice fight, of what it would take, and how many things they say in one. */
-	public static final float SPAR_TAKEN = 0.8F;
-	public static final int SPAR_MUTTERINGS = 6;
 
 	private @Nullable ApostleMove move;
 	int moveTicks;
@@ -147,7 +141,7 @@ public class RustApostle extends PathfinderMob {
 	 */
 	public void becomeHelm() {
 		this.entityData.set(DATA_HELM, true);
-		this.terms.fair(HELM_TAKEN, "epic_helm", HELM_MUTTERINGS, 0.5F);
+		this.terms.fair(ApostleTerms.HELM_TAKEN, "epic_helm", ApostleTerms.HELM_MUTTERINGS, 0.5F);
 		this.eyes.supply();
 		ApostleActs.grown(this, HELM_HEALTH, HELM_SCALE);
 		this.bar.setName(Component.translatable("entity.mistinn.helm"));
@@ -158,13 +152,26 @@ public class RustApostle extends PathfinderMob {
 	protected void addAdditionalSaveData(final net.minecraft.world.level.storage.ValueOutput output) {
 		super.addAdditionalSaveData(output);
 		output.putBoolean("helm", this.helm());
+		output.storeNullable("quarry", UUIDUtil.CODEC, this.quarry);
+		output.putInt("leaving", this.leaving);
+		output.putInt("fight_ticks", this.fightTicks);
+		output.putBoolean("drawn", this.drawn);
 	}
 
 	@Override
 	protected void readAdditionalSaveData(final net.minecraft.world.level.storage.ValueInput input) {
 		super.readAdditionalSaveData(input);
 		if (input.getBooleanOr("helm", false)) {
+			// what was left of its strength, not all of it over again
+			float left = this.getHealth();
 			this.becomeHelm();
+			this.setHealth(left);
+		}
+		this.quarry = input.read("quarry", UUIDUtil.CODEC).orElse(null);
+		this.leaving = input.getIntOr("leaving", -1);
+		this.fightTicks = input.getIntOr("fight_ticks", 0);
+		if (input.getBooleanOr("drawn", false)) {
+			this.draw();
 		}
 	}
 
@@ -221,7 +228,7 @@ public class RustApostle extends PathfinderMob {
 	 */
 	public void spar(final ServerPlayer hunter, final float share, final float earnest, final life.shizune.mistinn.hardship.Ferocity fierce,
 		final BladeBind.@Nullable Terms binds, final boolean veteran) {
-		this.terms.fair(share, veteran ? ApostleVeteran.VOICE : "apostle_duel", SPAR_MUTTERINGS, earnest);
+		this.terms.fair(share, veteran ? ApostleVeteran.VOICE : "apostle_duel", ApostleTerms.SPAR_MUTTERINGS, earnest);
 		this.mind.veteran(veteran);
 		if (veteran) {
 			this.bar.setName(Component.translatable("duel.mistinn.veteran.name", this.bar.getName()));
@@ -246,6 +253,11 @@ public class RustApostle extends PathfinderMob {
 		return player.getUUID().equals(this.quarry);
 	}
 
+	/** Whom they were sent for, here or not. */
+	@Nullable UUID sentFor() {
+		return this.quarry;
+	}
+
 	@Nullable ServerPlayer quarry() {
 		if (!(this.level() instanceof ServerLevel level)) {
 			return null;
@@ -257,6 +269,7 @@ public class RustApostle extends PathfinderMob {
 			return null;
 		}
 		return level.getServer().getPlayerList().getPlayer(this.quarry) instanceof ServerPlayer player && player.isAlive() && !player.isSpectator()
+			&& player.level() == level
 			? player : null;
 	}
 
@@ -273,8 +286,10 @@ public class RustApostle extends PathfinderMob {
 		}
 		// a raised guard turns a blow from in front aside, and they answer at once
 		if (this.move == ApostleMove.GUARD && source.getEntity() instanceof ServerPlayer hitter && ApostleTerms.inFront(this, hitter)) {
-			ApostleTerms.turnedAside(level, this, hitter);
-			this.begin(ApostleMove.RIPOSTE);
+			// an arrow is only turned aside: whoever loosed it stands too far off to be thrown back, or answered
+			if (ApostleTerms.turnedAside(level, this, hitter, source.getDirectEntity() == hitter)) {
+				this.begin(ApostleMove.RIPOSTE);
+			}
 			return false;
 		}
 		// on the Helm's terms or a practice fight's they can be brought down; sent for the thing they do not go down:
@@ -342,6 +357,10 @@ public class RustApostle extends PathfinderMob {
 				}
 			} else {
 				this.getNavigation().stop();
+				if (this.quarry == null && !this.terms.mortal) {
+					// nobody left to be here for
+					this.goHome();
+				}
 			}
 			return;
 		}
@@ -352,7 +371,8 @@ public class RustApostle extends PathfinderMob {
 		this.mind.watch(level, target, this.serious);
 		if (this.drawn && --this.nextMutter <= 0) {
 			this.nextMutter = MUTTER + this.random.nextInt(80);
-			this.mutter();
+			this.say(this.terms.mutter(this.random));
+			this.muttered++;
 		}
 		if (this.fightTicks % 20 == 0 && !this.terms.mortal) {
 			this.heal(MENDS);
@@ -465,7 +485,7 @@ public class RustApostle extends PathfinderMob {
 		}
 		for (ApostleMove.Hit hit : current.hits) {
 			if (hit.tick() == t) {
-				this.strike(level, target, hit, forward);
+				ApostleActs.strike(level, this, target, hit, forward);
 			}
 		}
 		if (++this.moveTicks >= current.length) {
@@ -476,6 +496,10 @@ public class RustApostle extends PathfinderMob {
 	private void end(final ApostleMove finished) {
 		this.move = null;
 		this.entityData.set(DATA_MOVE, (byte) 0);
+		if (finished == ApostleMove.IAI) {
+			// if it did not end it, the last blow comes again
+			this.finishing = false;
+		}
 		if (this.queued != null && finished == ApostleMove.SWAP) {
 			ApostleMove next = this.queued;
 			this.queued = null;
@@ -492,42 +516,18 @@ public class RustApostle extends PathfinderMob {
 		}
 	}
 
-	/** A blow lands, or misses: the sound and the cut in the air either way. */
-	private void strike(final ServerLevel level, final @Nullable ServerPlayer target, final ApostleMove.Hit hit, final Vec3 forward) {
-		WeaponStyle style = this.held();
-		if (style != null && (this.move == null || !this.move.floors())) {
-			this.struckWith.add(style);
-			level.playSound(null, this.blockPosition(), style.swingSound(), SoundSource.HOSTILE, 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
-		}
-		if (this.move == null || !this.move.floors()) {
-			ApostleActs.sweep(level, this, hit.arc(), forward);
-		}
-		boolean sweep = this.eyes.sweepsSmoke(level, this.move, hit, forward);
-		boolean found = !sweep && target != null && this.eyes.canStrike(level, target) && ApostleActs.covers(this, target, hit.reach(), hit.arc(), forward)
-			&& this.land(level, target, hit.damage(), hit.knockback(), hit.pull());
-		this.mind.cut(found);
-		if (found && this.move != null) {
-			this.medic.landed(target, this.move, this.moveTicks);
-		}
-	}
-
 	boolean land(final ServerLevel level, final ServerPlayer target, final float damage, final double knockback, final double pull) {
 		boolean hurt = target.hurtServer(level, this.damageSources().mobAttack(this), damage * (this.serious ? 1.25F : 1.0F) * this.flesh.hurt().power()
 			* this.arms.bite());
 		if (hurt) {
+			// rolled through, or met with the guard, it moves nobody
 			this.arms.landed(level, target);
+			ApostleActs.sent(this, target, knockback, pull);
 		}
-		ApostleActs.sent(this, target, knockback, pull);
 		return hurt;
 	}
 
 	// ── Words ─────────────────────────────────────────────────────
-
-	/** One more thing they say to themself; all of them before any again. */
-	private void mutter() {
-		this.say(this.terms.mutter(this.random));
-		this.muttered++;
-	}
 
 	/** Says a line, under the screen, to everyone near. */
 	public void say(final String sequence) {
@@ -539,7 +539,9 @@ public class RustApostle extends PathfinderMob {
 	@Override
 	public void startSeenByPlayer(final ServerPlayer player) {
 		super.startSeenByPlayer(player);
-		this.bar.addPlayer(player);
+		if (this.leaving < 0) {
+			this.bar.addPlayer(player);
+		}
 	}
 
 	@Override

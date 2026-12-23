@@ -436,6 +436,14 @@ public final class PathService {
 		if (line.over()) {
 			return;
 		}
+		if (server.isHardcore()) {
+			// this road is walked by one after another: a hardcore world does not end it with the first
+			for (ServerPlayer player : everyone) {
+				if (player.isSpectator() && player.isAlive() && player.getAttachedOrElse(PLACED, false)) {
+					player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				}
+			}
+		}
 		long now = level.getGameTime();
 		boolean paced = now - movedAt >= PACE || now < movedAt;
 		for (ServerPlayer player : everyone) {

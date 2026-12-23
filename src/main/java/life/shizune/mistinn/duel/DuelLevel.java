@@ -3,7 +3,6 @@ package life.shizune.mistinn.duel;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.path.ApostleMemory;
 import life.shizune.mistinn.path.BladeBind;
-import life.shizune.mistinn.path.RustApostle;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +18,7 @@ public enum DuelLevel {
 	/** 試手. */
 	TRIAL("trial", 0.6F, 0.75F, Ferocity.GENTLE, 40, 1.0F, 0.5F, null, 1.5F),
 	/** 切磋. */
-	SPAR("spar", 1.0F, 1.0F, Ferocity.MADE, DuelService.BREATH, RustApostle.SPAR_TAKEN, 0.5F, BladeBind.Terms.SPAR, 1.0F),
+	SPAR("spar", 1.0F, 1.0F, Ferocity.MADE, DuelService.BREATH, life.shizune.mistinn.path.ApostleTerms.SPAR_TAKEN, 0.5F, BladeBind.Terms.SPAR, 1.0F),
 	/** 夢魘. */
 	NIGHTMARE("nightmare", 1.5F, 1.3F, Ferocity.MERCILESS, 10, 0.6F, 1.01F, BladeBind.Terms.NIGHTMARE, 0.8F),
 	/** 歷戰. */

@@ -7,6 +7,7 @@ import life.shizune.mistinn.hunt.BeastMark;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.keeper.Keeper;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.station.StationBarks;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -429,6 +430,9 @@ public final class DuelService {
 		// held still a breath longer: the hunter has the first move
 		foe.setNoAi(true);
 		foe.setSilent(false);
+		if (foe instanceof RustApostle apostle) {
+			apostle.bind.grace();
+		}
 		Vec3 stand = duel.hunterMark();
 		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
 		player.getInventory().setSelectedSlot(DuelKit.BLADE_SLOT);
