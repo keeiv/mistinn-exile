@@ -17,6 +17,7 @@ import life.shizune.mistinn.world.WaveBar;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -110,6 +111,8 @@ public final class Siege {
 				tick(server);
 			}
 		});
+		// highlands are numbered alike in every world, so the next one opened must not take these nights for its own
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TIDED.clear());
 		// one of a siege that is over (left unloaded when it ended) crumbles as it comes back into the world
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity.entityTags().contains(MARK) && !fighting(level.getServer(), entity.getUUID())) {
