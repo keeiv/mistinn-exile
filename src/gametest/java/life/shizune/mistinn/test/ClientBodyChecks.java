@@ -118,7 +118,7 @@ public final class ClientBodyChecks {
 			check(stamina <= life.shizune.mistinn.stamina.StaminaService.MAX - life.shizune.mistinn.stamina.StaminaService.ROLL + 0.01F, "a roll costs stamina, left " + stamina);
 			check(life.shizune.mistinn.stamina.RollService.dodging(player), "and blows pass through mid-roll");
 			player.damageCooldownTime = 0;
-			player.hurtServer(server.overworld(), player.damageSources().drown(), 4.0F);
+			player.hurtServer(server.overworld(), player.damageSources().generic(), 4.0F);
 			check(BodyService.get(player).equals(Body.FULL), "a hit during the roll does nothing: " + BodyService.get(player));
 		});
 		context.waitTicks(15);

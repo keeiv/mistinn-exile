@@ -3575,6 +3575,8 @@
   "death.attack.mistinn.salt_burst": "%1$s was caught in an elite's dying salt burst",
   "death.attack.mistinn.salt_burst.player": "%1$s was caught in an elite's dying salt burst whilst fighting %2$s",
   "death.attack.mistinn.cannon": "%1$s was blown apart by %2$s's guns",
+  "death.attack.mistinn.crystal_shards": "%1$s was cut down by bursting crystal",
+  "death.attack.mistinn.crystal_shards.player": "%1$s was cut down by bursting crystal whilst fighting %2$s",
   "death.attack.mistinn.crystal_squall": "%1$s was cut down by a crystal squall",
   "death.attack.mistinn.crystal_squall.player": "%1$s was cut down by a crystal squall whilst fighting %2$s",
   "message.mistinn.squall.gathers": "The wind over the highland turns and the crystal rings all round: a crystal squall is coming. Find a roof, or go out after the grit it brings down.",
