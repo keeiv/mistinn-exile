@@ -1,0 +1,58 @@
+package life.shizune.mistinn.registry;
+
+import java.util.List;
+import java.util.Map;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
+import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.Compostable;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.levelgen.feature.stateproviders.CopyPropertiesProvider;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
+
+/**
+ * What the game does with any wood and any plant, for the mod's own: wood burns in a furnace as long as the game's own
+ * piece of the same shape, plants go into a composter, and an axe takes the bark off a mist pine log. Added beside
+ * the game's lists, never over them, so another mod's wood keeps its place there.
+ */
+public final class PlainUses {
+	/** How long each burns. */
+	private static final Map<ResourceKey<ContextIntProvider>, List<Item>> FUEL = Map.of(
+		ContextIntProviders.COOKING_TIME_WOOD_BLOCKS, List.of(MistinnItems.MIST_PINE_LOG, MistinnItems.STRIPPED_MIST_PINE_LOG, MistinnItems.MIST_PINE_PLANKS,
+			MistinnItems.MIST_PINE_STAIRS, MistinnItems.MIST_PINE_FENCE, MistinnItems.MIST_PINE_FENCE_GATE, MistinnItems.MIST_PINE_TRAPDOOR,
+			MistinnItems.MIST_PINE_PRESSURE_PLATE, MistinnItems.CHARRED_LOG, MistinnItems.UDASRU_TIMBER),
+		ContextIntProviders.COOKING_TIME_WOOD_SLABS, List.of(MistinnItems.MIST_PINE_SLAB),
+		ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE, List.of(MistinnItems.MIST_PINE_DOOR, MistinnItems.MIST_PINE_SIGN),
+		ContextIntProviders.COOKING_TIME_WOOD_ITEMS_EXTRA_SMALL, List.of(MistinnItems.MIST_PINE_BUTTON),
+		ContextIntProviders.COOKING_TIME_HANGING_SIGNS, List.of(MistinnItems.MIST_PINE_HANGING_SIGN),
+		ContextIntProviders.COOKING_TIME_BOATS, List.of(MistinnItems.MIST_PINE_BOAT, MistinnItems.MIST_PINE_CHEST_BOAT),
+		ContextIntProviders.COOKING_TIME_DRY_PLANTS, List.of(MistinnItems.DRY_TUSSOCK));
+	/** How much each fills a composter. */
+	private static final Map<ResourceKey<ContextIntProvider>, List<Item>> COMPOST = Map.of(
+		ContextIntProviders.COMPOSTABLE_LOW, List.of(MistinnItems.MIST_PINE_LEAVES, MistinnItems.JADE_GRASS, MistinnItems.DRY_TUSSOCK,
+			MistinnItems.CRIMSON_MOSS_CARPET, MistinnItems.LANTERN_MOSS, MistinnItems.CHAIN_KELP),
+		ContextIntProviders.COMPOSTABLE_LOW_MEDIUM, List.of(MistinnItems.MIST_REED, MistinnItems.LANTERN_REED),
+		ContextIntProviders.COMPOSTABLE_MEDIUM, List.of(MistinnItems.JADE_FERN, MistinnItems.CRIMSON_MOSS, MistinnItems.DAMP_FOOD));
+
+	private PlainUses() {
+	}
+
+	public static void register() {
+		BlockTransformerHelper.registerStripping(MistinnBlocks.MIST_PINE_LOG, new CopyPropertiesProvider(MistinnBlocks.STRIPPED_MIST_PINE_LOG));
+		DefaultItemComponentEvents.MODIFY.register(items -> {
+			FUEL.forEach((time, wood) -> items.modify(wood, (parts, item) -> parts.set(DataComponents.COOKING_FUEL, fuel(time))));
+			items.modify(MistinnItems.WEAPONS.values().stream().map(made -> made.get(WeaponMaterial.WOOD)).toList(),
+				(parts, item) -> parts.set(DataComponents.COOKING_FUEL, fuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE)));
+			COMPOST.forEach((layers, plants) -> items.modify(plants, (parts, item) -> parts.set(DataComponents.COMPOSTABLE, new Compostable(layers))));
+		});
+	}
+
+	private static CookingFuel fuel(final ResourceKey<ContextIntProvider> time) {
+		return new CookingFuel(time, ContextFloatProviders.COOKING_DEFAULT_SPEED_MULTIPLIER);
+	}
+}
