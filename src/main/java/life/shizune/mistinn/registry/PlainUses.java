@@ -2,14 +2,19 @@ package life.shizune.mistinn.registry;
 
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.tool.ThrowableToolItem;
+import life.shizune.mistinn.weapon.ElementArrowItem;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.Compostable;
 import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.levelgen.feature.stateproviders.CopyPropertiesProvider;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
@@ -17,8 +22,9 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 
 /**
  * What the game does with any wood and any plant, for the mod's own: wood burns in a furnace as long as the game's own
- * piece of the same shape, plants go into a composter, and an axe takes the bark off a mist pine log. Added beside
- * the game's lists, never over them, so another mod's wood keeps its place there.
+ * piece of the same shape, plants go into a composter, an axe takes the bark off a mist pine log, and a dispenser looses
+ * the arrows, throws what is thrown and sets the boats afloat. Added beside the game's lists, never over them, so another
+ * mod's wood keeps its place there.
  */
 public final class PlainUses {
 	/** How long each burns. */
@@ -44,6 +50,13 @@ public final class PlainUses {
 
 	public static void register() {
 		BlockTransformerHelper.registerStripping(MistinnBlocks.MIST_PINE_LOG, new CopyPropertiesProvider(MistinnBlocks.STRIPPED_MIST_PINE_LOG));
+		for (Item item : BuiltInRegistries.ITEM) {
+			if (item instanceof ElementArrowItem || item instanceof ThrowableToolItem) {
+				DispenserBlock.registerProjectileBehavior(item);
+			}
+		}
+		DispenserBlock.registerBehavior(MistinnItems.MIST_PINE_BOAT, new BoatDispenseItemBehavior(MistinnEntities.MIST_PINE_BOAT));
+		DispenserBlock.registerBehavior(MistinnItems.MIST_PINE_CHEST_BOAT, new BoatDispenseItemBehavior(MistinnEntities.MIST_PINE_CHEST_BOAT));
 		DefaultItemComponentEvents.MODIFY.register(items -> {
 			FUEL.forEach((time, wood) -> items.modify(wood, (parts, item) -> parts.set(DataComponents.COOKING_FUEL, fuel(time))));
 			items.modify(MistinnItems.WEAPONS.values().stream().map(made -> made.get(WeaponMaterial.WOOD)).toList(),

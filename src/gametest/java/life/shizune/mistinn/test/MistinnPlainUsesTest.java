@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnBlocks;
+import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.item.Item;
@@ -23,8 +26,11 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -69,6 +75,32 @@ public final class MistinnPlainUsesTest {
 		hunter.setItemSlot(EquipmentSlot.HEAD, new ItemStack(HuntItems.CARBON_SILVER_ARMOR.getFirst()));
 		helper.assertTrue(!PiglinAi.isWearingSafeArmor(hunter), "silver is not");
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void aDispenserLoosesAnArrow(final GameTestHelper helper) {
+		dispenses(helper, new ItemStack(MistinnItems.FROST_ARROW), MistinnEntities.FROST_ARROW);
+	}
+
+	@GameTest(maxTicks = 20)
+	public void aDispenserThrowsASaltBomb(final GameTestHelper helper) {
+		dispenses(helper, new ItemStack(MistinnItems.SALT_BOMB), MistinnEntities.THROWN_TOOL);
+	}
+
+	@GameTest(maxTicks = 20)
+	public void aDispenserSetsABoatAfloat(final GameTestHelper helper) {
+		helper.setBlock(AT.above(), Blocks.WATER);
+		dispenses(helper, new ItemStack(MistinnItems.MIST_PINE_BOAT), MistinnEntities.MIST_PINE_BOAT);
+	}
+
+	/** What a dispenser facing up sends out of itself. */
+	private static void dispenses(final GameTestHelper helper, final ItemStack what, final EntityType<?> sent) {
+		helper.setBlock(AT, Blocks.DISPENSER.defaultBlockState().setValue(DispenserBlock.FACING, Direction.UP));
+		helper.getBlockEntity(AT, DispenserBlockEntity.class).setItem(4, what.copy());
+		helper.setBlock(AT.east(), Blocks.REDSTONE_BLOCK);
+		boolean[] seen = {false};
+		helper.onEachTick(() -> seen[0] |= !helper.getLevel().getEntities(sent, new AABB(helper.absolutePos(AT)).inflate(1.5, 24.0, 1.5), Entity::isAlive).isEmpty());
+		helper.succeedWhen(() -> helper.assertTrue(seen[0], what + " leaves it as " + sent));
 	}
 
 	@GameTest

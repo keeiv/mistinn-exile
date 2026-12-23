@@ -1,6 +1,8 @@
 package life.shizune.mistinn.tool;
 
 import life.shizune.mistinn.enemy.NoiseService;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 
@@ -22,9 +25,9 @@ import net.minecraft.world.level.Level;
  * held, the pin is pulled (a click those near can hear; a flare is struck instead), then the arm goes back, further the
  * longer it is held; let go, it is thrown, as far as the arm was drawn. Let go crouched, it is lobbed underhand, short
  * and low. Let go before the pin is out and nothing is thrown: the pin goes back in. While one is held ready the hunter
- * walks, though not at a run.
+ * walks, though not at a run. A dispenser throws one too, its pin already out.
  */
-public class ThrowableToolItem extends Item {
+public class ThrowableToolItem extends Item implements ProjectileItem {
 	/** Ticks before the next can be thrown. */
 	public static final int COOLDOWN = 20;
 	/** Ticks to pull the pin (or strike the flare), and to draw the arm all the way back after it. */
@@ -93,6 +96,11 @@ public class ThrowableToolItem extends Item {
 		}
 		player.getCooldowns().addCooldown(stack, COOLDOWN);
 		return true;
+	}
+
+	@Override
+	public Projectile asProjectile(final Level level, final Position at, final ItemStack stack, final Direction direction) {
+		return new ThrownTool(level, at, stack);
 	}
 
 	/** How far back the arm is drawn after {@code held} ticks: 0 as the pin comes out, 1 all the way. */
