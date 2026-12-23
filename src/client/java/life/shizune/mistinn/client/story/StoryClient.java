@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.story;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.story.StoryProgress;
 import life.shizune.mistinn.story.StoryScript;
 import life.shizune.mistinn.story.StoryService;
@@ -102,14 +103,14 @@ public final class StoryClient {
 
 	/** How long a line stays: typed out, then held long enough to read. */
 	private static int lineLength(final StoryScript.Line current) {
-		int chars = life.shizune.mistinn.client.ledger.Haunting.text(current.key()).getString().length();
-		return life.shizune.mistinn.client.ledger.SnufferScare.length(current.key(), Math.round((chars / TYPE_SPEED + 1.6F + chars * 0.045F) * 20.0F));
+		String text = life.shizune.mistinn.client.ledger.Haunting.text(current.key()).getString();
+		return life.shizune.mistinn.client.ledger.SnufferScare.length(current.key(), Reading.ticks(text, TYPE_SPEED) + Math.round((1.6F + Reading.weight(text) * 0.045F) * 20.0F));
 	}
 
 	/** Whether the line on screen is all typed out. */
 	private static boolean typed() {
 		StoryScript.Line current = line();
-		return current != null && lineTicks >= Math.round(life.shizune.mistinn.client.ledger.Haunting.text(current.key()).getString().length() / TYPE_SPEED * 20.0F);
+		return current != null && lineTicks >= Reading.ticks(life.shizune.mistinn.client.ledger.Haunting.text(current.key()).getString(), TYPE_SPEED);
 	}
 
 	/** Which line of the playing sequence is on screen. */
@@ -128,8 +129,7 @@ public final class StoryClient {
 		if (current == null) {
 			return;
 		}
-		int chars = life.shizune.mistinn.client.ledger.Haunting.text(current.key()).getString().length();
-		int typed = Math.round(chars / TYPE_SPEED * 20.0F);
+		int typed = Reading.ticks(life.shizune.mistinn.client.ledger.Haunting.text(current.key()).getString(), TYPE_SPEED);
 		if (lineTicks < typed) {
 			lineTicks = typed;
 		} else {

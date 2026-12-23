@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.station.StationTalk;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -40,7 +41,7 @@ public final class StationTalkScreen extends Screen {
 	private static final int PAPER = 0xFFE4DED0;
 	private static final int PAPER_HEARD = 0xFF918B7F;
 	private static final int GOLD = 0xFFE0AF63;
-	private static final float LETTERS_PER_TICK = 1.6F;
+	private static final float CHARACTERS_PER_TICK = 1.6F;
 	/** The name tab in the texture: x 8 to 95, 13 high, with 5 px ends. */
 	private static final int TAB_LEFT = 8;
 	private static final int TAB_WIDTH = 87;
@@ -144,7 +145,7 @@ public final class StationTalkScreen extends Screen {
 	public void tick() {
 		this.age++;
 		if (!this.asking && this.shown < this.current().length()) {
-			this.shown = Math.min(this.current().length(), this.shown + LETTERS_PER_TICK);
+			this.shown = Math.min(this.current().length(), this.shown + CHARACTERS_PER_TICK * this.current().length() / Reading.weight(this.current()));
 		}
 	}
 

@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.story;
 
+import life.shizune.mistinn.client.text.Reading;
 import life.shizune.mistinn.story.StoryScript;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -46,7 +47,7 @@ public final class Subtitles {
 		Font font = mc.font;
 		float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		String full = life.shizune.mistinn.client.ledger.Haunting.text(line.key()).getString();
-		int shown = Mth.clamp((int) (StoryClient.lineSeconds(partial) * StoryClient.TYPE_SPEED), 0, full.length());
+		int shown = Reading.typed(full, StoryClient.lineSeconds(partial), StoryClient.TYPE_SPEED);
 		boolean narration = StoryScript.NARRATION.equals(line.speaker());
 		java.util.List<FormattedCharSequence> wrapped = wrapped(font, full, Math.min(MAX_WIDTH, width - 40));
 		int lines = wrapped.size();
