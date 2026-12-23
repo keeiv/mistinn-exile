@@ -49,6 +49,8 @@ public final class MistinnMusicTest implements FabricClientGameTest {
 			rang = context.computeOnClient(mc -> mc.getMusicManager().isPlayingMusic(MenuMusic.BELL));
 		}
 		check(rang, "the shore's bell rings, played as the menu's music");
+		check(context.computeOnClient(mc -> net.minecraft.locale.Language.getInstance().has(mc.getMusicManager().getCurrentMusicTranslationKey().replace("/", "."))),
+			"and the pause screen has a title to call it by");
 		// the title opened again (as going back to it from a menu does) while the bell rings: no second bell beside it
 		context.runOnClient(mc -> mc.gui.setScreen(new life.shizune.mistinn.client.title.MistinnTitleScreen()));
 		for (int t = 0; t < 200; t += 5) {
