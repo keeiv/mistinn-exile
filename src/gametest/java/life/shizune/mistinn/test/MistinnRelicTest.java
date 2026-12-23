@@ -86,12 +86,17 @@ public final class MistinnRelicTest implements FabricClientGameTest {
 				// near enough for the people of the place to be there
 				player.teleportTo(level, home[0].hub().getX() + 2.5, home[0].hub().getY() + 6.0, home[0].hub().getZ() + 2.5, Set.of(), 0.0F, 0.0F, true);
 			});
-			context.waitTicks(40);
+			boolean there = false;
+			for (int i = 0; i < 40 && !there; i++) {
+				context.waitTicks(10);
+				there = world.getServer().computeOnServer(server -> !elders(server.overworld(), home[0].hub()).isEmpty());
+			}
+			check(there, "the elder is there by the hub");
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
 				ServerPlayer player = player(server);
 				check(!Relics.show(player), "with no relic, there is nothing to show");
-				Tiller elder = level.getEntitiesOfClass(Tiller.class, new AABB(home[0].hub()).inflate(24.0), t -> t.role() == Tiller.Role.ELDER).getFirst();
+				Tiller elder = elders(level, home[0].hub()).getFirst();
 				BlockPos hub = home[0].hub();
 				elder.setNoAi(true);
 				elder.teleportTo(hub.getX() + 3.5, hub.getY() + 1.0, hub.getZ() + 0.5);
@@ -146,6 +151,10 @@ public final class MistinnRelicTest implements FabricClientGameTest {
 
 	private static ServerPlayer player(final MinecraftServer server) {
 		return server.getPlayerList().getPlayers().getFirst();
+	}
+
+	private static java.util.List<Tiller> elders(final ServerLevel level, final BlockPos hub) {
+		return level.getEntitiesOfClass(Tiller.class, new AABB(hub).inflate(24.0), t -> t.role() == Tiller.Role.ELDER);
 	}
 
 	private static void check(final boolean condition, final String what) {

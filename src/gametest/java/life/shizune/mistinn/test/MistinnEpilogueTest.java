@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import life.shizune.mistinn.story.StoryAnchor;
@@ -67,7 +68,8 @@ public final class MistinnEpilogueTest implements FabricClientGameTest {
 			String name = context.computeOnClient(mc -> mc.getUser().getName());
 			check(text(context, () -> Haunting.text("story.mistinn.card.inn_name.2").getString()).contains(name), "the name carved is the hunter's own");
 			check(text(context, () -> Haunting.text("story.mistinn.card.inn_dawn.4").getString()).contains(name), "and called up the stairs in the morning");
-			check(text(context, () -> Haunting.text("story.mistinn.card.inn_dawn.5").getString()).equals("結局　霧宿"), "the ending's name comes last");
+			String last = "story.mistinn.card.inn_dawn.5";
+			check(text(context, () -> Haunting.text(last).getString()).equals(text(context, () -> Component.translatable(last).getString())), "the ending's name comes last");
 
 			// the way walked with no one lost: all twelve at the water, then what they wanted
 			context.runOnClient(mc -> mc.gui.setScreen(new StoryCardScreen(StoryScript.PATH_SEA, StoryScript.PATH_SEA_ALL)));

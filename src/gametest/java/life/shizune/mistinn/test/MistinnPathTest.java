@@ -55,7 +55,7 @@ public final class MistinnPathTest implements FabricClientGameTest {
 		WorldMode.choose(WorldMode.PATH);
 		Hardship.choose(Hardship.RUST_ANCHOR);
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getConnection().waitForChunksRender();
+			// (not until all the land is drawn: the prologue's card may be there first, and holds the game still)
 			world.getServer().runCommand("time set noon");
 			world.getServer().runCommand("weather clear");
 			world.getServer().runCommand("gamerule spawn_mobs false");
