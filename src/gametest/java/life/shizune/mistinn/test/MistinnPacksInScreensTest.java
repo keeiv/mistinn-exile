@@ -75,6 +75,8 @@ public final class MistinnPacksInScreensTest {
 		dropped.getFirst().setNoPickUpDelay();
 		dropped.getFirst().playerTouch(hunter);
 		helper.assertTrue(Carried.count(hunter, Items.CLAY_BALL) == 64 && dropped.getFirst().getItem().getCount() == 4, "picked up again, the part that fits comes along");
+		// the ground every hunter here is put on is kept with the world, and the next run would count it
+		dropped.getFirst().discard();
 		helper.succeed();
 	}
 
