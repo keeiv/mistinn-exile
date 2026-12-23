@@ -150,6 +150,19 @@ public final class ThrowService {
 	/** 信號焰: it burns where it fell, lighting the ground; every creature in reach shows through the fog. */
 	private static void flare(final ServerLevel level, final BlockPos air) {
 		boolean lit = level.getBlockState(air).isAir();
+		if (!lit) {
+			// another burns there: its light is this one's from now on, and goes out with this one
+			for (int i = 0; i < LINGERING.size(); i++) {
+				Lingering other = LINGERING.get(i);
+				if (!other.lure() && other.lit() && other.at().equals(air) && other.dimension().equals(level.dimension())) {
+					LINGERING.set(i, new Lingering(other.dimension(), other.at(), false, other.until(), false));
+					LINGERING.add(new Lingering(level.dimension(), air, true, level.getGameTime() + flareTicks, false));
+					level.playSound(null, air, SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, 1.5F, 1.4F);
+					reveal(level, air);
+					return;
+				}
+			}
+		}
 		if (lit) {
 			level.setBlock(air, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), 3);
 		}

@@ -143,6 +143,18 @@ public final class SmokeRing {
 		PayloadTypeRegistry.clientboundPlay().register(DispersePayload.TYPE, DispersePayload.CODEC);
 		ServerTickEvents.END_LEVEL_TICK.register(SmokeRing::tick);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> forgetAll());
+		// whoever comes while one stands sees it too
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.JOIN.register(SmokeRing::show);
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((before, after, alive) -> show(after));
+		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> show(player));
+	}
+
+	private static void show(final ServerPlayer player) {
+		for (Ring ring : RINGS) {
+			if (ring.dimension().equals(player.level().dimension())) {
+				ServerPlayNetworking.send(player, ring.payload());
+			}
+		}
 	}
 
 	/** The canister came down at {@code at}: the hiss, and the wall begins to rise. */
@@ -154,9 +166,7 @@ public final class SmokeRing {
 		NoiseService.hear(level, at, HEARD);
 		RingPayload payload = ring.payload();
 		for (ServerPlayer player : level.players()) {
-			if (player.position().distanceToSqr(at) < 160.0 * 160.0) {
-				ServerPlayNetworking.send(player, payload);
-			}
+			ServerPlayNetworking.send(player, payload);
 		}
 	}
 

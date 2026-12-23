@@ -18,7 +18,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class PlayerGroundMixin {
 	@Inject(method = "blockActionRestricted", at = @At("HEAD"), cancellable = true)
 	private void mistinn$groundHolds(final Level level, final BlockPos pos, final GameType mode, final CallbackInfoReturnable<Boolean> cir) {
-		if (mode == GameType.SURVIVAL && (Grounds.is(level) || life.shizune.mistinn.board.Board.is(level))) {
+		if (mode == GameType.SURVIVAL && (Grounds.is(level) || life.shizune.mistinn.board.Board.is(level)
+			|| level.dimension().equals(life.shizune.mistinn.training.TrainingGround.KEY)
+				&& (level.getBlockEntity(pos) != null || level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.ButtonBlock))) {
 			cir.setReturnValue(true);
 		}
 	}

@@ -133,6 +133,7 @@ public final class GridWear {
 		menu.setCarried(worn.copy());
 		menu.broadcastChanges();
 		gear(player, MistinnSounds.EQUIP_RIG);
+		applyWeight(player);
 		unnest(player);
 	}
 
@@ -263,6 +264,7 @@ public final class GridWear {
 		} else if (GridInventory.rigOf(stack) != null && inv.rig().isEmpty()) {
 			set(player, inv.withRig(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_RIG);
+			applyWeight(player);
 		} else if (inv.mask().isEmpty() && fitsFace(inv, stack, false)) {
 			set(player, inv.withMask(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_MASK);

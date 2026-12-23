@@ -5,7 +5,7 @@
 	"mixins": [
 		"DrillRecipeBookMixin", "PoisonMobEffectMixin", "SpearContactMixin", "BedLastMixin", "AnchorAgainMixin",
 		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityRideMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "CreakingHeartLogsMixin", "SpeleothemTagMixin", "VillagerBedPoiMixin", "VillagerBedClaimMixin", "VillagerBedSleepMixin", "RandomizedIntRangeMixin", "ChunkSendMixin", "DarkHidesMixin", "FurnaceRecipesMixin", "RegistrySyncPassMixin",
-		"FoodDataMixin", "StalkUnseenMixin", "DownedNoPreyMixin", "StalkStepMixin", "StalkStrikeMixin",
+		"FoodDataMixin", "StalkUnseenBrainMixin", "StalkUnseenMixin", "DownedNoPreyMixin", "StalkStepMixin", "StalkStrikeMixin",
 		"GearBreakMixin",
 		"GiantSoundMixin",
 		"HoglinWindupMixin",
@@ -37,7 +37,7 @@
 		"PlayerListCapMixin",
 		"PlayerResidueMixin",
 		"PlayerVoiceMixin", "PlayerSweepMixin",
-		"PunchSoundMixin", "PlayerHeldAccessor", "RangedAttributeAccessor", "AttributeSwapMixin", "HealthReloadMixin", "GhostItemMixin", "TotemBodyMixin", "TotemTickMixin", "AtomicSaveMixin",
+		"PunchSoundMixin", "PlayerHeldAccessor", "RangedAttributeAccessor", "AttributeSwapMixin", "HealthReloadMixin", "GhostItemMixin", "TotemBodyMixin", "LanternHoldMixin", "TotemTickMixin", "AtomicSaveMixin",
 		"RiposteMixin",
 		"StrengthBlowMixin",
 		"SeizedBlowMixin",
