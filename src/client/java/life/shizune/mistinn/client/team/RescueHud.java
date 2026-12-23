@@ -75,21 +75,25 @@ public final class RescueHud implements HudElement {
 		g.fill(0, band, band, h - band, edge);
 		g.fill(w - band, band, w, h - band, edge);
 		Component title = Component.translatable(RescueClient.key("title"));
+		Component seconds = Component.translatable(RescueClient.key("left"), String.format(Locale.ROOT, "%.0f", Math.max(0.0F, down.left() / 20.0F)));
+		LivingEntity rescuer = down.rescuer() >= 0 && mc.level.getEntity(down.rescuer()) instanceof LivingEntity living ? living : null;
+		Component below = rescuer != null ? Component.translatable(RescueClient.key(down.dragging() ? "dragged_by" : "helped_by"), rescuer.getDisplayName())
+			: life.shizune.mistinn.text.KeyNames.say(RescueClient.key(StationAid.near(mc.player) ? "wait_station" : mc.level.players().size() > 1 ? "wait" : "wait_alone"));
 		int y = h / 2 - 34;
+		// a dark of its own: the chat may reach this high, and nobody down has time to read two things at once
+		int half = Math.max(Math.round(font.width(title) * 0.8F), Math.max(font.width(seconds), rescuer != null ? Math.max(WIDTH, font.width(below) + 14) : font.width(below)) / 2) + 10;
+		g.fill(w / 2 - half, y - 7, w / 2 + half, y + (rescuer != null ? 68 : 49), 0xC0080A0E);
 		g.pose().pushMatrix();
 		g.pose().translate(w / 2.0F, y);
 		g.pose().scale(1.6F, 1.6F);
 		g.text(font, title, -font.width(title) / 2, 0, BLOOD, true);
 		g.pose().popMatrix();
-		Component seconds = Component.translatable(RescueClient.key("left"), String.format(Locale.ROOT, "%.0f", Math.max(0.0F, down.left() / 20.0F)));
 		g.text(font, seconds, (w - font.width(seconds)) / 2, y + 20, TEXT, true);
-		if (down.rescuer() >= 0 && mc.level.getEntity(down.rescuer()) instanceof LivingEntity rescuer) {
-			Component by = Component.translatable(RescueClient.key(down.dragging() ? "dragged_by" : "helped_by"), rescuer.getDisplayName());
-			this.bar(g, font, (w - WIDTH) / 2, y + 34, by, down.progress() / (float) DownService.RESCUE_TICKS,
+		if (rescuer != null) {
+			this.bar(g, font, (w - WIDTH) / 2, y + 34, below, down.progress() / (float) DownService.RESCUE_TICKS,
 				down.secondsToUp(), HELP);
 		} else {
-			Component wait = life.shizune.mistinn.text.KeyNames.say(RescueClient.key(StationAid.near(mc.player) ? "wait_station" : mc.level.players().size() > 1 ? "wait" : "wait_alone"));
-			g.text(font, wait, (w - font.width(wait)) / 2, y + 34, HINT, true);
+			g.text(font, below, (w - font.width(below)) / 2, y + 34, HINT, true);
 		}
 	}
 
