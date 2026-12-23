@@ -182,7 +182,7 @@ public final class DevScreen extends Screen {
 			List<Component> tip = new ArrayList<>();
 			tip.add(under.title());
 			if (!under.note().getString().isEmpty()) {
-				this.font.getSplitter().splitLines(under.note(), 220, net.minecraft.network.chat.Style.EMPTY)
+				this.font.splitIgnoringLanguage(under.note(), 220)
 					.forEach(line -> tip.add(Component.literal(line.getString()).withStyle(ChatFormatting.GRAY)));
 			}
 			tip.add(Component.literal("/" + DevClient.command(under, COUNTS[counts])).withStyle(ChatFormatting.DARK_GRAY));

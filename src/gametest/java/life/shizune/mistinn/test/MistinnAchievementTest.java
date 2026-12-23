@@ -37,10 +37,12 @@ import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import com.mojang.serialization.JsonOps;
+import life.shizune.mistinn.test.mixin.AdvancementWidgetAccessor;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -529,12 +531,28 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.ACHIEVEMENTS)));
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.advancements.AdvancementsScreen),
 			"the fourth bookmark opens the game's advancements");
+		context.runOnClient(MistinnAchievementTest::rows);
 		context.waitTicks(5);
 		context.takeScreenshot(TestScreenshotOptions.of("advancements-tab").disableCounterPrefix().withDestinationDir(Path.of("achievements")));
 		context.runOnClient(mc -> mc.gui.screen().onClose());
 		context.waitTicks(3);
 		check(context.computeOnClient(mc -> mc.gui.screen() instanceof HunterGuideScreen), "and closing them goes back to the guide");
 		context.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	/** No row of a description begins with a mark that closes, or ends on one that opens. */
+	private static void rows(final Minecraft mc) {
+		int wrapped = 0;
+		for (net.minecraft.advancements.AdvancementNode node : mc.getConnection().getAdvancements().tree().nodes()) {
+			net.minecraft.client.gui.screens.advancements.AdvancementWidget widget =
+				net.minecraft.client.gui.screens.advancements.AdvancementWidget.createWidget(mc, node);
+			if (widget != null) {
+				List<net.minecraft.util.FormattedCharSequence> rows = ((AdvancementWidgetAccessor) widget).mistinn$description();
+				wrapped += rows.size() > 1 ? 1 : 0;
+				check(!life.shizune.mistinn.client.text.LineBreak.wrong(rows), node.holder().id() + " has a row beginning or ending on a mark");
+			}
+		}
+		check(wrapped > 0, "some descriptions take more than one row: " + wrapped);
 	}
 
 	private static void click(final ClientGameTestContext context, final double[] gui) {

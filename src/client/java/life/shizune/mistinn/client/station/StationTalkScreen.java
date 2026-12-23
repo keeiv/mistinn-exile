@@ -101,7 +101,8 @@ public final class StationTalkScreen extends Screen {
 
 	/** What they say in one breath, cut to what the box holds. */
 	private List<String> pages(final String whole) {
-		List<String> rows = net.minecraft.client.Minecraft.getInstance().font.getSplitter().splitLines(whole, TEXT_WIDTH, net.minecraft.network.chat.Style.EMPTY).stream()
+		List<String> rows = net.minecraft.client.Minecraft.getInstance().font
+			.splitIgnoringLanguage(net.minecraft.network.chat.Component.literal(whole), TEXT_WIDTH).stream()
 			.map(net.minecraft.network.chat.FormattedText::getString).toList();
 		List<String> pages = new ArrayList<>();
 		for (int at = 0; at < rows.size(); at += ROWS) {
