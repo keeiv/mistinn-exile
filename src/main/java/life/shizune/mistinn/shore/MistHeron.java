@@ -244,6 +244,13 @@ public class MistHeron extends PathfinderMob {
 		return 0.6F + this.random.nextFloat() * 0.1F;
 	}
 
+	@Override
+	protected void readAdditionalSaveData(final net.minecraft.world.level.storage.ValueInput input) {
+		super.readAdditionalSaveData(input);
+		// one put away in the middle of its flight comes down again
+		this.setNoGravity(false);
+	}
+
 	/** How far through its wingbeat it is, for the model. */
 	public int flightTicks() {
 		return this.flight;

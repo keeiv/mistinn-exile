@@ -71,6 +71,8 @@ public final class Siege {
 	private static final boolean AUTOMATED = System.getProperty("fabric.client.gametest") != null;
 	/** The mark every creature of a siege carries. */
 	public static final String MARK = "mistinn.siege";
+	/** The night whose tide has come already, by highland; gone with the server, which costs nothing. */
+	private static final java.util.Map<Integer, Long> TIDED = new java.util.HashMap<>();
 
 	/**
 	 * One homestead's watch: the last night weighed, the wave now (0: none yet), when the first
@@ -175,6 +177,15 @@ public final class Siege {
 				tell(level, home, watch, now);
 				continue;
 			}
+			if (night(level) && watch.night() == night && !allowed(level, home)) {
+				continue;
+			}
+			if (night(level) && watch.night() == night && watch.wave() == 0 && TIDED.getOrDefault(home.domain(), Long.MIN_VALUE) != night
+				&& CommissionProgress.guarding(near(level, home.hub(), NEAR), home.domain())) {
+				// whoever took the guard was late to it: the tide comes for them all the same
+				begin(level, home, WARNING);
+				continue;
+			}
 			if (night(level) && watch.night() != night) {
 				// each night is weighed once, as it falls
 				watch = new Watch(home.domain(), night, 0, 0L, List.of(), 0L);
@@ -210,6 +221,7 @@ public final class Siege {
 		Watch watch = watch(level.getServer(), home.domain());
 		long night = Math.floorDiv(level.getOverworldClockTime(), 24000L);
 		set(level.getServer(), new Watch(home.domain(), Math.max(watch.night(), night), 0, now + Math.max(1, warning), List.of(), now));
+		TIDED.put(home.domain(), night);
 		BlockPos hub = home.hub();
 		level.playSound(null, hub, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 3.0F, 0.45F);
 		for (ServerPlayer player : near(level, hub, THANKS * 1.5)) {
@@ -233,7 +245,7 @@ public final class Siege {
 			// nobody to hold it, or the ground round the hub not all there: it waits; what is not in the world is not counted gone
 			return new Watch(watch.domain(), watch.night(), watch.wave(), watch.at(), watch.foes(), seen);
 		}
-		List<UUID> standing = watch.foes().stream().filter(id -> level.getEntity(id) instanceof Mob mob && mob.isAlive()).toList();
+		List<UUID> standing = watch.foes().stream().filter(id -> level.getEntity(id) instanceof Mob mob && mob.isAlive() && !CrystalLizard.companion(mob)).toList();
 		// whoever of it has lost its quarry goes for the nearest hunter again, and does not lie down
 		List<ServerPlayer> hunters = near(level, home.hub(), GONE);
 		for (UUID id : standing) {
@@ -360,7 +372,8 @@ public final class Siege {
 			}
 			return at;
 		}
-		return null;
+		// water or a cliff all round: onto the deck itself, or the wave would count as beaten without coming
+		return hub.offset(random.nextInt(5) - 2, 2, 4 + random.nextInt(2));
 	}
 
 	/** All three held: every hunter near the hub has salt and a core, and the tillers are glad. */
@@ -377,7 +390,7 @@ public final class Siege {
 			life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.AchievementService.SIEGE_HELD);
 			CommissionProgress.held(player, home.domain());
 			player.spawnAtLocation(level, new ItemStack(MistinnItems.CRYSTAL_CORE, times));
-			player.sendSystemMessage(Component.translatable("message.mistinn.siege.held", SALT * times).withStyle(ChatFormatting.GOLD));
+			player.sendSystemMessage(Component.translatable("message.mistinn.siege.held", SALT * times, times).withStyle(ChatFormatting.GOLD));
 		}
 	}
 
@@ -385,7 +398,7 @@ public final class Siege {
 	private static void crumble(final ServerLevel level, final Settlements.Settlement home, final Watch watch, final boolean dawn) {
 		for (UUID id : watch.foes()) {
 			Entity foe = level.getEntity(id);
-			if (foe != null && foe.isAlive()) {
+			if (foe != null && foe.isAlive() && !CrystalLizard.companion(foe)) {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, MistinnBlocks.LATTICE_CRYSTAL.defaultBlockState()),
 					foe.getX(), foe.getY() + 0.5, foe.getZ(), 30, 0.4, 0.4, 0.4, 0.15);
 				foe.discard();

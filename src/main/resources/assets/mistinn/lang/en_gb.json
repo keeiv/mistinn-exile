@@ -3583,7 +3583,7 @@
   "message.mistinn.squall.passes": "The crystal squall has passed.",
   "message.mistinn.siege.stirs": "The lattice under the homestead stirs and the crystal fields ring: a crystal tide is coming. Hold the hub.",
   "message.mistinn.siege.wave": "Wave %s of %s of the crystal tide comes up out of the ground.",
-  "message.mistinn.siege.held": "The crystal tide falls back: you have held the homestead. The tillers' thanks: %s salt and a crystal core.",
+  "message.mistinn.siege.held": "The crystal tide falls back: you have held the homestead. The tillers' thanks: %1$s salt, and crystal cores: %2$s.",
   "message.mistinn.siege.ebbs": "Day breaks, and what is left of the crystal tide crumbles back into the ground.",
   "title.mistinn.squall": "Crystal Squall",
   "title.mistinn.squall.sub": "The open sky cuts; under a roof you are safe",

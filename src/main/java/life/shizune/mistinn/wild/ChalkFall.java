@@ -134,8 +134,14 @@ public final class ChalkFall {
 	/** The lump comes loose and falls. */
 	private static void drop(final ServerLevel level, final BlockPos spot) {
 		BlockPos from = spot.above(HIGH);
-		if (!level.isLoaded(from) || !level.getBlockState(from).isAir()) {
+		if (!level.isLoaded(from)) {
 			return;
+		}
+		// a roof, or a branch, over the hunter catches it: nothing comes down on them
+		for (int y = 1; y <= HIGH; y++) {
+			if (!level.getBlockState(spot.above(y)).getCollisionShape(level, spot.above(y)).isEmpty()) {
+				return;
+			}
 		}
 		FallingBlockEntity lump = FallingBlockEntity.fall(level, from, MistinnBlocks.CHALK_STONE.defaultBlockState());
 		lump.dropItem = false;

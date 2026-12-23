@@ -151,10 +151,11 @@ public class LampThrall extends Zombie {
 				this.needsSync = true;
 				if (!this.struck && target != null && this.getBoundingBox().inflate(0.45, 0.2, 0.45).intersects(target.getBoundingBox())) {
 					this.struck = true;
-					WindupService.land(level, this, target);
-					// knocked back along the rush
-					target.setDeltaMovement(target.getDeltaMovement().add(this.rush.x * 1.2, 0.25, this.rush.z * 1.2));
-					target.syncVelocity = true;
+					if (WindupService.land(level, this, target)) {
+						// knocked back along the rush
+						target.setDeltaMovement(target.getDeltaMovement().add(this.rush.x * 1.2, 0.25, this.rush.z * 1.2));
+						target.syncVelocity = true;
+					}
 				}
 				if (this.stateTicks >= RUSH_TICKS || this.struck && this.stateTicks >= 3 || this.horizontalCollision) {
 					this.spend(level);

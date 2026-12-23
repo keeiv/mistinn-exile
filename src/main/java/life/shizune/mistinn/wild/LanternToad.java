@@ -118,7 +118,7 @@ public class LanternToad extends Animal {
 
 		@Override
 		public boolean canUse() {
-			if (this.toad.isBaby() || this.toad.isFull() || this.toad.tickCount % 10 != 0) {
+			if (this.toad.isBaby() || this.toad.isFull() || this.toad.getRandom().nextInt(reducedTickDelay(10)) != 0) {
 				return false;
 			}
 			List<MireLeech> near = this.toad.level().getEntitiesOfClass(MireLeech.class, this.toad.getBoundingBox().inflate(HUNTS, 3.0, HUNTS),

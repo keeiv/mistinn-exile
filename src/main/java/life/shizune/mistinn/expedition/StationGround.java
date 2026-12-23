@@ -135,7 +135,7 @@ public final class StationGround implements Layout {
 	/** The drakes keeping the spire. */
 	public static final List<BlockPos> DRAKES = List.of(new BlockPos(-12, 118, -100), new BlockPos(12, 118, -100), new BlockPos(0, 124, -88));
 	/** The pad's waves on which a sentry walks in with the lizards. */
-	public static final List<Integer> SENTRY_WAVES = List.of(2, 4);
+	public static final List<Integer> SENTRY_WAVES = List.of(1, 3);
 
 	static final int FLAGS = Block.UPDATE_CLIENTS;
 	static final Block OX_CUT = Blocks.CUT_COPPER.waxed().oxidized();

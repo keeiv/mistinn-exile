@@ -86,7 +86,7 @@ public class LandShark extends PathfinderMob {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(1, new HuntGoal());
 		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 1.0));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(LandShark.class));
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
 	}
 
 	/** Whether it is out of the ground, leaping, now. */
@@ -143,6 +143,8 @@ public class LandShark extends PathfinderMob {
 			&& !(striker instanceof Player player && (player.isCreative() || player.isSpectator()))) {
 			this.setTarget(striker);
 			for (LandShark near : level.getEntitiesOfClass(LandShark.class, this.getBoundingBox().inflate(16.0), s -> s != this && s.getTarget() == null)) {
+				// roused as if it had been struck itself, or it would lose its temper at once
+				near.setLastHurtByMob(striker);
 				near.setTarget(striker);
 			}
 		}

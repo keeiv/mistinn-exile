@@ -246,7 +246,10 @@ public final class Settlements {
 		for (int dx = -DECK; dx <= DECK; dx += 3) {
 			for (int dz = -DECK; dz <= DECK; dz += 3) {
 				if (dx * dx + dz * dz <= DECK * DECK) {
-					heights.add(level.getHeight(Heightmap.Types.OCEAN_FLOOR, site.getX() + dx, site.getZ() + dz) - 1);
+					int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING, site.getX() + dx, site.getZ() + dz) - 1;
+					boolean wet = !level.getFluidState(new BlockPos(site.getX() + dx, top, site.getZ() + dz)).isEmpty();
+					// over water it stands at the surface, not on the bed
+					heights.add(wet ? top : level.getHeight(Heightmap.Types.OCEAN_FLOOR, site.getX() + dx, site.getZ() + dz) - 1);
 				}
 			}
 		}

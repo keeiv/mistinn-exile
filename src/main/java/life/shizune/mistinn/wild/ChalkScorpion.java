@@ -114,7 +114,12 @@ public class ChalkScorpion extends Monster {
 				return ChalkScorpion.this.prowling() && super.canUse();
 			}
 		});
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+			@Override
+			public boolean canContinueToUse() {
+				return ChalkScorpion.this.getTarget() != null && super.canContinueToUse();
+			}
+		});
 		// on the ground, out in the open, it goes for whoever is near (further by night); on a pillar it only waits
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
 			(target, level) -> !this.clinging() && target.distanceToSqr(this) < this.notices() * this.notices()));
@@ -453,6 +458,12 @@ public class ChalkScorpion extends Monster {
 		super.readAdditionalSaveData(input);
 		this.entityData.set(DATA_CLING, input.getIntOr("wall", -1));
 		this.climbTo = input.getDoubleOr("climb_to", this.getY());
+	}
+
+	@Override
+	public float getWalkTargetValue(final net.minecraft.core.BlockPos pos, final net.minecraft.world.level.LevelReader level) {
+		// day or night is the same to it, or it would never come by day
+		return 0.0F;
 	}
 
 	/** Where one may come of itself: on the spires' grit and chalk, by day or night. */

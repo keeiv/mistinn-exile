@@ -151,13 +151,13 @@ public class CrystalLizard extends Monster {
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		this.targetSelector.addGoal(0, new LizardGuardGoal(this));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers(CrystalLizard.class));
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this).setAlertOthers());
 		// lying still it notices only who comes close (and one crouching, only at its side); up and about, whoever it sees
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
 			(target, level) -> !this.tamed() && (!this.isStill() || target.distanceTo(this) < (target.isShiftKeyDown() ? CREEP : WAKE))));
 		// a companion watches over its hunter: whatever hostile comes near them
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Mob.class, 10, true, false,
-			(target, level) -> this.tamed() && target instanceof Enemy && !companion(target) && this.owner() != null
+			(target, level) -> this.tamed() && target instanceof Enemy && !companion(target) && !(target instanceof CrystalLizard wild && wild.isStill()) && this.owner() != null
 				&& target.distanceTo(this.owner()) < WATCH && (!this.isStill() || target.distanceTo(this) < WAKE)));
 	}
 
@@ -365,6 +365,11 @@ public class CrystalLizard extends Monster {
 
 	// ── Spawning ──────────────────────────────────────────────────
 
+	@Override
+	public float getWalkTargetValue(final net.minecraft.core.BlockPos pos, final net.minecraft.world.level.LevelReader level) {
+		return 0.0F;
+	}
+
 	/**
 	 * Where they may come of themselves: on the ground, day or night (they have no blood to fear the sun), now and then,
 	 * one pack to a stretch of stone ({@link #APART}) and no more than {@link #PACKS} packs round any one place.
@@ -537,13 +542,11 @@ public class CrystalLizard extends Monster {
 	public void tame(final ServerLevel level, final ServerPlayer hunter) {
 		this.owner = hunter.getUUID();
 		this.entityData.set(DATA_TAMED, true);
+		this.removeTag(Siege.MARK);
 		this.setPersistenceRequired();
 		this.setTarget(null);
 		this.lieStill(0);
-		this.setHealth(this.getMaxHealth());
-		level.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 6, 0.4, 0.3, 0.4, 0.0);
-		level.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 0.5, this.getZ(), 10, 0.3, 0.3, 0.3, 0.03);
-		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.NEUTRAL, 1.0F, 1.6F);
+		LizardOrders.glad(level, this);
 		hunter.sendSystemMessage(Component.translatable("message.mistinn.lizard.tamed").withStyle(ChatFormatting.AQUA));
 		life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.AchievementService.LIZARD_TAMED);
 	}

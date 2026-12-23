@@ -38,6 +38,17 @@ public final class MistinnWorld {
 	private MistinnWorld() {
 	}
 
+	/** Whether something stands on the bare ground at (x, z) already, such as a village's house; a tree is no building. */
+	private static boolean built(final WorldGenLevel level, final int x, final int y, final int z) {
+		int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+		if (top <= y) {
+			return false;
+		}
+		BlockPos at = new BlockPos(x, top, z);
+		net.minecraft.world.level.block.state.BlockState state = level.getBlockState(at);
+		return !state.getCollisionShape(level, at).isEmpty() && !state.is(net.minecraft.tags.BlockTags.LEAVES) && !state.is(net.minecraft.tags.BlockTags.LOGS);
+	}
+
 	/**
 	 * A world-generation feature that builds one structure where the ground allows: dry, above
 	 * the sea, and roughly level out to {@code reach} blocks from the centre.
@@ -62,9 +73,12 @@ public final class MistinnWorld {
 			int[][] samples = {{-r, -r}, {r, -r}, {-r, r}, {r, r}, {0, -r}, {0, r}, {-r, 0}, {r, 0}};
 			for (int[] c : samples) {
 				int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, floor.getX() + c[0], floor.getZ() + c[1]) - 1;
-				if (Math.abs(y - floor.getY()) > this.maxSlope) {
+				if (Math.abs(y - floor.getY()) > this.maxSlope || built(level, floor.getX() + c[0], y, floor.getZ() + c[1])) {
 					return false;
 				}
+			}
+			if (built(level, floor.getX(), floor.getY(), floor.getZ())) {
+				return false;
 			}
 			this.build.accept(new Builder(level, floor, random));
 			return true;
@@ -191,6 +205,11 @@ public final class MistinnWorld {
 		// settled after this runs
 		if (level.getAttachedOrElse(SPAWN_STATION, false) || life.shizune.mistinn.story.WorldMode.of(server) == life.shizune.mistinn.story.WorldMode.EPIC
 			|| level.getChunkSource().getGenerator().getBiomeSource() instanceof life.shizune.mistinn.udasru.UdasruBiomes) {
+			return;
+		}
+		if (level.getGameTime() > 0L) {
+			// lived in before the mod came: nothing is cleared, and nothing built over what may stand at its spawn
+			level.setAttached(SPAWN_STATION, true);
 			return;
 		}
 		BlockPos spawn = level.getRespawnData().pos();

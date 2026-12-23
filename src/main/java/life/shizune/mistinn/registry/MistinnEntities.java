@@ -44,18 +44,21 @@ public final class MistinnEntities {
 
 	/** 鹽屍: a hunter dried in the brine, the salt crusted over them; it gets back up once. */
 	public static final EntityType<SaltCorpse> SALT_CORPSE = register("salt_corpse", EntityType.Builder.<SaltCorpse>of(SaltCorpse::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(0.6F, 1.95F)
 		.eyeHeight(1.74F)
 		.clientTrackingRange(8));
 
 	/** 燈奴: a hooded lamplighter of the dead lighthouses; its lantern flares before it rushes. */
 	public static final EntityType<LampThrall> LAMP_THRALL = register("lamp_thrall", EntityType.Builder.<LampThrall>of(LampThrall::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(0.6F, 1.95F)
 		.eyeHeight(1.74F)
 		.clientTrackingRange(8));
 
 	/** 霧影: the shape a lost hunter leaves in the fog; only ever met in the mist; its touch blinds. */
 	public static final EntityType<MistShade> MIST_SHADE = register("mist_shade", EntityType.Builder.<MistShade>of(MistShade::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(0.6F, 1.95F)
 		.eyeHeight(1.74F)
 		.clientTrackingRange(8));
@@ -63,6 +66,7 @@ public final class MistinnEntities {
 	/** 鎏金燈蛾: a dusk moth drawn to carried light, met only round hunters of the gilded edition. */
 	public static final EntityType<life.shizune.mistinn.shore.GiltMoth> GILT_MOTH = register("gilt_moth",
 		EntityType.Builder.<life.shizune.mistinn.shore.GiltMoth>of(life.shizune.mistinn.shore.GiltMoth::new, MobCategory.MONSTER)
+		.notInPeaceful()
 			.sized(0.6F, 0.5F)
 			.eyeHeight(0.3F)
 			.clientTrackingRange(8));
@@ -77,6 +81,7 @@ public final class MistinnEntities {
 	/** 鹽偽蜥: a lizard of the Salt Embers whose salted back hides it among the salt stalks; it bites and runs to hide again. */
 	public static final EntityType<life.shizune.mistinn.deep.SaltMimic> SALT_MIMIC = register("salt_mimic",
 		EntityType.Builder.<life.shizune.mistinn.deep.SaltMimic>of(life.shizune.mistinn.deep.SaltMimic::new, MobCategory.MONSTER)
+		.notInPeaceful()
 			.sized(0.9F, 0.55F)
 			.eyeHeight(0.35F)
 			.fireImmune()
@@ -85,6 +90,7 @@ public final class MistinnEntities {
 	/** 鏽潮水母: a jellyfish of the Rust Reef drifting over the void; its chain tendrils drag a hunter down. */
 	public static final EntityType<life.shizune.mistinn.deep.RustJelly> RUST_JELLY = register("rust_jelly",
 		EntityType.Builder.<life.shizune.mistinn.deep.RustJelly>of(life.shizune.mistinn.deep.RustJelly::new, MobCategory.MONSTER)
+		.notInPeaceful()
 			.sized(0.7F, 0.55F)
 			.eyeHeight(0.3F)
 			.clientTrackingRange(10));
@@ -92,6 +98,7 @@ public final class MistinnEntities {
 	/** 霜殼寄居蟹: a crab in a frosted bell, dug into the shore, met only round hunters of the frostsilver edition. */
 	public static final EntityType<life.shizune.mistinn.shore.RimeHermit> RIME_HERMIT = register("rime_hermit",
 		EntityType.Builder.<life.shizune.mistinn.shore.RimeHermit>of(life.shizune.mistinn.shore.RimeHermit::new, MobCategory.MONSTER)
+		.notInPeaceful()
 			.sized(0.9F, 0.8F)
 			.eyeHeight(0.6F)
 			.clientTrackingRange(8));
@@ -141,6 +148,7 @@ public final class MistinnEntities {
 	/** 裂隙行者: a husk held together by a sky rift's light. */
 	public static final EntityType<life.shizune.mistinn.rift.RiftWalker> RIFT_WALKER = register("rift_walker",
 		EntityType.Builder.<life.shizune.mistinn.rift.RiftWalker>of(life.shizune.mistinn.rift.RiftWalker::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(0.7F, 2.3F)
 		.eyeHeight(2.0F)
 		.clientTrackingRange(10));
@@ -156,6 +164,7 @@ public final class MistinnEntities {
 	/** 裂隙獵犬: a gaunt hound lit from inside by a sky rift's light, that hunts in packs. */
 	public static final EntityType<life.shizune.mistinn.rift.RiftHound> RIFT_HOUND = register("rift_hound",
 		EntityType.Builder.<life.shizune.mistinn.rift.RiftHound>of(life.shizune.mistinn.rift.RiftHound::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(0.9F, 1.15F)
 		.eyeHeight(1.0F)
 		.clientTrackingRange(10));
@@ -201,6 +210,7 @@ public final class MistinnEntities {
 	/** 沼蛭: the leech that lies sunk in the fen's mire and fastens on a wading hunter's leg. */
 	public static final EntityType<life.shizune.mistinn.wild.MireLeech> MIRE_LEECH = register("mire_leech",
 		EntityType.Builder.<life.shizune.mistinn.wild.MireLeech>of(life.shizune.mistinn.wild.MireLeech::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(0.45F, 0.3F)
 		.eyeHeight(0.2F)
 		.clientTrackingRange(8));
@@ -208,6 +218,7 @@ public final class MistinnEntities {
 	/** 燈誘鯢: the giant salamander that waits in the fen's pools under a lure like a toad's lantern. */
 	public static final EntityType<life.shizune.mistinn.wild.LanternLurker> LANTERN_LURKER = register("lantern_lurker",
 		EntityType.Builder.<life.shizune.mistinn.wild.LanternLurker>of(life.shizune.mistinn.wild.LanternLurker::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(1.4F, 0.7F)
 		.eyeHeight(0.3F)
 		.clientTrackingRange(10));
@@ -215,6 +226,7 @@ public final class MistinnEntities {
 	/** 堊蠍: the scorpion that clings to the side of a chalk spire and drops on hunters who walk under it. */
 	public static final EntityType<life.shizune.mistinn.wild.ChalkScorpion> CHALK_SCORPION = register("chalk_scorpion",
 		EntityType.Builder.<life.shizune.mistinn.wild.ChalkScorpion>of(life.shizune.mistinn.wild.ChalkScorpion::new, MobCategory.MONSTER)
+		.notInPeaceful()
 		.sized(0.9F, 0.55F)
 		.eyeHeight(0.35F)
 		.clientTrackingRange(10));

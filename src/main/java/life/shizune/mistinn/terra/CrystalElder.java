@@ -414,9 +414,11 @@ public class CrystalElder extends CrystalDrake {
 
 	/** Strikes one and flings it. */
 	private void strike(final ServerLevel level, final LivingEntity hit, final float damage, final Vec3 fling, final boolean fromGround) {
-		life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), damage, fromGround);
-		hit.setDeltaMovement(fling);
-		hit.syncVelocity = true;
+		// rolled through or met with a guard, it throws nobody
+		if (life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), damage, fromGround)) {
+			hit.setDeltaMovement(fling);
+			hit.syncVelocity = true;
+		}
 	}
 
 	@Override
@@ -488,9 +490,10 @@ public class CrystalElder extends CrystalDrake {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.HOSTILE, 1.6F, 0.6F);
 			for (LivingEntity hit : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(ERUPT_REACH, 3.0, ERUPT_REACH),
 				e -> e.isAlive() && !(e instanceof CrystalDrake) && e.position().distanceTo(at) <= ERUPT_REACH + 0.5)) {
-				life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), ERUPT_DAMAGE, true);
-				hit.setDeltaMovement(hit.getDeltaMovement().add(0.0, 0.7, 0.0));
-				hit.syncVelocity = true;
+				if (life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), ERUPT_DAMAGE, true)) {
+					hit.setDeltaMovement(hit.getDeltaMovement().add(0.0, 0.7, 0.0));
+					hit.syncVelocity = true;
+				}
 			}
 		}
 		this.rings.clear();

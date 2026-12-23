@@ -57,6 +57,7 @@ import org.jspecify.annotations.Nullable;
  * who keep to their deck, warn off whoever comes near, and fight anyone who boards.
  */
 public class Tiller extends PathfinderMob implements Merchant {
+	private static final com.mojang.serialization.Codec<java.util.Map<UUID, Long>> WRONGS = com.mojang.serialization.Codec.unboundedMap(UUIDUtil.STRING_CODEC, com.mojang.serialization.Codec.LONG);
 	/** Who one is, and how they look. */
 	public enum Role {
 		TILLER_1("tiller_1", true, false), TILLER_2("tiller_2", false, false), WARDEN("warden", false, false), ELDER("elder", true, false),
@@ -97,8 +98,8 @@ public class Tiller extends PathfinderMob implements Merchant {
 
 	private @Nullable Player trading;
 	private @Nullable MerchantOffers offers;
-	private @Nullable UUID wronged;
-	private long wrongedUntil;
+	/** Whom this one holds a wrong against, and until when. */
+	private final java.util.Map<UUID, Long> wrongs = new java.util.HashMap<>();
 	private @Nullable BlockPos home;
 
 	public Tiller(final EntityType<? extends Tiller> type, final Level level) {
@@ -137,6 +138,7 @@ public class Tiller extends PathfinderMob implements Merchant {
 			}
 		});
 		// the settlement's day: field, hub, workshop (see TillerRoutine)
+		this.goalSelector.addGoal(2, new Trades());
 		this.goalSelector.addGoal(3, new TillerRoutine(this));
 		this.goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.7));
 		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5));
@@ -173,9 +175,10 @@ public class Tiller extends PathfinderMob implements Merchant {
 
 	/** Turns this one on a hunter (one who boarded their ship) until a time. */
 	public void affront(final Player hunter, final long until) {
-		this.wronged = hunter.getUUID();
-		this.wrongedUntil = until;
-		if (this.role().fights() && !hunter.isCreative() && !hunter.isSpectator()) {
+		this.wrongs.put(hunter.getUUID(), until);
+		// with one of several already in front of it, it does not turn from one to the next
+		boolean busy = this.getTarget() instanceof Player at && at.isAlive() && this.holdsAgainst(at);
+		if (!busy && this.role().fights() && !hunter.isCreative() && !hunter.isSpectator()) {
 			this.setTarget(hunter);
 		}
 	}
@@ -187,6 +190,30 @@ public class Tiller extends PathfinderMob implements Merchant {
 	/** The hub this one keeps near, or null for one who keeps no settlement. */
 	public @Nullable BlockPos home() {
 		return this.home;
+	}
+
+	/** One who is trading stands and looks at the customer; walking off would close the shop. */
+	private final class Trades extends net.minecraft.world.entity.ai.goal.Goal {
+		private Trades() {
+			this.setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			return Tiller.this.trading != null;
+		}
+
+		@Override
+		public void start() {
+			Tiller.this.getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			if (Tiller.this.trading != null) {
+				Tiller.this.getLookControl().setLookAt(Tiller.this.trading);
+			}
+		}
 	}
 
 	/** Whether a hunter is trading with this one now. */
@@ -203,7 +230,7 @@ public class Tiller extends PathfinderMob implements Merchant {
 
 	/** Whether this settlement holds a wrong against the hunter. */
 	public boolean holdsAgainst(final LivingEntity hunter) {
-		return this.wronged != null && hunter.getUUID().equals(this.wronged) && this.level().getGameTime() < this.wrongedUntil;
+		return this.level().getGameTime() < this.wrongs.getOrDefault(hunter.getUUID(), Long.MIN_VALUE);
 	}
 
 	@Override
@@ -216,8 +243,7 @@ public class Tiller extends PathfinderMob implements Merchant {
 			// word goes round the settlement
 			long until = level.getGameTime() + GRUDGE;
 			for (Tiller other : level.getEntitiesOfClass(Tiller.class, new AABB(this.blockPosition()).inflate(HEARD))) {
-				other.wronged = hunter.getUUID();
-				other.wrongedUntil = until;
+				other.wrongs.put(hunter.getUUID(), until);
 				// the wardens know who did it, wherever they stand
 				if (other.role().fights() && !hunter.isCreative()) {
 					other.setTarget(hunter);
@@ -417,9 +443,9 @@ public class Tiller extends PathfinderMob implements Merchant {
 		if (this.home != null) {
 			output.putLong("home", this.home.asLong());
 		}
-		if (this.wronged != null) {
-			output.store("wronged", UUIDUtil.CODEC, this.wronged);
-			output.putLong("wronged_until", this.wrongedUntil);
+		this.wrongs.values().removeIf(until -> until <= this.level().getGameTime());
+		if (!this.wrongs.isEmpty()) {
+			output.store("wrongs", WRONGS, java.util.Map.copyOf(this.wrongs));
 		}
 	}
 
@@ -432,12 +458,14 @@ public class Tiller extends PathfinderMob implements Merchant {
 				this.entityData.set(DATA_ROLE, (byte) role.ordinal());
 			}
 		}
-		this.wronged = input.read("wronged", UUIDUtil.CODEC).orElse(null);
-		this.wrongedUntil = input.getLongOr("wronged_until", 0L);
+		this.wrongs.clear();
+		this.wrongs.putAll(input.read("wrongs", WRONGS).orElse(java.util.Map.of()));
+		// saved before one could hold a wrong against several
+		input.read("wronged", UUIDUtil.CODEC).ifPresent(one -> this.wrongs.put(one, input.getLongOr("wronged_until", 0L)));
 		long home = input.getLongOr("home", Long.MIN_VALUE);
 		if (home != Long.MIN_VALUE) {
 			this.home = BlockPos.of(home);
-			this.setHomeTo(this.home, Settlements.HOME);
+			this.setHomeTo(this.home, this.role().ship ? ResearchShip.DECK : Settlements.HOME);
 		}
 	}
 }

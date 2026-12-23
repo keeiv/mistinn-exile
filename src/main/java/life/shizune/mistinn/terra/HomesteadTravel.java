@@ -155,9 +155,10 @@ public final class HomesteadTravel {
 		if (here != null) {
 			// from one homestead to another the way is open
 			go(player, target);
+			life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.TRAVEL);
 			return Result.GONE;
 		}
-		if (!hasChip(player)) {
+		if (!player.isCreative() && !hasChip(player)) {
 			return Result.NO_CHIP;
 		}
 		CHANNELS.put(player.getUUID(), new Channel(domain, player.position(), player.level().getGameTime()));
@@ -203,6 +204,10 @@ public final class HomesteadTravel {
 		for (Map.Entry<UUID, Channel> entry : new ArrayList<>(CHANNELS.entrySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
 			Channel channel = entry.getValue();
+			if (CHANNELS.get(entry.getKey()) != channel) {
+				// gone already, with someone else
+				continue;
+			}
 			if (player == null || !player.isAlive() || DownService.isDown(player)) {
 				CHANNELS.remove(entry.getKey());
 				continue;
@@ -239,13 +244,32 @@ public final class HomesteadTravel {
 		}
 	}
 
+	/** A place beside the hub with room for the hunter, whatever has been built round it since. */
+	private static BlockPos beside(final ServerLevel level, final Settlements.Settlement target, final ServerPlayer player) {
+		BlockPos east = target.hub().offset(2, 0, 0);
+		level.getChunk(east);
+		for (int reach = 2; reach <= 4; reach++) {
+			for (int turn = 0; turn < 8; turn++) {
+				double a = turn * Math.PI / 4.0;
+				BlockPos at = target.hub().offset((int) Math.round(Math.cos(a) * reach), 0, (int) Math.round(Math.sin(a) * reach));
+				Vec3 feet = new Vec3(at.getX() + 0.5, target.deck() + 1.0, at.getZ() + 0.5);
+				BlockPos under = BlockPos.containing(feet).below();
+				if (level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP)
+					&& level.noCollision(player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(feet))) {
+					return at;
+				}
+			}
+		}
+		return east;
+	}
+
 	/** Off to the homestead: out beside its hub, the way closed behind for a while. */
 	private static void go(final ServerPlayer player, final Settlements.Settlement target) {
 		ServerLevel level = player.level().getServer().overworld();
 		Vec3 from = player.position();
 		level.sendParticles(ParticleTypes.END_ROD, from.x, from.y + 1.0, from.z, 40, 0.4, 0.8, 0.4, 0.05);
 		level.playSound(null, from.x, from.y, from.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2F, 1.2F);
-		BlockPos at = target.hub().offset(2, 0, 0);
+		BlockPos at = beside(level, target, player);
 		// the lizards keeping with the hunter come along
 		java.util.List<CrystalLizard> with = CrystalLizard.companionsOf(player, 16.0, false);
 		player.teleportTo(level, at.getX() + 0.5, target.deck() + 1.0, at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
@@ -254,7 +278,6 @@ public final class HomesteadTravel {
 		level.playSound(null, at, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2F, 1.3F);
 		player.setAttached(READY_AT, level.getGameTime() + HomesteadUpgrades.travelCooldown(level.getServer(), target, COOLDOWN));
 		player.sendSystemMessage(Component.translatable("message.mistinn.travel.arrived").withStyle(ChatFormatting.AQUA), true);
-		life.shizune.mistinn.achievement.AchievementService.grant(player, life.shizune.mistinn.achievement.Achievement.TRAVEL);
 	}
 
 	/** Whether the hunter has a homeward chip about them. */

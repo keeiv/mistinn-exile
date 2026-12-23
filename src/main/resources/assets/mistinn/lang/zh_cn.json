@@ -3583,7 +3583,7 @@
   "message.mistinn.squall.passes": "晶岚过去了。",
   "message.mistinn.siege.stirs": "家园底下的晶格在颤动，晶田一片鸣响：晶潮要来了。守住枢纽。",
   "message.mistinn.siege.wave": "晶潮第 %s 波（共 %s 波）从地底涌出。",
-  "message.mistinn.siege.held": "晶潮退去了，你们守住了家园。晶耕族送上谢礼：%s 盐与一颗晶核。",
+  "message.mistinn.siege.held": "晶潮退去了，你们守住了家园。晶耕族送上谢礼：%1$s 盐与 %2$s 颗晶核。",
   "message.mistinn.siege.ebbs": "天亮了，剩下的晶潮碎成晶屑，退回地底。",
   "title.mistinn.squall": "晶岚",
   "title.mistinn.squall.sub": "露天会被割伤，屋檐下是安全的",

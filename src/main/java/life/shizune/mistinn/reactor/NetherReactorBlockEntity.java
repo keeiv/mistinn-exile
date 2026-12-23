@@ -67,6 +67,9 @@ public class NetherReactorBlockEntity extends BlockEntity {
 	private boolean beastCalled;
 	private @Nullable UUID pendingFrom;
 	private long pendingUntil;
+	/** When the core was last tapped, and within how many ticks a tap is still the same press. */
+	private long tapped;
+	private static final int HELD = 8;
 	private @Nullable ServerBossEvent bar;
 
 	public NetherReactorBlockEntity(final BlockPos pos, final BlockState state) {
@@ -101,6 +104,12 @@ public class NetherReactorBlockEntity extends BlockEntity {
 			return;
 		}
 		long now = level.getGameTime();
+		// a button held down goes on tapping, and is no answer to the warning
+		boolean held = player.getUUID().equals(this.pendingFrom) && now - this.tapped <= HELD;
+		this.tapped = now;
+		if (held) {
+			return;
+		}
 		if (!player.getUUID().equals(this.pendingFrom) || now > this.pendingUntil) {
 			this.pendingFrom = player.getUUID();
 			this.pendingUntil = now + NetherReactor.CONFIRM;
