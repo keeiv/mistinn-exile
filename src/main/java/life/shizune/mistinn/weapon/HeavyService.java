@@ -31,6 +31,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -147,6 +148,8 @@ public final class HeavyService {
 	/** The share of the blow each one run over takes, and how long a hunter who rolls into a wall is dazed. */
 	public static final double RIM_SHARE = 0.6;
 	public static final int RIM_DAZE = 40;
+	/** What a blow that lands costs the stomach, as the game has it for a light hit. */
+	private static final float HUNGER = 0.1F;
 	private static final List<Strike> PENDING = new ArrayList<>();
 	private static final List<Roll> ROLLS = new ArrayList<>();
 
@@ -285,6 +288,7 @@ public final class HeavyService {
 			SilkArts.contact(player, strike.art(), strike.hitsLeft() == 1, struck > 0);
 		}
 		if (struck > 0) {
+			player.causeFoodExhaustion(HUNGER);
 			life.shizune.mistinn.skill.StrengthPerks.landed(player);
 		}
 		if (struck >= 3) {
@@ -453,19 +457,23 @@ public final class HeavyService {
 		// the weapon's enchantments count as they do for a light hit: sharpness adds, fire aspect sets alight
 		float dealt = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) amount);
 		float through = life.shizune.mistinn.skill.StrengthPerks.armourBreak(player, target, source, dealt);
-if (!life.shizune.mistinn.skill.StrengthPerks.heavy(() -> target.hurtServer(level, source, through))) {
+		float health = target.getHealth();
+		if (!life.shizune.mistinn.skill.StrengthPerks.heavy(() -> target.hurtServer(level, source, through))) {
 			return false;
 		}
 		EnchantmentHelper.doPostAttackEffectsWithItemSource(level, target, source, weapon);
+		struck(player, target, health);
+		// a blow that hauls its target in has no use for throwing it back
+		double knockback = shape.knockback() + (shape.pull() > 0.0 ? 0.0 : enchantedKnockback(level, weapon, target, source));
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-		if (shape.knockback() > 0.0 && shape.kind() != Kind.RING && shape.kind() != Kind.BURST) {
-			shove(target, Mth.sin(yaw), -Mth.cos(yaw), shape.knockback());
+		if (knockback > 0.0 && shape.kind() != Kind.RING && shape.kind() != Kind.BURST) {
+			shove(target, Mth.sin(yaw), -Mth.cos(yaw), knockback);
 		}
 		if (shape.kind() == Kind.RING || shape.kind() == Kind.BURST) {
 			Vec3 from = shape.kind() == Kind.RING ? player.position() : burstCentre(player);
 			Vec3 away = flat(target.position().subtract(from));
 			away = away.lengthSqr() < 1.0E-4 ? flatLook(player) : away.normalize();
-			Footing.hurl(target, away.scale(shape.knockback()).add(0.0, shape.kind() == Kind.RING ? 0.45 : 0.2, 0.0));
+			Footing.hurl(target, away.scale(knockback).add(0.0, shape.kind() == Kind.RING ? 0.45 : 0.2, 0.0));
 		}
 		if (shape.pull() > 0.0) {
 			drag(player, target, shape.pull());
@@ -492,6 +500,17 @@ if (!life.shizune.mistinn.skill.StrengthPerks.heavy(() -> target.hurtServer(leve
 			level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), profile.hit(), SoundSource.PLAYERS, 1.0F, profile.pitch() * 0.85F);
 		}
 		return true;
+	}
+
+	/** What the game does for any blow of a hunter's: it is what their hounds go for, and it counts among the harm they have dealt. */
+	private static void struck(final ServerPlayer player, final LivingEntity target, final float healthBefore) {
+		player.setLastHurtMob(target);
+		player.awardStat(Stats.DAMAGE_DEALT, Math.round(Math.max(0.0F, healthBefore - target.getHealth()) * 10.0F));
+	}
+
+	/** What the weapon's enchantments add to a blow's knockback, as much as they add to a light hit's; the weapon's own is in the shape. */
+	private static double enchantedKnockback(final ServerLevel level, final ItemStack weapon, final LivingEntity target, final DamageSource source) {
+		return EnchantmentHelper.modifyKnockback(level, weapon, target, source, 0.0F) / 2.0;
 	}
 
 	/** Knocks a target along (x, z) as vanilla knockback does, its resistance taken off. */
