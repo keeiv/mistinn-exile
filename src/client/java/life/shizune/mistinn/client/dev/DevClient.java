@@ -9,6 +9,7 @@ import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.dev.DevPayloads;
 import life.shizune.mistinn.dev.DevRow;
+import life.shizune.mistinn.dev.DevWorld;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -37,6 +38,7 @@ public final class DevClient implements HudElement {
 
 	public static void register(final KeyMapping.Category category) {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.dev_panel", InputConstants.KEY_F8, category));
+		DevWorld.clientHere = DevClient::here;
 		ClientPlayNetworking.registerGlobalReceiver(DevPayloads.Rows.TYPE, (payload, context) -> {
 			if (payload.first()) {
 				ROWS.clear();

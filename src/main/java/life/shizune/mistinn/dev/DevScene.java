@@ -39,7 +39,7 @@ final class DevScene {
 			int gone = 0;
 			for (ServerLevel level : server.getAllLevels()) {
 				for (Entity entity : level.getAllEntities()) {
-					if (entity instanceof Mob mob) {
+					if (entity instanceof Mob mob && !DevWorld.exhibit(mob)) {
 						mob.discard();
 						gone++;
 					}
@@ -56,6 +56,10 @@ final class DevScene {
 				}
 			}
 			return DevCatalog.said("cleared", gone);
+		});
+		page.add("galleries", (player, count) -> {
+			DevGalleries.lay(server.overworld());
+			return DevCatalog.said("laying");
 		});
 		for (String[] hour : new String[][] {{"dawn", "0"}, {"noon", "6000"}, {"dusk", "12500"}, {"midnight", "18000"}}) {
 			page.add("time_" + hour[0], (player, count) -> {

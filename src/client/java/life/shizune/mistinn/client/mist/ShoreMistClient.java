@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.mist;
 
 import java.util.List;
+import life.shizune.mistinn.dev.DevWorld;
 import life.shizune.mistinn.keeper.SunkenBell;
 import life.shizune.mistinn.world.ShoreMist;
 import net.minecraft.client.Camera;
@@ -58,7 +59,7 @@ public final class ShoreMistClient {
 		density += Mth.clamp(target - density, -EASE, EASE);
 		float sight = BELL_CLEAR;
 		for (SunkenBell bell : mc.level.getEntitiesOfClass(SunkenBell.class, mc.player.getBoundingBox().inflate(SunkenBell.MIST_REACH))) {
-			if (bell.isAlive()) {
+			if (bell.isAlive() && !DevWorld.exhibit(bell)) {
 				sight = Math.min(sight, Math.min(BELL_CLEAR, bell.sight(bell.position().subtract(mc.player.position()).horizontalDistance())));
 			}
 		}

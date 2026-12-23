@@ -23,7 +23,14 @@ final class DevPlaces {
 
 	static final List<Place> PLACES = List.of(
 		new Place("hub", 0, DevGround.FLOOR + 1, 8, 180.0F),
+		new Place("creatures", DevGalleries.CREATURES_X - 3, DevGround.FLOOR + 1, DevGalleries.GALLERY_NORTH + 4, -90.0F),
+		new Place("blocks", -DevGalleries.CREATURES_X + 3, DevGround.FLOOR + 1, DevGalleries.GALLERY_NORTH + 4, 90.0F),
+		new Place("items", 0, DevGround.FLOOR + 1, DevGalleries.ITEMS_SOUTH + 6, 180.0F),
+		new Place("builds", 0, DevGround.FLOOR + 1, DevGalleries.BUILDS_SOUTH + 40, 180.0F),
 		new Place("proving", 0, DevGround.FLOOR + 1, 30, 0.0F),
+		new Place("dark_room", DevProving.DARK.getX() + 6, DevGround.FLOOR + 1, DevProving.DARK.getZ() - 3, 0.0F),
+		new Place("pool", DevProving.POOL.getX() + 6, DevGround.FLOOR + 1, DevProving.POOL.getZ() - 3, 0.0F),
+		new Place("tower", DevProving.TOWER.getX(), DevGround.FLOOR + 1 + DevProving.TOWER_TOP, DevProving.TOWER.getZ(), 180.0F),
 		new Place("shore", 0, DevGround.FLOOR + 1, DevGround.SHORE - 2, 0.0F),
 		new Place("hills", 0, 0, DevGround.HILLS - 110, 180.0F));
 
