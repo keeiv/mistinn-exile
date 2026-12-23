@@ -93,6 +93,12 @@ public final class TideService {
 	public static final AttachmentType<Boolean> FOG = Synced.of(AttachmentRegistry.<Boolean>create(Mistinn.id("tide_fog"), builder -> builder
 		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.BOOL, Synced.Reach.SELF);
 
+	/** Night by the clock: a thunderstorm at noon is dark enough for monsters, but it is not a night. */
+	static boolean night(final ServerLevel level) {
+		long hour = Math.floorMod(level.getOverworldClockTime(), 24000L);
+		return hour >= 13000L && hour < 23000L;
+	}
+
 	/** For tests: the next night weighed is a tide night, whatever the odds and however young the world. */
 	public static boolean certain;
 
@@ -149,12 +155,12 @@ public final class TideService {
 		Tide tide = tide(server);
 		long night = Math.floorDiv(level.getOverworldClockTime(), 24000L);
 		if (tide.up()) {
-			if (!level.isDarkOutside()) {
+			if (!night(level)) {
 				lower(level);
 			} else if (now % EVERY == 0) {
 				waves(level);
 			}
-		} else if (level.isDarkOutside() && tide.night() != night) {
+		} else if (night(level) && tide.night() != night) {
 			// each night is weighed once, as it falls
 			set(server, new Tide(night, false, List.of(), tide.last()));
 			if (certain || allowed(level, night) && rested(tide, night) && level.getRandom().nextFloat() < chance(server)) {

@@ -97,7 +97,13 @@ public class LanternLurker extends Monster {
 		this.goalSelector.addGoal(1, new HuntGoal());
 		this.goalSelector.addGoal(2, new BackToWaterGoal());
 		this.goalSelector.addGoal(3, new WaitGoal());
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this) {
+			@Override
+			public boolean canContinueToUse() {
+				// once it has given the chase up, the old blow does not call it back
+				return LanternLurker.this.getTarget() != null && super.canContinueToUse();
+			}
+		});
 		// only one who comes close to the light
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
 			(target, level) -> target.distanceToSqr(this) < this.ambush() * this.ambush()));

@@ -3583,7 +3583,7 @@
   "message.mistinn.squall.passes": "晶嵐が過ぎ去った。",
   "message.mistinn.siege.stirs": "郷の下で晶格がうごめき、晶田がいっせいに鳴りだした。晶潮が来る。枢を守れ。",
   "message.mistinn.siege.wave": "晶潮の第 %s 波（全 %s 波）が地中から湧き出した。",
-  "message.mistinn.siege.held": "晶潮が引いていく。郷を守りきった。晶耕の民からのお礼：塩 %s と晶核ひとつ。",
+  "message.mistinn.siege.held": "晶潮が引いていく。郷を守りきった。晶耕の民からのお礼：塩 %1$s と晶核 %2$s 個。",
   "message.mistinn.siege.ebbs": "夜が明け、残った晶潮は晶屑に砕けて地中へ還っていく。",
   "title.mistinn.squall": "晶嵐",
   "title.mistinn.squall.sub": "空の下では切られる。屋根の下なら安全",

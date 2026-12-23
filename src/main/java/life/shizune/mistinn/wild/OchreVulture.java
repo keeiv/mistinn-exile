@@ -233,7 +233,8 @@ public class OchreVulture extends PathfinderMob {
 			// grounded by night or storm: it marks no one until the air will carry it again
 			weakest = null;
 		}
-		if (weakest == this.quarry) {
+		// one it marked while it could not follow is followed once it can
+		if (weakest == this.quarry && (weakest == null || this.mode() != Mode.SOAR && this.mode() != Mode.PERCH)) {
 			return;
 		}
 		this.quarry = weakest;

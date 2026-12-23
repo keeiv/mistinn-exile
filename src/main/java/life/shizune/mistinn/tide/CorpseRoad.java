@@ -173,7 +173,7 @@ public final class CorpseRoad {
 			tickActive(level, active, now);
 			return;
 		}
-		if (now % 40 != 0 || !level.isDarkOutside()) {
+		if (now % 40 != 0 || !TideService.night(level)) {
 			return;
 		}
 		long night = Math.floorDiv(level.getOverworldClockTime(), 24000L);
@@ -325,9 +325,7 @@ public final class CorpseRoad {
 	private static void tickActive(final ServerLevel level, final Procession proc, final int now) {
 		List<SaltCorpse> living = collectLiving(level, proc);
 		if (living.isEmpty()) {
-			if (proc.alerted) {
-				rewardCleared(level, proc);
-			}
+			// gone without a blow (peace, a command): those killed have been paid for as they fell
 			active = null;
 			return;
 		}
@@ -338,7 +336,7 @@ public final class CorpseRoad {
 			return;
 		}
 		if (!proc.alerted) {
-			boolean dawn = !level.isDarkOutside();
+			boolean dawn = !TideService.night(level);
 			boolean timedOut = now - proc.startedAt >= MARCH_TICKS;
 			boolean arrived = allNear(living, proc.end, 6.0);
 			if (dawn || timedOut || arrived) {
@@ -354,7 +352,7 @@ public final class CorpseRoad {
 			}
 			watched(level, proc, living);
 			steerColumn(level, living, proc.end, now);
-		} else if (!level.isDarkOutside() && now - proc.startedAt >= MARCH_TICKS + 600) {
+		} else if (!TideService.night(level) && now - proc.startedAt >= MARCH_TICKS + 600) {
 			dissipate(level, living);
 			active = null;
 		}

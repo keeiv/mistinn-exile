@@ -299,9 +299,11 @@ public class GateSentry extends Monster {
 		if (!this.struck.add(hit.getUUID())) {
 			return;
 		}
-		life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), damage, fromGround);
-		hit.setDeltaMovement(fling);
-		hit.syncVelocity = true;
+		// rolled through or met with a guard, it throws nobody
+		if (life.shizune.mistinn.body.Blows.hurt(level, hit, level.damageSources().mobAttack(this), damage, fromGround)) {
+			hit.setDeltaMovement(fling);
+			hit.syncVelocity = true;
+		}
 	}
 
 	float blow() {

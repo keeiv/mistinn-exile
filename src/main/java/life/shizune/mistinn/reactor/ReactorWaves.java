@@ -87,12 +87,15 @@ public final class ReactorWaves {
 			c.x + ReactorSpire.HALL, c.y + ReactorSpire.ROOF + 1, c.z + ReactorSpire.HALL);
 	}
 
-	/** The reactor's creatures still standing in the hall, of this class. */
+	/** How far out of the hall one of the reactor's creatures is still the reactor's: the beast may break through a wall. */
+	private static final double ROAMS = 40.0;
+
+	/** The reactor's creatures still alive, in the hall or strayed from it, of this class. */
 	public static <T extends Mob> List<T> alive(final ServerLevel level, final BlockPos core, final Class<T> kind) {
-		return level.getEntitiesOfClass(kind, hall(core), mob -> mob.isAlive() && mob.entityTags().contains(TAG));
+		return level.getEntitiesOfClass(kind, hall(core).inflate(ROAMS), mob -> mob.isAlive() && mob.entityTags().contains(TAG));
 	}
 
-	/** How many of the reactor's creatures of this type are standing in the hall. */
+	/** How many of the reactor's creatures of this type are still alive. */
 	public static int count(final ServerLevel level, final BlockPos core, final EntityType<?> type) {
 		return (int) alive(level, core, Mob.class).stream().filter(mob -> mob.getType() == type).count();
 	}

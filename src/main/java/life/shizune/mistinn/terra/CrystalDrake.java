@@ -456,6 +456,30 @@ public class CrystalDrake extends Monster {
 
 	// ── Spawning ──────────────────────────────────────────────────
 
+	/** How far from its crown an elder follows anyone: led further, it would leave the crown empty for good. */
+	private static final double ELDER_KEEPS = 110.0;
+
+	private boolean tooFar(final LivingEntity who) {
+		return this instanceof CrystalElder && this.home != null && who.distanceToSqr(Vec3.atCenterOf(this.home)) > ELDER_KEEPS * ELDER_KEEPS;
+	}
+
+	@Override
+	public void setTarget(final @Nullable LivingEntity target) {
+		super.setTarget(target != null && this.tooFar(target) ? null : target);
+	}
+
+	@Override
+	public @Nullable LivingEntity getTarget() {
+		LivingEntity target = super.getTarget();
+		return target != null && this.tooFar(target) ? null : target;
+	}
+
+	@Override
+	public float getWalkTargetValue(final net.minecraft.core.BlockPos pos, final net.minecraft.world.level.LevelReader level) {
+		// day or night is the same to it, or it would never come by day
+		return 0.0F;
+	}
+
 	/** Where one may come of itself: under the open sky, now and then, and not where another already keeps the air. */
 	public static boolean checkSpawnRules(final EntityType<CrystalDrake> type, final ServerLevelAccessor level, final EntitySpawnReason reason, final BlockPos pos,
 		final RandomSource random) {

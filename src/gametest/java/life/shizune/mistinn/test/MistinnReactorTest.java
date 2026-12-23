@@ -66,7 +66,7 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 				refusals(level, player, core[0]);
 			});
 			frame(context, world, core[0], "reactor_core_ready", CLOSE);
-			light(world, core[0]);
+			light(context, world, core[0]);
 			rise(context, world, core[0]);
 			reload(world, core[0]);
 			beast(context, world, core[0]);
@@ -88,13 +88,20 @@ public final class MistinnReactorTest implements FabricClientGameTest {
 			+ NetherReactor.refusal(level, core, player));
 	}
 
-	/** The first tap only warns; the second lights it, and the cobblestone glows at once. */
-	private static void light(final TestSingleplayerContext world, final BlockPos core) {
+	/** The first tap only warns, however long it is held; a second press lights it, and the cobblestone glows at once. */
+	private static void light(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos core) {
 		world.getServer().runOnServer(server -> {
 			ServerLevel level = server.overworld();
 			NetherReactorBlockEntity reactor = reactor(level, core);
 			reactor.tap(level, player(server));
 			check(reactor.phase() == NetherReactorBlockEntity.Phase.IDLE, "the first tap only warns");
+			reactor.tap(level, player(server));
+			check(reactor.phase() == NetherReactorBlockEntity.Phase.IDLE, "the same press held down is no answer to the warning");
+		});
+		context.waitTicks(20);
+		world.getServer().runOnServer(server -> {
+			ServerLevel level = server.overworld();
+			NetherReactorBlockEntity reactor = reactor(level, core);
 			reactor.tap(level, player(server));
 			check(reactor.phase() == NetherReactorBlockEntity.Phase.RISING, "the second tap lights it");
 			check(level.getBlockState(core).getValue(NetherReactorBlock.STAGE) == ReactorStage.INITIALIZED, "the core burns red");

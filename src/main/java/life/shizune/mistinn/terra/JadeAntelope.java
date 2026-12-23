@@ -69,7 +69,13 @@ public class JadeAntelope extends Animal {
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
-		this.goalSelector.addGoal(1, new PanicGoal(this, 2.1));
+		this.goalSelector.addGoal(1, new PanicGoal(this, 2.1) {
+			@Override
+			protected boolean shouldPanic() {
+				// one of the herd struck is enough for all of them
+				return super.shouldPanic() || JadeAntelope.this.getLastHurtByMob() != null;
+			}
+		});
 		this.goalSelector.addGoal(2, new BreedGoal(this, 1.0));
 		this.goalSelector.addGoal(3, new TemptGoal(this, 1.15, this::isFood, false));
 		this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));

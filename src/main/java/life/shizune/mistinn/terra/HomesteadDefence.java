@@ -149,7 +149,7 @@ public final class HomesteadDefence {
 			Vec3 at = from.add(step.scale((double) i / points));
 			level.sendParticles(light, at.x, at.y, at.z, 1, 0.02, 0.02, 0.02, 0.0);
 		}
-		foe.hurtServer(level, level.damageSources().magic(), hurt);
+		life.shizune.mistinn.body.Blows.again(level, foe, level.damageSources().magic(), hurt);
 	}
 
 	/** The pylon heads round a homestead's hub. */

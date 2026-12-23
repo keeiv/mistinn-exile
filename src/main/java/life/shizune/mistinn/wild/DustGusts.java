@@ -73,8 +73,9 @@ public final class DustGusts {
 			}
 			UUID id = player.getUUID();
 			Gust gust = COMING.get(id);
-			if (gust != null && !DustStorm.raging(level, player.getX(), player.getZ())) {
-				// gone from the storm, or the storm from them: there is nothing left to strike
+			boolean outside = DustStorm.raging(level, player.getX(), player.getZ()) && level.canSeeSky(net.minecraft.core.BlockPos.containing(player.getEyePosition()));
+			if (gust != null && !outside) {
+				// gone from the storm, under a roof, or the storm from them: there is nothing left to strike
 				COMING.remove(id);
 				continue;
 			}
@@ -88,7 +89,7 @@ public final class DustGusts {
 				}
 				continue;
 			}
-			if (server.getTickCount() % 20 != 0 || RESTING.containsKey(id) || !DustStorm.raging(level, player.getX(), player.getZ())
+			if (server.getTickCount() % 20 != 0 || RESTING.containsKey(id) || !outside
 				|| !certain && level.getRandom().nextInt(ODDS) != 0) {
 				continue;
 			}
