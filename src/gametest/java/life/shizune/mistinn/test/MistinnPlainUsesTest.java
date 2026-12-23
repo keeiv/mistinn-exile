@@ -1,7 +1,9 @@
 package life.shizune.mistinn.test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.registry.MistinnEntities;
@@ -29,9 +31,13 @@ import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -40,6 +46,24 @@ import net.minecraft.world.phys.Vec3;
 /** The mod's own wood and plants are wood and plants to the game: stripped, burned in a furnace, composted. */
 public final class MistinnPlainUsesTest {
 	private static final BlockPos AT = new BlockPos(1, 2, 1);
+
+	@GameTest
+	public void everyBlockThatFacesAWayTurnsWithItsHouse(final GameTestHelper helper) {
+		List<String> stuck = new ArrayList<>();
+		BuiltInRegistries.BLOCK.entrySet().stream().filter(entry -> entry.getKey().identifier().getNamespace().equals(Mistinn.MOD_ID)).forEach(entry -> {
+			BlockState state = entry.getValue().defaultBlockState();
+			if (!state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+				return;
+			}
+			BlockState north = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+			if (north.rotate(Rotation.CLOCKWISE_90).getValue(BlockStateProperties.HORIZONTAL_FACING) != Direction.EAST
+				|| north.mirror(Mirror.LEFT_RIGHT).getValue(BlockStateProperties.HORIZONTAL_FACING) != Direction.SOUTH) {
+				stuck.add(entry.getKey().identifier().getPath());
+			}
+		});
+		helper.assertTrue(stuck.isEmpty(), "every block turns: " + stuck);
+		helper.succeed();
+	}
 
 	@GameTest
 	public void anAxeStripsBothKindsOfLog(final GameTestHelper helper) {
