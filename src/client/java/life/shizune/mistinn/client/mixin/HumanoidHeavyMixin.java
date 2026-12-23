@@ -5,6 +5,7 @@ import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
+import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.Reins;
 import life.shizune.mistinn.client.duel.DuelStage;
 import net.minecraft.client.model.HumanoidModel;
@@ -23,6 +24,7 @@ public abstract class HumanoidHeavyMixin {
 		AirPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		Reins.limbs(state, (HumanoidModel<?>) (Object) this);
 		Carry.limbs(state, (HumanoidModel<?>) (Object) this);
+		MealPose.limbs(state, (HumanoidModel<?>) (Object) this);
 	}
 
 	/** Hands on a ladder or on oars; a blow struck from there has its arm. */

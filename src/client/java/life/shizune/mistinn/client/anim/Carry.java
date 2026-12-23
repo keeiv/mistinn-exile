@@ -110,7 +110,7 @@ public final class Carry {
 		}
 		WeaponStyle held = WeaponStyle.of(entity.getMainHandItem());
 		boolean stowed = Grasp.stowed(state);
-		boolean free = held != null && !stowed && !busy(entity, state);
+		boolean free = held != null && !stowed && !occupied(entity, state) && (!entity.isUsingItem() || MealPose.aside(entity));
 		arm.since += dt;
 		if (entity.getMainHandItem().getItem() != arm.item) {
 			// a body come back from death counts its ticks from nothing again
@@ -152,8 +152,12 @@ public final class Carry {
 
 	/** Whether the arms have other work than carrying a weapon now. */
 	static boolean busy(final Avatar entity, final HumanoidRenderState state) {
+		return entity.isUsingItem() || occupied(entity, state);
+	}
+
+	private static boolean occupied(final Avatar entity, final HumanoidRenderState state) {
 		Pose pose = entity.getPose();
-		return pose != Pose.STANDING && pose != Pose.CROUCHING || entity.isUsingItem() || state.swimAmount > 0.0F || state.isFallFlying
+		return pose != Pose.STANDING && pose != Pose.CROUCHING || state.swimAmount > 0.0F || state.isFallFlying
 			|| state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null || state.getData(TreatmentClient.KEY) != null
 			|| state.getData(DeathScene.KEY) != null || state.getData(DownPose.KEY) != null || state.getData(BoundPose.KEY) != null
 			|| state.getData(AidPose.KEY) != null || state.getData(DragPose.KEY) != null || state.getData(SkytowPose.KEY) != null
