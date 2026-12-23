@@ -238,7 +238,7 @@ public final class PathChronicle {
 	private static MutableComponent roll(final Line line) {
 		MutableComponent roll = Component.translatable("path.mistinn.roll");
 		for (int i = 0; i < line.fallen().size(); i++) {
-			roll.append(i == 0 ? " " : "、").append(name(line.fallen().get(i)));
+			roll.append(i == 0 ? Component.literal(" ") : Component.translatable("list.mistinn.comma")).append(name(line.fallen().get(i)));
 		}
 		return roll;
 	}

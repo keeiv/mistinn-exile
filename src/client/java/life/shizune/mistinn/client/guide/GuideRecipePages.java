@@ -162,7 +162,7 @@ final class GuideRecipePages {
 						ways.add(Component.translatable("gui.mistinn.guide.recipes." + way));
 					}
 				}
-				note = ComponentUtils.formatList(ways, Component.translatable("gui.mistinn.guide.recipes.or"));
+				note = ComponentUtils.formatList(ways, Component.translatable("list.mistinn.comma"));
 			}
 		}
 		arrow(g, px + 59, gy + 23);

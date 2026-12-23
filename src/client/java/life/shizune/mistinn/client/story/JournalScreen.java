@@ -106,7 +106,7 @@ public class JournalScreen extends Screen {
 				Component said = Component.translatable(line.key());
 				boolean narration = StoryScript.NARRATION.equals(line.speaker());
 				Component text = narration ? said : Component.empty()
-					.append(Component.translatable("story.mistinn.speaker." + line.speaker()).append("：").withColor(GOLD))
+					.append(Component.translatable("story.mistinn.says", Component.translatable("story.mistinn.speaker." + line.speaker())).withColor(GOLD))
 					.append(said.copy().withColor(TEXT));
 				for (FormattedCharSequence row : font.split(text, logW)) {
 					rows.add(new Row(row, narration ? DIM : TEXT));

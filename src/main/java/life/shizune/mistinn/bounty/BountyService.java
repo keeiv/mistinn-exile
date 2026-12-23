@@ -316,7 +316,7 @@ public final class BountyService {
 			return;
 		}
 		List<ServerPlayer> hunters = Spoils.split(killer, entity, REWARD, SHARE_RANGE);
-		Component names = ComponentUtils.formatList(hunters, Component.literal("、"), ServerPlayer::getDisplayName);
+		Component names = ComponentUtils.formatList(hunters, Component.translatable("list.mistinn.comma"), ServerPlayer::getDisplayName);
 		Component news = Component.translatable(hunters.size() == 1 ? "message.mistinn.bounty.claimed" : "message.mistinn.bounty.claimed_together",
 			names, name, Spoils.share(REWARD, hunters.size())).withStyle(ChatFormatting.GOLD);
 		for (ServerPlayer player : level.players()) {

@@ -307,7 +307,7 @@ public class MissionEndScreen extends DeathScreen {
 
 		// the cause, in quotation marks
 		if (this.cause != null) {
-			Component cause = Component.literal("“").append(this.cause).append("”");
+			Component cause = Component.translatable("quote.mistinn.open").append(this.cause).append(Component.translatable("quote.mistinn.close"));
 			this.line(g, cause, font.width(cause), cx, top + CAUSE_AT, alpha << 24 | 0xC8B8B0);
 		}
 
@@ -315,8 +315,10 @@ public class MissionEndScreen extends DeathScreen {
 		String line = this.quote.getString();
 		int shown = Mth.clamp((int) ((since - 0.6F) * 22.0F), 0, line.length());
 		if (shown > 0) {
-			String typed = "「" + line.substring(0, shown) + (shown == line.length() ? "」" : "");
-			this.line(g, Component.literal(typed), font.width("「" + line + "」"), cx, top + QUOTE_AT, alpha << 24 | 0xE8E0D2);
+			String open = Component.translatable("quote.mistinn.open").getString();
+			String close = Component.translatable("quote.mistinn.close").getString();
+			String typed = open + line.substring(0, shown) + (shown == line.length() ? close : "");
+			this.line(g, Component.literal(typed), font.width(open + line + close), cx, top + QUOTE_AT, alpha << 24 | 0xE8E0D2);
 		}
 
 		if (!this.shown && since > 1.4F) {
