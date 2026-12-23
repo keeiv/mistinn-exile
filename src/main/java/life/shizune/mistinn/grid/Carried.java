@@ -77,6 +77,41 @@ public final class Carried {
 		return amount - left;
 	}
 
+	/** Takes out of the packs what will still go on top of {@code there}; with nothing there yet, the first thing that matches. */
+	public static ItemStack takeLike(final ServerPlayer player, final ItemStack there, final Predicate<ItemStack> matches) {
+		ItemStack like = there;
+		GridInventory grid = GridService.get(player);
+		for (int i = 0; like.isEmpty() && i < GridService.ORDER.length; i++) {
+			like = grid.items(GridService.ORDER[i]).stream().map(Placed::stack).filter(matches).findFirst().orElse(ItemStack.EMPTY);
+		}
+		if (like.isEmpty()) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack kind = like.copy();
+		int room = kind.getMaxStackSize() - there.getCount();
+		return room <= 0 ? ItemStack.EMPTY : kind.copyWithCount(takeStowed(player, stack -> ItemStack.isSameItemSameComponents(stack, kind), room));
+	}
+
+	/** Brings a stack like {@code wanted} out of the packs onto the hotbar; what lay in its way goes into them, or nothing moves. */
+	public static void bringOut(final ServerPlayer player, final ItemStack wanted) {
+		GridInventory before = GridService.get(player);
+		Inventory inventory = player.getInventory();
+		int slot = inventory.getSuitableHotbarSlot();
+		ItemStack out = takeLike(player, ItemStack.EMPTY, stack -> ItemStack.isSameItemSameComponents(stack, wanted));
+		if (out.isEmpty()) {
+			return;
+		}
+		ItemStack inTheWay = inventory.getItem(slot).copy();
+		if (!inTheWay.isEmpty()) {
+			GridService.insert(player, inTheWay);
+		}
+		if (inTheWay.isEmpty()) {
+			inventory.setItem(slot, out);
+		} else {
+			GridService.set(player, before);
+		}
+	}
+
 	/**
 	 * What the clear command does to the packs, after it has been through the vanilla inventory: what is stowed goes first,
 	 * then what is worn, a pack with all that is in it. The safe box is left alone, as an ender chest is.

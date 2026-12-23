@@ -29,7 +29,7 @@
 		"PlayerEatMixin",
 		"PlayerProjectileMixin",
 		"ProjectileDrawMixin",
-		"InventoryCraftingMixin",
+		"InventoryCraftingMixin", "QuickMoveOutMixin", "TradeFromPacksMixin", "PickFromPacksMixin",
 		"PlaceRecipeMixin",
 		"PlayerGroundMixin",
 		"PlayerHungerMixin",
