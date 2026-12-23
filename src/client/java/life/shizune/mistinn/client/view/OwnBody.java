@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
 import org.jspecify.annotations.Nullable;
 
@@ -60,6 +61,8 @@ public final class OwnBody {
 	private static float raisedO;
 	/** Whether the work the arms are raised to now, or were last raised to, is one they reach out for. */
 	private static boolean reaching;
+	/** The hand whose thing they reach out for, while only one of the two is at work; null for a treatment. */
+	private static @Nullable InteractionHand busy;
 
 	private OwnBody() {
 	}
@@ -132,6 +135,7 @@ public final class OwnBody {
 		if (working) {
 			// kept while the arms come down, so they come down the way they went up
 			reaching = reaches(player);
+			busy = reaching && player.isUsingItem() ? player.getUsedItemHand() : null;
 		}
 		raised = working ? 1.0F : Math.max(0.0F, raised - LOWER);
 	}
@@ -139,6 +143,11 @@ public final class OwnBody {
 	/** Whether the arms reach out for the work they are raised to (see {@link #reaches}), rather than swing it. */
 	public static boolean reaching() {
 		return reaching;
+	}
+
+	/** Whether this hand has no part in what the other reaches out for, and stays where the body has it. */
+	public static boolean idle(final InteractionHand hand) {
+		return busy != null && busy != hand;
 	}
 
 	/** How far the hands are up in front of the eye, 0 (hanging at the sides) to 1. */
