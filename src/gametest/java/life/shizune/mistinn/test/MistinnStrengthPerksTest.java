@@ -62,6 +62,8 @@ public final class MistinnStrengthPerksTest {
 		float tenth = StrengthPerks.blow(zombie, cut, 10.0F);
 		helper.assertTrue(first == 10.0F && Math.abs(second - 10.8F) < 1.0E-4 && Math.abs(tenth - 14.0F) < 1.0E-4,
 			"連刃: each light hit in a row goes 8% deeper, to 40% at most: " + first + " " + second + " " + tenth);
+		Zombie beside = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 1));
+		helper.assertTrue(StrengthPerks.blow(beside, cut, 10.0F) == 10.0F && StrengthPerks.chainCount(player) == 10, "a sweep over one beside them breaks no row");
 		boolean gained = StrengthPerks.heavy(() -> StrengthPerks.blow(zombie, cut, 10.0F) > 10.0F);
 		helper.assertTrue(!gained && StrengthPerks.chainCount(player) == 10, "a heavy blow neither gains from the row nor counts in it");
 
