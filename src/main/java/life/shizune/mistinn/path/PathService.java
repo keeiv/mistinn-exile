@@ -10,10 +10,8 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
-import life.shizune.mistinn.grid.Area;
-import life.shizune.mistinn.grid.GridInventory;
+import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.grid.GridService;
-import life.shizune.mistinn.grid.Placed;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.story.WorldMode;
@@ -45,7 +43,6 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -472,7 +469,7 @@ public final class PathService {
 	private static boolean done(final MinecraftServer server, final Line line, final Settlements.@Nullable Settlement home, final ServerPlayer player,
 		final Step stage) {
 		return switch (stage) {
-			case GRIT -> count(player, MistinnItems.CRYSTAL_DUST) >= GRIT;
+			case GRIT -> Carried.count(player, MistinnItems.CRYSTAL_DUST) >= GRIT;
 			case LIGHT -> home != null && home.lit();
 			case RUIN -> AchievementService.has(player, Achievement.RUIN_OPENED);
 			case SIEGE -> AchievementService.has(player, Achievement.SIEGE_HELD);
@@ -490,20 +487,6 @@ public final class PathService {
 		}
 		net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = player.level().getBiome(player.blockPosition());
 		return home.distance(player.getX(), player.getZ()) > home.radius() + BEYOND && (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH));
-	}
-
-	/** How many of an item a hunter has about them, in hand, pockets, rig or pack. */
-	static int count(final ServerPlayer player, final Item item) {
-		int count = player.getInventory().countItem(item);
-		GridInventory grid = GridService.get(player);
-		for (Area area : GridService.ORDER) {
-			for (Placed placed : grid.items(area)) {
-				if (placed.stack().is(item)) {
-					count += placed.stack().getCount();
-				}
-			}
-		}
-		return count;
 	}
 
 	static void place(final ServerPlayer player, final Settlements.Settlement home) {

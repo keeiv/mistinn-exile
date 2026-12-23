@@ -1,13 +1,8 @@
 package life.shizune.mistinn.naval;
 
-import java.util.ArrayList;
-import java.util.List;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
-import life.shizune.mistinn.grid.Area;
-import life.shizune.mistinn.grid.GridInventory;
-import life.shizune.mistinn.grid.GridService;
-import life.shizune.mistinn.grid.Placed;
+import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.ParryService;
 import net.minecraft.network.chat.Component;
@@ -20,7 +15,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -70,7 +64,7 @@ public class FlintlockItem extends Item {
 
 	@Override
 	public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
-		if (player instanceof ServerPlayer hunter && !hunter.hasInfiniteMaterials() && !loaded(hunter)) {
+		if (player instanceof ServerPlayer hunter && !hunter.hasInfiniteMaterials() && Carried.count(hunter, MistinnItems.PAPER_CARTRIDGE) == 0) {
 			// said before the gun is up, not once the shot was wanted
 			hunter.sendOverlayMessage(Component.translatable("message.mistinn.flintlock.empty"));
 		}
@@ -111,7 +105,7 @@ public class FlintlockItem extends Item {
 		if (held < this.aim || !(level instanceof ServerLevel server) || !(user instanceof ServerPlayer player)) {
 			return false;
 		}
-		if (!player.hasInfiniteMaterials() && !takeCartridge(player)) {
+		if (!player.hasInfiniteMaterials() && Carried.take(player, MistinnItems.PAPER_CARTRIDGE, 1) == 0) {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 1.0F, 1.2F);
 			player.sendOverlayMessage(Component.translatable("message.mistinn.flintlock.empty"));
 			return false;
@@ -134,44 +128,5 @@ public class FlintlockItem extends Item {
 		player.getCooldowns().addCooldown(stack, this.reload);
 		stack.hurtAndBreak(1, player, user.getUsedItemHand() == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
 		return true;
-	}
-
-	/** Whether the hunter has a cartridge anywhere {@link #takeCartridge} looks. */
-	private static boolean loaded(final ServerPlayer player) {
-		if (player.getInventory().hasAnyMatching(stack -> stack.is(MistinnItems.PAPER_CARTRIDGE))) {
-			return true;
-		}
-		GridInventory grid = GridService.get(player);
-		return java.util.stream.Stream.of(Area.POCKETS, Area.RIG, Area.BACKPACK)
-			.anyMatch(area -> grid.items(area).stream().anyMatch(placed -> placed.stack().is(MistinnItems.PAPER_CARTRIDGE)));
-	}
-
-	/** Spends one paper cartridge: from the hotbar or the offhand first, then the pockets, the rig and the backpack. */
-	static boolean takeCartridge(final ServerPlayer player) {
-		Inventory inventory = player.getInventory();
-		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-			ItemStack stack = inventory.getItem(slot);
-			if (stack.is(MistinnItems.PAPER_CARTRIDGE)) {
-				stack.shrink(1);
-				return true;
-			}
-		}
-		GridInventory grid = GridService.get(player);
-		for (Area area : new Area[] {Area.POCKETS, Area.RIG, Area.BACKPACK}) {
-			List<Placed> items = new ArrayList<>(grid.items(area));
-			for (int i = 0; i < items.size(); i++) {
-				ItemStack there = items.get(i).stack();
-				if (there.is(MistinnItems.PAPER_CARTRIDGE)) {
-					if (there.getCount() <= 1) {
-						items.remove(i);
-					} else {
-						items.set(i, items.get(i).withStack(there.copyWithCount(there.getCount() - 1)));
-					}
-					GridService.set(player, grid.with(area, items));
-					return true;
-				}
-			}
-		}
-		return false;
 	}
 }

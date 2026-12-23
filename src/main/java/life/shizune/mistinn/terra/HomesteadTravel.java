@@ -7,10 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.grid.Area;
-import life.shizune.mistinn.grid.GridInventory;
-import life.shizune.mistinn.grid.GridService;
-import life.shizune.mistinn.grid.Placed;
+import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.team.DownService;
@@ -35,8 +32,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -264,50 +259,12 @@ public final class HomesteadTravel {
 
 	/** Whether the hunter has a homeward chip about them. */
 	public static boolean hasChip(final ServerPlayer player) {
-		if (player.getInventory().countItem(MistinnItems.LATTICE_CHIP) > 0) {
-			return true;
-		}
-		GridInventory grid = GridService.get(player);
-		for (Area area : new Area[] {Area.POCKETS, Area.RIG, Area.BACKPACK}) {
-			for (Placed placed : grid.items(area)) {
-				if (placed.stack().is(MistinnItems.LATTICE_CHIP)) {
-					return true;
-				}
-			}
-		}
-		return false;
+		return Carried.count(player, MistinnItems.LATTICE_CHIP) > 0;
 	}
 
-	/** Spends a homeward chip: from the hotbar first, then the pockets, the rig and the backpack. */
+	/** Spends a homeward chip, if the hunter has to and has one. */
 	static boolean takeChip(final ServerPlayer player) {
-		if (player.isCreative()) {
-			return true;
-		}
-		Inventory inventory = player.getInventory();
-		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-			ItemStack stack = inventory.getItem(slot);
-			if (stack.is(MistinnItems.LATTICE_CHIP)) {
-				stack.shrink(1);
-				return true;
-			}
-		}
-		GridInventory grid = GridService.get(player);
-		for (Area area : new Area[] {Area.POCKETS, Area.RIG, Area.BACKPACK}) {
-			List<Placed> items = new ArrayList<>(grid.items(area));
-			for (int i = 0; i < items.size(); i++) {
-				ItemStack there = items.get(i).stack();
-				if (there.is(MistinnItems.LATTICE_CHIP)) {
-					if (there.getCount() <= 1) {
-						items.remove(i);
-					} else {
-						items.set(i, items.get(i).withStack(there.copyWithCount(there.getCount() - 1)));
-					}
-					GridService.set(player, grid.with(area, items));
-					return true;
-				}
-			}
-		}
-		return false;
+		return player.isCreative() || Carried.take(player, MistinnItems.LATTICE_CHIP, 1) > 0;
 	}
 
 	/** Whether the hunter is finding the way just now, for tests. */
