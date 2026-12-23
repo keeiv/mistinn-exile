@@ -122,9 +122,16 @@ public final class ParryClient {
 		}
 		last = System.nanoTime();
 		HeavyService.breakCharge(player);
+		ParryService.putDown(player);
 		ANIMS.put(player.getId(), new Anim(ParryService.RAISED, System.nanoTime(), 0L));
 		ClientPlayNetworking.send(new ParryService.RaisePayload());
 		return EarlyPress.Answer.SPENT;
+	}
+
+	/** Whether this hunter's own guard is up: until it comes down, a held use key does not raise the shield again. */
+	public static boolean guarding(final LocalPlayer player) {
+		Anim anim = ANIMS.get(player.getId());
+		return anim != null && anim.ticks() < ParryService.GUARD;
 	}
 
 	/** The server showed a guard: raised (the player's own, or another hunter's), or what it met. */
@@ -183,17 +190,20 @@ public final class ParryClient {
 
 	/**
 	 * In one's own view, where the body's arms are drawn: the weapon arm comes up and across in front of the chest, the
-	 * other arm braced behind it; a parry snaps the weapon arm out and up.
+	 * other arm, if nothing is in its hand (null when something is), braced behind it: a shield brought up there would hide the
+	 * foe. A parry snaps the weapon arm out and up.
 	 */
-	public static void ownArms(final Pose pose, final ModelPart arm, final ModelPart other, final int side) {
+	public static void ownArms(final Pose pose, final ModelPart arm, final @Nullable ModelPart other, final int side) {
 		float w = pose.weight();
 		float snap = pose.kind() == ParryService.PARRIED ? pose.kick() : -0.4F * pose.kick();
 		arm.xRot = Mth.lerp(w, arm.xRot, -1.45F - 0.35F * snap);
 		arm.yRot = Mth.lerp(w, arm.yRot, -0.55F * side + 0.25F * side * snap);
 		arm.zRot = Mth.lerp(w, arm.zRot, 0.0F);
-		other.xRot = Mth.lerp(w, other.xRot, -1.15F);
-		other.yRot = Mth.lerp(w, other.yRot, 0.6F * side);
-		other.zRot = Mth.lerp(w, other.zRot, 0.0F);
+		if (other != null) {
+			other.xRot = Mth.lerp(w, other.xRot, -1.15F);
+			other.yRot = Mth.lerp(w, other.yRot, 0.6F * side);
+			other.zRot = Mth.lerp(w, other.zRot, 0.0F);
+		}
 	}
 
 	/** In one's own view: the weapon comes up and lies across the view, edge out; a parry knocks it out and up, a block back. */

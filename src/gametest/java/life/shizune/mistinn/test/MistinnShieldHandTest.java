@@ -89,6 +89,21 @@ public final class MistinnShieldHandTest implements FabricClientGameTest {
 			use(context, false);
 			context.waitTicks(5);
 
+			// the guard wants both hands, and the shield is back as soon as it comes down
+			use(context, true);
+			context.waitTicks(RAISING);
+			context.runOnClient(mc -> net.minecraft.client.KeyMapping.click(net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.getBoundKeyOf(
+				java.util.Arrays.stream(mc.options.keyMappings).filter(key -> key.getName().equals("key.mistinn.parry")).findFirst().orElseThrow())));
+			context.waitTicks(4);
+			picture(context, "guard");
+			check(world.getServer().computeOnServer(server -> life.shizune.mistinn.weapon.ParryService.guarding(server.getPlayerList().getPlayers().getFirst())), "the guard is up");
+			check(context.computeOnClient(mc -> !mc.player.isUsingItem()) && world.getServer().computeOnServer(server -> !server.getPlayerList().getPlayers().getFirst().isUsingItem()),
+				"with the shield down on both sides");
+			context.waitTicks(RAISING + 20);
+			inHand(context, world, true, "then the shield comes up again by itself");
+			use(context, false);
+			context.waitTicks(5);
+
 			// out of breath: no heavy blow, but the shield stays where it is
 			world.getServer().runOnServer(server -> StaminaService.spend(server.getPlayerList().getPlayers().getFirst(), 1000.0F));
 			context.waitTicks(3);

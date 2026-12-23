@@ -26,6 +26,7 @@ public abstract class HumanoidParryMixin {
 		}
 		HumanoidModel<?> model = (HumanoidModel<?>) (Object) this;
 		HumanoidArm arm = state.mainArm;
-		ParryClient.ownArms(pose, model.getArm(arm), model.getArm(arm.getOpposite()), arm == HumanoidArm.RIGHT ? 1 : -1);
+		boolean free = (arm == HumanoidArm.RIGHT ? state.leftHandItemStack : state.rightHandItemStack).isEmpty();
+		ParryClient.ownArms(pose, model.getArm(arm), free ? model.getArm(arm.getOpposite()) : null, arm == HumanoidArm.RIGHT ? 1 : -1);
 	}
 }
