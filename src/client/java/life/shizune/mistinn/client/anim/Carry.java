@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  * walk and whose last is at a sprint: a blade trailed behind, a spear levelled at the hip), and low, clear of the
  * ground, by one who crouches ({@code anim/carry/low/<branch>.json}). Only the weapon arm and the
  * weapon in its fist are posed, so the walk is still the walk; a blow or a guard sets out from here and comes back to
- * it, and whatever else needs the arms has them. The bandits and the station's patrol carry theirs the same way.
+ * it, and whatever else needs the arms has them. Other people carry theirs the same way ({@link PeopleArms}).
  *
  * <p>A weapon newly taken in hand is drawn first ({@code anim/carry/draw/<branch>.json}): the hand goes back over the
  * shoulder for it, or for a dagger to the small of the back, and brings it out into the way it is carried.
