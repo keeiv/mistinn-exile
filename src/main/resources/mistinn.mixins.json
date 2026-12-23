@@ -4,7 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"DrillRecipeBookMixin", "PoisonMobEffectMixin", "SpearContactMixin", "BedLastMixin", "AnchorAgainMixin",
-		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "CreakingHeartLogsMixin", "SpeleothemTagMixin", "VillagerBedPoiMixin", "VillagerBedClaimMixin", "VillagerBedSleepMixin", "RandomizedIntRangeMixin", "ChunkSendMixin", "DarkHidesMixin", "FurnaceRecipesMixin", "RegistrySyncPassMixin",
+		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityRideMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "CreakingHeartLogsMixin", "SpeleothemTagMixin", "VillagerBedPoiMixin", "VillagerBedClaimMixin", "VillagerBedSleepMixin", "RandomizedIntRangeMixin", "ChunkSendMixin", "DarkHidesMixin", "FurnaceRecipesMixin", "RegistrySyncPassMixin",
 		"FoodDataMixin", "StalkUnseenMixin", "DownedNoPreyMixin", "StalkStepMixin", "StalkStrikeMixin",
 		"GearBreakMixin",
 		"GiantSoundMixin",
