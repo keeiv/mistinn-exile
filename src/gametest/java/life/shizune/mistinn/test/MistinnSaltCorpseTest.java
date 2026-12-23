@@ -8,6 +8,7 @@ import life.shizune.mistinn.enemy.EnemyRig;
 import life.shizune.mistinn.enemy.ExecutionMove;
 import life.shizune.mistinn.keeper.Snuffer;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.shore.SaltCorpse;
 import life.shizune.mistinn.shore.ShoreSpawner;
 import life.shizune.mistinn.world.Builder;
@@ -22,6 +23,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -64,6 +66,7 @@ public final class MistinnSaltCorpseTest implements FabricClientGameTest {
 			getsUpOnce(context, world, arena);
 			struckWhileDown(context, world, arena);
 			killedOutright(context, world, arena);
+			leavesItsSalt(world, arena);
 			dormantRises(context, world, arena);
 			theMistBringsThemUp(context, world);
 		}
@@ -181,6 +184,27 @@ public final class MistinnSaltCorpseTest implements FabricClientGameTest {
 			corpse.kill(server.overworld());
 			check(!corpse.isAlive(), "a kill that nothing withstands is not survived either");
 		});
+	}
+
+	/** What a hunter breaks leaves some of the salt it was crusted with, often enough to be worth the trouble; the fall alone leaves nothing. */
+	private static void leavesItsSalt(final TestSingleplayerContext world, final BlockPos arena) {
+		int salted = 0;
+		for (int i = 0; i < 24; i++) {
+			int id = spawn(world, arena, false);
+			salted += world.getServer().computeOnServer(server -> {
+				SaltCorpse corpse = corpse(server, id);
+				AABB round = new AABB(arena).inflate(24.0);
+				server.overworld().getEntitiesOfClass(ItemEntity.class, round).forEach(ItemEntity::discard);
+				strike(server, corpse, 1000.0F);
+				check(server.overworld().getEntitiesOfClass(ItemEntity.class, round).isEmpty(), "fallen but not finished, it leaves nothing yet");
+				strike(server, corpse, 1.0F);
+				List<ItemEntity> left = server.overworld().getEntitiesOfClass(ItemEntity.class, round);
+				boolean salt = left.stream().anyMatch(item -> item.getItem().is(MistinnItems.SALT));
+				left.forEach(ItemEntity::discard);
+				return salt ? 1 : 0;
+			});
+		}
+		check(salted >= 6 && salted < 24, "it leaves salt more often than not, though not every time: " + salted + " of 24");
 	}
 
 	private static void dormantRises(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos arena) {
