@@ -93,11 +93,9 @@ public final class MistinnContentWarningTest implements FabricClientGameTest {
 
 			// the light level tells the frightening words gently: the Snuffer's count, here
 			context.runOnClient(mc -> life.shizune.mistinn.client.ContentLevel.set(life.shizune.mistinn.client.ContentLevel.LIGHT));
-			check(context.computeOnClient(mc -> net.minecraft.locale.Language.getInstance().getOrDefault("story.mistinn.radio.snuffer_end.count", ""))
-				.contains("came again"), "the light level tells the Snuffer's count gently");
+			check(context.computeOnClient(MistinnContentWarningTest::toldGently), "the light level tells the Snuffer's count gently");
 			context.runOnClient(mc -> life.shizune.mistinn.client.ContentLevel.set(life.shizune.mistinn.client.ContentLevel.FULL));
-			check(context.computeOnClient(mc -> net.minecraft.locale.Language.getInstance().getOrDefault("story.mistinn.radio.snuffer_end.count", ""))
-				.contains("sent"), "and the full level as written");
+			check(!context.computeOnClient(MistinnContentWarningTest::toldGently), "and the full level as written");
 
 			// "Standard": no frightening pictures or sounds, this version answered, on to the title screen and its own music
 			click(context, context.computeOnClient(mc -> ((ContentWarningScreen) mc.gui.screen()).choiceCentre(1)));
@@ -118,6 +116,12 @@ public final class MistinnContentWarningTest implements FabricClientGameTest {
 			language(context, language);
 			context.runOnClient(mc -> mc.gui.setScreen(new TitleScreen()));
 		}
+	}
+
+	/** Whether the Snuffer's count is the gentle telling of it now, whatever words either has. */
+	private static boolean toldGently(final net.minecraft.client.Minecraft mc) {
+		net.minecraft.locale.Language words = net.minecraft.locale.Language.getInstance();
+		return words.getOrDefault("story.mistinn.radio.snuffer_end.count").equals(words.getOrDefault("story.mistinn.radio.snuffer_end.count.light"));
 	}
 
 	/** At each window size: both choices on screen, and a picture of it. Ends at the test window. */
