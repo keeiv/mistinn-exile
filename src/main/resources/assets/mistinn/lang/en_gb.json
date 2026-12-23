@@ -3574,7 +3574,7 @@
   "death.attack.mistinn.gunshot": "%1$s was shot by %2$s",
   "death.attack.mistinn.salt_burst": "%1$s was caught in an elite's dying salt burst",
   "death.attack.mistinn.salt_burst.player": "%1$s was caught in an elite's dying salt burst whilst fighting %2$s",
-  "death.attack.mistinn.cannon": "%1$s was blown apart by %2$s's guns",
+  "death.attack.mistinn.cannon": "%1$s was blown apart by a ship's guns",
   "death.attack.mistinn.crystal_shards": "%1$s was cut down by bursting crystal",
   "death.attack.mistinn.crystal_shards.player": "%1$s was cut down by bursting crystal whilst fighting %2$s",
   "death.attack.mistinn.crystal_squall": "%1$s was cut down by a crystal squall",

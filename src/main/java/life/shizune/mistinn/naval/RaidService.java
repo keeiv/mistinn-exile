@@ -87,7 +87,6 @@ public final class RaidService {
 	}
 
 	private static final Map<Integer, Raid> RAIDS = new HashMap<>();
-	private static int next = 1;
 	/** For tests: whether the chance always comes up. */
 	public static boolean certain;
 
@@ -222,7 +221,8 @@ public final class RaidService {
 		if (beach == null) {
 			return -1;
 		}
-		int id = next++;
+		// not a count: those left from a landing in an earlier session would be taken for this one's
+		int id = level.getRandom().nextInt(Integer.MAX_VALUE);
 		BlockPos land = beach[1];
 		Raid raid = new Raid(player.getUUID(), land, level.getGameTime());
 		Vec3 landPos = Vec3.atCenterOf(land);

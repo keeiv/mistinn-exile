@@ -150,6 +150,11 @@ public record ShipFrame(BlockPos origin, Rotation rotation) {
 		return true;
 	}
 
+	/** Whether the sea comes right up to this block of the plan: not so inside the hull, which is dry. */
+	private static boolean outside(final Map<BlockPos, BlockState> plan, final BlockPos at) {
+		return !plan.containsKey(at.north()) || !plan.containsKey(at.south()) || !plan.containsKey(at.east()) || !plan.containsKey(at.west());
+	}
+
 	/** Puts the ship in the world, the captain's chest and the hold's barrels filling from the given loot tables. */
 	public void place(final ServerLevel level, final ResourceKey<LootTable> chest, final ResourceKey<LootTable> hold) {
 		Map<BlockPos, BlockState> plan = ShipPlan.blocks();
@@ -157,7 +162,7 @@ public record ShipFrame(BlockPos origin, Rotation rotation) {
 			BlockPos at = this.world(entry.getKey());
 			BlockState state = entry.getValue().rotate(this.rotation);
 			if (state.hasProperty(BlockStateProperties.WATERLOGGED)) {
-				state = state.setValue(BlockStateProperties.WATERLOGGED, entry.getKey().getY() <= 0);
+				state = state.setValue(BlockStateProperties.WATERLOGGED, entry.getKey().getY() <= 0 && outside(plan, entry.getKey()));
 			}
 			level.setBlock(at, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
 		}

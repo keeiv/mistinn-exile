@@ -87,7 +87,7 @@ public final class RiftSky {
 			return;
 		}
 		double along = (level.getRandom().nextDouble() - 0.5) * LENGTH * 0.8;
-		level.addParticle(ParticleTypes.FALLING_LAVA, middle.x + Math.cos(angle) * along, middle.y - 1.0, middle.z + Math.sin(angle) * along, 0.0, 0.0, 0.0);
+		level.addParticle(ParticleTypes.FALLING_LAVA, true, true, middle.x + Math.cos(angle) * along, middle.y - 1.0, middle.z + Math.sin(angle) * along, 0.0, 0.0, 0.0);
 	}
 
 	public static void submit(final LevelRenderContext context) {

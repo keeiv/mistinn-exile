@@ -63,6 +63,11 @@ public final class GunShot {
 			struck.hurtServer(level, source(level, shooter), damage);
 			return struck;
 		}
+		if (hit != null) {
+			// a part of the dragon passes it on; an end crystal goes up
+			hit.getEntity().hurtServer(level, source(level, shooter), damage);
+			return hit.getEntity() instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragonPart part ? part.parentMob : null;
+		}
 		return null;
 	}
 }

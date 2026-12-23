@@ -3574,7 +3574,7 @@
   "death.attack.mistinn.gunshot": "%1$s は %2$s に撃ち倒された",
   "death.attack.mistinn.salt_burst": "%1$s は精鋭の死に際の塩爆に巻きこまれた",
   "death.attack.mistinn.salt_burst.player": "%1$s は %2$s と戦っている最中に、精鋭の死に際の塩爆に巻きこまれた",
-  "death.attack.mistinn.cannon": "%1$s は %2$s の大砲に吹き飛ばされた",
+  "death.attack.mistinn.cannon": "%1$s は船の大砲に吹き飛ばされた",
   "death.attack.mistinn.crystal_shards": "%1$s は砕け散った結晶に切り裂かれた",
   "death.attack.mistinn.crystal_shards.player": "%1$s は %2$s と戦っている最中に砕け散った結晶に切り裂かれた",
   "death.attack.mistinn.crystal_squall": "%1$s は晶嵐に切り刻まれた",

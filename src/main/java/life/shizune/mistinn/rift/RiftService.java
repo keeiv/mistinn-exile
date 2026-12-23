@@ -272,12 +272,12 @@ public final class RiftService {
 				|| (loadedOnly && level.getChunkSource().getChunkNow(column.getX() >> 4, column.getZ() >> 4) == null)) {
 				continue;
 			}
-			BlockPos centre = ground(level, column);
-			net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = level.getBiome(centre);
+			// the biome is asked first: that makes no chunk
+			net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> biome = level.getBiome(column.atY(level.getSeaLevel()));
 			if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(BiomeTags.IS_BEACH)) {
 				continue;
 			}
-			return centre;
+			return ground(level, column);
 		}
 		return null;
 	}
@@ -309,8 +309,13 @@ public final class RiftService {
 		if (battle != null && battle.domain() != domain.id()) {
 			battle = null;
 		}
+		boolean peaceful = level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL;
 		double nearest = nearest(level, domain.centre());
 		if (domain.phase() == Domain.Phase.OPEN) {
+			if (peaceful) {
+				// no guardian can come down: it waits, unsealed
+				return;
+			}
 			if (nearest <= FIGHT && level.isLoaded(domain.centre())) {
 				DomainService.enter(server, domain, Domain.Phase.BATTLE);
 				level.setAttached(BATTLE, new Battle(domain.id(), 0, List.of(), now + 60, now));
@@ -340,7 +345,7 @@ public final class RiftService {
 			}
 		}
 		long lonely = nearest <= LEAVE ? now : battle.lonely();
-		if (now - lonely > PATIENCE) {
+		if (peaceful || now - lonely > PATIENCE) {
 			// nobody came back: the guardians go up again, and the rift waits
 			for (UUID id : standing) {
 				Entity guardian = level.getEntity(id);
