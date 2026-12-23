@@ -235,7 +235,7 @@ public class DuelSelectScreen extends Screen {
 	}
 
 	private int listWidth() {
-		return Math.min(168, this.width * 2 / 5 - LIST_X);
+		return Math.min(168, this.width * 2 / 5 - LIST_X - 12); // (room for the marks at its edge)
 	}
 
 	@Override

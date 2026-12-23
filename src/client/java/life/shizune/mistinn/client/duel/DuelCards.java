@@ -61,13 +61,14 @@ final class DuelCards {
 		Component kind = Component.translatable(duel.stage == null ? "village.mistinn.depart.trial" : "village.mistinn.depart.hunt");
 		g.text(mc.font, kind, (w - mc.font.width(kind)) / 2, mid - 22, a << 24 | EMBER, true);
 		Component name = duel.title();
-		float scale = 2.6F + (1.0F - ease(Mth.clamp((t - 4.0F) / 14.0F, 0.0F, 1.0F))) * 0.5F;
+		// a long name is kept off the edges
+		float scale = life.shizune.mistinn.client.TitleFit.scale(name, 2.6F + (1.0F - ease(Mth.clamp((t - 4.0F) / 14.0F, 0.0F, 1.0F))) * 0.5F, w);
 		g.pose().pushMatrix();
 		g.pose().translate(w / 2.0F, mid - 8.0F);
 		g.pose().scale(scale, scale);
 		g.text(mc.font, name, -mc.font.width(name) / 2, 0, a << 24 | PAPER, true);
 		g.pose().popMatrix();
-		int half = Math.round(mc.font.width(name) * 1.3F * in) + 16;
+		int half = Math.min(w / 2, Math.round(mc.font.width(name) * 1.3F * in) + 16);
 		g.fill(w / 2 - half, mid + 18, w / 2 + half, mid + 19, a << 24 | EMBER);
 		Component level = Component.translatable("duel.mistinn.level." + DuelLevel.byIndex(state.level()).id);
 		g.text(mc.font, level, (w - mc.font.width(level)) / 2, mid + 25, a << 24 | ASH, true);
