@@ -2,19 +2,26 @@ package life.shizune.mistinn.dev;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.clock.WorldClocks;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -23,7 +30,7 @@ import net.minecraft.world.level.storage.LevelData;
 
 /**
  * 霧宿開發者世界: a world type for whoever works on the mod. Everything the mod has stands in its galleries, and every system can
- * be called up from one panel. None of it is listed by hand where the game can be asked: a creature, item,
+ * be called up from one panel ({@link DevCatalog}). None of it is listed by hand where the game can be asked: a creature, item,
  * building or line of the story added later is there the next time the world is opened, and is pointed out as new.
  */
 public final class DevWorld {
@@ -59,7 +66,15 @@ public final class DevWorld {
 	public static void register() {
 		Registry.register(BuiltInRegistries.CHUNK_GENERATOR, Mistinn.id("developer"), DevGround.CODEC);
 		Registry.register(BuiltInRegistries.BIOME_SOURCE, Mistinn.id("developer"), DevBiomes.CODEC);
+		DevPayloads.register();
+		DevCommands.register();
+		DevInspector.register();
 		ServerLifecycleEvents.SERVER_STARTED.register(DevWorld::open);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			DevCatalog.forget();
+			DevHand.forget();
+		});
+		ServerPlayerEvents.JOIN.register(DevWorld::joined);
 	}
 
 	private static void open(final MinecraftServer server) {
@@ -67,9 +82,20 @@ public final class DevWorld {
 			return;
 		}
 		ServerLevel level = server.overworld();
-		if (!level.hasAttached(MEMORY)) {
+		Memory memory = level.getAttached(MEMORY);
+		if (memory == null) {
 			begin(server, level);
-			level.setAttached(MEMORY, Memory.NONE);
+			memory = Memory.NONE;
+		}
+		List<String> now = DevCatalog.all(server).stream().map(tool -> tool.row().key()).toList();
+		if (!now.equals(memory.known())) {
+			Set<String> old = new HashSet<>(memory.known());
+			List<String> fresh = new ArrayList<>(now);
+			fresh.removeIf(old::contains);
+			// all of it is new to a world just made: nothing is worth pointing out
+			memory = new Memory(now, memory.known().isEmpty() ? List.of() : fresh, memory.laid(), memory.tiles());
+			level.setAttached(MEMORY, memory);
+			Mistinn.LOGGER.info("Developer world: {} tools, {} of them new", now.size(), memory.fresh().size());
 		}
 	}
 
@@ -94,5 +120,19 @@ public final class DevWorld {
 		long day = Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L);
 		server.registryAccess().lookupOrThrow(Registries.WORLD_CLOCK).get(WorldClocks.OVERWORLD)
 			.ifPresent(clock -> server.clockManager().setTotalTicks(clock, day * 24000L + hour));
+	}
+
+	private static void joined(final ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		if (!is(server)) {
+			return;
+		}
+		player.sendSystemMessage(Component.translatable("dev.mistinn.welcome", Component.keybind("key.mistinn.dev_panel").withStyle(ChatFormatting.GOLD)));
+		int fresh = server.overworld().getAttachedOrElse(MEMORY, Memory.NONE).fresh().size();
+		if (fresh > 0) {
+			player.sendSystemMessage(Component.translatable("dev.mistinn.fresh", fresh).withStyle(ChatFormatting.AQUA));
+		}
+		DevPayloads.sendCatalog(player);
+		DevPayloads.sendState(player);
 	}
 }
