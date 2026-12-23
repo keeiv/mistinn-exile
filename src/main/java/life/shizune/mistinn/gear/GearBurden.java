@@ -1,6 +1,7 @@
 package life.shizune.mistinn.gear;
 
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.registry.MistinnItems;
@@ -110,7 +111,22 @@ public final class GearBurden {
 	 * the heavy line its rig too), or null.
 	 */
 	public static Gear.@Nullable Line set(final Player player) {
+		return set(worn(player));
+	}
+
+	/** The set the hunter would wear with this piece on in place of the one it replaces. */
+	public static Gear.@Nullable Line setWith(final Player player, final ItemStack piece) {
 		ItemStack[] worn = worn(player);
+		List<List<Item>> kinds = List.of(MistinnItems.HELMETS, MistinnItems.ARMORS, MistinnItems.RIGS, MistinnItems.BACKPACKS);
+		for (int i = 0; i < worn.length; i++) {
+			if (kinds.get(i).contains(piece.getItem())) {
+				worn[i] = piece;
+			}
+		}
+		return set(worn);
+	}
+
+	private static Gear.@Nullable Line set(final ItemStack[] worn) {
 		int helmet = MistinnItems.HELMETS.indexOf(worn[0].getItem());
 		int armor = MistinnItems.ARMORS.indexOf(worn[1].getItem());
 		int rig = MistinnItems.RIGS.indexOf(worn[2].getItem());

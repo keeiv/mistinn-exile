@@ -27,8 +27,8 @@ public final class TierText {
 	/** Damp food's name stays red, whatever its tier: it is not food any more. */
 	private static final int DAMP = 0xFFE0403A;
 	/** A piece's costs in red, what it gives back in green. */
-	private static final int BAD = 0xFFC54242;
-	private static final int GOOD = 0xFF7FBF7F;
+	static final int BAD = 0xFFC54242;
+	static final int GOOD = 0xFF7FBF7F;
 	/** What a whole set adds. */
 	private static final int SET = 0xFFB9A46A;
 
@@ -134,6 +134,10 @@ public final class TierText {
 			lines.add(at++, Component.translatable("tooltip.mistinn.lining", new ItemStack(hide).getHoverName(), guards(hide)).withColor(GOOD));
 		} else if (!HideLining.guards(stack.getItem()).isEmpty()) {
 			lines.add(at++, Component.translatable("tooltip.mistinn.lining.hide", guards(stack.getItem())).withColor(GOOD));
+		}
+		// what putting it on would change, next to what is worn now
+		for (Component told : WornCompare.lines(stack)) {
+			lines.add(at++, told);
 		}
 		String base = "item." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace() + "." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 		String usage = base + ".usage";
