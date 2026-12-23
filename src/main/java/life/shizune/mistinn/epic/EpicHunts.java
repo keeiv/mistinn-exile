@@ -272,6 +272,23 @@ public final class EpicHunts {
 		mob.setHealth(mob.getMaxHealth());
 	}
 
+	/** A quarry turned into another kind (a zombie drowned): it is as large as it was, and its hunter is after what it has become. */
+	public static void turned(final Mob from, final Mob to) {
+		if (!from.entityTags().contains(TAG) || !(from.level() instanceof ServerLevel level)) {
+			return;
+		}
+		to.setAttached(OVER, from.getAttached(OVER));
+		for (net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> grown : List.of(Attributes.SCALE, Attributes.FOLLOW_RANGE)) {
+			to.getAttribute(grown).setBaseValue(from.getAttributeBaseValue(grown));
+		}
+		for (ServerPlayer hunter : level.getServer().getPlayerList().getPlayers()) {
+			Hunt hunt = hunter.getAttachedOrElse(HUNT, Hunt.NONE);
+			if (hunt.quarry().isPresent() && hunt.quarry().get().equals(from.getUUID())) {
+				hunter.setAttached(HUNT, new Hunt(Optional.of(to.getUUID()), hunt.until(), hunt.next()));
+			}
+		}
+	}
+
 	/** A quarry down: those who drew its blood split its salt, and whoever it was sent after rests before the next. */
 	private static void downed(final ServerLevel level, final Entity quarry, final @Nullable ServerPlayer killer) {
 		for (ServerPlayer hunter : level.getServer().getPlayerList().getPlayers()) {

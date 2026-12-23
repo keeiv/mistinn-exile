@@ -142,6 +142,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.naval.NavalService.register();
 		life.shizune.mistinn.naval.RaidService.register();
 		life.shizune.mistinn.elite.EliteService.register();
+		life.shizune.mistinn.elite.Turning.register();
 		life.shizune.mistinn.cunning.Cunning.register();
 		life.shizune.mistinn.enemy.CrystalShards.register();
 		life.shizune.mistinn.enemy.ArmourRing.register();

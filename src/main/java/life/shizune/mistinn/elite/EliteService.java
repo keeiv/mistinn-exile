@@ -203,6 +203,11 @@ public final class EliteService {
 			&& level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill();
 	}
 
+	/** Whether the creature is of a kind that may be an elite. */
+	static boolean fights(final Mob mob) {
+		return KINDS.contains(mob.getType());
+	}
+
 	/** The chance that a creature coming into the world here, now, is an elite. */
 	public static float chance(final ServerLevel level, final BlockPos at) {
 		float chance = CHANCE;

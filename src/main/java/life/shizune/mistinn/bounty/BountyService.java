@@ -270,6 +270,20 @@ public final class BountyService {
 		return out;
 	}
 
+	/** The creature turned into another kind (a husk soaked, a zombie drowned): the board is after what it has become. */
+	public static void turned(final Mob from, final Mob to) {
+		if (!from.getAttachedOrElse(WANTED, false) || !(from.level() instanceof ServerLevel level) || !wanted(level.getServer(), from)) {
+			return;
+		}
+		Board board = board(level.getServer());
+		board.bounty().ifPresent(b -> {
+			Bounty now = new Bounty(b.posted(), b.at(), BuiltInRegistries.ENTITY_TYPE.getKey(to.getType()).toString(), b.affixes(), Optional.of(to.getUUID()));
+			set(level.getServer(), new Board(board.day(), Optional.of(now)));
+			to.setAttached(WANTED, true);
+			to.setCustomName(name(now));
+		});
+	}
+
 	private static void withdraw(final ServerLevel level, final Bounty bounty) {
 		bounty.creature().map(level::getEntity).ifPresent(Entity::discard);
 		set(level.getServer(), new Board(board(level.getServer()).day(), Optional.empty()));
