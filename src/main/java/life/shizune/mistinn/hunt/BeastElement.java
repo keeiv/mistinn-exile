@@ -87,7 +87,7 @@ public enum BeastElement {
 			case PARALYSIS -> {
 				int lock = Math.round(LOCK * strength);
 				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, lock, 9));
-				victim.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, lock, 128));
+				BeastLocks.set(victim, lock);
 				victim.addEffect(new MobEffectInstance(MobEffects.MINING_FATIGUE, lock, 4));
 			}
 			case SLEEP -> {
