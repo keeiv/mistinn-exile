@@ -1,8 +1,14 @@
 package life.shizune.mistinn.test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.TitleFit;
+import life.shizune.mistinn.client.text.LineBreak;
 import life.shizune.mistinn.client.text.TooltipWrap;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -12,7 +18,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -49,6 +57,7 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 			context.takeScreenshot("title-fit");
 			context.runOnClient(mc -> mc.gui.hud.clearTitles());
 			context.runOnClient(MistinnTitleFitTest::tooltips);
+			context.runOnClient(MistinnTitleFitTest::marks);
 			for (Item item : List.of(MistinnItems.TOURNIQUET, MistinnItems.SURGERY_KIT, MistinnItems.ANCHOR_BLADE)) {
 				context.setScreen(() -> new Shown(new ItemStack(item)));
 				context.waitTicks(3);
@@ -77,8 +86,41 @@ public final class MistinnTitleFitTest implements FabricClientGameTest {
 			&& rows.getLast().getSiblings().getLast().getStyle().getColor().getValue() == 0x0000FF, "each piece keeps its own colour");
 	}
 
+	/** Every long line there is in Chinese and Japanese: wrapped by the game itself, no row begins on a full stop, and nothing is lost. */
+	private static void marks(final Minecraft mc) {
+		int mended = 0;
+		Map<String, String> all = new HashMap<>();
+		for (String language : List.of("zh_tw", "ja_jp")) {
+			try (InputStream in = Mistinn.class.getResourceAsStream("/assets/mistinn/lang/" + language + ".json")) {
+				Language.loadFromJson(in, (key, words) -> all.put(language + " " + key, words));
+			} catch (IOException e) {
+				throw new AssertionError(e);
+			}
+		}
+		for (String key : all.keySet()) {
+			String whole = all.get(key).replaceAll("%([0-9]\\$)?[sd]", "12");
+			if (whole.length() < 12) {
+				continue;
+			}
+			for (int width : new int[] {90, 127, 164}) {
+				List<FormattedCharSequence> rows = mc.font.split(Component.literal(whole), width);
+				check(!LineBreak.wrong(rows), key + " has a row beginning or ending on a mark at " + width);
+				StringBuilder told = new StringBuilder();
+				rows.forEach(row -> row.accept((position, style, codepoint) -> {
+					told.appendCodePoint(codepoint);
+					return true;
+				}));
+				check(told.toString().replace(" ", "").equals(whole.replace(" ", "").replace("\n", "")), key + " loses words at " + width + ": " + told);
+				check(rows.stream().allMatch(row -> mc.font.width(row) <= width), key + " is wider than " + width);
+				mended++;
+			}
+		}
+		check(mc.font.split(Component.literal("one\n\ntwo"), 100).size() == 3, "an empty line stays");
+		System.out.println("[mistinn marks] ok: " + mended + " wrapped");
+	}
+
 	private static String bare(final List<Component> lines) {
-		return lines.stream().map(Component::getString).collect(Collectors.joining()).replace(" ", "");
+		return lines.stream().map(Component::getString).collect(Collectors.joining()).replaceAll("[ \\n]", "");
 	}
 
 	/** Nothing but one item's tooltip. */

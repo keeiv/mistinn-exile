@@ -2,11 +2,8 @@ package life.shizune.mistinn.client.text;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 
 /**
  * A tooltip's long lines broken over several, each piece in its own colours: the game draws every line of an item's
@@ -27,7 +24,7 @@ public final class TooltipWrap {
 	public static List<Component> fit(final Font font, final List<Component> lines, final int width, final int height) {
 		int most = Math.max(NARROWEST, width - FRAME);
 		int wide = Math.min(most, Math.clamp(width / 2, NARROWEST, WIDEST));
-		if (lines.stream().allMatch(line -> font.width(line) <= wide)) {
+		if (lines.stream().allMatch(line -> whole(font, line, wide))) {
 			return lines;
 		}
 		List<Component> out = at(font, lines, wide);
@@ -37,47 +34,18 @@ public final class TooltipWrap {
 		return out;
 	}
 
+	/** Whether a line is drawn as it is: short enough, and not broken by hand (the game draws such a break as a box). */
+	private static boolean whole(final Font font, final Component line, final int wide) {
+		return font.width(line) <= wide && line.getString().indexOf('\n') < 0;
+	}
+
 	private static List<Component> at(final Font font, final List<Component> lines, final int wide) {
 		List<Component> out = new ArrayList<>();
 		for (Component line : lines) {
-			if (font.width(line) <= wide) {
+			if (whole(font, line, wide)) {
 				out.add(line);
 			} else {
-				out.addAll(broken(font, line, wide));
-			}
-		}
-		return out;
-	}
-
-	private static List<Component> broken(final Font font, final Component line, final int wide) {
-		StringBuilder whole = new StringBuilder();
-		List<Style> styles = new ArrayList<>();
-		line.visit((style, part) -> {
-			whole.append(part);
-			for (int i = 0; i < part.length(); i++) {
-				styles.add(style);
-			}
-			return Optional.empty();
-		}, Style.EMPTY);
-		List<Component> rows = new ArrayList<>();
-		int from = 0;
-		for (String row : LineBreak.lines(font, whole.toString(), wide)) {
-			// only spaces are ever left out between one row and the next
-			from = whole.indexOf(row, from);
-			rows.add(styled(row, styles.subList(from, from + row.length())));
-			from += row.length();
-		}
-		return rows;
-	}
-
-	/** A row put together from its runs of one style. */
-	private static Component styled(final String row, final List<Style> styles) {
-		MutableComponent out = Component.empty();
-		int start = 0;
-		for (int i = 1; i <= row.length(); i++) {
-			if (i == row.length() || !styles.get(i).equals(styles.get(start))) {
-				out.append(Component.literal(row.substring(start, i)).withStyle(styles.get(start)));
-				start = i;
+				out.addAll(LineBreak.wrap(font, line, wide));
 			}
 		}
 		return out;
