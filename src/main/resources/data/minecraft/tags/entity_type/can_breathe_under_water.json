@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "mistinn:snuffer",
+    "mistinn:sunken_bell",
+    "mistinn:rust_wheel",
+    "mistinn:rift_herald",
+    "mistinn:rift_hound",
+    "mistinn:rift_child",
+    "mistinn:crystal_lizard",
+    "mistinn:crystal_drake",
+    "mistinn:crystal_elder",
+    "mistinn:gate_sentry",
+    "mistinn:rust_jelly",
+    "mistinn:mire_leech",
+    "mistinn:lantern_lurker",
+    "mistinn:rime_hermit"
+  ]
+}

@@ -1,17 +1,17 @@
 package life.shizune.mistinn.shore;
 
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.sounds.SoundEvent;
-import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
+import life.shizune.mistinn.registry.MistinnSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -226,8 +226,10 @@ public class LampThrall extends Zombie {
 	@Override
 	public @Nullable SpawnGroupData finalizeSpawn(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason,
 		final @Nullable SpawnGroupData data) {
-		SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data);
+		SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason, data == null ? new ZombieGroupData(false, false) : data);
 		this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.SOUL_LANTERN));
+		// it has its hands full, and comes on its own feet
+		this.setCanPickUpLoot(false);
 		this.setBaby(false);
 		return result;
 	}

@@ -1,6 +1,5 @@
 package life.shizune.mistinn.shore;
 
-import net.minecraft.sounds.SoundEvent;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -9,21 +8,27 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 鹽屍: a hunter who walked into the mist and lay in the brine until the salt crusted over them.
@@ -234,6 +239,14 @@ public class SaltCorpse extends Husk {
 	@Override
 	public void setBaby(final boolean baby) {
 		super.setBaby(false);
+	}
+
+	/** Nor do they come riding, on a chicken as a zombie may or on a camel as a husk may. */
+	@Override
+	public @Nullable SpawnGroupData finalizeSpawn(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason,
+		final @Nullable SpawnGroupData data) {
+		SpawnGroupData result = super.finalizeSpawn(level, difficulty, reason == EntitySpawnReason.NATURAL ? EntitySpawnReason.EVENT : reason, data == null ? new ZombieGroupData(false, false) : data);
+		return result;
 	}
 
 	/** A dormant corpse laid by a lighthouse stays where it was laid. */

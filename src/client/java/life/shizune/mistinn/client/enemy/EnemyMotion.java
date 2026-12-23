@@ -18,7 +18,6 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -192,7 +191,7 @@ public final class EnemyMotion {
 	private static boolean twitchy(final LivingEntity entity, final EnemyRig rig) {
 		return switch (rig) {
 			case ENDERMAN, CREAKING -> true;
-			case UNDEAD, HUSK, DROWNED, SKELETON, PIGLIN, HOGLIN, MOUNT, QUADRUPED -> entity.is(EntityTypeTags.UNDEAD);
+			case UNDEAD, HUSK, DROWNED, SKELETON, PIGLIN, HOGLIN, MOUNT, QUADRUPED -> life.shizune.mistinn.client.view.Breath.restless(entity);
 			default -> false;
 		};
 	}
