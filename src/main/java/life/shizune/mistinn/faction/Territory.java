@@ -84,10 +84,9 @@ public final class Territory {
 		ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> TOLD.remove(player.getUUID()));
 	}
 
-	/** Whether the factions are about in this world at all: not in practice, nor in the epic's own land. */
+	/** Whether the factions are about in this world at all: not where nothing comes of itself, nor in the epic's own land. */
 	public static boolean runs(final MinecraftServer server) {
-		WorldMode mode = WorldMode.of(server);
-		return !mode.drill() && mode != WorldMode.EPIC;
+		return !WorldMode.still(server) && WorldMode.of(server) != WorldMode.EPIC;
 	}
 
 	// ── The book ──────────────────────────────────────────────────

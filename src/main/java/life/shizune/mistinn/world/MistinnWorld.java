@@ -118,11 +118,18 @@ public final class MistinnWorld {
 	}
 
 	private static final java.util.Map<String, MapCodec<? extends Feature>> CODECS = new java.util.HashMap<>();
+	private static final java.util.Map<String, Consumer<Builder>> BUILDS = new java.util.HashMap<>();
+
+	/** What raises a structure by its name, whatever it stands on, or null for what only the land's shaping can lay. */
+	public static @org.jspecify.annotations.Nullable Consumer<Builder> raiser(final String name) {
+		return BUILDS.get(name);
+	}
 
 	private static void feature(final String name, final int maxSlope, final int reach, final boolean allowSand, final Consumer<Builder> build) {
 		StructureFeature feature = new StructureFeature(name, maxSlope, reach, allowSand, build);
 		MapCodec<StructureFeature> codec = MapCodec.unit(feature);
 		CODECS.put(name, codec);
+		BUILDS.put(name, build);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Mistinn.id(name), codec);
 	}
 
@@ -130,6 +137,7 @@ public final class MistinnWorld {
 		ReefFeature feature = new ReefFeature(name, shallowest, deepest, build);
 		MapCodec<ReefFeature> codec = MapCodec.unit(feature);
 		CODECS.put(name, codec);
+		BUILDS.put(name, build);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, Mistinn.id(name), codec);
 	}
 
@@ -203,7 +211,8 @@ public final class MistinnWorld {
 		ServerLevel level = server.overworld();
 		// the epic wakes at the Mist Inn, not at a drop station; asked of the land itself, since a new world's mode is
 		// settled after this runs
-		if (level.getAttachedOrElse(SPAWN_STATION, false) || life.shizune.mistinn.story.WorldMode.of(server) == life.shizune.mistinn.story.WorldMode.EPIC
+		if (level.getAttachedOrElse(SPAWN_STATION, false) || life.shizune.mistinn.dev.DevWorld.is(server)
+			|| life.shizune.mistinn.story.WorldMode.of(server) == life.shizune.mistinn.story.WorldMode.EPIC
 			|| level.getChunkSource().getGenerator().getBiomeSource() instanceof life.shizune.mistinn.udasru.UdasruBiomes) {
 			return;
 		}

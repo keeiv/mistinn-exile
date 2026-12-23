@@ -182,7 +182,7 @@ public final class TideService {
 	}
 
 	private static boolean allowed(final ServerLevel level, final long night) {
-		return night >= FIRST_NIGHT && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.of(level.getServer()).drill();
+		return night >= FIRST_NIGHT && level.getDifficulty() != Difficulty.PEACEFUL && !WorldMode.still(level.getServer());
 	}
 
 	/** Whether the night before this one was quiet: nobody is kept from their bed two nights running. */
@@ -229,7 +229,9 @@ public final class TideService {
 
 	/** Creatures walk out of the fog round every hunter in the overworld, unless the hunter is already beset; somewhere far off, a bell. */
 	public static void waves(final ServerLevel level) {
-		if (!level.getGameRules().get(GameRules.SPAWN_MOBS) || !level.getGameRules().get(GameRules.SPAWN_MONSTERS)) {
+		// in the developer world the rules only stop what comes of itself: a tide raised by hand brings its creatures
+		if ((!level.getGameRules().get(GameRules.SPAWN_MOBS) || !level.getGameRules().get(GameRules.SPAWN_MONSTERS))
+			&& WorldMode.of(level.getServer()) != WorldMode.DEV) {
 			return;
 		}
 		RandomSource random = level.getRandom();

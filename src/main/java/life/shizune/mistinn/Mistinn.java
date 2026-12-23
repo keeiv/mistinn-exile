@@ -124,6 +124,7 @@ public class Mistinn implements ModInitializer {
 		MistinnWorld.init();
 		life.shizune.mistinn.udasru.Udasru.register();
 		life.shizune.mistinn.story.WorldMode.init();
+		life.shizune.mistinn.dev.DevWorld.register();
 		life.shizune.mistinn.hardship.Hardship.init();
 		life.shizune.mistinn.food.HungerCap.init();
 		life.shizune.mistinn.food.RustAnchorFood.init();

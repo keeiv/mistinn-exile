@@ -62,7 +62,7 @@ public class ModeSelectScreen extends Screen {
 			case STORY, TRAINING -> List.of(Hardship.EASY, Hardship.NORMAL, Hardship.RUST_ANCHOR);
 			case PATH -> List.of(Hardship.RUST_ANCHOR);
 			case EPIC -> List.of(Hardship.HUNTER);
-			case FREE, DUEL -> List.of();
+			case FREE, DUEL, DEV -> List.of();
 		};
 	}
 

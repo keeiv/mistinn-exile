@@ -5266,5 +5266,6 @@
   "village.mistinn.parcel.room": "渡还有 %s 件东西要给你，但背包放不下。清出一些空位，她就会拿给你。",
   "village.mistinn.parcel.returned": "有 %s 件东西送不到，因为那个世界已经不在了。%s 火札已经退还给你。",
   "subtitles.mistinn.village.drum": "大鼓响起",
-  "subtitles.mistinn.village.gong": "铜锣响起"
+  "subtitles.mistinn.village.gong": "铜锣响起",
+  "generator.mistinn.developer": "雾宿开发者世界"
 }

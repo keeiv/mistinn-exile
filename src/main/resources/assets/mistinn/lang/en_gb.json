@@ -5266,5 +5266,6 @@
   "village.mistinn.parcel.room": "Portia has %s more item(s) for you, but your pack is full. Make some room and she'll hand them over.",
   "village.mistinn.parcel.returned": "%s item(s) couldn't be delivered, because that world no longer exists. %s fire tallies have been returned to you.",
   "subtitles.mistinn.village.drum": "The great drum sounds",
-  "subtitles.mistinn.village.gong": "A gong is struck"
+  "subtitles.mistinn.village.gong": "A gong is struck",
+  "generator.mistinn.developer": "Mistinn Developer World"
 }

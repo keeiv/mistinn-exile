@@ -3,7 +3,7 @@
 	"package": "life.shizune.mistinn.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"DrillRecipeBookMixin", "PoisonMobEffectMixin", "SpearContactMixin", "BedLastMixin", "AnchorAgainMixin",
+		"DrillRecipeBookMixin", "DevLandStableMixin", "PoisonMobEffectMixin", "SpearContactMixin", "BedLastMixin", "AnchorAgainMixin",
 		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityRideMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "CreakingHeartLogsMixin", "SpeleothemTagMixin", "VillagerBedPoiMixin", "VillagerBedClaimMixin", "VillagerBedSleepMixin", "RandomizedIntRangeMixin", "ChunkSendMixin", "DarkHidesMixin", "FurnaceRecipesMixin", "RegistrySyncPassMixin",
 		"FoodDataMixin", "StalkUnseenBrainMixin", "StalkUnseenMixin", "DownedNoPreyMixin", "StalkStepMixin", "StalkStrikeMixin",
 		"GearBreakMixin",
