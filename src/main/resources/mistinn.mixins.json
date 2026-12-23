@@ -11,7 +11,7 @@
 		"HoglinWindupMixin",
 		"InventoryMixin",
 		"ItemCodecMixin",
-		"ItemWearMixin",
+		"ItemPickupMixin", "ItemWearMixin",
 		"LivingEntityHealMixin",
 		"LivingEntityInvoker",
 		"MeleeGapMixin",

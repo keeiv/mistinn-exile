@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import java.util.List;
 import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.grid.GridInventory;
@@ -11,6 +12,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPickItemFromBlockPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
@@ -54,6 +56,25 @@ public final class MistinnPacksInScreensTest {
 		menu.getSlot(1).set(new ItemStack(Items.OAK_LOG));
 		menu.clicked(0, 0, ContainerInput.QUICK_MOVE, hunter);
 		helper.assertTrue(menu.getSlot(1).getItem().is(Items.OAK_LOG) && Carried.count(hunter, Items.OAK_PLANKS) == 0, "the log is not spent");
+		helper.succeed();
+	}
+
+	/** With room for part of a pile only, the rest falls at the hunter's feet, or goes on lying where it was. */
+	@GameTest
+	public void theRestOfAPileIsNotLost(final GameTestHelper helper) {
+		ServerPlayer hunter = full(helper);
+		while (GridService.insert(hunter, new ItemStack(Items.FLINT, 64))) {
+			helper.assertTrue(Carried.count(hunter, Items.FLINT) < 64 * 200, "the packs have an end");
+		}
+		hunter.getInventory().setItem(0, new ItemStack(Items.CLAY_BALL, 60));
+		hunter.handleExtraItemsCreatedOnUse(new ItemStack(Items.CLAY_BALL, 10));
+		helper.assertTrue(Carried.count(hunter, Items.CLAY_BALL) == 64, "what fits is taken: " + Carried.count(hunter, Items.CLAY_BALL));
+		List<ItemEntity> dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, hunter.getBoundingBox().inflate(4.0), e -> e.getItem().is(Items.CLAY_BALL));
+		helper.assertTrue(dropped.size() == 1 && dropped.getFirst().getItem().getCount() == 6, "the other six are dropped: " + dropped);
+		hunter.getInventory().setItem(0, new ItemStack(Items.CLAY_BALL, 62));
+		dropped.getFirst().setNoPickUpDelay();
+		dropped.getFirst().playerTouch(hunter);
+		helper.assertTrue(Carried.count(hunter, Items.CLAY_BALL) == 64 && dropped.getFirst().getItem().getCount() == 4, "picked up again, the part that fits comes along");
 		helper.succeed();
 	}
 
