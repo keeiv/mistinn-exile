@@ -71,6 +71,8 @@ public final class MistinnPainTest {
 		BodyService.restoreAll(hunter);
 		breakAll(hunter);
 		TreatmentService.numb(hunter, PainkillerItem.NUMB_TICKS);
+		// too hungry to mend meanwhile, or the body may win back some of the price before it is counted
+		hunter.getFoodData().setFoodLevel(BodyService.REGEN_FOOD - 1);
 		float before = BodyService.get(hunter).total();
 		RollService.request(hunter, 0.0F);
 		helper.runAfterDelay(RollService.ROLL_LANDING + 3, () -> {
