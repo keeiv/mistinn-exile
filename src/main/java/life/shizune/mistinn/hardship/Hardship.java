@@ -144,6 +144,8 @@ public enum Hardship {
 		return switch (WorldMode.of(server)) {
 			case STORY, FREE, TRAINING -> of(server) == RUST_ANCHOR ? List.of(EASY, NORMAL, RUST_ANCHOR) : List.of(EASY, NORMAL);
 			case PATH, EPIC, DUEL -> List.of();
+			// tried out at any, there and back
+			case DEV -> List.of(values());
 		};
 	}
 
@@ -157,7 +159,7 @@ public enum Hardship {
 		}
 		server.overworld().setAttached(WORLD, to);
 		if (server.getWorldData().getDifficulty() != Difficulty.PEACEFUL) {
-			server.setDifficulty(to == EASY ? Difficulty.EASY : Difficulty.NORMAL, false);
+			server.setDifficulty(to == EASY ? Difficulty.EASY : to == RUST_ANCHOR ? Difficulty.HARD : Difficulty.NORMAL, false);
 		}
 		Component news = Component.translatable("message.mistinn.hardship.changed", Component.translatable("hardship.mistinn." + to.id))
 			.withStyle(ChatFormatting.GOLD);

@@ -5266,5 +5266,6 @@
   "village.mistinn.parcel.room": "渡がまだ %s 点預かっているが、背嚢がいっぱいだ。空きを作れば渡してくれる。",
   "village.mistinn.parcel.returned": "%s 点の荷物は、世界がもう存在しないため届けられなかった。火札 %s 枚が戻された。",
   "subtitles.mistinn.village.drum": "大太鼓が鳴る",
-  "subtitles.mistinn.village.gong": "銅鑼が鳴る"
+  "subtitles.mistinn.village.gong": "銅鑼が鳴る",
+  "generator.mistinn.developer": "霧宿 開発者ワールド"
 }

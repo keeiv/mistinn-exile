@@ -199,7 +199,7 @@ public final class CorpseRoad {
 		MinecraftServer server = level.getServer();
 		return night >= FIRST_NIGHT
 			&& level.getDifficulty() != Difficulty.PEACEFUL
-			&& !WorldMode.of(server).drill()
+			&& !WorldMode.still(server)
 			&& !TideService.up(server)
 			&& level.getGameRules().get(GameRules.SPAWN_MOBS)
 			&& level.getGameRules().get(GameRules.SPAWN_MONSTERS);
