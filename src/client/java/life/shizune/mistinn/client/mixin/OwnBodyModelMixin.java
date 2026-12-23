@@ -52,7 +52,7 @@ public abstract class OwnBodyModelMixin {
 		model.rightSleeve.visible = model.rightArm.visible && state.showRightSleeve;
 		model.leftSleeve.visible = model.leftArm.visible && state.showLeftSleeve;
 		Float raised = state.getData(OwnBody.RAISED);
-		if (own && up == null && raised != null) {
+		if (own && !(mainUp && offUp) && raised != null) {
 			OwnArms.pose(model, state, raised);
 			OwnNear.draw(model, state);
 		}

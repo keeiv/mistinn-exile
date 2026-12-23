@@ -67,6 +67,8 @@ public final class OwnHand {
 		public static final Grip STAVE = new Grip(5.5F / 16.0F, 10.5F / 16.0F, 0.5F, 1.0F, 1.0F, 0.0F);
 		/** A crossbow: the end of its stock, at the lower right of its picture where a tool's handle is at the left; the bow is up and to the left. */
 		public static final Grip STOCK = new Grip(13.5F / 16.0F, 2.5F / 16.0F, 0.5F, -1.0F, 1.0F, 0.0F);
+		/** The game's own spear: the binding round the middle of its shaft; it points to the upper left. */
+		public static final Grip SHAFT = new Grip(18.5F / 32.0F, 13.5F / 32.0F, 0.5F, -1.0F, 1.0F, 0.0F);
 
 		/**
 		 * A grip on a model that is not a picture (a shield, a trident, a head): its middle, the model standing up out
@@ -105,6 +107,9 @@ public final class OwnHand {
 			}
 			if (stack.getItem() instanceof CrossbowItem) {
 				return STOCK;
+			}
+			if (stack.has(DataComponents.KINETIC_WEAPON)) {
+				return SHAFT;
 			}
 			return stack.has(DataComponents.TOOL) || stack.has(DataComponents.WEAPON) ? HANDLE : UNDER;
 		}

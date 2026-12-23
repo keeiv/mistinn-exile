@@ -6,8 +6,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -38,9 +41,15 @@ public final class OwnBody {
 		if (raised(partial) <= 0.0F) {
 			return null;
 		}
-		boolean map = player.getMainHandItem().has(net.minecraft.core.component.DataComponents.MAP_ID)
-			|| player.getOffhandItem().has(net.minecraft.core.component.DataComponents.MAP_ID);
-		return map ? new Hands(true, true) : null;
+		boolean main = map(player.getMainHandItem());
+		boolean off = map(player.getOffhandItem());
+		// with nothing in the other hand, both hold it open
+		return main || off ? new Hands(main, off || main && player.getOffhandItem().isEmpty()) : null;
+	}
+
+	/** Whether this is a map with something on it: the game holds it up to be read, and draws the hands that do. */
+	public static boolean map(final ItemStack stack) {
+		return stack.has(DataComponents.MAP_ID);
 	}
 
 	/** How far behind the eye the body stands, in blocks. */
@@ -102,7 +111,8 @@ public final class OwnBody {
 			// a wound is treated with the hands up in front of the eye; a plate is mended on the body, in sight below it
 			return life.shizune.mistinn.client.medical.TreatmentClient.inHands(player) != null;
 		}
-		return player.isSwinging() || player.isUsingItem() || HeavyClient.sample(player, 1.0F) != null
+		// a map is there to be read, and a line in the water to be watched
+		return player.isSwinging() || player.isUsingItem() || map(player.getMainHandItem()) || map(player.getOffhandItem()) || player.fishing != null || HeavyClient.sample(player, 1.0F) != null
 			|| life.shizune.mistinn.client.combat.ParryClient.sample(player.getId()) != null
 			|| (mc.gameMode != null && mc.gameMode.isDestroying());
 	}
@@ -120,7 +130,18 @@ public final class OwnBody {
 		if (HeavyClient.sample(player, 1.0F) != null || life.shizune.mistinn.client.combat.ParryClient.sample(player.getId()) != null) {
 			return false;
 		}
-		return player.isUsingItem();
+		return player.isUsingItem() || player.fishing != null && !player.isSwinging();
+	}
+
+	/** The one hand that has something to do, or null when it takes both or neither. */
+	private static @Nullable InteractionHand busy(final LocalPlayer player) {
+		if (player.isUsingItem()) {
+			return player.getUsedItemHand();
+		}
+		if (player.fishing == null) {
+			return null;
+		}
+		return player.getMainHandItem().getItem() instanceof FishingRodItem ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
 	}
 
 	public static void tick(final Minecraft mc) {
@@ -135,7 +156,7 @@ public final class OwnBody {
 		if (working) {
 			// kept while the arms come down, so they come down the way they went up
 			reaching = reaches(player);
-			busy = reaching && player.isUsingItem() ? player.getUsedItemHand() : null;
+			busy = reaching ? busy(player) : null;
 		}
 		raised = working ? 1.0F : Math.max(0.0F, raised - LOWER);
 	}

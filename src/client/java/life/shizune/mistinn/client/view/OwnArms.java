@@ -150,6 +150,12 @@ public final class OwnArms {
 		foundAt = System.nanoTime();
 	}
 
+	/** Where {@code point} of what an arm holds up, on its model, last was in the view's space; null when it holds nothing up. */
+	public static @Nullable Vector3f held(final HumanoidArm arm, final Vector3fc point) {
+		Matrix4f placed = PLACED[arm.ordinal()];
+		return placed == null || placedWeight < 1.0F || System.nanoTime() - foundAt > FRESH || !OwnBody.reaching() ? null : placed.transformPosition(new Vector3f(point));
+	}
+
 	/** Whether the arm is held out now to be worked on, what it held put away. */
 	public static boolean presented(final HumanoidArm arm) {
 		return PRESENTED[arm.ordinal()];

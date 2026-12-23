@@ -139,7 +139,9 @@ public abstract class AvatarRollMixin {
 			state.setData(OwnBody.HANDS_UP, up);
 			if (up != null) {
 				boolean right = state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT;
-				(right ? state.rightHandItemState : state.leftHandItemState).clear();
+				if (up.main()) {
+					(right ? state.rightHandItemState : state.leftHandItemState).clear();
+				}
 				if (up.off()) {
 					(right ? state.leftHandItemState : state.rightHandItemState).clear();
 				}
