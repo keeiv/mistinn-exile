@@ -2,6 +2,7 @@ package life.shizune.mistinn.skytow;
 
 import io.netty.buffer.ByteBuf;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.enemy.Foes;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.weapon.HeavyNumbers;
 import life.shizune.mistinn.weapon.HeavyService;
@@ -14,7 +15,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
@@ -88,7 +88,7 @@ public final class SilkArts {
 		double reach = hunter.entityInteractionRange() + SilkArt.SHEAR.shape().reach();
 		double edge = Math.cos(Math.toRadians(SilkArt.SHEAR.shape().arc() / 2.0));
 		for (Arrow arrow : hunter.level().getEntitiesOfClass(Arrow.class, hunter.getBoundingBox().inflate(reach, 0.35, reach))) {
-			if (!(arrow.getOwner() instanceof Enemy) || hunter.isAlliedTo(arrow.getOwner())) {
+			if (!Foes.is(arrow.getOwner()) || hunter.isAlliedTo(arrow.getOwner())) {
 				continue;
 			}
 			Vec3 offset = arrow.position().subtract(hunter.getBoundingBox().getCenter());

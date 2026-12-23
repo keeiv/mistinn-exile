@@ -1,6 +1,7 @@
 package life.shizune.mistinn.shore;
 
 import java.util.List;
+import life.shizune.mistinn.enemy.Foes;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +12,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -69,7 +69,7 @@ public class ShoreDustItem extends Item {
 	public static int spread(final ServerLevel level, final Player by, final Kind kind) {
 		double reach = kind == Kind.GILT_DUST ? DUST_REACH : RIME_REACH;
 		List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, by.getBoundingBox().inflate(reach),
-			living -> living instanceof Enemy && living.isAlive() && living.distanceTo(by) <= reach);
+			living -> Foes.is(living) && living.isAlive() && living.distanceTo(by) <= reach);
 		for (LivingEntity living : near) {
 			if (kind == Kind.GILT_DUST) {
 				living.addEffect(new MobEffectInstance(MobEffects.GLOWING, DUST_TICKS, 0, false, true), by);

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.enemy.Foes;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -16,7 +17,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -100,7 +100,7 @@ public final class PingService {
 			if (target != null && target != player && target.isAlive() && target.distanceTo(player) <= REACH + 2.0) {
 				entity = target.getId();
 				at = target.position().add(0.0, target.getBbHeight(), 0.0);
-				kind = target instanceof Enemy ? ENEMY : target instanceof ItemEntity ? ITEM : PLACE;
+				kind = Foes.is(target) ? ENEMY : target instanceof ItemEntity ? ITEM : PLACE;
 				if (kind == ENEMY && target instanceof net.minecraft.world.entity.LivingEntity quarry) {
 					// a hunter's lizards go for what they mark
 					life.shizune.mistinn.terra.LizardOrders.sic(player, quarry);

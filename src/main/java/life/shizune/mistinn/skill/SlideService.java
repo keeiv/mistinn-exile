@@ -10,10 +10,10 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
+import life.shizune.mistinn.enemy.Foes;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
-import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -27,7 +27,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 
@@ -128,7 +127,7 @@ public final class SlideService {
 		double az = Mth.cos(rad) * 0.6;
 		AABB feet = player.getBoundingBox();
 		AABB reach = new AABB(feet.minX, feet.minY, feet.minZ, feet.maxX, feet.minY + 1.0, feet.maxZ).expandTowards(ax, 0.0, az).inflate(0.25, 0.0, 0.25);
-		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, reach, e -> e instanceof Enemy && !CrystalLizard.companion(e) && e.isAlive() && e != player)) {
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, reach, e -> Foes.is(e) && e.isAlive() && e != player)) {
 			if (!slide.struck().add(target.getId())) {
 				continue;
 			}

@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.body.Blows;
+import life.shizune.mistinn.enemy.Foes;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.skill.StrengthPerks;
 import life.shizune.mistinn.weapon.WeaponMaterial;
@@ -23,7 +24,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -149,7 +149,7 @@ public final class Liberation {
 				beast.breakHarder(hunter, taken + extra);
 			}
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(BURST_REACH),
-				e -> e != target && e != hunter && e instanceof Enemy && e.isAlive())) {
+				e -> e != target && e != hunter && Foes.is(e) && e.isAlive())) {
 				StrengthPerks.heavy(() -> Blows.again(level, near, level.damageSources().playerAttack(hunter), BURST_SCORCH));
 				if (frost) {
 					near.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BURST_FROST / 2, 1));
