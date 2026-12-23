@@ -2,8 +2,11 @@ package life.shizune.mistinn.client.text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -14,7 +17,7 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public final class LineBreak {
 	/** The marks that close or follow what is before them, none of which may begin a line. */
-	private static final String NO_START = "。，、．：；！？」』）〕】〉》…‥～.,:;!?)]}%";
+	private static final String NO_START = "。，、．：；！？」』）〕】〉》…‥～.,:;!?)]}%ぁぃぅぇぉっゃゅょァィゥェォッャュョー々";
 	/** The marks that open what comes after them, none of which may end a line. */
 	private static final String NO_END = "「『（〔【〈《([{";
 
@@ -26,12 +29,16 @@ public final class LineBreak {
 		return NO_START.indexOf(c) >= 0;
 	}
 
+	private static boolean latin(final char c) {
+		return c < 0x250 && Character.isLetterOrDigit(c);
+	}
+
 	/** {@code text} wrapped to {@code width}: each line is a piece of the text, in order, with only spaces between them. */
 	public static List<String> lines(final Font font, final String text, final int width) {
 		List<String> rows = new ArrayList<>();
 		int from = 0;
 		while (from < text.length()) {
-			while (from < text.length() && text.charAt(from) == ' ') {
+			while (!rows.isEmpty() && from < text.length() && text.charAt(from) == ' ') {
 				from++;
 			}
 			if (from >= text.length()) {
@@ -55,7 +62,12 @@ public final class LineBreak {
 				while (back > 1 && closing(rest.charAt(back))) {
 					back--;
 				}
-				cut = back;
+				// a word or a number comes down whole, unless it is all the line there is
+				int word = back;
+				while (word > 0 && latin(rest.charAt(word)) && latin(rest.charAt(word - 1))) {
+					word--;
+				}
+				cut = word > 0 ? word : back;
 			}
 			// nor may this line end on an opening mark
 			while (cut > 1 && cut < rest.length() && NO_END.indexOf(rest.charAt(cut - 1)) >= 0) {
@@ -65,6 +77,64 @@ public final class LineBreak {
 			from += cut;
 		}
 		return rows;
+	}
+
+	/** The same for styled text, each piece in its own colours; a line already broken by hand stays broken there. */
+	public static List<Component> wrap(final Font font, final FormattedText text, final int width) {
+		StringBuilder whole = new StringBuilder();
+		List<Style> styles = new ArrayList<>();
+		text.visit((style, part) -> {
+			whole.append(part);
+			for (int i = 0; i < part.length(); i++) {
+				styles.add(style);
+			}
+			return Optional.empty();
+		}, Style.EMPTY);
+		List<Component> rows = new ArrayList<>();
+		int start = 0;
+		for (String paragraph : whole.toString().split("\n", -1)) {
+			int from = start;
+			if (paragraph.isEmpty()) {
+				rows.add(Component.empty());
+			}
+			for (String row : lines(font, paragraph, width)) {
+				// only spaces are ever left out between one row and the next
+				from = whole.indexOf(row, from);
+				rows.add(styled(row, styles.subList(from, from + row.length())));
+				from += row.length();
+			}
+			start += paragraph.length() + 1;
+		}
+		return rows;
+	}
+
+	/** A row put together from its runs of one style. */
+	private static Component styled(final String row, final List<Style> styles) {
+		MutableComponent out = Component.empty();
+		int start = 0;
+		for (int i = 1; i <= row.length(); i++) {
+			if (i == row.length() || !styles.get(i).equals(styles.get(start))) {
+				out.append(Component.literal(row.substring(start, i)).withStyle(styles.get(start)));
+				start = i;
+			}
+		}
+		return out;
+	}
+
+	/** Whether any of these lines, wrapped the game's own way, begins or ends on a mark it may not. */
+	public static boolean wrong(final List<FormattedCharSequence> rows) {
+		for (int i = 0; i < rows.size(); i++) {
+			int[] ends = {-1, -1};
+			rows.get(i).accept((position, style, codepoint) -> {
+				ends[0] = ends[0] < 0 ? codepoint : ends[0];
+				ends[1] = codepoint;
+				return true;
+			});
+			if (i > 0 && ends[0] >= 0 && NO_START.indexOf(ends[0]) >= 0 || i < rows.size() - 1 && ends[1] >= 0 && NO_END.indexOf(ends[1]) >= 0) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** The same, ready to draw (the text's own styling is not kept: for plain lines). */
