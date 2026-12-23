@@ -392,8 +392,8 @@ public class DuelLoadoutScreen extends Screen {
 		g.pose().popMatrix();
 		int wide = this.font.width(this.title) * 2;
 		g.fill(LIST_X, 41, LIST_X + Math.round((wide + 30) * in), 42, alpha(in) | GOLD);
-		g.text(this.font, Component.translatable("duel.mistinn.loadout." + (this.step == DuelSteps.WEAPONS ? "weapons" : "gear") + ".subtitle"),
-			LIST_X, 46, alpha(in) | FADED, false);
+		DuelSteps.fitted(g, this.font, Component.translatable("duel.mistinn.loadout." + (this.step == DuelSteps.WEAPONS ? "weapons" : "gear") + ".subtitle"),
+			LIST_X, 46, this.width - 22 - DuelSteps.WIDE - LIST_X, alpha(in) | FADED, false);
 	}
 
 	/** The left side: a card to each place with what it has, a place of the hunter's own choosing in gold. */
