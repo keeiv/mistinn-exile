@@ -35,7 +35,9 @@ public abstract class InventoryMixin {
 		if (slot != -1 || stack.isEmpty() || !(this.player instanceof ServerPlayer serverPlayer) || !GridRules.usesGrid(this.player)) {
 			return;
 		}
-		cir.setReturnValue(GridService.store(serverPlayer, stack));
+		GridService.store(serverPlayer, stack);
+		// true only once all of it is away: whoever hears that lets go of the stack, and what was left in it would be gone
+		cir.setReturnValue(stack.isEmpty());
 	}
 
 	/**

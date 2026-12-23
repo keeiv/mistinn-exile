@@ -3171,6 +3171,7 @@
   "life.shizune.mistinn.mixin.InventoryCraftingMixin",
   "life.shizune.mistinn.mixin.InventoryMixin",
   "life.shizune.mistinn.mixin.ItemCodecMixin",
+  "life.shizune.mistinn.mixin.ItemPickupMixin",
   "life.shizune.mistinn.mixin.ItemWearMixin",
   "life.shizune.mistinn.mixin.LivingEntityHealMixin",
   "life.shizune.mistinn.mixin.LivingEntityInvoker",
