@@ -38,7 +38,7 @@ final class DuelCards {
 		g.pose().popMatrix();
 		int width = Math.round(mc.font.width(name) * 3.0F * in) + 24;
 		g.fill(x, y + 30, x + width, y + 31, a << 24 | EMBER);
-		g.text(mc.font, Component.translatable("village.mistinn.under"), x, y + 37, a << 24 | ASH, true);
+		DuelSteps.fitted(g, mc.font, Component.translatable("village.mistinn.under"), x, y + 37, g.guiWidth() - x - 8, a << 24 | ASH, true);
 	}
 
 	/**
