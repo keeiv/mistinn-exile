@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.anim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;
+import life.shizune.mistinn.client.combat.OffHandTap;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponItem;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -101,6 +102,7 @@ public final class HeavyClient {
 		if (style == null) {
 			return;
 		}
+		OffHandTap.released(player, held);
 		float charge = HeavyNumbers.charge(player, style, held);
 		// the same question the server asks; a roll or slide has already ended the charge on both sides
 		if (charge < HeavyService.MIN_CHARGE || !HeavyService.canLetGo(player, player.getMainHandItem())) {

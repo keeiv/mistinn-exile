@@ -26,7 +26,8 @@ import net.minecraft.world.item.Items;
 
 /**
  * A shield beside one of the mod's weapons: the use key raises the shield, the attack key pressed behind it puts it down
- * for a heavy blow, and the hunter's own game and the server never disagree on which of the two is in use.
+ * for a heavy blow, and the hunter's own game and the server never disagree on which of the two is in use. Anything else in
+ * the off hand has the use key when it is only tapped.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnShieldHandTest implements FabricClientGameTest {
@@ -123,8 +124,45 @@ public final class MistinnShieldHandTest implements FabricClientGameTest {
 			use(context, false);
 			context.waitTicks(10);
 
+			tapped(context, world);
 			watched(context, world);
 		}
+	}
+
+	/** A tap of the use key is for the other hand; held, it is the weapon's, whatever the other hand has. */
+	private static void tapped(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		hands(world, new ItemStack(Items.TORCH, 8));
+		world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 180 60");
+		context.waitTicks(10);
+		use(context, true);
+		context.waitTicks(25);
+		inHand(context, world, false, "with a torch in the other hand a held key charges");
+		check(torches(world) == 8, "and sets no torch");
+		use(context, false);
+		context.waitTicks(25);
+		check(torches(world) == 8, "nor does the blow let go");
+		use(context, true);
+		context.waitTicks(3);
+		use(context, false);
+		context.waitTicks(8);
+		check(torches(world) == 7 && context.computeOnClient(mc -> mc.player.getOffhandItem().getCount()) == 7, "a tap sets one, on both sides");
+		picture(context, "torch");
+		check(context.computeOnClient(mc -> HeavyClient.sample(mc.player, 0.0F)) == null, "and strikes no blow");
+
+		hands(world, new ItemStack(Items.SNOWBALL, 8));
+		world.getServer().runCommand("execute as @a at @s run tp @s ~ ~ ~ 180 -30");
+		context.waitTicks(10);
+		use(context, true);
+		context.waitTicks(3);
+		use(context, false);
+		context.waitTicks(5);
+		check(torches(world) == 7, "a tap at the sky throws what can be thrown");
+		hands(world, ItemStack.EMPTY);
+		context.waitTicks(5);
+	}
+
+	private static int torches(final TestSingleplayerContext world) {
+		return world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getOffhandItem().getCount());
 	}
 
 	/** What those looking on see when another hunter goes from shield to charge within one tick. */

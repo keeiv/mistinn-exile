@@ -2581,6 +2581,7 @@
   "item.mistinn.tide_maul.lore.1": "A bell that has lain under the sea. Strike with it and the whole shore hears.",
   "tooltip.mistinn.heavy": "Hold use to charge, let go for a heavy blow",
   "tooltip.mistinn.heavy_shield": "Hold use to raise the shield; press attack behind it to charge, let go of use to strike",
+  "tooltip.mistinn.heavy_tap": "Tap use for what is in the other hand",
   "tooltip.mistinn.rust_anchor.ordinary_weapon": "Rust Anchor: outside work. Half the attack, wears 2.5 times as fast",
   "tooltip.mistinn.rust_anchor.station_weapon": "Rust Anchor: station work. Attack +5%, wears 1.15 times as fast",
   "tooltip.mistinn.special.snuffer_hook": "Heavy blow: a reaping sweep that hooks the farthest foe to your feet",

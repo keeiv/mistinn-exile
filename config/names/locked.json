@@ -2483,6 +2483,7 @@
   "life.shizune.mistinn.client.combat.ChargeHud",
   "life.shizune.mistinn.client.combat.ElementArrowRenderer",
   "life.shizune.mistinn.client.combat.HurtDirection",
+  "life.shizune.mistinn.client.combat.OffHandTap",
   "life.shizune.mistinn.client.combat.ParryClient",
   "life.shizune.mistinn.client.combat.RustAnchorWeaponText",
   "life.shizune.mistinn.client.combat.WeaponText",

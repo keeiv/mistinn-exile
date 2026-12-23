@@ -2581,6 +2581,7 @@
   "item.mistinn.tide_maul.lore.1": "一口沉過海的鐘。敲下去，整片灘頭都聽得見。",
   "tooltip.mistinn.heavy": "按住右鍵蓄力，放開重擊",
   "tooltip.mistinn.heavy_shield": "右鍵舉盾；舉著時按左鍵收盾蓄力，放開右鍵重擊",
+  "tooltip.mistinn.heavy_tap": "輕點右鍵，用副手的東西",
   "tooltip.mistinn.rust_anchor.ordinary_weapon": "鏽錨站：外頭的貨色，攻擊減半，耐久耗損 2.5 倍",
   "tooltip.mistinn.rust_anchor.station_weapon": "鏽錨站：站裡的手藝，攻擊 +5%，耐久耗損 1.15 倍",
   "tooltip.mistinn.special.snuffer_hook": "重擊：迴鐮，再把最遠的一個鉤到腳邊",
