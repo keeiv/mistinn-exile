@@ -127,6 +127,8 @@ public final class MistinnGearLinesTest implements FabricClientGameTest {
 				return has(lines, "tooltip.mistinn.face_armor") && has(lines, "tooltip.mistinn.swing");
 			}), "a heavy helmet's names its visor and its slower swing");
 
+			sideBySide(context, world);
+
 			// worn, for a look: the heavy set from the front, then the light set from behind
 			world.getServer().runOnServer(server -> wear(player(server), "helmet_heavy_5", "armor_heavy_5", "backpack_heavy_5", "rig_heavy_5"));
 			context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
@@ -162,6 +164,41 @@ public final class MistinnGearLinesTest implements FabricClientGameTest {
 			check(Tiers.of(new ItemStack(item)) == piece.tier(), name + " is tier " + piece.tier());
 			check(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name))).isPresent(), name + " has a recipe");
 		}
+	}
+
+	/** A piece's tooltip next to what is worn: only what differs, and whether a set is made or broken; nothing for the worn piece itself. */
+	private static void sideBySide(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		world.getServer().runOnServer(server -> wear(player(server), "helmet_light_6", "armor_light_6", "backpack_light_6", null));
+		context.waitTicks(5);
+		List<Component> heavy = tooltip(context, "helmet_heavy_6");
+		System.out.println("[mistinn compare] " + heavy.stream().map(Component::getString).toList());
+		check(has(heavy, "tooltip.mistinn.compare") && has(heavy, "tooltip.mistinn.compare.set_broken"), "a heavy helmet over a light set says the set is broken by it");
+		check(heavy.stream().anyMatch(line -> has(line.getSiblings(), "tooltip.mistinn.compare.noise")), "and that it is louder");
+		check(tooltip(context, "helmet_light_6").stream().noneMatch(line -> has(List.of(line), "tooltip.mistinn.compare")), "the same helmet differs in nothing");
+		check(has(tooltip(context, "backpack_heavy_6"), "tooltip.mistinn.compare"), "a pack is told next to the pack worn");
+		check(!has(tooltip(context, "rig_heavy_6"), "tooltip.mistinn.compare"), "a rig is not, with none worn");
+		check(!has(tooltip(context, "leggings_3"), "tooltip.mistinn.compare"), "nor leggings over bare legs");
+		world.getServer().runOnServer(server -> wear(player(server), "helmet_light_5", "armor_light_6", "backpack_light_6", null));
+		context.waitTicks(5);
+		check(has(tooltip(context, "helmet_light_6"), "tooltip.mistinn.compare.set_made"), "and the piece that was missing says it makes the set whole");
+		// weapons: next to the one in the hand, and only to a weapon
+		world.getServer().runOnServer(server -> player(server).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_SWORD)));
+		context.waitTicks(5);
+		List<Component> axe = tooltip(context, Items.DIAMOND_AXE);
+		System.out.println("[mistinn compare] " + axe.stream().map(Component::getString).toList());
+		check(has(axe, "tooltip.mistinn.compare.held") && has(axe, "tooltip.mistinn.compare.damage") && has(axe, "tooltip.mistinn.compare.pace"),
+			"an axe next to the sword in hand: harder and slower");
+		check(!has(tooltip(context, Items.BREAD), "tooltip.mistinn.compare.held"), "bread is no weapon");
+		world.getServer().runOnServer(server -> player(server).setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+	}
+
+	private static List<Component> tooltip(final ClientGameTestContext context, final String id) {
+		return tooltip(context, item(id));
+	}
+
+	private static List<Component> tooltip(final ClientGameTestContext context, final Item item) {
+		return context.computeOnClient(mc -> item.getDefaultInstance().getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player,
+			TooltipFlag.Default.NORMAL));
 	}
 
 	/** Fills a crafting grid row by row (three a row; AIR for a gap) and checks what it makes. */
