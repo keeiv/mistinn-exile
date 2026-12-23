@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import life.shizune.mistinn.registry.MistinnEntities;
+import life.shizune.mistinn.weapon.ElementArrow;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -55,6 +56,21 @@ public final class MistinnCreatureKindsTest {
 				}
 				mob.discard();
 			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void aStrongBowDrivesEveryArrow(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		LivingEntity shot = MistinnEntities.SALT_CORPSE.create(level, EntitySpawnReason.COMMAND);
+		ItemStack bow = new ItemStack(Items.BOW);
+		bow.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER), 5);
+		bow.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.PUNCH), 2);
+		for (ElementArrow.Kind kind : ElementArrow.Kind.values()) {
+			DamageSource source = level.damageSources().arrow(new ElementArrow(kind.type(), level, kind), null);
+			helper.assertTrue(EnchantmentHelper.modifyDamage(level, bow, shot, source, 2.0F) >= 5.0F, kind + " is driven by power");
+			helper.assertTrue(EnchantmentHelper.modifyKnockback(level, bow, shot, source, 0.0F) >= 2.0F, kind + " is driven by punch");
 		}
 		helper.succeed();
 	}
