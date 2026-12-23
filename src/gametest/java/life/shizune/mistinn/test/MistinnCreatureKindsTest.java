@@ -1,17 +1,21 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.weapon.ElementArrow;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -71,6 +75,21 @@ public final class MistinnCreatureKindsTest {
 			DamageSource source = level.damageSources().arrow(new ElementArrow(kind.type(), level, kind), null);
 			helper.assertTrue(EnchantmentHelper.modifyDamage(level, bow, shot, source, 2.0F) >= 5.0F, kind + " is driven by power");
 			helper.assertTrue(EnchantmentHelper.modifyKnockback(level, bow, shot, source, 0.0F) >= 2.0F, kind + " is driven by punch");
+		}
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void theGreatOnesRideNothing(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		for (String name : List.of("salt_corpse", "snuffer", "rust_apostle", "scytheweaver")) {
+			EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Mistinn.id(name));
+			Entity boat = EntityTypes.OAK_BOAT.create(level, EntitySpawnReason.COMMAND);
+			Entity rider = type.create(level, EntitySpawnReason.COMMAND);
+			boolean small = type == MistinnEntities.SALT_CORPSE;
+			helper.assertTrue(rider.startRiding(boat) == small, type + (small ? " may be rowed off" : " may not be rowed off"));
+			rider.stopRiding();
+			helper.assertTrue(rider.canUsePortal(false) == small, type + (small ? " may leave by a portal" : " may not leave by a portal"));
 		}
 		helper.succeed();
 	}
