@@ -38,19 +38,21 @@ When you change things:
 - Name new classes, methods and variables with the world's words, not neutral stand-ins (do not rename `fallen` to `deaths` or `walker` to `currentPlayer`).
 - Write comments that explain *why* in the world's terms, so the next person can read what the code means in the story.
 - New story, lines and text must follow the established tone and setting, and must not borrow characters, lines, lyrics or names from other works.
+- Dialogue should sound like one person talking to another: who is speaking, to whom and why must be clear, in whole sentences, without a string of dots and fragments for mood.
+- Give a character a good name in Chinese, in English and in Japanese, each in its own right, never a word-for-word translation. No. 3412 has no gender: no "he" or "she" in any language.
 - When unsure about a piece of the setting, ask in an issue before writing it.
 
 | Word in the code | What it is in the world |
 |---|---|
 | hunter | a hunter, the player, dropped into the mist by Rust Anchor |
-| salt | salt, the world's currency; on death it becomes residue, left at a gravestone |
+| salt | salt, the world's currency; on death it is left in a gravestone |
 | bell | a golden bell: ring it to rest and set your respawn |
-| keeper | a keeper, a boss holding a lighthouse or stronghold; the first is the Snuffer |
+| keeper | a keeper, a boss holding a lighthouse or stronghold; the first is the Gloamkeeper (Snuffer in the code) |
 | domain | a place of change: a Terra highland (TERRA) or a sky rift (RIFT) |
 | tiller | a crystal tiller, a native of the Terra highlands |
 | settlement / homestead | the tillers' settlement; once its hub is woken (`lit()`) it is every hunter's homestead |
 | hub / cores | the hub at the settlement's middle, woken by three crystal cores |
-| elder / crown | the crown elder, the dragon keeping the highland's heart and letting no one leave |
+| elder / crown | the Crown Elder, the dragon keeping the highland's heart and letting no one leave |
 | drake | a crystal drake |
 | siege | a crystal tide: lizards swarming a woken homestead by night |
 | expedition / ground / layout | an expedition; its ground (a place the forebears left, a dimension of its own); the ground's layout (what stands there, where a party comes in and gets out, what is stocked) |
@@ -186,7 +188,7 @@ Code is written to the **[Mistinn Code Style](CODE_STYLE.en.md)** shared by ever
 .\build.ps1 runClientGameTest
 ```
 
-The client game test opens a real game window, plays weapon swings, resting and respawning at a bell, death and residue, the grid inventory and tiers, and saves screenshots to `build/run/clientGameTest/screenshots`. Every check must pass; when you change what is on screen, look at the screenshots. New features add observable checks (which cell an item landed in, what survived death), not only screenshots.
+The client game test opens a real game window, plays weapon swings, resting and respawning at a bell, death and graves, the grid inventory and tiers, and saves screenshots to `build/run/clientGameTest/screenshots`. Every check must pass; when you change what is on screen, look at the screenshots. New features add observable checks (which cell an item landed in, what survived death), not only screenshots.
 
 On every pull request CI starts the game twice for real (`.github/workflows/boot.yml`), and both must pass. **Server boot** starts a dedicated server with the mod on it and no client anywhere, and runs `MistinnServerBootTest`; shared code that reaches for a client-only class fails here (locally: `.\build.ps1 runGameTest`). **Client boot** starts the game on a machine with no screen and no graphics card (SDL opens the window off screen, Mesa draws in software), and runs the short `MistinnSmokeTest`: the game opens, a world is made, a creature in it is seen (locally: `.\build.ps1 runClientGameTest -PonlyTest=MistinnSmokeTest`). On a failure, the logs, crash reports and screenshots are attached to that run's artifacts.
 
