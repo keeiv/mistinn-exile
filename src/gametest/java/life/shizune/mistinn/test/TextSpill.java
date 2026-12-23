@@ -32,6 +32,8 @@ public final class TextSpill {
 	/** How see-through words may be and still be there to read, and how solid a panel must be to hide what is under it. */
 	private static final int FAINT = 40;
 	private static final int SOLID = 0xB0;
+	/** What a line looks like when nobody has given it words: the key itself. */
+	private static final java.util.regex.Pattern KEY = java.util.regex.Pattern.compile("(^|\\s)[a-z_]+(\\.[a-z0-9_]+){2,}(\\s|$)");
 
 	private record Line(String text, float left, float top, float right, float bottom) {
 	}
@@ -74,6 +76,9 @@ public final class TextSpill {
 		Vector2f to = pose.transformPosition(x + font.width(text), y + LETTERS, new Vector2f());
 		Line line = new Line(words.toString(), Math.min(from.x, to.x), Math.min(from.y, to.y), Math.max(from.x, to.x), Math.max(from.y, to.y));
 		Minecraft mc = Minecraft.getInstance();
+		if (KEY.matcher(line.text).find()) {
+			note(mc, "raw", line, "");
+		}
 		if (scissor != null) {
 			if (line.bottom < scissor.top() + SLACK || line.top > scissor.bottom() - SLACK || line.right < scissor.left() || line.left > scissor.right()) {
 				return;
