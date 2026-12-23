@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Text the game has wrapped so that a line begins on a full stop or a comma is wrapped again by the rules of Chinese typesetting ({@link LineBreak}). */
+/** Chinese and Japanese text that takes more than one line is wrapped by its own rules ({@link LineBreak}), not by the game's, which only know spaces. */
 @Mixin(Font.class)
 public abstract class LineBreakMixin {
 	@Inject(method = "split", at = @At("RETURN"), cancellable = true)
 	private void mistinn$marks(final FormattedText text, final int width, final CallbackInfoReturnable<List<FormattedCharSequence>> cir) {
-		if (LineBreak.wrong(cir.getReturnValue())) {
+		if (cir.getReturnValue().size() > 1 && LineBreak.ours(text.getString())) {
 			cir.setReturnValue(Language.getInstance().getVisualOrder(List.<FormattedText>copyOf(LineBreak.wrap((Font) (Object) this, text, width))));
 		}
 	}
