@@ -15,6 +15,7 @@ public final class KeyNames {
 	private static final String DRAG = "key.mistinn.drag";
 	private static final String WHEEL = "key.mistinn.quick_use";
 	private static final String MAP = "key.mistinn.map";
+	private static final String CHART = "key.mistinn.skill_chart";
 	private static final String ZOOM = "key.mistinn.minimap_zoom";
 	private static final String JOURNAL = "key.mistinn.journal";
 	private static final String ADVANCEMENTS = "key.advancements";
@@ -29,6 +30,7 @@ public final class KeyNames {
 		line("notice.mistinn.pings", "key.mistinn.ping"),
 		line("notice.mistinn.terra", MAP, ZOOM),
 		line("notice.mistinn.achievement_tabs", ADVANCEMENTS),
+		line("notice.mistinn.lining", CHART),
 		line("message.mistinn.down.fell", RESCUE, DRAG),
 		line("message.mistinn.down.fell_second", RESCUE, DRAG),
 		line("hud.mistinn.down.wait", RESCUE, DRAG),
@@ -39,6 +41,7 @@ public final class KeyNames {
 		line("staff.mistinn.archivist.map.1", JOURNAL),
 		line("epic.mistinn.step.fog_wall.hint", MAP),
 		line("item.mistinn.hunter_guide.page.9", ZOOM, MAP),
+		line("item.mistinn.hunter_guide.page.10", CHART),
 		line("item.mistinn.hunter_guide.page.38", MAP),
 		line("item.mistinn.hunter_guide.page.54", "key.mistinn.parry"),
 		line("item.mistinn.hunter_guide.page.62.epic", MAP),
