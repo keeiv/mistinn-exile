@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -49,15 +51,20 @@ public enum FactionLook {
 		return Mistinn.id("textures/entity/faction/" + this.id + ".png");
 	}
 
-	/** What they carry. */
+	/** What they carry: the militia what a village has at hand, the others weapons made to be fought with. */
 	public Item weapon() {
 		return switch (this) {
-			case BANDIT_1, MILITIA_2 -> Items.IRON_AXE;
+			case BANDIT_1 -> iron(WeaponStyle.SMASH);
+			case MILITIA_2 -> Items.IRON_AXE;
 			case BANDIT_3, MILITIA_3 -> Items.BOW;
 			case MILITIA_1 -> Items.IRON_HOE;
 			case PATROL_3 -> MistinnItems.FLINTLOCK;
-			default -> Items.IRON_SWORD;
+			default -> iron(WeaponStyle.SLASH);
 		};
+	}
+
+	private static Item iron(final WeaponStyle style) {
+		return MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON);
 	}
 
 	public static List<FactionLook> of(final Faction faction) {

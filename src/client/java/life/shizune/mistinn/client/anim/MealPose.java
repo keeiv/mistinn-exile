@@ -13,6 +13,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemUseAnimation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -88,13 +89,13 @@ public final class MealPose {
 		return meal.weight <= 0.0F ? null : new State(Blow.smooth(meal.weight), meal.side, meal.drink, meal.ticks);
 	}
 
-	private static boolean eats(final Avatar entity) {
+	private static boolean eats(final LivingEntity entity) {
 		ItemUseAnimation use = entity.isUsingItem() ? entity.getUseItem().getUseAnimation() : ItemUseAnimation.NONE;
 		return use == ItemUseAnimation.EAT || use == ItemUseAnimation.DRINK;
 	}
 
 	/** Whether this body eats or drinks from its off hand, and so has the other free for its weapon. */
-	static boolean aside(final Avatar entity) {
+	static boolean aside(final LivingEntity entity) {
 		return eats(entity) && entity.getUsedItemHand() == InteractionHand.OFF_HAND;
 	}
 

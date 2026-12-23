@@ -17,14 +17,17 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -57,6 +60,7 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 			server.runOnServer(MistinnFactionTest::floor);
 			line(context, server);
 			village(context, server);
+			armed(context, server);
 			meet(context, server, MistinnEntities.BANDIT, MistinnEntities.MILITIA, true);
 			meet(context, server, MistinnEntities.STATION_PATROL, MistinnEntities.RIFT_WALKER, true);
 			meet(context, server, EntityTypes.PILLAGER, MistinnEntities.BANDIT, true);
@@ -89,6 +93,37 @@ public final class MistinnFactionTest implements FabricClientGameTest {
 		});
 		context.waitTicks(20);
 		context.takeScreenshot(TestScreenshotOptions.of("faction_line").disableCounterPrefix().withDestinationDir(Path.of("photos", "faction")));
+		server.runOnServer(s -> clear());
+	}
+
+	/** The bandits and the patrol with their weapons: carried at rest, wound up, and through a blow. */
+	private static void armed(final ClientGameTestContext context, final TestServerContext server) {
+		server.runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			FactionLook[] looks = {FactionLook.BANDIT_1, FactionLook.BANDIT_2, FactionLook.PATROL_1, FactionLook.PATROL_2};
+			for (int i = 0; i < looks.length; i++) {
+				((FactionFighter) still(put(level, i < 2 ? MistinnEntities.BANDIT : MistinnEntities.STATION_PATROL, (i - 1.5) * 1.6, 3.0))).become(looks[i]);
+			}
+			s.getPlayerList().getPlayers().getFirst().teleportTo(level, 0.5, 200.4, -1.2, Set.of(), 0.0F, 8.0F, true);
+		});
+		context.waitTicks(20);
+		shot(context, "armed_rest");
+		context.runOnClient(mc -> {
+			for (var entity : mc.level.entitiesForRendering()) {
+				if (entity instanceof FactionFighter fighter) {
+					check(life.shizune.mistinn.weapon.WeaponStyle.of(fighter.getMainHandItem()) != null, null);
+				}
+			}
+		});
+		server.runOnServer(s -> PUT.forEach(mob -> mob.setAggressive(true)));
+		context.waitTicks(10);
+		shot(context, "armed_hunting");
+		server.runOnServer(s -> PUT.forEach(mob -> mob.swing(InteractionHand.MAIN_HAND,
+			mob.getMainHandItem().getOrDefault(DataComponents.ATTACK_ANIMATION, SwingAnimation.DEFAULT), true)));
+		for (int i = 0; i < 6; i++) {
+			context.waitTicks(2);
+			context.takeScreenshot(TestScreenshotOptions.of("armed_swing_" + i).disableCounterPrefix().withDestinationDir(Path.of("photos", "faction")));
+		}
 		server.runOnServer(s -> clear());
 	}
 
