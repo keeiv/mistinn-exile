@@ -10,6 +10,7 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.joml.Vector2f;
 
@@ -145,6 +146,8 @@ public class TerminalTile extends AbstractButton {
 		g.text(font, this.number, x + 6, y + 5, light ? 0xFF000000 | this.accent : soft, false);
 		String english = this.english.equalsIgnoreCase(this.getMessage().getString().replace("...", "").replace("…", "").trim()) ? "" : this.english;
 		float scale = this.kind == Kind.LARGE ? 3.0F : ht >= 40 ? 2.0F : 1.0F;
+		// a long name in a small window: only as large as the tile holds
+		scale = Mth.clamp((w - 12.0F) / Math.max(1, font.width(this.getMessage())), 1.0F, scale);
 		int nameY = ht >= 40 ? y + ht - 16 - Math.round(9 * scale) : y + (ht - 8) / 2;
 		g.pose().pushMatrix();
 		g.pose().translate(x + 7, nameY);

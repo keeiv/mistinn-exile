@@ -20,6 +20,10 @@ public class StoryCardScreen extends Screen {
 	/** The pictures are drawn at 320 by 180. */
 	private static final int ART_W = 320;
 	private static final int ART_H = 180;
+	/** From the picture to the words, from row to row, and what the hint takes at the foot. */
+	private static final int GAP = 12;
+	private static final int ROW = 11;
+	private static final int FOOT = 16;
 	private static final int TEXT = 0xFFEDE6D8;
 	private static final int TITLE = 0xFFE0A050;
 	private static final int HINT = 0xFF6E6A62;
@@ -28,6 +32,9 @@ public class StoryCardScreen extends Screen {
 	/** The card that comes on when this one is done, or null. */
 	private final StoryScript.@org.jspecify.annotations.Nullable Card then;
 	private final @org.jspecify.annotations.Nullable Identifier image;
+	/** The rows its longest line takes, and whether the words run wider than the picture. */
+	private int rows = 1;
+	private boolean wide;
 	private int line;
 	private int lineTicks;
 	private int ticks;
@@ -47,7 +54,37 @@ public class StoryCardScreen extends Screen {
 	}
 
 	private String lineText() {
-		return life.shizune.mistinn.client.ledger.Haunting.text(this.card.line(this.line)).getString();
+		return this.lineText(this.line);
+	}
+
+	private String lineText(final int index) {
+		return life.shizune.mistinn.client.ledger.Haunting.text(this.card.line(index)).getString();
+	}
+
+	/** How many rows the longest of the card's lines takes, so the picture stands still from one line to the next. */
+	private int rows(final int wrap) {
+		int most = 1;
+		for (int i = 0; i < this.card.lines(); i++) {
+			most = Math.max(most, life.shizune.mistinn.client.text.LineBreak.lines(this.font, this.lineText(i), wrap).size());
+		}
+		return most;
+	}
+
+	@Override
+	protected void init() {
+		this.wide = false;
+		int scale = this.scale();
+		this.rows = this.rows(Math.min(ART_W * scale, this.width - 40));
+		// a small window: the words may run wider than the picture, for fewer rows
+		if (this.image != null && ART_H * scale + 22 + GAP + this.rows * ROW > this.height - FOOT) {
+			this.wide = true;
+			this.rows = this.rows(this.width - 40);
+		}
+	}
+
+	/** The largest whole scale of the picture that leaves room for the title and two lines of text. */
+	private int scale() {
+		return Math.max(1, Math.min((this.width - 24) / ART_W, (this.height - 70) / ART_H));
 	}
 
 	private int typed() {
@@ -113,12 +150,16 @@ public class StoryCardScreen extends Screen {
 	public void extractRenderState(final GuiGraphicsExtractor g, final int mouseX, final int mouseY, final float a) {
 		this.extractBackground(g, mouseX, mouseY, a);
 		Font font = this.font;
-		// the largest whole scale that leaves room for the title and two lines of text
-		int scale = Math.max(1, Math.min((this.width - 24) / ART_W, (this.height - 70) / ART_H));
+		int scale = this.scale();
 		int w = ART_W * scale;
 		int h = this.image == null ? 0 : ART_H * scale;
 		int x = (this.width - w) / 2;
 		int y = Math.max(22, (this.height - h - 48) / 2);
+		int gap = GAP;
+		if (this.image != null && y + h + gap + this.rows * ROW > this.height - FOOT) {
+			gap = GAP / 2;
+			y = Math.max(FOOT, this.height - FOOT - this.rows * ROW - gap - h);
+		}
 		// the picture surfaces out of the dark and settles a few pixels up; the title follows it
 		float time = this.ticks + a;
 		float fade = Mth.clamp(time / 24.0F, 0.0F, 1.0F);
@@ -138,10 +179,10 @@ public class StoryCardScreen extends Screen {
 		if (this.line < this.card.lines() && fade >= 1.0F) {
 			String full = this.lineText();
 			String shown = full.substring(0, Mth.clamp(this.typed(), 0, full.length()));
-			int ty = y + h + 12;
+			int ty = y + h + gap;
 			// wrap on the full line so the text does not jump as it types (no line begins with a closing mark)
 			int used = 0;
-			for (String rowText : life.shizune.mistinn.client.text.LineBreak.lines(font, full, Math.min(w, this.width - 40))) {
+			for (String rowText : life.shizune.mistinn.client.text.LineBreak.lines(font, full, this.wide ? this.width - 40 : Math.min(w, this.width - 40))) {
 				int count = rowText.length();
 				String part = shown.length() > used ? shown.substring(used, Math.min(shown.length(), used + count)) : "";
 				g.text(font, part, (this.width - font.width(rowText)) / 2, ty, TEXT, true);
@@ -149,8 +190,12 @@ public class StoryCardScreen extends Screen {
 				while (used < full.length() && full.charAt(used) == ' ') {
 					used++;
 				}
-				ty += 11;
+				ty += ROW;
 			}
+		}
+		if (this.image != null && y + h + gap + this.rows * ROW > this.height - FOOT + 2) {
+			// the words need its place
+			return;
 		}
 		Component hint = Component.translatable("story.mistinn.card.continue").append("  ·  ").append(Component.translatable("story.mistinn.card.skip"));
 		g.text(font, hint, this.width - font.width(hint) - 8, this.height - 14, HINT, false);
