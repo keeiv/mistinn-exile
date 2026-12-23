@@ -32,6 +32,8 @@ import static life.shizune.mistinn.client.grid.GridPanel.PANEL_LINE;
 record GridSidebar(Layout layout, int packTitleY) {
 	/** Names are never made smaller than this; one that is still too long is cut short. */
 	private static final float SMALLEST = 0.7F;
+	/** The empty edge of a panel round its cells. */
+	private static final int RIM = 4;
 
 	/** The layout beside a container screen: pockets, sockets and safe box left, rig and backpack right. */
 	static GridSidebar beside(final GridInventory inv, final int leftPos, final int topPos, final int imageWidth, final int guiWidth, final int guiHeight,
@@ -60,7 +62,12 @@ record GridSidebar(Layout layout, int packTitleY) {
 		Arrange chosen = Arrange.SMALL_ABOVE;
 		int tall = Integer.MAX_VALUE;
 		for (Arrange arrange : new Arrange[] {Arrange.SMALL_ABOVE, Arrange.SMALL_BESIDE, Arrange.FLOW}) {
-			int needs = packs(new ArrayList<>(), inv, rx, topPos, maxWidth, arrange)[1] + 6 - topPos;
+			List<Box> tried = new ArrayList<>();
+			int needs = packs(tried, inv, rx, topPos, maxWidth, arrange)[1] + 6 - topPos;
+			if (tall < Integer.MAX_VALUE && tried.stream().anyMatch(box -> box.x() + box.width() * CELL > rx + maxWidth)) {
+				// the small ones beside the large would stand past the window's edge
+				continue;
+			}
 			if (needs < tall) {
 				chosen = arrange;
 				tall = needs;
@@ -85,6 +92,14 @@ record GridSidebar(Layout layout, int packTitleY) {
 			new int[] {lx - 4, topPos, lx + colWidth + 4, leftBottom},
 			new int[] {rx - 4, top, right + 4, Math.max(bottom, top + 30) + 6}
 		), true), packTitle);
+	}
+
+	/** Whether all of it is on the screen and clear of the container's window, but for the panels' own rims. */
+	boolean fits(final int leftPos, final int guiWidth, final int guiHeight) {
+		int[] left = this.layout.panels().get(0);
+		int[] right = this.layout.panels().get(1);
+		return (left[2] < 0 || left[2] <= leftPos + RIM && left[3] <= guiHeight + RIM)
+			&& right[1] >= 0 && right[2] <= guiWidth + RIM && right[3] <= guiHeight + RIM;
 	}
 
 	/** The rig's cells and the backpack's under them, from {@code top} down: where the backpack's name goes, and the foot of it all. */

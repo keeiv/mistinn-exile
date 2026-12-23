@@ -90,7 +90,7 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 			return;
 		}
 		GridInventory inv = GridPanel.inventory(this.minecraft.player);
-		this.safeExtra = Math.max(0, inv.safeSize() - GridInventory.SAFE_SIZE) * GridPanel.CELL;
+		this.safeExtra = safeExtra(inv);
 		this.gridLayout = this.layoutGrid(inv);
 		this.placeSlots();
 	}
@@ -133,25 +133,24 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 
 	// ── Grid layout ───────────────────────────────────────────────
 
-	/**
-	 * Lays the grid out for the worn rig and backpack, as faithfully as the screen allows: the
-	 * first arrangement whose columns fit the screen's height, else the most compact one. The
-	 * hotbar always goes below the backpack, and the screen is centred on what it needs.
-	 */
-	private GridPanel.Layout layoutGrid(final GridInventory inv) {
-		GridPanel.Arrange[][] attempts = {
-			{GridPanel.Arrange.SMALL_ABOVE, GridPanel.Arrange.SMALL_ABOVE},
-			{GridPanel.Arrange.SMALL_ABOVE, GridPanel.Arrange.SMALL_BESIDE},
-			{GridPanel.Arrange.FLOW, GridPanel.Arrange.SMALL_BESIDE}
-		};
-		int available = this.height - 8;
-		List<GridPanel.Box> chosen = null;
-		int chosenHeight = Integer.MAX_VALUE;
-		int chosenRigTitle = 0;
-		int chosenPackTitle = 0;
-		int chosenBottom = 0;
-		for (GridPanel.Arrange[] attempt : attempts) {
-			// laid out from (0, 0); moved to the screen's corner below
+	/** The middle column laid out from (0, 0): its cells, where the backpack's name goes, the foot of the cells and the height it all needs. */
+	private record Column(List<GridPanel.Box> boxes, int packTitle, int bottom, int needed) {
+		int hotbarY() {
+			return Math.max(this.bottom + 6, this.needed - SLOT - 3);
+		}
+	}
+
+	private static final GridPanel.Arrange[][] ARRANGED = {
+		{GridPanel.Arrange.SMALL_ABOVE, GridPanel.Arrange.SMALL_ABOVE},
+		{GridPanel.Arrange.SMALL_ABOVE, GridPanel.Arrange.SMALL_BESIDE},
+		{GridPanel.Arrange.FLOW, GridPanel.Arrange.SMALL_BESIDE}
+	};
+
+	/** The first arrangement of the worn rig and backpack that this height has room for, else the most compact one. */
+	private static Column column(final GridInventory inv, final int available) {
+		int least = LEFT_MIN + safeExtra(inv);
+		Column chosen = null;
+		for (GridPanel.Arrange[] attempt : ARRANGED) {
 			List<GridPanel.Box> boxes = new ArrayList<>();
 			int cy = 15;
 			if (!inv.shape(Area.RIG).sections().isEmpty()) {
@@ -159,34 +158,40 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 			} else {
 				cy += GridPanel.CELL;
 			}
-			int packTitle = cy;
 			int bottom = GridPanel.placeSections(boxes, Area.BACKPACK, inv.shape(Area.BACKPACK), CENTRE_X + 4, cy + 11, CENTRE_W - 8, attempt[1])[1];
-			int needed = Math.max(LEFT_MIN + this.safeExtra, bottom + 6 + SLOT + 4);
-			if (chosen == null || needed < chosenHeight) {
-				chosen = boxes;
-				chosenHeight = needed;
-				chosenRigTitle = 4;
-				chosenPackTitle = packTitle;
-				chosenBottom = bottom;
+			Column made = new Column(boxes, cy, bottom, Math.max(least, bottom + 6 + SLOT + 4));
+			if (chosen == null || made.needed() < chosen.needed() || made.needed() <= available) {
+				chosen = made;
 			}
-			if (needed <= available) {
-				chosen = boxes;
-				chosenHeight = needed;
-				chosenPackTitle = packTitle;
-				chosenBottom = bottom;
+			if (made.needed() <= available) {
 				break;
 			}
 		}
-		this.panelHeight = chosenHeight;
-		this.hotbarY = Math.max(chosenBottom + 6, chosenHeight - SLOT - 3);
+		return chosen;
+	}
+
+	/** Whether a window this large shows all of the screen for what is worn. */
+	static boolean fits(final GridInventory inv, final int width, final int height) {
+		return width >= WIDTH && column(inv, height).hotbarY() + SLOT < height;
+	}
+
+	private static int safeExtra(final GridInventory inv) {
+		return Math.max(0, inv.safeSize() - GridInventory.SAFE_SIZE) * GridPanel.CELL;
+	}
+
+	/** Moves the arrangement that fits best into place. The hotbar always goes below the backpack, and the screen is centred on what it needs. */
+	private GridPanel.Layout layoutGrid(final GridInventory inv) {
+		Column chosen = column(inv, this.height - 8);
+		this.panelHeight = chosen.needed();
+		this.hotbarY = chosen.hotbarY();
 		// too tall for the window however it is laid out: its head goes over the edge, never the hotbar at its foot
 		this.topPos = Math.min(Math.max(4, (this.height - this.panelHeight) / 2), this.height - this.hotbarY - SLOT - 1);
 		int x = this.leftPos;
 		int y = this.topPos;
-		this.rigTitleY = y + chosenRigTitle;
-		this.packTitleY = y + chosenPackTitle;
+		this.rigTitleY = y + 4;
+		this.packTitleY = y + chosen.packTitle();
 		List<GridPanel.Box> boxes = new ArrayList<>();
-		for (GridPanel.Box box : chosen) {
+		for (GridPanel.Box box : chosen.boxes()) {
 			boxes.add(new GridPanel.Box(box.area(), box.section(), x + box.x(), y + box.y(), box.width(), box.height()));
 		}
 		for (int i = 0; i < 4; i++) {
