@@ -83,7 +83,7 @@ public class EpicHud implements HudElement {
 		}
 		Component part = Component.literal("◆ ").append(Component.translatable("epic.mistinn.part." + step.part));
 		Component objective = Component.translatable(step.key());
-		Component hint = Component.translatable(step.key() + ".hint");
+		Component hint = life.shizune.mistinn.text.KeyNames.say(step.key() + ".hint");
 		Component tally = Component.translatable("epic.mistinn.hud.tally", towers, 8, bells, 4);
 		int width = Math.max(Math.max(font.width(part), font.width(objective)), Math.max(Math.min(font.width(hint), WIDTH), font.width(tally))) + 14;
 		laidOut = new Layout(step, towers, bells, language, part, objective, tally, font.split(hint, WIDTH), width);

@@ -25,7 +25,7 @@ public final class KeyNames {
 		line("notice.mistinn.heading", "key.chat"),
 		line("notice.mistinn.downed", RESCUE, DRAG),
 		line("notice.mistinn.quick", WHEEL, "key.mistinn.guide"),
-		line("notice.mistinn.controls", WHEEL),
+		line("notice.mistinn.controls", WHEEL, "key.swapOffhand", "key.drop"),
 		line("notice.mistinn.pings", "key.mistinn.ping"),
 		line("notice.mistinn.terra", MAP, ZOOM),
 		line("notice.mistinn.achievement_tabs", ADVANCEMENTS),
@@ -37,8 +37,12 @@ public final class KeyNames {
 		line("staff.mistinn.archivist.achievements.0", ADVANCEMENTS),
 		line("staff.mistinn.archivist.map.0", ZOOM, MAP),
 		line("staff.mistinn.archivist.map.1", JOURNAL),
+		line("epic.mistinn.step.fog_wall.hint", MAP),
+		line("item.mistinn.hunter_guide.page.9", ZOOM, MAP),
 		line("item.mistinn.hunter_guide.page.38", MAP),
-		line("item.mistinn.hunter_guide.page.54", "key.mistinn.parry"));
+		line("item.mistinn.hunter_guide.page.54", "key.mistinn.parry"),
+		line("item.mistinn.hunter_guide.page.62.epic", MAP),
+		line("item.mistinn.hunter_guide.page.64", "key.mistinn.skytow"));
 
 	private KeyNames() {
 	}
