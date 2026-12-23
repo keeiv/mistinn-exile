@@ -70,6 +70,8 @@ public final class Carry {
 		private @Nullable WeaponStyle was;
 		private @Nullable Item item;
 		private float amount;
+		/** Put away while the hands have hold of something ({@link Grasp}). */
+		private boolean stowed;
 		/** Ticks since the hand went back for the weapon it holds. */
 		private float since = Float.MAX_VALUE;
 		private float last;
@@ -101,7 +103,8 @@ public final class Carry {
 			arm.last = state.ageInTicks;
 		}
 		WeaponStyle held = WeaponStyle.of(entity.getMainHandItem());
-		boolean free = held != null && !busy(entity, state);
+		boolean stowed = Grasp.stowed(state);
+		boolean free = held != null && !stowed && !busy(entity, state);
 		arm.since += dt;
 		if (entity.getMainHandItem().getItem() != arm.item) {
 			// a body come back from death counts its ticks from nothing again
@@ -111,6 +114,17 @@ public final class Carry {
 			arm.style = held;
 			arm.since = seen && free ? 0.0F : Float.MAX_VALUE;
 			arm.amount = seen && free ? 1.0F : 0.0F;
+		}
+		if (stowed) {
+			arm.stowed = held != null;
+		} else if (arm.stowed) {
+			// put away for the hands to take hold of something, it is drawn again
+			arm.stowed = false;
+			if (free) {
+				arm.was = null;
+				arm.since = 0.0F;
+				arm.amount = 1.0F;
+			}
 		}
 		arm.amount = held == null ? 0.0F : Mth.clamp(arm.amount + (free ? dt : -dt) / EASE, 0.0F, 1.0F);
 		Float run = state.getData(RunPose.KEY);
@@ -129,7 +143,8 @@ public final class Carry {
 			&& state.getData(ParryClient.KEY) == null;
 	}
 
-	private static boolean busy(final Avatar entity, final HumanoidRenderState state) {
+	/** Whether the arms have other work than carrying a weapon now. */
+	static boolean busy(final Avatar entity, final HumanoidRenderState state) {
 		Pose pose = entity.getPose();
 		return pose != Pose.STANDING && pose != Pose.CROUCHING || entity.isUsingItem() || state.swimAmount > 0.0F || state.isFallFlying
 			|| state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null || state.getData(TreatmentClient.KEY) != null
