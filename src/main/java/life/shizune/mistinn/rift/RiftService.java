@@ -307,6 +307,14 @@ public final class RiftService {
 		long now = level.getGameTime();
 		Battle battle = level.getAttached(BATTLE);
 		if (battle != null && battle.domain() != domain.id()) {
+			Domain other = DomainService.get(server, battle.domain());
+			if (other != null && other.phase() == Domain.Phase.BATTLE) {
+				// the world fights under one rift at a time: this one waits until that is over
+				if (domain.phase() == Domain.Phase.BATTLE) {
+					DomainService.enter(server, domain, Domain.Phase.OPEN);
+				}
+				return;
+			}
 			battle = null;
 		}
 		boolean peaceful = level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL;
