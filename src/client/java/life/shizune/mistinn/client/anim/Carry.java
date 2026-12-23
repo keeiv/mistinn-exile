@@ -96,7 +96,10 @@ public final class Carry {
 		Arm arm = ARMS.computeIfAbsent(entity.getId(), id -> new Arm());
 		float gone = state.ageInTicks - arm.last;
 		float dt = Mth.clamp(gone, 0.0F, 2.0F);
-		arm.last = state.ageInTicks;
+		// the portrait in the inventory is drawn a part of a tick ahead of the world: only what is new since either counts
+		if (gone > 0.0F || gone < -UNSEEN) {
+			arm.last = state.ageInTicks;
+		}
 		WeaponStyle held = WeaponStyle.of(entity.getMainHandItem());
 		boolean free = held != null && !busy(entity, state);
 		arm.since += dt;
