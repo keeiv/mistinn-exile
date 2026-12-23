@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
@@ -31,7 +32,8 @@ public final class BandGround {
 		}
 		BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
 		BlockState floor = level.getBlockState(at.below());
-		if (floor.is(BlockTags.PLANKS) || floor.is(BlockTags.SLABS) || floor.is(BlockTags.STAIRS) || floor.is(BlockTags.WOOL) || !floor.isFaceSturdy(level, at.below(), Direction.UP)) {
+		if (floor.is(BlockTags.PLANKS) || floor.is(BlockTags.SLABS) || floor.is(BlockTags.STAIRS) || floor.is(BlockTags.WOOL)
+			|| !floor.is(Blocks.DIRT_PATH) && !floor.isFaceSturdy(level, at.below(), Direction.UP)) {
 			// someone's roof or deck, or nothing to stand on
 			return null;
 		}

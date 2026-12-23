@@ -246,6 +246,30 @@ public final class MistinnTerritoryTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.getSoundManager().removeListener(listener));
 		long bells = heard.stream().filter(id -> id.equals("minecraft:block.bell.use")).count();
 		check(bells == 2, "each band that comes is heard from where the hunter stands, before it is seen: " + bells + " village bells");
+		Set<Integer> first = server.computeOnServer(s -> people(s).stream().map(Mob::getId).collect(java.util.stream.Collectors.toSet()));
+		int ticks = 0;
+		while (ticks < 7600 && server.computeOnServer(s -> people(s).stream().anyMatch(mob -> first.contains(mob.getId())))) {
+			context.waitTicks(100);
+			ticks += 100;
+		}
+		check(ticks >= 3500 && ticks < 7600, "they do not stand about for ever and keep everyone else away: gone after " + ticks + " ticks");
+		boolean others = server.computeOnServer(s -> !people(s).isEmpty());
+		for (int i = 0; i < 60 && !others; i++) {
+			context.waitTicks(100);
+			others = server.computeOnServer(s -> !people(s).isEmpty());
+		}
+		check(others, "and others have come by themselves");
+		server.runOnServer(s -> {
+			// a hunter on nobody's ground, with neighbours: somebody comes all the same
+			people(s).forEach(Mob::discard);
+			Bands.forget();
+			for (Hold hold : Territory.all(s.overworld()).values()) {
+				Territory.set(s.overworld(), hold.taken(Faction.ILLAGER, 3));
+			}
+			ServerPlayer player = player(s);
+			Territory.set(s.overworld(), new Hold(Hold.square(player.getX()), Hold.square(player.getZ()), Optional.empty(), Optional.empty(), 0));
+			check(Bands.wander(s.overworld(), player, 1.0F) && Bands.count(Faction.ILLAGER) == 1, "on ground nobody holds, a neighbour's band comes");
+		});
 		server.runOnServer(s -> player(s).teleportTo(s.overworld(), 600.5, -50.0, 600.5, Set.of(), 0.0F, 0.0F, true));
 		context.waitTicks(60);
 		check(server.computeOnServer(s -> people(s).stream().noneMatch(mob -> mob.distanceTo(player(s)) > 200.0F)), "left behind, they are not kept");

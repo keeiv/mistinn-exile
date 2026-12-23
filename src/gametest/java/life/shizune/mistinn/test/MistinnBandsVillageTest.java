@@ -9,6 +9,8 @@ import life.shizune.mistinn.faction.Clashes;
 import life.shizune.mistinn.faction.Faction;
 import life.shizune.mistinn.faction.Hold;
 import life.shizune.mistinn.faction.Territory;
+import life.shizune.mistinn.faction.Village;
+import life.shizune.mistinn.faction.Villages;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -74,6 +76,14 @@ public final class MistinnBandsVillageTest implements FabricClientGameTest {
 			check(among, "the hunter stands in the village at " + stand.toShortString());
 			int villagers = server.computeOnServer(s -> villagers(s, stand));
 			System.out.println("[mistinn village] " + villagers + " villagers about " + stand.toShortString());
+
+			// ── the village keeps a watch of its own ──────────────
+			context.waitTicks(260);
+			int[] watch = server.computeOnServer(s -> watch(s, stand));
+			check(watch[0] >= 2 && watch[0] <= 4 && watch[1] == watch[0], "a village with people in it has its own militia about, " + watch[0] + " of them, " + watch[1] + " among the houses");
+			context.waitTicks(1200);
+			int[] later = server.computeOnServer(s -> watch(s, stand));
+			check(later[0] == watch[0] && later[1] == later[0], "a minute on they are still there and no more have come: " + later[0] + ", " + later[1] + " among the houses");
 
 			// ── the 窳民 hold the ground all round: none of theirs comes in ──
 			String raiders = server.computeOnServer(s -> {
@@ -179,6 +189,14 @@ public final class MistinnBandsVillageTest implements FabricClientGameTest {
 			check(militia >= 4, "the village's own militia still walks in to the hunter, " + militia + " times of 6");
 			System.out.println("[mistinn village] raiders came " + raiders + "; clash " + (met ? "sent outside" : "found no room outside") + "; militia came " + militia + " of 6");
 		}
+	}
+
+	/** The village's watch: how many there are, and how many of them are in the village or by its outermost houses. */
+	private static int[] watch(final MinecraftServer server, final BlockPos stand) {
+		Village village = Villages.at(server.overworld(), stand.getX(), stand.getZ(), 0.0);
+		check(village != null, "the village is known");
+		List<Mob> watch = people(server).stream().filter(mob -> mob.entityTags().contains(Bands.WATCH)).toList();
+		return new int[] {watch.size(), (int) watch.stream().filter(mob -> village.covers(mob.getX(), mob.getZ(), 24.0)).count()};
 	}
 
 	/** Every square round the hunter held by one faction. */
