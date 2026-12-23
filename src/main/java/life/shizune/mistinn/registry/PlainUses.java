@@ -7,6 +7,7 @@ import life.shizune.mistinn.weapon.ElementArrowItem;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.fabricmc.fabric.api.item.v1.BlockTransformerHelper;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
+import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.BoatDispenseItemBehavior;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.component.Compostable;
 import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.levelgen.feature.stateproviders.CopyPropertiesProvider;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
@@ -23,7 +25,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 /**
  * What the game does with any wood and any plant, for the mod's own: wood burns in a furnace as long as the game's own
  * piece of the same shape, plants go into a composter, an axe takes the bark off a mist pine log, and a dispenser looses
- * the arrows, throws what is thrown and sets the boats afloat. Added beside the game's lists, never over them, so another
+ * the arrows, throws what is thrown and sets the boats afloat; a plant that pricks is walked round. Added beside the game's lists, never over them, so another
  * mod's wood keeps its place there.
  */
 public final class PlainUses {
@@ -55,6 +57,8 @@ public final class PlainUses {
 				DispenserBlock.registerProjectileBehavior(item);
 			}
 		}
+		// creatures walk round the rift's thorns as they do round a berry bush
+		LandPathTypeRegistry.register(MistinnBlocks.BLOOD_THORN, PathType.DAMAGING, PathType.DAMAGING_IN_NEIGHBOR);
 		DispenserBlock.registerBehavior(MistinnItems.MIST_PINE_BOAT, new BoatDispenseItemBehavior(MistinnEntities.MIST_PINE_BOAT));
 		DispenserBlock.registerBehavior(MistinnItems.MIST_PINE_CHEST_BOAT, new BoatDispenseItemBehavior(MistinnEntities.MIST_PINE_CHEST_BOAT));
 		DefaultItemComponentEvents.MODIFY.register(items -> {

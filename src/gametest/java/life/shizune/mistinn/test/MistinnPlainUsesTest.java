@@ -16,7 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +32,7 @@ import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -117,6 +120,35 @@ public final class MistinnPlainUsesTest {
 				helper.assertTrue(helper.getBlockState(new BlockPos(1, 2, z)).is(Blocks.WATER), plants[z - 1] + " does not dam the water");
 			}
 		});
+	}
+
+	@GameTest
+	public void creaturesWalkRoundTheThorns(final GameTestHelper helper) {
+		for (int x = 0; x < 7; x++) {
+			for (int z = 0; z < 7; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), MistinnBlocks.RIFT_TURF);
+			}
+			if (x > 0) {
+				helper.setBlock(new BlockPos(x, 1, 3), MistinnBlocks.BLOOD_THORN);
+			}
+		}
+		helper.assertTrue(!crosses(helper, helper.spawn(EntityTypes.HUSK, new BlockPos(4, 1, 1))), "a husk goes round the thorns");
+		helper.assertTrue(crosses(helper, helper.spawn(MistinnEntities.RIFT_WALKER, new BlockPos(4, 1, 1))), "a rift walker goes through them");
+		helper.succeed();
+	}
+
+	/** Whether the way this one would take to the far side runs through a thorn; it must get there. */
+	private static boolean crosses(final GameTestHelper helper, final Mob walker) {
+		BlockPos far = helper.absolutePos(new BlockPos(4, 1, 5));
+		walker.setOnGround(true);
+		Path way = walker.getNavigation().createPath(far, 0);
+		helper.assertTrue(way != null && way.canReach(), walker.getType() + " finds a way");
+		boolean through = false;
+		for (int i = 0; i < way.getNodeCount(); i++) {
+			through |= helper.getLevel().getBlockState(way.getNodePos(i)).is(MistinnBlocks.BLOOD_THORN);
+		}
+		walker.discard();
+		return through;
 	}
 
 	@GameTest
