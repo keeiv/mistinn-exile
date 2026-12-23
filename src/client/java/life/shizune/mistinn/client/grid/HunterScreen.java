@@ -179,7 +179,8 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		}
 		this.panelHeight = chosenHeight;
 		this.hotbarY = Math.max(chosenBottom + 6, chosenHeight - SLOT - 3);
-		this.topPos = Math.max(4, (this.height - this.panelHeight) / 2);
+		// too tall for the window however it is laid out: its head goes over the edge, never the hotbar at its foot
+		this.topPos = Math.min(Math.max(4, (this.height - this.panelHeight) / 2), this.height - this.hotbarY - SLOT - 1);
 		int x = this.leftPos;
 		int y = this.topPos;
 		this.rigTitleY = y + chosenRigTitle;

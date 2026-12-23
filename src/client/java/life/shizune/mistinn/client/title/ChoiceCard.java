@@ -16,6 +16,9 @@ import org.jspecify.annotations.Nullable;
  * edge under the pointer, with a title, an optional tag beside it, and a description.
  */
 final class ChoiceCard extends AbstractButton {
+	/** The words on a card are never made smaller than this. */
+	private static final float SMALLEST = 0.55F;
+
 	/** The colours of a card: its lit edge, its edge at rest, and its title when lit. */
 	record Palette(int accent, int rest, int title) {
 	}
@@ -78,10 +81,20 @@ final class ChoiceCard extends AbstractButton {
 			line += 10;
 		}
 		line += 7;
-		for (FormattedCharSequence part : font.split(this.desc, textWidth)) {
-			g.text(font, part, x + inset, line, 0xFFB8B0A0, false);
-			line += 11;
+		// what the road is, a little smaller where the card is too low for all of it
+		float scale = 1.0F;
+		while (scale > SMALLEST && font.split(this.desc, (int) (textWidth / scale)).size() * 11 * scale > y + ht - 4 - line) {
+			scale -= 0.05F;
 		}
+		g.pose().pushMatrix();
+		g.pose().translate(x + inset, line);
+		g.pose().scale(scale, scale);
+		int down = 0;
+		for (FormattedCharSequence part : font.split(this.desc, (int) (textWidth / scale))) {
+			g.text(font, part, 0, down, 0xFFB8B0A0, false);
+			down += 11;
+		}
+		g.pose().popMatrix();
 	}
 
 	@Override

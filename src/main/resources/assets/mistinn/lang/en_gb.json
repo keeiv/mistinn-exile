@@ -4398,6 +4398,7 @@
   "gui.mistinn.map.help": "Scroll to zoom, drag to move, Space to find yourself, click a homestead to go",
   "gui.mistinn.map.cooling": "The way home opens again in %1$s s.",
   "gui.mistinn.map.ready": "Ready. Homeward chips carried: %1$s (setting off from the wild spends one).",
+  "gui.mistinn.map.elsewhere": "The overworld, which you are not in now",
   "gui.mistinn.map.homestead": "Homestead",
   "gui.mistinn.map.settlement": "Tillers' Settlement",
   "gui.mistinn.map.distance": "About %1$s blocks",

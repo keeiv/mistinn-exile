@@ -60,19 +60,28 @@ public final class StationLook {
 		}
 	}
 
+	/** The bar's words as far as there is room for them: all of them, or only the station's name, or what fits of it. */
+	public static String fitted(final Font font, final String where, final int room) {
+		if (font.width(where) <= room) {
+			return where;
+		}
+		int cut = where.indexOf(" " + "/".repeat(2));
+		return font.plainSubstrByWidth(cut < 0 ? where : where.substring(0, cut), Math.max(0, room));
+	}
+
 	/** The top bar: where this is on the left; the date and time, the edition and the version on the right. */
 	public static void bar(final GuiGraphicsExtractor g, final Font font, final int width, final String where) {
 		int accent = accent();
 		g.fill(0, 0, width, BAR - 1, 0x90080A0E);
 		g.fill(0, BAR - 1, width, BAR, 0x30FFFFFF);
 		g.fill(EDGE, 9, EDGE + 2, 13, 0xFF000000 | accent);
-		g.text(font, where, EDGE + 8, 7, 0xFFC8C4BA, true);
 		String right = LocalDateTime.now().format(CLOCK) + "   v" + Mnp.modVersion();
 		int rightX = width - EDGE - font.width(right);
 		g.text(font, right, rightX, 7, 0xFFE8E4DA, true);
 		Component edition = Component.translatable("edition.mistinn." + Edition.peek().key());
 		int chipW = font.width(edition) + 12;
 		int chipX = rightX - 10 - chipW;
+		g.text(font, fitted(font, where, chipX - 10 - EDGE - 8), EDGE + 8, 7, 0xFFC8C4BA, true);
 		// a chip in the accent, its left end cut on the slant, as on the title
 		for (int i = 0; i < 12; i++) {
 			g.fill(chipX - i / 3, 5 + i, chipX + chipW, 6 + i, 0xFF000000 | accent);

@@ -205,7 +205,6 @@ public final class HostRoomScreen extends Screen {
 				opened = room.mistinn$publishRoom(ThreadLocalRandom.current().nextInt(49152, 65536));
 			}
 			if (opened) {
-				RelayWatch.opened();
 				this.notice = null;
 			} else {
 				this.notice = Component.translatable("room.mistinn.bind_error", wanted);

@@ -86,7 +86,7 @@ public final class Wind {
 		if (ticks++ % LOOK_EVERY == 0) {
 			look(mc, level);
 		}
-		if (target > HEARD && (playing == null || playing.isStopped())) {
+		if (target > HEARD && (playing == null || playing.isStopped() || !mc.getSoundManager().isActive(playing))) {
 			playing = new Loop();
 			mc.getSoundManager().play(playing);
 		}
@@ -236,6 +236,8 @@ public final class Wind {
 		private void muffle() {
 			Minecraft mc = Minecraft.getInstance();
 			if (!Efx.ready() || !Acoustics.enabled()) {
+				// told afresh once they are back
+				this.told = Float.NEGATIVE_INFINITY;
 				return;
 			}
 			float deaf = Deafness.ears(mc);

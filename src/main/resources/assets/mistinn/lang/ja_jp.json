@@ -4395,6 +4395,7 @@
   "gui.mistinn.map.help": "ホイールで拡大縮小・ドラッグで移動・スペースで現在地へ・郷をクリックして向かう",
   "gui.mistinn.map.cooling": "帰り道がまた開くまで %1$s 秒。",
   "gui.mistinn.map.ready": "出発できる。帰路の晶片の手持ち：%1$s（野外から出発すると一枚使う）。",
+  "gui.mistinn.map.elsewhere": "オーバーワールドの地図。今はそこにいない",
   "gui.mistinn.map.homestead": "郷",
   "gui.mistinn.map.settlement": "晶耕の民の集落",
   "gui.mistinn.map.distance": "およそ %1$s マス",

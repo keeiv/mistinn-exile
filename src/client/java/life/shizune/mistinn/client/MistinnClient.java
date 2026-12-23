@@ -68,6 +68,7 @@ public class MistinnClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_LOAD.register((level, chunk) ->
 			life.shizune.mistinn.client.worldmap.ExploredMap.arrived(level, chunk.getPos()));
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.worldmap.ExploredMap::tick);
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> life.shizune.mistinn.client.worldmap.ExploredMap.finish());
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.sound.Acoustics::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.light.HeldLight::tick);
 		KeyMapping roll = KeyMappingHelper.registerKeyMapping(
@@ -176,6 +177,13 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.client.anim.SwingWhoosh.register();
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.path.InnerVoice::tick);
 		HudElementRegistry.addLast(Mistinn.id("minimap"), new MinimapHud());
+		// the effects on the hunter stand beside the map, not under it
+		HudElementRegistry.replaceElement(VanillaHudElements.MOB_EFFECTS, effects -> (g, deltaTracker) -> {
+			g.pose().pushMatrix();
+			g.pose().translate(-MinimapHud.reserved(), 0.0F);
+			effects.extractRenderState(g, deltaTracker);
+			g.pose().popMatrix();
+		});
 		HudElementRegistry.addLast(Mistinn.id("team"), new life.shizune.mistinn.client.team.TeamHud());
 		HudElementRegistry.addLast(Mistinn.id("hurt_direction"), new life.shizune.mistinn.client.combat.HurtDirection());
 		// the quick-use wheel round the crosshair while its key is held
