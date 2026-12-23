@@ -16,5 +16,5 @@
   "message.mistinn.reactor.running": "反应堆已经在烧了。",
   "message.mistinn.reactor.surge": "过载：金块也烧起来了。烈焰人、凋灵骷髅和岩浆怪也要来了。",
   "message.mistinn.reactor.success": "反应堆冷了下来。魔物倒下了，下界给的东西散落在核心周围。",
-  "item.mistinn.glowing_obsidian.usage": "燃烧中的反应堆，框架会变成它；反应结束后冷却成黑曜石。"
+  "item.mistinn.glowing_obsidian.usage": "反应堆运转时，框架会变成这种发光的石头。反应结束后会冷却成黑曜石。"
 }
