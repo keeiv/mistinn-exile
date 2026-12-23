@@ -3,6 +3,7 @@ package life.shizune.mistinn.tool;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Position;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +22,11 @@ public class ThrownTool extends ThrowableItemProjectile {
 
 	public ThrownTool(final Level level, final LivingEntity thrower, final ItemStack stack) {
 		super(MistinnEntities.THROWN_TOOL, thrower, level, stack);
+	}
+
+	/** Thrown from a dispenser, by no one. */
+	public ThrownTool(final Level level, final Position at, final ItemStack stack) {
+		super(MistinnEntities.THROWN_TOOL, at.x(), at.y(), at.z(), level, stack);
 	}
 
 	@Override
