@@ -25,7 +25,9 @@ public final class StoryGround {
 		com.mojang.datafixers.util.Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), aim, 3200, 32, 64);
 		BlockPos centre = found == null ? aim : found.getFirst();
 		int sea = level.getSeaLevel();
-		for (int r = 4; r <= 48; r += 4) {
+		// a reef someone has built on or lived beside is taken only when there is no other
+		BlockPos lived = null;
+		for (int r = 4; r <= 96; r += 4) {
 			for (int dx = -r; dx <= r; dx += 4) {
 				for (int dz = -r; dz <= r; dz += 4) {
 					if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
@@ -36,25 +38,61 @@ public final class StoryGround {
 					level.getChunk(x >> 4, z >> 4);
 					int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
 					if (floor <= sea - 1 && floor >= sea - 7) {
-						return new BlockPos(x, sea, z);
+						if (untouched(level, new BlockPos(x, sea, z), 12)) {
+							return new BlockPos(x, sea, z);
+						}
+						if (lived == null) {
+							lived = new BlockPos(x, sea, z);
+						}
 					}
 				}
 			}
+		}
+		if (lived != null) {
+			return lived;
 		}
 		BlockPos shore = ground(level, centre.getX(), centre.getZ());
 		return new BlockPos(shore.getX(), Math.max(sea, shore.getY()), shore.getZ());
 	}
 
-	/** Dry ground at (x, z), or the nearest dry ground back toward {@code home} if that is water. */
+	/**
+	 * Whether nobody has built or lived within {@code reach} of a place: no chest, bed or other block that keeps something,
+	 * and no chunk hunters have spent long in. What the story puts up takes the ground it stands on with it.
+	 */
+	static boolean untouched(final ServerLevel level, final BlockPos floor, final int reach) {
+		for (int cx = floor.getX() - reach >> 4; cx <= floor.getX() + reach >> 4; cx++) {
+			for (int cz = floor.getZ() - reach >> 4; cz <= floor.getZ() + reach >> 4; cz++) {
+				net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(cx, cz);
+				if (chunk.getInhabitedTime() > life.shizune.mistinn.terra.TerraLake.LIVED_IN) {
+					return false;
+				}
+				for (BlockPos kept : chunk.getBlockEntities().keySet()) {
+					if (Math.abs(kept.getX() - floor.getX()) <= reach && Math.abs(kept.getZ() - floor.getZ()) <= reach && Math.abs(kept.getY() - floor.getY()) <= 24) {
+						return false;
+					}
+				}
+			}
+		}
+		return true;
+	}
+
+	/** Dry ground nobody has built on at (x, z), or the nearest back toward {@code home}; failing that, dry ground at least. */
 	static BlockPos dryGround(final ServerLevel level, final int x, final int z, final BlockPos home) {
 		BlockPos floor = ground(level, x, z);
 		double dx = home.getX() - x;
 		double dz = home.getZ() - z;
 		double length = Math.max(1.0, Math.sqrt(dx * dx + dz * dz));
-		for (int step = 4; step <= 64 && !level.getBlockState(floor).getFluidState().isEmpty(); step += 4) {
+		BlockPos dry = null;
+		for (int step = 4; step <= 96; step += 4) {
+			if (level.getBlockState(floor).getFluidState().isEmpty()) {
+				if (untouched(level, floor, 6)) {
+					return floor;
+				}
+				dry = dry == null ? floor : dry;
+			}
 			floor = ground(level, x + (int) Math.round(dx / length * step), z + (int) Math.round(dz / length * step));
 		}
-		return floor;
+		return dry == null ? floor : dry;
 	}
 
 	/**
@@ -63,17 +101,20 @@ public final class StoryGround {
 	 */
 	static BlockPos findWorksGround(final ServerLevel level, final BlockPos aim, final double angle, final StoryPlaces places, final StoryRoad road) {
 		BlockPos fallback = null;
+		boolean fallbackTheirs = false;
 		BlockPos levelOnly = null;
-		for (int ring = 0; ring < 3; ring++) {
+		for (int ring = 0; ring < 6; ring++) {
 			int radius = ring * 48;
 			int around = ring == 0 ? 1 : 8;
 			for (int i = 0; i < around; i++) {
 				double a = angle + i * Math.PI * 2.0 / around;
 				BlockPos floor = ground(level, aim.getX() + (int) Math.round(Math.cos(a) * radius), aim.getZ() + (int) Math.round(Math.sin(a) * radius));
-				if (fallback == null) {
+				boolean theirs = !untouched(level, floor, SaltWorks.YARD + 8);
+				if (fallback == null || fallbackTheirs && !theirs) {
 					fallback = floor;
+					fallbackTheirs = theirs;
 				}
-				if (floor.distSqr(places.lighthouse()) <= (double) APART * APART || floor.distSqr(road.bellStation()) <= (double) APART * APART
+				if (theirs || floor.distSqr(places.lighthouse()) <= (double) APART * APART || floor.distSqr(road.bellStation()) <= (double) APART * APART
 					|| !dryLand(level, floor) || !wideAndLevel(level, floor)) {
 					continue;
 				}
@@ -121,13 +162,13 @@ public final class StoryGround {
 
 	/** Level, dry ground for the inn near (x, z): the first found out to forty blocks, else what is there. */
 	static BlockPos findInnGround(final ServerLevel level, final int x, final int z, final BlockPos home) {
-		for (int ring = 0; ring < 3; ring++) {
+		for (int ring = 0; ring < 6; ring++) {
 			int radius = ring * 20;
 			int around = ring == 0 ? 1 : 8;
 			for (int i = 0; i < around; i++) {
 				double a = i * Math.PI * 2.0 / around;
 				BlockPos floor = ground(level, x + (int) Math.round(Math.cos(a) * radius), z + (int) Math.round(Math.sin(a) * radius));
-				if (dryLand(level, floor) && even(level, floor, 7, 2)) {
+				if (untouched(level, floor, 12) && dryLand(level, floor) && even(level, floor, 7, 2)) {
 					return floor;
 				}
 			}
@@ -194,7 +235,8 @@ public final class StoryGround {
 	static BlockPos ground(final ServerLevel level, final int x, final int z) {
 		level.getChunk(x >> 4, z >> 4);
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-		return new BlockPos(x, Math.max(y, level.getSeaLevel()), z);
+		// the top block of the sea lies one under its level
+		return new BlockPos(x, Math.max(y, level.getSeaLevel() - 1), z);
 	}
 
 	private static boolean dryLand(final ServerLevel level, final BlockPos floor) {

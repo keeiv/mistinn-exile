@@ -119,6 +119,8 @@ public final class BoardOrders {
 
 	/** How long a hunter stands still to be taken back to their own court. */
 	public static final int HOMING = 80;
+	/** Ticks they have to come to a stand once they have asked for home. */
+	private static final int SETTLES = 10;
 	/** The longest the pawns are held back for a first game's lesson. */
 	private static final int HOLD = 1500;
 	private static final java.util.Set<java.util.UUID> LEARNT = new java.util.HashSet<>();
@@ -250,6 +252,10 @@ public final class BoardOrders {
 		}
 		long now = BoardPlay.now();
 		if (slot.homeAt != 0L) {
+			if (slot.homeAt - now > HOMING - SETTLES) {
+				// still sliding from the run they were in: it is where they come to rest that counts
+				slot.homeFrom = player.position();
+			}
 			if (player.position().distanceToSqr(slot.homeFrom) > 0.5 || now - slot.struckAt < 10) {
 				slot.homeAt = 0L;
 			} else if (now >= slot.homeAt) {
@@ -265,7 +271,8 @@ public final class BoardOrders {
 		if (slot.target < 0 || now < slot.nextBlow) {
 			return;
 		}
-		if (!(board.getEntity(slot.target) instanceof LivingEntity foe) || !foe.isAlive() || !BoardUnit.foes(player, foe)) {
+		if (!(board.getEntity(slot.target) instanceof LivingEntity foe) || !foe.isAlive() || !BoardUnit.foes(player, foe)
+			|| foe instanceof ServerPlayer other && BoardService.pressed(other)) {
 			slot.target = -1;
 			return;
 		}

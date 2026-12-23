@@ -250,7 +250,10 @@ public final class EpicHunts {
 		mob.addTag(TAG);
 		mob.setPersistenceRequired();
 		if (kind.helmet() != null) {
-			mob.setItemSlot(EquipmentSlot.HEAD, kind.helmet().copy());
+			// it is there against the sun, which would wear it through
+			ItemStack helmet = kind.helmet().copy();
+			helmet.set(net.minecraft.core.component.DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
+			mob.setItemSlot(EquipmentSlot.HEAD, helmet);
 			mob.setDropChance(EquipmentSlot.HEAD, 0.0F);
 		}
 		net.minecraft.world.entity.ai.attributes.AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
@@ -291,19 +294,25 @@ public final class EpicHunts {
 
 	/** A quarry down: those who drew its blood split its salt, and whoever it was sent after rests before the next. */
 	private static void downed(final ServerLevel level, final Entity quarry, final @Nullable ServerPlayer killer) {
+		ServerPlayer owner = null;
 		for (ServerPlayer hunter : level.getServer().getPlayerList().getPlayers()) {
 			Hunt hunt = hunter.getAttachedOrElse(HUNT, Hunt.NONE);
 			if (hunt.quarry().isPresent() && hunt.quarry().get().equals(quarry.getUUID())) {
 				rest(hunter, level.getGameTime());
-				List<ServerPlayer> hunters = quarry instanceof LivingEntity fallen ? Spoils.sharers(killer != null ? killer : hunter, fallen, 0.0) : List.of(hunter);
-				int each = Spoils.share(SALT, hunters.size());
-				for (ServerPlayer paid : hunters) {
-					SaltService.share(paid, each);
-					life.shizune.mistinn.achievement.AchievementService.grant(paid, life.shizune.mistinn.achievement.Achievement.EPIC_HUNT);
-					paid.sendSystemMessage(Component.translatable("epic.mistinn.hunt.done", quarry.getDisplayName(), each).withStyle(ChatFormatting.GOLD));
-				}
-				level.playSound(null, quarry.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 2.0F, 1.2F);
+				owner = hunter;
 			}
+		}
+		// whoever it was sent after may be away: those who brought it down are paid all the same
+		ServerPlayer first = killer != null ? killer : owner;
+		if (first != null) {
+			List<ServerPlayer> hunters = quarry instanceof LivingEntity fallen ? Spoils.sharers(first, fallen, 0.0) : List.of(first);
+			int each = Spoils.share(SALT, hunters.size());
+			for (ServerPlayer paid : hunters) {
+				SaltService.share(paid, each);
+				life.shizune.mistinn.achievement.AchievementService.grant(paid, life.shizune.mistinn.achievement.Achievement.EPIC_HUNT);
+				paid.sendSystemMessage(Component.translatable("epic.mistinn.hunt.done", quarry.getDisplayName(), each).withStyle(ChatFormatting.GOLD));
+			}
+			level.playSound(null, quarry.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 2.0F, 1.2F);
 		}
 	}
 

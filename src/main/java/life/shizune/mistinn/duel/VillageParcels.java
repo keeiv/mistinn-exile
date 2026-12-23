@@ -249,6 +249,11 @@ public final class VillageParcels {
 			owed = false;
 			return 0;
 		}
+		if (life.shizune.mistinn.board.Seat.taken(player)) {
+			// what they carry at the salt board is put away when they rise: the porter waits
+			owed = true;
+			return 0;
+		}
 		int handed = 0;
 		for (Parcel parcel : due) {
 			if (!hand(player, VillagePurse.Good.byId(parcel.good))) {
@@ -316,6 +321,12 @@ public final class VillageParcels {
 			return book;
 		} catch (IOException | JsonParseException e) {
 			Mistinn.LOGGER.warn("Could not read the village's parcels", e);
+			try {
+				// set aside, not written over: what it held may still be read by hand
+				Files.copy(file, file.resolveSibling(file.getFileName() + ".broken"), StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException unkept) {
+				Mistinn.LOGGER.warn("Could not set the unread parcels aside", unkept);
+			}
 			return new Book();
 		}
 	}

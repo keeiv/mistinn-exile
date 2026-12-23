@@ -62,6 +62,10 @@ public final class TeamSkills {
 	 */
 	public static void joined(final ServerPlayer player) {
 		MinecraftServer server = player.level().getServer();
+		if (life.shizune.mistinn.story.WorldMode.of(server).drill()) {
+			// what the drill yard lends is nobody's to share
+			return;
+		}
 		Set<String> majors = majors(server);
 		Set<String> brought = new LinkedHashSet<>();
 		for (String id : SkillService.get(player).unlocked()) {
