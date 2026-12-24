@@ -49,6 +49,7 @@ public final class TraitSteps {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer hunter && source.getEntity() instanceof GreatBeast) {
 				TraitTurns.hurt(hunter);
+				TraitCrowns.hurt(hunter);
 				ROOTED.computeIfPresent(hunter.getUUID(), (id, shoved) -> true);
 			}
 		});
@@ -58,6 +59,7 @@ public final class TraitSteps {
 	public static void parried(final ServerPlayer hunter) {
 		TraitMoments.open(hunter, Trait.EDGE_TURNER, MOMENT);
 		TraitTurns.parried(hunter);
+		TraitCrowns.parried(hunter);
 		if (Awakening.works(hunter, Trait.BORROWED_FORCE)) {
 			HeadStart.give(hunter, BORROWED, MOMENT);
 		}
@@ -91,7 +93,7 @@ public final class TraitSteps {
 	}
 
 	/** Carries the hunter along the ground about this far. */
-	private static void push(final ServerPlayer hunter, final Vec3 along) {
+	static void push(final ServerPlayer hunter, final Vec3 along) {
 		Vec3 now = hunter.getDeltaMovement();
 		hunter.setDeltaMovement(along.x * SPEED, now.y, along.z * SPEED);
 		hunter.syncVelocity = true;
