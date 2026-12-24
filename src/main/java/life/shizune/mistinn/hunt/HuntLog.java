@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.registry.HuntEntities;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -24,6 +25,7 @@ import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -122,6 +124,16 @@ public final class HuntLog {
 
 	public static Log get(final Player player) {
 		return player.getAttachedOrElse(LOG, Log.EMPTY);
+	}
+
+	/** Whether the log keeps a line for this kind: every great beast there is. */
+	public static boolean keeps(final EntityType<?> type) {
+		return HuntKinds.of(type) != null || type == HuntEntities.CINDERBACK || type == HuntEntities.GRINDMAW;
+	}
+
+	/** How many gold crowns there are to be had: one of either end for each kind. */
+	public static int crownsInAll() {
+		return 2 * (HuntKinds.all().size() + 2);
 	}
 
 	public static void register() {

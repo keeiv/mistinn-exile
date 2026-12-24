@@ -6,6 +6,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.bestiary.BestiaryService;
 import life.shizune.mistinn.edition.Vanished;
+import life.shizune.mistinn.hunt.HuntLog;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * The guide's bestiary: on the left page, the creatures it keeps a page for, ten at a time (what
  * the hunter has not met is only a "???"); on the right, the one chosen: its name and how many
  * brought down, its picture turning after the pointer, what it is, its weakness and its tell, as
- * much as the hunter has learned.
+ * much as the hunter has learned. A great beast's last leaf is the hunter's own log of it ({@link GuideHuntLeaf}).
  */
 public final class GuideBestiaryPage {
 	/** Creatures listed on the left page at a time. */
@@ -47,7 +48,7 @@ public final class GuideBestiaryPage {
 
 	private static int page;
 	private static int selected = -1;
-	/** Which leaf of the chosen creature's page is open: 0 its picture and what it is, 1 its weakness and its tell. */
+	/** Which leaf of the chosen creature's page is open: 0 its picture and what it is, then its weakness and its tell if they take a leaf, then a great beast's log. */
 	private static int leaf;
 	/** One still creature of each kind to draw, made in the level they are drawn in. */
 	private static final Map<EntityType<?>, LivingEntity> MODELS = new HashMap<>();
@@ -96,6 +97,11 @@ public final class GuideBestiaryPage {
 			+ rows(font, Component.translatable("gui.mistinn.bestiary.tell", Component.translatable(key(entry, "tell")))) > TEXT_ROWS;
 	}
 
+	/** How many leaves a creature's page has: its words' one or two, and a great beast's log. */
+	public static int leaves(final Font font, final Bestiary.Entry entry) {
+		return (twoLeaves(font, entry) ? 2 : 1) + (HuntLog.keeps(entry.type()) ? 1 : 0);
+	}
+
 	private static int rows(final Font font, final Component text) {
 		return font.split(text, HunterGuideScreen.PAGE_WIDTH).size();
 	}
@@ -121,8 +127,9 @@ public final class GuideBestiaryPage {
 				return true;
 			}
 		}
-		if (turns() && HunterGuideScreen.inside(mx, my, left + 224, top + 174, 44, 16)) {
-			leaf = 1 - leaf;
+		int leaves = turns();
+		if (leaves > 1 && HunterGuideScreen.inside(mx, my, left + 224, top + 174, 44, 16)) {
+			leaf = (leaf + 1) % leaves;
 			HunterGuideScreen.sound(SoundEvents.BOOK_PAGE_TURN);
 			return true;
 		}
@@ -139,14 +146,14 @@ public final class GuideBestiaryPage {
 		return false;
 	}
 
-	/** Whether the chosen creature's page, as far as it is known, has a second leaf to turn to. */
-	private static boolean turns() {
+	/** How many leaves the chosen creature's page has to turn through, as far as it is known. */
+	private static int turns() {
 		Minecraft mc = Minecraft.getInstance();
 		if (selected < 0 || selected >= Bestiary.ENTRIES.size() || mc.player == null) {
-			return false;
+			return 0;
 		}
 		Bestiary.Entry entry = Bestiary.ENTRIES.get(selected);
-		return Bestiary.knows(BestiaryService.get(mc.player), entry, Bestiary.Detail.NAME) && twoLeaves(mc.font, entry);
+		return Bestiary.knows(BestiaryService.get(mc.player), entry, Bestiary.Detail.NAME) ? leaves(mc.font, entry) : 0;
 	}
 
 	static void draw(final Font font, final GuiGraphicsExtractor g, final int x, final int y, final int mouseX, final int mouseY) {
@@ -208,14 +215,20 @@ public final class GuideBestiaryPage {
 		String brought = "×" + kills;
 		g.text(font, brought, px + 128 - font.width(brought), y + 18, HunterGuideScreen.FADED, false);
 		boolean two = twoLeaves(font, entry);
-		if (two) {
+		int leaves = leaves(font, entry);
+		if (leaves > 1) {
 			// words, not the list's arrow, so the two are not taken for each other; clear of the pack's button
-			String mark = leaf == 0 ? "1/2 »" : "« 2/2";
+			String mark = leaf < leaves - 1 ? leaf + 1 + "/" + leaves + " »" : "« " + leaves + "/" + leaves;
 			boolean hover = HunterGuideScreen.inside(mouseX, mouseY, px + 52, y + 174, 44, 16);
 			g.text(font, mark, px + 74 - font.width(mark) / 2, y + 178, hover ? HunterGuideScreen.RED : HunterGuideScreen.FADED, false);
 		}
 		if (two && leaf == 1) {
 			lore(font, g, px, y + LEAF_TOP, entry, record, kills);
+			return;
+		}
+		if (leaf > 0) {
+			Minecraft mc = Minecraft.getInstance();
+			GuideHuntLeaf.draw(font, g, px, y + LEAF_TOP + 4, entry, mc.player == null ? HuntLog.Log.EMPTY : HuntLog.get(mc.player), model(entry));
 			return;
 		}
 		LivingEntity model = model(entry);

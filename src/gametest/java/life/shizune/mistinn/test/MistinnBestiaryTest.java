@@ -1,13 +1,17 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.bestiary.BestiaryService;
 import life.shizune.mistinn.client.guide.GuideBestiaryPage;
+import life.shizune.mistinn.client.guide.GuideHuntLeaf;
 import life.shizune.mistinn.client.guide.HunterGuideScreen;
+import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.hunt.HuntLog;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -168,6 +172,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				all = all.with(entry.id(), Bestiary.TELL_KILLS);
 			}
 			player(server).setAttached(MistinnAttachments.BESTIARY, all);
+			player(server).setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("mistcrown", new HuntLog.Line(1.2F, 0.95F, 7210, 9500, 3))));
 		});
 		context.waitTicks(5);
 		for (int i = 0; i < Bestiary.ENTRIES.size(); i++) {
@@ -200,6 +205,11 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> GuideBestiaryPage.leaf()) == 1, id + "'s mark turns to its second leaf");
 			check(context.computeOnClient(mc -> screen.bestiaryPage()) == list, "turning a creature's leaf leaves the list where it was");
 			context.takeScreenshot("mistinn-bestiary-" + id + "-leaf");
+			click(context, context.computeOnClient(mc -> screen.bestiaryLeaf()));
+			check(context.computeOnClient(mc -> GuideBestiaryPage.leaf()) == 2, id + "'s last leaf is the hunter's own log of it");
+			context.takeScreenshot("mistinn-bestiary-" + id + "-log");
+			click(context, context.computeOnClient(mc -> screen.bestiaryLeaf()));
+			check(context.computeOnClient(mc -> GuideBestiaryPage.leaf()) == 0, "and the mark there turns back to the first");
 		}
 		int zombie = Bestiary.ENTRIES.indexOf(Bestiary.of(EntityTypes.ZOMBIE));
 		context.runOnClient(mc -> screen.selectBestiary(zombie));
@@ -215,6 +225,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				int width = mc.font.width(language.getOrDefault(tab.key()));
 				check(width <= HunterGuideScreen.TAB_W - 4, code + " bookmark " + tab + " fits: " + width + " wide");
 			}
+			logFits(mc, code, language);
 			for (Bestiary.Entry entry : Bestiary.ENTRIES) {
 				String name = language.getOrDefault(entry.type().getDescriptionId());
 				check(mc.font.width(name) <= GuideBestiaryPage.NAME_WIDTH, code + " " + entry.id() + "'s name fits its line");
@@ -239,6 +250,16 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 		}
 		check(over.isEmpty(), "every creature's words fit its leaves (" + GuideBestiaryPage.TEXT_ROWS + " rows under the picture, "
 			+ GuideBestiaryPage.LEAF_ROWS + " on a second leaf):" + over);
+	}
+
+	/** The lines of a great beast's log, at their longest, fit across the page with their crowns. */
+	private static void logFits(final net.minecraft.client.Minecraft mc, final String code, final ClientLanguage language) {
+		HuntLog.Line longest = new HuntLog.Line(GreatBeast.GOLD_LARGE, GreatBeast.GOLD_SMALL, 71999, 71999, 999);
+		int crown = mc.font.width(language.getOrDefault("gui.mistinn.bestiary.log.crown")) + 4;
+		for (GuideHuntLeaf.Row row : GuideHuntLeaf.rows(longest, 24.0)) {
+			int wide = mc.font.width(language.getOrDefault("gui.mistinn.bestiary.log." + row.key())) + 4 + mc.font.width(row.value()) + (row.crowned() ? crown : 0);
+			check(wide <= GuideHuntLeaf.WIDTH, code + " log line " + row.key() + " fits: " + wide);
+		}
 	}
 
 	private static int rows(final net.minecraft.client.Minecraft mc, final String text) {
