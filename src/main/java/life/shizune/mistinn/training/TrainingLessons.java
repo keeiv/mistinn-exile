@@ -102,7 +102,7 @@ final class TrainingLessons {
 				}
 			}
 			case ROLL -> {
-				if (RollService.dodging(player)) {
+				if (RollService.rolling(player)) {
 					TrainingService.announce(player, TrainingLesson.SLIDE);
 				}
 			}

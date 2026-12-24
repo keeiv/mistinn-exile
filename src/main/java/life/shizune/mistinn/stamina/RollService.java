@@ -108,6 +108,11 @@ public final class RollService {
 	// ── Server ────────────────────────────────────────────────────
 
 	public static boolean dodging(final Player player) {
+		return rolling(player);
+	}
+
+	/** Whether it is a roll that lets blows past, not a move of the hunter's sword. */
+	public static boolean rolling(final Player player) {
 		return DODGE.getOrDefault(player.getUUID(), 0) > 0;
 	}
 
