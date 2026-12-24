@@ -3,11 +3,14 @@ package life.shizune.mistinn.hunt;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 
@@ -25,6 +28,9 @@ public final class BeastSize {
 	private static final AttachmentType<Map<String, Float>> FOUND = AttachmentRegistry.<Map<String, Float>>create(Mistinn.id("sizes_found"), builder -> builder
 		.persistent(Codec.unboundedMap(Codec.STRING, Codec.FLOAT))
 		.copyOnDeath());
+
+	/** On a beast called for a hunter: who they are. */
+	private static final AttachmentType<UUID> CALLER = AttachmentRegistry.create(Mistinn.id("sized_for"), builder -> builder.persistent(UUIDUtil.STRING_CODEC));
 
 	private BeastSize() {
 	}
@@ -44,6 +50,7 @@ public final class BeastSize {
 
 	/** Settles how big the beast just found for this hunter is, with a watchtower this far built where they set out from, and has the tower tell them. */
 	public static void settle(final GreatBeast beast, final ServerPlayer hunter, final int tower) {
+		beast.setAttached(CALLER, hunter.getUUID());
 		Map<String, Float> found = hunter.getAttachedOrElse(FOUND, Map.of());
 		Float kept = found.get(beast.kind());
 		if (kept != null) {
@@ -69,6 +76,15 @@ public final class BeastSize {
 	/** Which end a crowned one is of: the one this hunter has no crown of yet, or as it was born if they have both or neither. */
 	private static boolean wanted(final HuntLog.Line line, final boolean large) {
 		return line.crownedLarge() == line.crownedSmall() ? large : line.crownedSmall();
+	}
+
+	/** A beast is down, by whoever: the hunter it was called for has met it, and it is not kept for them to call again. */
+	static void over(final ServerLevel level, final GreatBeast beast) {
+		UUID caller = beast.getAttached(CALLER);
+		ServerPlayer hunter = caller == null ? null : level.getServer().getPlayerList().getPlayer(caller);
+		if (hunter != null) {
+			down(hunter, beast.kind());
+		}
 	}
 
 	/** One of this kind is down by this hunter: the next will be as it comes. */

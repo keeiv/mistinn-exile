@@ -33,6 +33,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 獵令: one beast a week, by the calendar outside the game, with a name of its own and something no other of its kind has
@@ -129,10 +130,14 @@ public record Writ(int week, HuntSpawns.Rule quarry, WritTwist twist, int name) 
 		return week == null ? kind : of(week).called(kind);
 	}
 
-	/** Pays a hunter for the writ this beast was the quarry of, once: the salt now, and the shards with the rest of what it leaves. */
-	static void paid(final ServerPlayer hunter, final GreatBeast beast, final List<ItemStack> drawn) {
-		Integer week = beast.getAttached(ON);
-		if (week == null || done(hunter, week)) {
+	/** The week whose writ this beast is the quarry of, or null. */
+	static @Nullable Integer week(final GreatBeast beast) {
+		return beast.getAttached(ON);
+	}
+
+	/** Pays a hunter for the writ of this week, its quarry brought down, once: the salt now, and the shards with the rest of what it leaves. */
+	static void paid(final ServerPlayer hunter, final int week, final List<ItemStack> drawn) {
+		if (done(hunter, week)) {
 			return;
 		}
 		Done done = hunter.getAttachedOrElse(DONE, Done.NONE).with(week);

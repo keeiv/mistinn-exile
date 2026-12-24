@@ -41,6 +41,10 @@ public final class HuntRewards {
 	private static final AttachmentType<Map<UUID, List<ItemStack>>> OWED = AttachmentRegistry.<Map<UUID, List<ItemStack>>>create(Mistinn.id("hunt_owed"), builder -> builder
 		.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, ItemStack.CODEC.listOf())));
 
+	/** And what is still to go into their records. */
+	private static final AttachmentType<Map<UUID, List<Kill>>> UNTOLD = AttachmentRegistry.<Map<UUID, List<Kill>>>create(Mistinn.id("hunt_untold"), builder -> builder
+		.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Kill.CODEC.listOf())));
+
 	/** One line of a beast's table: so many of an item, this often against the others. */
 	public record Reward(Item item, int count, int weight) {
 	}
@@ -59,6 +63,8 @@ public final class HuntRewards {
 		String crown = beast.crown();
 		Component size = Component.translatable("message.mistinn.hunt.size", beast.getDisplayName(),
 			String.format(java.util.Locale.ROOT, "%.1f", beast.measured()));
+		int hunters = (int) dealt.values().stream().filter(share -> share >= least).count();
+		BeastSize.over(level, beast);
 		for (Map.Entry<UUID, Float> share : dealt.entrySet()) {
 			if (share.getValue() < least) {
 				continue;
@@ -74,18 +80,14 @@ public final class HuntRewards {
 			}
 			drawn.addAll(Rageheart.left(beast));
 			ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
-			if (hunter != null) {
-				HuntLog.Line was = HuntLog.get(hunter).line(beast.kind());
-				HuntLog.brought(hunter, beast, dealt.size() == 1);
-				BeastSize.down(hunter, beast.kind());
-				Writ.paid(hunter, beast, drawn);
-				if (Rageheart.first(was, HuntLog.get(hunter).line(beast.kind()).frenzy())) {
-					// enough for a heart of whichever kind is wanting
-					drawn.add(new ItemStack(life.shizune.mistinn.registry.HuntItems.CORE_SHARD, Rageheart.SHARDS));
-				}
+			Kill kill = Kill.of(beast, share.getKey(), hunters);
+			if (hunter == null) {
+				keep(level.getServer(), UNTOLD, share.getKey(), List.of(kill));
+			} else {
+				told(hunter, kill, drawn);
 			}
 			if (hunter == null || !hunter.isAlive()) {
-				owe(level.getServer(), share.getKey(), drawn);
+				keep(level.getServer(), OWED, share.getKey(), drawn);
 				continue;
 			}
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.done", beast.getDisplayName()).withStyle(ChatFormatting.GOLD));
@@ -94,6 +96,19 @@ public final class HuntRewards {
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.crown." + crown).withStyle(ChatFormatting.YELLOW));
 			}
 			give(hunter, drawn);
+		}
+	}
+
+	/** Puts one brought down into a hunter's records, with what it pays them for that. */
+	private static void told(final ServerPlayer hunter, final Kill kill, final List<ItemStack> drawn) {
+		int was = HuntLog.get(hunter).line(kill.kind()).frenzy();
+		HuntLog.brought(hunter, kill);
+		BeastSize.down(hunter, kill.kind());
+		kill.writ().ifPresent(week -> Writ.paid(hunter, week, drawn));
+		int firsts = Rageheart.firsts(was, HuntLog.get(hunter).line(kill.kind()).frenzy());
+		if (firsts > 0) {
+			// enough for a heart of whichever kind is wanting, for each
+			drawn.add(new ItemStack(life.shizune.mistinn.registry.HuntItems.CORE_SHARD, firsts * Rageheart.SHARDS));
 		}
 	}
 
@@ -118,23 +133,38 @@ public final class HuntRewards {
 	}
 
 	/** Kept for a hunter who is dead or away when the beast falls. */
-	private static void owe(final MinecraftServer server, final UUID hunter, final List<ItemStack> drawn) {
-		Map<UUID, List<ItemStack>> owed = new HashMap<>(server.overworld().getAttachedOrElse(OWED, Map.of()));
-		List<ItemStack> all = new ArrayList<>(owed.getOrDefault(hunter, List.of()));
-		all.addAll(drawn);
-		owed.put(hunter, List.copyOf(all));
-		server.overworld().setAttached(OWED, Map.copyOf(owed));
+	private static <T> void keep(final MinecraftServer server, final AttachmentType<Map<UUID, List<T>>> where, final UUID hunter, final List<T> more) {
+		Map<UUID, List<T>> kept = new HashMap<>(server.overworld().getAttachedOrElse(where, Map.of()));
+		List<T> all = new ArrayList<>(kept.getOrDefault(hunter, List.of()));
+		all.addAll(more);
+		kept.put(hunter, List.copyOf(all));
+		server.overworld().setAttached(where, Map.copyOf(kept));
 	}
 
-	private static void settle(final ServerPlayer hunter) {
-		Map<UUID, List<ItemStack>> owed = hunter.level().getServer().overworld().getAttachedOrElse(OWED, Map.of());
-		if (!hunter.isAlive() || !owed.containsKey(hunter.getUUID())) {
+	/** Takes what is kept there for this hunter, leaving nothing. */
+	private static <T> List<T> taken(final ServerPlayer hunter, final AttachmentType<Map<UUID, List<T>>> where) {
+		Map<UUID, List<T>> kept = new HashMap<>(hunter.level().getServer().overworld().getAttachedOrElse(where, Map.of()));
+		List<T> theirs = kept.remove(hunter.getUUID());
+		if (theirs == null) {
+			return List.of();
+		}
+		hunter.level().getServer().overworld().setAttached(where, Map.copyOf(kept));
+		return theirs;
+	}
+
+	/** Gives a hunter who is back all that is kept for them. */
+	public static void settle(final ServerPlayer hunter) {
+		if (!hunter.isAlive()) {
 			return;
 		}
-		Map<UUID, List<ItemStack>> rest = new HashMap<>(owed);
-		List<ItemStack> drawn = rest.remove(hunter.getUUID());
-		hunter.level().getServer().overworld().setAttached(OWED, Map.copyOf(rest));
-		give(hunter, drawn.stream().map(ItemStack::copy).toList());
+		List<ItemStack> drawn = new ArrayList<>(taken(hunter, OWED).stream().map(ItemStack::copy).toList());
+		for (Kill kill : taken(hunter, UNTOLD)) {
+			hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.done", Frenzy.name(kill.frenzy(), kill.name())).withStyle(ChatFormatting.GOLD));
+			told(hunter, kill, drawn);
+		}
+		if (!drawn.isEmpty()) {
+			give(hunter, drawn);
+		}
 	}
 
 	private static Reward draw(final List<Reward> table, final int total, final RandomSource random) {
