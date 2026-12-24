@@ -1,30 +1,37 @@
 package life.shizune.mistinn.test;
 
-import com.mojang.brigadier.tree.CommandNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import com.mojang.brigadier.tree.CommandNode;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.awakening.Awakening;
+import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.client.dev.DevClient;
 import life.shizune.mistinn.client.dev.DevScreen;
 import life.shizune.mistinn.dev.DevCatalog;
 import life.shizune.mistinn.dev.DevCatalog.Tool;
 import life.shizune.mistinn.dev.DevWorld;
 import life.shizune.mistinn.domain.DomainService;
+import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.HuntMark;
+import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
 /**
@@ -122,7 +129,7 @@ public final class MistinnDevWorldTest implements FabricClientGameTest {
 		}
 		world.getServer().runOnServer(server -> use(server, DevCatalog.PLACES, "place_proving"));
 		context.waitTicks(5);
-		for (String page : List.of("places", "creatures", "events", "hunter", "world")) {
+		for (String page : List.of("places", "creatures", "events", "late", "hunter", "world")) {
 			context.runOnClient(mc -> {
 				DevScreen screen = new DevScreen();
 				DevScreen.turnTo(page);
@@ -151,12 +158,16 @@ public final class MistinnDevWorldTest implements FabricClientGameTest {
 					player(server).stopRiding();
 					player(server).teleportTo(server.overworld(), 260.5 + (page.equals(DevCatalog.BUILDS) ? keys.indexOf(key) % 30 * 64 : 0), 64.0, 40.5, Set.of(), 0.0F, 20.0F, true);
 				}
+				if (page.equals(DevCatalog.LATE)) {
+					// clear of the lands the events have laid
+					player(server).teleportTo(server.overworld(), -300.5 - keys.indexOf(key) % 30 * 48, 64.0, 40.5, Set.of(), 0.0F, 20.0F, true);
+				}
 				long from = System.nanoTime();
 				try {
 					Component said = tool.action().run(player(server), 1);
 					if (said != null && said.getStyle().getColor() != null) {
 						Mistinn.LOGGER.info("[dev] {} refused: {}", key, said.getString());
-						if (page.equals(DevCatalog.BUILDS)) {
+						if (page.equals(DevCatalog.BUILDS) || key.startsWith("late/") && key.contains("work_") && !key.endsWith("next")) {
 							// a building is raised wherever it is asked for
 							broke.add(key);
 						}
@@ -185,6 +196,20 @@ public final class MistinnDevWorldTest implements FabricClientGameTest {
 			context.waitTick();
 		}
 		check(broke.isEmpty(), "every tool works: " + broke);
+		world.getServer().runOnServer(MistinnDevWorldTest::late);
+	}
+
+	/** The late game's page does what it says, on a weapon and in the log. */
+	private static void late(final MinecraftServer server) {
+		ServerPlayer player = player(server);
+		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.getValue(Mistinn.id("liberated_greatsword"))));
+		Trait last = Trait.at(3).getLast();
+		use(server, DevCatalog.LATE, "trait_" + last.id());
+		check(Awakening.traits(player.getMainHandItem()).size() == 3 && Awakening.traits(player.getMainHandItem()).contains(last), "a trait of the third step");
+		use(server, DevCatalog.LATE, "trait_" + last.id());
+		check(Awakening.traits(player.getMainHandItem()).size() == 2, "and off again");
+		use(server, DevCatalog.LATE, "beasts_marked");
+		check(HuntLog.get(player).kinds(HuntMark::all) == HuntSpawns.rules().size(), "every beast marked");
 	}
 
 	private static boolean use(final MinecraftServer server, final String page, final String id) {

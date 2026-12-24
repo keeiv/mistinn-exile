@@ -1,6 +1,7 @@
 package life.shizune.mistinn.work;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.MistinnComponents;
@@ -160,20 +161,29 @@ public final class WorksPostBlockEntity extends BlockEntity {
 
 	/** How far this work has come at any stake within this many blocks: the furthest of them, since two do no more than one. */
 	public static int near(final Level level, final BlockPos from, final Work work, final int reach) {
-		int most = 0;
+		return around(level, from, reach).stream().filter(post -> post.site != null && post.site.work() == work).mapToInt(post -> post.standing).max().orElse(0);
+	}
+
+	/** The nearest stake within this many blocks, or null. */
+	public static @Nullable WorksPostBlockEntity nearest(final Level level, final BlockPos from, final int reach) {
+		return around(level, from, reach).stream().min(Comparator.comparingDouble(post -> post.getBlockPos().distSqr(from))).orElse(null);
+	}
+
+	private static List<WorksPostBlockEntity> around(final Level level, final BlockPos from, final int reach) {
+		List<WorksPostBlockEntity> found = new ArrayList<>();
 		for (int x = from.getX() - reach >> 4; x <= from.getX() + reach >> 4; x++) {
 			for (int z = from.getZ() - reach >> 4; z <= from.getZ() + reach >> 4; z++) {
 				if (!level.hasChunk(x, z)) {
 					continue;
 				}
 				for (BlockEntity each : level.getChunk(x, z).getBlockEntities().values()) {
-					if (each instanceof WorksPostBlockEntity post && post.site != null && post.site.work() == work && post.getBlockPos().closerThan(from, reach)) {
-						most = Math.max(most, post.standing);
+					if (each instanceof WorksPostBlockEntity post && post.getBlockPos().closerThan(from, reach)) {
+						found.add(post);
 					}
 				}
 			}
 		}
-		return most;
+		return found;
 	}
 
 	@Override
