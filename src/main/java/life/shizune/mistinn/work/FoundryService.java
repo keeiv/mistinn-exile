@@ -7,6 +7,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.hunt.Rageheart;
+import life.shizune.mistinn.net.AtBlock;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.salt.SaltService;
@@ -62,7 +63,7 @@ public final class FoundryService {
 		PayloadTypeRegistry.serverboundPlay().register(ActPayload.TYPE, ActPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
-			boolean near = payload.post().closerToCenterThan(hunter.position(), WorkService.AT);
+			boolean near = AtBlock.near(hunter, payload.post(), WorkService.AT);
 			Result result = near && hunter.level().getBlockEntity(payload.post()) instanceof WorksPostBlockEntity post
 				? act(hunter, built(post), payload.act(), payload.from(), payload.to()) : Result.AWAY;
 			if (result != Result.DONE) {

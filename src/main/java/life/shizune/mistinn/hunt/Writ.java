@@ -12,6 +12,7 @@ import java.util.Random;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.net.AtBlock;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.HuntItems;
@@ -149,7 +150,7 @@ public record Writ(int week, HuntSpawns.Rule quarry, WritTwist twist, int name) 
 		PayloadTypeRegistry.serverboundPlay().register(AskPayload.TYPE, AskPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
-			boolean near = hunter.level().getBlockState(payload.ledger()).is(HuntBlocks.HUNTERS_LEDGER) && payload.ledger().closerToCenterThan(hunter.position(), Departure.AT);
+			boolean near = AtBlock.is(hunter, payload.ledger(), Departure.AT, HuntBlocks.HUNTERS_LEDGER);
 			Departure.refuse(hunter, near ? ask(hunter, payload.ledger(), payload.week()) : Departure.Result.AWAY);
 		});
 	}
