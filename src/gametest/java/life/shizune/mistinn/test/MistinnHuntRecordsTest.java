@@ -89,6 +89,30 @@ public final class MistinnHuntRecordsTest {
 		helper.succeed();
 	}
 
+	/** So many with no new crown, and the next one set out after has the one still wanting; sooner with a tower. */
+	@GameTest(maxTicks = 40)
+	public void badLuckComesToAnEnd(final GameTestHelper helper) {
+		for (int tower : new int[] {0, 2}) {
+			ServerPlayer hunter = hunter(helper, new HuntLog.Line(GreatBeast.LARGEST, 1.0F, 4000, 4000, 0, 0, 0));
+			int dry = tower == 0 ? BeastSize.DRY : BeastSize.DRY_WATCHED;
+			for (int i = 0; i < dry; i++) {
+				helper.assertTrue(BeastSize.since(hunter, "cinderback") == i, "counted: " + BeastSize.since(hunter, "cinderback"));
+				GreatBeast beast = beast(helper);
+				beast.setSize(1.0F);
+				HuntRewards.pay(helper.getLevel(), beast, Map.of(hunter.getUUID(), 100.0F), 10.0F);
+				beast.discard();
+			}
+			GreatBeast due = beast(helper);
+			due.setSize(1.0F);
+			BeastSize.settle(due, hunter, tower);
+			helper.assertTrue("gold_small".equals(due.crown()), "the small crown, with a tower of " + tower + ": " + due.size());
+			HuntRewards.pay(helper.getLevel(), due, Map.of(hunter.getUUID(), 100.0F), 10.0F);
+			helper.assertTrue(BeastSize.since(hunter, "cinderback") == 0, "and the count begins anew");
+			due.discard();
+		}
+		helper.succeed();
+	}
+
 	private static HuntLog.Line line(final int frenzy, final int frenzied) {
 		return new HuntLog.Line(1.0F, 1.0F, 4000, 4000, 0, frenzy, frenzied);
 	}

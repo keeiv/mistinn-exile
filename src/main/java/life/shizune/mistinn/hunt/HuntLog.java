@@ -205,6 +205,7 @@ public final class HuntLog {
 		}
 		Log next = log.with(kill.kind(), now);
 		hunter.setAttached(LOG, next);
+		BeastSize.counted(hunter, kill.kind(), was, now);
 		HuntTitle.told(hunter, log, next);
 		Frenzy.told(hunter, log, next, kill);
 		HuntMark.remembered(hunter, now);
