@@ -36,9 +36,13 @@ public record WorkSite(Work work, int stage, int salt, int shares) {
 		return this.whole() ? 0 : Math.max(0, Work.shares(this.stage + 1) - this.shares);
 	}
 
-	/** With this much more put in, and a stage further on if that was the last of it. */
+	/** With this much more put in, and a stage further on if that was the last of it: what a rarer part counted for besides goes towards the next. */
 	WorkSite with(final int moreSalt, final int moreShares) {
 		WorkSite after = new WorkSite(this.work, this.stage, this.salt + moreSalt, this.shares + moreShares);
-		return !after.whole() && after.saltWanted() == 0 && after.sharesWanted() == 0 ? new WorkSite(this.work, this.stage + 1, 0, 0) : after;
+		if (after.whole() || after.saltWanted() > 0 || after.sharesWanted() > 0) {
+			return after;
+		}
+		WorkSite next = new WorkSite(this.work, this.stage + 1, 0, 0);
+		return next.whole() ? next : new WorkSite(this.work, next.stage, 0, after.shares - Work.shares(next.stage));
 	}
 }
