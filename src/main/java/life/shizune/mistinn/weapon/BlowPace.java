@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
 public final class BlowPace {
 	/** Ticks before the same hunter's next light blow lands on the same creature, as the game has it. */
 	public static final int GRACE = 10;
-	/** The same for a dagger, just under its own pace: its cuts follow each other faster than the grace. */
+	/** The same for a dagger or a long sword, whose cuts follow each other faster than the grace. */
 	public static final int DAGGER_GRACE = 6;
 
 	/** When each hunter's last blow landed on a creature, in game time. */
@@ -49,7 +49,8 @@ public final class BlowPace {
 
 	private static boolean ready(final LivingEntity entity, final ServerPlayer hunter) {
 		Long last = LANDED.getOrDefault(entity, Map.of()).get(hunter.getUUID());
-		int grace = WeaponStyle.of(hunter.getMainHandItem()) == WeaponStyle.FLURRY ? DAGGER_GRACE : GRACE;
+		WeaponStyle style = WeaponStyle.of(hunter.getMainHandItem());
+		int grace = style == WeaponStyle.FLURRY || style == WeaponStyle.DRAW ? DAGGER_GRACE : GRACE;
 		return last == null || entity.level().getGameTime() - last >= grace;
 	}
 

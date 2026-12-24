@@ -99,6 +99,10 @@ public final class ParryService {
 			life.shizune.mistinn.enemy.BreakFree.attempt(player);
 			return false;
 		}
+		if (WeaponStyle.of(player.getMainHandItem()) == WeaponStyle.DRAW) {
+			// a long sword has no guard: its key is a step out of the blow's way, asked for as one of its moves
+			return false;
+		}
 		if (!StaminaService.applies(player) || player.isDeadOrDying() || life.shizune.mistinn.path.Floored.bound(player)
 			|| WeaponStyle.of(player.getMainHandItem()) == null || life.shizune.mistinn.board.BoardService.playing(player)) {
 			// nor their guard: a place is struck as the board strikes it

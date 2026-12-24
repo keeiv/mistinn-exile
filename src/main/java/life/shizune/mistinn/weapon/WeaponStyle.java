@@ -22,7 +22,9 @@ public enum WeaponStyle {
 	/** 戰鎚: a wide sideways swing that knocks foes back. */
 	SMASH("hammer", 5.0, 1.5, 0.8, 0.0, 23, 24),
 	/** 鐮刀: a two-handed scythe, reaped up from low; its heavy blow drags foes in. */
-	REAP("scythe", 4.5, 1.5, 1.0, 0.8, 20, 20);
+	REAP("scythe", 4.5, 1.5, 1.0, 0.8, 20, 20),
+	/** 太刀: a long curved blade carried in a scabbard; it charges nothing, and has moves of its own that follow each other instead. */
+	DRAW("longsword", 3.0, 1.0, 1.4, 0.5, 14, 16);
 
 	/** Item id suffix: wooden_blade, iron_hammer, ... */
 	public final String id;
@@ -68,6 +70,7 @@ public enum WeaponStyle {
 			case FLURRY -> MistinnSounds.SALT_FANG_SWING;
 			case SMASH -> MistinnSounds.HAMMER_SWING;
 			case REAP -> MistinnSounds.SCYTHE_SWING;
+			case DRAW -> MistinnSounds.LONGSWORD_SWING;
 		};
 	}
 
@@ -80,6 +83,7 @@ public enum WeaponStyle {
 			case FLURRY -> 0xFFF2BE;
 			case SMASH -> 0xF08A4B;
 			case REAP -> 0xC0F08E;
+			case DRAW -> 0xC9DCEB;
 		};
 	}
 

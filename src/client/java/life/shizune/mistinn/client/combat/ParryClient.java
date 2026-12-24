@@ -105,6 +105,9 @@ public final class ParryClient {
 			ClientPlayNetworking.send(new ParryService.RaisePayload());
 			return EarlyPress.Answer.SPENT;
 		}
+		if (WeaponStyle.of(player.getMainHandItem()) == WeaponStyle.DRAW) {
+			return EarlyPress.Answer.SPENT;
+		}
 		if (!StaminaService.applies(player) || WeaponStyle.of(player.getMainHandItem()) == null || player.isPassenger()
 			|| life.shizune.mistinn.path.Floored.bound(player)) {
 			return EarlyPress.Answer.SPENT;

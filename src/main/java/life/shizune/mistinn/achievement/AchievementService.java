@@ -305,6 +305,18 @@ public final class AchievementService {
 		if (style != null) {
 			// the last branch's mark completes the achievement by itself
 			grant(player, KILL + style.id);
+			branches(player, style);
+		}
+	}
+
+	/** Any six of the branches will do: the long sword, which came after them, stands in for whichever one is still wanting. */
+	private static void branches(final ServerPlayer player, final WeaponStyle style) {
+		if (style == WeaponStyle.DRAW) {
+			player.setAttached(MistinnAttachments.LONGSWORD_KILL, true);
+		}
+		if (player.getAttachedOrElse(MistinnAttachments.LONGSWORD_KILL, false)
+			&& java.util.Arrays.stream(WeaponStyle.values()).filter(each -> each != WeaponStyle.DRAW && has(player, KILL + each.id)).count() >= WeaponStyle.values().length - 2) {
+			grant(player, Achievement.SIX_BRANCHES);
 		}
 	}
 
@@ -346,5 +358,6 @@ public final class AchievementService {
 			}
 		}
 		player.removeAttached(MistinnAttachments.ACHIEVEMENTS);
+		player.removeAttached(MistinnAttachments.LONGSWORD_KILL);
 	}
 }

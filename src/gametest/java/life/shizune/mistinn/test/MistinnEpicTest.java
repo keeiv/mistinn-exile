@@ -166,7 +166,7 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 				weapons++;
 			}
 		}
-		check(weapons == 6, "the six branches in hand, enchanted: " + weapons);
+		check(weapons == life.shizune.mistinn.weapon.WeaponStyle.values().length, "every branch in hand, enchanted: " + weapons);
 		check(!life.shizune.mistinn.grid.GridService.get(player).mask().isEmpty() && !life.shizune.mistinn.grid.GridService.get(player).backpack().isEmpty(),
 			"mask and pack worn");
 		check(life.shizune.mistinn.skill.SkillService.get(player).unlocked().size() == life.shizune.mistinn.skill.SkillTree.NODES.size(), "every skill learned");

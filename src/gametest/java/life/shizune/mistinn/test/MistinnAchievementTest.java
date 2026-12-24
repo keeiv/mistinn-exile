@@ -195,10 +195,10 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 				check(has(world, Achievement.FIRST_KILL), "the first monster brought down is the first hunt");
 				check(gained == 20 + Achievement.FIRST_KILL.reward, "it pays the husk's 20 salt and the achievement's 50: " + gained);
 				check(!has(world, Achievement.SIX_BRANCHES), "one branch is not the armory");
-			} else if (i < styles.length - 1) {
+			} else if (i != 5) {
 				check(gained == 20, "later kills pay only the husk's salt: " + gained);
 			} else {
-				check(has(world, Achievement.SIX_BRANCHES), "a monster down with each of the six branches is the armory");
+				check(has(world, Achievement.SIX_BRANCHES), "a monster down with each of six branches is the armory");
 				check(gained == 20 + Achievement.SIX_BRANCHES.reward, "which pays 600: " + gained);
 			}
 		}

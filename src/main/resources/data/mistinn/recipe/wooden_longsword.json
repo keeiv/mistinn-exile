@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "#": "minecraft:stick",
+    "P": "#minecraft:planks",
+    "X": "#minecraft:wooden_tool_materials"
+  },
+  "pattern": [
+    "  X",
+    " XP",
+    "#P "
+  ],
+  "result": {
+    "id": "mistinn:wooden_longsword"
+  }
+}

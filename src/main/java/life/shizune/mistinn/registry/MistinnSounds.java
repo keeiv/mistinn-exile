@@ -19,6 +19,10 @@ public final class MistinnSounds {
 	public static final SoundEvent SALT_FANG_HIT = register("weapon.salt_fang.hit");
 	public static final SoundEvent HAMMER_SWING = register("weapon.hammer.swing");
 	public static final SoundEvent SCYTHE_SWING = register("weapon.scythe.swing");
+	/** 太刀: its cuts, the blade going home, and its edge a step keener. */
+	public static final SoundEvent LONGSWORD_SWING = register("weapon.longsword.swing");
+	public static final SoundEvent LONGSWORD_SHEATHE = register("weapon.longsword.sheathe");
+	public static final SoundEvent LONGSWORD_KEEN = register("weapon.longsword.keen");
 	/** 蓄滿: a heavy blow is fully charged. */
 	public static final SoundEvent CHARGE_FULL = register("player.charge_full");
 	/** 成就達成: an achievement is earned. */

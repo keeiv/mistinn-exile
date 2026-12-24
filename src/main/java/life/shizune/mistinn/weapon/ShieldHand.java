@@ -16,9 +16,13 @@ public final class ShieldHand {
 	private ShieldHand() {
 	}
 
-	/** Whether the use key is the shield's: one is in the off hand, there is an arm to raise it, and it is not up yet. */
+	/**
+	 * Whether the use key is the shield's: the weapon leaves a hand for one (a long sword's scabbard has it), one is in the off hand,
+	 * there is an arm to raise it, and it is not up yet.
+	 */
 	public static boolean takesUse(final Player player) {
-		return player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && !LostLimbs.refuses(player, InteractionHand.OFF_HAND) && !raised(player);
+		return WeaponStyle.of(player.getMainHandItem()) != WeaponStyle.DRAW
+			&& player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS) && !LostLimbs.refuses(player, InteractionHand.OFF_HAND) && !raised(player);
 	}
 
 	/** Whether the shield in the off hand is up, or on its way there. */

@@ -74,7 +74,7 @@ public final class ItemSizes {
 		MistinnItems.WEAPONS.forEach((style, byMaterial) -> {
 			int[] size = switch (style) {
 				case SLASH -> new int[] {1, 3};
-				case CLEAVE, THRUST -> new int[] {1, 4};
+				case CLEAVE, THRUST, DRAW -> new int[] {1, 4};
 				case FLURRY -> new int[] {1, 2};
 				case SMASH -> new int[] {2, 3};
 				case REAP -> new int[] {2, 4};

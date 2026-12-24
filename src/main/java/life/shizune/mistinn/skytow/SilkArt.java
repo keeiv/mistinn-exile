@@ -95,6 +95,8 @@ public enum SilkArt {
 			case FLURRY -> RETURN;
 			case SMASH -> BREAKER;
 			case REAP -> GATHER;
+			// its own is drawn out of the scabbard, not out of a charge
+			case DRAW -> null;
 		};
 	}
 }
