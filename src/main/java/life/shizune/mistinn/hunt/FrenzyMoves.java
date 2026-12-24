@@ -20,6 +20,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * 背水, from {@link #STAND_FROM}: worn down to {@link #STAND_AT} it draws one long breath, once in its life, and throws
  * {@link #STAND_BLOWS} blows with hardly a rest between them. Then it has nothing left, and goes down. It never limps home.
+ * <p>
+ * 反撲, from {@link #RISE_FROM}: brought down by a hunter, it does not get up quietly ({@link FrenzyRise}).
  */
 public final class FrenzyMoves {
 	public static final int CHASE_FROM = 3;
@@ -35,10 +37,12 @@ public final class FrenzyMoves {
 	public static final int BREATH = 40;
 	public static final int STAND_BLOWS = 3;
 	public static final int STAND_REST = 4;
+	public static final int RISE_FROM = 9;
 	private static final DustParticleOptions FLARE = new DustParticleOptions(0xFF2A1A, 2.2F);
 
 	private final GreatBeast beast;
 	private final FrenzyScars scars;
+	private final FrenzyRise rise;
 	/** The move it was in as this tick began: what is ending, when one ends. */
 	private int ending;
 	private int blows;
@@ -50,10 +54,13 @@ public final class FrenzyMoves {
 	private boolean stood;
 	private int breath;
 	private int left;
+	/** Whether it is down because its last stand took all it had: it gets up from that like anything else. */
+	private boolean emptied;
 
 	public FrenzyMoves(final GreatBeast beast) {
 		this.beast = beast;
 		this.scars = new FrenzyScars(beast);
+		this.rise = new FrenzyRise(beast);
 	}
 
 	public FrenzyScars scars() {
@@ -63,7 +70,7 @@ public final class FrenzyMoves {
 	/** One tick of its fight, which is its kind's own ({@code fight}). */
 	public void tick(final ServerLevel level, final @Nullable LivingEntity target, final Runnable fight) {
 		this.ending = this.beast.move();
-		if (this.breathes(level, target)) {
+		if (this.rise.tick(level, this.ending) || this.breathes(level, target)) {
 			this.scars.tick(level);
 			return;
 		}
@@ -125,6 +132,7 @@ public final class FrenzyMoves {
 		}
 		if (this.beast.level() instanceof ServerLevel level) {
 			BeastTrips.trip(this.beast, level);
+			this.emptied = true;
 		}
 		return STAND_REST;
 	}
@@ -139,6 +147,12 @@ public final class FrenzyMoves {
 	public int rest(final int plain) {
 		boolean hit = this.landed;
 		this.landed = false;
+		if (BeastTrips.down(this.beast, this.ending) && Frenzy.of(this.beast) >= RISE_FROM) {
+			if (!this.emptied) {
+				this.rise.begin();
+			}
+			this.emptied = false;
+		}
 		if (this.left > 0 && this.ending != 0) {
 			return BeastTrips.blow(this.beast, this.ending) ? this.stand() : this.spent(plain);
 		}

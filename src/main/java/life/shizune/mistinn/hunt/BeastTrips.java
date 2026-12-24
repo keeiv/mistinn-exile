@@ -40,6 +40,24 @@ public final class BeastTrips {
 		level.sendParticles(ParticleTypes.CRIT, beast.getX(), beast.getY() + 0.5, beast.getZ(), 16, 0.8, 0.2, 0.8, 0.1);
 	}
 
+	/** The move it rears and roars with. */
+	static int roar(final GreatBeast beast) {
+		return switch (beast) {
+			case Cinderback brute -> Cinderback.ROAR;
+			case Grindmaw roller -> Grindmaw.ROAR;
+			default -> HuntBeast.ROAR;
+		};
+	}
+
+	/** Whether this move is lying dazed. */
+	static boolean down(final GreatBeast beast, final int move) {
+		return switch (beast) {
+			case Cinderback brute -> move == Cinderback.STUNNED;
+			case Grindmaw roller -> move == Grindmaw.STUNNED;
+			default -> move == HuntBeast.STUNNED;
+		};
+	}
+
 	/** Whether this move is a blow of its own, not standing, roaring or down. */
 	static boolean blow(final GreatBeast beast, final int move) {
 		return switch (beast) {
