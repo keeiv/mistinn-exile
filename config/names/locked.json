@@ -3511,6 +3511,8 @@
   "life.shizune.mistinn.mixin.VillagerBedClaimMixin",
   "life.shizune.mistinn.mixin.VillagerBedPoiMixin",
   "life.shizune.mistinn.mixin.VillagerBedSleepMixin",
+  "life.shizune.mistinn.mixin.WorkDropsMixin",
+  "life.shizune.mistinn.mixin.WorkPistonMixin",
   "life.shizune.mistinn.naval.CannonShot",
   "life.shizune.mistinn.naval.FlintlockItem",
   "life.shizune.mistinn.naval.GunShot",

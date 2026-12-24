@@ -4089,6 +4089,7 @@
   "message.mistinn.work.full": "それはもう足りている。",
   "message.mistinn.work.none": "渡せるものを持っていない。",
   "message.mistinn.work.room": "場所が足りない。建物は杭の後ろに建つので、赤い印の場所を空けること。",
+  "message.mistinn.work.part": "これは普請の一部だ。動かすなら普請杭を抜けばいい。",
   "container.mistinn.carbon_furnace": "高炭素炉",
   "container.mistinn.carbon_furnace.left": "残り %s分%s秒",
   "container.mistinn.goggle_bench": "ゴーグル作業台",

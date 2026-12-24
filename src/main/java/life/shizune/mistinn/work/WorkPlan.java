@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What one stage of a {@link Work} puts up. Laid out as seen from the stake's front, with the building behind it: across from
@@ -45,12 +46,22 @@ public final class WorkPlan {
 
 	/** Every block of it in the world, for a stake at this place with its front this way. */
 	public void each(final BlockPos stake, final Direction front, final BiConsumer<BlockPos, BlockState> to) {
-		Rotation turn = switch (front) {
+		Rotation turn = turn(front);
+		this.blocks.forEach((at, state) -> to.accept(stake.offset(at.rotate(turn)), state.rotate(turn)));
+	}
+
+	/** What of it is at this place in the world, for a stake there with its front this way, or null. */
+	public @Nullable BlockState at(final BlockPos stake, final Direction front, final BlockPos place) {
+		BlockState state = this.blocks.get(place.subtract(stake).rotate(turn(front.getAxis() == Direction.Axis.X ? front.getOpposite() : front)));
+		return state == null ? null : state.rotate(turn(front));
+	}
+
+	private static Rotation turn(final Direction front) {
+		return switch (front) {
 			case NORTH -> Rotation.CLOCKWISE_180;
 			case WEST -> Rotation.CLOCKWISE_90;
 			case EAST -> Rotation.COUNTERCLOCKWISE_90;
 			default -> Rotation.NONE;
 		};
-		this.blocks.forEach((at, state) -> to.accept(stake.offset(at.rotate(turn)), state.rotate(turn)));
 	}
 }

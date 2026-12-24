@@ -2,8 +2,10 @@ package life.shizune.mistinn.work;
 
 import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
@@ -11,6 +13,7 @@ import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.salt.SaltService;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -58,6 +61,13 @@ public final class WorkService {
 
 	public static void register() {
 		FoundryService.register();
+		PlayerBlockBreakEvents.BEFORE.register((level, player, at, state, entity) -> {
+			boolean part = !player.isCreative() && WorksPostBlockEntity.of(level, at, state) != null;
+			if (part && player instanceof ServerPlayer hunter) {
+				hunter.sendSystemMessage(Component.translatable("message.mistinn.work.part").withStyle(ChatFormatting.GRAY), true);
+			}
+			return !part;
+		});
 		HotSpring.register();
 		PayloadTypeRegistry.clientboundPlay().register(OpenPayload.TYPE, OpenPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ActPayload.TYPE, ActPayload.CODEC);
@@ -90,7 +100,7 @@ public final class WorkService {
 			return Result.NONE;
 		}
 		if (act == Act.RAISE) {
-			return raise(world, hunter, post) ? Result.DONE : Result.ROOM;
+			return up(world, hunter, post) ? Result.DONE : Result.ROOM;
 		}
 		int salt = act == Act.SALT ? Math.min(site.saltWanted(), hunter.isCreative() ? site.saltWanted() : Math.min(HANDFUL, SaltService.get(hunter))) : 0;
 		int shares = act == Act.HIDES ? give(hunter, HuntItems.HIDES, site.sharesWanted(), 1) : act == Act.INNARDS ? give(hunter, HuntItems.INNARDS, site.sharesWanted(), RARE) : 0;
@@ -104,14 +114,24 @@ public final class WorkService {
 		post.set(after);
 		world.playSound(null, post.getBlockPos(), SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.0F, 0.8F);
 		if (after.stage() > site.stage()) {
-			boolean raised = raise(world, hunter, post);
-			for (ServerPlayer each : world.getPlayers(each -> post.getBlockPos().closerToCenterThan(each.position(), REACH))) {
-				each.sendSystemMessage(Component.translatable("message.mistinn.work.stage", after.work().title(), after.stage()).withStyle(ChatFormatting.GOLD));
-				earned(each, post);
-			}
-			return raised ? Result.DONE : Result.ROOM;
+			return up(world, hunter, post) ? Result.DONE : Result.ROOM;
 		}
 		return Result.DONE;
+	}
+
+	/** Puts up what is paid for, and tells whoever is near once it stands. */
+	private static boolean up(final ServerLevel world, final ServerPlayer hunter, final WorksPostBlockEntity post) {
+		int was = post.standing();
+		if (!raise(world, hunter, post)) {
+			return false;
+		}
+		if (post.standing() > was) {
+			for (ServerPlayer each : world.getPlayers(each -> post.getBlockPos().closerToCenterThan(each.position(), REACH))) {
+				each.sendSystemMessage(Component.translatable("message.mistinn.work.stage", post.site().work().title(), post.standing()).withStyle(ChatFormatting.GOLD));
+				earned(each, post);
+			}
+		}
+		return true;
 	}
 
 	/** Pays for the next stage and puts it up, for nothing; whether there was room (for the developer world). */
@@ -124,7 +144,7 @@ public final class WorkService {
 		return raise(hunter.level(), hunter, post);
 	}
 
-	/** What this hunter has earned by a stage paid for at this stake. */
+	/** What this hunter has earned by a stage put up at this stake. */
 	private static void earned(final ServerPlayer hunter, final WorksPostBlockEntity post) {
 		AchievementService.grant(hunter, Achievement.WORK_BEGUN);
 		if (post.site().whole()) {
@@ -162,19 +182,25 @@ public final class WorkService {
 		stuck.stream().limit(MARKS).forEach(at -> world.sendParticles(hunter, MARK, true, true, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.0));
 	}
 
-	/** Takes parts of this sort from a hunter, as many as are wanted, and says what they count for. */
+	/** Takes parts of this sort from a hunter, as many as are wanted and always of the kind they have most of, and says what they count for. */
 	private static int give(final ServerPlayer hunter, final TagKey<Item> parts, final int wanted, final int each) {
 		int left = (wanted + each - 1) / each;
 		if (hunter.isCreative()) {
 			return wanted;
 		}
-		int given = 0;
+		Map<Item, Integer> has = new LinkedHashMap<>();
 		for (Holder<Item> part : BuiltInRegistries.ITEM.getTagOrEmpty(parts)) {
-			int some = Math.min(left - given, Carried.count(hunter, part.value()));
-			if (some > 0) {
-				Carried.take(hunter, part.value(), some);
-				given += some;
+			has.put(part.value(), Carried.count(hunter, part.value()));
+		}
+		int given = 0;
+		while (given < left) {
+			Map.Entry<Item, Integer> most = has.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
+			if (most == null || most.getValue() <= 0) {
+				break;
 			}
+			Carried.take(hunter, most.getKey(), 1);
+			most.setValue(most.getValue() - 1);
+			given++;
 		}
 		return given * each;
 	}

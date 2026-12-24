@@ -49,7 +49,8 @@
 		"SlotAccessor",
 		"SlotMixin",
 		"SmokeSightMixin",
-		"SpawnPlacementsInvoker"
+		"SpawnPlacementsInvoker",
+		"WorkDropsMixin", "WorkPistonMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -4089,6 +4089,7 @@
   "message.mistinn.work.full": "這一項已經夠了。",
   "message.mistinn.work.none": "你身上沒有可以交的東西。",
   "message.mistinn.work.room": "地方不夠。建築會蓋在工樁後面，紅點的位置要清出來。",
+  "message.mistinn.work.part": "這是工程的一部分。想搬走的話，拆掉工樁就好。",
   "container.mistinn.carbon_furnace": "高碳熔爐",
   "container.mistinn.carbon_furnace.left": "還要 %s 分 %s 秒",
   "container.mistinn.goggle_bench": "護目工作台",

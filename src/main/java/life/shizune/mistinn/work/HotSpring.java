@@ -9,10 +9,13 @@ import life.shizune.mistinn.body.Wounds;
 import life.shizune.mistinn.fix.Fleeting;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * What 溫泉 does: whoever sits in its water mends a little every second, and from its second stage has a wound closed or a
@@ -26,8 +29,6 @@ public final class HotSpring {
 	public static final int WOUND = 8;
 	/** How much sooner breath comes back all through a hunt set out on from beside a whole one. */
 	public static final float WARMTH = 1.25F;
-	/** How far from its stake the water may be. */
-	private static final int REACH = 10;
 
 	private static final Map<UUID, Integer> SAT = Fleeting.byHunter();
 
@@ -54,7 +55,15 @@ public final class HotSpring {
 
 	/** How far the spring is built that this hunter sits in; none if they are not in one. */
 	public static int in(final ServerPlayer hunter) {
-		return hunter.level().getFluidState(hunter.blockPosition()).is(FluidTags.WATER) ? WorksPostBlockEntity.near(hunter.level(), hunter.blockPosition(), Work.SPRING, REACH) : 0;
+		// a hunter bobbing up out of it is still in it
+		return Math.max(pool(hunter.level(), hunter.blockPosition()), pool(hunter.level(), hunter.blockPosition().below()));
+	}
+
+	/** How far the spring is built whose own water this is. */
+	private static int pool(final Level level, final BlockPos at) {
+		BlockState there = level.getBlockState(at);
+		WorksPostBlockEntity post = there.is(Blocks.WATER) ? WorksPostBlockEntity.of(level, at, there) : null;
+		return post != null && post.site().work() == Work.SPRING ? post.standing() : 0;
 	}
 
 	/** One second in the water of a spring built this far. */

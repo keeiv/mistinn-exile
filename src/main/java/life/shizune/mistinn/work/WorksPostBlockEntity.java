@@ -2,7 +2,9 @@ package life.shizune.mistinn.work;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.MistinnComponents;
 import net.minecraft.core.BlockPos;
@@ -37,9 +39,12 @@ public final class WorksPostBlockEntity extends BlockEntity {
 	private static final int FOOTING = 4;
 	/** What the footing is laid in: tiles, which no ground is made of, so nothing else is taken up with it. */
 	private static final BlockState FOOT = Blocks.DEEPSLATE_TILES.defaultBlockState();
+	/** No block of any work is farther from its stake than this. */
+	private static final int SPAN = 40;
 
 	private @Nullable WorkSite site;
 	private int standing;
+	private final List<BlockPos> footings = new ArrayList<>();
 
 	public WorksPostBlockEntity(final BlockPos pos, final BlockState state) {
 		super(HuntBlocks.WORKS_POST_ENTITY, pos, state);
@@ -86,11 +91,19 @@ public final class WorksPostBlockEntity extends BlockEntity {
 
 	/** Whether what is at this place is a part of the work already up. */
 	private boolean ours(final Work work, final BlockPos place, final BlockState there) {
-		boolean[] found = {false};
-		for (int stage = 1; stage <= this.standing; stage++) {
-			work.plan(stage).each(this.getBlockPos(), this.front(), (at, state) -> found[0] |= at.equals(place) && there.is(state.getBlock()));
+		for (int stage = this.standing; stage > 0; stage--) {
+			BlockState put = work.plan(stage).at(this.getBlockPos(), this.front(), place);
+			if (put != null && there.is(put.getBlock())) {
+				return true;
+			}
 		}
-		return found[0];
+		return false;
+	}
+
+	/** The stake of the work that this block is a part of, walls or footing, or null. */
+	public static @Nullable WorksPostBlockEntity of(final Level level, final BlockPos place, final BlockState there) {
+		return around(level, place, SPAN).stream().filter(post -> post.site != null
+			&& (post.ours(post.site.work(), place, there) || there.is(FOOT.getBlock()) && post.footings.contains(place))).findFirst().orElse(null);
 	}
 
 	/** Puts up every stage that is paid for and does not stand yet; false if there is no room for it. */
@@ -127,35 +140,33 @@ public final class WorksPostBlockEntity extends BlockEntity {
 		BlockPos.MutableBlockPos under = at.mutable();
 		for (int down = 0; down < FOOTING && world.getBlockState(under.move(Direction.DOWN)).canBeReplaced(); down++) {
 			world.setBlock(under, FOOT, Block.UPDATE_ALL);
+			this.footings.add(under.immutable());
 		}
 	}
 
-	/** Takes up the footing under what stood on the ground. */
-	private void unfoot(final ServerLevel world, final BlockPos pos, final Direction front) {
-		for (int stage = 1; stage <= this.standing; stage++) {
-			this.site.work().plan(stage).each(pos, front, (at, was) -> {
-				BlockPos.MutableBlockPos under = at.mutable();
-				for (int down = 0; at.getY() == pos.getY() && down < FOOTING && world.getBlockState(under.move(Direction.DOWN)).is(FOOT.getBlock()); down++) {
-					world.setBlock(under, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
-				}
-			});
-		}
-	}
-
-	/** Takes the building down: every block of it still as it was put. */
+	/** Takes the building down with its footing: every block of it still as it was put. */
 	@Override
 	public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
 		super.preRemoveSideEffects(pos, state);
-		if (this.level instanceof ServerLevel world && this.site != null) {
-			for (int stage = this.standing; stage > 0; stage--) {
-				this.site.work().plan(stage).each(pos, state.getValue(WorksPostBlock.FACING), (at, was) -> {
-					if (world.getBlockState(at).is(was.getBlock())) {
-						world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
-					}
-				});
-			}
-			this.unfoot(world, pos, state.getValue(WorksPostBlock.FACING));
-			this.standing = 0;
+		if (!(this.level instanceof ServerLevel world) || this.site == null) {
+			return;
+		}
+		Set<BlockPos> down = new LinkedHashSet<>();
+		for (int stage = this.standing; stage > 0; stage--) {
+			this.site.work().plan(stage).each(pos, state.getValue(WorksPostBlock.FACING), (at, was) -> {
+				if (world.getBlockState(at).is(was.getBlock())) {
+					down.add(at);
+				}
+			});
+		}
+		this.footings.stream().filter(at -> world.getBlockState(at).is(FOOT.getBlock())).forEach(down::add);
+		down.forEach(at -> world.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS));
+		this.standing = 0;
+		this.footings.clear();
+		// all of it gone first, so that only what others hung on it or stood on it comes loose, and drops as it should
+		for (BlockPos at : down) {
+			Blocks.AIR.defaultBlockState().updateNeighbourShapes(world, at, Block.UPDATE_ALL);
+			world.updateNeighborsAt(at, Blocks.AIR);
 		}
 	}
 
@@ -191,6 +202,8 @@ public final class WorksPostBlockEntity extends BlockEntity {
 		super.loadAdditional(input);
 		this.site = input.read("site", WorkSite.CODEC).orElse(null);
 		this.standing = input.getIntOr("standing", 0);
+		this.footings.clear();
+		this.footings.addAll(input.read("footings", BlockPos.CODEC.listOf()).orElse(List.of()));
 	}
 
 	@Override
@@ -200,6 +213,7 @@ public final class WorksPostBlockEntity extends BlockEntity {
 			output.store("site", WorkSite.CODEC, this.site);
 		}
 		output.putInt("standing", this.standing);
+		output.store("footings", BlockPos.CODEC.listOf(), List.copyOf(this.footings));
 	}
 
 	@Override

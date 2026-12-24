@@ -4089,6 +4089,7 @@
   "message.mistinn.work.full": "There is enough of that already.",
   "message.mistinn.work.none": "You have nothing of that to give.",
   "message.mistinn.work.room": "There is no room. It goes up behind the stake: clear the spots marked in red.",
+  "message.mistinn.work.part": "This is part of the works. Take up its stake to move it.",
   "container.mistinn.carbon_furnace": "Carbon Furnace",
   "container.mistinn.carbon_furnace.left": "%s:%s left",
   "container.mistinn.goggle_bench": "Goggle Bench",
