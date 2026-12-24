@@ -389,7 +389,7 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 - **Where hits land**: by height and direction. High from the front is the face, from behind the crown; the middle is the torso or the arm on that side; low is the leg on that side. Falls land on both legs, starving on the torso, drowning and being buried on the torso, then the head, then the limbs, fire and explosions over the whole body.
 - **Recovery**: living parts that are no longer losing blood mend slowly while your food is at 6 or more. Potions and golden apples mend the most hurt living parts first. A surgery kit brings back one destroyed part at a time.
 - **Destroyed parts**: legs slow you and cut your jump; arms weaken blows, attack speed and mining; the torso makes you hungry faster; the head darkens the edges of your view.
-- **HUD**: a small figure where the hearts were, each part green to red by its health; a bleeding part flashes red, a broken one shows a crack, and tourniquets and splints show too. The inventory lists each part's wounds and the time left on them.
+- **HUD**: a hunter seen from behind where the hearts were, so left is left. Each part goes from bone white through ochre to rust as its health falls, and tears, bleeding, broken bones, tourniquets, splints, lost limbs and iron ones all show. The inventory has a larger one, with small pictures for each part's wounds; point at a part for what they are and the time left on them.
 
 ### Bleeding and broken bones
 
