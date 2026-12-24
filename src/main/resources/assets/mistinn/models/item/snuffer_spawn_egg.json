@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mistinn:item/snuffer_spawn_egg"
+  }
+}
