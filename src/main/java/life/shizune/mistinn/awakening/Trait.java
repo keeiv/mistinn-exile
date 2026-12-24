@@ -22,7 +22,13 @@ public enum Trait implements StringRepresentable {
 	/** 游刃: a roll after a light blow costs half. */
 	SLIP(2),
 	/** 續震: a charge after a full one that landed is quicker. */
-	AFTERSHOCK(2);
+	AFTERSHOCK(2),
+	/** 拆甲: blows in a row on one part loosen it. */
+	UNRIVETER(3),
+	/** 逐傷: a blow on a broken part gives breath back. */
+	OPEN_WOUND(3),
+	/** 震髓: full blows into the beast's own break it off. */
+	MARROW_QUAKE(3);
 
 	public static final Codec<Trait> CODEC = StringRepresentable.fromEnum(Trait::values);
 	public static final StreamCodec<io.netty.buffer.ByteBuf, Trait> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[i], Trait::ordinal);

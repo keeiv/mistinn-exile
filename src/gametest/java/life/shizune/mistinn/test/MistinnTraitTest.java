@@ -1,12 +1,17 @@
 package life.shizune.mistinn.test;
 
+import java.util.Objects;
 import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.awakening.TraitBlows;
+import life.shizune.mistinn.awakening.TraitMarks;
 import life.shizune.mistinn.awakening.TraitSteps;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.BeastTrips;
 import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.hunt.HuntKinds;
+import life.shizune.mistinn.hunt.Swiftfang;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.RollService;
@@ -135,6 +140,68 @@ public final class MistinnTraitTest {
 		helper.assertTrue(HeavyService.release(hunter, hunter.getMainHandItem(), HeavyNumbers.chargeTicks(hunter, WeaponStyle.SLASH)), "a full one is let go");
 		helper.runAfterDelay(12, () -> {
 			helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == TraitBlows.AFTERSHOCK, "and the next is begun");
+			helper.succeed();
+		});
+	}
+
+	/** 拆甲: the third blow in a row loosens the part, and it wears half as hard again for a while. */
+	@GameTest(maxTicks = 20)
+	public void blowsInARowLoosenAPart(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.UNRIVETER);
+		float usual = worn(helper, hunter, beast);
+		for (int i = 2; i <= TraitMarks.LOOSENS; i++) {
+			helper.assertTrue(Math.abs(worn(helper, hunter, beast) - usual) < 0.01F, "blow " + i + " is as the first");
+		}
+		float loose = worn(helper, hunter, beast);
+		helper.assertTrue(Math.abs(loose - usual * TraitMarks.LOOSE_WEAR) < 0.01F, "then it is loose: " + loose + " of " + usual);
+		helper.succeed();
+	}
+
+	/** 逐傷: a blow on a broken part gives back a light blow's breath, once a second. */
+	@GameTest(maxTicks = 20)
+	public void aBrokenPartGivesBreathBack(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.OPEN_WOUND);
+		StaminaService.spend(hunter, 60.0F);
+		float low = StaminaService.get(hunter);
+		worn(helper, hunter, beast);
+		helper.assertTrue(StaminaService.get(hunter) == low, "nothing from a whole one");
+		for (int i = 0; i < beast.boxes().size(); i++) {
+			beast.breakPart(helper.getLevel(), i);
+		}
+		worn(helper, hunter, beast);
+		worn(helper, hunter, beast);
+		float back = StaminaService.get(hunter) - low;
+		helper.assertTrue(Math.abs(back - StaminaService.swingCost(hunter.getMainHandItem())) < 0.01F, "one blow's breath from two: " + back);
+		helper.succeed();
+	}
+
+	/** 震髓: three full blows into its own bring it down, and the next time it takes five. */
+	@GameTest(maxTicks = 300)
+	public void fullBlowsBreakItsOwnOff(final GameTestHelper helper) {
+		Swiftfang beast = (Swiftfang) helper.spawn(Objects.requireNonNull(HuntKinds.byId("stormhide")).type(), new BlockPos(3, 2, 6));
+		beast.setNoAi(true);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.MARROW_QUAKE);
+		int[] downs = {0};
+		int all = TraitMarks.QUAKES * 2 + TraitMarks.STEADIER;
+		for (int i = 0; i < all; i++) {
+			int blow = i;
+			helper.runAfterDelay(1 + i * 24L, () -> {
+				beast.perform(Swiftfang.BITE);
+				beast.setHealth(beast.getMaxHealth());
+				StaminaService.restore(hunter, StaminaService.MAX);
+				HeavyService.release(hunter, hunter.getMainHandItem(), HeavyNumbers.chargeTicks(hunter, WeaponStyle.SLASH));
+			});
+			helper.runAfterDelay(12 + i * 24L, () -> {
+				if (BeastTrips.tripped(beast)) {
+					downs[0]++;
+					helper.assertTrue(blow == TraitMarks.QUAKES - 1 || blow == all - 1, "down at blow " + (blow + 1));
+				}
+			});
+		}
+		helper.runAfterDelay(14 + all * 24L, () -> {
+			helper.assertTrue(downs[0] == 2, "down twice: " + downs[0]);
 			helper.succeed();
 		});
 	}

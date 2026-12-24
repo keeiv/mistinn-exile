@@ -59,7 +59,7 @@ public final class BeastTrips {
 	}
 
 	/** Whether this move is a blow of its own, not standing, roaring or down. */
-	static boolean blow(final GreatBeast beast, final int move) {
+	public static boolean blow(final GreatBeast beast, final int move) {
 		return switch (beast) {
 			case HuntBeast hunted -> move >= HuntBeast.FIRST;
 			case Cinderback brute -> move != Cinderback.NONE && move != Cinderback.STUNNED && move != Cinderback.ROAR;

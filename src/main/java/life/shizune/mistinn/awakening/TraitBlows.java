@@ -29,18 +29,28 @@ public final class TraitBlows {
 		if (own && TraitMoments.take(hunter, Trait.EDGE_TURNER)) {
 			share *= TURNED_WEAR;
 		}
+		boolean broken = part != null && beast.broken(part.id());
+		if (own && part != null && !broken) {
+			share *= TraitMarks.loosened(hunter, beast, part);
+		}
 		if (part != null) {
 			wear.accept(landed * share);
 		}
 		if (!own) {
 			return;
 		}
+		if (broken) {
+			TraitMarks.wounded(hunter);
+		}
 		if (!StrengthPerks.heavying()) {
 			if (Awakening.works(hunter, Trait.SLIP)) {
 				EasedRoll.give(hunter);
 			}
-		} else if (HeavyService.landingFull() && Awakening.works(hunter, Trait.AFTERSHOCK)) {
-			HeadStart.give(hunter, AFTERSHOCK, TraitSteps.MOMENT);
+		} else if (HeavyService.landingFull()) {
+			TraitMarks.quaked(hunter, beast);
+			if (Awakening.works(hunter, Trait.AFTERSHOCK)) {
+				HeadStart.give(hunter, AFTERSHOCK, TraitSteps.MOMENT);
+			}
 		}
 	}
 }
