@@ -25,12 +25,11 @@ public final class TraitBlows {
 	/** A blow of the hunter's has hurt a great beast on this part (null for none); {@code wear} takes what the part suffers for it. */
 	public static void struck(final ServerPlayer hunter, final GreatBeast beast, final DamageSource source, final @Nullable BeastPart part, final float landed, final FloatConsumer wear) {
 		boolean own = Blows.byHand(source) && source.getDirectEntity() == hunter && !Liberation.letting();
-		float share = 1.0F;
-		if (own && TraitMoments.take(hunter, Trait.EDGE_TURNER)) {
-			share *= TURNED_WEAR;
-		}
 		boolean broken = part != null && beast.broken(part.id());
-		if (own && part != null && !broken) {
+		float share = 1.0F;
+		// what makes a blow break harder is not spent on what does not break
+		if (own && part != null && !broken && part.toughness() < Float.MAX_VALUE) {
+			share = TraitMoments.take(hunter, Trait.EDGE_TURNER) ? TURNED_WEAR : 1.0F;
 			share *= TraitMarks.loosened(hunter, beast, part);
 		}
 		if (part != null) {
@@ -39,15 +38,20 @@ public final class TraitBlows {
 		if (!own) {
 			return;
 		}
+		boolean full = HeavyService.landingFull();
+		if (part != null && !broken && beast.broken(part.id())) {
+			TraitCrowns.broke(hunter, beast, full);
+		}
 		TraitTurns.struck(hunter);
 		if (broken) {
 			TraitMarks.wounded(hunter);
 		}
 		if (!StrengthPerks.heavying()) {
+			TraitCrowns.light(hunter);
 			if (Awakening.works(hunter, Trait.SLIP)) {
 				EasedRoll.give(hunter);
 			}
-		} else if (HeavyService.landingFull()) {
+		} else if (full) {
 			TraitMarks.quaked(hunter, beast);
 			if (Awakening.works(hunter, Trait.AFTERSHOCK)) {
 				HeadStart.give(hunter, AFTERSHOCK, TraitSteps.MOMENT);

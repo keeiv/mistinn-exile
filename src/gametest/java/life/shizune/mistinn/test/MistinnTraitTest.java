@@ -23,11 +23,14 @@ import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
@@ -68,12 +71,12 @@ public final class MistinnTraitTest {
 		ServerPlayer hunter = facing(helper, beast, Trait.AFTERSTEP);
 		TraitSteps.swung(hunter);
 		helper.assertTrue(hunter.getDeltaMovement().horizontalDistance() < 0.05, "an ordinary swing stays where it is");
-		hunter.snapTo(hunter.position().add(0.0, 0.0, -6.0));
+		hunter.snapTo(hunter.position().add(0.0, 0.0, 6.0));
 		StaminaService.restore(hunter, StaminaService.MAX);
 		RollService.request(hunter, 0.0F);
 		helper.assertFalse(hunter.hurtServer(helper.getLevel(), beast.damageSources().mobAttack(beast), 4.0F), "the blow passes through the roll");
 		TraitSteps.swung(hunter);
-		helper.assertTrue(hunter.getDeltaMovement().z > 1.0, "forward at a run: " + hunter.getDeltaMovement());
+		helper.assertTrue(hunter.getDeltaMovement().z < -1.0, "forward at a run: " + hunter.getDeltaMovement());
 		hunter.setDeltaMovement(Vec3.ZERO);
 		TraitSteps.swung(hunter);
 		helper.assertTrue(hunter.getDeltaMovement().horizontalDistance() < 0.05, "and once");
@@ -181,7 +184,7 @@ public final class MistinnTraitTest {
 	/** 震髓: three full blows into its own bring it down, and the next time it takes five. */
 	@GameTest(maxTicks = 300)
 	public void fullBlowsBreakItsOwnOff(final GameTestHelper helper) {
-		Swiftfang beast = (Swiftfang) helper.spawn(Objects.requireNonNull(HuntKinds.byId("stormhide")).type(), new BlockPos(3, 2, 6));
+		Swiftfang beast = (Swiftfang) helper.spawn(Objects.requireNonNull(HuntKinds.byId("stormhide")).type(), new BlockPos(3, 2, 0));
 		beast.setNoAi(true);
 		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.MARROW_QUAKE);
 		int[] downs = {0};
@@ -276,6 +279,69 @@ public final class MistinnTraitTest {
 		});
 	}
 
+	/** 逆鱗: two parries in a row make the next heavy blow a full one at once; a wound between them begins the row anew. */
+	@GameTest(maxTicks = 100)
+	public void twoParriesChargeInFull(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.UNRIVETER, Trait.RECLAIM, Trait.REVERSED_SCALE);
+		helper.runAfterDelay(65, () -> parry(helper, hunter, beast));
+		helper.runAfterDelay(67, () -> {
+			ParryService.forget(hunter);
+			hunter.damageCooldownTime = 0;
+			helper.assertTrue(hunter.hurtServer(helper.getLevel(), beast.damageSources().mobAttack(beast), 3.0F), "a wound between");
+			parry(helper, hunter, beast);
+			helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == 0.0F, "begins the row anew");
+		});
+		helper.runAfterDelay(69, () -> {
+			parry(helper, hunter, beast);
+			helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == 1.0F, "two in a row, and it is full at once");
+			helper.succeed();
+		});
+	}
+
+	/** 追獵: for a while after a part breaks, a light blow with a side held carries the hunter that way. */
+	@GameTest(maxTicks = 20)
+	public void aBrokenPartIsChased(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.UNRIVETER, Trait.RECLAIM, Trait.RELENTLESS);
+		hunter.setLastClientInput(new Input(false, false, true, false, false, false, false));
+		worn(helper, hunter, beast);
+		helper.assertTrue(hunter.getDeltaMovement().horizontalDistance() < 0.05, "nothing before one breaks");
+		wearDown(helper, hunter, beast, 1.0F);
+		helper.assertTrue(beast.isAlive() && beast.boxes().stream().anyMatch(part -> beast.broken(part.id())), "one breaks");
+		hunter.setDeltaMovement(Vec3.ZERO);
+		worn(helper, hunter, beast);
+		helper.assertTrue(hunter.getDeltaMovement().x < -0.5, "to the left of north is west: " + hunter.getDeltaMovement());
+		helper.succeed();
+	}
+
+	/** 斷山: a full heavy blow that breaks a part brings the beast down, twice at the most. */
+	@GameTest(maxTicks = 200)
+	public void aBreakingBlowBringsItDown(final GameTestHelper helper) {
+		Swiftfang beast = (Swiftfang) helper.spawn(Objects.requireNonNull(HuntKinds.byId("stormhide")).type(), new BlockPos(3, 2, 0));
+		beast.setNoAi(true);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.UNRIVETER, Trait.RECLAIM, Trait.MOUNTAIN_BREAKER);
+		wearDown(helper, hunter, beast, 0.9F);
+		helper.assertTrue(beast.boxes().stream().noneMatch(part -> beast.broken(part.id())) && !BeastTrips.tripped(beast), "nearly there, and on its feet");
+		Objects.requireNonNull(hunter.getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(100.0);
+		StaminaService.restore(hunter, StaminaService.MAX);
+		HeavyService.release(hunter, hunter.getMainHandItem(), HeavyNumbers.chargeTicks(hunter, WeaponStyle.SLASH));
+		helper.runAfterDelay(12, () -> {
+			helper.assertTrue(beast.isAlive() && beast.boxes().stream().anyMatch(part -> beast.broken(part.id())), "a part breaks");
+			helper.assertTrue(BeastTrips.tripped(beast), "and it goes down");
+			helper.succeed();
+		});
+	}
+
+	/** Strikes the beast from where the hunter stands until a part is this far worn towards breaking; its health is kept up. */
+	private static void wearDown(final GameTestHelper helper, final ServerPlayer hunter, final GreatBeast beast, final float share) {
+		for (int i = 0; i < 400 && beast.boxes().stream().noneMatch(part -> beast.worn(part) >= part.toughness() * share); i++) {
+			beast.damageCooldownTime = 0;
+			beast.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 5.0F);
+			beast.setHealth(beast.getMaxHealth());
+		}
+	}
+
 	static void parry(final GameTestHelper helper, final ServerPlayer hunter, final GreatBeast beast) {
 		ParryService.forget(hunter);
 		StaminaService.restore(hunter, StaminaService.MAX);
@@ -300,12 +366,12 @@ public final class MistinnTraitTest {
 	}
 
 	static GreatBeast beast(final GameTestHelper helper) {
-		GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 6));
+		GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 1));
 		beast.setNoAi(true);
 		return beast;
 	}
 
-	/** A hunter in front of the beast, looking at it, with a liberated blade awakened to these traits. */
+	/** A hunter in front of the beast, looking at its head, with a liberated blade awakened to these traits. */
 	static ServerPlayer facing(final GameTestHelper helper, final GreatBeast beast, final Trait... traits) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		hunter.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
@@ -314,7 +380,9 @@ public final class MistinnTraitTest {
 			helper.assertTrue(Awakening.choose(weapon, trait), trait + " is chosen");
 		}
 		hunter.setItemInHand(InteractionHand.MAIN_HAND, weapon);
-		hunter.snapTo(beast.getX(), beast.getY(), beast.getZ() - (beast.getBbWidth() + hunter.getBbWidth()) / 2.0 - 1.0, 0.0F, 0.0F);
+		Vec3 head = beast.boxes().getFirst().centre(beast, beast.size());
+		hunter.snapTo(head.x, beast.getY(), head.z + 2.2, 180.0F, 0.0F);
+		hunter.lookAt(EntityAnchorArgument.Anchor.EYES, head);
 		return hunter;
 	}
 
