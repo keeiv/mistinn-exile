@@ -2,10 +2,12 @@ package life.shizune.mistinn.test;
 
 import java.util.Map;
 import java.util.Objects;
+import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastMark;
 import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.FrenzyMoves;
+import life.shizune.mistinn.hunt.FrenzyScars;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
@@ -20,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** How strong the great beasts grow, and what they do with it. */
@@ -101,6 +104,34 @@ public final class MistinnFrenzyTest {
 			helper.assertTrue(blow(helper, plain, low, quarry, true) == 20, "none of it under the third level");
 		}
 		helper.succeed();
+	}
+
+	/** From its fifth level the ground opens where its quarry was: after a warning, twice at most, and it closes again. */
+	@GameTest(maxTicks = 140)
+	public void theGroundOpensWhereTheyStood(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(5, 1, 5), Blocks.STONE);
+		ServerPlayer quarry = hunter(helper);
+		quarry.snapTo(helper.absoluteVec(new Vec3(5.5, 2.0, 5.5)));
+		Swiftfang beast = swiftfang(helper, 5);
+		FrenzyMoves moves = new FrenzyMoves(beast);
+		float whole = BodyService.get(quarry).total();
+		for (int i = 0; i < 5; i++) {
+			begins(helper, moves, beast, quarry);
+		}
+		helper.assertTrue(moves.scars().all().size() == FrenzyScars.MOST, "every other blow, and two at most: " + moves.scars().all());
+		helper.assertTrue(BodyService.get(quarry).total() == whole, "it only cracks at first");
+		helper.onEachTick(() -> moves.tick(helper.getLevel(), quarry, () -> { }));
+		helper.runAfterDelay(FrenzyScars.WARNS + 30, () -> helper.assertTrue(BodyService.get(quarry).total() < whole, "whoever stays is burnt"));
+		helper.runAfterDelay(FrenzyScars.WARNS + FrenzyScars.LASTS + 10, () -> {
+			helper.assertTrue(moves.scars().all().isEmpty(), "they close");
+			helper.succeed();
+		});
+	}
+
+	/** Its next blow begins this tick. */
+	private static void begins(final GameTestHelper helper, final FrenzyMoves moves, final Swiftfang beast, final ServerPlayer quarry) {
+		beast.perform(0);
+		moves.tick(helper.getLevel(), quarry, () -> beast.perform(Swiftfang.BITE));
 	}
 
 	/** One blow of its own from beginning to end, landing or not; the rest after it, from a plain one of twenty. */
