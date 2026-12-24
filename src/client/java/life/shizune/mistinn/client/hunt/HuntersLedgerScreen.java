@@ -6,6 +6,7 @@ import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.FrenzyMoves;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.HuntMark;
 import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.hunt.Rageheart;
 import life.shizune.mistinn.registry.HuntItems;
@@ -149,6 +150,10 @@ public final class HuntersLedgerScreen extends Screen {
 		} else {
 			this.list(g);
 			this.page(g);
+			HuntMark mark = HuntMarks.under(this.left + WIDTH - 11 - HuntMarks.WIDTH, this.top + 25, mouseX, mouseY);
+			if (mark != null) {
+				g.setTooltipForNextFrame(this.font, Component.translatable("gui.mistinn.mark." + mark.id()), mouseX, mouseY);
+			}
 		}
 		super.extractRenderState(g, mouseX, mouseY, a);
 	}
@@ -172,6 +177,7 @@ public final class HuntersLedgerScreen extends Screen {
 		EntityType<?> type = this.kinds.get(this.picked);
 		int x = this.left + LIST + 14;
 		g.text(this.font, type.getDescription(), x, this.top + 26, TITLE, false);
+		HuntMarks.row(g, this.log.line(kind(type)), this.left + WIDTH - 11 - HuntMarks.WIDTH, this.top + 25);
 		Component chosen = this.level == 0 ? Component.translatable("gui.mistinn.ledger.plain") : Component.translatable("gui.mistinn.ledger.level", this.level);
 		int middle = (x + this.left + WIDTH - 8) / 2;
 		g.text(this.font, chosen, middle - this.font.width(chosen) / 2, this.top + 46, this.level == 0 ? TEXT : RED, false);
