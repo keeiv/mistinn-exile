@@ -318,6 +318,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.hardship.Ferocity.register();
 		life.shizune.mistinn.body.Hands.register();
 		life.shizune.mistinn.awakening.TraitSteps.register();
+		life.shizune.mistinn.awakening.Unbinding.register();
 
 		LOGGER.info("Mistinn: Exile loaded");
 	}

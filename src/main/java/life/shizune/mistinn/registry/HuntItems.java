@@ -76,6 +76,8 @@ public final class HuntItems {
 	public static final Item GOGGLE_BENCH = block(HuntBlocks.GOGGLE_BENCH, Rarity.COMMON);
 	public static final Item HUNTERS_LEDGER = block(HuntBlocks.HUNTERS_LEDGER, Rarity.UNCOMMON);
 
+	public static final Item UNBINDING_STAND = block(HuntBlocks.UNBINDING_STAND, Rarity.RARE);
+
 	private HuntItems() {
 	}
 
@@ -94,6 +96,7 @@ public final class HuntItems {
 		all.add(CARBON_FURNACE);
 		all.add(GOGGLE_BENCH);
 		all.add(HUNTERS_LEDGER);
+		all.add(UNBINDING_STAND);
 		all.addAll(ReactorBlocks.all());
 		return all;
 	}

@@ -6,6 +6,7 @@ import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.forge.Liberation;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.registry.MistinnComponents;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -26,10 +27,15 @@ public final class Awakening {
 		return stack.getOrDefault(MistinnComponents.AWAKENING, List.of());
 	}
 
+	/** Whether this can be awakened: a liberated weapon with a heavy blow of its own, not a tool. */
+	public static boolean takes(final ItemStack stack) {
+		return Liberation.weapon(stack) && WeaponStyle.of(stack) != null;
+	}
+
 	/** Puts this trait on the weapon in place of whatever its step had; false if the steps before it are not awakened. */
 	public static boolean choose(final ItemStack stack, final Trait trait) {
 		List<Trait> traits = new ArrayList<>(traits(stack));
-		if (!Liberation.weapon(stack) || traits.size() < trait.step - 1) {
+		if (!takes(stack) || traits.size() < trait.step - 1) {
 			return false;
 		}
 		if (traits.size() >= trait.step) {
