@@ -141,6 +141,9 @@ public final class StaminaService {
 		if (player.level().dimension() == life.shizune.mistinn.expedition.Grounds.STATION) {
 			rate *= life.shizune.mistinn.expedition.StationGround.THIN_AIR;
 		}
+		if (life.shizune.mistinn.hunt.HuntTrip.warm(player)) {
+			rate *= life.shizune.mistinn.work.HotSpring.WARMTH;
+		}
 		return life.shizune.mistinn.skill.SpeedPerks.breath(player, rate);
 	}
 

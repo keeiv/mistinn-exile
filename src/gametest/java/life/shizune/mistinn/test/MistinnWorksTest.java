@@ -5,6 +5,10 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.awakening.Trait;
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.hunt.BeastSize;
 import life.shizune.mistinn.hunt.Departure;
@@ -18,6 +22,7 @@ import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.work.FoundryService;
+import life.shizune.mistinn.work.HotSpring;
 import life.shizune.mistinn.work.Work;
 import life.shizune.mistinn.work.WorkService;
 import life.shizune.mistinn.work.WorksPostBlock;
@@ -174,6 +179,38 @@ public final class MistinnWorksTest {
 		helper.assertTrue(FoundryService.act(hunter, 3, FoundryService.Act.MOVE, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.DONE, "moved");
 		helper.assertTrue(Awakening.traits(held).isEmpty() && Awakening.traits(other).equals(List.of(Trait.at(1).getFirst(), Trait.at(2).getLast())), "all of it, and none left");
 		helper.assertTrue(SaltService.get(hunter) == 0, "and paid for: " + SaltService.get(hunter));
+		helper.succeed();
+	}
+
+	/** Only its own water does it; hurt parts mend, a lost one does not, and from the second stage the bleeding goes before the bone. */
+	@GameTest(maxTicks = 40)
+	public void whatTheSpringDoes(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.CREATIVE);
+		WorksPostBlockEntity post = stake(helper);
+		whole(hunter, post, Work.SPRING);
+		BlockPos at = post.getBlockPos();
+		hunter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() - 4.5);
+		helper.assertTrue(HotSpring.in(hunter) == Work.STAGES, "in the water: " + HotSpring.in(hunter));
+		hunter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 2.5);
+		helper.assertTrue(HotSpring.in(hunter) == 0, "and beside it");
+		hunter.setGameMode(GameType.SURVIVAL);
+		BodyService.set(hunter, Body.FULL.with(BodyPart.LEFT_ARM, 5.0F).with(BodyPart.RIGHT_ARM, 0.0F));
+		WoundService.inflict(hunter, BodyPart.LEFT_LEG, true, true);
+		for (int i = 0; i < HotSpring.WOUND; i++) {
+			HotSpring.soak(hunter, 1);
+		}
+		Body body = BodyService.get(hunter);
+		helper.assertTrue(body.get(BodyPart.LEFT_ARM) > 20.0F && body.destroyed(BodyPart.RIGHT_ARM), "the one mends, the other is lost: " + body);
+		helper.assertTrue(WoundService.get(hunter).get(BodyPart.LEFT_LEG).bleeding(), "wounds want the second stage");
+		for (int i = 0; i < HotSpring.WOUND; i++) {
+			HotSpring.soak(hunter, 2);
+		}
+		helper.assertTrue(!WoundService.get(hunter).get(BodyPart.LEFT_LEG).bleeding() && WoundService.get(hunter).get(BodyPart.LEFT_LEG).fractured(), "the bleeding first");
+		for (int i = 0; i < HotSpring.WOUND; i++) {
+			HotSpring.soak(hunter, 2);
+		}
+		helper.assertTrue(!WoundService.get(hunter).any(), "then the bone");
+		post.getLevel().removeBlock(at, false);
 		helper.succeed();
 	}
 
