@@ -165,6 +165,7 @@ Code is written to the **[Mistinn Code Style](CODE_STYLE.en.md)** shared by ever
 ### Models
 
 - New creatures get models of their own, not a vanilla mob with a new texture.
+- New creatures get a spawn egg: a place in `SpawnEggs`, an icon and a name. `MistinnSpawnEggsTest` turns away one without.
 - A Java block model spans -16 to 32 (at most 3×3×3 blocks), and each element turns about one axis in 22.5° steps; bigger facilities are split into several blocks (the hub and its spire, the three-piece relay pylon).
 - The crystal tillers' facilities use off-white panels `#d9dcd5`, dark grey frames `#40454c`, yellow-and-black hazard `#e3b437`/`#24272b` and crystal teal `#62e3d2`. Hazard stripes go on edges and floors, not stacked row after row up a wall.
 - Parts that light up have a lit and a dark texture, switched by the block's `lit` state.

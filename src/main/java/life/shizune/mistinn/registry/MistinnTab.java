@@ -166,6 +166,7 @@ public final class MistinnTab {
 				MistinnItems.BOOTS.forEach(output::accept);
 				MistinnItems.RIGS.forEach(output::accept);
 				MistinnItems.BACKPACKS.forEach(output::accept);
+				SpawnEggs.all().forEach(output::accept);
 			})
 			.build()
 	);
