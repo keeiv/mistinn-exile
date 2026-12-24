@@ -93,6 +93,7 @@ public abstract class GreatBeast extends Monster {
 	private float blowBefore;
 	/** What it makes of a hunter, if it is 歷戰. */
 	private final BeastMind mind = new BeastMind(this);
+	private final FrenzyMoves frenzy = new FrenzyMoves(this);
 
 	protected GreatBeast(final EntityType<? extends GreatBeast> type, final Level level) {
 		super(type, level);
@@ -270,12 +271,12 @@ public abstract class GreatBeast extends Monster {
 	protected void end(final int rest) {
 		this.setMove(0);
 		int waits = this.mind.rest(Math.round(rest * this.mark().rest), this.random.nextFloat());
-		this.gap = this.angry() ? waits * 2 / 3 : waits;
+		this.gap = this.frenzy.rest(this.angry() ? waits * 2 / 3 : waits);
 	}
 
 	/** Strikes one victim with its own blow, made harder by what it has been through; whether it landed. */
 	protected boolean hit(final ServerLevel level, final LivingEntity victim, final float damage) {
-		return victim.hurtServer(level, this.damageSources().mobAttack(this), damage * this.mark().power * Frenzy.power(this));
+		return this.frenzy.landing(victim.hurtServer(level, this.damageSources().mobAttack(this), damage * this.mark().power * Frenzy.power(this)));
 	}
 
 	/** Turns toward the target, at most this many degrees a tick. */
@@ -458,7 +459,8 @@ public abstract class GreatBeast extends Monster {
 			return;
 		}
 		this.mind.tick(level, target);
-		this.fight(level, target);
+		LivingEntity quarry = target;
+		this.frenzy.tick(level, quarry, () -> this.fight(level, quarry));
 	}
 
 	private void wake(final ServerLevel level) {

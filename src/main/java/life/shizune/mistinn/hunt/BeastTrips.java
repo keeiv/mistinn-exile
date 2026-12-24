@@ -40,6 +40,16 @@ public final class BeastTrips {
 		level.sendParticles(ParticleTypes.CRIT, beast.getX(), beast.getY() + 0.5, beast.getZ(), 16, 0.8, 0.2, 0.8, 0.1);
 	}
 
+	/** Whether this move is a blow of its own, not standing, roaring or down. */
+	static boolean blow(final GreatBeast beast, final int move) {
+		return switch (beast) {
+			case HuntBeast hunted -> move >= HuntBeast.FIRST;
+			case Cinderback brute -> move != Cinderback.NONE && move != Cinderback.STUNNED && move != Cinderback.ROAR;
+			case Grindmaw roller -> move != Grindmaw.NONE && move != Grindmaw.STUNNED && move != Grindmaw.ROAR;
+			default -> false;
+		};
+	}
+
 	/** Whether it is down from a trip or a wall now: dazed, or slowed. */
 	public static boolean tripped(final GreatBeast beast) {
 		return switch (beast) {
