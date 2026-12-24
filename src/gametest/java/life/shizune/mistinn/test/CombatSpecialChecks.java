@@ -11,6 +11,7 @@ import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.Skills;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.HeavyService;
+import life.shizune.mistinn.weapon.RimRoll;
 import life.shizune.mistinn.weapon.SpecialWeapon;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -179,13 +180,13 @@ public final class CombatSpecialChecks {
 		world.getServer().runOnServer(server -> check(SpecialWeapon.RUST_RIM.fits(player(server)), "the Rust Wheel down and constitution 4: the rim answers"));
 		double start = world.getServer().computeOnServer(server -> player(server).getZ());
 		heavyLanded(context, world, 0.6F);
-		context.waitTicks(HeavyService.RIM_TICKS + 6);
+		context.waitTicks(RimRoll.RIM_TICKS + 6);
 		double partial = world.getServer().computeOnServer(server -> player(server).getZ()) - start;
 		check(partial < 0.5, "a partial charge does not roll: " + partial);
 		check(lost(world, mid) == 0.0F, "and does not reach past the blade: " + lost(world, mid));
 		world.getServer().runOnServer(server -> player(server).setAttached(MistinnAttachments.STAMINA, StaminaService.max(player(server))));
 		heavyLanded(context, world, 1.0F);
-		context.waitTicks(HeavyService.RIM_TICKS + 6);
+		context.waitTicks(RimRoll.RIM_TICKS + 6);
 		double rolled = world.getServer().computeOnServer(server -> player(server).getZ()) - start;
 		check(rolled >= 5.0, "a full one rolls the hunter on: " + rolled);
 		check(lost(world, near) > 0.0F, "the blow lands on the one in reach: " + lost(world, near));
@@ -203,7 +204,7 @@ public final class CombatSpecialChecks {
 			}
 		});
 		heavyLanded(context, world, 1.0F);
-		context.waitTicks(HeavyService.RIM_TICKS + 6);
+		context.waitTicks(RimRoll.RIM_TICKS + 6);
 		world.getServer().runOnServer(server -> {
 			ServerPlayer player = player(server);
 			check(player.getZ() < arena.getZ() + 3.0 - 0.25, "the wall stops the roll short: " + player.getZ());
