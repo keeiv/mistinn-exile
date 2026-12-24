@@ -118,11 +118,15 @@ public final class HomesteadTravel {
 		if (helping(player)) {
 			return Result.BUSY;
 		}
-		long now = player.level().getGameTime();
-		if (now - HURT.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) < CALM) {
+		if (!calm(player)) {
 			return Result.HURT;
 		}
-		return now < player.getAttachedOrElse(READY_AT, 0L) ? Result.COOLING : null;
+		return player.level().getGameTime() < player.getAttachedOrElse(READY_AT, 0L) ? Result.COOLING : null;
+	}
+
+	/** Whether nothing has hurt the hunter lately. */
+	public static boolean calm(final ServerPlayer player) {
+		return player.level().getGameTime() - HURT.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) >= CALM;
 	}
 
 	/** Whoever crouches close by and could go themselves: they come along on the one chip. */
@@ -263,19 +267,23 @@ public final class HomesteadTravel {
 		return east;
 	}
 
+	/** Takes a hunter to a place in one step, with the lizards that keep with them. */
+	public static void carry(final ServerPlayer player, final ServerLevel level, final Vec3 at) {
+		Vec3 from = player.position();
+		player.level().sendParticles(ParticleTypes.END_ROD, from.x, from.y + 1.0, from.z, 40, 0.4, 0.8, 0.4, 0.05);
+		player.level().playSound(null, from.x, from.y, from.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2F, 1.2F);
+		java.util.List<CrystalLizard> with = CrystalLizard.companionsOf(player, 16.0, false);
+		player.teleportTo(level, at.x, at.y, at.z, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+		LizardOrders.bring(player, with);
+		level.sendParticles(ParticleTypes.END_ROD, at.x, at.y + 1.0, at.z, 40, 0.4, 0.8, 0.4, 0.05);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2F, 1.3F);
+	}
+
 	/** Off to the homestead: out beside its hub, the way closed behind for a while. */
 	private static void go(final ServerPlayer player, final Settlements.Settlement target) {
 		ServerLevel level = player.level().getServer().overworld();
-		Vec3 from = player.position();
-		level.sendParticles(ParticleTypes.END_ROD, from.x, from.y + 1.0, from.z, 40, 0.4, 0.8, 0.4, 0.05);
-		level.playSound(null, from.x, from.y, from.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2F, 1.2F);
 		BlockPos at = beside(level, target, player);
-		// the lizards keeping with the hunter come along
-		java.util.List<CrystalLizard> with = CrystalLizard.companionsOf(player, 16.0, false);
-		player.teleportTo(level, at.getX() + 0.5, target.deck() + 1.0, at.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
-		LizardOrders.bring(player, with);
-		level.sendParticles(ParticleTypes.END_ROD, at.getX() + 0.5, target.deck() + 2.0, at.getZ() + 0.5, 40, 0.4, 0.8, 0.4, 0.05);
-		level.playSound(null, at, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.2F, 1.3F);
+		carry(player, level, new Vec3(at.getX() + 0.5, target.deck() + 1.0, at.getZ() + 0.5));
 		player.setAttached(READY_AT, level.getGameTime() + HomesteadUpgrades.travelCooldown(level.getServer(), target, COOLDOWN));
 		player.sendSystemMessage(Component.translatable("message.mistinn.travel.arrived").withStyle(ChatFormatting.AQUA), true);
 	}

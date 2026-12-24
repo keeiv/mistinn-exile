@@ -9,6 +9,7 @@ import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntLog;
 import life.shizune.mistinn.hunt.HuntSpawns;
+import life.shizune.mistinn.hunt.HuntTrip;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.salt.SaltService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -20,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /** 狩獵桌: opened with a hand, read, and a frenzied beast gone after from it; its salt is taken and it is out there. */
 @SuppressWarnings("UnstableApiUsage")
@@ -75,12 +77,28 @@ public final class MistinnHuntersLedgerTest implements FabricClientGameTest {
 			context.runOnClient(mc -> mc.gui.screen().children().stream().filter(each -> each instanceof Button button && button.getWidth() == 80)
 				.forEach(each -> ((Button) each).onPress(null)));
 			context.waitTicks(10);
+			Vec3 from = world.getServer().computeOnServer(server -> player(server).position());
+			world.getServer().runOnServer(server -> {
+				check(SaltService.get(player(server)) == 1000 - Departure.fee(Frenzy.MOST), "its salt is taken");
+				check(Departure.ask(player(server), "stormhide", 0) == Departure.Result.BUSY, "one hunt at a time");
+			});
+			for (int i = 0; i < 60 && world.getServer().computeOnServer(server -> HuntTrip.quarry(player(server)) == null); i++) {
+				context.waitTicks(10);
+			}
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
-				List<GreatBeast> out = player.level().getEntitiesOfClass(GreatBeast.class, player.getBoundingBox().inflate(Departure.NEAR));
-				check(out.size() == 1 && Frenzy.of(out.getFirst()) == Frenzy.MOST && out.getFirst().kind().equals("stormhide"), "one of that kind and level is out there: " + out);
-				check(SaltService.get(player) == 1000 - Departure.fee(Frenzy.MOST), "and its salt is taken");
-				check(Departure.ask(player, "stormhide", 0) == Departure.Result.BUSY, "another is not looked for while it stands near");
+				GreatBeast quarry = HuntTrip.quarry(player);
+				check(quarry != null && Frenzy.of(quarry) == Frenzy.MOST && quarry.kind().equals("stormhide"), "one of that kind and level is about: " + quarry);
+				check(player.position().distanceTo(from) > HuntTrip.NEAREST - 32.0, "a long way from the ledger: " + player.position());
+				quarry.kill(player.level());
+			});
+			context.waitTicks(20);
+			context.takeScreenshot("mistinn-ledger-out");
+			world.getServer().runOnServer(server -> check(HuntTrip.home(player(server)), "and the way home is open"));
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> {
+				check(player(server).position().distanceTo(from) < 2.0, "back at the ledger");
+				check(!HuntTrip.on(player(server)), "and the hunt is over");
 			});
 		}
 	}
