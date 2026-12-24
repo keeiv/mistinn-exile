@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 /** 連續狩獵, walked through: a beast down, the next chosen on the spot, that one down as well, and home with what was in the pot. */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnChainScreenTest implements FabricClientGameTest {
-	private static final String[] LINES = {"gui.mistinn.chain.title", "gui.mistinn.chain.more", "gui.mistinn.chain.home"};
+	private static final String[] LINES = {"gui.mistinn.chain.title", "gui.mistinn.chain.more", "gui.mistinn.chain.home", "gui.mistinn.chain.rest", "gui.mistinn.chain.stake"};
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -75,7 +75,10 @@ public final class MistinnChainScreenTest implements FabricClientGameTest {
 				check(HuntTrip.quarry(player(server)) == null, "nothing about while they choose");
 				return Carried.count(player(server), HuntItems.CORE_SHARD);
 			});
-			context.runOnClient(mc -> ((ChainScreen) mc.gui.screen()).pick(0));
+			context.runOnClient(mc -> {
+				((ChainScreen) mc.gui.screen()).rest(false);
+				((ChainScreen) mc.gui.screen()).pick(0);
+			});
 			context.waitTicks(5);
 			this.down(context, world, 2);
 			int after = world.getServer().computeOnServer(server -> Carried.count(player(server), HuntItems.CORE_SHARD));
@@ -86,7 +89,7 @@ public final class MistinnChainScreenTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
-				check(Carried.count(player, HuntItems.CORE_SHARD) - after == HuntChain.worth(2, 5), "the pot goes home with them");
+				check(Carried.count(player, HuntItems.CORE_SHARD) - after == HuntChain.worth(2, 5) + HuntChain.STAKE, "the pot goes home with them, and what they staked");
 				check(player.position().distanceTo(from) < 2.0 && !HuntTrip.on(player), "and the run is over");
 			});
 		}

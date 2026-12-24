@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 /** 連續狩獵, between two beasts: what is in the pot, the two that may come next, and the way home with it. The server decides. */
 public final class ChainScreen extends Screen {
 	private static final int WIDTH = 236;
-	private static final int HEIGHT = 148;
+	private static final int HEIGHT = 172;
 	/** The room a line of words has, and what a beast's line leaves for its name and level. */
 	public static final int LINE = WIDTH - 16;
 	public static final int NAME = LINE - 60;
@@ -29,6 +29,7 @@ public final class ChainScreen extends Screen {
 
 	private final HuntChain.OfferPayload offer;
 	private int ticks;
+	private boolean rest = true;
 	private int left;
 	private int top;
 
@@ -47,8 +48,21 @@ public final class ChainScreen extends Screen {
 			this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.ledger.go"), b -> this.pick(pick))
 				.bounds(this.left + WIDTH - 60, this.row(i), 52, 20).build());
 		}
+		this.addRenderableWidget(Button.builder(this.before(), b -> {
+			this.rest(!this.rest);
+			b.setMessage(this.before());
+		}).bounds(this.left + 8, this.row(2), LINE, 20).build());
 		this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.chain.home"), b -> this.pick(-1))
 			.bounds(this.left + 8, this.top + HEIGHT - 26, LINE, 20).build());
+	}
+
+	private Component before() {
+		return this.rest ? Component.translatable("gui.mistinn.chain.rest", Math.round(HuntChain.RESTED * 100)) : Component.translatable("gui.mistinn.chain.stake", HuntChain.STAKE);
+	}
+
+	/** Whether they rest before the next, or go straight on for more in the pot. */
+	public void rest(final boolean on) {
+		this.rest = on;
 	}
 
 	private int row(final int i) {
@@ -57,7 +71,7 @@ public final class ChainScreen extends Screen {
 
 	/** Sends which of them is to come, by its place, or the way home under 0. */
 	public void pick(final int which) {
-		ClientPlayNetworking.send(new HuntChain.PickPayload(which));
+		ClientPlayNetworking.send(new HuntChain.PickPayload(which, this.rest));
 		this.onClose();
 	}
 

@@ -3,13 +3,19 @@ package life.shizune.mistinn.test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.HuntChain;
 import life.shizune.mistinn.hunt.HuntLog;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.GameType;
 
 /** 連續狩獵: how the pot grows, when it is paid out, and what is offered next. */
 public final class MistinnChainTest {
@@ -35,6 +41,38 @@ public final class MistinnChainTest {
 		chain.take();
 		chain.won(0);
 		helper.assertTrue(chain.pot() == 0, "an easy one last brings it down, and never under nothing: " + chain.pot());
+		helper.succeed();
+	}
+
+	/** Gone on without a rest, the pot is that much bigger, and it is paid out with the rest of it. */
+	@GameTest(maxTicks = 20)
+	public void whatIsStakedIsInThePot(final GameTestHelper helper) {
+		HuntChain chain = new HuntChain();
+		chain.won(5);
+		chain.stake();
+		chain.won(5);
+		helper.assertTrue(chain.pot() == 2 + HuntChain.STAKE, "two and the stake: " + chain.pot());
+		chain.stake();
+		chain.won(5);
+		helper.assertTrue(chain.take() == 5 + 2 * HuntChain.STAKE && chain.pot() == 0, "all of it at the third");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void aRestGivesAQuarterBack(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Body body = BodyService.get(hunter);
+		float whole = body.total();
+		for (BodyPart part : BodyPart.values()) {
+			body = body.with(part, BodyService.max(hunter) * 0.4F);
+		}
+		BodyService.set(hunter, body);
+		float before = BodyService.get(hunter).total();
+		StaminaService.spend(hunter, StaminaService.get(hunter));
+		HuntChain.rested(hunter);
+		float back = BodyService.get(hunter).total() - before;
+		helper.assertTrue(Math.abs(back - whole * HuntChain.RESTED) < 0.5F, "a quarter of " + whole + ": " + back);
+		helper.assertTrue(StaminaService.get(hunter) == StaminaService.max(hunter), "and all their breath");
 		helper.succeed();
 	}
 

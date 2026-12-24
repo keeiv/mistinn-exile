@@ -152,8 +152,8 @@ public final class HuntTrip {
 		return trip != null && trip.stage == Stage.RESTING && trip.here(hunter.level().getServer(), hunter.level()).stream().findFirst().orElse(null) == hunter ? trip : null;
 	}
 
-	/** The next of a run is chosen by its place among those offered, or the way home by any other number. */
-	public static void next(final ServerPlayer hunter, final int pick) {
+	/** The next of a run is chosen by its place among those offered, after a rest or straight on, or the way home by any other number. */
+	public static void next(final ServerPlayer hunter, final int pick, final boolean rest) {
 		HuntTrip trip = resting(hunter);
 		if (trip == null) {
 			return;
@@ -170,8 +170,15 @@ public final class HuntTrip {
 			trip.beast = null;
 			trip.stage = Stage.SETTLING;
 			trip.age = 0;
-			trip.here(hunter.level().getServer(), hunter.level()).forEach(each -> each.sendSystemMessage(
-				Component.translatable("message.mistinn.departure.there", found.type().getDescription()).withStyle(ChatFormatting.GOLD)));
+			if (!rest) {
+				trip.chain.stake();
+			}
+			for (ServerPlayer each : trip.here(hunter.level().getServer(), hunter.level())) {
+				if (rest) {
+					HuntChain.rested(each);
+				}
+				each.sendSystemMessage(Component.translatable("message.mistinn.departure.there", found.type().getDescription()).withStyle(ChatFormatting.GOLD));
+			}
 		}
 	}
 
