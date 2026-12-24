@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mistinn:block/unbinding_stand"
+    },
+    "facing=east": {
+      "model": "mistinn:block/unbinding_stand",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mistinn:block/unbinding_stand",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mistinn:block/unbinding_stand",
+      "y": 270
+    }
+  }
+}

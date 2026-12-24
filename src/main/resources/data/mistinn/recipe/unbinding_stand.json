@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "mistinn:carbon_gold",
+    "S": "mistinn:core_shard",
+    "A": "minecraft:anvil",
+    "O": "minecraft:obsidian"
+  },
+  "pattern": [
+    "GSG",
+    "OAO",
+    "OOO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mistinn:unbinding_stand"
+  }
+}

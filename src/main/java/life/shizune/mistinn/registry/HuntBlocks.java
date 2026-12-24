@@ -52,6 +52,13 @@ public final class HuntBlocks {
 		.sound(SoundType.WOOD)
 		.ignitedByLava());
 
+	public static final Block UNBINDING_STAND = register("unbinding_stand", life.shizune.mistinn.awakening.UnbindingStandBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.COLOR_BLACK)
+		.instrument(NoteBlockInstrument.BASEDRUM)
+		.requiresCorrectToolForDrops()
+		.strength(5.0F, 1200.0F)
+		.sound(SoundType.NETHERITE_BLOCK));
+
 	/** 銀礦: no land holds it any more (see {@link life.shizune.mistinn.edition.Vanished}). */
 	public static final Block SILVER_ORE = register("silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
 		BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE));

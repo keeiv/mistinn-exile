@@ -62,6 +62,8 @@ public final class HuntClient {
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.Departure.OpenPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger())));
+		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.awakening.Unbinding.OpenPayload.TYPE,
+			(payload, context) -> context.client().gui.setScreen(new UnbindingScreen(payload.stand())));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> decorate(stack, lines));
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
 			// a swing at a beast's tail or wing, past the box it stands in, still lands
@@ -108,6 +110,11 @@ public final class HuntClient {
 		} else if (HuntItems.LIBERATED_SILVER_ARMOR.contains(stack.getItem())) {
 			lines.add(Component.translatable("tooltip.mistinn.liberated_silver.temper", Liberation.TEMPER_PIECES).withStyle(ChatFormatting.AQUA));
 			lines.add(Component.translatable("tooltip.mistinn.liberated.unbowed").withStyle(ChatFormatting.AQUA));
+		}
+		java.util.List<life.shizune.mistinn.awakening.Trait> traits = life.shizune.mistinn.awakening.Awakening.traits(stack);
+		if (!traits.isEmpty()) {
+			lines.add(Component.translatable("tooltip.mistinn.unbinding", traits.size()).withStyle(ChatFormatting.GOLD));
+			traits.forEach(trait -> lines.add(Component.literal("  ").append(trait.title()).withStyle(ChatFormatting.YELLOW)));
 		}
 		if (!MountedGoggles.of(stack).isEmpty()) {
 			lines.add(Component.translatable("tooltip.mistinn.mounted_goggles").withStyle(ChatFormatting.DARK_AQUA));
