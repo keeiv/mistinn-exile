@@ -1,5 +1,7 @@
 package life.shizune.mistinn.weapon;
 
+import life.shizune.mistinn.weapon.flow.FlowMove;
+import life.shizune.mistinn.weapon.flow.FlowRules;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,10 +30,17 @@ public class WeaponItem extends Item {
 
 	@Override
 	public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
+		ItemStack stack = player.getItemInHand(hand);
+		if (hand == InteractionHand.MAIN_HAND && WeaponStyle.of(stack) == WeaponStyle.DRAW) {
+			if (!FlowRules.able(player, FlowMove.SPIRIT_1)) {
+				return InteractionResult.PASS;
+			}
+			// a long sword charges nothing: the key is a cut's, unless the hunter's own game finds work for the off hand
+			return level.isClientSide() && !drawnOnClient.test(player) ? InteractionResult.PASS : InteractionResult.CONSUME;
+		}
 		if (hand != InteractionHand.MAIN_HAND || ShieldHand.takesUse(player)) {
 			return InteractionResult.PASS;
 		}
-		ItemStack stack = player.getItemInHand(hand);
 		HeavyService.Refusal refusal = HeavyNumbers.refusal(player, stack);
 		if (refusal != HeavyService.Refusal.NONE) {
 			if (player instanceof ServerPlayer hunter) {
@@ -87,6 +96,9 @@ public class WeaponItem extends Item {
 		}
 		return false;
 	}
+
+	/** The use key with a long sword in hand, on the client: the first of its spirit cuts, or false where the key is the off hand's. */
+	public static java.util.function.Predicate<Player> drawnOnClient = player -> true;
 
 	/** The client starts its own blow at once instead of waiting for the server's word. */
 	public static java.util.function.BiConsumer<Player, Integer> releasedOnClient = (player, held) -> {

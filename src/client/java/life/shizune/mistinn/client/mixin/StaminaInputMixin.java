@@ -2,6 +2,8 @@ package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.combat.ParryClient;
 import life.shizune.mistinn.client.hunt.HuntClient;
+import life.shizune.mistinn.client.flow.FlowClient;
+import life.shizune.mistinn.client.flow.FlowInput;
 import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.stamina.RollService;
@@ -11,6 +13,7 @@ import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.ShieldHand;
 import life.shizune.mistinn.weapon.WeaponItem;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import life.shizune.mistinn.weapon.flow.FlowRules;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -61,8 +64,11 @@ public abstract class StaminaInputMixin {
 
 	@Inject(method = "handleKeybinds", at = @At("HEAD"))
 	private void mistinn$swingOutOfTheRoll(final CallbackInfo ci) {
+		if (this.player != null) {
+			FlowInput.read(this.player, this.options);
+		}
 		this.mistinn$swing.tick(() -> {
-			if (RollClient.busy()) {
+			if (RollClient.busy() || FlowInput.swingWaits()) {
 				return EarlyPress.Answer.LATER;
 			}
 			// a blow, not a block dug by mistake
@@ -99,12 +105,52 @@ public abstract class StaminaInputMixin {
 	private void mistinn$afterTheGuard(final CallbackInfo ci) {
 		if (this.player != null && (ShieldHand.takesUse(this.player) || WeaponStyle.of(this.player.getMainHandItem()) != null) && ParryClient.guarding(this.player)) {
 			ci.cancel();
+		} else if (this.player != null && FlowInput.use(this.player)) {
+			// among a long sword's blows the key is theirs, and nothing in front of the hunter or in the other hand has it
+			ci.cancel();
+		}
+	}
+
+	/** Reached only when no hand did anything with the key. */
+	@Inject(method = "startUseItem", at = @At("TAIL"))
+	private void mistinn$nothingUsed(final CallbackInfo ci) {
+		if (this.player != null) {
+			FlowInput.unused(this.player);
+		}
+	}
+
+	/** A move of the long sword's has both hands: a block looked at through one is not dug. */
+	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
+	private void mistinn$handsFull(final boolean down, final CallbackInfo ci) {
+		if (this.gameMode != null && FlowClient.moving()) {
+			this.gameMode.stopDestroyBlock();
+			ci.cancel();
+		}
+	}
+
+	/** The swing goes out: with a long sword, moves may follow it. */
+	@Inject(method = "startAttack", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;"
+		+ "Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
+	private void mistinn$followed(final CallbackInfoReturnable<Boolean> cir) {
+		if (this.player != null && FlowRules.wields(this.player) && (this.hitResult == null || this.hitResult.getType() != HitResult.Type.BLOCK)) {
+			FlowInput.swung(this.player);
 		}
 	}
 
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void mistinn$payForSwing(final CallbackInfoReturnable<Boolean> cir) {
 		LocalPlayer self = this.player;
+		if (self != null && FlowRules.wields(self)) {
+			if (!RollClient.busy() && FlowInput.attack(self)) {
+				cir.setReturnValue(false);
+				return;
+			}
+			if (FlowInput.swingWaits()) {
+				this.mistinn$swing.press();
+				cir.setReturnValue(false);
+				return;
+			}
+		}
 		if (self == null || !StaminaService.applies(self)) {
 			return;
 		}

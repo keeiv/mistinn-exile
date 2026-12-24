@@ -106,7 +106,7 @@ public final class ParryClient {
 			return EarlyPress.Answer.SPENT;
 		}
 		if (WeaponStyle.of(player.getMainHandItem()) == WeaponStyle.DRAW) {
-			return EarlyPress.Answer.SPENT;
+			return life.shizune.mistinn.client.flow.FlowInput.guard(player);
 		}
 		if (!StaminaService.applies(player) || WeaponStyle.of(player.getMainHandItem()) == null || player.isPassenger()
 			|| life.shizune.mistinn.path.Floored.bound(player)) {

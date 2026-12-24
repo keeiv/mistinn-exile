@@ -115,6 +115,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.stamina.Stride.register();
 		life.shizune.mistinn.salt.Spoils.register();
 		life.shizune.mistinn.weapon.ParryService.register();
+		life.shizune.mistinn.weapon.flow.FlowService.register();
 		life.shizune.mistinn.enemy.NoiseService.register();
 		life.shizune.mistinn.enemy.PackService.register();
 		life.shizune.mistinn.enemy.StalkGoal.register();

@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.move;
 
 import java.util.HashMap;
 import java.util.Map;
+import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
@@ -131,7 +132,7 @@ public final class RollClient {
 		if (!StaminaService.applies(player) || player.isPassenger() || Floored.bound(player)) {
 			return EarlyPress.Answer.SPENT;
 		}
-		if (!player.onGround() || busy() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
+		if (!player.onGround() || busy() || FlowClient.holds() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
 		}
 		Body body = UsableBody.of(player);
@@ -151,6 +152,7 @@ public final class RollClient {
 		player.setDeltaMovement(push.x, kind == RollService.Kind.DIVE ? 0.32 : 0.12, push.z);
 		player.setSprinting(false);
 		lastRoll = System.nanoTime();
+		FlowClient.drop();
 		if (player.isUsingItem()) {
 			life.shizune.mistinn.client.anim.SpentUse.begin();
 		}
@@ -167,7 +169,7 @@ public final class RollClient {
 	 * stamina, and shows the slide to everyone else.
 	 */
 	private static void trySlide(final LocalPlayer player) {
-		if (!SlideService.able(player) || !player.onGround() || busy() || player.isPassenger() || Floored.bound(player)) {
+		if (FlowClient.own() != null || !SlideService.able(player) || !player.onGround() || busy() || player.isPassenger() || Floored.bound(player)) {
 			return;
 		}
 		if (System.nanoTime() - lastSlide < SlideService.COOLDOWN * 50_000_000L || !StaminaService.has(player, SlideService.COST)) {
