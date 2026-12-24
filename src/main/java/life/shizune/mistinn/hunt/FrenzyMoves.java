@@ -14,6 +14,8 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * 追牙, from {@link #CHASE_FROM}: every {@link #CHASE_EVERY} blows its eyes flare and it comes again at once. If that second
  * blow lands on nobody it has overreached, and stands winded.
+ * <p>
+ * 殘痕, from {@link #SCARS_FROM}: every other blow opens the ground where its quarry was ({@link FrenzyScars}).
  */
 public final class FrenzyMoves {
 	public static final int CHASE_FROM = 3;
@@ -22,17 +24,26 @@ public final class FrenzyMoves {
 	public static final int CHASE_AFTER = 14;
 	/** How much longer it rests after a chase that landed on nobody. */
 	public static final int WINDED = 30;
+	public static final int SCARS_FROM = 5;
 	private static final DustParticleOptions FLARE = new DustParticleOptions(0xFF2A1A, 2.2F);
 
 	private final GreatBeast beast;
+	private final FrenzyScars scars;
 	/** The move it was in as this tick began: what is ending, when one ends. */
 	private int ending;
 	private int blows;
 	private boolean chasing;
 	private boolean landed;
+	/** Whether the last blow opened the ground: the next one does not. */
+	private boolean scarred;
 
 	public FrenzyMoves(final GreatBeast beast) {
 		this.beast = beast;
+		this.scars = new FrenzyScars(beast);
+	}
+
+	public FrenzyScars scars() {
+		return this.scars;
 	}
 
 	/** One tick of its fight, which is its kind's own ({@code fight}). */
@@ -46,6 +57,13 @@ public final class FrenzyMoves {
 			this.chasing = false;
 		}
 		fight.run();
+		if (target != null && Frenzy.of(this.beast) >= SCARS_FROM) {
+			int begun = this.beast.move();
+			if (begun != this.ending && this.ending == 0 && BeastTrips.blow(this.beast, begun)) {
+				this.scarred = !this.scarred && this.scars.open(level, target.position());
+			}
+		}
+		this.scars.tick(level);
 	}
 
 	/** Whether a blow of its own landed, kept until the move is over; the same answer handed back. */
