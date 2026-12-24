@@ -77,20 +77,26 @@ public final class FoundryService {
 		return post.site() != null && post.site().work() == Work.FOUNDRY ? post.standing() : 0;
 	}
 
-	/** Where in a hunter's inventory the weapon is that the awakening of the one in their hand could move to; -1 if there is none. */
+	/** Where in a hunter's inventory the weapon is that the awakening of the one in their hand could move to, the one in their other hand first; -1 if there is none. */
 	public static int other(final Player hunter) {
 		ItemStack held = hunter.getMainHandItem();
 		Inventory all = hunter.getInventory();
 		if (Awakening.traits(held).isEmpty()) {
 			return -1;
 		}
+		if (fits(held, all.getItem(Inventory.SLOT_OFFHAND))) {
+			return Inventory.SLOT_OFFHAND;
+		}
 		for (int slot = 0; slot < all.getContainerSize(); slot++) {
-			ItemStack each = all.getItem(slot);
-			if (each != held && Awakening.takes(each) && Awakening.traits(each).isEmpty() && WeaponStyle.of(each) == WeaponStyle.of(held)) {
+			if (fits(held, all.getItem(slot))) {
 				return slot;
 			}
 		}
 		return -1;
+	}
+
+	private static boolean fits(final ItemStack held, final ItemStack each) {
+		return each != held && Awakening.takes(each) && Awakening.traits(each).isEmpty() && WeaponStyle.of(each) == WeaponStyle.of(held);
 	}
 
 	/** Whether this hunter could do this now at a foundry built this far, or why not. The client asks the same. */

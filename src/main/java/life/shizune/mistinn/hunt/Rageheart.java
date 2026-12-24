@@ -49,8 +49,9 @@ public enum Rageheart {
 		return level <= 0 ? 0 : level <= 3 ? 1 : level < Frenzy.MOST ? 2 : 3;
 	}
 
+	/** Hearts and shards together come to one shard more with every level, and to two at the fourth, where the hearts do. */
 	public static int shards(final int level) {
-		return level <= 0 ? 0 : level <= 3 ? 2 : level <= 6 ? 1 : level < Frenzy.MOST ? 3 : 2;
+		return level <= 0 ? 0 : 6 + level + (level > 3 ? 1 : 0) - hearts(level) * SHARDS;
 	}
 
 	/** Whether bringing one of this level down for the first time leaves more: every second level, those that bring no new blow of the beast's. */
