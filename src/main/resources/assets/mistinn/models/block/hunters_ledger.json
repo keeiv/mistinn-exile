@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "mistinn:block/hunters_ledger_front",
+    "side": "mistinn:block/hunters_ledger_side",
+    "top": "mistinn:block/hunters_ledger_top"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:writable_book",
+    "L": "minecraft:leather",
+    "C": "minecraft:crafting_table",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "LBL",
+    "PCP",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mistinn:hunters_ledger"
+  }
+}

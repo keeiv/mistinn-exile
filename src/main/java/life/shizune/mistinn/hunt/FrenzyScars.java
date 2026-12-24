@@ -3,6 +3,7 @@ package life.shizune.mistinn.hunt;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.body.Blows;
+import life.shizune.mistinn.registry.HuntEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
@@ -94,7 +96,7 @@ public final class FrenzyScars {
 	}
 
 	private void burn(final ServerLevel level, final Scar scar, final int age) {
-		BeastElement element = element(this.beast);
+		BeastElement element = element(this.beast.getType());
 		if (age == 0) {
 			element.sound(level, scar.at(), 1.5F);
 		}
@@ -114,11 +116,8 @@ public final class FrenzyScars {
 	}
 
 	/** What a beast leaves in the ground: its kind's element, or that of the two with bodies of their own. */
-	static BeastElement element(final GreatBeast beast) {
-		return switch (beast) {
-			case HuntBeast hunted -> hunted.beastKind().element();
-			case Cinderback brute -> BeastElement.FIRE;
-			default -> BeastElement.EARTH;
-		};
+	static BeastElement element(final EntityType<?> type) {
+		BeastKind kind = HuntKinds.of(type);
+		return kind != null ? kind.element() : type == HuntEntities.CINDERBACK ? BeastElement.FIRE : BeastElement.EARTH;
 	}
 }
