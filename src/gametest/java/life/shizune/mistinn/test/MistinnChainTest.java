@@ -43,7 +43,10 @@ public final class MistinnChainTest {
 		}
 		chain.take();
 		chain.won(0, 0);
-		helper.assertTrue(chain.pot() == 0, "an easy one last brings it down, and never under nothing: " + chain.pot());
+		helper.assertTrue(chain.pot() == 2, "an easy one last adds a little, and takes nothing back: " + chain.pot());
+		chain.stake(HuntChain.STAKE);
+		chain.won(10, 0);
+		helper.assertTrue(chain.pot() == 11 + HuntChain.STAKE, "and what was staked is not lost in it: " + chain.pot());
 		helper.succeed();
 	}
 
@@ -107,6 +110,7 @@ public final class MistinnChainTest {
 		for (int i = 0; i < 40; i++) {
 			List<HuntChain.Next> nexts = HuntChain.after(log, "cinderback", 6, random);
 			helper.assertTrue(nexts.size() == 2 && !nexts.getFirst().kind().equals(nexts.getLast().kind()), "two, and not of one kind: " + nexts);
+			helper.assertTrue(HuntChain.after(log, "cinderback", 9, random).getFirst().equals(new HuntChain.Next("stormhide", 9, false)), "one open so far comes before one that is not");
 			for (HuntChain.Next next : nexts) {
 				helper.assertTrue(!next.kind().equals("cinderback") && Departure.open(log, next.kind(), next.level()) && next.level() >= 6, next + " is open, another kind, and no easier");
 			}

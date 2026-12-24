@@ -49,6 +49,7 @@ public final class HuntChain {
 
 	private int wins;
 	private int lowest = Frenzy.MOST;
+	private double grown;
 	private int paid;
 	private int staked;
 	private long began;
@@ -56,9 +57,19 @@ public final class HuntChain {
 	private final Set<UUID> told = new HashSet<>();
 	private List<Next> nexts = List.of();
 
-	/** What a run of so many wins is worth, the easiest of them at this level: more for harder ones, half as much for plain ones. */
-	public static int worth(final int wins, final int lowest) {
-		return (int) Math.ceil(POT[Math.clamp(wins, 0, MOST)] * (5 + lowest) / 10.0);
+	/** What a run of so many wins is worth, all of them at this level: more for harder ones, half as much for plain ones. */
+	public static int worth(final int wins, final int level) {
+		return whole(POT[Math.clamp(wins, 0, MOST)] * (5 + level) / 10.0);
+	}
+
+	/** What the pot grows by at this win, by how hard that one was alone: an easy one takes nothing from what is in it. */
+	private static double grows(final int win, final int level) {
+		return win <= 0 || win > MOST ? 0.0 : (POT[win] - POT[win - 1]) * (5 + level) / 10.0;
+	}
+
+	/** Part of a shard counts for one; what is only a sum gone a hair over does not. */
+	private static int whole(final double shards) {
+		return (int) Math.ceil(shards - 1.0E-6);
 	}
 
 	public int wins() {
@@ -77,6 +88,7 @@ public final class HuntChain {
 		this.wins++;
 		this.last = now;
 		this.lowest = Math.min(this.lowest, level);
+		this.grown += grows(this.wins, level);
 	}
 
 	/** What a run of this many is remembered for. */
@@ -98,7 +110,7 @@ public final class HuntChain {
 
 	/** What has grown and is not paid out yet. */
 	public int pot() {
-		return Math.max(0, worth(this.wins, this.lowest) + this.staked - this.paid);
+		return whole(this.grown) + this.staked - this.paid;
 	}
 
 	/** Pays the pot out: what was in it, and it is empty. */
@@ -133,8 +145,8 @@ public final class HuntChain {
 	}
 
 	/**
-	 * What may come after a beast of this kind and level: another kind at the same level, and one a level on, as far as each is
-	 * open to the hunter this log is of. The same kind again only if there is no other.
+	 * What may come after a beast of this kind and level: another kind at the same level, and one a level on. Kinds that are open
+	 * so far to the hunter this log is of come before any that are not, and the same kind again only if there is no other.
 	 */
 	public static List<Next> after(final HuntLog.Log log, final String last, final int level, final RandomSource random) {
 		List<String> kinds = new ArrayList<>(HuntSpawns.rules().stream().map(rule -> EntityType.getKey(rule.type()).getPath())
@@ -142,17 +154,25 @@ public final class HuntChain {
 		if (kinds.isEmpty()) {
 			kinds.add(last);
 		}
-		String first = kinds.remove(random.nextInt(kinds.size()));
+		String first = one(log, kinds, level, random);
+		kinds.remove(first);
 		Next even = new Next(first, Math.min(level, Frenzy.open(log, first)), false);
-		String other = kinds.isEmpty() ? even.kind() : kinds.get(random.nextInt(kinds.size()));
+		String other = kinds.isEmpty() ? even.kind() : one(log, kinds, level + 1, random);
 		Next harder = new Next(other, Math.min(level + 1, Frenzy.open(log, other)), false);
 		return harder.equals(even) ? List.of(even) : List.of(even, harder);
+	}
+
+	/** One of these kinds, open as far as this level, or as near to it as any of them is. */
+	private static String one(final HuntLog.Log log, final List<String> kinds, final int level, final RandomSource random) {
+		int far = Math.min(level, kinds.stream().mapToInt(kind -> Frenzy.open(log, kind)).max().orElse(0));
+		List<String> open = kinds.stream().filter(kind -> Frenzy.open(log, kind) >= far).toList();
+		return open.get(random.nextInt(open.size()));
 	}
 
 	/** The third choice a lodge at home finds them: a kind open to this hunter, as hard as the easiest offered, and scarred. */
 	public static Next scarred(final HuntLog.Log log, final List<Next> offered, final RandomSource random) {
 		List<String> kinds = HuntSpawns.rules().stream().map(rule -> EntityType.getKey(rule.type()).getPath()).filter(kind -> Departure.open(log, kind, 0)).toList();
-		String kind = kinds.isEmpty() ? offered.getFirst().kind() : kinds.get(random.nextInt(kinds.size()));
+		String kind = kinds.isEmpty() ? offered.getFirst().kind() : one(log, kinds, offered.getFirst().level(), random);
 		return new Next(kind, Math.min(offered.getFirst().level(), Frenzy.open(log, kind)), true);
 	}
 
@@ -191,6 +211,6 @@ public final class HuntChain {
 	/** What is put before whoever chooses, so many ticks before the choice is made for them. */
 	OfferPayload offered(final int ticks) {
 		int even = this.nexts.stream().mapToInt(Next::level).min().orElse(0);
-		return new OfferPayload(this.wins, this.pot(), Math.max(0, worth(this.wins + 1, Math.min(this.lowest, even)) + this.staked - this.paid), this.nexts, ticks);
+		return new OfferPayload(this.wins, this.pot(), whole(this.grown + grows(this.wins + 1, even)) + this.staked - this.paid, this.nexts, ticks);
 	}
 }
