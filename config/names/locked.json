@@ -1310,7 +1310,9 @@
   "worn_mask",
   "worn_mouth",
   "worn_rig",
-  "wounds"
+  "wounds",
+  "writ",
+  "writs_done"
  ],
  "messages": [
   "apostle_line",
@@ -1407,7 +1409,8 @@
   "village_buy",
   "village_shop",
   "voice_choice",
-  "wake"
+  "wake",
+  "writ_ask"
  ],
  "registry_entries": [
   "biome_source/developer",
@@ -2775,6 +2778,7 @@
   "life.shizune.mistinn.client.hunt.SwiftfangModel",
   "life.shizune.mistinn.client.hunt.UnbindingScreen",
   "life.shizune.mistinn.client.hunt.WingclawModel",
+  "life.shizune.mistinn.client.hunt.WritScreen",
   "life.shizune.mistinn.client.irismixin.IrisBlockIdsMixin",
   "life.shizune.mistinn.client.irismixin.IrisNamedIdsMixin",
   "life.shizune.mistinn.client.keeper.RustWheelModel",
@@ -3344,6 +3348,8 @@
   "life.shizune.mistinn.hunt.Shellback",
   "life.shizune.mistinn.hunt.Swiftfang",
   "life.shizune.mistinn.hunt.Wingclaw",
+  "life.shizune.mistinn.hunt.Writ",
+  "life.shizune.mistinn.hunt.WritTwist",
   "life.shizune.mistinn.keeper.BellMoves",
   "life.shizune.mistinn.keeper.Keeper",
   "life.shizune.mistinn.keeper.KeeperRest",

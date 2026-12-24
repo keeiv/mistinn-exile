@@ -77,6 +77,7 @@ public final class HuntRewards {
 			if (hunter != null) {
 				HuntLog.Line was = HuntLog.get(hunter).line(beast.kind());
 				HuntLog.brought(hunter, beast, dealt.size() == 1);
+				Writ.paid(hunter, beast, drawn);
 				if (Rageheart.first(was, HuntLog.get(hunter).line(beast.kind()).frenzy())) {
 					// enough for a heart of whichever kind is wanting
 					drawn.add(new ItemStack(life.shizune.mistinn.registry.HuntItems.CORE_SHARD, Rageheart.SHARDS));

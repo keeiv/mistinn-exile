@@ -145,6 +145,10 @@ public final class FrenzyMoves {
 
 	/** The rest it takes after the move now ending, from the one it would have taken. */
 	public int rest(final int plain) {
+		return this.after(WritTwist.rest(this.beast, plain));
+	}
+
+	private int after(final int plain) {
 		boolean hit = this.landed;
 		this.landed = false;
 		if (BeastTrips.down(this.beast, this.ending) && Frenzy.of(this.beast) >= RISE_FROM) {
