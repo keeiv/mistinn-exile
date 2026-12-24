@@ -12,10 +12,12 @@ import life.shizune.mistinn.work.WorksPostBlockEntity;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 
 /** The plan on a builder's stake: first which work is to go up, then how far it has come and what its next stage still wants. */
@@ -81,10 +83,19 @@ public final class WorksPostScreen extends Screen {
 		} else {
 			for (Work work : Work.values()) {
 				this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.work.choose"), b -> this.act(WorkService.Act.CHOOSE, work))
-					.bounds(this.left + WIDTH - 8 - BUTTON, this.top + 40 + work.ordinal() * ROW, BUTTON, 20).build());
+					.tooltip(Tooltip.create(told(work))).bounds(this.left + WIDTH - 8 - BUTTON, this.top + 40 + work.ordinal() * ROW, BUTTON, 20).build());
 			}
 		}
 		this.tick();
+	}
+
+	/** All that a work does, a stage to a line. */
+	private static Component told(final Work work) {
+		MutableComponent all = work.title().copy();
+		for (int stage = 1; stage <= Work.STAGES; stage++) {
+			all.append("\n" + stage + ". ").append(work.told(stage));
+		}
+		return all;
 	}
 
 	/** Does this at the stake. */
@@ -132,6 +143,10 @@ public final class WorksPostScreen extends Screen {
 				int y = this.top + 40 + work.ordinal() * ROW;
 				icon(g, work, this.left + 10, y + 2);
 				g.text(this.font, work.title(), this.left + 34, y + 6, TEXT, false);
+			}
+			List<FormattedCharSequence> lines = this.font.split(Component.translatable("gui.mistinn.work.once"), WIDTH - 16);
+			for (int i = 0; i < lines.size(); i++) {
+				g.text(this.font, lines.get(i), this.left + 8, this.top + 46 + Work.values().length * ROW + i * 10, DIM, false);
 			}
 		} else {
 			this.progress(g, site);
