@@ -195,6 +195,11 @@ public class HunterGuideScreen extends Screen {
 		GuideBestiaryPage.select(index);
 	}
 
+	/** Centre of the title on the stats page, in GUI pixels. */
+	public double[] titleCentre() {
+		return GuideTitles.centre(this.left(), this.top());
+	}
+
 	/** Centre of a creature's line in the bestiary's list, in GUI pixels. */
 	public double[] bestiaryRow(final int index) {
 		return GuideBestiaryPage.rowCentre(this.left(), this.top(), index);
@@ -315,6 +320,9 @@ public class HunterGuideScreen extends Screen {
 			return true;
 		}
 		if (this.tab == Tab.SUPPLY && GuideSupplyPage.clicked(this.left(), this.top(), mx, my)) {
+			return true;
+		}
+		if (this.tab == Tab.STATS && GuideTitles.clicked(this.minecraft.player, this.left(), this.top(), mx, my)) {
 			return true;
 		}
 		if (this.tab == Tab.BESTIARY && GuideBestiaryPage.clicked(this.left(), this.top(), mx, my)) {
@@ -448,7 +456,7 @@ public class HunterGuideScreen extends Screen {
 		g.blit(RenderPipelines.GUI_TEXTURED, SPREAD, x, y, 0.0F, 0.0F, W, H, W, H);
 		switch (this.tab) {
 			case PAGES -> this.pages(g, x, y, mouseX, mouseY);
-			case STATS -> GuideStatsPage.draw(g, this.font, this.minecraft.player, x, y);
+			case STATS -> GuideStatsPage.draw(g, this.font, this.minecraft.player, x, y, mouseX, mouseY);
 			case SKILLS -> this.skills(g, x, y, mouseX, mouseY);
 			case RECIPES -> GuideRecipePages.draw(this, g, x, y, mouseX, mouseY);
 			case SUPPLY -> GuideSupplyPage.draw(this, g, x, y, mouseX, mouseY);

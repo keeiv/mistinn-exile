@@ -1,10 +1,12 @@
 package life.shizune.mistinn.test;
 
 import com.mojang.serialization.JsonOps;
+import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.hunt.BeastElement;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.HuntTitle;
 import life.shizune.mistinn.registry.HuntEntities;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -59,6 +61,26 @@ public final class MistinnHuntLogTest {
 		HuntLog.Log back = HuntLog.Log.CODEC.parse(JsonOps.INSTANCE, HuntLog.Log.CODEC.encodeStart(JsonOps.INSTANCE, log).getOrThrow()).getOrThrow();
 		helper.assertTrue(back.equals(log), "saved and read back the same");
 		helper.assertTrue(HuntLog.time(3000).equals("2:30"), "read as a clock: " + HuntLog.time(3000));
+		helper.succeed();
+	}
+
+	/** A title is worn only once the log earns it, stands before the hunter's name, and comes off again. */
+	@GameTest(maxTicks = 20)
+	public void aTitleIsEarnedBeforeItIsWorn(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper, GameType.SURVIVAL);
+		String plain = hunter.getDisplayName().getString();
+		HuntTitle.wear(hunter, HuntTitle.CROWNTAKER.id());
+		helper.assertTrue(HuntTitle.worn(hunter) == null, "nothing hunted, nothing worn");
+		hunter.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", new HuntLog.Line(GreatBeast.GOLD_LARGE, 1.0F, 3000, 3000, 1))));
+		helper.assertTrue(HuntTitle.of(HuntLog.get(hunter)).equals(List.of(HuntTitle.CROWNTAKER, HuntTitle.UNSCATHED, HuntTitle.SWIFT)),
+			"one crown, one hunt untouched, one swift: " + HuntTitle.of(HuntLog.get(hunter)));
+		HuntTitle.wear(hunter, HuntTitle.CROWNTAKER.id());
+		helper.assertTrue(HuntTitle.worn(hunter) == HuntTitle.CROWNTAKER, "earned, it is worn");
+		helper.assertTrue(!hunter.getDisplayName().getString().equals(plain) && hunter.getDisplayName().getString().contains(plain), "and stands beside the name");
+		HuntTitle.wear(hunter, HuntTitle.TENFOLD.id());
+		helper.assertTrue(HuntTitle.worn(hunter) == HuntTitle.CROWNTAKER, "one not earned does not take its place");
+		HuntTitle.wear(hunter, "");
+		helper.assertTrue(hunter.getDisplayName().getString().equals(plain), "taken off, the name stands alone");
 		helper.succeed();
 	}
 

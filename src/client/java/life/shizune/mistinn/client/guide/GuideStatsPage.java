@@ -15,12 +15,13 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
-/** The guide's stats page: the four stats and what each does at its value, and what the hunter carries. */
+/** The guide's stats page: the four stats and what each does at its value, what the hunter carries, and the title they go by. */
 final class GuideStatsPage {
 	private GuideStatsPage() {
 	}
 
-	static void draw(final GuiGraphicsExtractor g, final Font font, final LocalPlayer player, final int x, final int y) {
+	static void draw(final GuiGraphicsExtractor g, final Font font, final LocalPlayer player, final int x, final int y, final int mouseX, final int mouseY) {
+		GuideTitles.draw(g, font, player, x, y, mouseX, mouseY);
 		int px = x + 20;
 		int py = y + 18;
 		g.text(font, Component.translatable("gui.mistinn.guide.stats"), px, py, HunterGuideScreen.INK, false);
