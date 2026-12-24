@@ -45,12 +45,13 @@ public final class Departure {
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
 			Result result = hunter.level().getBlockState(payload.ledger()).is(HuntBlocks.HUNTERS_LEDGER) && payload.ledger().closerToCenterThan(hunter.position(), AT)
-				? ask(hunter, payload.kind(), payload.level()) : Result.AWAY;
+				? ask(hunter, payload.kind(), payload.level(), payload.chain()) : Result.AWAY;
 			if (result != Result.GONE) {
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.departure." + result.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
 			}
 		});
 		HuntTrip.register();
+		HuntChain.register();
 	}
 
 	public static int fee(final int level) {
@@ -62,8 +63,13 @@ public final class Departure {
 		return log.line(kind).quickest() > 0 && level >= 0 && level <= Frenzy.open(log, kind);
 	}
 
-	/** Goes after a beast of this kind and level: its tracks are looked for, and paid for, or why not. */
+	/** Goes after one beast of this kind and level, or says why not. */
 	public static Result ask(final ServerPlayer hunter, final String kind, final int level) {
+		return ask(hunter, kind, level, false);
+	}
+
+	/** Goes after a beast of this kind and level, the first of a run of them or the only one: its tracks are looked for, and paid for, or why not. */
+	public static Result ask(final ServerPlayer hunter, final String kind, final int level, final boolean chain) {
 		ServerLevel world = hunter.level();
 		if (world.dimension() != Level.OVERWORLD || world.getDifficulty() == Difficulty.PEACEFUL) {
 			return Result.ELSEWHERE;
@@ -83,11 +89,11 @@ public final class Departure {
 			return Result.SALT;
 		}
 		SaltService.set(hunter, SaltService.get(hunter) - fee);
-		HuntTrip.begin(hunter, rule, level, fee);
+		HuntTrip.begin(hunter, rule, level, fee, chain);
 		return Result.GONE;
 	}
 
-	private static HuntSpawns.@Nullable Rule rule(final String kind) {
+	static HuntSpawns.@Nullable Rule rule(final String kind) {
 		return HuntSpawns.rules().stream().filter(each -> net.minecraft.world.entity.EntityType.getKey(each.type()).getPath().equals(kind)).findFirst().orElse(null);
 	}
 
@@ -102,11 +108,11 @@ public final class Departure {
 		}
 	}
 
-	/** A hunter goes after this kind, at this level, from the ledger at this place. */
-	public record AskPayload(BlockPos ledger, String kind, int level) implements CustomPacketPayload {
+	/** A hunter goes after this kind, at this level, from the ledger at this place, and perhaps after more without going home. */
+	public record AskPayload(BlockPos ledger, String kind, int level, boolean chain) implements CustomPacketPayload {
 		public static final Type<AskPayload> TYPE = new Type<>(Mistinn.id("hunt_departure"));
 		public static final StreamCodec<ByteBuf, AskPayload> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, AskPayload::ledger,
-			ByteBufCodecs.stringUtf8(64), AskPayload::kind, ByteBufCodecs.VAR_INT, AskPayload::level, AskPayload::new);
+			ByteBufCodecs.stringUtf8(64), AskPayload::kind, ByteBufCodecs.VAR_INT, AskPayload::level, ByteBufCodecs.BOOL, AskPayload::chain, AskPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

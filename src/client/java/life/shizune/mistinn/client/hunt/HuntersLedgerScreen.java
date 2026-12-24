@@ -14,6 +14,7 @@ import life.shizune.mistinn.registry.MistinnAttachments;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
@@ -56,6 +57,8 @@ public final class HuntersLedgerScreen extends Screen {
 	private Button down;
 	private Button up;
 	private Button go;
+	private Button run;
+	private boolean chain;
 
 	public HuntersLedgerScreen(final BlockPos ledger) {
 		super(Component.translatable("block.mistinn.hunters_ledger"));
@@ -82,6 +85,9 @@ public final class HuntersLedgerScreen extends Screen {
 		this.up = this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.step(1)).bounds(this.left + WIDTH - 28, this.top + 40, 20, 20).build());
 		this.go = this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.ledger.go"), b -> this.depart())
 			.bounds(this.left + WIDTH - 88, this.top + HEIGHT - 28, 80, 20).build());
+		this.run = this.addRenderableWidget(Button.builder(this.run(), b -> this.chain(!this.chain))
+			.bounds(this.left + WIDTH - 78, this.top + 3, 70, 15).tooltip(Tooltip.create(Component.translatable("gui.mistinn.chain.told"))).build());
+		this.run.visible = !this.kinds.isEmpty();
 		this.down.visible = !this.kinds.isEmpty();
 		this.up.visible = !this.kinds.isEmpty();
 		this.go.visible = !this.kinds.isEmpty();
@@ -93,6 +99,16 @@ public final class HuntersLedgerScreen extends Screen {
 		this.picked = index;
 		this.level = this.most();
 		this.step(0);
+	}
+
+	private Component run() {
+		return Component.translatable(this.chain ? "gui.mistinn.chain.on" : "gui.mistinn.chain.off");
+	}
+
+	/** One beast, or a run of them. */
+	public void chain(final boolean on) {
+		this.chain = on;
+		this.run.setMessage(this.run());
 	}
 
 	private int most() {
@@ -117,7 +133,7 @@ public final class HuntersLedgerScreen extends Screen {
 	}
 
 	private void depart() {
-		ClientPlayNetworking.send(new Departure.AskPayload(this.ledger, kind(this.kinds.get(this.picked)), this.level));
+		ClientPlayNetworking.send(new Departure.AskPayload(this.ledger, kind(this.kinds.get(this.picked)), this.level, this.chain));
 		this.onClose();
 	}
 

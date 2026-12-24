@@ -62,6 +62,8 @@ public final class HuntClient {
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.Departure.OpenPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger())));
+		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.HuntChain.OfferPayload.TYPE,
+			(payload, context) -> context.client().gui.setScreen(new ChainScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.awakening.Unbinding.OpenPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new UnbindingScreen(payload.stand())));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> decorate(stack, lines));

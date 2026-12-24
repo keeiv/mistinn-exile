@@ -95,7 +95,7 @@ public final class HuntRewards {
 		}
 	}
 
-	private static void give(final ServerPlayer hunter, final List<ItemStack> drawn) {
+	static void give(final ServerPlayer hunter, final List<ItemStack> drawn) {
 		for (ItemStack stack : drawn) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.reward", stack.getHoverName(), stack.getCount())
 				.withStyle(stack.is(life.shizune.mistinn.registry.HuntItems.MIST_CRYSTAL) ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.WHITE));

@@ -1,0 +1,133 @@
+package life.shizune.mistinn.hunt;
+
+import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
+import java.util.List;
+import life.shizune.mistinn.Mistinn;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntityType;
+
+/**
+ * 連續狩獵: one hunt after another without going home ({@link HuntTrip}). Three are the usual run, and two more are there for
+ * whoever wants them. What each beast leaves is the hunter's at once; beside it a pot of shards grows with every win, and
+ * is lost by falling, or by leaving with the next beast about. At the third it is paid out, so what grows after is all
+ * there is left to lose.
+ */
+public final class HuntChain {
+	/** How many wins pay the pot out, and how many there are at the most. */
+	public static final int USUAL = 3;
+	public static final int MOST = 5;
+	/** How long the hunters may think between two, in ticks. */
+	public static final int REST = 1200;
+	/** What so many wins have come to, in shards, at the middle of the levels. */
+	private static final int[] POT = {0, 0, 2, 5, 9, 15};
+
+	/** One of the beasts that may come next. */
+	public record Next(String kind, int level) {
+		public static final StreamCodec<ByteBuf, Next> STREAM_CODEC = StreamCodec.composite(
+			ByteBufCodecs.stringUtf8(64), Next::kind, ByteBufCodecs.VAR_INT, Next::level, Next::new);
+	}
+
+	private int wins;
+	private int lowest = Frenzy.MOST;
+	private int paid;
+	private List<Next> nexts = List.of();
+
+	/** What a run of so many wins is worth, the easiest of them at this level: more for harder ones, half as much for plain ones. */
+	public static int worth(final int wins, final int lowest) {
+		return (int) Math.ceil(POT[Math.clamp(wins, 0, MOST)] * (5 + lowest) / 10.0);
+	}
+
+	public int wins() {
+		return this.wins;
+	}
+
+	/** One more brought down, at this level. */
+	public void won(final int level) {
+		this.wins++;
+		this.lowest = Math.min(this.lowest, level);
+	}
+
+	/** What has grown and is not paid out yet. */
+	public int pot() {
+		return Math.max(0, worth(this.wins, this.lowest) - this.paid);
+	}
+
+	/** Pays the pot out: what was in it, and it is empty. */
+	public int take() {
+		int pot = this.pot();
+		this.paid += pot;
+		return pot;
+	}
+
+	/** Whether this win pays the pot out by itself. */
+	public boolean pays() {
+		return this.wins == USUAL || this.wins == MOST;
+	}
+
+	public List<Next> nexts() {
+		return this.nexts;
+	}
+
+	void offer(final List<Next> offered) {
+		this.nexts = List.copyOf(offered);
+	}
+
+	/**
+	 * What may come after a beast of this kind and level: another kind at the same level, and one a level on, as far as each is
+	 * open to the hunter this log is of. The same kind again only if there is no other.
+	 */
+	public static List<Next> after(final HuntLog.Log log, final String last, final int level, final RandomSource random) {
+		List<String> kinds = new ArrayList<>(HuntSpawns.rules().stream().map(rule -> EntityType.getKey(rule.type()).getPath())
+			.filter(kind -> !kind.equals(last) && Departure.open(log, kind, 0)).toList());
+		if (kinds.isEmpty()) {
+			kinds.add(last);
+		}
+		Next even = new Next(kinds.remove(random.nextInt(kinds.size())), level);
+		even = new Next(even.kind(), Math.min(level, Frenzy.open(log, even.kind())));
+		String other = kinds.isEmpty() ? even.kind() : kinds.get(random.nextInt(kinds.size()));
+		Next harder = new Next(other, Math.min(level + 1, Frenzy.open(log, other)));
+		return harder.equals(even) ? List.of(even) : List.of(even, harder);
+	}
+
+	static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(OfferPayload.TYPE, OfferPayload.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(PickPayload.TYPE, PickPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> HuntTrip.next(context.player(), payload.pick()));
+	}
+
+	/** What has been won, what is in the pot, what it would be after one more, what may come next, and how long there is to choose. */
+	public record OfferPayload(int wins, int pot, int more, List<Next> nexts, int ticks) implements CustomPacketPayload {
+		public static final Type<OfferPayload> TYPE = new Type<>(Mistinn.id("hunt_chain"));
+		public static final StreamCodec<ByteBuf, OfferPayload> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, OfferPayload::wins, ByteBufCodecs.VAR_INT, OfferPayload::pot, ByteBufCodecs.VAR_INT, OfferPayload::more,
+			Next.STREAM_CODEC.apply(ByteBufCodecs.list(2)), OfferPayload::nexts, ByteBufCodecs.VAR_INT, OfferPayload::ticks, OfferPayload::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** The one picked of those offered, by its place, or anything else to go home. */
+	public record PickPayload(int pick) implements CustomPacketPayload {
+		public static final Type<PickPayload> TYPE = new Type<>(Mistinn.id("hunt_chain_pick"));
+		public static final StreamCodec<ByteBuf, PickPayload> CODEC = ByteBufCodecs.VAR_INT.map(PickPayload::new, PickPayload::pick);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/** What is put before whoever chooses, so many ticks before the choice is made for them. */
+	OfferPayload offered(final int ticks) {
+		int even = this.nexts.stream().mapToInt(Next::level).min().orElse(0);
+		return new OfferPayload(this.wins, this.pot(), Math.max(0, worth(this.wins + 1, Math.min(this.lowest, even)) - this.paid), this.nexts, ticks);
+	}
+}
