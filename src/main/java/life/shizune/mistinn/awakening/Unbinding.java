@@ -133,8 +133,11 @@ public final class Unbinding {
 	private static void pay(final ServerPlayer hunter, final Cost cost) {
 		SaltService.set(hunter, SaltService.get(hunter) - cost.salt());
 		Carried.take(hunter, cost.kind().item(), cost.ofKind());
+		// the kind the next step asks for goes last of all
+		Rageheart next = Rageheart.values()[(cost.kind().ordinal() + 1) % Rageheart.values().length];
 		for (int i = 0; i < cost.ofAny(); i++) {
-			Arrays.stream(Rageheart.values()).max(Comparator.comparingInt(heart -> Carried.count(hunter, heart.item())))
+			Arrays.stream(Rageheart.values()).filter(heart -> Carried.count(hunter, heart.item()) > 0)
+				.max(Comparator.comparing((Rageheart heart) -> heart != next).thenComparingInt(heart -> Carried.count(hunter, heart.item())))
 				.ifPresent(most -> Carried.take(hunter, most.item(), 1));
 		}
 	}

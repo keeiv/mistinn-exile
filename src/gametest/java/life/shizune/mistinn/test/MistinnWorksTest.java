@@ -180,6 +180,9 @@ public final class MistinnWorksTest {
 		hunter.getInventory().add(liberated("liberated_silver_hammer"));
 		helper.assertTrue(FoundryService.act(hunter, 3, FoundryService.Act.MOVE, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.WEAPON, "a hammer is no blade");
 		hunter.getInventory().add(liberated("liberated_silver_blade"));
+		hunter.setItemInHand(InteractionHand.OFF_HAND, liberated("liberated_blade"));
+		helper.assertTrue(hunter.getInventory().getItem(FoundryService.other(hunter)) == hunter.getOffhandItem(), "to the one in the other hand before any in the pack");
+		hunter.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
 		ItemStack other = hunter.getInventory().getItem(FoundryService.other(hunter));
 		helper.assertTrue(FoundryService.act(hunter, 3, FoundryService.Act.MOVE, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.DONE, "moved");
 		helper.assertTrue(Awakening.traits(held).isEmpty() && Awakening.traits(other).equals(List.of(Trait.at(1).getFirst(), Trait.at(2).getLast())), "all of it, and none left");

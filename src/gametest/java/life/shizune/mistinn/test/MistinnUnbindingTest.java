@@ -47,6 +47,26 @@ public final class MistinnUnbindingTest {
 		helper.succeed();
 	}
 
+	/** Whichever kinds pay for the rest of a step, the one the next step asks for is the last to go. */
+	@GameTest(maxTicks = 20)
+	public void whatTheNextStepWantsIsLeft(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		ItemStack weapon = new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.LIBERATED));
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+		Unbinding.Cost cost = Unbinding.cost(weapon, Trait.at(1).getFirst());
+		ItemStack begun = weapon.copy();
+		Awakening.choose(begun, Trait.at(1).getFirst());
+		Rageheart next = Unbinding.cost(begun, Trait.at(2).getFirst()).kind();
+		Rageheart spare = Rageheart.values()[(next.ordinal() + 1) % Rageheart.values().length];
+		SaltService.set(hunter, cost.salt());
+		hunter.getInventory().add(new ItemStack(cost.kind().item(), cost.ofKind()));
+		hunter.getInventory().add(new ItemStack(next.item(), 3));
+		hunter.getInventory().add(new ItemStack(spare.item(), cost.ofAny()));
+		helper.assertTrue(Unbinding.ask(hunter, Trait.at(1).getFirst()) == Unbinding.Result.DONE, "paid");
+		helper.assertTrue(Carried.count(hunter, next.item()) == 3 && Carried.count(hunter, spare.item()) == 0, "with the spare ones");
+		helper.succeed();
+	}
+
 	/** All five steps have three traits; together they cost what a weapon is meant to, and every branch asks for each kind of heart. */
 	@GameTest(maxTicks = 20)
 	public void aWholeWeaponCostsWhatItShould(final GameTestHelper helper) {

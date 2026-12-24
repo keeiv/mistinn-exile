@@ -255,6 +255,11 @@ public final class MistinnFrenzyTest {
 			helper.assertTrue(hearts == Rageheart.hearts(level), "hearts at " + level + ": " + hearts);
 			helper.assertTrue(held(helper, hunter, HuntItems.CORE_SHARD) == Rageheart.shards(level), "shards at " + level);
 		}
+		for (int level = 1; level <= Frenzy.MOST; level++) {
+			int worth = Rageheart.hearts(level) * Rageheart.SHARDS + Rageheart.shards(level);
+			helper.assertTrue(Rageheart.shards(level) > 0 && worth > Rageheart.hearts(level - 1) * Rageheart.SHARDS + Rageheart.shards(level - 1),
+				"a harder one leaves more, at " + level + ": " + worth);
+		}
 		for (Rageheart heart : Rageheart.values()) {
 			helper.assertTrue(helper.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(heart.id()))).isPresent(), heart + " is made from shards");
 		}
