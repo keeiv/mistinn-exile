@@ -174,7 +174,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				all = all.with(entry.id(), Bestiary.TELL_KILLS);
 			}
 			player(server).setAttached(MistinnAttachments.BESTIARY, all);
-			player(server).setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("mistcrown", new HuntLog.Line(1.2F, 0.95F, 7210, 9500, 3))));
+			player(server).setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("mistcrown", new HuntLog.Line(1.2F, 0.95F, 7210, 9500, 3, 6, 8400))));
 		});
 		context.waitTicks(5);
 		for (int i = 0; i < Bestiary.ENTRIES.size(); i++) {
@@ -276,7 +276,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 
 	/** The lines of a great beast's log, at their longest, fit across the page with their crowns. */
 	private static void logFits(final net.minecraft.client.Minecraft mc, final String code, final ClientLanguage language) {
-		HuntLog.Line longest = new HuntLog.Line(GreatBeast.GOLD_LARGE, GreatBeast.GOLD_SMALL, 71999, 71999, 999);
+		HuntLog.Line longest = new HuntLog.Line(GreatBeast.GOLD_LARGE, GreatBeast.GOLD_SMALL, 71999, 71999, 999, 10, 71999);
 		int crown = mc.font.width(language.getOrDefault("gui.mistinn.bestiary.log.crown")) + 4;
 		for (GuideHuntLeaf.Row row : GuideHuntLeaf.rows(longest, 24.0)) {
 			int wide = mc.font.width(language.getOrDefault("gui.mistinn.bestiary.log." + row.key())) + 4 + mc.font.width(row.value()) + (row.crowned() ? crown : 0);

@@ -75,8 +75,6 @@ public abstract class GreatBeast extends Monster {
 	public static final float GOLD_LARGE = 1.18F;
 	public static final float GOLD_SMALL = 0.90F;
 
-	private static final net.minecraft.core.particles.DustParticleOptions EYES = new net.minecraft.core.particles.DustParticleOptions(0xE0202A, 1.2F);
-
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_12);
 	private final Map<UUID, Float> dealt = new HashMap<>();
 	private float[] wear;
@@ -230,16 +228,16 @@ public abstract class GreatBeast extends Monster {
 		this.named();
 	}
 
-	private void named() {
+	void named() {
 		this.bar.setName(this.getDisplayName());
-		this.bar.setColor(this.mark() == BeastMark.MISTBITTEN ? BossEvent.BossBarColor.PURPLE
+		this.bar.setColor(Frenzy.of(this) > 0 ? BossEvent.BossBarColor.PINK : this.mark() == BeastMark.MISTBITTEN ? BossEvent.BossBarColor.PURPLE
 			: this.mark() == BeastMark.VETERAN ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.RED);
 	}
 
 	@Override
 	protected Component getTypeName() {
 		BeastMark mark = this.mark();
-		return mark == BeastMark.NONE ? super.getTypeName() : Component.translatable("hunt.mistinn.mark." + mark.id(), super.getTypeName());
+		return Frenzy.name(Frenzy.of(this), mark == BeastMark.NONE ? super.getTypeName() : Component.translatable("hunt.mistinn.mark." + mark.id(), super.getTypeName()));
 	}
 
 	/** Every part that can be struck, in its kind's order (for blows reaching past its box). */
@@ -277,7 +275,7 @@ public abstract class GreatBeast extends Monster {
 
 	/** Strikes one victim with its own blow, made harder by what it has been through; whether it landed. */
 	protected boolean hit(final ServerLevel level, final LivingEntity victim, final float damage) {
-		return victim.hurtServer(level, this.damageSources().mobAttack(this), damage * this.mark().power);
+		return victim.hurtServer(level, this.damageSources().mobAttack(this), damage * this.mark().power * Frenzy.power(this));
 	}
 
 	/** Turns toward the target, at most this many degrees a tick. */
@@ -541,12 +539,8 @@ public abstract class GreatBeast extends Monster {
 	@Override
 	public void aiStep() {
 		super.aiStep();
-		// a mistbitten beast trails dark mist, and its eyes burn red through it
-		if (this.level().isClientSide() && this.mark() == BeastMark.MISTBITTEN && this.random.nextInt(2) == 0) {
-			double spread = this.getBbWidth() * 0.6;
-			this.level().addParticle(ParticleTypes.LARGE_SMOKE, this.getRandomX(spread), this.getRandomY(), this.getRandomZ(spread), 0.0, 0.02, 0.0);
-			Vec3 eyes = this.ahead(this.length() * 0.45, this.getBbHeight() / this.size() * 0.8);
-			this.level().addParticle(EYES, eyes.x, eyes.y, eyes.z, 0.0, 0.0, 0.0);
+		if (this.level().isClientSide()) {
+			BeastAura.tick(this);
 		}
 	}
 

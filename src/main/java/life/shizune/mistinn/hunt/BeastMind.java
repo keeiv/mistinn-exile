@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * Of the blows it might throw it throws the one this hunter has done worst against, and a blow begun at a hunter who
  * rolls at the tell is taken back ({@link BeastRead}).
  * <p>
- * None of it is done by a beast that is not 歷戰.
+ * None of it is done by a beast that is not 歷戰, or driven to the last of its frenzy ({@link Frenzy}).
  */
 public final class BeastMind {
 	/** How late it sees: sharp, but not at once. */
@@ -101,9 +101,9 @@ public final class BeastMind {
 		});
 	}
 
-	/** Whether it thinks this way: only a 歷戰 beast does. */
+	/** Whether it thinks this way: only a 歷戰 beast does, and one at the last level of its frenzy. */
 	public boolean active() {
-		return this.beast.mark() == BeastMark.VETERAN;
+		return this.beast.mark() == BeastMark.VETERAN || Frenzy.of(this.beast) >= Frenzy.MOST;
 	}
 
 	/** Whether it is studying this hunter now. */
