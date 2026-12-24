@@ -32,6 +32,15 @@ public final class BeastSize {
 	/** On a beast called for a hunter: who they are. */
 	private static final AttachmentType<UUID> CALLER = AttachmentRegistry.create(Mistinn.id("sized_for"), builder -> builder.persistent(UUIDUtil.STRING_CODEC));
 
+	/** After this many of a kind brought down with no new crown, the next one set out after has the one that is wanting; and with a tower built so far. */
+	public static final int DRY = 10;
+	public static final int DRY_WATCHED = 6;
+
+	/** How many of each kind this hunter has brought down since its last new crown. */
+	private static final AttachmentType<Map<String, Integer>> SINCE = AttachmentRegistry.<Map<String, Integer>>create(Mistinn.id("crown_since"), builder -> builder
+		.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT))
+		.copyOnDeath());
+
 	private BeastSize() {
 	}
 
@@ -57,11 +66,16 @@ public final class BeastSize {
 			beast.setSize(kept);
 		} else {
 			RandomSource random = beast.getRandom();
+			HuntLog.Line line = HuntLog.get(hunter).line(beast.kind());
+			boolean due = since(hunter, beast.kind()) >= (tower >= 2 ? DRY_WATCHED : DRY) && !(line.crownedLarge() && line.crownedSmall());
+			if (due) {
+				beast.setSize(crowned(random, wanted(line, random.nextBoolean())));
+			}
 			if (tower >= 2 && beast.crown() == null && random.nextInt(WATCHED) == 0) {
 				beast.setSize(crowned(random, random.nextBoolean()));
 			}
 			if (tower >= 3 && beast.crown() != null) {
-				beast.setSize(crowned(random, wanted(HuntLog.get(hunter).line(beast.kind()), beast.size() >= GreatBeast.GOLD_LARGE)));
+				beast.setSize(crowned(random, wanted(line, beast.size() >= GreatBeast.GOLD_LARGE)));
 			}
 			Map<String, Float> next = new HashMap<>(found);
 			next.put(beast.kind(), beast.size());
@@ -85,6 +99,19 @@ public final class BeastSize {
 		if (hunter != null) {
 			down(hunter, beast.kind());
 		}
+	}
+
+	/** How many of this kind a hunter has brought down since its last new crown. */
+	public static int since(final ServerPlayer hunter, final String kind) {
+		return hunter.getAttachedOrElse(SINCE, Map.of()).getOrDefault(kind, 0);
+	}
+
+	/** One more of a kind goes into this hunter's log, which said the one thing of it before and says the other now. */
+	static void counted(final ServerPlayer hunter, final String kind, final HuntLog.Line was, final HuntLog.Line now) {
+		boolean crown = was.crownedLarge() != now.crownedLarge() || was.crownedSmall() != now.crownedSmall();
+		Map<String, Integer> next = new HashMap<>(hunter.getAttachedOrElse(SINCE, Map.of()));
+		next.put(kind, crown ? 0 : since(hunter, kind) + 1);
+		hunter.setAttached(SINCE, Map.copyOf(next));
 	}
 
 	/** One of this kind is down by this hunter: the next will be as it comes. */
