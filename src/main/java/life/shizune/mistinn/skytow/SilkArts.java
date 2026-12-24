@@ -39,13 +39,13 @@ public final class SilkArts {
 		}
 		Skytow bugs = Skytow.of(hunter);
 		ItemStack weapon = hunter.getMainHandItem();
-		int full = HeavyNumbers.chargeTicks(hunter, art.style());
+		int full = HeavyNumbers.fullAt(hunter, art.style());
 		// the press follows the start of use over the same connection, allowing for the jitter a roll or a guard is allowed
 		if (hunter.getTicksUsingItem() + life.shizune.mistinn.stamina.RollService.SLACK < full || bugs.ready() < art.bugs()
 			|| !SilkArt.rested(hunter) || HeavyNumbers.refusal(hunter, weapon) != HeavyService.Refusal.NONE) {
 			return false;
 		}
-		if (!HeavyService.release(hunter, weapon, full, art)) {
+		if (!HeavyService.release(hunter, weapon, HeavyNumbers.chargeTicks(hunter, art.style()), art)) {
 			return false;
 		}
 		hunter.stopUsingItem();

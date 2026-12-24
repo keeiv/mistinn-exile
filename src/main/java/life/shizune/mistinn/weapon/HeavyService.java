@@ -134,9 +134,15 @@ public final class HeavyService {
 
 	/** The branch of the blow landing right now, so a kill is the weapon's that struck it; else null. */
 	private static @Nullable WeaponStyle landing;
+	private static boolean landingFull;
 
 	public static @Nullable WeaponStyle landing() {
 		return landing;
+	}
+
+	/** Whether the blow landing now was charged in full. */
+	public static boolean landingFull() {
+		return landing != null && landingFull;
 	}
 
 	/** 鐘舌: how far the ring of its full heavy blow carries, breaking off every windup it reaches. */
@@ -214,6 +220,7 @@ public final class HeavyService {
 			StaminaService.spend(player, cost(stack, charge) * life.shizune.mistinn.skill.Masteries.heavyCost(player));
 		}
 		Hands.free(player);
+		life.shizune.mistinn.awakening.HeadStart.spend(player);
 		player.resetAttackStrengthTicker();
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.HEAVY);
 		ServerLevel level = player.level();
@@ -459,6 +466,7 @@ public final class HeavyService {
 		ServerLevel level = player.level();
 		// a heavy blow is not swallowed by the grace a light hit just gave
 		target.damageCooldownTime = 0;
+		landingFull = full;
 		DamageSource source = player.damageSources().playerAttack(player);
 		// the weapon's enchantments count as they do for a light hit: sharpness adds, fire aspect sets alight
 		float dealt = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) amount);

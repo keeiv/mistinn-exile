@@ -70,7 +70,7 @@ public class WeaponItem extends Item {
 			return;
 		}
 		int held = this.getUseDuration(stack, entity) - remaining;
-		if (held == HeavyNumbers.chargeTicks(player, style)) {
+		if (held == HeavyNumbers.fullAt(player, style)) {
 			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
 				life.shizune.mistinn.registry.MistinnSounds.CHARGE_FULL, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}

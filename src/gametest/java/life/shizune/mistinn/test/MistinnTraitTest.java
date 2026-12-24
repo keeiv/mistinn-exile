@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.awakening.Trait;
+import life.shizune.mistinn.awakening.TraitBlows;
 import life.shizune.mistinn.awakening.TraitSteps;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.hunt.BeastPart;
@@ -10,6 +11,8 @@ import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.HeavyNumbers;
+import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -90,6 +93,48 @@ public final class MistinnTraitTest {
 			helper.assertTrue(BodyService.get(hunter).total() < before, "the blow hurts");
 			helper.assertTrue(hunter.isUsingItem() && hunter.getDeltaMovement().horizontalDistance() < 0.05, "but does not move them: " + hunter.getDeltaMovement());
 			helper.assertFalse(TraitSteps.rooted(hunter), "once a charge");
+			helper.succeed();
+		});
+	}
+
+	/** 借勢: a charge begun after a parry is half drawn already, and the one after it is not. */
+	@GameTest(maxTicks = 40)
+	public void aParryDrawsTheNextChargeHalfway(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.BORROWED_FORCE);
+		int full = HeavyNumbers.chargeTicks(hunter, WeaponStyle.SLASH);
+		helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == 0.0F, "nothing beforehand");
+		parry(helper, hunter, beast);
+		helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == TraitSteps.BORROWED, "half of it at once");
+		helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, full / 2.0F) == 1.0F, "full in half the time");
+		helper.assertTrue(HeavyService.release(hunter, hunter.getMainHandItem(), 1), "a tap is a blow");
+		helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == 0.0F, "and it is spent");
+		helper.succeed();
+	}
+
+	/** 游刃: a roll costs half after a light blow has landed on the beast, once. */
+	@GameTest(maxTicks = 20)
+	public void aRollAfterALightBlowIsCheap(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP);
+		float usual = RollService.cost(hunter, RollService.Kind.ROLL);
+		worn(helper, hunter, beast);
+		helper.assertTrue(Math.abs(RollService.cost(hunter, RollService.Kind.ROLL) - usual / 2.0F) < 0.01F, "half after a blow");
+		RollService.request(hunter, 0.0F);
+		helper.assertTrue(RollService.cost(hunter, RollService.Kind.ROLL) == usual, "and once");
+		helper.succeed();
+	}
+
+	/** 續震: a full heavy blow that lands gives the next charge a third of its way; a light one gives nothing. */
+	@GameTest(maxTicks = 60)
+	public void aFullBlowQuickensTheNext(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.AFTERSHOCK);
+		worn(helper, hunter, beast);
+		helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == 0.0F, "a light blow gives nothing");
+		helper.assertTrue(HeavyService.release(hunter, hunter.getMainHandItem(), HeavyNumbers.chargeTicks(hunter, WeaponStyle.SLASH)), "a full one is let go");
+		helper.runAfterDelay(12, () -> {
+			helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == TraitBlows.AFTERSHOCK, "and the next is begun");
 			helper.succeed();
 		});
 	}

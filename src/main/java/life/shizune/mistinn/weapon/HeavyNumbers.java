@@ -1,5 +1,6 @@
 package life.shizune.mistinn.weapon;
 
+import life.shizune.mistinn.awakening.HeadStart;
 import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SlideService;
@@ -52,8 +53,13 @@ public final class HeavyNumbers {
 	}
 
 	/** Share of a full charge after holding for {@code ticks}. */
-	public static float charge(final Player player, final WeaponStyle style, final int ticks) {
-		return Mth.clamp(ticks / (float) chargeTicks(player, style), 0.0F, 1.0F);
+	public static float charge(final Player player, final WeaponStyle style, final float ticks) {
+		return Mth.clamp(ticks / chargeTicks(player, style) + HeadStart.of(player, ticks), 0.0F, 1.0F);
+	}
+
+	/** Ticks this hunter has to hold the charge they are in until it is full: fewer with a head start. */
+	public static int fullAt(final Player player, final WeaponStyle style) {
+		return Math.max(1, Mth.ceil(chargeTicks(player, style) * (1.0F - HeadStart.of(player, player.getTicksUsingItem()))));
 	}
 
 	public static double heavyScale(final int strength) {

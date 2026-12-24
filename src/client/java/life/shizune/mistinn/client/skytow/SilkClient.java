@@ -55,7 +55,7 @@ public final class SilkClient {
 	/** Only a full, standing charge changes the key. A refusal leaves the ordinary blow in the hunter's hands. */
 	static boolean cast(final LocalPlayer hunter, final Skytow bugs) {
 		SilkArt art = SilkArt.winding(hunter);
-		if (art == null || hunter.getTicksUsingItem() < HeavyNumbers.chargeTicks(hunter, art.style()) || !ClientPlayNetworking.canSend(SilkArts.AskPayload.TYPE)) {
+		if (art == null || hunter.getTicksUsingItem() < HeavyNumbers.fullAt(hunter, art.style()) || !ClientPlayNetworking.canSend(SilkArts.AskPayload.TYPE)) {
 			return false;
 		}
 		if (bugs.ready() < art.bugs()) {
@@ -89,7 +89,7 @@ public final class SilkClient {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		boolean ready = full && hunter.getTicksUsingItem() >= HeavyNumbers.chargeTicks(hunter, art.style()) && bugs.ready() >= art.bugs()
+		boolean ready = full && hunter.getTicksUsingItem() >= HeavyNumbers.fullAt(hunter, art.style()) && bugs.ready() >= art.bugs()
 			&& SilkArt.rested(hunter) && HeavyNumbers.refusal(hunter, hunter.getMainHandItem()) == HeavyService.Refusal.NONE;
 		Component name = Component.translatable(art.key());
 		Component text = ready ? Component.translatable("hud.mistinn.silk.offer", Component.keybind("key.mistinn.skytow"), name) : name;

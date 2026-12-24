@@ -100,9 +100,9 @@ public final class RollService {
 		return kind == Kind.DIVE ? StaminaService.DIVE : StaminaService.ROLL;
 	}
 
-	/** What a roll of this kind costs this hunter: 輕身 makes it lighter. */
+	/** What a roll of this kind costs this hunter: 輕身 makes it lighter, and 游刃 for a moment. */
 	public static float cost(final Player player, final Kind kind) {
-		return life.shizune.mistinn.skill.SpeedPerks.rollCost(player, cost(kind));
+		return life.shizune.mistinn.awakening.EasedRoll.cost(player, life.shizune.mistinn.skill.SpeedPerks.rollCost(player, cost(kind)));
 	}
 
 	// ── Server ────────────────────────────────────────────────────
@@ -128,6 +128,7 @@ public final class RollService {
 			return;
 		}
 		StaminaService.spend(player, cost(player, kind));
+		life.shizune.mistinn.awakening.EasedRoll.spend(player);
 		LAST.put(player.getUUID(), now);
 		life.shizune.mistinn.body.Hands.moved(player);
 		life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.ROLL);

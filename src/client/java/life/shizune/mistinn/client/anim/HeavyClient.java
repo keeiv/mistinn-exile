@@ -147,8 +147,7 @@ public final class HeavyClient {
 			WeaponStyle style = WeaponStyle.of(living.getUseItem());
 			if (style != null) {
 				float held = living.getTicksUsingItem() + partial;
-				int full = entity instanceof Player player ? HeavyNumbers.chargeTicks(player, style) : style.chargeTicks;
-				float charge = Mth.clamp(held / full, 0.0F, 1.0F);
+				float charge = entity instanceof Player player ? HeavyNumbers.charge(player, style, held) : Mth.clamp(held / style.chargeTicks, 0.0F, 1.0F);
 				DRAWN.put(entity.getId(), new Drawn(style, charge, now + (double) partial));
 				return new Pose(Phase.CHARGE, style, charge, charge, now + partial);
 			}
