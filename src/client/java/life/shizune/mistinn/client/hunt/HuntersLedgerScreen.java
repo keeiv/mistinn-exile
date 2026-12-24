@@ -7,6 +7,7 @@ import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.FrenzyMoves;
 import life.shizune.mistinn.hunt.HuntLog;
 import life.shizune.mistinn.hunt.HuntMark;
+import life.shizune.mistinn.hunt.HuntPlaque;
 import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.hunt.Rageheart;
 import life.shizune.mistinn.registry.HuntItems;
@@ -145,8 +146,22 @@ public final class HuntersLedgerScreen extends Screen {
 		this.onClose();
 	}
 
+	/** Whether all the marks of the kind picked are earned, so that a plaque may be cut. */
+	private boolean marked() {
+		return !this.kinds.isEmpty() && HuntMark.all(this.log.line(kind(this.kinds.get(this.picked))));
+	}
+
+	/** Asks for a plaque of the kind picked. */
+	public void plaque() {
+		ClientPlayNetworking.send(new HuntPlaque.AskPayload(this.ledger, kind(this.kinds.get(this.picked))));
+	}
+
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubled) {
+		if (this.marked() && HuntMarks.under(this.left + WIDTH - 11 - HuntMarks.WIDTH, this.top + 25, event.x(), event.y()) != null) {
+			this.plaque();
+			return true;
+		}
 		int row = Mth.floor((event.y() - this.top - 24) / ROW);
 		if (event.x() >= this.left + 6 && event.x() < this.left + 6 + LIST && row >= 0 && row < ROWS && this.first + row < this.kinds.size()) {
 			this.pick(this.first + row);
@@ -176,7 +191,8 @@ public final class HuntersLedgerScreen extends Screen {
 			this.page(g);
 			HuntMark mark = HuntMarks.under(this.left + WIDTH - 11 - HuntMarks.WIDTH, this.top + 25, mouseX, mouseY);
 			if (mark != null) {
-				g.setTooltipForNextFrame(this.font, Component.translatable("gui.mistinn.mark." + mark.id()), mouseX, mouseY);
+				Component words = this.marked() ? Component.translatable("gui.mistinn.plaque.cut", HuntPlaque.SALT) : Component.translatable("gui.mistinn.mark." + mark.id());
+				g.setTooltipForNextFrame(this.font, words, mouseX, mouseY);
 			}
 		}
 		super.extractRenderState(g, mouseX, mouseY, a);
@@ -201,6 +217,10 @@ public final class HuntersLedgerScreen extends Screen {
 		EntityType<?> type = this.kinds.get(this.picked);
 		int x = this.left + LIST + 14;
 		g.text(this.font, type.getDescription(), x, this.top + 26, TITLE, false);
+		if (this.marked()) {
+			int strip = this.left + WIDTH - 11 - HuntMarks.WIDTH;
+			g.fill(strip - 4, this.top + 22, strip + HuntMarks.WIDTH + 4, this.top + 28 + HuntMarks.SIZE, TITLE);
+		}
 		HuntMarks.row(g, this.log.line(kind(type)), this.left + WIDTH - 11 - HuntMarks.WIDTH, this.top + 25);
 		Component chosen = this.level == 0 ? Component.translatable("gui.mistinn.ledger.plain") : Component.translatable("gui.mistinn.ledger.level", this.level);
 		int middle = (x + this.left + WIDTH - 8) / 2;

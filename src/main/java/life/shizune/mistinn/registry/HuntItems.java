@@ -78,6 +78,7 @@ public final class HuntItems {
 
 	public static final Item UNBINDING_STAND = block(HuntBlocks.UNBINDING_STAND, Rarity.RARE);
 	public static final Item WORKS_POST = block(HuntBlocks.WORKS_POST, Rarity.UNCOMMON);
+	public static final Item HUNT_PLAQUE = block(HuntBlocks.HUNT_PLAQUE, Rarity.EPIC);
 	/** What great beasts leave: their hides and plates, and what is harder to come by; their gems are in neither. */
 	public static final TagKey<Item> HIDES = TagKey.create(Registries.ITEM, Mistinn.id("beast_hides"));
 	public static final TagKey<Item> INNARDS = TagKey.create(Registries.ITEM, Mistinn.id("beast_innards"));
@@ -102,6 +103,7 @@ public final class HuntItems {
 		all.add(HUNTERS_LEDGER);
 		all.add(UNBINDING_STAND);
 		all.add(WORKS_POST);
+		all.add(HUNT_PLAQUE);
 		all.addAll(ReactorBlocks.all());
 		return all;
 	}

@@ -53,6 +53,7 @@ public final class Departure {
 		});
 		HuntTrip.register();
 		Writ.register();
+		HuntPlaque.register();
 		HuntChain.register();
 	}
 

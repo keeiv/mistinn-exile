@@ -68,6 +68,9 @@ public final class HuntClient {
 			(payload, context) -> context.client().gui.setScreen(new UnbindingScreen(payload.stand())));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.work.WorkService.OpenPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new life.shizune.mistinn.client.work.WorksPostScreen(payload.post())));
+		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.HuntPlaque.ReadPayload.TYPE,
+			(payload, context) -> context.client().gui.setScreen(new HuntPlaqueScreen(payload.plaque())));
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(HuntBlocks.HUNT_PLAQUE_ENTITY, HuntPlaqueRenderer::new);
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> decorate(stack, lines));
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
 			// a swing at a beast's tail or wing, past the box it stands in, still lands
@@ -114,6 +117,10 @@ public final class HuntClient {
 		} else if (HuntItems.LIBERATED_SILVER_ARMOR.contains(stack.getItem())) {
 			lines.add(Component.translatable("tooltip.mistinn.liberated_silver.temper", Liberation.TEMPER_PIECES).withStyle(ChatFormatting.AQUA));
 			lines.add(Component.translatable("tooltip.mistinn.liberated.unbowed").withStyle(ChatFormatting.AQUA));
+		}
+		life.shizune.mistinn.hunt.HuntPlaque plaque = stack.get(life.shizune.mistinn.registry.MistinnComponents.HUNT_PLAQUE);
+		if (plaque != null) {
+			lines.addAll(HuntPlaqueScreen.told(plaque));
 		}
 		java.util.List<life.shizune.mistinn.awakening.Trait> traits = life.shizune.mistinn.awakening.Awakening.traits(stack);
 		if (!traits.isEmpty()) {

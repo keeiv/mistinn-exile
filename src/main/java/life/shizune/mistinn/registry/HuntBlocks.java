@@ -66,6 +66,13 @@ public final class HuntBlocks {
 		.strength(4.0F, 1200.0F)
 		.sound(SoundType.WOOD));
 
+	/** 狩獵銘牌: one kind of beast's records, for a wall. */
+	public static final Block HUNT_PLAQUE = register("hunt_plaque", life.shizune.mistinn.hunt.HuntPlaqueBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.WOOD)
+		.strength(1.0F)
+		.sound(SoundType.WOOD)
+		.noOcclusion());
+
 	/** 銀礦: no land holds it any more (see {@link life.shizune.mistinn.edition.Vanished}). */
 	public static final Block SILVER_ORE = register("silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
 		BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE));
@@ -81,6 +88,9 @@ public final class HuntBlocks {
 
 	public static final BlockEntityType<life.shizune.mistinn.work.WorksPostBlockEntity> WORKS_POST_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 		Mistinn.id("works_post"), FabricBlockEntityTypeBuilder.create(life.shizune.mistinn.work.WorksPostBlockEntity::new, WORKS_POST).build());
+
+	public static final BlockEntityType<life.shizune.mistinn.hunt.HuntPlaqueBlockEntity> HUNT_PLAQUE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+		Mistinn.id("hunt_plaque"), FabricBlockEntityTypeBuilder.create(life.shizune.mistinn.hunt.HuntPlaqueBlockEntity::new, HUNT_PLAQUE).build());
 
 	public static final MenuType<CarbonFurnaceMenu> CARBON_FURNACE_MENU = Registry.register(BuiltInRegistries.MENU, Mistinn.id("carbon_furnace"),
 		new MenuType<>(CarbonFurnaceMenu::new, FeatureFlags.VANILLA_SET));

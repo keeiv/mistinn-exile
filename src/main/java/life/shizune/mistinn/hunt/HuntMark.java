@@ -29,6 +29,11 @@ public enum HuntMark {
 		return this.earned.test(line);
 	}
 
+	/** Whether all of them are earned. */
+	public static boolean all(final HuntLog.Line line) {
+		return Arrays.stream(values()).allMatch(mark -> mark.on(line));
+	}
+
 	/** Grants whatever this line of a hunter's log is worth remembering for. */
 	static void remembered(final ServerPlayer hunter, final HuntLog.Line line) {
 		if (line.frenzy() > 0) {
@@ -40,7 +45,7 @@ public enum HuntMark {
 		if (CROWN_LARGE.on(line) || CROWN_SMALL.on(line)) {
 			AchievementService.grant(hunter, Achievement.GOLD_CROWN);
 		}
-		if (Arrays.stream(values()).allMatch(mark -> mark.on(line))) {
+		if (all(line)) {
 			AchievementService.grant(hunter, Achievement.FOUR_MARKS);
 		}
 	}

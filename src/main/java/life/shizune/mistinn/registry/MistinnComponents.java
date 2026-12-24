@@ -33,6 +33,14 @@ public final class MistinnComponents {
 		DataComponentType.<List<Trait>>builder().persistent(Trait.CODEC.listOf()).networkSynchronized(Trait.STREAM_CODEC.apply(ByteBufCodecs.list())).build()
 	);
 
+	/** 狩獵銘牌: the records cut into a plaque. */
+	public static final DataComponentType<life.shizune.mistinn.hunt.HuntPlaque> HUNT_PLAQUE = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Mistinn.id("hunt_plaque"),
+		DataComponentType.<life.shizune.mistinn.hunt.HuntPlaque>builder().persistent(life.shizune.mistinn.hunt.HuntPlaque.CODEC)
+			.networkSynchronized(life.shizune.mistinn.hunt.HuntPlaque.STREAM_CODEC).build()
+	);
+
 	/** 工樁: the work a builder's stake was taken up with, and how far it had come. */
 	public static final DataComponentType<life.shizune.mistinn.work.WorkSite> WORK_SITE = Registry.register(
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
