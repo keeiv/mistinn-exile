@@ -1,0 +1,142 @@
+package life.shizune.mistinn.test;
+
+import life.shizune.mistinn.awakening.Awakening;
+import life.shizune.mistinn.awakening.Trait;
+import life.shizune.mistinn.awakening.TraitSteps;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.registry.HuntEntities;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.ParryService;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/** 武器覺醒: what each trait does against a great beast, and that it does nothing anywhere else. */
+public final class MistinnTraitTest {
+	/** A step is chosen after the one before it, one trait to a step, and on a liberated weapon only. */
+	@GameTest(maxTicks = 20)
+	public void aTraitToAStep(final GameTestHelper helper) {
+		ItemStack weapon = weapon(WeaponMaterial.LIBERATED);
+		helper.assertTrue(Trait.at(1).size() == 3 && Awakening.traits(weapon).isEmpty(), "three to choose from, none chosen");
+		helper.assertTrue(Awakening.choose(weapon, Trait.ROOTED) && Awakening.choose(weapon, Trait.AFTERSTEP), "the first step is open and may be chosen anew");
+		helper.assertTrue(Awakening.traits(weapon).equals(java.util.List.of(Trait.AFTERSTEP)), "one at a time: " + Awakening.traits(weapon));
+		helper.assertFalse(Awakening.choose(weapon(WeaponMaterial.IRON), Trait.ROOTED), "iron does not awaken");
+		helper.succeed();
+	}
+
+	/** 截鋒: the blow after a parry wears twice as hard at a part, and only that one, and only with the trait. */
+	@GameTest(maxTicks = 40)
+	public void theBlowAfterAParryBreaksHarder(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer plain = facing(helper, beast);
+		parry(helper, plain, beast);
+		float usual = worn(helper, plain, beast);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER);
+		helper.assertTrue(Math.abs(worn(helper, hunter, beast) - usual) < 0.01F, "nothing without a parry");
+		parry(helper, hunter, beast);
+		float after = worn(helper, hunter, beast);
+		helper.assertTrue(usual > 0.0F && Math.abs(after - usual * 2.0F) < 0.01F, "twice as hard after one: " + after + " of " + usual);
+		helper.assertTrue(Math.abs(worn(helper, hunter, beast) - usual) < 0.01F, "and once");
+		helper.succeed();
+	}
+
+	/** 掠影: a blow slipped in a roll sends the next light swing forward, not into the beast. */
+	@GameTest(maxTicks = 40)
+	public void aSlippedBlowIsFollowedUp(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.AFTERSTEP);
+		TraitSteps.swung(hunter);
+		helper.assertTrue(hunter.getDeltaMovement().horizontalDistance() < 0.05, "an ordinary swing stays where it is");
+		hunter.snapTo(hunter.position().add(0.0, 0.0, -6.0));
+		StaminaService.restore(hunter, StaminaService.MAX);
+		RollService.request(hunter, 0.0F);
+		helper.assertFalse(hunter.hurtServer(helper.getLevel(), beast.damageSources().mobAttack(beast), 4.0F), "the blow passes through the roll");
+		TraitSteps.swung(hunter);
+		helper.assertTrue(hunter.getDeltaMovement().z > 1.0, "forward at a run: " + hunter.getDeltaMovement());
+		hunter.setDeltaMovement(Vec3.ZERO);
+		TraitSteps.swung(hunter);
+		helper.assertTrue(hunter.getDeltaMovement().horizontalDistance() < 0.05, "and once");
+		helper.succeed();
+	}
+
+	/** 沉樁: a charge begun after standing still holds against one shove; the blow still hurts. */
+	@GameTest(maxTicks = 100)
+	public void aRootedChargeHolds(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.ROOTED);
+		hunter.gameMode.useItem(hunter, helper.getLevel(), hunter.getMainHandItem(), InteractionHand.MAIN_HAND);
+		helper.assertTrue(hunter.isUsingItem() && !TraitSteps.rooted(hunter), "a charge begun on the move is not rooted");
+		hunter.stopUsingItem();
+		float before = BodyService.get(hunter).total();
+		helper.runAfterDelay(70, () -> {
+			hunter.gameMode.useItem(hunter, helper.getLevel(), hunter.getMainHandItem(), InteractionHand.MAIN_HAND);
+			helper.assertTrue(TraitSteps.rooted(hunter), "one begun after standing still is");
+			hunter.hurtServer(helper.getLevel(), beast.damageSources().mobAttack(beast), 2.0F);
+			hunter.setDeltaMovement(0.0, 0.3, -0.8);
+		});
+		helper.runAfterDelay(72, () -> {
+			helper.assertTrue(BodyService.get(hunter).total() < before, "the blow hurts");
+			helper.assertTrue(hunter.isUsingItem() && hunter.getDeltaMovement().horizontalDistance() < 0.05, "but does not move them: " + hunter.getDeltaMovement());
+			helper.assertFalse(TraitSteps.rooted(hunter), "once a charge");
+			helper.succeed();
+		});
+	}
+
+	static void parry(final GameTestHelper helper, final ServerPlayer hunter, final GreatBeast beast) {
+		ParryService.forget(hunter);
+		StaminaService.restore(hunter, StaminaService.MAX);
+		helper.assertTrue(ParryService.raise(hunter), "the guard goes up");
+		ParryService.meet(hunter, helper.getLevel(), beast.damageSources().mobAttack(beast), 1.0F);
+	}
+
+	/** What one blow of the hunter's own hand wears off the part it lands on. */
+	private static float worn(final GameTestHelper helper, final ServerPlayer hunter, final GreatBeast beast) {
+		float before = wear(beast);
+		beast.damageCooldownTime = 0;
+		helper.assertTrue(beast.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 4.0F), "the blow lands");
+		return wear(beast) - before;
+	}
+
+	private static float wear(final GreatBeast beast) {
+		float all = 0.0F;
+		for (BeastPart part : beast.boxes()) {
+			all += beast.worn(part);
+		}
+		return all;
+	}
+
+	static GreatBeast beast(final GameTestHelper helper) {
+		GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 6));
+		beast.setNoAi(true);
+		return beast;
+	}
+
+	/** A hunter in front of the beast, looking at it, with a liberated blade awakened to these traits. */
+	static ServerPlayer facing(final GameTestHelper helper, final GreatBeast beast, final Trait... traits) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		hunter.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		ItemStack weapon = weapon(WeaponMaterial.LIBERATED);
+		for (Trait trait : traits) {
+			helper.assertTrue(Awakening.choose(weapon, trait), trait + " is chosen");
+		}
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, weapon);
+		hunter.snapTo(beast.getX(), beast.getY(), beast.getZ() - (beast.getBbWidth() + hunter.getBbWidth()) / 2.0 - 1.0, 0.0F, 0.0F);
+		return hunter;
+	}
+
+	private static ItemStack weapon(final WeaponMaterial material) {
+		return new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(material));
+	}
+}

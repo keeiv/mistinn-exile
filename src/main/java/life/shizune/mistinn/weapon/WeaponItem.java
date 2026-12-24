@@ -42,6 +42,7 @@ public class WeaponItem extends Item {
 		}
 		if (player instanceof ServerPlayer hunter) {
 			life.shizune.mistinn.body.Hands.take(hunter);
+			life.shizune.mistinn.awakening.TraitSteps.charging(hunter);
 		}
 		if (ShieldHand.raised(player)) {
 			player.stopUsingItem();

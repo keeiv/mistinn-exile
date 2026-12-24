@@ -3,6 +3,7 @@ package life.shizune.mistinn.registry;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.grid.Placed;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -23,6 +24,13 @@ public final class MistinnComponents {
 		BuiltInRegistries.DATA_COMPONENT_TYPE,
 		Mistinn.id("repair_wear"),
 		DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build()
+	);
+
+	/** 武器覺醒: the traits a liberated weapon has been awakened to, a step each from the first. */
+	public static final DataComponentType<List<Trait>> AWAKENING = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Mistinn.id("awakening"),
+		DataComponentType.<List<Trait>>builder().persistent(Trait.CODEC.listOf()).networkSynchronized(Trait.STREAM_CODEC.apply(ByteBufCodecs.list())).build()
 	);
 
 	private MistinnComponents() {
