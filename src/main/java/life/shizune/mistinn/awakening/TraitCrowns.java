@@ -22,7 +22,7 @@ public final class TraitCrowns {
 	public static final int APART = 400;
 	public static final int KEPT = 100;
 	/** 追獵: how long a broken part keeps the hunter on its heels, in ticks, and how far a sidestep goes. */
-	public static final int CHASE = 120;
+	public static final int CHASE = 200;
 	public static final double SIDESTEP = 2.0;
 	/** 斷山: how often one beast can be brought down by it. */
 	public static final int FALLS = 2;
@@ -49,7 +49,7 @@ public final class TraitCrowns {
 			return;
 		}
 		ROWS.put(hunter.getUUID(), new Row(0, now));
-		HeadStart.give(hunter, 1.0F, KEPT);
+		HeadStart.give(hunter, Trait.REVERSED_SCALE, 1.0F, KEPT);
 		hunter.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, hunter.getX(), hunter.getY() + 1.0, hunter.getZ(), 24, 0.4, 0.6, 0.4, 0.2);
 		hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.0F, 0.7F);
 	}

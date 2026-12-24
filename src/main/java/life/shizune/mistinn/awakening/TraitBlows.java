@@ -17,7 +17,7 @@ public final class TraitBlows {
 	public static final float TURNED_WEAR = 2.0F;
 
 	/** 續震: how much of the next charge a full one that landed gives. */
-	public static final float AFTERSHOCK = 0.35F;
+	public static final float AFTERSHOCK = 0.25F;
 
 	private TraitBlows() {
 	}
@@ -42,7 +42,7 @@ public final class TraitBlows {
 		if (part != null && !broken && beast.broken(part.id())) {
 			TraitCrowns.broke(hunter, beast, full);
 		}
-		TraitTurns.struck(hunter);
+		TraitTurns.struck(hunter, full);
 		if (broken) {
 			TraitMarks.wounded(hunter);
 		}
@@ -54,7 +54,7 @@ public final class TraitBlows {
 		} else if (full) {
 			TraitMarks.quaked(hunter, beast);
 			if (Awakening.works(hunter, Trait.AFTERSHOCK)) {
-				HeadStart.give(hunter, AFTERSHOCK, TraitSteps.MOMENT);
+				HeadStart.give(hunter, Trait.AFTERSHOCK, AFTERSHOCK, TraitSteps.MOMENT);
 			}
 		}
 	}
