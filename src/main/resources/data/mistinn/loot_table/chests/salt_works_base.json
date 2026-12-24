@@ -69,6 +69,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mistinn:stone_longsword",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
           "name": "mistinn:stone_hammer",
           "weight": 2
         },
