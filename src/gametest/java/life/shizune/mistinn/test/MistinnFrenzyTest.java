@@ -5,6 +5,7 @@ import java.util.Objects;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastMark;
+import life.shizune.mistinn.hunt.BeastTrips;
 import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.FrenzyMoves;
 import life.shizune.mistinn.hunt.FrenzyScars;
@@ -126,6 +127,30 @@ public final class MistinnFrenzyTest {
 			helper.assertTrue(moves.scars().all().isEmpty(), "they close");
 			helper.succeed();
 		});
+	}
+
+	/** From its seventh level, worn to a quarter: one breath, three blows with hardly a rest, and down; once, and it does not limp home. */
+	@GameTest(maxTicks = 20)
+	public void itsLastStandLeavesItDown(final GameTestHelper helper) {
+		ServerPlayer quarry = hunter(helper);
+		Swiftfang beast = swiftfang(helper, 7);
+		beast.setHealth(beast.getMaxHealth() * 0.2F);
+		helper.assertTrue(beast.mind().standsLast() && !swiftfang(helper, 6).mind().standsLast(), "it stays to the end from the seventh");
+		FrenzyMoves moves = new FrenzyMoves(beast);
+		int[] fought = {0};
+		for (int i = 0; i < FrenzyMoves.BREATH; i++) {
+			moves.tick(helper.getLevel(), quarry, () -> fought[0]++);
+		}
+		helper.assertTrue(fought[0] == 0, "it does nothing while it draws breath");
+		for (int i = 0; i < FrenzyMoves.STAND_BLOWS; i++) {
+			helper.assertTrue(!BeastTrips.tripped(beast), "on its feet till the last blow");
+			helper.assertTrue(blow(helper, moves, beast, quarry, true) == FrenzyMoves.STAND_REST, "hardly a rest");
+		}
+		helper.assertTrue(BeastTrips.tripped(beast), "then it has nothing left");
+		beast.perform(0);
+		moves.tick(helper.getLevel(), quarry, () -> fought[0]++);
+		helper.assertTrue(fought[0] == 1, "only once");
+		helper.succeed();
 	}
 
 	/** Its next blow begins this tick. */

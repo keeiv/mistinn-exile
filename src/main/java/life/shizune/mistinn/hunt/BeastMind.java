@@ -382,7 +382,7 @@ public final class BeastMind {
 	/** Worn down to where another would limp home: it does not, once, but roars and stands; whether it stands. */
 	public boolean standsLast() {
 		if (!this.active()) {
-			return false;
+			return Frenzy.of(this.beast) >= FrenzyMoves.STAND_FROM;
 		}
 		if (!this.standing) {
 			this.standing = true;
