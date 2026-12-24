@@ -150,12 +150,12 @@ public record Writ(int week, HuntSpawns.Rule quarry, WritTwist twist, int name) 
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
 			boolean near = hunter.level().getBlockState(payload.ledger()).is(HuntBlocks.HUNTERS_LEDGER) && payload.ledger().closerToCenterThan(hunter.position(), Departure.AT);
-			Departure.refuse(hunter, near ? ask(hunter, payload.week()) : Departure.Result.AWAY);
+			Departure.refuse(hunter, near ? ask(hunter, payload.ledger(), payload.week()) : Departure.Result.AWAY);
 		});
 	}
 
 	/** Goes after the quarry of this week's writ or last week's, or says why not. */
-	public static Departure.Result ask(final ServerPlayer hunter, final int week) {
+	public static Departure.Result ask(final ServerPlayer hunter, final BlockPos ledger, final int week) {
 		if (hunter.level().dimension() != Level.OVERWORLD || hunter.level().getDifficulty() == Difficulty.PEACEFUL) {
 			return Departure.Result.ELSEWHERE;
 		}
@@ -166,7 +166,7 @@ public record Writ(int week, HuntSpawns.Rule quarry, WritTwist twist, int name) 
 			return Departure.Result.BUSY;
 		}
 		Writ writ = of(week);
-		HuntTrip.begin(hunter, writ, writ.level(HuntLog.get(hunter)));
+		HuntTrip.begin(hunter, ledger, writ, writ.level(HuntLog.get(hunter)));
 		return Departure.Result.GONE;
 	}
 

@@ -52,9 +52,10 @@ public final class MistinnWritTest {
 		helper.assertTrue(writ.level(new HuntLog.Log(Map.of(kind, line(6)))) == 7, "their next one of its kind");
 		helper.assertTrue(writ.level(new HuntLog.Log(Map.of(kind, line(Frenzy.MOST)))) == Frenzy.MOST, "and no further than the last");
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
-		helper.assertTrue(Writ.ask(hunter, Writ.now() + 1) == Departure.Result.UNKNOWN && Writ.ask(hunter, Writ.now() - 2) == Departure.Result.UNKNOWN, "neither next week's nor an older one");
+		helper.assertTrue(Writ.ask(hunter, hunter.blockPosition(), Writ.now() + 1) == Departure.Result.UNKNOWN
+			&& Writ.ask(hunter, hunter.blockPosition(), Writ.now() - 2) == Departure.Result.UNKNOWN, "neither next week's nor an older one");
 		hunter.setAttached(Writ.DONE, new Writ.Done(java.util.List.of(Writ.now()), 1));
-		helper.assertTrue(Writ.ask(hunter, Writ.now()) == Departure.Result.UNKNOWN, "nor one done");
+		helper.assertTrue(Writ.ask(hunter, hunter.blockPosition(), Writ.now()) == Departure.Result.UNKNOWN, "nor one done");
 		helper.succeed();
 	}
 
