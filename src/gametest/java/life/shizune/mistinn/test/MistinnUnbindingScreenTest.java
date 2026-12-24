@@ -1,6 +1,7 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.client.hunt.UnbindingScreen;
@@ -74,7 +75,7 @@ public final class MistinnUnbindingScreenTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				List<Trait> traits = Awakening.traits(player(server).getMainHandItem());
 				check(traits.equals(List.of(Trait.ROOTED, Trait.AFTERSHOCK, Trait.MARROW_QUAKE)), "the third step is taken: " + traits);
-				check(SaltService.get(player(server)) == 1000, "and paid for");
+				check(SaltService.get(player(server)) == 1000 + Achievement.UNBOUND.reward, "and paid for: " + SaltService.get(player(server)));
 			});
 		}
 	}

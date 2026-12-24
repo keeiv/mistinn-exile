@@ -10,6 +10,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.HuntItems;
@@ -42,6 +44,8 @@ public record Writ(int week, HuntSpawns.Rule quarry, WritTwist twist, int name) 
 	public static final int NAMES = 12;
 	public static final int SHARDS = 10;
 	public static final int SALT = 1000;
+	/** How many of them done are worth remembering. */
+	public static final int MANY = 10;
 
 	/** On a beast, the week of the writ it is the quarry of. */
 	private static final AttachmentType<Integer> ON = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("writ"), builder -> builder
@@ -130,7 +134,12 @@ public record Writ(int week, HuntSpawns.Rule quarry, WritTwist twist, int name) 
 		if (week == null || done(hunter, week)) {
 			return;
 		}
-		hunter.setAttached(DONE, hunter.getAttachedOrElse(DONE, Done.NONE).with(week));
+		Done done = hunter.getAttachedOrElse(DONE, Done.NONE).with(week);
+		hunter.setAttached(DONE, done);
+		AchievementService.grant(hunter, Achievement.WRIT_DONE);
+		if (done.count() >= MANY) {
+			AchievementService.grant(hunter, Achievement.WRIT_TEN);
+		}
 		SaltService.share(hunter, SALT);
 		drawn.add(new ItemStack(HuntItems.CORE_SHARD, SHARDS));
 		hunter.sendSystemMessage(Component.translatable("message.mistinn.writ.paid", SALT).withStyle(ChatFormatting.GOLD));

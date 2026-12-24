@@ -368,6 +368,7 @@ public final class HuntTrip {
 	/** One of a run is down: the pot is paid out if it is time, and what may come next is put before the hunters. */
 	private void won(final List<ServerPlayer> here) {
 		this.chain.won(this.level);
+		here.forEach(this.chain::remembered);
 		if (this.chain.pays()) {
 			this.payOut(here);
 		}

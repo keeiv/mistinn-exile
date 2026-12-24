@@ -320,7 +320,7 @@ public abstract class GreatBeast extends Monster {
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
 		Entity by = source.getEntity();
 		BeastPart part = this.struck(source);
-		float landed = amount * this.resist(source, part);
+		float landed = amount * this.resist(source, part) * WritTwist.resist(this, part);
 		if (this.sleeping()) {
 			landed *= 2.0F;
 			this.roused = true;

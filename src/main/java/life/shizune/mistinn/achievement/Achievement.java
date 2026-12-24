@@ -126,6 +126,14 @@ public enum Achievement {
 	UNBOUND("unbound", 300),
 	/** 毫無保留: all five steps of one. */
 	UNBOUND_WHOLE("unbound_whole", 1500),
+	/** 一口氣: three great beasts brought down in one run. */
+	RUN_THREE("run_three", 400),
+	/** 打到天亮: five of them, as long as a run goes. */
+	RUN_FIVE("run_five", 1500),
+	/** 有名有姓: the quarry of a writ brought down. */
+	WRIT_DONE("writ_done", 300),
+	/** 令到必行: ten writs done. */
+	WRIT_TEN("writ_ten", 1500),
 	// 鹽棋: none of them pays salt, since nothing on the board may be worth playing it for
 	/** 再來一盤: a game at the salt board played until it was decided, won or lost. */
 	BOARD_GAME("board_game", 0),
