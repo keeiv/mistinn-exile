@@ -48,7 +48,7 @@ public final class Departure {
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
 			Result result = hunter.level().getBlockState(payload.ledger()).is(HuntBlocks.HUNTERS_LEDGER) && payload.ledger().closerToCenterThan(hunter.position(), AT)
-				? ask(hunter, payload.kind(), payload.level(), payload.chain()) : Result.AWAY;
+				? ask(hunter, payload.ledger(), payload.kind(), payload.level(), payload.chain()) : Result.AWAY;
 			refuse(hunter, result);
 		});
 		HuntTrip.register();
@@ -77,11 +77,11 @@ public final class Departure {
 
 	/** Goes after one beast of this kind and level, or says why not. */
 	public static Result ask(final ServerPlayer hunter, final String kind, final int level) {
-		return ask(hunter, kind, level, false);
+		return ask(hunter, hunter.blockPosition(), kind, level, false);
 	}
 
 	/** Goes after a beast of this kind and level, the first of a run of them or the only one: its tracks are looked for, and paid for, or why not. */
-	public static Result ask(final ServerPlayer hunter, final String kind, final int level, final boolean chain) {
+	public static Result ask(final ServerPlayer hunter, final BlockPos ledger, final String kind, final int level, final boolean chain) {
 		ServerLevel world = hunter.level();
 		if (world.dimension() != Level.OVERWORLD || world.getDifficulty() == Difficulty.PEACEFUL) {
 			return Result.ELSEWHERE;
@@ -96,12 +96,12 @@ public final class Departure {
 		if (HuntTrip.on(hunter)) {
 			return Result.BUSY;
 		}
-		int fee = hunter.isCreative() ? 0 : fee(level, WorksPostBlockEntity.near(hunter.level(), hunter.blockPosition(), Work.LODGE, WorkService.REACH));
+		int fee = hunter.isCreative() ? 0 : fee(level, WorksPostBlockEntity.near(hunter.level(), ledger, Work.LODGE, WorkService.REACH));
 		if (SaltService.get(hunter) < fee) {
 			return Result.SALT;
 		}
 		SaltService.set(hunter, SaltService.get(hunter) - fee);
-		HuntTrip.begin(hunter, rule, level, fee, chain);
+		HuntTrip.begin(hunter, ledger, rule, level, fee, chain);
 		return Result.GONE;
 	}
 

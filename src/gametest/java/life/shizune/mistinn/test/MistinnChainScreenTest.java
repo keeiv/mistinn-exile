@@ -64,7 +64,7 @@ public final class MistinnChainScreenTest implements FabricClientGameTest {
 				}
 				player.setAttached(HuntLog.LOG, new HuntLog.Log(lines));
 				SaltService.set(player, 1000);
-				check(Departure.ask(player, "cinderback", 5, true) == Departure.Result.GONE, "the first of a run");
+				check(Departure.ask(player, player.blockPosition(), "cinderback", 5, true) == Departure.Result.GONE, "the first of a run");
 				return player.position();
 			});
 			this.down(context, world, 1);

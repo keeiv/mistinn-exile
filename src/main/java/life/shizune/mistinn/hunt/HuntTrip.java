@@ -2,6 +2,7 @@ package life.shizune.mistinn.hunt;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.fix.Fleeting;
@@ -55,13 +56,15 @@ public final class HuntTrip {
 	public static final int LINGER = 600;
 	/** How long after a win the choice of the next is put before the hunter. */
 	private static final int OFFERS = 60;
+	/** How long a beast may be nowhere to be found before the hunt is given up, in ticks. */
+	public static final int GONE = 6000;
 	private static final int AROUND = 2;
 	private static final String HOME = "/hunt home";
 	private static final String NEXT = "/hunt next";
 
 	/** Keeps the ground looked at loaded until it is chosen or passed over; never saved. */
 	public static final TicketType TICKET = Registry.register(BuiltInRegistries.TICKET_TYPE, Mistinn.id("hunt_trip"),
-		new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION));
+		new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING));
 
 	private enum Stage {
 		LOOKING, SETTLING, OUT, RESTING, DONE
@@ -87,8 +90,10 @@ public final class HuntTrip {
 	private @Nullable ChunkPos ground;
 	private int since;
 	private @Nullable UUID beast;
+	private int missing;
+	private @Nullable UUID asked;
 
-	private HuntTrip(final ServerPlayer leader, final HuntSpawns.Rule rule, final int level, final int paid, final @Nullable HuntChain chain, final @Nullable Writ writ) {
+	private HuntTrip(final ServerPlayer leader, final BlockPos at, final HuntSpawns.Rule rule, final int level, final int paid, final @Nullable HuntChain chain, final @Nullable Writ writ) {
 		this.chain = chain;
 		this.writ = writ;
 		this.leader = leader.getUUID();
@@ -96,25 +101,28 @@ public final class HuntTrip {
 		this.level = level;
 		this.paid = paid;
 		this.from = leader.position();
-		this.lodge = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.LODGE, WorkService.REACH);
-		this.tower = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.TOWER, WorkService.REACH);
-		this.warm = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.SPRING, WorkService.REACH) >= Work.STAGES;
+		this.lodge = WorksPostBlockEntity.near(leader.level(), at, Work.LODGE, WorkService.REACH);
+		this.tower = WorksPostBlockEntity.near(leader.level(), at, Work.TOWER, WorkService.REACH);
+		this.warm = WorksPostBlockEntity.near(leader.level(), at, Work.SPRING, WorkService.REACH) >= Work.STAGES;
+		new WayHome(this.from, false, paid, 0).keep(leader);
 	}
 
 	public static void register() {
+		WayHome.register();
 		ServerTickEvents.END_SERVER_TICK.register(HuntTrip::tick);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(Commands.literal("hunt")
 			.then(Commands.literal("home").executes(c -> home(c.getSource().getPlayerOrException()) ? 1 : 0))
 			.then(Commands.literal("next").executes(c -> offered(c.getSource().getPlayerOrException()) ? 1 : 0))));
 	}
 
-	static void begin(final ServerPlayer leader, final HuntSpawns.Rule rule, final int level, final int paid, final boolean chain) {
-		TRIPS.add(new HuntTrip(leader, rule, level, paid, chain ? new HuntChain() : null, null));
+	/** Sets out from the ledger at this place, which is what the buildings of home are measured from. */
+	static void begin(final ServerPlayer leader, final BlockPos at, final HuntSpawns.Rule rule, final int level, final int paid, final boolean chain) {
+		TRIPS.add(new HuntTrip(leader, at, rule, level, paid, chain ? new HuntChain() : null, null));
 	}
 
 	/** After the quarry of a writ, which costs nothing. */
-	static void begin(final ServerPlayer leader, final Writ writ, final int level) {
-		TRIPS.add(new HuntTrip(leader, writ.quarry(), level, 0, null, writ));
+	static void begin(final ServerPlayer leader, final BlockPos at, final Writ writ, final int level) {
+		TRIPS.add(new HuntTrip(leader, at, writ.quarry(), level, 0, null, writ));
 	}
 
 	/** The hunt this hunter is on, or null. */
@@ -150,15 +158,28 @@ public final class HuntTrip {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.travel.hurt").withStyle(ChatFormatting.GRAY));
 			return false;
 		}
-		trip.party.remove(hunter.getUUID());
-		if (trip.chain != null && trip.stage == Stage.RESTING) {
-			pay(hunter, trip.chain.pot());
-			trip.chain.over(hunter, trip.chain.pot());
-		} else {
-			trip.lost(hunter);
-		}
-		HomesteadTravel.carry(hunter, hunter.level(), trip.from);
+		HomesteadTravel.carry(hunter, hunter.level().getServer().overworld(), trip.from);
+		trip.leaves(hunter);
 		return true;
+	}
+
+	/** Whether no beast has been met on it yet, so that its salt is still to be had back. */
+	private boolean unmet() {
+		return this.stage == Stage.SETTLING && (this.chain == null || this.chain.wins() == 0);
+	}
+
+	/** A hunter is out of it: with what is in the pot between two, and without it while a beast is about. */
+	private void leaves(final ServerPlayer hunter) {
+		this.party.remove(hunter.getUUID());
+		WayHome.forget(hunter);
+		if (this.chain != null && (this.stage == Stage.RESTING || this.missing > GONE)) {
+			pay(hunter, this.chain.pot());
+			this.chain.over(hunter, this.chain.pot());
+		} else if (this.unmet() && this.party.isEmpty()) {
+			this.nothing(List.of(hunter), "left");
+		} else {
+			this.lost(hunter);
+		}
 	}
 
 	/** Puts what may come next before the hunter who chooses it again; whether there is anything to choose. */
@@ -173,7 +194,7 @@ public final class HuntTrip {
 	/** The hunt this hunter is on and chooses for, if it is at rest between two beasts, or null. */
 	private static @Nullable HuntTrip resting(final ServerPlayer hunter) {
 		HuntTrip trip = of(hunter);
-		return trip != null && trip.stage == Stage.RESTING && trip.here(hunter.level().getServer(), hunter.level()).stream().findFirst().orElse(null) == hunter ? trip : null;
+		return trip != null && trip.stage == Stage.RESTING && trip.here(hunter.level().getServer(), hunter.level().getServer().overworld()).stream().findFirst().orElse(null) == hunter ? trip : null;
 	}
 
 	/** The next of a run is chosen by its place among those offered, after a rest or straight on, or the way home by any other number. */
@@ -195,17 +216,25 @@ public final class HuntTrip {
 			trip.stage = Stage.SETTLING;
 			trip.age = 0;
 			trip.scarred = next.scarred();
+			trip.missing = 0;
+			trip.asked = null;
 			trip.chain.stake((rest ? 0 : HuntChain.STAKE) + (trip.scarred ? HuntChain.SCARRED : 0));
-			for (ServerPlayer each : trip.here(hunter.level().getServer(), hunter.level())) {
+			for (ServerPlayer each : trip.here(hunter.level().getServer(), hunter.level().getServer().overworld())) {
 				if (rest) {
 					HuntChain.rested(each, HuntChain.RESTED);
 				}
+				trip.keep(each, 0);
 				each.sendSystemMessage(Component.translatable("message.mistinn.departure.there", found.type().getDescription()).withStyle(ChatFormatting.GOLD));
 			}
 		}
 	}
 
-	private static void pay(final ServerPlayer hunter, final int shards) {
+	/** What this hunter has coming if they drop out now, with so much in the pot. */
+	private void keep(final ServerPlayer hunter, final int pot) {
+		new WayHome(this.from, true, this.unmet() && hunter.getUUID().equals(this.leader) ? this.paid : 0, pot).keep(hunter);
+	}
+
+	static void pay(final ServerPlayer hunter, final int shards) {
 		if (shards > 0) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.chain.paid").withStyle(ChatFormatting.GOLD));
 			HuntRewards.give(hunter, List.of(new ItemStack(HuntItems.CORE_SHARD, shards)));
@@ -226,6 +255,7 @@ public final class HuntTrip {
 		for (HuntTrip trip : List.copyOf(TRIPS)) {
 			if (!trip.goesOn(server)) {
 				trip.release(server.overworld());
+				trip.party.stream().map(server.getPlayerList()::getPlayer).filter(Objects::nonNull).forEach(WayHome::forget);
 				TRIPS.remove(trip);
 			}
 		}
@@ -234,14 +264,20 @@ public final class HuntTrip {
 	private boolean goesOn(final MinecraftServer server) {
 		ServerLevel world = server.overworld();
 		this.age++;
-		this.party.removeIf(id -> {
+		for (UUID id : List.copyOf(this.party)) {
 			ServerPlayer each = server.getPlayerList().getPlayer(id);
-			boolean fell = each != null && !each.isAlive();
-			if (fell) {
+			if (each == null) {
+				// gone from the game: what they have coming is kept for when they are back
+				this.party.remove(id);
+				this.paid = this.leader.equals(id) ? 0 : this.paid;
+			} else if (!each.isAlive()) {
+				this.party.remove(id);
 				this.lost(each);
+			} else if (each.level() != world) {
+				each.sendSystemMessage(Component.translatable("message.mistinn.departure.strayed").withStyle(ChatFormatting.GRAY));
+				this.leaves(each);
 			}
-			return fell;
-		});
+		}
 		return switch (this.stage) {
 			case LOOKING -> this.looks(server, world);
 			case SETTLING -> this.settles(server, world);
@@ -255,13 +291,13 @@ public final class HuntTrip {
 		ServerPlayer hunter = server.getPlayerList().getPlayer(this.leader);
 		if (hunter == null || !hunter.isAlive() || hunter.level() != world || hunter.position().distanceTo(this.from) > Departure.AT) {
 			if (hunter != null) {
-				this.nothing(hunter, "left");
+				this.nothing(List.of(hunter), "left");
 			}
 			return false;
 		}
 		if (this.ground == null) {
 			if (this.tries++ >= TRIES) {
-				this.nothing(hunter, "no_room");
+				this.nothing(List.of(hunter), "no_room");
 				return false;
 			}
 			double round = world.getRandom().nextDouble() * Mth.TWO_PI;
@@ -300,6 +336,7 @@ public final class HuntTrip {
 		}
 		this.stage = Stage.SETTLING;
 		this.age = 0;
+		company.forEach(each -> this.keep(each, 0));
 		return true;
 	}
 
@@ -365,6 +402,7 @@ public final class HuntTrip {
 					this.chain.met(world.getGameTime());
 				}
 				this.stage = Stage.OUT;
+				here.forEach(each -> this.keep(each, 0));
 				this.release(world);
 				return true;
 			}
@@ -373,27 +411,37 @@ public final class HuntTrip {
 			return true;
 		}
 		// nowhere for it after all: home again, and the salt with them
+		here.forEach(each -> HomesteadTravel.carry(each, world, this.from));
 		if (this.chain != null && this.chain.wins() > 0) {
 			here.forEach(each -> each.sendSystemMessage(Component.translatable("message.mistinn.chain.no_room").withStyle(ChatFormatting.GRAY)));
 			this.payOut(here);
 			here.forEach(each -> this.chain.over(each, 0));
 		} else {
-			this.nothing(here.getFirst(), "no_room");
+			this.nothing(here, "no_room");
 		}
-		here.forEach(each -> HomesteadTravel.carry(each, world, this.from));
 		return false;
 	}
 
 	private boolean out(final MinecraftServer server, final ServerLevel world) {
-		if (this.here(server, world).isEmpty()) {
+		List<ServerPlayer> here = this.here(server, world);
+		if (here.isEmpty()) {
 			return false;
 		}
 		Entity there = this.beast == null ? null : world.getEntity(this.beast);
+		this.missing = there == null ? this.missing + 1 : 0;
+		if (this.missing > GONE) {
+			for (ServerPlayer each : here) {
+				HomesteadTravel.carry(each, world, this.from);
+				each.sendSystemMessage(Component.translatable("message.mistinn.departure.gone").withStyle(ChatFormatting.GRAY));
+				this.leaves(each);
+			}
+			return false;
+		}
 		if (there != null && !there.isAlive()) {
 			this.stage = Stage.DONE;
 			this.age = 0;
 			if (this.chain != null) {
-				this.won(this.here(server, world), world.getGameTime());
+				this.won(here, world.getGameTime());
 			}
 		}
 		return true;
@@ -410,6 +458,7 @@ public final class HuntTrip {
 			here.forEach(each -> this.chain.over(each, 0));
 			return;
 		}
+		here.forEach(each -> this.keep(each, this.chain.pot()));
 		ServerPlayer chooses = here.getFirst();
 		List<HuntChain.Next> nexts = new ArrayList<>(HuntChain.after(HuntLog.get(chooses), EntityType.getKey(this.rule.type()).getPath(), this.level, chooses.getRandom()));
 		if (this.lodge >= Work.STAGES) {
@@ -417,8 +466,14 @@ public final class HuntTrip {
 		}
 		this.chain.offer(nexts);
 		this.stage = Stage.RESTING;
+		this.asks(chooses);
+	}
+
+	/** The choice is this hunter's now. */
+	private void asks(final ServerPlayer hunter) {
+		this.asked = hunter.getUUID();
 		MutableComponent again = Component.translatable("message.mistinn.chain.choose");
-		chooses.sendSystemMessage(again.withStyle(style -> style.withColor(ChatFormatting.GOLD).withUnderlined(true).withClickEvent(new ClickEvent.RunCommand(NEXT))));
+		hunter.sendSystemMessage(again.withStyle(style -> style.withColor(ChatFormatting.GOLD).withUnderlined(true).withClickEvent(new ClickEvent.RunCommand(NEXT))));
 	}
 
 	private void payOut(final List<ServerPlayer> here) {
@@ -432,7 +487,12 @@ public final class HuntTrip {
 		if (here.isEmpty()) {
 			return false;
 		}
-		if (this.age == OFFERS) {
+		// whoever was to choose has gone: it falls to the next of them
+		boolean another = !here.getFirst().getUUID().equals(this.asked);
+		if (another) {
+			this.asks(here.getFirst());
+		}
+		if (this.age == OFFERS || another && this.age > OFFERS) {
 			offered(here.getFirst());
 		}
 		if (this.age < HuntChain.REST) {
@@ -441,9 +501,10 @@ public final class HuntTrip {
 			}
 			return true;
 		}
+		// home first, so that what does not fit in a pack falls where they can pick it up
+		here.forEach(each -> HomesteadTravel.carry(each, world, this.from));
 		this.payOut(here);
 		here.forEach(each -> this.chain.over(each, 0));
-		here.forEach(each -> HomesteadTravel.carry(each, world, this.from));
 		return false;
 	}
 
@@ -464,9 +525,14 @@ public final class HuntTrip {
 		return this.party.stream().map(server.getPlayerList()::getPlayer).filter(each -> each != null && each.isAlive() && each.level() == world).toList();
 	}
 
-	private void nothing(final ServerPlayer hunter, final String why) {
-		SaltService.share(hunter, this.paid);
-		hunter.sendSystemMessage(Component.translatable("message.mistinn.departure." + why).withStyle(ChatFormatting.GRAY));
+	/** It came to nothing: these hunters are told why, and whoever paid for it has their salt back, or will when they are in the game again. */
+	private void nothing(final List<ServerPlayer> hunters, final String why) {
+		ServerPlayer payer = hunters.getFirst().level().getServer().getPlayerList().getPlayer(this.leader);
+		if (payer != null) {
+			SaltService.share(payer, this.paid);
+			WayHome.forget(payer);
+		}
+		hunters.forEach(each -> each.sendSystemMessage(Component.translatable("message.mistinn.departure." + why).withStyle(ChatFormatting.GRAY)));
 	}
 
 	private void release(final ServerLevel world) {
