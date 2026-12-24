@@ -54,6 +54,7 @@ public final class WorkService {
 	}
 
 	public static void register() {
+		FoundryService.register();
 		PayloadTypeRegistry.clientboundPlay().register(OpenPayload.TYPE, OpenPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(ActPayload.TYPE, ActPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActPayload.TYPE, (payload, context) -> {

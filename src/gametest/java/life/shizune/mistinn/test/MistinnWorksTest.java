@@ -2,17 +2,22 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.awakening.Awakening;
+import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.hunt.BeastSize;
 import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntChain;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.Rageheart;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.work.FoundryService;
 import life.shizune.mistinn.work.Work;
 import life.shizune.mistinn.work.WorkService;
 import life.shizune.mistinn.work.WorksPostBlock;
@@ -20,9 +25,11 @@ import life.shizune.mistinn.work.WorksPostBlockEntity;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -140,6 +147,38 @@ public final class MistinnWorksTest {
 		}
 		helper.assertTrue(crowns > 400 / BeastSize.WATCHED / 3 && crowns < 400 / BeastSize.WATCHED * 3, "about one in fourteen: " + crowns);
 		helper.succeed();
+	}
+
+	/** Hearts melt and are cast anew, each only from its stage; an awakening moves whole to another weapon of the branch and to no other. */
+	@GameTest(maxTicks = 40)
+	public void whatTheFoundryDoes(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		hunter.getInventory().clearContent();
+		SaltService.set(hunter, FoundryService.RECAST_SALT + FoundryService.MOVE_SALT);
+		hunter.addItem(new ItemStack(Rageheart.EMBER.item(), 2));
+		helper.assertTrue(FoundryService.act(hunter, 0, FoundryService.Act.MELT, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.UNBUILT, "not before it is built");
+		helper.assertTrue(FoundryService.act(hunter, 1, FoundryService.Act.MELT, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.DONE
+			&& Carried.count(hunter, HuntItems.CORE_SHARD) == FoundryService.MELTED, "four shards");
+		helper.assertTrue(FoundryService.act(hunter, 1, FoundryService.Act.RECAST, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.UNBUILT, "casting wants the second");
+		helper.assertTrue(FoundryService.act(hunter, 2, FoundryService.Act.RECAST, Rageheart.EMBER, Rageheart.EMBER) == FoundryService.Result.HEART, "not into itself");
+		helper.assertTrue(FoundryService.act(hunter, 2, FoundryService.Act.RECAST, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.DONE
+			&& Carried.count(hunter, Rageheart.EMBER.item()) == 0 && Carried.count(hunter, Rageheart.RIME.item()) == 1, "the one for the other");
+		ItemStack held = liberated("liberated_blade");
+		Awakening.choose(held, Trait.at(1).getFirst());
+		Awakening.choose(held, Trait.at(2).getLast());
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, held);
+		hunter.getInventory().add(liberated("liberated_silver_hammer"));
+		helper.assertTrue(FoundryService.act(hunter, 3, FoundryService.Act.MOVE, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.WEAPON, "a hammer is no blade");
+		hunter.getInventory().add(liberated("liberated_silver_blade"));
+		ItemStack other = hunter.getInventory().getItem(FoundryService.other(hunter));
+		helper.assertTrue(FoundryService.act(hunter, 3, FoundryService.Act.MOVE, Rageheart.EMBER, Rageheart.RIME) == FoundryService.Result.DONE, "moved");
+		helper.assertTrue(Awakening.traits(held).isEmpty() && Awakening.traits(other).equals(List.of(Trait.at(1).getFirst(), Trait.at(2).getLast())), "all of it, and none left");
+		helper.assertTrue(SaltService.get(hunter) == 0, "and paid for: " + SaltService.get(hunter));
+		helper.succeed();
+	}
+
+	private static ItemStack liberated(final String id) {
+		return new ItemStack(BuiltInRegistries.ITEM.getValue(Mistinn.id(id)));
 	}
 
 	private static WorksPostBlockEntity stake(final GameTestHelper helper) {

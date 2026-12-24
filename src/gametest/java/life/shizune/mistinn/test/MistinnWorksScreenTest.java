@@ -1,8 +1,16 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.awakening.Awakening;
+import life.shizune.mistinn.awakening.Trait;
+import life.shizune.mistinn.client.work.FoundryScreen;
 import life.shizune.mistinn.client.work.WorksPostScreen;
+import life.shizune.mistinn.grid.Carried;
+import life.shizune.mistinn.hunt.Rageheart;
 import life.shizune.mistinn.registry.HuntBlocks;
+import life.shizune.mistinn.registry.HuntItems;
+import life.shizune.mistinn.work.FoundryService;
 import life.shizune.mistinn.work.Work;
 import life.shizune.mistinn.work.WorkService;
 import life.shizune.mistinn.work.WorksPostBlock;
@@ -13,10 +21,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 
 /** 工樁 as hunters use it: its words fit in every language, a work is chosen and paid for on the screen, and each stage is photographed as it stands. */
@@ -44,6 +55,13 @@ public final class MistinnWorksScreenTest implements FabricClientGameTest {
 				for (String button : new String[] {"salt", "hides", "innards", "choose"}) {
 					check(mc.font.width(language.getOrDefault("gui.mistinn.work." + button)) <= WorksPostScreen.BUTTON - 6, code + " fits its button: " + button);
 				}
+				for (String button : new String[] {"melt", "recast", "move"}) {
+					String words = language.getOrDefault("gui.mistinn.foundry." + button).replace("%s", "3000");
+					check(mc.font.width(words) <= FoundryScreen.BUTTON - 6, code + " fits its button: " + words);
+				}
+				check(mc.font.width(language.getOrDefault("gui.mistinn.work.foundry")) <= WorksPostScreen.USE - 6, code + " fits the way into the foundry");
+				check(mc.font.getSplitter().splitLines(FormattedText.of(language.getOrDefault("gui.mistinn.foundry.no_weapon")), FoundryScreen.LINE, Style.EMPTY).size() <= 4,
+					code + " fits what the foundry wants");
 				String most = language.getOrDefault("gui.mistinn.work.shares_so_far").replace("%s", "60");
 				check(mc.font.width(most) <= WorksPostScreen.LINE, code + " fits its bar: " + most);
 			}
@@ -85,6 +103,9 @@ public final class MistinnWorksScreenTest implements FabricClientGameTest {
 			check(world.getServer().computeOnServer(server -> ((WorksPostBlockEntity) player(server).level().getBlockEntity(post)).standing()) == up, work + " stage " + stage + " is up");
 		}
 		context.takeScreenshot("mistinn-works-" + work.getSerializedName() + "-whole");
+		if (work == Work.FOUNDRY) {
+			this.foundry(context, world, post);
+		}
 		context.runOnClient(mc -> mc.gui.setScreen(null));
 		world.getServer().runOnServer(server -> player(server).setGameMode(GameType.SPECTATOR));
 		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
@@ -96,6 +117,31 @@ public final class MistinnWorksScreenTest implements FabricClientGameTest {
 			context.takeScreenshot("mistinn-works-" + work.getSerializedName() + "-view-" + i);
 		}
 		world.getServer().runOnServer(server -> player(server).connection.teleport(post.getX() + 0.5, post.getY(), post.getZ() + 3.5, 180.0F, 0.0F));
+	}
+
+	/** Its own screen: a heart melted, one cast anew, and a weapon's awakening moved. */
+	private void foundry(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos post) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer hunter = player(server);
+			hunter.getInventory().clearContent();
+			ItemStack held = new ItemStack(BuiltInRegistries.ITEM.getValue(Mistinn.id("liberated_blade")));
+			Awakening.choose(held, Trait.at(1).getFirst());
+			hunter.setItemInHand(InteractionHand.MAIN_HAND, held);
+			hunter.addItem(new ItemStack(Rageheart.EMBER.item(), 3));
+			hunter.addItem(new ItemStack(Rageheart.MIST.item(), 12));
+			hunter.getInventory().add(new ItemStack(BuiltInRegistries.ITEM.getValue(Mistinn.id("liberated_silver_blade"))));
+		});
+		context.waitTicks(10);
+		context.runOnClient(mc -> mc.gui.setScreen(new FoundryScreen(post)));
+		context.waitTicks(5);
+		context.takeScreenshot("mistinn-works-foundry-use");
+		for (FoundryService.Act act : FoundryService.Act.values()) {
+			context.runOnClient(mc -> ((FoundryScreen) mc.gui.screen()).act(act));
+			context.waitTicks(8);
+		}
+		check(world.getServer().computeOnServer(server -> Carried.count(player(server), Rageheart.RIME.item()) == 1 && Carried.count(player(server), HuntItems.CORE_SHARD) == FoundryService.MELTED
+			&& Awakening.traits(player(server).getMainHandItem()).isEmpty()), "melted, cast and moved from the screen");
+		context.takeScreenshot("mistinn-works-foundry-used");
 	}
 
 	private static void act(final ClientGameTestContext context, final WorkService.Act act, final Work work) {
