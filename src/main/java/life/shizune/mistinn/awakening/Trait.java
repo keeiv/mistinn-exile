@@ -28,7 +28,13 @@ public enum Trait implements StringRepresentable {
 	/** 逐傷: a blow on a broken part gives breath back. */
 	OPEN_WOUND(3),
 	/** 震髓: full blows into the beast's own break it off. */
-	MARROW_QUAKE(3);
+	MARROW_QUAKE(3),
+	/** 回天: a parry with no breath left gives half of it back. */
+	SECOND_WIND(4),
+	/** 奪命: blows soon after a wound take some of the blood back. */
+	RECLAIM(4),
+	/** 棄守: a roll out of a charge keeps it. */
+	CAST_OFF(4);
 
 	public static final Codec<Trait> CODEC = StringRepresentable.fromEnum(Trait::values);
 	public static final StreamCodec<io.netty.buffer.ByteBuf, Trait> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[i], Trait::ordinal);

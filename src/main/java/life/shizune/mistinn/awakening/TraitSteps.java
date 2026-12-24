@@ -48,6 +48,7 @@ public final class TraitSteps {
 		ServerTickEvents.END_SERVER_TICK.register(TraitSteps::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer hunter && source.getEntity() instanceof GreatBeast) {
+				TraitTurns.hurt(hunter);
 				ROOTED.computeIfPresent(hunter.getUUID(), (id, shoved) -> true);
 			}
 		});
@@ -56,6 +57,7 @@ public final class TraitSteps {
 	/** The hunter has turned aside a great beast's blow at the last moment. */
 	public static void parried(final ServerPlayer hunter) {
 		TraitMoments.open(hunter, Trait.EDGE_TURNER, MOMENT);
+		TraitTurns.parried(hunter);
 		if (Awakening.works(hunter, Trait.BORROWED_FORCE)) {
 			HeadStart.give(hunter, BORROWED, MOMENT);
 		}
@@ -114,6 +116,7 @@ public final class TraitSteps {
 	private static void tick(final MinecraftServer server) {
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
 			UUID id = hunter.getUUID();
+			TraitTurns.tick(hunter);
 			Stand stand = STANDS_AT.get(id);
 			boolean still = stand != null && stand.at().distanceToSqr(hunter.position()) < 1.0E-4;
 			STANDS_AT.put(id, new Stand(hunter.position(), still ? stand.ticks() + 1 : 0));
