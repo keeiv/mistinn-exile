@@ -73,6 +73,9 @@ public final class HuntRewards {
 				drawn.add(new ItemStack(life.shizune.mistinn.registry.HuntItems.MIST_CRYSTAL));
 			}
 			ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
+			if (hunter != null) {
+				HuntLog.brought(hunter, beast, dealt.size() == 1);
+			}
 			if (hunter == null || !hunter.isAlive()) {
 				owe(level.getServer(), share.getKey(), drawn);
 				continue;
