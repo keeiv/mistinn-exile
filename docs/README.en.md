@@ -93,7 +93,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Bells and beds | Both remember you, and you come back to whichever you rested at last. With a golden bell and a bed (or a respawn anchor), the death screen lists both with how far off each is, and you take your pick. A bell restores everything, but once an hour; a bed is there every night: sleep one through and every part that can still mend by itself regains a third of its full health (wounds and broken bones still need treating), and every golden bell rings for you ten minutes sooner. An anchor spends its charge only when it is what brings you back. Nobody sleeps through a fog tide. |
 | One-time bells | Fragile bells cast from gold ore (ore or raw gold) and an iron chain. Ringing one restores you too. Every hunter can have it remember them once; it calls each one it remembers back once, and breaks after the last of them. Someone who has rested at another bell since can ring it again to be bound to it once more, but is not restored twice. Once a one-time bell has mended you, any other only remembers you for the next twenty minutes (ten fewer for a night slept). When it is spent, the bell or bed you had before takes over again. A bell that has rung drops nothing when broken. |
 | Minimap | Built in, north up (put it away in Mistinn Settings if you would rather hunt without it; `N` brings it back); shows your heading, your bell (and your bed, while you wake there first) and where you fell, pinned to the edge when off the map. |
-| Weapons | Six branches (blade, greatsword, spear, dagger, hammer, scythe) in five materials (wood, stone, iron, diamond, netherite), so there is something to fight with from day one; four named weapons: Anchor Blade, Sunken Bell Greatsword, Mistwalker Spear and Salt Fang; and five special weapons that only answer a hunter who has earned them: the Gloamkeeper's Hook, the Mist-Lantern Staff, the Tide-Bell Maul, the Bell Clapper and the Rust Rim. Each has vanilla-style art and a held model, its own swing and hit sounds, and its own first- and third-person swing. |
+| Weapons | Seven branches (blade, greatsword, spear, dagger, hammer, scythe, longsword) in five materials (wood, stone, iron, diamond, netherite), so there is something to fight with from day one; four named weapons: Anchor Blade, Sunken Bell Greatsword, Mistwalker Spear and Salt Fang; and five special weapons that only answer a hunter who has earned them: the Gloamkeeper's Hook, the Mist-Lantern Staff, the Tide-Bell Maul, the Bell Clapper and the Rust Rim. Each has vanilla-style art and a held model, its own swing and hit sounds, and its own first- and third-person swing. |
 | Swings | Every blow has a wind-up, a strike, an overshoot and a recovery, and leaves a cut of vanilla-style pixel light where it lands, turned to the blow: the blade's diagonal, the greatsword's chop, the spear's line, the dagger's two crossing cuts, the hammer's sweep, the scythe's rising reap. Hold use to charge a **heavy blow** that hits everything in its reach. Third person twists and steps into it. In first person the view swings with the blow and jolts on a hit. |
 | Vanilla monsters | Their voices are built from CC0 recordings, lower and more savage; their movement and poses are remade for each rig. They stalk low once they have a hunter, and every melee blow has a windup you can see and hear, and roll away from. A hunter whose legs are both destroyed is executed: see [Vanilla monsters and executions](#vanilla-monsters-and-executions). |
 | Elites | Creatures that spawn of themselves are now and then elites: a golden name, gold dust about them, half again the life, and one to three affixes (Swift, Ironclad, Hulking, Bloodthirsty, Mistwalker, Volatile, Warchief). Commoner by night and far out; they pay more salt and may drop medical supplies. See [Elites](#elites). |
@@ -136,10 +136,10 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Mouth armour plate | A tier III plate of hardened steel buckled over the chin, worn over the lower face: lower face armour +3, 240 durability (2 string, 3 iron ingots and a leather; the recipe unlocks with your first iron ingot). A raised breathing ridge down its middle, guards round both sides of the jaw, a thin strap round the back of the head that a helmet hides. Worn with the night-vision goggles, the detector or the dockhand goggle mask. |
 | Counters | Things answer one another, so think before you use them: goggles that are on, looking at a burning flare, go white and wear their tube (worn through, they burst on your face as under a blow); firing a gun with them on, the muzzle flash whitens your own view a moment; a flare's light shows up a stalking hunter, and so does a flashbang a creature throws; a flash scorches a detector's plate, so the ores it showed go and it shows nothing for a minute; a salt bomb smothers a flare burning within 4 blocks. A target frozen stiff shatters under a blast arrow, hurt the more and thawed, and takes half again from a shock arrow; heavy body armour carries the transit station's surges half again as hard; behind a mouth armour plate stamina comes back a tenth slower. |
 | Flintlock and pistol | Taken from pirates (a captain always carries a pistol, a marksman now and then leaves a musket, the captain's chest may hold one). Hold use to raise and aim, let go to fire one paper cartridge; the musket reaches further and hits harder, the pistol comes up quicker. Held until the lock clicks (1.4 seconds for the musket, 0.6 for the pistol) the shot is **steady**: four tenths more damage, and it breaks off a blow being wound up and staggers the creature for a second (keepers and great beasts only take the damage). Paper cartridges: paper, gunpowder and an iron nugget make three; they are taken from the hotbar, the offhand, or the pockets, rig and backpack. |
-| Hunter's Guide | Placed in your hotbar the first time you join. A guide screen of its own: seventy-five pages on the world, the mission, the rules and what you hunt, the stats, the skill tree, the recipes, supply, the bestiary and the achievements. |
+| Hunter's Guide | Placed in your hotbar the first time you join. A guide screen of its own: seventy-seven pages on the world, the mission, the rules and what you hunt, the stats, the skill tree, the recipes, supply, the bestiary and the achievements. |
 | Nether reactor | The block the early pocket edition removed is back. Craft the core from three diamonds and six iron ingots, frame it in the old 3×3×3 pattern of four gold blocks and fourteen cobblestone (its tooltip and the guide say how), stand beside it and tap twice: the first tap warns, the second lights it. It raises a netherrack tower forty-nine blocks high around itself and empties a hall twenty-five blocks across, lit with glowstone; then come three stages, heating, overload and the core awake: waves of zombified piglins, blazes, wither skeletons and magma cubes, and at last a magma rockjaw (now and then an obsidian one) drawn by the heat. Creatures crowding the core drain its steadiness, and at nothing it melts down; bring the beast down to win glowstone, quartz, blaze rods, nether wart, ghast tears and ancient debris. Afterwards the frame cools to obsidian, the tower crumbles in places and night falls. It will not light in the Nether, in creative or near towns, every player must be close, and a reaction carries on after a reload. |
 | Bestiary | The guide's Bestiary bookmark keeps sixty-three creatures: the shore's, the three keepers, the pirates and bandits, the rift's, Terra's, the lantern fen's and the ochre spires', the deep places', the great beasts of the wilds, and the zombies, skeletons, spiders, creepers and others found everywhere. Once one strikes you, you strike it or it winds up at you, its name, a picture that turns after the pointer, and what it is are written down; one brought down tells its **weakness**, five its **tell** (a boss such as a keeper, the Crown Elder or the rift herald tells everything at once). Hunters within 24 blocks share the count. Old worlds fill in the bosses already brought down from the achievements earned. |
-| Achievements | Ninety-eight of them (five hidden), from the first hunt, a monster down with each of the six branches and three hit by one heavy blow, to bringing down the Gloamkeeper, the Drowned Toller and the Wheelbound, taking a pirate ship, holding the shore, bringing down an elite of three affixes, the story's two endings, the salt vein in the Nether and the anchor chain in the End, the end of the Path of Longing, and every step of An Epic Written. The game's toast shows at the top right and some salt is paid; they are kept on six tabs of the advancements screen: the hunt, the mist shore, survival, afar, the Path of Longing and An Epic Written. See [Achievements](#achievements). |
+| Achievements | Ninety-eight of them (five hidden), from the first hunt, a monster down with each of six branches and three hit by one heavy blow, to bringing down the Gloamkeeper, the Drowned Toller and the Wheelbound, taking a pirate ship, holding the shore, bringing down an elite of three affixes, the story's two endings, the salt vein in the Nether and the anchor chain in the End, the end of the Path of Longing, and every step of An Epic Written. The game's toast shows at the top right and some salt is paid; they are kept on six tabs of the advancements screen: the hunt, the mist shore, survival, afar, the Path of Longing and An Epic Written. See [Achievements](#achievements). |
 | World and structures | You always start at a broken or counterfeit drop station; drop stations, salt cairns, anchor wrecks and mist watchposts with supplies are scattered across the world. |
 | Tiers | N and I–VI; names show as "◆ name" in the tier colour, and inventory cells sit on the tier colour. |
 | Gear | A helmet, mask, body armour, chest rig and backpack per tier, plus leggings and boots from N to V, and two more lines beside them, light (helmet, armour, pack) and heavy (helmet, armour, rig, pack): see [Light and heavy lines](#light-and-heavy-lines); each with its own durability, protection, capacity, layout and a two-line story. |
@@ -157,7 +157,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 
 ### Weapons
 
-Each of the six branches has its own swing, footprint and feel; the material sets damage, durability and tier.
+Each of the seven branches has its own swing, footprint and feel; the material sets damage, durability and tier.
 
 | Branch | Swing | Attacks per second | Reach | Footprint | Recipe (`X` material, `#` stick, `.` empty) |
 | --- | --- | --- | --- | --- | --- |
@@ -167,14 +167,15 @@ Each of the six branches has its own swing, footprint and feel; the material set
 | Dagger | Two crossing cuts in one swing | 2.6 | 2.6 | 1×2 | `X` / `#` |
 | Hammer | Wound up at the side, then swept across; extra knockback | 0.8 | 3 | 2×3 | `XXX` / `X#X` / `.#.` |
 | Scythe | Two-handed, reaped up from lower left to upper right | 1.0 | 3.8 | 2×4 | `XXX` / `..#` / `.#.` |
+| Longsword | Three cuts on left-click; spirit moves on right-click, see [Longswords](#longswords) | 1.4 | 3.5 | 1×4 | `..X` / `.XP` / `#P.` (`P` any planks, for the scabbard) |
 
-| Material | Tier | Durability | Blade | Greatsword | Spear | Dagger | Hammer | Scythe |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Wood | N | 59 | 4 | 7 | 4.5 | 2.5 | 6 | 5.5 |
-| Stone | N | 131 | 5 | 8 | 5.5 | 3.5 | 7 | 6.5 |
-| Iron | I | 250 | 6 | 9 | 6.5 | 4.5 | 8 | 7.5 |
-| Diamond | IV | 1561 | 7 | 11 | 8 | 5.25 | 9.5 | 9 |
-| Netherite | V | 2031 | 8 | 13 | 9.5 | 6 | 11 | 10.5 |
+| Material | Tier | Durability | Blade | Greatsword | Spear | Dagger | Hammer | Scythe | Longsword |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Wood | N | 59 | 4 | 7 | 4.5 | 2.5 | 6 | 5.5 | 4 |
+| Stone | N | 131 | 5 | 8 | 5.5 | 3.5 | 7 | 6.5 | 5 |
+| Iron | I | 250 | 6 | 9 | 6.5 | 4.5 | 8 | 7.5 | 6 |
+| Diamond | IV | 1561 | 7 | 11 | 8 | 5.25 | 9.5 | 9 | 7 |
+| Netherite | V | 2031 | 8 | 13 | 9.5 | 6 | 11 | 10.5 | 8 |
 
 Materials match vanilla tools (any planks, cobblestone-like stones, iron ingots, diamonds); netherite weapons are upgraded from diamond ones at a smithing table. Named weapons:
 
@@ -330,7 +331,7 @@ The third road of Story mode. You are hunter No. 3412, the Rust Anchor's apostle
 
 - **Udasru**: a whole bounded land, 4000×4000 blocks, made by a world type of its own, its ground drawn from a hand-made map. The sea and the Mist Shore lie to the south; north of the fog wall, the anchor hills, the bell plains and the Bell Capital at the centre; to the west the white salt flats a dried-up bay left behind, the salt marsh and Sunken Bell Bay; to the northwest the old mist woods, where the mountains hold the fog in; to the north the frost ridge, the world's spine; to the northeast the iron-rich rust wastes; to the east the crystal highland where the tillers live. Rivers run from the ridge's snowmelt into the Mirror Lake and on to the sea. Fifteen biomes of its own, each with its own sky, fog and water. Out of the fog, the first time you come into each part of the land its name rises across the middle of the screen with a line beneath, and a far bell sounds.
 - **And the forbidden zone**: Rust Anchor calls all of Udasru the forbidden zone and tells its hunters there is nothing in it. In truth the fog covers only the southern coast; north of the fog wall the land is alive. Where the fog came from, and why the bells must keep ringing, the keeper of the first bell tower will tell you. In this save the guide is the Great Library's copy: the page that elsewhere reads "The Zone: north of the fog wall there is nothing", its lower half torn away, here tells of Udasru and the whole land.
-- **You wake in the best of everything**: at the Mist Inn, in the best mod gear for every slot (helmet, armour, leggings, boots, mask, rig, backpack), a netherite weapon of each of the six kinds, a bow and three kinds of element arrows, all enchanted, and every skill learned. The land is wide: by the inn's door an old horse waits, tame to you and saddled.
+- **You wake in the best of everything**: at the Mist Inn, in the best mod gear for every slot (helmet, armour, leggings, boots, mask, rig, backpack), a netherite weapon of each of the seven kinds, a bow and three kinds of element arrows, all enchanted, and every skill learned. The land is wide: by the inn's door an old horse waits, tame to you and saddled.
 - **Hunter**: see the table under [Difficulty and Rust Anchor](#difficulty-and-rust-anchor). No limb is ever lost; a fall leaves no gravestone and takes nothing, and you wake at the last bell tower you rang (the Mist Inn before any). Marked monsters come more often, and the beasts guarding the bells have twice the health; the Gloamkeeper, the Wheelbound and the Crown Elder also stand 1.6 times as tall (the Drowned Toller, under the great bell's lip, keeps its size).
 - **Where to go**: the top left says what the tale asks now, with a yellow line under it for which way and how far; the places it names are yellow dots on the minimap and the map (`M`), pinned to the edge when far off. While the four great bells are sought, the dots mark the beasts still standing, then each one's great bell once it falls.
 - **Eight bell towers**: climb one and ring its bell, and its name rises across the screen and the land around it is drawn on the map (`M`); from then on, click that tower on the map and its bell carries you there.
@@ -490,6 +491,29 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 | Hammer | 1.2 s | A sweep across 180° in front, with heavier knockback |
 | Greatsword | 1.3 s | A chop across 50° in front, 1 block farther, and the ground shakes where it lands (half damage) |
 
+A longsword has no heavy blow, guards nothing and takes no shield beside it. It lives on one move leading to the next.
+
+### Longswords
+
+The scabbard hangs at the left hip (the right, if you are left-handed) and turns with it. Cuts that land build **spirit**, and right-click spends it. The gauge under the crosshair shows only while there is spirit or a move under way.
+
+| Keys | When | Move |
+| --- | --- | --- |
+| Left-click | Any time, up to three | Cuts; each that lands builds spirit |
+| Right-click | Any time, up to four | Spirit cuts one, two and three, then the **spirit whirl**; land the whirl and the edge brightens a step |
+| `Shift` + left-click (back, left or right) | Among other cuts | A cut on the way out |
+| `Z` | Among other cuts | **Foresight**: lean out of a blow and cut back. Slip one at the right moment and the spirit comes back; land the answer and right-click goes straight to the whirl |
+| `Z` | Standing | A step back that ends with the blade sheathed |
+| `Shift` + right-click | Among other cuts | Sheathe the blade, hand still on it |
+| Left-click | Sheathed | A drawing cut |
+| Right-click | Sheathed | A **drawing spirit cut**: loosed the instant a blow comes, it slips the blow and answers hard |
+| `Shift` + forward + left-click | Among other cuts, with a bright edge | A thrust; land it and you leap off the foe and **fall on it** from above, at the cost of one step |
+| `C` | Sheathed, with a bright edge and both skytows home | The same fall, hung from their silk |
+
+- **The edge**: white, yellow, red. Each step makes every cut deeper, 12% at red. Left unused it fades a step at a time, and another longsword starts from nothing.
+- **Out of spirit**: right-click still swings, but it is a light cut that leads nowhere.
+- **The off hand**: with a torch or the like in it, right-click at a block uses that first, and cuts only if there is nothing for it to do.
+
 | | |
 | --- | --- |
 | ![Heavy blows seen from behind: the scythe and the hammer drawn far back to the right, the other hand off the haft, then swept round to the left with a low cut of light](images/heavy-blows.png) | ![Heavy blows' sword qi in first person: the blade's diagonal, the greatsword's chop and its ground wave, the dagger's crossing cuts, the scythe's low sweep](images/sword-qi.png) |
@@ -506,6 +530,7 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 | Greatsword | 19 |
 | Hammer | 20 |
 | Scythe | 14 |
+| Longsword (left-click cuts) | 12 |
 | Anything else | 4 |
 
 - **Roll** (Left Alt): 22 stamina, in the direction you are moving, or a step back if you are not. You cannot be hit for 10 ticks on whole legs, fewer as they are hurt, and the roll gets shorter too.
@@ -642,7 +667,7 @@ Achievements are the game's own **advancements**: press `L` and the mod's achiev
 | Achievement | How | Salt |
 | --- | --- | --- |
 | First Hunt | Bring down a monster yourself | 50 |
-| Armory | Bring one down with each of the six branches: blade, greatsword, spear, dagger, hammer, scythe | 600 |
+| Armory | Bring one down with each of six branches (any six of the seven) | 600 |
 | Three in One | Hit three or more monsters with one heavy blow | 200 |
 | Not So Fast | Break off a monster's attack with a full heavy blow | 200 |
 | Meant for You | Land a special weapon's own heavy blow | 400 |
