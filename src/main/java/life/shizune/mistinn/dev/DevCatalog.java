@@ -32,6 +32,7 @@ public final class DevCatalog {
 	public static final String BUILDS = "builds";
 	public static final String EVENTS = "events";
 	public static final String STORY = "story";
+	public static final String LATE = "late";
 	public static final String HUNTER = "hunter";
 	public static final String SKILLS = "skills";
 	public static final String DEEDS = "deeds";
@@ -107,6 +108,7 @@ public final class DevCatalog {
 		DevPlaces.fill();
 		DevContent.fill();
 		DevEvents.fill();
+		DevLate.fill();
 		DevHunter.fill();
 		DevScene.fill();
 	}

@@ -114,6 +114,16 @@ public final class WorkService {
 		return Result.DONE;
 	}
 
+	/** Pays for the next stage and puts it up, for nothing; whether there was room (for the developer world). */
+	public static boolean next(final ServerPlayer hunter, final WorksPostBlockEntity post) {
+		WorkSite site = post.site();
+		if (site == null || site.whole()) {
+			return false;
+		}
+		post.set(site.with(site.saltWanted(), site.sharesWanted()));
+		return raise(hunter.level(), hunter, post);
+	}
+
 	/** What this hunter has earned by a stage paid for at this stake. */
 	private static void earned(final ServerPlayer hunter, final WorksPostBlockEntity post) {
 		AchievementService.grant(hunter, Achievement.WORK_BEGUN);
