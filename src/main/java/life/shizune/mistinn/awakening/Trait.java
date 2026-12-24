@@ -4,10 +4,12 @@ import com.mojang.serialization.Codec;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.ItemStack;
 
 /** 特性: what a liberated weapon can be awakened to, three to choose from at each step and one of them kept. */
 public enum Trait implements StringRepresentable {
@@ -68,6 +70,15 @@ public enum Trait implements StringRepresentable {
 	/** What it does, in a sentence. */
 	public Component told() {
 		return Component.translatable("trait.mistinn." + this.id() + ".desc");
+	}
+
+	/** The same for this weapon: one that is never charged gets something else out of what is told of charges, and of parries. */
+	public Component told(final ItemStack weapon) {
+		return switch (this) {
+			case ROOTED, BORROWED_FORCE, AFTERSHOCK, CAST_OFF, REVERSED_SCALE, EDGE_TURNER, SECOND_WIND, MARROW_QUAKE, MOUNTAIN_BREAKER, RECLAIM ->
+				WeaponStyle.of(weapon) == WeaponStyle.DRAW ? Component.translatable("trait.mistinn." + this.id() + ".desc.longsword") : this.told();
+			default -> this.told();
+		};
 	}
 
 	/** The three to choose from at this step. */

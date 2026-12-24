@@ -5,6 +5,8 @@ import java.util.UUID;
 import life.shizune.mistinn.fix.Fleeting;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.weapon.WeaponItem;
+import life.shizune.mistinn.weapon.flow.Flow;
+import life.shizune.mistinn.weapon.flow.FlowService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -126,7 +128,8 @@ public final class TraitSteps {
 			if (shoved == null) {
 				continue;
 			}
-			if (!hunter.isUsingItem() || !(hunter.getUseItem().getItem() instanceof WeaponItem)) {
+			Flow flow = FlowService.of(hunter);
+			if ((flow == null || !flow.move.sheathes()) && (!hunter.isUsingItem() || !(hunter.getUseItem().getItem() instanceof WeaponItem))) {
 				ROOTED.remove(id);
 			} else if (shoved) {
 				hold(hunter);

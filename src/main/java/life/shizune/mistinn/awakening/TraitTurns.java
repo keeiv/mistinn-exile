@@ -9,6 +9,9 @@ import life.shizune.mistinn.weapon.HeavyNumbers;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import life.shizune.mistinn.weapon.flow.Flow;
+import life.shizune.mistinn.weapon.flow.FlowService;
+import life.shizune.mistinn.weapon.flow.SpiritService;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -86,6 +89,14 @@ public final class TraitTurns {
 
 	/** 棄守: a roll out of a charge, paid for twice, keeps it for the next; with no breath to pay again it is an ordinary roll. */
 	public static void rolled(final ServerPlayer hunter, final float cost) {
+		Flow flow = FlowService.of(hunter);
+		if (flow != null && !flow.landed && flow.move.cuts() && flow.move.spirit > 0.0F && StaminaService.has(hunter, cost)
+			&& Awakening.works(hunter, Trait.CAST_OFF) && Awakening.hunting(hunter)) {
+			// a spirit cut left before it lands gives back what went into it
+			StaminaService.spend(hunter, cost);
+			SpiritService.gain(hunter, flow.move.spirit);
+			return;
+		}
 		WeaponStyle style = WeaponStyle.of(hunter.getUseItem());
 		if (!hunter.isUsingItem() || style == null || !StaminaService.has(hunter, cost) || !Awakening.works(hunter, Trait.CAST_OFF) || !Awakening.hunting(hunter)) {
 			return;
