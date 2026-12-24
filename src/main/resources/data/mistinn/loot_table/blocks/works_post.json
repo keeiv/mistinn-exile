@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:copy_components",
+            "include": [
+              "mistinn:work_site"
+            ],
+            "source": "block_entity"
+          },
+          "name": "mistinn:works_post"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mistinn:blocks/works_post"
+}

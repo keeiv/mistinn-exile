@@ -43,7 +43,7 @@ public final class MistinnChainScreenTest implements FabricClientGameTest {
 					check(width <= ChainScreen.LINE - 20, code + " " + key + " fits: " + width);
 				}
 				for (HuntSpawns.Rule rule : HuntSpawns.rules()) {
-					int width = mc.font.width(language.getOrDefault(rule.type().getDescriptionId()));
+					int width = mc.font.width(language.getOrDefault("hunt.mistinn.mark.scarred").replace("%s", language.getOrDefault(rule.type().getDescriptionId())));
 					check(width <= ChainScreen.NAME, code + " " + HuntersLedgerScreen.kind(rule.type()) + " fits: " + width);
 				}
 				for (String key : new String[] {"gui.mistinn.chain.on", "gui.mistinn.chain.off"}) {

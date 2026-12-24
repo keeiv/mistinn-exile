@@ -86,7 +86,7 @@ public final class MistinnHuntersLedgerTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			Vec3 from = world.getServer().computeOnServer(server -> player(server).position());
 			world.getServer().runOnServer(server -> {
-				check(SaltService.get(player(server)) == 1000 - Departure.fee(Frenzy.MOST), "its salt is taken");
+				check(SaltService.get(player(server)) == 1000 - Departure.fee(Frenzy.MOST, 0), "its salt is taken");
 				check(Departure.ask(player(server), "stormhide", 0) == Departure.Result.BUSY, "one hunt at a time");
 			});
 			for (int i = 0; i < 60 && world.getServer().computeOnServer(server -> HuntTrip.quarry(player(server)) == null); i++) {

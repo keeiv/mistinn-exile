@@ -8,6 +8,9 @@ import life.shizune.mistinn.fix.Fleeting;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.terra.HomesteadTravel;
+import life.shizune.mistinn.work.Work;
+import life.shizune.mistinn.work.WorkService;
+import life.shizune.mistinn.work.WorksPostBlockEntity;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -69,6 +72,8 @@ public final class HuntTrip {
 	private final UUID leader;
 	private final @Nullable HuntChain chain;
 	private final @Nullable Writ writ;
+	private final int lodge;
+	private boolean scarred;
 	private HuntSpawns.Rule rule;
 	private int level;
 	private int paid;
@@ -89,6 +94,7 @@ public final class HuntTrip {
 		this.level = level;
 		this.paid = paid;
 		this.from = leader.position();
+		this.lodge = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.LODGE, WorkService.REACH);
 	}
 
 	public static void register() {
@@ -177,12 +183,11 @@ public final class HuntTrip {
 			trip.beast = null;
 			trip.stage = Stage.SETTLING;
 			trip.age = 0;
-			if (!rest) {
-				trip.chain.stake();
-			}
+			trip.scarred = next.scarred();
+			trip.chain.stake((rest ? 0 : HuntChain.STAKE) + (trip.scarred ? HuntChain.SCARRED : 0));
 			for (ServerPlayer each : trip.here(hunter.level().getServer(), hunter.level())) {
 				if (rest) {
-					HuntChain.rested(each);
+					HuntChain.rested(each, HuntChain.RESTED);
 				}
 				each.sendSystemMessage(Component.translatable("message.mistinn.departure.there", found.type().getDescription()).withStyle(ChatFormatting.GOLD));
 			}
@@ -268,6 +273,9 @@ public final class HuntTrip {
 		company.addFirst(hunter);
 		for (ServerPlayer each : company) {
 			this.party.add(each.getUUID());
+			if (this.lodge >= 2) {
+				HuntChain.rested(each, 1.0F);
+			}
 			HomesteadTravel.carry(each, world, Vec3.atBottomCenterOf(camp));
 			each.sendSystemMessage(Component.translatable("message.mistinn.departure.there", this.rule.type().getDescription()).withStyle(ChatFormatting.GOLD));
 			MutableComponent back = Component.translatable("message.mistinn.departure.back");
@@ -327,6 +335,9 @@ public final class HuntTrip {
 		if (this.age % 10 == 0) {
 			GreatBeast found = HuntSpawns.called(world, here.getFirst(), this.rule.type(), this.level);
 			if (found != null) {
+				if (this.scarred) {
+					found.setMark(BeastMark.SCARRED);
+				}
 				if (this.writ != null) {
 					this.writ.put(found);
 				}
@@ -376,7 +387,11 @@ public final class HuntTrip {
 			return;
 		}
 		ServerPlayer chooses = here.getFirst();
-		this.chain.offer(HuntChain.after(HuntLog.get(chooses), EntityType.getKey(this.rule.type()).getPath(), this.level, chooses.getRandom()));
+		List<HuntChain.Next> nexts = new ArrayList<>(HuntChain.after(HuntLog.get(chooses), EntityType.getKey(this.rule.type()).getPath(), this.level, chooses.getRandom()));
+		if (this.lodge >= Work.STAGES) {
+			nexts.add(HuntChain.scarred(HuntLog.get(chooses), nexts, chooses.getRandom()));
+		}
+		this.chain.offer(nexts);
 		this.stage = Stage.RESTING;
 		MutableComponent again = Component.translatable("message.mistinn.chain.choose");
 		chooses.sendSystemMessage(again.withStyle(style -> style.withColor(ChatFormatting.GOLD).withUnderlined(true).withClickEvent(new ClickEvent.RunCommand(NEXT))));
