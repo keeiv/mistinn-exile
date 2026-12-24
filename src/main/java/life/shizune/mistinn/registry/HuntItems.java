@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Function;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.forge.CarbonArmor;
+import life.shizune.mistinn.hunt.Rageheart;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,6 +43,10 @@ public final class HuntItems {
 	public static final Item GRINDMAW_GEM = register("grindmaw_gem", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
 	/** 霧蝕結晶: what the deep mist leaves in a beast it has eaten into. */
 	public static final Item MIST_CRYSTAL = register("mist_crystal", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
+	/** 焰, 霜, 雷, 瘴, 霧狂核 and their shards: what a frenzied beast's heart has hardened into ({@link Rageheart}), in the order of its kinds. */
+	public static final List<Item> RAGEHEARTS = java.util.Arrays.stream(Rageheart.values())
+		.map(heart -> register(heart.id(), Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant())).toList();
+	public static final Item CORE_SHARD = register("core_shard", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
 	/** 高碳金, 提煉鑽, 金碳石模板: what the carbon furnace makes. */
 	public static final Item CARBON_GOLD = register("carbon_gold", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
 	public static final Item REFINED_DIAMOND = register("refined_diamond", Item::new, new Item.Properties().rarity(Rarity.RARE));
@@ -80,6 +85,8 @@ public final class HuntItems {
 	public static List<Item> shown() {
 		List<Item> all = new java.util.ArrayList<>(List.of(CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM, MIST_CRYSTAL,
 			CARBON_GOLD, CARBON_SILVER, REFINED_DIAMOND, CARBON_STONE_TEMPLATE, CARBON_SILVER_TEMPLATE));
+		all.addAll(RAGEHEARTS);
+		all.add(CORE_SHARD);
 		all.addAll(allArmor());
 		all.addAll(HuntTools.all());
 		all.addAll(life.shizune.mistinn.hunt.HuntKinds.drops());

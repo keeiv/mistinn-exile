@@ -2,7 +2,9 @@ package life.shizune.mistinn.test;
 
 import java.util.Map;
 import java.util.Objects;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastMark;
 import life.shizune.mistinn.hunt.BeastTrips;
@@ -14,15 +16,21 @@ import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.Rageheart;
 import life.shizune.mistinn.hunt.Swiftfang;
 import life.shizune.mistinn.registry.HuntEntities;
+import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.team.PartyScale;
 import life.shizune.mistinn.team.TeamService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -199,6 +207,34 @@ public final class MistinnFrenzyTest {
 		beast.setNoAi(true);
 		Frenzy.drive(beast, level);
 		return beast;
+	}
+
+	/** Whoever brings a frenzied one down has its heart and shards of it, more at a higher level; an ordinary one leaves neither. */
+	@GameTest(maxTicks = 40)
+	public void itsHeartIsLeft(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		for (int level : new int[] {0, 1, 6, 10}) {
+			GreatBeast beast = beast(helper);
+			Frenzy.drive(beast, level);
+			beast.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 50000.0F);
+			int hearts = held(helper, hunter, Rageheart.EMBER.item());
+			helper.assertTrue(hearts == Rageheart.hearts(level), "hearts at " + level + ": " + hearts);
+			helper.assertTrue(held(helper, hunter, HuntItems.CORE_SHARD) == Rageheart.shards(level), "shards at " + level);
+		}
+		for (Rageheart heart : Rageheart.values()) {
+			helper.assertTrue(helper.getLevel().recipeAccess().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(heart.id()))).isPresent(), heart + " is made from shards");
+		}
+		helper.succeed();
+	}
+
+	/** How many of this a hunter was just given, in their pack or at their feet; and they are taken away again. */
+	private static int held(final GameTestHelper helper, final ServerPlayer hunter, final Item item) {
+		int held = Carried.take(hunter, item, 99);
+		for (ItemEntity lying : helper.getLevel().getEntitiesOfClass(ItemEntity.class, hunter.getBoundingBox().inflate(4.0), one -> one.getItem().is(item))) {
+			held += lying.getItem().getCount();
+			lying.discard();
+		}
+		return held;
 	}
 
 	private static HuntLog.Line at(final HuntLog.Line line, final int frenzy) {
