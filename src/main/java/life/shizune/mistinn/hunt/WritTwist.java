@@ -2,6 +2,7 @@ package life.shizune.mistinn.hunt;
 
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.jspecify.annotations.Nullable;
@@ -13,7 +14,9 @@ public enum WritTwist {
 	/** 矮小: as small as they come, and hardly resting. */
 	SLIGHT,
 	/** 硬皮: hard all over, until a part of it is broken. */
-	HARDENED;
+	HARDENED,
+	/** 死鬥: it never limps home, and rests less the nearer it is to falling. */
+	UNYIELDING;
 
 	/** 巨軀: how much more health. */
 	public static final double BULK = 0.2;
@@ -22,6 +25,9 @@ public enum WritTwist {
 	/** 硬皮: what is left of a blow on a whole part, and what one on a broken part comes to. */
 	public static final float HIDE = 0.8F;
 	public static final float SEAM = 1.4F;
+	/** 死鬥: the share of its health it begins to hurry at, and what is left of its rests at the very end. */
+	public static final float HURRIES = 0.5F;
+	public static final float LAST = 0.5F;
 	/** How far past a gold crown's size those two are. */
 	private static final float PAST = 0.01F;
 
@@ -54,6 +60,14 @@ public enum WritTwist {
 
 	/** What the rest after one of its blows comes to. */
 	static int rest(final GreatBeast beast, final int plain) {
-		return Writ.twisted(beast, SLIGHT) ? Math.round(plain * HASTE) : plain;
+		if (Writ.twisted(beast, SLIGHT)) {
+			return Math.round(plain * HASTE);
+		}
+		return Writ.twisted(beast, UNYIELDING) ? Math.round(plain * hurry(beast.getHealth() / beast.getMaxHealth())) : plain;
+	}
+
+	/** 死鬥: what is left of its rests with this share of its health left. */
+	public static float hurry(final float left) {
+		return left >= HURRIES ? 1.0F : Mth.lerp(Math.max(0.0F, left) / HURRIES, LAST, 1.0F);
 	}
 }

@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import java.time.LocalDate;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.achievement.Achievement;
@@ -21,6 +22,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
 
 /** 獵令: weeks by the calendar, every kind in its turn, how hard one is, what is unlike about its quarry, and that it pays once. */
@@ -98,6 +101,34 @@ public final class MistinnWritTest {
 		helper.assertTrue(plain > 0.0F && Math.abs(whole - plain * WritTwist.HIDE) < 0.05F, "less while they are whole: " + whole + " of " + plain);
 		helper.assertTrue(Math.abs(broken - plain * WritTwist.SEAM) < 0.05F, "and more where one is broken: " + broken);
 		helper.succeed();
+	}
+
+	/** Worn down, any other of its kind makes for its lair; this one does not, and rests less and less. */
+	@GameTest(maxTicks = 140)
+	public void anUnyieldingOneNeverLimpsHome(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		hunter.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1000, 4, false, false));
+		int week = Writ.now();
+		while (Writ.of(week).twist() != WritTwist.UNYIELDING) {
+			week--;
+		}
+		GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 3));
+		GreatBeast plain = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 3));
+		Writ.of(week).put(beast);
+		// a hunter just come into the world is nobody's prey yet
+		helper.runAfterDelay(70, () -> {
+			for (GreatBeast each : List.of(beast, plain)) {
+				each.setTarget(hunter);
+				each.setHealth(each.getMaxHealth() * 0.1F);
+			}
+		});
+		helper.runAfterDelay(90, () -> {
+			// already at its lair, the plain one may lie down in it at once
+			helper.assertTrue(plain.limping() || plain.sleeping(), "the plain one makes for its lair");
+			helper.assertFalse(beast.limping() || beast.sleeping(), "the other does not");
+			helper.assertTrue(WritTwist.hurry(0.8F) == 1.0F && WritTwist.hurry(0.25F) == (1.0F + WritTwist.LAST) / 2.0F && WritTwist.hurry(0.0F) == WritTwist.LAST, "faster to the end");
+			helper.succeed();
+		});
 	}
 
 	/** What a blow does to one that is the quarry of this week's writ, or of none, its parts whole or all broken. */

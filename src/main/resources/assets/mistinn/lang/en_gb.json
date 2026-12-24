@@ -4024,6 +4024,7 @@
   "writ.mistinn.twist.giant": "A giant of its kind, with 20% more health.",
   "writ.mistinn.twist.slight": "A runt that hardly rests between blows.",
   "writ.mistinn.twist.hardened": "Hard-hided, so blows do less, until a part breaks: there they do far more.",
+  "writ.mistinn.twist.unyielding": "Never limps away. Below half health, it strikes faster the closer it is to falling.",
   "writ.mistinn.name.0": "Sleepless %s",
   "writ.mistinn.name.1": "%s the Bell-Eater",
   "writ.mistinn.name.2": "%s the Salt-Licker",
