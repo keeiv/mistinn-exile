@@ -64,6 +64,6 @@ public record ApostleHurt(double pace, float power, double guard, double roll, b
 
 	/** The branches that take both arms. */
 	public static boolean twoHanded(final WeaponStyle style) {
-		return style == WeaponStyle.CLEAVE || style == WeaponStyle.THRUST || style == WeaponStyle.REAP;
+		return style == WeaponStyle.CLEAVE || style == WeaponStyle.THRUST || style == WeaponStyle.REAP || style == WeaponStyle.DRAW;
 	}
 }

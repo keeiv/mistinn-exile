@@ -8,6 +8,7 @@ import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponItem;
+import life.shizune.mistinn.weapon.flow.FlowService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
@@ -165,7 +166,12 @@ public final class Guard {
 		if (drawing && hunter.getTicksUsingItem() >= reaction && Wits.aimedAt(hunter, mob)) {
 			return now - hunter.getTicksUsingItem();
 		}
-		if (hunter.isSwinging() && hunter.getSwingAnimation(0.0F) < 0.35F && mob.distanceTo(hunter) <= 4.0) {
+		Long looms = FlowService.looms(hunter);
+		if (looms != null && now - looms >= reaction && Wits.aimedAt(hunter, mob)) {
+			return looms;
+		}
+		int cutting = FlowService.swinging(hunter);
+		if ((hunter.isSwinging() && hunter.getSwingAnimation(0.0F) < 0.35F || cutting >= 0 && cutting < 35) && mob.distanceTo(hunter) <= 4.0) {
 			// one swing is weighed once: a swing lasts about six ticks
 			return now / 6L;
 		}

@@ -9,6 +9,7 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.weapon.WeaponItem;
+import life.shizune.mistinn.weapon.flow.FlowService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -232,6 +233,10 @@ public final class Moves {
 		if (hunter.isUsingItem() && hunter.getUseItem().getItem() instanceof WeaponItem && hunter.getTicksUsingItem() >= reaction
 			&& mob.distanceTo(hunter) <= HEAVY_NEAR && Wits.aimedAt(hunter, mob)) {
 			return now - hunter.getTicksUsingItem();
+		}
+		Long looms = FlowService.looms(hunter);
+		if (looms != null && now - looms >= reaction && mob.distanceTo(hunter) <= HEAVY_NEAR && Wits.aimedAt(hunter, mob)) {
+			return looms;
 		}
 		for (AbstractArrow arrow : mob.level().getEntitiesOfClass(AbstractArrow.class, mob.getBoundingBox().inflate(ARROW_NEAR),
 			a -> a.getOwner() == hunter && a.getDeltaMovement().lengthSqr() > 0.25)) {

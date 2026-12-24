@@ -148,7 +148,7 @@ public class Cinderback extends GreatBeast {
 		if (part != null && part.id().equals("head") && style == WeaponStyle.SMASH) {
 			return 1.25F;
 		}
-		if (part != null && part.id().equals("tail") && (style == WeaponStyle.SLASH || style == WeaponStyle.CLEAVE || style == WeaponStyle.REAP)) {
+		if (part != null && part.id().equals("tail") && (style == WeaponStyle.SLASH || style == WeaponStyle.CLEAVE || style == WeaponStyle.REAP || style == WeaponStyle.DRAW)) {
 			return 1.2F;
 		}
 		return plates && style != WeaponStyle.SMASH ? 0.7F : 1.0F;
