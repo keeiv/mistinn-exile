@@ -3981,6 +3981,8 @@
   "gui.mistinn.chain.title": "连续狩猎：已打倒 %s 只",
   "gui.mistinn.chain.pot": "奖池：%s 块碎片",
   "gui.mistinn.chain.more": "再打倒一只，奖池变成 %s 块",
+  "gui.mistinn.chain.rest": "出发前：休息，恢复 %s%% 体力",
+  "gui.mistinn.chain.stake": "出发前：不休息，奖池多 %s 块",
   "gui.mistinn.chain.home": "带着奖池回家",
   "container.mistinn.carbon_furnace": "高碳熔炉",
   "container.mistinn.carbon_furnace.left": "还要 %s 分 %s 秒",

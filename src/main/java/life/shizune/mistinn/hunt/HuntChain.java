@@ -4,11 +4,15 @@ import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.stamina.StaminaService;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 
@@ -24,6 +28,9 @@ public final class HuntChain {
 	public static final int MOST = 5;
 	/** How long the hunters may think between two, in ticks. */
 	public static final int REST = 1200;
+	/** What going on without a rest puts in the pot, in shards, and how much of a hunter's health a rest gives back. */
+	public static final int STAKE = 2;
+	public static final float RESTED = 0.25F;
 	/** What so many wins have come to, in shards, at the middle of the levels. */
 	private static final int[] POT = {0, 0, 2, 5, 9, 15};
 
@@ -36,6 +43,7 @@ public final class HuntChain {
 	private int wins;
 	private int lowest = Frenzy.MOST;
 	private int paid;
+	private int staked;
 	private List<Next> nexts = List.of();
 
 	/** What a run of so many wins is worth, the easiest of them at this level: more for harder ones, half as much for plain ones. */
@@ -55,7 +63,7 @@ public final class HuntChain {
 
 	/** What has grown and is not paid out yet. */
 	public int pot() {
-		return Math.max(0, worth(this.wins, this.lowest) - this.paid);
+		return Math.max(0, worth(this.wins, this.lowest) + this.staked - this.paid);
 	}
 
 	/** Pays the pot out: what was in it, and it is empty. */
@@ -63,6 +71,17 @@ public final class HuntChain {
 		int pot = this.pot();
 		this.paid += pot;
 		return pot;
+	}
+
+	/** The hunters go on without a rest, and the pot is the bigger for it. */
+	public void stake() {
+		this.staked += STAKE;
+	}
+
+	/** A hunter has rested: some of their health is back, and all of their breath. */
+	public static void rested(final ServerPlayer hunter) {
+		BodyService.heal(hunter, BodyService.max(hunter) * BodyPart.values().length * RESTED / BodyService.DAMAGE_SCALE);
+		StaminaService.restore(hunter, StaminaService.max(hunter));
 	}
 
 	/** Whether this win pays the pot out by itself. */
@@ -98,7 +117,7 @@ public final class HuntChain {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(OfferPayload.TYPE, OfferPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PickPayload.TYPE, PickPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> HuntTrip.next(context.player(), payload.pick()));
+		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> HuntTrip.next(context.player(), payload.pick(), payload.rest()));
 	}
 
 	/** What has been won, what is in the pot, what it would be after one more, what may come next, and how long there is to choose. */
@@ -114,10 +133,11 @@ public final class HuntChain {
 		}
 	}
 
-	/** The one picked of those offered, by its place, or anything else to go home. */
-	public record PickPayload(int pick) implements CustomPacketPayload {
+	/** The one picked of those offered, by its place, or anything else to go home; and whether they rest before it or go straight on. */
+	public record PickPayload(int pick, boolean rest) implements CustomPacketPayload {
 		public static final Type<PickPayload> TYPE = new Type<>(Mistinn.id("hunt_chain_pick"));
-		public static final StreamCodec<ByteBuf, PickPayload> CODEC = ByteBufCodecs.VAR_INT.map(PickPayload::new, PickPayload::pick);
+		public static final StreamCodec<ByteBuf, PickPayload> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, PickPayload::pick, ByteBufCodecs.BOOL, PickPayload::rest, PickPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
@@ -128,6 +148,6 @@ public final class HuntChain {
 	/** What is put before whoever chooses, so many ticks before the choice is made for them. */
 	OfferPayload offered(final int ticks) {
 		int even = this.nexts.stream().mapToInt(Next::level).min().orElse(0);
-		return new OfferPayload(this.wins, this.pot(), Math.max(0, worth(this.wins + 1, Math.min(this.lowest, even)) - this.paid), this.nexts, ticks);
+		return new OfferPayload(this.wins, this.pot(), Math.max(0, worth(this.wins + 1, Math.min(this.lowest, even)) + this.staked - this.paid), this.nexts, ticks);
 	}
 }

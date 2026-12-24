@@ -3981,6 +3981,8 @@
   "gui.mistinn.chain.title": "連続狩猟：%s頭討伐",
   "gui.mistinn.chain.pot": "貯まった欠片：%s個",
   "gui.mistinn.chain.more": "もう一頭倒すと%s個になる",
+  "gui.mistinn.chain.rest": "出発前：休む（体力を%s%%回復）",
+  "gui.mistinn.chain.stake": "出発前：休まない（欠片+%s個）",
   "gui.mistinn.chain.home": "欠片を持って帰る",
   "container.mistinn.carbon_furnace": "高炭素炉",
   "container.mistinn.carbon_furnace.left": "残り %s分%s秒",
