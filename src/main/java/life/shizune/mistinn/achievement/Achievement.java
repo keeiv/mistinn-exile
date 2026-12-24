@@ -114,6 +114,18 @@ public enum Achievement {
 	SEEN_THROUGH("seen_through", 200),
 	/** 斷鍊: a rust jelly brought down while its tendrils held the hunter. */
 	CHAIN_CUT("chain_cut", 300),
+	/** 壓住狂氣: a great beast brought down in its frenzy. */
+	FRENZY_SLAIN("frenzy_slain", 300),
+	/** 狂到盡頭: one at the last level of it. */
+	FRENZY_TEN("frenzy_ten", 1500),
+	/** 量了又量: a gold crown earned, of either end. */
+	GOLD_CROWN("gold_crown", 300),
+	/** 知根知底: every mark there is against one kind. */
+	FOUR_MARKS("four_marks", 1000),
+	/** 醒來的武器: a weapon's first step unbound. */
+	UNBOUND("unbound", 300),
+	/** 毫無保留: all five steps of one. */
+	UNBOUND_WHOLE("unbound_whole", 1500),
 	// 鹽棋: none of them pays salt, since nothing on the board may be worth playing it for
 	/** 再來一盤: a game at the salt board played until it was decided, won or lost. */
 	BOARD_GAME("board_game", 0),

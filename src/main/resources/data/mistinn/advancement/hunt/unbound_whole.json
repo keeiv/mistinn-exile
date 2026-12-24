@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/unbound",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.unbound_whole.desc"
+    },
+    "icon": {
+      "id": "mistinn:liberated_greatsword"
+    },
+    "title": {
+      "translate": "achievement.mistinn.unbound_whole"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

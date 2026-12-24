@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/elite_slain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.gold_crown.desc"
+    },
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "achievement.mistinn.gold_crown"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

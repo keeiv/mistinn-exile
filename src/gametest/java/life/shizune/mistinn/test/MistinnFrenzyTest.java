@@ -1,7 +1,10 @@
 package life.shizune.mistinn.test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.grid.Carried;
@@ -89,6 +92,20 @@ public final class MistinnFrenzyTest {
 		beast.hurtServer(helper.getLevel(), fresh.damageSources().playerAttack(fresh), 50000.0F);
 		HuntLog.Line line = HuntLog.get(fresh).line("cinderback");
 		helper.assertTrue(line.frenzy() == 1 && line.frenzied() > 0, "one level on, not eight: " + line);
+		helper.assertTrue(AchievementService.has(fresh, Achievement.FRENZY_SLAIN) && !AchievementService.has(fresh, Achievement.FRENZY_TEN), "remembered as the first, and not as the last");
+		helper.assertFalse(AchievementService.has(fresh, Achievement.GOLD_CROWN) || AchievementService.has(fresh, Achievement.FOUR_MARKS), "and no crown came of it");
+		helper.succeed();
+	}
+
+	/** The last level, a crown at either end, a swift hunt alone and one untouched: all of it is remembered at the next hunt. */
+	@GameTest(maxTicks = 40)
+	public void everyMarkIsRemembered(final GameTestHelper helper) {
+		ServerPlayer old = hunter(helper);
+		old.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", new HuntLog.Line(GreatBeast.GOLD_LARGE, GreatBeast.GOLD_SMALL, 4000, 4000, 1, Frenzy.MOST, 4000))));
+		beast(helper).hurtServer(helper.getLevel(), old.damageSources().playerAttack(old), 50000.0F);
+		for (Achievement each : List.of(Achievement.FRENZY_TEN, Achievement.GOLD_CROWN, Achievement.FOUR_MARKS)) {
+			helper.assertTrue(AchievementService.has(old, each), each + " is remembered");
+		}
 		helper.succeed();
 	}
 

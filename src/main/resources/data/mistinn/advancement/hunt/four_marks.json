@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/gold_crown",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.four_marks.desc"
+    },
+    "icon": {
+      "id": "mistinn:hunters_ledger"
+    },
+    "title": {
+      "translate": "achievement.mistinn.four_marks"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -1,7 +1,11 @@
 package life.shizune.mistinn.hunt;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.Predicate;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
+import net.minecraft.server.level.ServerPlayer;
 
 /** 標記: what may be earned against one kind of great beast: a gold crown of either end, a swift hunt alone, and one come out of untouched. */
 public enum HuntMark {
@@ -23,5 +27,21 @@ public enum HuntMark {
 	/** Whether what is kept of a kind earns it. */
 	public boolean on(final HuntLog.Line line) {
 		return this.earned.test(line);
+	}
+
+	/** Grants whatever this line of a hunter's log is worth remembering for. */
+	static void remembered(final ServerPlayer hunter, final HuntLog.Line line) {
+		if (line.frenzy() > 0) {
+			AchievementService.grant(hunter, Achievement.FRENZY_SLAIN);
+		}
+		if (line.frenzy() >= Frenzy.MOST) {
+			AchievementService.grant(hunter, Achievement.FRENZY_TEN);
+		}
+		if (CROWN_LARGE.on(line) || CROWN_SMALL.on(line)) {
+			AchievementService.grant(hunter, Achievement.GOLD_CROWN);
+		}
+		if (Arrays.stream(values()).allMatch(mark -> mark.on(line))) {
+			AchievementService.grant(hunter, Achievement.FOUR_MARKS);
+		}
 	}
 }

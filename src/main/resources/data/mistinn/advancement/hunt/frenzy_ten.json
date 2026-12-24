@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/frenzy_slain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.frenzy_ten.desc"
+    },
+    "icon": {
+      "id": "mistinn:ember_core"
+    },
+    "title": {
+      "translate": "achievement.mistinn.frenzy_ten"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

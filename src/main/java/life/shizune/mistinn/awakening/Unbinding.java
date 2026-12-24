@@ -6,6 +6,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.hunt.Rageheart;
 import life.shizune.mistinn.registry.HuntBlocks;
@@ -116,6 +118,10 @@ public final class Unbinding {
 			pay(hunter, cost(weapon, trait));
 		}
 		Awakening.choose(weapon, trait);
+		AchievementService.grant(hunter, Achievement.UNBOUND);
+		if (Awakening.traits(weapon).size() >= MOST) {
+			AchievementService.grant(hunter, Achievement.UNBOUND_WHOLE);
+		}
 		hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
 		hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5F, 0.8F);
 		hunter.level().sendParticles(ParticleTypes.CRIMSON_SPORE, hunter.getX(), hunter.getY() + 1.0, hunter.getZ(), 30, 0.5, 0.5, 0.5, 0.0);
