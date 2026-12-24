@@ -74,6 +74,7 @@ public final class HuntTrip {
 	private final @Nullable Writ writ;
 	private final int lodge;
 	private final int tower;
+	private final boolean warm;
 	private boolean scarred;
 	private HuntSpawns.Rule rule;
 	private int level;
@@ -97,6 +98,7 @@ public final class HuntTrip {
 		this.from = leader.position();
 		this.lodge = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.LODGE, WorkService.REACH);
 		this.tower = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.TOWER, WorkService.REACH);
+		this.warm = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.SPRING, WorkService.REACH) >= Work.STAGES;
 	}
 
 	public static void register() {
@@ -122,6 +124,12 @@ public final class HuntTrip {
 
 	public static boolean on(final ServerPlayer hunter) {
 		return of(hunter) != null;
+	}
+
+	/** Whether this hunter set out warm from a hot spring, on the hunt they are on. */
+	public static boolean warm(final ServerPlayer hunter) {
+		HuntTrip trip = of(hunter);
+		return trip != null && trip.warm;
 	}
 
 	/** The beast this hunter is out after, if it is about. */
@@ -280,6 +288,9 @@ public final class HuntTrip {
 			}
 			HomesteadTravel.carry(each, world, Vec3.atBottomCenterOf(camp));
 			each.sendSystemMessage(Component.translatable("message.mistinn.departure.there", this.rule.type().getDescription()).withStyle(ChatFormatting.GOLD));
+			if (this.warm) {
+				each.sendSystemMessage(Component.translatable("message.mistinn.spring.warm").withStyle(ChatFormatting.AQUA));
+			}
 			MutableComponent back = Component.translatable("message.mistinn.departure.back");
 			each.sendSystemMessage(back.withStyle(style -> style.withColor(ChatFormatting.GRAY).withUnderlined(true).withClickEvent(new ClickEvent.RunCommand(HOME))));
 		}
