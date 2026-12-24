@@ -5,6 +5,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.faction.FactionFighter;
+import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.station.StationHand;
 import life.shizune.mistinn.terra.Tiller;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +30,9 @@ import static life.shizune.mistinn.weapon.HeavyService.Shape;
 
 /** Which creatures a heavy blow covers: its arc, its reach, and who may be struck. */
 public final class HeavyReach {
+	/** How far a great beast's parts may stick out past the box in the middle of it. */
+	private static final double LONGEST = 8.0;
+
 	private HeavyReach() {
 	}
 
@@ -49,17 +54,31 @@ public final class HeavyReach {
 			case RING -> shape.reach();
 			case BURST -> shape.reach() + BURST_AHEAD;
 		};
-		if (shape.kind() == Kind.LINE) {
-			return thrust(player, radius, shape.width() / 2.0);
-		}
 		List<LivingEntity> found = new ArrayList<>();
+		if (shape.kind() == Kind.LINE) {
+			found.addAll(thrust(player, radius, shape.width() / 2.0));
+			outstretched(player, radius, found);
+			return found;
+		}
 		Set<LivingEntity> seen = new HashSet<>();
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius + 1.0), e -> attackable(player, e))) {
 			if (seen.add(target) && covers(player, shape, target, reach)) {
 				found.add(target);
 			}
 		}
+		if (shape.kind() == Kind.ARC) {
+			outstretched(player, radius, found);
+		}
 		return found;
+	}
+
+	/** Adds each great beast whose head, tail or limb the hunter looks at within reach, past the box in the middle of it. */
+	private static void outstretched(final ServerPlayer player, final double reach, final List<LivingEntity> found) {
+		for (GreatBeast beast : player.level().getEntitiesOfClass(GreatBeast.class, player.getBoundingBox().inflate(reach + LONGEST), each -> !found.contains(each))) {
+			if (attackable(player, beast) && BeastPart.reachedAt(beast, beast.size(), beast.boxes(), player.getEyePosition(), player.getLookAngle(), reach) <= reach) {
+				found.add(beast);
+			}
+		}
 	}
 
 	/** Clip the whole shaft against each body, including a corner a quarter-block step could skip. */
