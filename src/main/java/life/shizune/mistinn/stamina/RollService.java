@@ -128,6 +128,7 @@ public final class RollService {
 			return;
 		}
 		StaminaService.spend(player, cost(player, kind));
+		life.shizune.mistinn.awakening.TraitTurns.rolled(player, cost(player, kind));
 		life.shizune.mistinn.awakening.EasedRoll.spend(player);
 		LAST.put(player.getUUID(), now);
 		life.shizune.mistinn.body.Hands.moved(player);

@@ -6,6 +6,7 @@ import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.awakening.TraitBlows;
 import life.shizune.mistinn.awakening.TraitMarks;
 import life.shizune.mistinn.awakening.TraitSteps;
+import life.shizune.mistinn.awakening.TraitTurns;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.BeastTrips;
@@ -202,6 +203,75 @@ public final class MistinnTraitTest {
 		}
 		helper.runAfterDelay(14 + all * 24L, () -> {
 			helper.assertTrue(downs[0] == 2, "down twice: " + downs[0]);
+			helper.succeed();
+		});
+	}
+
+	/** 回天: a parry with next to no breath left gives half of it back, and not again at once. */
+	@GameTest(maxTicks = 20)
+	public void aLastParryGivesBreathBack(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.UNRIVETER, Trait.SECOND_WIND);
+		float max = StaminaService.max(hunter);
+		parry(helper, hunter, beast);
+		helper.assertTrue(StaminaService.get(hunter) <= max, "with breath to spare it is a parry like any other");
+		for (int time = 0; time < 2; time++) {
+			ParryService.forget(hunter);
+			StaminaService.restore(hunter, max);
+			StaminaService.spend(hunter, max * 0.8F);
+			helper.assertTrue(ParryService.raise(hunter), "the guard goes up");
+			float before = StaminaService.get(hunter);
+			ParryService.meet(hunter, helper.getLevel(), beast.damageSources().mobAttack(beast), 1.0F);
+			float back = StaminaService.get(hunter) - before - ParryService.REFUND;
+			helper.assertTrue(Math.abs(back - (time == 0 ? max * TraitTurns.WIND : 0.0F)) < 0.1F, "back the " + (time + 1) + ". time: " + back);
+		}
+		helper.succeed();
+	}
+
+	/** 奪命: three blows soon after a wound give back two fifths of what it took. */
+	@GameTest(maxTicks = 100)
+	public void bloodIsTakenBack(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.UNRIVETER, Trait.RECLAIM);
+		helper.runAfterDelay(65, () -> {
+			float whole = BodyService.get(hunter).total();
+			hunter.hurtServer(helper.getLevel(), beast.damageSources().mobAttack(beast), 5.0F);
+			float hurt = BodyService.get(hunter).total();
+			helper.assertTrue(hurt < whole, "the blow takes something");
+			worn(helper, hunter, beast);
+			worn(helper, hunter, beast);
+			helper.assertTrue(BodyService.get(hunter).total() == hurt, "two are not enough");
+			worn(helper, hunter, beast);
+			float back = BodyService.get(hunter).total() - hurt;
+			helper.assertTrue(Math.abs(back - (whole - hurt) * TraitTurns.RECLAIMED) < 0.2F, "the third brings it back: " + back + " of " + (whole - hurt));
+			worn(helper, hunter, beast);
+			helper.succeed();
+		});
+	}
+
+	/** 棄守: a roll out of a charge costs twice and keeps it; without the breath for that it is an ordinary roll. */
+	@GameTest(maxTicks = 60)
+	public void aRollKeepsTheCharge(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.BORROWED_FORCE, Trait.UNRIVETER, Trait.CAST_OFF);
+		float cost = RollService.cost(hunter, RollService.Kind.ROLL);
+		// a hunter without a client does not count the ticks of a charge: a parry gives it half of one
+		parry(helper, hunter, beast);
+		ParryService.forget(hunter);
+		hunter.gameMode.useItem(hunter, helper.getLevel(), hunter.getMainHandItem(), InteractionHand.MAIN_HAND);
+		helper.assertTrue(hunter.isUsingItem() && hunter.getTicksUsingItem() == 0, "charging, from half: " + hunter.getTicksUsingItem());
+		helper.runAfterDelay(TraitSteps.MOMENT - 5, () -> {
+			helper.assertTrue(hunter.getTicksUsingItem() == 0, "ticks counted: " + hunter.getTicksUsingItem());
+			float before = StaminaService.get(hunter);
+			RollService.request(hunter, 0.0F);
+			helper.assertTrue(!hunter.isUsingItem() && Math.abs(before - StaminaService.get(hunter) - cost * 2.0F) < 0.01F, "twice the cost: " + (before - StaminaService.get(hunter)));
+		});
+		helper.runAfterDelay(TraitSteps.MOMENT + 10, () -> {
+			helper.assertTrue(HeavyNumbers.charge(hunter, WeaponStyle.SLASH, 0) == TraitSteps.BORROWED, "and the charge is kept past the parry's own time");
+			hunter.gameMode.useItem(hunter, helper.getLevel(), hunter.getMainHandItem(), InteractionHand.MAIN_HAND);
+			StaminaService.spend(hunter, StaminaService.get(hunter) - cost * 1.5F);
+			RollService.request(hunter, 0.0F);
+			helper.assertTrue(Math.abs(StaminaService.get(hunter) - cost * 0.5F) < 0.01F, "no breath for twice, so once: " + StaminaService.get(hunter));
 			helper.succeed();
 		});
 	}

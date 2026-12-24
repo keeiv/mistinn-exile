@@ -39,6 +39,7 @@ public final class TraitBlows {
 		if (!own) {
 			return;
 		}
+		TraitTurns.struck(hunter);
 		if (broken) {
 			TraitMarks.wounded(hunter);
 		}
