@@ -1,0 +1,31 @@
+package life.shizune.mistinn.awakening;
+
+import it.unimi.dsi.fastutil.floats.FloatConsumer;
+import life.shizune.mistinn.body.Blows;
+import life.shizune.mistinn.forge.Liberation;
+import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.GreatBeast;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import org.jspecify.annotations.Nullable;
+
+/** What the traits make of a hunter's own blows on a great beast. */
+public final class TraitBlows {
+	/** 截鋒: how much harder the blow after a parry wears at a part. */
+	public static final float TURNED_WEAR = 2.0F;
+
+	private TraitBlows() {
+	}
+
+	/** A blow of the hunter's has hurt a great beast on this part (null for none); {@code wear} takes what the part suffers for it. */
+	public static void struck(final ServerPlayer hunter, final GreatBeast beast, final DamageSource source, final @Nullable BeastPart part, final float landed, final FloatConsumer wear) {
+		boolean own = Blows.byHand(source) && source.getDirectEntity() == hunter && !Liberation.letting();
+		float share = 1.0F;
+		if (own && TraitMoments.take(hunter, Trait.EDGE_TURNER)) {
+			share *= TURNED_WEAR;
+		}
+		if (part != null) {
+			wear.accept(landed * share);
+		}
+	}
+}

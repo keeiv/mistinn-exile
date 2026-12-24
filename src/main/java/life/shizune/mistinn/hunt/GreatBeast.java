@@ -208,6 +208,11 @@ public abstract class GreatBeast extends Monster {
 		return false;
 	}
 
+	/** How much a part has been worn towards breaking. */
+	public float worn(final BeastPart part) {
+		return this.wear[this.parts().indexOf(part)];
+	}
+
 	/** Raging now (a mistbitten beast always is). */
 	public boolean angry() {
 		return this.entityData.get(DATA_ANGRY) || this.mark() == BeastMark.MISTBITTEN;
@@ -331,9 +336,7 @@ public abstract class GreatBeast extends Monster {
 		// the killing blow is counted in die(), which runs inside the blow, before this
 		if (by instanceof ServerPlayer hunter && this.isAlive()) {
 			this.dealt.merge(hunter.getUUID(), done, Float::sum);
-			if (part != null) {
-				this.partBlow(level, part, landed);
-			}
+			life.shizune.mistinn.awakening.TraitBlows.struck(hunter, this, source, part, landed, worn -> this.partBlow(level, part, worn));
 		}
 		if (this.getHealth() < this.getMaxHealth() * ANGRY_AT) {
 			this.entityData.set(DATA_ANGRY, true);

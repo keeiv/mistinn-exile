@@ -25,6 +25,7 @@ public abstract class PlayerDodgeMixin {
 				life.shizune.mistinn.achievement.AchievementService.grant(hunter, life.shizune.mistinn.achievement.Achievement.PERFECT_ROLL);
 				life.shizune.mistinn.training.TrainingService.dodged(hunter);
 				life.shizune.mistinn.skill.SpeedPerks.slipped(hunter);
+				life.shizune.mistinn.awakening.TraitSteps.slipped(hunter, source);
 			}
 			cir.setReturnValue(false);
 			return;

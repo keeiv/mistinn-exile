@@ -317,6 +317,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.skin.SkinSync.register();
 		life.shizune.mistinn.hardship.Ferocity.register();
 		life.shizune.mistinn.body.Hands.register();
+		life.shizune.mistinn.awakening.TraitSteps.register();
 
 		LOGGER.info("Mistinn: Exile loaded");
 	}

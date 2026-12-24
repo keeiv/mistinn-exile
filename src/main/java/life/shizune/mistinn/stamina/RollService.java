@@ -200,6 +200,7 @@ public final class RollService {
 				// a swing at nothing wants the hands as much as one that lands
 				life.shizune.mistinn.body.Hands.free(player);
 				life.shizune.mistinn.enemy.NoiseService.emit(player, life.shizune.mistinn.enemy.NoiseService.Noise.SWING);
+				life.shizune.mistinn.awakening.TraitSteps.swung(player);
 			}
 		});
 	}

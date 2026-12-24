@@ -200,6 +200,7 @@ public final class ParryService {
 				keeper.takeHeavyBlow(level);
 			} else if (attacker instanceof life.shizune.mistinn.hunt.GreatBeast beast) {
 				life.shizune.mistinn.hunt.BeastBalance.parried(beast, level);
+				life.shizune.mistinn.awakening.TraitSteps.parried(player);
 			} else if (!great && attacker instanceof Mob mob) {
 				life.shizune.mistinn.enemy.WindupService.interrupt(mob);
 				StaggerService.stagger(mob, STAGGER, toward.normalize());
