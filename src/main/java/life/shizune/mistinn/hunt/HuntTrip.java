@@ -68,6 +68,7 @@ public final class HuntTrip {
 
 	private final UUID leader;
 	private final @Nullable HuntChain chain;
+	private final @Nullable Writ writ;
 	private HuntSpawns.Rule rule;
 	private int level;
 	private int paid;
@@ -80,8 +81,9 @@ public final class HuntTrip {
 	private int since;
 	private @Nullable UUID beast;
 
-	private HuntTrip(final ServerPlayer leader, final HuntSpawns.Rule rule, final int level, final int paid, final boolean chain) {
-		this.chain = chain ? new HuntChain() : null;
+	private HuntTrip(final ServerPlayer leader, final HuntSpawns.Rule rule, final int level, final int paid, final @Nullable HuntChain chain, final @Nullable Writ writ) {
+		this.chain = chain;
+		this.writ = writ;
 		this.leader = leader.getUUID();
 		this.rule = rule;
 		this.level = level;
@@ -97,7 +99,12 @@ public final class HuntTrip {
 	}
 
 	static void begin(final ServerPlayer leader, final HuntSpawns.Rule rule, final int level, final int paid, final boolean chain) {
-		TRIPS.add(new HuntTrip(leader, rule, level, paid, chain));
+		TRIPS.add(new HuntTrip(leader, rule, level, paid, chain ? new HuntChain() : null, null));
+	}
+
+	/** After the quarry of a writ, which costs nothing. */
+	static void begin(final ServerPlayer leader, final Writ writ, final int level) {
+		TRIPS.add(new HuntTrip(leader, writ.quarry(), level, 0, null, writ));
 	}
 
 	/** The hunt this hunter is on, or null. */
@@ -320,6 +327,9 @@ public final class HuntTrip {
 		if (this.age % 10 == 0) {
 			GreatBeast found = HuntSpawns.called(world, here.getFirst(), this.rule.type(), this.level);
 			if (found != null) {
+				if (this.writ != null) {
+					this.writ.put(found);
+				}
 				this.beast = found.getUUID();
 				this.stage = Stage.OUT;
 				this.release(world);

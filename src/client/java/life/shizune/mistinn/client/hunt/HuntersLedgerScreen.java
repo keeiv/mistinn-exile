@@ -32,6 +32,8 @@ public final class HuntersLedgerScreen extends Screen {
 	private static final int WIDTH = 312;
 	private static final int HEIGHT = 196;
 	private static final int LIST = 124;
+	/** The room its title has beside the buttons over the page. */
+	public static final int TITLE_ROOM = WIDTH - 152 - 12;
 	/** How wide the page on the right is: each line of what a level brings fits on one line of it. */
 	public static final int PAGE = WIDTH - 8 - LIST - 14;
 	private static final int ROW = 13;
@@ -47,6 +49,7 @@ public final class HuntersLedgerScreen extends Screen {
 	public static final int[] TURNS = {FrenzyMoves.CHASE_FROM, FrenzyMoves.SCARS_FROM, FrenzyMoves.STAND_FROM, FrenzyMoves.RISE_FROM, Frenzy.MOST};
 
 	private final BlockPos ledger;
+	private final int week;
 	private final List<EntityType<?>> kinds = new ArrayList<>();
 	private HuntLog.Log log = HuntLog.Log.EMPTY;
 	private int left;
@@ -60,9 +63,10 @@ public final class HuntersLedgerScreen extends Screen {
 	private Button run;
 	private boolean chain;
 
-	public HuntersLedgerScreen(final BlockPos ledger) {
+	public HuntersLedgerScreen(final BlockPos ledger, final int week) {
 		super(Component.translatable("block.mistinn.hunters_ledger"));
 		this.ledger = ledger;
+		this.week = week;
 	}
 
 	public static String kind(final EntityType<?> type) {
@@ -87,6 +91,8 @@ public final class HuntersLedgerScreen extends Screen {
 			.bounds(this.left + WIDTH - 88, this.top + HEIGHT - 28, 80, 20).build());
 		this.run = this.addRenderableWidget(Button.builder(this.run(), b -> this.chain(!this.chain))
 			.bounds(this.left + WIDTH - 78, this.top + 3, 70, 15).tooltip(Tooltip.create(Component.translatable("gui.mistinn.chain.told"))).build());
+		this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.writ"), b -> this.minecraft.gui.setScreen(new WritScreen(this.ledger, this.week)))
+			.bounds(this.left + WIDTH - 152, this.top + 3, 70, 15).build());
 		this.run.visible = !this.kinds.isEmpty();
 		this.down.visible = !this.kinds.isEmpty();
 		this.up.visible = !this.kinds.isEmpty();

@@ -61,7 +61,7 @@ public final class HuntClient {
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.CARBON_FURNACE_MENU, CarbonFurnaceScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.Departure.OpenPayload.TYPE,
-			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger())));
+			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger(), payload.week())));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.HuntChain.OfferPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new ChainScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.awakening.Unbinding.OpenPayload.TYPE,

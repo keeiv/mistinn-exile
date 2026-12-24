@@ -243,7 +243,7 @@ public abstract class GreatBeast extends Monster {
 	@Override
 	protected Component getTypeName() {
 		BeastMark mark = this.mark();
-		return Frenzy.name(Frenzy.of(this), mark == BeastMark.NONE ? super.getTypeName() : Component.translatable("hunt.mistinn.mark." + mark.id(), super.getTypeName()));
+		return Frenzy.name(Frenzy.of(this), mark == BeastMark.NONE ? Writ.named(this, super.getTypeName()) : Component.translatable("hunt.mistinn.mark." + mark.id(), super.getTypeName()));
 	}
 
 	/** Every part that can be struck, in its kind's order (for blows reaching past its box). */

@@ -46,12 +46,18 @@ public final class Departure {
 			ServerPlayer hunter = context.player();
 			Result result = hunter.level().getBlockState(payload.ledger()).is(HuntBlocks.HUNTERS_LEDGER) && payload.ledger().closerToCenterThan(hunter.position(), AT)
 				? ask(hunter, payload.kind(), payload.level(), payload.chain()) : Result.AWAY;
-			if (result != Result.GONE) {
-				hunter.sendSystemMessage(Component.translatable("message.mistinn.departure." + result.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
-			}
+			refuse(hunter, result);
 		});
 		HuntTrip.register();
+		Writ.register();
 		HuntChain.register();
+	}
+
+	/** Tells a hunter why they stay, if they do. */
+	static void refuse(final ServerPlayer hunter, final Result result) {
+		if (result != Result.GONE) {
+			hunter.sendSystemMessage(Component.translatable("message.mistinn.departure." + result.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	public static int fee(final int level) {
@@ -97,10 +103,11 @@ public final class Departure {
 		return HuntSpawns.rules().stream().filter(each -> net.minecraft.world.entity.EntityType.getKey(each.type()).getPath().equals(kind)).findFirst().orElse(null);
 	}
 
-	/** The ledger at this place is open before the hunter. */
-	public record OpenPayload(BlockPos ledger) implements CustomPacketPayload {
+	/** The ledger at this place is open before the hunter, in this week. */
+	public record OpenPayload(BlockPos ledger, int week) implements CustomPacketPayload {
 		public static final Type<OpenPayload> TYPE = new Type<>(Mistinn.id("hunters_ledger"));
-		public static final StreamCodec<ByteBuf, OpenPayload> CODEC = BlockPos.STREAM_CODEC.map(OpenPayload::new, OpenPayload::ledger);
+		public static final StreamCodec<ByteBuf, OpenPayload> CODEC = StreamCodec.composite(
+			BlockPos.STREAM_CODEC, OpenPayload::ledger, ByteBufCodecs.VAR_INT, OpenPayload::week, OpenPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {
