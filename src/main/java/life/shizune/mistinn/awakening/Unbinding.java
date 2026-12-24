@@ -10,6 +10,7 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.hunt.Rageheart;
+import life.shizune.mistinn.net.AtBlock;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.salt.SaltService;
@@ -58,7 +59,7 @@ public final class Unbinding {
 		PayloadTypeRegistry.serverboundPlay().register(AskPayload.TYPE, AskPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
-			boolean near = hunter.level().getBlockState(payload.stand()).is(HuntBlocks.UNBINDING_STAND) && payload.stand().closerToCenterThan(hunter.position(), AT);
+			boolean near = AtBlock.is(hunter, payload.stand(), AT, HuntBlocks.UNBINDING_STAND);
 			Result result = near ? ask(hunter, payload.trait()) : Result.AWAY;
 			if (result != Result.DONE) {
 				refuse(hunter, result);

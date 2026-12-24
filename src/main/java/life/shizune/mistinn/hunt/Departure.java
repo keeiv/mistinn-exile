@@ -3,6 +3,7 @@ package life.shizune.mistinn.hunt;
 import io.netty.buffer.ByteBuf;
 import java.util.Locale;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.net.AtBlock;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.work.Work;
@@ -47,7 +48,7 @@ public final class Departure {
 		PayloadTypeRegistry.serverboundPlay().register(AskPayload.TYPE, AskPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
-			Result result = hunter.level().getBlockState(payload.ledger()).is(HuntBlocks.HUNTERS_LEDGER) && payload.ledger().closerToCenterThan(hunter.position(), AT)
+			Result result = AtBlock.is(hunter, payload.ledger(), AT, HuntBlocks.HUNTERS_LEDGER)
 				? ask(hunter, payload.ledger(), payload.kind(), payload.level(), payload.chain()) : Result.AWAY;
 			refuse(hunter, result);
 		});

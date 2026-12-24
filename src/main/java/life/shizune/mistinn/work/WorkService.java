@@ -10,6 +10,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.grid.Carried;
+import life.shizune.mistinn.net.AtBlock;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.salt.SaltService;
@@ -73,7 +74,7 @@ public final class WorkService {
 		PayloadTypeRegistry.serverboundPlay().register(ActPayload.TYPE, ActPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(ActPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
-			boolean near = payload.post().closerToCenterThan(hunter.position(), AT);
+			boolean near = AtBlock.near(hunter, payload.post(), AT);
 			Result result = near && hunter.level().getBlockEntity(payload.post()) instanceof WorksPostBlockEntity post ? act(hunter, post, payload.act(), payload.work()) : Result.AWAY;
 			if (result != Result.DONE) {
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.work." + result.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));

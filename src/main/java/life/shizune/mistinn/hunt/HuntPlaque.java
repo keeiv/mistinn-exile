@@ -8,6 +8,7 @@ import java.time.ZoneOffset;
 import java.util.Locale;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.grid.Carried;
+import life.shizune.mistinn.net.AtBlock;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnComponents;
@@ -66,7 +67,7 @@ public record HuntPlaque(String kind, HuntLog.Line line, float length, String hu
 		PayloadTypeRegistry.clientboundPlay().register(ReadPayload.TYPE, ReadPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AskPayload.TYPE, (payload, context) -> {
 			ServerPlayer hunter = context.player();
-			boolean near = hunter.level().getBlockState(payload.ledger()).is(HuntBlocks.HUNTERS_LEDGER) && payload.ledger().closerToCenterThan(hunter.position(), Departure.AT);
+			boolean near = AtBlock.is(hunter, payload.ledger(), Departure.AT, HuntBlocks.HUNTERS_LEDGER);
 			Result result = near ? cut(hunter, payload.kind()) : Result.AWAY;
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.plaque." + result.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.GRAY));
 		});
