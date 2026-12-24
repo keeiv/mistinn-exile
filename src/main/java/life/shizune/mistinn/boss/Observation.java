@@ -8,6 +8,7 @@ import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.flow.FlowService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -44,8 +45,14 @@ public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerA
 		Body body = IronLimbs.standing(player);
 		return new Observation(time, pos, velocity, player.getYRot(), action(player, velocity), StaminaService.get(player),
 			body.destroyed(BodyPart.LEFT_LEG) && body.destroyed(BodyPart.RIGHT_LEG), player.entityInteractionRange(),
-			!player.onGround() && !player.isInWater() && !player.onClimbable(), player.isSwinging() ? Math.round(player.getSwingAnimation(0.0F) * 100.0F) : NO_SWING,
+			!player.onGround() && !player.isInWater() && !player.onClimbable(), swing(player),
 			player.getHealth() / Math.max(1.0F, player.getMaxHealth()));
+	}
+
+	/** How far through a swing the arm is, in hundredths: the game's own, or a move of the long sword's, which the game takes for none. */
+	private static int swing(final ServerPlayer player) {
+		int cutting = FlowService.swinging(player);
+		return cutting >= 0 ? cutting : player.isSwinging() ? Math.round(player.getSwingAnimation(0.0F) * 100.0F) : NO_SWING;
 	}
 
 	private static PlayerAction action(final ServerPlayer player, final Vec3 velocity) {
@@ -58,7 +65,7 @@ public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerA
 		if (TreatmentService.active(player) || QuickUse.eating(player)) {
 			return PlayerAction.TREAT;
 		}
-		if (player.isSwinging()) {
+		if (player.isSwinging() || FlowService.swinging(player) >= 0) {
 			return PlayerAction.SWING;
 		}
 		double speed = velocity.horizontalDistance();
