@@ -59,6 +59,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 - [The Mist Shore lighthouse and the Gloamkeeper](#the-mist-shore-lighthouse-and-the-gloamkeeper)
 - [The fog-bell station and the Drowned Toller](#the-fog-bell-station-and-the-drowned-toller)
 - [The salt works and the Wheelbound](#the-salt-works-and-the-wheelbound)
+- [The late game](#the-late-game)
 - [Stats and skills](#stats-and-skills)
 - [Achievements](#achievements)
 - [Controls](#controls)
@@ -135,10 +136,10 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Mouth armour plate | A tier III plate of hardened steel buckled over the chin, worn over the lower face: lower face armour +3, 240 durability (2 string, 3 iron ingots and a leather; the recipe unlocks with your first iron ingot). A raised breathing ridge down its middle, guards round both sides of the jaw, a thin strap round the back of the head that a helmet hides. Worn with the night-vision goggles, the detector or the dockhand goggle mask. |
 | Counters | Things answer one another, so think before you use them: goggles that are on, looking at a burning flare, go white and wear their tube (worn through, they burst on your face as under a blow); firing a gun with them on, the muzzle flash whitens your own view a moment; a flare's light shows up a stalking hunter, and so does a flashbang a creature throws; a flash scorches a detector's plate, so the ores it showed go and it shows nothing for a minute; a salt bomb smothers a flare burning within 4 blocks. A target frozen stiff shatters under a blast arrow, hurt the more and thawed, and takes half again from a shock arrow; heavy body armour carries the transit station's surges half again as hard; behind a mouth armour plate stamina comes back a tenth slower. |
 | Flintlock and pistol | Taken from pirates (a captain always carries a pistol, a marksman now and then leaves a musket, the captain's chest may hold one). Hold use to raise and aim, let go to fire one paper cartridge; the musket reaches further and hits harder, the pistol comes up quicker. Held until the lock clicks (1.4 seconds for the musket, 0.6 for the pistol) the shot is **steady**: four tenths more damage, and it breaks off a blow being wound up and staggers the creature for a second (keepers and great beasts only take the damage). Paper cartridges: paper, gunpowder and an iron nugget make three; they are taken from the hotbar, the offhand, or the pockets, rig and backpack. |
-| Hunter's Guide | Placed in your hotbar the first time you join. A guide screen of its own: sixty-eight pages on the world, the mission, the rules and what you hunt, the stats, the skill tree, the recipes, supply, the bestiary and the achievements. |
+| Hunter's Guide | Placed in your hotbar the first time you join. A guide screen of its own: seventy-five pages on the world, the mission, the rules and what you hunt, the stats, the skill tree, the recipes, supply, the bestiary and the achievements. |
 | Nether reactor | The block the early pocket edition removed is back. Craft the core from three diamonds and six iron ingots, frame it in the old 3×3×3 pattern of four gold blocks and fourteen cobblestone (its tooltip and the guide say how), stand beside it and tap twice: the first tap warns, the second lights it. It raises a netherrack tower forty-nine blocks high around itself and empties a hall twenty-five blocks across, lit with glowstone; then come three stages, heating, overload and the core awake: waves of zombified piglins, blazes, wither skeletons and magma cubes, and at last a magma rockjaw (now and then an obsidian one) drawn by the heat. Creatures crowding the core drain its steadiness, and at nothing it melts down; bring the beast down to win glowstone, quartz, blaze rods, nether wart, ghast tears and ancient debris. Afterwards the frame cools to obsidian, the tower crumbles in places and night falls. It will not light in the Nether, in creative or near towns, every player must be close, and a reaction carries on after a reload. |
 | Bestiary | The guide's Bestiary bookmark keeps sixty-three creatures: the shore's, the three keepers, the pirates and bandits, the rift's, Terra's, the lantern fen's and the ochre spires', the deep places', the great beasts of the wilds, and the zombies, skeletons, spiders, creepers and others found everywhere. Once one strikes you, you strike it or it winds up at you, its name, a picture that turns after the pointer, and what it is are written down; one brought down tells its **weakness**, five its **tell** (a boss such as a keeper, the Crown Elder or the rift herald tells everything at once). Hunters within 24 blocks share the count. Old worlds fill in the bosses already brought down from the achievements earned. |
-| Achievements | Eighty-five of them (five hidden), from the first hunt, a monster down with each of the six branches and three hit by one heavy blow, to bringing down the Gloamkeeper, the Drowned Toller and the Wheelbound, taking a pirate ship, holding the shore, bringing down an elite of three affixes, the story's two endings, the salt vein in the Nether and the anchor chain in the End, the end of the Path of Longing, and every step of An Epic Written. The game's toast shows at the top right and some salt is paid; they are kept on six tabs of the advancements screen: the hunt, the mist shore, survival, afar, the Path of Longing and An Epic Written. See [Achievements](#achievements). |
+| Achievements | Ninety-eight of them (five hidden), from the first hunt, a monster down with each of the six branches and three hit by one heavy blow, to bringing down the Gloamkeeper, the Drowned Toller and the Wheelbound, taking a pirate ship, holding the shore, bringing down an elite of three affixes, the story's two endings, the salt vein in the Nether and the anchor chain in the End, the end of the Path of Longing, and every step of An Epic Written. The game's toast shows at the top right and some salt is paid; they are kept on six tabs of the advancements screen: the hunt, the mist shore, survival, afar, the Path of Longing and An Epic Written. See [Achievements](#achievements). |
 | World and structures | You always start at a broken or counterfeit drop station; drop stations, salt cairns, anchor wrecks and mist watchposts with supplies are scattered across the world. |
 | Tiers | N and I–VI; names show as "◆ name" in the tier colour, and inventory cells sit on the tier colour. |
 | Gear | A helmet, mask, body armour, chest rig and backpack per tier, plus leggings and boots from N to V, and two more lines beside them, light (helmet, armour, pack) and heavy (helmet, armour, rig, pack): see [Light and heavy lines](#light-and-heavy-lines); each with its own durability, protection, capacity, layout and a two-line story. |
@@ -577,6 +578,18 @@ The Wheelbound is the great brine wheel itself, still turning: an iron-shod rim 
 - Once you are in the yard, the mist closes the gate behind you until it falls.
 - It drops the **Rust God's salt block**, the special weapon **Rust Rim**, 4000 salt (split from a larger pot among hunters who fight together, a rim each), and a 30% chance of a piece of tier IV–V gear.
 
+## The late game
+
+Once you have killed a great beast, harder versions of it are waiting. All of this is extra: the main story never asks for it, and it changes nothing in a head-on duel.
+
+- **Riven beasts**: any kind you have killed can come back riven, from level 1 to 10; beating one level opens the next. Each level adds 4% health and 3% damage, and levels 3, 5, 7, 9 and 10 each bring a new trick.
+- **The Hunter's Ledger**: choose a kind and a level, pay 200 salt plus 20 a level, and set out. It takes you to the hunting ground and brings you back after; friends standing by it come along.
+- **Runs**: up to five beasts in one outing, with a pot of shards you can take home between any two. Leave the game partway and you come back where you set out. The ledger keeps your best run.
+- **Ragehearts and unbinding**: riven beasts leave Ragehearts and shards. At an Unbinding Stand, salt and Ragehearts unbind a Liberated weapon in five steps, each a choice of three, and 500 salt changes a choice later. Five shards help make whichever Rageheart you are missing.
+- **Marks**: each great beast has four (its largest and smallest gold crowns, a kill alone within four minutes, and one without a scratch). After ten kills of a kind with no new crown, your next hunt from the ledger finds one you lack. Earn all four and you can have a Hunt Plaque cut for your wall.
+- **Writs**: every week, one riven beast with a name of its own and something odd about it. Setting out is free, and finishing it pays 1000 salt and 10 shards; last week's is still open too.
+- **Great works**: set a Builder's Stake on open ground, choose a hunting lodge, watchtower, heart foundry or hot spring, and build it in three stages with salt and great beasts' parts. Friends can give too. A finished building belongs to its stake: take the stake up, set it down elsewhere, and the building stands there as it was. Every stage has its own use, such as setting out for half the salt, knowing beforehand whether a beast is of crown size, casting one Rageheart into another, or a soak that sets broken bones.
+
 ## Stats and skills
 
 | | |
@@ -644,6 +657,21 @@ Achievements are the game's own **advancements**: press `L` and the mod's achiev
 | Bounty Hunter | Bring down an elite the anchor station put a bounty on | 500 |
 | Pinch of Salt | Stagger three or more monsters with one salt bomb | 200 |
 | Naturalist | Complete the bestiary | 800 |
+| Round the Bell | Get behind a rime hermit and hit it where there's no bell | 200 |
+| Over There! | Lead three or more creatures away with one chime arrow | 300 |
+| Riven and Fallen | Kill a riven great beast | 300 |
+| As Bad as It Gets | Kill a great beast riven to level 10 | 1500 |
+| Measured Twice | Earn a gold crown by killing a great beast large or small enough | 300 |
+| Nothing Left to Learn | Earn all four marks against one kind of great beast | 1000 |
+| Awake in the Hand | Unbind the first step of a weapon at the stand | 300 |
+| Holding Nothing Back | Unbind all five steps of one weapon | 1500 |
+| Without Sitting Down | Bring down three great beasts in one run | 400 |
+| Until Sunrise | Bring down five great beasts in one run | 1500 |
+| Known by Name | See a writ done | 300 |
+| Good as Their Word | See ten writs done | 1500 |
+| First Timbers | Raise the first stage of a building at a Builder's Stake | 300 |
+| Topped Out | Finish all three stages of a building | 800 |
+| A Village of Hunters | Finish all four kinds of building, close to one another | 3000 |
 
 **The Mist Shore** (the lighthouses, the three keepers and the story's endings)
 
