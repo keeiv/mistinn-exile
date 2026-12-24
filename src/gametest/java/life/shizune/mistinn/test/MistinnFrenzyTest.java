@@ -1,12 +1,16 @@
 package life.shizune.mistinn.test;
 
 import java.util.Map;
+import java.util.Objects;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastMark;
 import life.shizune.mistinn.hunt.Frenzy;
+import life.shizune.mistinn.hunt.FrenzyMoves;
 import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.Swiftfang;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.team.PartyScale;
 import life.shizune.mistinn.team.TeamService;
@@ -73,6 +77,45 @@ public final class MistinnFrenzyTest {
 		HuntLog.Line line = HuntLog.get(fresh).line("cinderback");
 		helper.assertTrue(line.frenzy() == 1 && line.frenzied() > 0, "one level on, not eight: " + line);
 		helper.succeed();
+	}
+
+	/** From its third level every third blow is chased by another, and one that lands on nobody leaves it winded. */
+	@GameTest(maxTicks = 20)
+	public void aBlowIsChasedByAnother(final GameTestHelper helper) {
+		ServerPlayer quarry = hunter(helper);
+		Swiftfang beast = swiftfang(helper, 3);
+		FrenzyMoves moves = new FrenzyMoves(beast);
+		helper.assertTrue(blow(helper, moves, beast, quarry, true) == 20 && blow(helper, moves, beast, quarry, true) == 20, "two blows rested after as ever");
+		helper.assertTrue(blow(helper, moves, beast, quarry, true) == FrenzyMoves.CHASE_AFTER, "the third is chased");
+		helper.assertTrue(blow(helper, moves, beast, quarry, false) == 20 + FrenzyMoves.WINDED, "the chase lands on nobody, and it is winded");
+		blow(helper, moves, beast, quarry, false);
+		blow(helper, moves, beast, quarry, false);
+		blow(helper, moves, beast, quarry, false);
+		helper.assertTrue(blow(helper, moves, beast, quarry, true) == 20, "a chase that lands is no opening");
+		beast.perform(HuntBeast.ROAR);
+		moves.tick(helper.getLevel(), quarry, () -> { });
+		helper.assertTrue(moves.rest(14) == 14, "a roar is no blow");
+		Swiftfang low = swiftfang(helper, 2);
+		FrenzyMoves plain = new FrenzyMoves(low);
+		for (int i = 0; i < 6; i++) {
+			helper.assertTrue(blow(helper, plain, low, quarry, true) == 20, "none of it under the third level");
+		}
+		helper.succeed();
+	}
+
+	/** One blow of its own from beginning to end, landing or not; the rest after it, from a plain one of twenty. */
+	private static int blow(final GameTestHelper helper, final FrenzyMoves moves, final Swiftfang beast, final ServerPlayer quarry, final boolean lands) {
+		beast.perform(Swiftfang.BITE);
+		moves.tick(helper.getLevel(), quarry, () -> moves.landing(lands));
+		beast.perform(0);
+		return moves.rest(20);
+	}
+
+	private static Swiftfang swiftfang(final GameTestHelper helper, final int level) {
+		Swiftfang beast = (Swiftfang) helper.spawn(Objects.requireNonNull(HuntKinds.byId("stormhide")).type(), new BlockPos(3, 2, 3));
+		beast.setNoAi(true);
+		Frenzy.drive(beast, level);
+		return beast;
 	}
 
 	private static HuntLog.Line at(final HuntLog.Line line, final int frenzy) {
