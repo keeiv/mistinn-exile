@@ -1,0 +1,25 @@
+{
+  "parent": "mistinn:hunt/frenzy_slain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.work_begun.desc"
+    },
+    "icon": {
+      "id": "mistinn:works_post"
+    },
+    "title": {
+      "translate": "achievement.mistinn.work_begun"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

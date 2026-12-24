@@ -1,8 +1,11 @@
 package life.shizune.mistinn.test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.body.Body;
@@ -46,6 +49,8 @@ import net.minecraft.world.phys.AABB;
 public final class MistinnWorksTest {
 	/** High over the plots, where nothing stands in the way. */
 	private static final int UP = 60;
+	/** How far over that each work goes when all of them stand in one plot, clear of one another and still near. */
+	private static final int[] STACKED = {0, 44, 12, 28};
 
 	@GameTest(maxTicks = 40)
 	public void aStageIsPaidForAndGoesUp(final GameTestHelper helper) {
@@ -229,5 +234,24 @@ public final class MistinnWorksTest {
 		while (!post.site().whole()) {
 			WorkService.act(hunter, post, post.site().saltWanted() > 0 ? WorkService.Act.SALT : WorkService.Act.HIDES, work);
 		}
+	}
+
+	@GameTest(maxTicks = 40)
+	public void whatBuildingEarns(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.CREATIVE);
+		List<WorksPostBlockEntity> posts = new ArrayList<>();
+		for (Work work : Work.values()) {
+			BlockPos at = helper.absolutePos(new BlockPos(3, UP + STACKED[work.ordinal()], 3));
+			helper.getLevel().setBlockAndUpdate(at, HuntBlocks.WORKS_POST.defaultBlockState());
+			WorksPostBlockEntity post = (WorksPostBlockEntity) helper.getLevel().getBlockEntity(at);
+			posts.add(post);
+			helper.assertFalse(AchievementService.has(hunter, Achievement.WORKS_ALL), "not before the last");
+			hunter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 1.5);
+			whole(hunter, post, work);
+			helper.assertTrue(AchievementService.has(hunter, Achievement.WORK_BEGUN) && AchievementService.has(hunter, Achievement.WORK_WHOLE), "one whole: " + work);
+		}
+		helper.assertTrue(AchievementService.has(hunter, Achievement.WORKS_ALL), "all of them");
+		posts.forEach(post -> post.getLevel().removeBlock(post.getBlockPos(), false));
+		helper.succeed();
 	}
 }

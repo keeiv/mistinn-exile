@@ -134,6 +134,12 @@ public enum Achievement {
 	WRIT_DONE("writ_done", 300),
 	/** 令到必行: ten writs done. */
 	WRIT_TEN("writ_ten", 1500),
+	/** 上樑: the first stage of a work at home. */
+	WORK_BEGUN("work_begun", 300),
+	/** 落成: a work built whole. */
+	WORK_WHOLE("work_whole", 800),
+	/** 獵人之村: all of them whole, near one another. */
+	WORKS_ALL("works_all", 3000),
 	// 鹽棋: none of them pays salt, since nothing on the board may be worth playing it for
 	/** 再來一盤: a game at the salt board played until it was decided, won or lost. */
 	BOARD_GAME("board_game", 0),
