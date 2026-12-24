@@ -136,6 +136,11 @@ public final class MistinnAttachments {
 		.persistent(Codec.BOOL)
 		.copyOnDeath());
 
+	/** Whether this hunter has brought a creature down with a long sword: it stands in for any one of the six branches. */
+	public static final AttachmentType<Boolean> LONGSWORD_KILL = AttachmentRegistry.<Boolean>create(Mistinn.id("longsword_kill"), builder -> builder
+		.persistent(Codec.BOOL)
+		.copyOnDeath());
+
 	private MistinnAttachments() {
 	}
 

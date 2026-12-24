@@ -47,6 +47,7 @@ public final class StaminaService {
 			case CLEAVE -> 19.0F;
 			case SMASH -> 20.0F;
 			case REAP -> 14.0F;
+			case DRAW -> 12.0F;
 		};
 	}
 

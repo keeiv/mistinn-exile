@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:carbon_silver",
+  "base": "mistinn:netherite_longsword",
+  "result": {
+    "id": "mistinn:carbon_silver_longsword"
+  },
+  "template": [
+    "mistinn:carbon_stone_template",
+    "mistinn:carbon_silver_template"
+  ]
+}

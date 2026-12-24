@@ -43,6 +43,8 @@ public final class HeavyNumbers {
 			case REAP -> REAP;
 			case SMASH -> SMASH;
 			case CLEAVE -> CLEAVE;
+			// it is never charged; what asks all the same is told what its nearest kin does
+			case DRAW -> SLASH;
 		};
 	}
 
@@ -82,7 +84,9 @@ public final class HeavyNumbers {
 	}
 
 	public static Refusal refusal(final Player player, final ItemStack stack) {
-		if (WeaponStyle.of(stack) == null) {
+		WeaponStyle style = WeaponStyle.of(stack);
+		if (style == null || style == WeaponStyle.DRAW) {
+			// a long sword's own moves are never charged
 			return Refusal.NOT_A_WEAPON;
 		}
 		// a hunter on the ground, or held in a finisher, cannot swing at all

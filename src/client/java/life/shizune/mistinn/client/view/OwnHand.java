@@ -97,7 +97,7 @@ public final class OwnHand {
 			if (style != null) {
 				return switch (style) {
 					case SLASH -> diagonal(2.5F);
-					case CLEAVE, SMASH -> diagonal(3.0F);
+					case CLEAVE, SMASH, DRAW -> diagonal(3.0F);
 					case FLURRY, REAP -> diagonal(3.5F);
 					case THRUST -> diagonal(4.0F);
 				};

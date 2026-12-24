@@ -27,7 +27,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 
 /**
  * What hunter No. 3412 wakes with in the epic: everything the station ever gave them, the best of it, and well kept.
- * The highest helmet, mask, armour, leggings, boots, chest rig and pack there are; the six branches of the station's
+ * The highest helmet, mask, armour, leggings, boots, chest rig and pack there are; the seven branches of the station's
  * arms in netherite and a bow, with three kinds of element arrows; medicine and food. Every piece is enchanted, and
  * every skill is learned: they are the anchor's apostle, fully trained.
  */
@@ -48,7 +48,7 @@ public final class EpicKit {
 			.withBackpack(kept(level, best(MistinnItems.BACKPACKS, Gear.BACKPACKS, b -> b.tier().ordinal())));
 		GridService.set(player, grid);
 
-		// the hotbar: the six branches, then the bow
+		// the hotbar: the seven branches, then the bow
 		int slot = 0;
 		for (WeaponStyle style : WeaponStyle.values()) {
 			player.getInventory().setItem(slot++, weapon(level, MistinnItems.WEAPONS.get(style).get(WeaponMaterial.NETHERITE)));

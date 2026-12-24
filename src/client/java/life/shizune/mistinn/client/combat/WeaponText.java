@@ -29,6 +29,9 @@ public final class WeaponText {
 		}
 		Player player = Minecraft.getInstance().player;
 		boolean shield = player != null && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
+		if (WeaponStyle.of(stack) == WeaponStyle.DRAW) {
+			return;
+		}
 		lines.add(Component.translatable(shield ? "tooltip.mistinn.heavy_shield" : "tooltip.mistinn.heavy").withColor(PLAIN));
 		if (player != null && player.getOffhandItem().getItem() instanceof BlockItem && !LanternHold.lantern(player.getOffhandItem())) {
 			lines.add(Component.translatable("tooltip.mistinn.heavy_tap").withColor(PLAIN));

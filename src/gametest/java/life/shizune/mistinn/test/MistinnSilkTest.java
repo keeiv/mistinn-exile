@@ -53,7 +53,10 @@ public final class MistinnSilkTest implements FabricClientGameTest {
 			BlockPos floor = world.getServer().computeOnServer(MistinnCombatTest::arena);
 			refusals(context, world, floor);
 			for (WeaponStyle style : WeaponStyle.values()) {
-				exercise(context, world, floor, style);
+				// a long sword has no charge for an art to go with
+				if (style != WeaponStyle.DRAW) {
+					exercise(context, world, floor, style);
+				}
 			}
 			tooFew(context, world, floor);
 			stoppedByStone(context, world, floor);
@@ -139,7 +142,7 @@ public final class MistinnSilkTest implements FabricClientGameTest {
 			case SLASH -> 3.0;
 			case CLEAVE -> 1.8;
 			case THRUST, FLURRY, SMASH -> 0.0;
-			case REAP -> 2.4;
+			case REAP, DRAW -> 2.4;
 		};
 		double z = switch (style) {
 			case SLASH -> 0.5;
@@ -147,11 +150,11 @@ public final class MistinnSilkTest implements FabricClientGameTest {
 			case THRUST -> 7.5;
 			case FLURRY -> 2.2;
 			case SMASH -> -3.0;
-			case REAP -> 5.0;
+			case REAP, DRAW -> 5.0;
 		};
 		int cost = switch (style) {
 			case SLASH, THRUST, FLURRY -> 1;
-			case CLEAVE, SMASH, REAP -> 2;
+			case CLEAVE, SMASH, REAP, DRAW -> 2;
 		};
 		int home = switch (style) {
 			case SLASH -> 140;
@@ -159,7 +162,7 @@ public final class MistinnSilkTest implements FabricClientGameTest {
 			case THRUST -> 180;
 			case FLURRY -> 120;
 			case SMASH -> 220;
-			case REAP -> 200;
+			case REAP, DRAW -> 200;
 		};
 		int target = husk(world, floor, x, z);
 		if (style == WeaponStyle.SMASH || style == WeaponStyle.REAP) {

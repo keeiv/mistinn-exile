@@ -108,6 +108,7 @@ public final class SwordQi {
 			case THRUST -> new Lay(0.0F, 0.35, heavy ? 3.8 : 2.6, heavy ? 0.75 : 0.5, true, 0xABDED6);
 			case FLURRY -> new Lay(30.0F, 0.15, heavy ? 2.8 : 1.8, heavy ? 1.4 : 0.9, false, 0xECD9AF);
 			case SMASH -> new Lay(0.0F, 0.25, heavy ? 4.4 : 2.9, heavy ? 1.8 : 1.2, false, 0xCC8A53);
+			case DRAW -> new Lay(35.0F, 0.15, heavy ? 4.4 : 2.9, heavy ? 1.8 : 1.2, false, 0xC9DCEB);
 			case REAP -> heavy ? new Lay(0.0F, 0.65, 4.6, 1.6, false, 0xC9D7B2) : new Lay(205.0F, 0.2, 2.5, 1.2, false, 0xC9D7B2);
 		};
 	}
