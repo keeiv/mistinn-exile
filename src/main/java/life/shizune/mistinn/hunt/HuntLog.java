@@ -39,15 +39,18 @@ import org.jspecify.annotations.Nullable;
  * has it in their log; nothing done on the duel ground or out of creative hands is.
  */
 public final class HuntLog {
-	/** The best against one kind: sizes against its ordinary one (0 for none yet), ticks (0 for none), hunts come out of untouched. */
-	public record Line(float largest, float smallest, int quickest, int alone, int unhurt) {
-		public static final Line EMPTY = new Line(0.0F, 0.0F, 0, 0, 0);
+	/** The best against one kind: sizes against its ordinary one (0 for none yet), ticks (0 for none), hunts come out of untouched,
+	 * the highest frenzy brought down (0 for none) and the quickest at that level. */
+	public record Line(float largest, float smallest, int quickest, int alone, int unhurt, int frenzy, int frenzied) {
+		public static final Line EMPTY = new Line(0.0F, 0.0F, 0, 0, 0, 0, 0);
 		public static final Codec<Line> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.FLOAT.optionalFieldOf("largest", 0.0F).forGetter(Line::largest),
 			Codec.FLOAT.optionalFieldOf("smallest", 0.0F).forGetter(Line::smallest),
 			Codec.INT.optionalFieldOf("quickest", 0).forGetter(Line::quickest),
 			Codec.INT.optionalFieldOf("alone", 0).forGetter(Line::alone),
-			Codec.INT.optionalFieldOf("unhurt", 0).forGetter(Line::unhurt)
+			Codec.INT.optionalFieldOf("unhurt", 0).forGetter(Line::unhurt),
+			Codec.INT.optionalFieldOf("frenzy", 0).forGetter(Line::frenzy),
+			Codec.INT.optionalFieldOf("frenzied", 0).forGetter(Line::frenzied)
 		).apply(i, Line::new));
 		public static final StreamCodec<ByteBuf, Line> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.FLOAT, Line::largest,
@@ -55,6 +58,8 @@ public final class HuntLog {
 			ByteBufCodecs.VAR_INT, Line::quickest,
 			ByteBufCodecs.VAR_INT, Line::alone,
 			ByteBufCodecs.VAR_INT, Line::unhurt,
+			ByteBufCodecs.VAR_INT, Line::frenzy,
+			ByteBufCodecs.VAR_INT, Line::frenzied,
 			Line::new);
 
 		/** Whether one large enough, or small enough, for a gold crown is in it. */
@@ -69,7 +74,15 @@ public final class HuntLog {
 		/** This line with one more hunt in it. */
 		public Line with(final float size, final int ticks, final boolean solo, final boolean scratched) {
 			return new Line(Math.max(this.largest, size), this.smallest <= 0.0F ? size : Math.min(this.smallest, size),
-				quicker(this.quickest, ticks), solo ? quicker(this.alone, ticks) : this.alone, this.unhurt + (scratched ? 0 : 1));
+				quicker(this.quickest, ticks), solo ? quicker(this.alone, ticks) : this.alone, this.unhurt + (scratched ? 0 : 1), this.frenzy, this.frenzied);
+		}
+
+		/** This line with a frenzied one of this level brought down in so many ticks: a higher level's time takes the place of a lower's. */
+		Line frenzied(final int level, final int ticks) {
+			if (level <= 0 || level < this.frenzy) {
+				return this;
+			}
+			return new Line(this.largest, this.smallest, this.quickest, this.alone, this.unhurt, level, level > this.frenzy ? ticks : quicker(this.frenzied, ticks));
 		}
 
 		private static int quicker(final int was, final int ticks) {
@@ -188,9 +201,13 @@ public final class HuntLog {
 		Log log = get(hunter);
 		Line was = log.line(beast.kind());
 		Line now = was.with(beast.size(), ticks, solo, trail.scratched().contains(hunter.getUUID()));
+		if (Frenzy.of(beast) > 0) {
+			now = now.frenzied(Frenzy.beaten(log, beast.kind(), Frenzy.of(beast)), ticks);
+		}
 		Log next = log.with(beast.kind(), now);
 		hunter.setAttached(LOG, next);
 		HuntTitle.told(hunter, log, next);
+		Frenzy.told(hunter, log, next, beast);
 		if (was.quickest() <= 0) {
 			return;
 		}

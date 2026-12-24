@@ -13,6 +13,8 @@ import life.shizune.mistinn.expedition.Expedition;
 import life.shizune.mistinn.faction.Bands;
 import life.shizune.mistinn.faction.Camps;
 import life.shizune.mistinn.faction.Faction;
+import life.shizune.mistinn.hunt.Frenzy;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.naval.NavalService;
 import life.shizune.mistinn.naval.RaidService;
@@ -144,6 +146,15 @@ final class DevEvents {
 			Domain terra = nearest(player, Domain.Kind.TERRA);
 			return terra == null || Elders.spawn(player.level(), terra) == null ? DevCatalog.failed("no_terra") : null;
 		}));
+		page.add("frenzy", (player, count) -> {
+			GreatBeast beast = player.level().getEntitiesOfClass(GreatBeast.class, player.getBoundingBox().inflate(96.0), one -> one.isAlive() && Frenzy.of(one) == 0)
+				.stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+			if (beast == null) {
+				return DevCatalog.failed("no_beast");
+			}
+			Frenzy.drive(beast, count);
+			return null;
+		});
 		for (HuntSpawns.Rule rule : HuntSpawns.rules()) {
 			page.add("hunt_" + DevContent.id(rule.type()).getPath(), Component.translatable("dev.mistinn.hunt", rule.type().getDescription()),
 				above((player, count) -> HuntSpawns.bring(player.level(), player, rule) == null ? DevCatalog.failed("no_room") : null));

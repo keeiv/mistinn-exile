@@ -1,12 +1,22 @@
 package life.shizune.mistinn.test;
 
+import java.util.Map;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastMark;
+import life.shizune.mistinn.hunt.Frenzy;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
+import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.team.PartyScale;
 import life.shizune.mistinn.team.TeamService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /** How strong the great beasts grow, and what they do with it. */
 public final class MistinnFrenzyTest {
@@ -15,9 +25,70 @@ public final class MistinnFrenzyTest {
 	public void noBeastIsCutShort(final GameTestHelper helper) {
 		double party = 1.0 + PartyScale.BEAST_HP * (TeamService.MAX_HUNTERS - 1);
 		for (BeastKind kind : HuntKinds.all()) {
-			double most = kind.health() * BeastMark.VETERAN.health * party;
+			double most = kind.health() * Math.max(BeastMark.VETERAN.health, 1.0 + Frenzy.HEALTH * Frenzy.MOST) * party;
 			helper.assertTrue(most <= PartyScale.CEILING, kind.id + " would have " + most + ", past the most a creature may have");
 		}
 		helper.succeed();
+	}
+
+	/** A level makes a beast stronger once, names it, and is read back with it; only the last gives it a mind. */
+	@GameTest(maxTicks = 20)
+	public void aLevelIsDrivenInOnce(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		float plain = beast.getMaxHealth();
+		String name = beast.getDisplayName().getString();
+		Frenzy.drive(beast, 5);
+		Frenzy.drive(beast, 10);
+		helper.assertTrue(Frenzy.of(beast) == 5, "it is driven once: " + Frenzy.of(beast));
+		helper.assertTrue(Math.abs(beast.getMaxHealth() - plain * 1.2F) < 0.5F && beast.getHealth() == beast.getMaxHealth(), "a fifth more of it at five");
+		helper.assertTrue(!beast.getDisplayName().getString().equals(name) && beast.getDisplayName().getString().contains("5"), "named for it: " + beast.getDisplayName().getString());
+		helper.assertTrue(!beast.mind().active(), "it does not think yet");
+		GreatBeast last = beast(helper);
+		Frenzy.drive(last, 99);
+		helper.assertTrue(Frenzy.of(last) == Frenzy.MOST && last.mind().active(), "the last level is ten, and it thinks");
+		helper.succeed();
+	}
+
+	/** Each level beaten opens the next, a kind never hunted opens none, and what is learned on one kind carries to the rest. */
+	@GameTest(maxTicks = 20)
+	public void beatingOneOpensTheNext(final GameTestHelper helper) {
+		HuntLog.Line hunted = HuntLog.Line.EMPTY.with(1.0F, 4000, true, true);
+		HuntLog.Log log = new HuntLog.Log(Map.of("cinderback", hunted));
+		helper.assertTrue(Frenzy.open(log, "cinderback") == 1 && Frenzy.open(log, "grindmaw") == 0, "one brought down opens its first level and nobody else's");
+		log = new HuntLog.Log(Map.of("cinderback", at(hunted, 7), "grindmaw", hunted));
+		helper.assertTrue(Frenzy.open(log, "cinderback") == 8, "seven beaten, the eighth opens");
+		helper.assertTrue(Frenzy.open(log, "grindmaw") == 5, "another kind begins three behind: " + Frenzy.open(log, "grindmaw"));
+		helper.assertTrue(Frenzy.open(new HuntLog.Log(Map.of("cinderback", at(hunted, 10))), "cinderback") == Frenzy.MOST, "there is no eleventh");
+		helper.succeed();
+	}
+
+	/** Brought down beside someone far ahead, a level past a hunter's own counts only as the next of theirs. */
+	@GameTest(maxTicks = 40)
+	public void nobodyIsCarriedPastTheirOwn(final GameTestHelper helper) {
+		ServerPlayer fresh = hunter(helper);
+		fresh.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", HuntLog.Line.EMPTY.with(1.0F, 4000, true, true))));
+		GreatBeast beast = beast(helper);
+		Frenzy.drive(beast, 8);
+		beast.hurtServer(helper.getLevel(), fresh.damageSources().playerAttack(fresh), 50000.0F);
+		HuntLog.Line line = HuntLog.get(fresh).line("cinderback");
+		helper.assertTrue(line.frenzy() == 1 && line.frenzied() > 0, "one level on, not eight: " + line);
+		helper.succeed();
+	}
+
+	private static HuntLog.Line at(final HuntLog.Line line, final int frenzy) {
+		return new HuntLog.Line(line.largest(), line.smallest(), line.quickest(), line.alone(), line.unhurt(), frenzy, 4000);
+	}
+
+	private static GreatBeast beast(final GameTestHelper helper) {
+		GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 3));
+		beast.setNoAi(true);
+		return beast;
+	}
+
+	private static ServerPlayer hunter(final GameTestHelper helper) {
+		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
+		player.snapTo(helper.absoluteVec(new Vec3(1.5, 2.0, 1.5)));
+		player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		return player;
 	}
 }

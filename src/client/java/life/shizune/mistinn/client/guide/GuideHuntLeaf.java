@@ -34,7 +34,8 @@ public final class GuideHuntLeaf {
 			new Row("smallest", size(line.smallest(), length), line.crownedSmall()),
 			new Row("quickest", time(line.quickest()), false),
 			new Row("alone", time(line.alone()), false),
-			new Row("untouched", line.unhurt() == 0 ? "—" : "×" + line.unhurt(), false));
+			new Row("untouched", line.unhurt() == 0 ? "—" : "×" + line.unhurt(), false),
+			new Row("frenzy", line.frenzy() == 0 ? "—" : line.frenzy() + " · " + time(line.frenzied()), false));
 	}
 
 	private static String size(final float size, final double length) {

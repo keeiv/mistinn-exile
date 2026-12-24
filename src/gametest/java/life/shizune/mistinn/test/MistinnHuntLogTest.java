@@ -55,7 +55,7 @@ public final class MistinnHuntLogTest {
 		HuntLog.Line line = HuntLog.Line.EMPTY.with(1.0F, 4000, true, true);
 		helper.assertTrue(!line.crownedLarge() && !line.crownedSmall(), "an ordinary one wears no crown");
 		line = line.with(GreatBeast.GOLD_LARGE, 6000, true, false).with(GreatBeast.GOLD_SMALL, 3000, false, true);
-		helper.assertTrue(line.equals(new HuntLog.Line(GreatBeast.GOLD_LARGE, GreatBeast.GOLD_SMALL, 3000, 4000, 1)), "the best of each is kept: " + line);
+		helper.assertTrue(line.equals(new HuntLog.Line(GreatBeast.GOLD_LARGE, GreatBeast.GOLD_SMALL, 3000, 4000, 1, 0, 0)), "the best of each is kept: " + line);
 		HuntLog.Log log = new HuntLog.Log(Map.of("cinderback", line));
 		helper.assertTrue(log.crowns() == 2, "a crown for either end");
 		HuntLog.Log back = HuntLog.Log.CODEC.parse(JsonOps.INSTANCE, HuntLog.Log.CODEC.encodeStart(JsonOps.INSTANCE, log).getOrThrow()).getOrThrow();
@@ -71,7 +71,7 @@ public final class MistinnHuntLogTest {
 		String plain = hunter.getDisplayName().getString();
 		HuntTitle.wear(hunter, HuntTitle.CROWNTAKER.id());
 		helper.assertTrue(HuntTitle.worn(hunter) == null, "nothing hunted, nothing worn");
-		hunter.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", new HuntLog.Line(GreatBeast.GOLD_LARGE, 1.0F, 3000, 3000, 1))));
+		hunter.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", new HuntLog.Line(GreatBeast.GOLD_LARGE, 1.0F, 3000, 3000, 1, 0, 0))));
 		helper.assertTrue(HuntTitle.of(HuntLog.get(hunter)).equals(List.of(HuntTitle.CROWNTAKER, HuntTitle.UNSCATHED, HuntTitle.SWIFT)),
 			"one crown, one hunt untouched, one swift: " + HuntTitle.of(HuntLog.get(hunter)));
 		HuntTitle.wear(hunter, HuntTitle.CROWNTAKER.id());
