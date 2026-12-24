@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.flow;
 
 import java.util.function.Supplier;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.skytow.SilkArts;
@@ -13,6 +14,7 @@ import life.shizune.mistinn.weapon.flow.FlowRules;
 import life.shizune.mistinn.weapon.flow.FlowService;
 import life.shizune.mistinn.weapon.flow.Spirit;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
@@ -50,8 +52,10 @@ public final class FlowInput {
 	public static void init() {
 		FlowClient.init();
 		WeaponItem.drawnOnClient = player -> !(player instanceof LocalPlayer self) || open(self);
+		HudElementRegistry.addLast(Mistinn.id("spirit"), new SpiritHud());
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			FlowClient.tick(mc);
+			SpiritHud.tick(mc);
 		});
 	}
 

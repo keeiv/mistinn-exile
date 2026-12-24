@@ -151,6 +151,16 @@ public final class Carry {
 			&& state.getData(ParryClient.KEY) == null;
 	}
 
+	/** How far the scabbard at the hip comes round to meet the hand that draws from it, 0 to 1. */
+	public static float scabbard(final HumanoidRenderState state) {
+		State carried = state.getData(KEY);
+		if (carried == null || carried.drawn() >= 1.0F) {
+			return 0.0F;
+		}
+		float ready = draw(carried.style()).at("sheath.ready", Math.max(0.0F, carried.drawn()));
+		return carried.drawn() < 0.0F ? ready * Blow.smooth(1.0F + carried.drawn()) : ready;
+	}
+
 	/** Whether the arms have other work than carrying a weapon now. */
 	static boolean busy(final LivingEntity entity, final HumanoidRenderState state) {
 		return entity.isUsingItem() || occupied(entity, state);
