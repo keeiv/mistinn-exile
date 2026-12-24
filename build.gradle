@@ -423,6 +423,8 @@ checkstyle {
 	maxWarnings = 0
 }
 tasks.withType(Checkstyle).configureEach {
+	// the tests alone are over three hundred files; half a gigabyte, the default, runs out now and then
+	maxHeapSize = "1g"
 	reports {
 		xml.required = true
 		html.required = false
