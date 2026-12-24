@@ -153,7 +153,7 @@ public final class UnbindingScreen extends Screen {
 		int x = this.left + LIST + 11;
 		g.text(this.font, this.picked.title(), x, this.top + 27, TITLE, false);
 		int y = this.top + 41;
-		for (FormattedCharSequence line : this.font.split(this.picked.told(), PAGE)) {
+		for (FormattedCharSequence line : this.font.split(this.picked.told(this.minecraft.player.getMainHandItem()), PAGE)) {
 			g.text(this.font, line, x, y, TEXT, false);
 			y += 10;
 		}

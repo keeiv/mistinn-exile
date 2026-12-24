@@ -3,6 +3,8 @@ package life.shizune.mistinn.awakening;
 import io.netty.buffer.ByteBuf;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.weapon.flow.FlowRules;
+import life.shizune.mistinn.weapon.flow.SpiritService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -21,12 +23,20 @@ public record HeadStart(Trait trait, float share, long until) {
 	public static final AttachmentType<HeadStart> GIVEN = Synced.of(AttachmentRegistry.<HeadStart>create(Mistinn.id("head_start"), builder -> builder
 		.syncWith(STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), STREAM_CODEC, Synced.Reach.SELF);
 
+	/** What a whole charge comes to in a long sword's spirit. */
+	private static final float SPIRIT = 50.0F;
+
 	/** Loads the class, so the attachment is known on both sides before anyone joins. */
 	public static void register() {
 	}
 
 	/** Gives the hunter this share of their next charge, begun within {@code ticks}; a better one they already have stays. */
 	static void give(final ServerPlayer hunter, final Trait trait, final float share, final int ticks) {
+		if (FlowRules.wields(hunter)) {
+			// a long sword charges nothing: what would have been a charge is spirit
+			SpiritService.gain(hunter, share * SPIRIT);
+			return;
+		}
 		HeadStart had = hunter.getAttached(GIVEN);
 		long now = hunter.level().getGameTime();
 		if (had == null || had.until() < now || had.share() <= share) {
