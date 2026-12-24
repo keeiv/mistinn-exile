@@ -2,7 +2,10 @@ package life.shizune.mistinn.hunt;
 
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
@@ -48,6 +51,9 @@ public final class HuntChain {
 	private int lowest = Frenzy.MOST;
 	private int paid;
 	private int staked;
+	private long began;
+	private long last;
+	private final Set<UUID> told = new HashSet<>();
 	private List<Next> nexts = List.of();
 
 	/** What a run of so many wins is worth, the easiest of them at this level: more for harder ones, half as much for plain ones. */
@@ -59,9 +65,17 @@ public final class HuntChain {
 		return this.wins;
 	}
 
-	/** One more brought down, at this level. */
-	public void won(final int level) {
+	/** A beast is about, at this time; the run's clock starts with the first. */
+	public void met(final long now) {
+		if (this.began == 0) {
+			this.began = now;
+		}
+	}
+
+	/** One more brought down, at this level and time. */
+	public void won(final int level, final long now) {
 		this.wins++;
+		this.last = now;
 		this.lowest = Math.min(this.lowest, level);
 	}
 
@@ -72,6 +86,13 @@ public final class HuntChain {
 		}
 		if (this.wins >= MOST) {
 			AchievementService.grant(hunter, Achievement.RUN_FIVE);
+		}
+	}
+
+	/** This hunter's part in the run is over, however it ended, with so many shards more for them alone; said and kept once. */
+	public void over(final ServerPlayer hunter, final int more) {
+		if (this.told.add(hunter.getUUID())) {
+			RunRecord.over(hunter, this.wins, this.lowest, (int) Math.max(1, this.last - this.began), this.paid + more);
 		}
 	}
 
@@ -136,6 +157,7 @@ public final class HuntChain {
 	}
 
 	static void register() {
+		RunRecord.init();
 		PayloadTypeRegistry.clientboundPlay().register(OfferPayload.TYPE, OfferPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PickPayload.TYPE, PickPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> HuntTrip.next(context.player(), payload.pick(), payload.rest()));

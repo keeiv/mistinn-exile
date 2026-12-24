@@ -10,6 +10,7 @@ import life.shizune.mistinn.hunt.HuntMark;
 import life.shizune.mistinn.hunt.HuntPlaque;
 import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.hunt.Rageheart;
+import life.shizune.mistinn.hunt.RunRecord;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -20,6 +21,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -93,7 +95,7 @@ public final class HuntersLedgerScreen extends Screen {
 		this.go = this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.ledger.go"), b -> this.depart())
 			.bounds(this.left + WIDTH - 88, this.top + HEIGHT - 28, 80, 20).build());
 		this.run = this.addRenderableWidget(Button.builder(this.run(), b -> this.chain(!this.chain))
-			.bounds(this.left + WIDTH - 78, this.top + 3, 70, 15).tooltip(Tooltip.create(Component.translatable("gui.mistinn.chain.told"))).build());
+			.bounds(this.left + WIDTH - 78, this.top + 3, 70, 15).tooltip(Tooltip.create(this.told())).build());
 		this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.writ"), b -> this.minecraft.gui.setScreen(new WritScreen(this.ledger, this.week)))
 			.bounds(this.left + WIDTH - 152, this.top + 3, 70, 15).build());
 		this.run.visible = !this.kinds.isEmpty();
@@ -108,6 +110,13 @@ public final class HuntersLedgerScreen extends Screen {
 		this.picked = index;
 		this.level = this.most();
 		this.step(0);
+	}
+
+	/** What a run is, and the hunter's best on one. */
+	private Component told() {
+		RunRecord best = this.minecraft.player == null ? RunRecord.NONE : RunRecord.of(this.minecraft.player);
+		MutableComponent all = Component.translatable("gui.mistinn.chain.told");
+		return best.most() == 0 ? all : all.append("\n\n").append(best.told());
 	}
 
 	private Component run() {
