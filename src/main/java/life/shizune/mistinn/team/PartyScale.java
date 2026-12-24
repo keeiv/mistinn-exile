@@ -47,8 +47,8 @@ public final class PartyScale {
 	public static final double HERALD_HP = 0.65;
 	public static final double BEAST_HP = 0.65;
 	public static final double FOE_HP = 0.20;
-	/** The most health a creature may have. The game stops at 1024, short of what a keeper has for four hunters or more. */
-	public static final double CEILING = 4096.0;
+	/** The most health a creature may have. The game stops at 1024, and an elder that six hunters have come for has well over ten thousand. */
+	public static final double CEILING = 32768.0;
 	/** Extra poise share per additional hunter on a lighthouse keeper (slower than health). */
 	public static final float KEEPER_POISE = 0.35F;
 	/** How far out hunters count towards an ordinary creature's party size on load. */
