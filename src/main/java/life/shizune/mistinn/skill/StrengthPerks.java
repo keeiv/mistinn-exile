@@ -188,6 +188,11 @@ public final class StrengthPerks {
 		}
 	}
 
+	/** Whether what is landing now is a heavy blow. */
+	public static boolean heavying() {
+		return HEAVY.get();
+	}
+
 	/** 崩山: how long a full charge staggers, for this hunter. */
 	public static int staggerTicks(final Player player, final int ticks) {
 		return has(player, AVALANCHE) ? Math.round(ticks * AVALANCHE_STAGGER) : ticks;

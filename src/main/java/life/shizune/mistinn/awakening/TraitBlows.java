@@ -5,6 +5,8 @@ import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.forge.Liberation;
 import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.skill.StrengthPerks;
+import life.shizune.mistinn.weapon.HeavyService;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import org.jspecify.annotations.Nullable;
@@ -13,6 +15,9 @@ import org.jspecify.annotations.Nullable;
 public final class TraitBlows {
 	/** 截鋒: how much harder the blow after a parry wears at a part. */
 	public static final float TURNED_WEAR = 2.0F;
+
+	/** 續震: how much of the next charge a full one that landed gives. */
+	public static final float AFTERSHOCK = 0.35F;
 
 	private TraitBlows() {
 	}
@@ -26,6 +31,16 @@ public final class TraitBlows {
 		}
 		if (part != null) {
 			wear.accept(landed * share);
+		}
+		if (!own) {
+			return;
+		}
+		if (!StrengthPerks.heavying()) {
+			if (Awakening.works(hunter, Trait.SLIP)) {
+				EasedRoll.give(hunter);
+			}
+		} else if (HeavyService.landingFull() && Awakening.works(hunter, Trait.AFTERSHOCK)) {
+			HeadStart.give(hunter, AFTERSHOCK, TraitSteps.MOMENT);
 		}
 	}
 }

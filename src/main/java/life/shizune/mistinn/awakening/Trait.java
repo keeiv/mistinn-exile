@@ -16,7 +16,13 @@ public enum Trait implements StringRepresentable {
 	/** 掠影: a light blow after a slipped one lunges. */
 	AFTERSTEP(1),
 	/** 沉樁: a charge begun standing still holds against a shove. */
-	ROOTED(1);
+	ROOTED(1),
+	/** 借勢: a charge after a parry begins half drawn. */
+	BORROWED_FORCE(2),
+	/** 游刃: a roll after a light blow costs half. */
+	SLIP(2),
+	/** 續震: a charge after a full one that landed is quicker. */
+	AFTERSHOCK(2);
 
 	public static final Codec<Trait> CODEC = StringRepresentable.fromEnum(Trait::values);
 	public static final StreamCodec<io.netty.buffer.ByteBuf, Trait> STREAM_CODEC = ByteBufCodecs.idMapper(i -> values()[i], Trait::ordinal);

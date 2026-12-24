@@ -23,6 +23,8 @@ public final class TraitSteps {
 	/** 掠影: how far the light blow after a slipped one carries the hunter, and the speed that takes a block of it on the ground. */
 	public static final double LUNGE = 3.0;
 	private static final double SPEED = 0.45;
+	/** 借勢: how much of a charge a parry gives. */
+	public static final float BORROWED = 0.5F;
 	/** How much of the way to the beast is left before it, so the hunter does not run into it. */
 	private static final double SHORT = 0.6;
 	/** 沉樁: how long a hunter stands still before the charge that is rooted, and how hard a shove it still withstands. */
@@ -41,6 +43,8 @@ public final class TraitSteps {
 	}
 
 	public static void register() {
+		HeadStart.register();
+		EasedRoll.register();
 		ServerTickEvents.END_SERVER_TICK.register(TraitSteps::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof ServerPlayer hunter && source.getEntity() instanceof GreatBeast) {
@@ -52,6 +56,9 @@ public final class TraitSteps {
 	/** The hunter has turned aside a great beast's blow at the last moment. */
 	public static void parried(final ServerPlayer hunter) {
 		TraitMoments.open(hunter, Trait.EDGE_TURNER, MOMENT);
+		if (Awakening.works(hunter, Trait.BORROWED_FORCE)) {
+			HeadStart.give(hunter, BORROWED, MOMENT);
+		}
 	}
 
 	/** A blow has passed through the hunter in a roll. */
