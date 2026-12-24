@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.HuntItems;
+import life.shizune.mistinn.work.FoundryService;
 import life.shizune.mistinn.work.Work;
 import life.shizune.mistinn.work.WorkService;
 import life.shizune.mistinn.work.WorkSite;
@@ -28,6 +29,8 @@ public final class WorksPostScreen extends Screen {
 	public static final int LINES = 2;
 	public static final int BUTTON = 90;
 	private static final int ROW = 28;
+	/** The room for the words on the button into a foundry. */
+	public static final int USE = 130;
 	private static final int PANEL = 0xF01E1510;
 	private static final int EDGE = 0xFF6B4A2B;
 	private static final int TITLE = 0xFFE8A84A;
@@ -41,6 +44,7 @@ public final class WorksPostScreen extends Screen {
 	private int left;
 	private int top;
 	private boolean chosen;
+	private Button foundry;
 
 	public WorksPostScreen(final BlockPos post) {
 		super(Component.translatable("block.mistinn.works_post"));
@@ -62,6 +66,8 @@ public final class WorksPostScreen extends Screen {
 		this.top = Math.max(2, (this.height - HEIGHT) / 2);
 		this.buttons.clear();
 		this.chosen = this.site() != null;
+		this.foundry = this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.work.foundry"), b -> this.minecraft.gui.setScreen(new FoundryScreen(this.post)))
+			.bounds(this.left + WIDTH - 8 - USE, this.top + 23, USE, 20).build());
 		if (this.chosen) {
 			String[] words = {"salt", "hides", "innards"};
 			WorkService.Act[] acts = {WorkService.Act.SALT, WorkService.Act.HIDES, WorkService.Act.INNARDS};
@@ -92,6 +98,7 @@ public final class WorksPostScreen extends Screen {
 			this.onClose();
 			return;
 		}
+		this.foundry.visible = FoundryService.built(this.stake()) > 0;
 		WorkSite site = this.site();
 		if (this.chosen != (site != null)) {
 			this.rebuildWidgets();

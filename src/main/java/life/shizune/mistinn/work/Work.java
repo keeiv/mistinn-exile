@@ -18,7 +18,9 @@ public enum Work implements StringRepresentable {
 	/** 獵棧: hunts set out from beside it are cheaper, begin rested, and have one choice more on a run. */
 	LODGE(LodgePlan::stages),
 	/** 瞭望塔: for those after crowns. It tells how big the beast is, finds more giants and runts, and the end still wanting. */
-	TOWER(TowerPlan::stages);
+	TOWER(TowerPlan::stages),
+	/** 鑄場: where ragehearts are melted and cast anew, and an awakening moved ({@link FoundryService}). */
+	FOUNDRY(FoundryPlan::stages);
 
 	public static final int STAGES = 3;
 	/** What each stage takes: salt, and shares of a beast. */
