@@ -64,8 +64,9 @@ public final class TraitTurns {
 		}
 	}
 
-	/** 奪命: a blow of the hunter's own has landed on a beast. */
-	static void struck(final ServerPlayer hunter) {
+	/** 奪命: a blow of the hunter's own has landed on a beast; a full heavy one counts for two. */
+	static void struck(final ServerPlayer hunter, final boolean full) {
+		int counts = full ? 2 : 1;
 		Loss loss = LOSSES.get(hunter.getUUID());
 		if (loss == null) {
 			return;
@@ -74,8 +75,8 @@ public final class TraitTurns {
 			LOSSES.remove(hunter.getUUID());
 			return;
 		}
-		if (loss.blows() + 1 < BLOWS) {
-			LOSSES.put(hunter.getUUID(), new Loss(loss.health(), loss.at(), loss.blows() + 1));
+		if (loss.blows() + counts < BLOWS) {
+			LOSSES.put(hunter.getUUID(), new Loss(loss.health(), loss.at(), loss.blows() + counts));
 			return;
 		}
 		LOSSES.remove(hunter.getUUID());
@@ -92,7 +93,7 @@ public final class TraitTurns {
 		float charge = HeavyNumbers.charge(hunter, style, hunter.getTicksUsingItem());
 		if (charge >= HeavyService.MIN_CHARGE) {
 			StaminaService.spend(hunter, cost);
-			HeadStart.give(hunter, charge, TraitSteps.MOMENT);
+			HeadStart.give(hunter, Trait.CAST_OFF, charge, TraitSteps.MOMENT);
 		}
 	}
 }

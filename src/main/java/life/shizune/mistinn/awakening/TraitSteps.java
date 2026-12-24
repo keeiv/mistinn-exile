@@ -28,8 +28,8 @@ public final class TraitSteps {
 	/** How much of the way to the beast is left before it, so the hunter does not run into it. */
 	private static final double SHORT = 0.6;
 	/** 沉樁: how long a hunter stands still before the charge that is rooted, and how hard a shove it still withstands. */
-	public static final int STANDS = 20;
-	public static final double SHOVE = 1.3;
+	public static final int STANDS = 10;
+	public static final double SHOVE = 1.6;
 
 	/** Where a hunter stands, and for how long they have. */
 	private record Stand(Vec3 at, int ticks) {
@@ -61,7 +61,7 @@ public final class TraitSteps {
 		TraitTurns.parried(hunter);
 		TraitCrowns.parried(hunter);
 		if (Awakening.works(hunter, Trait.BORROWED_FORCE)) {
-			HeadStart.give(hunter, BORROWED, MOMENT);
+			HeadStart.give(hunter, Trait.BORROWED_FORCE, BORROWED, MOMENT);
 		}
 	}
 

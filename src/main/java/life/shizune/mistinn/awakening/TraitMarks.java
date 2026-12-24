@@ -18,15 +18,15 @@ import net.minecraft.world.phys.Vec3;
 /** The third step's traits: what blow after blow on the same beast comes to. */
 public final class TraitMarks {
 	/** 拆甲: blows in a row on one part that loosen it, how long there may be between two, how long it stays loose and how much harder it wears. */
-	public static final int LOOSENS = 3;
+	public static final int LOOSENS = 2;
 	public static final int BETWEEN = 60;
 	public static final int LOOSE = 120;
 	public static final float LOOSE_WEAR = 1.5F;
 	/** 逐傷: ticks between two breaths taken back. */
-	public static final int BREATH = 20;
+	public static final int BREATH = 30;
 	/** 震髓: full blows into a beast's own blow that break it off the first time, and how many more each time after. */
-	public static final int QUAKES = 3;
-	public static final int STEADIER = 2;
+	public static final int QUAKES = 2;
+	public static final int STEADIER = 1;
 
 	/** The part a hunter keeps striking, how often in a row, when last, and until when it is loose. */
 	private record Focus(UUID beast, String part, int count, long last, long loose) {

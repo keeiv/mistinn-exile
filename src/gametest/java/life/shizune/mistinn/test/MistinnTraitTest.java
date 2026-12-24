@@ -2,6 +2,8 @@ package life.shizune.mistinn.test;
 
 import java.util.Objects;
 import life.shizune.mistinn.awakening.Awakening;
+import life.shizune.mistinn.awakening.EasedRoll;
+import life.shizune.mistinn.awakening.HeadStart;
 import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.awakening.TraitBlows;
 import life.shizune.mistinn.awakening.TraitMarks;
@@ -315,13 +317,34 @@ public final class MistinnTraitTest {
 		helper.succeed();
 	}
 
+	/** What a trait gave is no use to another weapon: neither a charge begun beforehand nor a cheaper roll. */
+	@GameTest(maxTicks = 20)
+	public void whatItGaveStaysWithTheWeapon(final GameTestHelper helper) {
+		GreatBeast beast = beast(helper);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.BORROWED_FORCE);
+		parry(helper, hunter, beast);
+		helper.assertTrue(HeadStart.of(hunter, 0.0F) == TraitSteps.BORROWED, "half a charge is there");
+		ItemStack own = hunter.getMainHandItem();
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, weapon(WeaponMaterial.LIBERATED));
+		helper.assertTrue(HeadStart.of(hunter, 0.0F) == 0.0F, "and not with another in the hand");
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, own);
+		helper.assertTrue(HeadStart.of(hunter, 0.0F) == TraitSteps.BORROWED, "back with its own");
+		Awakening.choose(own, Trait.SLIP);
+		worn(helper, hunter, beast);
+		helper.assertTrue(EasedRoll.cost(hunter, 10.0F) == 5.0F, "a roll for half");
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, weapon(WeaponMaterial.LIBERATED));
+		helper.assertTrue(EasedRoll.cost(hunter, 10.0F) == 10.0F, "and for all of it with another");
+		helper.succeed();
+	}
+
 	/** 斷山: a full heavy blow that breaks a part brings the beast down, twice at the most. */
 	@GameTest(maxTicks = 200)
 	public void aBreakingBlowBringsItDown(final GameTestHelper helper) {
 		Swiftfang beast = (Swiftfang) helper.spawn(Objects.requireNonNull(HuntKinds.byId("stormhide")).type(), new BlockPos(3, 2, 0));
 		beast.setNoAi(true);
-		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.UNRIVETER, Trait.RECLAIM, Trait.MOUNTAIN_BREAKER);
-		wearDown(helper, hunter, beast, 0.9F);
+		ServerPlayer hunter = facing(helper, beast, Trait.EDGE_TURNER, Trait.SLIP, Trait.OPEN_WOUND, Trait.RECLAIM, Trait.MOUNTAIN_BREAKER);
+		// short of it by more than the liberated burst adds
+		wearDown(helper, hunter, beast, 0.7F);
 		helper.assertTrue(beast.boxes().stream().noneMatch(part -> beast.broken(part.id())) && !BeastTrips.tripped(beast), "nearly there, and on its feet");
 		Objects.requireNonNull(hunter.getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(100.0);
 		StaminaService.restore(hunter, StaminaService.MAX);

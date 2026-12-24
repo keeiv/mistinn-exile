@@ -32,7 +32,7 @@ public final class EasedRoll {
 	/** What a roll costs this hunter now, of {@code cost}. */
 	public static float cost(final Player hunter, final float cost) {
 		Long until = hunter.getAttached(UNTIL);
-		return until != null && hunter.level().getGameTime() <= until ? cost * COST : cost;
+		return until != null && hunter.level().getGameTime() <= until && Awakening.works(hunter, Trait.SLIP) ? cost * COST : cost;
 	}
 
 	/** The hunter has rolled: the moment is over. */
