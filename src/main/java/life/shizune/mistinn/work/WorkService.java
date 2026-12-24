@@ -1,9 +1,12 @@
 package life.shizune.mistinn.work;
 
 import io.netty.buffer.ByteBuf;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnAttachments;
@@ -101,12 +104,25 @@ public final class WorkService {
 		post.set(after);
 		world.playSound(null, post.getBlockPos(), SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.0F, 0.8F);
 		if (after.stage() > site.stage()) {
+			boolean raised = raise(world, hunter, post);
 			for (ServerPlayer each : world.getPlayers(each -> post.getBlockPos().closerToCenterThan(each.position(), REACH))) {
 				each.sendSystemMessage(Component.translatable("message.mistinn.work.stage", after.work().title(), after.stage()).withStyle(ChatFormatting.GOLD));
+				earned(each, post);
 			}
-			return raise(world, hunter, post) ? Result.DONE : Result.ROOM;
+			return raised ? Result.DONE : Result.ROOM;
 		}
 		return Result.DONE;
+	}
+
+	/** What this hunter has earned by a stage paid for at this stake. */
+	private static void earned(final ServerPlayer hunter, final WorksPostBlockEntity post) {
+		AchievementService.grant(hunter, Achievement.WORK_BEGUN);
+		if (post.site().whole()) {
+			AchievementService.grant(hunter, Achievement.WORK_WHOLE);
+			if (Arrays.stream(Work.values()).allMatch(each -> WorksPostBlockEntity.near(hunter.level(), post.getBlockPos(), each, REACH) >= Work.STAGES)) {
+				AchievementService.grant(hunter, Achievement.WORKS_ALL);
+			}
+		}
 	}
 
 	/** Chooses what goes up here, once, if all of it would fit. */
