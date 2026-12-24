@@ -74,6 +74,7 @@ public final class HuntItems {
 
 	public static final Item CARBON_FURNACE = block(HuntBlocks.CARBON_FURNACE, Rarity.RARE);
 	public static final Item GOGGLE_BENCH = block(HuntBlocks.GOGGLE_BENCH, Rarity.COMMON);
+	public static final Item HUNTERS_LEDGER = block(HuntBlocks.HUNTERS_LEDGER, Rarity.UNCOMMON);
 
 	private HuntItems() {
 	}
@@ -92,6 +93,7 @@ public final class HuntItems {
 		all.addAll(life.shizune.mistinn.hunt.HuntKinds.drops());
 		all.add(CARBON_FURNACE);
 		all.add(GOGGLE_BENCH);
+		all.add(HUNTERS_LEDGER);
 		all.addAll(ReactorBlocks.all());
 		return all;
 	}

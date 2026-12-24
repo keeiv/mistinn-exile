@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mistinn:block/hunters_ledger"
+    },
+    "facing=east": {
+      "model": "mistinn:block/hunters_ledger",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mistinn:block/hunters_ledger",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mistinn:block/hunters_ledger",
+      "y": 270
+    }
+  }
+}

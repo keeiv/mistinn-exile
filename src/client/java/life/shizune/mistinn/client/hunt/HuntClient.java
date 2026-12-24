@@ -60,6 +60,8 @@ public final class HuntClient {
 		// written out in full, as MistinnClient does, so the frostsilver build points it at its own registry
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.CARBON_FURNACE_MENU, CarbonFurnaceScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
+		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.Departure.OpenPayload.TYPE,
+			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger())));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> decorate(stack, lines));
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
 			// a swing at a beast's tail or wing, past the box it stands in, still lands

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import life.shizune.mistinn.registry.HuntItems;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -29,6 +30,11 @@ public enum Rageheart {
 		};
 	}
 
+	/** The one a great beast of this kind leaves. */
+	public static Rageheart of(final EntityType<?> beast) {
+		return of(FrenzyScars.element(beast));
+	}
+
 	/** Its id, without the namespace. */
 	public String id() {
 		return this.name().toLowerCase(Locale.ROOT) + "_core";
@@ -52,7 +58,7 @@ public enum Rageheart {
 		int level = Frenzy.of(beast);
 		List<ItemStack> left = new ArrayList<>();
 		if (level > 0) {
-			left.add(new ItemStack(of(FrenzyScars.element(beast)).item(), hearts(level)));
+			left.add(new ItemStack(of(beast.getType()).item(), hearts(level)));
 			left.add(new ItemStack(HuntItems.CORE_SHARD, shards(level)));
 		}
 		return left;

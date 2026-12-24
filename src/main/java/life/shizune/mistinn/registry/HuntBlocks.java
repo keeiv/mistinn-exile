@@ -45,6 +45,13 @@ public final class HuntBlocks {
 		.sound(SoundType.WOOD)
 		.ignitedByLava());
 
+	public static final Block HUNTERS_LEDGER = register("hunters_ledger", life.shizune.mistinn.hunt.HuntersLedgerBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.WOOD)
+		.instrument(NoteBlockInstrument.BASS)
+		.strength(2.5F)
+		.sound(SoundType.WOOD)
+		.ignitedByLava());
+
 	/** 銀礦: no land holds it any more (see {@link life.shizune.mistinn.edition.Vanished}). */
 	public static final Block SILVER_ORE = register("silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
 		BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE));

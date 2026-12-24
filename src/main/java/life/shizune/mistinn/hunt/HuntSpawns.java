@@ -158,6 +158,11 @@ public final class HuntSpawns {
 
 	/** A beast of this kind is out on the open ground some way off. */
 	public static @Nullable GreatBeast roam(final ServerLevel level, final ServerPlayer player, final EntityType<? extends GreatBeast> type) {
+		return called(level, player, type, -1);
+	}
+
+	/** As {@link #roam}, but at this level of frenzy, or none for 0; under 0, whatever the wild would have made of it. */
+	public static @Nullable GreatBeast called(final ServerLevel level, final ServerPlayer player, final EntityType<? extends GreatBeast> type, final int frenzy) {
 		RandomSource random = level.getRandom();
 		for (int tries = 0; tries < 8; tries++) {
 			float angle = random.nextFloat() * Mth.TWO_PI;
@@ -177,8 +182,13 @@ public final class HuntSpawns {
 			beast.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			beast.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), EntitySpawnReason.EVENT, null);
 			beast.setAttached(ABOUT, level.getGameTime());
-			beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(ground)));
-			Frenzy.wild(beast, player);
+			if (frenzy <= 0) {
+				beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(ground)));
+			}
+			if (frenzy < 0) {
+				Frenzy.wild(beast, player);
+			}
+			Frenzy.drive(beast, frenzy);
 			level.addFreshEntity(beast);
 			player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));
 			Frenzy.warn(beast, player);
