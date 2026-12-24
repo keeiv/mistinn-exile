@@ -1424,6 +1424,7 @@
   "ticket_type/board",
   "ticket_type/dev_galleries",
   "ticket_type/expedition",
+  "ticket_type/hunt_trip",
   "ticket_type/terra_lake_shore"
  ],
  "data": [
@@ -3299,6 +3300,7 @@
   "life.shizune.mistinn.hunt.HuntRoster",
   "life.shizune.mistinn.hunt.HuntSpawns",
   "life.shizune.mistinn.hunt.HuntTitle",
+  "life.shizune.mistinn.hunt.HuntTrip",
   "life.shizune.mistinn.hunt.HuntersLedgerBlock",
   "life.shizune.mistinn.hunt.Jointleg",
   "life.shizune.mistinn.hunt.Leaper",
