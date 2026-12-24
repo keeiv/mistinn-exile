@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/writ_done",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.writ_ten.desc"
+    },
+    "icon": {
+      "id": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "achievement.mistinn.writ_ten"
+    },
+    "frame": "challenge"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

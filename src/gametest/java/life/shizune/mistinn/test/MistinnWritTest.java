@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.Frenzy;
@@ -79,6 +81,55 @@ public final class MistinnWritTest {
 			shards = now;
 		}
 		helper.assertTrue(Writ.done(hunter, week) && hunter.getAttachedOrElse(Writ.DONE, Writ.Done.NONE).count() == 1, "and it is kept that it was");
+		helper.succeed();
+	}
+
+	/** The same blow does less to a hard-hided one than to another while its parts are whole, and more once they are broken. */
+	@GameTest(maxTicks = 40)
+	public void aHardHideIsHardUntilAPartBreaks(final GameTestHelper helper) {
+		int week = Writ.now();
+		while (Writ.of(week).twist() != WritTwist.HARDENED) {
+			week--;
+		}
+		float plain = this.blow(helper, -1, false);
+		float whole = this.blow(helper, week, false);
+		float broken = this.blow(helper, week, true);
+		helper.assertTrue(plain > 0.0F && Math.abs(whole - plain * WritTwist.HIDE) < 0.05F, "less while they are whole: " + whole + " of " + plain);
+		helper.assertTrue(Math.abs(broken - plain * WritTwist.SEAM) < 0.05F, "and more where one is broken: " + broken);
+		helper.succeed();
+	}
+
+	/** What a blow does to one that is the quarry of this week's writ, or of none, its parts whole or all broken. */
+	private float blow(final GameTestHelper helper, final int week, final boolean broken) {
+		GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 3));
+		beast.setNoAi(true);
+		if (week > 0) {
+			Writ.of(week).put(beast);
+		}
+		for (int i = 0; broken && i < beast.boxes().size(); i++) {
+			beast.breakPart(helper.getLevel(), i);
+		}
+		float before = beast.getHealth();
+		beast.hurtServer(helper.getLevel(), beast.damageSources().magic(), 10.0F);
+		float done = before - beast.getHealth();
+		beast.discard();
+		return done;
+	}
+
+	@GameTest(maxTicks = 20)
+	public void tenAreRemembered(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		hunter.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", line(Frenzy.MOST))));
+		hunter.setAttached(Writ.DONE, new Writ.Done(java.util.List.of(), Writ.MANY - 2));
+		for (int time = 0; time < 2; time++) {
+			helper.assertFalse(AchievementService.has(hunter, Achievement.WRIT_TEN), "not before the tenth");
+			GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 3));
+			beast.setNoAi(true);
+			Writ.of(Writ.now() - time).put(beast);
+			beast.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 50000.0F);
+			helper.assertTrue(AchievementService.has(hunter, Achievement.WRIT_DONE), "the first is remembered");
+		}
+		helper.assertTrue(AchievementService.has(hunter, Achievement.WRIT_TEN), "and the tenth");
 		helper.succeed();
 	}
 

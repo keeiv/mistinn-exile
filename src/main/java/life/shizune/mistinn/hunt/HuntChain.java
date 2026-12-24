@@ -4,6 +4,8 @@ import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -59,6 +61,16 @@ public final class HuntChain {
 	public void won(final int level) {
 		this.wins++;
 		this.lowest = Math.min(this.lowest, level);
+	}
+
+	/** What a run of this many is remembered for. */
+	public void remembered(final ServerPlayer hunter) {
+		if (this.wins >= USUAL) {
+			AchievementService.grant(hunter, Achievement.RUN_THREE);
+		}
+		if (this.wins >= MOST) {
+			AchievementService.grant(hunter, Achievement.RUN_FIVE);
+		}
 	}
 
 	/** What has grown and is not paid out yet. */

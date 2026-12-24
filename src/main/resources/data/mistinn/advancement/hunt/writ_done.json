@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/frenzy_slain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.writ_done.desc"
+    },
+    "icon": {
+      "id": "minecraft:paper"
+    },
+    "title": {
+      "translate": "achievement.mistinn.writ_done"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

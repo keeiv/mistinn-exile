@@ -3,6 +3,8 @@ package life.shizune.mistinn.test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
@@ -73,6 +75,19 @@ public final class MistinnChainTest {
 		float back = BodyService.get(hunter).total() - before;
 		helper.assertTrue(Math.abs(back - whole * HuntChain.RESTED) < 0.5F, "a quarter of " + whole + ": " + back);
 		helper.assertTrue(StaminaService.get(hunter) == StaminaService.max(hunter), "and all their breath");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void aLongRunIsRemembered(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		HuntChain chain = new HuntChain();
+		for (int win = 1; win <= HuntChain.MOST; win++) {
+			chain.won(1);
+			chain.remembered(hunter);
+			helper.assertTrue(AchievementService.has(hunter, Achievement.RUN_THREE) == win >= HuntChain.USUAL
+				&& AchievementService.has(hunter, Achievement.RUN_FIVE) == win >= HuntChain.MOST, "after " + win);
+		}
 		helper.succeed();
 	}
 
