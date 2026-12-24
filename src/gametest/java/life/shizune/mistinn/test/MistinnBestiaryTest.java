@@ -274,12 +274,12 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			+ GuideBestiaryPage.LEAF_ROWS + " on a second leaf):" + over);
 	}
 
-	/** The lines of a great beast's log, at their longest, fit across the page with their crowns. */
+	/** The lines of a great beast's log, at their longest, fit across the page with their marks. */
 	private static void logFits(final net.minecraft.client.Minecraft mc, final String code, final ClientLanguage language) {
 		HuntLog.Line longest = new HuntLog.Line(GreatBeast.GOLD_LARGE, GreatBeast.GOLD_SMALL, 71999, 71999, 999, 10, 71999);
-		int crown = mc.font.width(language.getOrDefault("gui.mistinn.bestiary.log.crown")) + 4;
 		for (GuideHuntLeaf.Row row : GuideHuntLeaf.rows(longest, 24.0)) {
-			int wide = mc.font.width(language.getOrDefault("gui.mistinn.bestiary.log." + row.key())) + 4 + mc.font.width(row.value()) + (row.crowned() ? crown : 0);
+			int mark = row.mark() == null ? 0 : life.shizune.mistinn.client.hunt.HuntMarks.SIZE + 4;
+			int wide = mc.font.width(language.getOrDefault("gui.mistinn.bestiary.log." + row.key())) + 4 + mc.font.width(row.value()) + mark;
 			check(wide <= GuideHuntLeaf.WIDTH, code + " log line " + row.key() + " fits: " + wide);
 		}
 	}

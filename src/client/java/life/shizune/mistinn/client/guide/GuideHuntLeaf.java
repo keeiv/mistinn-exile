@@ -3,8 +3,10 @@ package life.shizune.mistinn.client.guide;
 import java.util.List;
 import java.util.Locale;
 import life.shizune.mistinn.bestiary.Bestiary;
+import life.shizune.mistinn.client.hunt.HuntMarks;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.HuntMark;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -17,8 +19,8 @@ public final class GuideHuntLeaf {
 	public static final int WIDTH = 128;
 	private static final int ROW = 16;
 
-	/** One line of the leaf: its name, and what is written across from it. */
-	public record Row(String key, String value, boolean crowned) {
+	/** One line of the leaf: its name, what is written across from it, and the mark that has been earned for it, if one has. */
+	public record Row(String key, String value, @Nullable HuntMark mark) {
 		public Component name() {
 			return Component.translatable("gui.mistinn.bestiary.log." + this.key);
 		}
@@ -30,12 +32,16 @@ public final class GuideHuntLeaf {
 	/** The lines of a kind's leaf, whose ordinary one is {@code length} blocks long. */
 	public static List<Row> rows(final HuntLog.Line line, final double length) {
 		return List.of(
-			new Row("largest", size(line.largest(), length), line.crownedLarge()),
-			new Row("smallest", size(line.smallest(), length), line.crownedSmall()),
-			new Row("quickest", time(line.quickest()), false),
-			new Row("alone", time(line.alone()), false),
-			new Row("untouched", line.unhurt() == 0 ? "—" : "×" + line.unhurt(), false),
-			new Row("frenzy", line.frenzy() == 0 ? "—" : line.frenzy() + " · " + time(line.frenzied()), false));
+			new Row("largest", size(line.largest(), length), earned(line, HuntMark.CROWN_LARGE)),
+			new Row("smallest", size(line.smallest(), length), earned(line, HuntMark.CROWN_SMALL)),
+			new Row("quickest", time(line.quickest()), null),
+			new Row("alone", time(line.alone()), earned(line, HuntMark.SWIFT)),
+			new Row("untouched", line.unhurt() == 0 ? "—" : "×" + line.unhurt(), earned(line, HuntMark.UNTOUCHED)),
+			new Row("frenzy", line.frenzy() == 0 ? "—" : line.frenzy() + " · " + time(line.frenzied()), null));
+	}
+
+	private static @Nullable HuntMark earned(final HuntLog.Line line, final HuntMark mark) {
+		return mark.on(line) ? mark : null;
 	}
 
 	private static String size(final float size, final double length) {
@@ -54,10 +60,9 @@ public final class GuideHuntLeaf {
 		for (Row row : rows(log.line(entry.key()), length)) {
 			g.text(font, row.name(), px, at, HunterGuideScreen.INK, false);
 			int left = px + WIDTH - font.width(row.value());
-			g.text(font, row.value(), left, at, row.crowned() ? HunterGuideScreen.RED : HunterGuideScreen.INK, false);
-			if (row.crowned()) {
-				Component crown = Component.translatable("gui.mistinn.bestiary.log.crown");
-				g.text(font, crown, left - font.width(crown) - 4, at, HunterGuideScreen.RED, false);
+			g.text(font, row.value(), left, at, row.mark() != null ? HunterGuideScreen.RED : HunterGuideScreen.INK, false);
+			if (row.mark() != null) {
+				HuntMarks.draw(g, row.mark(), true, left - HuntMarks.SIZE - 4, at - 1);
 			}
 			at += ROW;
 		}

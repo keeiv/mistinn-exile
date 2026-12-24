@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.client.hunt.HuntMarks;
 import life.shizune.mistinn.client.hunt.HuntersLedgerScreen;
 import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.Frenzy;
@@ -34,6 +35,10 @@ public final class MistinnHuntersLedgerTest implements FabricClientGameTest {
 		context.runOnClient(mc -> {
 			for (String code : Languages.codes(mc)) {
 				ClientLanguage language = ClientLanguage.loadFrom(mc.getResourceManager(), List.of(code), false);
+				for (HuntSpawns.Rule rule : HuntSpawns.rules()) {
+					int width = mc.font.width(language.getOrDefault(rule.type().getDescriptionId())) + 9 + HuntMarks.WIDTH;
+					check(width <= HuntersLedgerScreen.PAGE, code + " " + HuntersLedgerScreen.kind(rule.type()) + " and its marks fit their line: " + width + " wide");
+				}
 				for (int turn : HuntersLedgerScreen.TURNS) {
 					int width = mc.font.width(language.getOrDefault("gui.mistinn.ledger.turn." + turn));
 					check(width <= HuntersLedgerScreen.PAGE, code + " what level " + turn + " brings fits its line: " + width + " wide");
@@ -62,7 +67,7 @@ public final class MistinnHuntersLedgerTest implements FabricClientGameTest {
 				for (HuntSpawns.Rule rule : HuntSpawns.rules()) {
 					lines.put(HuntersLedgerScreen.kind(rule.type()), new HuntLog.Line(1.0F, 1.0F, 4000, 0, 0, i++ % 10, 0));
 				}
-				lines.put("stormhide", new HuntLog.Line(1.0F, 1.0F, 4000, 0, 0, 9, 5000));
+				lines.put("stormhide", new HuntLog.Line(GreatBeast.GOLD_LARGE, 1.0F, 4000, 4000, 0, 9, 5000));
 				player(server).setAttached(HuntLog.LOG, new HuntLog.Log(lines));
 				SaltService.set(player(server), 1000);
 			});

@@ -30,10 +30,10 @@ public enum HuntTitle {
 	CROWNTAKER(log -> log.crowns() >= 1),
 	TENFOLD(log -> log.crowns() >= 10),
 	ALL_CROWNS(log -> log.crowns() >= HuntLog.crownsInAll()),
-	UNSCATHED(log -> log.kinds(line -> line.unhurt() > 0) >= 1),
-	TRACELESS(log -> log.kinds(line -> line.unhurt() > 0) >= 10),
-	SWIFT(log -> log.kinds(HuntTitle::swift) >= 1),
-	GALE(log -> log.kinds(HuntTitle::swift) >= 10),
+	UNSCATHED(log -> log.kinds(HuntMark.UNTOUCHED::on) >= 1),
+	TRACELESS(log -> log.kinds(HuntMark.UNTOUCHED::on) >= 10),
+	SWIFT(log -> log.kinds(HuntMark.SWIFT::on) >= 1),
+	GALE(log -> log.kinds(HuntMark.SWIFT::on) >= 10),
 	EVERY_QUARRY(log -> log.kinds(line -> line.quickest() > 0) >= HuntLog.crownsInAll() / 2);
 
 	/** A hunt alone no longer than this is a swift one: four minutes. */
@@ -49,10 +49,6 @@ public enum HuntTitle {
 
 	HuntTitle(final Predicate<HuntLog.Log> earned) {
 		this.earned = earned;
-	}
-
-	private static boolean swift(final HuntLog.Line line) {
-		return line.alone() > 0 && line.alone() <= SWIFT_TICKS;
 	}
 
 	public String id() {
