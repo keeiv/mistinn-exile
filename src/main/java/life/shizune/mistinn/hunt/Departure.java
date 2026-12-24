@@ -5,6 +5,9 @@ import java.util.Locale;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.work.Work;
+import life.shizune.mistinn.work.WorkService;
+import life.shizune.mistinn.work.WorksPostBlockEntity;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -60,8 +63,10 @@ public final class Departure {
 		}
 	}
 
-	public static int fee(final int level) {
-		return FEE + FEE_LEVEL * level;
+	/** What it costs to set out: half as much from beside a lodge. */
+	public static int fee(final int level, final int lodge) {
+		int whole = FEE + FEE_LEVEL * level;
+		return lodge > 0 ? whole / 2 : whole;
 	}
 
 	/** Whether a hunter may ask for this kind at this level: they have brought one down, and the level is open to them. */
@@ -90,7 +95,7 @@ public final class Departure {
 		if (HuntTrip.on(hunter)) {
 			return Result.BUSY;
 		}
-		int fee = hunter.isCreative() ? 0 : fee(level);
+		int fee = hunter.isCreative() ? 0 : fee(level, WorksPostBlockEntity.near(hunter.level(), hunter.blockPosition(), Work.LODGE, WorkService.REACH));
 		if (SaltService.get(hunter) < fee) {
 			return Result.SALT;
 		}
@@ -103,11 +108,11 @@ public final class Departure {
 		return HuntSpawns.rules().stream().filter(each -> net.minecraft.world.entity.EntityType.getKey(each.type()).getPath().equals(kind)).findFirst().orElse(null);
 	}
 
-	/** The ledger at this place is open before the hunter, in this week. */
-	public record OpenPayload(BlockPos ledger, int week) implements CustomPacketPayload {
+	/** The ledger at this place is open before the hunter, in this week, with a lodge this far built beside it. */
+	public record OpenPayload(BlockPos ledger, int week, int lodge) implements CustomPacketPayload {
 		public static final Type<OpenPayload> TYPE = new Type<>(Mistinn.id("hunters_ledger"));
 		public static final StreamCodec<ByteBuf, OpenPayload> CODEC = StreamCodec.composite(
-			BlockPos.STREAM_CODEC, OpenPayload::ledger, ByteBufCodecs.VAR_INT, OpenPayload::week, OpenPayload::new);
+			BlockPos.STREAM_CODEC, OpenPayload::ledger, ByteBufCodecs.VAR_INT, OpenPayload::week, ByteBufCodecs.VAR_INT, OpenPayload::lodge, OpenPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

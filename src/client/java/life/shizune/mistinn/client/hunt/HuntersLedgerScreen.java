@@ -50,6 +50,7 @@ public final class HuntersLedgerScreen extends Screen {
 
 	private final BlockPos ledger;
 	private final int week;
+	private final int lodge;
 	private final List<EntityType<?>> kinds = new ArrayList<>();
 	private HuntLog.Log log = HuntLog.Log.EMPTY;
 	private int left;
@@ -63,10 +64,11 @@ public final class HuntersLedgerScreen extends Screen {
 	private Button run;
 	private boolean chain;
 
-	public HuntersLedgerScreen(final BlockPos ledger, final int week) {
+	public HuntersLedgerScreen(final BlockPos ledger, final int week, final int lodge) {
 		super(Component.translatable("block.mistinn.hunters_ledger"));
 		this.ledger = ledger;
 		this.week = week;
+		this.lodge = lodge;
 	}
 
 	public static String kind(final EntityType<?> type) {
@@ -135,7 +137,7 @@ public final class HuntersLedgerScreen extends Screen {
 
 	private boolean afforded() {
 		return this.minecraft.player != null && (this.minecraft.player.isCreative()
-			|| this.minecraft.player.getAttachedOrElse(MistinnAttachments.SALT, 0) >= Departure.fee(this.level));
+			|| this.minecraft.player.getAttachedOrElse(MistinnAttachments.SALT, 0) >= Departure.fee(this.level, this.lodge));
 	}
 
 	private void depart() {
@@ -227,7 +229,7 @@ public final class HuntersLedgerScreen extends Screen {
 				at += 22;
 			}
 		}
-		g.text(this.font, Component.translatable("gui.mistinn.ledger.fee", Departure.fee(this.level)), x, foot + 2, this.afforded() ? TEXT : RED, false);
+		g.text(this.font, Component.translatable("gui.mistinn.ledger.fee", Departure.fee(this.level, this.lodge)), x, foot + 2, this.afforded() ? TEXT : RED, false);
 	}
 
 	/** Words broken over as many lines as they need; where the next ones go. */

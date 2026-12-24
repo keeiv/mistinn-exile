@@ -61,11 +61,13 @@ public final class HuntClient {
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.CARBON_FURNACE_MENU, CarbonFurnaceScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.Departure.OpenPayload.TYPE,
-			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger(), payload.week())));
+			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger(), payload.week(), payload.lodge())));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.HuntChain.OfferPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new ChainScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.awakening.Unbinding.OpenPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new UnbindingScreen(payload.stand())));
+		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.work.WorkService.OpenPayload.TYPE,
+			(payload, context) -> context.client().gui.setScreen(new life.shizune.mistinn.client.work.WorksPostScreen(payload.post())));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> decorate(stack, lines));
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
 			// a swing at a beast's tail or wing, past the box it stands in, still lands

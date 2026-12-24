@@ -59,6 +59,13 @@ public final class HuntBlocks {
 		.strength(5.0F, 1200.0F)
 		.sound(SoundType.NETHERITE_BLOCK));
 
+	/** 工樁: a stake with a plan on it, for the works of a home. */
+	public static final Block WORKS_POST = register("works_post", life.shizune.mistinn.work.WorksPostBlock::new, BlockBehaviour.Properties.of()
+		.mapColor(MapColor.WOOD)
+		.instrument(NoteBlockInstrument.BASS)
+		.strength(4.0F, 1200.0F)
+		.sound(SoundType.WOOD));
+
 	/** 銀礦: no land holds it any more (see {@link life.shizune.mistinn.edition.Vanished}). */
 	public static final Block SILVER_ORE = register("silver_ore", p -> new DropExperienceBlock(ConstantInt.of(0), p),
 		BlockBehaviour.Properties.ofFullCopy(Blocks.GOLD_ORE));
@@ -71,6 +78,9 @@ public final class HuntBlocks {
 
 	public static final BlockEntityType<CarbonFurnaceBlockEntity> CARBON_FURNACE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
 		Mistinn.id("carbon_furnace"), FabricBlockEntityTypeBuilder.create(CarbonFurnaceBlockEntity::new, CARBON_FURNACE).build());
+
+	public static final BlockEntityType<life.shizune.mistinn.work.WorksPostBlockEntity> WORKS_POST_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+		Mistinn.id("works_post"), FabricBlockEntityTypeBuilder.create(life.shizune.mistinn.work.WorksPostBlockEntity::new, WORKS_POST).build());
 
 	public static final MenuType<CarbonFurnaceMenu> CARBON_FURNACE_MENU = Registry.register(BuiltInRegistries.MENU, Mistinn.id("carbon_furnace"),
 		new MenuType<>(CarbonFurnaceMenu::new, FeatureFlags.VANILLA_SET));

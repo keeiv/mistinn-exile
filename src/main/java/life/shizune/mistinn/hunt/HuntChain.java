@@ -32,14 +32,16 @@ public final class HuntChain {
 	public static final int REST = 1200;
 	/** What going on without a rest puts in the pot, in shards, and how much of a hunter's health a rest gives back. */
 	public static final int STAKE = 2;
+	/** And what a scarred beast does. */
+	public static final int SCARRED = 3;
 	public static final float RESTED = 0.25F;
 	/** What so many wins have come to, in shards, at the middle of the levels. */
 	private static final int[] POT = {0, 0, 2, 5, 9, 15};
 
-	/** One of the beasts that may come next. */
-	public record Next(String kind, int level) {
+	/** One of the beasts that may come next: its kind, its level, and whether it is a scarred one, for more in the pot. */
+	public record Next(String kind, int level, boolean scarred) {
 		public static final StreamCodec<ByteBuf, Next> STREAM_CODEC = StreamCodec.composite(
-			ByteBufCodecs.stringUtf8(64), Next::kind, ByteBufCodecs.VAR_INT, Next::level, Next::new);
+			ByteBufCodecs.stringUtf8(64), Next::kind, ByteBufCodecs.VAR_INT, Next::level, ByteBufCodecs.BOOL, Next::scarred, Next::new);
 	}
 
 	private int wins;
@@ -85,14 +87,14 @@ public final class HuntChain {
 		return pot;
 	}
 
-	/** The hunters go on without a rest, and the pot is the bigger for it. */
-	public void stake() {
-		this.staked += STAKE;
+	/** So much more is in the pot for something the hunters took on: no rest, or a scarred beast. */
+	public void stake(final int shards) {
+		this.staked += shards;
 	}
 
-	/** A hunter has rested: some of their health is back, and all of their breath. */
-	public static void rested(final ServerPlayer hunter) {
-		BodyService.heal(hunter, BodyService.max(hunter) * BodyPart.values().length * RESTED / BodyService.DAMAGE_SCALE);
+	/** A hunter has rested: this share of their health is back, and all of their breath. */
+	public static void rested(final ServerPlayer hunter, final float share) {
+		BodyService.heal(hunter, BodyService.max(hunter) * BodyPart.values().length * share / BodyService.DAMAGE_SCALE);
 		StaminaService.restore(hunter, StaminaService.max(hunter));
 	}
 
@@ -119,11 +121,18 @@ public final class HuntChain {
 		if (kinds.isEmpty()) {
 			kinds.add(last);
 		}
-		Next even = new Next(kinds.remove(random.nextInt(kinds.size())), level);
-		even = new Next(even.kind(), Math.min(level, Frenzy.open(log, even.kind())));
+		String first = kinds.remove(random.nextInt(kinds.size()));
+		Next even = new Next(first, Math.min(level, Frenzy.open(log, first)), false);
 		String other = kinds.isEmpty() ? even.kind() : kinds.get(random.nextInt(kinds.size()));
-		Next harder = new Next(other, Math.min(level + 1, Frenzy.open(log, other)));
+		Next harder = new Next(other, Math.min(level + 1, Frenzy.open(log, other)), false);
 		return harder.equals(even) ? List.of(even) : List.of(even, harder);
+	}
+
+	/** The third choice a lodge at home finds them: a kind open to this hunter, as hard as the easiest offered, and scarred. */
+	public static Next scarred(final HuntLog.Log log, final List<Next> offered, final RandomSource random) {
+		List<String> kinds = HuntSpawns.rules().stream().map(rule -> EntityType.getKey(rule.type()).getPath()).filter(kind -> Departure.open(log, kind, 0)).toList();
+		String kind = kinds.isEmpty() ? offered.getFirst().kind() : kinds.get(random.nextInt(kinds.size()));
+		return new Next(kind, Math.min(offered.getFirst().level(), Frenzy.open(log, kind)), true);
 	}
 
 	static void register() {
@@ -137,7 +146,7 @@ public final class HuntChain {
 		public static final Type<OfferPayload> TYPE = new Type<>(Mistinn.id("hunt_chain"));
 		public static final StreamCodec<ByteBuf, OfferPayload> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, OfferPayload::wins, ByteBufCodecs.VAR_INT, OfferPayload::pot, ByteBufCodecs.VAR_INT, OfferPayload::more,
-			Next.STREAM_CODEC.apply(ByteBufCodecs.list(2)), OfferPayload::nexts, ByteBufCodecs.VAR_INT, OfferPayload::ticks, OfferPayload::new);
+			Next.STREAM_CODEC.apply(ByteBufCodecs.list(3)), OfferPayload::nexts, ByteBufCodecs.VAR_INT, OfferPayload::ticks, OfferPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

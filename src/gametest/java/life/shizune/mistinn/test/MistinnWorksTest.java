@@ -1,0 +1,125 @@
+package life.shizune.mistinn.test;
+
+import java.util.List;
+import java.util.Map;
+import life.shizune.mistinn.grid.Carried;
+import life.shizune.mistinn.hunt.Departure;
+import life.shizune.mistinn.hunt.HuntChain;
+import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.registry.HuntBlocks;
+import life.shizune.mistinn.registry.HuntItems;
+import life.shizune.mistinn.registry.MistinnComponents;
+import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.work.Work;
+import life.shizune.mistinn.work.WorkService;
+import life.shizune.mistinn.work.WorksPostBlock;
+import life.shizune.mistinn.work.WorksPostBlockEntity;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+
+/** 家園大工程: what a stage costs and that it goes up, that the stake takes its building with it, and what the lodge does. */
+public final class MistinnWorksTest {
+	/** High over the plots, where nothing stands in the way. */
+	private static final int UP = 60;
+
+	@GameTest(maxTicks = 40)
+	public void aStageIsPaidForAndGoesUp(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		WorksPostBlockEntity post = stake(helper);
+		helper.assertTrue(WorkService.act(hunter, post, WorkService.Act.SALT, Work.LODGE) == WorkService.Result.NONE, "nothing to give towards yet");
+		helper.assertTrue(WorkService.act(hunter, post, WorkService.Act.CHOOSE, Work.LODGE) == WorkService.Result.DONE, "chosen");
+		SaltService.set(hunter, Work.salt(1) + 100);
+		hunter.addItem(new ItemStack(HuntItems.CINDER_SCALE, 7));
+		hunter.addItem(new ItemStack(HuntItems.CINDER_HEART, 5));
+		hunter.addItem(new ItemStack(HuntItems.CINDER_GEM, 2));
+		while (post.site().saltWanted() > 0) {
+			helper.assertTrue(WorkService.act(hunter, post, WorkService.Act.SALT, Work.LODGE) == WorkService.Result.DONE, "a handful of salt");
+		}
+		helper.assertTrue(SaltService.get(hunter) == 100 && WorkService.act(hunter, post, WorkService.Act.SALT, Work.LODGE) == WorkService.Result.FULL, "no more than it wants");
+		WorkService.act(hunter, post, WorkService.Act.HIDES, Work.LODGE);
+		helper.assertTrue(post.site().shares() == 7 && post.standing() == 0, "seven hides: " + post.site());
+		WorkService.act(hunter, post, WorkService.Act.INNARDS, Work.LODGE);
+		helper.assertTrue(post.site().stage() == 1 && post.standing() == 1 && post.site().salt() == 0, "and three rarer parts make the rest: " + post.site());
+		helper.assertTrue(Carried.count(hunter, HuntItems.CINDER_HEART) == 2 && Carried.count(hunter, HuntItems.CINDER_GEM) == 2, "no more taken than wanted, and no gems");
+		helper.assertTrue(helper.getLevel().getBlockState(post.getBlockPos().offset(3, 0, -2)).is(Blocks.DARK_OAK_LOG), "its frame stands behind the stake");
+		post.getLevel().removeBlock(post.getBlockPos(), false);
+		helper.succeed();
+	}
+
+	/** Broken, the stake drops with what was paid, its building goes with it, and set down again facing elsewhere it stands there. */
+	@GameTest(maxTicks = 40)
+	public void theStakeTakesItsBuildingAlong(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.CREATIVE);
+		WorksPostBlockEntity post = stake(helper);
+		whole(hunter, post, Work.LODGE);
+		ServerLevel world = helper.getLevel();
+		BlockPos at = post.getBlockPos();
+		helper.assertTrue(post.standing() == Work.STAGES && WorksPostBlockEntity.near(world, at.offset(20, 0, 0), Work.LODGE, WorkService.REACH) == Work.STAGES, "whole, and near");
+		world.destroyBlock(at, true);
+		AABB round = new AABB(at).inflate(12.0);
+		helper.assertTrue(BlockPos.betweenClosedStream(round).allMatch(each -> world.getBlockState(each).isAir()), "nothing of it is left behind");
+		List<ItemEntity> dropped = world.getEntitiesOfClass(ItemEntity.class, round);
+		helper.assertTrue(dropped.size() == 1 && dropped.getFirst().getItem().get(MistinnComponents.WORK_SITE).stage() == Work.STAGES, "only the stake, and it knows: " + dropped);
+		world.setBlockAndUpdate(at, HuntBlocks.WORKS_POST.defaultBlockState().setValue(WorksPostBlock.FACING, Direction.EAST));
+		WorksPostBlockEntity again = (WorksPostBlockEntity) world.getBlockEntity(at);
+		again.applyComponentsFromItemStack(dropped.getFirst().getItem());
+		HuntBlocks.WORKS_POST.setPlacedBy(world, at, world.getBlockState(at), hunter, dropped.getFirst().getItem());
+		helper.assertTrue(again.standing() == Work.STAGES && world.getBlockState(at.offset(-2, 0, 3)).is(Blocks.DARK_OAK_LOG), "up again, the other way about");
+		dropped.getFirst().discard();
+		world.removeBlock(at, false);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void itAsksForRoom(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.CREATIVE);
+		WorksPostBlockEntity post = stake(helper);
+		BlockPos stone = post.getBlockPos().offset(3, 1, -4);
+		helper.getLevel().setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+		helper.assertTrue(WorkService.act(hunter, post, WorkService.Act.CHOOSE, Work.LODGE) == WorkService.Result.ROOM && post.site() == null, "not with something in the way");
+		helper.getLevel().removeBlock(stone, false);
+		helper.assertTrue(WorkService.act(hunter, post, WorkService.Act.CHOOSE, Work.LODGE) == WorkService.Result.DONE, "and once it is gone, yes");
+		helper.getLevel().setBlockAndUpdate(stone, Blocks.STONE.defaultBlockState());
+		WorkService.Result last = WorkService.Result.DONE;
+		while (post.site().stage() == 0) {
+			last = WorkService.act(hunter, post, post.site().saltWanted() > 0 ? WorkService.Act.SALT : WorkService.Act.HIDES, Work.LODGE);
+		}
+		helper.assertTrue(last == WorkService.Result.ROOM && post.standing() == 0 && helper.getLevel().getBlockState(stone).is(Blocks.STONE), "paid for, it waits, and breaks nothing");
+		helper.getLevel().removeBlock(stone, false);
+		helper.assertTrue(WorkService.act(hunter, post, WorkService.Act.RAISE, Work.LODGE) == WorkService.Result.DONE && post.standing() == 1, "until there is room");
+		helper.getLevel().removeBlock(post.getBlockPos(), false);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 20)
+	public void whatTheLodgeDoes(final GameTestHelper helper) {
+		helper.assertTrue(Departure.fee(5, 1) * 2 == Departure.fee(5, 0), "half the salt");
+		HuntLog.Log log = new HuntLog.Log(Map.of("cinderback", new HuntLog.Line(1.0F, 1.0F, 4000, 4000, 1, 9, 4000)));
+		List<HuntChain.Next> two = HuntChain.after(log, "cinderback", 5, helper.getLevel().getRandom());
+		HuntChain.Next third = HuntChain.scarred(log, two, helper.getLevel().getRandom());
+		helper.assertTrue(third.scarred() && third.level() == 5 && two.stream().noneMatch(HuntChain.Next::scarred), "a scarred one besides: " + third);
+		helper.succeed();
+	}
+
+	private static WorksPostBlockEntity stake(final GameTestHelper helper) {
+		BlockPos at = helper.absolutePos(new BlockPos(3, UP, 3));
+		helper.getLevel().setBlockAndUpdate(at, HuntBlocks.WORKS_POST.defaultBlockState().setValue(WorksPostBlock.FACING, Direction.SOUTH));
+		return (WorksPostBlockEntity) helper.getLevel().getBlockEntity(at);
+	}
+
+	private static void whole(final ServerPlayer hunter, final WorksPostBlockEntity post, final Work work) {
+		WorkService.act(hunter, post, WorkService.Act.CHOOSE, work);
+		while (!post.site().whole()) {
+			WorkService.act(hunter, post, post.site().saltWanted() > 0 ? WorkService.Act.SALT : WorkService.Act.HIDES, work);
+		}
+	}
+}

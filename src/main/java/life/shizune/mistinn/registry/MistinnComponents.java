@@ -33,6 +33,14 @@ public final class MistinnComponents {
 		DataComponentType.<List<Trait>>builder().persistent(Trait.CODEC.listOf()).networkSynchronized(Trait.STREAM_CODEC.apply(ByteBufCodecs.list())).build()
 	);
 
+	/** 工樁: the work a builder's stake was taken up with, and how far it had come. */
+	public static final DataComponentType<life.shizune.mistinn.work.WorkSite> WORK_SITE = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Mistinn.id("work_site"),
+		DataComponentType.<life.shizune.mistinn.work.WorkSite>builder().persistent(life.shizune.mistinn.work.WorkSite.CODEC)
+			.networkSynchronized(life.shizune.mistinn.work.WorkSite.STREAM_CODEC).build()
+	);
+
 	private MistinnComponents() {
 	}
 

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "mistinn:block/works_post"
+    },
+    "facing=east": {
+      "model": "mistinn:block/works_post",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "mistinn:block/works_post",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "mistinn:block/works_post",
+      "y": 270
+    }
+  }
+}

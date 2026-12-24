@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:paper",
+    "H": "#mistinn:beast_hides",
+    "L": "#minecraft:logs",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    " P ",
+    "HLH",
+    "ILI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mistinn:works_post"
+  }
+}

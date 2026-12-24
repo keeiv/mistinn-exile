@@ -39,7 +39,7 @@ public final class MistinnDepartureTest {
 		helper.assertTrue(Departure.ask(hunter, "cinderback", 5) == Departure.Result.CLOSED, "a level not open yet");
 		helper.assertTrue(Departure.ask(hunter, "zombie", 0) == Departure.Result.UNKNOWN, "no such beast");
 		helper.assertTrue(SaltService.get(hunter) == 10, "and nothing was taken");
-		helper.assertTrue(Departure.fee(Frenzy.MOST) == 400, "four hundred at the most");
+		helper.assertTrue(Departure.fee(Frenzy.MOST, 0) == 400, "four hundred at the most");
 		helper.succeed();
 	}
 }

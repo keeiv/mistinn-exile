@@ -51,10 +51,10 @@ public final class MistinnChainTest {
 	public void whatIsStakedIsInThePot(final GameTestHelper helper) {
 		HuntChain chain = new HuntChain();
 		chain.won(5);
-		chain.stake();
+		chain.stake(HuntChain.STAKE);
 		chain.won(5);
 		helper.assertTrue(chain.pot() == 2 + HuntChain.STAKE, "two and the stake: " + chain.pot());
-		chain.stake();
+		chain.stake(HuntChain.STAKE);
 		chain.won(5);
 		helper.assertTrue(chain.take() == 5 + 2 * HuntChain.STAKE && chain.pot() == 0, "all of it at the third");
 		helper.succeed();
@@ -71,7 +71,7 @@ public final class MistinnChainTest {
 		BodyService.set(hunter, body);
 		float before = BodyService.get(hunter).total();
 		StaminaService.spend(hunter, StaminaService.get(hunter));
-		HuntChain.rested(hunter);
+		HuntChain.rested(hunter, HuntChain.RESTED);
 		float back = BodyService.get(hunter).total() - before;
 		helper.assertTrue(Math.abs(back - whole * HuntChain.RESTED) < 0.5F, "a quarter of " + whole + ": " + back);
 		helper.assertTrue(StaminaService.get(hunter) == StaminaService.max(hunter), "and all their breath");
@@ -98,7 +98,8 @@ public final class MistinnChainTest {
 		Map<String, HuntLog.Line> lines = new HashMap<>();
 		lines.put("cinderback", line(6));
 		HuntLog.Log one = new HuntLog.Log(lines);
-		helper.assertTrue(HuntChain.after(one, "cinderback", 4, random).equals(List.of(new HuntChain.Next("cinderback", 4), new HuntChain.Next("cinderback", 5))), "the same, there being no other");
+		List<HuntChain.Next> same = List.of(new HuntChain.Next("cinderback", 4, false), new HuntChain.Next("cinderback", 5, false));
+		helper.assertTrue(HuntChain.after(one, "cinderback", 4, random).equals(same), "the same, there being no other");
 		lines.put("grindmaw", line(0));
 		lines.put("stormhide", line(9));
 		HuntLog.Log log = new HuntLog.Log(lines);

@@ -88,6 +88,7 @@ public final class Tiers {
 		FIXED.put(life.shizune.mistinn.registry.HuntItems.GOGGLE_BENCH, Tier.II);
 		FIXED.put(life.shizune.mistinn.registry.HuntItems.HUNTERS_LEDGER, Tier.III);
 		FIXED.put(life.shizune.mistinn.registry.HuntItems.UNBINDING_STAND, Tier.V);
+		FIXED.put(life.shizune.mistinn.registry.HuntItems.WORKS_POST, Tier.IV);
 		life.shizune.mistinn.registry.HuntItems.allArmor().forEach(item -> FIXED.put(item, Tier.VI));
 		life.shizune.mistinn.registry.HuntTools.all().forEach(item -> FIXED.put(item, life.shizune.mistinn.registry.HuntTools.material(item).tier));
 		// what the great beasts leave: the hide, the trophy, the gem

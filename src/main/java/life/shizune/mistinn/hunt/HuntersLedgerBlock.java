@@ -1,6 +1,9 @@
 package life.shizune.mistinn.hunt;
 
 import life.shizune.mistinn.forge.FacingBlock;
+import life.shizune.mistinn.work.Work;
+import life.shizune.mistinn.work.WorkService;
+import life.shizune.mistinn.work.WorksPostBlockEntity;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +22,7 @@ public class HuntersLedgerBlock extends FacingBlock {
 	@Override
 	protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
 		if (player instanceof ServerPlayer hunter) {
-			ServerPlayNetworking.send(hunter, new Departure.OpenPayload(pos, Writ.now()));
+			ServerPlayNetworking.send(hunter, new Departure.OpenPayload(pos, Writ.now(), WorksPostBlockEntity.near(level, pos, Work.LODGE, WorkService.REACH)));
 		}
 		return InteractionResult.SUCCESS;
 	}
