@@ -97,6 +97,21 @@ public final class MistinnFrenzyTest {
 		helper.succeed();
 	}
 
+	/** The first of every second level leaves shards enough for a heart of any kind, and the next at that level does not. */
+	@GameTest(maxTicks = 40)
+	public void aFirstLeavesMore(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		hunter.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", new HuntLog.Line(1.0F, 1.0F, 4000, 4000, 1, 3, 4000))));
+		for (int more : new int[] {Rageheart.SHARDS, 0}) {
+			GreatBeast beast = beast(helper);
+			Frenzy.drive(beast, 4);
+			beast.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 50000.0F);
+			int now = held(helper, hunter, HuntItems.CORE_SHARD);
+			helper.assertTrue(now == Rageheart.shards(4) + more, "shards at the fourth: " + now + ", " + more + " of them for the first");
+		}
+		helper.succeed();
+	}
+
 	/** The last level, a crown at either end, a swift hunt alone and one untouched: all of it is remembered at the next hunt. */
 	@GameTest(maxTicks = 40)
 	public void everyMarkIsRemembered(final GameTestHelper helper) {
@@ -230,6 +245,8 @@ public final class MistinnFrenzyTest {
 	@GameTest(maxTicks = 40)
 	public void itsHeartIsLeft(final GameTestHelper helper) {
 		ServerPlayer hunter = hunter(helper);
+		// nothing is a first for this one
+		hunter.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", at(HuntLog.Line.EMPTY.with(1.0F, 4000, true, true), Frenzy.MOST))));
 		for (int level : new int[] {0, 1, 6, 10}) {
 			GreatBeast beast = beast(helper);
 			Frenzy.drive(beast, level);

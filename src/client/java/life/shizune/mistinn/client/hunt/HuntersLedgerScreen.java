@@ -191,6 +191,9 @@ public final class HuntersLedgerScreen extends Screen {
 			}
 		}
 		int foot = this.top + HEIGHT - 24;
+		if (Rageheart.first(this.log.line(kind(type)), this.level)) {
+			g.text(this.font, Component.translatable("gui.mistinn.ledger.first", Rageheart.SHARDS), x, foot - 36, TITLE, false);
+		}
 		if (this.level > 0) {
 			g.text(this.font, Component.translatable("gui.mistinn.ledger.leaves"), x, foot - 21, DIM, false);
 			ItemStack heart = new ItemStack(Rageheart.of(type).item(), Rageheart.hearts(this.level));

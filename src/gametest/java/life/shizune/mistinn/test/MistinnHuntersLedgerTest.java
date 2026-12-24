@@ -39,6 +39,8 @@ public final class MistinnHuntersLedgerTest implements FabricClientGameTest {
 					int width = mc.font.width(language.getOrDefault(rule.type().getDescriptionId())) + 9 + HuntMarks.WIDTH;
 					check(width <= HuntersLedgerScreen.PAGE, code + " " + HuntersLedgerScreen.kind(rule.type()) + " and its marks fit their line: " + width + " wide");
 				}
+				int first = mc.font.width(language.getOrDefault("gui.mistinn.ledger.first").replace("%s", "5"));
+				check(first <= HuntersLedgerScreen.PAGE, code + " what a first leaves fits its line: " + first + " wide");
 				for (int turn : HuntersLedgerScreen.TURNS) {
 					int width = mc.font.width(language.getOrDefault("gui.mistinn.ledger.turn." + turn));
 					check(width <= HuntersLedgerScreen.PAGE, code + " what level " + turn + " brings fits its line: " + width + " wide");
