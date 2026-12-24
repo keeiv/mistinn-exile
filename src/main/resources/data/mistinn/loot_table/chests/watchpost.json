@@ -26,6 +26,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mistinn:iron_longsword",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
           "name": "mistinn:iron_dagger",
           "weight": 4
         },

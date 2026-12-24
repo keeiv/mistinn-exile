@@ -51,6 +51,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mistinn:diamond_longsword",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
           "name": "mistinn:diamond_scythe",
           "weight": 3
         },
