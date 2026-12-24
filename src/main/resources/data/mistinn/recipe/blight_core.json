@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "mistinn:core_shard",
+    "mistinn:core_shard",
+    "mistinn:core_shard",
+    "mistinn:core_shard",
+    "mistinn:core_shard",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "id": "mistinn:blight_core"
+  }
+}

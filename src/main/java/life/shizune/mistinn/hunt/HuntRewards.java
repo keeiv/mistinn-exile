@@ -72,6 +72,7 @@ public final class HuntRewards {
 				// what the mist left in it
 				drawn.add(new ItemStack(life.shizune.mistinn.registry.HuntItems.MIST_CRYSTAL));
 			}
+			drawn.addAll(Rageheart.left(beast));
 			ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
 			if (hunter != null) {
 				HuntLog.brought(hunter, beast, dealt.size() == 1);
