@@ -8,6 +8,7 @@ import life.shizune.mistinn.hunt.BeastMark;
 import life.shizune.mistinn.hunt.BeastTrips;
 import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.FrenzyMoves;
+import life.shizune.mistinn.hunt.FrenzyRise;
 import life.shizune.mistinn.hunt.FrenzyScars;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntBeast;
@@ -150,6 +151,32 @@ public final class MistinnFrenzyTest {
 		beast.perform(0);
 		moves.tick(helper.getLevel(), quarry, () -> fought[0]++);
 		helper.assertTrue(fought[0] == 1, "only once");
+		helper.succeed();
+	}
+
+	/** From its ninth level it throws off whoever is by it as it gets up, a while after it began to, and nobody past the ring. */
+	@GameTest(maxTicks = 20)
+	public void itDoesNotGetUpQuietly(final GameTestHelper helper) {
+		ServerPlayer near = hunter(helper);
+		ServerPlayer far = hunter(helper);
+		Swiftfang beast = swiftfang(helper, 9);
+		near.snapTo(beast.position().add(beast.getBbWidth() * 0.5 + 1.0, 0.0, 0.0));
+		far.snapTo(beast.position().add(beast.getBbWidth() * 0.5 + FrenzyRise.REACH + 0.5, 0.0, 0.0));
+		float whole = BodyService.get(near).total();
+		FrenzyMoves moves = new FrenzyMoves(beast);
+		beast.perform(HuntBeast.STUNNED);
+		moves.tick(helper.getLevel(), near, () -> beast.perform(0));
+		moves.rest(20);
+		int[] fought = {0};
+		for (int i = 0; i < FrenzyRise.TELL - 1; i++) {
+			moves.tick(helper.getLevel(), near, () -> fought[0]++);
+		}
+		helper.assertTrue(fought[0] == 0 && beast.move() == HuntBeast.ROAR && BodyService.get(near).total() == whole, "it rears, and nobody is hurt yet");
+		moves.tick(helper.getLevel(), near, () -> fought[0]++);
+		helper.assertTrue(BodyService.get(near).total() < whole, "whoever stayed by it is thrown off");
+		helper.assertTrue(BodyService.get(far).total() == whole, "and nobody past the ring");
+		moves.tick(helper.getLevel(), near, () -> fought[0]++);
+		helper.assertTrue(fought[0] == 1 && beast.move() == 0, "then it fights on");
 		helper.succeed();
 	}
 
