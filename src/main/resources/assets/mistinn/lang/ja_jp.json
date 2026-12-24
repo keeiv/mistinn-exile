@@ -4051,6 +4051,7 @@
   "message.mistinn.tower.gold_large": "物見櫓より：とびきり大きい。最大金冠だ！",
   "message.mistinn.tower.gold_small": "物見櫓より：とびきり小さい。最小金冠だ！",
   "gui.mistinn.work.which": "ここに何を建てる？",
+  "gui.mistinn.work.once": "あとから変えられない。ボタンにカーソルを合わせると、各期の効果がわかる。",
   "gui.mistinn.work.choose": "これにする",
   "gui.mistinn.work.salt": "塩を渡す",
   "gui.mistinn.work.hides": "皮や殻を渡す",

@@ -4051,6 +4051,7 @@
   "message.mistinn.tower.gold_large": "From the tower: a giant. That is a large gold crown!",
   "message.mistinn.tower.gold_small": "From the tower: a runt. That is a small gold crown!",
   "gui.mistinn.work.which": "What is to be built here?",
+  "gui.mistinn.work.once": "This can't be changed later. Hover over a button to see what each stage does.",
   "gui.mistinn.work.choose": "Build this",
   "gui.mistinn.work.salt": "Give salt",
   "gui.mistinn.work.hides": "Give hides",

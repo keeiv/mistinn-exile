@@ -4051,6 +4051,7 @@
   "message.mistinn.tower.gold_large": "瞭望塔回报：这只特别大，是大金冠！",
   "message.mistinn.tower.gold_small": "瞭望塔回报：这只特别小，是小金冠！",
   "gui.mistinn.work.which": "要在这里盖什么？",
+  "gui.mistinn.work.once": "选了就不能换。鼠标移到按钮上，可以看每一期的用处。",
   "gui.mistinn.work.choose": "选这个",
   "gui.mistinn.work.salt": "交盐",
   "gui.mistinn.work.hides": "交皮甲",
