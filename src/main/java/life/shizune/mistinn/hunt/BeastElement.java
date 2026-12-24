@@ -67,6 +67,7 @@ public enum BeastElement {
 		if (through < 1.0F && strength < HideLining.SHRUGGED) {
 			return;
 		}
+		HuntLog.caught(by, victim);
 		int time = Math.max(10, Math.round(strength * 100));
 		switch (this) {
 			case FIRE -> victim.igniteForSeconds(Math.max(2.0F * through, strength * 6.0F));
