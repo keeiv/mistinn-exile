@@ -22,6 +22,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** A hunter at full charge lets bugs guide the blow. Only the server may take the bugs and commit the strike. */
 public final class SilkArts {
+	/** Bugs a leap on silk with a long sword takes, and how long each is away for it, in ticks. */
+	public static final int LIFTS = 2;
+	private static final int LIFT_REST = 440;
+
 	private SilkArts() {
 	}
 
@@ -63,6 +67,20 @@ public final class SilkArts {
 				ServerPlayNetworking.send(watcher, draw);
 			}
 		}
+		return true;
+	}
+
+	/** 蟲絲兜割: takes the hunter up on two bugs' silk; whether there were any to take them. */
+	public static boolean lift(final ServerPlayer hunter) {
+		Skytow bugs = Skytow.of(hunter);
+		if (!SkytowService.canCast(hunter) || bugs.ready() < LIFTS) {
+			return false;
+		}
+		for (int i = 0; i < LIFTS; i++) {
+			bugs = bugs.spend(LIFT_REST);
+		}
+		hunter.setAttached(Skytow.BUGS, bugs);
+		hunter.level().playSound(null, hunter.blockPosition(), MistinnSounds.SKYTOW_CAST, SoundSource.PLAYERS, 0.8F, 0.8F);
 		return true;
 	}
 

@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.anim;
 
 import java.util.HashMap;
 import java.util.Map;
+import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
@@ -62,6 +63,12 @@ public final class SwingChain {
 		return swing == null ? null : swing.style();
 	}
 
+	/** The clip of the light swing under way and where in it, for what is begun out of it; null when there is none. */
+	public static FlowClient.@Nullable Before under(final LivingEntity entity) {
+		Swing swing = track(entity, 0.0F);
+		return swing == null || swing.style() != WeaponStyle.DRAW ? null : new FlowClient.Before(WeaponSwings.clip(swing.style(), swing.step()), swing.tick(now()));
+	}
+
 	/** Which of the chain this body is in, or -1. */
 	public static int step(final LivingEntity entity) {
 		Swing swing = SWINGS.get(entity.getId());
@@ -104,8 +111,11 @@ public final class SwingChain {
 			boolean follows = last != null && last.style() == style && last.hand() == seen.hand() && start >= last.start()
 				&& last.tick(start) < length(last) + REST;
 			boolean under = follows && last.tick(start) < length(last);
+			// a long sword's swing may come out of a move of its own instead
+			FlowClient.Before before = style == WeaponStyle.DRAW ? FlowClient.swung(entity) : null;
+			before = under ? new FlowClient.Before(WeaponSwings.clip(style, last.step()), last.tick(start)) : before;
 			last = new Swing(seen, style, seen.hand(), follows ? (last.step() + 1) % WeaponSwings.steps(style) : 0, start, pace,
-				under ? WeaponSwings.clip(style, last.step()) : null, under ? last.tick(start) : 0.0F);
+				before == null ? null : before.clip(), before == null ? 0.0F : before.tick());
 			SWINGS.put(entity.getId(), last);
 		}
 		if (last == null) {

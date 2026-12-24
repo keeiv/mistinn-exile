@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.anim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.HashMap;
 import java.util.Map;
+import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.client.combat.OffHandTap;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponItem;
@@ -29,14 +30,19 @@ public final class HeavyClient {
 
 	/** Drawing the blow back, bringing it down, or letting it down unstruck. */
 	public enum Phase {
-		CHARGE, STRIKE, LOWER
+		CHARGE, STRIKE, LOWER,
+		/** A long sword's move, which is a heavy blow in everything but the charge. */
+		FLOW
 	}
 
 	/**
 	 * One frame of a heavy blow: {@code progress} through the stance (charge share, 0..1) or the
 	 * strike, {@code charge} how full the blow is, {@code time} in ticks for the tremble.
 	 */
-	public record Pose(Phase phase, WeaponStyle style, float progress, float charge, float time) {
+	public record Pose(Phase phase, WeaponStyle style, float progress, float charge, float time, FlowClient.@Nullable Flowing flow) {
+		public Pose(final Phase phase, final WeaponStyle style, final float progress, final float charge, final float time) {
+			this(phase, style, progress, charge, time, null);
+		}
 	}
 
 	private record Strike(WeaponStyle style, float charge, long start) {
@@ -65,6 +71,9 @@ public final class HeavyClient {
 
 	/** This frame of a heavy blow as the whole body makes it; one let go half drawn sets out from as far as it was drawn. */
 	public static Blow blow(final Pose pose, final int side) {
+		if (pose.flow() != null) {
+			return pose.flow().blow(side);
+		}
 		Clip charge = chargeClip(pose.style());
 		float full = charge.number("length", pose.style().chargeTicks);
 		if (pose.phase() != Phase.STRIKE) {
@@ -130,6 +139,10 @@ public final class HeavyClient {
 			return preview;
 		}
 		long now = now();
+		FlowClient.Flowing flow = FlowClient.sample(entity, partial);
+		if (flow != null) {
+			return new Pose(Phase.FLOW, WeaponStyle.DRAW, flow.tick() / Math.max(1, flow.move().beat.length()), 1.0F, now + partial, flow);
+		}
 		Strike strike = STRIKES.get(entity.getId());
 		if (strike != null) {
 			float t = (now - strike.start() + partial) / strikeTicks(strike.style());

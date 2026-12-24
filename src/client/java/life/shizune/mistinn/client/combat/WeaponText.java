@@ -30,6 +30,9 @@ public final class WeaponText {
 		Player player = Minecraft.getInstance().player;
 		boolean shield = player != null && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS);
 		if (WeaponStyle.of(stack) == WeaponStyle.DRAW) {
+			for (String line : new String[] {"cuts", "edge", "steps", "sheathe"}) {
+				lines.add(life.shizune.mistinn.text.KeyNames.say("tooltip.mistinn.flow." + line).withColor(PLAIN));
+			}
 			return;
 		}
 		lines.add(Component.translatable(shield ? "tooltip.mistinn.heavy_shield" : "tooltip.mistinn.heavy").withColor(PLAIN));

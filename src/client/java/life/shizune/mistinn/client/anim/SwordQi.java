@@ -74,7 +74,7 @@ public final class SwordQi {
 	private static final double CHEST = 0.66;
 
 	/** Whoever is looking: from where, which way right and up are for them, and the body whose own eyes it is through, if any. */
-	private record Eye(Vec3 at, Vec3 right, Vec3 up, @Nullable Entity own) {
+	record Eye(Vec3 at, Vec3 right, Vec3 up, @Nullable Entity own) {
 		static Eye of(final Camera camera, final Entity viewer) {
 			return new Eye(camera.position(), new Vec3(camera.leftVector()).scale(-1.0), new Vec3(camera.upVector()), camera.isDetached() ? null : viewer);
 		}
@@ -131,6 +131,10 @@ public final class SwordQi {
 			}
 			int side = hunter.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
 			HeavyClient.Pose heavy = HeavyClient.sample(hunter, partial);
+			if (heavy != null && heavy.flow() != null) {
+				FlowArcs.add(cuts, eye, hunter, partial, heavy.flow(), side);
+				continue;
+			}
 			if (heavy != null && heavy.phase() == HeavyClient.Phase.STRIKE) {
 				int strike = HeavyClient.strikeTicks(heavy.style());
 				float since = heavy.progress() * strike - HeavyNumbers.shape(heavy.style(), null).landTicks() + 1.0F;
@@ -170,7 +174,7 @@ public final class SwordQi {
 	 * Adds one cut {@code life} of the way through (0..1). {@code cut} 1 is the second of two;
 	 * -1 is a full charge's white core, drawn smaller over the first.
 	 */
-	private static void add(final List<Cut> cuts, final Eye eye, final LivingEntity hunter, final float partial, final Lay lay,
+	static void add(final List<Cut> cuts, final Eye eye, final LivingEntity hunter, final float partial, final Lay lay,
 		final boolean heavy, final int cut, final int side, final float life, final int tint) {
 		float at = preview >= 0.0F ? preview : life;
 		if (at < 0.0F || at >= 1.0F) {

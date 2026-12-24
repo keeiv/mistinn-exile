@@ -265,10 +265,11 @@ public final class SkytowClient {
 			return EarlyPress.Answer.SPENT;
 		}
 		Tow current = sample(player.getId());
-		if (busy() || catchLeft > 0 || current != null && current.kind() == SkytowService.Kind.RESCUE || System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
+		boolean cutting = life.shizune.mistinn.client.flow.FlowClient.holds();
+		if (cutting || busy() || catchLeft > 0 || current != null && current.kind() == SkytowService.Kind.RESCUE || System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
 		}
-		if (SilkClient.cast(player, bugs)) {
+		if (life.shizune.mistinn.client.flow.FlowInput.tow(player, bugs) || SilkClient.cast(player, bugs)) {
 			lastTow = System.nanoTime();
 			return EarlyPress.Answer.SPENT;
 		}

@@ -108,7 +108,7 @@ public final class RollService {
 	// ── Server ────────────────────────────────────────────────────
 
 	public static boolean dodging(final Player player) {
-		return rolling(player);
+		return rolling(player) || life.shizune.mistinn.weapon.flow.FlowBlows.evading(player);
 	}
 
 	/** Whether it is a roll that lets blows past, not a move of the hunter's sword. */
@@ -134,6 +134,7 @@ public final class RollService {
 		}
 		StaminaService.spend(player, cost(player, kind));
 		life.shizune.mistinn.awakening.TraitTurns.rolled(player, cost(player, kind));
+		life.shizune.mistinn.weapon.flow.FlowService.drop(player);
 		life.shizune.mistinn.awakening.EasedRoll.spend(player);
 		LAST.put(player.getUUID(), now);
 		life.shizune.mistinn.body.Hands.moved(player);
