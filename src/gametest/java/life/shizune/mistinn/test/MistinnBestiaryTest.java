@@ -9,9 +9,11 @@ import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.bestiary.BestiaryService;
 import life.shizune.mistinn.client.guide.GuideBestiaryPage;
 import life.shizune.mistinn.client.guide.GuideHuntLeaf;
+import life.shizune.mistinn.client.guide.GuideTitles;
 import life.shizune.mistinn.client.guide.HunterGuideScreen;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.HuntTitle;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -189,6 +191,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			}
 		}
 		leaves(context, screen);
+		titles(context, screen);
 		context.runOnClient(mc -> mc.gui.setScreen(null));
 	}
 
@@ -216,6 +219,21 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 		check(context.computeOnClient(mc -> GuideBestiaryPage.leaf()) == 0, "another creature opens on its first leaf");
 	}
 
+	/** What the log has earned can be worn from the stats page: a press for each in turn, and one more for none. */
+	private static void titles(final ClientGameTestContext context, final HunterGuideScreen screen) {
+		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.STATS)));
+		check(context.computeOnClient(mc -> HuntTitle.worn(mc.player)) == null, "no title is worn at first");
+		for (HuntTitle title : List.of(HuntTitle.CROWNTAKER, HuntTitle.UNSCATHED)) {
+			click(context, context.computeOnClient(mc -> screen.titleCentre()));
+			context.waitTicks(4);
+			check(context.computeOnClient(mc -> HuntTitle.worn(mc.player)) == title, "a press puts on " + title);
+			context.takeScreenshot("mistinn-guide-title-" + title.id());
+		}
+		click(context, context.computeOnClient(mc -> screen.titleCentre()));
+		context.waitTicks(4);
+		check(context.computeOnClient(mc -> HuntTitle.worn(mc.player)) == null, "past the last, none");
+	}
+
 	/** Every bookmark's label fits its bookmark, and every creature's name and words their page, in both languages. */
 	private static void everyWordFits(final net.minecraft.client.Minecraft mc) {
 		StringBuilder over = new StringBuilder();
@@ -226,6 +244,10 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				check(width <= HunterGuideScreen.TAB_W - 4, code + " bookmark " + tab + " fits: " + width + " wide");
 			}
 			logFits(mc, code, language);
+			for (HuntTitle title : HuntTitle.values()) {
+				int width = mc.font.width(language.getOrDefault("hunt.mistinn.title." + title.id()));
+				check(width <= GuideTitles.WIDTH, code + " title " + title + " fits: " + width + " wide");
+			}
 			for (Bestiary.Entry entry : Bestiary.ENTRIES) {
 				String name = language.getOrDefault(entry.type().getDescriptionId());
 				check(mc.font.width(name) <= GuideBestiaryPage.NAME_WIDTH, code + " " + entry.id() + "'s name fits its line");

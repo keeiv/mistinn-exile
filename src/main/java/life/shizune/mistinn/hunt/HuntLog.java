@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.HuntEntities;
@@ -98,6 +99,11 @@ public final class HuntLog {
 			return new Log(next);
 		}
 
+		/** How many kinds have a line like this. */
+		public int kinds(final Predicate<Line> such) {
+			return (int) this.lines.values().stream().filter(such).count();
+		}
+
 		/** How many gold crowns are in it, of either end. */
 		public int crowns() {
 			return this.lines.values().stream().mapToInt(line -> (line.crownedLarge() ? 1 : 0) + (line.crownedSmall() ? 1 : 0)).sum();
@@ -182,7 +188,9 @@ public final class HuntLog {
 		Log log = get(hunter);
 		Line was = log.line(beast.kind());
 		Line now = was.with(beast.size(), ticks, solo, trail.scratched().contains(hunter.getUUID()));
-		hunter.setAttached(LOG, log.with(beast.kind(), now));
+		Log next = log.with(beast.kind(), now);
+		hunter.setAttached(LOG, next);
+		HuntTitle.told(hunter, log, next);
 		if (was.quickest() <= 0) {
 			return;
 		}
