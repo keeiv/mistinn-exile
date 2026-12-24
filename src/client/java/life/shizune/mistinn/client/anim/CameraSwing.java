@@ -79,6 +79,15 @@ public final class CameraSwing {
 		HitStop.heavy(ticks * 50_000_000L);
 	}
 
+	/** A move of the local hunter's long sword comes down this many ticks from now: one with the whole body in it jolts the view as a heavy blow does. */
+	public static void lands(final int ticks, final boolean whole) {
+		if (whole) {
+			hitAt = System.nanoTime() + ticks * 50_000_000L;
+			heavyHit = true;
+		}
+		HitStop.cut(ticks * 50_000_000L, whole);
+	}
+
 	/** The local hunter's guard met a blow: a sharp jolt for a parry, a lighter one for a block. */
 	public static void met(final boolean parried) {
 		hitAt = System.nanoTime();

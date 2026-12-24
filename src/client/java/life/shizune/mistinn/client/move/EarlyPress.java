@@ -5,8 +5,8 @@ package life.shizune.mistinn.client.move;
  * feet touch down; such a press is kept for a quarter of a second and answered as soon as it can be, rather than lost.
  */
 public final class EarlyPress {
-	/** How long a press is kept, in nanoseconds. */
-	private static final long KEPT = 250_000_000L;
+	/** How long a press is kept unless its key says otherwise, in milliseconds. */
+	private static final int KEPT = 250;
 
 	/** What came of trying a press. */
 	public enum Answer {
@@ -21,8 +21,18 @@ public final class EarlyPress {
 		Answer go();
 	}
 
+	private final long kept;
 	private long at;
 	private boolean waiting;
+
+	public EarlyPress() {
+		this(KEPT);
+	}
+
+	/** One whose presses are kept this many milliseconds. */
+	public EarlyPress(final int kept) {
+		this.kept = kept * 1_000_000L;
+	}
 
 	/** The key went down. */
 	public void press() {
@@ -35,7 +45,7 @@ public final class EarlyPress {
 		if (!this.waiting) {
 			return;
 		}
-		this.waiting = System.nanoTime() - this.at <= KEPT && what.go() == Answer.LATER;
+		this.waiting = System.nanoTime() - this.at <= this.kept && what.go() == Answer.LATER;
 	}
 
 	public void forget() {

@@ -355,6 +355,17 @@ public final class HeavyService {
 		}
 	}
 
+	/** Strikes one target with a blow of the branch's own that was never charged, dealt as a heavy one is; whether it was hurt. */
+	public static boolean strike(final ServerPlayer player, final ItemStack weapon, final WeaponStyle style, final LivingEntity target, final double amount,
+		final Shape shape, final boolean full) {
+		landing = style;
+		try {
+			return blow(player, weapon, target, amount, shape, full, null);
+		} finally {
+			landing = null;
+		}
+	}
+
 	/** Strikes one target; returns whether it was hurt. */
 	static boolean blow(final ServerPlayer player, final ItemStack weapon, final LivingEntity target, final double amount, final Shape shape,
 		final boolean full, final @Nullable SpecialWeapon special) {

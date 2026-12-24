@@ -46,6 +46,12 @@ public final class HitStop {
 		aimed = true;
 	}
 
+	/** A move of a long sword's, to come down {@code delay} nanos from now: as a heavy blow, but a light one catches no longer than a swing. */
+	public static void cut(final long delay, final boolean whole) {
+		heavy(delay);
+		hold = whole ? HEAVY : FULL;
+	}
+
 	/** Whether a creature is under the crosshair, within reach. */
 	private static boolean meets() {
 		net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();

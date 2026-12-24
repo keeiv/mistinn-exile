@@ -70,8 +70,13 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 	/** How much of the feet's and the hips' part is played: none on the move, crouching, riding or swimming, nor by a creature. */
 	private float planted(final HumanoidRenderState state) {
 		boolean busy = state.isCrouching || state.isPassenger || state.swimAmount > 0.0F || state.isFallFlying;
-		return busy || this.clip.flag("upper") || !(state instanceof AvatarRenderState) || own(state) ? 0.0F
-			: 1.0F - Mth.clamp(state.walkAnimationSpeed / WALKING, 0.0F, 1.0F);
+		if (busy || this.clip.flag("upper") || !(state instanceof AvatarRenderState) || own(state)) {
+			return 0.0F;
+		}
+		float walks = Mth.clamp(state.walkAnimationSpeed / WALKING, 0.0F, 1.0F);
+		// a move that travels has its own steps in it, up to where the hunter may walk out of it
+		float strides = this.clip.number("strides", 0.0F);
+		return 1.0F - walks * (strides <= 0.0F ? 1.0F : smooth((this.tick - strides) / 3.0F));
 	}
 
 	private static float length(final Clip clip) {
@@ -121,6 +126,21 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 		return (own ? quick(clip, snapped(clip, tick)) : tick) / length(clip);
 	}
 
+	/** A turn or a lean of the body: a move that goes right round has one of its own for the hunter's own view, which does not go round with it. */
+	private float body(final String track, final boolean own) {
+		float to = body(this.clip, track, share(this.clip, this.tick, own), own);
+		return this.from == null || this.taken >= 1.0F ? to : Mth.rotLerp(this.taken, body(this.from, track, share(this.from, this.fromTick, own), own), to);
+	}
+
+	private static float body(final Clip clip, final String track, final float p, final boolean own) {
+		return clip.at((own && clip.has("own." + track) ? "own." : "third_person.") + track, p);
+	}
+
+	/** How far the scabbard at the hip is brought round before the hunter for the hand to reach its mouth, 0 to 1. */
+	public float scabbard() {
+		return Mth.clamp(this.at("sheath.ready", false) * this.in, 0.0F, 1.0F);
+	}
+
 	private float at(final String track, final boolean own) {
 		float to = this.clip.at(track, share(this.clip, this.tick, own));
 		return this.from == null || this.taken >= 1.0F ? to : Mth.lerp(this.taken, this.from.at(track, share(this.from, this.fromTick, own)), to);
@@ -139,14 +159,14 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 
 	/** How far the hips are turned, in degrees, to the hunter's right: the whole body goes round on its feet by this much. */
 	public float hips(final HumanoidRenderState state) {
-		return this.side * this.at("third_person.hips", own(state)) * planted(state);
+		return this.side * this.body("hips", own(state)) * planted(state);
 	}
 
 	/** Carries the body over its feet: called once it is turned to face where the hips do. */
 	public void root(final HumanoidRenderState state, final PoseStack pose, final float scale) {
 		float w = planted(state) * this.weight(false);
 		if (w > 0.0F) {
-			Poser.root(this.at("root.x", false) * w, this.at("root.y", false) * w, this.at("root.z", false) * w, 0.0F, 0.0F, 0.0F, 0.9F, pose, this.side, scale);
+			Poser.root(this.at("root.x", false) * w, this.at("root.y", false) * w, this.at("root.z", false) * w, 0.0F, 0.0F, this.at("root.pitch", false) * w, 0.9F, pose, this.side, scale);
 		}
 	}
 
@@ -155,10 +175,10 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 		boolean own = own(state);
 		float w = this.weight(own);
 		float planted = planted(state);
-		float turned = this.side * this.at("third_person.hips", own) * D;
+		float turned = this.side * this.body("hips", own) * D;
 		// what of the hips' turn the feet do not make is made by the torso
 		float inner = turned * (1.0F - planted);
-		float bodyY = this.side * this.at("third_person.body_y", own) * D;
+		float bodyY = this.side * this.body("body_y", own) * D;
 		float[] before = life.shizune.mistinn.client.path.ApostleModel.hips(model.body.xRot, 0.0F, 0.0F);
 		if (this.clip.flag("upper")) {
 			// over a staged pose, let go of as this one comes in
@@ -168,8 +188,8 @@ public record Blow(Clip clip, float tick, @Nullable Clip from, float fromTick, f
 			before = life.shizune.mistinn.client.path.ApostleModel.hips(0.0F, 0.0F, 0.0F);
 		} else {
 			model.body.yRot = bodyY + inner;
-			model.body.xRot += this.at("third_person.body_x", own) * D;
-			model.body.zRot = this.side * this.at("third_person.body_z", own) * D;
+			model.body.xRot += this.body("body_x", own) * D;
+			model.body.zRot = this.side * this.body("body_z", own) * D;
 		}
 		float sin = Mth.sin(model.body.yRot) * 5.0F * state.ageScale;
 		float cos = Mth.cos(model.body.yRot) * 5.0F * state.ageScale;
