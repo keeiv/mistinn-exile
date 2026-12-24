@@ -16,7 +16,9 @@ import net.minecraft.util.StringRepresentable;
  */
 public enum Work implements StringRepresentable {
 	/** 獵棧: hunts set out from beside it are cheaper, begin rested, and have one choice more on a run. */
-	LODGE(LodgePlan::stages);
+	LODGE(LodgePlan::stages),
+	/** 瞭望塔: for those after crowns. It tells how big the beast is, finds more giants and runts, and the end still wanting. */
+	TOWER(TowerPlan::stages);
 
 	public static final int STAGES = 3;
 	/** What each stage takes: salt, and shares of a beast. */

@@ -88,7 +88,7 @@ public final class MistinnWorksScreenTest implements FabricClientGameTest {
 		context.runOnClient(mc -> mc.gui.setScreen(null));
 		world.getServer().runOnServer(server -> player(server).setGameMode(GameType.SPECTATOR));
 		context.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
-		int[][] views = {{0, 5, 11, 180}, {-12, 7, 4, 235}, {11, 4, -17, 40}};
+		int[][] views = {{0, 9, 17, 180}, {-14, 14, 8, 230}, {11, 4, -17, 40}};
 		for (int i = 0; i < views.length; i++) {
 			int[] view = views[i];
 			world.getServer().runOnServer(server -> player(server).connection.teleport(post.getX() + 0.5 + view[0], post.getY() + view[1], post.getZ() + 0.5 + view[2], view[3], 14.0F));

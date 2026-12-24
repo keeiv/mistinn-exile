@@ -3,10 +3,13 @@ package life.shizune.mistinn.test;
 import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.grid.Carried;
+import life.shizune.mistinn.hunt.BeastSize;
 import life.shizune.mistinn.hunt.Departure;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntChain;
 import life.shizune.mistinn.hunt.HuntLog;
 import life.shizune.mistinn.registry.HuntBlocks;
+import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.salt.SaltService;
@@ -20,6 +23,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -107,6 +111,34 @@ public final class MistinnWorksTest {
 		List<HuntChain.Next> two = HuntChain.after(log, "cinderback", 5, helper.getLevel().getRandom());
 		HuntChain.Next third = HuntChain.scarred(log, two, helper.getLevel().getRandom());
 		helper.assertTrue(third.scarred() && third.level() == 5 && two.stream().noneMatch(HuntChain.Next::scarred), "a scarred one besides: " + third);
+		helper.succeed();
+	}
+
+	/** The size found is kept until one is brought down, however often the hunter sets out; a tower makes crowns likelier, and of the end that is wanting. */
+	@GameTest(maxTicks = 40)
+	public void whatTheTowerDoes(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		GreatBeast beast = helper.spawn(HuntEntities.CINDERBACK, new BlockPos(3, 2, 3));
+		beast.setNoAi(true);
+		beast.setSize(1.0F);
+		BeastSize.settle(beast, hunter, 0);
+		beast.setSize(GreatBeast.GOLD_LARGE + 0.01F);
+		BeastSize.settle(beast, hunter, Work.STAGES);
+		helper.assertTrue(beast.crown() == null, "left and come back to, it is as big as it was: " + beast.size());
+		beast.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 50000.0F);
+		hunter.setAttached(HuntLog.LOG, new HuntLog.Log(Map.of("cinderback", new HuntLog.Line(GreatBeast.LARGEST, 1.0F, 4000, 0, 0, 0, 0))));
+		int crowns = 0;
+		for (int i = 0; i < 400; i++) {
+			ServerPlayer fresh = MockHunter.in(helper, GameType.SURVIVAL);
+			fresh.setAttached(HuntLog.LOG, HuntLog.get(hunter));
+			GreatBeast next = HuntEntities.CINDERBACK.create(helper.getLevel(), EntitySpawnReason.EVENT);
+			next.setSize(1.0F);
+			BeastSize.settle(next, fresh, Work.STAGES);
+			helper.assertTrue(next.crown() == null || "gold_small".equals(next.crown()), "the crown still wanting: " + next.crown());
+			crowns += next.crown() == null ? 0 : 1;
+			fresh.discard();
+		}
+		helper.assertTrue(crowns > 400 / BeastSize.WATCHED / 3 && crowns < 400 / BeastSize.WATCHED * 3, "about one in fourteen: " + crowns);
 		helper.succeed();
 	}
 

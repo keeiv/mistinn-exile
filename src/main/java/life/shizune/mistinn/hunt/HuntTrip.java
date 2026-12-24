@@ -73,6 +73,7 @@ public final class HuntTrip {
 	private final @Nullable HuntChain chain;
 	private final @Nullable Writ writ;
 	private final int lodge;
+	private final int tower;
 	private boolean scarred;
 	private HuntSpawns.Rule rule;
 	private int level;
@@ -95,6 +96,7 @@ public final class HuntTrip {
 		this.paid = paid;
 		this.from = leader.position();
 		this.lodge = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.LODGE, WorkService.REACH);
+		this.tower = WorksPostBlockEntity.near(leader.level(), leader.blockPosition(), Work.TOWER, WorkService.REACH);
 	}
 
 	public static void register() {
@@ -340,6 +342,8 @@ public final class HuntTrip {
 				}
 				if (this.writ != null) {
 					this.writ.put(found);
+				} else {
+					BeastSize.settle(found, here.getFirst(), this.tower);
 				}
 				this.beast = found.getUUID();
 				this.stage = Stage.OUT;

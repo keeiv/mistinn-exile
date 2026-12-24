@@ -140,13 +140,7 @@ public abstract class GreatBeast extends Monster {
 	@Override
 	public @Nullable SpawnGroupData finalizeSpawn(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason,
 		final @Nullable SpawnGroupData data) {
-		// most are near the middle; one in many is a giant or a runt
-		float roll = (level.getRandom().nextFloat() + level.getRandom().nextFloat()) * 0.5F;
-		this.setSize(SMALLEST + (LARGEST - SMALLEST) * roll);
-		if (level.getRandom().nextInt(30) == 0) {
-			this.setSize(level.getRandom().nextBoolean() ? GOLD_LARGE + level.getRandom().nextFloat() * (LARGEST - GOLD_LARGE)
-				: SMALLEST + level.getRandom().nextFloat() * (GOLD_SMALL - SMALLEST));
-		}
+		this.setSize(BeastSize.roll(level.getRandom()));
 		return super.finalizeSpawn(level, difficulty, reason, data);
 	}
 
