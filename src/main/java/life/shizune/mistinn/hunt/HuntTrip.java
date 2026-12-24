@@ -153,6 +153,7 @@ public final class HuntTrip {
 		trip.party.remove(hunter.getUUID());
 		if (trip.chain != null && trip.stage == Stage.RESTING) {
 			pay(hunter, trip.chain.pot());
+			trip.chain.over(hunter, trip.chain.pot());
 		} else {
 			trip.lost(hunter);
 		}
@@ -215,6 +216,9 @@ public final class HuntTrip {
 	private void lost(final ServerPlayer hunter) {
 		if (this.chain != null && this.chain.pot() > 0) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.chain.lost", this.chain.pot()).withStyle(ChatFormatting.GRAY));
+		}
+		if (this.chain != null) {
+			this.chain.over(hunter, 0);
 		}
 	}
 
@@ -357,6 +361,9 @@ public final class HuntTrip {
 					BeastSize.settle(found, here.getFirst(), this.tower);
 				}
 				this.beast = found.getUUID();
+				if (this.chain != null) {
+					this.chain.met(world.getGameTime());
+				}
 				this.stage = Stage.OUT;
 				this.release(world);
 				return true;
@@ -369,6 +376,7 @@ public final class HuntTrip {
 		if (this.chain != null && this.chain.wins() > 0) {
 			here.forEach(each -> each.sendSystemMessage(Component.translatable("message.mistinn.chain.no_room").withStyle(ChatFormatting.GRAY)));
 			this.payOut(here);
+			here.forEach(each -> this.chain.over(each, 0));
 		} else {
 			this.nothing(here.getFirst(), "no_room");
 		}
@@ -385,20 +393,21 @@ public final class HuntTrip {
 			this.stage = Stage.DONE;
 			this.age = 0;
 			if (this.chain != null) {
-				this.won(this.here(server, world));
+				this.won(this.here(server, world), world.getGameTime());
 			}
 		}
 		return true;
 	}
 
 	/** One of a run is down: the pot is paid out if it is time, and what may come next is put before the hunters. */
-	private void won(final List<ServerPlayer> here) {
-		this.chain.won(this.level);
+	private void won(final List<ServerPlayer> here, final long now) {
+		this.chain.won(this.level, now);
 		here.forEach(this.chain::remembered);
 		if (this.chain.pays()) {
 			this.payOut(here);
 		}
 		if (this.chain.wins() >= HuntChain.MOST) {
+			here.forEach(each -> this.chain.over(each, 0));
 			return;
 		}
 		ServerPlayer chooses = here.getFirst();
@@ -433,6 +442,7 @@ public final class HuntTrip {
 			return true;
 		}
 		this.payOut(here);
+		here.forEach(each -> this.chain.over(each, 0));
 		here.forEach(each -> HomesteadTravel.carry(each, world, this.from));
 		return false;
 	}

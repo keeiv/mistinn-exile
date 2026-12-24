@@ -13,6 +13,7 @@ import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.HuntChain;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.hunt.RunRecord;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,7 +28,7 @@ public final class MistinnChainTest {
 		int[] pots = {0, 2, 5, 4, 10};
 		int all = 0;
 		for (int i = 0; i < HuntChain.MOST; i++) {
-			chain.won(5);
+			chain.won(5, 0);
 			helper.assertTrue(chain.pot() == pots[i], "after " + (i + 1) + ": " + chain.pot());
 			if (chain.pays()) {
 				all += chain.take();
@@ -38,10 +39,10 @@ public final class MistinnChainTest {
 		helper.assertTrue(HuntChain.worth(5, 0) == 8 && HuntChain.worth(5, Frenzy.MOST) == 23, "half for plain ones, and half as much again at the last level");
 		chain = new HuntChain();
 		for (int level : new int[] {10, 10, 10}) {
-			chain.won(level);
+			chain.won(level, 0);
 		}
 		chain.take();
-		chain.won(0);
+		chain.won(0, 0);
 		helper.assertTrue(chain.pot() == 0, "an easy one last brings it down, and never under nothing: " + chain.pot());
 		helper.succeed();
 	}
@@ -50,12 +51,12 @@ public final class MistinnChainTest {
 	@GameTest(maxTicks = 20)
 	public void whatIsStakedIsInThePot(final GameTestHelper helper) {
 		HuntChain chain = new HuntChain();
-		chain.won(5);
+		chain.won(5, 0);
 		chain.stake(HuntChain.STAKE);
-		chain.won(5);
+		chain.won(5, 0);
 		helper.assertTrue(chain.pot() == 2 + HuntChain.STAKE, "two and the stake: " + chain.pot());
 		chain.stake(HuntChain.STAKE);
-		chain.won(5);
+		chain.won(5, 0);
 		helper.assertTrue(chain.take() == 5 + 2 * HuntChain.STAKE && chain.pot() == 0, "all of it at the third");
 		helper.succeed();
 	}
@@ -83,7 +84,7 @@ public final class MistinnChainTest {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		HuntChain chain = new HuntChain();
 		for (int win = 1; win <= HuntChain.MOST; win++) {
-			chain.won(1);
+			chain.won(1, 0);
 			chain.remembered(hunter);
 			helper.assertTrue(AchievementService.has(hunter, Achievement.RUN_THREE) == win >= HuntChain.USUAL
 				&& AchievementService.has(hunter, Achievement.RUN_FIVE) == win >= HuntChain.MOST, "after " + win);
@@ -115,5 +116,25 @@ public final class MistinnChainTest {
 
 	private static HuntLog.Line line(final int frenzy) {
 		return new HuntLog.Line(1.0F, 1.0F, 4000, 4000, 1, frenzy, 4000);
+	}
+
+	@GameTest
+	public void theBestRunIsKept(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		HuntChain three = new HuntChain();
+		three.met(100);
+		for (int i = 1; i <= HuntChain.USUAL; i++) {
+			three.won(4, 100 + 1000 * i);
+		}
+		three.over(hunter, 0);
+		three.over(hunter, 0);
+		helper.assertTrue(RunRecord.of(hunter).equals(new RunRecord(3, 0, 0, 0)), "three, and said once: " + RunRecord.of(hunter));
+		RunRecord whole = RunRecord.of(hunter).with(HuntChain.MOST, 2, 9000).with(HuntChain.MOST, 1, 12000).with(HuntChain.MOST, 6, 8000).with(1, 10, 20);
+		helper.assertTrue(whole.equals(new RunRecord(5, 3, 6, 8000)), "the hardest, the quickest, and a short run spoils neither: " + whole);
+		HuntChain none = new HuntChain();
+		none.met(1);
+		none.over(hunter, 0);
+		helper.assertTrue(RunRecord.of(hunter).most() == 3, "none beaten is no run");
+		helper.succeed();
 	}
 }
