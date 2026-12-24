@@ -208,6 +208,7 @@ public final class HuntLog {
 		hunter.setAttached(LOG, next);
 		HuntTitle.told(hunter, log, next);
 		Frenzy.told(hunter, log, next, beast);
+		HuntMark.remembered(hunter, now);
 		if (was.quickest() <= 0) {
 			return;
 		}

@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/elite_slain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.frenzy_slain.desc"
+    },
+    "icon": {
+      "id": "mistinn:core_shard"
+    },
+    "title": {
+      "translate": "achievement.mistinn.frenzy_slain"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

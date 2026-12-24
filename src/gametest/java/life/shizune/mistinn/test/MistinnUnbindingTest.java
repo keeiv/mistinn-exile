@@ -1,6 +1,8 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.awakening.Unbinding;
@@ -35,10 +37,11 @@ public final class MistinnUnbindingTest {
 		hunter.getInventory().add(new ItemStack(cost.kind().item(), cost.ofKind()));
 		helper.assertTrue(Unbinding.ask(hunter, Trait.EDGE_TURNER) == Unbinding.Result.DONE, "then it is done");
 		helper.assertTrue(Awakening.traits(hunter.getMainHandItem()).equals(List.of(Trait.EDGE_TURNER)), "the trait is on the weapon");
-		helper.assertTrue(SaltService.get(hunter) == Unbinding.ANEW && Carried.count(hunter, cost.kind().item()) == 0
+		helper.assertTrue(SaltService.get(hunter) == Unbinding.ANEW + Achievement.UNBOUND.reward && Carried.count(hunter, cost.kind().item()) == 0
 			&& Carried.count(hunter, other.item()) == 9 - cost.ofAny(), "and only what it costs is gone");
+		helper.assertTrue(AchievementService.has(hunter, Achievement.UNBOUND) && !AchievementService.has(hunter, Achievement.UNBOUND_WHOLE), "the first step is remembered, and is not the last");
 		helper.assertTrue(Unbinding.ask(hunter, Trait.EDGE_TURNER) == Unbinding.Result.SAME, "not paid for twice");
-		helper.assertTrue(Unbinding.ask(hunter, Trait.ROOTED) == Unbinding.Result.DONE && SaltService.get(hunter) == 0
+		helper.assertTrue(Unbinding.ask(hunter, Trait.ROOTED) == Unbinding.Result.DONE && SaltService.get(hunter) == Achievement.UNBOUND.reward
 			&& Carried.count(hunter, other.item()) == 9 - cost.ofAny(), "choosing anew takes a little salt and no hearts");
 		helper.assertTrue(Awakening.traits(hunter.getMainHandItem()).equals(List.of(Trait.ROOTED)), "and the new one is there in its place");
 		helper.succeed();

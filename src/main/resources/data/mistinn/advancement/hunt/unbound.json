@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/frenzy_slain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "achievement.mistinn.unbound.desc"
+    },
+    "icon": {
+      "id": "mistinn:unbinding_stand"
+    },
+    "title": {
+      "translate": "achievement.mistinn.unbound"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
