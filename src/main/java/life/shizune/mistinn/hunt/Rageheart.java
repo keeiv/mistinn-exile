@@ -58,6 +58,11 @@ public enum Rageheart {
 		return level > 0 && level % 2 == 0 && level < Frenzy.MOST && line.frenzy() < level;
 	}
 
+	/** How many such levels there are past the first of these two, as far as the second: one brought further by others in one go misses none. */
+	static int firsts(final int was, final int now) {
+		return (Math.min(now, Frenzy.MOST - 1) / 2) - (Math.min(was, Frenzy.MOST - 1) / 2);
+	}
+
 	/** What this beast leaves each hunter for its frenzy: nothing, if it is not. */
 	static List<ItemStack> left(final GreatBeast beast) {
 		int level = Frenzy.of(beast);

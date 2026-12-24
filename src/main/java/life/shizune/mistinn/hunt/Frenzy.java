@@ -104,10 +104,10 @@ public final class Frenzy {
 	}
 
 	/** Tells a hunter that a level has opened to them. */
-	static void told(final ServerPlayer hunter, final HuntLog.Log was, final HuntLog.Log now, final GreatBeast beast) {
-		int opened = open(now, beast.kind());
-		if (opened > open(was, beast.kind())) {
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.frenzy_open", beast.getType().getDescription(), opened).withStyle(ChatFormatting.RED));
+	static void told(final ServerPlayer hunter, final HuntLog.Log was, final HuntLog.Log now, final Kill kill) {
+		int opened = open(now, kill.kind());
+		if (opened > open(was, kill.kind())) {
+			hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.frenzy_open", kill.name(), opened).withStyle(ChatFormatting.RED));
 		}
 	}
 

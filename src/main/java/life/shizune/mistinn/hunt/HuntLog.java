@@ -166,7 +166,7 @@ public final class HuntLog {
 	}
 
 	/** The trail of this beast, begun now if no blow had landed on it. */
-	private static Trail trail(final GreatBeast beast) {
+	static Trail trail(final GreatBeast beast) {
 		Trail trail = beast.getAttached(TRAIL);
 		if (trail == null) {
 			trail = new Trail(beast.level().getGameTime(), Set.of());
@@ -192,24 +192,23 @@ public final class HuntLog {
 	}
 
 	/** A beast this hunter is paid for goes into their log; they are told what of it is a best, once there is one to beat. */
-	static void brought(final ServerPlayer hunter, final GreatBeast beast, final boolean solo) {
+	static void brought(final ServerPlayer hunter, final Kill kill) {
 		if (hunter.isCreative()) {
 			return;
 		}
-		Trail trail = trail(beast);
-		int ticks = (int) Math.clamp(beast.level().getGameTime() - trail.began(), 1L, Integer.MAX_VALUE);
 		Log log = get(hunter);
-		Line was = log.line(beast.kind());
-		Line now = was.with(beast.size(), ticks, solo, trail.scratched().contains(hunter.getUUID()));
-		if (Frenzy.of(beast) > 0) {
-			now = now.frenzied(Frenzy.beaten(log, beast.kind(), Frenzy.of(beast)), ticks);
+		Line was = log.line(kill.kind());
+		Line now = was.with(kill.size(), kill.ticks(), kill.solo(), kill.scratched());
+		// one easier than the hardest they have beaten says nothing about how quickly that one falls
+		if (kill.frenzy() > 0 && kill.frenzy() >= was.frenzy()) {
+			now = now.frenzied(Frenzy.beaten(log, kill.kind(), kill.frenzy()), kill.ticks());
 		}
-		Log next = log.with(beast.kind(), now);
+		Log next = log.with(kill.kind(), now);
 		hunter.setAttached(LOG, next);
 		HuntTitle.told(hunter, log, next);
-		Frenzy.told(hunter, log, next, beast);
+		Frenzy.told(hunter, log, next, kill);
 		HuntMark.remembered(hunter, now);
-		HuntPlaque.told(hunter, beast, was, now);
+		HuntPlaque.told(hunter, kill, was, now);
 		if (was.quickest() <= 0) {
 			return;
 		}

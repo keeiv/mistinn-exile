@@ -95,9 +95,9 @@ public record HuntPlaque(String kind, HuntLog.Line line, float length, String hu
 	}
 
 	/** Tells a hunter who has just earned the last of a kind's marks that a plaque may be cut. */
-	static void told(final ServerPlayer hunter, final GreatBeast beast, final HuntLog.Line was, final HuntLog.Line now) {
+	static void told(final ServerPlayer hunter, final Kill kill, final HuntLog.Line was, final HuntLog.Line now) {
 		if (!HuntMark.all(was) && HuntMark.all(now)) {
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.plaque.earned", beast.getType().getDescription()).withStyle(ChatFormatting.GOLD));
+			hunter.sendSystemMessage(Component.translatable("message.mistinn.plaque.earned", kill.name()).withStyle(ChatFormatting.GOLD));
 		}
 	}
 
