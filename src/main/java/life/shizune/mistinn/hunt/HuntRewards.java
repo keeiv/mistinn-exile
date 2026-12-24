@@ -75,7 +75,12 @@ public final class HuntRewards {
 			drawn.addAll(Rageheart.left(beast));
 			ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
 			if (hunter != null) {
+				HuntLog.Line was = HuntLog.get(hunter).line(beast.kind());
 				HuntLog.brought(hunter, beast, dealt.size() == 1);
+				if (Rageheart.first(was, HuntLog.get(hunter).line(beast.kind()).frenzy())) {
+					// enough for a heart of whichever kind is wanting
+					drawn.add(new ItemStack(life.shizune.mistinn.registry.HuntItems.CORE_SHARD, Rageheart.SHARDS));
+				}
 			}
 			if (hunter == null || !hunter.isAlive()) {
 				owe(level.getServer(), share.getKey(), drawn);

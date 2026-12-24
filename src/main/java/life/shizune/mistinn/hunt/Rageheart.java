@@ -53,6 +53,11 @@ public enum Rageheart {
 		return level <= 0 ? 0 : level <= 3 ? 2 : level <= 6 ? 1 : level < Frenzy.MOST ? 3 : 2;
 	}
 
+	/** Whether bringing one of this level down for the first time leaves more: every second level, those that bring no new blow of the beast's. */
+	public static boolean first(final HuntLog.Line line, final int level) {
+		return level > 0 && level % 2 == 0 && level < Frenzy.MOST && line.frenzy() < level;
+	}
+
 	/** What this beast leaves each hunter for its frenzy: nothing, if it is not. */
 	static List<ItemStack> left(final GreatBeast beast) {
 		int level = Frenzy.of(beast);

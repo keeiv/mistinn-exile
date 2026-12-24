@@ -3972,6 +3972,7 @@
   "gui.mistinn.ledger.turn.9": "反扑：倒地爬起时放震波",
   "gui.mistinn.ledger.turn.10": "它会记住你的习惯",
   "gui.mistinn.ledger.leaves": "报酬",
+  "gui.mistinn.ledger.first": "首次打倒再加 %s 块碎片",
   "gui.mistinn.ledger.fee": "%s 盐",
   "gui.mistinn.ledger.go": "出猎",
   "container.mistinn.carbon_furnace": "高碳熔炉",

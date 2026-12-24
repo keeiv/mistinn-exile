@@ -3972,6 +3972,7 @@
   "gui.mistinn.ledger.turn.9": "起き返り：起きざまに衝撃波",
   "gui.mistinn.ledger.turn.10": "こちらの癖を覚える",
   "gui.mistinn.ledger.leaves": "報酬",
+  "gui.mistinn.ledger.first": "初討伐で欠片をさらに%s個",
   "gui.mistinn.ledger.fee": "塩 %s",
   "gui.mistinn.ledger.go": "狩りに出る",
   "container.mistinn.carbon_furnace": "高炭素炉",
