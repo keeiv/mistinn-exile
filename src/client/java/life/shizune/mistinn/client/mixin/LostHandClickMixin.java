@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import life.shizune.mistinn.body.LostLimbs;
+import life.shizune.mistinn.client.anim.InHand;
 import life.shizune.mistinn.client.anim.SpentUse;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -29,12 +30,12 @@ public abstract class LostHandClickMixin {
 		return result == InteractionResult.FAIL && LostLimbs.refuses(player, hand) ? InteractionResult.PASS : result;
 	}
 
-	/** Nor does a key still held from a broken-off charge turn to the off hand. */
+	/** Nor does a key still held from a broken-off charge turn to the off hand, nor one meant for a weapon that is not out yet. */
 	@WrapOperation(method = "startUseItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)"
 			+ "Lnet/minecraft/world/InteractionResult;"))
 	private InteractionResult mistinn$spentPress(final MultiPlayerGameMode mode, final Player player, final InteractionHand hand,
 		final Operation<InteractionResult> use) {
-		return hand == InteractionHand.OFF_HAND && SpentUse.held() ? InteractionResult.PASS : use.call(mode, player, hand);
+		return hand == InteractionHand.OFF_HAND && SpentUse.held() || InHand.keepsUse(player) ? InteractionResult.PASS : use.call(mode, player, hand);
 	}
 }

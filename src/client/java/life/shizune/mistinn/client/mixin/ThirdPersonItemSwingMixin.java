@@ -5,6 +5,7 @@ import life.shizune.mistinn.client.anim.AsleepPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.DigPose;
+import life.shizune.mistinn.client.anim.DrawPose;
 import life.shizune.mistinn.client.anim.Lying;
 import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.WeaponSwings;
@@ -68,6 +69,9 @@ public abstract class ThirdPersonItemSwingMixin {
 			if (blow.side() > 0 == (arm == HumanoidArm.RIGHT)) {
 				blow.item(body, poseStack);
 			}
+			return;
+		}
+		if (arm == body.mainArm && DrawPose.item(body, poseStack)) {
 			return;
 		}
 		Quaternionf meal = MealPose.grip(body, arm);

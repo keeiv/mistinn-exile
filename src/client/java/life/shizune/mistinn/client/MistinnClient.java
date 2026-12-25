@@ -71,6 +71,7 @@ public class MistinnClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> life.shizune.mistinn.client.worldmap.ExploredMap.finish());
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.sound.Acoustics::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.light.HeldLight::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.anim.InHand::tick);
 		KeyMapping roll = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.roll", InputConstants.KEY_LALT, CATEGORY)
 		);
@@ -100,6 +101,8 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.flow.FlowClient.forgetAll();
 			life.shizune.mistinn.client.flow.FlowInput.forget();
 			life.shizune.mistinn.client.anim.Carry.forgetAll();
+			life.shizune.mistinn.client.anim.DrawPose.forgetAll();
+			life.shizune.mistinn.client.anim.InHand.forget();
 			life.shizune.mistinn.client.anim.Grasp.forgetAll();
 			life.shizune.mistinn.client.anim.AirPose.forgetAll();
 			life.shizune.mistinn.client.anim.MealPose.forgetAll();

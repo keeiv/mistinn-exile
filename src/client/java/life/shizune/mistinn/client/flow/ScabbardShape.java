@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
@@ -17,9 +18,9 @@ import org.jspecify.annotations.Nullable;
 public final class ScabbardShape {
 	/**
 	 * A scabbard worn: its metal, the metal of the blade in it (null while there is none), how far it is brought round for the hand,
-	 * and how far the hunter's step has it swinging.
+	 * how far the hunter's step has it swinging, and how far the other hand has it pushed back and laid across for a blade on its way out.
 	 */
-	public record Worn(WeaponMaterial material, @Nullable WeaponMaterial blade, float ready, float sway) {
+	public record Worn(WeaponMaterial material, @Nullable WeaponMaterial blade, float ready, float sway, float across) {
 	}
 
 	/** The size of a pixel of it, in the body's own pixels: as long as the blade that goes in. */
@@ -37,6 +38,10 @@ public final class ScabbardShape {
 	private static final float FRONT_READY = -4.6F / 16.0F;
 	private static final float TILT_READY = 10.0F;
 	private static final float SPLAY_READY = 50.0F;
+	/** Laid across: how much further round it goes, how much nearer level, and how many of its own pixels back. */
+	private static final float SPLAY_ACROSS = 30.0F;
+	private static final float TILT_ACROSS = -6.0F;
+	private static final float BACK_ACROSS = 6.0F;
 	/** How far down the crouched body's hips are from the standing one's. */
 	private static final float STOOP = 1.0F / 16.0F;
 	/** The scabbard bends with the blade: so many lengths of it, each turned a little from the last. */
@@ -71,9 +76,10 @@ public final class ScabbardShape {
 	private static void mount(final PoseStack pose, final Worn worn, final int side, final boolean crouching) {
 		float ready = worn.ready();
 		pose.translate(side * Mth.lerp(ready, OUT, OUT_READY), Mth.lerp(ready, DOWN, DOWN_READY) + (crouching ? STOOP : 0.0F), Mth.lerp(ready, FRONT, FRONT_READY));
-		pose.rotateDegrees(Axis.YP, side * Mth.lerp(ready, SPLAY, SPLAY_READY));
-		pose.rotateDegrees(Axis.XP, 90.0F - Mth.lerp(ready, TILT, TILT_READY) + 5.0F * worn.sway() - 3.0F * Math.abs(worn.sway()));
+		pose.rotateDegrees(Axis.YP, side * (Mth.lerp(ready, SPLAY, SPLAY_READY) + SPLAY_ACROSS * worn.across()));
+		pose.rotateDegrees(Axis.XP, 90.0F - Mth.lerp(ready, TILT, TILT_READY) - TILT_ACROSS * worn.across() + 5.0F * worn.sway() - 3.0F * Math.abs(worn.sway()));
 		pose.scale(PIXEL, PIXEL, PIXEL);
+		pose.translate(0.0F, BACK_ACROSS * worn.across(), 0.0F);
 	}
 
 	/** Where the case hangs from it, in blocks on the body. */
@@ -81,6 +87,20 @@ public final class ScabbardShape {
 		PoseStack pose = new PoseStack();
 		mount(pose, worn, side, crouching);
 		return pose.last().pose().transformPosition(new Vector3f(side * HOOK_OUT, HOOK, HOOK_UNDER));
+	}
+
+	/** From the body, in blocks, to the model of the sword in it: its point down the scabbard, and that point of its grip in the middle of the hilt. */
+	public static Matrix4f sword(final Worn worn, final Vector3f grip, final int side, final boolean crouching) {
+		PoseStack pose = new PoseStack();
+		mount(pose, worn, side, crouching);
+		return new Matrix4f(pose.last().pose()).translate(0.0F, -5.0F, 0.0F).rotateY(side * Mth.HALF_PI).rotateZ(Mth.PI / 4.0F).scale(16.0F).translate(-grip.x, -grip.y, -grip.z);
+	}
+
+	/** Where the other hand holds it, just under its mouth, in blocks on the body. */
+	public static Vector3f mouth(final Worn worn, final int side, final boolean crouching) {
+		PoseStack pose = new PoseStack();
+		mount(pose, worn, side, crouching);
+		return pose.last().pose().transformPosition(new Vector3f(0.0F, 2.5F, 0.0F));
 	}
 
 	/** What it is drawn with: every face goes on the same sheet. */

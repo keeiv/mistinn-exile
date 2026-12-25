@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.Map;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.InHand;
 import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -104,6 +105,10 @@ public final class ParryClient {
 			// the server knows whether there is still time to throw it off
 			ClientPlayNetworking.send(new ParryService.RaisePayload());
 			return EarlyPress.Answer.SPENT;
+		}
+		EarlyPress.Answer out = InHand.answer();
+		if (out != null) {
+			return out;
 		}
 		if (WeaponStyle.of(player.getMainHandItem()) == WeaponStyle.DRAW) {
 			return life.shizune.mistinn.client.flow.FlowInput.guard(player);

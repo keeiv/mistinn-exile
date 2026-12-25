@@ -3,7 +3,7 @@ package life.shizune.mistinn.test;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Set;
-import life.shizune.mistinn.client.anim.Carry;
+import life.shizune.mistinn.client.anim.DrawPose;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.anim.WeaponSwings;
@@ -163,15 +163,15 @@ public final class MistinnSwingReelTest implements FabricClientGameTest {
 		WeaponStyle[] all = WeaponStyle.values();
 		hold(context, world, all[all.length - 1], false);
 		for (WeaponStyle style : all) {
-			context.runOnClient(mc -> Carry.preview = -1.0F);
+			context.runOnClient(mc -> DrawPose.preview = -1.0F);
 			hold(context, world, style, false);
 			for (int i = 0; i <= 8 * PER_TICK; i++) {
 				int frame = i;
-				context.runOnClient(mc -> Carry.preview = frame < 6 ? frame / 6.0F - 1.0F : (frame - 6) / 18.0F);
+				context.runOnClient(mc -> DrawPose.preview = frame < 6 ? frame / 6.0F - 1.0F : (frame - 6) / 18.0F);
 				shot(context, style.id + "-draw-3p", i);
 			}
 		}
-		context.runOnClient(mc -> Carry.preview = Float.NaN);
+		context.runOnClient(mc -> DrawPose.preview = Float.NaN);
 	}
 
 	private static boolean skipped(final WeaponStyle style) {

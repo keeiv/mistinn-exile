@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
@@ -23,6 +24,10 @@ public final class PeopleArms {
 		Blow blow = busy ? null : SwingChain.sample(entity, partialTicks);
 		state.setData(Blow.KEY, blow);
 		state.setData(Carry.KEY, busy ? null : Carry.sample(entity, state));
+		state.setData(DrawPose.KEY, busy ? null : DrawPose.sample(entity, state));
+		if (DrawPose.reaching(state)) {
+			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
+		}
 		if (blow != null) {
 			float hips = blow.hips(state);
 			state.bodyRot += hips;

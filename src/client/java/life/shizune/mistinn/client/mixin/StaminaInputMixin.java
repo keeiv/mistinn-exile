@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.anim.InHand;
 import life.shizune.mistinn.client.combat.ParryClient;
 import life.shizune.mistinn.client.hunt.HuntClient;
 import life.shizune.mistinn.client.flow.FlowClient;
@@ -57,9 +58,32 @@ public abstract class StaminaInputMixin {
 	@Unique
 	private final EarlyPress mistinn$swing = new EarlyPress();
 
+	/** A use meant for what is asked for, kept until what is held has been hung up. */
+	@Unique
+	private final EarlyPress mistinn$use = new EarlyPress();
+
 	@Shadow
 	private boolean startAttack() {
 		throw new AssertionError();
+	}
+
+	@Shadow
+	private void startUseItem() {
+		throw new AssertionError();
+	}
+
+	@Inject(method = "handleKeybinds", at = @At("HEAD"))
+	private void mistinn$useWhatComesNext(final CallbackInfo ci) {
+		this.mistinn$use.tick(() -> {
+			if (InHand.leaving()) {
+				this.mistinn$use.press();
+				return EarlyPress.Answer.LATER;
+			}
+			if (this.player != null && !this.player.isUsingItem()) {
+				this.startUseItem();
+			}
+			return EarlyPress.Answer.SPENT;
+		});
 	}
 
 	@Inject(method = "handleKeybinds", at = @At("HEAD"))
@@ -68,6 +92,11 @@ public abstract class StaminaInputMixin {
 			FlowInput.read(this.player, this.options);
 		}
 		this.mistinn$swing.tick(() -> {
+			if (InHand.busy()) {
+				// the blow is struck when the weapon is true, however long that takes
+				this.mistinn$swing.press();
+				return EarlyPress.Answer.LATER;
+			}
 			if (RollClient.busy() || FlowInput.swingWaits()) {
 				return EarlyPress.Answer.LATER;
 			}
@@ -83,7 +112,7 @@ public abstract class StaminaInputMixin {
 	@Inject(method = "handleKeybinds", at = @At("HEAD"))
 	private void mistinn$fromBehindTheShield(final CallbackInfo ci) {
 		LocalPlayer self = this.player;
-		if (self == null || this.gameMode == null || !ShieldHand.raised(self) || !(self.getMainHandItem().getItem() instanceof WeaponItem) || !this.options.keyUse.isDown()) {
+		if (self == null || this.gameMode == null || InHand.busy() || !ShieldHand.raised(self) || !(self.getMainHandItem().getItem() instanceof WeaponItem) || !this.options.keyUse.isDown()) {
 			return;
 		}
 		boolean pressed = false;
@@ -103,7 +132,10 @@ public abstract class StaminaInputMixin {
 	/** Both hands are on the weapon while it guards; the shield, its key still held, comes up again after. */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void mistinn$afterTheGuard(final CallbackInfo ci) {
-		if (this.player != null && (ShieldHand.takesUse(this.player) || WeaponStyle.of(this.player.getMainHandItem()) != null) && ParryClient.guarding(this.player)) {
+		if (InHand.leaving()) {
+			this.mistinn$use.press();
+			ci.cancel();
+		} else if (this.player != null && (ShieldHand.takesUse(this.player) || WeaponStyle.of(this.player.getMainHandItem()) != null) && ParryClient.guarding(this.player)) {
 			ci.cancel();
 		} else if (this.player != null && FlowInput.use(this.player)) {
 			// among a long sword's blows the key is theirs, and nothing in front of the hunter or in the other hand has it
@@ -119,10 +151,10 @@ public abstract class StaminaInputMixin {
 		}
 	}
 
-	/** A move of the long sword's has both hands: a block looked at through one is not dug. */
+	/** A move of the long sword's has both hands, and what is not yet out cannot dig: a block looked at meanwhile is left alone. */
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void mistinn$handsFull(final boolean down, final CallbackInfo ci) {
-		if (this.gameMode != null && FlowClient.moving()) {
+		if (this.gameMode != null && (FlowClient.moving() || InHand.busy())) {
 			this.gameMode.stopDestroyBlock();
 			ci.cancel();
 		}
@@ -140,6 +172,11 @@ public abstract class StaminaInputMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void mistinn$payForSwing(final CallbackInfoReturnable<Boolean> cir) {
 		LocalPlayer self = this.player;
+		if (self != null && InHand.busy()) {
+			this.mistinn$swing.press();
+			cir.setReturnValue(false);
+			return;
+		}
 		if (self != null && FlowRules.wields(self)) {
 			if (!RollClient.busy() && FlowInput.attack(self)) {
 				cir.setReturnValue(false);
