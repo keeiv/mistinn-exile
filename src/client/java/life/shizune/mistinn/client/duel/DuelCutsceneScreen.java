@@ -32,7 +32,7 @@ public class DuelCutsceneScreen extends Screen {
 	@Override
 	public void removed() {
 		// closed by anything but its own end: the opening is skipped, never left half played
-		DuelCutscene.skip(Minecraft.getInstance());
+		this.scene.left(Minecraft.getInstance());
 	}
 
 	@Override

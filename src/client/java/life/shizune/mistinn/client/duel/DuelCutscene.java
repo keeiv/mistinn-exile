@@ -39,6 +39,8 @@ public final class DuelCutscene {
 	private final Clip foe;
 	private final Clip camera;
 	public final DuelScript script;
+	/** Whether its screen is gone already. */
+	private boolean closed;
 	/** Ticks run; the picture shows one behind this, between the last two places the bodies were put. */
 	private int ticks;
 	private @Nullable CameraType cameraBefore;
@@ -279,6 +281,12 @@ public final class DuelCutscene {
 		}
 	}
 
+	/** Its screen was taken away by something else, a lost connection among them: the opening ends, and leaves the screens to whoever is changing them. */
+	void left(final Minecraft mc) {
+		this.closed = true;
+		this.end(mc, true);
+	}
+
 	/** Ends the opening where it stands: the bodies go to their marks, the view and the HUD back to the hunter. */
 	public void end(final Minecraft mc, final boolean skipped) {
 		if (current != this) {
@@ -295,7 +303,7 @@ public final class DuelCutscene {
 		if (!this.hudWasHidden && mc.gui.hud.isHidden()) {
 			mc.gui.hud.toggle();
 		}
-		if (mc.gui.screen() instanceof DuelCutsceneScreen) {
+		if (!this.closed && mc.gui.screen() instanceof DuelCutsceneScreen) {
 			mc.gui.setScreen(null);
 		}
 		if (skipped && mc.getConnection() != null) {
