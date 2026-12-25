@@ -212,6 +212,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.terra.Commissions.register();
 		life.shizune.mistinn.expedition.Expedition.register();
 		life.shizune.mistinn.board.BoardService.register();
+		life.shizune.mistinn.still.StillService.register();
 
 		// a fallen hunter leaves their salt as residue; a defeated creature gives salt
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

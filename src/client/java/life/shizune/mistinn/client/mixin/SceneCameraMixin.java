@@ -43,6 +43,10 @@ public abstract class SceneCameraMixin {
 	/** A fight's opening has its own lens, whatever the hunter's is set to: every screen sees the same picture. */
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void mistinn$lens(final float partial, final CallbackInfoReturnable<Float> cir) {
+		if (life.shizune.mistinn.client.still.StillClient.outside()) {
+			cir.setReturnValue(life.shizune.mistinn.client.still.StillClient.LENS);
+			return;
+		}
 		life.shizune.mistinn.client.duel.DuelCutscene opening = life.shizune.mistinn.client.duel.DuelCutscene.current();
 		if (opening != null) {
 			cir.setReturnValue(opening.fov(partial));
@@ -69,12 +73,16 @@ public abstract class SceneCameraMixin {
 			this.setPosition(life.shizune.mistinn.client.board.BoardView.eye(partial));
 			this.setRotation(life.shizune.mistinn.client.board.BoardView.turn(), life.shizune.mistinn.client.board.BoardView.TILT);
 		}
+		life.shizune.mistinn.client.still.StillClient.View shot = life.shizune.mistinn.client.still.StillClient.view(deltaTracker.getGameTimeDeltaPartialTick(false));
+		if (shot != null) {
+			this.mistinn$aim(shot.eye(), shot.look());
+		}
 	}
 
 	@Inject(method = "update", at = @At("TAIL"))
 	private void mistinn$scene(final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
-		if (life.shizune.mistinn.client.board.BoardView.hung()) {
+		if (life.shizune.mistinn.client.board.BoardView.hung() || life.shizune.mistinn.client.still.StillClient.outside()) {
 			// already over the board (above): no other shot takes the eye from it
 			return;
 		}

@@ -88,6 +88,30 @@ public enum BodyFigure {
 		}
 	}
 
+	/** One part as it is told to be, whatever the player's own is: how much of its health is left, whether it is broken, whether it is gone. */
+	public void show(final GuiGraphicsExtractor g, final BodyPart part, final float share, final boolean broken, final boolean lost, final int x, final int y, final float alpha) {
+		int clear = ARGB.white(alpha);
+		if (lost) {
+			this.lay(g, part, Layer.LOST, x, y, clear);
+			return;
+		}
+		if (share <= 0.0F) {
+			this.lay(g, part, Layer.DEAD, x, y, clear);
+			return;
+		}
+		int colour = ARGB.multiply(colour(share), clear);
+		this.lay(g, part, Layer.BASE, x, y, colour);
+		if (share < WORN) {
+			this.lay(g, part, Layer.WORN, x, y, clear);
+		}
+		if (share < HURT) {
+			this.lay(g, part, Layer.HURT, x, y, clear);
+		}
+		if (broken) {
+			this.lay(g, part, Layer.BROKEN, x, y, clear);
+		}
+	}
+
 	private void living(final GuiGraphicsExtractor g, final BodyPart part, final float share, final Wounds.Wound wound, final long now, final int x, final int y) {
 		this.lay(g, part, Layer.BASE, x, y, colour(share));
 		if (share < WORN) {

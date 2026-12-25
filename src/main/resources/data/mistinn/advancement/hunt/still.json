@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/tab_shore",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.still.desc"
+    },
+    "hidden": true,
+    "icon": {
+      "id": "mistinn:hunter_tag"
+    },
+    "title": {
+      "translate": "achievement.mistinn.still"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

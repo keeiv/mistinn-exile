@@ -344,6 +344,41 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_EPIC_REVEAL = register("music.epic_reveal");
 	public static final SoundEvent MUSIC_EPIC_END = register("music.epic_end");
 
+	public static final SoundEvent STILL_OPEN = register("still.open");
+	public static final SoundEvent STILL_HUM = register("still.hum");
+	public static final SoundEvent STILL_KEY = register("still.key");
+	public static final SoundEvent STILL_GLITCH = register("still.glitch");
+	public static final SoundEvent STILL_SLAP = register("still.slap");
+	public static final SoundEvent STILL_REACH = register("still.reach");
+	public static final SoundEvent STILL_CRUSH = register("still.crush");
+	public static final SoundEvent STILL_RISE = register("still.rise");
+	public static final SoundEvent STILL_ROOM = register("still.room");
+	public static final SoundEvent STILL_STEP = register("still.step");
+	public static final SoundEvent STILL_LAMP = register("still.lamp");
+	public static final SoundEvent STILL_STING = register("still.sting");
+	public static final SoundEvent STILL_SWELL = register("still.swell");
+	public static final SoundEvent STILL_BONE = register("still.bone");
+	public static final SoundEvent STILL_WIND = register("still.wind");
+	public static final SoundEvent STILL_TURN = register("still.turn");
+	public static final SoundEvent STILL_FALL = register("still.fall");
+	public static final SoundEvent STILL_RUMBLE = register("still.rumble");
+	public static final SoundEvent STILL_FIGHT = register("still.fight");
+	public static final SoundEvent STILL_SLAM = register("still.slam");
+	public static final SoundEvent STILL_CUT = register("still.cut");
+	public static final SoundEvent STILL_SEVER = register("still.sever");
+	public static final SoundEvent STILL_MOAN = register("still.moan");
+	public static final SoundEvent STILL_GROW = register("still.grow");
+	public static final SoundEvent STILL_FALLS = register("still.falls");
+	public static final SoundEvent STILL_STRAIN = register("still.strain");
+	public static final SoundEvent STILL_TEAR = register("still.tear");
+	public static final SoundEvent STILL_SCREAM = register("still.scream");
+	public static final SoundEvent STILL_SWEEP = register("still.sweep");
+	public static final SoundEvent STILL_BLADE = register("still.blade");
+	public static final SoundEvent STILL_THREAD = register("still.thread");
+	public static final SoundEvent STILL_SNAP = register("still.snap");
+	public static final SoundEvent STILL_HEART = register("still.heart");
+	public static final SoundEvent STILL_BREATH = register("still.breath");
+
 	private static SoundEvent register(final String name) {
 		Identifier id = Mistinn.id(name);
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
