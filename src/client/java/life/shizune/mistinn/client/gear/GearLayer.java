@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.gear;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.skytow.FoxTail;
 import life.shizune.mistinn.tier.Tier;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
@@ -36,10 +37,11 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	public static final ModelLayerLocation LAYER = new ModelLayerLocation(Mistinn.id("gear"), "main");
 	public static final ModelLayerLocation RIG_LAYER = new ModelLayerLocation(Mistinn.id("gear"), "rig");
 	public static final ModelLayerLocation CASE_LAYER = new ModelLayerLocation(Mistinn.id("gear"), "skytow_case");
+	public static final ModelLayerLocation TAIL_LAYER = new ModelLayerLocation(Mistinn.id("gear"), "fox_tail");
 	/** Which backpack and rig a player wears, by its index in Gear's lists; absent when none. */
 	public static final RenderStateDataKey<Integer> BACKPACK = RenderStateDataKey.create(() -> "mistinn:backpack");
 	public static final RenderStateDataKey<Integer> RIG = RenderStateDataKey.create(() -> "mistinn:rig");
-	/** How many lights show through the case, absent if it is not on the belt. */
+	/** How many lights show through the case, or {@link FoxTail#WORN} for a tail; absent if neither is on the belt. */
 	public static final RenderStateDataKey<Integer> CASE = RenderStateDataKey.create(() -> "mistinn:skytow_case");
 
 	/** The standard issue's shapes, one per tier; the lines' come after them, from {@link GearLines}. */
@@ -50,6 +52,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	private final GearModel backpack;
 	private final GearModel rig;
 	private final CaseModel belt;
+	private final TailModel tail;
 	/** How far back each backpack stands and how far to either side, in model pixels, read off its own shape. */
 	private static final float[][] PACKS = new float[BACKPACKS][];
 
@@ -62,6 +65,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		RigFit fit = new RigFit(context.getEquipmentAssets());
 		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS, fit);
 		this.belt = new CaseModel(context.bakeLayer(CASE_LAYER), context);
+		this.tail = new TailModel(context.bakeLayer(TAIL_LAYER));
 	}
 
 	private static float[] extent(final ModelPart pack) {
@@ -118,6 +122,20 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		return LayerDefinition.create(mesh, 128, 128);
 	}
 
+	/** Once the rest of a body's state is known: the tail it wears, if it wears one, moves with it. */
+	public static void moveTail(final net.minecraft.world.entity.Avatar body, final AvatarRenderState state, final float partial) {
+		Integer worn = state.getData(CASE);
+		if (worn != null && worn == FoxTail.WORN) {
+			TailMotion.follow(body, state, partial);
+		} else {
+			state.setData(TailMotion.KEY, null);
+		}
+	}
+
+	public static LayerDefinition tailDefinition() {
+		return TailShape.definition();
+	}
+
 	private static CubeListBuilder backpack(final int tier) {
 		CubeListBuilder cubes = CubeListBuilder.create();
 		switch (tier) {
@@ -157,8 +175,10 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 		if (rig != null) {
 			coloredCutoutModelCopyLayerRender(this.rig, rig, poseStack, collector, light, state, -1, 2);
 		}
-		if (state.getData(CASE) != null) {
-			coloredCutoutModelCopyLayerRender(this.belt, CaseShape.TEXTURE, poseStack, collector, light, state, -1, 2);
+		Integer bugs = state.getData(CASE);
+		if (bugs != null) {
+			boolean tail = bugs == FoxTail.WORN;
+			coloredCutoutModelCopyLayerRender(tail ? this.tail : this.belt, tail ? TailShape.TEXTURE : CaseShape.TEXTURE, poseStack, collector, light, state, -1, 2);
 		}
 	}
 
@@ -195,6 +215,23 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			Integer count = state.getData(CASE);
 			this.shape.hang(state, state.getData(RIG), state.isCrouching ? this.body.xRot : 0.0F, count == null ? 0 : count,
 				state.getData(life.shizune.mistinn.client.flow.ScabbardLayer.KEY));
+		}
+	}
+
+	/** The body with the tail at the back of its belt. */
+	private static final class TailModel extends HumanoidModel<AvatarRenderState> {
+		private final TailShape shape;
+
+		TailModel(final ModelPart root) {
+			super(root);
+			this.shape = new TailShape(this.body);
+		}
+
+		@Override
+		public void setupAnim(final AvatarRenderState state) {
+			super.setupAnim(state);
+			bodyOnly(this);
+			this.shape.hang(state, state.isCrouching ? this.body.xRot : 0.0F);
 		}
 	}
 

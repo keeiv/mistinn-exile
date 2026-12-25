@@ -11,13 +11,12 @@
       "translate": "achievement.mistinn.hirari.desc"
     },
     "icon": {
-      "id": "minecraft:pink_petals"
+      "id": "mistinn:fox_tail"
     },
     "title": {
       "translate": "achievement.mistinn.hirari"
     },
-    "frame": "goal",
-    "hidden": true
+    "frame": "goal"
   },
   "requirements": [
     [

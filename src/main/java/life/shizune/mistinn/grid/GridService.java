@@ -113,9 +113,10 @@ public final class GridService {
 		}
 	}
 
-	/** The lights in the window follow the bugs still in the case. */
+	/** The lights in the window follow the bugs still in the case; a tail is told apart by {@link life.shizune.mistinn.skytow.FoxTail#WORN}. */
 	public static void showCase(final ServerPlayer player, final GridInventory inventory) {
-		show(player, MistinnAttachments.WORN_CASE, GridInventory.fitsBelt(inventory.belt()) ? life.shizune.mistinn.skytow.Skytow.of(player).ready() : -1);
+		int bugs = life.shizune.mistinn.skytow.FoxTail.is(inventory.belt()) ? life.shizune.mistinn.skytow.FoxTail.WORN : life.shizune.mistinn.skytow.Skytow.of(player).ready();
+		show(player, MistinnAttachments.WORN_CASE, GridInventory.fitsBelt(inventory.belt()) ? bugs : -1);
 	}
 
 	/** Only sends when the tier changed, so moving items around inside the grid costs nothing. */

@@ -7,7 +7,6 @@ import life.shizune.mistinn.grid.GridShape;
 import life.shizune.mistinn.grid.ItemSizes;
 import life.shizune.mistinn.hunt.HideLining;
 import life.shizune.mistinn.registry.MistinnComponents;
-import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.tier.Tier;
 import life.shizune.mistinn.tier.Tiers;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -141,7 +140,7 @@ public final class TierText {
 		}
 		String base = "item." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace() + "." + BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 		String usage = base + ".usage";
-		if (stack.is(MistinnItems.SKYTOW_CASE)) {
+		if (life.shizune.mistinn.skytow.FoxTail.houses(stack)) {
 			lines.add(at++, Component.translatable("tooltip.mistinn.skytow.keys", Component.keybind("key.mistinn.skytow"), Component.keybind("key.sneak")).withColor(GOOD));
 		}
 		if (Language.getInstance().has(usage)) {

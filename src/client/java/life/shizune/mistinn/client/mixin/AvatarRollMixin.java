@@ -148,6 +148,7 @@ public abstract class AvatarRollMixin {
 			}
 		}
 		mistinn$stage(entity, state, partialTicks);
+		life.shizune.mistinn.client.gear.GearLayer.moveTail(entity, state, partialTicks);
 	}
 
 	/** A body staged by a fight's opening is the clip's alone: nothing of its own moves it, and its hands hold what the clip says. */
