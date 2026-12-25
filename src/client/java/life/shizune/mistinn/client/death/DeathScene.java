@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.death;
 
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.enemy.ExecutionService;
+import life.shizune.mistinn.hunt.Hirari;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
@@ -38,6 +39,8 @@ public final class DeathScene {
 		HUNGER,
 		DROWNING,
 		FIRE,
+		/** The one death that is somebody else's doing, and they are sorry. */
+		HIRARI,
 		OTHER;
 
 		public boolean kneels() {
@@ -114,6 +117,9 @@ public final class DeathScene {
 	private static Cause causeOf(final @Nullable DamageSource source) {
 		if (source == null) {
 			return Cause.OTHER;
+		}
+		if (source.is(Hirari.HIRARI)) {
+			return Cause.HIRARI;
 		}
 		if (ExecutionService.wasExecuted(source)) {
 			return Cause.EXECUTION;
