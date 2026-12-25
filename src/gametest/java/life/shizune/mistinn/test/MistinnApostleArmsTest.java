@@ -28,17 +28,17 @@ public final class MistinnApostleArmsTest {
 	@GameTest(maxTicks = 20)
 	public void whatTheyWearTurnsNothing(final GameTestHelper helper) {
 		RustApostle road = one(helper, 1.5);
-		helper.assertTrue(road.getMainHandItem().is(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.NETHERITE))
+		helper.assertTrue(road.getMainHandItem().is(MistinnItems.WEAPONS.get(WeaponStyle.DRAW).get(WeaponMaterial.NETHERITE))
 			&& road.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !road.hasAttached(MistinnAttachments.WORN_CASE), "on the road they have the station's arms alone");
 		RustApostle spars = one(helper, 4.5);
 		ServerPlayer hunter = MockHunter.in(helper);
 		spars.spar(hunter, 1.0F, 0.5F, Ferocity.MADE, null, false);
 		helper.assertTrue(spars.getItemBySlot(EquipmentSlot.CHEST).is(HuntItems.LIBERATED_ARMOR.get(1)) && Liberation.pieces(spars, HuntItems.LIBERATED_ARMOR) == 1,
 			"head on they wear the set's chestplate, and nothing else of it");
-		helper.assertTrue(spars.getMainHandItem().is(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.LIBERATED)), "and carry the blade of the set");
+		helper.assertTrue(spars.getMainHandItem().is(MistinnItems.WEAPONS.get(WeaponStyle.DRAW).get(WeaponMaterial.LIBERATED)), "and carry the long sword of the set");
 		helper.assertTrue(spars.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == SkytowService.BUGS, "the case is at their hip, both bugs home");
 		helper.assertTrue(spars.getArmorValue() == 0 && spars.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 0.0, "none of it turns a blow: " + spars.getArmorValue());
-		for (ApostleMove move : new ApostleMove[] {ApostleMove.SPEAR_TRIPLE, ApostleMove.REAPER_SPIN, ApostleMove.DAGGER_DANCE, ApostleMove.SPIN_CLEAVE}) {
+		for (ApostleMove move : new ApostleMove[] {ApostleMove.SPEAR_TRIPLE, ApostleMove.REAPER_SPIN, ApostleMove.DAGGER_DANCE, ApostleMove.SPIN_CLEAVE, ApostleMove.CROSS_CUT}) {
 			spars.perform(move);
 			helper.assertTrue(spars.getMainHandItem().is(MistinnItems.WEAPONS.get(move.style).get(WeaponMaterial.LIBERATED)), move.id + " is done with the set's own arm");
 		}

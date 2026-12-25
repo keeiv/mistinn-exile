@@ -137,7 +137,7 @@ public final class ApostleTow {
 			if (high && line == ApostleMove.TOW_REEL || line == ApostleMove.TOW_FALL && !hurt.bothHands()) {
 				continue;
 			}
-			ApostleSilk.Plan plan = ApostleSilk.weigh(line, s, means, answers.apply(line), answers, rate.applyAsDouble(line), rate, recent, hurt::allows);
+			ApostleSilk.Plan plan = ApostleSilk.weigh(line, s, means, answers.apply(line), answers, rate.applyAsDouble(line), rate, recent, move -> hurt.allows(move) && this.self.arms.carries(move));
 			if (plan == null || this.way(line, plan.blow(), target) == null) {
 				continue;
 			}

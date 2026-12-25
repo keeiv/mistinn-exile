@@ -1,9 +1,11 @@
 package life.shizune.mistinn.client.path;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.client.flow.ScabbardShape;
 import life.shizune.mistinn.client.gear.CaseShape;
 import life.shizune.mistinn.client.gear.GearLayer;
 import life.shizune.mistinn.client.skytow.SkytowLine;
+import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -13,10 +15,12 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** What 3412 wears, moved by their choreography as the body under it is: the chestplate, and the skytow case at the left hip. */
+/** What 3412 wears, moved by their choreography as the body under it is: the chestplate, the scabbard, and the skytow case on it. */
 final class ApostleGear {
 	private ApostleGear() {
 	}
@@ -36,6 +40,39 @@ final class ApostleGear {
 			if (state.skin.model() == this.build) {
 				super.submit(pose, collector, light, state, yRot, xRot);
 			}
+		}
+	}
+
+	/** Where the case hangs: from the scabbard, or from the belt itself without one. */
+	private static org.joml.Vector3f belt(final ApostleRenderState state) {
+		return state.scabbard == null ? new org.joml.Vector3f(Silk.BELT) : ScabbardShape.hook(state.scabbard, 1, false);
+	}
+
+	/** The scabbard at the left hip, the long sword's hilt at its mouth whenever that is not in the hand. */
+	static final class Scabbard extends RenderLayer<ApostleRenderState, ApostleModel> {
+		Scabbard(final RenderLayerParent<ApostleRenderState, ApostleModel> parent) {
+			super(parent);
+		}
+
+		/** The scabbard as they wear it in this frame, {@code metal} its material's number; null for one below nought. */
+		static ScabbardShape.@Nullable Worn worn(final ApostleRenderState state, final int metal, final boolean home) {
+			if (metal < 0 || metal >= WeaponMaterial.values().length) {
+				return null;
+			}
+			WeaponMaterial material = WeaponMaterial.values()[metal];
+			float sway = Mth.sin(state.walkAnimationPos * 0.6662F - 0.5F) * Math.min(1.0F, state.walkAnimationSpeed) * (1.0F - state.sheath[0]);
+			return new ScabbardShape.Worn(material, home ? material : null, state.sheath[0], sway, state.sheath[1]);
+		}
+
+		@Override
+		public void submit(final PoseStack pose, final SubmitNodeCollector collector, final int light, final ApostleRenderState state, final float yRot, final float xRot) {
+			if (state.scabbard == null || state.isInvisible) {
+				return;
+			}
+			pose.pushPose();
+			this.getParentModel().body.translateAndRotate(pose);
+			ScabbardShape.submit(pose, collector, light, state.scabbard, 1, false);
+			pose.popPose();
 		}
 	}
 
@@ -76,7 +113,7 @@ final class ApostleGear {
 			for (ApostleLine.Silk silk : state.silk) {
 				pose.pushPose();
 				(silk.belt() ? model.body : model.leftArm).translateAndRotate(pose);
-				org.joml.Vector3f from = pose.last().pose().transformPosition(silk.belt() ? new org.joml.Vector3f(BELT) : new org.joml.Vector3f(1.0F / 16.0F, PALM, 0.0F));
+				org.joml.Vector3f from = pose.last().pose().transformPosition(silk.belt() ? belt(state) : new org.joml.Vector3f(1.0F / 16.0F, PALM, 0.0F));
 				pose.popPose();
 				SkytowLine.one(collector, camera, silk.strand(camera.add(from.x, from.y, from.z)));
 			}
@@ -99,7 +136,7 @@ final class ApostleGear {
 				part.visible = false;
 			}
 			// a loop hangs straight down whichever way the body over it leans, as far as the hip lets it
-			this.shape.hang(state, null, Math.clamp(this.body.xRot, -0.5F, 0.9F), state.bugs, null);
+			this.shape.hang(state, null, Math.clamp(this.body.xRot, -0.5F, 0.9F), state.bugs, state.scabbard);
 		}
 	}
 }

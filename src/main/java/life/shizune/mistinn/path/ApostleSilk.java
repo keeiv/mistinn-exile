@@ -69,7 +69,7 @@ public final class ApostleSilk {
 
 	/** The blows a line can set down in front of: those that do not cross the ground again. */
 	private static boolean follows(final ApostleMove blow) {
-		return !ApostleApproach.crosses(blow);
+		return blow != ApostleMove.STILL && !ApostleApproach.crosses(blow);
 	}
 
 	/** How far off the other should be for this blow, as a line sets them down: inside its band, nearer its close edge. */

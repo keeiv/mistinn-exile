@@ -56,8 +56,9 @@ public abstract class ThirdPersonItemSwingMixin {
 		}
 		if (state instanceof life.shizune.mistinn.client.path.ApostleRenderState apostle && arm == apostle.mainArm) {
 			// 3412's move (or stance) owns how the weapon sits in the hand: turned, levelled, spun
-			if (apostle.posed) {
+			if (apostle.posed || apostle.getData(life.shizune.mistinn.client.duel.DuelStage.KEY) != null) {
 				WeaponSwings.turnInHand(poseStack, apostle.arm("item_x"), apostle.arm("item_roll"));
+				WeaponSwings.within(poseStack, life.shizune.mistinn.client.flow.ScabbardShape.fit(item), apostle.sheath[life.shizune.mistinn.client.path.ApostleRenderState.WITHIN]);
 			}
 			return;
 		}

@@ -119,7 +119,28 @@ public enum ApostleMove {
 	/** 曳空・手繰: the bug bites the other and the line is hauled in, hand and hip, until they are at arm's length. */
 	TOW_REEL("tow_reel", 20, null, 5, List.of(), List.of(), -1, -1),
 	/** 断線: struck on the line. The silk goes, the hand with it, and what carried them drops them; they are a long time getting up out of it. */
-	TOW_SNAPPED("tow_snapped", 28, null, 0, List.of(), List.of(), -1, -1);
+	TOW_SNAPPED("tow_snapped", 28, null, 0, List.of(), List.of(), -1, -1),
+	// ── 太刀 ─────────────────────────────────────────────────────────────
+	/** 太刀・燕返し: down through from the shoulder, the wrists alone turn over at the bottom, and back up the very same line. */
+	SWALLOW_CUT("swallow_cut", 26, WeaponStyle.DRAW, 5,
+		List.of(new Hit(8, 3.7, 110.0F, 8.0F, 0.1, 0.0), new Hit(14, 3.7, 110.0F, 10.0F, 0.5, 0.0)), List.of(new Impulse(6, 0.45, 0.0, 0.0)), -1, -1),
+	/** 太刀・氣刃連斬: down to one side, down to the other, flat across, and that last one let take the whole body round after it. */
+	SPIRIT_STRING("spirit_string", 60, WeaponStyle.DRAW, 6,
+		List.of(new Hit(8, 3.7, 110.0F, 7.0F, 0.1, 0.0), new Hit(16, 3.7, 110.0F, 8.0F, 0.1, 0.0), new Hit(25, 3.8, 140.0F, 9.0F, 0.2, 0.0),
+			new Hit(37, 4.4, 360.0F, 16.0F, 1.1, 0.0)),
+		List.of(new Impulse(6, 0.42, 0.0, 0.0), new Impulse(14, 0.35, 0.0, 0.0), new Impulse(23, 0.45, 0.0, 0.0), new Impulse(34, 0.4, 0.0, 0.0)), -1, -1),
+	/** 太刀・退り袈裟: cut down through the place they are leaving as they leave it, and the point left hanging between the two of them. */
+	FADE_CUT("fade_cut", 24, WeaponStyle.DRAW, 4, List.of(new Hit(7, 3.8, 100.0F, 12.0F, 0.3, 0.0)), List.of(new Impulse(6, -0.85, 0.0, 0.06)), -1, -1),
+	/** 太刀・見切り: the weight thrown back so that a blow goes by a hand's breadth off, and forward again through the place it left. */
+	FORESIGHT("foresight", 32, WeaponStyle.DRAW, 12, List.of(new Hit(15, 4.0, 100.0F, 14.0F, 0.6, 0.0)),
+		List.of(new Impulse(1, -0.75, 0.0, 0.06), new Impulse(12, 0.95, 0.0, 0.0)), 0, 10),
+	/** 太刀・兜割: the point driven in, off the ground over it, and one cut from down the back to the floor. */
+	HELM_FALL("helm_fall", 62, WeaponStyle.DRAW, 6, List.of(new Hit(9, 4.2, 36.0F, 7.0F, 0.0, 0.0), new Hit(32, 3.7, 90.0F, 22.0F, 0.9, 0.0)),
+		List.of(new Impulse(7, 0.5, 0.0, 0.0), new Impulse(15, 0.2, 0.0, 0.66)), -1, -1),
+	/** 太刀・納刀: the blade put away in front of the other, and down over it: what is done about that is up to them ({@link ApostleTachi}). */
+	STILL("still", 46, WeaponStyle.DRAW, 46, List.of(), List.of(), -1, -1),
+	/** 太刀・居合拔き打ち: out of the scabbard and through whoever is there, in one flat cut, the body driven behind it as far as they stand off. */
+	IAI_CUT("iai_cut", 32, WeaponStyle.DRAW, 3, List.of(new Hit(6, 4.2, 140.0F, 20.0F, 0.8, 0.0)), List.of(new Impulse(3, 1.35, 0.0, 0.08)), 0, 3);
 
 	/** A blow: when it lands, how far and how wide it reaches (degrees, about the facing), what it takes, and how it throws. */
 	public record Hit(int tick, double reach, float arc, float damage, double knockback, double pull) {
@@ -197,6 +218,6 @@ public enum ApostleMove {
 
 	/** Whether this move is a blow (rather than footwork, a flourish or the guard). */
 	public boolean blow() {
-		return !this.hits.isEmpty() || this == LEAP_CLEAVE || this == IAI;
+		return !this.hits.isEmpty() || this == LEAP_CLEAVE || this == IAI || this == STILL;
 	}
 }

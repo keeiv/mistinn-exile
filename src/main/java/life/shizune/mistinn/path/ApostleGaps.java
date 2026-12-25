@@ -85,11 +85,14 @@ final class ApostleGaps {
 
 	/**
 	 * Gone in under a weapon that is out: the quick blow that needs no change of arms and reaches from here, or null
-	 * while there is still ground to cover. The blade's own cross, the short blades' dance, or the butt of whatever
+	 * while there is still ground to cover. The long sword's cut away or its two on one line, the blade's own cross, the short blades' dance, or the butt of whatever
 	 * is in hand.
 	 */
 	@Nullable ApostleMove inHand(final double distance) {
 		WeaponStyle held = this.self.held();
+		if (held == WeaponStyle.DRAW && distance <= 3.8) {
+			return distance <= 2.2 ? ApostleMove.FADE_CUT : ApostleMove.SWALLOW_CUT;
+		}
 		if (held == WeaponStyle.SLASH && distance <= 3.8) {
 			return ApostleMove.CROSS_CUT;
 		}

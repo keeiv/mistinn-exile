@@ -21,11 +21,11 @@ public final class ApostleCarry {
 	private static final float DONE = 3.0F;
 
 	/** How one of them was last drawn. */
-	private record Seen(@Nullable ApostleMove move, float ticks, float age, float[] arms, float[] limbs, float[] root, float pivot, @Nullable Cut cut) {
+	private record Seen(@Nullable ApostleMove move, float ticks, float age, float[] arms, float[] limbs, float[] root, float[] sheath, float pivot, @Nullable Cut cut) {
 	}
 
 	/** The pose a move was cut off in, and when; the arms may take longer to come back than the rest. */
-	private record Cut(float[] arms, float[] limbs, float[] root, float pivot, float at, float lasts, float armsLast) {
+	private record Cut(float[] arms, float[] limbs, float[] root, float[] sheath, float pivot, float at, float lasts, float armsLast) {
 	}
 
 	private static final Map<Integer, Seen> SEEN = new HashMap<>();
@@ -52,7 +52,7 @@ public final class ApostleCarry {
 			boolean whole = last.ticks >= last.move.length - DONE || last.move.binds() || last.move.floors();
 			// a move stopped with the feet (踏み止め) takes the body at once, and the arms come down as they would to the stance
 			float lasts = s.move == null ? BACK : OVER;
-			cut = whole ? null : new Cut(last.arms, last.limbs, last.root, last.pivot, last.age, lasts, s.move == ApostleMove.LET_GO ? BACK : lasts);
+			cut = whole ? null : new Cut(last.arms, last.limbs, last.root, last.sheath, last.pivot, last.age, lasts, s.move == ApostleMove.LET_GO ? BACK : lasts);
 		}
 		if (held || cut != null && age - cut.at >= Math.max(cut.lasts, cut.armsLast)) {
 			cut = null;
@@ -67,6 +67,10 @@ public final class ApostleCarry {
 			}
 			ease(cut.arms, s.arms, arms);
 			ease(cut.limbs, s.limbs, now);
+			for (int i = 0; i < ApostleRenderState.HOME; i++) {
+				// the blade itself is home or it is not; only the scabbard is brought back
+				s.sheath[i] = Mth.lerp(now, cut.sheath[i], s.sheath[i]);
+			}
 			for (int i = 0; i < s.root.length; i++) {
 				// the first three are where the body is, the rest how it is turned
 				float off = s.root[i] - cut.root[i];
@@ -76,7 +80,7 @@ public final class ApostleCarry {
 			s.carrying = true;
 		}
 		float[] root = s.move != null || s.carrying ? s.root.clone() : new float[s.root.length];
-		SEEN.put(id, new Seen(s.move, s.moveTicks, age, s.arms.clone(), s.limbs.clone(), root, s.pivot, cut));
+		SEEN.put(id, new Seen(s.move, s.moveTicks, age, s.arms.clone(), s.limbs.clone(), root, s.sheath.clone(), s.pivot, cut));
 	}
 
 	private static float smooth(final float t) {

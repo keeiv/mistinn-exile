@@ -1,5 +1,6 @@
 package life.shizune.mistinn.path;
 
+import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.forge.Liberation;
 import life.shizune.mistinn.registry.HuntItems;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What {@link RustApostle} carries. On the road they have the station's best; met head on they come with the liberated
@@ -35,15 +37,72 @@ public final class ApostleArms {
 	private static final float SHELL = 0.05F;
 	/** Where the chestplate comes in the set. */
 	private static final int CHESTPLATE = 1;
+	/** How much readier they are with the first of their arms, and how much less so once it has been all they used for some time: they have not put the others down. */
+	private static final double FAVOURS = 1.1;
+	private static final double TIRES = 0.35;
 	private static final DustParticleOptions GOLD = new DustParticleOptions(0xFFC14A, 1.0F);
 
 	private final RustApostle self;
 	private WeaponMaterial material = WeaponMaterial.NETHERITE;
 	private int heat;
 	private boolean shelled;
+	/** What the long sword has them do besides cut. */
+	final ApostleTachi sword;
 
 	ApostleArms(final RustApostle self) {
 		this.self = self;
+		this.sword = new ApostleTachi(self);
+	}
+
+	/** The first of their arms: the long sword, for a hunter with two whole arms; the Helm, who is another, fights with the straight blade. */
+	WeaponStyle main() {
+		return this.self.helm() || !this.self.flesh.hurt().bothHands() ? WeaponStyle.SLASH : WeaponStyle.DRAW;
+	}
+
+	/** The branch a move is done with, null for whatever is in hand: those that belong to no one string are done with the first of their arms. */
+	@Nullable WeaponStyle wants(final ApostleMove move) {
+		boolean theirs = move == ApostleMove.DRAW || move == ApostleMove.RIPOSTE || move == ApostleMove.IAI || move.binds();
+		return theirs ? this.main() : move.style;
+	}
+
+	/** Whether they have with them what a move is done with. */
+	boolean carries(final ApostleMove move) {
+		return move.style != WeaponStyle.DRAW || !this.self.helm();
+	}
+
+	/** How much readier they are with this move than with the rest: the first of their arms is first for a reason. */
+	double favours(final ApostleMove move, final List<ApostleMove> recent) {
+		return this.main() == WeaponStyle.DRAW ? readier(move, recent) : 1.0;
+	}
+
+	/** The same for one whose first arm is the long sword, after these. */
+	public static double readier(final ApostleMove move, final List<ApostleMove> recent) {
+		if (move.style != WeaponStyle.DRAW) {
+			return 1.0;
+		}
+		boolean only = recent.size() >= 2 && recent.stream().allMatch(each -> each.style == WeaponStyle.DRAW);
+		return only ? TIRES : FAVOURS;
+	}
+
+	/** The cut that is there soonest with the first of their arms. */
+	ApostleMove quick() {
+		return this.main() == WeaponStyle.DRAW ? ApostleMove.SWALLOW_CUT : ApostleMove.CROSS_CUT;
+	}
+
+	/** Whether what is in hand is a blade to be wiped, or thrown clean. */
+	boolean wipes() {
+		WeaponStyle held = this.self.held();
+		return held == WeaponStyle.SLASH || held == WeaponStyle.DRAW;
+	}
+
+	/** Takes up the first of their arms, and wears what belongs to it. */
+	void gird() {
+		this.take(this.main());
+		if (this.self.helm()) {
+			this.self.removeAttached(MistinnAttachments.WORN_SCABBARD);
+		} else if (!this.self.level().isClientSide()) {
+			this.self.setAttached(MistinnAttachments.WORN_SCABBARD, this.material.ordinal());
+		}
 	}
 
 	/** Takes the branch in hand, in the metal they carry. */
@@ -57,17 +116,17 @@ public final class ApostleArms {
 	void wake() {
 		this.material = WeaponMaterial.LIBERATED;
 		dress(this.self);
-		WeaponStyle held = this.self.held();
-		this.take(held == null ? WeaponStyle.SLASH : held);
+		this.gird();
 		this.self.setDropChance(EquipmentSlot.CHEST, 0.0F);
 	}
 
-	/** The liberated blade and chestplate and the case, both bugs at home, on whoever is to look like them, in the world or drawn beside the list of fights. */
+	/** The liberated long sword in its scabbard, the chestplate and the case, both bugs at home, on whoever is to look like them, in the world or drawn beside the list of fights. */
 	public static void dress(final LivingEntity who) {
 		ItemStack plate = new ItemStack(HuntItems.LIBERATED_ARMOR.get(CHESTPLATE));
 		plate.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
 		who.setItemSlot(EquipmentSlot.CHEST, plate);
-		who.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.LIBERATED)));
+		who.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.DRAW).get(WeaponMaterial.LIBERATED)));
+		who.setAttached(MistinnAttachments.WORN_SCABBARD, WeaponMaterial.LIBERATED.ordinal());
 		who.setAttached(MistinnAttachments.WORN_CASE, SkytowService.BUGS);
 	}
 

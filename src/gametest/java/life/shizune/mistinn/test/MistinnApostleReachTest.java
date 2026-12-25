@@ -31,6 +31,9 @@ import net.minecraft.world.level.block.Blocks;
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnApostleReachTest implements FabricClientGameTest {
+	/** What counts as their weapon used from close by, whichever of them it is. */
+	private static final Set<ApostleMove> CLOSE_BLOWS = Set.of(ApostleMove.CROSS_CUT, ApostleMove.HILT_CHECK, ApostleMove.SWALLOW_CUT, ApostleMove.FADE_CUT, ApostleMove.SPIRIT_STRING);
+
 	/** Where a hunter with a spear stands to keep them off: the spear's own length, to the body's middle. */
 	private static final double OFF = 5.0;
 
@@ -104,7 +107,7 @@ public final class MistinnApostleReachTest implements FabricClientGameTest {
 			context.waitTicks(1);
 			boolean close = server.computeOnServer(s -> {
 				RustApostle apostle = apostle(s);
-				return apostle.distanceTo(player(s)) <= 4.0 && (apostle.move() == ApostleMove.CROSS_CUT || apostle.move() == ApostleMove.HILT_CHECK);
+				return apostle.distanceTo(player(s)) <= 4.0 && apostle.move() != null && CLOSE_BLOWS.contains(apostle.move());
 			});
 			if (close) {
 				return;
