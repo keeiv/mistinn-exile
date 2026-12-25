@@ -50,13 +50,33 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	private final GearModel backpack;
 	private final GearModel rig;
 	private final CaseModel belt;
+	/** How far back each backpack stands and how far to either side, in model pixels, read off its own shape. */
+	private static final float[][] PACKS = new float[BACKPACKS][];
 
 	public GearLayer(final RenderLayerParent<AvatarRenderState, PlayerModel> parent, final EntityRendererProvider.Context context) {
 		super(parent);
 		this.backpack = new GearModel(context.bakeLayer(LAYER), "backpack_", BACKPACK, BACKPACKS, null);
+		for (int t = 0; t < BACKPACKS; t++) {
+			PACKS[t] = extent(this.backpack.own[t]);
+		}
 		RigFit fit = new RigFit(context.getEquipmentAssets());
 		this.rig = new GearModel(context.bakeLayer(RIG_LAYER), "rig_", RIG, RIGS, fit);
 		this.belt = new CaseModel(context.bakeLayer(CASE_LAYER), context);
+	}
+
+	private static float[] extent(final ModelPart pack) {
+		float[] to = {0.0F, 0.0F};
+		pack.visit(new PoseStack(), (pose, path, index, cube) -> {
+			to[0] = Math.max(to[0], cube.maxZ);
+			to[1] = Math.max(to[1], Math.max(cube.maxX, -cube.minX));
+		});
+		return to;
+	}
+
+	/** How far back the backpack a body wears stands and how far to either side, in model pixels; null for one without. */
+	static float @Nullable [] pack(final AvatarRenderState state) {
+		Integer worn = state.getData(BACKPACK);
+		return worn == null || worn < 0 || worn >= BACKPACKS ? null : PACKS[worn];
 	}
 
 	/**
@@ -173,7 +193,8 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			super.setupAnim(state);
 			bodyOnly(this);
 			Integer count = state.getData(CASE);
-			this.shape.hang(state, state.getData(RIG), state.isCrouching ? this.body.xRot : 0.0F, count == null ? 0 : count);
+			this.shape.hang(state, state.getData(RIG), state.isCrouching ? this.body.xRot : 0.0F, count == null ? 0 : count,
+				state.getData(life.shizune.mistinn.client.flow.ScabbardLayer.KEY));
 		}
 	}
 

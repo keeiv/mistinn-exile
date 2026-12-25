@@ -254,7 +254,7 @@ public class MistinnClient implements ClientModInitializer {
 					net.minecraft.client.model.player.PlayerModel>) avatar;
 				helper.register(new life.shizune.mistinn.client.gear.MaskLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.GearLayer(parent, context));
-				helper.register(new life.shizune.mistinn.client.duel.SheathLayer(parent));
+				helper.register(new life.shizune.mistinn.client.gear.HungLayer(parent));
 				helper.register(new life.shizune.mistinn.client.flow.ScabbardLayer(parent));
 				helper.register(new life.shizune.mistinn.client.body.IronLimbLayer(parent, context));
 			}

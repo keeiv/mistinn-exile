@@ -130,6 +130,10 @@ public final class MistinnAttachments {
 	public static final AttachmentType<Integer> WORN_SCABBARD = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_scabbard"), builder -> builder
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
+	/** What of a hunter's hotbar others see hung on them, and which of it is in the hand. */
+	public static final AttachmentType<life.shizune.mistinn.gear.Hung> HUNG = Synced.of(AttachmentRegistry.<life.shizune.mistinn.gear.Hung>create(Mistinn.id("hung"), builder -> builder
+		.syncWith(life.shizune.mistinn.gear.Hung.STREAM_CODEC, AttachmentSyncPredicate.all())), life.shizune.mistinn.gear.Hung.STREAM_CODEC, Synced.Reach.ALL);
+
 	/** Stamina, 0 to 100. Not saved: a hunter rejoins rested. */
 	public static final AttachmentType<Float> STAMINA = Synced.of(AttachmentRegistry.<Float>create(Mistinn.id("stamina"), builder -> builder
 		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.FLOAT, Synced.Reach.SELF);

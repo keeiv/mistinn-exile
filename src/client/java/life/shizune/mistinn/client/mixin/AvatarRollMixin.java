@@ -154,7 +154,6 @@ public abstract class AvatarRollMixin {
 	private static void mistinn$stage(final Avatar entity, final AvatarRenderState state, final float partialTicks) {
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
 		state.setData(life.shizune.mistinn.client.duel.DuelStage.KEY, staged);
-		state.setData(life.shizune.mistinn.client.duel.SheathLayer.KEY, null);
 		if (staged == null) {
 			return;
 		}
@@ -179,12 +178,8 @@ public abstract class AvatarRollMixin {
 			items.updateForLiving(state.rightHandItemState, life.shizune.mistinn.client.duel.DuelDraw.weapon(entity),
 				net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
 		} else {
+			// not yet drawn: it is where it hangs on the body
 			state.rightHandItemState.clear();
-			// not yet drawn: it is on the back
-			net.minecraft.client.renderer.item.ItemStackRenderState sheathed = new net.minecraft.client.renderer.item.ItemStackRenderState();
-			items.updateForLiving(sheathed, life.shizune.mistinn.client.duel.DuelDraw.weapon(entity),
-				net.minecraft.world.item.ItemDisplayContext.FIXED, entity);
-			state.setData(life.shizune.mistinn.client.duel.SheathLayer.KEY, sheathed);
 		}
 		if (staged.oil()) {
 			life.shizune.mistinn.client.duel.DuelCutscene scene = life.shizune.mistinn.client.duel.DuelCutscene.current();
