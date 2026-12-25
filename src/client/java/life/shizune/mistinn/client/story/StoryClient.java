@@ -41,7 +41,8 @@ public final class StoryClient {
 
 	/** Whether no story card or line is on screen or waiting: the story has nothing more to show for now. */
 	public static boolean idle() {
-		return CARDS.isEmpty() && WAITING.isEmpty() && playing == null && !(net.minecraft.client.Minecraft.getInstance().gui.screen() instanceof StoryCardScreen);
+		net.minecraft.client.gui.screens.Screen on = net.minecraft.client.Minecraft.getInstance().gui.screen();
+		return CARDS.isEmpty() && WAITING.isEmpty() && playing == null && !(on instanceof StoryCardScreen) && !(on instanceof SapphireStarScreen);
 	}
 
 	public static void register() {

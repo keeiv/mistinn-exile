@@ -63,7 +63,7 @@ public final class EpicMusic {
 				return REVEAL;
 			}
 		}
-		if (mc.gui.screen() instanceof EpicNameScreen) {
+		if (mc.gui.screen() instanceof EpicNameScreen || mc.gui.screen() instanceof life.shizune.mistinn.client.story.SapphireStarScreen) {
 			return END;
 		}
 		if (!player.isAlive() || mc.level.dimension() != net.minecraft.world.level.Level.OVERWORLD) {

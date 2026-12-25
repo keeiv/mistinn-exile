@@ -289,6 +289,8 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 			context.waitFor(mc -> {
 				if (mc.gui.screen() instanceof StoryCardScreen card) {
 					card.onClose();
+				} else if (mc.gui.screen() instanceof life.shizune.mistinn.client.story.SapphireStarScreen star) {
+					star.onClose();
 				}
 				EpicState seen = mc.level.getAttached(EpicService.STATE);
 				return seen != null && seen.at() == EpicStep.ENDED && mc.gui.screen() == null;

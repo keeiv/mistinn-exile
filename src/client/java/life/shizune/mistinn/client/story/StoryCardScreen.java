@@ -208,6 +208,10 @@ public class StoryCardScreen extends Screen {
 			this.minecraft.gui.setScreen(new StoryCardScreen(this.then));
 			return;
 		}
+		if (SapphireStarScreen.follows(this.card.id()) && this.minecraft != null) {
+			this.minecraft.gui.setScreen(new SapphireStarScreen());
+			return;
+		}
 		super.onClose();
 	}
 
