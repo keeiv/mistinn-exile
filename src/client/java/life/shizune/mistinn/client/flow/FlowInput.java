@@ -44,6 +44,9 @@ public final class FlowInput {
 
 	/** Ticks until another step out of a blow's way. */
 	private static long stepped = Long.MIN_VALUE / 2;
+	/** Ticks between two reminders that the blade has no scabbard, and when the last was given. */
+	private static final int REMINDS = 600;
+	private static long told = Long.MIN_VALUE / 2;
 
 	private FlowInput() {
 	}
@@ -202,9 +205,12 @@ public final class FlowInput {
 			return EarlyPress.Answer.SPENT;
 		}
 		Flow now = FlowClient.own();
+		if (asked == FlowMove.SHEATHE && FlowRules.bare(player)) {
+			return refused(player, "message.mistinn.flow.bare", true);
+		}
 		// what the key gives is told by what has come of the last move, up to the moment it begins
 		boolean slash = asked == FlowMove.SPIRIT_1 || asked == FlowMove.SPIRIT_2 || asked == FlowMove.SPIRIT_3 || asked == FlowMove.WHIRL;
-		FlowMove move = FlowRules.settle(slash ? FlowRules.slash(now) : asked, Spirit.of(player));
+		FlowMove move = FlowRules.settle(player, slash ? FlowRules.slash(now) : asked);
 		long time = player.level().getGameTime();
 		if (RollClient.busy() || !FlowRules.may(now, move, time, 0)) {
 			return RollClient.busy() || FlowRules.follows(now, move) ? EarlyPress.Answer.LATER : EarlyPress.Answer.SPENT;
@@ -212,6 +218,10 @@ public final class FlowInput {
 		if (!FlowRules.able(player, move)) {
 			// off the ground for a moment only: the press is kept for the landing
 			return player.onGround() ? refused(player, "message.mistinn.no_arms", !FlowRules.bothArms(player)) : EarlyPress.Answer.LATER;
+		}
+		if (move != asked && FlowRules.bare(player) && time - told > REMINDS) {
+			told = time;
+			player.sendOverlayMessage(Component.translatable("message.mistinn.flow.bare"));
 		}
 		boolean steps = move == FlowMove.BACKSTEP || move == FlowMove.FORESIGHT;
 		if (steps && time - stepped < FlowRules.REST) {
@@ -239,6 +249,7 @@ public final class FlowInput {
 		kept = null;
 		shifted = false;
 		stepped = Long.MIN_VALUE / 2;
+		told = Long.MIN_VALUE / 2;
 	}
 
 	/** Test hook: presses the key that asks for this, as if it had just gone down. */

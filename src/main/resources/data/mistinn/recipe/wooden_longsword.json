@@ -12,6 +12,9 @@
     "#P "
   ],
   "result": {
-    "id": "mistinn:wooden_longsword"
+    "id": "mistinn:wooden_longsword",
+    "components": {
+      "mistinn:unsheathed": {}
+    }
   }
 }

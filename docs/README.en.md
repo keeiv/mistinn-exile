@@ -167,7 +167,7 @@ Each of the seven branches has its own swing, footprint and feel; the material s
 | Dagger | Two crossing cuts in one swing | 2.6 | 2.6 | 1×2 | `X` / `#` |
 | Hammer | Wound up at the side, then swept across; extra knockback | 0.8 | 3 | 2×3 | `XXX` / `X#X` / `.#.` |
 | Scythe | Two-handed, reaped up from lower left to upper right | 1.0 | 3.8 | 2×4 | `XXX` / `..#` / `.#.` |
-| Longsword | Three cuts on left-click; spirit moves on right-click, see [Longswords](#longswords) | 1.4 | 3.5 | 1×4 | `..X` / `.XP` / `#P.` (`P` any planks, for the scabbard) |
+| Longsword | Three cuts on left-click; spirit moves on right-click, see [Longswords](#longswords) | 1.4 | 3.5 | 1×4 | `..X` / `.XP` / `#P.` (`P` any planks, for the hilt); it comes bare, [make a scabbard for it](#longswords) |
 
 | Material | Tier | Durability | Blade | Greatsword | Spear | Dagger | Hammer | Scythe | Longsword |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -511,6 +511,18 @@ The scabbard hangs at the left hip (the right, if you are left-handed) and turns
 | `C` | Sheathed, with a bright edge and both skytows home | The same fall, hung from their silk |
 
 - **The edge**: white, yellow, red. Each step makes every cut deeper, 12% at red. Left unused it fades a step at a time, and another longsword starts from nothing.
+- **Scabbards**: a scabbard has its own slot, to the right of the safe box, and right-clicking with one in hand hangs it at your hip too. Without one a longsword can only swing, falter and cut on the way out, and builds no spirit. Longswords you make come bare. Those you find come with a scabbard of their own material. All nine materials have one: `..X` / `.PS` / `P..` (`P` planks, `S` string, `X` the material), netherite and up at the smithing table.
+- **Blade and scabbard**: any scabbard takes any longsword, and how far apart their materials are changes damage and wear. Left-click cuts, faltering cuts and the cut on the way out go by the blade alone. A scabbard harder than the blade makes drawing cuts deeper but wears the edge. A softer one makes them weaker and wears itself down until it is gone.
+
+  | Scabbard and blade | Drawing cuts | Other spirit moves | Scabbard wear per draw |
+  | --- | --- | --- | --- |
+  | Same material | +4% | +2% | 1 |
+  | Scabbard one step harder / two or more | +6% / +12% | +3% / +6% | 1, and 1 more on the blade |
+  | Scabbard one / two / three steps softer | −8% / −16% / −24% | −4% / −8% / −12% | 2 / 3 / 4 |
+  | Wooden blade, diamond scabbard | +12% | +6% | 1, and 1 more on the blade |
+  | Diamond blade, wooden scabbard | −24% | −12% | 4 |
+
+  The scabbard also holds the spirit. Left-click cuts build it at ×0.8 in wood, 0.9 in stone, 1 in iron, 1.05 in diamond, 1.1 in netherite and 1.15 in high-carbon or better. A wooden scabbard keeps the edge no brighter than white, a stone one yellow, iron and up red.
 - **Out of spirit**: right-click still swings, but it is a light cut that leads nowhere.
 - **The off hand**: with a torch or the like in it, right-click at a block uses that first, and cuts only if there is nothing for it to do.
 

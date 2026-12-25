@@ -78,7 +78,7 @@ public final class FlowService {
 	public static boolean begin(final ServerPlayer hunter, final FlowMove asked, final int way) {
 		long now = hunter.level().getGameTime();
 		Flow from = of(hunter);
-		FlowMove move = FlowRules.settle(asked, Spirit.of(hunter));
+		FlowMove move = FlowRules.settle(hunter, asked);
 		if (!FlowRules.able(hunter, move) || BoardService.playing(hunter) || RollService.rolling(hunter) || SlideService.sliding(hunter)
 			|| !FlowRules.may(from, move, now, RollService.SLACK) || !pays(hunter, move, now)) {
 			if (move != FlowMove.LIGHT) {
@@ -139,7 +139,10 @@ public final class FlowService {
 		}
 		if (move.cuts()) {
 			NoiseService.emit(hunter, move.cut.breaks() ? NoiseService.Noise.HEAVY : NoiseService.Noise.SWING);
-			weapon.hurtAndBreak(move.cut.wear(), hunter, EquipmentSlot.MAINHAND);
+			if (move.draws()) {
+				Scabbards.drew(hunter, weapon);
+			}
+			weapon.hurtAndBreak(move.cut.wear() + (move.draws() && Scabbards.rubs(hunter, weapon) ? 1 : 0), hunter, EquipmentSlot.MAINHAND);
 		}
 		show(hunter, FlowPayloads.BEGUN, move, way);
 	}

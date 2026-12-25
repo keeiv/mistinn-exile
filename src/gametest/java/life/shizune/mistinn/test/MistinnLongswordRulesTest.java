@@ -20,6 +20,7 @@ import life.shizune.mistinn.weapon.flow.Flow;
 import life.shizune.mistinn.weapon.flow.FlowMove;
 import life.shizune.mistinn.weapon.flow.FlowRules;
 import life.shizune.mistinn.weapon.flow.FlowService;
+import life.shizune.mistinn.weapon.flow.Scabbards;
 import life.shizune.mistinn.weapon.flow.Spirit;
 import life.shizune.mistinn.weapon.flow.SpiritService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -144,6 +145,7 @@ public final class MistinnLongswordRulesTest {
 		ItemStack sword = new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.DRAW).get(WeaponMaterial.LIBERATED));
 		Awakening.choose(sword, Trait.EDGE_TURNER);
 		hunter.setItemInHand(InteractionHand.MAIN_HAND, sword);
+		Scabbards.unpack(hunter, sword);
 		helper.runAfterDelay(4, () -> {
 			SpiritService.gain(hunter, 1.0F);
 			SpiritService.set(hunter, new Spirit(50.0F, 0, 0L));
@@ -189,6 +191,7 @@ public final class MistinnLongswordRulesTest {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		hunter.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
 		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.DRAW).get(material)));
+		Scabbards.unpack(hunter, hunter.getMainHandItem());
 		StaminaService.restore(hunter, 200.0F);
 		return hunter;
 	}

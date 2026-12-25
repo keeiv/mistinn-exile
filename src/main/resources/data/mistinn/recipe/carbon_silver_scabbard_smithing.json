@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:carbon_silver",
+  "base": "mistinn:netherite_scabbard",
+  "result": {
+    "id": "mistinn:carbon_silver_scabbard"
+  },
+  "template": [
+    "mistinn:carbon_stone_template",
+    "mistinn:carbon_silver_template"
+  ]
+}

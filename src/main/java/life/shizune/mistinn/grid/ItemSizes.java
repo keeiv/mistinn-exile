@@ -81,6 +81,7 @@ public final class ItemSizes {
 			};
 			byMaterial.values().forEach(item -> put(size[0], size[1], item));
 		});
+		MistinnItems.SCABBARDS.values().forEach(item -> put(1, 4, item));
 		for (int i = 0; i < Gear.BACKPACKS.size(); i++) {
 			Gear.Backpack pack = Gear.BACKPACKS.get(i);
 			put(pack.itemWidth(), pack.itemHeight(), MistinnItems.BACKPACKS.get(i));

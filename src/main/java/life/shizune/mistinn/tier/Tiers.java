@@ -101,6 +101,7 @@ public final class Tiers {
 			}
 		}
 		MistinnItems.WEAPONS.values().forEach(byMaterial -> byMaterial.forEach((material, item) -> FIXED.put(item, material.tier)));
+		MistinnItems.SCABBARDS.forEach((material, item) -> FIXED.put(item, material.tier));
 		// every line's helmets, body armour, packs and rigs, each at its own tier
 		for (int i = 0; i < MistinnItems.HELMETS.size(); i++) {
 			FIXED.put(MistinnItems.HELMETS.get(i), life.shizune.mistinn.gear.Gear.HELMETS.get(i).tier());

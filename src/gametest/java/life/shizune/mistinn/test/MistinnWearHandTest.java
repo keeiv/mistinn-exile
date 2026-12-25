@@ -64,6 +64,11 @@ public final class MistinnWearHandTest implements FabricClientGameTest {
 			check(world.getServer().computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "the case goes on the belt, freeing the hand");
 			BeltChecks.run(context, world);
 
+			world.getServer().runOnServer(server -> GridService.set(player(server), GridService.get(player(server)).with(life.shizune.mistinn.grid.Area.POCKETS, java.util.List.of())));
+			hold(world, MistinnItems.SCABBARDS.get(life.shizune.mistinn.weapon.WeaponMaterial.IRON));
+			use(context);
+			ScabbardSlotChecks.run(context, world);
+
 			// a whole-face mask with the mouth covered stays in the hand
 			Item whole = MistinnItems.MASKS.get(6);
 			hold(world, whole);

@@ -26,7 +26,7 @@ public final class GridWear {
 	private GridWear() {
 	}
 
-	/** Lets a held backpack, rig, case or face piece be put on with the use key, as armour is. */
+	/** Lets a held backpack, rig, case, scabbard or face piece be put on with the use key, as armour is. */
 	public static void register() {
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			if (!wearable(player.getItemInHand(hand)) || !GridRules.usesGrid(player)) {
@@ -41,7 +41,8 @@ public final class GridWear {
 
 	/** Whether this belongs in a socket outside the grid. */
 	public static boolean wearable(final ItemStack stack) {
-		return GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.faceOf(stack) != null || GridInventory.fitsBelt(stack);
+		return GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.faceOf(stack) != null || GridInventory.fitsBelt(stack)
+			|| GridInventory.fitsScabbard(stack);
 	}
 
 	/**
@@ -56,6 +57,10 @@ public final class GridWear {
 			worn = inv.belt();
 			set(player, inv.withBelt(held.copy()));
 			gear(player, MistinnSounds.EQUIP_RIG);
+		} else if (GridInventory.fitsScabbard(held)) {
+			worn = inv.scabbard();
+			set(player, inv.withScabbard(held.copyWithCount(1)));
+			gear(player, MistinnSounds.LONGSWORD_SHEATHE);
 		} else if (GridInventory.backpackOf(held) != null) {
 			worn = inv.backpack();
 			set(player, inv.withBackpack(held.copyWithCount(1)));
@@ -154,6 +159,26 @@ public final class GridWear {
 			menu.setCarried(inv.belt().copy());
 			menu.broadcastChanges();
 			gear(player, MistinnSounds.EQUIP_RIG);
+		}
+	}
+
+	/** Clicking the scabbard's place: hang the one carried at the hip, or take off the one there. */
+	public static void scabbardSlot(final ServerPlayer player) {
+		if (!GridRules.usesGrid(player) || !player.isAlive()) {
+			return;
+		}
+		AbstractContainerMenu menu = player.containerMenu;
+		ItemStack carried = menu.getCarried();
+		GridInventory inv = get(player);
+		if (!carried.isEmpty() && !GridInventory.fitsScabbard(carried)) {
+			cue(player, MistinnSounds.GRID_REJECT);
+			return;
+		}
+		if (!carried.isEmpty() || !inv.scabbard().isEmpty()) {
+			set(player, inv.withScabbard(carried.copy()));
+			menu.setCarried(inv.scabbard().copy());
+			menu.broadcastChanges();
+			gear(player, MistinnSounds.LONGSWORD_SHEATHE);
 		}
 	}
 
@@ -257,6 +282,9 @@ public final class GridWear {
 		if (GridInventory.fitsBelt(stack) && inv.belt().isEmpty()) {
 			set(player, inv.withBelt(stack.copy()));
 			gear(player, MistinnSounds.EQUIP_RIG);
+		} else if (GridInventory.fitsScabbard(stack) && inv.scabbard().isEmpty()) {
+			set(player, inv.withScabbard(stack.copyWithCount(1)));
+			gear(player, MistinnSounds.LONGSWORD_SHEATHE);
 		} else if (GridInventory.backpackOf(stack) != null && inv.backpack().isEmpty()) {
 			set(player, inv.withBackpack(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_BACKPACK);

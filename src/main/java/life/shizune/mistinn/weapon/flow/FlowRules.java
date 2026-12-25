@@ -31,6 +31,11 @@ public final class FlowRules {
 		return WeaponStyle.of(hunter.getMainHandItem()) == WeaponStyle.DRAW;
 	}
 
+	/** Whether the hunter has a long sword in hand and no scabbard to it: there is no spirit in it, and none of what comes out of one. */
+	public static boolean bare(final Player hunter) {
+		return wields(hunter) && Scabbards.metal(hunter) == null;
+	}
+
 	/** The spirit cut the use key gives out of {@code now}, with what has come of it. */
 	public static FlowMove slash(final @Nullable Flow now) {
 		if (now == null) {
@@ -80,12 +85,24 @@ public final class FlowRules {
 		}
 		// the end of one move and the first tick of standing are the same to a clock that is out
 		boolean over = from == null || from.age(now) + slack >= from.move.lasts();
-		return over && (to == FlowMove.LIGHT || to == FlowMove.SPIRIT_1 || to == FlowMove.FALTER || to == FlowMove.BACKSTEP);
+		return over && (to == FlowMove.LIGHT || to == FlowMove.SPIRIT_1 || to == FlowMove.FALTER || to == FlowMove.BACKSTEP || to == FlowMove.FADE);
 	}
 
 	/** Whether it may ever follow what is under way, so that a key pressed early for it is worth keeping. */
 	public static boolean follows(final @Nullable Flow from, final FlowMove to) {
 		return from == null || opens(from, to) >= 0 || !from.move.sheathes();
+	}
+
+	/** What comes of the move this hunter asks for: a bare blade falters where there would be a spirit cut, and cuts going away where the hunter would step. */
+	public static FlowMove settle(final Player hunter, final FlowMove asked) {
+		if (!bare(hunter)) {
+			return settle(asked, Spirit.of(hunter));
+		}
+		return switch (asked) {
+			case SPIRIT_1, SPIRIT_2, SPIRIT_3, WHIRL -> FlowMove.FALTER;
+			case FORESIGHT, BACKSTEP, THRUST -> FlowMove.FADE;
+			default -> asked;
+		};
 	}
 
 	/** A spirit cut with too little spirit behind it falters, and with none to read a blow by the hunter only steps back from it. */
@@ -99,7 +116,7 @@ public final class FlowRules {
 
 	/** Whether the hunter's body and what it stands in allow the move at all. */
 	public static boolean able(final Player hunter, final FlowMove move) {
-		if (!wields(hunter) || hunter.isSpectator() || hunter.isDeadOrDying() || hunter.isPassenger() || hunter.isFallFlying() || hunter.isSwimming()
+		if (!wields(hunter) || !move.bare() && bare(hunter) || hunter.isSpectator() || hunter.isDeadOrDying() || hunter.isPassenger() || hunter.isFallFlying() || hunter.isSwimming()
 			|| Floored.bound(hunter) || ExecutionService.gripped(hunter) || !UsableBody.swings(hunter)) {
 			return false;
 		}

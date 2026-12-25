@@ -122,6 +122,14 @@ public final class MistinnAttachments {
 	public static final AttachmentType<Integer> WORN_CASE = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_case"), builder -> builder
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
+	/** The owner's view of the scabbard at their hip, with the wear on it. */
+	public static final AttachmentType<ItemStack> SCABBARD = Synced.of(AttachmentRegistry.<ItemStack>create(Mistinn.id("scabbard"), builder -> builder
+		.syncWith(ItemStack.OPTIONAL_STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), ItemStack.OPTIONAL_STREAM_CODEC, Synced.Reach.SELF);
+
+	/** Others see what the scabbard is made of (a {@link life.shizune.mistinn.weapon.WeaponMaterial} by its number), or that there is none. */
+	public static final AttachmentType<Integer> WORN_SCABBARD = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_scabbard"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+
 	/** Stamina, 0 to 100. Not saved: a hunter rejoins rested. */
 	public static final AttachmentType<Float> STAMINA = Synced.of(AttachmentRegistry.<Float>create(Mistinn.id("stamina"), builder -> builder
 		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.FLOAT, Synced.Reach.SELF);

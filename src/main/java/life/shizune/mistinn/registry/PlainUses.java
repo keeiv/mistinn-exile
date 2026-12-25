@@ -77,6 +77,8 @@ public final class PlainUses {
 			FUEL.forEach((time, wood) -> items.modify(wood, (parts, item) -> parts.set(DataComponents.COOKING_FUEL, fuel(time))));
 			items.modify(MistinnItems.WEAPONS.values().stream().map(made -> made.get(WeaponMaterial.WOOD)).toList(),
 				(parts, item) -> parts.set(DataComponents.COOKING_FUEL, fuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE)));
+			items.modify(List.of(MistinnItems.SCABBARDS.get(WeaponMaterial.WOOD)),
+				(parts, item) -> parts.set(DataComponents.COOKING_FUEL, fuel(ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE)));
 			COMPOST.forEach((layers, plants) -> items.modify(plants, (parts, item) -> parts.set(DataComponents.COMPOSTABLE, new Compostable(layers))));
 		});
 	}

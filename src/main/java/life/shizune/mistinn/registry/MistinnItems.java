@@ -85,6 +85,8 @@ public final class MistinnItems {
 
 	/** Every branch in every material: wooden_blade ... netherite_scythe. */
 	public static final Map<WeaponStyle, Map<WeaponMaterial, Item>> WEAPONS = materialWeapons();
+	/** 刀鞘: what the long swords are kept in, one of each metal, and any of them for any blade. */
+	public static final Map<WeaponMaterial, Item> SCABBARDS = scabbards();
 
 	/** The special weapons: each answers only a hunter who meets its requirements. */
 	public static final Item SNUFFER_HOOK = special(SpecialWeapon.SNUFFER_HOOK, WeaponStyle.REAP, 7.0, 1.0, 900, MistinnSounds.SCYTHE_SWING, MistinnSounds.HIT_IRON);
@@ -112,7 +114,7 @@ public final class MistinnItems {
 	public static final Item HUNTER_TAG = register("hunter_tag", Item::new, new Item.Properties().stacksTo(1));
 
 	/** Pages of the guide's text (item.mistinn.hunter_guide.page.N), read as spreads in its screen. */
-	public static final int GUIDE_PAGES = 77;
+	public static final int GUIDE_PAGES = 78;
 	public static final Item HUNTER_GUIDE = register("hunter_guide", life.shizune.mistinn.story.HunterGuideItem::new, new Item.Properties().stacksTo(1));
 
 	public static final Item GOLDEN_BELL = block("golden_bell", MistinnBlocks.GOLDEN_BELL, new Item.Properties().rarity(Rarity.RARE));
@@ -459,6 +461,19 @@ public final class MistinnItems {
 			all.put(style, Map.copyOf(byMaterial));
 		}
 		return all;
+	}
+
+	private static Map<WeaponMaterial, Item> scabbards() {
+		Map<WeaponMaterial, Item> all = new EnumMap<>(WeaponMaterial.class);
+		for (WeaponMaterial material : WeaponMaterial.values()) {
+			// lacquered wood under the fittings: even the plainest lasts a while
+			Item.Properties properties = new Item.Properties().durability(material.durability + 120).repairable(material.repair);
+			if (material.ordinal() >= WeaponMaterial.NETHERITE.ordinal()) {
+				properties.fireResistant();
+			}
+			all.put(material, register(material.prefix + "_scabbard", p -> new life.shizune.mistinn.weapon.flow.ScabbardItem(material, p), properties));
+		}
+		return Map.copyOf(all);
 	}
 
 	private static Map<life.shizune.mistinn.food.StationFood, Item> stationFoods() {

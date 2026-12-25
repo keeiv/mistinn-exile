@@ -155,6 +155,9 @@ public final class ResidueService {
 		if (!grid.belt().isEmpty()) {
 			kept.add(new Kept(Kept.BELT, 0, worn.apply(grid.belt().copy())));
 		}
+		if (!grid.scabbard().isEmpty()) {
+			kept.add(new Kept(Kept.SCABBARD, 0, worn.apply(grid.scabbard().copy())));
+		}
 		if (!grid.rig().isEmpty()) {
 			kept.add(new Kept(Kept.RIG, 0, worn.apply(grid.rig().copy())));
 		}
@@ -460,6 +463,13 @@ public final class ResidueService {
 					boolean free = grid.belt().isEmpty() && GridInventory.fitsBelt(stack);
 					if (free) {
 						GridService.set(player, grid.withBelt(stack));
+					}
+					yield free;
+				}
+				case Kept.SCABBARD -> {
+					boolean free = grid.scabbard().isEmpty() && GridInventory.fitsScabbard(stack);
+					if (free) {
+						GridService.set(player, grid.withScabbard(stack));
 					}
 					yield free;
 				}

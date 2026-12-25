@@ -49,6 +49,14 @@ public final class MistinnComponents {
 			.networkSynchronized(life.shizune.mistinn.work.WorkSite.STREAM_CODEC).build()
 	);
 
+	/** A long sword whose scabbard is a thing of its own by now: it was made without one, or has handed over the one it was found in. */
+	public static final DataComponentType<net.minecraft.util.Unit> UNSHEATHED = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Mistinn.id("unsheathed"),
+		DataComponentType.<net.minecraft.util.Unit>builder().persistent(net.minecraft.util.Unit.CODEC)
+			.networkSynchronized(net.minecraft.util.Unit.STREAM_CODEC).ignoreSwapAnimation().build()
+	);
+
 	private MistinnComponents() {
 	}
 

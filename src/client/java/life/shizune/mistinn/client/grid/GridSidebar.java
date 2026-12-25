@@ -52,6 +52,7 @@ record GridSidebar(Layout layout, int packTitleY) {
 		sockets.add(new SocketBox(Socket.RIG, lx + CELL + 2 * GAP + 20, socketY, CELL));
 		int safeY = socketY + 18 + 22;
 		sockets.add(new SocketBox(Socket.BELT, lx + colWidth - CELL, safeY, CELL));
+		sockets.add(new SocketBox(Socket.SCABBARD, lx + colWidth - CELL, safeY + CELL + GAP, CELL));
 		int safe = inv.safeSize();
 		boxes.add(new Box(Area.SAFE, 0, lx, safeY, safe, safe));
 		int leftBottom = safeY + safe * CELL + 6;

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "minecraft:string",
+    "X": "#minecraft:stone_tool_materials"
+  },
+  "pattern": [
+    "  X",
+    " PS",
+    "P  "
+  ],
+  "result": {
+    "id": "mistinn:stone_scabbard"
+  }
+}

@@ -14,6 +14,7 @@ import life.shizune.mistinn.client.skytow.SkytowPose;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import life.shizune.mistinn.weapon.Weapons;
+import life.shizune.mistinn.weapon.flow.Scabbards;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -25,6 +26,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
@@ -80,7 +82,11 @@ public final class ScabbardLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		float sway = Mth.sin(state.walkAnimationPos * 0.6662F - 0.5F) * Math.min(1.0F, state.walkAnimationSpeed);
 		Blow blow = Blow.of(state);
 		float ready = blow != null ? blow.scabbard() : Carry.scabbard(state);
-		return new Worn(profile.material(), full, ready, staged != null ? 0.0F : sway * (1.0F - ready));
+		WeaponMaterial scabbard = entity instanceof Player hunter ? Scabbards.metal(hunter) : profile.material();
+		if (scabbard == null) {
+			return null;
+		}
+		return new Worn(scabbard, full, ready, staged != null ? 0.0F : sway * (1.0F - ready));
 	}
 
 	@Override
