@@ -21,8 +21,8 @@ import net.minecraft.world.item.Items;
  * What a hunter is handed before every head-on fight: the same kit each time, whole and full, whatever the last
  * fight cost. The anchor blade is in hand (it is the blade drawn in the openings); the other three named weapons
  * ride on the hotbar for a hunter who would rather practise with them. A hunter who has said otherwise carries
- * what they chose in those places instead ({@link DuelLoadout}); what heals (stowed in the rig, for the wheel), what is thrown and the skytow case on the
- * belt, every bug of it at home, are always the same.
+ * what they chose in those places instead ({@link DuelLoadout}); what heals (stowed in the rig, for the wheel), the food and what is stowed are always the
+ * same, and every bug on the belt begins at home.
  */
 public final class DuelKit {
 	/** The hotbar slot the anchor blade is in, and the one a fight begins on. */
@@ -43,7 +43,8 @@ public final class DuelKit {
 			.withBackpack(DuelLoadout.stack(player, DuelLoadout.Slot.BACKPACK))
 			.withRig(DuelLoadout.stack(player, DuelLoadout.Slot.RIG))
 			.withMask(DuelLoadout.stack(player, DuelLoadout.Slot.MASK))
-			.withBelt(new ItemStack(MistinnItems.SKYTOW_CASE)));
+			.withScabbard(DuelLoadout.stack(player, DuelLoadout.Slot.SCABBARD))
+			.withBelt(DuelLoadout.stack(player, DuelLoadout.Slot.BELT)));
 		player.setItemSlot(EquipmentSlot.HEAD, DuelLoadout.stack(player, DuelLoadout.Slot.HEAD));
 		player.setItemSlot(EquipmentSlot.CHEST, DuelLoadout.stack(player, DuelLoadout.Slot.CHEST));
 		player.setItemSlot(EquipmentSlot.LEGS, DuelLoadout.stack(player, DuelLoadout.Slot.LEGS));

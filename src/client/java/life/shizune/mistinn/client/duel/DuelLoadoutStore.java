@@ -89,7 +89,12 @@ public final class DuelLoadoutStore {
 	/** What a place carries as it is told now: its own choice, or the kit's; air where it is bare. */
 	public @Nullable Item carried(final DuelLoadout.Slot slot) {
 		Item chosen = this.chosen(slot);
-		return chosen == null ? DuelLoadout.standard(slot) : chosen;
+		return chosen == null ? this.standard(slot) : chosen;
+	}
+
+	/** What a place has when nothing is chosen for it: the kit's, and for the scabbard the one a long sword chosen brings. */
+	public @Nullable Item standard(final DuelLoadout.Slot slot) {
+		return slot == DuelLoadout.Slot.SCABBARD ? DuelLoadout.scabbardFor(this::carried) : DuelLoadout.standard(slot);
 	}
 
 	private void set(final DuelLoadout.Slot slot, final @Nullable String pick) {

@@ -17,7 +17,13 @@ import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.grid.Placed;
 import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.skytow.FoxTail;
+import life.shizune.mistinn.skytow.Skytow;
+import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.weapon.SpecialWeapon;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
+import life.shizune.mistinn.weapon.flow.Scabbards;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -103,6 +109,26 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 			twice.set(DuelLoadout.Slot.POUCH_FOUR.ordinal(), DuelLoadout.id(MistinnItems.POTENT_INJECTOR));
 			DuelLoadout.accept(player, twice);
 			check(count(player, MistinnItems.POTENT_INJECTOR) == 3, "injectors asked for in three pouches are carried in one: " + count(player, MistinnItems.POTENT_INJECTOR));
+			// a long sword brings a scabbard of its own metal to its place, and only the chosen one where one is chosen
+			Item sword = MistinnItems.WEAPONS.get(WeaponStyle.DRAW).get(WeaponMaterial.IRON);
+			List<String> drawn = told(DuelLoadout.Slot.SECOND, DuelLoadout.id(sword));
+			DuelLoadout.accept(player, drawn);
+			check(GridService.get(player).scabbard().is(MistinnItems.SCABBARDS.get(WeaponMaterial.IRON)), "an iron one with an iron sword: " + GridService.get(player).scabbard());
+			Item hard = MistinnItems.SCABBARDS.get(WeaponMaterial.NETHERITE);
+			drawn.set(DuelLoadout.Slot.SCABBARD.ordinal(), DuelLoadout.id(hard));
+			DuelLoadout.accept(player, drawn);
+			Scabbards.unpack(player, player.getInventory().getItem(1));
+			check(GridService.get(player).scabbard().is(hard) && count(player, MistinnItems.SCABBARDS.get(WeaponMaterial.IRON)) == 0, "the chosen one, and no second");
+			drawn.set(DuelLoadout.Slot.SCABBARD.ordinal(), DuelLoadout.BARE);
+			DuelLoadout.accept(player, drawn);
+			Scabbards.unpack(player, player.getInventory().getItem(1));
+			check(GridService.get(player).scabbard().isEmpty(), "and none where none is wanted");
+			// what is on the belt says how many bugs begin at home
+			for (Item belt : DuelLoadout.options(DuelLoadout.Slot.BELT)) {
+				DuelLoadout.accept(player, told(DuelLoadout.Slot.BELT, DuelLoadout.id(belt)));
+				int home = Skytow.of(player).ready();
+				check(home == (FoxTail.is(new ItemStack(belt)) ? FoxTail.BUGS : SkytowService.BUGS), belt + " begins with all of its bugs: " + home);
+			}
 			for (SpecialWeapon special : SpecialWeapon.values()) {
 				check(special.fits(player) && special.lacking(player) == null, special.id + " answers anyone head on");
 				check(DuelLoadout.options(DuelLoadout.Slot.BLADE).contains(special.item()), special.id + " may be carried");
@@ -211,6 +237,8 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 			case MASK -> grid.mask();
 			case RIG -> grid.rig();
 			case BACKPACK -> grid.backpack();
+			case SCABBARD -> grid.scabbard();
+			case BELT -> grid.belt();
 		};
 	}
 
