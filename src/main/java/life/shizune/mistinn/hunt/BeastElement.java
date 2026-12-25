@@ -92,6 +92,9 @@ public enum BeastElement {
 			}
 			case POISON -> victim.addEffect(new MobEffectInstance(MobEffects.POISON, time, strength >= 0.8F ? 1 : 0));
 			case PARALYSIS -> {
+				if (victim instanceof net.minecraft.server.level.ServerPlayer hunter && Hirari.takes(hunter)) {
+					return;
+				}
 				int lock = Math.round(LOCK * strength);
 				victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, lock, 9));
 				BeastLocks.set(victim, lock);

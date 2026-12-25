@@ -91,6 +91,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.hunt.Departure.register();
 		life.shizune.mistinn.hunt.BeastBlasts.register();
 		life.shizune.mistinn.hunt.BeastLocks.register();
+		life.shizune.mistinn.hunt.Hirari.register();
 		life.shizune.mistinn.achievement.ApostleService.register();
 		life.shizune.mistinn.path.ApostleMemory.register();
 		life.shizune.mistinn.hunt.BeastMind.register();
@@ -233,7 +234,8 @@ public class Mistinn implements ModInitializer {
 			if (!alive) {
 				BellService.queueRespawn(newPlayer);
 				// a Rust Anchor world sends the fallen back weak and hungry; the station's course does not
-				if (life.shizune.mistinn.hardship.Hardship.rustAnchorAfield(oldPlayer) && BodyService.applies(newPlayer)) {
+				if (life.shizune.mistinn.hardship.Hardship.rustAnchorAfield(oldPlayer) && BodyService.applies(newPlayer)
+					&& !life.shizune.mistinn.hunt.Hirari.is(oldPlayer)) {
 					life.shizune.mistinn.hardship.RustAnchorDeath.respawned(newPlayer);
 				}
 			}

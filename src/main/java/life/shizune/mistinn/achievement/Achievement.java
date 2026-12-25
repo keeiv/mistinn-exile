@@ -140,6 +140,8 @@ public enum Achievement {
 	WORK_WHOLE("work_whole", 800),
 	/** 獵人之村: all of them whole, near one another. */
 	WORKS_ALL("works_all", 3000),
+	/** 天下潔: thrown into the sky by the paralysis that used to do it every time. Hidden until earned. */
+	HIRARI("hirari", 514),
 	// 鹽棋: none of them pays salt, since nothing on the board may be worth playing it for
 	/** 再來一盤: a game at the salt board played until it was decided, won or lost. */
 	BOARD_GAME("board_game", 0),
