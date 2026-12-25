@@ -63,6 +63,9 @@ public class DuelLoadoutScreen extends Screen {
 	private boolean among;
 	/** The first row of pieces shown. */
 	private int scroll;
+	/** How far round the hunter has turned to show what is worn behind, and when that was last looked at. */
+	private float round;
+	private long looked = System.nanoTime();
 
 	/** A page of what is carried: {@link DuelSteps#WEAPONS} or {@link DuelSteps#GEAR}; the list of fights is come back to as it was left. */
 	public DuelLoadoutScreen(final DuelSelectScreen list, final int step) {
@@ -137,7 +140,7 @@ public class DuelLoadoutScreen extends Screen {
 		this.place = Math.floorMod(index, this.places.size());
 		DuelLoadout.Slot slot = this.slot();
 		List<Piece> laid = new ArrayList<>();
-		Item standard = DuelLoadout.standard(slot);
+		Item standard = this.store.standard(slot);
 		laid.add(new Piece(DuelLoadout.STANDARD, standard == null ? ItemStack.EMPTY : DuelLoadout.piece(standard),
 			Component.translatable("duel.mistinn.loadout.standard.of", standard == null ? bare() : new ItemStack(standard).getHoverName())));
 		if (slot.bare) {
@@ -259,7 +262,7 @@ public class DuelLoadoutScreen extends Screen {
 	}
 
 	private int rowHeight() {
-		return Mth.clamp((this.height - TOP - 30) / this.places.size(), 18, 30);
+		return Mth.clamp((this.height - TOP - 30) / this.places.size(), 16, 30);
 	}
 
 	private int gridLeft() {
@@ -409,7 +412,7 @@ public class DuelLoadoutScreen extends Screen {
 				g.fill(LIST_X - 6, y, LIST_X - 3, y + tall - 2, alpha(in * (this.among ? 0.5F : 1.0F)) | GOLD);
 			}
 			Item chosen = this.store.chosen(each);
-			Item shown = chosen == null ? DuelLoadout.standard(each) : chosen;
+			Item shown = this.store.carried(each);
 			boolean none = shown == null || shown == Items.AIR;
 			if (!none) {
 				ItemStack carried = DuelLoadout.piece(shown);
@@ -509,7 +512,7 @@ public class DuelLoadoutScreen extends Screen {
 		state.lightCoords = 0xF000F0;
 		if (state instanceof LivingEntityRenderState living) {
 			// turned a little to the page, looking straight ahead, whichever way they face on the quay
-			living.bodyRot = 180.0F + 24.0F;
+			living.bodyRot = 180.0F + 24.0F + 140.0F * ease(this.behind());
 			living.yRot = 0.0F;
 			living.xRot = 0.0F;
 		}
@@ -521,6 +524,16 @@ public class DuelLoadoutScreen extends Screen {
 		int y1 = floor;
 		int y0 = y1 - Math.round(tallness * scale) - 8;
 		g.entity(state, scale, new Vector3f(0.0F, tallness / 2.0F, 0.0F), upright, tilt, left, y0, this.width, y1);
+	}
+
+	/** Turns the hunter's back to the page while it is on a place worn there, and round again after: 0 to 1. */
+	private float behind() {
+		long now = System.nanoTime();
+		float step = (now - this.looked) / 0.4E9F;
+		this.looked = now;
+		boolean back = this.slot() == DuelLoadout.Slot.BACKPACK || this.slot() == DuelLoadout.Slot.BELT;
+		this.round = Mth.clamp(this.round + (back ? step : -step), 0.0F, 1.0F);
+		return this.round;
 	}
 
 	private static void frame(final GuiGraphicsExtractor g, final int x, final int y, final int colour) {

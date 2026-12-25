@@ -2,15 +2,21 @@ package life.shizune.mistinn.duel;
 
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.Weapons;
+import life.shizune.mistinn.weapon.flow.Scabbards;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -21,13 +27,14 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 配裝: what a hunter would rather carry into a head-on fight. Four weapons and four pouches on the hotbar and seven
+ * 配裝: what a hunter would rather carry into a head-on fight. Four weapons and four pouches on the hotbar and nine
  * places on the body, each either left as the kit has it, left bare where that is allowed, or given any piece the mod has for
  * that place. Nothing chosen is the kit as it always was. A head-on world is made new each visit, so the choice is
  * the client's to keep: it is told again before each fight, checked here, and held in memory only.
@@ -57,7 +64,10 @@ public final class DuelLoadout {
 		MASK("mask", true),
 		// what is stowed for the fight has to lie somewhere
 		RIG("rig", false),
-		BACKPACK("backpack", false);
+		BACKPACK("backpack", false),
+		// each in the place of its own it has in the pack
+		SCABBARD("scabbard", true),
+		BELT("belt", true);
 
 		public final String id;
 		/** Whether the place may be left with nothing in it. */
@@ -121,7 +131,7 @@ public final class DuelLoadout {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CHOSEN.clear());
 	}
 
-	/** Every weapon the mod adds, in the order they were registered. */
+	/** Every weapon the mod adds: those with a name of their own, the long swords, then the rest as they were registered. */
 	private static List<Item> weapons() {
 		if (weapons == null) {
 			List<Item> found = new ArrayList<>();
@@ -130,9 +140,17 @@ public final class DuelLoadout {
 					found.add(item);
 				}
 			}
+			found.sort(Comparator.comparingInt(DuelLoadout::rank));
 			weapons = List.copyOf(found);
 		}
 		return weapons;
+	}
+
+	private static int rank(final Item weapon) {
+		if (MistinnItems.WEAPONS.values().stream().noneMatch(each -> each.containsValue(weapon))) {
+			return 0;
+		}
+		return Scabbards.sword(new ItemStack(weapon)) ? 1 : 2;
 	}
 
 	/** Everything a place may be given. */
@@ -147,6 +165,8 @@ public final class DuelLoadout {
 			case MASK -> MistinnItems.MASKS;
 			case RIG -> MistinnItems.RIGS;
 			case BACKPACK -> MistinnItems.BACKPACKS;
+			case SCABBARD -> Arrays.stream(WeaponMaterial.values()).map(MistinnItems.SCABBARDS::get).toList();
+			case BELT -> List.of(MistinnItems.SKYTOW_CASE, MistinnItems.FOX_TAIL);
 		};
 	}
 
@@ -163,11 +183,25 @@ public final class DuelLoadout {
 			case POUCH_FOUR -> MistinnItems.RING_SMOKE;
 			case HEAD -> MistinnItems.HELMETS.get(3);
 			case CHEST -> MistinnItems.ARMORS.get(3);
-			case LEGS, FEET -> null;
+			// a scabbard comes with a long sword, if one is carried
+			case LEGS, FEET, SCABBARD -> null;
 			case MASK -> MistinnItems.MASKS.get(4);
 			case RIG -> MistinnItems.RIGS.get(2);
 			case BACKPACK -> MistinnItems.BACKPACKS.get(2);
+			case BELT -> MistinnItems.SKYTOW_CASE;
 		};
+	}
+
+	/** The scabbard the first long sword among these brings, one of its own metal, or null where there is none. */
+	public static @Nullable Item scabbardFor(final Function<Slot, @Nullable Item> carried) {
+		for (Slot slot : Slot.values()) {
+			Item item = slot.weapon() ? carried.apply(slot) : null;
+			Weapons.Profile profile = item == null ? null : Weapons.profile(item);
+			if (profile != null && Scabbards.sword(new ItemStack(item))) {
+				return MistinnItems.SCABBARDS.get(profile.material());
+			}
+		}
+		return null;
 	}
 
 	/** A piece as it is carried: one of anything, and of what a pouch holds as many as the kit gives. */
@@ -247,10 +281,23 @@ public final class DuelLoadout {
 	/** What goes into a place for this hunter: their own choice, or the kit's; empty where it is bare. */
 	public static ItemStack stack(final ServerPlayer player, final Slot slot) {
 		Map<Slot, Item> chosen = CHOSEN.get(player.getUUID());
-		Item item = chosen == null ? null : chosen.get(slot);
-		if (item == null) {
-			item = standard(slot);
+		Item item = chosen(chosen, slot);
+		if (item == null && slot == Slot.SCABBARD) {
+			item = scabbardFor(each -> chosen(chosen, each));
 		}
-		return item == null || item == Items.AIR ? ItemStack.EMPTY : piece(item);
+		if (item == null || item == Items.AIR) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack stack = piece(item);
+		if (Scabbards.sword(stack)) {
+			// its scabbard has a place of its own here, and it brings no second one
+			stack.set(MistinnComponents.UNSHEATHED, Unit.INSTANCE);
+		}
+		return stack;
+	}
+
+	private static @Nullable Item chosen(final @Nullable Map<Slot, Item> chosen, final Slot slot) {
+		Item item = chosen == null ? null : chosen.get(slot);
+		return item == null ? standard(slot) : item;
 	}
 }
