@@ -9,6 +9,8 @@ import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.FoxTail;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.tier.Tier;
+import life.shizune.mistinn.tier.Tiers;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -30,6 +32,7 @@ public final class MistinnFoxTailTest {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		ItemStack tail = new ItemStack(MistinnItems.FOX_TAIL);
 		helper.assertTrue(GridInventory.fitsBelt(tail), "it goes where the case goes");
+		helper.assertTrue(Tiers.of(tail) == Tier.VII, "and nothing is above it: " + Tiers.of(tail));
 		wear(hunter, tail);
 		helper.assertTrue(Skytow.of(hunter).ready() == 4, "four at home: " + Skytow.of(hunter));
 		GridService.showCase(hunter, GridService.get(hunter));

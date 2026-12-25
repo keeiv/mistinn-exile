@@ -44,8 +44,8 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	/** How many lights show through the case, or {@link FoxTail#WORN} for a tail; absent if neither is on the belt. */
 	public static final RenderStateDataKey<Integer> CASE = RenderStateDataKey.create(() -> "mistinn:skytow_case");
 
-	/** The standard issue's shapes, one per tier; the lines' come after them, from {@link GearLines}. */
-	private static final int TIERS = Tier.values().length;
+	/** The standard issue's shapes, one per tier up to VI; the lines' come after them, from {@link GearLines}. */
+	private static final int TIERS = Tier.VI.ordinal() + 1;
 	private static final int BACKPACKS = life.shizune.mistinn.gear.Gear.BACKPACKS.size();
 	private static final int RIGS = life.shizune.mistinn.gear.Gear.RIGS.size();
 

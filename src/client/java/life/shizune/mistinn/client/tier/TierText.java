@@ -63,8 +63,22 @@ public final class TierText {
 
 	public static MutableComponent name(final ItemStack stack) {
 		Tier tier = Tiers.of(stack);
+		if (tier.shades() > 1) {
+			return run(DIAMOND, stack.getHoverName(), tier);
+		}
 		int rgb = stack.is(life.shizune.mistinn.registry.MistinnItems.DAMP_FOOD) ? DAMP : tier.rgb();
 		return Component.literal(DIAMOND).withColor(rgb).append(stack.getHoverName().copy().withColor(rgb));
+	}
+
+	/** A name in the colours its tier runs through, letter by letter. */
+	private static MutableComponent run(final String before, final Component name, final Tier tier) {
+		int[] letters = (before + name.getString()).codePoints().toArray();
+		MutableComponent all = Component.empty();
+		for (int i = 0; i < letters.length; i++) {
+			int colour = tier.along(i / (float) Math.max(1, letters.length - 1));
+			all.append(Component.literal(Character.toString(letters[i])).withStyle(name.getStyle().withColor(colour)));
+		}
+		return all;
 	}
 
 	public static void decorate(final ItemStack stack, final List<Component> lines) {

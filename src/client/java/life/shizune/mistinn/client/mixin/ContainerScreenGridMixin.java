@@ -4,6 +4,7 @@ import life.shizune.mistinn.client.grid.GridFit;
 import life.shizune.mistinn.client.grid.GridPanel;
 import life.shizune.mistinn.client.grid.HunterScreen;
 import life.shizune.mistinn.client.look.ContainerInk;
+import life.shizune.mistinn.client.tier.TierPaint;
 import life.shizune.mistinn.grid.GridRules;
 import life.shizune.mistinn.tier.Tiers;
 import net.minecraft.client.Minecraft;
@@ -76,8 +77,7 @@ public abstract class ContainerScreenGridMixin {
 	@Inject(method = "extractSlot", at = @At("HEAD"))
 	private void mistinn$tierBackground(final GuiGraphicsExtractor graphics, final Slot slot, final int mouseX, final int mouseY, final CallbackInfo ci) {
 		if (slot.hasItem()) {
-			int colour = Tiers.of(slot.getItem()).withAlpha(0x70);
-			graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, colour);
+			TierPaint.fill(graphics, slot.x, slot.y, slot.x + 16, slot.y + 16, Tiers.of(slot.getItem()), 0x70);
 		}
 	}
 
