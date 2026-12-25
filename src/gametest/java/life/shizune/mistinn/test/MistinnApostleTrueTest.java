@@ -18,6 +18,7 @@ import life.shizune.mistinn.client.gear.HungLayer;
 import life.shizune.mistinn.client.path.ApostleRenderState;
 import life.shizune.mistinn.client.path.RustApostleRenderer;
 import life.shizune.mistinn.path.ApostleMove;
+import life.shizune.mistinn.path.ApostleSilk;
 import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -54,7 +55,7 @@ public final class MistinnApostleTrueTest implements FabricClientGameTest {
 	/** Everything they have a way of their own to do with it. */
 	private static final List<ApostleMove> MOVES = List.of(ApostleMove.SWALLOW_CUT, ApostleMove.SPIRIT_STRING, ApostleMove.FADE_CUT, ApostleMove.FORESIGHT,
 		ApostleMove.HELM_FALL, ApostleMove.STILL, ApostleMove.IAI_CUT, ApostleMove.RIPOSTE, ApostleMove.IAI, ApostleMove.DRAW, ApostleMove.GUARD, ApostleMove.FLICK,
-		ApostleMove.SWAP);
+		ApostleMove.SWAP, ApostleMove.TOW_WHEEL, ApostleMove.TOW_PASS, ApostleMove.TOW_RETURN);
 
 	private record Moment(float tick, List<ClipProbe.Box> boxes, Matrix4f item, Matrix4f scabbard, boolean home) {
 		Vector3f along() {
@@ -158,7 +159,9 @@ public final class MistinnApostleTrueTest implements FabricClientGameTest {
 		float apart = 0.0F;
 		for (int i = 0; i < all.size(); i++) {
 			Moment now = all.get(i);
-			low = Math.min(low, now.at(1.0F).y);
+			// high over the floor all through this one's turn, which a pose alone does not know
+			boolean up = id.equals(ApostleMove.TOW_WHEEL.id) && now.tick > ApostleSilk.beat(ApostleMove.TOW_WHEEL).pull() && now.tick < ApostleSilk.down(ApostleMove.TOW_WHEEL);
+			low = up ? low : Math.min(low, now.at(1.0F).y);
 			if (i > 0 && now.home != all.get(i - 1).home) {
 				Moment out = now.home ? all.get(i - 1) : now;
 				apart = Math.max(apart, Math.max(out.at(0.3F).distance(new Moment(0.0F, List.of(), out.scabbard, out.scabbard, true).at(0.3F)),

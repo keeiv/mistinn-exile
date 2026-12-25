@@ -41,17 +41,17 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ApostleTow {
 	/** The lines weighed beside the blows: the one that turns in the air and the one that gets out have their own moments. */
-	private static final List<ApostleMove> LINES = List.of(ApostleMove.TOW_IN, ApostleMove.TOW_ROUND, ApostleMove.TOW_FALL, ApostleMove.TOW_REEL);
+	private static final List<ApostleMove> LINES = List.of(ApostleMove.TOW_IN, ApostleMove.TOW_ROUND, ApostleMove.TOW_FALL, ApostleMove.TOW_REEL,
+		ApostleMove.TOW_WHEEL, ApostleMove.TOW_PASS);
 	/** Ticks ahead of themself they aim a line at the most: nobody keeps straight on for longer. */
 	private static final int LEADS = 12;
 	/** The shortest line worth a bug. */
 	private static final double SHORTEST = 2.2;
 	/** How far out of a blow's way a line carries them. */
 	private static final double OUT_FAR = 7.5;
-	/** How high over the other the line holds them, and the ticks it lets go and has them down. */
-	private static final double OVER = 5.0;
-	private static final int DROPS = 25;
-	private static final int DOWN = 30;
+	/** How far beyond the other a line that only passes them sets them down, and how far aside of them it goes by. */
+	private static final double BEYOND = 3.4;
+	private static final double ASIDE = 1.1;
 	/** How far aside from the top of it they can still come down. */
 	private static final double DRIFT = 3.0;
 	/** Ticks after the body goes in which they look again at where the other went, and turn if they must. */
@@ -134,7 +134,8 @@ public final class ApostleTow {
 		ApostleHurt hurt = this.self.flesh.hurt();
 		List<ApostleSilk.Plan> found = new ArrayList<>();
 		for (ApostleMove line : LINES) {
-			if (high && line == ApostleMove.TOW_REEL || line == ApostleMove.TOW_FALL && !hurt.bothHands()) {
+			if (high && (line == ApostleMove.TOW_REEL || line == ApostleMove.TOW_PASS) || line.blow() && !hurt.bothHands()
+				|| line.sworn() && this.self.helm() || line == ApostleMove.TOW_PASS && this.bugs() < 2) {
 				continue;
 			}
 			ApostleSilk.Plan plan = ApostleSilk.weigh(line, s, means, answers.apply(line), answers, rate.applyAsDouble(line), rate, recent, move -> hurt.allows(move) && this.self.arms.carries(move));
@@ -219,8 +220,13 @@ public final class ApostleTow {
 				}
 				return null;
 			}
-			case TOW_FALL -> {
-				Vec3 top = meant.add(back.scale(0.8)).add(0.0, OVER, 0.0);
+			case TOW_PASS, TOW_RETURN -> {
+				// by on the side that leaves them at the right hand
+				Vec3 left = new Vec3(-back.z, 0.0, back.x).scale(ASIDE);
+				return off < SHORTEST ? null : this.open(here, meant.subtract(back.scale(BEYOND)).add(left), left.scale(0.4).add(0.0, 0.25, 0.0), meant);
+			}
+			case TOW_FALL, TOW_WHEEL -> {
+				Vec3 top = meant.add(back.scale(0.8)).add(0.0, ApostleSilk.over(line), 0.0);
 				Way up = new Way(here, top, Vec3.ZERO, top.add(0.0, 1.6, 0.0), meant);
 				return here.distanceTo(top) <= ApostleSilk.CARRIES * this.arms() && this.clear(up) && this.footing(meant.add(back.scale(1.2))) != null ? up : null;
 			}
@@ -322,13 +328,25 @@ public final class ApostleTow {
 			}
 			return t == beat.pull() + LOOKS_AGAIN && (move == ApostleMove.TOW_IN || move == ApostleMove.TOW_ROUND) && this.folds(target, on);
 		}
-		if (move == ApostleMove.TOW_FALL && t >= beat.land()) {
-			return this.falls(level, target, t);
+		if (move.falls() && t >= beat.land()) {
+			return this.falls(level, target, move, t);
 		}
 		if (t == beat.land()) {
 			this.down(level);
 		}
-		return t == beat.land() + 1 && move != ApostleMove.TOW_OUT && this.follow(target, move);
+		if (move == ApostleMove.TOW_PASS) {
+			return t == beat.land() + 2 && this.returns(target);
+		}
+		return t == beat.land() + 1 && move != ApostleMove.TOW_OUT && move != ApostleMove.TOW_RETURN && this.follow(target, move);
+	}
+
+	/** Set down beyond them with a bug to spare: round, and back the way they came. */
+	private boolean returns(final ServerPlayer target) {
+		if (this.bugs() <= 0 || Floored.is(target) || !this.self.flesh.hurt().bothHands() || this.way(ApostleMove.TOW_RETURN, null, target) == null) {
+			return false;
+		}
+		this.self.begin(ApostleMove.TOW_RETURN);
+		return true;
 	}
 
 	/** The bug let go: false when there is no longer a way for it, and the weight already sent has to be stopped. */
@@ -356,7 +374,7 @@ public final class ApostleTow {
 
 	/** The arm for the blow this line is for, taken on the way: there is no time for it at the other end. */
 	private void changes(final ApostleMove move) {
-		WeaponStyle style = move == ApostleMove.TOW_FALL ? WeaponStyle.CLEAVE : this.blow == null ? null : this.blow.style;
+		WeaponStyle style = move.sworn() ? WeaponStyle.DRAW : move == ApostleMove.TOW_FALL ? WeaponStyle.CLEAVE : this.blow == null ? null : this.blow.style;
 		if (style != null && style != this.self.held()) {
 			this.self.arms.take(style);
 			this.self.level().playSound(null, this.self.blockPosition(), SoundEvents.ARMOR_EQUIP_CHAIN.value(), SoundSource.HOSTILE, 0.7F, 1.4F);
@@ -427,14 +445,16 @@ public final class ApostleTow {
 	}
 
 	/** 曳空・落: held at the top of the line for a breath, then down on where they are now. */
-	private boolean falls(final ServerLevel level, final ServerPlayer target, final int t) {
-		if (t < DROPS) {
+	private boolean falls(final ServerLevel level, final ServerPlayer target, final ApostleMove move, final int t) {
+		int drops = ApostleSilk.drops(move);
+		int down = ApostleSilk.down(move);
+		if (t < drops) {
 			this.self.setDeltaMovement(Vec3.ZERO);
 			return false;
 		}
-		if (t == DROPS) {
+		if (t == drops) {
 			Vec3 here = this.self.position();
-			Vec3 to = this.aim(target, DOWN - DROPS);
+			Vec3 to = this.aim(target, down - drops);
 			Vec3 aside = to.subtract(here).multiply(1.0, 0.0, 1.0);
 			double far = Math.max(0.0, Math.min(aside.length() - 1.4, DRIFT));
 			Vec3 over = new Vec3(here.x, to.y, here.z).add(aside.normalize().scale(far));
@@ -442,13 +462,13 @@ public final class ApostleTow {
 			floor = floor == null ? this.footing(new Vec3(here.x, to.y, here.z)) : floor;
 			this.way = new Way(here, floor == null ? new Vec3(here.x, to.y, here.z) : floor, Vec3.ZERO, here.add(0.0, 1.6, 0.0), to);
 			level.playSound(null, this.self.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.HOSTILE, 1.0F, 0.6F);
-			this.tell(new ApostleLinePayload(this.self.getId(), -1, level.getGameTime() - t, 0, 0, DROPS, DOWN, true, here, here, this.way.to, Vec3.ZERO, this.way.bug));
+			this.tell(new ApostleLinePayload(this.self.getId(), -1, level.getGameTime() - t, 0, 0, drops, down, true, here, here, this.way.to, Vec3.ZERO, this.way.bug));
 		}
-		if (t < DOWN && this.way != null) {
-			double u = (t - DROPS + 1.0) / (DOWN - DROPS);
+		if (t < down && this.way != null) {
+			double u = (t - drops + 1.0) / (down - drops);
 			return this.fly(level, this.way.at(u * u));
 		}
-		if (t == DOWN) {
+		if (t == down) {
 			this.down(level);
 			level.playSound(null, this.self.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.HOSTILE, 1.2F, 0.9F);
 			level.sendParticles(ParticleTypes.CLOUD, this.self.getX(), this.self.getY() + 0.1, this.self.getZ(), 26, 1.1, 0.05, 1.1, 0.06);
@@ -495,7 +515,7 @@ public final class ApostleTow {
 	/** Whether there is silk between them and a bug this tick of a line, for a blow to snap. */
 	private static boolean strung(final ApostleMove move, final int t) {
 		ApostleSilk.Beat beat = ApostleSilk.beat(move);
-		return move.tows() && t > beat.bite() && t <= (move == ApostleMove.TOW_FALL ? DROPS : beat.land());
+		return move.tows() && t > beat.bite() && t <= (move.falls() ? ApostleSilk.drops(move) : beat.land());
 	}
 
 	/** A blow found them: on a line, it goes; one that ends them there lets them fall. */

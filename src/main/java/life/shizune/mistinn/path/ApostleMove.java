@@ -140,7 +140,16 @@ public enum ApostleMove {
 	/** 太刀・納刀: the blade put away in front of the other, and down over it: what is done about that is up to them ({@link ApostleTachi}). */
 	STILL("still", 46, WeaponStyle.DRAW, 46, List.of(), List.of(), -1, -1),
 	/** 太刀・居合拔き打ち: out of the scabbard and through whoever is there, in one flat cut, the body driven behind it as far as they stand off. */
-	IAI_CUT("iai_cut", 32, WeaponStyle.DRAW, 3, List.of(new Hit(6, 4.2, 140.0F, 20.0F, 0.8, 0.0)), List.of(new Impulse(3, 1.35, 0.0, 0.08)), 0, 3);
+	IAI_CUT("iai_cut", 32, WeaponStyle.DRAW, 3, List.of(new Hit(6, 4.2, 140.0F, 20.0F, 0.8, 0.0)), List.of(new Impulse(3, 1.35, 0.0, 0.08)), 0, 3),
+	// ── 曳空と太刀: what no hunter has been taught ───────────────────────────
+	/** 曳空・大迴旋: high over them on the silk, over once like a wheel on the way down, and out of the cut that stops it twice round, the second as wide as the arm goes. */
+	TOW_WHEEL("tow_wheel", 84, null, 28,
+		List.of(new Hit(35, 3.2, 130.0F, 14.0F, 0.0, 0.0), new Hit(45, 4.4, 360.0F, 9.0F, 0.1, 0.0), new Hit(51, 5.4, 360.0F, 17.0F, 1.2, 0.0)),
+		List.of(new Impulse(42, 0.3, 0.0, 0.0)), -1, -1),
+	/** 曳空・往: low along the line and past them, the cut made in passing. */
+	TOW_PASS("tow_pass", 38, null, 10, List.of(new Hit(13, 3.2, 300.0F, 11.0F, 0.1, 0.0)), List.of(), -1, -1),
+	/** 曳空・返: turned on the spot where that set them down, and past them again on the other bug, once round behind the blade. */
+	TOW_RETURN("tow_return", 46, null, 8, List.of(new Hit(11, 3.4, 300.0F, 15.0F, 0.5, 0.0)), List.of(), -1, -1);
 
 	/** A blow: when it lands, how far and how wide it reaches (degrees, about the facing), what it takes, and how it throws. */
 	public record Hit(int tick, double reach, float arc, float damage, double knockback, double pull) {
@@ -208,7 +217,17 @@ public enum ApostleMove {
 
 	/** Whether this move goes along a line of silk. */
 	public boolean tows() {
-		return this == TOW_IN || this == TOW_ROUND || this == TOW_FOLD || this == TOW_OUT || this == TOW_FALL || this == TOW_REEL;
+		return this == TOW_IN || this == TOW_ROUND || this == TOW_FOLD || this == TOW_OUT || this == TOW_FALL || this == TOW_REEL || this.sworn();
+	}
+
+	/** Whether this line is one of those only the long sword is taken along. */
+	public boolean sworn() {
+		return this == TOW_WHEEL || this == TOW_PASS || this == TOW_RETURN;
+	}
+
+	/** Whether this line hangs them over the other and lets them fall. */
+	public boolean falls() {
+		return this == TOW_FALL || this == TOW_WHEEL;
 	}
 
 	/** Whether this move is part of 鎖刃. */

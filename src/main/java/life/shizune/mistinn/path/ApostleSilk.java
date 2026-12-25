@@ -48,6 +48,9 @@ public final class ApostleSilk {
 	private static final double BEHIND = 1.45;
 	/** Of the ways a hunter slips a line, the share a second bug bitten mid-air makes good. */
 	private static final double MENDED = 0.6;
+	/** What a line that is its own blow is worth, before anything is known of the other; and what one that takes both bugs costs beside one that takes one. */
+	private static final double OWN = 0.95;
+	private static final double BOTH = 1.5;
 
 	private ApostleSilk() {
 	}
@@ -63,8 +66,26 @@ public final class ApostleSilk {
 			case TOW_OUT -> new Beat(1, 3, 4, 11);
 			case TOW_FALL -> new Beat(3, 7, 12, 19);
 			case TOW_REEL -> new Beat(3, 7, 9, 16);
+			case TOW_WHEEL -> new Beat(3, 7, 12, 21);
+			case TOW_PASS -> new Beat(3, 6, 10, 17);
+			// let go as soon as they have skidded round to it
+			case TOW_RETURN -> new Beat(2, 5, 8, 15);
 			default -> new Beat(0, 0, 0, 0);
 		};
+	}
+
+	/** How high over the other a line that falls holds them. */
+	static double over(final ApostleMove line) {
+		return line == ApostleMove.TOW_WHEEL ? 7.0 : 5.0;
+	}
+
+	/** The tick such a line lets go of them at the top of it, and the tick they are down. */
+	public static int drops(final ApostleMove line) {
+		return line == ApostleMove.TOW_WHEEL ? 28 : 25;
+	}
+
+	public static int down(final ApostleMove line) {
+		return line == ApostleMove.TOW_WHEEL ? 35 : 30;
 	}
 
 	/** The blows a line can set down in front of: those that do not cross the ground again. */
@@ -110,6 +131,15 @@ public final class ApostleSilk {
 				case ROLL_LEFT, ROLL_RIGHT, ROLL_BACK, ROLL_IN, RUN -> 0.15;
 				case TOW_OUT, TOW_IN -> 0.05;
 			};
+			// out from under the fall is not out from under what comes after it
+			case TOW_WHEEL -> switch (response) {
+				case STAY, JUMP -> 1.0;
+				case TRADE, STEP_LEFT, STEP_RIGHT -> 0.8;
+				case BACK_OFF, ROLL_IN -> 0.6;
+				case ROLL_LEFT, ROLL_RIGHT -> 0.4;
+				case ROLL_BACK, RUN -> 0.25;
+				case TOW_OUT, TOW_IN -> 0.05;
+			};
 			// hauled in along one straight line: whoever is off it as the bug bites is not on it
 			case TOW_REEL -> switch (response) {
 				case STAY, BACK_OFF -> 1.0;
@@ -137,7 +167,7 @@ public final class ApostleSilk {
 	private static double cuts(final ApostleMove line) {
 		return switch (line) {
 			case TOW_ROUND -> 0.35;
-			case TOW_FALL -> 0.25;
+			case TOW_FALL, TOW_WHEEL -> 0.25;
 			// that one is cut from its other end, and {@link #meets} has it already
 			case TOW_REEL -> 0.0;
 			default -> 0.75;
@@ -170,10 +200,10 @@ public final class ApostleSilk {
 		}
 		ApostleMove best = null;
 		double most = 0.0;
-		if (line == ApostleMove.TOW_FALL) {
+		if (line.blow()) {
 			// it is its own blow: judged as the great leap is
-			best = ApostleMove.TOW_FALL;
-			most = 0.95 * (s.stamina() < ApostleChoice.WINDED ? 1.6 : 1.0) * (s.action() == PlayerAction.TREAT ? 1.4 : 1.0);
+			best = line;
+			most = OWN * (s.stamina() < ApostleChoice.WINDED ? 1.6 : 1.0) * (s.action() == PlayerAction.TREAT ? 1.4 : 1.0);
 		} else {
 			for (ApostleMove blow : ApostleChoice.BLOWS) {
 				if (!follows(blow) || !allows.test(blow)) {
@@ -214,7 +244,7 @@ public final class ApostleSilk {
 		if (all <= 0.0) {
 			return null;
 		}
-		double worth = (met - cut * CUT_COSTS) / all * most * (0.5 + came) * means.arms() - price(means);
+		double worth = (met - cut * CUT_COSTS) / all * most * (0.5 + came) * means.arms() - price(means) * (line == ApostleMove.TOW_PASS ? BOTH : 1.0);
 		return worth <= 0.0 ? null : new Plan(line, best, worth);
 	}
 

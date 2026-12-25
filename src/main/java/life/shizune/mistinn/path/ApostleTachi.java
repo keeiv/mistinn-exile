@@ -155,6 +155,25 @@ final class ApostleTachi {
 					this.dust(level, 1.8, 30, 0.5);
 				}
 			}
+			case TOW_WHEEL -> {
+				if (t == 29) {
+					this.leaves(level);
+				}
+				if (t == 42) {
+					level.playSound(null, this.self.blockPosition(), SoundEvents.TRIDENT_RIPTIDE_2.value(), SoundSource.HOSTILE, 0.8F, 1.2F);
+				}
+				if (t == 45 || t == 51) {
+					this.dust(level, 0.0, t == 45 ? 18 : 40, t == 45 ? 1.1 : 2.2);
+				}
+			}
+			case TOW_PASS, TOW_RETURN -> {
+				if (t == ApostleSilk.beat(move).pull() + 1) {
+					this.leaves(level);
+				}
+				if (t == ApostleSilk.beat(move).land()) {
+					this.dust(level, 0.6, 14, 0.4);
+				}
+			}
 			case FORESIGHT -> {
 				if (t == 1) {
 					level.playSound(null, this.self.blockPosition(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.HOSTILE, 0.8F, 1.7F);

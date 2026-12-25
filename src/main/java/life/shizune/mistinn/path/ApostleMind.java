@@ -479,7 +479,7 @@ final class ApostleMind {
 		} else if (move == ApostleMove.ROLL_LEFT || move == ApostleMove.ROLL_RIGHT) {
 			this.self.flesh.rolled(this.self, now);
 		}
-		if (this.studied != null && move.tows() && move != ApostleMove.TOW_OUT && move != ApostleMove.TOW_FOLD) {
+		if (this.studied != null && move.tows() && move != ApostleMove.TOW_OUT && move != ApostleMove.TOW_FOLD && move != ApostleMove.TOW_RETURN) {
 			// a line is a tell like any other: what is done about it is learned
 			int there = move.hits.isEmpty() ? ApostleSilk.beat(move).land() : ApostleChoice.first(move);
 			this.study.lesson(move.id, this.studied, this.self.position(), now, now + there, now + there + 2, now + there + 14);

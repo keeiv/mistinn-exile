@@ -14,6 +14,7 @@ import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -171,6 +172,48 @@ public final class MistinnApostleTowTest {
 		fight.apostle.tow.go(ApostleMove.TOW_FALL, ApostleMove.TOW_FALL);
 		helper.runAfterDelay(23, () -> helper.assertTrue(fight.apostle.getY() > fight.hunter.getY() + 4.0, "held over them: " + (fight.apostle.getY() - fight.hunter.getY())));
 		helper.succeedWhen(() -> helper.assertTrue(fight.hunter.getHealth() < whole && Math.abs(fight.apostle.getY() - fight.hunter.getY()) < 0.6, "and down through them"));
+	}
+
+	@GameTest(maxTicks = 80)
+	public void upOverAndAllRound(final GameTestHelper helper) {
+		Fight fight = new Fight(helper, 210, 5.0);
+		fight.apostle.tow.go(ApostleMove.TOW_WHEEL, ApostleMove.TOW_WHEEL);
+		helper.runAfterDelay(26, () -> helper.assertTrue(fight.apostle.getY() > fight.hunter.getY() + 6.0 && fight.apostle.held() == WeaponStyle.DRAW,
+			"held high over them, the long sword in hand: " + (fight.apostle.getY() - fight.hunter.getY()) + " " + fight.apostle.held()));
+		float[] left = new float[1];
+		helper.runAfterDelay(39, () -> {
+			helper.assertTrue(Math.abs(fight.apostle.getY() - fight.hunter.getY()) < 0.6, "down again: " + (fight.apostle.getY() - fight.hunter.getY()));
+			// one who was clear of the fall is still not clear of what comes after it, not even behind their back
+			Vec3 behind = fight.apostle.position().subtract(Vec3.directionFromRotation(0.0F, fight.apostle.getYRot()).scale(3.0));
+			fight.hunter.teleportTo(behind.x, behind.y, behind.z);
+			fight.hunter.setHealth(fight.hunter.getMaxHealth());
+			left[0] = fight.hunter.getHealth();
+		});
+		helper.runAfterDelay(54, () -> {
+			helper.assertTrue(fight.hunter.getHealth() < left[0] && fight.apostle.move() == ApostleMove.TOW_WHEEL,
+				"and round: " + left[0] + " to " + fight.hunter.getHealth() + " in " + fight.apostle.move());
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 80)
+	public void pastThemAndBack(final GameTestHelper helper) {
+		Fight fight = new Fight(helper, 230, 5.5);
+		float whole = fight.hunter.getHealth();
+		double from = fight.apostle.getZ() - fight.hunter.getZ();
+		float[] once = new float[1];
+		fight.apostle.tow.go(ApostleMove.TOW_PASS, ApostleMove.TOW_PASS);
+		helper.runAfterDelay(18, () -> {
+			once[0] = fight.hunter.getHealth();
+			helper.assertTrue(once[0] < whole && (fight.apostle.getZ() - fight.hunter.getZ()) * from < 0.0,
+				"cut in passing, and beyond them: " + once[0] + " " + (fight.apostle.getZ() - fight.hunter.getZ()));
+		});
+		helper.runAfterDelay(22, () -> helper.assertTrue(fight.apostle.move() == ApostleMove.TOW_RETURN, "with the other bug to come back on: " + fight.apostle.move()));
+		helper.runAfterDelay(38, () -> {
+			helper.assertTrue(fight.hunter.getHealth() < once[0] && fight.apostle.tow.bugs() == 0 && !fight.apostle.isNoGravity(), "cut again on the way back, and both are out: "
+				+ fight.hunter.getHealth() + " " + fight.apostle.tow.bugs());
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 120)
