@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.flow;
 
 import java.util.function.Supplier;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.anim.InHand;
 import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.skytow.SilkArts;
@@ -203,6 +204,13 @@ public final class FlowInput {
 	private static EarlyPress.Answer attempt(final LocalPlayer player, final FlowMove asked, final int way) {
 		if (!FlowRules.wields(player) || player.isUsingItem()) {
 			return EarlyPress.Answer.SPENT;
+		}
+		EarlyPress.Answer out = InHand.answer();
+		if (out != null) {
+			if (kept != null) {
+				KEPT.press();
+			}
+			return out;
 		}
 		Flow now = FlowClient.own();
 		if (asked == FlowMove.SHEATHE && FlowRules.bare(player)) {

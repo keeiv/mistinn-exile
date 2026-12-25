@@ -1,11 +1,12 @@
 package life.shizune.mistinn.client.gear;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
+import life.shizune.mistinn.client.mixin.ItemLayerAccessor;
+import life.shizune.mistinn.client.mixin.ItemLayersAccessor;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.gear.Hung;
 import life.shizune.mistinn.gear.Hung.Place;
@@ -22,6 +23,7 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -29,7 +31,11 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShieldItem;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /** 掛在身上: the weapons and tools of the hotbar on the hunter's back and at their belt ({@link Hung}), but for what is in the hand. */
 public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -58,6 +64,8 @@ public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 	}
 
 	public static final RenderStateDataKey<Shown> KEY = RenderStateDataKey.create(() -> "mistinn:hung");
+	/** A trident hangs as its picture and is held as a solid, prongs up the other way: from the solid to where the picture has the same. */
+	private static final Matrix4f PICTURE_OF_TRIDENT = new Matrix4f().translation(0.5F, 0.5F, 0.5F).rotateZ(-Mth.PI / 4.0F).rotateX(Mth.PI).scale(0.73F).translate(0.0F, -0.75F, 0.0F);
 	/** A picture's corner to its other corner, in its own pixels. */
 	private static final float LENGTH = 22.6F;
 	/** The back of the body, with a coat or a chestplate on it. */
@@ -106,9 +114,18 @@ public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		}
 	}
 
+	/** Whether a thing hangs there by its head, the end of its shaft down. */
+	public static boolean headUp(final ItemStack stack, final Place place) {
+		return way(stack, place) == Way.HEAD_UP;
+	}
+
 	private static Way way(final ItemStack stack, final Place place) {
 		if (stack.getItem() instanceof ShieldItem) {
 			return Way.FACE;
+		}
+		if (place == Place.BACK || place == Place.BACK_OFF) {
+			// one grip over the weapon shoulder, the other down behind the hip: the same hand gets to either
+			return place == Place.BACK ? Way.GRIP_UP : Way.HEAD_UP;
 		}
 		boolean tool = stack.is(ItemTags.AXES) || stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.HOES) || stack.is(ItemTags.SHOVELS)
 			|| stack.getItem() instanceof net.minecraft.world.item.MaceItem;
@@ -148,10 +165,51 @@ public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			case SCABBARD -> new At(4.7F, 10.6F, -2.6F, 0.24F, 0.0F, 64.0F, 90.0F);
 			case HIP -> way == Way.HEAD_UP ? new At(-5.0F, 11.4F, -0.4F, 0.3F, 0.0F, 22.0F, 90.0F) : new At(-4.9F, 11.0F, -1.6F, 0.27F, 0.0F, 48.0F, 90.0F);
 			case SMALL -> new At(0.0F, 11.2F, pack == null ? back - 0.3F : 3.0F, 0.0F, -72.0F, 0.0F, 0.0F);
-			case BACK -> pack == null ? new At(0.0F, 6.0F, back, 0.0F, -34.0F, 0.0F, 0.0F) : new At(-pack[1] - CLEAR, 5.2F, 4.6F, 0.05F, -4.0F, -4.0F, 90.0F);
+			case BACK -> pack == null ? new At(-0.7F, 6.0F, back, 0.0F, -34.0F, 0.0F, 0.0F) : new At(-pack[1] - CLEAR, 5.2F, 4.6F, 0.05F, -4.0F, -4.0F, 90.0F);
 			case BACK_OFF -> pack == null ? new At(0.0F, 6.0F, back + 1.0F, 0.0F, 34.0F, 0.0F, 0.0F) : new At(pack[1] + CLEAR, 5.2F, 4.6F, 0.05F, 4.0F, -4.0F, 90.0F);
 			case OUTSIDE -> new At(0.0F, 6.2F, pack == null ? back + (crossed ? 0.4F : -1.6F) : pack[0] - 1.2F, 0.0F, 0.0F, 0.0F, 0.0F);
 		};
+	}
+
+	/** From the body, in blocks, to the thing in its place there, as large as it is there. */
+	private static Matrix4f set(final Place place, final Way way, final float size, final boolean framed, final AvatarRenderState state, final boolean crossed) {
+		At at = at(place, way, state, crossed);
+		int side = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
+		Matrix4f set = new Matrix4f().translation(side * at.x() / 16.0F, at.y() / 16.0F, at.z() / 16.0F).rotateZ(side * at.roll() * Mth.DEG_TO_RAD)
+			.rotateX(at.lean() * Mth.DEG_TO_RAD).rotateY(side * at.turn() * Mth.DEG_TO_RAD).scale(size).translate(0.0F, at.by() * LENGTH / 16.0F, 0.0F);
+		// a picture has its grip low on the left and its point high on the right; the body's down is the picture's up
+		set.rotateZ((way == Way.FACE ? 180.0F : way == Way.HEAD_UP ? 225.0F : 45.0F) * Mth.DEG_TO_RAD);
+		// the game turns a thing on a wall to face whoever looks at it
+		return framed ? set.rotateY(Mth.PI) : set;
+	}
+
+	/** From the body, in blocks, to the model of what hangs there: for the hand that goes to take it, or null for a thing with no shape of its own. */
+	public static @Nullable Matrix4f placed(final LivingEntity entity, final ItemStack stack, final Place place, final AvatarRenderState state, final boolean crossed) {
+		boolean ours = Weapons.profile(stack) != null;
+		ItemStackRenderState item = new ItemStackRenderState();
+		Minecraft.getInstance().getItemModelResolver().updateForLiving(item, stack, ours ? ItemDisplayContext.NONE : ItemDisplayContext.FIXED, entity);
+		Matrix4f model = model(item);
+		if (model == null) {
+			return null;
+		}
+		Matrix4f there = set(place, way(stack, place), size(stack, place), !ours, state, crossed).mul(model);
+		return stack.is(Items.TRIDENT) ? there.mul(PICTURE_OF_TRIDENT) : there;
+	}
+
+	/** The way the point of a thing lies in the model of it that a hand holds: a picture has it at the upper right. */
+	public static Vector3f point(final ItemStack stack) {
+		return stack.is(Items.TRIDENT) ? new Vector3f(0.0F, -1.0F, 0.0F) : new Vector3f(1.0F, 1.0F, 0.0F).normalize();
+	}
+
+	/** From where an item is drawn to its own model, or null for an item with nothing to draw. */
+	public static @Nullable Matrix4f model(final ItemStackRenderState item) {
+		ItemLayersAccessor layers = (ItemLayersAccessor) item;
+		if (layers.mistinn$layerCount() == 0) {
+			return null;
+		}
+		PoseStack.Pose display = new PoseStack.Pose();
+		((ItemLayerAccessor) layers.mistinn$layers()[0]).mistinn$applyTransform(display);
+		return new Matrix4f(display.pose());
 	}
 
 	@Override
@@ -160,29 +218,12 @@ public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 		if (shown == null) {
 			return;
 		}
-		int side = state.mainArm == HumanoidArm.RIGHT ? 1 : -1;
 		boolean crossed = shown.pieces().stream().anyMatch(piece -> piece.place() == Place.BACK || piece.place() == Place.BACK_OFF);
 		pose.pushPose();
 		this.getParentModel().body.translateAndRotate(pose);
 		for (Piece piece : shown.pieces()) {
-			At at = at(piece.place(), piece.way(), state, crossed);
 			pose.pushPose();
-			pose.translate(side * at.x() / 16.0F, at.y() / 16.0F, at.z() / 16.0F);
-			pose.rotateDegrees(Axis.ZP, side * at.roll());
-			pose.rotateDegrees(Axis.XP, at.lean());
-			pose.rotateDegrees(Axis.YP, side * at.turn());
-			pose.scale(piece.size(), piece.size(), piece.size());
-			pose.translate(0.0F, at.by() * LENGTH / 16.0F, 0.0F);
-			if (piece.way() == Way.FACE) {
-				pose.rotateDegrees(Axis.ZP, 180.0F);
-			} else {
-				// a picture has its grip low on the left and its point high on the right; the body's down is the picture's up
-				pose.rotateDegrees(Axis.ZP, piece.way() == Way.HEAD_UP ? 225.0F : 45.0F);
-			}
-			if (piece.framed()) {
-				// the game turns a thing on a wall to face whoever looks at it
-				pose.rotateDegrees(Axis.YP, 180.0F);
-			}
+			pose.mulPose(set(piece.place(), piece.way(), piece.size(), piece.framed(), state, crossed));
 			piece.item().submit(pose, collector, light, OverlayTexture.NO_OVERLAY, state.outlineColor);
 			pose.popPose();
 		}

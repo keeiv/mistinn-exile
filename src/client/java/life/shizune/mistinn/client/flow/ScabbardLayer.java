@@ -2,7 +2,7 @@ package life.shizune.mistinn.client.flow;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.anim.Blow;
-import life.shizune.mistinn.client.anim.Carry;
+import life.shizune.mistinn.client.anim.DrawPose;
 import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.duel.DuelDraw;
@@ -56,14 +56,14 @@ public final class ScabbardLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		boolean home = staged != null ? !staged.blade() : !held || home(state);
 		float sway = Mth.sin(state.walkAnimationPos * 0.6662F - 0.5F) * Math.min(1.0F, state.walkAnimationSpeed);
 		Blow blow = Blow.of(state);
-		float ready = !held ? 0.0F : blow != null ? blow.scabbard() : Carry.scabbard(state);
-		return new ScabbardShape.Worn(scabbard, home ? blade : null, ready, staged != null ? 0.0F : sway * (1.0F - ready));
+		float ready = !held ? 0.0F : blow != null ? blow.scabbard() : DrawPose.scabbard(state);
+		return new ScabbardShape.Worn(scabbard, home ? blade : null, ready, staged != null ? 0.0F : sway * (1.0F - ready), blow == null ? DrawPose.across(state) : 0.0F);
 	}
 
 	/** Whether the hand that should hold a weapon has not got it out yet, or has put it away for other work. */
 	public static boolean home(final AvatarRenderState state) {
 		HeavyClient.Pose pose = state.getData(HeavyClient.KEY);
-		return pose != null && FlowClient.sheathed(pose.flow()) || Carry.reaching(state) || Grasp.stowed(state)
+		return pose != null && FlowClient.sheathed(pose.flow()) || DrawPose.reaching(state) || Grasp.stowed(state)
 			|| state.getData(SkytowPose.KEY) != null && (state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).isEmpty();
 	}
 

@@ -6,6 +6,7 @@ import java.util.function.Function;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.DrawPose;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.client.combat.ParryClient;
@@ -36,7 +37,8 @@ final class PoseSandbox {
 		List<String> faults = new ArrayList<>();
 		for (WeaponStyle style : WeaponStyle.values()) {
 			world.getServer().runOnServer(server -> MistinnCombatTest.player(server).setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON))));
-			context.waitTicks(3);
+			// out of its place on the body first
+			context.waitTicks(25);
 			List<String> found = context.computeOnClient(mc -> {
 				List<String> out = new ArrayList<>();
 				for (int i = 0; i <= 14; i++) {
@@ -57,16 +59,17 @@ final class PoseSandbox {
 						measure(mc, style + met, tick, out, state -> state.setData(ParryClient.KEY, ParryClient.posed(kind, tick + 3.0F, tick)));
 					}
 				}
-				// each weapon taken in hand from the way every other was carried, at a walk and at a sprint
-				for (WeaponStyle was : WeaponStyle.values()) {
-					for (int i = -8; i <= 20; i++) {
+				// each weapon taken from its place on the body, and hung up there again
+				for (boolean away : new boolean[] {false, true}) {
+					DrawPose.previewAway = away;
+					for (int i = away ? 0 : -8; i < 20; i++) {
 						float drawn = i < 0 ? i / 8.0F : i / 20.0F;
-						for (float run : new float[] {0.0F, 1.0F}) {
-							Carry.State drawing = new Carry.State(style, 1.0F, run, 0.0F, drawn, was);
-							measure(mc, style + " drawn after " + was + (run > 0.0F ? ", at a sprint" : ""), drawn, out, state -> state.setData(Carry.KEY, drawing));
-						}
+						DrawPose.preview = drawn;
+						measure(mc, style + (away ? " hung up" : " drawn"), drawn, out, state -> { });
 					}
 				}
+				DrawPose.preview = Float.NaN;
+				DrawPose.previewAway = false;
 				// every light swing of the branch's chain as well, and each setting out from the last one's follow-through
 				for (int step = 0; step < WeaponSwings.steps(style); step++) {
 					Clip clip = WeaponSwings.clip(style, step);
@@ -87,25 +90,24 @@ final class PoseSandbox {
 		MistinnCombatTest.check(faults.isEmpty(), "every heavy blow, swing, guard and carry stays clear of the floor, the head and the torso: " + faults);
 	}
 
-	/** A weapon changed for another is drawn, seen from outside: the hand goes back for it empty. Through the hunter's own eyes it is in hand at once. */
+	/** A weapon changed for another is drawn, seen from outside: the hand goes for it empty, and that is what the hunter sees of it as well. */
 	static void swapped(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		for (CameraType view : new CameraType[] {CameraType.THIRD_PERSON_BACK, CameraType.FIRST_PERSON}) {
-			boolean own = view.isFirstPerson();
 			context.runOnClient(mc -> mc.options.setCameraType(view));
 			take(context, world, WeaponStyle.SLASH, 20);
-			MistinnCombatTest.check(hunter(context, state -> state.getData(Carry.KEY).drawn()) == 1.0F, "a weapon held a while is carried");
+			MistinnCombatTest.check(hunter(context, state -> state.getData(DrawPose.KEY) == null), "a weapon held a while is carried");
 			take(context, world, WeaponStyle.THRUST, 0);
 			boolean emptied = false;
 			boolean drawing = false;
 			for (int tick = 0; tick < 6; tick++) {
 				context.waitTick();
-				drawing |= hunter(context, state -> state.getData(Carry.KEY).style() == WeaponStyle.THRUST && state.getData(Carry.KEY).drawn() < 1.0F);
+				drawing |= hunter(context, state -> state.getData(DrawPose.KEY) != null);
 				emptied |= hunter(context, state -> state.rightHandItemState.isEmpty());
 			}
 			MistinnCombatTest.check(drawing, "a weapon just taken in hand is being drawn, " + view);
-			MistinnCombatTest.check(emptied != own, "the hand goes back for it empty only as others see it, " + view);
+			MistinnCombatTest.check(emptied, "the hand goes for it empty, " + view);
 			context.waitTicks(20);
-			MistinnCombatTest.check(hunter(context, state -> state.getData(Carry.KEY).drawn()) == 1.0F, "and then it is carried, " + view);
+			MistinnCombatTest.check(hunter(context, state -> state.getData(DrawPose.KEY) == null), "and then it is carried, " + view);
 		}
 		world.getServer().runOnServer(server -> MistinnCombatTest.player(server).setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 		context.waitTicks(3);

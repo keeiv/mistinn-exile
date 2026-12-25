@@ -134,6 +134,10 @@ public final class MistinnAttachments {
 	public static final AttachmentType<life.shizune.mistinn.gear.Hung> HUNG = Synced.of(AttachmentRegistry.<life.shizune.mistinn.gear.Hung>create(Mistinn.id("hung"), builder -> builder
 		.syncWith(life.shizune.mistinn.gear.Hung.STREAM_CODEC, AttachmentSyncPredicate.all())), life.shizune.mistinn.gear.Hung.STREAM_CODEC, Synced.Reach.ALL);
 
+	/** Whether this hunter is hanging up what is in their hand, for those who see them. */
+	public static final AttachmentType<Boolean> STOWING = Synced.of(AttachmentRegistry.<Boolean>create(Mistinn.id("stowing"), builder -> builder
+		.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.allButTarget())), ByteBufCodecs.BOOL, Synced.Reach.ALL);
+
 	/** Stamina, 0 to 100. Not saved: a hunter rejoins rested. */
 	public static final AttachmentType<Float> STAMINA = Synced.of(AttachmentRegistry.<Float>create(Mistinn.id("stamina"), builder -> builder
 		.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.FLOAT, Synced.Reach.SELF);

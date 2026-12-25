@@ -6,6 +6,7 @@ import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.DigPose;
+import life.shizune.mistinn.client.anim.DrawPose;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.Reins;
@@ -34,6 +35,12 @@ public abstract class HumanoidHeavyMixin {
 		if (state instanceof AvatarRenderState) {
 			AsleepPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		}
+	}
+
+	/** Over the walk and the run, which it comes back to. */
+	@Inject(method = "setupAnim", at = @At("TAIL"), order = 920)
+	private void mistinn$take(final HumanoidRenderState state, final CallbackInfo ci) {
+		DrawPose.limbs(state, (HumanoidModel<?>) (Object) this);
 	}
 
 	/** Hands on a ladder or on oars; a blow struck from there has its arm. */

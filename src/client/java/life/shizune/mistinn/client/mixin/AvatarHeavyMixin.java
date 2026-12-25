@@ -7,6 +7,7 @@ import life.shizune.mistinn.client.anim.AsleepPose;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.DigPose;
+import life.shizune.mistinn.client.anim.DrawPose;
 import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.MealPose;
@@ -15,7 +16,6 @@ import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.anim.WoundPose;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
@@ -39,6 +39,7 @@ public abstract class AvatarHeavyMixin {
 		state.setData(DuelDraw.KEY, DuelDraw.sample(entity, state.getData(DuelStage.KEY)));
 		state.setData(Grasp.KEY, state.getData(DuelStage.KEY) != null ? null : Grasp.sample(entity, state, partialTicks));
 		state.setData(Carry.KEY, Carry.sample(entity, state));
+		state.setData(DrawPose.KEY, DrawPose.sample(entity, state));
 		state.setData(Reins.KEY, Reins.sample(entity, state, partialTicks));
 		state.setData(AirPose.KEY, state.getData(DuelStage.KEY) != null ? null : AirPose.sample(entity, state));
 		state.setData(MealPose.KEY, MealPose.sample(entity, state));
@@ -48,9 +49,7 @@ public abstract class AvatarHeavyMixin {
 		if (Grasp.stowed(state) && Grasp.puts(entity)) {
 			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
 		}
-		Minecraft mc = Minecraft.getInstance();
-		// the picture through their own eyes is made from a state of this body too: there the weapon is in hand at once
-		if (Carry.reaching(state) && !(entity == mc.player && mc.options.getCameraType().isFirstPerson())) {
+		if (DrawPose.reaching(state)) {
 			(state.mainArm == HumanoidArm.RIGHT ? state.rightHandItemState : state.leftHandItemState).clear();
 		}
 		Blow blow = Blow.of(state);
