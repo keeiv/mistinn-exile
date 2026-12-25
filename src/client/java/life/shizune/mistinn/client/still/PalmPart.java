@@ -41,6 +41,7 @@ final class PalmPart extends StillPart {
 		StillHud.near = Track.part(t, NEARS, NEARS + 60);
 		if (t >= TURNS && (t - TURNS) % EACH == 0 && StillHud.head < StillHud.HEAD_FRAMES - 1) {
 			StillHud.head++;
+			StillHud.knock(life.shizune.mistinn.body.BodyPart.HEAD, 1.2F);
 			StillClient.sound(MistinnSounds.STILL_BONE, 0.7F, 1.0F - StillHud.head * 0.06F);
 		}
 		String said = Component.translatable("message.mistinn.still.place").getString();

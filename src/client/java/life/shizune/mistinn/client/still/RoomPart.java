@@ -88,20 +88,18 @@ final class RoomPart extends StillPart {
 			this.other.keep();
 		}
 		if (t == FIRST) {
-			this.stand(player, 15.0, 0.35F);
+			this.stand(player, 15.0, Motion.CAUGHT);
 		} else if (t == FIRST + 106 || t == SECOND + 78) {
 			StillWorld.figures().clear();
 			this.other = null;
 		} else if (t == SECOND) {
-			this.stand(player, 5.0, 0.7F);
+			this.stand(player, 5.0, Motion.CLOSER);
 		} else if (t == 496) {
 			StillClient.sound(MistinnSounds.STILL_SWELL, 0.8F, 1.0F);
 		} else if (t == FACE) {
 			// it was never behind
 			Figure near = new Figure(player.position().add(0.0, 0.0, 0.92), 180.0F, true, 3);
-			near.arm = 0.85F;
-			near.nod = 7.0F;
-			StillWorld.figures().add(near);
+			StillWorld.figures().add(near.in(Motion.GRAB, 0.0F));
 			this.other = near;
 		} else if (t == STUNG) {
 			StillClient.sound(MistinnSounds.STILL_STING, 1.0F, 1.0F);
@@ -116,12 +114,11 @@ final class RoomPart extends StillPart {
 		}
 	}
 
-	/** Its back to them, as if it had been on its way the other way. */
-	private void stand(final LocalPlayer player, final double behind, final float arm) {
+	/** Its back to them, stopped in the middle of a step, as if it had been on its way the other way. */
+	private void stand(final LocalPlayer player, final double behind, final Motion held) {
 		Figure figure = new Figure(player.position().add(0.0, 0.0, -behind), 180.0F, true, 11);
 		figure.blank = false;
-		figure.arm = arm;
-		StillWorld.figures().add(figure);
+		StillWorld.figures().add(figure.in(held, 0.0F));
 		this.other = figure;
 	}
 

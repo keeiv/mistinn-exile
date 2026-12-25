@@ -8,6 +8,7 @@ import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
 import life.shizune.mistinn.client.skytow.SkytowPose;
+import life.shizune.mistinn.client.still.StillActor;
 import life.shizune.mistinn.gear.Hung;
 import life.shizune.mistinn.path.Thirteenth;
 import life.shizune.mistinn.registry.MistinnAttachments;
@@ -55,6 +56,11 @@ public final class ScabbardLayer extends RenderLayer<AvatarRenderState, PlayerMo
 		boolean held = !wears || hung.holds(Hung.Place.SCABBARD);
 		boolean home = staged != null ? !staged.blade() : !held || home(state);
 		float sway = Mth.sin(state.walkAnimationPos * 0.6662F - 0.5F) * Math.min(1.0F, state.walkAnimationSpeed);
+		StillActor.Acting acting = state.getData(StillActor.KEY);
+		if (acting != null) {
+			float[] turned = StillActor.scabbard(acting);
+			return new ScabbardShape.Worn(scabbard, home ? blade : null, turned[0], 0.0F, turned[1]);
+		}
 		Blow blow = Blow.of(state);
 		float ready = !held ? 0.0F : blow != null ? blow.scabbard() : DrawPose.scabbard(state);
 		return new ScabbardShape.Worn(scabbard, home ? blade : null, ready, staged != null ? 0.0F : sway * (1.0F - ready), blow == null ? DrawPose.across(state) : 0.0F);

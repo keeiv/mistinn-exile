@@ -21,7 +21,6 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.util.Mth;
 
 /**
  * The hand on the plain, made of those who stood there: a wrist, a palm and five fingers of three joints. Its shape is
@@ -30,11 +29,8 @@ import net.minecraft.util.Mth;
 final class HandModel extends Model<HandModel.Grip> {
 	static final String[] FINGERS = {"index", "middle", "ring", "little"};
 
-	/**
-	 * How it is held this frame: how far each finger is bent (0 straight, 1 shut), the thumb the same, how far the fingers
-	 * are spread, how much of the first finger there is, and how far the wrist is bent toward the palm in degrees.
-	 */
-	record Grip(float index, float middle, float ring, float little, float thumb, float spread, float first, float wrist) {
+	/** How it is held this frame: every joint of it, in degrees, as {@code fingers.<finger>_<joint>} of a take has them. */
+	record Grip(StillTake.Moment now) {
 	}
 
 	private final ModelPart palm;
@@ -100,23 +96,24 @@ final class HandModel extends Model<HandModel.Grip> {
 	@Override
 	public void setupAnim(final Grip grip) {
 		super.setupAnim(grip);
-		this.palm.xRot = grip.wrist * Mth.DEG_TO_RAD;
-		float[] bent = {grip.index, grip.middle, grip.ring, grip.little};
+		StillTake.Moment now = grip.now;
+		this.palm.xRot = now.turn("fingers.wrist");
+		this.palm.zRot = now.turn("fingers.wrist_side");
 		for (int i = 0; i < FINGERS.length; i++) {
-			this.fingers[i][0].xRot = bent[i] * 1.35F;
-			this.fingers[i][1].xRot = bent[i] * 1.65F;
-			this.fingers[i][2].xRot = bent[i] * 1.15F;
-			this.fingers[i][0].zRot = (i - 1.5F) * 0.16F * grip.spread * (this.fingers[0][0].x < this.fingers[3][0].x ? 1.0F : -1.0F);
-			boolean there = i > 0 || grip.first > 0.02F;
-			this.fingers[i][0].visible = there;
-			float whole = i > 0 ? 1.0F : Math.max(0.02F, grip.first);
-			this.fingers[i][0].xScale = whole;
-			this.fingers[i][0].yScale = whole;
-			this.fingers[i][0].zScale = whole;
+			for (int joint = 0; joint < 3; joint++) {
+				this.fingers[i][joint].xRot = now.turn("fingers." + FINGERS[i] + "_" + (joint + 1));
+			}
+			this.fingers[i][0].zRot = now.turn("fingers." + FINGERS[i] + "_side");
 		}
-		float side = this.thumb[0].x < 0.0F ? 1.0F : -1.0F;
-		this.thumb[0].yRot = side * grip.thumb * 0.9F;
-		this.thumb[0].zRot = side * (0.35F * grip.thumb - 0.2F * grip.spread);
-		this.thumb[1].zRot = side * grip.thumb * 0.8F;
+		// the first may have been cut through above its first joint, and be on its way back
+		float whole = now.value("fingers.first");
+		this.fingers[0][1].visible = whole > 0.02F;
+		this.fingers[0][1].xScale = Math.max(0.02F, whole);
+		this.fingers[0][1].yScale = Math.max(0.02F, whole);
+		this.fingers[0][1].zScale = Math.max(0.02F, whole);
+		this.thumb[0].xRot = now.turn("fingers.thumb_1");
+		this.thumb[0].yRot = now.turn("fingers.thumb_turn");
+		this.thumb[0].zRot = now.turn("fingers.thumb_side");
+		this.thumb[1].zRot = now.turn("fingers.thumb_2");
 	}
 }

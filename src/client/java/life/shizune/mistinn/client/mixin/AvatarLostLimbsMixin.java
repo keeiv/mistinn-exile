@@ -22,7 +22,7 @@ public abstract class AvatarLostLimbsMixin {
 		state.setData(LostLimbsView.KEY, missing == 0 ? null : missing);
 		if (life.shizune.mistinn.client.still.StillActor.is(entity)) {
 			state.setData(LostLimbsView.KEY, life.shizune.mistinn.client.still.StillActor.gone());
-			state.setData(life.shizune.mistinn.client.still.StillActor.KEY, life.shizune.mistinn.client.still.StillActor.acting());
+			state.setData(life.shizune.mistinn.client.still.StillActor.KEY, life.shizune.mistinn.client.still.StillActor.acting(partialTicks));
 		} else {
 			state.setData(life.shizune.mistinn.client.still.StillActor.KEY, null);
 		}

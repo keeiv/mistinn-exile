@@ -19,12 +19,13 @@ import org.jspecify.annotations.Nullable;
 final class FightPart extends StillPart {
 	/** Where the hand gets up, ahead of the hunter; and how large it is. */
 	static final double FAR = 20.0;
-	private static final float SIZE = 2.6F;
 	private static final int LENGTH = 928;
 
-	private static final int ROLLS = 98;
 	private static final int SLAMS = 110;
-	private static final int CUTS = 167;
+	private static final int CUTS = 174;
+	/** One after another they come up, this long from the first to the last, and each is up for so long before it reaches. */
+	private static final int COME_UP = 24;
+	private static final int PUT_OUT = 38;
 	private static final int REGROWS = 214;
 	private static final int FLICKS = 300;
 	private static final int LANDS = 322;
@@ -35,60 +36,49 @@ final class FightPart extends StillPart {
 	private static final int TAKES_UP = 616;
 	private static final int SWEEPS = 668;
 	private static final int CUTS_AGAIN = 690;
-	private static final int BREAKS = 744;
+	private static final int MET = 744;
+	private static final int BREAKS = 749;
 	private static final int LIFTS = 776;
 	private static final int SNAPS = 862;
 	private static final int CAUGHT = 885;
 	private static final int DARKENS = 910;
 
-	private static final Track HAND_X = Track.of(0, 0, 262, 0, 290, -2, 345, -2, 380, 0, 640, 0, 668, 0, 716, 0, 740, -2.5F, 860, 0);
-	private static final Track HAND_Y = Track.of(0, -1, 100, -1, SLAMS, 1.3F, 182, 1.3F, 206, -1, 262, -1, 290, -3, 326, -3, 350, -1, 640, -1, 660, 0.6F, 684, 0.6F,
-		700, -1, 732, -1, BREAKS, 0.5F, 756, 0.5F,
-		790, -24, 860, -24, 880, 2);
-	private static final Track HAND_Z = Track.of(0, 20, 80, 11, 104, 8, 182, 8, 210, 16, 262, 16, 290, 10, 326, 10, 360, 16, 640, 14, 660, 6, 690, 6, 716, 4, 736, 0,
-		760, 0, 790, 0, 800, -7.3F, 930, -7.3F);
-	private static final Track LEAN = Track.of(0, 0, 60, -16, 98, -26, SLAMS, 88, 182, 88, 202, 18, 222, 0, 262, 0, 288, 75, 296, 67, FLICKS, 80, 322, 74, 350, 6, 400,
-		-6, 640, 0, 660, 82, 684, 82, 706, 10, 730, -20,
-		BREAKS, 86, 756, 80, 790, 30, 800, -82, 930, -82);
-	private static final Track FACES = Track.of(0, 180, 640, 180, 656, 252, 684, 96, 704, 180, 930, 180);
-	private static final Track SHUT = Track.of(0, 0.12F, 60, 0.05F, SLAMS, 0.0F, 182, 0.0F, 196, 0.75F, 222, 0.35F, 262, 0.2F, 400, 0.1F, 712, 0.15F, 730, 0.95F, 770,
-		0.95F, 800, 0.05F, CAUGHT, 0.12F, 906, 1.0F);
-	private static final Track FLICK = Track.of(262, 0, 288, 1, 297, 1, FLICKS, -0.12F, 330, 0);
-	private static final Track FIRST = Track.of(166, 1, CUTS, 0, REGROWS, 0, 252, 1);
-
-	private static final Track X = Track.of(0, 0, ROLLS, 0, SLAMS, -6, 124, -6.5F, 136, -4.3F, 176, -4.3F, 200, -2, 640, -2, 684, -2, 700, 0.6F, BREAKS, 0.6F, 762, -3,
-		770, 0);
-	private static final Track Y = Track.of(FLICKS, 0, 311, 5.4F, LANDS, 0, 652, 0, 670, 7.5F, 684, 7.5F, 698, 0, BREAKS, 0, 752, 1.6F, 762, 0, LIFTS, 0, 806, 30,
-		SNAPS, 31, CAUGHT, 4.7F);
-	private static final Track Z = Track.of(0, 0, ROLLS, 0, 124, -1, 136, -3.6F, 176, -3.6F, 200, -4, FLICKS, -4, LANDS, -18, 332, -19.6F, 398, -19.6F, PINCHES, -9,
-		640, -9, 684, -4, 700, 0.6F, BREAKS, 0.4F, 762, -10, 772, -8,
-		LIFTS, -8, 806, 0);
-	private static final Track FALLEN = Track.of(FLICKS, 0, 306, -0.6F, LANDS, -1, 366, -1, 388, 0, 746, 0, 754, 0.8F, 762, 0.5F, 774, 0, 864, 0, 878, 0.95F);
-	private static final Track KNEELS = Track.of(378, 0, 380, 1, 392, 1, 393, 0, TEARS, 0, 526, 1, 632, 1, 633, 0);
-	private static final Track LIFTED = Track.of(PINCHES, 0, 474, 0.45F, 484, 0.35F, 506, 0.92F, TEARS, 1);
-	private static final Track HANGS = Track.of(LIFTS - 4, 0, LIFTS + 2, 1, SNAPS, 1, SNAPS + 6, 0);
-	private static final Track APART = Track.of(BREAKS, 0, 766, 1);
+	/** Everything 3412 and the hand do, and the hand getting up before it. */
+	private static final StillTake TAKE = StillTake.of("fight");
+	private static final StillTake RISE = StillTake.of("rise");
+	private static final Track APART = Track.of(BREAKS, 0, 771, 1);
 
 	/** One view: from which tick, where the eye is at its start and its end, what it is on, and whether that goes with 3412. */
 	private record Cut(int from, Vec3 eye, Vec3 eyeEnd, Vec3 look, Vec3 lookEnd, boolean follows) {
 	}
 
 	private static final List<Cut> VIEWS = List.of(
-		new Cut(0, at(1.7, 1.3, -5.2), at(1.4, 1.1, -4.4), at(0, 5, 10), at(0, 7.4, 10), false),
-		new Cut(92, at(-14.5, 2.6, -6), at(-13, 2.2, -5), at(-1, 3.2, 1), at(-2, 1.6, 0), false),
-		new Cut(130, at(-8.8, 2.4, -8), at(-7.6, 1.8, -7.2), at(-3.4, 1, -3), at(-3, 1.1, -3), false),
-		new Cut(182, at(-7.5, 1.6, -11), at(-6, 1.4, -10), at(0, 6.4, 10), at(0, 7, 10), false),
-		new Cut(262, at(1.6, 1.9, -9.6), at(1.0, 1.6, -9.0), at(-1.6, 4.2, 4), at(-1.8, 2.0, -2), false),
+		new Cut(0, at(1.5, 1.2, -4.6), at(1.4, 1.1, -4.2), at(0, 5, 10), at(0, 6.2, 10), false),
+		new Cut(29, at(2.5, 1.0, 2.0), at(2.1, 1.1, 1.8), at(0.1, 1.0, 0), at(0, 1.25, 0), false),
+		new Cut(62, at(1.7, 0.9, -4.0), at(1.4, 0.8, -3.6), at(0, 5.6, 8), at(0, 6.6, 7), false),
+		new Cut(92, at(-11.6, 1.5, -6.4), at(-11.0, 1.2, -6.4), at(-3.4, 3.2, 0), at(-5.0, 1.5, -1.6), false),
+		new Cut(127, at(-6.2, 1.5, -8.4), at(-5.6, 1.1, -7.8), at(-4.0, 1.5, -3.6), at(-3.5, 1.4, -3.6), false),
+		new Cut(156, at(-7.4, 0.9, -8.8), at(-6.7, 0.8, -8.2), at(-4.0, 2.7, -3.6), at(-3.8, 1.5, -3.6), false),
+		new Cut(182, at(-6.0, 1.3, -9.4), at(-4.6, 1.2, -9.0), at(-0.8, 5.6, 8), at(-0.6, 6.0, 9), false),
+		new Cut(250, at(0.9, 1.6, -9.2), at(0.5, 1.4, -8.8), at(-1.6, 5.0, 4), at(-1.7, 2.6, 0), false),
+		new Cut(288, at(3.0, 1.0, -6.4), at(2.7, 0.9, -6.2), at(-1.7, 1.5, -3.6), at(-1.7, 1.6, -3.4), false),
 		new Cut(301, at(4.6, 2.0, -14.5), at(2.8, 1.3, -17), at(0, 1, 0), at(0, 0.8, 0), true),
-		new Cut(348, at(1.2, 0.8, -16.8), at(0.9, 1.1, -17.1), at(0, 0.5, 0), at(0, 1.3, 0), true),
-		new Cut(400, at(2.6, 2.3, -5.6), at(2.2, 2.0, -4.6), at(0, 2.6, 6), at(0, 2.2, 6), true),
-		new Cut(464, at(1.9, 1.7, -3.5), at(1.4, 1.5, -2.7), at(-0.3, 1.5, 0), at(-0.3, 1.7, 0), true),
+		new Cut(346, at(1.7, 0.7, -17.4), at(1.4, 1.0, -17.6), at(0, 0.7, 0), at(0, 1.25, 0), true),
+		new Cut(400, at(1.7, 1.6, -4.4), at(1.5, 1.4, -3.9), at(0, 2.8, 6), at(0, 2.2, 6), true),
+		new Cut(464, at(-2.5, 1.2, -2.6), at(-2.3, 1.0, -2.2), at(0, 1.8, 0.4), at(0, 1.9, 0.4), true),
+		new Cut(490, at(2.9, 0.6, 1.5), at(2.6, 0.4, 1.4), at(-0.3, 1.2, 0), at(-0.3, 1.5, 0), true),
 		new Cut(TEARS + 1, at(1.6, 1.1, 3.9), at(1.3, 0.9, 3.0), at(0, 1, 0), at(0, 0.9, 0), true),
-		new Cut(648, at(8.2, 3.4, -12.5), at(6.2, 3.0, -9.5), at(-1.6, 4.4, -4), at(0, 4.6, -1), false),
-		new Cut(706, at(-4.6, 1.7, -3.6), at(-6.0, 1.9, -5.2), at(0.5, 1.5, 0.8), at(0, 2.2, 0), false),
-		new Cut(736, at(-12.5, 2.8, -7.5), at(-10.5, 1.5, -13), at(-1.4, 2.2, -2.5), at(-2.6, 0.8, -9), false),
-		new Cut(LIFTS - 8, at(5, 1.1, -14), at(4, 1.4, -13), at(0, 2, -7), at(0, 24, -2), false),
-		new Cut(SNAPS, at(8.5, 6.8, 7.5), at(6.6, 7.4, 6.2), at(0, 8, 0), at(0, 4.6, -1), false));
+		new Cut(602, at(-2.1, 1.0, 2.5), at(-2.3, 1.0, 2.9), at(0.3, 0.9, 0.2), at(0.2, 1.2, 0.2), true),
+		new Cut(648, at(6.0, 1.5, -12.0), at(5.4, 2.4, -10.0), at(-1.4, 2.6, -6), at(-0.2, 7.2, -2.4), false),
+		new Cut(681, at(6.2, 2.6, -7.4), at(5.4, 1.8, -6.6), at(0, 7.0, -0.8), at(0, 4.4, -0.4), false),
+		new Cut(687, at(3.4, 0.7, -3.4), at(3.0, 0.8, -3.0), at(-0.4, 2.1, 0.4), at(-0.5, 1.0, 0.4), false),
+		new Cut(709, at(-3.4, 1.5, -2.6), at(-3.7, 1.2, -3.1), at(0.6, 1.3, 0.8), at(0.4, 1.9, 0.8), false),
+		new Cut(738, at(4.3, 0.8, -4.0), at(4.0, 0.7, -3.8), at(0.3, 2.2, 0.6), at(0.2, 1.4, -0.4), false),
+		new Cut(751, at(-4.6, 1.5, -12.6), at(-3.6, 0.9, -13.0), at(-0.2, 1.3, -6), at(0, 0.8, -9.8), false),
+		new Cut(LIFTS - 4, at(3.0, 0.8, -13.0), at(2.6, 0.7, -12.8), at(0, 1.2, -10), at(0, 3.6, -9.6), false),
+		new Cut(LIFTS + 6, at(2.3, -0.4, -2.6), at(1.7, 1.1, -3.0), at(0, 0.6, 0), at(0, 0.9, 0), true),
+		new Cut(SNAPS, at(1.5, 2.9, -1.9), at(1.2, 3.4, -1.6), at(0, 0.4, 0), at(0, -0.4, 0), true),
+		new Cut(879, at(2.1, 7.0, -7.6), at(1.4, 6.0, -6.2), at(-0.5, 4.6, -0.6), at(-0.4, 3.9, -0.6), false));
 	/** From when to when they are looked at from over their head. */
 	private static final int OVERHEAD = 800;
 
@@ -117,8 +107,8 @@ final class FightPart extends StillPart {
 
 	@Override
 	void begin(final Minecraft mc) {
-		StillActor.enter(mc, StillClient.origin(), 0.0F);
-		StillWorld.hand(partial -> held(StillClient.time(partial)));
+		StillActor.enter(mc, TAKE);
+		StillWorld.hand(partial -> StillWorld.held(TAKE.at(StillClient.time(partial))));
 		StillClient.sound(MistinnSounds.STILL_FIGHT, 0.85F, 1.0F);
 	}
 
@@ -130,19 +120,7 @@ final class FightPart extends StillPart {
 
 	/** The hand getting up out of the salt, before the fight. */
 	static StillWorld.Hand rising(final float t) {
-		float up = Track.ease(Track.part(t, 0, 62));
-		float open = 1.0F - Track.ease(Track.part(t, 34, 78)) * 0.88F;
-		return new StillWorld.Hand(StillClient.origin().add(0.0, -17.0 + 16.0 * up, FAR), 180.0F, (1.0F - up) * 20.0F, Mth.sin(t * 0.21F) * 2.0F * (1.0F - up), SIZE,
-			new HandModel.Grip(open, open, open, open, open, 0.8F, 1.0F, 0.0F));
-	}
-
-	private static StillWorld.Hand held(final float t) {
-		float breath = Mth.sin(t * 0.09F) * 0.035F;
-		float shut = SHUT.at(t) + breath;
-		float flick = FLICK.at(t);
-		HandModel.Grip grip = new HandModel.Grip(shut, flick != 0.0F ? flick : shut + breath, shut - breath, shut, Math.max(shut, flick * 0.8F), 1.0F - shut, FIRST.at(t),
-		0.0F);
-		return new StillWorld.Hand(StillClient.origin().add(HAND_X.at(t), HAND_Y.at(t), HAND_Z.at(t)), FACES.at(t), LEAN.at(t) + breath * 20.0F, Mth.sin(t * 0.05F) * 2.0F, SIZE, grip);
+		return StillWorld.held(RISE.at(t));
 	}
 
 	private void hit(final SoundEvent sound, final float hard, final @Nullable Vec3 where, final int dust) {
@@ -160,9 +138,7 @@ final class FightPart extends StillPart {
 		this.shaken *= 0.84F;
 		StillHud.gathered = 1.0F;
 		int gone = t >= TEARS ? StillActor.mask(BodyPart.RIGHT_ARM) : 0;
-		float yaw = t >= 126 && t < 180 ? -90.0F : t >= 684 && t < 740 ? -20.0F : 0.0F;
-		StillActor.step(StillClient.origin().add(X.at(t), Y.at(t), Z.at(t)), yaw, new StillActor.Acting(t < TEARS ? LIFTED.at(t) : 0.0F, FALLEN.at(t), KNEELS.at(t),
-		HANGS.at(t), gone));
+		StillActor.step(t, gone);
 		StillWorld.figures().forEach(Figure::keep);
 		this.first(t);
 		this.taken(t);
@@ -176,29 +152,30 @@ final class FightPart extends StillPart {
 	private void first(final int t) {
 		Vec3 o = StillClient.origin();
 		switch (t) {
-			case ROLLS -> StillActor.roll(90.0F);
 			case SLAMS -> {
 				this.hit(MistinnSounds.STILL_SLAM, 1.0F, at(0, 0, 0), 160);
 				StillHud.drop(Math.max(0, StillHud.food - 2));
 			}
-			case 140, 152 -> {
-				StillActor.swing();
+			case 140, 146, 153, 202 -> {
 				StillClient.sound(MistinnSounds.STILL_CUT, 0.8F, 1.0F + (t - 140) * 0.01F);
-				StillWorld.dust(o.add(-2.2, 1.2, -3.4), 24, 0.6, 0.2);
-				StillHud.breath = Math.max(0.0F, StillHud.breath - 0.12F);
+				if (t < 160) {
+					StillWorld.dust(o.add(-2.4, 1.3, -3.7), 24, 0.5, 0.2);
+				}
+				StillHud.breath = Math.max(0.0F, StillHud.breath - 0.09F);
 			}
-			case CUTS - 6 -> StillActor.heavy();
 			case CUTS -> {
 				this.hit(MistinnSounds.STILL_SEVER, 0.6F, at(-2.2, 1.0, -4), 90);
 				// it was made of them, and comes apart into them
 				for (int i = 0; i < 7; i++) {
-					Vec3 from = o.add(-2.2 + (Track.chance(i) - 0.5) * 1.4, 1.0 + Track.chance(i + 9) * 1.2, -1.8 - i * 0.7);
-					StillWorld.figures().add(new Figure(from, Track.chance(i + 20) * 360.0F, i % 3 == 0, 900 + i));
+					Vec3 from = o.add(-2.6 + (Track.chance(i) - 0.5) * 1.0, 0.7 + Track.chance(i + 9) * 0.8, -3.9 - i * 0.4);
+					StillWorld.figures().add(new Figure(from, Track.chance(i + 20) * 360.0F, i % 3 == 0, 900 + i).in(i % 2 == 0 ? Motion.DROP : Motion.FALL, 4.0F));
 				}
 			}
 			case 184 -> StillClient.sound(MistinnSounds.STILL_MOAN, 1.0F, 1.0F);
 			case REGROWS -> StillClient.sound(MistinnSounds.STILL_GROW, 1.0F, 1.0F);
 			case FLICKS -> {
+				// it is cut as it comes, and comes all the same
+				StillClient.sound(MistinnSounds.STILL_CUT, 1.0F, 0.86F);
 				this.hit(MistinnSounds.STILL_SLAM, 1.0F, at(-2, 1, -4), 60);
 				StillHud.hurt(BodyPart.TORSO, 0.34F);
 				StillHud.hurt(BodyPart.HEAD, 0.62F);
@@ -206,7 +183,7 @@ final class FightPart extends StillPart {
 				StillHud.breath = Math.min(StillHud.breath, 0.3F);
 			}
 			case LANDS -> {
-				this.hit(MistinnSounds.STILL_FALLS, 0.5F, at(-2, 0, -18), 50);
+				this.hit(MistinnSounds.STILL_FALLS, 0.5F, at(-1.6, 0, -17.6), 50);
 				StillHud.hurt(BodyPart.LEFT_ARM, 0.6F);
 			}
 			default -> {
@@ -221,14 +198,13 @@ final class FightPart extends StillPart {
 		} else if (t == PINCHES) {
 			StillClient.sound(MistinnSounds.STILL_KEY, 1.0F, 0.4F);
 			StillHud.shake(4.0F);
-		} else if (t == 470 || t == 498) {
-			StillClient.sound(MistinnSounds.STILL_STRAIN, 0.9F, t == 470 ? 1.0F : 1.15F);
+		} else if (t == 471 || t == 499) {
+			StillClient.sound(MistinnSounds.STILL_STRAIN, 0.9F, t == 471 ? 1.0F : 1.15F);
 		} else if (t == TEARS) {
 			StillClient.silence();
 			StillClient.sound(MistinnSounds.STILL_TEAR, 1.0F, 1.0F);
 			StillHud.shake(16.0F);
 			StillWorld.dust(StillActor.at(1.0F).add(-0.5, 1.5, 0.0), 60, 0.4, 0.25);
-			StillActor.arm(false);
 			StillHud.hurt(BodyPart.TORSO, 0.2F);
 		} else if (t == SCREAMS) {
 			StillClient.sound(MistinnSounds.STILL_SCREAM, 1.0F, 1.0F);
@@ -236,18 +212,26 @@ final class FightPart extends StillPart {
 			this.shaken = 0.8F;
 			StillHud.shake(10.0F);
 		} else if (t == TAKES_UP) {
-			StillActor.arm(true);
 			StillClient.sound(MistinnSounds.STILL_BLADE, 0.8F, 1.0F);
 		}
-		float pull = Track.ease(Track.part(t, 462, 482)) * 7.0F - Track.part(t, 484, 490) * 3.0F + Track.ease(Track.part(t, 492, TEARS - 2)) * 9.0F;
-		if (t >= PINCHES && t < TEARS) {
-			float shake = (Track.chance(t) - 0.5F) * 1.5F;
-			StillHud.pull(BodyPart.RIGHT_ARM, pull + shake, -pull * 0.6F);
-		} else if (t >= TEARS && t < TEARS + 26) {
-			float off = t - TEARS;
-			StillHud.pull(BodyPart.RIGHT_ARM, 16.0F + off * off * 1.6F, -8.0F - off * 1.5F);
-		} else if (t == TEARS + 26) {
+		if (t == TEARS + 26) {
 			StillHud.lose(BodyPart.RIGHT_ARM);
+		}
+	}
+
+	/** The arm of the figure goes where the fingers take it, just as the one on the plain does. */
+	private static void pulled(final float t) {
+		if (t < PINCHES || t >= TEARS + 26) {
+			return;
+		}
+		if (t < TEARS) {
+			float pull = TAKE.at(t).value("pinch.pull");
+			float tremble = (Track.chance((int) (t * 1.6F)) - 0.5F) * Math.min(1.0F, pull * 0.14F);
+			StillHud.pull(BodyPart.RIGHT_ARM, pull + tremble, -pull * 0.6F - tremble * 0.5F);
+		} else {
+			// it gives, all at once, and is drawn back with whatever has it
+			float off = t - TEARS;
+			StillHud.pull(BodyPart.RIGHT_ARM, 16.4F + 9.0F * Track.ease(off / 2.5F) + off * off * 1.1F, -9.8F - 3.0F * Track.ease(off / 2.5F) - off * 0.9F);
 		}
 	}
 
@@ -261,15 +245,23 @@ final class FightPart extends StillPart {
 			}
 			case SWEEPS -> this.hit(MistinnSounds.STILL_SWEEP, 0.4F, at(0, 0, 2), 70);
 			case 684 -> StillActor.thread(false);
-			case CUTS_AGAIN, 702, 714 -> {
-				StillActor.swing();
+			case CUTS_AGAIN, 700, 706, 716, 722 -> {
 				StillClient.sound(MistinnSounds.STILL_CUT, 0.9F, 0.94F);
-				StillWorld.dust(o.add(0.4, 1.6, 2.4), 30, 0.8, 0.22);
-				StillHud.breath = Math.max(0.02F, StillHud.breath - 0.09F);
-				this.bug();
+				StillWorld.dust(o.add(0.2, 1.3, 1.3), 26, 0.5, 0.2);
+				StillHud.breath = Math.max(0.02F, StillHud.breath - 0.07F);
+				if (t == CUTS_AGAIN || t == 706) {
+					this.bug();
+				}
+			}
+			case MET -> {
+				// it is held up, on one arm and one blade, for as long as there is breath to
+				this.hit(MistinnSounds.STILL_SLAM, 0.7F, at(0.4, 0, 0.4), 70);
+				StillClient.sound(MistinnSounds.STILL_STRAIN, 1.0F, 1.1F);
+				StillHud.breath = 0.04F;
 			}
 			case BREAKS -> {
-				this.hit(MistinnSounds.STILL_SLAM, 1.0F, at(0, 0, -3), 160);
+				this.hit(MistinnSounds.STILL_SLAM, 1.0F, at(0, 0, 0), 160);
+				StillClient.sound(MistinnSounds.STILL_BONE, 1.0F, 0.8F);
 				StillHud.breath = 0.0F;
 				StillHud.hurt(BodyPart.LEFT_LEG, 0.14F);
 				StillHud.snap(BodyPart.LEFT_LEG);
@@ -281,6 +273,11 @@ final class FightPart extends StillPart {
 				StillActor.thread(true);
 				StillClient.sound(MistinnSounds.STILL_THREAD, 1.0F, 0.85F);
 				this.spell();
+			}
+			case 787, 796 -> {
+				// at the thread, over the shoulder: it does not part for them
+				StillClient.sound(MistinnSounds.STILL_CUT, 0.7F, 1.2F);
+				StillHud.shake(2.0F);
 			}
 			case SNAPS -> {
 				StillClient.silence();
@@ -315,21 +312,24 @@ final class FightPart extends StillPart {
 		List<Vec3> places = Letters.spell(this.name, StillClient.origin(), this.apart);
 		for (int i = 0; i < places.size(); i++) {
 			Figure figure = new Figure(places.get(i), 0.0F, i % 9 == 0, i);
-			figure.arm = Track.chance(i) * 0.5F;
-			figure.nod = -30.0F;
 			figure.size = 1.35F;
-			StillWorld.figures().add(figure);
+			// they come up where they are wanted, one after another, and after a while one after another put out their hands
+			StillWorld.figures().add(figure.in(Motion.RISE, -2.0F - i * (float) COME_UP / places.size()));
 		}
 	}
 
 	private void spilt(final Figure figure, final int t) {
-		if (figure.seed >= 900 && t < LIFTS) {
-			Vec3 o = StillClient.origin();
-			float since = t - CUTS;
-			figure.fallen = Track.ease(since / 9.0F);
-			double floor = o.y + 0.1;
-			figure.at = new Vec3(figure.at.x - 0.04 * Math.max(0.0F, 10.0F - since) / 10.0, Math.max(floor - Math.max(0.0F, since - 60.0F) * 0.03, figure.at.y - since * 0.05), figure.at.z);
+		if (figure.seed < 900) {
+			if (t == LIFTS + PUT_OUT + figure.seed * COME_UP / StillWorld.figures().size() + (int) (Track.chance(figure.seed) * 8.0F)) {
+				figure.begin(Motion.REACH, 5);
+			}
+			return;
 		}
+		double floor = StillClient.origin().y;
+		float since = t - CUTS;
+		// they drop as they are, and by and by the salt has them
+		double drops = Math.max(floor, figure.at.y - since * 0.05);
+		figure.at = new Vec3(figure.at.x - 0.05 * Math.max(0.0F, 10.0F - since) / 10.0, since > 60.0F ? floor - (since - 60.0F) * 0.03 : drops, figure.at.z);
 	}
 
 	@Override
@@ -374,6 +374,7 @@ final class FightPart extends StillPart {
 
 	@Override
 	void over(final GuiGraphicsExtractor g, final float t) {
+		pulled(t);
 		StillHud.draw(g, t - (int) t);
 		this.pinch(g, t);
 		StillText.line(g, "together", t, 24, 92);
@@ -394,11 +395,15 @@ final class FightPart extends StillPart {
 		float grown = StillHud.on(62, 58)[0] - wrist[0];
 		float off = g.guiWidth() - wrist[0] + 60.0F * scale;
 		if (t < PINCHES) {
-			float left = 1.0F - Track.ease(Track.part(t, REACHES, PINCHES - 5));
-			StillHands.PINCH_OPEN.draw(g, wrist[0] + off * left, wrist[1], scale);
+			// most of the way at once, and then it takes its time over the last of it
+			float left = 1.0F - 0.88F * Track.ease(Track.part(t, REACHES, PINCHES - 13)) - 0.12F * Track.ease(Track.part(t, PINCHES - 9, PINCHES - 2));
+			float which = t < PINCHES - 12 ? 2.0F : t < PINCHES - 4 ? 2.9F - (t - PINCHES + 12) * 0.6F : (t - PINCHES + 4) * 1.4F;
+			StillHands.PINCH_OPEN.draw(g, which, wrist[0] + off * left, wrist[1] - 34.0F * scale * left * left, scale);
 			return;
 		}
 		float[] pulled = StillHud.pulled(BodyPart.RIGHT_ARM);
-		StillHands.PINCH.draw(g, wrist[0] + pulled[0] * grown, wrist[1] + pulled[1] * grown, scale);
+		// the harder it pulls, the harder it holds; and what it has is let hang once it has it
+		float hard = t < TEARS ? pulled[0] * 0.24F : 3.0F - (t - TEARS) * 0.4F;
+		StillHands.PINCH.draw(g, hard, wrist[0] + pulled[0] * grown, wrist[1] + pulled[1] * grown, scale);
 	}
 }

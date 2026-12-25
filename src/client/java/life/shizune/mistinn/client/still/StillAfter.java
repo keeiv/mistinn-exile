@@ -49,12 +49,17 @@ final class StillAfter {
 			gone();
 			return;
 		}
+		figure.keep();
 		if (ticks == 1) {
 			StillWorld.figures().add(figure);
 		}
 		Vec3 to = figure.at.add(0.0, 1.2, 0.0).subtract(player.getEyePosition());
 		boolean looked = to.normalize().dot(player.getViewVector(1.0F)) > LOOKED;
 		seen = looked ? seen + 1 : seen;
+		if (seen == 1 && figure.does(Motion.STAND)) {
+			// it was about to look round
+			figure.begin(Motion.LOOK, 2);
+		}
 		if (seen > GLANCE || to.length() < NEAR) {
 			gone();
 		}

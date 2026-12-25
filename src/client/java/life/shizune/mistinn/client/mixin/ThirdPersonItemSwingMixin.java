@@ -65,6 +65,11 @@ public abstract class ThirdPersonItemSwingMixin {
 		if (!(state instanceof HumanoidRenderState body)) {
 			return;
 		}
+		life.shizune.mistinn.client.still.StillActor.Acting acting = body.getData(life.shizune.mistinn.client.still.StillActor.KEY);
+		if (acting != null) {
+			life.shizune.mistinn.client.still.StillActor.inHand(poseStack, acting);
+			return;
+		}
 		Blow blow = Blow.of(body);
 		if (blow != null) {
 			if (blow.side() > 0 == (arm == HumanoidArm.RIGHT)) {
