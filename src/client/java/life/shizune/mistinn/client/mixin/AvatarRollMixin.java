@@ -194,6 +194,9 @@ public abstract class AvatarRollMixin {
 		} else {
 			state.leftHandItemState.clear();
 		}
+		if (life.shizune.mistinn.client.still.StillActor.is(entity)) {
+			life.shizune.mistinn.client.still.StillActor.hold(entity, state, partialTicks);
+		}
 	}
 
 	/**

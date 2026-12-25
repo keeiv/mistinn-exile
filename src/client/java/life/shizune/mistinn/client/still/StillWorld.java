@@ -34,13 +34,18 @@ final class StillWorld {
 	record Hand(Vec3 at, float yaw, float lean, float roll, float size, HandModel.Grip grip) {
 	}
 
+	/** The hand as a take has it. */
+	static Hand held(final StillTake.Moment now) {
+		return new Hand(now.place("hand"), now.value("hand.yaw"), now.value("hand.lean"), now.value("hand.roll"), SIZE, new HandModel.Grip(now));
+	}
+
 	/** Whoever has the hand works it out for every frame, not every tick: it is too large not to be seen to stutter. */
 	interface Held {
 		@Nullable Hand at(float partial);
 	}
 
 	/** A part of the picture, worked out while the game takes the world's, and not changed after. */
-	private record Shown(Vec3 at, float yaw, FigureModel.Look look, float fallen, float size, boolean yours, boolean blank, int light) {
+	private record Shown(Vec3 at, float yaw, float[] pose, float size, boolean yours, boolean blank, int light) {
 	}
 
 	private static final Identifier BLANK = Mistinn.id("textures/entity/still_figure.png");
@@ -48,7 +53,11 @@ final class StillWorld {
 	private static final RenderType HAND = RenderTypes.entityCutout(Mistinn.id("textures/entity/still_hand.png"));
 	/** Past this the mist has them. */
 	private static final double SEEN = 110.0 * 110.0;
+	/** What a body tips and rolls about, that far up it. */
+	private static final float PIVOT = 0.9F;
 	private static final float DOT = 1.0F / 16.0F;
+	/** How many times larger than drawn the hand is. */
+	private static final float SIZE = 2.6F;
 
 	private static final List<Figure> FIGURES = new ArrayList<>();
 	private static List<Shown> shown = List.of();
@@ -77,7 +86,6 @@ final class StillWorld {
 
 	static void extract(final LevelExtractionContext context) {
 		float partial = context.deltaTracker().getGameTimeDeltaPartialTick(false);
-		StillActor.pose(partial);
 		handShown = hand == null || !StillClient.plays() ? null : hand.at(partial);
 		if (FIGURES.isEmpty()) {
 			shown = List.of();
@@ -86,15 +94,14 @@ final class StillWorld {
 		Vec3 eye = context.camera().position();
 		List<Shown> next = new ArrayList<>(FIGURES.size());
 		for (Figure figure : FIGURES) {
-			Vec3 at = figure.was.lerp(figure.at, partial);
-			if (at.distanceToSqr(eye) > SEEN) {
+			if (figure.at.distanceToSqr(eye) > SEEN) {
 				continue;
 			}
-			float sway = Track.chance(figure.seed) * 2.0F - 1.0F;
-			FigureModel.Look look = new FigureModel.Look(false, Mth.rotLerp(partial, figure.headWas, figure.head), figure.nod, figure.arm, sway);
+			float[] pose = figure.pose(partial);
+			Vec3 at = figure.place(pose, partial);
 			int light = LightCoordsUtil.getLightCoords(context.level(), BlockPos.containing(at.x, at.y + 1.0, at.z));
-			boolean blank = figure.blank || !figure.yours || Math.abs(figure.head) > 40.0F;
-			next.add(new Shown(at, Mth.rotLerp(partial, figure.yawWas, figure.yaw), look, Mth.lerp(partial, figure.fallenWas, figure.fallen), figure.size, figure.yours, blank, light));
+			boolean blank = figure.blank || !figure.yours || Math.abs(pose[Motion.HEAD + 1]) > 40.0F;
+			next.add(new Shown(at, Mth.rotLerp(partial, figure.yawWas, figure.yaw) + pose[Motion.YAW], pose, figure.size, figure.yours, blank, light));
 		}
 		shown = next;
 	}
@@ -102,8 +109,7 @@ final class StillWorld {
 	static void submit(final LevelRenderContext context) {
 		List<Shown> now = shown;
 		Hand held = handShown;
-		StillActor.line(context);
-		if (now.isEmpty() && held == null) {
+		if (now.isEmpty() && held == null && !StillActor.here()) {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
@@ -118,18 +124,21 @@ final class StillWorld {
 		PlayerSkin skin = mc.player == null ? null : mc.player.getSkin();
 		RenderType own = skin == null ? BLANKS : RenderTypes.entityCutout(skin.body().texturePath());
 		FigureModel ownShape = skin != null && skin.model() == PlayerModelType.SLIM ? slim : wide;
+		StillActor.loose(context, ownShape, own);
 		for (Shown each : now) {
 			pose.pushPose();
 			pose.translate(each.at.x - eye.x, each.at.y - eye.y, each.at.z - eye.z);
+			pose.scale(each.size, each.size, each.size);
 			pose.rotate(Axis.YP.rotationDegrees(180.0F - each.yaw));
-			// over its toes, or its heels
-			pose.rotate(Axis.XP.rotationDegrees(-90.0F * each.fallen));
-			pose.scale(-each.size * 0.9375F, -each.size * 0.9375F, each.size * 0.9375F);
+			pose.translate(0.0F, each.pose[Motion.Y] + each.pose[Motion.ROOT] + PIVOT, 0.0F);
+			pose.rotate(Axis.ZP.rotationDegrees(-each.pose[Motion.ROLL]));
+			pose.rotate(Axis.XP.rotationDegrees(-each.pose[Motion.PITCH]));
+			pose.translate(0.0F, -PIVOT, 0.0F);
+			pose.scale(-0.9375F, -0.9375F, 0.9375F);
 			pose.translate(0.0F, -1.501F, 0.0F);
 			FigureModel shape = each.yours ? ownShape : wide;
-			collector.submitModel(shape, each.look, pose, each.yours ? own : BLANKS, each.light, OverlayTexture.NO_OVERLAY, 0);
-			FigureModel.Look face = new FigureModel.Look(true, each.look.head(), each.look.nod(), each.look.arm(), each.look.sway());
-			collector.submitModel(each.blank ? wide : shape, face, pose, each.blank ? BLANKS : own, each.light, OverlayTexture.NO_OVERLAY, 0);
+			collector.submitModel(shape, new FigureModel.Look(false, each.pose), pose, each.yours ? own : BLANKS, each.light, OverlayTexture.NO_OVERLAY, 0);
+			collector.submitModel(each.blank ? wide : shape, new FigureModel.Look(true, each.pose), pose, each.blank ? BLANKS : own, each.light, OverlayTexture.NO_OVERLAY, 0);
 			pose.popPose();
 		}
 		if (held != null && fist != null) {

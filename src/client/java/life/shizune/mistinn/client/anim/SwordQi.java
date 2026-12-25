@@ -233,6 +233,11 @@ public final class SwordQi {
 		}
 	}
 
+	/** A cut that is nobody's swing: one a scene lays where it wants it. */
+	public static void one(final LevelRenderContext context, final Cut cut) {
+		submit(context, context.levelState().cameraRenderState.pos, cut.shape() == Shape.SWEEP ? SWEEP.get(cut.frame()) : cut.shape() == Shape.LINE ? LINE : ARC, List.of(cut));
+	}
+
 	private static void submit(final LevelRenderContext context, final Vec3 camera, final RenderType sprite, final List<Cut> cuts) {
 		if (!cuts.isEmpty()) {
 			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), sprite, (pose, buffer) -> cuts.forEach(cut -> draw(pose, buffer, camera, cut)));

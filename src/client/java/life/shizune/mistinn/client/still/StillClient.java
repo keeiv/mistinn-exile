@@ -228,8 +228,8 @@ public final class StillClient {
 			return;
 		}
 		StillPart now = parts.get(part);
-		now.tick(mc, ticks);
 		StillHud.tick();
+		now.tick(mc, ticks);
 		if (state == State.PLAYS && ++ticks >= now.length()) {
 			next(mc);
 		}

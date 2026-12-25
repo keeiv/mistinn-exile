@@ -88,6 +88,18 @@ final class StillHud {
 	/** How far the ring has come apart. */
 	static float snapped;
 	private static float shake;
+	/** Struck, a part gives and swings back: how far it is out of its place, how fast it goes, and where it was a tick ago. */
+	private static final float[][] GIVES = new float[HEALTH.length][6];
+	/** What changes by the tick is shown between two of them: these as they were, and as they are this frame. */
+	private static float gatheredWas;
+	private static float nearWas;
+	private static float snappedWas;
+	private static float breathing;
+	private static float breathingWas;
+	private static float gatheredNow;
+	private static float nearNow;
+	private static float snappedNow;
+	private static float breathNow;
 
 	private StillHud() {
 	}
@@ -115,6 +127,11 @@ final class StillHud {
 		seen = 1.0F;
 		near = 0.0F;
 		shake = 0.0F;
+		breathing = breath;
+		breathingWas = breath;
+		for (float[] each : GIVES) {
+			Arrays.fill(each, 0.0F);
+		}
 	}
 
 	static void clear() {
@@ -124,8 +141,21 @@ final class StillHud {
 		SHARDS.clear();
 	}
 
+	/** Before the part has its tick: what it finds here is what was. */
 	static void tick() {
 		shake *= 0.86F;
+		gatheredWas = gathered;
+		nearWas = near;
+		snappedWas = snapped;
+		breathingWas = breathing;
+		breathing += (breath - breathing) * 0.3F;
+		for (float[] each : GIVES) {
+			for (int way = 0; way < 2; way++) {
+				each[way + 4] = each[way];
+				each[way + 2] += -0.5F * each[way] - 0.32F * each[way + 2];
+				each[way] += each[way + 2];
+			}
+		}
 		for (Shard shard : SHARDS) {
 			shard.x += shard.vx;
 			shard.y += shard.vy;
@@ -136,7 +166,15 @@ final class StillHud {
 	}
 
 	static void hurt(final BodyPart part, final float share) {
+		knock(part, 3.0F + 5.0F * Math.max(0.0F, HEALTH[part.ordinal()] - share));
 		HEALTH[part.ordinal()] = share;
+	}
+
+	/** Sets a part swinging, away from the middle of the body and down. */
+	static void knock(final BodyPart part, final float hard) {
+		float side = part == BodyPart.RIGHT_ARM || part == BodyPart.RIGHT_LEG ? -1.0F : part == BodyPart.LEFT_ARM || part == BodyPart.LEFT_LEG ? 1.0F : Track.chance((int) (hard * 97.0F)) - 0.5F;
+		GIVES[part.ordinal()][2] += side * hard;
+		GIVES[part.ordinal()][3] += hard * 0.5F;
 	}
 
 	static void snap(final BodyPart part) {
@@ -146,6 +184,8 @@ final class StillHud {
 	static void lose(final BodyPart part) {
 		lost |= 1 << part.ordinal();
 		pull(part, 0.0F, 0.0F);
+		// what it was on feels it go
+		knock(BodyPart.TORSO, 3.0F);
 	}
 
 	static boolean lost(final BodyPart part) {
@@ -192,19 +232,24 @@ final class StillHud {
 		return new int[] {mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight()};
 	}
 
+	private static float between(final float was, final float now, final float partial) {
+		// more than so much in a tick is not a move: it was put there
+		return Math.abs(now - was) > 0.3F ? now : Mth.lerp(partial, was, now);
+	}
+
 	/** How far one of its pieces has come of its way, when each sets off a little after the last. */
 	private static float way(final float after) {
-		return Track.ease((gathered * 1.6F - after) / (1.6F - 0.6F));
+		return Track.ease((gatheredNow * 1.6F - after) / (1.6F - 0.6F));
 	}
 
 	/** The gathered figure's own size, and where its feet stand. */
 	private static float scale(final int height) {
 		float still = StillHands.crisp(Mth.clamp(height / 450.0F, 0.6F, 1.0F));
-		return Mth.lerp(Track.ease(near), still, StillHands.crisp(height / 200.0F));
+		return Mth.lerp(Track.ease(nearNow), still, StillHands.crisp(height / 200.0F));
 	}
 
 	private static float feet(final int height) {
-		return Mth.lerp(Track.ease(near), height - 13.0F, height * 0.5F + BodyFigure.LARGE.height * scale(height) * 0.5F);
+		return Mth.lerp(Track.ease(nearNow), height - 13.0F, height * 0.5F + BodyFigure.LARGE.height * scale(height) * 0.5F);
 	}
 
 	/** Where a place on the gathered figure, in its own dots, is on the screen. */
@@ -227,23 +272,27 @@ final class StillHud {
 			int beat = (int) (System.nanoTime() / 25_000_000L);
 			pose.translate((Track.chance(beat) - 0.5F) * shake, (Track.chance(beat + 500) - 0.5F) * shake);
 		}
+		gatheredNow = between(gatheredWas, gathered, partial);
+		nearNow = between(nearWas, near, partial);
+		snappedNow = between(snappedWas, snapped, partial);
+		breathNow = Mth.lerp(partial, breathingWas, breathing);
 		slots(g, player, w, h);
 		int clear = ARGB.white(seen);
 		for (int i = 0; i < ICONS; i++) {
 			float[] at = foodAt(i, w, h);
 			icon(g, food >= i * 2 + 2 ? FOOD : food == i * 2 + 1 ? FOOD_HALF : FOOD_NONE, at, 1.0F, clear);
 			float[] over = armourAt(i, w, h);
-			if (armour > 0 || gathered > 0.3F) {
+			if (armour > 0 || gatheredNow > 0.3F) {
 				icon(g, armour >= i * 2 + 2 ? ARMOUR : armour == i * 2 + 1 ? ARMOUR_HALF : ARMOUR_NONE, over, 1.0F, clear);
 			}
 		}
 		ring(g, w, h);
 		bugs(g, w, h, clear);
-		figure(g, player.getMainArm(), w, h);
+		figure(g, player.getMainArm(), w, h, partial);
 		for (Shard shard : SHARDS) {
 			pose.pushMatrix();
-			pose.translate(shard.x + shard.vx * partial, shard.y + shard.vy * partial);
-			pose.rotate(shard.turn);
+			pose.translate(shard.x + shard.vx * partial, shard.y + shard.vy * partial + 0.35F * partial * partial);
+			pose.rotate(shard.turn + shard.vx * 0.09F * partial);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, shard.picture, -ICON / 2, -ICON / 2, ICON, ICON, clear);
 			pose.popMatrix();
 		}
@@ -261,7 +310,7 @@ final class StillHud {
 
 	/** The slots go straight down, and whatever is in them. */
 	private static void slots(final GuiGraphicsExtractor g, final LocalPlayer player, final int w, final int h) {
-		int sunk = Math.round(Track.ease(gathered * 2.2F) * 40.0F);
+		int sunk = Math.round(Track.ease(gatheredNow * 2.2F) * 40.0F);
 		if (sunk >= 40) {
 			return;
 		}
@@ -292,26 +341,26 @@ final class StillHud {
 
 	/** The bar bends round into a ring, and empties the way a clock runs. */
 	private static void ring(final GuiGraphicsExtractor g, final int w, final int h) {
-		if (snapped >= 1.0F) {
+		if (snappedNow >= 1.0F) {
 			return;
 		}
 		float far = way(0.45F);
 		float size = scale(h);
 		float cx = w / 2.0F - 36.0F * size - 30.0F;
 		float cy = feet(h) - 52.0F * size;
-		float left = seen * (1.0F - snapped * snapped);
-		int colour = ARGB.multiply(breath <= 0.0F ? 0xFFB03A2E : breath < 0.3F ? 0xFFD08A3A : 0xFFD8C060, ARGB.white(left));
+		float left = seen * (1.0F - snappedNow * snappedNow);
+		int colour = ARGB.multiply(breathNow <= 0.01F ? 0xFFB03A2E : breathNow < 0.3F ? 0xFFD08A3A : 0xFFD8C060, ARGB.white(left));
 		int spent = ARGB.multiply(0xC0101010, ARGB.white(left));
 		for (int pass = 0; pass < 2; pass++) {
 			for (int i = 0; i < DOTS; i++) {
 				float u = i / (float) DOTS;
-				if (pass == 1 && u >= breath) {
+				if (pass == 1 && u >= breathNow) {
 					break;
 				}
 				double turn = u * Math.PI * 2.0 - Math.PI / 2.0;
-				float out = 15.0F + snapped * (6.0F + 26.0F * Track.chance(i));
+				float out = 15.0F + snappedNow * (6.0F + 26.0F * Track.chance(i));
 				float x = Mth.lerp(far, w / 2.0F - 91 + u * BAR, cx + (float) Math.cos(turn) * out);
-				float y = Mth.lerp(far, h - 37.0F, cy + (float) Math.sin(turn) * out + snapped * snapped * (60.0F + 70.0F * Track.chance(i + 60)));
+				float y = Mth.lerp(far, h - 37.0F, cy + (float) Math.sin(turn) * out + snappedNow * snappedNow * (60.0F + 70.0F * Track.chance(i + 60)));
 				float half = pass == 0 ? 2.5F : 1.5F;
 				Matrix3x2fStack pose = g.pose();
 				pose.pushMatrix();
@@ -341,7 +390,7 @@ final class StillHud {
 		}
 	}
 
-	private static void figure(final GuiGraphicsExtractor g, final HumanoidArm arm, final int w, final int h) {
+	private static void figure(final GuiGraphicsExtractor g, final HumanoidArm arm, final int w, final int h, final float partial) {
 		float far = way(0.0F);
 		BodyFigure figure = BodyFigure.LARGE;
 		float size = Mth.lerp(far, 1.0F / 3.0F, scale(h));
@@ -353,12 +402,18 @@ final class StillHud {
 		pose.scale(size, size);
 		for (BodyPart part : BodyPart.values()) {
 			int i = part.ordinal();
+			float gaveX = Mth.lerp(partial, GIVES[i][4], GIVES[i][0]);
+			float gaveY = Mth.lerp(partial, GIVES[i][5], GIVES[i][1]);
+			pose.pushMatrix();
+			pose.translate(PULLED_X[i] + gaveX, PULLED_Y[i] + gaveY);
 			if (part == BodyPart.HEAD && head > 0) {
 				g.blit(RenderPipelines.GUI_TEXTURED, HEADS, HEAD_X, 0, (float) head * HEAD_WIDTH, 0.0F, HEAD_WIDTH, HEAD_HEIGHT, HEAD_WIDTH * HEAD_FRAMES, HEAD_HEIGHT,
 					ARGB.white(seen));
+				pose.popMatrix();
 				continue;
 			}
-			figure.show(g, part, HEALTH[i], (broken & 1 << i) != 0, lost(part), Math.round(PULLED_X[i]), Math.round(PULLED_Y[i]), seen);
+			figure.show(g, part, HEALTH[i], (broken & 1 << i) != 0, lost(part), 0, 0, seen);
+			pose.popMatrix();
 		}
 		pose.popMatrix();
 	}

@@ -47,10 +47,15 @@ final class StillPointer {
 	private int ticks;
 	private float x;
 	private float y;
+	private float xWas;
+	private float yWas;
 	private double gone;
 	private double mended;
+	private double mendedWas;
 	private final float[] px = new float[PIECES];
 	private final float[] py = new float[PIECES];
+	private final float[] pxWas = new float[PIECES];
+	private final float[] pyWas = new float[PIECES];
 	private final float[] vx = new float[PIECES];
 	private final float[] vy = new float[PIECES];
 	private float floor;
@@ -58,6 +63,8 @@ final class StillPointer {
 	StillPointer(final float x, final float y) {
 		this.x = x;
 		this.y = y;
+		this.xWas = x;
+		this.yWas = y;
 	}
 
 	void tick(final boolean mayCome) {
@@ -69,6 +76,11 @@ final class StillPointer {
 		int height = mc.getWindow().getGuiScaledHeight();
 		this.floor = height - 4.0F;
 		this.ticks++;
+		this.xWas = this.x;
+		this.yWas = this.y;
+		this.mendedWas = this.mended;
+		System.arraycopy(this.px, 0, this.pxWas, 0, PIECES);
+		System.arraycopy(this.py, 0, this.pyWas, 0, PIECES);
 		switch (this.phase) {
 			case FREE -> {
 				this.x = Mth.clamp(this.x + (float) moved[0] / dots, 0.0F, width - 4.0F);
@@ -94,6 +106,8 @@ final class StillPointer {
 					for (int i = 0; i < PIECES; i++) {
 						this.px[i] = this.x + (Track.chance(i) - 0.5F) * 14.0F;
 						this.py[i] = this.y;
+						this.pxWas[i] = this.px[i];
+						this.pyWas[i] = this.py[i];
 						this.vx[i] = (Track.chance(i + 40) - 0.5F) * 5.0F;
 						this.vy[i] = -1.0F - Track.chance(i + 80) * 2.0F;
 					}
@@ -104,6 +118,7 @@ final class StillPointer {
 				if (this.ticks >= DRAWS_BACK) {
 					this.turn(Phase.BROKEN);
 					this.mended = 0.0;
+					this.mendedWas = 0.0;
 				}
 			}
 			case BROKEN -> {
@@ -142,27 +157,39 @@ final class StillPointer {
 
 	void draw(final GuiGraphicsExtractor g, final float partial) {
 		float t = this.ticks + partial;
+		// between where it was a tick ago and where it is, like all else that moves
+		float x = Mth.lerp(partial, this.xWas, this.x);
+		float y = Mth.lerp(partial, this.yWas, this.y);
 		if (this.phase == Phase.FREE || this.phase == Phase.REACHED_FOR) {
-			piece(g, -1, this.x, this.y);
+			piece(g, -1, x, y);
 		} else if (this.phase == Phase.LET_GO || this.phase == Phase.BROKEN) {
-			float together = this.phase == Phase.BROKEN ? Track.ease((float) (this.mended / MENDS)) : 0.0F;
+			float together = this.phase == Phase.BROKEN ? Track.ease((float) (Mth.lerp(partial, this.mendedWas, this.mended) / MENDS)) : 0.0F;
 			for (int i = 0; i < PIECES; i++) {
 				float shaking = together > 0.0F && together < 1.0F ? (Track.chance(this.ticks * 7 + i) - 0.5F) * 2.0F : 0.0F;
-				piece(g, i, Mth.lerp(together, this.px[i], this.x) + shaking, Mth.lerp(together, this.py[i], this.y));
+				piece(g, i, Mth.lerp(together, Mth.lerp(partial, this.pxWas[i], this.px[i]), x) + shaking, Mth.lerp(together, Mth.lerp(partial, this.pyWas[i], this.py[i]), y));
 			}
 		}
 		float scale = Math.max(1.0F, g.guiHeight() / 260.0F);
-		float off = g.guiWidth() - this.x + 80.0F * scale;
+		float off = g.guiWidth() - x + 80.0F * scale;
 		if (this.phase == Phase.REACHED_FOR) {
+			// it opens on the way, and is all but shut when it gets there
 			float left = 1.0F - Track.part(t, 0.0F, REACHES);
-			StillHands.GRAB.draw(g, this.x + 3.0F + off * left * left * left, this.y + 4.0F, scale);
+			float which = t < REACHES - 4 ? Mth.clamp(2.9F - t * 0.7F, 0.0F, 2.0F) : 1.0F + (t - REACHES + 4) * 1.2F;
+			StillHands.GRAB.draw(g, which, x + 3.0F + off * left * left * left, y + 4.0F - 26.0F * left * left, scale);
 		} else if (this.phase == Phase.HELD) {
-			// it trembles with how hard it holds
-			float shake = (1.0F - t / HOLDS) * 2.0F;
-			StillHands.FIST.draw(g, this.x + 3.0F + (Track.chance((int) (t * 2.0F)) - 0.5F) * shake, this.y + 4.0F + (Track.chance((int) (t * 2.0F) + 99) - 0.5F) * shake, scale);
+			// it bears down three times, and trembles with how hard
+			float bears = t < 2.0F ? t * 0.5F : 2.0F + 1.4F * Mth.sin((t - 2.0F) * 1.35F);
+			float shake = (0.4F + 0.6F * Track.part(bears, 1.5F, 3.0F)) * (1.0F - 0.6F * t / HOLDS) * 2.4F;
+			StillHands.FIST.draw(g, bears, x + 3.0F + (Track.chance((int) (t * 2.0F)) - 0.5F) * shake, y + 4.0F + (Track.chance((int) (t * 2.0F) + 99) - 0.5F) * shake, scale);
 		} else if (this.phase == Phase.LET_GO) {
-			float back = Track.part(t, 2.0F, DRAWS_BACK);
-			(t < 4.0F ? StillHands.FIST : StillHands.GRAB).draw(g, this.x + 3.0F + off * back * back, this.y + 4.0F, scale);
+			// the fingers come off it one after another, and then it goes
+			float back = Track.part(t, 4.0F, DRAWS_BACK);
+			float to = x + 3.0F + off * back * back;
+			if (t < 1.6F) {
+				StillHands.FIST.draw(g, 1.6F - t, to, y + 4.0F, scale);
+			} else {
+				StillHands.GRAB.draw(g, 5.9F - (t - 1.6F) * 1.3F, to, y + 4.0F - 12.0F * back, scale);
+			}
 		}
 	}
 

@@ -63,9 +63,7 @@ final class OpeningPart extends StillPart {
 	private final int whole;
 	private final StillPointer pointer;
 	private @Nullable StillScreen screen;
-	private float thrownX;
-	private float thrownY;
-	private float turned;
+	private boolean struck;
 
 	OpeningPart() {
 		Minecraft mc = Minecraft.getInstance();
@@ -91,7 +89,7 @@ final class OpeningPart extends StillPart {
 
 	/** Whether the blow has fallen: from here on it counts as seen. */
 	boolean struck() {
-		return this.thrownX != 0.0F;
+		return this.struck;
 	}
 
 	@Override
@@ -159,9 +157,7 @@ final class OpeningPart extends StillPart {
 			StillClient.sound(MistinnSounds.STILL_SLAP, 1.0F, 1.0F);
 		}
 		if (t >= blow) {
-			this.thrownX -= 46.0F;
-			this.thrownY += -9.0F + (t - blow) * 4.0F;
-			this.turned -= 0.32F;
+			this.struck = true;
 		}
 		if (t == this.said + SHUTS && this.screen != null) {
 			this.screen.shut();
@@ -259,8 +255,12 @@ final class OpeningPart extends StillPart {
 		Matrix3x2fStack pose = g.pose();
 		pose.pushMatrix();
 		float jolt = t > this.said + NOISE && t < this.said + RAISED ? (Track.chance((int) t) - 0.5F) * 5.0F : 0.0F;
-		pose.translate(g.guiWidth() / 2.0F + this.thrownX + jolt, g.guiHeight() / 2.0F + this.thrownY);
-		pose.rotate(this.turned);
+		// off the page, up and over, turning; and for a moment it is pressed together where it was struck
+		float off = Math.max(0.0F, t - this.said - BLOW);
+		float pressed = off > 0.0F ? 0.2F * Math.max(0.0F, 1.0F - off / 2.5F) : 0.0F;
+		pose.translate(g.guiWidth() / 2.0F - off * 46.0F + jolt, g.guiHeight() / 2.0F - off * 11.0F + off * off * 2.0F);
+		pose.rotate(-0.05F * off - 0.045F * off * off);
+		pose.scale(1.0F - pressed, 1.0F + pressed * 0.5F);
 		int left = -BOX_WIDTH / 2;
 		int top = -(26 + tall) / 2;
 		int wide = Math.max(30, Math.round(BOX_WIDTH * open));
@@ -303,19 +303,29 @@ final class OpeningPart extends StillPart {
 		float y = g.guiHeight() / 2.0F;
 		float scale = Math.max(1.0F, g.guiHeight() / 200.0F);
 		float away = g.guiWidth() / 2.0F + 100.0F * scale;
-		if (t < raised || t > blow + 18) {
+		if (t < raised || t > blow + 20) {
 			return;
 		}
+		// its fingers are never still
+		float stirs = t * 0.55F % StillHands.WIDE;
 		if (t < blow - 3) {
-			// it comes in without hurry, and draws back a little before it strikes
-			float in = Track.ease(Track.part(t, raised, raised + 13));
-			float back = Track.ease(Track.part(t, blow - 9, blow - 3)) * 50.0F;
-			StillHands.OPEN.draw(g, x + 130.0F + away * (1.0F - in) + back, y - 6.0F, scale);
-		} else if (t < blow + 5) {
-			StillHands.SLAP.draw(g, Mth.lerp(Track.part(t, blow - 3, blow + 4), x + 180.0F, x - 190.0F), y, scale);
+			// in without hurry, a little too far, and it has a look; then it is drawn back and spread before it strikes
+			float in = Track.part(t, raised, raised + 12);
+			float far = 1.0F - (float) Math.pow(1.0F - in, 3.0);
+			float over = 12.0F * Mth.sin(in * Mth.PI) * in;
+			float back = Track.ease(Track.part(t, blow - 9, blow - 4));
+			StillHands.OPEN.draw(g, back > 0.1F ? StillHands.WIDE + back * 3.9F : stirs, x + 130.0F + away * (1.0F - far) - over + back * 66.0F, y - 6.0F - 16.0F * (1.0F - far) - back * 22.0F, scale);
+		} else if (t < blow) {
+			// quicker and quicker, with the fingers behind the palm
+			float down = Track.part(t, blow - 3, blow);
+			StillHands.SLAP.draw(g, down * 1.6F, Mth.lerp(down * down, x + 196.0F, x + 96.0F), y - 28.0F * (1.0F - down * down), scale);
+		} else if (t < blow + 7) {
+			// through where it was, and further than it needed to
+			float on = Track.part(t, blow, blow + 7);
+			StillHands.SLAP.draw(g, 1.6F + on * 4.0F, x + 96.0F - 300.0F * (1.0F - (1.0F - on) * (1.0F - on)), y + 18.0F * Mth.sin(on * 2.2F), scale);
 		} else {
-			float back = Track.part(t, blow + 5, blow + 18);
-			StillHands.OPEN.draw(g, x - 190.0F + (away + 190.0F) * back * back, y + 10.0F * back, scale);
+			float back = Track.part(t, blow + 7, blow + 20);
+			StillHands.OPEN.draw(g, stirs, x - 204.0F + (away + 204.0F) * back * back, y + 14.0F - 10.0F * back, scale);
 		}
 	}
 

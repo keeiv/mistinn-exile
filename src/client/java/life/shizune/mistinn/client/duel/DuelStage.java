@@ -35,6 +35,9 @@ public final class DuelStage {
 		if (entity == portrait) {
 			return portraitPose;
 		}
+		if (life.shizune.mistinn.client.still.StillActor.is(entity)) {
+			return life.shizune.mistinn.client.still.StillActor.staged(entity, partial);
+		}
 		DuelCutscene scene = DuelCutscene.current();
 		return scene == null ? null : scene.pose(entity, partial);
 	}

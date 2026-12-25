@@ -22,6 +22,10 @@ final class CrowdPart extends StillPart {
 	private static final int FALL = 330;
 	private static final int RISES = 392;
 	private static final int LENGTH = 470;
+	/** Lying down takes them this long, and then they are taken away. */
+	private static final int LIES = 17;
+	/** One that lies on its side has its head this far round from the way it faces. */
+	private static final float ASIDE = 78.0F;
 	/** How far the hunter may turn the view, and the way back. */
 	private static final float LEEWAY = 46.0F;
 
@@ -87,7 +91,7 @@ final class CrowdPart extends StillPart {
 			this.look(player, all);
 		}
 		for (Figure figure : all) {
-			this.move(figure, player, t);
+			this.move(figure, t);
 		}
 		if (t == ALL) {
 			StillClient.sound(MistinnSounds.STILL_TURN, 1.0F, 1.0F);
@@ -107,8 +111,8 @@ final class CrowdPart extends StillPart {
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, player.getYRot());
 		for (Figure figure : all) {
 			Vec3 to = figure.at.subtract(player.position()).normalize();
-			if (figure.nod == 0.0F && to.dot(ahead) > 0.72) {
-				figure.nod = 4.0F;
+			if (figure.does(Motion.STAND) && to.dot(ahead) > 0.72) {
+				figure.begin(Motion.LOOK, 4);
 				this.looked++;
 				StillClient.sound(MistinnSounds.STILL_BONE, figure.at.add(0.0, 1.5, 0.0), 0.5F, 0.9F + Track.chance(figure.seed) * 0.3F);
 				return;
@@ -116,40 +120,34 @@ final class CrowdPart extends StillPart {
 		}
 	}
 
-	private void move(final Figure figure, final LocalPlayer player, final int t) {
-		float side = figure.seed % 2 == 0 ? 1.0F : -1.0F;
-		if (t < ALL) {
-			if (figure.nod != 0.0F) {
-				figure.head += (side * 124.0F - figure.head) * 0.16F;
-			}
-			return;
-		}
-		if (t < FALL) {
+	private void move(final Figure figure, final int t) {
+		if (t == ALL) {
 			// all at once, body and all
-			Vec3 to = player.position().subtract(figure.at);
-			float facing = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
-			figure.blank = t > ALL + 2;
-			float pull = t < ALL + 2 ? 0.0F : 0.55F;
-			figure.yaw += Mth.wrapDegrees(facing - figure.yaw) * pull;
-			figure.head += (0.0F - figure.head) * pull;
-			figure.nod += (6.0F - figure.nod) * 0.3F;
+			figure.begin(Motion.TURN, 3);
+		} else if (t == ALL + 6) {
+			figure.blank = true;
+		}
+		int after = t - FALL - (int) (Track.chance(figure.seed + 5) * 16.0F);
+		boolean aside = Track.chance(figure.seed + 41) < 0.42F;
+		if (after == 0) {
+			figure.begin(aside ? Motion.DROP : Motion.FALL, 2);
+		} else if (after == LIES) {
+			figure.begin(aside ? Motion.HAUL : Motion.DRAG, 5);
+		}
+		if (after < LIES) {
 			return;
 		}
-		float after = t - FALL - Track.chance(figure.seed + 5) * 16.0F;
-		if (after < 0.0F) {
-			return;
+		// and they go, as they lie, by the feet, to where the others go
+		Vec3 to = StillClient.origin().add(0.0, -0.4, FightPart.FAR).subtract(figure.at);
+		float gone = after - LIES;
+		double pace = Math.min(to.length(), 0.2 * gone * (1.0 + 0.3 * Mth.sin(gone * 0.9F + figure.seed)));
+		if (to.lengthSqr() > 0.01) {
+			figure.at = figure.at.add(to.normalize().scale(pace));
+			float trails = (float) Math.toDegrees(Math.atan2(to.x, -to.z)) + (aside ? figure.mirrored ? -ASIDE : ASIDE : 0.0F);
+			figure.yaw += Mth.wrapDegrees(trails - figure.yaw) * Math.min(0.5F, 0.06F * gone);
 		}
-		figure.fallen = Track.ease(after / 11.0F);
-		if (after > 9.0F) {
-			// and they go, as they lie, to where the others go
-			Vec3 to = StillClient.origin().add(0.0, -0.4, FightPart.FAR).subtract(figure.at);
-			double pace = Math.min(to.length(), 0.16 * (after - 9.0F));
-			if (to.lengthSqr() > 0.01) {
-				figure.at = figure.at.add(to.normalize().scale(pace));
-			}
-			if (to.length() < 2.0) {
-				figure.at = figure.at.add(0.0, -0.3, 0.0);
-			}
+		if (to.length() < 2.0) {
+			figure.at = figure.at.add(0.0, -0.3, 0.0);
 		}
 	}
 

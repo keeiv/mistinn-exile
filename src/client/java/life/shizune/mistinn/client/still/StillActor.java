@@ -1,29 +1,39 @@
 package life.shizune.mistinn.client.still;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.client.anim.HeavyClient;
-import life.shizune.mistinn.client.move.RollClient;
+import life.shizune.mistinn.client.anim.SwordQi;
+import life.shizune.mistinn.client.anim.WeaponSwings;
+import life.shizune.mistinn.client.duel.DuelStage;
+import life.shizune.mistinn.client.path.ApostleModel;
 import life.shizune.mistinn.client.skytow.SkytowLine;
-import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientMannequin;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,15 +45,16 @@ public final class StillActor {
 	public static final RenderStateDataKey<Acting> KEY = RenderStateDataKey.create(() -> "mistinn:still_acting");
 	/** An id no server gives out. */
 	private static final int ID = -34_120_001;
+	/** How large the game draws a player. */
+	private static final float SIZE = 0.9375F;
 	/** The one thread left, over their head. */
 	private static final double OVERHEAD = 14.0;
+	/** From the neck to the hips, and from the middle to a shoulder, in the model's dots. */
+	private static final float TRUNK = 12.0F;
+	private static final float SHOULDER = 5.0F;
 
-	/**
-	 * The right arm held up by something else (0 to 1); how far over they have fallen (1 on the face, -1 on the back);
-	 * how low they kneel; how much they hang by the left hand; and the limbs that are gone, as a mask.
-	 */
-	public record Acting(float lifted, float fallen, float kneels, float hangs, int gone) {
-		static final Acting NONE = new Acting(0.0F, 0.0F, 0.0F, 0.0F, 0);
+	/** One moment of what they do, and the limbs that are gone, as a mask. */
+	public record Acting(StillTake.Moment now, int gone) {
 	}
 
 	/** The body itself. */
@@ -65,17 +76,16 @@ public final class StillActor {
 	}
 
 	private static @Nullable Body body;
-	private static Acting acting = Acting.NONE;
-	private static Acting before = Acting.NONE;
-	private static Acting drawn = Acting.NONE;
+	private static @Nullable StillTake take;
+	private static int gone;
 	private static boolean threaded;
 	private static ItemStack blade = ItemStack.EMPTY;
 
 	private StillActor() {
 	}
 
-	/** Puts them there, facing {@code yaw}, with a blade in the right hand. */
-	static void enter(final Minecraft mc, final Vec3 at, final float yaw) {
+	/** Puts them there, to do what {@code doing} has them do. */
+	static void enter(final Minecraft mc, final StillTake doing) {
 		leave(mc);
 		if (mc.level == null || mc.player == null) {
 			return;
@@ -89,20 +99,16 @@ public final class StillActor {
 		made.setItemSlot(EquipmentSlot.MAINHAND, blade);
 		made.setItemSlot(EquipmentSlot.CHEST, mc.player.getItemBySlot(EquipmentSlot.CHEST).copy());
 		body = made;
-		put(at, yaw);
+		take = doing;
+		step(0, 0);
 		made.setOldPosAndRot();
-		made.yBodyRotO = yaw;
-		made.yHeadRotO = yaw;
 		mc.level.addEntity(made);
 	}
 
-	/** What they fight with: the hunter's own blade if there is one in the hand, and otherwise a longsword. */
+	/** What they fight with: the hunter's own long sword if there is one in the hand, and otherwise the one 3412 is met with. */
 	private static ItemStack blade(final LocalPlayer player) {
 		ItemStack own = player.getMainHandItem();
-		if (WeaponStyle.of(own) == WeaponStyle.DRAW) {
-			return own.copy();
-		}
-		return BuiltInRegistries.ITEM.stream().map(ItemStack::new).filter(stack -> WeaponStyle.of(stack) == WeaponStyle.DRAW).findFirst().orElse(own.copy());
+		return WeaponStyle.of(own) == WeaponStyle.DRAW ? own.copy() : new ItemStack(BuiltInRegistries.ITEM.getValue(Mistinn.id("liberated_longsword")));
 	}
 
 	static void leave(final Minecraft mc) {
@@ -110,10 +116,14 @@ public final class StillActor {
 			mc.level.removeEntity(ID, Entity.RemovalReason.DISCARDED);
 		}
 		body = null;
+		take = null;
 		threaded = false;
-		acting = Acting.NONE;
-		before = Acting.NONE;
-		drawn = Acting.NONE;
+		gone = 0;
+	}
+
+	/** Whether they are there at all. */
+	static boolean here() {
+		return body != null;
 	}
 
 	/** Whether this is the one the scene moves. */
@@ -122,70 +132,72 @@ public final class StillActor {
 	}
 
 	static Vec3 at(final float partial) {
-		return body == null ? Vec3.ZERO : body.getPosition(partial);
+		StillTake.Moment now = now(partial);
+		return now == null ? Vec3.ZERO : now.place("path");
 	}
 
-	/** A tick's step: where they are now, which way they look, and what is being done to them. */
-	static void step(final Vec3 to, final float yaw, final Acting now) {
-		if (body == null) {
+	/** A tick's step: where they are now, and what they have lost. */
+	static void step(final int tick, final int lost) {
+		if (body == null || take == null) {
 			return;
 		}
-		double gone = body.position().subtract(to).horizontalDistance();
-		body.walkAnimation.update(now.hangs > 0.0F || now.fallen != 0.0F ? 0.0F : (float) Math.min(1.0, gone * 4.0), 0.4F, 1.0F);
-		put(to, yaw);
-		body.setPose(now.kneels > 0.5F ? Pose.CROUCHING : Pose.STANDING);
-		before = acting;
-		acting = now;
-	}
-
-	private static void put(final Vec3 at, final float yaw) {
-		if (body != null) {
-			body.setPos(at);
-			body.setYRot(yaw);
-			body.setYBodyRot(yaw);
-			body.setYHeadRot(yaw);
-		}
-	}
-
-	static void swing() {
-		if (body != null) {
-			body.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-		}
-	}
-
-	static void heavy() {
-		HeavyClient.strike(ID, WeaponStyle.DRAW, 1.0F);
-	}
-
-	static void roll(final float yaw) {
-		RollClient.received(new RollService.RollAnimPayload(ID, RollService.Kind.ROLL.ordinal(), yaw, 1.0F, 1.0F));
-	}
-
-	/** The blade gone from the hand; or taken up again, in the left. */
-	static void arm(final boolean again) {
-		if (body != null) {
-			body.setMainArm(again ? HumanoidArm.LEFT : HumanoidArm.RIGHT);
-			body.setItemSlot(EquipmentSlot.MAINHAND, again ? blade : ItemStack.EMPTY);
-		}
+		StillTake.Moment now = take.at(tick);
+		float yaw = now.value("path.yaw");
+		body.setPos(now.place("path"));
+		body.setYRot(yaw);
+		body.setYBodyRot(yaw);
+		body.setYHeadRot(yaw);
+		gone = lost;
 	}
 
 	static void thread(final boolean on) {
 		threaded = on;
 	}
 
-	static void pose(final float partial) {
-		drawn = new Acting(Mth.lerp(partial, before.lifted, acting.lifted), Mth.lerp(partial, before.fallen, acting.fallen), Mth.lerp(partial, before.kneels, acting.kneels),
-			Mth.lerp(partial, before.hangs, acting.hangs), acting.gone);
+	private static StillTake.@Nullable Moment now(final float partial) {
+		return take == null ? null : take.at(StillClient.time(partial));
+	}
+
+	/** How the renderer is to hold them: by the clip alone. */
+	public static DuelStage.@Nullable Pose staged(final Entity entity, final float partial) {
+		StillTake.Moment now = is(entity) ? now(partial) : null;
+		if (now == null) {
+			return null;
+		}
+		boolean drawn = now.on("blade.right") || now.on("blade.left") || now.on("blade.loose") || now.on("blade.lost");
+		return new DuelStage.Pose(now.clip(), now.tick(), now.length(), now.value("path.yaw"), drawn, false);
 	}
 
 	/** What is done to them now. */
-	public static Acting acting() {
-		return drawn;
+	public static @Nullable Acting acting(final float partial) {
+		StillTake.Moment now = now(partial);
+		return now == null ? null : new Acting(now, gone);
+	}
+
+	/** The blade in the hand that has it, or in neither. */
+	public static void hold(final Avatar entity, final AvatarRenderState state, final float partial) {
+		StillTake.Moment now = now(partial);
+		if (now == null) {
+			return;
+		}
+		// where the clip has them this very frame: the entity itself is a tick or two behind its own feet
+		Vec3 at = now.place("path");
+		state.x = at.x;
+		state.y = at.y;
+		state.z = at.z;
+		ItemModelResolver items = Minecraft.getInstance().getItemModelResolver();
+		state.rightHandItemState.clear();
+		state.leftHandItemState.clear();
+		if (now.on("blade.right")) {
+			items.updateForLiving(state.rightHandItemState, blade, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
+		} else if (now.on("blade.left")) {
+			items.updateForLiving(state.leftHandItemState, blade, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity);
+		}
 	}
 
 	/** The mask of the limbs they are missing, or null for none. */
 	public static @Nullable Integer gone() {
-		return acting.gone == 0 ? null : acting.gone;
+		return gone == 0 ? null : gone;
 	}
 
 	static int mask(final BodyPart... parts) {
@@ -196,40 +208,91 @@ public final class StillActor {
 		return mask;
 	}
 
-	/** Lays it on the body, after everything else that poses it. */
-	public static void apply(final HumanoidModel<?> model, final Acting now) {
-		if (now.lifted > 0.0F) {
-			// not lifted by the shoulder: the hand goes first, and the arm hangs from it
-			model.rightArm.xRot = Mth.lerp(now.lifted, model.rightArm.xRot, -2.75F);
-			model.rightArm.yRot = Mth.lerp(now.lifted, model.rightArm.yRot, 0.0F);
-			model.rightArm.zRot = Mth.lerp(now.lifted, model.rightArm.zRot, -0.42F);
-			model.head.yRot = Mth.lerp(now.lifted, model.head.yRot, 0.8F);
-			model.head.xRot = Mth.lerp(now.lifted, model.head.xRot, -0.35F);
+	/** Lays it on the body, after everything else that poses it: every joint is the clip's. */
+	public static void apply(final HumanoidModel<?> model, final Acting acting) {
+		StillTake.Moment now = acting.now;
+		turn(model.body, now, "body");
+		turn(model.head, now, "head");
+		// an arm goes every way there is, and three angles would trip over themselves on the way
+		Vector3f arm = now.turned("right_arm").getEulerAnglesZYX(new Vector3f());
+		model.rightArm.setRotation(arm.x, arm.y, arm.z);
+		now.turned("left_arm").getEulerAnglesZYX(arm);
+		model.leftArm.setRotation(arm.x, arm.y, arm.z);
+		turn(model.rightLeg, now, "right_leg");
+		turn(model.leftLeg, now, "left_leg");
+		// the trunk leans about the hips, and takes the neck and the shoulders with it
+		float[] neck = ApostleModel.hips(model.body.xRot, model.body.yRot, model.body.zRot);
+		float across = Mth.cos(model.body.yRot) * SHOULDER;
+		float ahead = Mth.sin(model.body.yRot) * SHOULDER;
+		model.body.setPos(neck[0], neck[1], neck[2]);
+		model.head.setPos(neck[0], neck[1], neck[2]);
+		model.rightArm.setPos(neck[0] - across + now.value("right_arm.dx"), neck[1] + 2.0F + now.value("right_arm.dy"), neck[2] + ahead + now.value("right_arm.dz"));
+		model.leftArm.setPos(neck[0] + across + now.value("left_arm.dx"), neck[1] + 2.0F + now.value("left_arm.dy"), neck[2] - ahead + now.value("left_arm.dz"));
+		model.rightLeg.setPos(-1.9F, TRUNK + now.value("right_leg.dy"), 0.0F);
+		model.leftLeg.setPos(1.9F, TRUNK + now.value("left_leg.dy"), 0.0F);
+	}
+
+	private static void turn(final ModelPart part, final StillTake.Moment now, final String name) {
+		part.xRot = now.turn(name + ".x");
+		part.yRot = now.turn(name + ".y");
+		part.zRot = now.turn(name + ".z");
+	}
+
+	/** How far the scabbard is turned out for the hand to come to it, and laid across. */
+	public static float[] scabbard(final Acting acting) {
+		return new float[] {acting.now.value("sheath.ready"), acting.now.value("sheath.across")};
+	}
+
+	/** Turns the blade in the fist that has it. */
+	public static void inHand(final PoseStack pose, final Acting acting) {
+		WeaponSwings.turnInHand(pose, acting.now.value("blade.turn"), acting.now.value("blade.roll"));
+	}
+
+	/** What is no longer on the body, or never was: the blade where it lies, the arm that was theirs, and the thread. */
+	static void loose(final LevelRenderContext context, final FigureModel shape, final RenderType skin) {
+		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		StillTake.Moment now = now(partial);
+		if (body == null || now == null) {
+			return;
 		}
-		if (now.hangs > 0.0F) {
-			model.leftArm.xRot = Mth.lerp(now.hangs, model.leftArm.xRot, -3.05F);
-			model.leftArm.zRot = Mth.lerp(now.hangs, model.leftArm.zRot, 0.1F);
-			model.rightLeg.xRot = Mth.lerp(now.hangs, model.rightLeg.xRot, 0.25F);
-			model.leftLeg.xRot = Mth.lerp(now.hangs, model.leftLeg.xRot, -0.12F);
-			model.head.xRot = Mth.lerp(now.hangs, model.head.xRot, 0.7F);
+		Vec3 eye = context.levelState().cameraRenderState.pos;
+		int wings = (int) (System.nanoTime() / 60_000_000L) & 1;
+		if (threaded) {
+			Vec3 tied = now.place("thread");
+			SkytowLine.one(context.submitNodeCollector(), eye, new SkytowLine.Strand(tied, tied.add(0.0, OVERHEAD, 0.0), 0.0, 1.0F, wings, new Vec3(0.0, 1.0, 0.0)));
 		}
-		if (now.fallen != 0.0F) {
-			float over = now.fallen * Mth.HALF_PI;
-			model.root().xRot = over;
-			// the feet stay where they are
-			model.root().y = 24.0F - 24.0F * Mth.cos(over) - 2.0F * Math.abs(now.fallen);
-			model.root().z = -24.0F * Mth.sin(over);
+		float line = now.value("silk.seen");
+		if (line > 0.02F) {
+			Vec3 near = now.place("silk");
+			Vec3 bug = now.place("bug");
+			SkytowLine.one(context.submitNodeCollector(), eye, new SkytowLine.Strand(near, bug, now.value("silk.sag"), Math.min(1.0F, line), wings, bug.subtract(near)));
+		}
+		float frame = now.value("arc.frame");
+		if (frame >= 0.0F && frame < SwordQi.FRAMES) {
+			SwordQi.Shape kind = now.on("arc.line") ? SwordQi.Shape.LINE : SwordQi.Shape.SWEEP;
+			SwordQi.one(context, new SwordQi.Cut(now.place("arc"), now.way("arc", "a"), now.way("arc", "u"), (int) frame, WeaponStyle.DRAW.cutColor(), kind));
+		}
+		PoseStack pose = context.poseStack();
+		int light = LightCoordsUtil.getLightCoords(body.level(), body.blockPosition().above());
+		if (now.on("blade.loose")) {
+			ItemStackRenderState item = new ItemStackRenderState();
+			Minecraft.getInstance().getItemModelResolver().updateForLiving(item, blade, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, body);
+			lay(pose, now, "blade", eye);
+			item.submit(pose, context.submitNodeCollector(), light, OverlayTexture.NO_OVERLAY, 0);
+			pose.popPose();
+		}
+		if (now.on("torn.seen")) {
+			lay(pose, now, "torn", eye);
+			context.submitNodeCollector().submitModel(shape, FigureModel.Look.ARM, pose, skin, light, OverlayTexture.NO_OVERLAY, 0);
+			pose.popPose();
 		}
 	}
 
-	static void line(final LevelRenderContext context) {
-		if (!threaded || body == null) {
-			return;
-		}
-		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		Vec3 hand = body.getPosition(partial).add(0.0, 2.1, 0.0);
-		int wings = (int) (System.nanoTime() / 60_000_000L) & 1;
-		SkytowLine.one(context.submitNodeCollector(), context.levelState().cameraRenderState.pos,
-			new SkytowLine.Strand(hand, hand.add(0.0, OVERHEAD, 0.0), 0.0, 1.0F, wings, new Vec3(0.0, 1.0, 0.0)));
+	private static void lay(final PoseStack pose, final StillTake.Moment now, final String what, final Vec3 eye) {
+		Vec3 at = now.place(what).subtract(eye);
+		pose.pushPose();
+		pose.translate(at.x, at.y, at.z);
+		pose.rotate(now.turned(what));
+		pose.scale(SIZE, SIZE, SIZE);
 	}
 }
