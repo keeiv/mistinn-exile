@@ -7,6 +7,7 @@ import static life.shizune.mistinn.test.MistinnStoryTest.useRadio;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.client.story.SapphireStarScreen;
 import life.shizune.mistinn.client.story.StoryCardScreen;
 import life.shizune.mistinn.client.story.StoryClient;
 import life.shizune.mistinn.deep.DeepPlaces;
@@ -172,7 +173,15 @@ public final class MistinnDepthsTest implements FabricClientGameTest {
 			context.waitFor(mc -> mc.gui.screen() instanceof StoryCardScreen, 400);
 			context.waitTicks(80);
 			context.takeScreenshot("depths-card-chain-end");
-			dismiss(context);
+			// the last page turned: the star, its wish, and the lamps along the shore
+			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			context.waitForScreen(SapphireStarScreen.class);
+			for (int shot = 1; shot <= 4; shot++) {
+				context.waitTicks(55);
+				context.takeScreenshot("depths-star-" + shot);
+			}
+			context.runOnClient(mc -> ((SapphireStarScreen) mc.gui.screen()).advance());
+			context.waitFor(mc -> mc.gui.screen() == null, 100);
 		}
 	}
 

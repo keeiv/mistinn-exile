@@ -3125,6 +3125,7 @@
   "life.shizune.mistinn.client.station.StationHandRenderer",
   "life.shizune.mistinn.client.station.StationTalkScreen",
   "life.shizune.mistinn.client.story.JournalScreen",
+  "life.shizune.mistinn.client.story.SapphireStarScreen",
   "life.shizune.mistinn.client.story.SceneScreen",
   "life.shizune.mistinn.client.story.StoryCardScreen",
   "life.shizune.mistinn.client.story.StoryClient",
