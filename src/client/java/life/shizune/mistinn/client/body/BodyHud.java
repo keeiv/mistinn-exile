@@ -8,6 +8,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * Takes the place of the heart row for hunters: their body in small beside the hotbar ({@link BodyFigure}). A destroyed
@@ -38,11 +39,17 @@ public final class BodyHud implements HudElement {
 		if (UsableBody.of(player).destroyed(BodyPart.HEAD)) {
 			vignette(g);
 		}
-		// left of the hotbar, resting on the bottom edge, and clear of the off-hand slot when that is on the left
-		int offhandSlot = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? OFFHAND_SLOT : 0;
-		int x = g.guiWidth() / 2 - 91 - offhandSlot - BodyFigure.SMALL.width - 4;
-		int y = g.guiHeight() - BodyFigure.SMALL.height - 1;
-		BodyFigure.SMALL.draw(g, player, x, y);
+		BodyFigure.SMALL.draw(g, player, left(g.guiWidth(), player.getMainArm()), top(g.guiHeight()));
+	}
+
+	/** Where the body's left edge is: left of the hotbar, and clear of the off-hand slot when that is on the left. */
+	public static int left(final int guiWidth, final HumanoidArm arm) {
+		return guiWidth / 2 - 91 - (arm == HumanoidArm.RIGHT ? OFFHAND_SLOT : 0) - BodyFigure.SMALL.width - 4;
+	}
+
+	/** Where its top is; it rests on the bottom edge. */
+	public static int top(final int guiHeight) {
+		return guiHeight - BodyFigure.SMALL.height - 1;
 	}
 
 	/** A dark frame closing in from all four edges; where two meet, the corners are darkest. */
