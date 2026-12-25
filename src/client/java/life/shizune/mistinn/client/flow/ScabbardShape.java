@@ -4,8 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.gear.HungLayer;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -94,6 +96,11 @@ public final class ScabbardShape {
 		PoseStack pose = new PoseStack();
 		mount(pose, worn, side, crouching);
 		return new Matrix4f(pose.last().pose()).translate(0.0F, -5.0F, 0.0F).rotateY(side * Mth.HALF_PI).rotateZ(Mth.PI / 4.0F).scale(16.0F).translate(-grip.x, -grip.y, -grip.z);
+	}
+
+	/** How large the sword is in its scabbard, against what it is in a hand: a long blade is drawn longer than it can be worn. */
+	public static float fit(final ItemStackRenderState held) {
+		return 16.0F * PIXEL / HungLayer.model(held).getScale(new Vector3f()).y;
 	}
 
 	/** Where the other hand holds it, just under its mouth, in blocks on the body. */

@@ -290,11 +290,11 @@ public final class ApostleEyes {
 	private ApostleMove cutSound(final ApostleHurt hurt, final double off) {
 		this.cutAtSound = true;
 		this.cutWait = CUT_EVERY;
-		return off > 3.0 && hurt.allows(ApostleMove.SPIN_CLEAVE) ? ApostleMove.SPIN_CLEAVE : ApostleMove.CROSS_CUT;
+		return off > 3.0 && hurt.allows(ApostleMove.SPIN_CLEAVE) ? ApostleMove.SPIN_CLEAVE : this.self.arms.quick();
 	}
 
 	private ApostleMove sweepInHand(final ApostleHurt hurt) {
-		for (ApostleMove move : new ApostleMove[] {ApostleMove.CROSS_CUT, ApostleMove.SPIN_CLEAVE, ApostleMove.REAPER_SPIN, ApostleMove.DAGGER_DANCE}) {
+		for (ApostleMove move : new ApostleMove[] {ApostleMove.SWALLOW_CUT, ApostleMove.CROSS_CUT, ApostleMove.SPIN_CLEAVE, ApostleMove.REAPER_SPIN, ApostleMove.DAGGER_DANCE}) {
 			if (move.style == this.self.held() && hurt.allows(move)) {
 				return move;
 			}

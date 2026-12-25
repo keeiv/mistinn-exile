@@ -145,6 +145,9 @@ public final class ApostleChoice {
 	/** How far the lunge carries the body by its second cut, and the riposte by its one, thrown as {@link ApostleMove} has them. */
 	private static final double LUNGE_CARRIES = 4.3;
 	private static final double RIPOSTE_CARRIES = 1.0;
+	/** And how far the draw-cut and the falling one carry them, by the cut. */
+	private static final double IAI_CARRIES = 3.2;
+	private static final double FALL_CARRIES = 1.6;
 	/** How fast they go in on foot, in blocks a tick, and how near they mean to be when they get there. */
 	public static final double RUSH = 0.22;
 	public static final double INSIDE = 3.0;
@@ -162,6 +165,8 @@ public final class ApostleChoice {
 		return switch (move) {
 			case SPEAR_LUNGE -> Math.clamp((ahead - 2.0) / LUNGE_CARRIES, 0.45, 1.65);
 			case RIPOSTE -> Math.clamp((ahead - 2.8) / RIPOSTE_CARRIES, 0.5, 2.2);
+			case IAI_CUT -> Math.clamp((ahead - 2.4) / IAI_CARRIES, 0.15, 1.5);
+			case HELM_FALL -> Math.clamp((ahead - 1.8) / FALL_CARRIES, 0.25, 1.8);
 			default -> 1.0;
 		};
 	}
@@ -205,6 +210,11 @@ public final class ApostleChoice {
 			case SPEAR_TRIPLE -> new double[] {3.0, 5.0};
 			case SPEAR_LUNGE -> new double[] {4.5, LUNGE_FAR};
 			case LEAP_CLEAVE -> new double[] {6.0, LEAP_FAR};
+			case FADE_CUT -> new double[] {0.0, 3.2};
+			case SWALLOW_CUT -> new double[] {1.4, 4.2};
+			case SPIRIT_STRING -> new double[] {1.8, 4.4};
+			case HELM_FALL -> new double[] {2.8, 5.0};
+			case STILL -> new double[] {3.2, 6.8};
 			default -> new double[] {0.0, 0.0};
 		};
 	}
@@ -212,7 +222,7 @@ public final class ApostleChoice {
 	/** The blows they pick among: the riposte only answers a turned blow, the draw-cut only ends it. */
 	public static final List<ApostleMove> BLOWS = List.of(ApostleMove.HILT_CHECK, ApostleMove.CROSS_CUT, ApostleMove.DAGGER_DANCE,
 		ApostleMove.BLADE_STRING, ApostleMove.SPIN_CLEAVE, ApostleMove.REAPER_SPIN, ApostleMove.SPEAR_TRIPLE, ApostleMove.SPEAR_LUNGE,
-		ApostleMove.LEAP_CLEAVE);
+		ApostleMove.LEAP_CLEAVE, ApostleMove.FADE_CUT, ApostleMove.SWALLOW_CUT, ApostleMove.SPIRIT_STRING, ApostleMove.HELM_FALL, ApostleMove.STILL);
 
 	/** How well a blow fits the distance, 0 to 1: whole inside its band, gone a block outside it. */
 	public static double fit(final ApostleMove move, final double distance) {
@@ -223,7 +233,7 @@ public final class ApostleChoice {
 
 	/** The tick a blow's first cut falls. */
 	public static int first(final ApostleMove move) {
-		return move.hits.isEmpty() ? ApostleMove.LEAP_DOWN + 2 : move.hits.getFirst().tick();
+		return move == ApostleMove.STILL ? ApostleTachi.HOME : move.hits.isEmpty() ? ApostleMove.LEAP_DOWN + 2 : move.hits.getFirst().tick();
 	}
 
 	static float widest(final ApostleMove move) {
@@ -240,6 +250,10 @@ public final class ApostleChoice {
 
 	/** How likely a blow is to find the other when this is what they do about it, 0 to 1. */
 	public static double lands(final ApostleMove move, final Response response) {
+		if (move == ApostleMove.STILL) {
+			// the blade put away waits for a blow, and goes after whoever leaves
+			return response == Response.TRADE ? 1.0 : response.roll() ? 0.5 : 0.7;
+		}
 		float arc = widest(move);
 		boolean round = arc >= 360.0F;
 		return switch (response) {

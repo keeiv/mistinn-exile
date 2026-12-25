@@ -131,6 +131,9 @@ public final class ApostleFeet {
 		Vec3 forward = Vec3.directionFromRotation(0.0F, this.self.getYRot());
 		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
 		Vec3 back = forward.scale(-1.0);
+		if (this.self.arms.sword.foresees(answer, this.free(back, BACK_FAR))) {
+			return ApostleMove.FORESIGHT;
+		}
 		switch (answer) {
 			case NONE -> {
 				return null;

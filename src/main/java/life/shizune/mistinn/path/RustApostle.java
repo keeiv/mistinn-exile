@@ -107,7 +107,7 @@ public class RustApostle extends PathfinderMob {
 		super(type, level);
 		this.setPersistenceRequired();
 		this.xpReward = 0;
-		this.arms.take(WeaponStyle.SLASH);
+		this.arms.gird();
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -280,8 +280,8 @@ public class RustApostle extends PathfinderMob {
 		if (source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return super.hurtServer(level, source, amount);
 		}
-		// mid-roll, the blow passes through
-		if (this.move != null && this.move.immune(this.moveTicks)) {
+		// mid-roll, the blow passes through; and a blade at rest in its scabbard is there before it
+		if (this.move != null && this.move.immune(this.moveTicks) || this.arms.sword.met(level, source)) {
 			return false;
 		}
 		// a raised guard turns a blow from in front aside, and they answer at once
@@ -411,7 +411,7 @@ public class RustApostle extends PathfinderMob {
 
 	/** Begins a move, changing arms first if it is done with another branch. */
 	private void start(final ApostleMove next) {
-		if (next.style != null && next.style != this.held()) {
+		if (next.style != null && this.arms.wants(next) != this.held()) {
 			this.queued = next;
 			this.begin(ApostleMove.SWAP);
 			return;
@@ -430,7 +430,7 @@ public class RustApostle extends PathfinderMob {
 		this.getMoveControl().strafe(0.0F, 0.0F);
 		this.done.add(next);
 		if (next.style != null) {
-			this.arms.take(next.style);
+			this.arms.take(this.arms.wants(next));
 		}
 		this.mind.began(next, this.level().getGameTime());
 		switch (next) {
@@ -472,12 +472,12 @@ public class RustApostle extends PathfinderMob {
 			this.begin(ApostleMove.TREAT_BROKEN);
 			return;
 		}
-		if (this.bind.run(level, target, current, t, forward) || this.tow.run(level, target, current, t)) {
+		if (this.bind.run(level, target, current, t, forward) || this.tow.run(level, target, current, t) || this.arms.sword.run(target, current, t)) {
 			return;
 		}
 		ApostleActs.sounds(level, this, current, t);
 		if (current == ApostleMove.SWAP && t == ApostleMove.SWAP_AT && this.queued != null && this.queued.style != null) {
-			this.arms.take(this.queued.style);
+			this.arms.take(this.arms.wants(this.queued));
 		} else if (current == ApostleMove.LEAP_CLEAVE) {
 			ApostleActs.leap(level, this, target, t, forward);
 		} else if (current == ApostleMove.IAI && target != null) {
@@ -510,7 +510,7 @@ public class RustApostle extends PathfinderMob {
 		}
 		// on them again, out again, or a flick of the blade: by how the blow went
 		ApostleMove tended = this.medic.then(finished, this.quarry());
-		ApostleMove then = tended != null ? tended : this.mind.after(finished, this.serious, this.held() == WeaponStyle.SLASH);
+		ApostleMove then = tended != null ? tended : this.arms.sword.then(finished, this.mind.after(finished, this.serious, this.arms.wipes()));
 		if (then != null) {
 			this.begin(then);
 		}

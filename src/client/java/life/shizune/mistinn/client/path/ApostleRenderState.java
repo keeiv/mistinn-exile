@@ -29,7 +29,14 @@ public class ApostleRenderState extends HumanoidRenderState {
 	/** The weapon turned about its own length, so a cut leads with the edge rather than the flat. */
 	public static final int ROLL = 12;
 	/** The rest of the body ({@code limbs.*}). */
-	public static final String[] LIMBS = {"head_x", "head_y", "body_z", "right_leg_z", "left_leg_z", "head_z", "right_leg_y", "left_leg_y"};
+	public static final String[] LIMBS = {"head_x", "head_y", "body_z", "right_leg_z", "left_leg_z", "head_z", "right_leg_y", "left_leg_y", "arm_dx", "arm_dy",
+		"arm_dz"};
+	/** Where the weapon arm's shoulder gives, in pixels: a hand that goes to its hip for a long hilt takes the shoulder with it. */
+	public static final int SHOULDER = 8;
+	/** The scabbard ({@code sheath.*}): brought round for the hand, laid across for a long blade, how far the blade is down it, and whether it is home. */
+	public static final String[] SHEATH = {"ready", "across", "within", "home"};
+	public static final int WITHIN = 2;
+	public static final int HOME = 3;
 	/** The whole body ({@code root.*}). */
 	public static final String[] ROOT = {"x", "y", "z", "yaw", "roll", "pitch"};
 
@@ -52,6 +59,9 @@ public class ApostleRenderState extends HumanoidRenderState {
 	public final float[] arms = new float[ARMS.length];
 	public final float[] limbs = new float[LIMBS.length];
 	public final float[] root = new float[ROOT.length];
+	public final float[] sheath = new float[SHEATH.length];
+	/** The scabbard at their hip, as it is worn in this frame; null when they wear none. */
+	public life.shizune.mistinn.client.flow.ScabbardShape.@Nullable Worn scabbard;
 	public float pivot = 0.9F;
 	/** Whether they stand on a hunter they have brought down: what they do there has its own take ({@code <move>_on}). */
 	public boolean over;
@@ -75,10 +85,21 @@ public class ApostleRenderState extends HumanoidRenderState {
 	/** Whether they are still coming out of a move that was cut off ({@link ApostleCarry}). */
 	public boolean carrying;
 
+	/** A take by its name, or the long sword's own way of doing the same thing when that is in hand and there is one. */
+	private @Nullable Clip own(final String name) {
+		Clip theirs = this.style == WeaponStyle.DRAW ? Clip.find(folder + name + "_" + this.style.id) : null;
+		return theirs != null ? theirs : Clip.find(folder + name);
+	}
+
+	/** Whether the long sword is out of sight in its scabbard: put away, or left there for another arm. */
+	public boolean home() {
+		return this.style != WeaponStyle.DRAW || this.sheath[HOME] >= 0.5F;
+	}
+
 	/** Works the pose out: the stance, breathing, with the move over it. */
 	public void pose() {
-		Clip stance = this.style == null ? null : Clip.find(this.drawn ? folder + "ready_" + this.style.id : folder + "carry");
-		Clip clip = this.take != null ? this.take : this.move == null ? null : Clip.find(folder + this.move.id);
+		Clip stance = this.style == null ? null : this.drawn ? Clip.find(folder + "ready_" + this.style.id) : this.own("carry");
+		Clip clip = this.take != null ? this.take : this.move == null ? null : this.own(this.move.id);
 		if (clip != null && this.take == null && (this.over || this.beside)) {
 			Clip there = Clip.find(folder + this.move.id + (this.over ? "_on" : "_by"));
 			clip = there != null ? there : clip;
@@ -86,6 +107,7 @@ public class ApostleRenderState extends HumanoidRenderState {
 		this.planted = clip != null && clip.flag("planted");
 		this.posed = stance != null || clip != null;
 		java.util.Arrays.fill(this.root, 0.0F);
+		java.util.Arrays.fill(this.sheath, 0.0F);
 		if (!this.posed) {
 			return;
 		}
@@ -141,6 +163,9 @@ public class ApostleRenderState extends HumanoidRenderState {
 		}
 		for (int i = 0; i < LIMBS.length; i++) {
 			this.limbs[i] = blend(stance, breath, clip, p, w, "limbs." + LIMBS[i]);
+		}
+		for (int i = 0; i < SHEATH.length; i++) {
+			this.sheath[i] = blend(stance, breath, clip, p, w, "sheath." + SHEATH[i]);
 		}
 		if (clip != null) {
 			for (int i = 0; i < ROOT.length; i++) {

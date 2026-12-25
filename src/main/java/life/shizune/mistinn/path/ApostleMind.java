@@ -337,11 +337,11 @@ final class ApostleMind {
 		PlayerModel model = this.study.model();
 		// the one who remembers: a blow planned for the answer just given comes now; and a blow is worth more for what it sets up
 		ApostleMove held = this.setup.take(model.last(), model.answered(), s.distance());
-		boolean open = held != null && this.self.flesh.hurt().allows(held) && (held != ApostleMove.LEAP_CLEAVE || this.self.onGround())
+		boolean open = held != null && this.self.arms.carries(held) && this.self.flesh.hurt().allows(held) && (held != ApostleMove.LEAP_CLEAVE || this.self.onGround())
 			&& (!ApostleApproach.crosses(held) || this.gaps.willing(held, gap, this.closing));
 		ApostleMove blow = open ? held : ApostleChoice.blow(s, move -> model.responses(move.id, s.distance()),
 			move -> this.rate[move.ordinal()] * this.inTime(move, s) * (this.veteran ? ApostleSetup.lift(move, s.distance(), model.responses(move.id, s.distance())) : 1.0),
-			this.recent, this.self.onGround(), this.self.flesh.hurt(), random, move -> !ApostleApproach.crosses(move) || this.gaps.willing(move, gap, this.closing),
+			this.recent, this.self.onGround(), this.self.flesh.hurt(), random, move -> this.self.arms.carries(move) && (!ApostleApproach.crosses(move) || this.gaps.willing(move, gap, this.closing)),
 			open ? List.of() : this.lines(target, s, false), (moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
 		if (blow == null) {
 			// nothing fits today: the feet, not the same wind-up again
@@ -391,7 +391,8 @@ final class ApostleMind {
 			s.serious(), s.sharp());
 		PlayerModel model = this.study.model();
 		ApostleMove blow = ApostleChoice.blow(now, move -> model.responses(move.id, distance), move -> this.rate[move.ordinal()] * (move == meant ? 1.6 : 0.8), this.recent, true,
-			this.self.flesh.hurt(), this.self.getRandom(), move -> !ApostleApproach.crosses(move), List.of(), (moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
+			this.self.flesh.hurt(), this.self.getRandom(), move -> this.self.arms.carries(move) && !ApostleApproach.crosses(move), List.of(),
+			(moves, worth) -> this.thoughts.blows(moves, worth, s.sharp()));
 		if (blow == null) {
 			this.came(line, false);
 			return null;
@@ -402,7 +403,7 @@ final class ApostleMind {
 
 	/** What changing arms costs a blow: much of it while the other's arm is out, since that is over by the time the new one is up. */
 	private double inTime(final ApostleMove move, final ApostleChoice.Situation s) {
-		return move.style == null || move.style == this.self.held() ? 1.0 : s.open() ? 0.5 : 0.85;
+		return this.self.arms.favours(move, this.recent) * (move.style == null || move.style == this.self.held() ? 1.0 : s.open() ? 0.5 : 0.85);
 	}
 
 	/**

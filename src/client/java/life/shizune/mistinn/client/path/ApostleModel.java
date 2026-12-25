@@ -22,6 +22,7 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 	public void setupAnim(final ApostleRenderState apostle) {
 		super.setupAnim(apostle);
 		if (!apostle.posed) {
+			this.shoulder(apostle);
 			return;
 		}
 		float[] a = apostle.arms;
@@ -40,6 +41,7 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 		this.leftArm.xRot = a[3] * D;
 		this.leftArm.yRot = a[4] * D + bodyY;
 		this.leftArm.zRot = a[5] * D;
+		this.shoulder(apostle);
 		if (apostle.twoHanded) {
 			WeaponSwings.grip(this, this.rightArm, this.leftArm, 1, Mth.clamp(a[ApostleRenderState.GRIP], 0.0F, 1.0F));
 		}
@@ -84,5 +86,12 @@ public class ApostleModel extends HumanoidModel<ApostleRenderState> {
 		float y1 = -12.0F * Mth.cos(x);
 		float z1 = -12.0F * Mth.sin(x) * Mth.cos(y);
 		return new float[] {x1 * Mth.cos(z) - y1 * Mth.sin(z), 12.0F + x1 * Mth.sin(z) + y1 * Mth.cos(z), z1};
+	}
+
+	/** What the weapon arm's shoulder gives for the hand to be where it has to be. */
+	private void shoulder(final ApostleRenderState apostle) {
+		this.rightArm.x += apostle.limbs[ApostleRenderState.SHOULDER] * apostle.ageScale;
+		this.rightArm.y += apostle.limbs[ApostleRenderState.SHOULDER + 1] * apostle.ageScale;
+		this.rightArm.z += apostle.limbs[ApostleRenderState.SHOULDER + 2] * apostle.ageScale;
 	}
 }

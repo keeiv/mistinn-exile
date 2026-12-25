@@ -32,6 +32,9 @@ public final class ApostleActs {
 
 	/** The sounds of the moves that are not blows: the arms changed, drawn, wiped. */
 	static void sounds(final ServerLevel level, final RustApostle self, final ApostleMove move, final int t) {
+		if (self.arms.sword.sounds(level, move, t)) {
+			return;
+		}
 		switch (move) {
 			case SWAP -> {
 				if (t == 1) {
@@ -113,7 +116,7 @@ public final class ApostleActs {
 		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
 		for (ApostleMove.Impulse impulse : move.impulses) {
 			if (impulse.tick() == t) {
-				double hard = target == null ? 1.0 : ApostleChoice.drive(move, gap.multiply(1.0, 0.0, 1.0).dot(forward));
+				double hard = target == null ? 1.0 : self.arms.sword.thrown(move, gap, ApostleChoice.drive(move, gap.multiply(1.0, 0.0, 1.0).dot(forward)));
 				Vec3 push = forward.scale(impulse.forward() * hard).add(right.scale(impulse.side()));
 				self.setDeltaMovement(push.x, impulse.up() > 0.0 ? impulse.up() : self.getDeltaMovement().y, push.z);
 				self.syncVelocity = true;
@@ -227,6 +230,7 @@ public final class ApostleActs {
 			most.setBaseValue(health);
 		}
 		self.setHealth(self.getMaxHealth());
+		self.arms.gird();
 		net.minecraft.world.entity.ai.attributes.AttributeInstance size = self.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
 		if (size != null) {
 			size.setBaseValue(scale);

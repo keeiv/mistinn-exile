@@ -186,6 +186,14 @@
 			"pitch": 0.7
 		},
 		{
+			"tick": 163,
+			"kind": "sound",
+			"what": "minecraft:item.armor.equip_iron",
+			"at": "foe",
+			"volume": 0.6,
+			"pitch": 1.9
+		},
+		{
 			"tick": 165,
 			"kind": "sound",
 			"what": "minecraft:entity.player.attack.sweep",

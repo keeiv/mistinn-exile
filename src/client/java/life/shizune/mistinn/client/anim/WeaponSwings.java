@@ -120,6 +120,16 @@ public final class WeaponSwings {
 		pose.translate(0.0F, -GRIP_Y, -GRIP_Z);
 	}
 
+	/** A weapon made {@code fit} of its size about the fist as it goes {@code within} its scabbard; not at all at 0, and wholly at 1. */
+	public static void within(final PoseStack pose, final float fit, final float within) {
+		if (within > 0.0F) {
+			float size = Mth.lerp(within, 1.0F, fit);
+			pose.translate(0.0F, GRIP_Y, GRIP_Z);
+			pose.scale(size, size, size);
+			pose.translate(0.0F, -GRIP_Y, -GRIP_Z);
+		}
+	}
+
 	/**
 	 * 雙手握: points the other arm at the weapon hand, so both hands stay on the grip however
 	 * the weapon arm moves. Solved in the model's root space.

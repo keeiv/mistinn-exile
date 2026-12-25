@@ -20,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * 3412．鏽錨使徒 in the player's shape, wearing the skin of whoever is looking: the hunter is you, as you would be if no
- * one moved you, with the chestplate and the skytow case they came in ({@link ApostleGear}); nothing else worn is drawn. They move by their own choreography ({@link ApostleModel}); the
+ * one moved you, with the chestplate, the scabbard and the skytow case they came in ({@link ApostleGear}); nothing else worn is drawn. They move by their own choreography ({@link ApostleModel}); the
  * whole body is carried by a move's root (a roll's turn, a leap's rise and flip, a spin) here.
  */
 public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, ApostleRenderState, ApostleModel> {
@@ -42,6 +42,7 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		this.slim = new ApostleModel(context.bakeLayer(ModelLayers.PLAYER_SLIM));
 		this.addLayer(new ApostleGear.Armour(this, context, PlayerModelType.WIDE));
 		this.addLayer(new ApostleGear.Armour(this, context, PlayerModelType.SLIM));
+		this.addLayer(new ApostleGear.Scabbard(this));
 		this.addLayer(new ApostleGear.Case(this, context));
 		this.addLayer(new ApostleGear.Silk(this));
 	}
@@ -234,14 +235,24 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 		if (staged != null) {
 			state.move = null;
 			state.posed = false;
-			// the blade is carried reversed and upright behind the arm until the clip says so, then let fall into the stance's hold
-			float up = net.minecraft.util.Mth.clamp((staged.tick() - staged.clip().number("raise", -6.0F)) / 6.0F, 0.0F, 1.0F);
-			state.arms[ApostleRenderState.ITEM] = net.minecraft.util.Mth.lerp(up, 98.0F, -80.0F);
+			for (int i = 0; i < ApostleRenderState.SHEATH.length; i++) {
+				state.sheath[i] = staged.clip().at("sheath." + ApostleRenderState.SHEATH[i], staged.p());
+			}
+			for (int i = ApostleRenderState.SHOULDER; i < ApostleRenderState.LIMBS.length; i++) {
+				state.limbs[i] = staged.clip().at("limbs." + ApostleRenderState.LIMBS[i], staged.p());
+			}
+			state.arms[ApostleRenderState.ITEM] = staged.clip().at("third_person.item_x", staged.p());
+			state.arms[ApostleRenderState.ROLL] = staged.clip().at("third_person.item_roll", staged.p());
 			state.walkAnimationSpeed = 0.0F;
 			state.hasRedOverlay = false;
 			state.bodyRot = staged.yaw();
 			state.yRot = 0.0F;
 			state.xRot = 0.0F;
+		}
+		// the long sword is in the hand or in its scabbard, and never in both
+		state.scabbard = ApostleGear.Scabbard.worn(state, entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_SCABBARD, -1), state.home());
+		if (state.scabbard != null && state.style == WeaponStyle.DRAW && state.home()) {
+			state.rightHandItemState.clear();
 		}
 		state.silk = ApostleLine.of(entity, partialTicks);
 		this.reach(state);
