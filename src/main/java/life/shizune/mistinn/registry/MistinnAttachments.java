@@ -118,7 +118,7 @@ public final class MistinnAttachments {
 	public static final AttachmentType<ItemStack> BELT = Synced.of(AttachmentRegistry.<ItemStack>create(Mistinn.id("belt"), builder -> builder
 		.syncWith(ItemStack.OPTIONAL_STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), ItemStack.OPTIONAL_STREAM_CODEC, Synced.Reach.SELF);
 
-	/** Others see the case on a hunter's hip, without the stack's name and components. */
+	/** Others see the case on a hunter's hip, or the tail behind it, without the stack's name and components. */
 	public static final AttachmentType<Integer> WORN_CASE = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_case"), builder -> builder
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 

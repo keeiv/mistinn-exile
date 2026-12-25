@@ -245,6 +245,8 @@ public class MistinnClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.LAYER, life.shizune.mistinn.client.gear.GearLayer::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.RIG_LAYER,
 			life.shizune.mistinn.client.gear.GearLayer::rigDefinition);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.TAIL_LAYER,
+			life.shizune.mistinn.client.gear.GearLayer::tailDefinition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.CASE_LAYER,
 			life.shizune.mistinn.client.gear.GearLayer::caseDefinition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.body.IronLimbLayer.WIDE, life.shizune.mistinn.client.body.IronLimbLayer::wide);

@@ -67,6 +67,10 @@ public final class MistinnHungLooksTest implements FabricClientGameTest {
 			new Outfit("crossbow-shovel", List.of(Items.CROSSBOW, Items.IRON_SHOVEL, Items.IRON_HOE), -1, -1, 1, 1, -1, false, false, false),
 			new Outfit("rod-pistol", List.of(Items.FISHING_ROD, MistinnItems.FLINTLOCK_PISTOL, Items.IRON_SPEAR), -1, -1, -1, -1, -1, false, false, false),
 			new Outfit("musket-hammer", List.of(MistinnItems.FLINTLOCK, of(WeaponStyle.values()[2]), sword), -1, iron, 5, 5, 2, false, true, false),
+			new Outfit("tail", List.of(), -1, -1, -1, -1, 100, false, false, false),
+			new Outfit("tail-scabbard", List.of(sword, of(WeaponStyle.FLURRY)), -1, iron, -1, -1, 100, false, false, false),
+			new Outfit("tail-pack", List.of(of(WeaponStyle.CLEAVE), sword), -1, iron, 6, 6, 100, true, false, false),
+			new Outfit("tail-low", List.of(of(WeaponStyle.CLEAVE)), -1, -1, 2, -1, 100, false, false, true),
 			new Outfit("low", List.of(sword, of(WeaponStyle.CLEAVE), Items.IRON_AXE), -1, iron, -1, -1, 2, false, false, true));
 	}
 

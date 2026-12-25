@@ -168,7 +168,7 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 	}
 
 	public static boolean fitsBelt(final ItemStack stack) {
-		return stack.is(MistinnItems.SKYTOW_CASE) && stack.getCount() == 1;
+		return life.shizune.mistinn.skytow.FoxTail.houses(stack) && stack.getCount() == 1;
 	}
 
 	public static boolean fitsScabbard(final ItemStack stack) {

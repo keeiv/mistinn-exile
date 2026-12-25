@@ -36,6 +36,7 @@ public final class MistinnTab {
 				}
 				output.accept(MistinnItems.HUNTER_GUIDE);
 				output.accept(MistinnItems.SKYTOW_CASE);
+				output.accept(MistinnItems.FOX_TAIL);
 				output.accept(MistinnItems.GOLDEN_BELL);
 				output.accept(MistinnItems.ORE_BELL);
 				output.accept(MistinnItems.POTENT_INJECTOR);

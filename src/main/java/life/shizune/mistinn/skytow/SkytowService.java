@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -159,7 +160,16 @@ public final class SkytowService {
 
 	/** A case put down between two counts no longer answers, even while the last count is still on screen. */
 	static boolean carriesCase(final ServerPlayer player) {
-		return GridService.get(player).belt().is(MistinnItems.SKYTOW_CASE) || Carried.count(player, MistinnItems.SKYTOW_CASE) > 0;
+		return home(player) > 0;
+	}
+
+	/** How many bugs have a home about this hunter: a tail's four, else a case's two, worn or carried. More than one home holds no more. */
+	static int home(final ServerPlayer player) {
+		ItemStack belt = GridService.get(player).belt();
+		if (FoxTail.is(belt) || Carried.count(player, MistinnItems.FOX_TAIL) > 0) {
+			return FoxTail.BUGS;
+		}
+		return belt.is(MistinnItems.SKYTOW_CASE) || Carried.count(player, MistinnItems.SKYTOW_CASE) > 0 ? BUGS : 0;
 	}
 
 	private static boolean handle(final ServerPlayer player, final TowPayload payload) {
@@ -273,7 +283,8 @@ public final class SkytowService {
 	private static void keep(final ServerPlayer player) {
 		Skytow bugs = Skytow.of(player);
 		int wild = Math.max(0, bugs.wild() - STEP);
-		int held = carriesCase(player) ? BUGS + (wild > 0 ? 1 : 0) : 0;
+		int home = home(player);
+		int held = home > 0 ? home + (wild > 0 ? 1 : 0) : 0;
 		if (held == bugs.held() && bugs.away().isEmpty() && wild == bugs.wild()) {
 			return;
 		}
@@ -288,7 +299,7 @@ public final class SkytowService {
 			}
 		}
 		// a wild bug whose time is up does not come home: the one furthest out goes its own way
-		if (held > 0 && away.size() + bugs.strung() > held) {
+		if (held > 0 && bugs.wild() > 0 && wild == 0 && away.size() + bugs.strung() > held) {
 			away.sort(null);
 			away.removeLast();
 		}
@@ -342,7 +353,7 @@ public final class SkytowService {
 	public static void rest(final ServerPlayer player) {
 		forget(player);
 		SkytowSnares.leave(player);
-		player.setAttached(Skytow.BUGS, new Skytow(carriesCase(player) ? BUGS : 0, List.of(), 0));
+		player.setAttached(Skytow.BUGS, new Skytow(home(player), List.of(), 0));
 		GridService.showCase(player, GridService.get(player));
 	}
 
