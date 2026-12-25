@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.skytow;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.body.BodyHud;
 import life.shizune.mistinn.skytow.SilkArt;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.skytow.SkytowService;
@@ -14,11 +15,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.HumanoidArm;
 
 /**
  * The case's bugs, just left of the stamina bar, the pair on a line first: a bug at home is drawn whole, one still out is
  * drawn as its empty place filling up from the bottom as it comes back. A wild bug, while it stays, is the furthest and
- * glows warm.
+ * glows warm. More than three stand in pairs, one above another, and none of them ever stands on the body beside them.
  */
 public final class SkytowHud implements HudElement {
 	private static final Identifier FULL = Mistinn.id("hud/skytow_bug_full");
@@ -27,6 +29,10 @@ public final class SkytowHud implements HudElement {
 	private static final Identifier WILD = Mistinn.id("hud/skytow_bug_wild_full");
 	private static final int SIZE = 9;
 	private static final int GAP = 2;
+	/** From one row to the next, with room between for the thread of a line or the wild bug's bar. */
+	private static final int ROW = 13;
+	/** The most that stand in one row: with a fourth they go in pairs. */
+	private static final int ABREAST = 3;
 	private static final int SHADOW = 0xDF16191E;
 	/** Only a snapped line can keep a bug away longer than the slowest art. */
 	private static final int LONGEST_ART = java.util.Arrays.stream(SilkArt.values()).mapToInt(SilkArt::seconds).max().orElseThrow() * 20;
@@ -54,15 +60,16 @@ public final class SkytowHud implements HudElement {
 			}
 		}
 		int right = g.guiWidth() / 2 - 91 - GAP;
-		int y = g.guiHeight() - 41;
+		int base = base(g.guiHeight(), player.getMainArm());
 		int strung = Math.min(bugs.held(), bugs.strung());
 		if (SkytowClient.sight() != null) {
-			thread(g, right, y - 2, 0xFF96E7DF);
+			thread(g, right, base - 2, 0xFF96E7DF);
 		} else if (strung == 2) {
-			thread(g, right, y - 2, 0xFFF5E5C3);
+			thread(g, right, base - 2, 0xFFF5E5C3);
 		}
 		for (int i = 0; i < bugs.held(); i++) {
-			int x = right - (i + 1) * SIZE - i * GAP;
+			int x = right - SIZE - column(i, bugs.held()) * (SIZE + GAP);
+			int y = base - row(i, bugs.held()) * ROW;
 			int out = i - strung - bugs.ready();
 			// the wild bug, while it stays, is the furthest out and glows warm, as it did in its bush
 			boolean wild = bugs.wild() > 0 && i == bugs.held() - 1;
@@ -101,6 +108,26 @@ public final class SkytowHud implements HudElement {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, full, SIZE, SIZE, 0, SIZE - filled, x, y + SIZE - filled, SIZE, filled);
 			}
 		}
+	}
+
+	/** The top of the lowest row: beside the stamina bar, or above the body where that stands right against the hotbar. */
+	private static int base(final int guiHeight, final HumanoidArm arm) {
+		return arm == HumanoidArm.RIGHT ? guiHeight - 41 : BodyHud.top(guiHeight) - SIZE - GAP - 1;
+	}
+
+	private static int column(final int bug, final int held) {
+		return held <= ABREAST ? bug : bug % 2;
+	}
+
+	private static int row(final int bug, final int held) {
+		return held <= ABREAST ? 0 : bug / 2;
+	}
+
+	/** Where a bug is drawn, its bar and all: left, top, right and bottom. */
+	public static int[] place(final int guiWidth, final int guiHeight, final HumanoidArm arm, final int bug, final int held) {
+		int x = guiWidth / 2 - 91 - GAP - SIZE - column(bug, held) * (SIZE + GAP);
+		int y = base(guiHeight, arm) - row(bug, held) * ROW;
+		return new int[] {x, y, x + SIZE, y + SIZE + 2};
 	}
 
 	/** Two pins and the fine silk between them, above the pair going out or already holding the line. */
