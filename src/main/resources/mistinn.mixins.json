@@ -22,6 +22,7 @@
 		"MobTargetsAccessor",
 		"NearestTargetAccessor",
 		"MobWindupMixin",
+		"NoSuchPlaceMixin",
 		"GreatDeathMixin",
 		"MobCryMixin",
 		"PlayerBodyMixin",

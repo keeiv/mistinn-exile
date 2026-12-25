@@ -1,0 +1,22 @@
+{
+  "type": "mistinn:____",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "mistinn:____",
+      "features": false,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "mistinn:salt_crust",
+          "height": 3
+        }
+      ],
+      "structure_overrides": []
+    }
+  }
+}

@@ -48,6 +48,47 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `ambient/spires_loop.ogg` | `synth:dry gusting wind through moving noise bands, narrow whistles round pillar edges and a fine grit hiss; a seamless stereo loop` | project synthesis |
 | `ambient/spires_grit_*.ogg` | `synth:a trickle of small stones, clicks with short hollow rings and a little sand` | project synthesis |
 | `scare/sting.ogg` | `synth:a blow, a clang and a scraping shriek together, then a ringing in the ears dying away` | project synthesis |
+| `still/open.ogg` | `synth:a dry click with a low knock under it` | project synthesis |
+| `still/hum.ogg` | `synth:a mains hum with a little hiss` | project synthesis |
+| `still/key_1.ogg` | `synth:a key struck, its click and its knock` | project synthesis |
+| `still/key_2.ogg` | `synth:a key struck, its click and its knock` | project synthesis |
+| `still/key_3.ogg` | `synth:a key struck, its click and its knock` | project synthesis |
+| `still/glitch.ogg` | `synth:broken pieces of square wave, noise and falling tone` | project synthesis |
+| `still/slap.ogg` | `synth:a rush of air, a blow and bones after it` | project synthesis |
+| `still/reach.ogg` | `synth:air drawn in, joints clicking one after another` | project synthesis |
+| `still/crush.ogg` | `synth:many small cracks at once over a low knock` | project synthesis |
+| `still/rise.ogg` | `synth:a low tone rising with breath in it` | project synthesis |
+| `still/room.ogg` | `synth:a low hum of a long corridor, far metal` | project synthesis |
+| `still/step_1.ogg` | `synth:a heel on a hard floor in a long room` | project synthesis |
+| `still/step_2.ogg` | `synth:a heel on a hard floor in a long room` | project synthesis |
+| `still/step_3.ogg` | `synth:a heel on a hard floor in a long room` | project synthesis |
+| `still/lamp.ogg` | `synth:a click, glass and a breath of smoke` | project synthesis |
+| `still/sting.ogg` | `synth:a cluster of high tones scraped together over a low blow` | project synthesis |
+| `still/swell.ogg` | `synth:a voice and air rising to nothing` | project synthesis |
+| `still/bone_1.ogg` | `synth:joints clicking` | project synthesis |
+| `still/bone_2.ogg` | `synth:joints clicking` | project synthesis |
+| `still/bone_3.ogg` | `synth:joints clicking` | project synthesis |
+| `still/wind.ogg` | `synth:wind over flat ground, two low tones` | project synthesis |
+| `still/turn.ogg` | `synth:hundreds of joints at once, a low blow` | project synthesis |
+| `still/fall.ogg` | `synth:hundreds of bodies going down, salt sliding` | project synthesis |
+| `still/rumble.ogg` | `synth:ground shaking, salt running, a deep voice under it` | project synthesis |
+| `still/fight.ogg` | `synth:low drums and strings driving` | project synthesis |
+| `still/slam.ogg` | `synth:a very large blow on salt, its rubble` | project synthesis |
+| `still/cut_1.ogg` | `synth:a blade through air into something dry` | project synthesis |
+| `still/cut_2.ogg` | `synth:a blade through air into something dry` | project synthesis |
+| `still/sever.ogg` | `synth:a heavy cut, a great deal breaking and falling` | project synthesis |
+| `still/moan.ogg` | `synth:many deep voices sinking together` | project synthesis |
+| `still/grow.ogg` | `synth:joints clicking closer and closer` | project synthesis |
+| `still/falls.ogg` | `synth:a body landing and rolling on salt` | project synthesis |
+| `still/strain.ogg` | `synth:a joint drawn slowly out of its place` | project synthesis |
+| `still/tear.ogg` | `synth:salt torn apart, a low knock, dust` | project synthesis |
+| `still/scream.ogg` | `synth:three rough voices high and low falling together` | project synthesis |
+| `still/sweep.ogg` | `synth:something very large passing low over the ground` | project synthesis |
+| `still/blade.ogg` | `synth:steel lifted off the ground, ringing` | project synthesis |
+| `still/thread.ogg` | `synth:a taut string plucked, wings beating` | project synthesis |
+| `still/snap.ogg` | `synth:a string breaking, its tone falling` | project synthesis |
+| `still/heart.ogg` | `synth:a heartbeat growing quicker` | project synthesis |
+| `still/breath.ogg` | `synth:one breath in and one out` | project synthesis |
 | `mob/rift_hound/howl_*.ogg` | `synth:a howl, a harmonic voice sliding up and falling long through moving vowel formants, with breath and an under-voice an octave down, outdoors` | project synthesis |
 | `ambient/shore_mist.ogg` | `synth:surf from shaped low noise, wind swells through a moving band, a far wood creak; a seamless stereo loop` | project synthesis |
 | `ambient/wind.ogg` | `synth:wind over open ground, a low roar and a soft rush through moving bands, the gusts evened out; a seamless stereo loop` | project synthesis |

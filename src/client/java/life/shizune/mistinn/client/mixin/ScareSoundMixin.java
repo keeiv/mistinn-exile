@@ -17,6 +17,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ScareSoundMixin {
 	@Inject(method = "play", at = @At("HEAD"), cancellable = true)
 	private void mistinn$noScares(final SoundInstance instance, final CallbackInfoReturnable<SoundEngine.PlayResult> cir) {
+		if (life.shizune.mistinn.client.still.StillClient.hushed(instance)) {
+			cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
+			return;
+		}
 		if (!Haunting.scares() && Haunting.frightening(instance.getIdentifier())) {
 			cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
 		}

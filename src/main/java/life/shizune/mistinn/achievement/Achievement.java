@@ -142,6 +142,8 @@ public enum Achievement {
 	WORKS_ALL("works_all", 3000),
 	/** 天下潔: thrown into the sky by the paralysis that used to do it every time. Hidden until earned. */
 	HIRARI("hirari", 514),
+	/** It has no name: a part of the night stood through without a move ({@link life.shizune.mistinn.still.StillService}). */
+	STILL("still", 0),
 	// 鹽棋: none of them pays salt, since nothing on the board may be worth playing it for
 	/** 再來一盤: a game at the salt board played until it was decided, won or lost. */
 	BOARD_GAME("board_game", 0),
