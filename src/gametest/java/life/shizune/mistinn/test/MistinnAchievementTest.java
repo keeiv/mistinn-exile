@@ -446,10 +446,10 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 			Achievement.WORK_BEGUN.id, Achievement.WORK_WHOLE.id, Achievement.WORKS_ALL.id,
 			// the salt board's (MistinnBoardSidesTest earns them as the game does); none of them pays
 			Achievement.BOARD_GAME.id, Achievement.BOARD_WHOLE.id, Achievement.BOARD_LAMP.id, Achievement.BOARD_ACROSS.id,
-			// MistinnStillTest and MistinnHirariTest earn them as the game does
-			Achievement.STILL.id, Achievement.HIRARI.id};
+			// MistinnStillTest, MistinnHirariTest and MistinnLetterTest earn them as the game does
+			Achievement.STILL.id, Achievement.HIRARI.id, Achievement.MESSENGER.id};
 		int[] pays = {300, 600, 400, 200, 300, 300, 2000, 12, 13, 3000, 1500, 200, 200, 800, 300, 150, 300, 200, 800, 200, 300, 0, 0, 0,
-			200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300, 200, 200, 300, 300, 1500, 300, 1000, 300, 1500, 400, 1500, 300, 1500, 300, 800, 3000, 0, 0, 0, 0, 0, 514};
+			200, 200, 500, 300, 800, 1000, 100, 200, 150, 200, 300, 200, 200, 300, 300, 1500, 300, 1000, 300, 1500, 400, 1500, 300, 1500, 300, 800, 3000, 0, 0, 0, 0, 0, 514, 1119};
 		for (int i = 0; i < terra.length; i++) {
 			String id = terra[i];
 			int beforeEach = world.getServer().computeOnServer(server -> SaltService.get(player(server)));

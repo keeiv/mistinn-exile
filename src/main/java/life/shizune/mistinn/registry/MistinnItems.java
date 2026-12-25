@@ -59,6 +59,9 @@ public final class MistinnItems {
 	/** 予願圖騰項鍊: worn at the neck ({@link life.shizune.mistinn.hunt.WishPendant}). */
 	public static final Item MELLOW_WISH_PENDANT = register("mellow_wish_pendant", life.shizune.mistinn.hunt.WishPendantItem::new,
 		new Item.Properties().stacksTo(1).fireResistant().component(MistinnComponents.WISHES, life.shizune.mistinn.hunt.WishPendant.WISHES));
+	/** 寫給追獵者的一封信: what the wind leaves for a book somebody wrote in ({@link life.shizune.mistinn.letter.LetterService}). */
+	public static final Item HUNTER_LETTER = register("hunter_letter", life.shizune.mistinn.letter.HunterLetterItem::new,
+		new Item.Properties().stacksTo(1).fireResistant());
 	/** 金鱗粉 and 霜鐘殼片: what the two editions' own shore creatures leave, scattered by hand ({@link life.shizune.mistinn.shore.ShoreDustItem}). */
 	public static final Item GILT_DUST = register("gilt_dust", p -> new life.shizune.mistinn.shore.ShoreDustItem(
 		life.shizune.mistinn.shore.ShoreDustItem.Kind.GILT_DUST, p), new Item.Properties().stacksTo(16));

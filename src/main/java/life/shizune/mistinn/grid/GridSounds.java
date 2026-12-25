@@ -64,7 +64,7 @@ public final class GridSounds {
 			|| stack.is(Items.SUGAR) || stack.is(Items.GUNPOWDER) || stack.is(Items.REDSTONE) || stack.is(Items.GLOWSTONE_DUST)) {
 			return Material.GRAIN;
 		}
-		if (stack.is(MistinnItems.HUNTER_GUIDE) || stack.is(ItemTags.BOOKSHELF_BOOKS) || stack.is(Items.PAPER) || stack.is(Items.MAP)
+		if (stack.is(MistinnItems.HUNTER_GUIDE) || stack.is(MistinnItems.HUNTER_LETTER) || stack.is(ItemTags.BOOKSHELF_BOOKS) || stack.is(Items.PAPER) || stack.is(Items.MAP)
 			|| stack.is(Items.FILLED_MAP)) {
 			return Material.PAPER;
 		}

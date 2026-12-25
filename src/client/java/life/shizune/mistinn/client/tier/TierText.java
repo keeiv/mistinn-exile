@@ -71,7 +71,7 @@ public final class TierText {
 	}
 
 	/** A name in the colours its tier runs through, letter by letter. */
-	private static MutableComponent run(final String before, final Component name, final Tier tier) {
+	public static MutableComponent run(final String before, final Component name, final Tier tier) {
 		int[] letters = (before + name.getString()).codePoints().toArray();
 		MutableComponent all = Component.empty();
 		for (int i = 0; i < letters.length; i++) {
