@@ -108,6 +108,8 @@ public final class Hirari {
 			DamageSource fall = level.damageSources().source(HIRARI);
 			// what is told of a death is read off the last blow taken
 			player.getCombatTracker().recordDamage(fall, player.getHealth());
+			// and their own screen has to know what it was
+			level.broadcastDamageEvent(player, fall);
 			DownService.dieOutright(player, fall);
 		} else if (ticks == FLYING) {
 			AchievementService.grant(player, Achievement.HIRARI);

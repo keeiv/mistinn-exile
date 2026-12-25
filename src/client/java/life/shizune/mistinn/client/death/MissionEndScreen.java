@@ -63,6 +63,8 @@ public class MissionEndScreen extends DeathScreen {
 	private final boolean path;
 	/** This world's story ended at the Mist Inn's fire: the station's voice is gone from the hunter's head. */
 	private final boolean home;
+	/** 天下潔: whoever made them too light does the talking, whatever the world and however its story went. */
+	private final boolean hirari;
 	/** What going on means now, on the tillers' way: the next one walking, or what is left when no one is. */
 	private final String onward;
 	private boolean shown;
@@ -85,13 +87,14 @@ public class MissionEndScreen extends DeathScreen {
 		this.cause = DeathScene.cause() == DeathScene.Cause.EXECUTION ? executed(cause) : cause;
 		String kind = DeathScene.cause().name().toLowerCase(java.util.Locale.ROOT);
 		life.shizune.mistinn.path.PathService.View view = player.getAttached(life.shizune.mistinn.path.PathService.VIEW);
-		this.path = view != null && !life.shizune.mistinn.path.Thirteenth.stitched(player);
-		this.home = !this.path && wentHome(player);
+		this.hirari = DeathScene.cause() == DeathScene.Cause.HIRARI;
+		this.path = !this.hirari && view != null && !life.shizune.mistinn.path.Thirteenth.stitched(player);
+		this.home = !this.hirari && !this.path && wentHome(player);
 		// a tiller's last thought is their own: the one who moved them is gone from it; so is the hunter's, once home
 		this.quote = this.path ? Component.translatable("death.mistinn.quote.path." + player.getRandom().nextInt(PATH_LINES))
 			: this.home ? Component.translatable("death.mistinn.quote.home." + player.getRandom().nextInt(HOME_LINES))
 			: Component.translatable("death.mistinn.quote." + kind + "." + player.getRandom().nextInt(LINES));
-		this.onward = this.path ? onward(view) : this.home ? "death.mistinn.return.home" : "death.mistinn.return";
+		this.onward = this.path ? onward(view) : this.home ? "death.mistinn.return.home" : this.hirari ? "death.mistinn.return.hirari" : "death.mistinn.return";
 		this.wakes = this.path ? java.util.List.of() : wakes(player);
 	}
 
@@ -196,7 +199,7 @@ public class MissionEndScreen extends DeathScreen {
 			})));
 			y += CHOICE_STEP;
 		}
-		this.choices.add(this.addRenderableWidget(new Choice(x, y, w, Component.translatable(this.path ? "death.mistinn.rest.path" : "death.mistinn.rest"), this::rest)));
+		this.choices.add(this.addRenderableWidget(new Choice(x, y, w, Component.translatable("death.mistinn.rest" + (this.path ? ".path" : this.hirari ? ".hirari" : "")), this::rest)));
 	}
 
 	private void goOn() {
@@ -298,7 +301,7 @@ public class MissionEndScreen extends DeathScreen {
 		int top = this.top();
 
 		// 任務終止, large and red
-		Component title = Component.translatable(this.path ? "death.mistinn.title.path" : this.home ? "death.mistinn.title.home" : "death.mistinn.title");
+		Component title = Component.translatable("death.mistinn.title" + (this.path ? ".path" : this.home ? ".home" : this.hirari ? ".hirari" : ""));
 		Matrix3x2fStack pose = g.pose();
 		pose.pushMatrix();
 		pose.translate(cx, top);
