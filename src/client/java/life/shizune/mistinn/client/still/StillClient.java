@@ -44,8 +44,11 @@ public final class StillClient {
 	/** The lens of every view that is not the hunter's own, whatever theirs is set to. */
 	public static final float LENS = 68.0F;
 
-	/** Where the view is, and what it is turned on. */
-	public record View(Vec3 eye, Vec3 look) {
+	/** Where the view is, what it is turned on, and how wide it takes it in. */
+	public record View(Vec3 eye, Vec3 look, float lens) {
+		View(final Vec3 eye, final Vec3 look) {
+			this(eye, look, LENS);
+		}
 	}
 
 	private enum State {
