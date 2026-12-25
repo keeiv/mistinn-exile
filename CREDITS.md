@@ -20,6 +20,7 @@ Mistinn: Exile is AGPL-3.0-only. Its textures and models are original. Its sound
 | `oga_zombies` | Zombies Sound Pack | artisticdude | CC0 1.0 | <https://opengameart.org/content/zombies-sound-pack> |
 | `oga_monster_sfx` | Monster Sound Effects Pack | Ogrebane | CC0 1.0 | <https://opengameart.org/content/monster-sound-effects-pack> |
 | `oga_monster_vol1` | Monster Sound Pack, Volume 1 | Ogrebane | CC0 1.0 | <https://opengameart.org/node/4017> |
+| `oga_wind_chimes` | Wind Chimes | pmiller | CC0 1.0 | <https://opengameart.org/content/wind-chimes> |
 | `synth` | Noise-based synthesis for this project | Keeiv | AGPL-3.0-only (with the project) | this repository |
 | `geist` | Geist (typeface) | Vercel | SIL Open Font License 1.1 | <https://vercel.com/font> |
 
@@ -35,6 +36,8 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | --- | --- | --- |
 | `ambient/terra_loop.ogg` | `synth:highland wind through two moving bands of circular noise, a faint crystal shimmer and hum; a seamless stereo loop` | project synthesis |
 | `ambient/terra_chime_*.ogg` | `synth:a few crystal chimes, struck bars of six detuned partials, in a small room` | project synthesis |
+| `letter/arrives.ogg` | `kenney_rpg:bookFlip1`, `bookFlip3`; `vsco_ce:mark tree`; `vsco_ce:harp`; `vsco_ce:glockenspiel`; `vsco_ce:marimba`; `vsco_ce:cello section (pizz)`; `vsco_ce:violin section (susVib)`; `vsco_ce:flute`; `oga_wind_chimes` | CC0 1.0 sources |
+| `letter/open.ogg` | `kenney_rpg:cloth3`, `bookOpen`, `bookFlip2`; `vsco_ce:harp`; `vsco_ce:glockenspiel`; `vsco_ce:mark tree` | CC0 1.0 sources |
 | `mob/lantern_toad/*.ogg` | `synth:low throat croaks, a buzzing tone pulsed by the throat sac; a sagging croak and breath for the death` | project synthesis |
 | `mob/chalk_tortoise/*.ogg` | `synth:a short hiss and a hollow shell thump for drawing in; a dry knock on chalk over a hollow body for a blow on the shell` | project synthesis |
 | `mob/lantern_lurker/*.ogg` | `synth:a deep wet grunt with bubbles; a sinking groan; water thrown up over a heavy thump and a jaw shutting for the lunge` | project synthesis |

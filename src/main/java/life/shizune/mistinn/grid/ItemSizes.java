@@ -43,7 +43,7 @@ public final class ItemSizes {
 
 		put(1, 1, MistinnItems.SALT);
 		put(1, 2, MistinnItems.LAMP_OIL);
-		put(1, 1, MistinnItems.SKYTOW_CASE, MistinnItems.FOX_TAIL, MistinnItems.MELLOW_WISH_PENDANT);
+		put(1, 1, MistinnItems.SKYTOW_CASE, MistinnItems.FOX_TAIL, MistinnItems.MELLOW_WISH_PENDANT, MistinnItems.HUNTER_LETTER);
 		put(1, 4, MistinnItems.FLINTLOCK);
 		put(1, 2, MistinnItems.FLINTLOCK_PISTOL);
 		put(1, 1, MistinnItems.PAPER_CARTRIDGE, MistinnItems.CANNONBALL);

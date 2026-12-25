@@ -1,0 +1,27 @@
+{
+  "parent": "mistinn:hunt/tab_afar",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.messenger.desc"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "id": "mistinn:hunter_letter"
+    },
+    "title": {
+      "translate": "achievement.mistinn.messenger"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

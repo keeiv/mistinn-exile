@@ -57,6 +57,14 @@ public final class MistinnComponents {
 			.networkSynchronized(net.minecraft.util.Unit.STREAM_CODEC).ignoreSwapAnimation().build()
 	);
 
+	/** A letter that came to a hunter who had never fallen: it does not speak of the time they did. */
+	public static final DataComponentType<net.minecraft.util.Unit> UNFALLEN = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Mistinn.id("unfallen"),
+		DataComponentType.<net.minecraft.util.Unit>builder().persistent(net.minecraft.util.Unit.CODEC)
+			.networkSynchronized(net.minecraft.util.Unit.STREAM_CODEC).build()
+	);
+
 	/** 予願圖騰項鍊: how many deaths it will still see its hunter through. Not durability: nothing mends it, and no fall wears it. */
 	public static final DataComponentType<Integer> WISHES = Registry.register(
 		BuiltInRegistries.DATA_COMPONENT_TYPE,

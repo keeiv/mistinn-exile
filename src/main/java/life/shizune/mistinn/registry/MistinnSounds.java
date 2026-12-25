@@ -344,6 +344,9 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_EPIC_REVEAL = register("music.epic_reveal");
 	public static final SoundEvent MUSIC_EPIC_END = register("music.epic_end");
 
+	/** The letter: carried in on the wind, and unfolded. */
+	public static final SoundEvent LETTER_ARRIVES = register("letter.arrives");
+	public static final SoundEvent LETTER_OPEN = register("letter.open");
 	public static final SoundEvent STILL_OPEN = register("still.open");
 	public static final SoundEvent STILL_HUM = register("still.hum");
 	public static final SoundEvent STILL_KEY = register("still.key");

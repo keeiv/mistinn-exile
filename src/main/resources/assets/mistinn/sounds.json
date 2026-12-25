@@ -2165,6 +2165,8 @@
   "weapon.longsword.swing": {"sounds": [{"name": "mistinn:weapon/anchor_blade/swing_1", "pitch": 1.18}, {"name": "mistinn:weapon/anchor_blade/swing_2", "pitch": 1.18}, {"name": "mistinn:weapon/anchor_blade/swing_3", "pitch": 1.18}], "subtitle": "subtitles.mistinn.weapon.longsword.swing"},
   "weapon.longsword.sheathe": {"sounds": [{"name": "minecraft:item/armor/equip_iron1", "pitch": 1.55, "volume": 0.8}, {"name": "minecraft:item/armor/equip_iron2", "pitch": 1.55, "volume": 0.8}, {"name": "minecraft:item/armor/equip_iron3", "pitch": 1.55, "volume": 0.8}], "subtitle": "subtitles.mistinn.weapon.longsword.sheathe"},
   "weapon.longsword.keen": {"sounds": [{"name": "mistinn:block/golden_bell/rest_2", "pitch": 2.0, "volume": 0.4}], "subtitle": "subtitles.mistinn.weapon.longsword.keen"},
+  "letter.arrives": {"sounds": ["mistinn:letter/arrives"], "subtitle": "subtitles.mistinn.letter.arrives"},
+  "letter.open": {"sounds": ["mistinn:letter/open"], "subtitle": "subtitles.mistinn.letter.open"},
   "still.open": {"sounds": ["mistinn:still/open"], "subtitle": "subtitles.mistinn.still.click"},
   "still.hum": {"sounds": [{"name": "mistinn:still/hum", "stream": true}], "subtitle": "subtitles.mistinn.still.hum"},
   "still.key": {"sounds": ["mistinn:still/key_1", "mistinn:still/key_2", "mistinn:still/key_3"], "subtitle": "subtitles.mistinn.still.key"},

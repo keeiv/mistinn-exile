@@ -63,6 +63,7 @@ public final class Tiers {
 		FIXED.put(MistinnItems.MOUTH_PLATE, Tier.III);
 		FIXED.put(MistinnItems.FOX_TAIL, Tier.VII);
 		FIXED.put(MistinnItems.MELLOW_WISH_PENDANT, Tier.VII);
+		FIXED.put(MistinnItems.HUNTER_LETTER, Tier.VII);
 		life.shizune.mistinn.registry.HuntItems.MELLOW_WISH_ARMOR.forEach(item -> FIXED.put(item, Tier.VII));
 		// the great hunts and the forge after them
 		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_SCALE, life.shizune.mistinn.registry.HuntItems.GRINDMAW_SHELL}) {

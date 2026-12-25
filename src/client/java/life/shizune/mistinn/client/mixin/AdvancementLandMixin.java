@@ -31,6 +31,6 @@ public abstract class AdvancementLandMixin {
 				return PathChronicle.land(view.fallen());
 			}
 		}
-		return display.description();
+		return life.shizune.mistinn.client.letter.SeventhTitle.said(display);
 	}
 }

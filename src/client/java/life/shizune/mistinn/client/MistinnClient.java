@@ -75,6 +75,8 @@ public class MistinnClient implements ClientModInitializer {
 		KeyMapping roll = KeyMappingHelper.registerKeyMapping(
 			new KeyMapping("key.mistinn.roll", InputConstants.KEY_LALT, CATEGORY)
 		);
+		life.shizune.mistinn.letter.HunterLetterItem.opener = letter -> net.minecraft.client.Minecraft.getInstance().gui
+			.setScreen(new life.shizune.mistinn.client.letter.LetterScreen(letter));
 		// the guide opens its own screen, and hears back from the server about skills it bought
 		life.shizune.mistinn.story.HunterGuideItem.opener = () -> {
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -213,6 +215,8 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.client.duel.DuelClient.init();
 		LevelExtractionEvents.END_EXTRACTION.register(TrainingGuide::extract);
 		LevelExtractionEvents.END_EXTRACTION.register(SwordQi::extract);
+		net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(life.shizune.mistinn.registry.MistinnParticles.ORANGE_BLOSSOM,
+			net.minecraft.client.particle.FallingLeavesParticle.CherryProvider::new);
 		net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(life.shizune.mistinn.registry.MistinnParticles.SWEEP,
 			sprites -> (color, level, x, y, z, dx, dy, dz, random) -> new life.shizune.mistinn.client.anim.SweepParticle(level, x, y, z, color, sprites));
 		LevelRenderEvents.COLLECT_SUBMITS.register(TrainingGuide::submit);

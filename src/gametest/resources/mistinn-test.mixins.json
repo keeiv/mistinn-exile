@@ -3,6 +3,6 @@
 	"package": "life.shizune.mistinn.test.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": ["PacketCountMixin", "CutWriteMixin", "SavedDataStorageInvoker"],
-	"client": ["SlowFramesMixin", "QuietSoundMixin", "QuietWindowMixin", "SoundManagerAccessor", "SoundEngineAccessor", "SwingProbeArmsMixin", "SwingProbeItemMixin", "OwnArmsAccessor", "AdvancementWidgetAccessor", "TextSpillMixin", "TextSpillPanelMixin", "TextSpillAccessor", "TextSpillLanguageMixin"],
+	"client": ["SlowFramesMixin", "QuietSoundMixin", "QuietWindowMixin", "SoundManagerAccessor", "SoundEngineAccessor", "SwingProbeArmsMixin", "SwingProbeItemMixin", "OwnArmsAccessor", "AdvancementWidgetAccessor", "AdvancementTabAccessor", "AdvancementsScreenAccessor", "TextSpillMixin", "TextSpillPanelMixin", "TextSpillAccessor", "TextSpillLanguageMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

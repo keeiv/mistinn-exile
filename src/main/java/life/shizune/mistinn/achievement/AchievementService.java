@@ -205,7 +205,8 @@ public final class AchievementService {
 			if (achievement.reward > 0) {
 				SaltService.add(player, achievement.reward);
 			}
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.ACHIEVEMENT, SoundSource.PLAYERS, 0.8F, 1.0F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+				achievement == Achievement.MESSENGER ? MistinnSounds.LETTER_ARRIVES : MistinnSounds.ACHIEVEMENT, SoundSource.PLAYERS, 0.8F, 1.0F);
 			announce(player, holder);
 			if (achievement == Achievement.APOSTLE) {
 				ApostleService.anointed(player);
