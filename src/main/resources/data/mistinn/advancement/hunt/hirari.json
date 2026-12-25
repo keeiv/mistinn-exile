@@ -1,0 +1,27 @@
+{
+  "parent": "mistinn:hunt/elite_slain",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.hirari.desc"
+    },
+    "icon": {
+      "id": "minecraft:pink_petals"
+    },
+    "title": {
+      "translate": "achievement.mistinn.hirari"
+    },
+    "frame": "goal",
+    "hidden": true
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

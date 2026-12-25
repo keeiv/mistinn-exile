@@ -63,6 +63,11 @@ public final class ResidueService {
 	private ResidueService() {
 	}
 
+	/** Whether this fall costs nothing: under the Hunter's rule, or the one paralysis threw into the sky for ({@link life.shizune.mistinn.hunt.Hirari}). */
+	public static boolean spared(final ServerPlayer player) {
+		return Hardship.hunter(player) || life.shizune.mistinn.hunt.Hirari.is(player);
+	}
+
 	/** What each hunter who is dying carried, taken off them before vanilla could drop it. */
 	private static final Map<UUID, List<Kept>> CARRIED = new HashMap<>();
 
@@ -121,10 +126,10 @@ public final class ResidueService {
 			return;
 		}
 		putAway(player);
-		boolean hunter = Hardship.hunter(player);
+		boolean spared = spared(player);
 		List<Kept> kept = new ArrayList<>(CARRIED.getOrDefault(player.getUUID(), List.of()));
 		// a Rust Anchor world wears down everything carried; the safe box is spared
-		java.util.function.UnaryOperator<ItemStack> worn = Hardship.rustAnchorAfield(player) ? RustAnchorDeath::wear : stack -> stack;
+		java.util.function.UnaryOperator<ItemStack> worn = Hardship.rustAnchorAfield(player) && !spared ? RustAnchorDeath::wear : stack -> stack;
 		Inventory inventory = player.getInventory();
 		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
 			ItemStack stack = inventory.removeItemNoUpdate(slot);
@@ -132,7 +137,7 @@ public final class ResidueService {
 				kept.add(new Kept(Kept.SLOT, slot, worn.apply(stack)));
 			}
 		}
-		if (hunter) {
+		if (spared) {
 			// the Hunter's rule: the pack stays on them (it is kept through death as it is), the rest rises with them
 			List<Kept> held = new ArrayList<>(player.getAttachedOrElse(HUNTER_KEPT, List.of()));
 			held.addAll(kept);
@@ -215,7 +220,7 @@ public final class ResidueService {
 
 	public static void onDeath(final ServerPlayer player) {
 		// the Hunter's rule (the epic's): a fall costs nothing, no salt turns to residue and no stone rises
-		if (Hardship.hunter(player)) {
+		if (spared(player)) {
 			CARRIED.remove(player.getUUID());
 			return;
 		}

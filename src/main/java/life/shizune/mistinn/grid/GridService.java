@@ -499,7 +499,7 @@ public final class GridService {
 	 */
 	public static void onDeath(final ServerPlayer player) {
 		// the Hunter's rule: a fall costs nothing, the pack stays on them whatever the keep-inventory rule says
-		if (player.level().getGameRules().get(GameRules.KEEP_INVENTORY) || life.shizune.mistinn.hardship.Hardship.hunter(player)) {
+		if (player.level().getGameRules().get(GameRules.KEEP_INVENTORY) || life.shizune.mistinn.residue.ResidueService.spared(player)) {
 			return;
 		}
 		GridInventory inv = get(player);

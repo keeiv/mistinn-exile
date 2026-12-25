@@ -13,6 +13,8 @@ public final class MistinnBeastLockTest {
 	public void paralysisHoldsYouDown(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		double before = hunter.getAttributeValue(Attributes.JUMP_STRENGTH);
+		// off the ground, so it cannot be the one in a hundred that throws them
+		hunter.setOnGround(false);
 		BeastElement.PARALYSIS.afflict(helper.getLevel(), hunter, null, 1.0F);
 		double y = hunter.getDeltaMovement().y;
 		hunter.jumpFromGround();

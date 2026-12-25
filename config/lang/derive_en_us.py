@@ -15,6 +15,7 @@ LANG = Path(__file__).resolve().parents[2] / "src/main/resources/assets/mistinn/
 
 # British spellings the text uses, and their American forms; a word not here is spelt the same in both
 SPELLINGS = [
+    (r"\b([Pp])ractis(e|ed|es|ing)\b", r"\1ractic\2"),
     (r"\b([Aa])rmour", r"\1rmor"),
     (r"\b([Cc])olour", r"\1olor"),
     (r"\bgrey", "gray"),

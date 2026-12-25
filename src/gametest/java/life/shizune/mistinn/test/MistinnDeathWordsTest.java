@@ -15,7 +15,7 @@ import net.minecraft.world.damagesource.DamageType;
  */
 public final class MistinnDeathWordsTest {
 	/** What kills by itself, with nobody named behind it. */
-	private static final Set<String> NOBODY = Set.of("bled_out", "lost_afar", "salt_burst", "crystal_shards", "crystal_squall");
+	private static final Set<String> NOBODY = Set.of("bled_out", "lost_afar", "salt_burst", "crystal_shards", "crystal_squall", "hirari");
 
 	@GameTest
 	public void everyDeathIsTold(final GameTestHelper helper) {
