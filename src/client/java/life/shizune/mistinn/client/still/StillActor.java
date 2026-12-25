@@ -79,6 +79,8 @@ public final class StillActor {
 	private static @Nullable StillTake take;
 	private static int gone;
 	private static boolean threaded;
+	/** The moment this frame shows: the body, the line it hangs by and the air about it are all drawn at the one. */
+	private static float shown;
 	private static ItemStack blade = ItemStack.EMPTY;
 
 	private StillActor() {
@@ -195,6 +197,11 @@ public final class StillActor {
 		}
 	}
 
+	/** The frame is about to be drawn, at this moment. */
+	static void shows(final float time) {
+		shown = time;
+	}
+
 	/** The mask of the limbs they are missing, or null for none. */
 	public static @Nullable Integer gone() {
 		return gone == 0 ? null : gone;
@@ -250,21 +257,25 @@ public final class StillActor {
 
 	/** What is no longer on the body, or never was: the blade where it lies, the arm that was theirs, and the thread. */
 	static void loose(final LevelRenderContext context, final FigureModel shape, final RenderType skin) {
-		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		StillTake.Moment now = now(partial);
-		if (body == null || now == null) {
+		if (body == null || take == null) {
 			return;
 		}
+		StillTake.Moment now = take.at(shown);
 		Vec3 eye = context.levelState().cameraRenderState.pos;
 		int wings = (int) (System.nanoTime() / 60_000_000L) & 1;
+		StillRush.air(context.submitNodeCollector(), eye, take, shown);
 		if (threaded) {
 			Vec3 tied = now.place("thread");
+			StillRush.taut(context.submitNodeCollector(), eye, tied, tied.add(0.0, OVERHEAD, 0.0), 1.0F, 0.0F);
 			SkytowLine.one(context.submitNodeCollector(), eye, new SkytowLine.Strand(tied, tied.add(0.0, OVERHEAD, 0.0), 0.0, 1.0F, wings, new Vec3(0.0, 1.0, 0.0)));
 		}
 		float line = now.value("silk.seen");
 		if (line > 0.02F) {
 			Vec3 near = now.place("silk");
 			Vec3 bug = now.place("bug");
+			if (now.value("silk.sag") < 0.3F) {
+				StillRush.taut(context.submitNodeCollector(), eye, near, bug, Math.min(1.0F, line), now.value("silk.fly"));
+			}
 			SkytowLine.one(context.submitNodeCollector(), eye, new SkytowLine.Strand(near, bug, now.value("silk.sag"), Math.min(1.0F, line), wings, bug.subtract(near)));
 		}
 		float frame = now.value("arc.frame");

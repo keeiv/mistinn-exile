@@ -43,8 +43,9 @@ public abstract class SceneCameraMixin {
 	/** A fight's opening has its own lens, whatever the hunter's is set to: every screen sees the same picture. */
 	@Inject(method = "calculateFov", at = @At("RETURN"), cancellable = true)
 	private void mistinn$lens(final float partial, final CallbackInfoReturnable<Float> cir) {
-		if (life.shizune.mistinn.client.still.StillClient.outside()) {
-			cir.setReturnValue(life.shizune.mistinn.client.still.StillClient.LENS);
+		life.shizune.mistinn.client.still.StillClient.View seen = life.shizune.mistinn.client.still.StillClient.view(partial);
+		if (seen != null) {
+			cir.setReturnValue(seen.lens());
 			return;
 		}
 		life.shizune.mistinn.client.duel.DuelCutscene opening = life.shizune.mistinn.client.duel.DuelCutscene.current();

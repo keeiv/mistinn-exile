@@ -86,6 +86,7 @@ final class StillWorld {
 
 	static void extract(final LevelExtractionContext context) {
 		float partial = context.deltaTracker().getGameTimeDeltaPartialTick(false);
+		StillActor.shows(StillClient.time(partial));
 		handShown = hand == null || !StillClient.plays() ? null : hand.at(partial);
 		if (FIGURES.isEmpty()) {
 			shown = List.of();
