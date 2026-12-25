@@ -26,7 +26,7 @@ public final class GridWear {
 	private GridWear() {
 	}
 
-	/** Lets a held backpack, rig, case, scabbard or face piece be put on with the use key, as armour is. */
+	/** Lets a held backpack, rig, case, scabbard, necklace or face piece be put on with the use key, as armour is. */
 	public static void register() {
 		UseItemCallback.EVENT.register((player, level, hand) -> {
 			if (!wearable(player.getItemInHand(hand)) || !GridRules.usesGrid(player)) {
@@ -42,7 +42,7 @@ public final class GridWear {
 	/** Whether this belongs in a socket outside the grid. */
 	public static boolean wearable(final ItemStack stack) {
 		return GridInventory.backpackOf(stack) != null || GridInventory.rigOf(stack) != null || GridInventory.faceOf(stack) != null || GridInventory.fitsBelt(stack)
-			|| GridInventory.fitsScabbard(stack);
+			|| GridInventory.fitsScabbard(stack) || GridInventory.fitsNecklace(stack);
 	}
 
 	/**
@@ -61,6 +61,10 @@ public final class GridWear {
 			worn = inv.scabbard();
 			set(player, inv.withScabbard(held.copyWithCount(1)));
 			gear(player, MistinnSounds.LONGSWORD_SHEATHE);
+		} else if (GridInventory.fitsNecklace(held)) {
+			worn = inv.necklace();
+			set(player, inv.withNecklace(held.copyWithCount(1)));
+			gear(player, MistinnSounds.EQUIP_MASK);
 		} else if (GridInventory.backpackOf(held) != null) {
 			worn = inv.backpack();
 			set(player, inv.withBackpack(held.copyWithCount(1)));
@@ -182,6 +186,26 @@ public final class GridWear {
 		}
 	}
 
+	/** Clicking the neck's place: put on the necklace carried there, or take off the one worn. */
+	public static void necklaceSlot(final ServerPlayer player) {
+		if (!GridRules.usesGrid(player) || !player.isAlive()) {
+			return;
+		}
+		AbstractContainerMenu menu = player.containerMenu;
+		ItemStack carried = menu.getCarried();
+		GridInventory inv = get(player);
+		if (!carried.isEmpty() && !GridInventory.fitsNecklace(carried)) {
+			cue(player, MistinnSounds.GRID_REJECT);
+			return;
+		}
+		if (!carried.isEmpty() || !inv.necklace().isEmpty()) {
+			set(player, inv.withNecklace(carried.copy()));
+			menu.setCarried(inv.necklace().copy());
+			menu.broadcastChanges();
+			gear(player, MistinnSounds.EQUIP_MASK);
+		}
+	}
+
 	/** Clicking the upper face's place: put on what is carried there, or take the worn one off. */
 	public static void maskSlot(final ServerPlayer player) {
 		faceSlot(player, false);
@@ -285,6 +309,9 @@ public final class GridWear {
 		} else if (GridInventory.fitsScabbard(stack) && inv.scabbard().isEmpty()) {
 			set(player, inv.withScabbard(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.LONGSWORD_SHEATHE);
+		} else if (GridInventory.fitsNecklace(stack) && inv.necklace().isEmpty()) {
+			set(player, inv.withNecklace(stack.copyWithCount(1)));
+			gear(player, MistinnSounds.EQUIP_MASK);
 		} else if (GridInventory.backpackOf(stack) != null && inv.backpack().isEmpty()) {
 			set(player, inv.withBackpack(stack.copyWithCount(1)));
 			gear(player, MistinnSounds.EQUIP_BACKPACK);

@@ -130,6 +130,14 @@ public final class MistinnAttachments {
 	public static final AttachmentType<Integer> WORN_SCABBARD = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_scabbard"), builder -> builder
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
 
+	/** The owner's view of what hangs at their neck. */
+	public static final AttachmentType<ItemStack> NECKLACE = Synced.of(AttachmentRegistry.<ItemStack>create(Mistinn.id("necklace"), builder -> builder
+		.syncWith(ItemStack.OPTIONAL_STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), ItemStack.OPTIONAL_STREAM_CODEC, Synced.Reach.SELF);
+
+	/** Others see that something hangs there (0), or that nothing does (-1). */
+	public static final AttachmentType<Integer> WORN_NECKLACE = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_necklace"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+
 	/** What of a hunter's hotbar others see hung on them, and which of it is in the hand. */
 	public static final AttachmentType<life.shizune.mistinn.gear.Hung> HUNG = Synced.of(AttachmentRegistry.<life.shizune.mistinn.gear.Hung>create(Mistinn.id("hung"), builder -> builder
 		.syncWith(life.shizune.mistinn.gear.Hung.STREAM_CODEC, AttachmentSyncPredicate.all())), life.shizune.mistinn.gear.Hung.STREAM_CODEC, Synced.Reach.ALL);

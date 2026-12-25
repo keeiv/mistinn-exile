@@ -63,9 +63,12 @@ public final class ResidueService {
 	private ResidueService() {
 	}
 
-	/** Whether this fall costs nothing: under the Hunter's rule, or the one paralysis threw into the sky for ({@link life.shizune.mistinn.hunt.Hirari}). */
+	/**
+	 * Whether this fall costs nothing: under the Hunter's rule, the one paralysis threw into the sky for
+	 * ({@link life.shizune.mistinn.hunt.Hirari}), or one answered from the neck ({@link life.shizune.mistinn.hunt.WishPendant}).
+	 */
 	public static boolean spared(final ServerPlayer player) {
-		return Hardship.hunter(player) || life.shizune.mistinn.hunt.Hirari.is(player);
+		return Hardship.hunter(player) || life.shizune.mistinn.hunt.Hirari.is(player) || life.shizune.mistinn.hunt.WishPendant.answered(player);
 	}
 
 	/** What each hunter who is dying carried, taken off them before vanilla could drop it. */
@@ -122,6 +125,8 @@ public final class ResidueService {
 	 * lost with the body).
 	 */
 	public static void collect(final ServerPlayer player) {
+		// first of all, and whatever the keep-inventory rule says: that rule leaves the salt to a stone
+		life.shizune.mistinn.hunt.WishPendant.answer(player);
 		if (!GridRules.usesGrid(player) || player.level().getGameRules().get(GameRules.KEEP_INVENTORY)) {
 			return;
 		}
@@ -162,6 +167,9 @@ public final class ResidueService {
 		}
 		if (!grid.scabbard().isEmpty()) {
 			kept.add(new Kept(Kept.SCABBARD, 0, worn.apply(grid.scabbard().copy())));
+		}
+		if (!grid.necklace().isEmpty()) {
+			kept.add(new Kept(Kept.NECKLACE, 0, grid.necklace().copy()));
 		}
 		if (!grid.rig().isEmpty()) {
 			kept.add(new Kept(Kept.RIG, 0, worn.apply(grid.rig().copy())));
@@ -475,6 +483,13 @@ public final class ResidueService {
 					boolean free = grid.scabbard().isEmpty() && GridInventory.fitsScabbard(stack);
 					if (free) {
 						GridService.set(player, grid.withScabbard(stack));
+					}
+					yield free;
+				}
+				case Kept.NECKLACE -> {
+					boolean free = grid.necklace().isEmpty() && GridInventory.fitsNecklace(stack);
+					if (free) {
+						GridService.set(player, grid.withNecklace(stack));
 					}
 					yield free;
 				}

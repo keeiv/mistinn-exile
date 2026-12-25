@@ -28,6 +28,7 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 	public static final int MOUTH_SLOT = 13;
 	public static final int BELT_SLOT = 14;
 	public static final int SCABBARD_SLOT = 16;
+	public static final int NECKLACE_SLOT = 17;
 	/** A number key or the offhand key over a cell. */
 	public static final int SWAP = 8;
 	/** Right-click on an item with nothing carried: half of it. */
@@ -79,6 +80,7 @@ public record GridActionPayload(int action, int area, int a, int b, int c, int d
 				case MOUTH_SLOT -> GridWear.mouthSlot(player);
 				case BELT_SLOT -> GridWear.beltSlot(player);
 				case SCABBARD_SLOT -> GridWear.scabbardSlot(player);
+				case NECKLACE_SLOT -> GridWear.necklaceSlot(player);
 				case SWAP -> GridShuffle.swap(player, area, payload.a(), payload.b(), payload.c(), payload.d(), payload.rotated());
 				case HALF -> GridShuffle.half(player, area, payload.a());
 				case ONE -> GridShuffle.placeOne(player, area, payload.a(), payload.b(), payload.c(), payload.rotated());

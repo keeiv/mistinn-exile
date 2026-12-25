@@ -57,6 +57,14 @@ public final class MistinnComponents {
 			.networkSynchronized(net.minecraft.util.Unit.STREAM_CODEC).ignoreSwapAnimation().build()
 	);
 
+	/** 予願圖騰項鍊: how many deaths it will still see its hunter through. Not durability: nothing mends it, and no fall wears it. */
+	public static final DataComponentType<Integer> WISHES = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Mistinn.id("wishes"),
+		DataComponentType.<Integer>builder().persistent(Codec.intRange(0, life.shizune.mistinn.hunt.WishPendant.WISHES))
+			.networkSynchronized(ByteBufCodecs.VAR_INT).build()
+	);
+
 	private MistinnComponents() {
 	}
 

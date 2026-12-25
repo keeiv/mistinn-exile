@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.WeaponMaterial;
@@ -136,7 +137,8 @@ public final class DuelLoadout {
 		if (weapons == null) {
 			List<Item> found = new ArrayList<>();
 			for (Item item : BuiltInRegistries.ITEM) {
-				if (Weapons.profile(item) != null && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Mistinn.MOD_ID)) {
+				Weapons.Profile profile = Weapons.profile(item);
+				if (profile != null && BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(Mistinn.MOD_ID)) {
 					found.add(item);
 				}
 			}
@@ -153,15 +155,22 @@ public final class DuelLoadout {
 		return Scabbards.sword(new ItemStack(weapon)) ? 1 : 2;
 	}
 
+	/** A place's own pieces, and after them the one of the seventh tier: its helmet, chestplate, leggings or boots. */
+	private static List<Item> withSet(final List<Item> own, final int piece) {
+		List<Item> all = new ArrayList<>(own);
+		all.add(HuntItems.MELLOW_WISH_ARMOR.get(piece));
+		return List.copyOf(all);
+	}
+
 	/** Everything a place may be given. */
 	public static List<Item> options(final Slot slot) {
 		return switch (slot) {
 			case BLADE, SECOND, THIRD, FOURTH -> weapons();
 			case POUCH_ONE, POUCH_TWO, POUCH_THREE, POUCH_FOUR -> List.copyOf(POUCHES.keySet());
-			case HEAD -> MistinnItems.HELMETS;
-			case CHEST -> MistinnItems.ARMORS;
-			case LEGS -> MistinnItems.LEGGINGS;
-			case FEET -> MistinnItems.BOOTS;
+			case HEAD -> withSet(MistinnItems.HELMETS, 0);
+			case CHEST -> withSet(MistinnItems.ARMORS, 1);
+			case LEGS -> withSet(MistinnItems.LEGGINGS, 2);
+			case FEET -> withSet(MistinnItems.BOOTS, 3);
 			case MASK -> MistinnItems.MASKS;
 			case RIG -> MistinnItems.RIGS;
 			case BACKPACK -> MistinnItems.BACKPACKS;

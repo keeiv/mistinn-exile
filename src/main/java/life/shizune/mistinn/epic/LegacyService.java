@@ -71,8 +71,8 @@ public final class LegacyService {
 			}
 		}
 		GridInventory grid = GridService.get(player);
-		for (ItemStack worn : new ItemStack[] {grid.mask(), grid.mouth(), grid.rig(), grid.backpack(), grid.belt(), grid.scabbard()}) {
-			if (!worn.isEmpty()) {
+		for (ItemStack worn : grid.worn()) {
+			if (carried(worn)) {
 				pack.add(empty(worn.copyWithCount(1)));
 			}
 		}

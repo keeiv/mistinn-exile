@@ -430,8 +430,9 @@ public final class SkillService {
 	}
 
 	public static int treatmentTicks(final Player player, final int ticks) {
-		// 熟手 comes after intellect's floor
-		return MindPerks.treatmentTicks(player, Math.max(1, Math.round(ticks * treatmentScale(stat(player, Stat.INTELLECT)))));
+		// 熟手 comes after intellect's floor, and what the rig does after both
+		return life.shizune.mistinn.gear.WishRig.ticks(player,
+			MindPerks.treatmentTicks(player, Math.max(1, Math.round(ticks * treatmentScale(stat(player, Stat.INTELLECT))))));
 	}
 
 	public static float treatmentAmount(final Player player, final float amount) {

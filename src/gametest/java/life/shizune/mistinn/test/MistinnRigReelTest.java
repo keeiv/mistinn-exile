@@ -65,7 +65,7 @@ public final class MistinnRigReelTest implements FabricClientGameTest {
 				}
 			});
 			double middle = stage.getX() + 0.5 + (TIERS - 1) * GAP / 2.0;
-			for (int line = 0; line * TIERS < life.shizune.mistinn.gear.Gear.RIGS.size(); line++) {
+			for (int line = 0; (line + 1) * TIERS <= life.shizune.mistinn.gear.Gear.RIGS.size(); line++) {
 				for (boolean armour : new boolean[] {false, true}) {
 					wear(world, armour, line * TIERS);
 					context.waitTicks(10);

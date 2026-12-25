@@ -34,6 +34,10 @@ public final class MistinnTab {
 					}
 					output.accept(MistinnItems.SCABBARDS.get(material));
 				}
+				HuntItems.MELLOW_WISH_ARMOR.forEach(output::accept);
+				output.accept(MistinnItems.RIGS.getLast());
+				output.accept(MistinnItems.BACKPACKS.getLast());
+				output.accept(MistinnItems.MELLOW_WISH_PENDANT);
 				output.accept(MistinnItems.HUNTER_GUIDE);
 				output.accept(MistinnItems.SKYTOW_CASE);
 				output.accept(MistinnItems.FOX_TAIL);
@@ -166,8 +170,9 @@ public final class MistinnTab {
 				MistinnItems.ARMORS.forEach(output::accept);
 				MistinnItems.LEGGINGS.forEach(output::accept);
 				MistinnItems.BOOTS.forEach(output::accept);
-				MistinnItems.RIGS.forEach(output::accept);
-				MistinnItems.BACKPACKS.forEach(output::accept);
+				// the last of each is with its set above
+				MistinnItems.RIGS.subList(0, MistinnItems.RIGS.size() - 1).forEach(output::accept);
+				MistinnItems.BACKPACKS.subList(0, MistinnItems.BACKPACKS.size() - 1).forEach(output::accept);
 				SpawnEggs.all().forEach(output::accept);
 			})
 			.build()

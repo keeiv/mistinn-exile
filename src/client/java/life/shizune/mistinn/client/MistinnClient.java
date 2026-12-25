@@ -249,6 +249,8 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.gear.GearLayer::tailDefinition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.GearLayer.CASE_LAYER,
 			life.shizune.mistinn.client.gear.GearLayer::caseDefinition);
+		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.NecklaceLayer.LAYER,
+			life.shizune.mistinn.client.gear.NecklaceLayer::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.body.IronLimbLayer.WIDE, life.shizune.mistinn.client.body.IronLimbLayer::wide);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.body.IronLimbLayer.SLIM, life.shizune.mistinn.client.body.IronLimbLayer::slim);
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
@@ -259,6 +261,7 @@ public class MistinnClient implements ClientModInitializer {
 					net.minecraft.client.model.player.PlayerModel>) avatar;
 				helper.register(new life.shizune.mistinn.client.gear.MaskLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.GearLayer(parent, context));
+				helper.register(new life.shizune.mistinn.client.gear.NecklaceLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.HungLayer(parent));
 				helper.register(new life.shizune.mistinn.client.flow.ScabbardLayer(parent));
 				helper.register(new life.shizune.mistinn.client.body.IronLimbLayer(parent, context));

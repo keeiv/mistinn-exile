@@ -66,6 +66,8 @@ public final class HuntItems {
 	public static final List<Item> LIBERATED_ARMOR = armor(CarbonArmor.Set.LIBERATED, Rarity.EPIC, "mistinn:liberated_repair");
 	public static final List<Item> CARBON_SILVER_ARMOR = armor(CarbonArmor.Set.CARBON_SILVER, Rarity.RARE, "mistinn:carbon_silver_repair");
 	public static final List<Item> LIBERATED_SILVER_ARMOR = armor(CarbonArmor.Set.LIBERATED_SILVER, Rarity.EPIC, "mistinn:liberated_silver_repair");
+	/** 予願: in the creative tab and nowhere else, so not among {@link #allArmor}. */
+	public static final List<Item> MELLOW_WISH_ARMOR = armor(CarbonArmor.Set.MELLOW_WISH, Rarity.EPIC, "mistinn:liberated_repair");
 
 	public static final Item SILVER_ORE = block(HuntBlocks.SILVER_ORE, Rarity.COMMON);
 	public static final Item DEEPSLATE_SILVER_ORE = block(HuntBlocks.DEEPSLATE_SILVER_ORE, Rarity.COMMON);
@@ -108,7 +110,7 @@ public final class HuntItems {
 		return all;
 	}
 
-	/** Every piece of every set. */
+	/** Every piece of every set that can be forged. */
 	public static List<Item> allArmor() {
 		return java.util.stream.Stream.of(CARBON_GOLD_ARMOR, LIBERATED_ARMOR, CARBON_SILVER_ARMOR, LIBERATED_SILVER_ARMOR).flatMap(List::stream).toList();
 	}
@@ -118,14 +120,19 @@ public final class HuntItems {
 		TagKey<Item> repairs = TagKey.create(Registries.ITEM, Identifier.parse(repair));
 		return set.pieces.stream().map(piece -> {
 			Identifier id = Mistinn.id(set.id + "." + piece.kind());
-			ItemAttributeModifiers attributes = ItemAttributeModifiers.builder()
+			ItemAttributeModifiers.Builder attributes = ItemAttributeModifiers.builder()
 				.add(Attributes.ARMOR, new AttributeModifier(id, piece.armor(), AttributeModifier.Operation.ADD_VALUE), piece.group())
 				.add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(id, piece.toughness(), AttributeModifier.Operation.ADD_VALUE), piece.group())
-				.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, piece.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), piece.group())
-				.build();
+				.add(Attributes.KNOCKBACK_RESISTANCE, new AttributeModifier(id, piece.knockbackResistance(), AttributeModifier.Operation.ADD_VALUE), piece.group());
+			if (set == CarbonArmor.Set.MELLOW_WISH) {
+				// lighter on their feet with every piece, quicker of hand, and four blocks further to fall before the ground is felt
+				attributes.add(Attributes.SAFE_FALL_DISTANCE, new AttributeModifier(id, 4.0, AttributeModifier.Operation.ADD_VALUE), piece.group())
+					.add(Attributes.MOVEMENT_SPEED, new AttributeModifier(id, 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), piece.group())
+					.add(Attributes.ATTACK_SPEED, new AttributeModifier(id, 0.05, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL), piece.group());
+			}
 			return register(set.id + "_" + piece.kind(), Item::new, new Item.Properties()
 				.durability(piece.durability())
-				.attributes(attributes)
+				.attributes(attributes.build())
 				.component(DataComponents.EQUIPPABLE, Equippable.builder(piece.slot()).setEquipSound(SoundEvents.ARMOR_EQUIP_NETHERITE).setAsset(asset).build())
 				.repairable(repairs)
 				.enchantable(15)

@@ -136,6 +136,28 @@ final class GearLines {
 				.texOffs(26, 0).addBox(-4.0F, -3.5F, 6.5F, 8, 16, 1)
 				// chain
 				.texOffs(44, 0).addBox(4.5F, 2.0F, 3.0F, 1, 6, 1);
+			// 予願背包 (mellow_wish_backpack)
+			case 14 -> CubeListBuilder.create()
+				// main
+				.texOffs(0, 0).addBox(-4.5F, -0.5F, 2.5F, 9, 12, 4)
+				// lid
+				.texOffs(26, 0).addBox(-5.0F, -1.0F, 2.25F, 10, 2, 5)
+				// pocket
+				.texOffs(26, 7).addBox(-3.5F, 5.0F, 6.25F, 7, 5, 1)
+				// tube_r
+				.texOffs(42, 7).addBox(-6.25F, 0.5F, 3.5F, 2, 9, 2)
+				// player_l
+				.texOffs(50, 7).addBox(4.25F, 4.0F, 3.25F, 1, 3, 3)
+				// pouch_l
+				.texOffs(0, 16).addBox(4.0F, 8.0F, 3.25F, 2, 3, 3)
+				// roll
+				.texOffs(10, 16).addBox(-4.0F, 11.25F, 3.25F, 8, 2, 2)
+				// strap_r
+				.texOffs(26, 13).addBox(-2.75F, 0.75F, 6.6F, 1, 5, 1)
+				// strap_l
+				.texOffs(30, 13).addBox(1.75F, 0.75F, 6.6F, 1, 5, 1)
+				// tag
+				.texOffs(34, 13).addBox(-4.0F, 1.75F, 6.1F, 1, 3, 1);
 			default -> CubeListBuilder.create();
 		};
 	}

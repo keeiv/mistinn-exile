@@ -82,7 +82,8 @@ public final class EpicKit {
 	private static <G> Item best(final List<Item> items, final List<G> gear, final ToIntFunction<G> tier) {
 		int at = 0;
 		for (int i = 1; i < gear.size(); i++) {
-			if (tier.applyAsInt(gear.get(i)) > tier.applyAsInt(gear.get(at))) {
+			// nothing past the sixth tier is anybody's to hand out
+			if (tier.applyAsInt(gear.get(i)) <= life.shizune.mistinn.tier.Tier.VI.ordinal() && tier.applyAsInt(gear.get(i)) > tier.applyAsInt(gear.get(at))) {
 				at = i;
 			}
 		}

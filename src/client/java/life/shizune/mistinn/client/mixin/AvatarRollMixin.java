@@ -42,6 +42,8 @@ public abstract class AvatarRollMixin {
 		state.setData(life.shizune.mistinn.client.gear.GearLayer.RIG, rig >= 0 ? rig : null);
 		int bugs = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_CASE, -1);
 		state.setData(life.shizune.mistinn.client.gear.GearLayer.CASE, bugs >= 0 ? bugs : null);
+		int necklace = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_NECKLACE, -1);
+		state.setData(life.shizune.mistinn.client.gear.NecklaceLayer.KEY, necklace >= 0 ? necklace : null);
 		// the thirteenth wears the best of everything, and none of it shows: only the twelve, stitched
 		if (entity instanceof net.minecraft.world.entity.player.Player wearer && life.shizune.mistinn.path.Thirteenth.stitched(wearer)) {
 			state.setData(life.shizune.mistinn.client.gear.MaskLayer.KEY, null);
@@ -49,6 +51,7 @@ public abstract class AvatarRollMixin {
 			state.setData(life.shizune.mistinn.client.gear.GearLayer.BACKPACK, null);
 			state.setData(life.shizune.mistinn.client.gear.GearLayer.RIG, null);
 			state.setData(life.shizune.mistinn.client.gear.GearLayer.CASE, null);
+			state.setData(life.shizune.mistinn.client.gear.NecklaceLayer.KEY, null);
 			state.headEquipment = net.minecraft.world.item.ItemStack.EMPTY;
 			state.chestEquipment = net.minecraft.world.item.ItemStack.EMPTY;
 			state.legsEquipment = net.minecraft.world.item.ItemStack.EMPTY;

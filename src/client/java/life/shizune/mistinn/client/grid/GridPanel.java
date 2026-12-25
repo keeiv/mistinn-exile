@@ -91,7 +91,8 @@ public final class GridPanel {
 		/** The lower face. */
 		MOUTH(GridActionPayload.MOUTH_SLOT),
 		BELT(GridActionPayload.BELT_SLOT),
-		SCABBARD(GridActionPayload.SCABBARD_SLOT);
+		SCABBARD(GridActionPayload.SCABBARD_SLOT),
+		NECKLACE(GridActionPayload.NECKLACE_SLOT);
 
 		final int action;
 
@@ -107,6 +108,7 @@ public final class GridPanel {
 				case MOUTH -> inv.mouth();
 				case BELT -> inv.belt();
 				case SCABBARD -> inv.scabbard();
+				case NECKLACE -> inv.necklace();
 			};
 		}
 	}
@@ -163,11 +165,7 @@ public final class GridPanel {
 	}
 
 	public static GridInventory inventory(final LocalPlayer player) {
-		GridInventory grid = player.getAttachedOrElse(MistinnAttachments.GRID, GridInventory.EMPTY);
-		ItemStack belt = player.getAttachedOrElse(MistinnAttachments.BELT, ItemStack.EMPTY);
-		ItemStack scabbard = player.getAttachedOrElse(MistinnAttachments.SCABBARD, ItemStack.EMPTY);
-		GridInventory belted = belt.isEmpty() ? grid : grid.withBelt(belt);
-		return scabbard.isEmpty() ? belted : belted.withScabbard(scabbard);
+		return GridSockets.dressed(player, player.getAttachedOrElse(MistinnAttachments.GRID, GridInventory.EMPTY));
 	}
 
 	// ── Layout ─────────────────────────────────────────────────────
@@ -538,8 +536,8 @@ public final class GridPanel {
 		Hover now = onCell ? hover : null;
 		SocketBox socket = l.socketAt(mx, my);
 		boolean moved = !Double.isNaN(pressX) && (Math.abs(mx - pressX) >= 2 || Math.abs(my - pressY) >= 2);
-		if (button == LEFT && moved && (!fromPanel || start != null) && socket != null && (socket.socket() == Socket.BELT || socket.socket() == Socket.SCABBARD)
-			&& !carried.isEmpty()) {
+		if (button == LEFT && moved && (!fromPanel || start != null) && socket != null && !carried.isEmpty()) {
+			// dragged from a cell or a slot onto the place where it is worn
 			send(socket.socket().action, Area.POCKETS, 0, 0, 0);
 			return Release.HANDLED;
 		}
