@@ -70,12 +70,7 @@ public final class GridService {
 
 	/** Every stack in the grid, worn pieces included. */
 	private static List<ItemStack> carried(final GridInventory inventory) {
-		List<ItemStack> all = new ArrayList<>();
-		for (ItemStack worn : new ItemStack[] {inventory.backpack(), inventory.rig(), inventory.mask(), inventory.mouth(), inventory.belt(), inventory.scabbard()}) {
-			if (!worn.isEmpty()) {
-				all.add(worn);
-			}
-		}
+		List<ItemStack> all = new ArrayList<>(inventory.worn());
 		for (Area area : Area.values()) {
 			for (Placed placed : inventory.items(area)) {
 				if (!placed.stack().isEmpty()) {
@@ -110,6 +105,11 @@ public final class GridService {
 		show(player, MistinnAttachments.WORN_SCABBARD, scabbard.getItem() instanceof life.shizune.mistinn.weapon.flow.ScabbardItem made ? made.material.ordinal() : -1);
 		if (!ItemStack.matches(player.getAttachedOrElse(MistinnAttachments.SCABBARD, ItemStack.EMPTY), scabbard)) {
 			player.setAttached(MistinnAttachments.SCABBARD, scabbard.copy());
+		}
+		ItemStack necklace = inventory.necklace();
+		show(player, MistinnAttachments.WORN_NECKLACE, GridInventory.fitsNecklace(necklace) ? 0 : -1);
+		if (!ItemStack.matches(player.getAttachedOrElse(MistinnAttachments.NECKLACE, ItemStack.EMPTY), necklace)) {
+			player.setAttached(MistinnAttachments.NECKLACE, necklace.copy());
 		}
 	}
 
@@ -430,6 +430,12 @@ public final class GridService {
 			gear(player, MistinnSounds.LONGSWORD_SHEATHE);
 			return;
 		}
+		if (menu == player.inventoryMenu && inv.necklace().isEmpty() && GridInventory.fitsNecklace(lying.stack())) {
+			items.remove(index);
+			set(player, inv.with(area, items).withNecklace(lying.stack().copy()));
+			gear(player, MistinnSounds.EQUIP_MASK);
+			return;
+		}
 		Inventory inventory = player.getInventory();
 		int lent = -1;
 		for (int slot = Inventory.getSelectionSize(); slot < Inventory.INVENTORY_SIZE; slot++) {
@@ -507,10 +513,8 @@ public final class GridService {
 		for (Placed placed : inv.pockets()) {
 			Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), placed.stack().copy());
 		}
-		for (ItemStack worn : new ItemStack[] {inv.backpack(), inv.rig(), inv.mask(), inv.mouth(), inv.belt(), inv.scabbard()}) {
-			if (!worn.isEmpty()) {
-				Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), worn.copy());
-			}
+		for (ItemStack worn : inv.worn()) {
+			Containers.dropItemStack(player.level(), player.getX(), player.getY(), player.getZ(), worn.copy());
 		}
 		set(player, inv.onlySafe());
 	}

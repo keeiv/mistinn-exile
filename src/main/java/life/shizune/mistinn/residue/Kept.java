@@ -17,6 +17,7 @@ public record Kept(String where, int index, ItemStack stack) {
 	public static final String RIG = "rig";
 	public static final String BELT = "belt";
 	public static final String SCABBARD = "scabbard";
+	public static final String NECKLACE = "necklace";
 	public static final String BACKPACK = "backpack";
 
 	public static final Codec<Kept> CODEC = RecordCodecBuilder.create(i -> i.group(

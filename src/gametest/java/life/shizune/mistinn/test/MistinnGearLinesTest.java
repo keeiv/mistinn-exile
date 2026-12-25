@@ -54,8 +54,8 @@ public final class MistinnGearLinesTest implements FabricClientGameTest {
 
 			// every piece, at its tier, with its recipe
 			world.getServer().runOnServer(server -> {
-				check(MistinnItems.HELMETS.size() == 21 && MistinnItems.ARMORS.size() == 21 && MistinnItems.BACKPACKS.size() == 21 && MistinnItems.RIGS.size() == 14,
-					"three helmets, armours and packs and two rigs a tier");
+				check(MistinnItems.HELMETS.size() == 21 && MistinnItems.ARMORS.size() == 21 && MistinnItems.BACKPACKS.size() == 22 && MistinnItems.RIGS.size() == 15,
+					"three helmets, armours and packs and two rigs a tier, and one pack and one rig past them");
 				checkLine(server, MistinnItems.HELMETS, Gear.HELMETS.stream().map(g -> new Piece(g.tier(), g.line())).toList(), "helmet");
 				checkLine(server, MistinnItems.ARMORS, Gear.ARMORS.stream().map(g -> new Piece(g.tier(), g.line())).toList(), "armor");
 				checkLine(server, MistinnItems.BACKPACKS, Gear.BACKPACKS.stream().map(g -> new Piece(g.tier(), g.line())).toList(), "backpack");
@@ -162,7 +162,8 @@ public final class MistinnGearLinesTest implements FabricClientGameTest {
 			Item item = items.get(i);
 			check(BuiltInRegistries.ITEM.getKey(item).equals(Mistinn.id(name)), kind + " " + i + " is " + name + ": " + BuiltInRegistries.ITEM.getKey(item));
 			check(Tiers.of(new ItemStack(item)) == piece.tier(), name + " is tier " + piece.tier());
-			check(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name))).isPresent(), name + " has a recipe");
+			boolean made = server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name))).isPresent();
+			check(made == (piece.tier() != Tier.VII), name + " has a recipe, unless it is past the sixth tier");
 		}
 	}
 

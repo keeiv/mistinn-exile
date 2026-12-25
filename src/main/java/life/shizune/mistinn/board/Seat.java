@@ -197,6 +197,7 @@ public record Seat(CompoundTag whole, ResourceKey<Level> from) {
 		theirs(given, grid.mouth());
 		theirs(given, grid.belt());
 		theirs(given, grid.scabbard());
+		theirs(given, grid.necklace());
 		return given;
 	}
 

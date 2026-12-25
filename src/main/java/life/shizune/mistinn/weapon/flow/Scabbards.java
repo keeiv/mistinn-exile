@@ -129,6 +129,7 @@ public final class Scabbards {
 			case DIAMOND -> 1.05F;
 			case NETHERITE -> 1.1F;
 			case CARBON_GOLD, CARBON_SILVER, LIBERATED, LIBERATED_SILVER -> 1.15F;
+			case MELLOW_WISH -> 2.0F;
 		};
 	}
 

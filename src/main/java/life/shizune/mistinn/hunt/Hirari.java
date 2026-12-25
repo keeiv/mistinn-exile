@@ -150,6 +150,7 @@ public final class Hirari {
 			player.getCombatTracker().recordDamage(fall, player.getHealth());
 			// and their own screen has to know what it was
 			level.broadcastDamageEvent(player, fall);
+			WishPendant.letGo(player);
 			DownService.dieOutright(player, fall);
 		} else if (ticks == FLYING) {
 			AchievementService.grant(player, Achievement.HIRARI);

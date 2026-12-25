@@ -56,6 +56,9 @@ public final class MistinnItems {
 	public static final Item SKYTOW_CASE = register("skytow_case", Item::new, new Item.Properties().stacksTo(1));
 	/** 狐尾: takes the case's place, with four bugs in it ({@link life.shizune.mistinn.skytow.FoxTail}). */
 	public static final Item FOX_TAIL = register("fox_tail", Item::new, new Item.Properties().stacksTo(1));
+	/** 予願圖騰項鍊: worn at the neck ({@link life.shizune.mistinn.hunt.WishPendant}). */
+	public static final Item MELLOW_WISH_PENDANT = register("mellow_wish_pendant", life.shizune.mistinn.hunt.WishPendantItem::new,
+		new Item.Properties().stacksTo(1).fireResistant().component(MistinnComponents.WISHES, life.shizune.mistinn.hunt.WishPendant.WISHES));
 	/** 金鱗粉 and 霜鐘殼片: what the two editions' own shore creatures leave, scattered by hand ({@link life.shizune.mistinn.shore.ShoreDustItem}). */
 	public static final Item GILT_DUST = register("gilt_dust", p -> new life.shizune.mistinn.shore.ShoreDustItem(
 		life.shizune.mistinn.shore.ShoreDustItem.Kind.GILT_DUST, p), new Item.Properties().stacksTo(16));

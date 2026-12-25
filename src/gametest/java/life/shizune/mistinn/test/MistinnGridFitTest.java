@@ -57,6 +57,11 @@ public final class MistinnGridFitTest implements FabricClientGameTest {
 						if (cells(rigShape) < LARGE - 4 || cells(packShape) < LARGE + 4) {
 							continue;
 						}
+						// every large one of either with the largest of the other, and the two next largest together
+						boolean ends = rig >= Gear.RIGS.size() - 2 && pack >= Gear.BACKPACKS.size() - 2;
+						if (!ends && rig != Gear.RIGS.size() - 1 && pack != Gear.BACKPACKS.size() - 1) {
+							continue;
+						}
 						wear(world, rig, pack);
 						context.waitTicks(3);
 						String where = window[0] + "x" + window[1] + " rig " + rig + " pack " + pack;

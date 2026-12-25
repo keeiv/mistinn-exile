@@ -24,7 +24,9 @@ public enum WeaponMaterial {
 	/** 高碳銀: the frostsilver edition's high-carbon metal, forged over netherite in place of high-carbon gold. */
 	CARBON_SILVER("carbon_silver", 5.0, 2600, Tier.VI, "mistinn:carbon_silver_repair", 0.94F),
 	/** 解放銀: high-carbon silver opened up with refined diamond; its potential runs cold. */
-	LIBERATED_SILVER("liberated_silver", 5.5, 3100, Tier.VI, "mistinn:liberated_silver_repair", 0.92F);
+	LIBERATED_SILVER("liberated_silver", 5.5, 3100, Tier.VI, "mistinn:liberated_silver_repair", 0.92F),
+	/** 予願: nobody makes it and nobody finds it. It is far past the rest on purpose, for a hunter who only wants to enjoy themself. */
+	MELLOW_WISH("mellow_wish", 16.0, 7200, Tier.VII, "mistinn:liberated_repair", 0.98F);
 
 	/** Item id prefix: wooden_blade, stone_blade, ... */
 	public final String prefix;
@@ -46,6 +48,11 @@ public enum WeaponMaterial {
 		this.pitch = pitch;
 	}
 
+	/** Whether a hunter can ever come by it in play; what they cannot is only lent for a head-on fight, or taken from the creative pack. */
+	public boolean obtainable() {
+		return this != MELLOW_WISH;
+	}
+
 	/** Each material sounds different on impact: wood thuds, stone cracks, metal rings. */
 	public SoundEvent hitSound() {
 		return switch (this) {
@@ -53,7 +60,7 @@ public enum WeaponMaterial {
 			case STONE -> MistinnSounds.HIT_STONE;
 			case IRON -> MistinnSounds.HIT_IRON;
 			case DIAMOND -> MistinnSounds.HIT_DIAMOND;
-			case NETHERITE, CARBON_GOLD, LIBERATED, CARBON_SILVER, LIBERATED_SILVER -> MistinnSounds.HIT_NETHERITE;
+			case NETHERITE, CARBON_GOLD, LIBERATED, CARBON_SILVER, LIBERATED_SILVER, MELLOW_WISH -> MistinnSounds.HIT_NETHERITE;
 		};
 	}
 }

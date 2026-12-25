@@ -118,6 +118,9 @@ public final class HuntClient {
 			lines.add(Component.translatable("tooltip.mistinn.liberated_silver.temper", Liberation.TEMPER_PIECES).withStyle(ChatFormatting.AQUA));
 			lines.add(Component.translatable("tooltip.mistinn.liberated.unbowed").withStyle(ChatFormatting.AQUA));
 		}
+		if (life.shizune.mistinn.hunt.WishPendant.is(stack)) {
+			lines.add(Component.translatable("tooltip.mistinn.mellow_wish.left", life.shizune.mistinn.hunt.WishPendant.left(stack)).withStyle(ChatFormatting.AQUA));
+		}
 		life.shizune.mistinn.hunt.HuntPlaque plaque = stack.get(life.shizune.mistinn.registry.MistinnComponents.HUNT_PLAQUE);
 		if (plaque != null) {
 			lines.addAll(HuntPlaqueScreen.told(plaque));

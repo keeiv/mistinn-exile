@@ -340,9 +340,14 @@ public final class ClientMedicalChecks {
 			needed.addAll(MistinnItems.ARMORS);
 			needed.addAll(MistinnItems.LEGGINGS);
 			needed.addAll(MistinnItems.BOOTS);
-			needed.addAll(MistinnItems.RIGS);
-			needed.addAll(MistinnItems.BACKPACKS);
-			MistinnItems.WEAPONS.values().forEach(byMaterial -> needed.addAll(byMaterial.values()));
+			// the last of each is nobody's to make
+			needed.addAll(MistinnItems.RIGS.subList(0, MistinnItems.RIGS.size() - 1));
+			needed.addAll(MistinnItems.BACKPACKS.subList(0, MistinnItems.BACKPACKS.size() - 1));
+			MistinnItems.WEAPONS.values().forEach(byMaterial -> byMaterial.forEach((material, weapon) -> {
+				if (material.obtainable()) {
+					needed.add(weapon);
+				}
+			}));
 			java.util.List<String> missing = needed.stream().filter(item -> !made.contains(item)).map(item -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath()).toList();
 			check(missing.isEmpty(), "every item has a recipe; missing " + missing);
 		});

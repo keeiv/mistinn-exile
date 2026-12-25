@@ -29,8 +29,11 @@ public final class Gear {
 			this.id = id;
 		}
 
-		/** The item name of this line's piece of a kind in a tier: {@code helmet_3}, {@code helmet_light_3}. */
+		/** The item name of this line's piece of a kind in a tier: {@code helmet_3}, {@code helmet_light_3}. The seventh tier has no line. */
 		public String item(final String kind, final Tier tier) {
+			if (tier == Tier.VII) {
+				return "mellow_wish_" + kind;
+			}
 			return this == STANDARD ? kind + "_" + tier.id() : kind + "_" + this.id + "_" + tier.id();
 		}
 	}
@@ -160,7 +163,9 @@ public final class Gear {
 		new Backpack(Tier.III, Line.HEAVY, GridShape.of(2, 2, 2, 2, 2, 2, 6, 4), 3, 4, 0.03, new Burden(0.08F, -0.08F, 0.0F)),
 		new Backpack(Tier.IV, Line.HEAVY, GridShape.of(1, 3, 1, 3, 2, 3, 6, 5), 3, 4, 0.03, new Burden(0.08F, -0.08F, 0.0F)),
 		new Backpack(Tier.V, Line.HEAVY, GridShape.of(2, 3, 2, 3, 2, 3, 7, 5), 4, 4, 0.04, new Burden(0.08F, -0.08F, 0.0F)),
-		new Backpack(Tier.VI, Line.HEAVY, GridShape.of(1, 4, 1, 4, 8, 6), 4, 4, 0.05, new Burden(0.08F, -0.08F, 0.0F))
+		new Backpack(Tier.VI, Line.HEAVY, GridShape.of(1, 4, 1, 4, 8, 6), 4, 4, 0.05, new Burden(0.08F, -0.08F, 0.0F)),
+		// 予願: nobody's issue; ninety places, and it weighs about what a letter does
+		new Backpack(Tier.VII, Line.STANDARD, GridShape.of(9, 10), 4, 4, 0.0, new Burden(0.01F, -0.01F, 0.0F))
 	);
 
 	/** Pouches by tier: two narrow ones at N, square pouches over long magazine pouches above; then the heavy line's vests, N to VI. */
@@ -178,7 +183,8 @@ public final class Gear {
 		new ChestRig(Tier.III, Line.HEAVY, GridShape.of(2, 2, 2, 2, 1, 3, 1, 3, 1, 3, 1, 3), 2, 3, 0.01, new Burden(0.05F, -0.03F, 0.0F)),
 		new ChestRig(Tier.IV, Line.HEAVY, GridShape.of(2, 2, 2, 2, 2, 2, 1, 3, 1, 3, 1, 3, 1, 3), 3, 3, 0.015, new Burden(0.05F, -0.03F, 0.0F)),
 		new ChestRig(Tier.V, Line.HEAVY, GridShape.of(2, 3, 2, 3, 2, 2, 2, 2, 1, 3, 1, 3, 1, 3, 1, 3), 3, 3, 0.015, new Burden(0.05F, -0.03F, 0.0F)),
-		new ChestRig(Tier.VI, Line.HEAVY, GridShape.of(2, 3, 2, 3, 2, 3, 2, 2, 1, 3, 1, 3, 1, 3, 1, 3), 3, 3, 0.02, new Burden(0.05F, -0.03F, 0.0F))
+		new ChestRig(Tier.VI, Line.HEAVY, GridShape.of(2, 3, 2, 3, 2, 3, 2, 2, 1, 3, 1, 3, 1, 3, 1, 3), 3, 3, 0.02, new Burden(0.05F, -0.03F, 0.0F)),
+		new ChestRig(Tier.VII, Line.STANDARD, GridShape.of(2, 3, 2, 3, 2, 3, 2, 3, 1, 3, 2, 3, 2, 3, 2, 3, 2, 3, 1, 3), 3, 3, 0.0, new Burden(0.01F, -0.01F, 0.0F))
 	);
 
 	/**

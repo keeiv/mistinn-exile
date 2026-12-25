@@ -18,10 +18,10 @@ import org.jspecify.annotations.Nullable;
  * change makes a new value, which is what the attachment sync expects. The safe box is square:
  * {@code safeSize} cells a side, 2 normally and 3 in a Rust Anchor world. The face is worn in two places:
  * {@code mask} over the upper half (or a whole-face mask over all of it) and {@code mouth} over the lower half.
- * The belt holds one skytow case, and beside it one scabbard, outside all storage grids.
+ * The belt holds one skytow case, and beside it one scabbard, and the neck one necklace, outside all storage grids.
  */
 public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack backpack, ItemStack rig, ItemStack mask, ItemStack mouth, int safeSize, ItemStack belt,
-	ItemStack scabbard) {
+	ItemStack scabbard, ItemStack necklace) {
 	public static final GridShape POCKET_SHAPE = GridShape.repeat(4, 1, 1);
 	/** Cells a side of the safe box in a normal world. */
 	public static final int SAFE_SIZE = 2;
@@ -31,7 +31,7 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 
 	public GridInventory(final List<Placed> pockets, final List<Placed> safe, final ItemStack backpack, final ItemStack rig, final ItemStack mask,
 		final ItemStack mouth, final int safeSize) {
-		this(pockets, safe, backpack, rig, mask, mouth, safeSize, ItemStack.EMPTY, ItemStack.EMPTY);
+		this(pockets, safe, backpack, rig, mask, mouth, safeSize, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
 	}
 
 	/** Every field is optional, so earlier saves still load with the new sockets empty. */
@@ -45,11 +45,12 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 				ItemStack.OPTIONAL_CODEC.optionalFieldOf("mouth", ItemStack.EMPTY).forGetter(GridInventory::mouth),
 				Codec.INT.optionalFieldOf("safe_size", SAFE_SIZE).forGetter(GridInventory::safeSize),
 				ItemStack.OPTIONAL_CODEC.optionalFieldOf("belt", ItemStack.EMPTY).forGetter(GridInventory::belt),
-				ItemStack.OPTIONAL_CODEC.optionalFieldOf("scabbard", ItemStack.EMPTY).forGetter(GridInventory::scabbard)
+				ItemStack.OPTIONAL_CODEC.optionalFieldOf("scabbard", ItemStack.EMPTY).forGetter(GridInventory::scabbard),
+				ItemStack.OPTIONAL_CODEC.optionalFieldOf("necklace", ItemStack.EMPTY).forGetter(GridInventory::necklace)
 			)
 			.apply(i, GridInventory::new)
 	);
-	// the belt and the scabbard travel separately to the owner so earlier releases can still read the grid packet
+	// the belt, the scabbard and the necklace travel separately to the owner so earlier releases can still read the grid packet
 	public static final StreamCodec<RegistryFriendlyByteBuf, GridInventory> STREAM_CODEC = StreamCodec.composite(
 		Placed.LIST_STREAM_CODEC, GridInventory::pockets,
 		Placed.LIST_STREAM_CODEC, GridInventory::safe,
@@ -128,8 +129,8 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 	public GridInventory with(final Area area, final List<Placed> items) {
 		List<Placed> copy = List.copyOf(items);
 		return switch (area) {
-			case POCKETS -> new GridInventory(copy, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard);
-			case SAFE -> new GridInventory(this.pockets, copy, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard);
+			case POCKETS -> new GridInventory(copy, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard, this.necklace);
+			case SAFE -> new GridInventory(this.pockets, copy, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard, this.necklace);
 			case BACKPACK -> this.backpack.isEmpty() ? this : this.withBackpack(holding(this.backpack, copy));
 			case RIG -> this.rig.isEmpty() ? this : this.withRig(holding(this.rig, copy));
 		};
@@ -142,11 +143,11 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 	}
 
 	public GridInventory withBackpack(final ItemStack pack) {
-		return new GridInventory(this.pockets, this.safe, pack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard);
+		return new GridInventory(this.pockets, this.safe, pack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard, this.necklace);
 	}
 
 	public GridInventory withRig(final ItemStack rig) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard);
+		return new GridInventory(this.pockets, this.safe, this.backpack, rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard, this.necklace);
 	}
 
 	/** Everything carried gone but the safe box, as death leaves it. */
@@ -156,15 +157,15 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 
 	/** A safe box with {@code size} cells a side; what it holds stays where it is. */
 	public GridInventory withSafeSize(final int size) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, size, this.belt, this.scabbard);
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, size, this.belt, this.scabbard, this.necklace);
 	}
 
 	public GridInventory withMask(final ItemStack mask) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, mask, this.mouth, this.safeSize, this.belt, this.scabbard);
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, mask, this.mouth, this.safeSize, this.belt, this.scabbard, this.necklace);
 	}
 
 	public GridInventory withMouth(final ItemStack mouth) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, mouth, this.safeSize, this.belt, this.scabbard);
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, mouth, this.safeSize, this.belt, this.scabbard, this.necklace);
 	}
 
 	public static boolean fitsBelt(final ItemStack stack) {
@@ -176,10 +177,23 @@ public record GridInventory(List<Placed> pockets, List<Placed> safe, ItemStack b
 	}
 
 	public GridInventory withScabbard(final ItemStack scabbard) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, scabbard);
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, scabbard, this.necklace);
+	}
+
+	public static boolean fitsNecklace(final ItemStack stack) {
+		return life.shizune.mistinn.hunt.WishPendant.is(stack);
+	}
+
+	public GridInventory withNecklace(final ItemStack necklace) {
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, this.belt, this.scabbard, necklace);
+	}
+
+	/** Everything worn in a place of its own, the empty places left out. */
+	public List<ItemStack> worn() {
+		return java.util.stream.Stream.of(this.backpack, this.rig, this.mask, this.mouth, this.belt, this.scabbard, this.necklace).filter(stack -> !stack.isEmpty()).toList();
 	}
 
 	public GridInventory withBelt(final ItemStack belt) {
-		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, belt, this.scabbard);
+		return new GridInventory(this.pockets, this.safe, this.backpack, this.rig, this.mask, this.mouth, this.safeSize, belt, this.scabbard, this.necklace);
 	}
 }

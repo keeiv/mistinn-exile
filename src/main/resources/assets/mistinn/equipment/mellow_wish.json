@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mistinn:mellow_wish"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mistinn:mellow_wish"
+      }
+    ]
+  }
+}

@@ -46,6 +46,11 @@ final class RigFit {
 		rig.y = MIDDLE * (1.0F - rig.yScale);
 	}
 
+	/** How many times further forward than its model a rig stands on this wearer. */
+	float forward(final HumanoidRenderState state) {
+		return (this.armoured(state.chestEquipment) ? ARMOUR : BARE)[1] / BODY[1];
+	}
+
 	/** Sit on the outside corner of the rig's waist strap, clear of the tool pouches and flask. */
 	void placeCase(final ModelPart loop, final HumanoidRenderState state, final @Nullable Integer index) {
 		float crouch = state.isCrouching ? 0.75F : 0.0F;
@@ -64,7 +69,7 @@ final class RigFit {
 	}
 
 	/** Whether a chestplate is drawn on the body: what the armour layer draws, and only one with a shape on the body (not wings). */
-	private boolean armoured(final ItemStack chest) {
+	boolean armoured(final ItemStack chest) {
 		if (chest.isEmpty() || !HumanoidArmorLayer.shouldRender(chest, EquipmentSlot.CHEST)) {
 			return false;
 		}
