@@ -205,7 +205,7 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 						weapons++;
 					}
 				}
-				check(weapons == 6, "and is not dressed a second time: " + weapons + " weapons");
+				check(weapons == life.shizune.mistinn.weapon.WeaponStyle.values().length, "and is not dressed a second time: " + weapons + " weapons");
 				check(server.overworld().getBlockState(bell[0].offset(3, -5, 3)).is(Blocks.GOLD_BLOCK), "the tower not built over again");
 				check(UdasruSites.built(server).containsAll(builtBefore), "nothing built forgotten");
 				check(player.getRespawnConfig() != null && player.getRespawnConfig().respawnData().pos().distSqr(new BlockPos(FIRST.x, player.getRespawnConfig()
@@ -339,7 +339,7 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 		context.waitTicks(20);
 	}
 
-	/** After a fall: no stone left, nothing taken: the salt, every worn piece, the pack's contents and the six arms. */
+	/** After a fall: no stone left, nothing taken: the salt, every worn piece, the pack's contents and an arm of every kind. */
 	private static void kept(final MinecraftServer server, final ServerPlayer player, final String when) {
 		check(life.shizune.mistinn.salt.SaltService.get(player) == 500, when + ": the salt kept: " + life.shizune.mistinn.salt.SaltService.get(player));
 		check(!player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).isEmpty() && !player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).isEmpty()
@@ -358,7 +358,7 @@ public final class MistinnEpicPlayTest implements FabricClientGameTest {
 				weapons++;
 			}
 		}
-		check(weapons == 6, when + ": the six arms in hand: " + weapons);
+		check(weapons == life.shizune.mistinn.weapon.WeaponStyle.values().length, when + ": an arm of every kind in hand: " + weapons);
 		boolean stone = false;
 		life.shizune.mistinn.residue.DeathMark mark = player.getAttached(life.shizune.mistinn.registry.MistinnAttachments.DEATH_MARK);
 		if (mark != null) {

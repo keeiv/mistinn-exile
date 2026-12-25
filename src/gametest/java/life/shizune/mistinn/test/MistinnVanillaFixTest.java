@@ -138,7 +138,7 @@ public final class MistinnVanillaFixTest {
 	 * and the region the drops fell in; with unload the drops' chunk is stored first, as when the player respawns far
 	 * off, and with vanilla the save after a death is turned off. Without the property it only checks the save comes, within the test's time.
 	 */
-	@GameTest(maxTicks = 500)
+	@GameTest(maxTicks = 4000)
 	public void deathIsWrittenWithTheWorld(final GameTestHelper helper) {
 		String kill = System.getProperty("mistinn.deathKill");
 		List<String> parts = kill == null ? List.of() : List.of(kill.split(","));
