@@ -90,7 +90,7 @@ public final class MistinnApostleTowTest {
 	public void inOnTheLineAndIntoTheBlow(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 30, 8.0);
 		fight.apostle.tow.go(ApostleMove.TOW_IN, ApostleMove.CROSS_CUT);
-		helper.runAfterDelay(12, () -> helper.assertTrue(fight.apostle.tow.bugs() == 1 && fight.off() > 7.0
+		fight.after(12, () -> helper.assertTrue(fight.apostle.tow.bugs() == 1 && fight.off() > 7.0
 			&& fight.apostle.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == 1, "the bug is out and one light of the case with it, and they have not moved yet: " + fight.off()));
 		helper.succeedWhen(() -> helper.assertTrue(fight.apostle.tow.followed == 1 && fight.off() < 4.0 && fight.apostle.move() != null && fight.apostle.move().blow()
 			&& !fight.apostle.isNoGravity(), "set down beside them and cutting: " + fight.off() + " " + fight.apostle.move()));
@@ -108,12 +108,12 @@ public final class MistinnApostleTowTest {
 	public void aBlowOnTheLineSnapsIt(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 70, 9.0);
 		fight.apostle.tow.go(ApostleMove.TOW_IN, ApostleMove.CROSS_CUT);
-		helper.runAfterDelay(17, () -> {
+		fight.after(17, () -> {
 			helper.assertTrue(fight.apostle.isNoGravity(), "on the line by now");
 			fight.apostle.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(fight.hunter), 6.0F);
 			helper.assertTrue(fight.apostle.move() == ApostleMove.TOW_SNAPPED && fight.apostle.tow.cut == 1 && !fight.apostle.isNoGravity(), "out of the air: " + fight.apostle.move());
 		});
-		helper.runAfterDelay(38, () -> {
+		fight.after(38, () -> {
 			helper.assertTrue(fight.apostle.move() == ApostleMove.TOW_SNAPPED && fight.apostle.onGround(), "and still open a second later");
 			helper.succeed();
 		});
@@ -127,15 +127,15 @@ public final class MistinnApostleTowTest {
 		for (Fight fight : List.of(treats, ends, alone)) {
 			fight.apostle.tow.go(ApostleMove.TOW_IN, ApostleMove.CROSS_CUT);
 		}
-		helper.runAfterDelay(17, () -> {
+		treats.after(17, () -> {
 			helper.assertTrue(treats.apostle.isNoGravity() && ends.apostle.isNoGravity() && alone.apostle.isNoGravity(), "all three on the line by now");
 			treats.apostle.tow.go(ApostleMove.TREAT_BROKEN, null);
 			ends.apostle.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(ends.hunter), 4000.0F);
 			helper.assertTrue(!ends.apostle.isAlive() && !ends.apostle.isNoGravity(), "one brought down in the air falls out of it");
 			alone.hunter.discard();
 		});
-		helper.runAfterDelay(20, () -> helper.assertTrue(!treats.apostle.isNoGravity() && !alone.apostle.isNoGravity(), "nor does another move, or having nobody left to go to, keep them up"));
-		helper.runAfterDelay(40, () -> {
+		treats.after(20, () -> helper.assertTrue(!treats.apostle.isNoGravity() && !alone.apostle.isNoGravity(), "nor does another move, or having nobody left to go to, keep them up"));
+		treats.after(40, () -> {
 			helper.assertTrue(treats.apostle.onGround() && (alone.apostle.onGround() || alone.apostle.isRemoved()), "and they are down");
 			helper.succeed();
 		});
@@ -146,8 +146,8 @@ public final class MistinnApostleTowTest {
 		Fight fight = new Fight(helper, 190, 2.5);
 		fight.apostle.rest(600);
 		fight.apostle.tow.go(ApostleMove.TOW_OUT, null);
-		helper.runAfterDelay(15, () -> helper.assertTrue(fight.apostle.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == 1, "one out, one light"));
-		helper.runAfterDelay(SkytowService.BACK_TICKS + 30, () -> {
+		fight.after(15, () -> helper.assertTrue(fight.apostle.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == 1, "one out, one light"));
+		fight.after(SkytowService.BACK_TICKS + 30, () -> {
 			helper.assertTrue(fight.apostle.tow.let > 1 || fight.apostle.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == SkytowService.BUGS, "home again, and both are lit");
 			helper.assertTrue(fight.apostle.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1) == fight.apostle.tow.bugs(), "always as many as are at home");
 			helper.succeed();
@@ -158,7 +158,7 @@ public final class MistinnApostleTowTest {
 	public void outFromUnderIt(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 90, 2.5);
 		fight.apostle.tow.go(ApostleMove.TOW_OUT, null);
-		helper.runAfterDelay(15, () -> {
+		fight.after(15, () -> {
 			helper.assertTrue(fight.off() > 7.5 && fight.apostle.tow.bugs() == 1, "well out of reach in under a second: " + fight.off());
 			helper.succeed();
 		});
@@ -170,7 +170,7 @@ public final class MistinnApostleTowTest {
 		Fight fight = new Fight(helper, 110, 6.0);
 		float whole = fight.hunter.getHealth();
 		fight.apostle.tow.go(ApostleMove.TOW_FALL, ApostleMove.TOW_FALL);
-		helper.runAfterDelay(23, () -> helper.assertTrue(fight.apostle.getY() > fight.hunter.getY() + 4.0, "held over them: " + (fight.apostle.getY() - fight.hunter.getY())));
+		fight.after(23, () -> helper.assertTrue(fight.apostle.getY() > fight.hunter.getY() + 4.0, "held over them: " + (fight.apostle.getY() - fight.hunter.getY())));
 		helper.succeedWhen(() -> helper.assertTrue(fight.hunter.getHealth() < whole && Math.abs(fight.apostle.getY() - fight.hunter.getY()) < 0.6, "and down through them"));
 	}
 
@@ -178,10 +178,10 @@ public final class MistinnApostleTowTest {
 	public void upOverAndAllRound(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 210, 5.0);
 		fight.apostle.tow.go(ApostleMove.TOW_WHEEL, ApostleMove.TOW_WHEEL);
-		helper.runAfterDelay(26, () -> helper.assertTrue(fight.apostle.getY() > fight.hunter.getY() + 6.0 && fight.apostle.held() == WeaponStyle.DRAW,
+		fight.after(26, () -> helper.assertTrue(fight.apostle.getY() > fight.hunter.getY() + 6.0 && fight.apostle.held() == WeaponStyle.DRAW,
 			"held high over them, the long sword in hand: " + (fight.apostle.getY() - fight.hunter.getY()) + " " + fight.apostle.held()));
 		float[] left = new float[1];
-		helper.runAfterDelay(39, () -> {
+		fight.after(39, () -> {
 			helper.assertTrue(Math.abs(fight.apostle.getY() - fight.hunter.getY()) < 0.6, "down again: " + (fight.apostle.getY() - fight.hunter.getY()));
 			// one who was clear of the fall is still not clear of what comes after it, not even behind their back
 			Vec3 behind = fight.apostle.position().subtract(Vec3.directionFromRotation(0.0F, fight.apostle.getYRot()).scale(3.0));
@@ -189,7 +189,7 @@ public final class MistinnApostleTowTest {
 			fight.hunter.setHealth(fight.hunter.getMaxHealth());
 			left[0] = fight.hunter.getHealth();
 		});
-		helper.runAfterDelay(54, () -> {
+		fight.after(54, () -> {
 			helper.assertTrue(fight.hunter.getHealth() < left[0] && fight.apostle.move() == ApostleMove.TOW_WHEEL,
 				"and round: " + left[0] + " to " + fight.hunter.getHealth() + " in " + fight.apostle.move());
 			helper.succeed();
@@ -198,18 +198,19 @@ public final class MistinnApostleTowTest {
 
 	@GameTest(maxTicks = 80)
 	public void pastThemAndBack(final GameTestHelper helper) {
-		Fight fight = new Fight(helper, 230, 5.5);
+		// over the rails of the bout next door, which reach to 232: one that crosses this floor leaves no way for the line
+		Fight fight = new Fight(helper, 250, 5.5);
 		float whole = fight.hunter.getHealth();
 		double from = fight.apostle.getZ() - fight.hunter.getZ();
 		float[] once = new float[1];
 		fight.apostle.tow.go(ApostleMove.TOW_PASS, ApostleMove.TOW_PASS);
-		helper.runAfterDelay(18, () -> {
+		fight.after(18, () -> {
 			once[0] = fight.hunter.getHealth();
 			helper.assertTrue(once[0] < whole && (fight.apostle.getZ() - fight.hunter.getZ()) * from < 0.0,
-				"cut in passing, and beyond them: " + once[0] + " " + (fight.apostle.getZ() - fight.hunter.getZ()));
+				"cut in passing, and beyond them: " + once[0] + " " + (fight.apostle.getZ() - fight.hunter.getZ()) + " doing " + fight.apostle.move() + ", " + fight.apostle.tow.let + " let go");
 		});
-		helper.runAfterDelay(22, () -> helper.assertTrue(fight.apostle.move() == ApostleMove.TOW_RETURN, "with the other bug to come back on: " + fight.apostle.move()));
-		helper.runAfterDelay(38, () -> {
+		fight.after(22, () -> helper.assertTrue(fight.apostle.move() == ApostleMove.TOW_RETURN, "with the other bug to come back on: " + fight.apostle.move()));
+		fight.after(38, () -> {
 			helper.assertTrue(fight.hunter.getHealth() < once[0] && fight.apostle.tow.bugs() == 0 && !fight.apostle.isNoGravity(), "cut again on the way back, and both are out: "
 				+ fight.hunter.getHealth() + " " + fight.apostle.tow.bugs());
 			helper.succeed();
@@ -220,12 +221,12 @@ public final class MistinnApostleTowTest {
 	public void hauledInUnlessTheyCutIt(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 130, 8.0);
 		fight.apostle.tow.go(ApostleMove.TOW_REEL, ApostleMove.HILT_CHECK);
-		helper.runAfterDelay(12, () -> {
+		fight.after(12, () -> {
 			Vec3 pulled = fight.hunter.getDeltaMovement();
 			helper.assertTrue(pulled.dot(fight.apostle.position().subtract(fight.hunter.position())) > 1.0, "the bug has them, and in they come: " + pulled);
 			fight.hunter.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 		});
-		helper.runAfterDelay(16, () -> {
+		fight.after(16, () -> {
 			helper.assertTrue(fight.apostle.move() == ApostleMove.TOW_SNAPPED, "a swing goes through the silk: " + fight.apostle.move());
 			helper.succeed();
 		});
@@ -235,11 +236,11 @@ public final class MistinnApostleTowTest {
 	public void theBugsComeHome(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 150, 9.0);
 		fight.apostle.tow.go(ApostleMove.TOW_OUT, null);
-		helper.runAfterDelay(4, () -> {
+		fight.after(4, () -> {
 			helper.assertTrue(fight.apostle.tow.bugs() == 1, "one out");
 		});
-		helper.runAfterDelay(8, () -> fight.hunter.setHealth(0.0F));
-		helper.runAfterDelay(SkytowService.BACK_TICKS - 20, () -> helper.assertTrue(fight.apostle.tow.bugs() < SkytowService.BUGS, "not home yet"));
+		fight.after(8, () -> fight.hunter.setHealth(0.0F));
+		fight.after(SkytowService.BACK_TICKS - 20, () -> helper.assertTrue(fight.apostle.tow.bugs() < SkytowService.BUGS, "not home yet"));
 		helper.succeedWhen(() -> helper.assertTrue(helper.getTick() > SkytowService.BACK_TICKS && fight.apostle.tow.bugs() == SkytowService.BUGS, "home when a hunter's would be"));
 	}
 
@@ -247,10 +248,12 @@ public final class MistinnApostleTowTest {
 
 	/** One of them and a hunter this far apart on a floor of their own in the air, looking at each other. */
 	private static final class Fight {
+		final GameTestHelper helper;
 		final RustApostle apostle;
 		final ServerPlayer hunter;
 
 		Fight(final GameTestHelper helper, final int high, final double off) {
+			this.helper = helper;
 			ServerLevel level = helper.getLevel();
 			BlockPos middle = helper.absolutePos(new BlockPos(1, high, 1));
 			MockHunter.hold(level, middle, HALF);
@@ -268,6 +271,20 @@ public final class MistinnApostleTowTest {
 			level.addFreshEntity(this.apostle);
 			this.apostle.spar(this.hunter, 1.0F, 0.5F, Ferocity.MADE, null, false);
 			this.apostle.rest(200);
+		}
+
+		/**
+		 * Runs {@code check} once the apostle has lived this many ticks. Its ground is only just loaded, and what stands on it
+		 * may begin to move some ticks after the test has: counted from the test's own clock, a blow could still be to come.
+		 */
+		void after(final int ticks, final Runnable check) {
+			boolean[] ran = new boolean[1];
+			this.helper.onEachTick(() -> {
+				if (!ran[0] && this.apostle.tickCount >= ticks) {
+					ran[0] = true;
+					check.run();
+				}
+			});
 		}
 
 		double off() {
