@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.client.duel.DuelClient;
+import life.shizune.mistinn.client.duel.DuelCutsceneScreen;
 import life.shizune.mistinn.client.duel.DuelLoadoutScreen;
 import life.shizune.mistinn.client.duel.DuelLoadoutStore;
 import life.shizune.mistinn.client.duel.DuelSelectScreen;
@@ -212,6 +213,9 @@ public class MistinnDuelLoadoutTest implements FabricClientGameTest {
 			DuelLoadoutStore.get().clear();
 			DuelLoadoutStore.get().save();
 		});
+		// the world may go while the opening plays, and takes the opening with it
+		context.waitForScreen(DuelCutsceneScreen.class);
+		context.waitTicks(20);
 		closeWorld(context);
 	}
 
