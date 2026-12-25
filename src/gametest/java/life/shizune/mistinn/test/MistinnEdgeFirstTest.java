@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.Objects;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.WeaponSwings;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -30,9 +31,9 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * 刀刃先到: the long sword has one edge, on the outside of its bow. Every blow is posed by the game's own code, as others see
- * it and as its hunter does, and through the stroke the edge has to face the way the blade is going; a thrust has to go in
- * point first.
+ * 刀刃先到: every blow of a bladed branch is posed by the game's own code, as others see it and as its hunter does, and through
+ * the stroke an edge has to face the way the weapon is going. The long sword and the scythe have one edge and no other will do;
+ * a blade with two may lead with either, so long as it does not come flat. The long sword's thrusts have to go in point first.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnEdgeFirstTest implements FabricClientGameTest {
@@ -45,6 +46,8 @@ public final class MistinnEdgeFirstTest implements FabricClientGameTest {
 	private static final float NEAR = 1.2F;
 	/** How far from straight ahead a thrust's blade may lie on its way in. */
 	private static final float POINTED = 20.0F;
+	/** How far off its line a two-edged blade may be where it is fastest: nearer its edge than its flat. */
+	private static final float NOT_FLAT = 45.0F;
 
 	/** How large a hunter is drawn. */
 	private static final float SIZE = 0.9375F;
@@ -61,29 +64,45 @@ public final class MistinnEdgeFirstTest implements FabricClientGameTest {
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			List<String> wrong = context.computeOnClient(MistinnEdgeFirstTest::all);
-			MistinnCombatTest.check(wrong.isEmpty(), "the long sword meets what it hits with its edge: " + wrong);
+			MistinnCombatTest.check(wrong.isEmpty(), "every blade meets what it hits with its edge: " + wrong);
 		}
 	}
 
 	private static List<String> all(final Minecraft mc) {
 		List<String> wrong = new ArrayList<>();
-		Matrix4f held = display();
-		for (int step = 0; step < WeaponSwings.steps(WeaponStyle.DRAW); step++) {
-			blows(mc, "swing " + (step + 1), WeaponSwings.clip(WeaponStyle.DRAW, step), held, wrong);
-		}
-		for (String flow : FLOWS) {
-			blows(mc, flow, Clip.get("flow/" + flow), held, wrong);
+		for (WeaponStyle style : WeaponStyle.values()) {
+			if (style == WeaponStyle.SMASH) {
+				continue;
+			}
+			Matrix4f held = display(style);
+			boolean sword = style == WeaponStyle.DRAW;
+			boolean twoEdged = !sword && style != WeaponStyle.REAP;
+			for (int step = 0; step < WeaponSwings.steps(style); step++) {
+				blows(mc, style + " swing " + (step + 1), WeaponSwings.clip(style, step), held, twoEdged, sword, wrong);
+			}
+			if (!sword) {
+				blows(mc, style + " heavy", HeavyClient.strikeClip(style), held, twoEdged, false, wrong);
+				continue;
+			}
+			for (String flow : FLOWS) {
+				blows(mc, flow, Clip.get("flow/" + flow), held, false, true, wrong);
+			}
 		}
 		return wrong;
 	}
 
-	private static void blows(final Minecraft mc, final String name, final Clip clip, final Matrix4f held, final List<String> wrong) {
+	private static void blows(final Minecraft mc, final String name, final Clip clip, final Matrix4f held, final boolean twoEdged, final boolean thrusts,
+		final List<String> wrong) {
 		MistinnCombatTest.check(clip.number("cuts", 0.0F) >= 1.0F, name + " says when it cuts");
 		for (int cut = 0; cut < clip.number("cuts", 0.0F); cut++) {
 			for (boolean own : new boolean[] {false, true}) {
 				String what = name + (own ? ", own eyes" : "");
 				float at = clip.number("cut" + cut + "_at", 0.0F);
-				String fault = clip.flag("cut" + cut + "_line") ? thrust(mc, what, clip, at, held, own) : stroke(mc, what, clip, at, held, own);
+				boolean line = clip.flag("cut" + cut + "_line");
+				if (line && !thrusts) {
+					continue;
+				}
+				String fault = line ? thrust(mc, what, clip, at, held, own) : stroke(mc, what, clip, at, held, twoEdged, own);
 				if (fault != null) {
 					wrong.add(fault);
 				}
@@ -91,7 +110,8 @@ public final class MistinnEdgeFirstTest implements FabricClientGameTest {
 		}
 	}
 
-	private static String stroke(final Minecraft mc, final String what, final Clip clip, final float at, final Matrix4f held, final boolean own) {
+	private static String stroke(final Minecraft mc, final String what, final Clip clip, final float at, final Matrix4f held, final boolean twoEdged,
+		final boolean own) {
 		// through the hunter's own eyes the weapon is taken home out of view as soon as the cut is through
 		float until = own ? Math.min(at + 2.4F, clip.number("own_from", at + 2.4F) - 2.0F * STEP) : at + 2.4F;
 		int n = Math.round((until - at + 2.4F) / STEP);
@@ -107,6 +127,9 @@ public final class MistinnEdgeFirstTest implements FabricClientGameTest {
 			gone.sub(new Vector3f(now.along).mul(gone.dot(now.along)));
 			speed[i] = gone.length();
 			off[i] = speed[i] < 1.0E-4F ? 0.0F : gone.angle(now.edge) * Mth.RAD_TO_DEG;
+			if (twoEdged) {
+				off[i] = Math.min(off[i], 180.0F - off[i]);
+			}
 			if (Math.abs(tick - at) <= NEAR && speed[i] > speed[top]) {
 				top = i;
 			}
@@ -121,7 +144,7 @@ public final class MistinnEdgeFirstTest implements FabricClientGameTest {
 		}
 		String said = String.format(Locale.ROOT, "%s: %.0f off at its fastest, %.0f at worst", what, off[top], worst);
 		System.out.println("EDGE " + said);
-		return off[top] > FASTEST || worst > ANYWHERE ? said : null;
+		return twoEdged ? off[top] > NOT_FLAT ? said : null : off[top] > FASTEST || worst > ANYWHERE ? said : null;
 	}
 
 	private static String thrust(final Minecraft mc, final String what, final Clip clip, final float at, final Matrix4f held, final boolean own) {
@@ -171,14 +194,14 @@ public final class MistinnEdgeFirstTest implements FabricClientGameTest {
 		Matrix4f item = new Matrix4f(stack.last().pose()).mul(held);
 		Vector3f tip = item.transformPosition(new Vector3f(1.0F, 1.0F, 0.5F));
 		Vector3f along = item.transformDirection(new Vector3f(1.0F, 1.0F, 0.0F)).normalize();
-		// the picture's upper left: the outside of the bow
+		// the picture's upper left: the outside of the long sword's bow, and the side the scythe's blade stands out on
 		Vector3f edge = item.transformDirection(new Vector3f(-1.0F, 1.0F, 0.0F)).normalize();
 		return new Blade(item.transformPosition(new Vector3f(0.82F, 0.82F, 0.5F)), tip, along, edge);
 	}
 
 	/** The held model's own place in the hand. */
-	private static Matrix4f display() {
-		try (Reader in = new InputStreamReader(Objects.requireNonNull(MistinnEdgeFirstTest.class.getResourceAsStream("/assets/mistinn/models/item/iron_longsword_in_hand.json")),
+	private static Matrix4f display(final WeaponStyle style) {
+		try (Reader in = new InputStreamReader(Objects.requireNonNull(MistinnEdgeFirstTest.class.getResourceAsStream("/assets/mistinn/models/item/iron_" + style.id + "_in_hand.json")),
 			StandardCharsets.UTF_8)) {
 			JsonObject place = JsonParser.parseReader(in).getAsJsonObject().getAsJsonObject("display").getAsJsonObject("thirdperson_righthand");
 			Vector3f turn = three(place, "rotation").mul(Mth.DEG_TO_RAD);
