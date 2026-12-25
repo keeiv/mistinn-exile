@@ -72,7 +72,10 @@ public final class SpiritService {
 			return;
 		}
 		fight.gathered = now;
-		gain(hunter, LIGHT * Math.min(1.0F, (float) since / PACE));
+		life.shizune.mistinn.weapon.WeaponMaterial scabbard = Scabbards.metal(hunter);
+		if (scabbard != null) {
+			gain(hunter, LIGHT * Scabbards.gathers(scabbard) * Math.min(1.0F, (float) since / PACE));
+		}
 	}
 
 	private static Fight fight(final ServerPlayer hunter) {
@@ -98,7 +101,9 @@ public final class SpiritService {
 	}
 
 	/** Sets what the hunter has, and how keen it makes the sword in their hand. */
-	public static void set(final ServerPlayer hunter, final Spirit spirit) {
+	public static void set(final ServerPlayer hunter, final Spirit asked) {
+		// a blade with nothing to keep it in keeps nothing
+		Spirit spirit = FlowRules.bare(hunter) ? Spirit.NONE : asked;
 		if (spirit.equals(Spirit.of(hunter))) {
 			return;
 		}
@@ -143,7 +148,7 @@ public final class SpiritService {
 			if (now - fight.fought > QUIET && now % 20 == 0) {
 				spirit = spirit.with(-LEAK);
 			}
-			if (spirit.level() > 0 && now >= spirit.until()) {
+			if (spirit.level() > 0 && (now >= spirit.until() || FlowRules.wields(hunter) && spirit.level() > Scabbards.keenest(hunter))) {
 				spirit = spirit.duller(now);
 			}
 			set(hunter, spirit);

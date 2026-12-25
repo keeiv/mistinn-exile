@@ -84,7 +84,7 @@ public final class GuideRecipes {
 	 */
 	public record Entry(String id, Kind kind, List<@Nullable Ingredient> grid, List<Ingredient> list, Item result, int count, Set<String> cookedIn) {
 		public Chapter chapter() {
-			if (Weapons.profile(this.result) != null) {
+			if (Weapons.profile(this.result) != null || this.result instanceof life.shizune.mistinn.weapon.flow.ScabbardItem) {
 				return Chapter.WEAPONS;
 			}
 			String path = BuiltInRegistries.ITEM.getKey(this.result).getPath();

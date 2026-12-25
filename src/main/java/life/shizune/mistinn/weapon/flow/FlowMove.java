@@ -98,6 +98,16 @@ public enum FlowMove {
 		return this == SHEATHE || this == BACKSTEP;
 	}
 
+	/** Whether a blade with no scabbard can do it: no spirit in it, and nothing that comes out of one or goes home into one. */
+	public boolean bare() {
+		return this == LIGHT || this == FALTER || this == FADE;
+	}
+
+	/** Whether the blade comes out of its scabbard into the cut. */
+	public boolean draws() {
+		return this == IAI || this == IAI_SPIRIT || this == SILK_FALL;
+	}
+
 	/** Whether it carries the hunter through the air. */
 	public boolean leaps() {
 		return this == FALL || this == SILK_FALL;

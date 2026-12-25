@@ -198,6 +198,7 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.RIG, x + 52, y + 17, GridPanel.CELL));
 		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.BACKPACK, x + 74, y + 17, GridPanel.CELL));
 		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.BELT, x + 97, y + 17, GridPanel.CELL));
+		sockets.add(new GridPanel.SocketBox(GridPanel.Socket.SCABBARD, x + 97, y + 117, GridPanel.CELL));
 		if (this.headView != 0) {
 			sockets.add(new GridPanel.SocketBox(this.headView == 1 ? GridPanel.Socket.MASK : GridPanel.Socket.MOUTH, x + 9, y + 17, GridPanel.CELL));
 		}
@@ -278,6 +279,8 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		g.text(this.font, Component.translatable("gui.mistinn.pockets"), x + 6, y + 72, GridPanel.LABEL, false);
 		g.text(this.font, Component.translatable("gui.mistinn.safe"), x + 6, y + 106, GridPanel.LABEL, false);
 		g.text(this.font, Component.translatable("gui.mistinn.crafting"), x + 6, y + 160 + this.safeExtra, GridPanel.LABEL, false);
+		Component scabbard = Component.translatable("gui.mistinn.scabbard");
+		GridSidebar.caption(g, this.font, scabbard, x + 114 - Math.min(44, this.font.width(scabbard)), y + 106, 44, GridPanel.LABEL);
 		int cx = x + CENTRE_X + 4;
 		ItemStack rig = inv.rig();
 		g.text(this.font, rig.isEmpty() ? Component.translatable("gui.mistinn.no_rig") : TierText.name(rig), cx, this.rigTitleY, rig.isEmpty() ? GridPanel.LABEL_DIM : Tiers.of(rig).color, false);

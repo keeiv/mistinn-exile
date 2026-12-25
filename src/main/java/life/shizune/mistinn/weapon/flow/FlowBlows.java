@@ -45,7 +45,8 @@ public final class FlowBlows {
 		FlowMove move = flow.move;
 		boolean unmet = move == FlowMove.IAI_SPIRIT && flow.met < 0L;
 		boolean full = move.cut.breaks() && !unmet;
-		double amount = hunter.getAttributeValue(Attributes.ATTACK_DAMAGE) * move.cut.share() * (unmet ? UNMET : 1.0);
+		double amount = hunter.getAttributeValue(Attributes.ATTACK_DAMAGE) * move.cut.share() * (unmet ? UNMET : 1.0)
+			* Scabbards.share(hunter, move);
 		int struck = 0;
 		for (LivingEntity target : HeavyReach.targets(hunter, move.cut.shape())) {
 			double much = move.leaps() && target instanceof Player ? amount * ON_HUNTERS : amount;
@@ -75,7 +76,7 @@ public final class FlowBlows {
 			return;
 		}
 		switch (flow.move) {
-			case WHIRL -> SpiritService.set(hunter, Spirit.of(hunter).keener(now));
+			case WHIRL -> SpiritService.set(hunter, Spirit.of(hunter).keener(now, Scabbards.keenest(hunter)));
 			case FADE -> SpiritService.gain(hunter, FADES);
 			case IAI -> {
 				SpiritService.gain(hunter, DRAWS);
@@ -88,7 +89,7 @@ public final class FlowBlows {
 			}
 			case IAI_SPIRIT -> {
 				SpiritService.gain(hunter, MEETS);
-				SpiritService.set(hunter, Spirit.of(hunter).keener(now));
+				SpiritService.set(hunter, Spirit.of(hunter).keener(now, Scabbards.keenest(hunter)));
 			}
 			case THRUST -> FlowService.rise(hunter, flow, now);
 			default -> {

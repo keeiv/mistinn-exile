@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smithing_transform",
+  "addition": "mistinn:refined_diamond",
+  "base": "mistinn:carbon_gold_scabbard",
+  "result": {
+    "id": "mistinn:liberated_scabbard"
+  },
+  "template": [
+    "mistinn:carbon_stone_template",
+    "mistinn:carbon_silver_template"
+  ]
+}

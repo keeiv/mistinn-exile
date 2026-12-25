@@ -32,6 +32,7 @@ public final class MistinnTab {
 					for (WeaponStyle style : WeaponStyle.values()) {
 						output.accept(MistinnItems.WEAPONS.get(style).get(material));
 					}
+					output.accept(MistinnItems.SCABBARDS.get(material));
 				}
 				output.accept(MistinnItems.HUNTER_GUIDE);
 				output.accept(MistinnItems.SKYTOW_CASE);

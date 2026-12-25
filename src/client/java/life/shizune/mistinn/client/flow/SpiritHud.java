@@ -57,7 +57,7 @@ public final class SpiritHud implements HudElement {
 	public void extractRenderState(final GuiGraphicsExtractor g, final DeltaTracker deltaTracker) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
-		if (player == null || mc.gui.hud.isHidden() || player.isSpectator() || !FlowRules.wields(player)) {
+		if (player == null || mc.gui.hud.isHidden() || player.isSpectator() || !FlowRules.wields(player) || FlowRules.bare(player)) {
 			return;
 		}
 		Spirit spirit = Spirit.of(player);

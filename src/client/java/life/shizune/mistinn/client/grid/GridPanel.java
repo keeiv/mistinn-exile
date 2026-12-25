@@ -89,7 +89,8 @@ public final class GridPanel {
 		MASK(GridActionPayload.MASK_SLOT),
 		/** The lower face. */
 		MOUTH(GridActionPayload.MOUTH_SLOT),
-		BELT(GridActionPayload.BELT_SLOT);
+		BELT(GridActionPayload.BELT_SLOT),
+		SCABBARD(GridActionPayload.SCABBARD_SLOT);
 
 		final int action;
 
@@ -104,6 +105,7 @@ public final class GridPanel {
 				case MASK -> inv.mask();
 				case MOUTH -> inv.mouth();
 				case BELT -> inv.belt();
+				case SCABBARD -> inv.scabbard();
 			};
 		}
 	}
@@ -162,7 +164,9 @@ public final class GridPanel {
 	public static GridInventory inventory(final LocalPlayer player) {
 		GridInventory grid = player.getAttachedOrElse(MistinnAttachments.GRID, GridInventory.EMPTY);
 		ItemStack belt = player.getAttachedOrElse(MistinnAttachments.BELT, ItemStack.EMPTY);
-		return belt.isEmpty() ? grid : grid.withBelt(belt);
+		ItemStack scabbard = player.getAttachedOrElse(MistinnAttachments.SCABBARD, ItemStack.EMPTY);
+		GridInventory belted = belt.isEmpty() ? grid : grid.withBelt(belt);
+		return scabbard.isEmpty() ? belted : belted.withScabbard(scabbard);
 	}
 
 	// ── Layout ─────────────────────────────────────────────────────
@@ -266,20 +270,7 @@ public final class GridPanel {
 
 		SocketBox overSocket = null;
 		for (SocketBox socket : l.sockets()) {
-			ItemStack worn = socket.socket().worn(inv);
-			drawCellBack(g, socket.x(), socket.y(), socket.size(), worn.isEmpty() ? null : Tiers.of(worn));
-			if (!worn.isEmpty()) {
-				int inset = (socket.size() - CELL) / 2;
-				g.item(worn, socket.x() + inset, socket.y() + inset);
-			} else if (socket.socket() == Socket.BELT) {
-				g.item(life.shizune.mistinn.registry.MistinnItems.SKYTOW_CASE.getDefaultInstance(), socket.x(), socket.y());
-				g.fill(socket.x(), socket.y(), socket.x() + CELL, socket.y() + CELL, 0xA02E2A26);
-			} else if (socket.socket() == Socket.MOUTH && GridInventory.faceOf(inv.mask()) == life.shizune.mistinn.gear.Gear.Face.FULL) {
-				// a whole-face mask covers the lower face too: shown there, dimmed
-				int inset = (socket.size() - CELL) / 2;
-				g.item(inv.mask(), socket.x() + inset, socket.y() + inset);
-				g.fill(socket.x(), socket.y(), socket.x() + socket.size(), socket.y() + socket.size(), 0xA0201C18);
-			}
+			GridSockets.draw(g, socket, inv);
 			if (socket.contains(mouseX, mouseY)) {
 				overSocket = socket;
 			}
@@ -326,10 +317,8 @@ public final class GridPanel {
 			} else {
 				g.setTooltipForNextFrame(font, placed.stack(), mouseX, mouseY);
 			}
-		} else if (overSocket != null && carried.isEmpty() && !overSocket.socket().worn(inv).isEmpty()) {
-			g.setTooltipForNextFrame(font, overSocket.socket().worn(inv), mouseX, mouseY);
-		} else if (overSocket != null && overSocket.socket() == Socket.BELT && carried.isEmpty()) {
-			g.setTooltipForNextFrame(font, Component.translatable("gui.mistinn.belt_hint"), mouseX, mouseY);
+		} else if (overSocket != null && carried.isEmpty()) {
+			GridSockets.tell(g, font, overSocket.socket(), inv, mouseX, mouseY);
 		}
 	}
 
@@ -550,8 +539,9 @@ public final class GridPanel {
 		Hover now = onCell ? hover : null;
 		SocketBox socket = l.socketAt(mx, my);
 		boolean moved = !Double.isNaN(pressX) && (Math.abs(mx - pressX) >= 2 || Math.abs(my - pressY) >= 2);
-		if (button == LEFT && moved && (!fromPanel || start != null) && socket != null && socket.socket() == Socket.BELT && !carried.isEmpty()) {
-			send(GridActionPayload.BELT_SLOT, Area.POCKETS, 0, 0, 0);
+		if (button == LEFT && moved && (!fromPanel || start != null) && socket != null && (socket.socket() == Socket.BELT || socket.socket() == Socket.SCABBARD)
+			&& !carried.isEmpty()) {
+			send(socket.socket().action, Area.POCKETS, 0, 0, 0);
 			return Release.HANDLED;
 		}
 		if (!fromPanel) {

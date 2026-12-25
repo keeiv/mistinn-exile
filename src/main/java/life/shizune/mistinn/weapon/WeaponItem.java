@@ -32,7 +32,7 @@ public class WeaponItem extends Item {
 	public InteractionResult use(final Level level, final Player player, final InteractionHand hand) {
 		ItemStack stack = player.getItemInHand(hand);
 		if (hand == InteractionHand.MAIN_HAND && WeaponStyle.of(stack) == WeaponStyle.DRAW) {
-			if (!FlowRules.able(player, FlowMove.SPIRIT_1)) {
+			if (!FlowRules.able(player, FlowMove.FALTER)) {
 				return InteractionResult.PASS;
 			}
 			// a long sword charges nothing: the key is a cut's, unless the hunter's own game finds work for the off hand
@@ -69,6 +69,15 @@ public class WeaponItem extends Item {
 			}
 		} else if (refusal == HeavyService.Refusal.NO_ARMS) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.no_arms"), true);
+		}
+	}
+
+	/** A long sword found in a scabbard hands it over to whoever takes it up. */
+	@Override
+	public void inventoryTick(final ItemStack stack, final ServerLevel level, final net.minecraft.world.entity.Entity owner,
+		final net.minecraft.world.entity.@org.jspecify.annotations.Nullable EquipmentSlot slot) {
+		if (owner instanceof ServerPlayer hunter) {
+			life.shizune.mistinn.weapon.flow.Scabbards.unpack(hunter, stack);
 		}
 	}
 

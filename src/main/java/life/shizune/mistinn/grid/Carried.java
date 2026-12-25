@@ -125,7 +125,7 @@ public final class Carried {
 					count += matches.test(placed.stack()) ? placed.stack().getCount() : 0;
 				}
 			}
-			for (ItemStack worn : new ItemStack[] {grid.backpack(), grid.rig(), grid.mask(), grid.mouth(), grid.belt()}) {
+			for (ItemStack worn : new ItemStack[] {grid.backpack(), grid.rig(), grid.mask(), grid.mouth(), grid.belt(), grid.scabbard()}) {
 				count += !worn.isEmpty() && matches.test(worn) ? worn.getCount() : 0;
 			}
 			return count;
@@ -133,8 +133,8 @@ public final class Carried {
 		int most = amount < 0 ? Integer.MAX_VALUE : amount;
 		int gone = takeStowed(player, matches, most);
 		grid = GridService.get(player);
-		boolean[] off = new boolean[5];
-		ItemStack[] worn = {grid.backpack(), grid.rig(), grid.mask(), grid.mouth(), grid.belt()};
+		boolean[] off = new boolean[6];
+		ItemStack[] worn = {grid.backpack(), grid.rig(), grid.mask(), grid.mouth(), grid.belt(), grid.scabbard()};
 		for (int i = 0; i < worn.length; i++) {
 			if (gone < most && !worn[i].isEmpty() && matches.test(worn[i])) {
 				gone += worn[i].getCount();
@@ -146,6 +146,7 @@ public final class Carried {
 		grid = off[2] ? grid.withMask(ItemStack.EMPTY) : grid;
 		grid = off[3] ? grid.withMouth(ItemStack.EMPTY) : grid;
 		grid = off[4] ? grid.withBelt(ItemStack.EMPTY) : grid;
+		grid = off[5] ? grid.withScabbard(ItemStack.EMPTY) : grid;
 		GridService.set(player, grid);
 		return gone;
 	}

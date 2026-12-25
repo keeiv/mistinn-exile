@@ -42,9 +42,9 @@ public record Spirit(float gauge, int level, long until) {
 		return new Spirit(Math.clamp(this.gauge + more, 0.0F, FULL), this.level, this.until);
 	}
 
-	/** One step keener, or as keen as it gets; either way kept afresh. */
-	public Spirit keener(final long now) {
-		return new Spirit(this.gauge, Math.min(KEENEST, this.level + 1), now + KEEPS);
+	/** One step keener, or as keen as its scabbard can keep it; either way kept afresh. */
+	public Spirit keener(final long now, final int most) {
+		return new Spirit(this.gauge, Math.min(most, this.level + 1), now + KEEPS);
 	}
 
 	/** One step duller, the step below kept afresh. */
