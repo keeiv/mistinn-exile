@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.grid;
 
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.client.tier.TierPaint;
 import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridActionPayload;
 import life.shizune.mistinn.grid.GridInventory;
@@ -332,8 +333,7 @@ public final class GridPanel {
 	}
 
 	public static void drawCellBack(final GuiGraphicsExtractor g, final int x, final int y, final int size, final @Nullable Tier tier) {
-		g.fill(x, y, x + size, y + size, tier == null ? EMPTY_CELL : tier.withAlpha(0x90));
-		g.outline(x, y, size, size, tier == null ? CELL_LINE : tier.color);
+		TierPaint.cell(g, x, y, size, size, tier, 0x90);
 	}
 
 	/**
@@ -346,8 +346,7 @@ public final class GridPanel {
 		int w = placed.width();
 		int h = placed.height();
 		Tier tier = Tiers.of(placed.stack());
-		g.fill(x + 1, y + 1, x + w * CELL - 1, y + h * CELL - 1, tier.withAlpha(0x88));
-		g.outline(x, y, w * CELL, h * CELL, tier.color);
+		TierPaint.cell(g, x, y, w * CELL, h * CELL, tier, 0x88);
 		Matrix3x2fStack pose = g.pose();
 		pose.pushMatrix();
 		pose.translate(x + w * CELL / 2.0F, y + h * CELL / 2.0F);

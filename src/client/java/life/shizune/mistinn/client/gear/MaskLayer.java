@@ -248,7 +248,7 @@ public class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			coloredCutoutModelCopyLayerRender(this.mouthPlate, MOUTH_TEXTURE, poseStack, collector, light, state, -1, 2);
 			return;
 		}
-		if (worn < 0 || worn >= Tier.values().length) {
+		if (worn < 0 || worn > Tier.VI.ordinal()) {
 			return;
 		}
 		only(this.model);

@@ -61,6 +61,7 @@ public final class Tiers {
 		// cheap to make, and still tier VI: the only such piece
 		FIXED.put(MistinnItems.NIGHT_VISION, Tier.VI);
 		FIXED.put(MistinnItems.MOUTH_PLATE, Tier.III);
+		FIXED.put(MistinnItems.FOX_TAIL, Tier.VII);
 		// the great hunts and the forge after them
 		for (Item item : new Item[] {life.shizune.mistinn.registry.HuntItems.CINDER_SCALE, life.shizune.mistinn.registry.HuntItems.GRINDMAW_SHELL}) {
 			FIXED.put(item, Tier.IV);
@@ -114,7 +115,9 @@ public final class Tiers {
 			FIXED.put(MistinnItems.RIGS.get(i), life.shizune.mistinn.gear.Gear.RIGS.get(i).tier());
 		}
 		for (Tier tier : Tier.values()) {
-			FIXED.put(MistinnItems.MASKS.get(tier.ordinal()), tier);
+			if (tier.ordinal() < MistinnItems.MASKS.size()) {
+				FIXED.put(MistinnItems.MASKS.get(tier.ordinal()), tier);
+			}
 			if (tier.ordinal() < MistinnItems.LEGGINGS.size()) {
 				FIXED.put(MistinnItems.LEGGINGS.get(tier.ordinal()), tier);
 				FIXED.put(MistinnItems.BOOTS.get(tier.ordinal()), tier);
