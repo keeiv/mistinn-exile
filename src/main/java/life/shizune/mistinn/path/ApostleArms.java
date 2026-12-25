@@ -80,7 +80,7 @@ public final class ApostleArms {
 		if (move.style != WeaponStyle.DRAW) {
 			return 1.0;
 		}
-		boolean only = recent.size() >= 2 && recent.stream().allMatch(each -> each.style == WeaponStyle.DRAW);
+		boolean only = recent.size() >= 2 && recent.stream().allMatch(each -> each.style == WeaponStyle.DRAW || each.sworn());
 		return only ? TIRES : FAVOURS;
 	}
 

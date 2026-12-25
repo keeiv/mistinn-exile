@@ -46,6 +46,8 @@ public final class MistinnApostleLineTest implements FabricClientGameTest {
 			film(context, world, ApostleMove.TOW_OUT, 2.6, -1);
 			film(context, world, ApostleMove.TOW_FALL, 6.0, -1);
 			film(context, world, ApostleMove.TOW_REEL, 8.5, -1);
+			film(context, world, ApostleMove.TOW_WHEEL, 5.0, -1);
+			film(context, world, ApostleMove.TOW_PASS, 5.5, -1);
 			film(context, world, ApostleMove.TOW_IN, 9.0, 14);
 			ended(context, world, "brought down in the air", server -> apostle(server).hurtServer(server.overworld(), server.overworld().damageSources().genericKill(), 4000.0F));
 			ended(context, world, "left with nobody to go to", server -> server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SPECTATOR));
@@ -68,10 +70,10 @@ public final class MistinnApostleLineTest implements FabricClientGameTest {
 				mc.gui.hud.toggle();
 			}
 		});
-		world.getServer().runOnServer(server -> apostle(server).tow.go(line, line == ApostleMove.TOW_FALL ? line : ApostleMove.CROSS_CUT));
+		world.getServer().runOnServer(server -> apostle(server).tow.go(line, line.falls() ? line : ApostleMove.CROSS_CUT));
 		ApostleSilk.Beat beat = ApostleSilk.beat(line);
 		String name = cut < 0 ? line.id : "tow_snapped";
-		int last = cut < 0 ? line == ApostleMove.TOW_FALL ? 40 : beat.land() + 12 : cut + 26;
+		int last = cut < 0 ? line.falls() ? ApostleSilk.down(line) + (line.sworn() ? 32 : 10) : beat.land() + (line.sworn() ? 32 : 12) : cut + 26;
 		Vec3 before = null;
 		double most = 0.0;
 		double nearest = off;

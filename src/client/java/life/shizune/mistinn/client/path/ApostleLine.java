@@ -31,6 +31,9 @@ public final class ApostleLine {
 	private static final int SETTLES = 1;
 	/** The tick of 曳空・落 from which both hands are on the blade: the line is fast to the case by then, and holds them by the belt. */
 	private static final float BELTED = 20.0F;
+	/** The same of 曳空・大迴旋, which hangs from the arm for longer; and the tick that arm is let come down. */
+	private static final float WHEEL_BELTED = 25.0F;
+	private static final float WHEEL_HANGS = 23.0F;
 	private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 
 	/** A line, and when it was let go of for another (game time; -1 while it is the one in hand). */
@@ -139,7 +142,7 @@ public final class ApostleLine {
 			return null;
 		}
 		float out = line.bite() > line.cast() ? Mth.clamp((t - line.cast()) / (line.bite() - line.cast()), 0.0F, 1.0F) : 1.0F;
-		return new Silk(end, out, slack, -1.0F, wings, line.drop() || line.up() && t >= BELTED);
+		return new Silk(end, out, slack, -1.0F, wings, line.drop() || line.up() && t >= (entity.move() == ApostleMove.TOW_WHEEL ? WHEEL_BELTED : BELTED));
 	}
 
 	/** How far the free arm is held out at the bug rather than where its take has it (0 to 1). */
@@ -150,7 +153,12 @@ public final class ApostleLine {
 		life.shizune.mistinn.path.ApostleSilk.Beat beat = life.shizune.mistinn.path.ApostleSilk.beat(move);
 		float out = Mth.clamp((t - beat.cast()) / 1.5F, 0.0F, 1.0F);
 		// hauling, the hand goes where the haul takes it; with no weight on the line any more, back into the take
-		float until = move == ApostleMove.TOW_REEL ? beat.pull() : beat.land() - 1.5F;
+		float until = switch (move) {
+			// nor can it be held to it through a turn of the whole body
+			case TOW_REEL, TOW_RETURN -> beat.pull();
+			case TOW_WHEEL -> WHEEL_HANGS;
+			default -> beat.land() - 1.5F;
+		};
 		return out * (1.0F - Mth.clamp((t - until) / 2.0F, 0.0F, 1.0F)) * (1.0F - silk.slack);
 	}
 }
