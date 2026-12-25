@@ -99,7 +99,7 @@ final class ApostleGear {
 				part.visible = false;
 			}
 			// a loop hangs straight down whichever way the body over it leans, as far as the hip lets it
-			this.shape.hang(state, null, Math.clamp(this.body.xRot, -0.5F, 0.9F), state.bugs);
+			this.shape.hang(state, null, Math.clamp(this.body.xRot, -0.5F, 0.9F), state.bugs, null);
 		}
 	}
 }
