@@ -3829,6 +3829,7 @@
   "message.mistinn.bounty.claimed": "%1$s 打倒了懸賞目標 %2$s，拿到 %3$s 鹽！",
   "message.mistinn.bounty.claimed_together": "%1$s 一起打倒了懸賞目標 %2$s，每人拿到 %3$s 鹽！",
   "nemesis.mistinn.name": "【宿敵】%1$s",
+  "nemesis.mistinn.bar": "%1$s　打倒 %2$s 次",
   "message.mistinn.nemesis.risen": "%1$s打倒了你，成為你的宿敵。在有人解決牠之前，牠不會消失。",
   "message.mistinn.nemesis.again": "%1$s又打倒了你，變得更強了。",
   "message.mistinn.supply.ordered": "鏽錨站收到訂單了：%1$s ×%2$s，%3$s 鹽。大約一分鐘內會投到你附近。",

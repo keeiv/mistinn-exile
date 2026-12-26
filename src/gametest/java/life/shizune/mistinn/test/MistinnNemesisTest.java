@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import life.shizune.mistinn.elite.Affix;
+import life.shizune.mistinn.elite.EliteBars;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.nemesis.GraveGoal;
 import life.shizune.mistinn.nemesis.NemesisMark;
@@ -13,7 +14,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntityTypes;
@@ -126,6 +129,31 @@ public final class MistinnNemesisTest {
 			double left = zombie.position().distanceTo(grave);
 			helper.assertTrue(left < GraveGoal.NEAR, "it is back by the grave: " + left);
 			zombie.discard();
+		});
+	}
+
+	/** Its bar is red, and says how many times it has felled them. */
+	@GameTest(maxTicks = 60)
+	public void itsOwnBar(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		EliteService.make(zombie, List.of(Affix.SWIFT));
+		zombie.setTarget(hunter);
+		helper.runAfterDelay(12, () -> {
+			ServerBossEvent bar = EliteBars.of(zombie);
+			helper.assertTrue(bar != null && bar.getColor() == BossEvent.BossBarColor.YELLOW, "an elite's bar is gold");
+			NemesisService.felled(hunter, zombie);
+			NemesisService.felled(hunter, zombie);
+			zombie.setTarget(hunter);
+			helper.runAfterDelay(12, () -> {
+				boolean red = bar.getColor() == BossEvent.BossBarColor.RED;
+				boolean counted = bar.getName().getContents() instanceof TranslatableContents name && name.getKey().equals("nemesis.mistinn.bar") && name.getArgs()[1].equals(2);
+				String said = bar.getName().getString();
+				zombie.discard();
+				gone(hunter);
+				helper.assertTrue(red && counted, "a nemesis' is red, and counts: " + said);
+				helper.succeed();
+			});
 		});
 	}
 

@@ -3829,6 +3829,7 @@
   "message.mistinn.bounty.claimed": "%1$s が懸賞の %2$s を倒し、塩 %3$s を受け取った！",
   "message.mistinn.bounty.claimed_together": "%1$s が協力して懸賞の %2$s を倒し、それぞれ塩 %3$s を受け取った！",
   "nemesis.mistinn.name": "【宿敵】%1$s",
+  "nemesis.mistinn.bar": "%1$s　倒した回数：%2$s",
   "message.mistinn.nemesis.risen": "%1$s があなたを倒し、宿敵になった。誰かが倒すまで、消えることはない。",
   "message.mistinn.nemesis.again": "%1$s にまた倒された。宿敵はさらに強くなった。",
   "message.mistinn.supply.ordered": "錆錨基地が注文を受けた：%1$s ×%2$s、塩 %3$s。一分ほどで近くに落ちてくる。",

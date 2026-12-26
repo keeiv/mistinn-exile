@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import life.shizune.mistinn.nemesis.NemesisService;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,6 +37,10 @@ public final class EliteBars {
 			bar = new ServerBossEvent(UUID.randomUUID(), mob.getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 			BARS.put(mob.getUUID(), bar);
 		}
+		// it may become a hunter's nemesis with its bar already up
+		Component tally = NemesisService.tally(mob);
+		bar.setName(tally != null ? tally : mob.getDisplayName());
+		bar.setColor(tally != null ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.YELLOW);
 		bar.setProgress(Mth.clamp(mob.getHealth() / mob.getMaxHealth(), 0.0F, 1.0F));
 		for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
 			if (player.level() != level) {
