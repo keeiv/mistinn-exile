@@ -7,6 +7,7 @@ import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.hardship.RustAnchorWeapons;
 import life.shizune.mistinn.registry.MistinnComponents;
+import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.StrengthPerks;
 import life.shizune.mistinn.terra.TillerTools;
 import life.shizune.mistinn.trial.Boon;
@@ -17,12 +18,15 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
@@ -166,9 +170,17 @@ public final class Edge {
 		weapon.set(MistinnComponents.EDGE_LOST, after);
 		if (after == most) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.edge.blunt", weapon.getHoverName(), percent(hunter, weapon)).withStyle(ChatFormatting.RED), true);
+			cue(hunter, MistinnSounds.EDGE_BLUNT);
 		} else if (most - after < most * KEEN && most - before >= most * KEEN) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.edge.dulling", weapon.getHoverName()).withStyle(ChatFormatting.YELLOW), true);
+			cue(hunter, MistinnSounds.EDGE_DULLING);
 		}
+	}
+
+	/** For the hunter alone, over the noise of the blow itself: their eyes are on what they are fighting. */
+	private static void cue(final ServerPlayer hunter, final SoundEvent sound) {
+		hunter.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.PLAYERS,
+			hunter.getX(), hunter.getEyeY(), hunter.getZ(), 0.9F, 1.0F, hunter.getRandom().nextLong()));
 	}
 
 	/** A thrown trident strikes with the edge it has, and loses some. */

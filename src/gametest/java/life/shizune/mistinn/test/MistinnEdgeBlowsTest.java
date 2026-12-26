@@ -18,6 +18,7 @@ import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.terra.TillerTools;
 import life.shizune.mistinn.weapon.HeavyService;
@@ -32,8 +33,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -290,6 +298,33 @@ public final class MistinnEdgeBlowsTest {
 			helper.assertFalse(each.contains("flintlock") || each.contains("pistol") || each.contains("bow"), each + " shoots");
 		}
 		helper.succeed();
+	}
+
+	/** The hunter hears their edge begin to go and then hears it gone, each of them once and neither of them before. */
+	@GameTest(maxTicks = 40)
+	public void heard(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper, new ItemStack(Items.IRON_SWORD));
+		ItemStack sword = hunter.getMainHandItem();
+		Husk struck = helper.spawn(EntityTypes.HUSK, 3, 2, 4);
+		List<Identifier> heard = new ArrayList<>();
+		// what is sent to a stand-in goes nowhere: its connection is one that listens
+		hunter.connection = new ServerGamePacketListenerImpl(helper.getLevel().getServer(), new Connection(PacketFlow.SERVERBOUND), hunter,
+			CommonListenerCookie.createInitial(hunter.getGameProfile(), false)) {
+			@Override
+			public void send(final Packet<?> packet) {
+				if (packet instanceof ClientboundSoundPacket sound) {
+					heard.add(sound.getSound().value().location());
+				}
+			}
+		};
+		int most = Edge.most(sword);
+		for (int blow = 0; blow < most + 3; blow++) {
+			Edge.landed(hunter, sword, struck, Edge.LIGHT);
+			int due = Edge.left(sword) == 0 ? 2 : Edge.share(sword) < Edge.KEEN ? 1 : 0;
+			helper.assertTrue(heard.size() == due, "with " + Edge.left(sword) + " of " + most + " left: " + heard);
+		}
+		helper.assertTrue(heard.equals(List.of(MistinnSounds.EDGE_DULLING.location(), MistinnSounds.EDGE_BLUNT.location())), "first the one, then the other: " + heard);
+		done(helper, hunter, struck);
 	}
 
 	private static void blunt(final ServerPlayer hunter) {

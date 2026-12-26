@@ -365,6 +365,34 @@
     ],
     "subtitle": "subtitles.mistinn.treatment.sharpen.finish"
   },
+  "weapon.edge.dulling": {
+    "sounds": [
+      {
+        "name": "mistinn:treatment/sharpen/stroke_1",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "name": "mistinn:treatment/sharpen/stroke_2",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.mistinn.weapon.edge.dulling"
+  },
+  "weapon.edge.blunt": {
+    "sounds": [
+      {
+        "name": "mistinn:treatment/sharpen/finish_1",
+        "pitch": 0.55
+      },
+      {
+        "name": "mistinn:treatment/sharpen/finish_2",
+        "pitch": 0.55
+      }
+    ],
+    "subtitle": "subtitles.mistinn.weapon.edge.blunt"
+  },
   "treatment.pills.cap": {
     "sounds": [
       "mistinn:treatment/pills/cap_1",

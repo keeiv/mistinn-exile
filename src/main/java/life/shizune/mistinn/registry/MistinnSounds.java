@@ -61,6 +61,9 @@ public final class MistinnSounds {
 	/** A whetstone drawn along a blade, hilt to tip; and the edge tried, and the stone put away. */
 	public static final SoundEvent SHARPEN_STROKE = register("treatment.sharpen.stroke");
 	public static final SoundEvent SHARPEN_FINISH = register("treatment.sharpen.finish");
+	/** A blade that has begun to catch, and one that no longer cuts: for the one who holds it. */
+	public static final SoundEvent EDGE_DULLING = register("weapon.edge.dulling");
+	public static final SoundEvent EDGE_BLUNT = register("weapon.edge.blunt");
 	public static final SoundEvent PILLS_CAP = register("treatment.pills.cap");
 	public static final SoundEvent PILLS_RATTLE = register("treatment.pills.rattle");
 	public static final SoundEvent PILLS_POUR = register("treatment.pills.pour");
