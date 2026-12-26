@@ -33,7 +33,9 @@ public enum Affix {
 	/** 碎骨: a blow of its on an arm or a leg is likely to break the bone. */
 	BONEBREAKER("bonebreaker"),
 	/** 鹽殼: a crust of salt turns most of every blow until something heavy cracks it ({@link SaltCrust}). */
-	SALTCRUSTED("saltcrusted");
+	SALTCRUSTED("saltcrusted"),
+	/** 無聲: neither a step nor a cry comes from it, and no sound tells of the blow it winds up. */
+	HUSHED("hushed");
 
 	public final String id;
 
@@ -78,6 +80,7 @@ public enum Affix {
 				add(mob, Attributes.MOVEMENT_SPEED, "speed", -0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 				add(mob, Attributes.KNOCKBACK_RESISTANCE, "knockback", 0.4, AttributeModifier.Operation.ADD_VALUE);
 			}
+			case HUSHED -> mob.setSilent(true);
 			default -> {
 			}
 		}

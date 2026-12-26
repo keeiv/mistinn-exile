@@ -43,7 +43,7 @@ public final class CryService {
 
 	/** The creature cries out now (a cry for help, breaking off, does not wait for its quiet to pass). */
 	public static void cry(final Mob mob) {
-		if (!(mob.level() instanceof ServerLevel level) || mob.isNoAi() || !NoiseService.listens(mob) || StaggerService.staggered(mob)
+		if (!(mob.level() instanceof ServerLevel level) || mob.isNoAi() || mob.isSilent() || !NoiseService.listens(mob) || StaggerService.staggered(mob)
 			|| ExecutionService.holdsMob(mob)) {
 			return;
 		}
