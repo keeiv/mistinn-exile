@@ -33,18 +33,21 @@ public final class PingService {
 	public static final int PLACE = 0;
 	public static final int ENEMY = 1;
 	public static final int ITEM = 2;
+	/** Not a kind of thing, but a warning: keep away from it. */
+	public static final int DANGER = 3;
 
 	private static final Map<UUID, Long> LAST = new HashMap<>();
 
 	private PingService() {
 	}
 
-	/** A hunter marks: the point looked at, and the creature or thing there (-1 for none). */
-	public record PingPayload(Vec3 at, int entity) implements CustomPacketPayload {
+	/** A hunter marks: the point looked at, the creature or thing there (-1 for none), and whether it is to warn the others off. */
+	public record PingPayload(Vec3 at, int entity, boolean danger) implements CustomPacketPayload {
 		public static final Type<PingPayload> TYPE = new Type<>(Mistinn.id("ping"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, PingPayload> CODEC = StreamCodec.composite(
 			Vec3.STREAM_CODEC, PingPayload::at,
 			ByteBufCodecs.VAR_INT, PingPayload::entity,
+			ByteBufCodecs.BOOL, PingPayload::danger,
 			PingPayload::new);
 
 		@Override
@@ -86,7 +89,8 @@ public final class PingService {
 		}
 		long now = player.level().getGameTime();
 		Long last = LAST.get(player.getUUID());
-		if (last != null && now - last < GAP) {
+		// a warning comes hard on the heels of the plain mark it takes the place of
+		if (last != null && now - last < (payload.danger() ? 1 : GAP)) {
 			return false;
 		}
 		Vec3 at = payload.at();
@@ -101,11 +105,14 @@ public final class PingService {
 				entity = target.getId();
 				at = target.position().add(0.0, target.getBbHeight(), 0.0);
 				kind = Foes.is(target) ? ENEMY : target instanceof ItemEntity ? ITEM : PLACE;
-				if (kind == ENEMY && target instanceof net.minecraft.world.entity.LivingEntity quarry) {
+				if (kind == ENEMY && !payload.danger() && target instanceof net.minecraft.world.entity.LivingEntity quarry) {
 					// a hunter's lizards go for what they mark
 					life.shizune.mistinn.terra.LizardOrders.sic(player, quarry);
 				}
 			}
+		}
+		if (payload.danger()) {
+			kind = DANGER;
 		}
 		LAST.put(player.getUUID(), now);
 		ShowPayload show = new ShowPayload(player.getUUID(), player.getScoreboardName(), TeamService.colour(player), at, entity, kind);

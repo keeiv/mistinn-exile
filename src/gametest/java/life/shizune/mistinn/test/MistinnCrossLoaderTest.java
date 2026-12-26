@@ -54,7 +54,7 @@ public final class MistinnCrossLoaderTest implements FabricClientGameTest {
 		System.out.println("[mistinn cross] ok: the hunter's data came across: " + carried(context, "on joining"));
 
 		// a message each way: the hunter marks a spot, the server shows the mark to everyone in the world, the hunter too
-		context.runOnClient(mc -> ClientPlayNetworking.send(new PingService.PingPayload(mc.player.getEyePosition().add(mc.player.getLookAngle().scale(4.0)), -1)));
+		context.runOnClient(mc -> ClientPlayNetworking.send(new PingService.PingPayload(mc.player.getEyePosition().add(mc.player.getLookAngle().scale(4.0)), -1, false)));
 		context.waitFor(mc -> !PingClient.pings().isEmpty() || mc.gui.screen() instanceof DisconnectedScreen, 200);
 		check(context, "a mark sent to the server comes back from it", mc -> !PingClient.pings().isEmpty());
 

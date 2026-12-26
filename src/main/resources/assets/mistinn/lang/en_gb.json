@@ -4954,6 +4954,8 @@
   "hud.mistinn.ping.item": "Item",
   "hud.mistinn.ping.count": "%1$s ×%2$s",
   "hud.mistinn.ping.line": "%1$s %2$sm",
+  "hud.mistinn.ping.danger": "Danger",
+  "hud.mistinn.ping.line.danger": "Danger! %1$s %2$sm",
   "gui.mistinn.sort": "Sort",
   "gui.mistinn.sort.hint": "Stacks matching items and places the biggest first. If it wouldn't all fit, nothing moves",
   "gui.mistinn.stow": "Put away",

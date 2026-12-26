@@ -129,7 +129,7 @@ public final class MistinnCrossRoomTest implements FabricClientGameTest {
 		context.waitFor(mc -> mc.player != null && !names(mc).isEmpty() || mc.gui.screen() instanceof DisconnectedScreen, 200);
 		check(context, "the hunter's data came across", mc -> !names(mc).isEmpty());
 		System.out.println("[mistinn room] the data: " + context.computeOnClient(mc -> String.join(", ", names(mc))));
-		context.runOnClient(mc -> ClientPlayNetworking.send(new PingService.PingPayload(mc.player.getEyePosition().add(mc.player.getLookAngle().scale(4.0)), -1)));
+		context.runOnClient(mc -> ClientPlayNetworking.send(new PingService.PingPayload(mc.player.getEyePosition().add(mc.player.getLookAngle().scale(4.0)), -1, false)));
 		context.waitFor(mc -> !PingClient.pings().isEmpty() || mc.gui.screen() instanceof DisconnectedScreen, 200);
 		check(context, "a mark sent to the host comes back from it", mc -> !PingClient.pings().isEmpty());
 		context.runOnClient(mc -> {

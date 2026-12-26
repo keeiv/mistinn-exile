@@ -67,10 +67,10 @@ public final class MistinnPingTest implements FabricClientGameTest {
 			context.waitTicks(PingService.GAP + 2);
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
-				check(!PingService.ping(player, new PingService.PingPayload(player.position().add(500.0, 0.0, 0.0), -1)), "a mark out of reach is not shown");
+				check(!PingService.ping(player, new PingService.PingPayload(player.position().add(500.0, 0.0, 0.0), -1, false)), "a mark out of reach is not shown");
 				Vec3 near = player.position().add(3.0, -2.0, 3.0);
-				check(PingService.ping(player, new PingService.PingPayload(near, -1)), "a mark near is");
-				check(!PingService.ping(player, new PingService.PingPayload(near, -1)), "but not a second at once");
+				check(PingService.ping(player, new PingService.PingPayload(near, -1, false)), "a mark near is");
+				check(!PingService.ping(player, new PingService.PingPayload(near, -1, false)), "but not a second at once");
 			});
 			context.waitTicks(5);
 			pings = context.computeOnClient(mc -> PingClient.pings());
@@ -85,11 +85,27 @@ public final class MistinnPingTest implements FabricClientGameTest {
 				item = heap.getId();
 			});
 			context.waitTicks(5);
-			world.getServer().runOnServer(server -> check(PingService.ping(player(server), new PingService.PingPayload(player(server).position(), item)), "a thing can be marked"));
+			world.getServer().runOnServer(server -> check(PingService.ping(player(server), new PingService.PingPayload(player(server).position(), item, false)), "a thing can be marked"));
 			context.waitTicks(5);
 			PingClient.Ping heap = context.computeOnClient(mc -> PingClient.pings()).getLast();
 			check(heap.kind() == PingService.ITEM && heap.what().getString().equals("Iron Ingot ×12"), "by what it is and how many: " + heap.what().getString());
 			context.takeScreenshot("mistinn-ping-item");
+			// pressed twice, it warns: the husk again, in red, one mark and not two
+			context.waitTicks(PingService.GAP + 2);
+			context.runOnClient(mc -> {
+				mc.player.setYRot(0.0F);
+				mc.player.setXRot(4.0F);
+			});
+			context.waitTicks(2);
+			context.getInput().pressKey(InputConstants.KEY_G);
+			context.waitTicks(3);
+			context.getInput().pressKey(InputConstants.KEY_G);
+			context.waitTicks(5);
+			long riding = context.computeOnClient(mc -> PingClient.pings().stream().filter(ping -> ping.entity() == zombie && mc.level.getGameTime() - ping.born() < 20).count());
+			check(riding == 1, "the warning takes the plain mark's place: " + riding);
+			PingClient.Ping warning = context.computeOnClient(mc -> PingClient.pings()).getLast();
+			check(warning.kind() == PingService.DANGER && warning.entity() == zombie, "a danger, riding on the husk: " + warning);
+			context.takeScreenshot("mistinn-ping-danger");
 			context.waitTicks(PingClient.LIFE + 10);
 			check(context.computeOnClient(mc -> PingClient.pings()).isEmpty(), "and the marks go after a while");
 		}
