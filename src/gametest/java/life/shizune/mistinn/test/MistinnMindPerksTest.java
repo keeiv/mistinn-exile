@@ -11,6 +11,7 @@ import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SkillTree;
 import life.shizune.mistinn.skill.Skills;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import life.shizune.mistinn.tier.Tier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -53,7 +54,7 @@ public final class MistinnMindPerksTest {
 		helper.assertTrue(steps == 80, "急救: a mate is got up a quarter sooner (" + steps + " steps in 60 ticks)");
 		// the bar counts down at the hands' own pace: what it shows at the start is how long the rescue really takes
 		int ticks = 0;
-		for (int done = 0; done < DownService.RESCUE_TICKS; ticks++) {
+		for (int done = 0; done < RescueService.RESCUE_TICKS; ticks++) {
 			done += MindPerks.rescue(player, ticks);
 		}
 		float shown = new DownService.Down(1200, 0L, 0L, player.getId(), 0, false, MindPerks.quickHands(player)).secondsToUp();

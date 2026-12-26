@@ -9,6 +9,7 @@ import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -123,10 +124,10 @@ public final class StationAid {
 			}
 			this.self.setTarget(null);
 			this.self.getLookControl().setLookAt(this.patient, 40.0F, 40.0F);
-			if (this.self.distanceTo(this.patient) <= DownService.REACH - 0.7) {
+			if (this.self.distanceTo(this.patient) <= RescueService.REACH - 0.7) {
 				this.tried = 0;
 				this.self.getNavigation().stop();
-				DownService.aid(this.self, this.patient);
+				RescueService.aid(this.self, this.patient);
 				return;
 			}
 			if (this.tried++ % 10 == 0) {

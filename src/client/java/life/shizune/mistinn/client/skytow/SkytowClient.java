@@ -11,6 +11,7 @@ import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.skytow.SkytowSnares;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -321,7 +322,7 @@ public final class SkytowClient {
 		if (downed != null) {
 			if (!SkytowRescue.inReach(player, downed)) {
 				DownService.Down down = DownService.get(downed);
-				String why = down != null && down.rescuer() >= 0 ? "helped" : player.distanceTo(downed) <= DownService.REACH ? "near" : "blocked";
+				String why = down != null && down.rescuer() >= 0 ? "helped" : player.distanceTo(downed) <= RescueService.REACH ? "near" : "blocked";
 				player.sendOverlayMessage(Component.translatable("message.mistinn.skytow." + why));
 				return EarlyPress.Answer.SPENT;
 			}

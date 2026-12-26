@@ -2,7 +2,7 @@ package life.shizune.mistinn.body;
 
 import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.medical.TreatmentService;
-import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.ParryService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -25,7 +25,7 @@ public final class Hands {
 	public static void free(final ServerPlayer player) {
 		TreatmentService.interrupt(player);
 		QuickUse.stopEating(player);
-		DownService.letGo(player);
+		RescueService.letGo(player);
 	}
 
 	/** The hands take up something that keeps them for a while: whatever the item in them was doing stops, and the guard comes down. */
@@ -39,7 +39,7 @@ public final class Hands {
 	public static void moved(final ServerPlayer player) {
 		TreatmentService.moved(player);
 		QuickUse.stopEating(player);
-		DownService.letGo(player);
+		RescueService.letGo(player);
 		HeavyService.breakCharge(player);
 		ParryService.lower(player);
 	}

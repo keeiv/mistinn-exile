@@ -13,6 +13,7 @@ import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skill.SlideService;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -123,7 +124,7 @@ public final class MistinnDownTest implements FabricClientGameTest {
 			});
 			context.waitTicks(2);
 			check(context.computeOnClient(mc -> RescueClient.target(mc) == mc.level.getEntity(crowd[1].getId())), "looking at the further of two downed hunters selects them");
-			world.getServer().runOnServer(server -> check(DownService.startRescue(crowd[2], crowd[1], false), "another hunter takes the one in front"));
+			world.getServer().runOnServer(server -> check(RescueService.startRescue(crowd[2], crowd[1], false), "another hunter takes the one in front"));
 			context.waitTicks(5);
 			check(context.computeOnClient(mc -> RescueClient.target(mc) == mc.level.getEntity(crowd[0].getId())), "the one still waiting is offered instead");
 			context.getInput().holdKey(InputConstants.KEY_F);
@@ -217,12 +218,12 @@ public final class MistinnDownTest implements FabricClientGameTest {
 	private static void rescueInPlaceTakesTenSeconds(final MinecraftServer server) {
 		ServerPlayer player = player(server);
 		Mate mate = down(server, player, 1.5, 0.0);
-		check(DownService.startRescue(player, mate, false), "a teammate beside them starts the rescue");
+		check(RescueService.startRescue(player, mate, false), "a teammate beside them starts the rescue");
 		int held = DownService.get(mate).left();
-		for (int i = 0; i < DownService.RESCUE_TICKS - 1; i++) {
+		for (int i = 0; i < RescueService.RESCUE_TICKS - 1; i++) {
 			DownService.tick(mate);
 		}
-		check(DownService.isDown(mate) && DownService.get(mate).progress() == DownService.RESCUE_TICKS - 1, "not a tick early");
+		check(DownService.isDown(mate) && DownService.get(mate).progress() == RescueService.RESCUE_TICKS - 1, "not a tick early");
 		check(DownService.get(mate).left() == held, "with a teammate's hands on them, the time they have left does not run: " + DownService.get(mate).left());
 		DownService.tick(mate);
 		check(!DownService.isDown(mate), "ten seconds bring them back");
@@ -232,7 +233,7 @@ public final class MistinnDownTest implements FabricClientGameTest {
 	private static void walkingAwayBreaksTheRescueOff(final MinecraftServer server) {
 		ServerPlayer player = player(server);
 		Mate mate = down(server, player, 1.5, 0.0);
-		DownService.startRescue(player, mate, false);
+		RescueService.startRescue(player, mate, false);
 		for (int i = 0; i < 50; i++) {
 			DownService.tick(mate);
 		}
@@ -241,7 +242,7 @@ public final class MistinnDownTest implements FabricClientGameTest {
 		check(DownService.get(mate).rescuer() == -1 && DownService.get(mate).progress() == 49,
 			"out of reach, the rescue breaks off, and what was done begins to fade: " + DownService.get(mate).progress());
 		mate.setPos(player.getX() + 9.0, player.getY(), player.getZ());
-		check(!DownService.startRescue(player, mate, false), "and cannot start from afar");
+		check(!RescueService.startRescue(player, mate, false), "and cannot start from afar");
 		DownService.revive(mate, null);
 	}
 
@@ -249,15 +250,15 @@ public final class MistinnDownTest implements FabricClientGameTest {
 		ServerPlayer player = player(server);
 		Mate mate = down(server, player, 1.5, 0.0);
 		// a tap: held and let go before anything was seen of it
-		DownService.handle(player, mate, DownService.RescuePayload.HOLD);
+		RescueService.handle(player, mate, RescueService.RescuePayload.HOLD);
 		check(DownService.get(mate).rescuer() == player.getId(), "F held starts the rescue");
-		DownService.handle(player, mate, DownService.RescuePayload.RELEASE);
+		RescueService.handle(player, mate, RescueService.RescuePayload.RELEASE);
 		check(DownService.get(mate).rescuer() == -1, "letting go of F ends a rescue in place");
-		DownService.handle(player, mate, DownService.RescuePayload.DRAG);
+		RescueService.handle(player, mate, RescueService.RescuePayload.DRAG);
 		check(DownService.get(mate).dragging(), "H starts dragging");
-		DownService.handle(player, mate, DownService.RescuePayload.RELEASE);
+		RescueService.handle(player, mate, RescueService.RescuePayload.RELEASE);
 		check(DownService.get(mate).rescuer() == player.getId() && DownService.get(mate).dragging(), "but not a drag: " + DownService.get(mate));
-		DownService.letGo(player, mate);
+		RescueService.letGo(player, mate);
 		check(DownService.get(mate).rescuer() == -1, "a rescuer who swings lets go");
 		DownService.revive(mate, null);
 	}
@@ -266,11 +267,11 @@ public final class MistinnDownTest implements FabricClientGameTest {
 		ServerPlayer player = player(server);
 		player.setYRot(0.0F);
 		Mate mate = down(server, player, 2.0, 0.0);
-		check(DownService.startRescue(player, mate, true), "H starts dragging");
+		check(RescueService.startRescue(player, mate, true), "H starts dragging");
 		check(player.getAttribute(Attributes.MOVEMENT_SPEED).hasModifier(life.shizune.mistinn.Mistinn.id("dragging")), "the rescuer walks slower with the weight");
 		DownService.tick(mate);
 		check(mate.getDeltaMovement().x < 0.0 && mate.getDeltaMovement().z < 0.0, "the dragged hunter is pulled to a point behind the rescuer: " + mate.getDeltaMovement());
-		for (int i = 0; i < DownService.RESCUE_TICKS; i++) {
+		for (int i = 0; i < RescueService.RESCUE_TICKS; i++) {
 			mate.setPos(player.getX(), player.getY(), player.getZ() - 1.0);
 			DownService.tick(mate);
 		}
