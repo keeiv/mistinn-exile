@@ -2157,6 +2157,8 @@
   "subtitles.mistinn.treatment.repair.finish": "修理袋の留め金をかける",
   "subtitles.mistinn.treatment.sharpen.stroke": "刃を研ぐ",
   "subtitles.mistinn.treatment.sharpen.finish": "刃が鳴る",
+  "subtitles.mistinn.weapon.edge.dulling": "刃が鈍る",
+  "subtitles.mistinn.weapon.edge.blunt": "刃が切れなくなる",
   "subtitles.mistinn.treatment.pills.cap": "薬瓶の蓋を回す",
   "subtitles.mistinn.treatment.pills.finish": "薬瓶を閉める",
   "subtitles.mistinn.treatment.interrupt": "手当てが中断される",
