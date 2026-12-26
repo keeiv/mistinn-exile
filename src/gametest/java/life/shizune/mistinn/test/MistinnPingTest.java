@@ -12,13 +12,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /** Marks for the team: the key marks a creature under the crosshair (riding on it) or the ground; the server keeps them near and not too quick. */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnPingTest implements FabricClientGameTest {
 	private static int zombie;
+	private static int item;
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -57,6 +61,7 @@ public final class MistinnPingTest implements FabricClientGameTest {
 			List<PingClient.Ping> pings = context.computeOnClient(mc -> PingClient.pings());
 			check(pings.size() == 1, "one mark: " + pings);
 			check(pings.getFirst().kind() == PingService.ENEMY && pings.getFirst().entity() == zombie, "the zombie under the crosshair, marked as an enemy: " + pings);
+			check(pings.getFirst().what().getString().equals(EntityTypes.HUSK.getDescription().getString()), "under its own name: " + pings.getFirst().what().getString());
 			context.takeScreenshot("mistinn-ping-enemy");
 			// the server keeps marks near the hunter, and not too quick
 			context.waitTicks(PingService.GAP + 2);
@@ -70,6 +75,21 @@ public final class MistinnPingTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			pings = context.computeOnClient(mc -> PingClient.pings());
 			check(pings.size() == 2 && pings.get(1).kind() == PingService.PLACE && pings.get(1).entity() == -1, "a place is marked as a place: " + pings);
+			// a heap of something on the ground: what, and how many
+			context.waitTicks(PingService.GAP + 2);
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				ItemEntity heap = new ItemEntity(player.level(), player.getX() + 2.0, player.getY(), player.getZ() + 5.0, new ItemStack(Items.IRON_INGOT, 12), 0.0, 0.0, 0.0);
+				heap.setNoGravity(true);
+				player.level().addFreshEntity(heap);
+				item = heap.getId();
+			});
+			context.waitTicks(5);
+			world.getServer().runOnServer(server -> check(PingService.ping(player(server), new PingService.PingPayload(player(server).position(), item)), "a thing can be marked"));
+			context.waitTicks(5);
+			PingClient.Ping heap = context.computeOnClient(mc -> PingClient.pings()).getLast();
+			check(heap.kind() == PingService.ITEM && heap.what().getString().equals("Iron Ingot ×12"), "by what it is and how many: " + heap.what().getString());
+			context.takeScreenshot("mistinn-ping-item");
 			context.waitTicks(PingClient.LIFE + 10);
 			check(context.computeOnClient(mc -> PingClient.pings()).isEmpty(), "and the marks go after a while");
 		}
