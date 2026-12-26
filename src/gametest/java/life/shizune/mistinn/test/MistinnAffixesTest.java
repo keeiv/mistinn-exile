@@ -6,6 +6,8 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.elite.SaltCrust;
+import life.shizune.mistinn.enemy.StaggerService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -13,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /** What each of the later affixes does, one at a time. */
 public final class MistinnAffixesTest {
@@ -43,6 +46,36 @@ public final class MistinnAffixesTest {
 		helper.assertTrue(arm, "a bonebreaker's breaks the arm it lands on");
 		helper.assertFalse(bled, "and opens no wound besides");
 		helper.succeed();
+	}
+
+	/** Blows do little to a whole crust; staggered, it cracks and they go home, until it has grown again. */
+	@GameTest(maxTicks = 260)
+	public void theCrustCracks(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Mob crusted = elite(helper, Affix.SALTCRUSTED);
+		float turned = harm(hunter, crusted);
+		StaggerService.stagger(crusted, StaggerService.TICKS, new Vec3(0.0, 0.0, 1.0));
+		boolean cracked = !SaltCrust.whole(crusted);
+		float whole = harm(hunter, crusted);
+		helper.assertTrue(cracked, "staggered, the crust is off");
+		helper.assertTrue(turned > 0.0F && Math.abs(turned / whole - SaltCrust.TAKEN) < 0.08F, "it turned most of the blow: " + turned + " of " + whole);
+		helper.runAfterDelay(SaltCrust.CRACKED + 2, () -> {
+			boolean again = SaltCrust.whole(crusted);
+			crusted.discard();
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.assertTrue(again, "in time it grows again");
+			helper.succeed();
+		});
+	}
+
+	/** What a blow of ten does to it, its life made whole before and after. */
+	private static float harm(final ServerPlayer hunter, final Mob mob) {
+		mob.setHealth(mob.getMaxHealth());
+		mob.damageCooldownTime = 0;
+		mob.hurtServer(hunter.level(), hunter.damageSources().playerAttack(hunter), 10.0F);
+		float taken = mob.getMaxHealth() - mob.getHealth();
+		mob.setHealth(mob.getMaxHealth());
+		return taken;
 	}
 
 	/** Lands a light blow of this creature's on a part, and says whether that part is broken after it. */

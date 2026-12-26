@@ -76,6 +76,7 @@ public final class StaggerService {
 		// the creature's right, as it faces: yaw 0 faces south, and its right is to the west
 		double side = Mth.clamp(blow.x * -Mth.cos(yaw) + blow.z * -Mth.sin(yaw), -1.0, 1.0);
 		WindupService.interrupt(mob);
+		life.shizune.mistinn.elite.SaltCrust.crack(mob);
 		mob.setAttached(STAGGER, new Stagger(level.getGameTime(), Math.max(ticks, remaining(mob)), (float) side));
 		mob.getNavigation().stop();
 		mob.stopUsingItem();

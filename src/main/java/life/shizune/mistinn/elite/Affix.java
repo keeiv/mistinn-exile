@@ -1,6 +1,7 @@
 package life.shizune.mistinn.elite;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.enemy.StaggerService;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
@@ -30,7 +31,9 @@ public enum Affix {
 	/** 號令: the creatures round it go faster and harder, and after its quarry. */
 	WARCHIEF("warchief"),
 	/** 碎骨: a blow of its on an arm or a leg is likely to break the bone. */
-	BONEBREAKER("bonebreaker");
+	BONEBREAKER("bonebreaker"),
+	/** 鹽殼: a crust of salt turns most of every blow until something heavy cracks it ({@link SaltCrust}). */
+	SALTCRUSTED("saltcrusted");
 
 	public final String id;
 
@@ -51,9 +54,13 @@ public enum Affix {
 		return null;
 	}
 
-	/** Whether this suits the creature: an enderman already walks in and out of the world. */
+	/** Whether this suits the creature: an enderman already walks in and out of the world, and a crust must be one that can be cracked. */
 	public boolean fits(final Mob mob) {
-		return this != MISTWALKER || !(mob instanceof Enderman);
+		return switch (this) {
+			case MISTWALKER -> !(mob instanceof Enderman);
+			case SALTCRUSTED -> StaggerService.staggers(mob);
+			default -> true;
+		};
 	}
 
 	/** Lays this affix's lasting changes on the creature's body; never twice (the ids are fixed). */

@@ -41,6 +41,7 @@
 		"PlayerVoiceMixin", "PlayerSweepMixin", "PlayerTitleMixin",
 		"PunchSoundMixin", "PlayerHeldAccessor", "RangedAttributeAccessor", "AttributeSwapMixin", "HealthReloadMixin", "GhostItemMixin", "TotemBodyMixin", "LanternHoldMixin", "TotemTickMixin", "AtomicSaveMixin",
 		"RiposteMixin",
+		"SaltCrustMixin",
 		"StrengthBlowMixin",
 		"SeizedBlowMixin",
 		"SkeletonAmmoMixin",
