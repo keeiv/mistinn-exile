@@ -22,6 +22,8 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 ![Java](https://img.shields.io/badge/java-25-E76F00)
 ![License](https://img.shields.io/badge/license-AGPL--3.0--only-F99549)
 
+![The title screen of Mistinn: Exile: a coast in the mist, an anchor slanting out of the sea, a dead lighthouse on the cliff, and the menu resting on World Map](images/title.jpg)
+
 [MoriTeahouse](https://moriteahouse.shizune.life) ·
 [Features](#features) ·
 [Playing](#playing) ·
@@ -43,6 +45,8 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 
 > [!NOTE]
 > This is a translation of the [Chinese README](../README.md), which remains the primary version. Pages marked (Chinese) are only available in Chinese for now.
+
+![The misty coast on the world map: the lighthouse, the drop station, the salt mounds, the fog-bell station, the drop pod, the salt works and the Mist Inn, numbered by chapter with dots between them](images/world-map.jpg)
 
 ## Contents
 
@@ -152,6 +156,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 
 | | |
 | --- | --- |
+| ![A gravestone where a hunter fell, the spot marked on the minimap at the top right](images/gravestone.jpg) | ![Resting by a golden bell at night](images/golden-bell.jpg) |
 | ![A Terra highland at noon: a crystal tillers' settlement in Cloudstair Valley, its deck plaza, hub spire, three relay pylons and workshop, a crystal drake circling far off](images/terra-settlement.jpg) | ![The homestead woken, at night: the hub, the pylons and the workshop alight with crystal, the crystal field and a turret at the deck's edge](images/terra-homestead-night.jpg) |
 | ![The Edge of Stade's Rift: the observatory's broken islands floating over a sea of cloud, the west way's bridge climbing from the foundation, rift light glowing under the islands beyond](images/rift-edge-west.jpg) | ![The long stair from the hub up to the observatory, Stade's sky lens at the top and the tear in the sky overhead](images/rift-edge-stair.jpg) |
 
@@ -201,6 +206,8 @@ Five special weapons only answer a hunter who meets their requirements. Short of
 | Rust Rim | Greatsword (12 damage) | The Wheelbound brought down, constitution 4 | Rolling on: a full blow rolls you on some six blocks, running over everything in the path (six tenths of the blow each) and throwing it aside; a wall stops you, dazed for two seconds | Dropped by the Wheelbound |
 
 ## Playing
+
+![A diamond greatsword held in the first person before a drop pod, with the minimap and the salt you carry at the top right](images/first-person.jpg)
 
 The easiest way is the [Mistinn Launcher](https://github.com/keeiv/mistinn-launcher/releases): it downloads the game, Java, Fabric, Mistinn: Exile and a full set of performance mods, tunes the settings to your computer, and swaps in a newer release of the mod before each launch. Sign in with a Microsoft account, or play with an offline account (a computer needs one Microsoft sign-in before it can add a new offline account).
 
@@ -297,6 +304,8 @@ Chose wrong? Press Esc → **World & Multiplayer**: the world's hardship is in t
 
 ## Story mode
 
+![A story card: the drop pod falls from Rust Anchor Station into the mist](images/story-card.jpg)
+
 When creating a new world from the world list, choose **Story**, **Free exploration**, **Hunter Training** or **Head-On**. Free exploration has no mission and otherwise plays the same; Head-On is one keeper fight after another and nothing else. (For developing or trying things out, Free exploration also has the "Mistinn Developer World" world type; see the [contributing guide](CONTRIBUTING.en.md#the-developer-world).) Story mode holds three roads: **the Road of Rust**, **the Path of Longing** and **An Epic Written** (see [An Epic Written](#an-epic-written)). The Road of Rust has the prologue, *The Drop*, chapter 1, *Lights Out*, chapter 2, *The Salt Road*, chapter 3, *The Drowned Toller*, chapter 4, *The Salt Works*, chapter 5, *The Anchor*, whose ending is yours to choose, chapter 6, *The Salt Vein*, and chapter 7, *The Anchor Chain*.
 
 Hunter Training creates a save with standard survival settings and sends you to Rust Anchor Station, a base built over the sea round a giant anchor standing slanted in the water. You wake in the barracks. The docks, the market and mess, the forge, the drill yard, the infirmary, the workshop, the archive, the bell tower and memorial wall, the radio room and the lamp hall spread over three decks, quieter the higher you go, with the drop crane alone at the top by the fog. Fifteen staff keep their posts: right-click them to talk and ask questions (the number keys pick one too, and what you have asked before is dimmed), and they call out as you pass; dock hands carry cargo up and down the quay, and Helm speaks over the station speakers now and then; near the forge you hear the hammer, and on the quay barrels, chains and water against the boats. Fall into the sea and you are fished out onto the nearest deck. At the end of the course the whole station gathers on the drop platform to see your bunkmate, number 3411, go down first. Then walk into the drop pod and press the console button to take your seat, and choose where to deploy in the same save: the station bell rings three times, with every ring there are fewer people on the deck, and the screen goes dark. Practice salt and gear stay at the range.
@@ -376,6 +385,8 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 **Breath in the cold**: where it is cold enough to snow, and anywhere cool at night, whatever breathes is seen to: every few seconds a small puff of pale mist at the mouth, drifting off ahead. It comes quicker on the run, and your own quicker still while you are hunted. The dead that walk do not breathe, so a figure in the snow with no breath about it is one to be wary of. The Particles setting thins it as it does every other.
 
 ## Body parts
+
+![The Gloamkeeper rushes in with a thrust: which part it hits depends on how high it comes and from where](images/snuffer-rush.jpg)
 
 ![The lamp room at night: the Gloamkeeper's lantern burns cold blue, the lamp stands lit again](images/snuffer-dark.jpg)
 
@@ -967,6 +978,8 @@ Beside each tier's standard issue there are two lines. Light gear stops less and
 The scales, pelts and shells that great beasts leave can be sewn into helmets, body armour, leggings and boots at a smithing table (armour on the left, hide on the right, no template; vanilla armour works too). A lining eases the harm that beast deals in: 15% a piece from common kinds and subspecies, 18% from rare species, 20% from elder dragons, and every piece you wear adds up. Where a beast carries two elements, the second counts for half. A new hide replaces the old one, which is lost; wear, enchantments and trims stay.
 
 ## Grid inventory
+
+![The inventory: gear, pockets, the safe box and crafting on the left, a mistwalker rig above and a bellkeeper frame below in the middle, and each body part's health on the right](images/grid-inventory.png)
 
 | Backpack | Layout (top pockets + main) | Cells | Speed |
 | --- | --- | --- | --- |
