@@ -141,7 +141,7 @@ public final class BodyService {
 					player.setAttached(MistinnAttachments.BODY, last);
 					syncHealth(player, last);
 					if (!down) {
-						life.shizune.mistinn.team.DownService.knockDown(player);
+						life.shizune.mistinn.team.DownService.knockDown(player, hurting ? hurtingSource : null);
 					}
 					if (!last.equals(before)) {
 						applyPenalties(player, last);

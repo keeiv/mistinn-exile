@@ -20,6 +20,7 @@ import life.shizune.mistinn.epic.EpicHunts;
 import life.shizune.mistinn.expedition.Grounds;
 import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -145,7 +146,9 @@ public final class NemesisService {
 			return;
 		}
 		if (entity instanceof ServerPlayer hunter) {
-			LivingEntity killer = source.getEntity() instanceof LivingEntity struck ? struck : hunter.getKillCredit();
+			// one who bled out on the ground was killed by whatever put them there, however long ago that was
+			LivingEntity killer = source.getEntity() instanceof LivingEntity struck ? struck
+				: source.is(DownService.BLED_OUT) ? DownService.broughtDownBy(hunter) : hunter.getKillCredit();
 			if (killer instanceof Mob mob) {
 				felled(hunter, mob);
 			}

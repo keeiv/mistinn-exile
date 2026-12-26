@@ -514,6 +514,7 @@ A creature of a kind that may be an elite becomes your **nemesis** once it has k
 - It knows you: it sees you from half again as far as its kind does, and leaves whoever it was after for you. Behind a wall, down, or stalking with your night-vision goggles, you are as hidden from it as from any other.
 - Its bar is red, and counts how many times it has killed you.
 - Settling it pays 160 to 400 salt on top of an elite's (more the more often it has killed you, up to five), shared with those fighting beside you within 32 blocks. Be there yourself for the achievement Old Scores.
+- Put on the ground by it in a multiplayer game, and bled out with nobody to help, you were killed by it all the same.
 - You have one at a time. None comes of a training world, head-on fights, the salt board, an expedition or Peaceful; nor of a bounty, the land's big game, or a creature with a name of its own.
 
 ## Death and the end of the mission
