@@ -1,0 +1,119 @@
+package life.shizune.mistinn.enemy;
+
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+import java.util.WeakHashMap;
+import java.util.function.BiPredicate;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * 破綻: the moment a creature of the wild leaves itself open. Any blow of a hunter's that lands in that moment, however
+ * light, breaks off what it was doing and staggers it; one caught in the air drops to the ground. A creature caught
+ * once is on its guard for a while after.
+ */
+public final class Openings {
+	/** How long a creature that was caught cannot be caught again, in ticks. */
+	public static final int WARY = 200;
+	private static final double FALL = 1.1;
+
+	/** When a blow catches it, for how long it is staggered, whether it falls out of the air, and what else is undone. */
+	private record Opening(BiPredicate<Mob, DamageSource> caught, int ticks, boolean falls, Consumer<Mob> undo) {
+	}
+
+	private static final Map<EntityType<?>, Opening> KINDS = new HashMap<>();
+	private static final Map<Mob, Long> CAUGHT = new WeakHashMap<>();
+	/** Those dropping out of the air. */
+	private static final Map<Mob, Boolean> FALLING = new WeakHashMap<>();
+
+	static {
+		KINDS.put(EntityTypes.PHANTOM, new Opening((mob, source) -> doing(mob, Swoop.class), 50, true, mob -> { }));
+		// one more to a line
+	}
+
+	private Openings() {
+	}
+
+	/** Marks the goal of a creature diving at its quarry. */
+	public interface Swoop {
+	}
+
+	public static void init() {
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+			if (entity instanceof Mob mob && mob.isAlive() && taken > 0.0F && source.getEntity() instanceof ServerPlayer hunter) {
+				struck(mob, source, hunter);
+			}
+		});
+		ServerTickEvents.END_LEVEL_TICK.register(Openings::fall);
+	}
+
+	/** Whether the creature was caught lately, and is on its guard. */
+	public static boolean wary(final Mob mob) {
+		Long at = CAUGHT.get(mob);
+		return at != null && mob.level().getGameTime() - at < WARY;
+	}
+
+	private static void struck(final Mob mob, final DamageSource source, final ServerPlayer hunter) {
+		Opening opening = KINDS.get(mob.getType());
+		if (opening == null || wary(mob) || !(mob.level() instanceof ServerLevel level) || !opening.caught().test(mob, source)) {
+			return;
+		}
+		CAUGHT.put(mob, level.getGameTime());
+		for (WrappedGoal goal : mob.getGoalSelector().getAvailableGoals()) {
+			if (goal.isRunning()) {
+				goal.stop();
+			}
+		}
+		opening.undo().accept(mob);
+		Vec3 away = mob.position().subtract(hunter.position()).multiply(1.0, 0.0, 1.0);
+		StaggerService.stagger(mob, opening.ticks(), away.lengthSqr() < 1.0E-4 ? hunter.getLookAngle() : away.normalize());
+		if (opening.falls() && !mob.onGround()) {
+			FALLING.put(mob, true);
+		}
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 1.2F, 0.7F);
+		level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY(0.6), mob.getZ(), 16, 0.3, 0.3, 0.3, 0.3);
+	}
+
+	/** Whether the creature is in the middle of a goal of this kind. */
+	private static boolean doing(final Mob mob, final Class<?> kind) {
+		for (WrappedGoal goal : mob.getGoalSelector().getAvailableGoals()) {
+			if (goal.isRunning() && kind.isInstance(goal.getGoal())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whatever keeps it up is no use to it: it drops until it lands or has its wits back. */
+	private static void fall(final ServerLevel level) {
+		for (Iterator<Mob> it = FALLING.keySet().iterator(); it.hasNext();) {
+			Mob mob = it.next();
+			if (mob.level() != level) {
+				continue;
+			}
+			if (mob.isRemoved() || !StaggerService.staggered(mob)) {
+				it.remove();
+			} else if (mob.onGround()) {
+				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.HOSTILE_BIG_FALL, SoundSource.HOSTILE, 1.0F, 0.8F);
+				level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY(), mob.getZ(), 10, 0.5, 0.05, 0.5, 0.02);
+				it.remove();
+			} else {
+				Vec3 move = mob.getDeltaMovement();
+				mob.setDeltaMovement(move.x * 0.7, Math.max(move.y - 0.15, -FALL), move.z * 0.7);
+			}
+		}
+	}
+}

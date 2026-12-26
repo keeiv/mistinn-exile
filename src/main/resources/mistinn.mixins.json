@@ -25,6 +25,7 @@
 		"NoSuchPlaceMixin",
 		"GreatDeathMixin",
 		"MobCryMixin",
+		"PhantomSwoopMixin",
 		"PlayerBodyMixin",
 		"PlayerCrawlMixin",
 		"PlayerDodgeMixin",

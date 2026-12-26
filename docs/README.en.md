@@ -446,6 +446,16 @@ Rust Anchor drops its hunters into the zone from beyond the edge. Where you wake
 - Where the monster has no room to stand (a corridor, a cave) there is no execution and the blow is an ordinary one.
 - Bodies do not pass through each other: every move is measured against every monster, tick by tick, and no model box goes more than 0.1 blocks into another.
 
+### Openings
+
+Strike one of these at the right moment, however lightly, and it loses what it was doing and staggers:
+
+| Creature | When | What happens |
+| --- | --- | --- |
+| Phantom | While it dives at you | It drops out of the sky and lies there for two and a half seconds |
+
+- One that has been caught is on its guard for ten seconds. Blades, arrows, shot and anything thrown all count.
+
 ### Elites
 
 Zombies of every kind, skeletons of every kind, spiders, endermen and wither skeletons that spawn of themselves are now and then **elites**, creatures that stayed too long in the fog: their names show gold when you look at them (say, "Swift Ironclad Zombie"), gold dust drifts about them, they have half again the life, and they carry one to three affixes. About 3% anywhere by day, 5% by night, and 1% more for every 500 blocks out from the world's spawn (4% more at most); halved on Easy, half again at Rust Anchor. A second affix comes a quarter of the time, and beyond 1500 blocks from spawn a third may. Never in a training world, on Peaceful, nor the young or a rider.
