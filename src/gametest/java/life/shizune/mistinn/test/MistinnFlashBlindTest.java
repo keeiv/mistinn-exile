@@ -111,6 +111,9 @@ public final class MistinnFlashBlindTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> !FlashBlindClient.sees()), "then the sight is gone");
 			int edges = context.computeOnClient(mc -> FlashBlindClient.edges());
 			check(edges > 40, "the still world's edges show: " + edges);
+			// the game's own notices (a recipe learned from what was packed) are no part of what the hunter sees
+			context.runOnClient(mc -> mc.gui.toastManager().clear());
+			context.waitTicks(1);
 			int[] view = colours(context.takeScreenshot(TestScreenshotOptions.of("blind").disableCounterPrefix().withDestinationDir(DIR)));
 			check(view[0] == 0, "nothing of colour shows (the torch, the campfire, the zombie, the minimap): " + view[0] + " coloured pixels");
 			check(view[1] > 150, "but white lines do: " + view[1] + " bright pixels");
