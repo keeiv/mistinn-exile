@@ -66,7 +66,6 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 - [Tiers and gear](#tiers-and-gear)
 - [Grid inventory](#grid-inventory)
 - [Building from source](#building-from-source)
-- [What comes next](#what-comes-next)
 - [Contributing](#contributing)
 - [License](#license)
 
@@ -1004,11 +1003,6 @@ JDK 25 is required. From a OneDrive folder or a path with non-ASCII characters u
 ```
 
 Textures and models are original work by MoriTeahouse. Sound effects combine edited CC0 recordings with noise synthesis made for the mod. The repository holds the finished PNG, OGG and JSON files. See [CREDITS.md](../CREDITS.md) for the audio sources.
-
-## What comes next
-
-1. **The people of the Mist Inn**: number 3401 and the other hunters who never went home, to talk to ([design, in Chinese](phase5-design.md)).
-2. **Later**: co-op.
 
 ## Contributing
 

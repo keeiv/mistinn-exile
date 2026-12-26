@@ -78,7 +78,6 @@
 - [格子背包](#格子背包)
 - [從原始碼建置](#從原始碼建置)
 - [專案結構](#專案結構)
-- [接下來](#接下來)
 - [參與貢獻](#參與貢獻)
 - [授權](#授權)
 
@@ -1061,6 +1060,37 @@ src/main/java/life/shizune/mistinn/
   salt/        鹽
   tier/        品級
   weapon/      武器分支與材質
+  achievement/ 成就
+  awakening/   解放武器的覺醒
+  bestiary/    獵物圖鑑
+  board/       鹽棋
+  bounty/      霧中懸賞
+  cunning/     怪物學習：翻滾、蓄力、舉盾與投擲
+  domain/      泰拉的領域：擴散與改變地形
+  duel/        正面交鋒與神火村
+  elite/       精英怪物的詞綴與血條
+  enemy/       怪物的前搖、踉蹌、破綻、處決與聽覺
+  expedition/  泰拉的遠征
+  faction/     各方勢力的隊伍與營地
+  forge/       高碳與解放的鍛造
+  hardship/    難度
+  hunt/        大型魔物：狩獵、部位、標記與獵令
+  naval/       霧海的海盜
+  nemesis/     宿敵
+  path/        3412 的路
+  reactor/     地獄反應爐
+  rift/        空裂領域與裂隙獵犬
+  shore/       海岸與鹽灘的生物
+  skill/       屬性與技能
+  skytow/      曳空
+  station/     鏽錨站與站裡的人
+  supply/      空投補給
+  terra/       泰拉：地形、家園、晶耕族與晶龍
+  tide/        霧潮與屍骸之路
+  tool/        投擲道具
+  training/    新手訓練
+  wild/        各地的野生生物
+  work/        家園大工程
   world/       出生點與世界建築
   mixin/       物品欄、揮擊音效
 src/client/java/life/shizune/mistinn/client/
@@ -1085,11 +1115,6 @@ src/client/java/life/shizune/mistinn/client/
 src/gametest/  客戶端遊戲測試與拍攝
 docs/          設計文件
 ```
-
-## 接下來
-
-1. **霧宿的人**：霧宿裡的第3401號與其他沒有回去的獵人，能對話。設計見 [docs/phase5-design.md](docs/phase5-design.md)。
-2. **之後**：多人合作。
 
 ## 參與貢獻
 
