@@ -1,6 +1,8 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteBars;
 import life.shizune.mistinn.elite.EliteService;
@@ -164,6 +166,7 @@ public final class MistinnNemesisTest {
 		zombie.setHealth(1.0F);
 		zombie.die(helper.getLevel().damageSources().playerAttack(hunter));
 		int paid = SaltService.get(hunter) - before;
+		helper.assertTrue(AchievementService.has(hunter, Achievement.NEMESIS), "an old score settled is remembered");
 		zombie.discard();
 		gone(hunter);
 		return paid;
