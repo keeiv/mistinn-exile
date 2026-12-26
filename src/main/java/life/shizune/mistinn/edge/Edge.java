@@ -1,6 +1,9 @@
 package life.shizune.mistinn.edge;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.elite.Affix;
+import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.hardship.RustAnchorWeapons;
 import life.shizune.mistinn.registry.MistinnComponents;
@@ -59,7 +62,7 @@ public final class Edge {
 	/** What a blow takes: a light hit, and a heavy blow however many it reaches. A hard hide takes it twice. */
 	public static final int LIGHT = 1;
 	public static final int HEAVY = 2;
-	/** Those an edge is dulled on twice as fast: stone, crystal and iron. */
+	/** The kinds an edge is dulled on twice as fast: stone, crystal and iron. */
 	public static final TagKey<EntityType<?>> HARD = TagKey.create(Registries.ENTITY_TYPE, Mistinn.id("dulls_blades"));
 	/** The most edge a weapon has, for each root of its durability, and the step it is told in. */
 	private static final double PER_ROOT = 6.0;
@@ -124,9 +127,17 @@ public final class Edge {
 		stack.remove(MistinnComponents.EDGE_LOST);
 	}
 
+	/**
+	 * Whether this creature dulls an edge twice as fast as another would: its whole kind does, or it is an elite clad in
+	 * iron (鐵皮) or in a crust of salt still whole (鹽殼). Asked before the blow, which may be the one that cracks the crust.
+	 */
+	public static boolean hard(final LivingEntity creature) {
+		return creature.is(HARD) || EliteService.has(creature, Affix.IRONCLAD) || SaltCrust.whole(creature);
+	}
+
 	/** A blow with {@code weapon} has landed on {@code struck}: its edge is the worse for it, by {@code units} and by what it struck. */
 	public static void landed(final ServerPlayer hunter, final ItemStack weapon, final LivingEntity struck, final int units) {
-		landed(hunter, weapon, units, struck.is(HARD));
+		landed(hunter, weapon, units, hard(struck));
 	}
 
 	/** As above, for a blow that may have reached several; {@code hard} when any of them was hard. */

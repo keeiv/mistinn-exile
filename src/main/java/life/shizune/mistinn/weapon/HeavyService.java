@@ -286,11 +286,12 @@ public final class HeavyService {
 		int struck = 0;
 		boolean hard = false;
 		for (LivingEntity target : hit) {
+			boolean dulls = Edge.hard(target);
 			if (!blow(player, strike.weapon(), target, amount, shape, full, strike.special())) {
 				continue;
 			}
 			struck++;
-			hard |= target.is(Edge.HARD);
+			hard |= dulls;
 			if (farthest == null || target.distanceToSqr(player) > farthest.distanceToSqr(player)) {
 				farthest = target;
 			}

@@ -52,9 +52,10 @@ public final class FlowBlows {
 		boolean hard = false;
 		for (LivingEntity target : HeavyReach.targets(hunter, move.cut.shape())) {
 			double much = move.leaps() && target instanceof Player ? amount * ON_HUNTERS : amount;
+			boolean dulls = Edge.hard(target);
 			if (HeavyService.strike(hunter, hunter.getMainHandItem(), WeaponStyle.DRAW, target, much, move.cut.shape(), full)) {
 				struck++;
-				hard |= target.is(Edge.HARD);
+				hard |= dulls;
 			}
 		}
 		flow.hit = struck > 0;

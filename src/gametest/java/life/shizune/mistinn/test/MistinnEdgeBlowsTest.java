@@ -7,6 +7,9 @@ import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.edge.Sharpening;
 import life.shizune.mistinn.edge.WhetstoneItem;
+import life.shizune.mistinn.elite.Affix;
+import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridService;
@@ -184,6 +187,40 @@ public final class MistinnEdgeBlowsTest {
 				done(helper, hunter);
 			});
 		});
+	}
+
+	/** An elite clad in iron is as hard as iron; one in a crust of salt only until something heavy has it off. */
+	@GameTest(maxTicks = 160)
+	public void hardHides(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SMASH).get(WeaponMaterial.IRON)));
+		Husk husk = husk(helper, 0.0);
+		EliteService.make(husk, List.of(Affix.IRONCLAD));
+		helper.runAfterDelay(20, () -> {
+			int iron = light(hunter, husk);
+			EliteService.make(husk, List.of(Affix.SALTCRUSTED));
+			helper.runAfterDelay(20, () -> {
+				int salt = light(hunter, husk);
+				int before = Edge.lost(hunter.getMainHandItem());
+				helper.assertTrue(HeavyService.release(hunter, hunter.getMainHandItem(), 200), "let go");
+				helper.runAfterDelay(25, () -> {
+					int heavy = Edge.lost(hunter.getMainHandItem()) - before;
+					boolean cracked = !SaltCrust.whole(husk);
+					int bare = light(hunter, husk);
+					helper.assertTrue(iron == 2 && salt == 2, "a light hit on iron or on salt takes two: " + iron + ", " + salt);
+					helper.assertTrue(cracked && heavy == 4, "the heavy blow that has the crust off is dulled by it: " + heavy + ", cracked " + cracked);
+					helper.assertTrue(bare == 1, "without the crust it is flesh like any other: " + bare);
+					done(helper, hunter, husk);
+				});
+			});
+		});
+	}
+
+	/** What one light hit takes off the edge. */
+	private static int light(final ServerPlayer hunter, final Husk husk) {
+		int before = Edge.lost(hunter.getMainHandItem());
+		husk.setInvulnerableTime(0);
+		hunter.attack(husk);
+		return Edge.lost(hunter.getMainHandItem()) - before;
 	}
 
 	@GameTest(maxTicks = 40)
