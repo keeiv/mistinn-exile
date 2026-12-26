@@ -62,7 +62,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				Bestiary.Record record = BestiaryService.get(player);
 				check(Bestiary.ENTRIES.stream().noneMatch(entry -> record.seen(entry.id())), "a new hunter knows nothing of what they hunt");
 				int hunts = life.shizune.mistinn.hunt.HuntKinds.all().size();
-				check(Bestiary.ENTRIES.size() == 36 + hunts, "thirty-six creatures in the bestiary and the " + hunts + " great beasts of the hunt: " + Bestiary.ENTRIES.size());
+				check(Bestiary.ENTRIES.size() == 43 + hunts, "forty-three creatures in the bestiary and the " + hunts + " great beasts of the hunt: " + Bestiary.ENTRIES.size());
 			});
 			hunted(context, world);
 			theGuide(context, world);
@@ -186,7 +186,8 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 			context.waitTicks(2);
 			String id = Bestiary.ENTRIES.get(i).id();
 			if (Set.of("mistinn:snuffer", "mistinn:crystal_elder", "mistinn:pirate", "minecraft:enderman", "mistinn:gilt_moth", "mistinn:rime_hermit",
-				"mistinn:lantern_toad", "mistinn:chalk_tortoise", "mistinn:lantern_lurker", "mistinn:chalk_scorpion", "mistinn:ochre_vulture").contains(id)) {
+				"mistinn:lantern_toad", "mistinn:chalk_tortoise", "mistinn:lantern_lurker", "mistinn:chalk_scorpion", "mistinn:ochre_vulture",
+				"minecraft:phantom", "minecraft:blaze", "minecraft:ghast", "minecraft:witch", "minecraft:evoker", "minecraft:pillager", "minecraft:guardian").contains(id)) {
 				context.takeScreenshot("mistinn-bestiary-" + id.substring(id.indexOf(':') + 1));
 			}
 		}

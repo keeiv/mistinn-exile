@@ -82,7 +82,14 @@ public final class Bestiary {
 		new Entry(EntityTypes.SKELETON, false),
 		new Entry(EntityTypes.SPIDER, false),
 		new Entry(EntityTypes.CREEPER, false),
-		new Entry(EntityTypes.ENDERMAN, false)
+		new Entry(EntityTypes.ENDERMAN, false),
+		new Entry(EntityTypes.PHANTOM, false),
+		new Entry(EntityTypes.BLAZE, false),
+		new Entry(EntityTypes.GHAST, false),
+		new Entry(EntityTypes.WITCH, false),
+		new Entry(EntityTypes.EVOKER, false),
+		new Entry(EntityTypes.PILLAGER, false),
+		new Entry(EntityTypes.GUARDIAN, false)
 	));
 
 	private Bestiary() {

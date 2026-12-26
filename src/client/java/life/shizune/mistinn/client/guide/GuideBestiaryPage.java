@@ -19,6 +19,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -43,6 +44,8 @@ public final class GuideBestiaryPage {
 	private static final int MODEL_BOTTOM = 80;
 	private static final int TEXT_TOP = 84;
 	private static final int LEAF_TOP = 30;
+	/** How far a ghast hangs below the box it is hit in, as a share of the box. */
+	private static final float TRAILS = 1.7F;
 	/** Ids the pictured creatures are given, counting down from here. */
 	private static final int MODEL_IDS = -4000;
 
@@ -234,7 +237,7 @@ public final class GuideBestiaryPage {
 		LivingEntity model = model(entry);
 		if (model != null) {
 			int tall = MODEL_BOTTOM - MODEL_TOP;
-			float extent = Math.max(model.getBbHeight(), model.getBbWidth());
+			float extent = Math.max(model.getBbHeight(), model.getBbWidth()) * (entry.type() == EntityTypes.GHAST ? TRAILS : 1.0F);
 			int size = (int) Math.max(5.0F, Math.min(30.0F, tall * 0.8F / extent));
 			InventoryScreen.extractEntityInInventoryFollowsMouse(g, px + 14, y + MODEL_TOP, px + 114, y + MODEL_BOTTOM, size, 0.0625F, mouseX, mouseY, model);
 		}
