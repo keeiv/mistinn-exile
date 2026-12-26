@@ -6275,6 +6275,8 @@
   "message.mistinn.trial.learnt": "新しい技「%1$s」を覚えた。%2$s",
   "message.mistinn.trial.elsewhere": "書き留めておいた。自分のシングルプレイの世界に入れば、技が身につく。塩は「普通」か「錆錨」の世界で、一度だけ受け取れる。",
   "message.mistinn.trial.exempt": "予願の装備を身につけている間は、難しい挑戦の数に入らない。",
+  "message.mistinn.trial.along": "難しい挑戦「%1$s」　%2$s",
+  "message.mistinn.trial.broken": "難しい挑戦「%1$s」は %2$s で途切れた。次は初めから数え直し。",
   "message.mistinn.boon.clotted": "血がひとりでに止まった。",
   "message.mistinn.boon.answered": "風の中で、誰かが応えてくれた。",
   "death.attack.mistinn.echo": "%1$s は %2$s の影に斬られた",

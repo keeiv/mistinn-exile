@@ -912,7 +912,7 @@ The epic's achievements are sealed into the pack with its gear: in a world where
 
 **The hardest challenges** (a tab of their own, with frames and pictures of their own; not counted among the hundred and one)
 
-Thirty-one of them, and they are meant to be hard. All are shown from the start; hover one for what it asks, what it gives and how far you are.
+Thirty-one of them, and they are meant to be hard. All are shown from the start; hover one for what it asks, what it gives and how far you are. One that counts up tells you at each quarter of the way, and a long enough row that breaks leaves a line in chat saying how far it had come.
 
 - They run along three roads: **fighting**, such as bringing down a veteran great beast without a scratch; **footwork**, such as twenty perfect parries in a row; and **the long road**, such as ten thousand hostile creatures. The further right, the harder, and the last asks for all the others.
 - Each pays 4,000 to 20,000 salt (the last pays more) and teaches **a skill that is not on the skill tree**: a second jump in mid-air, a shadow that strikes back when you parry perfectly, or getting up whole, once a day, from what would have killed you.

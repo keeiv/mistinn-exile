@@ -36,6 +36,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +47,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import org.jspecify.annotations.Nullable;
 
 /** The hardest challenges: what each asks, what does not count, and how they stand on their tab. What can only be met head on is {@link MistinnTrialsPlayTest}'s. */
 public final class MistinnTrialsTest {
@@ -275,6 +278,24 @@ public final class MistinnTrialsTest {
 		helper.assertTrue(hunts == 2 && tens == 1 && crowns == 1, "a kind counts once: " + hunts + ", " + tens + ", " + crowns);
 		helper.assertTrue(awake == 1, "and a branch once, with all its steps: " + awake);
 		helper.succeed();
+	}
+
+	/** A word at each quarter of a long way and at each step of a short one, and one for a row gone that had come to anything. */
+	@GameTest(maxTicks = 20)
+	public void wordOnTheWay(final GameTestHelper helper) {
+		String slips = said(Trial.FIFTY_SLIPS, 11, 12);
+		String broken = said(Trial.FIFTY_SLIPS, 31, 0);
+		helper.assertTrue("message.mistinn.trial.along".equals(slips), "a quarter of the way is worth a word: " + slips);
+		helper.assertTrue(said(Trial.FIFTY_SLIPS, 12, 13) == null && said(Trial.FIFTY_SLIPS, 11, 0) == null, "one more is not, nor is a row that had hardly begun");
+		helper.assertTrue("message.mistinn.trial.broken".equals(broken), "a row of thirty-one gone is: " + broken);
+		helper.assertTrue("message.mistinn.trial.along".equals(said(Trial.THREE_CLEAN, 0, 1)), "each of three is a step of its own");
+		helper.assertTrue(said(Trial.WARDEN, 0, 1) == null && said(Trial.MELLOW_WISH, 6, 7) == null, "what is done at one go has no way to be along, and the last keeps its own counsel");
+		helper.succeed();
+	}
+
+	private static @Nullable String said(final Trial trial, final int had, final int count) {
+		Component news = Tally.news(trial, had, count);
+		return news == null ? null : ((TranslatableContents) news.getContents()).getKey();
 	}
 
 	// ── The book ──────────────────────────────────────────────────
