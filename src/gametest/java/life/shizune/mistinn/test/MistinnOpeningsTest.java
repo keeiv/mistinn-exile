@@ -11,6 +11,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
@@ -121,6 +122,29 @@ public final class MistinnOpeningsTest {
 			gone(hunter);
 			helper.assertFalse(blade, "a blade does not put it out");
 			helper.assertTrue(put && fell > 1.0, "snow does, and it drops: " + put + ", " + fell);
+			helper.succeed();
+		});
+	}
+
+	/** A ghast struck with its mouth open spits nothing, and comes down. */
+	@GameTest(maxTicks = 80)
+	public void aGhastChokes(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Ghast ghast = helper.spawn(EntityTypes.GHAST, new BlockPos(4, 30, 4));
+		strike(hunter, ghast);
+		boolean shut = StaggerService.staggered(ghast);
+		// its goal of fireballs shuts its mouth again whenever it ends
+		ghast.getGoalSelector().getAvailableGoals().forEach(WrappedGoal::start);
+		ghast.setCharging(true);
+		strike(hunter, ghast);
+		boolean caught = StaggerService.staggered(ghast) && !ghast.isCharging();
+		double from = ghast.getY();
+		helper.runAfterDelay(10, () -> {
+			double fell = from - ghast.getY();
+			ghast.discard();
+			gone(hunter);
+			helper.assertFalse(shut, "with its mouth shut it is not open");
+			helper.assertTrue(caught && fell > 3.0, "about to spit, it chokes and drops: " + caught + ", " + fell);
 			helper.succeed();
 		});
 	}
