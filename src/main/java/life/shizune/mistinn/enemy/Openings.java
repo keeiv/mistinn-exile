@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import life.shizune.mistinn.mixin.SpellcasterCastAccessor;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,6 +52,8 @@ public final class Openings {
 	static {
 		KINDS.put(EntityTypes.PHANTOM, new Opening((mob, source) -> doing(mob, Swoop.class), 50, true, mob -> { }));
 		KINDS.put(EntityTypes.WITCH, new Opening((mob, source) -> mob instanceof Witch witch && witch.isDrinkingPotion(), 40, false, Openings::spill));
+		KINDS.put(EntityTypes.EVOKER, new Opening((mob, source) -> mob instanceof SpellcasterIllager caster && caster.isCastingSpell(), 40, false,
+			mob -> ((SpellcasterCastAccessor) mob).mistinn$setCasting(0)));
 		// one more to a line
 	}
 
