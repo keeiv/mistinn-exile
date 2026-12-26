@@ -97,6 +97,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Swings | Every blow has a wind-up, a strike, an overshoot and a recovery, and leaves a cut of vanilla-style pixel light where it lands, turned to the blow: the blade's diagonal, the greatsword's chop, the spear's line, the dagger's two crossing cuts, the hammer's sweep, the scythe's rising reap. Hold use to charge a **heavy blow** that hits everything in its reach. Third person twists and steps into it. In first person the view swings with the blow and jolts on a hit. |
 | Vanilla monsters | Their voices are built from CC0 recordings, lower and more savage; their movement and poses are remade for each rig. They stalk low once they have a hunter, and every melee blow has a windup you can see and hear, and roll away from. A hunter whose legs are both destroyed is executed: see [Vanilla monsters and executions](#vanilla-monsters-and-executions). |
 | Elites | Creatures that spawn of themselves are now and then elites: a golden name, gold dust about them, half again the life, and one to three affixes (Swift, Ironclad, Hulking, Bloodthirsty, Mistwalker, Volatile, Warchief, Bonebreaker, Saltcrusted, Hushed). Commoner by night and far out; they pay more salt and may drop medical supplies. See [Elites](#elites). |
+| Your nemesis | A creature that kills you remembers you: it gains an affix and a red name, waits where you fell, and is marked on your maps with a red skull. It grows worse each time it kills you; settling it pays 160 to 400 salt more |
 | Fog tide | From a world's third night on, each night has about a 15% chance (10% on Easy, 25% at Rust Anchor): a bell tolls far off and the fog rolls in on every side and stays all night, the world ending twenty or thirty blocks off. Nobody can sleep while it is up, and the bell wakes anyone already in bed. Every 20 seconds one to three of the place's own creatures walk out of the dark 20 to 36 blocks from each hunter (none while 16 hostile creatures are already within 48 blocks), elites come twice as often and pirate landings twice as readily. At dawn it ebbs; a hunter who was there when it rose and never fell gets 200 salt every time, and every golden bell rings for them ten minutes sooner, as after a night in bed; the first time earns the achievement too. The sleepless night brings no phantoms, and no two nights running are tides. With mob spawning turned off by game rule, nothing walks out. |
 | Mist herons | Up to two wary grey herons on the shallows in the fog round the lighthouse, by the water where they can. One sees you at nine blocks, fourteen if you run, and only three and a half if you sneak; when it cries, the herons near it take flight and the monsters that hunt by ear come to look. They fly from what walks in the fog too: a heron flying up where no one walked means something is coming. Bring one down in a single blow before it cries and there is no sound at all, kept as the achievement Not a Sound. |
 | Stamina and rolls | Swings, sprints and rolls cost stamina. The legs determine how far a roll goes and the arms shape its motion. Badly injured legs can force a dive, whose landing strains the upper body. |
@@ -464,6 +465,18 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 
 - While an elite is fighting you (or you it), hunters within 24 blocks see its golden bar at the top of the screen.
 - An elite pays (its affixes + 1) times its kind's salt, counting the extra life; brought down by a hunter, each affix has a 60% chance to leave something: salt, a tourniquet, a splint, painkillers, now and then a surgery kit or a potent injector.
+
+### Your nemesis
+
+A creature of a kind that may be an elite becomes your **nemesis** once it has killed you, with a red "[Nemesis]" before its name.
+
+- An ordinary one becomes an elite, and an elite gains an affix; each further time it kills you it gains another, up to three, and is healed whole.
+- It never despawns and does not burn in the sun. With nobody to fight, it walks back to where you fell and loiters there.
+- A red skull marks it on the minimap and the large map, or where it was last seen while it is far off. Only you see yours.
+- It knows you: it sees you from half again as far as its kind does, and leaves whoever it was after for you. Behind a wall, down, or stalking with your night-vision goggles, you are as hidden from it as from any other.
+- Its bar is red, and counts how many times it has killed you.
+- Settling it pays 160 to 400 salt on top of an elite's (more the more often it has killed you, up to five), shared with those fighting beside you within 32 blocks. Be there yourself for the achievement Old Scores.
+- You have one at a time. None comes of a training world, head-on fights, the salt board, an expedition or Peaceful; nor of a bounty, the land's big game, or a creature with a name of its own.
 
 ## Death and the end of the mission
 
