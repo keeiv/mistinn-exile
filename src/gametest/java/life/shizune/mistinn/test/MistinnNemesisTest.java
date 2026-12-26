@@ -4,9 +4,11 @@ import java.util.List;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.nemesis.GraveGoal;
+import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.nemesis.NemesisService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -125,6 +127,24 @@ public final class MistinnNemesisTest {
 			helper.assertTrue(left < GraveGoal.NEAR, "it is back by the grave: " + left);
 			zombie.discard();
 		});
+	}
+
+	/** The hunter's maps show where it stands, then where it was last seen, and nothing once it is gone. */
+	@GameTest(maxTicks = 40)
+	public void markedOnTheMaps(final GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer hunter = hunter(helper);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		NemesisMark.update(server, hunter);
+		helper.assertTrue(hunter.getAttached(NemesisMark.MARK) == null, "nothing is marked for one who has none");
+		NemesisService.felled(hunter, zombie);
+		NemesisMark.update(server, hunter);
+		helper.assertTrue(GlobalPos.of(helper.getLevel().dimension(), zombie.blockPosition()).equals(hunter.getAttached(NemesisMark.MARK)), "it is marked where it stands");
+		zombie.discard();
+		NemesisMark.update(server, hunter);
+		helper.assertTrue(hunter.getAttached(NemesisMark.MARK) == null, "gone, its mark goes");
+		gone(hunter);
+		helper.succeed();
 	}
 
 	private static Mob creature(final GameTestHelper helper, final net.minecraft.world.entity.EntityType<? extends Mob> type) {

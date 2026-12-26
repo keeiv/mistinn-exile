@@ -4888,6 +4888,7 @@
   "gui.mistinn.map.legend.residue": "你的墓碑",
   "gui.mistinn.map.legend.old_stone": "还有东西的旧墓碑",
   "gui.mistinn.map.legend.bounty": "悬赏",
+  "gui.mistinn.map.legend.nemesis": "你的宿敌",
   "gui.mistinn.map.legend.supply": "补给桶",
   "gui.mistinn.map.legend.camp": "营地（灰色是空的）",
   "gui.mistinn.map.keys.zoom": "滚轮　缩放",
