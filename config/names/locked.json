@@ -2933,6 +2933,7 @@
   "life.shizune.mistinn.client.gear.TailShape",
   "life.shizune.mistinn.client.grid.BodyColumn",
   "life.shizune.mistinn.client.grid.GridButtons",
+  "life.shizune.mistinn.client.grid.GridDraw",
   "life.shizune.mistinn.client.grid.GridFit",
   "life.shizune.mistinn.client.grid.GridPanel",
   "life.shizune.mistinn.client.grid.GridSidebar",

@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.expedition;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import life.shizune.mistinn.client.grid.GridDraw;
 import life.shizune.mistinn.client.grid.GridPanel;
 import life.shizune.mistinn.expedition.SearchMenu;
 import life.shizune.mistinn.grid.ItemSizes;
@@ -74,7 +75,7 @@ public final class SearchScreen extends AbstractContainerScreen<SearchMenu> {
 				ItemStack stack = this.menu.slots.get(i).getItem();
 				if (!stack.isEmpty()) {
 					int[] upright = ItemSizes.of(stack);
-					GridPanel.drawPlaced(g, this.font, new Placed(0, 0, 0, upright[0] != at.w(), stack), x, y);
+					GridDraw.drawPlaced(g, this.font, new Placed(0, 0, 0, upright[0] != at.w(), stack), x, y);
 				}
 				continue;
 			}

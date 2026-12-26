@@ -26,7 +26,7 @@ final class GridSockets {
 		int size = socket.size();
 		int inset = (size - GridPanel.CELL) / 2;
 		Item meant = meant(socket.socket());
-		GridPanel.drawCellBack(g, x, y, size, worn.isEmpty() ? null : Tiers.of(worn));
+		GridDraw.drawCellBack(g, x, y, size, worn.isEmpty() ? null : Tiers.of(worn));
 		if (!worn.isEmpty()) {
 			g.item(worn, x + inset, y + inset);
 		} else if (meant != null) {
