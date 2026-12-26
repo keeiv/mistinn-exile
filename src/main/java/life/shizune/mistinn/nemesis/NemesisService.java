@@ -16,6 +16,7 @@ import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.epic.EpicHunts;
 import life.shizune.mistinn.expedition.Grounds;
+import life.shizune.mistinn.salt.Spoils;
 import life.shizune.mistinn.story.WorldMode;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -25,9 +26,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -47,6 +51,12 @@ import org.jspecify.annotations.Nullable;
 public final class NemesisService {
 	/** The most affixes one can come to. */
 	public static final int MOST = 3;
+	/** What settling one pays, for each time it felled its hunter besides, and how many of those count. */
+	public static final int PRIZE = 100;
+	public static final int PRIZE_EACH = 60;
+	public static final int COUNTED = 5;
+	/** Those this near when it falls share in it, like a bounty. */
+	public static final double SHARE_RANGE = BountyService.SHARE_RANGE;
 
 	/** A hunter's nemesis: the creature, how many times it has felled them, and where it last did. */
 	public record Foe(UUID creature, int felled, GlobalPos grave) {
@@ -138,8 +148,41 @@ public final class NemesisService {
 				felled(hunter, mob);
 			}
 		} else if (isNemesis(entity)) {
-			forget(level.getServer(), entity);
+			settled(level, entity, source);
 		}
+	}
+
+	/** It is dead: whoever brought it down is paid for what it had come to, and its hunter hears of it wherever they are. */
+	private static void settled(final ServerLevel level, final LivingEntity creature, final DamageSource source) {
+		MinecraftServer server = level.getServer();
+		UUID owner = creature.getAttachedOrThrow(OF);
+		int felled = of(server, owner).felled();
+		forget(server, creature);
+		ServerPlayer hunter = server.getPlayerList().getPlayer(owner);
+		ServerPlayer killer = source.getEntity() instanceof ServerPlayer player ? player
+			: creature.getLastHurtByPlayer() instanceof ServerPlayer striker ? striker : null;
+		if (killer == null) {
+			if (hunter != null) {
+				hunter.sendSystemMessage(Component.translatable("message.mistinn.nemesis.lost", creature.getDisplayName()));
+			}
+			return;
+		}
+		int prize = prize(felled);
+		List<ServerPlayer> hunters = Spoils.split(killer, creature, prize, SHARE_RANGE);
+		List<ServerPlayer> told = new ArrayList<>(hunters);
+		if (hunter != null && !told.contains(hunter)) {
+			told.add(hunter);
+		}
+		Component names = ComponentUtils.formatList(hunters, Component.translatable("list.mistinn.comma"), ServerPlayer::getDisplayName);
+		Component news = Component.translatable(hunters.size() == 1 ? "message.mistinn.nemesis.settled" : "message.mistinn.nemesis.settled_together",
+			names, creature.getDisplayName(), Spoils.share(prize, hunters.size())).withStyle(ChatFormatting.GOLD);
+		told.forEach(each -> each.sendSystemMessage(news));
+		level.playSound(null, creature.getX(), creature.getY(), creature.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.2F, 0.8F);
+	}
+
+	/** What settling one pays, on top of an elite's salt: more for each time it felled its hunter, up to {@link #COUNTED}. */
+	public static int prize(final int felled) {
+		return PRIZE + PRIZE_EACH * Math.min(COUNTED, felled);
 	}
 
 	/** This creature has brought the hunter down: it is their nemesis from now on, or a worse one than it was. */

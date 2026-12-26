@@ -7,6 +7,7 @@ import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.nemesis.GraveGoal;
 import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.nemesis.NemesisService;
+import life.shizune.mistinn.salt.SaltService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -130,6 +131,42 @@ public final class MistinnNemesisTest {
 			helper.assertTrue(left < GraveGoal.NEAR, "it is back by the grave: " + left);
 			zombie.discard();
 		});
+	}
+
+	/** Settling it pays more the more it has felled them; one that dies by itself pays nobody. */
+	@GameTest(maxTicks = 40)
+	public void theScoreSettled(final GameTestHelper helper) {
+		helper.assertTrue(NemesisService.prize(2) > NemesisService.prize(1) && NemesisService.prize(50) == NemesisService.prize(NemesisService.COUNTED), "more for more, up to a point");
+		int once = settle(helper, 1);
+		int twice = settle(helper, 2);
+		helper.assertTrue(once >= NemesisService.prize(1), "it pays on top of an elite's salt: " + once);
+		helper.assertTrue(twice > once, "and more for a second fall: " + twice);
+
+		ServerPlayer hunter = hunter(helper);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		NemesisService.felled(hunter, zombie);
+		int before = SaltService.get(hunter);
+		zombie.kill(helper.getLevel());
+		int after = SaltService.get(hunter);
+		gone(hunter);
+		helper.assertTrue(after == before, "one that dies by itself pays nothing: " + (after - before));
+		helper.succeed();
+	}
+
+	/** What a hunter gets for the one that felled them this many times. */
+	private static int settle(final GameTestHelper helper, final int felled) {
+		ServerPlayer hunter = hunter(helper);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		for (int i = 0; i < felled; i++) {
+			NemesisService.felled(hunter, zombie);
+		}
+		int before = SaltService.get(hunter);
+		zombie.setHealth(1.0F);
+		zombie.die(helper.getLevel().damageSources().playerAttack(hunter));
+		int paid = SaltService.get(hunter) - before;
+		zombie.discard();
+		gone(hunter);
+		return paid;
 	}
 
 	/** Its bar is red, and says how many times it has felled them. */
