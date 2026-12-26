@@ -13,6 +13,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.Evoker;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
@@ -99,6 +101,28 @@ public final class MistinnOpeningsTest {
 		BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
 		hunter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
 		return hunter;
+	}
+
+	/** A blade does not put a blaze out; a snowball does, and it comes down. */
+	@GameTest(maxTicks = 80)
+	public void aBlazeIsPutOut(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Mob blaze = helper.spawn(EntityTypes.BLAZE, new BlockPos(3, 7, 3));
+		strike(hunter, blaze);
+		boolean blade = StaggerService.staggered(blaze);
+		Snowball snow = new Snowball(helper.getLevel(), hunter, new ItemStack(Items.SNOWBALL));
+		blaze.damageCooldownTime = 0;
+		blaze.hurtServer(helper.getLevel(), hunter.damageSources().thrown(snow, hunter), 3.0F);
+		boolean put = StaggerService.staggered(blaze);
+		double from = blaze.getY();
+		helper.runAfterDelay(10, () -> {
+			double fell = from - blaze.getY();
+			blaze.discard();
+			gone(hunter);
+			helper.assertFalse(blade, "a blade does not put it out");
+			helper.assertTrue(put && fell > 1.0, "snow does, and it drops: " + put + ", " + fell);
+			helper.succeed();
+		});
 	}
 
 	/** A blow of a hunter's. */

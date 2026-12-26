@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import life.shizune.mistinn.mixin.SpellcasterCastAccessor;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +26,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -54,6 +59,7 @@ public final class Openings {
 		KINDS.put(EntityTypes.WITCH, new Opening((mob, source) -> mob instanceof Witch witch && witch.isDrinkingPotion(), 40, false, Openings::spill));
 		KINDS.put(EntityTypes.EVOKER, new Opening((mob, source) -> mob instanceof SpellcasterIllager caster && caster.isCastingSpell(), 40, false,
 			mob -> ((SpellcasterCastAccessor) mob).mistinn$setCasting(0)));
+		KINDS.put(EntityTypes.BLAZE, new Opening((mob, source) -> cold(source), 60, true, Openings::hiss));
 		// one more to a line
 	}
 
@@ -119,6 +125,20 @@ public final class Openings {
 			speed.removeModifier(DRINKING);
 		}
 		mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SPLASH_POTION_BREAK, SoundSource.HOSTILE, 1.0F, 1.0F);
+	}
+
+	/** Whether it was a snowball, or a splash of plain water. */
+	private static boolean cold(final DamageSource source) {
+		return source.getDirectEntity() instanceof Snowball || source.getDirectEntity() instanceof AbstractThrownPotion bottle
+			&& bottle.getItem().getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY).is(Potions.WATER);
+	}
+
+	/** Its fire goes out in a cloud of steam. */
+	private static void hiss(final Mob mob) {
+		mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.4F, 0.8F);
+		if (mob.level() instanceof ServerLevel level) {
+			level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY(0.5), mob.getZ(), 20, 0.3, 0.5, 0.3, 0.03);
+		}
 	}
 
 	/** Whatever keeps it up is no use to it: it drops until it lands or has its wits back. */
