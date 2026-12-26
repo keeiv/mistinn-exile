@@ -25,6 +25,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
@@ -62,6 +63,7 @@ public final class Openings {
 			mob -> ((SpellcasterCastAccessor) mob).mistinn$setCasting(0)));
 		KINDS.put(EntityTypes.BLAZE, new Opening((mob, source) -> cold(source), 60, true, Openings::hiss));
 		KINDS.put(EntityTypes.GHAST, new Opening((mob, source) -> mob instanceof Ghast ghast && ghast.isCharging(), 80, true, mob -> { }));
+		KINDS.put(EntityTypes.GUARDIAN, new Opening((mob, source) -> mob instanceof Guardian guardian && guardian.hasActiveAttackTarget(), 50, false, mob -> { }));
 		// one more to a line
 	}
 

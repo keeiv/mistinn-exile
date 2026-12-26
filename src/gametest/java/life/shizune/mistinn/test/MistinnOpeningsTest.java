@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
@@ -146,6 +147,26 @@ public final class MistinnOpeningsTest {
 			helper.assertFalse(shut, "with its mouth shut it is not open");
 			helper.assertTrue(caught && fell > 3.0, "about to spit, it chokes and drops: " + caught + ", " + fell);
 			helper.succeed();
+		});
+	}
+
+	/** A guardian struck as its beam burns loses it. */
+	@GameTest(maxTicks = 200)
+	public void aGuardiansBeamBreaks(final GameTestHelper helper) {
+		ServerPlayer hunter = here(helper);
+		Guardian guardian = helper.spawn(EntityTypes.GUARDIAN, new BlockPos(6, 2, 6));
+		strike(hunter, guardian);
+		boolean idle = StaggerService.staggered(guardian);
+		helper.onEachTick(() -> guardian.setTarget(hunter));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(guardian.hasActiveAttackTarget(), "no beam yet");
+			strike(hunter, guardian);
+			boolean caught = StaggerService.staggered(guardian);
+			boolean beam = guardian.hasActiveAttackTarget();
+			guardian.discard();
+			gone(hunter);
+			helper.assertFalse(idle, "with no beam it is not open");
+			helper.assertTrue(caught && !beam, "its beam breaks: " + caught + ", " + beam);
 		});
 	}
 
