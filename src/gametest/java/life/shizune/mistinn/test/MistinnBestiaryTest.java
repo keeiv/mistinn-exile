@@ -191,9 +191,23 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				context.takeScreenshot("mistinn-bestiary-" + id.substring(id.indexOf(':') + 1));
 			}
 		}
+		hard(context, screen);
 		leaves(context, screen);
 		titles(context, screen);
 		context.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	/** What dulls a weapon twice as fast has a whetstone by its picture, and says why under the pointer; flesh has none. */
+	private static void hard(final ClientGameTestContext context, final HunterGuideScreen screen) {
+		check(context.computeOnClient(mc -> Bestiary.ENTRIES.stream().filter(GuideBestiaryPage::dulls).map(Bestiary.Entry::key).collect(java.util.stream.Collectors.toSet()))
+			.equals(Set.of("crystal_lizard", "crystal_drake", "gate_sentry", "crystal_elder")), "the crystal ones and the gate's sentry are hard, and nothing else in the bestiary");
+		int drake = Bestiary.ENTRIES.indexOf(Bestiary.of(MistinnEntities.CRYSTAL_DRAKE));
+		context.runOnClient(mc -> screen.selectBestiary(drake));
+		double[] stone = context.computeOnClient(mc -> GuideBestiaryPage.hardCentre(screen));
+		double scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+		context.getInput().setCursorPos(stone[0] * scale, stone[1] * scale);
+		context.waitTicks(3);
+		context.takeScreenshot("mistinn-bestiary-hard");
 	}
 
 	/** A great beast's page turns to a second leaf of its weakness and its tell, and opening another creature turns it back. */
