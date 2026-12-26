@@ -50,6 +50,7 @@ public class MissionEndScreen extends DeathScreen {
 	/** Offsets down the column from its top. */
 	private static final int CAUSE_AT = 36;
 	private static final int QUOTE_AT = 52;
+	private static final int NEMESIS_AT = 65;
 	private static final int CHOICES_AT = 74;
 	private static final int HEART_AT = 124;
 	/** One choice's height, with the gap under it. */
@@ -155,6 +156,12 @@ public class MissionEndScreen extends DeathScreen {
 				Component.translatable("death.mistinn.executed").withColor(CRIMSON));
 		}
 		return cause;
+	}
+
+	/** What a hunter whose nemesis has just killed them is told of it, or null for one who died of anything else. */
+	public static @Nullable Component nemesis(final LocalPlayer player) {
+		Integer times = player.getAttached(life.shizune.mistinn.nemesis.NemesisMark.FELLED);
+		return times == null ? null : times == 1 ? Component.translatable("death.mistinn.nemesis.risen") : Component.translatable("death.mistinn.nemesis.again", times);
 	}
 
 	/** The cause line as drawn (for the client game test). */
@@ -323,6 +330,13 @@ public class MissionEndScreen extends DeathScreen {
 			String close = Component.translatable("quote.mistinn.close").getString();
 			String typed = open + line.substring(0, shown) + (shown == line.length() ? close : "");
 			this.line(g, Component.literal(typed), font.width(open + line + close), cx, top + QUOTE_AT, alpha << 24 | 0xE8E0D2);
+		}
+
+		// 宿敵: the one that did it will be there when they come back
+		Component nemesis = nemesis(this.player);
+		int told = (int) (255 * Mth.clamp((since - 1.4F) / 0.6F, 0.0F, 1.0F));
+		if (nemesis != null && told >= 8) {
+			this.line(g, nemesis, font.width(nemesis), cx, top + NEMESIS_AT, told << 24 | RED);
 		}
 
 		if (!this.shown && since > 1.4F) {

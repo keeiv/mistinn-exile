@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +26,14 @@ public final class NemesisMark {
 	/** Known only to the hunter whose it is; worked out afresh when they join. */
 	public static final AttachmentType<GlobalPos> MARK = Synced.of(AttachmentRegistry.<GlobalPos>create(Mistinn.id("nemesis_mark"), builder -> builder
 		.syncWith(GlobalPos.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), GlobalPos.STREAM_CODEC, Synced.Reach.SELF);
+
+	/**
+	 * That what killed the hunter this time is their nemesis, and how many times it has felled them by now: for the
+	 * screen they lie under, where a line in the chat would be gone before they can read it. The one who gets up is
+	 * another player to the game, and does not have it.
+	 */
+	public static final AttachmentType<Integer> FELLED = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("nemesis_felled"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly())), ByteBufCodecs.VAR_INT, Synced.Reach.SELF);
 
 	private NemesisMark() {
 	}

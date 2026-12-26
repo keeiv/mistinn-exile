@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bounty.BountyService;
+import life.shizune.mistinn.client.death.DeathScene;
+import life.shizune.mistinn.client.death.MissionEndScreen;
 import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
 import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.nemesis.NemesisService;
@@ -79,7 +81,27 @@ public final class MistinnNemesisLookTest implements FabricClientGameTest {
 			context.waitTicks(10);
 			context.takeScreenshot(TestScreenshotOptions.of("map").disableCounterPrefix().withDestinationDir(DIR));
 			context.setScreen(() -> null);
+			felled(context, world, ids[0]);
 		}
+	}
+
+	/** The screen they lie under says who did it and how often by now; the one who gets up is told nothing of it. */
+	private static void felled(final ClientGameTestContext context, final TestSingleplayerContext world, final int nemesis) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			ServerLevel level = player.level();
+			player.hurtServer(level, level.damageSources().mobAttack((Zombie) level.getEntity(nemesis)), 100_000.0F);
+		});
+		context.waitFor(mc -> mc.gui.screen() instanceof MissionEndScreen, 100);
+		// the scene, then the words as they come up
+		context.waitTicks((int) (DeathScene.SCREEN * 20.0F) + 80);
+		String line = context.computeOnClient(mc -> MissionEndScreen.nemesis(mc.player) == null ? "" : MissionEndScreen.nemesis(mc.player).getString());
+		check(line.contains("3"), "the death screen says it has felled them three times now: " + line);
+		context.takeScreenshot(TestScreenshotOptions.of("death").disableCounterPrefix().withDestinationDir(DIR));
+		context.runOnClient(mc -> mc.player.respawn());
+		context.waitFor(mc -> mc.player != null && mc.player.isAlive() && !(mc.gui.screen() instanceof MissionEndScreen), 200);
+		context.waitTicks(10);
+		check(context.computeOnClient(mc -> MissionEndScreen.nemesis(mc.player) == null), "back on their feet, that is over");
 	}
 
 	private static void check(final boolean ok, final String what) {

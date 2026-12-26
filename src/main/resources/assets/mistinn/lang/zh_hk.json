@@ -1284,6 +1284,8 @@
   "death.mistinn.title.path": "倒下了",
   "death.mistinn.title.home": "倒下了",
   "death.mistinn.title.hirari": "啊，掉下來了",
+  "death.mistinn.nemesis.risen": "牠成了你的宿敵，會在這裏等你回來。",
+  "death.mistinn.nemesis.again": "你的宿敵第 %s 次打倒了你，又變強了。",
   "death.mistinn.return": "回歸任務",
   "death.mistinn.return.path": "換下一個人出發",
   "death.mistinn.return.path.last": "再陪大家一下",
