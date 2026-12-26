@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import life.shizune.mistinn.team.PingService;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -42,6 +43,8 @@ public final class PingClient implements HudElement {
 	private static final int FADE = 40;
 	/** How many marks one hunter keeps up at once: the oldest goes. */
 	private static final int EACH = 3;
+	/** A marked thing this near that is not to be seen any more is gone, not merely too far off to know of. */
+	private static final double NEAR = 24.0;
 	/** Where the pointers to marks off screen sit, round the crosshair. */
 	private static final int RING = 64;
 
@@ -63,6 +66,8 @@ public final class PingClient implements HudElement {
 			PINGS.clear();
 			pressed = Long.MIN_VALUE / 2;
 		});
+		// through a portal: the places marked are in the land left behind
+		ClientLevelEvents.AFTER_CLIENT_LEVEL_CHANGE.register((mc, level) -> PINGS.clear());
 	}
 
 	/** The marks up now, oldest first. */
@@ -84,7 +89,16 @@ public final class PingClient implements HudElement {
 			}
 		}
 		long now = mc.level == null ? 0L : mc.level.getGameTime();
-		PINGS.removeIf(ping -> now - ping.born() > LIFE);
+		PINGS.removeIf(ping -> now - ping.born() > LIFE || gone(mc, ping));
+	}
+
+	/** Whether what a mark rides on is dead or taken: a mark left where it once stood would only mislead. */
+	private static boolean gone(final Minecraft mc, final Ping ping) {
+		if (ping.entity() < 0 || mc.level == null || mc.player == null) {
+			return false;
+		}
+		Entity entity = mc.level.getEntity(ping.entity());
+		return entity == null ? mc.player.position().closerThan(ping.at(), NEAR) : !entity.isAlive();
 	}
 
 	/** Marks what is under the crosshair: the first creature or thing on the line, else the block it meets. */
