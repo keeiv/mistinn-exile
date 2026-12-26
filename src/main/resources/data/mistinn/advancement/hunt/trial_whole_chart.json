@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_ten_thousand",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.whole_chart.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "12000",
+            {
+              "translate": "boon.mistinn.past_the_edge"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/whole_chart"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.whole_chart"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

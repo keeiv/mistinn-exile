@@ -24,6 +24,8 @@ public abstract class DarkHidesMixin {
 		}
 		// 霧裡人: one of the mist is seen from less far, dark or not
 		double seen = visible * life.shizune.mistinn.skill.SpeedPerks.sight(hunter);
+		// and at night, one who knows the fog from half as far
+		seen *= life.shizune.mistinn.trial.BoonSteps.sight(hunter);
 		return NoiseService.hidden(hunter) ? seen * NoiseService.IN_THE_DARK : seen;
 	}
 }

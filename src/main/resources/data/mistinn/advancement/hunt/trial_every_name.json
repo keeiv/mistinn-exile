@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_all_night",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.every_name.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "16000",
+            {
+              "translate": "boon.mistinn.old_hand"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/every_name"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.every_name"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

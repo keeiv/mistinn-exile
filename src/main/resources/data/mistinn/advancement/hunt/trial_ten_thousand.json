@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_long_way",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.ten_thousand.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "10000",
+            {
+              "translate": "boon.mistinn.sweep"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/ten_thousand"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.ten_thousand"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

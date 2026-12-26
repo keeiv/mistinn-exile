@@ -103,7 +103,7 @@ public final class TierText {
 
 		if (Edge.has(stack)) {
 			// the two a weapon lives by: what it has left of its edge and of itself
-			int percent = Edge.percent(stack);
+			int percent = Edge.percent(net.minecraft.client.Minecraft.getInstance().player, stack);
 			lines.add(at++, Component.translatable("tooltip.mistinn.edge", Edge.left(stack), Edge.most(stack)).withColor(percent < 100 ? BLUNTED : SHARP));
 			if (percent < 100) {
 				lines.add(at++, Component.translatable("tooltip.mistinn.edge.blunt", percent).withColor(BAD));

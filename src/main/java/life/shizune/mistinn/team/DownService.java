@@ -226,6 +226,7 @@ public final class DownService {
 
 	/** Puts the hunter on the ground. Called by {@link BodyService#set} for the blow that would have killed them. */
 	public static void knockDown(final ServerPlayer player) {
+		life.shizune.mistinn.trial.Trials.fell(player);
 		life.shizune.mistinn.body.Hands.free(player);
 		player.stopRiding();
 		player.stopFallFlying();

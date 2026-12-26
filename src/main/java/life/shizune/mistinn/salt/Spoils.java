@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import life.shizune.mistinn.trial.Boon;
+import life.shizune.mistinn.trial.Boons;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,6 +29,9 @@ public final class Spoils {
 	/** How much the pot grows for each hunter past the first. */
 	public static final float EACH = 0.5F;
 
+	/** 鹹風: what a share is worth to whoever has it. */
+	public static final float SALT_WIND = 1.3F;
+
 	/** Who hurt each creature, and when they last did, in game time. */
 	private static final Map<LivingEntity, Map<UUID, Long>> BLED = new WeakHashMap<>();
 
@@ -46,7 +51,7 @@ public final class Spoils {
 		List<ServerPlayer> hunters = sharers(killer, victim, 0.0);
 		int each = share(SaltService.rewardFor(victim), hunters.size());
 		for (ServerPlayer hunter : hunters) {
-			SaltService.reward(hunter, victim, each);
+			SaltService.reward(hunter, victim, Boons.has(hunter, Boon.SALT_WIND) ? Math.round(each * SALT_WIND) : each);
 		}
 	}
 

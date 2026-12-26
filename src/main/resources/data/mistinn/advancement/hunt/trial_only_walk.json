@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_dry_tide",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.only_walk.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "12000",
+            {
+              "translate": "boon.mistinn.stroll"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/only_walk"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.only_walk"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

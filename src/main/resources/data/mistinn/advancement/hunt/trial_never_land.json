@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_four_in_a_roll",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.never_land.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "5000",
+            {
+              "translate": "boon.mistinn.one_more_step"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/never_land"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.never_land"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

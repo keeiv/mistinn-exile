@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_never_down",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.three_hundred.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "12000",
+            {
+              "translate": "boon.mistinn.good_haul"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/three_hundred"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.three_hundred"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

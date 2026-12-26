@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_nether_walk",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.dry_tide.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "10000",
+            {
+              "translate": "boon.mistinn.fog_sense"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/dry_tide"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.dry_tide"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -149,6 +149,8 @@ public final class StrengthPerks {
 		bonus += SpeedPerks.counter(player);
 		// 熱血, from the blood road: with the body nearly spent
 		bonus += BodyPerks.fury(player);
+		// and what the hardest challenges taught
+		bonus += life.shizune.mistinn.trial.BoonBlows.bonus(player, target);
 		return amount * (1.0F + bonus);
 	}
 

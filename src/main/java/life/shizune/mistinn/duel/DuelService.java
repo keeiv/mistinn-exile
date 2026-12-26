@@ -10,6 +10,7 @@ import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.path.RustApostle;
 import life.shizune.mistinn.station.StationBarks;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.trial.Bouts;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -46,7 +47,8 @@ import org.jspecify.annotations.Nullable;
  * walks the village between fights; a fight asked for at the board is drummed out, the hunter kitted and stood on
  * their mark while the opening plays, fights, and is brought back whole to the square, win or lose. Nothing of the
  * wider world is kept here: no salt, no achievement, no page of the bestiary, no line in the ledger, and no death
- * (a hunter beaten here has lost, not died).
+ * (a hunter beaten here has lost, not died). The one thing taken out of it is that one of the hardest challenges was met
+ * here ({@link life.shizune.mistinn.trial.TrialBook}).
  */
 public final class DuelService {
 	/** Between fights, in the village; the opening playing; the fight; and the breath after it, won or lost. */
@@ -393,6 +395,7 @@ public final class DuelService {
 				begin(player, ground, duel, foe);
 			}
 		} else if (phase == FIGHT) {
+			Bouts.headOn(player, duel, DuelLevel.byIndex(state.level()), false);
 			home(player, ground, 0);
 		} else if (phase == RESULT && ground.getGameTime() - state.start() >= AGAIN_FROM) {
 			again(player, ground, duel, state);
@@ -453,6 +456,8 @@ public final class DuelService {
 	}
 
 	private static void finish(final ServerPlayer player, final ServerLevel ground, final State state, final int outcome) {
+		// asked while the fight is still on: how it was fought is all that leaves this world
+		Bouts.headOn(player, Duel.values()[state.duel()], DuelLevel.byIndex(state.level()), outcome == WON);
 		Mob foe = foe(ground, state);
 		if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
 			// a fight 3412 keeps, however it ended (a death is kept as it happens, and not twice)

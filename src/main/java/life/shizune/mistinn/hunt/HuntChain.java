@@ -12,6 +12,7 @@ import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.trial.Trials;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -99,6 +100,7 @@ public final class HuntChain {
 		if (this.wins >= MOST) {
 			AchievementService.grant(hunter, Achievement.RUN_FIVE);
 		}
+		Trials.ran(hunter, this.wins, this.lowest, this.began);
 	}
 
 	/** This hunter's part in the run is over, however it ended, with so many shards more for them alone; said and kept once. */

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_four_minutes",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.blunt_ten.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "8000",
+            {
+              "translate": "boon.mistinn.dull_teeth"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/blunt_ten"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.blunt_ten"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

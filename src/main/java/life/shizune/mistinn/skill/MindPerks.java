@@ -79,6 +79,9 @@ public final class MindPerks {
 
 	/** 戰地醫師: a treatment done; mending follows for a moment. Repairs are not treatments. */
 	public static void treated(final ServerPlayer player, final ServerPlayer patient, final Treatment treatment) {
+		if (treatment.heals()) {
+			life.shizune.mistinn.trial.Bouts.mended(patient);
+		}
 		if (has(player, FIELD) && treatment.heals()) {
 			patient.addEffect(new MobEffectInstance(MobEffects.REGENERATION, FIELD_MENDING, 1, false, true));
 		}
@@ -118,6 +121,6 @@ public final class MindPerks {
 
 	/** 搜刮: steps of searching this tick for a cache this hunter has open. */
 	public static int search(final Player player, final long now) {
-		return quarterShorter(has(player, SCAVENGE), now);
+		return life.shizune.mistinn.trial.BoonSteps.search(player, quarterShorter(has(player, SCAVENGE), now), now);
 	}
 }

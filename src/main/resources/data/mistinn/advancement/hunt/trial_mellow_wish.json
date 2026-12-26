@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_twelve_words",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.mellow_wish.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "34120",
+            {
+              "translate": "boon.mistinn.answered"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/mellow_wish"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.mellow_wish"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

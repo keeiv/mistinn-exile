@@ -100,8 +100,10 @@ public final class AchievementService {
 	public static final Identifier PATH_TAB = Mistinn.id(TAB + "tab_path");
 	/** The epic's tab: for a world of the epic, or a hunter who carries what they earned there. */
 	public static final Identifier EPIC_TAB = Mistinn.id(TAB + "tab_epic");
+	/** The hardest challenges' ({@link life.shizune.mistinn.trial.Trial}), all of it to be seen from the first. */
+	public static final Identifier TRIALS_TAB = Mistinn.id(TAB + "tab_trials");
 	/** Every tab's root. */
-	public static final List<Identifier> ROOTS = List.of(ROOT, SHORE_TAB, SURVIVAL_TAB, AFAR_TAB, PATH_TAB, EPIC_TAB);
+	public static final List<Identifier> ROOTS = List.of(ROOT, SHORE_TAB, SURVIVAL_TAB, AFAR_TAB, PATH_TAB, EPIC_TAB, TRIALS_TAB);
 	/** What is on the tillers' way's tab: a hunter who holds any of these keeps the tab in any world. */
 	private static final List<Achievement> PATH_ONES = List.of(Achievement.SEA_SEEN, Achievement.XIRANG, Achievement.THE_LAND, Achievement.TWELVE_SLAIN,
 		Achievement.THIRTEEN_SLAIN);
@@ -218,6 +220,25 @@ public final class AchievementService {
 	}
 
 	/**
+	 * Records one of the hardest challenges, which are kept beside the achievements but pay and teach by themselves; with
+	 * {@code told}, its chime is rung and everyone hears of it. Returns true the first time.
+	 */
+	public static boolean keep(final ServerPlayer player, final String id, final boolean told) {
+		AdvancementHolder holder = holder(player, target(id).advancement());
+		if (holder == null || player.getAdvancements().getOrStartProgress(holder).isDone()) {
+			return false;
+		}
+		for (String criterion : List.copyOf(holder.value().criteria().keySet())) {
+			player.getAdvancements().award(holder, criterion);
+		}
+		if (told) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.ACHIEVEMENT, SoundSource.PLAYERS, 0.8F, 1.0F);
+			announce(player, holder);
+		}
+		return true;
+	}
+
+	/**
 	 * Tells everyone in the world in the chat, as the game does for its own advancements: who, and
 	 * which (its description on the name's tooltip). The game rule that silences advancement messages
 	 * silences these too.
@@ -323,6 +344,7 @@ public final class AchievementService {
 
 	/** After a skill node is learned. */
 	public static void learned(final ServerPlayer player) {
+		life.shizune.mistinn.trial.Trials.learned(player);
 		grant(player, Achievement.FIRST_SKILL);
 		boolean all = true;
 		for (Stat stat : Stat.values()) {
@@ -360,5 +382,6 @@ public final class AchievementService {
 		}
 		player.removeAttached(MistinnAttachments.ACHIEVEMENTS);
 		player.removeAttached(MistinnAttachments.LONGSWORD_KILL);
+		life.shizune.mistinn.trial.Trials.clear(player);
 	}
 }

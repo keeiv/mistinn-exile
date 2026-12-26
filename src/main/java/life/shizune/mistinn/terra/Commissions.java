@@ -10,6 +10,7 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.trial.Trials;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -483,6 +484,7 @@ public final class Commissions {
 
 	/** A hunter got out of a ground alive: an expedition there they hold is done. */
 	public static void extracted(final ServerPlayer hunter, final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> ground) {
+		Trials.homecoming(hunter);
 		Taken taken = hunter.getAttached(TAKEN);
 		if (taken != null && taken.commission().kind() == Kind.EXPEDITION && taken.commission().what().equals(ground.identifier().toString())) {
 			CommissionProgress.done(hunter, taken.with(1));

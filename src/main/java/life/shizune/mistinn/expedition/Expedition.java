@@ -527,6 +527,7 @@ public final class Expedition {
 			return;
 		}
 		player.removeAttached(AWAY);
+		life.shizune.mistinn.trial.Trials.strayed(player);
 		MinecraftServer server = player.level().getServer();
 		Ground standing = ground(server, away.ground()).out(player.getUUID());
 		if (player.level().dimension() == away.ground() && !standing.graved().contains(player.getUUID())) {

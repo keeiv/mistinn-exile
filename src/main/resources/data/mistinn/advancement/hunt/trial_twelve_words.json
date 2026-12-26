@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_fifty_slips",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.twelve_words.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "12000",
+            {
+              "translate": "boon.mistinn.nothing_through"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/twelve_words"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.twelve_words"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

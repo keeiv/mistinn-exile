@@ -6,6 +6,8 @@ import life.shizune.mistinn.hardship.RustAnchorWeapons;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.skill.StrengthPerks;
 import life.shizune.mistinn.terra.TillerTools;
+import life.shizune.mistinn.trial.Boon;
+import life.shizune.mistinn.trial.Boons;
 import life.shizune.mistinn.weapon.Weapons;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -38,6 +40,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 銳利: every melee weapon, the mod's and the game's own alike, has an edge beside its durability, and the two have nothing to
@@ -51,6 +54,8 @@ public final class Edge {
 	public static final float KEEN = 0.5F;
 	/** What a weapon with no edge left still does of its damage. */
 	public static final float BLUNT = 0.4F;
+	/** And in the hand of a hunter who has learnt to use one. */
+	public static final float DULL_TEETH = 0.75F;
 	/** What a blow takes: a light hit, and a heavy blow however many it reaches. A hard hide takes it twice. */
 	public static final int LIGHT = 1;
 	public static final int HEAVY = 2;
@@ -97,12 +102,21 @@ public final class Edge {
 
 	/** What a weapon does of its damage with this share of its edge left. */
 	public static float strength(final float share) {
-		return share >= KEEN ? 1.0F : Mth.lerp(Math.max(0.0F, share) / KEEN, BLUNT, 1.0F);
+		return strength(share, BLUNT);
 	}
 
-	/** What this weapon does of its damage now, in whole percent. */
-	public static int percent(final ItemStack stack) {
-		return lost(stack) == 0 ? 100 : Math.round(strength(share(stack)) * 100.0F);
+	private static float strength(final float share, final float blunt) {
+		return share >= KEEN ? 1.0F : Mth.lerp(Math.max(0.0F, share) / KEEN, blunt, 1.0F);
+	}
+
+	/** The same in this hunter's hand: 鈍也是刀 gets more out of a blunt weapon. */
+	public static float strength(final @Nullable Player holder, final ItemStack stack) {
+		return strength(share(stack), holder != null && Boons.has(holder, Boon.DULL_TEETH) ? DULL_TEETH : BLUNT);
+	}
+
+	/** What this weapon does of its damage now, in this hunter's hand, in whole percent. */
+	public static int percent(final @Nullable Player holder, final ItemStack stack) {
+		return lost(stack) == 0 ? 100 : Math.round(strength(holder, stack) * 100.0F);
 	}
 
 	/** Whole again. */
@@ -125,6 +139,10 @@ public final class Edge {
 		// what wears a weapon faster or slower does the same to its edge
 		amount = Hardship.rustAnchor(hunter) ? RustAnchorWeapons.wear(weapon, amount, hunter.getRandom()) : amount;
 		amount = StrengthPerks.weaponWear(hunter, weapon, amount);
+		if (Boons.has(hunter, Boon.DULL_TEETH)) {
+			// half, and an odd one as the dice fall
+			amount = (amount + hunter.getRandom().nextInt(2)) / 2;
+		}
 		if (amount <= 0) {
 			return;
 		}
@@ -136,7 +154,7 @@ public final class Edge {
 		}
 		weapon.set(MistinnComponents.EDGE_LOST, after);
 		if (after == most) {
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.edge.blunt", weapon.getHoverName()).withStyle(ChatFormatting.RED), true);
+			hunter.sendSystemMessage(Component.translatable("message.mistinn.edge.blunt", weapon.getHoverName(), percent(hunter, weapon)).withStyle(ChatFormatting.RED), true);
 		} else if (most - after < most * KEEN && most - before >= most * KEEN) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.edge.dulling", weapon.getHoverName()).withStyle(ChatFormatting.YELLOW), true);
 		}
@@ -148,7 +166,7 @@ public final class Edge {
 			return amount;
 		}
 		ItemStack weapon = trident.getWeaponItem();
-		float strength = strength(share(weapon));
+		float strength = strength(hunter, weapon);
 		landed(hunter, weapon, struck, LIGHT);
 		return amount * strength;
 	}
@@ -167,7 +185,7 @@ public final class Edge {
 			return;
 		}
 		ItemStack held = player.getMainHandItem();
-		double change = percent(held) / 100.0 - 1.0;
+		double change = percent(player, held) / 100.0 - 1.0;
 		AttributeModifier current = attack.getModifier(BLUNT_ID);
 		if (change >= 0.0) {
 			if (current != null) {

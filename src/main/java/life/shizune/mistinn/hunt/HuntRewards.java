@@ -8,6 +8,9 @@ import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.grid.GridService;
+import life.shizune.mistinn.trial.Boon;
+import life.shizune.mistinn.trial.Boons;
+import life.shizune.mistinn.trial.Trials;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -70,7 +73,10 @@ public final class HuntRewards {
 				continue;
 			}
 			List<ItemStack> drawn = new ArrayList<>();
-			for (int i = 0; i < DRAWS + beast.mark().draws && total > 0; i++) {
+			ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
+			// 多帶一份: one more for whoever has brought home enough of them
+			int draws = DRAWS + beast.mark().draws + (hunter != null && Boons.has(hunter, Boon.GOOD_HAUL) ? 1 : 0);
+			for (int i = 0; i < draws && total > 0; i++) {
 				Reward reward = draw(table, total, level.getRandom());
 				drawn.add(new ItemStack(reward.item(), reward.count()));
 			}
@@ -79,7 +85,6 @@ public final class HuntRewards {
 				drawn.add(new ItemStack(life.shizune.mistinn.registry.HuntItems.MIST_CRYSTAL));
 			}
 			drawn.addAll(Rageheart.left(beast));
-			ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
 			Kill kill = Kill.of(beast, share.getKey(), hunters);
 			if (hunter == null) {
 				keep(level.getServer(), UNTOLD, share.getKey(), List.of(kill));
@@ -103,6 +108,7 @@ public final class HuntRewards {
 	private static void told(final ServerPlayer hunter, final Kill kill, final List<ItemStack> drawn) {
 		int was = HuntLog.get(hunter).line(kill.kind()).frenzy();
 		HuntLog.brought(hunter, kill);
+		Trials.hunted(hunter, kill.kind(), kill.size(), kill.frenzy());
 		BeastSize.down(hunter, kill.kind());
 		kill.writ().ifPresent(week -> Writ.paid(hunter, week, drawn));
 		int firsts = Rageheart.firsts(was, HuntLog.get(hunter).line(kill.kind()).frenzy());

@@ -69,7 +69,7 @@ public final class SkillService {
 
 	/** A stat as it counts: what was bought, and for the Rust Anchor's apostle a little more, past the cap. */
 	public static int stat(final Player player, final Stat stat) {
-		return get(player).stat(stat) + life.shizune.mistinn.achievement.ApostleService.blessing(player);
+		return get(player).stat(stat) + life.shizune.mistinn.achievement.ApostleService.blessing(player) + life.shizune.mistinn.trial.Boons.points(player);
 	}
 
 	/** Stores the skills and brings every effect in line with them. */
