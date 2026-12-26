@@ -216,9 +216,14 @@ public final class NightVision {
 		return until != null && player.level().getGameTime() < until;
 	}
 
+	/** Whether they are worn by someone with a hand to raise to them: not one down, floored or held in a finisher. */
+	private static boolean able(final ServerPlayer player) {
+		return player.isAlive() && !player.isSpectator() && has(player) && !life.shizune.mistinn.path.Floored.bound(player);
+	}
+
 	/** The hunter touched them: on if they were off, off if they were on. Returns whether they flicked. */
 	public static boolean flick(final ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator() || !has(player)) {
+		if (!able(player)) {
 			return false;
 		}
 		long now = player.level().getGameTime();
@@ -243,7 +248,7 @@ public final class NightVision {
 	 * give. Returns whether it began.
 	 */
 	public static boolean stalk(final ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator() || !has(player) || stalking(player)) {
+		if (!able(player) || stalking(player)) {
 			return false;
 		}
 		long now = player.level().getGameTime();

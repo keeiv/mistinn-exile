@@ -4,6 +4,9 @@ import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.enemy.ExecutionMove;
 import life.shizune.mistinn.enemy.ExecutionService;
+import life.shizune.mistinn.gear.Detector;
+import life.shizune.mistinn.gear.NightVision;
+import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.stamina.RollService;
@@ -50,6 +53,28 @@ public final class MistinnBoundTest {
 		helper.assertFalse(RollService.dodging(hunter), "nor do they roll out of it");
 		hunter.removeAttached(ExecutionService.SEQUENCE);
 		gone(hunter);
+		helper.succeed();
+	}
+
+	/** Down, they raise no hand to what they wear on their face; back on their feet they do. */
+	@GameTest(maxTicks = 40)
+	public void nothingTouchedFromTheGround(final GameTestHelper helper) {
+		ServerPlayer hunter = beside(helper);
+		GridService.set(hunter, GridService.get(hunter).withMask(new ItemStack(MistinnItems.NIGHT_VISION)));
+		DownService.knockDown(hunter);
+		boolean flicked = NightVision.flick(hunter);
+		boolean stalked = NightVision.stalk(hunter);
+		GridService.set(hunter, GridService.get(hunter).withMask(new ItemStack(MistinnItems.DETECTOR)));
+		boolean touched = Detector.touch(hunter);
+		DownService.revive(hunter, null);
+		boolean after = Detector.touch(hunter);
+		GridService.set(hunter, GridService.get(hunter).withMask(new ItemStack(MistinnItems.NIGHT_VISION)));
+		boolean hidden = NightVision.stalk(hunter);
+		gone(hunter);
+		helper.assertFalse(flicked, "down, they do not flick their goggles");
+		helper.assertFalse(stalked, "nor slip out of sight with them");
+		helper.assertFalse(touched, "nor touch a detector");
+		helper.assertTrue(after && hidden, "on their feet again they may");
 		helper.succeed();
 	}
 
