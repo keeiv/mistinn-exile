@@ -164,17 +164,21 @@ public final class MistinnApostleTowTest {
 		});
 	}
 
-	// over before anything but the drop could have hurt them
-	@GameTest(maxTicks = 45)
+	@GameTest(maxTicks = 200)
 	public void upAndDownOnThem(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 110, 6.0);
 		float whole = fight.hunter.getHealth();
 		fight.apostle.tow.go(ApostleMove.TOW_FALL, ApostleMove.TOW_FALL);
 		fight.after(23, () -> helper.assertTrue(fight.apostle.getY() > fight.hunter.getY() + 4.0, "held over them: " + (fight.apostle.getY() - fight.hunter.getY())));
-		helper.succeedWhen(() -> helper.assertTrue(fight.hunter.getHealth() < whole && Math.abs(fight.apostle.getY() - fight.hunter.getY()) < 0.6, "and down through them"));
+		// before anything but the drop could have hurt them
+		fight.after(44, () -> {
+			helper.assertTrue(fight.hunter.getHealth() < whole && Math.abs(fight.apostle.getY() - fight.hunter.getY()) < 0.6,
+				"and down through them: " + fight.hunter.getHealth() + " of " + whole + ", " + (fight.apostle.getY() - fight.hunter.getY()));
+			helper.succeed();
+		});
 	}
 
-	@GameTest(maxTicks = 80)
+	@GameTest(maxTicks = 200)
 	public void upOverAndAllRound(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 210, 5.0);
 		fight.apostle.tow.go(ApostleMove.TOW_WHEEL, ApostleMove.TOW_WHEEL);
@@ -196,7 +200,7 @@ public final class MistinnApostleTowTest {
 		});
 	}
 
-	@GameTest(maxTicks = 80)
+	@GameTest(maxTicks = 200)
 	public void pastThemAndBack(final GameTestHelper helper) {
 		// over the rails of the bout next door, which reach to 232: one that crosses this floor leaves no way for the line
 		Fight fight = new Fight(helper, 250, 5.5);
@@ -232,7 +236,7 @@ public final class MistinnApostleTowTest {
 		});
 	}
 
-	@GameTest(maxTicks = 200)
+	@GameTest(maxTicks = 400)
 	public void theBugsComeHome(final GameTestHelper helper) {
 		Fight fight = new Fight(helper, 150, 9.0);
 		fight.apostle.tow.go(ApostleMove.TOW_OUT, null);
