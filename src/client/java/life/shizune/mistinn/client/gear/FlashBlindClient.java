@@ -168,6 +168,12 @@ public final class FlashBlindClient implements HudElement {
 		feel(mc, now);
 	}
 
+	/** The world is left: the next one counts its time afresh, so an old one's would hold the pack open in it. */
+	public static void forgetAll() {
+		forget();
+		packShown = Long.MIN_VALUE / 2;
+	}
+
 	private static void forget() {
 		began = Long.MIN_VALUE;
 		rung = false;
@@ -457,6 +463,11 @@ public final class FlashBlindClient implements HudElement {
 		}
 	}
 
+	/** Whether the pack was on the screen just now: only then do the hands feel through it. */
+	public static boolean packOpen(final long now) {
+		return now - packShown <= 2;
+	}
+
 	/** The hunter handled this (took it from the hotbar, put it down): they know it. */
 	public static void handled(final ItemStack stack) {
 		if (feeling() && !stack.isEmpty()) {
@@ -467,7 +478,7 @@ public final class FlashBlindClient implements HudElement {
 
 	/** While the pack is open, the next thing not yet felt is felt for, as long as a search in a cache takes. */
 	private static void feel(final Minecraft mc, final long now) {
-		if (!feeling() || now - packShown > 2) {
+		if (!feeling() || !packOpen(now)) {
 			return;
 		}
 		GridInventory inv = life.shizune.mistinn.client.grid.GridPanel.inventory(mc.player);
