@@ -1,0 +1,120 @@
+package life.shizune.mistinn.test;
+
+import java.util.List;
+import life.shizune.mistinn.elite.Affix;
+import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.nemesis.NemesisService;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+
+/** The creature that fells a hunter: what it becomes, which may, and that it stays the same one until it is gone. */
+public final class MistinnNemesisTest {
+	@GameTest(maxTicks = 40)
+	public void theOneThatFelledThem(final GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer hunter = hunter(helper);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		hunter.die(helper.getLevel().damageSources().mobAttack(zombie));
+		NemesisService.Foe foe = NemesisService.of(server, hunter.getUUID());
+		helper.assertTrue(foe != null && foe.creature().equals(zombie.getUUID()) && foe.felled() == 1, "it is theirs from the first fall: " + foe);
+		helper.assertTrue(NemesisService.isNemesis(zombie) && EliteService.affixes(zombie).size() == 1, "an elite of one affix: " + EliteService.affixes(zombie));
+		helper.assertTrue(zombie.isPersistenceRequired() && zombie.hasEffect(MobEffects.FIRE_RESISTANCE), "it neither wanders off nor burns up by day");
+		helper.assertTrue(zombie.getCustomName().getContents() instanceof TranslatableContents name && name.getKey().equals("nemesis.mistinn.name"), "it has its heading: " + zombie.getCustomName());
+
+		// another creature does not take its place
+		Mob other = creature(helper, EntityTypes.SKELETON);
+		NemesisService.felled(hunter, other);
+		helper.assertFalse(NemesisService.isNemesis(other) || EliteService.isElite(other), "a hunter has one at a time");
+
+		// each fall to it makes it worse, up to three
+		for (int i = 0; i < 4; i++) {
+			zombie.setHealth(1.0F);
+			NemesisService.felled(hunter, zombie);
+			List<Affix> affixes = EliteService.affixes(zombie);
+			helper.assertTrue(affixes.size() == Math.min(NemesisService.MOST, i + 2) && affixes.stream().distinct().count() == affixes.size(), "one more affix each time: " + affixes);
+			helper.assertTrue(zombie.getHealth() == zombie.getMaxHealth(), "and whole again");
+		}
+		helper.assertTrue(NemesisService.of(server, hunter.getUUID()).felled() == 5, "it counts them");
+
+		zombie.kill(helper.getLevel());
+		helper.assertTrue(NemesisService.of(server, hunter.getUUID()) == null, "dead, it is nobody's");
+		NemesisService.felled(hunter, other);
+		helper.assertTrue(NemesisService.isNemesis(other), "and another may take its place");
+		other.discard();
+		helper.assertTrue(NemesisService.of(server, hunter.getUUID()) == null, "one taken out of the world is forgotten");
+		gone(hunter);
+		helper.succeed();
+	}
+
+	/** Not one with a name of its own, not a young one, not a kind that is never an elite. */
+	@GameTest(maxTicks = 40)
+	public void notEveryCreature(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		Mob named = creature(helper, EntityTypes.ZOMBIE);
+		named.setCustomName(Component.literal("Ash"));
+		Mob young = creature(helper, EntityTypes.ZOMBIE);
+		young.setBaby(true);
+		Mob creeper = creature(helper, EntityTypes.CREEPER);
+		for (Mob mob : List.of(named, young, creeper)) {
+			NemesisService.felled(hunter, mob);
+			boolean taken = NemesisService.isNemesis(mob);
+			mob.discard();
+			helper.assertFalse(taken, "not this one: " + mob);
+		}
+		gone(hunter);
+		helper.succeed();
+	}
+
+	/** Drowned, it is the same one still. */
+	@GameTest(maxTicks = 40)
+	public void throughTheWater(final GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer hunter = hunter(helper);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		NemesisService.felled(hunter, zombie);
+		NemesisService.felled(hunter, zombie);
+		List<Affix> affixes = EliteService.affixes(zombie);
+		Mob drowned = zombie.convertTo(EntityTypes.DROWNED, ConversionParams.single(zombie, true, true), mob -> {
+		});
+		helper.assertTrue(drowned != null && NemesisService.isNemesis(drowned) && EliteService.affixes(drowned).equals(affixes), "the drowned one is theirs, with what it had");
+		helper.assertTrue(NemesisService.of(server, hunter.getUUID()).felled() == 2, "and what it did is not forgotten");
+		drowned.discard();
+		gone(hunter);
+		helper.succeed();
+	}
+
+	private static Mob creature(final GameTestHelper helper, final net.minecraft.world.entity.EntityType<? extends Mob> type) {
+		Mob mob = type.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		Vec3 at = helper.absoluteVec(new Vec3(4.5, 2.0, 4.5));
+		mob.snapTo(at.x, at.y, at.z, 180.0F, 0.0F);
+		mob.setNoAi(true);
+		helper.getLevel().addFreshEntity(mob);
+		return mob;
+	}
+
+	private static ServerPlayer hunter(final GameTestHelper helper) {
+		for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 1, 6)) {
+			helper.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE);
+		}
+		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 feet = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+		player.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		return player;
+	}
+
+	private static void gone(final ServerPlayer hunter) {
+		hunter.level().getServer().getPlayerList().remove(hunter);
+	}
+}

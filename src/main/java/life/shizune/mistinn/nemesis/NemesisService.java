@@ -1,0 +1,194 @@
+package life.shizune.mistinn.nemesis;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.board.Board;
+import life.shizune.mistinn.bounty.BountyService;
+import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.elite.Affix;
+import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.epic.EpicHunts;
+import life.shizune.mistinn.expedition.Grounds;
+import life.shizune.mistinn.story.WorldMode;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * 宿敵: a creature that brings a hunter down is not one of the many any more. It becomes an elite, or a worse one than it
+ * was, takes a name of its own and stays in the world until it is dealt with. A hunter has one at a time; each further
+ * time it fells them it gains an affix, up to {@link #MOST}. Kept with the world rather than the hunter, so that it can
+ * be settled while they are away.
+ */
+public final class NemesisService {
+	/** The most affixes one can come to. */
+	public static final int MOST = 3;
+
+	/** A hunter's nemesis: the creature, how many times it has felled them, and where it last did. */
+	public record Foe(UUID creature, int felled, GlobalPos grave) {
+		public static final Codec<Foe> CODEC = RecordCodecBuilder.create(i -> i.group(
+			UUIDUtil.CODEC.fieldOf("creature").forGetter(Foe::creature),
+			Codec.INT.fieldOf("felled").forGetter(Foe::felled),
+			GlobalPos.CODEC.fieldOf("grave").forGetter(Foe::grave)
+		).apply(i, Foe::new));
+	}
+
+	/** Every hunter's nemesis, on the overworld. */
+	public static final AttachmentType<Map<UUID, Foe>> FOES = AttachmentRegistry.<Map<UUID, Foe>>create(Mistinn.id("nemeses"), builder -> builder
+		.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Foe.CODEC)));
+	/** On the creature: the hunter it felled. */
+	public static final AttachmentType<UUID> OF = AttachmentRegistry.<UUID>create(Mistinn.id("nemesis_of"), builder -> builder
+		.persistent(UUIDUtil.CODEC));
+
+	private NemesisService() {
+	}
+
+	public static void register() {
+		ServerLivingEntityEvents.AFTER_DEATH.register(NemesisService::died);
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			// taken out of the world unbeaten (peace, a tide's end): there is nothing left to settle
+			if (entity.getRemovalReason() == Entity.RemovalReason.DISCARDED && isNemesis(entity)) {
+				forget(level.getServer(), entity);
+			}
+		});
+	}
+
+	// ── Whose is whose ──────────────────────────────────────────────
+
+	/** This hunter's nemesis, if they have one. */
+	public static @Nullable Foe of(final MinecraftServer server, final UUID hunter) {
+		return server.overworld().getAttachedOrElse(FOES, Map.<UUID, Foe>of()).get(hunter);
+	}
+
+	/** Whether this creature is some hunter's nemesis now. */
+	public static boolean isNemesis(final Entity entity) {
+		UUID hunter = entity.getAttached(OF);
+		if (hunter == null || !(entity.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Foe foe = of(level.getServer(), hunter);
+		return foe != null && foe.creature().equals(entity.getUUID());
+	}
+
+	private static void set(final MinecraftServer server, final UUID hunter, final @Nullable Foe foe) {
+		Map<UUID, Foe> foes = new HashMap<>(server.overworld().getAttachedOrElse(FOES, Map.<UUID, Foe>of()));
+		if (foe == null) {
+			foes.remove(hunter);
+		} else {
+			foes.put(hunter, foe);
+		}
+		server.overworld().setAttached(FOES, Map.copyOf(foes));
+	}
+
+	private static void forget(final MinecraftServer server, final Entity creature) {
+		set(server, creature.getAttachedOrThrow(OF), null);
+	}
+
+	// ── How one comes about ─────────────────────────────────────────
+
+	private static void died(final LivingEntity entity, final DamageSource source) {
+		if (!(entity.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (entity instanceof ServerPlayer hunter) {
+			LivingEntity killer = source.getEntity() instanceof LivingEntity struck ? struck : hunter.getKillCredit();
+			if (killer instanceof Mob mob) {
+				felled(hunter, mob);
+			}
+		} else if (isNemesis(entity)) {
+			forget(level.getServer(), entity);
+		}
+	}
+
+	/** This creature has brought the hunter down: it is their nemesis from now on, or a worse one than it was. */
+	public static void felled(final ServerPlayer hunter, final Mob mob) {
+		ServerLevel level = hunter.level();
+		Foe had = of(level.getServer(), hunter.getUUID());
+		if (had != null ? !had.creature().equals(mob.getUUID()) : !eligible(level, mob)) {
+			return;
+		}
+		if (!mob.isAlive()) {
+			return;
+		}
+		GlobalPos grave = GlobalPos.of(level.dimension(), hunter.blockPosition());
+		grow(mob);
+		mob.setAttached(OF, hunter.getUUID());
+		mob.setPersistenceRequired();
+		// the sun would settle most of them by the morning
+		mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1, 0, false, false));
+		mob.setCustomName(name(mob));
+		set(level.getServer(), hunter.getUUID(), new Foe(mob.getUUID(), had == null ? 1 : had.felled() + 1, grave));
+		hunter.sendSystemMessage(Component.translatable(had == null ? "message.mistinn.nemesis.risen" : "message.mistinn.nemesis.again", name(mob))
+			.withStyle(ChatFormatting.RED));
+	}
+
+	/**
+	 * Whether a creature may become a nemesis: one of the kinds that may be elites, out in the world itself (a practice
+	 * ground, the salt board and an expedition's ground are left behind), and nobody's yet: not a bounty's, not the
+	 * land's quarry, not one with a name of its own.
+	 */
+	private static boolean eligible(final ServerLevel level, final Mob mob) {
+		if (WorldMode.of(level.getServer()).drill() || DuelService.practice(level) || Board.is(level) || Grounds.is(level) || level.getDifficulty() == Difficulty.PEACEFUL) {
+			return false;
+		}
+		return EliteService.kind(mob.getType()) && !mob.isBaby() && !mob.isPassenger() && !mob.isVehicle() && !mob.hasAttached(OF)
+			&& !mob.getAttachedOrElse(BountyService.WANTED, false) && !mob.entityTags().contains(EpicHunts.TAG)
+			&& (mob.getCustomName() == null || EliteService.isElite(mob));
+	}
+
+	/** One affix more than it had, of those that suit it, and its life full. */
+	private static void grow(final Mob mob) {
+		List<Affix> affixes = new ArrayList<>(EliteService.affixes(mob));
+		if (affixes.size() < MOST) {
+			List<Affix> open = new ArrayList<>(EliteService.pick(mob, mob.getRandom(), Affix.values().length));
+			open.removeAll(affixes);
+			if (!open.isEmpty()) {
+				affixes.add(open.get(mob.getRandom().nextInt(open.size())));
+				affixes.sort(Comparator.naturalOrder());
+			}
+		}
+		EliteService.make(mob, affixes);
+	}
+
+	/** 「【宿敵】迅捷・鐵皮 殭屍」: its titles under a heading of its own. */
+	public static Component name(final Mob mob) {
+		return Component.translatable("nemesis.mistinn.name", EliteService.name(mob.getType(), EliteService.affixes(mob))).withStyle(ChatFormatting.RED);
+	}
+
+	/** It turned into another kind (a husk soaked, a zombie drowned): it is still the one that felled them. */
+	public static void turned(final Mob from, final Mob to) {
+		if (!isNemesis(from) || !(from.level() instanceof ServerLevel level)) {
+			return;
+		}
+		UUID hunter = from.getAttachedOrThrow(OF);
+		Foe foe = of(level.getServer(), hunter);
+		set(level.getServer(), hunter, new Foe(to.getUUID(), foe.felled(), foe.grave()));
+		to.setAttached(OF, hunter);
+		to.setPersistenceRequired();
+		to.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1, 0, false, false));
+		to.setCustomName(name(to));
+	}
+}

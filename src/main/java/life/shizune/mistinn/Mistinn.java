@@ -167,6 +167,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.tide.CorpseRoad.register();
 		life.shizune.mistinn.tool.ThrowService.register();
 		life.shizune.mistinn.bounty.BountyService.register();
+		life.shizune.mistinn.nemesis.NemesisService.register();
 		life.shizune.mistinn.supply.SupplyService.register();
 		life.shizune.mistinn.domain.DomainService.register();
 		life.shizune.mistinn.rift.RiftService.register();
