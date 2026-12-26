@@ -3730,6 +3730,7 @@
   "life.shizune.mistinn.mixin.SpawnPlacementsInvoker",
   "life.shizune.mistinn.mixin.SpearContactMixin",
   "life.shizune.mistinn.mixin.SpeleothemTagMixin",
+  "life.shizune.mistinn.mixin.SpellcasterCastAccessor",
   "life.shizune.mistinn.mixin.StalkStepMixin",
   "life.shizune.mistinn.mixin.StalkStrikeMixin",
   "life.shizune.mistinn.mixin.StalkUnseenBrainMixin",

@@ -6,11 +6,13 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.entity.monster.illager.Evoker;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
@@ -61,6 +63,42 @@ public final class MistinnOpeningsTest {
 		helper.assertFalse(idle, "with nothing at her lips she is not open");
 		helper.assertTrue(caught && spilt, "drinking, she is, and the bottle is gone: " + caught + ", " + spilt);
 		helper.succeed();
+	}
+
+	/** An evoker struck as it begins a spell never finishes it. */
+	@GameTest(maxTicks = 200)
+	public void aCastingEvokerLosesTheSpell(final GameTestHelper helper) {
+		ServerPlayer hunter = here(helper);
+		Evoker evoker = helper.spawn(EntityTypes.EVOKER, new BlockPos(5, 2, 5));
+		int[] caught = {-1};
+		helper.onEachTick(() -> {
+			if (caught[0] >= 0) {
+				return;
+			}
+			evoker.setTarget(hunter);
+			if (evoker.isCastingSpell()) {
+				strike(hunter, evoker);
+				caught[0] = (int) helper.getTick();
+				helper.assertTrue(StaggerService.staggered(evoker) && !evoker.isCastingSpell(), "its arms come down");
+			}
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(caught[0] >= 0 && helper.getTick() > caught[0] + 30, "not yet");
+			// the warm-up is twenty ticks: by now a spell that went on would have shown
+			int made = helper.getLevel().getEntitiesOfClass(Entity.class, evoker.getBoundingBox().inflate(16.0),
+				entity -> entity.getType() == EntityTypes.EVOKER_FANGS || entity.getType() == EntityTypes.VEX).size();
+			evoker.discard();
+			gone(hunter);
+			helper.assertTrue(made == 0, "and nothing comes of the spell: " + made);
+		});
+	}
+
+	/** A hunter who stands in the test's own ground, where the creature can see them. */
+	private static ServerPlayer here(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		BlockPos at = helper.absolutePos(new BlockPos(1, 2, 1));
+		hunter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		return hunter;
 	}
 
 	/** A blow of a hunter's. */

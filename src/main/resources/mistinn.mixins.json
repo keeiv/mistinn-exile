@@ -51,6 +51,7 @@
 		"SkeletonGapMixin",
 		"SkeletonShotSoundMixin",
 		"SlotAccessor",
+		"SpellcasterCastAccessor",
 		"SlotMixin",
 		"SmokeSightMixin",
 		"SpawnPlacementsInvoker",
