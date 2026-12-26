@@ -148,7 +148,7 @@ public final class MistinnLizardCompanionTest implements FabricClientGameTest {
 				Zombie marked = net.minecraft.world.entity.EntityTypes.ZOMBIE.spawn(level, player.blockPosition().offset(-8, 0, 0), EntitySpawnReason.COMMAND);
 				marked.setNoAi(true);
 				check(life.shizune.mistinn.team.PingService.ping(player, new life.shizune.mistinn.team.PingService.PingPayload(marked.position().add(0.0, 1.0, 0.0),
-					marked.getId())), "the hunter marks a quarry");
+					marked.getId(), false)), "the hunter marks a quarry");
 				check(lizard[0].getTarget() == marked, "and the lizard goes for it");
 				marked.discard();
 				lizard[0].setTarget(null);

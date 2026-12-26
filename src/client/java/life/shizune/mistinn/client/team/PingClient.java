@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * 標記: press the key and what is under the crosshair, however far, is marked for the whole team in
  * this hunter's colour: a place, a creature (the mark rides on it) or a thing on the ground. Each
  * mark shows where it is and how far, with who made it, for twelve seconds; one off screen is
- * pointed at from round the crosshair. The minimap shows them too.
+ * pointed at from round the crosshair. The minimap shows them too. Pressed twice, it is a warning instead.
  */
 public final class PingClient implements HudElement {
 	/** How long a mark stays, and how long it takes to fade. */
@@ -50,12 +50,19 @@ public final class PingClient implements HudElement {
 	}
 
 	private static final List<Ping> PINGS = new ArrayList<>();
+	/** Pressed twice within this many ticks, the key warns. */
+	private static final int AGAIN = 10;
 	private static @Nullable KeyMapping key;
+	/** When the key was last pressed, in game time. */
+	private static long pressed = Long.MIN_VALUE / 2;
 
 	public static void register(final KeyMapping.Category category) {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.ping", InputConstants.KEY_G, category));
 		ClientPlayNetworking.registerGlobalReceiver(PingService.ShowPayload.TYPE, (payload, context) -> received(payload));
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> PINGS.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			PINGS.clear();
+			pressed = Long.MIN_VALUE / 2;
+		});
 	}
 
 	/** The marks up now, oldest first. */
@@ -69,7 +76,11 @@ public final class PingClient implements HudElement {
 		}
 		while (key.consumeClick()) {
 			if (mc.gui.screen() == null && mc.player != null && mc.level != null && mc.player.isAlive()) {
-				mark(mc);
+				// pressed again at once, it is to warn the others off
+				long at = mc.level.getGameTime();
+				boolean again = at - pressed <= AGAIN;
+				mark(mc, again);
+				pressed = again ? Long.MIN_VALUE / 2 : at;
 			}
 		}
 		long now = mc.level == null ? 0L : mc.level.getGameTime();
@@ -77,7 +88,7 @@ public final class PingClient implements HudElement {
 	}
 
 	/** Marks what is under the crosshair: the first creature or thing on the line, else the block it meets. */
-	public static void mark(final Minecraft mc) {
+	public static void mark(final Minecraft mc, final boolean danger) {
 		Vec3 eye = mc.gameRenderer.mainCamera().position();
 		Vec3 look = mc.player.getViewVector(1.0F);
 		Vec3 end = eye.add(look.scale(PingService.REACH));
@@ -86,9 +97,9 @@ public final class PingClient implements HudElement {
 		EntityHitResult entity = ProjectileUtil.getEntityHitResult(mc.player, eye, stop, new AABB(eye, stop).inflate(1.0),
 			e -> e != mc.player && !e.isSpectator() && (e.isPickable() || e instanceof ItemEntity), eye.distanceToSqr(stop));
 		if (entity != null) {
-			ClientPlayNetworking.send(new PingService.PingPayload(entity.getLocation(), entity.getEntity().getId()));
+			ClientPlayNetworking.send(new PingService.PingPayload(entity.getLocation(), entity.getEntity().getId(), danger));
 		} else if (block.getType() != HitResult.Type.MISS) {
-			ClientPlayNetworking.send(new PingService.PingPayload(block.getLocation(), -1));
+			ClientPlayNetworking.send(new PingService.PingPayload(block.getLocation(), -1, danger));
 		}
 	}
 
@@ -98,11 +109,19 @@ public final class PingClient implements HudElement {
 			return;
 		}
 		List<Ping> mine = PINGS.stream().filter(p -> p.from().equals(payload.from())).toList();
-		if (mine.size() >= EACH) {
+		boolean warns = payload.kind() == PingService.DANGER && !mine.isEmpty() && mc.level.getGameTime() - mine.getLast().born() <= AGAIN + 4;
+		if (warns) {
+			// the first press made a plain mark: the warning takes its place
+			PINGS.remove(mine.getLast());
+		} else if (mine.size() >= EACH) {
 			PINGS.remove(mine.getFirst());
 		}
 		PINGS.add(new Ping(payload.from(), payload.name(), payload.colour(), payload.at(), payload.entity(), payload.kind(),
 			what(mc.level.getEntity(payload.entity()), payload.kind()), mc.level.getGameTime()));
+		if (payload.kind() == PingService.DANGER) {
+			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BIT.value(), 0.7F, 0.9F));
+			return;
+		}
 		boolean enemy = payload.kind() == PingService.ENEMY;
 		mc.getSoundManager().play(SimpleSoundInstance.forUI(enemy ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_PLING.value(),
 			enemy ? 0.9F : 1.6F, 0.7F));
@@ -121,6 +140,7 @@ public final class PingClient implements HudElement {
 		return Component.translatable(switch (kind) {
 			case PingService.ENEMY -> "hud.mistinn.ping.enemy";
 			case PingService.ITEM -> "hud.mistinn.ping.item";
+			case PingService.DANGER -> "hud.mistinn.ping.danger";
 			default -> "hud.mistinn.ping.place";
 		});
 	}
@@ -180,14 +200,15 @@ public final class PingClient implements HudElement {
 				continue;
 			}
 			sign(g, x, y, ping.kind(), colour);
-			Component line = Component.translatable("hud.mistinn.ping.line", ping.what(), String.format(Locale.ROOT, "%d", Math.round(distance)));
+			String wording = ping.kind() == PingService.DANGER && ping.entity() >= 0 ? "hud.mistinn.ping.line.danger" : "hud.mistinn.ping.line";
+			Component line = Component.translatable(wording, ping.what(), String.format(Locale.ROOT, "%d", Math.round(distance)));
 			// above the sign, clear of the creature it rides on
 			g.text(font, line, x - font.width(line) / 2, y - 26, colour, true);
 			g.text(font, ping.name(), x - font.width(ping.name()) / 2, y - 16, a | 0xB8B2A8, true);
 		}
 	}
 
-	/** A mark's sign: a diamond for a place, a ring with a bar for a creature, a small square for a thing. */
+	/** A mark's sign: a diamond for a place, a ring with a bar for a creature, a small square for a thing, a red triangle for a danger. */
 	public static void sign(final GuiGraphicsExtractor g, final int x, final int y, final int kind, final int argb) {
 		int rim = argb & 0xFF000000 | 0x14100A;
 		if (kind == PingService.ENEMY) {
@@ -195,6 +216,19 @@ public final class PingClient implements HudElement {
 			g.fill(x - 4, y - 4, x + 5, y + 5, argb);
 			g.fill(x - 2, y - 2, x + 3, y + 3, rim);
 			g.fill(x, y - 4, x + 1, y + 1, rim);
+			return;
+		}
+		if (kind == PingService.DANGER) {
+			// red whoever made it: their name is written under it
+			int red = argb & 0xFF000000 | 0xE0402C;
+			for (int row = 0; row < 11; row++) {
+				int half = row / 2;
+				g.fill(x - half - 1, y - 6 + row, x + half + 2, y - 5 + row, rim);
+				g.fill(x - half, y - 6 + row, x + half + 1, y - 5 + row, red);
+			}
+			g.fill(x - 6, y + 5, x + 7, y + 6, rim);
+			g.fill(x, y - 2, x + 1, y + 2, 0xFFFFFF | argb & 0xFF000000);
+			g.fill(x, y + 3, x + 1, y + 4, 0xFFFFFF | argb & 0xFF000000);
 			return;
 		}
 		if (kind == PingService.ITEM) {
