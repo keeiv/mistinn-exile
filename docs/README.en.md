@@ -458,6 +458,7 @@ Strike one of these at the right moment, however lightly, and it loses what it w
 | Blaze | Any time, with a snowball or a splash of water | Its fire goes out: it drops, stunned for three seconds, and the fireballs it was readying are gone |
 | Ghast | While its mouth is open for a fireball | The fireball never comes, and it falls and cannot rise for four seconds |
 | Guardian | While its beam is on you | The beam breaks and it cannot move for two and a half seconds. An elder guardian does not mind |
+| Pillager | While it winds its crossbow | The string slips and must be wound again, and it is stunned for two seconds |
 
 - One that has been caught is on its guard for ten seconds. Blades, arrows, shot and anything thrown all count.
 
