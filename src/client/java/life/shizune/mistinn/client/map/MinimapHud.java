@@ -149,6 +149,13 @@ public final class MinimapHud implements HudElement {
 			drawBounty(g, at[0], at[1], (player.tickCount / 10) % 2 == 0 || at[2] == 1);
 		}
 
+		// the one that felled the hunter: a red skull, pinned to the edge when far
+		net.minecraft.core.GlobalPos nemesis = player.getAttached(life.shizune.mistinn.nemesis.NemesisMark.MARK);
+		if (nemesis != null && nemesis.dimension() == player.level().dimension()) {
+			int[] at = place(nemesis.pos().getX() + 0.5 - originX, nemesis.pos().getZ() + 0.5 - originZ, scale, cx, cy, size);
+			NemesisSign.draw(g, at[0], at[1], (player.tickCount / 10) % 2 == 0 || at[2] == 1);
+		}
+
 		// a supply barrel coming down or lying where it fell, pinned to the edge when far
 		life.shizune.mistinn.supply.SupplyService.Drop drop = player.getAttached(life.shizune.mistinn.supply.SupplyService.DROP);
 		if (drop != null && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {

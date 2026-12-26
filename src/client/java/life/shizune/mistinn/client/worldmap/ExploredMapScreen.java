@@ -4,8 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.client.map.MinimapHud;
+import life.shizune.mistinn.client.map.NemesisSign;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
+import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.residue.DeathMark;
@@ -23,6 +25,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -344,7 +347,7 @@ public class ExploredMapScreen extends Screen {
 		return false;
 	}
 
-	/** The hunter's gravestones, a standing bounty and a supply barrel. */
+	/** The hunter's gravestones, a standing bounty, their nemesis and a supply barrel. */
 	private void marks(final GuiGraphicsExtractor g) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) {
@@ -361,6 +364,11 @@ public class ExploredMapScreen extends Screen {
 		if (bounty != null) {
 			double[] at = this.toScreen(bounty.getX() + 0.5, bounty.getZ() + 0.5);
 			drawBounty(g, (int) at[0], (int) at[1]);
+		}
+		GlobalPos nemesis = player.getAttached(NemesisMark.MARK);
+		if (nemesis != null && nemesis.dimension() == Level.OVERWORLD) {
+			double[] at = this.toScreen(nemesis.pos().getX() + 0.5, nemesis.pos().getZ() + 0.5);
+			NemesisSign.draw(g, (int) at[0], (int) at[1], true);
 		}
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		if (drop != null) {
@@ -421,6 +429,7 @@ public class ExploredMapScreen extends Screen {
 		lines.add(new MapChrome.Entry((g, x, y) -> MinimapHud.drawResidue(g, x, y, MinimapHud.OLD_STONE), Component.translatable("gui.mistinn.map.legend.old_stone")));
 		lines.add(new MapChrome.Entry(ExploredMapScreen::drawRift, Component.translatable("biome.mistinn.rift_open")));
 		lines.add(new MapChrome.Entry(ExploredMapScreen::drawBounty, Component.translatable("gui.mistinn.map.legend.bounty")));
+		lines.add(new MapChrome.Entry((g, x, y) -> NemesisSign.draw(g, x, y, true), Component.translatable("gui.mistinn.map.legend.nemesis")));
 		lines.add(new MapChrome.Entry(ExploredMapScreen::drawSupply, Component.translatable("gui.mistinn.map.legend.supply")));
 		lines.add(new MapChrome.Entry((g, x, y) -> life.shizune.mistinn.client.faction.TerritoryMap.camp(g, x, y, 0xFF000000 | life.shizune.mistinn.faction.Faction.BANDIT.colour),
 			Component.translatable("gui.mistinn.map.legend.camp")));
