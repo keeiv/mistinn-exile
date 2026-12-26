@@ -246,7 +246,11 @@ After the name check comes the length check (`config/sizes/check_sizes.py`): a J
 
 ### Deeper check
 
-Then comes the deeper check (`config/depth/check_depth.py`), for mistakes that compile and still go wrong in a player's hands: static data that outlives its world, saved data that does not say what death does to it, numbers from the network used unchecked, arguments that differ between languages, tests and mixins no list names, and Fabric classes Silver has no counterpart for yet. The rules and the reasons are under "Deeper rules" in [CODE_STYLE.en.md](CODE_STYLE.en.md). To run it: `python config/depth/check_depth.py`.
+Then comes the deeper check (`config/depth/check_depth.py`), for mistakes that compile and still go wrong in a player's hands: static data that outlives its world, saved data that does not say what death does to it, numbers from the network used unchecked, arguments that differ between languages, and tests and mixins no list names. The rules and the reasons are under "Deeper rules" in [CODE_STYLE.en.md](CODE_STYLE.en.md). To run it: `python config/depth/check_depth.py`.
+
+### The READMEs
+
+Last comes the README check (`config/readme/check_readme.py`): `README.md` and `docs/README.en.md` have the same sections, the same pictures and tables of the same length, and every link within a page leads somewhere. Change one, and change the other with it. To run it: `python config/readme/check_readme.py`.
 
 ### About the check messages
 

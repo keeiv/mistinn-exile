@@ -22,6 +22,7 @@ Every rule a tool can check is checked by CI; what no tool can see (whether a co
 | Locked names                                                               | `config/names/locked.json`                | `scripts/locked-names.json`          |
 | File length: at most 600 lines a Java file                                 | `config/sizes/check_sizes.py`             |                                      |
 | Deeper rules: lifetimes, death, messages, texts, tests                     | `config/depth/check_depth.py`             |                                      |
+| The two READMEs: sections, tables, pictures and links                      | `config/readme/check_readme.py`           |                                      |
 | AI disclosure, co-authors, art review                                      | `.github/workflows/contribution.yml`      | `.github/workflows/contribution.yml` |
 
 ## Part one: common rules

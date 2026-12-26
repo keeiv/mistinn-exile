@@ -926,7 +926,6 @@ The epic's achievements are sealed into the pack with its gear: in a world where
 | Click a cell | Pick up or put down |
 | Drag | Move between cells, or between the grid and the hotbar or a chest |
 | `R` while carrying | Rotate |
-| `Q` over an item | Drop it |
 | Right-click | Take half; while carrying, put one down |
 | Click a different item while carrying | Swap the two |
 | Double-click | Gather the same item from the grid and the hotbar into one stack (not the safe box) |
@@ -1028,7 +1027,17 @@ Bug fixes, features, tests, art and documentation are welcome; read the [contrib
 
 Copyright (c) 2026 Keeiv.
 
-Licensed under the **GNU Affero General Public License v3.0 only (AGPL-3.0-only)**; see [LICENSE](../LICENSE) and [NOTICE](../NOTICE). The original textures and models share the code's license. The sound effects use edited CC0 recordings, some layered with the project's own noise synthesis. The score is arranged from CC0 instrument and metal percussion samples. Every sound file's sources are listed in [CREDITS.md](../CREDITS.md).
+Licensed under the **GNU Affero General Public License v3.0 only (AGPL-3.0-only)**; see [LICENSE](../LICENSE) and [NOTICE](../NOTICE). The original textures and models share the code's license.
+
+The sounds and the score are made from these, all in the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and free to use beside the AGPL:
+
+| Material | By | License | Where |
+| --- | --- | --- | --- |
+| RPG Audio, Impact Sounds, Interface Sounds, Casino Audio | Kenney Vleugels (Kenney.nl) | CC0 1.0 | <https://kenney.nl/assets> |
+| Various Scissors | sinny (OpenGameArt) | CC0 1.0 | <https://opengameart.org/content/various-scissors> |
+| VSCO 2 Community Edition | Versilian Studios | CC0 1.0 | <https://versilian-studios.com/vsco-community/> |
+
+The sound effects are edited recordings, some layered with the project's own noise synthesis. The score is arranged from CC0 instrument and metal percussion samples. Every sound file's sources are listed in [CREDITS.md](../CREDITS.md).
 
 > [!NOTE]
 > The wordmark is drawn with [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (SIL Open Font License 1.1). Minecraft is a trademark of Mojang Studios; this mod is not affiliated with Mojang or Microsoft.

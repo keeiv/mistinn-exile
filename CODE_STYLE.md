@@ -22,6 +22,7 @@
 | 名稱鎖定                                     | `config/names/locked.json`                | `scripts/locked-names.json`          |
 | 檔案長度：Java 檔最多 600 行                 | `config/sizes/check_sizes.py`             |                                      |
 | 深層規範：資料的壽命、死亡、訊息、文字、測試 | `config/depth/check_depth.py`             |                                      |
+| 中英文自述文件：段落、表格、圖片與連結       | `config/readme/check_readme.py`           |                                      |
 | AI 標註、共同作者、美術審查                  | `.github/workflows/contribution.yml`      | `.github/workflows/contribution.yml` |
 
 ## 一、共同規範
