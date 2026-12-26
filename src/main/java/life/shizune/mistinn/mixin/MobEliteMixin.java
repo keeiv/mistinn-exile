@@ -1,6 +1,8 @@
 package life.shizune.mistinn.mixin;
 
+import life.shizune.mistinn.bounty.BountyService;
 import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.nemesis.NemesisService;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
@@ -15,7 +17,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Every creature's spawn passes through {@code Mob.finalizeSpawn} (each kind's own calls up to it),
  * the one place that still knows why it came into the world: those that came of themselves are
- * weighed for elites, at the tick's end, once the kind has finished with them.
+ * weighed for elites, at the tick's end, once the kind has finished with them. And the sun leaves alone those that are
+ * to be found by day as well as by night: unhurt by it, they would still have stood there alight.
  */
 @Mixin(Mob.class)
 public abstract class MobEliteMixin {
@@ -23,5 +26,13 @@ public abstract class MobEliteMixin {
 	private void mistinn$elite(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason,
 		final @Nullable SpawnGroupData data, final CallbackInfoReturnable<SpawnGroupData> cir) {
 		EliteService.spawned((Mob) (Object) this, reason);
+	}
+
+	@Inject(method = "isSunBurnTick", at = @At("HEAD"), cancellable = true)
+	private void mistinn$sunless(final CallbackInfoReturnable<Boolean> cir) {
+		Mob self = (Mob) (Object) this;
+		if (self.hasAttached(NemesisService.OF) || self.getAttachedOrElse(BountyService.WANTED, false)) {
+			cir.setReturnValue(false);
+		}
 	}
 }

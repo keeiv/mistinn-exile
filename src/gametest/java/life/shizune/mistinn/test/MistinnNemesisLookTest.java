@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.nio.file.Path;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.bounty.BountyService;
 import life.shizune.mistinn.client.worldmap.ExploredMapScreen;
 import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.nemesis.NemesisService;
@@ -35,6 +36,7 @@ public final class MistinnNemesisLookTest implements FabricClientGameTest {
 			world.getServer().runCommand("difficulty normal");
 			world.getServer().runCommand("gamerule spawn_mobs false");
 			world.getServer().runCommand("time set noon");
+			int[] ids = new int[3];
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -50,8 +52,27 @@ public final class MistinnNemesisLookTest implements FabricClientGameTest {
 				NemesisService.felled(player, zombie);
 				NemesisService.felled(player, zombie);
 				zombie.setTarget(player);
+				ids[0] = zombie.getId();
+				// one with a bounty on it, and one of the many, in the same sun
+				for (int i = 1; i <= 2; i++) {
+					Zombie other = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+					other.snapTo(p.getX() + 0.5 + (i == 1 ? -5 : 5), Y, p.getZ() + 9.5, 180.0F, 0.0F);
+					other.setNoAi(true);
+					level.addFreshEntity(other);
+					if (i == 1) {
+						other.setAttached(BountyService.WANTED, true);
+					}
+					ids[i] = other.getId();
+				}
 			});
-			context.waitTicks(45);
+			// the sun lights one about every second and a half: long enough that any would be
+			context.waitTicks(200);
+			world.getServer().runOnServer(server -> {
+				ServerLevel level = server.overworld();
+				check(!level.getEntity(ids[0]).isOnFire(), "the sun does not set it alight");
+				check(!level.getEntity(ids[1]).isOnFire(), "nor one with a bounty on it");
+				check(level.getEntity(ids[2]) == null || level.getEntity(ids[2]).isOnFire(), "as it does any other");
+			});
 			check(context.computeOnClient(mc -> mc.player.hasAttached(NemesisMark.MARK)), "the client is told where it is");
 			context.takeScreenshot(TestScreenshotOptions.of("bar").disableCounterPrefix().withDestinationDir(DIR));
 			context.setScreen(() -> new ExploredMapScreen());
