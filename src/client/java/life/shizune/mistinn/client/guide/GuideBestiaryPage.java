@@ -84,6 +84,16 @@ public final class GuideBestiaryPage {
 		leaf = 0;
 	}
 
+	/** The creature before or after the chosen one, down the list; the first when none is chosen yet. */
+	static boolean step(final int way) {
+		int to = selected < 0 ? 0 : Math.clamp(selected + way, 0, Bestiary.ENTRIES.size() - 1);
+		if (to != selected) {
+			select(to);
+			HunterGuideScreen.sound(SoundEvents.BOOK_PAGE_TURN);
+		}
+		return true;
+	}
+
 	/** Which leaf of the chosen creature's page is open. */
 	public static int leaf() {
 		return leaf;
