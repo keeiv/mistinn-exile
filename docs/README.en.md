@@ -455,6 +455,7 @@ Strike one of these at the right moment, however lightly, and it loses what it w
 | Phantom | While it dives at you | It drops out of the sky and lies there for two and a half seconds |
 | Witch | While she drinks a potion | The bottle breaks, she gets nothing of it, and is stunned for two seconds |
 | Evoker | While its arms are up in a spell | The spell is lost: no fangs, no vexes, and it is stunned for two seconds |
+| Blaze | Any time, with a snowball or a splash of water | Its fire goes out: it drops, stunned for three seconds, and the fireballs it was readying are gone |
 
 - One that has been caught is on its guard for ten seconds. Blades, arrows, shot and anything thrown all count.
 
