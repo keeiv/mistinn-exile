@@ -7,6 +7,7 @@ import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.elite.SaltCrust;
+import life.shizune.mistinn.enemy.CryService;
 import life.shizune.mistinn.enemy.StaggerService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -66,6 +67,27 @@ public final class MistinnAffixesTest {
 			helper.assertTrue(again, "in time it grows again");
 			helper.succeed();
 		});
+	}
+
+	/** A hushed one calls nobody; another does. */
+	@GameTest(maxTicks = 40)
+	public void nobodyIsCalled(final GameTestHelper helper) {
+		// with their wits about them: one with no free will calls nobody whatever its titles
+		Mob hushed = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(2, 2, 2));
+		Mob loud = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(4, 2, 4));
+		EliteService.make(hushed, List.of(Affix.HUSHED));
+		EliteService.make(loud, List.of(Affix.SWIFT));
+		int before = CryService.cries;
+		CryService.cry(hushed);
+		int quiet = CryService.cries - before;
+		CryService.cry(loud);
+		int called = CryService.cries - before - quiet;
+		boolean silent = hushed.isSilent();
+		hushed.discard();
+		loud.discard();
+		helper.assertTrue(silent && quiet == 0, "it makes no sound, and calls nobody: " + quiet);
+		helper.assertTrue(called == 1, "as any other would: " + called);
+		helper.succeed();
 	}
 
 	/** What a blow of ten does to it, its life made whole before and after. */
