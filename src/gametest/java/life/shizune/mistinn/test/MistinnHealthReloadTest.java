@@ -4,7 +4,6 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.fix.VanillaFixes;
 import life.shizune.mistinn.mixin.LivingEntityInvoker;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -32,7 +31,7 @@ public final class MistinnHealthReloadTest {
 	/** Read back, the zombie has its thirty-five again once its equipment is counted. */
 	@GameTest(maxTicks = 20)
 	public void healthAboveTheBareMaximumComesBack(final GameTestHelper helper) {
-		float health = reload(helper, 1, false);
+		float health = reload(helper, false);
 		helper.assertTrue(health == 35.0F, "the saved thirty-five comes back (" + health + ")");
 		helper.succeed();
 	}
@@ -40,7 +39,7 @@ public final class MistinnHealthReloadTest {
 	/** A blow taken between reading and the first tick stands; the saved health is not put back over it. */
 	@GameTest(maxTicks = 20)
 	public void aBlowBeforeTheFirstTickStands(final GameTestHelper helper) {
-		float health = reload(helper, 2, true);
+		float health = reload(helper, true);
 		helper.assertTrue(health == 15.0F, "the blow taken before the first tick stands (" + health + ")");
 		helper.succeed();
 	}
@@ -50,7 +49,7 @@ public final class MistinnHealthReloadTest {
 	public void theSwitchKeepsVanillasWay(final GameTestHelper helper) {
 		VanillaFixes.set(VanillaFixes.HEALTH_RELOAD, false);
 		try {
-			float health = reload(helper, 3, false);
+			float health = reload(helper, false);
 			helper.assertTrue(health == 20.0F, "with the mend off, health is cut to the bare maximum (" + health + ")");
 		} finally {
 			VanillaFixes.set(VanillaFixes.HEALTH_RELOAD, true);
@@ -59,9 +58,10 @@ public final class MistinnHealthReloadTest {
 	}
 
 	/** Writes a zombie at thirty-five of forty out and reads it into a fresh one; its health after the first equipment check. */
-	private static float reload(final GameTestHelper helper, final int lane, final boolean hurtBetween) {
+	private static float reload(final GameTestHelper helper, final boolean hurtBetween) {
 		ServerLevel level = helper.getLevel();
-		Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(lane, 1, 1));
+		// never put into the world: there it would grow for the hunters of whichever tests stand next to this one
+		Zombie zombie = EntityTypes.ZOMBIE.create(level, EntitySpawnReason.LOAD);
 		ItemStack sword = new ItemStack(Items.IRON_SWORD);
 		sword.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
 			.add(Attributes.MAX_HEALTH, new AttributeModifier(Mistinn.id("test_health_reload"), 20.0, AttributeModifier.Operation.ADD_VALUE),
@@ -69,7 +69,7 @@ public final class MistinnHealthReloadTest {
 			.build());
 		zombie.setItemSlot(EquipmentSlot.MAINHAND, sword);
 		((LivingEntityInvoker) zombie).mistinn$detectEquipmentUpdates();
-		helper.assertTrue(zombie.getMaxHealth() == 40.0F, "the sword raises the maximum to forty");
+		helper.assertTrue(zombie.getMaxHealth() == 40.0F, "the sword raises the maximum to forty (" + zombie.getMaxHealth() + ")");
 		zombie.setHealth(35.0F);
 
 		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
