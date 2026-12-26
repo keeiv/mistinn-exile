@@ -114,6 +114,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.path.BindClient.forget();
 			life.shizune.mistinn.client.gear.SmokeRingClient.forgetAll();
 			life.shizune.mistinn.client.gear.DetectorClient.forgetAll();
+			life.shizune.mistinn.client.gear.FlashBlindClient.forgetAll();
 		});
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.gear.SmokeRing.RingPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.gear.SmokeRingClient.received(payload, context.client().level));

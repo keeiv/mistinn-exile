@@ -147,6 +147,8 @@ public final class DetectorClient implements HudElement {
 		SHOWN.clear();
 		REACHES.clear();
 		until = 0L;
+		// a hold left over would be let go in the next world, and flick the goggles there
+		holding = -1L;
 	}
 
 	// ── The outlines ──────────────────────────────────────────────
