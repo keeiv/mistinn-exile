@@ -1,11 +1,13 @@
 package life.shizune.mistinn.client.guide;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skill.SkillService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -73,6 +75,8 @@ public class HunterGuideScreen extends Screen {
 	/** The crafting pages' open spread: the contents and the first recipe, then two recipes at a time. */
 	private int recipeSpread;
 	private final GuideSkillsPage skills = new GuideSkillsPage();
+	/** What the wheel has turned that does not come to a page yet. */
+	private double scrolled;
 
 	public HunterGuideScreen() {
 		super(Component.translatable("item.mistinn.hunter_guide"));
@@ -250,7 +254,7 @@ public class HunterGuideScreen extends Screen {
 		if (this.children().stream().anyMatch(child -> child.isMouseOver(mx, my))) {
 			return super.mouseClicked(event, doubleClick);
 		}
-		if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
 			// nothing in the book is bought or ordered with any other button
 			return super.mouseClicked(event, doubleClick);
 		}
@@ -272,6 +276,44 @@ public class HunterGuideScreen extends Screen {
 				return true;
 			}
 		}
+		return this.pageClicked(mx, my) || super.mouseClicked(event, doubleClick);
+	}
+
+	/** Turns the open bookmark a page on or back, as its arrow would; where there is no arrow nothing turns. */
+	private boolean turn(final int way) {
+		if (this.tab != Tab.PAGES && this.tab != Tab.RECIPES && this.tab != Tab.BESTIARY) {
+			return false;
+		}
+		double[] arrow = way < 0 ? this.previousPage() : this.nextPage();
+		return this.pageClicked(arrow[0], arrow[1]);
+	}
+
+	@Override
+	public boolean mouseScrolled(final double mx, final double my, final double dx, final double dy) {
+		// a touchpad comes in small steps: a page for each whole one
+		this.scrolled += dy;
+		int whole = (int) this.scrolled;
+		if (whole == 0) {
+			return true;
+		}
+		this.scrolled = 0.0;
+		return this.turn(-whole) || super.mouseScrolled(mx, my, dx, dy);
+	}
+
+	@Override
+	public boolean keyPressed(final KeyEvent event) {
+		boolean turned = switch (event.key()) {
+			case InputConstants.KEY_LEFT, InputConstants.KEY_PAGEUP -> this.turn(-1);
+			case InputConstants.KEY_RIGHT, InputConstants.KEY_PAGEDOWN -> this.turn(1);
+			case InputConstants.KEY_UP -> this.tab == Tab.BESTIARY && GuideBestiaryPage.step(-1);
+			case InputConstants.KEY_DOWN -> this.tab == Tab.BESTIARY && GuideBestiaryPage.step(1);
+			default -> false;
+		};
+		return turned || super.keyPressed(event);
+	}
+
+	/** A click on the open bookmark's own pages. */
+	private boolean pageClicked(final double mx, final double my) {
 		if (this.tab == Tab.RECIPES && this.recipesClicked(mx, my)) {
 			return true;
 		}
@@ -327,10 +369,7 @@ public class HunterGuideScreen extends Screen {
 				return true;
 			}
 		}
-		if (this.tab == Tab.SKILLS && this.skills.clicked(this.minecraft, this.left(), this.top(), mx, my)) {
-			return true;
-		}
-		return super.mouseClicked(event, doubleClick);
+		return this.tab == Tab.SKILLS && this.skills.clicked(this.minecraft, this.left(), this.top(), mx, my);
 	}
 
 	/** A page turned or a line chosen, for the pages kept in their own classes. */

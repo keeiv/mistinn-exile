@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +20,7 @@ import life.shizune.mistinn.registry.MistinnEntities;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -194,6 +196,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 		hard(context, screen);
 		leaves(context, screen);
 		titles(context, screen);
+		turned(context, screen);
 		context.runOnClient(mc -> mc.gui.setScreen(null));
 	}
 
@@ -208,6 +211,51 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 		context.getInput().setCursorPos(stone[0] * scale, stone[1] * scale);
 		context.waitTicks(3);
 		context.takeScreenshot("mistinn-bestiary-hard");
+	}
+
+	/** The wheel and the keys turn every bookmark that has an arrow, no further than the arrow would, and nothing else. */
+	private static void turned(final ClientGameTestContext context, final HunterGuideScreen screen) {
+		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.BESTIARY)));
+		context.runOnClient(mc -> screen.selectBestiary(0));
+		context.getInput().scroll(-1.0);
+		context.waitTicks(2);
+		check(context.computeOnClient(mc -> screen.bestiaryPage()) == 1, "the wheel turns the bestiary's list on");
+		context.getInput().scroll(1.0);
+		context.waitTicks(2);
+		context.getInput().scroll(1.0);
+		context.waitTicks(2);
+		check(context.computeOnClient(mc -> screen.bestiaryPage()) == 0, "and back, no further than its first page");
+		check(press(context, screen, InputConstants.KEY_PAGEDOWN) && context.computeOnClient(mc -> screen.bestiaryPage()) == 1, "so do the page keys");
+		context.runOnClient(mc -> screen.selectBestiary(GuideBestiaryPage.PER_PAGE - 1));
+		check(press(context, screen, InputConstants.KEY_DOWN), "down is the next creature");
+		check(context.computeOnClient(mc -> screen.bestiarySelected() == GuideBestiaryPage.PER_PAGE && screen.bestiaryPage() == 1), "and the list goes on with it");
+		int last = Bestiary.ENTRIES.size() - 1;
+		context.runOnClient(mc -> screen.selectBestiary(last));
+		press(context, screen, InputConstants.KEY_DOWN);
+		press(context, screen, InputConstants.KEY_RIGHT);
+		check(context.computeOnClient(mc -> screen.bestiarySelected()) == last, "past the last there is nothing");
+
+		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.PAGES)));
+		int open = context.computeOnClient(mc -> screen.spread());
+		context.getInput().scroll(-1.0);
+		context.waitTicks(2);
+		check(context.computeOnClient(mc -> screen.spread()) == open + 1, "the wheel turns the guide's own pages");
+		press(context, screen, InputConstants.KEY_LEFT);
+		check(context.computeOnClient(mc -> screen.spread()) == open, "and the arrow key turns them back");
+
+		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.RECIPES)));
+		int recipes = context.computeOnClient(mc -> screen.recipeSpread());
+		press(context, screen, InputConstants.KEY_RIGHT);
+		check(context.computeOnClient(mc -> screen.recipeSpread()) == recipes + 1, "the recipes turn too");
+
+		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.SKILLS)));
+		context.getInput().scroll(-1.0);
+		context.waitTicks(2);
+		check(context.computeOnClient(mc -> screen.tab() == HunterGuideScreen.Tab.SKILLS && mc.gui.screen() == screen), "the skills have no page to turn");
+	}
+
+	private static boolean press(final ClientGameTestContext context, final HunterGuideScreen screen, final int key) {
+		return context.computeOnClient(mc -> screen.keyPressed(new KeyEvent(key, 0, 0)));
 	}
 
 	/** A great beast's page turns to a second leaf of its weakness and its tell, and opening another creature turns it back. */
