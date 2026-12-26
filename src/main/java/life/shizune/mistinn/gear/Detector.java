@@ -126,7 +126,7 @@ public final class Detector {
 
 	/** The hunter touched it: if it is worn, rested and not spent, the ores about them show. Returns whether they did. */
 	public static boolean touch(final ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator()) {
+		if (!player.isAlive() || player.isSpectator() || life.shizune.mistinn.path.Floored.bound(player)) {
 			return false;
 		}
 		GridInventory inv = GridService.get(player);
