@@ -3991,7 +3991,7 @@
   "item.mistinn.crystal_whetstone.usage": "拿来磨一下武器。三分钟内，近战打在晶龙、晶蜥这类晶体生物身上不会滑开，伤害也变成 1.15 倍。它不会恢复锐利，那要用磨刀石。",
   "item.mistinn.crystal_whetstone.lore.1": "晶耕族磨刀用的石条，抹过晶屑的刀打晶龙不会滑。",
   "item.mistinn.whetstone": "磨刀石",
-  "item.mistinn.whetstone.usage": "使用后会打开背包，钝掉的武器会亮起来。点一把，就会坐下来磨，2 秒后锐利全满。一块可以用 12 次。磨到一半挨重击、翻滚或出手都会中断。",
+  "item.mistinn.whetstone.usage": "打开背包，钝掉的武器会亮起来。点一把，就会坐下来把它磨利。要磨 2 秒，中途挨重击、翻滚或出手都会中断。一块可以用 12 次。",
   "item.mistinn.whetstone.lore.1": "先磨粗的那面，再磨细的那面。",
   "item.mistinn.resonance_fork": "共鸣音叉",
   "item.mistinn.resonance_fork.usage": "敲响以后，40 格内的晶龙和晶蜥会发光 10 秒，趴着装石头的也会被找出来。10 秒后可以再敲。",
