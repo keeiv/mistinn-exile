@@ -290,6 +290,14 @@ python config/sizes/check_sizes.py --update
 python config/depth/check_depth.py
 ```
 
+### 自述文件
+
+最後是自述文件的檢查（`config/readme/check_readme.py`）：`README.md` 和 `docs/README.en.md` 要有一樣的段落、一樣的圖片、一樣多列的表格，頁內連結也都要通。改了其中一份，另一份一起改。
+
+```powershell
+python config/readme/check_readme.py
+```
+
 ### 關於檢查訊息
 
 CI 的訊息語氣可能有點讓人無法接受。

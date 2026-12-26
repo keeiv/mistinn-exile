@@ -23,6 +23,8 @@ jobs:
         run: python3 config/sizes/check_sizes.py
       - name: Depth
         run: python3 config/depth/check_depth.py
+      - name: Readme
+        run: python3 config/readme/check_readme.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
