@@ -78,6 +78,20 @@ public final class MistinnBoundTest {
 		helper.succeed();
 	}
 
+	/** A roll towards no direction at all is no roll: nothing is spent on it, and nobody is told to draw it. */
+	@GameTest(maxTicks = 40)
+	public void nowhereToRoll(final GameTestHelper helper) {
+		ServerPlayer hunter = beside(helper);
+		RollService.request(hunter, Float.NaN);
+		boolean nowhere = RollService.dodging(hunter);
+		RollService.request(hunter, 0.0F);
+		boolean somewhere = RollService.dodging(hunter);
+		gone(hunter);
+		helper.assertFalse(nowhere, "no direction, no roll");
+		helper.assertTrue(somewhere, "one with a direction goes");
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 40)
 	public void outOfTheSaddle(final GameTestHelper helper) {
 		ServerPlayer hunter = beside(helper);
