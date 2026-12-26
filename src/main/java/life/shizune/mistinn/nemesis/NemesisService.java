@@ -202,6 +202,7 @@ public final class NemesisService {
 		}
 		GlobalPos grave = GlobalPos.of(level.dimension(), hunter.blockPosition());
 		grow(mob);
+		Recognition.learn(mob);
 		mob.setAttached(OF, hunter.getUUID());
 		mob.setPersistenceRequired();
 		// the sun would settle most of them by the morning

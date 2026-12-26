@@ -9,6 +9,7 @@ import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.nemesis.GraveGoal;
 import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.nemesis.NemesisService;
+import life.shizune.mistinn.nemesis.Recognition;
 import life.shizune.mistinn.salt.SaltService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -170,6 +172,33 @@ public final class MistinnNemesisTest {
 		zombie.discard();
 		gone(hunter);
 		return paid;
+	}
+
+	/** It sees its own hunter from further off, and leaves another for them; behind a wall they are hidden from it. */
+	@GameTest(maxTicks = 60)
+	public void itKnowsThem(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		ServerPlayer mate = MockHunter.in(helper, GameType.SURVIVAL);
+		mate.snapTo(hunter.getX() + 2.0, hunter.getY(), hunter.getZ(), 0.0F, 0.0F);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		double reach = zombie.getAttributeBaseValue(Attributes.FOLLOW_RANGE);
+		NemesisService.felled(hunter, zombie);
+		helper.assertTrue(zombie.getAttributeValue(Attributes.FOLLOW_RANGE) >= reach * (1.0 + Recognition.FURTHER) - 0.01, "it sees further: " + zombie.getAttributeValue(Attributes.FOLLOW_RANGE));
+		zombie.setNoAi(false);
+		zombie.setTarget(mate);
+		boolean known = Recognition.look(zombie, hunter);
+		zombie.setTarget(null);
+		for (BlockPos pos : BlockPos.betweenClosed(0, 2, 3, 6, 5, 3)) {
+			helper.setBlock(pos, Blocks.STONE);
+		}
+		zombie.getSensing().tick();
+		boolean through = Recognition.look(zombie, hunter);
+		zombie.discard();
+		gone(mate);
+		gone(hunter);
+		helper.assertTrue(known, "it leaves their teammate for them");
+		helper.assertFalse(through, "it does not see through a wall");
+		helper.succeed();
 	}
 
 	/** Its bar is red, and says how many times it has felled them. */
