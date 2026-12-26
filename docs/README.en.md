@@ -496,7 +496,9 @@ A creature of a kind that may be an elite becomes your **nemesis** once it has k
 
 ## Death and the end of the mission
 
-![Struck down on a drop station platform at dusk, a hunter on one knee, a hand on the floor, the pod behind](images/death.jpg)
+| | |
+| --- | --- |
+| ![Struck down on a drop station platform at dusk, a hunter on one knee, a hand on the floor, the pod behind](images/death.jpg) | ![The end of the mission: red words, the cause, a line from Rust Anchor, two choices and a heart run through by a short knife](images/mission-end.jpg) |
 
 - **Killed by a creature** (keepers too): every other creature vanishes and the view swings out in front of and above the hunter, who drops to one knee, holds themselves up on a shaking hand, then topples onto one side and turns to smoke, leaving a grave.
 - **Any other death** (hunger, a fall, drowning, fire): a stagger, then a fall face down, and the same smoke.
@@ -600,16 +602,56 @@ Rust Anchor says the coasts at the world's edge are lined with dead lighthouses,
 
 | | |
 | --- | --- |
-| ![The Mist Shore lighthouse and the keeper's cottage](images/lighthouse.jpg) | ![The Gloamkeeper with its long hook by the rail of the lamp room](images/snuffer.jpg) |
+| ![The Mist Shore lighthouse and the keeper's cottage](images/lighthouse.jpg) | ![Sunset in the lamp room, an eye burning in the Gloamkeeper's split lantern](images/snuffer.jpg) |
 
-| Move | Tell | Where it lands |
+The Gloamkeeper is taller than a man and stooped. Its lantern head hangs forward from a bent neck, split open down the front and one side round a single burning eye. Its long thin arms end in three hooked claws, and a chain runs slantwise from shoulder to waist.
+
+### It thinks
+
+The Gloamkeeper follows no set order. It watches you all the while: how far off you stand, which way you run, what you are doing (swinging, rolling, healing, sprinting), how much stamina you have left and whether you still have your legs. What it sees is always 0.2 seconds old, since it needs time to react as anyone does.
+
+- **Six steps ahead**: whenever it is free to strike it thinks up to six moves on, weighing what you may do (roll left, right or back, step away, hit back, take it) and picking the line that scores best. It takes only the first step, and thinks again a moment later.
+- **It learns you**: within a fight it remembers what you did at each tell, when you roll, how far off you like to stand and how soon you hit back. Roll early every time and it feints, or hangs in the air until you have finished; always roll the same way and the blow covers that side. With no living hunter in the lamp room for 30 seconds, it forgets.
+- **Feints**: a false sweep, hook or thrust sounds and looks just like the real one, and turns into another move at the last moment. Some blows are held at the very end of the windup until your roll is spent.
+- **It chooses whom to strike**: with several hunters it favours whoever hit it last, is healing, is out of stamina or has lost their legs.
+- **No safe corner**: back into a corner of the lamp room and it still reaches you.
+
+### Every move has its tell
+
+There are 37 moves, and each begins with a sound and a motion of its own; a feint borrows those of the move it copies. A heavy move winds up for at least 0.7 seconds, a light one 0.4, a grab 0.8.
+
+| | |
+| --- | --- |
+| ![The Gloamkeeper turns its spear once in its hand](images/snuffer-twirl.jpg) | ![The Gloamkeeper drops low and slides in feet first](images/snuffer-slide.jpg) |
+| The twirl: a signal, and a thrust always follows | The slide: it takes both legs along the floor; jump it |
+
+| Kind | Moves | Where they land |
 | --- | --- | --- |
-| Sweep | The lantern flares, it leans back, and metal scrapes | Torso, or the arm on that side |
-| Slam | Salt crackles underfoot and grains rise where it will land | The shockwave takes both legs |
-| Hook | The hook is drawn back and the chain snaps taut | Drags you in, then strikes your face; only a mask helps |
+| Footwork | Sidestep left and right, back step, circling, back leap, slide, rush | The slide takes both legs; the rush covers eight blocks in 0.4 seconds and ends in a thrust at the torso |
+| Close | Sweep, double sweep, spinning sweep, thrust, triple thrust, overhead chop, rising backhand, leg sweep, shaft strike, lantern slam, grab and throw | The chop takes the head, the lantern the face, the backhand an arm, the leg sweep both legs, and most others the torso; the spinning sweep reaches behind it too |
+| Further off | Leaping slam, slam with a shockwave, delayed slam, chain hook, hook and hurl, hook and thrust, thrown hook | The slams and the thrown hook take the legs, and the shockwave only those on the ground; the chain hook drags you in and strikes the face |
+| Feints | False sweep, false hook, false thrust | They hit nobody, and turn into the next move |
+| In the dark | Lights out, ambush from the mist, soulfire sweep | The ambush takes the torso from behind; soulfire sets you alight |
+
+Moves run on from one another: a sweep into a thrust, a sidestep into a chop, a thrust into a leg sweep and then a chop, a back step into the hook. It picks these chains as it goes; none is fixed.
+
+### Reading its signals
+
+Between moves it does not stand still. It tilts its head, shifts its feet, catches its breath, and none of that means anything. These four do. They are **signals**, and they are honest: the next blow within three seconds is always of that kind, and no feint copies them.
+
+| Signal | What follows |
+| --- | --- |
+| The twirl: the spear turns once in its hand | A thrust: thrust, triple thrust, rush |
+| The lantern swings in a circle and flares | The lantern: lantern slam, soulfire sweep |
+| The chain is pulled taut and rings | The hook: chain hook, hook and hurl, hook and thrust, thrown hook |
+| It sinks low, as if to spring | A charge: slide, leaping slam, slam with a shockwave |
+
+### In the dark
+
+![The lamp room by moonlight, the eye in the split lantern burning cold blue](images/snuffer-dark.jpg)
 
 - 300 health, 8 armour, and a boss health bar.
-- Below half health every lamp in the room goes out and you are in darkness. Right-click the four lamp stands to light them; with all four lit it staggers for five seconds and takes half again as much damage, then snuffs them out one by one. In the dark, the ◆ marks on its health bar are the lamps lit.
+- Below half health every lamp in the room goes out and you are in darkness; its eye turns to cold blue soulfire, and the ambush and the soulfire sweep begin. A whisper and a far-off bell always come before the ambush. Right-click the four lamp stands to light them; with all four lit it staggers for five seconds and takes half again as much damage, then snuffs them out one by one. In the dark, the ◆ marks on its health bar are the lamps lit.
 - **It mends while you are away**: all three keepers do. With no living hunter near for a minute, their wounds begin to close, 1% a second. Once the second half has begun they close only as far as where it began, so the first half stays won. On Easy they do not close.
 - It drops **the Rust God's salt block**, its hook, 3000 salt (hunters who fight it together split a larger pot, 2250 each for two and 2000 for three, and each gets a hook), and a 30% chance of one piece of tier III–IV gear.
 - In the lamp room, or within 32 blocks once it is wounded, the keeper's fight music plays. Below half health, a low bell marks the blackout and leads into the dark track. The music stops when the fight is over.
