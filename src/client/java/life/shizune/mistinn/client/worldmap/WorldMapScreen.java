@@ -4,19 +4,15 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Motion;
-import life.shizune.mistinn.story.StoryScript;
-import life.shizune.mistinn.story.StoryStep;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.Nullable;
@@ -29,18 +25,13 @@ import org.jspecify.annotations.Nullable;
  * stops past the last card seen on this computer stay in the fog unless the hunter asks to see all.
  */
 public class WorldMapScreen extends Screen {
-	private static final Identifier MAP = Mistinn.id("textures/gui/worldmap/map.png");
-	private static final Identifier VEIL = Mistinn.id("textures/gui/worldmap/veil.png");
-	private static final int VEIL_W = 48;
-	private static final int VEIL_H = 32;
-	private static final int CARD_W = 320;
-	private static final int CARD_H = 180;
+	static final Identifier MAP = Mistinn.id("textures/gui/worldmap/map.png");
 
-	private static final int TEXT = 0xFFEDE6D8;
-	private static final int GOLD = 0xFFE0A050;
-	private static final int GREY = 0xFF968F84;
-	private static final int DIM = 0xFF6E6A62;
-	private static final int ACCENT = 0xD89A50;
+	static final int TEXT = 0xFFEDE6D8;
+	static final int GOLD = 0xFFE0A050;
+	static final int GREY = 0xFF968F84;
+	static final int DIM = 0xFF6E6A62;
+	static final int ACCENT = 0xD89A50;
 	private static final int SALT = 0xE8E2D2;
 	private static final int RAIL_X = 6;
 
@@ -66,6 +57,7 @@ public class WorldMapScreen extends Screen {
 	private double pressY;
 	private boolean pressedOnMap;
 	private boolean dragged;
+	private final WorldMapMarks marks = new WorldMapMarks(this);
 
 	public WorldMapScreen(final Screen parent) {
 		super(Component.translatable("worldmap.mistinn.title"));
@@ -87,7 +79,7 @@ public class WorldMapScreen extends Screen {
 	// ── Geometry ─────────────────────────────────────────────────────
 
 	/** GUI pixels per map pixel: the map fills the width. */
-	private float scale() {
+	float scale() {
 		return this.width / (float) WorldMap.W;
 	}
 
@@ -100,11 +92,11 @@ public class WorldMapScreen extends Screen {
 		return Mth.clamp(value, 0.0F, Math.max(0.0F, WorldMap.H - this.viewHeight()));
 	}
 
-	private float sx(final float x) {
+	float sx(final float x) {
 		return x * this.scale();
 	}
 
-	private float sy(final float y) {
+	float sy(final float y) {
 		return (y - this.scroll) * this.scale();
 	}
 
@@ -277,7 +269,7 @@ public class WorldMapScreen extends Screen {
 			this.step(mx < this.width - 76 ? -1 : 1);
 			return;
 		}
-		int[] pic = this.picture(top, h);
+		int[] pic = WorldMapSheet.picture(top, h);
 		if (mx >= pic[0] && mx < pic[0] + pic[2] && my >= pic[1] && my < pic[1] + pic[3]) {
 			this.turnCard();
 		}
@@ -423,24 +415,24 @@ public class WorldMapScreen extends Screen {
 		g.fillGradient(0, this.height - 34, this.width, this.height, 0x00080A0E, 0xC0080A0E);
 
 		WorldMap.Place hover = this.selected != null && mouseY >= this.sheetTop() ? null : this.placeUnder(mouseX, mouseY);
-		this.taken.clear();
+		this.marks.clear();
 		for (WorldMap.Place place : WorldMap.PLACES) {
 			if (!shown(place)) {
-				this.drawVeil(g, place, time);
+				this.marks.drawVeil(g, place, time);
 			}
 		}
 		this.drawRoute(g, Motion.progress(time, TRACE_AT, TRACE_FOR));
 		this.reserveChrome();
 		if (this.sheet > 0.01F) {
-			this.take(0, this.sheetTop() - 2, this.width, this.height);
+			this.marks.take(0, this.sheetTop() - 2, this.width, this.height);
 		}
 		for (WorldMap.Place place : WorldMap.PLACES) {
-			this.drawMarker(g, place, place == hover, time);
+			this.marks.drawMarker(g, place, place == hover, time);
 		}
 		// names: the one under the pointer and the open stop first, then the stops in order, then the landmarks
 		List<WorldMap.Place> order = new ArrayList<>();
 		for (WorldMap.Place place : WorldMap.PLACES) {
-			if (place == hover || this.open(place)) {
+			if (place == hover || this.marks.open(place)) {
 				order.add(place);
 			}
 		}
@@ -450,14 +442,14 @@ public class WorldMapScreen extends Screen {
 			}
 		}
 		for (WorldMap.Place place : order) {
-			this.drawLabel(g, place, place == hover);
+			this.marks.drawLabel(g, place, place == hover);
 		}
 		// the title, the rail and the footer over the map's marks
 		this.drawTitle(g);
 		this.drawRail(g, mouseX, mouseY);
 		this.drawFooter(g, mouseX, mouseY);
 		if (this.sheet > 0.01F && this.selected != null) {
-			this.drawSheet(g, this.selected, mouseX, mouseY);
+			WorldMapSheet.draw(g, this.font, new int[] {this.width, this.height, this.sheetTop(), this.sheetHeight()}, this.selected, this.card, mouseX, mouseY);
 		}
 
 		float fade = 1.0F - Math.min(1.0F, time / FADE_FOR);
@@ -521,150 +513,6 @@ public class WorldMapScreen extends Screen {
 		return (float) Math.sqrt(dx * dx + dy * dy);
 	}
 
-	/** Shapes on the screen that a place's name must not cover, gathered each frame as things are drawn. */
-	private final List<int[]> taken = new ArrayList<>();
-
-	private boolean free(final int x0, final int y0, final int x1, final int y1) {
-		if (x0 < 2 || y0 < 2 || x1 > this.width - 2 || y1 > this.height - 2) {
-			return false;
-		}
-		for (int[] r : this.taken) {
-			if (x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1]) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	private void take(final int x0, final int y0, final int x1, final int y1) {
-		this.taken.add(new int[] {x0, y0, x1, y1});
-	}
-
-	/** In the fog: a veil over what is drawn there. */
-	private void drawVeil(final GuiGraphicsExtractor g, final WorldMap.Place place, final float time) {
-		float scale = this.scale();
-		int w = Math.round((place.x1() - place.x0() + 14) * scale);
-		int h = Math.round((place.y1() - place.y0() + 10) * scale);
-		int vx = Math.round(this.sx((place.x0() + place.x1()) / 2.0F)) - w / 2;
-		int vy = Math.round(this.sy((place.y0() + place.y1()) / 2.0F)) - h / 2;
-		if (vy > this.height || vy + h < 0) {
-			return;
-		}
-		float drift = Mth.sin(time * 0.7F + place.x()) * 1.5F;
-		g.blit(RenderPipelines.GUI_TEXTURED, VEIL, vx + Math.round(drift), vy, 0.0F, 0.0F, w, h, VEIL_W, VEIL_H, VEIL_W, VEIL_H, 0xF0FFFFFF);
-	}
-
-	private void drawMarker(final GuiGraphicsExtractor g, final WorldMap.Place place, final boolean hot, final float time) {
-		int x = Math.round(this.sx(place.x()));
-		int y = Math.round(this.sy(place.y()));
-		if (y < -10 || y > this.height + 10) {
-			return;
-		}
-		boolean open = this.open(place);
-		this.take(x - 5, y - 5, x + 6, y + 6);
-		if (!shown(place)) {
-			if (place.kind() == WorldMap.Kind.STOP && place.label()) {
-				diamond(g, x, y, 3, 0xFF4A4741);
-				g.text(this.font, "?", x - 2, y - 13, hot ? GREY : DIM, true);
-				this.take(x - 3, y - 14, x + 4, y - 4);
-			}
-			return;
-		}
-		if (place.kind() == WorldMap.Kind.LANDMARK) {
-			g.fill(x - 2, y - 2, x + 2, y + 2, 0xFF141418);
-			g.fill(x - 1, y - 1, x + 1, y + 1, hot ? GOLD : 0xFF8A857C);
-			return;
-		}
-		if (open) {
-			float pulse = 0.5F + 0.5F * Mth.sin(time * 4.0F);
-			ring(g, x, y, 8 + Math.round(pulse), (int) (160 + 80 * pulse) << 24 | ACCENT);
-		}
-		int r = hot || open ? 4 : 3;
-		diamond(g, x, y, r + 1, 0xFF141418);
-		diamond(g, x, y, r, hot || open ? GOLD : 0xFF000000 | SALT);
-	}
-
-	private boolean open(final WorldMap.Place place) {
-		return this.selected != null && this.selected.id().equals(place.of());
-	}
-
-	/**
-	 * A place's name beside its marker, after its chapter's mark: to the right if there is room, else to the left,
-	 * below or above; where none is free, the chapter's mark alone, or nothing.
-	 */
-	private void drawLabel(final GuiGraphicsExtractor g, final WorldMap.Place place, final boolean hot) {
-		int x = Math.round(this.sx(place.x()));
-		int y = Math.round(this.sy(place.y()));
-		if (y < -10 || y > this.height + 10) {
-			return;
-		}
-		boolean shown = shown(place);
-		if (!shown && !hot || !place.label()) {
-			return;
-		}
-		boolean open = this.open(place);
-		Component name = Component.translatable(shown ? place.key() : "worldmap.mistinn.hidden");
-		Component chip = shown && place.kind() == WorldMap.Kind.STOP ? chip(place.chapter()) : null;
-		int chipW = chip == null ? 0 : this.font.width(chip) + 5;
-		int w = chipW + this.font.width(name);
-		// beside the marker first; then beside the middle of the drawing, for a marker under the title
-		int cy = Math.round(this.sy((place.y0() + place.y1()) / 2.0F));
-		int right = Math.round(this.sx(place.x1()));
-		int left = Math.round(this.sx(place.x0()));
-		int[][] spots = {{x + 8, y - 4}, {x - 8 - w, y - 4}, {x - w / 2, y + 8}, {x - w / 2, y - 17}, {right + 4, cy - 4}, {left - 4 - w, cy - 4}};
-		int[] chosen = null;
-		for (int[] at : spots) {
-			if (this.free(at[0] - 1, at[1] - 1, at[0] + w + 1, at[1] + 10)) {
-				chosen = at;
-				break;
-			}
-		}
-		// the name under the pointer or of the open stop is always shown, over others if it must
-		if (chosen == null && (hot || open)) {
-			chosen = spots[4][0] + w < this.width - 2 ? spots[4] : spots[5];
-		}
-		if (chosen != null) {
-			int lx = chosen[0];
-			int ly = chosen[1];
-			this.take(lx - 1, ly - 1, lx + w + 1, ly + 10);
-			if (chip != null) {
-				g.fill(lx - 1, ly - 1, lx + chipW - 2, ly + 9, 0xD20E1216);
-				g.text(this.font, chip, lx + 1, ly, 0xFF000000 | ACCENT, false);
-			}
-			int colour = hot || open ? GOLD : shown && place.kind() == WorldMap.Kind.STOP ? TEXT : GREY;
-			if (hot && !open) {
-				g.fill(lx + chipW - 2, ly - 1, lx + w + 1, ly + 9, 0xA00E1216);
-			}
-			g.text(this.font, name, lx + chipW, ly, colour, true);
-			return;
-		}
-		if (chip != null && this.free(x + 7, y - 5, x + 8 + chipW, y + 9)) {
-			this.take(x + 7, y - 5, x + 8 + chipW, y + 9);
-			g.fill(x + 7, y - 5, x + 6 + chipW, y + 5, 0xD20E1216);
-			g.text(this.font, chip, x + 9, y - 4, 0xFF000000 | ACCENT, false);
-		}
-	}
-
-	private static @Nullable Component chip(final int chapter) {
-		return chapter < -1 ? null : Component.translatable("worldmap.mistinn.chip." + (chapter < 0 ? "training" : chapter));
-	}
-
-	private static void diamond(final GuiGraphicsExtractor g, final int x, final int y, final int r, final int colour) {
-		for (int i = -r; i <= r; i++) {
-			int half = r - Math.abs(i);
-			g.fill(x - half, y + i, x + half + 1, y + i + 1, colour);
-		}
-	}
-
-	private static void ring(final GuiGraphicsExtractor g, final int x, final int y, final int r, final int colour) {
-		for (int i = 0; i < 48; i++) {
-			double angle = i / 48.0 * Math.PI * 2.0;
-			int px = x + (int) Math.round(Math.cos(angle) * r);
-			int py = y + (int) Math.round(Math.sin(angle) * r);
-			g.fill(px, py, px + 1, py + 1, colour);
-		}
-	}
-
 	/** The layer of the world the middle of the view is in. */
 	private WorldMap.Band here() {
 		float middle = this.scroll + this.viewHeight() / 2.0F;
@@ -696,12 +544,12 @@ public class WorldMapScreen extends Screen {
 		int titleW = Math.round(this.font.width(this.title) * 1.5F);
 		Component here = Component.literal("· ").append(Component.translatable(this.here().key()));
 		Component subtitle = Component.translatable("worldmap.mistinn.subtitle");
-		this.take(0, 0, Math.max(10 + titleW + 12 + this.font.width(here), 14 + this.font.width(subtitle)), 35);
-		this.take(0, this.railTop() - 4, RAIL_X + 6, this.railBottom() + 4);
+		this.marks.take(0, 0, Math.max(10 + titleW + 12 + this.font.width(here), 14 + this.font.width(subtitle)), 35);
+		this.marks.take(0, this.railTop() - 4, RAIL_X + 6, this.railBottom() + 4);
 		int w = this.font.width(this.revealLabel());
-		this.take(this.width - w - 14, 6, this.width, 22);
+		this.marks.take(this.width - w - 14, 6, this.width, 22);
 		if (this.sheet < 0.5F) {
-			this.take(8, this.height - 14, 12 + this.font.width(Component.translatable("worldmap.mistinn.hint")), this.height);
+			this.marks.take(8, this.height - 14, 12 + this.font.width(Component.translatable("worldmap.mistinn.hint")), this.height);
 		}
 	}
 
@@ -719,7 +567,7 @@ public class WorldMapScreen extends Screen {
 		for (WorldMap.Band band : WorldMap.BANDS) {
 			int y = this.railY(band.middle());
 			boolean lit = band == here || band.id().equals(hover);
-			diamond(g, x, y, 2, lit ? GOLD : 0xFF968F84);
+			WorldMapMarks.diamond(g, x, y, 2, lit ? GOLD : 0xFF968F84);
 			if (band.id().equals(hover)) {
 				Component name = Component.translatable(band.key());
 				int w = this.font.width(name);
@@ -727,122 +575,6 @@ public class WorldMapScreen extends Screen {
 				g.text(this.font, name, x + 9, y - 4, GOLD, true);
 			}
 		}
-	}
-
-	private int[] picture(final int top, final int h) {
-		int ph = h - 26;
-		int pw = ph * 16 / 9;
-		return new int[] {12, top + 9, pw, ph};
-	}
-
-	private void drawSheet(final GuiGraphicsExtractor g, final WorldMap.Place place, final int mouseX, final int mouseY) {
-		int top = this.sheetTop();
-		int h = this.sheetHeight();
-		g.fill(0, top, this.width, this.height, 0xEC0C0E14);
-		g.fill(0, top, this.width, top + 1, 0xFF000000 | ACCENT);
-
-		int[] pic = this.picture(top, h);
-		List<String> cards = cards(place);
-		StoryScript.Card shownCard = cards.isEmpty() ? null : StoryScript.card(cards.get(Math.min(this.card, cards.size() - 1)));
-		g.fill(pic[0] - 1, pic[1] - 1, pic[0] + pic[2] + 1, pic[1] + pic[3] + 1, 0xFF1C1E24);
-		if (shownCard != null && life.shizune.mistinn.client.ledger.Haunting.shown(shownCard.id())) {
-			g.blit(RenderPipelines.GUI_TEXTURED, Mistinn.id(shownCard.image()), pic[0], pic[1], 0.0F, 0.0F, pic[2], pic[3], CARD_W, CARD_H, CARD_W, CARD_H);
-		} else {
-			// no card for this place (or none seen yet, or its picture not shown at this content level): the map itself, close up
-			int cw = 160;
-			int ch = 90;
-			int cx = Mth.clamp((place.x0() + place.x1()) / 2 - cw / 2, 0, WorldMap.W - cw);
-			int cy = Mth.clamp((place.y0() + place.y1()) / 2 - ch / 2, 0, WorldMap.H - ch);
-			g.blit(RenderPipelines.GUI_TEXTURED, MAP, pic[0], pic[1], cx, cy, pic[2], pic[3], cw, ch, WorldMap.W, WorldMap.H);
-		}
-		if (cards.size() > 1) {
-			int dots = cards.size();
-			int dx = pic[0] + pic[2] / 2 - dots * 4;
-			for (int i = 0; i < dots; i++) {
-				g.fill(dx + i * 8, pic[1] + pic[3] + 5, dx + i * 8 + 4, pic[1] + pic[3] + 9, i == this.card ? 0xFF000000 | ACCENT : 0xFF4A4741);
-			}
-		}
-
-		int tx = pic[0] + pic[2] + 14;
-		int tw = this.width - tx - 12;
-		int y = top + 9;
-		Component chapter = place.kind() == WorldMap.Kind.STOP
-			? Component.translatable(place.chapter() < 0 ? "worldmap.mistinn.chapter.training" : "story.mistinn.chapter." + place.chapter())
-			: Component.translatable(WorldMap.bandOf(place).key());
-		g.text(this.font, chapter, tx, y, GOLD, true);
-		y += 12;
-		Matrix3x2fStack pose = g.pose();
-		pose.pushMatrix();
-		pose.translate(tx, y);
-		pose.scale(1.5F, 1.5F);
-		g.text(this.font, Component.translatable(place.key()), 0, 0, TEXT, true);
-		pose.popMatrix();
-		y += 18;
-		int row = this.height - 13;
-		String steps = steps(place);
-		int bottom = steps == null ? row - 4 : row - 15;
-		for (Component line : this.lines(place, shownCard)) {
-			for (FormattedCharSequence wrapped : this.font.split(line, tw)) {
-				if (y + 9 > bottom) {
-					break;
-				}
-				g.text(this.font, wrapped, tx, y, TEXT, true);
-				y += 11;
-			}
-		}
-		if (steps != null) {
-			g.text(this.font, fit(this.font, steps, tw), tx, row - 13, DIM, false);
-		}
-		if (place.kind() == WorldMap.Kind.STOP) {
-			Component prev = Component.translatable("worldmap.mistinn.prev");
-			Component next = Component.translatable("worldmap.mistinn.next");
-			boolean low = mouseY >= row - 3;
-			int nx = this.width - 16 - this.font.width(next);
-			int px = this.width - 84 - this.font.width(prev);
-			g.text(this.font, prev, px, row, low && mouseX >= this.width - 150 && mouseX < this.width - 76 ? GOLD : GREY, true);
-			g.text(this.font, next, nx, row, low && mouseX >= this.width - 76 ? GOLD : GREY, true);
-		}
-	}
-
-	/** The text cut to the width, with an ellipsis if anything was cut. */
-	private static String fit(final net.minecraft.client.gui.Font font, final String text, final int width) {
-		if (font.width(text) <= width) {
-			return text;
-		}
-		return font.plainSubstrByWidth(text, width - font.width("…")) + "…";
-	}
-
-	/** The words under a place's name: its card's lines, or a few words about it. */
-	private List<Component> lines(final WorldMap.Place place, final StoryScript.@Nullable Card card) {
-		List<Component> lines = new ArrayList<>();
-		if (card != null) {
-			for (int i = 0; i < card.lines(); i++) {
-				lines.add(Component.translatable(card.line(i)));
-			}
-			return lines;
-		}
-		for (int i = 0; Language.getInstance().has(place.about(i)); i++) {
-			lines.add(Component.translatable(place.about(i)));
-		}
-		return lines;
-	}
-
-	/** What the stop's chapter asks of the hunter, in order. */
-	private static @Nullable String steps(final WorldMap.Place place) {
-		if (place.kind() != WorldMap.Kind.STOP || place.chapter() < 0) {
-			return null;
-		}
-		StringBuilder text = new StringBuilder();
-		for (StoryStep step : StoryStep.values()) {
-			if (step.chapter != place.chapter() || step == StoryStep.WAIT || step == StoryStep.ENDED) {
-				continue;
-			}
-			if (!text.isEmpty()) {
-				text.append(" → ");
-			}
-			text.append(Component.translatable(step.key()).getString());
-		}
-		return text.toString();
 	}
 
 	/** The hint along the bottom while no stop is open, and the switch in the top right corner. */
