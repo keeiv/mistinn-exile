@@ -215,15 +215,16 @@ public final class WoundService {
 				continue;
 			}
 			Wounds.Wound wound = wounds.get(part);
+			float open = hardship * life.shizune.mistinn.gear.WishArmor.wounds(player, part);
 			// constitution makes both rarer
-			if (blow && !wound.bleeding() && random.nextFloat() < hardship * life.shizune.mistinn.skill.SkillService.woundChance(player, Math.min(0.55F, (each - BLEED_FROM) / 40.0F))) {
+			if (blow && !wound.bleeding() && random.nextFloat() < open * life.shizune.mistinn.skill.SkillService.woundChance(player, Math.min(0.55F, (each - BLEED_FROM) / 40.0F))) {
 				wound = wound.bleeding(true);
 				news.add(Component.translatable("message.mistinn.wound.bleeding", partName(part)));
 			}
 			boolean limb = part.isArm() || part.isLeg();
 			float breakChance = crush ? (each - BREAK_FROM) / 30.0F : (each - 30.0F) / 60.0F;
 			float chance = life.shizune.mistinn.skill.BodyPerks.breakChance(player, Math.min(0.7F, breakChance), blow);
-			if (limb && !wound.fractured() && random.nextFloat() < hardship * life.shizune.mistinn.skill.SkillService.woundChance(player, chance)) {
+			if (limb && !wound.fractured() && random.nextFloat() < open * life.shizune.mistinn.skill.SkillService.woundChance(player, chance)) {
 				wound = wound.fractured(true);
 				news.add(Component.translatable("message.mistinn.wound.fracture", partName(part)));
 				broke = true;

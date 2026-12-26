@@ -330,6 +330,7 @@ public final class BodyService {
 		damage *= life.shizune.mistinn.path.Thirteenth.taken(player);
 		// the constitution roads: a thick hide against falls and blasts, a guarded heart against blows to the head and chest
 		damage *= life.shizune.mistinn.skill.BodyPerks.taken(player, source, hit.part());
+		damage = life.shizune.mistinn.gear.WishArmor.met(player, source, hit, damage);
 		player.causeFoodExhaustion(source.getFoodExhaustion());
 		// a heavy blow breaks off whatever the hunter was treating or mending
 		TreatmentService.hurt(player, damage);
