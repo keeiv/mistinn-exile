@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import java.util.function.ToIntFunction;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Body;
@@ -12,6 +14,7 @@ import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.LostLimbs;
 import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.faction.StationAid;
+import life.shizune.mistinn.fix.Fleeting;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.MindPerks;
@@ -141,6 +144,9 @@ public final class DownService {
 	/** What {@link #goesDown} counts with; tests put a teammate here that the player list cannot hold. */
 	public static ToIntFunction<ServerPlayer> standing = STANDING;
 
+	/** Whose blow put each hunter on the ground the last time: the wound that kills them later has no name on it. */
+	private static final Map<UUID, UUID> BY = Fleeting.byHunter();
+
 	private DownService() {
 	}
 
@@ -152,6 +158,12 @@ public final class DownService {
 
 	public static @Nullable Down get(final Player player) {
 		return player.getAttached(DOWN);
+	}
+
+	/** Whoever put this hunter on the ground the last time, while they are still about. */
+	public static @Nullable LivingEntity broughtDownBy(final ServerPlayer player) {
+		UUID by = BY.get(player.getUUID());
+		return by != null && player.level().getEntity(by) instanceof LivingEntity living ? living : null;
 	}
 
 	/** Damage that kills a hunter where they stand, down or not: a finisher's last blow, the void, {@code /kill}. */
@@ -224,8 +236,22 @@ public final class DownService {
 		return held;
 	}
 
-	/** Puts the hunter on the ground. Called by {@link BodyService#set} for the blow that would have killed them. */
+	/** Puts the hunter on the ground, by nobody's blow in particular. */
 	public static void knockDown(final ServerPlayer player) {
+		knockDown(player, null);
+	}
+
+	/**
+	 * Puts the hunter on the ground. Called by {@link BodyService#set} for the blow that would have killed them, or with
+	 * no source for what drained the last of them: whoever struck them lately answers for that.
+	 */
+	public static void knockDown(final ServerPlayer player, final @Nullable DamageSource source) {
+		LivingEntity by = source != null && source.getEntity() instanceof LivingEntity struck ? struck : player.getKillCredit();
+		if (by == null) {
+			BY.remove(player.getUUID());
+		} else {
+			BY.put(player.getUUID(), by.getUUID());
+		}
 		life.shizune.mistinn.trial.Trials.fell(player);
 		life.shizune.mistinn.body.Hands.free(player);
 		player.stopRiding();

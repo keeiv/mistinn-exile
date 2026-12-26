@@ -11,6 +11,7 @@ import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.nemesis.NemesisService;
 import life.shizune.mistinn.nemesis.Recognition;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -69,6 +70,34 @@ public final class MistinnNemesisTest {
 		helper.assertTrue(NemesisService.of(server, hunter.getUUID()) == null, "one taken out of the world is forgotten");
 		gone(hunter);
 		helper.succeed();
+	}
+
+	/** With a teammate standing it only puts them on the ground: bled out there a minute later, they died of it all the same. */
+	@GameTest(maxTicks = 120)
+	public void bledOutOfIt(final GameTestHelper helper) {
+		MinecraftServer server = helper.getLevel().getServer();
+		ServerPlayer hunter = hunter(helper);
+		ServerPlayer mate = MockHunter.in(helper, GameType.SURVIVAL);
+		mate.snapTo(hunter.getX() + 2.0, hunter.getY(), hunter.getZ(), 0.0F, 0.0F);
+		Mob zombie = creature(helper, EntityTypes.ZOMBIE);
+		// nobody can be hurt for their first three seconds in the world
+		helper.runAfterDelay(65, () -> {
+			hunter.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 1000.0F);
+			helper.assertTrue(DownService.isDown(hunter) && DownService.broughtDownBy(hunter) == zombie, "the blow puts them down, and it is known whose it was");
+			helper.assertFalse(NemesisService.isNemesis(zombie), "down is not dead yet");
+			helper.runAfterDelay(20, () -> {
+				// the game itself forgets who struck them within five seconds, long before they bleed out
+				hunter.setLastHurtByMob(null);
+				DownService.bleedOut(hunter);
+				boolean theirs = NemesisService.isNemesis(zombie);
+				NemesisService.Foe foe = NemesisService.of(server, hunter.getUUID());
+				zombie.discard();
+				gone(mate);
+				gone(hunter);
+				helper.assertTrue(theirs && foe != null && foe.felled() == 1, "bled out, it is theirs: " + foe);
+				helper.succeed();
+			});
+		});
 	}
 
 	/** Not one with a name of its own, not a young one, not a kind that is never an elite. */
