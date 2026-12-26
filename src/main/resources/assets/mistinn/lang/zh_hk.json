@@ -4952,6 +4952,7 @@
   "hud.mistinn.ping.place": "這裏",
   "hud.mistinn.ping.enemy": "敵人",
   "hud.mistinn.ping.item": "東西",
+  "hud.mistinn.ping.count": "%1$s ×%2$s",
   "hud.mistinn.ping.line": "%1$s %2$sm",
   "gui.mistinn.sort": "整理",
   "gui.mistinn.sort.hint": "把同樣的東西疊在一起，大的先放。放不下的話就不會更動",

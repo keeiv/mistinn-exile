@@ -45,8 +45,8 @@ public final class PingClient implements HudElement {
 	/** Where the pointers to marks off screen sit, round the crosshair. */
 	private static final int RING = 64;
 
-	/** A mark: who made it, in what colour, where, what it rides on (-1 for none), what kind, and when. */
-	public record Ping(UUID from, String name, int colour, Vec3 at, int entity, int kind, long born) {
+	/** A mark: who made it, in what colour, where, what it rides on (-1 for none), what kind, what that is called, and when. */
+	public record Ping(UUID from, String name, int colour, Vec3 at, int entity, int kind, Component what, long born) {
 	}
 
 	private static final List<Ping> PINGS = new ArrayList<>();
@@ -101,10 +101,28 @@ public final class PingClient implements HudElement {
 		if (mine.size() >= EACH) {
 			PINGS.remove(mine.getFirst());
 		}
-		PINGS.add(new Ping(payload.from(), payload.name(), payload.colour(), payload.at(), payload.entity(), payload.kind(), mc.level.getGameTime()));
+		PINGS.add(new Ping(payload.from(), payload.name(), payload.colour(), payload.at(), payload.entity(), payload.kind(),
+			what(mc.level.getEntity(payload.entity()), payload.kind()), mc.level.getGameTime()));
 		boolean enemy = payload.kind() == PingService.ENEMY;
 		mc.getSoundManager().play(SimpleSoundInstance.forUI(enemy ? SoundEvents.NOTE_BLOCK_BELL.value() : SoundEvents.NOTE_BLOCK_PLING.value(),
 			enemy ? 0.9F : 1.6F, 0.7F));
+	}
+
+	/** What the thing marked is called: its own name, and how many of a thing on the ground; only its kind when it is too far off to tell. */
+	private static Component what(final @Nullable Entity entity, final int kind) {
+		if (entity instanceof ItemEntity item && !item.getItem().isEmpty()) {
+			Component name = item.getItem().getHoverName();
+			int count = item.getItem().getCount();
+			return count > 1 ? Component.translatable("hud.mistinn.ping.count", name, count) : name;
+		}
+		if (entity != null) {
+			return entity.getDisplayName();
+		}
+		return Component.translatable(switch (kind) {
+			case PingService.ENEMY -> "hud.mistinn.ping.enemy";
+			case PingService.ITEM -> "hud.mistinn.ping.item";
+			default -> "hud.mistinn.ping.place";
+		});
 	}
 
 	/** Where a mark is now: over the creature it rides on while it is in sight, else where it was made. */
@@ -162,12 +180,7 @@ public final class PingClient implements HudElement {
 				continue;
 			}
 			sign(g, x, y, ping.kind(), colour);
-			Component what = Component.translatable(switch (ping.kind()) {
-				case PingService.ENEMY -> "hud.mistinn.ping.enemy";
-				case PingService.ITEM -> "hud.mistinn.ping.item";
-				default -> "hud.mistinn.ping.place";
-			});
-			Component line = Component.translatable("hud.mistinn.ping.line", what, String.format(Locale.ROOT, "%d", Math.round(distance)));
+			Component line = Component.translatable("hud.mistinn.ping.line", ping.what(), String.format(Locale.ROOT, "%d", Math.round(distance)));
 			// above the sign, clear of the creature it rides on
 			g.text(font, line, x - font.width(line) / 2, y - 26, colour, true);
 			g.text(font, ping.name(), x - font.width(ping.name()) / 2, y - 16, a | 0xB8B2A8, true);

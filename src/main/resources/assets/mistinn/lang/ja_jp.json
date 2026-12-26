@@ -4952,6 +4952,7 @@
   "hud.mistinn.ping.place": "ここ",
   "hud.mistinn.ping.enemy": "敵",
   "hud.mistinn.ping.item": "物",
+  "hud.mistinn.ping.count": "%1$s ×%2$s",
   "hud.mistinn.ping.line": "%1$s %2$sマス",
   "gui.mistinn.sort": "整理",
   "gui.mistinn.sort.hint": "同じ物をまとめ、大きい物から並べる。入りきらないときは何も動かない",
