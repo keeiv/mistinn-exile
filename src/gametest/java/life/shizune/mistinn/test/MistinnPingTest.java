@@ -16,6 +16,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /** Marks for the team: the key marks a creature under the crosshair (riding on it) or the ground; the server keeps them near and not too quick. */
@@ -106,8 +107,25 @@ public final class MistinnPingTest implements FabricClientGameTest {
 			PingClient.Ping warning = context.computeOnClient(mc -> PingClient.pings()).getLast();
 			check(warning.kind() == PingService.DANGER && warning.entity() == zombie, "a danger, riding on the husk: " + warning);
 			context.takeScreenshot("mistinn-ping-danger");
+			// taken and killed, their marks go with them
+			world.getServer().runOnServer(server -> player(server).level().getEntity(item).discard());
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> PingClient.pings().stream().noneMatch(ping -> ping.entity() == item)), "the heap is taken, and its mark is gone");
+			check(context.computeOnClient(mc -> PingClient.pings().stream().anyMatch(ping -> ping.entity() == zombie)), "the husk's is not");
+			world.getServer().runOnServer(server -> player(server).level().getEntity(zombie).kill(player(server).level()));
+			context.waitTicks(3);
+			check(context.computeOnClient(mc -> PingClient.pings().stream().noneMatch(ping -> ping.entity() == zombie)), "until it falls");
 			context.waitTicks(PingClient.LIFE + 10);
 			check(context.computeOnClient(mc -> PingClient.pings()).isEmpty(), "and the marks go after a while");
+			// through a portal the marks stay behind with the land they were made on
+			world.getServer().runOnServer(server -> check(PingService.ping(player(server), new PingService.PingPayload(player(server).position(), -1, false)), "one more place"));
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> PingClient.pings()).size() == 1, "marked");
+			world.getServer().runCommand("execute in minecraft:the_nether run tp @p 0 100 0");
+			context.waitFor(mc -> mc.level != null && mc.level.dimension() == Level.NETHER, 400);
+			context.waitTicks(5);
+			check(context.computeOnClient(mc -> PingClient.pings()).isEmpty(), "another land has none of these marks");
+			System.out.println("mistinn-ping: ok");
 		}
 	}
 
