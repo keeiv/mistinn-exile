@@ -44,6 +44,8 @@ public class SkillChartScreen extends Screen {
 	private static final int MAJOR = 32;
 	private static final int NOTABLE = 28;
 	private static final int MINOR = 24;
+	/** The way to the skills that are not on the chart, in the corner under the top band. */
+	private static final int BOONS = 26;
 	/** The band along the top and the foot kept for the chart's words. */
 	private static final int BAND = 20;
 	private static final int BACKGROUND = 0xF0141210;
@@ -189,6 +191,11 @@ public class SkillChartScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (this.overBoons(event.x(), event.y())) {
+			sound(SoundEvents.BOOK_PAGE_TURN, 1.0F);
+			Minecraft.getInstance().gui.setScreen(new BoonScreen(this));
+			return true;
+		}
 		// what lies under the bands is not to be seen, nor clicked
 		SkillTree.Node node = event.y() <= BAND || event.y() >= this.height - this.foot ? null : this.nodeUnder(event.x(), event.y());
 		Minecraft mc = Minecraft.getInstance();
@@ -224,6 +231,10 @@ public class SkillChartScreen extends Screen {
 			sound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0F);
 		}
 		return true;
+	}
+
+	private boolean overBoons(final double mx, final double my) {
+		return mx >= this.width - BOONS - 6 && mx < this.width - 6 && my >= BAND + 6 && my < BAND + 6 + BOONS;
 	}
 
 	private static void sound(final net.minecraft.sounds.SoundEvent sound, final float pitch) {
@@ -282,8 +293,13 @@ public class SkillChartScreen extends Screen {
 		SkillTree.Node hovered = this.nodes(g, skills, now, mouseX, mouseY);
 		g.disableScissor();
 		this.bands(g, skills, now);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Mistinn.id("trial/frame_done"), this.width - BOONS - 6, BAND + 6, BOONS, BOONS);
+		g.blit(RenderPipelines.GUI_TEXTURED, Mistinn.id("textures/item/trial/tab.png"), this.width - BOONS - 1, BAND + 11, 0.0F, 0.0F, 16, 16, 16, 16);
 		super.extractRenderState(g, mouseX, mouseY, a);
-		if (hovered != null && mouseY > BAND && mouseY < this.height - this.foot) {
+		if (this.overBoons(mouseX, mouseY)) {
+			// beside the picture and not over it
+			g.setTooltipForNextFrame(this.font, Component.translatable("gui.mistinn.boons.open"), this.width - BOONS, mouseY);
+		} else if (hovered != null && mouseY > BAND && mouseY < this.height - this.foot) {
 			g.setTooltipForNextFrame(this.font, SkillText.describe(hovered, skills, hovered.id().equals(this.armed), hovered.id().equals(this.forgetting), true),
 				java.util.Optional.empty(), mouseX, mouseY);
 		}

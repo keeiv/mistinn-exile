@@ -27,6 +27,6 @@ public abstract class SeventhTitleWidgetMixin {
 	@ModifyArg(method = {"extractRenderState", "extractHover"}, index = 1, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
 	private Identifier mistinn$drawn(final Identifier usual) {
-		return SeventhTitle.of(this.display) ? SeventhTitle.drawn(usual) : usual;
+		return SeventhTitle.of(this.display) ? SeventhTitle.drawn(this.display, usual) : usual;
 	}
 }

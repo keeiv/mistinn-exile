@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_empty_pouch",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.not_a_mark.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "20000",
+            {
+              "translate": "boon.mistinn.echo"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/not_a_mark"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.not_a_mark"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -14,6 +14,7 @@ import life.shizune.mistinn.net.AtBlock;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.salt.SaltService;
+import life.shizune.mistinn.trial.Trials;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -123,6 +124,7 @@ public final class Unbinding {
 		if (Awakening.traits(weapon).size() >= MOST) {
 			AchievementService.grant(hunter, Achievement.UNBOUND_WHOLE);
 		}
+		Trials.awakened(hunter, WeaponStyle.of(weapon), Awakening.traits(weapon).size());
 		hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
 		hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.ANVIL_USE, SoundSource.PLAYERS, 0.5F, 0.8F);
 		hunter.level().sendParticles(ParticleTypes.CRIMSON_SPORE, hunter.getX(), hunter.getY() + 1.0, hunter.getZ(), 30, 0.5, 0.5, 0.5, 0.0);

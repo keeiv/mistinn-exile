@@ -19,6 +19,8 @@ import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.SkillTree;
 import life.shizune.mistinn.skill.Skills;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.trial.Trial;
+import life.shizune.mistinn.trial.Trials;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.GameType;
@@ -143,6 +145,12 @@ final class DevHunter {
 		for (Achievement deed : Achievement.values()) {
 			page.turn("deed_" + deed.id, Component.translatable(deed.key()), player -> AchievementService.has(player, deed), (player, count) -> {
 				AchievementService.grant(player, deed);
+				return null;
+			});
+		}
+		for (Trial trial : Trial.values()) {
+			page.turn(trial.advancement(), Component.translatable(trial.key()), player -> Trials.has(player, trial), (player, count) -> {
+				Trials.give(player, trial, true);
 				return null;
 			});
 		}

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_three_hundred",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.seven_awake.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "12000",
+            {
+              "translate": "boon.mistinn.changing_hands"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/seven_awake"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.seven_awake"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

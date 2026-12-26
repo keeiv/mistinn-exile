@@ -28,6 +28,6 @@ public abstract class SeventhTitleToastMixin {
 	@ModifyArg(method = "extractRenderState", index = 1, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
 	private Identifier mistinn$drawn(final Identifier usual) {
-		return this.advancement.value().display().filter(SeventhTitle::of).isPresent() ? SeventhTitle.drawn(usual) : usual;
+		return this.advancement.value().display().filter(SeventhTitle::of).map(display -> SeventhTitle.drawn(display, usual)).orElse(usual);
 	}
 }

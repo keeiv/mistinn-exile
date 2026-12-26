@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/tab_trials",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.bare_rift.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "6000",
+            {
+              "translate": "boon.mistinn.bare"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/bare_rift"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.bare_rift"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

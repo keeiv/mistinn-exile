@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/tab_trials",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.return_sender.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "5000",
+            {
+              "translate": "boon.mistinn.returned"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/return_sender"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.return_sender"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

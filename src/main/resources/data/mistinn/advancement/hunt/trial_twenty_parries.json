@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_never_land",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.twenty_parries.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "8000",
+            {
+              "translate": "boon.mistinn.all_round"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/twenty_parries"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.twenty_parries"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

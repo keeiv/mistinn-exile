@@ -10,6 +10,10 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.trial.Boon;
+import life.shizune.mistinn.trial.BoonSteps;
+import life.shizune.mistinn.trial.Boons;
+import life.shizune.mistinn.trial.TrialFeet;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -88,6 +92,8 @@ public final class ParryService {
 	private static final Set<UUID> LOWERED = new HashSet<>();
 	/** While a met blow's share is being let through, the guard does not meet it again. */
 	private static boolean passing;
+	/** And whether that share is what a guard timed to the blow could not turn aside. */
+	private static boolean timed;
 
 	private ParryService() {
 	}
@@ -159,6 +165,11 @@ public final class ParryService {
 			|| foe instanceof life.shizune.mistinn.hunt.GreatBeast;
 	}
 
+	/** Whether what reaches a hunter now is only what is left of a great foe's blow turned aside as well as it can be. */
+	public static boolean lettingThrough() {
+		return passing && timed;
+	}
+
 	/**
 	 * A blow reaches a hunter: when their guard meets it, returns what the hurt comes to (the share
 	 * that comes through, dealt here); null lets it through as it is.
@@ -186,12 +197,12 @@ public final class ParryService {
 		if (toward.length() - (attacker.getBbWidth() + player.getBbWidth()) / 2.0 > REACH) {
 			return null;
 		}
-		if (look.lengthSqr() < 1.0E-6 || toward.lengthSqr() < 1.0E-6 || look.normalize().dot(toward.normalize()) < FRONT) {
+		if (look.lengthSqr() < 1.0E-6 || toward.lengthSqr() < 1.0E-6 || !Boons.has(player, Boon.ALL_ROUND) && look.normalize().dot(toward.normalize()) < FRONT) {
 			return null;
 		}
 		boolean perfect = perfect(player, held);
 		boolean great = great(attacker);
-		float share = perfect ? (great ? GREAT : 0.0F) : BLOCKED;
+		float share = perfect ? (great && !Boons.has(player, Boon.NOTHING_THROUGH) ? GREAT : 0.0F) : BLOCKED;
 		lastFull = damage;
 		lastTaken = damage * share;
 		Vec3 at = player.getEyePosition().add(toward.normalize().scale(0.7)).add(0.0, -0.35, 0.0);
@@ -223,10 +234,12 @@ public final class ParryService {
 			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 5, 0.1, 0.1, 0.1, 0.15);
 			show(player, BLOCKED_BLOW);
 		}
+		TrialFeet.guarded(player, attacker, perfect);
 		if (share <= 0.0F) {
 			return false;
 		}
 		passing = true;
+		timed = perfect;
 		try {
 			return player.hurtServer(level, source, damage * share);
 		} finally {
@@ -235,17 +248,19 @@ public final class ParryService {
 	}
 
 	private static boolean perfect(final ServerPlayer player, final int held) {
-		return held < life.shizune.mistinn.skill.Masteries.perfectGuard(player, PERFECT) + life.shizune.mistinn.net.Latency.grace(player);
+		return held < life.shizune.mistinn.skill.Masteries.perfectGuard(player, PERFECT) + life.shizune.mistinn.net.Latency.grace(player)
+			+ (Boons.has(player, Boon.ALL_ROUND) ? BoonSteps.ALL_ROUND : 0);
 	}
 
 	/** 撥箭: a guard timed to the arrow knocks it aside, if it comes from the front, and costs nothing. Returns whether it did. */
 	private static boolean turn(final ServerPlayer player, final ServerLevel level, final AbstractArrow arrow) {
 		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
 		Vec3 from = arrow.getDeltaMovement().multiply(-1.0, 0.0, -1.0);
-		if (look.lengthSqr() < 1.0E-6 || from.lengthSqr() < 1.0E-6 || look.normalize().dot(from.normalize()) < FRONT) {
+		if (look.lengthSqr() < 1.0E-6 || from.lengthSqr() < 1.0E-6 || !Boons.has(player, Boon.ALL_ROUND) && look.normalize().dot(from.normalize()) < FRONT) {
 			return false;
 		}
 		turned++;
+		TrialFeet.knocked(player, arrow);
 		StaminaService.restore(player, COST);
 		level.playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 0.8F, 1.7F);
 		level.sendParticles(ParticleTypes.CRIT, arrow.getX(), arrow.getY(), arrow.getZ(), 8, 0.1, 0.1, 0.1, 0.3);

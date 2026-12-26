@@ -124,6 +124,10 @@ public final class BodyService {
 		boolean finisher = hurting && hurtingSource != null && hurtingSource.is(ExecutionService.DAMAGE);
 		if (!finisher && !life.shizune.mistinn.team.DownService.isDown(player)) {
 			Body stood = life.shizune.mistinn.skill.BodyPerks.unyielding(player, body);
+			// then the one thing that answers after it, though not out of the world
+			if (!(hurting && hurtingSource != null && hurtingSource.is(DamageTypeTags.BYPASSES_INVULNERABILITY))) {
+				stood = life.shizune.mistinn.trial.BoonGuards.answered(player, stood);
+			}
 			held |= stood != body;
 			body = stood;
 		}
@@ -308,6 +312,12 @@ public final class BodyService {
 			damage = CombatRules.getDamageAfterAbsorb(player, damage, source, armor, toughness);
 		}
 		damage = ((LivingEntityInvoker) player).mistinn$getDamageAfterMagicAbsorb(source, damage);
+		if (damage > 0.0F) {
+			life.shizune.mistinn.trial.Bouts.touched(player, source);
+		}
+		if (!execution && damage > 0.0F && life.shizune.mistinn.trial.BoonGuards.nothing(player, source)) {
+			return;
+		}
 		float original = damage;
 		damage = Math.max(damage - player.getAbsorptionAmount(), 0.0F);
 		player.setAbsorptionAmount(player.getAbsorptionAmount() - (original - damage));
@@ -330,6 +340,8 @@ public final class BodyService {
 		damage *= life.shizune.mistinn.path.Thirteenth.taken(player);
 		// the constitution roads: a thick hide against falls and blasts, a guarded heart against blows to the head and chest
 		damage *= life.shizune.mistinn.skill.BodyPerks.taken(player, source, hit.part());
+		// and by what the hardest challenges taught
+		damage *= life.shizune.mistinn.trial.BoonGuards.taken(player, source, Covering.bared(hit));
 		damage = life.shizune.mistinn.gear.WishArmor.met(player, source, hit, damage);
 		player.causeFoodExhaustion(source.getFoodExhaustion());
 		// a heavy blow breaks off whatever the hunter was treating or mending
@@ -514,7 +526,8 @@ public final class BodyService {
 					float value = mended.get(part);
 					// an open wound or a starved limb does not mend by itself
 					if (value > 0.0F && value < max && !WoundService.drains(player, part)) {
-						mended = mended.with(part, Math.min(max, value + life.shizune.mistinn.skill.BodyPerks.mending(player)));
+						mended = mended.with(part, Math.min(max, value + life.shizune.mistinn.skill.BodyPerks.mending(player)
+							* life.shizune.mistinn.trial.BoonGuards.mending(player)));
 						player.causeFoodExhaustion(0.05F);
 					}
 				}

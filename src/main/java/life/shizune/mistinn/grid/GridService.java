@@ -528,7 +528,7 @@ public final class GridService {
 		GridInventory inv = get(player);
 		Gear.Backpack pack = GridInventory.backpackOf(inv.backpack());
 		Gear.ChestRig rig = GridInventory.rigOf(inv.rig());
-		double weight = (pack == null ? 0.0 : pack.speedPenalty()) + (rig == null ? 0.0 : rig.speedPenalty());
+		double weight = life.shizune.mistinn.trial.BoonSteps.weight(player, (pack == null ? 0.0 : pack.speedPenalty()) + (rig == null ? 0.0 : rig.speedPenalty()));
 		if (weight <= 0.0) {
 			speed.removeModifier(WEIGHT_ID);
 		} else {

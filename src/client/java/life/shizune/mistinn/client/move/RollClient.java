@@ -6,6 +6,7 @@ import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
+import life.shizune.mistinn.client.trial.BoonClient;
 import life.shizune.mistinn.path.Floored;
 import life.shizune.mistinn.skill.SlideService;
 import life.shizune.mistinn.stamina.RollService;
@@ -132,7 +133,7 @@ public final class RollClient {
 		if (!StaminaService.applies(player) || player.isPassenger() || Floored.bound(player)) {
 			return EarlyPress.Answer.SPENT;
 		}
-		if (!player.onGround() || busy() || FlowClient.holds() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
+		if (!player.onGround() && !BoonClient.rollsInAir(player) || busy() || FlowClient.holds() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
 		}
 		Body body = UsableBody.of(player);
@@ -151,6 +152,9 @@ public final class RollClient {
 		push = dir.scale(speed);
 		player.setDeltaMovement(push.x, kind == RollService.Kind.DIVE ? 0.32 : 0.12, push.z);
 		player.setSprinting(false);
+		if (!player.onGround()) {
+			BoonClient.rolledInAir();
+		}
 		lastRoll = System.nanoTime();
 		FlowClient.drop();
 		if (player.isUsingItem()) {

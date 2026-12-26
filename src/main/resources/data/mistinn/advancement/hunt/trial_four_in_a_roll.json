@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/tab_trials",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.four_in_a_roll.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "4000",
+            {
+              "translate": "boon.mistinn.air_roll"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/four_in_a_roll"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.four_in_a_roll"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/tab_trials",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.thirty_trips.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "8000",
+            {
+              "translate": "boon.mistinn.light_pack"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/thirty_trips"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.thirty_trips"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_warden",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.four_minutes.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "6000",
+            {
+              "translate": "boon.mistinn.opening_minute"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/four_minutes"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.four_minutes"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

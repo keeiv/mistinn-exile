@@ -4,7 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
 		"DrillRecipeBookMixin", "DevLandStableMixin", "ExhibitStillMixin", "ExhibitUnseenMixin", "PoisonMobEffectMixin", "SpearContactMixin", "BedLastMixin", "AnchorAgainMixin",
-		"CaveSpiderSoundMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityRideMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "CreakingHeartLogsMixin", "SpeleothemTagMixin", "VillagerBedPoiMixin", "VillagerBedClaimMixin", "VillagerBedSleepMixin", "RandomizedIntRangeMixin", "ChunkSendMixin", "DarkHidesMixin", "FurnaceRecipesMixin", "RegistrySyncPassMixin",
+		"CaveSpiderSoundMixin", "ConsumableTrialMixin", "TrialRowsMixin", "TrialSeenMixin", "CodeOfConductThreadMixin", "DeathSaveMixin", "DeathSaveTickMixin", "EntityRideMixin", "EntityStorageAccessor", "PersistentEntitySectionManagerAccessor", "PlayerFileSavedMixin", "ServerLevelEntitiesAccessor", "MaterialConditionCycleMixin", "MaterialRuleCycleMixin", "CreakingHeartLogsMixin", "SpeleothemTagMixin", "VillagerBedPoiMixin", "VillagerBedClaimMixin", "VillagerBedSleepMixin", "RandomizedIntRangeMixin", "ChunkSendMixin", "DarkHidesMixin", "FurnaceRecipesMixin", "RegistrySyncPassMixin",
 		"FoodDataMixin", "StalkUnseenBrainMixin", "StalkUnseenMixin", "DownedNoPreyMixin", "StalkStepMixin", "StalkStrikeMixin",
 		"GearBreakMixin",
 		"GiantSoundMixin",

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_bare_rift",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.clean_ten.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "8000",
+            {
+              "translate": "boon.mistinn.first_nothing"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/clean_ten"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.clean_ten"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_clean_ten",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.five_tens.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "10000",
+            {
+              "translate": "boon.mistinn.no_pause"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/five_tens"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.five_tens"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

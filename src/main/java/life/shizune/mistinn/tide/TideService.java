@@ -15,6 +15,7 @@ import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.net.Synced;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.story.WorldMode;
+import life.shizune.mistinn.trial.Trials;
 import life.shizune.mistinn.world.WorldDay;
 import life.shizune.mistinn.terra.CrystalLizard;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -209,6 +210,7 @@ public final class TideService {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.AMBIENT, 2.0F, 0.5F);
 		}
 		set(level.getServer(), new Tide(night, true, List.copyOf(there), night));
+		level.players().stream().filter(player -> there.contains(player.getUUID())).forEach(Trials::tideRose);
 	}
 
 	/** Dawn: the fog ebbs, and those who were there when it rose and never fell in it come through. */
@@ -221,6 +223,7 @@ public final class TideService {
 			player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
 			if (player.isAlive() && tide.witnesses().contains(player.getUUID())) {
 				AchievementService.grant(player, Achievement.TIDE);
+				Trials.tideFell(player);
 				SaltService.add(player, SALT);
 				RestService.sooner(player);
 				player.sendSystemMessage(Component.translatable("message.mistinn.tide.through", SALT, TimeUnit.MILLISECONDS.toMinutes(RestService.NIGHT_MS)));

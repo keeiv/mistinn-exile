@@ -26,6 +26,9 @@ public abstract class MobEliteMixin {
 	private void mistinn$elite(final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason reason,
 		final @Nullable SpawnGroupData data, final CallbackInfoReturnable<SpawnGroupData> cir) {
 		EliteService.spawned((Mob) (Object) this, reason);
+		if (EntitySpawnReason.isSpawner(reason)) {
+			life.shizune.mistinn.trial.Trials.caged((Mob) (Object) this);
+		}
 	}
 
 	@Inject(method = "isSunBurnTick", at = @At("HEAD"), cancellable = true)

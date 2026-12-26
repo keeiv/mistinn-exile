@@ -221,12 +221,14 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.board.BoardService.register();
 		life.shizune.mistinn.still.StillService.register();
 		life.shizune.mistinn.letter.LetterService.register();
+		life.shizune.mistinn.trial.Trials.register();
 
 		// a fallen hunter leaves their salt as residue; a defeated creature gives salt
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof ServerPlayer player) {
 				GridService.onDeath(player);
 				ResidueService.onDeath(player);
+				life.shizune.mistinn.trial.Trials.fell(player);
 			} else if ((source.getEntity() instanceof ServerPlayer ? source.getEntity() : entity.getLastHurtByPlayer()) instanceof ServerPlayer killer) {
 				// a creature that dies of what a hunter's blow left it (the lantern's fire, a fall) is still their kill
 				life.shizune.mistinn.salt.Spoils.pay(killer, entity);
@@ -237,6 +239,7 @@ public class Mistinn implements ModInitializer {
 					life.shizune.mistinn.achievement.AchievementService.grant(killer, life.shizune.mistinn.achievement.AchievementService.SHARPSHOOTER);
 				}
 				life.shizune.mistinn.achievement.AchievementService.killed(killer, entity instanceof net.minecraft.world.entity.monster.Enemy);
+				life.shizune.mistinn.trial.Trials.killed(killer, entity);
 			}
 		});
 

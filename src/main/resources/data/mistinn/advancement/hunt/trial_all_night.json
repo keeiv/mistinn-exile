@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_blunt_ten",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.all_night.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "10000",
+            {
+              "translate": "boon.mistinn.after_glow"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/all_night"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.all_night"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_only_walk",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.three_clean.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "16000",
+            {
+              "translate": "boon.mistinn.inside"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/three_clean"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.three_clean"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

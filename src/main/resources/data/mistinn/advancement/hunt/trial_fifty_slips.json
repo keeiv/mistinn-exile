@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_twenty_parries",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.fifty_slips.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "10000",
+            {
+              "translate": "boon.mistinn.slow_water"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/fifty_slips"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.fifty_slips"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_seven_awake",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.all_crowns.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "20000",
+            {
+              "translate": "boon.mistinn.measured"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/all_crowns"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.all_crowns"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

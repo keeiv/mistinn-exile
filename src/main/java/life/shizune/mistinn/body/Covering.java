@@ -28,4 +28,10 @@ final class Covering {
 		}
 		return new EquipmentSlot[0];
 	}
+
+	/** What would have to be worn for a hit to land on something: the arms go by the body armour, the face by the helmet. */
+	static EquipmentSlot[] bared(final BodyService.Hit hit) {
+		EquipmentSlot[] slots = slots(hit);
+		return slots.length > 0 ? slots : new EquipmentSlot[] {hit.part() == BodyPart.HEAD ? EquipmentSlot.HEAD : EquipmentSlot.CHEST};
+	}
 }

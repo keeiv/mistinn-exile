@@ -1,0 +1,41 @@
+{
+  "parent": "mistinn:hunt/trial_whole_chart",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "trial.mistinn.all_tens.desc",
+      "extra": [
+        "\n",
+        {
+          "translate": "trial.mistinn.reward",
+          "with": [
+            "16000",
+            {
+              "translate": "boon.mistinn.thick_blood"
+            }
+          ]
+        }
+      ]
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "mistinn:trial/all_tens"
+      }
+    },
+    "title": {
+      "translate": "trial.mistinn.all_tens"
+    }
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
