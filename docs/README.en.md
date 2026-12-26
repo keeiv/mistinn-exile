@@ -453,6 +453,7 @@ Strike one of these at the right moment, however lightly, and it loses what it w
 | Creature | When | What happens |
 | --- | --- | --- |
 | Phantom | While it dives at you | It drops out of the sky and lies there for two and a half seconds |
+| Witch | While she drinks a potion | The bottle breaks, she gets nothing of it, and is stunned for two seconds |
 
 - One that has been caught is on its guard for ten seconds. Blades, arrows, shot and anything thrown all count.
 
