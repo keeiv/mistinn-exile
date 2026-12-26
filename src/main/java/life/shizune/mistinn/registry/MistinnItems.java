@@ -122,7 +122,7 @@ public final class MistinnItems {
 	public static final Item HUNTER_TAG = register("hunter_tag", Item::new, new Item.Properties().stacksTo(1));
 
 	/** Pages of the guide's text (item.mistinn.hunter_guide.page.N), read as spreads in its screen. */
-	public static final int GUIDE_PAGES = 81;
+	public static final int GUIDE_PAGES = 82;
 	public static final Item HUNTER_GUIDE = register("hunter_guide", life.shizune.mistinn.story.HunterGuideItem::new, new Item.Properties().stacksTo(1));
 
 	public static final Item GOLDEN_BELL = block("golden_bell", MistinnBlocks.GOLDEN_BELL, new Item.Properties().rarity(Rarity.RARE));
@@ -276,6 +276,9 @@ public final class MistinnItems {
 	/** 護甲維修包 / 頭盔維修包 for tiers III to VI, indexed by {@code tier.ordinal() - 3}. */
 	public static final List<Item> ARMOR_REPAIR_KITS = repairKits("armor_repair_kit", EquipmentSlot.CHEST);
 	public static final List<Item> HELMET_REPAIR_KITS = repairKits("helmet_repair_kit", EquipmentSlot.HEAD);
+	/** 磨刀石: brings a weapon's edge back ({@link life.shizune.mistinn.edge.Edge}). */
+	public static final Item WHETSTONE = register("whetstone", life.shizune.mistinn.edge.WhetstoneItem::new, new Item.Properties()
+		.durability(life.shizune.mistinn.edge.WhetstoneItem.USES));
 	/** 強效注射器: one dose. */
 	public static final Item POTENT_INJECTOR = register("potent_injector", life.shizune.mistinn.medical.InjectorItem::new, new Item.Properties()
 		.stacksTo(3)

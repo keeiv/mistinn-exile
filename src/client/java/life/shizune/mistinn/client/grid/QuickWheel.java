@@ -3,6 +3,9 @@ package life.shizune.mistinn.client.grid;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.client.edge.SharpenScreen;
+import life.shizune.mistinn.edge.Sharpening;
+import life.shizune.mistinn.edge.WhetstoneItem;
 import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.team.DownService;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -121,7 +124,10 @@ public final class QuickWheel implements HudElement {
 		int pick = picked();
 		List<Entry> shown = entries;
 		close();
-		if (pick >= 0) {
+		if (pick >= 0 && shown.get(pick).stack().getItem() instanceof WhetstoneItem) {
+			// a stone is for one of the hunter's weapons: they choose which
+			SharpenScreen.open(Sharpening.Where.spot(shown.get(pick).spot()));
+		} else if (pick >= 0) {
 			ClientPlayNetworking.send(new QuickUse.QuickUsePayload(shown.get(pick).spot()));
 		}
 	}

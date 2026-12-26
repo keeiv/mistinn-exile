@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.grid;
 
+import life.shizune.mistinn.client.edge.EdgeBars;
 import life.shizune.mistinn.gear.Gear;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.registry.MistinnAttachments;
@@ -29,6 +30,7 @@ final class GridSockets {
 		GridDraw.drawCellBack(g, x, y, size, worn.isEmpty() ? null : Tiers.of(worn));
 		if (!worn.isEmpty()) {
 			g.item(worn, x + inset, y + inset);
+			EdgeBars.placed(g, worn, x + inset, y + inset, GridPanel.CELL, GridPanel.CELL);
 		} else if (meant != null) {
 			g.item(meant.getDefaultInstance(), x, y);
 			g.fill(x, y, x + GridPanel.CELL, y + GridPanel.CELL, 0xA02E2A26);

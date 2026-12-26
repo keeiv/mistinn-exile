@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import life.shizune.mistinn.client.medical.TreatmentClient;
+import life.shizune.mistinn.medical.Treatment;
 import life.shizune.mistinn.medical.TreatmentItem;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
@@ -36,7 +37,7 @@ public abstract class ThirdPersonTreatmentItemMixin {
 			return;
 		}
 		TreatmentClient.Pose pose = state.getData(TreatmentClient.KEY);
-		if (pose != null) {
+		if (pose != null && pose.treatment() != Treatment.SHARPEN) {
 			TreatmentClient.thirdPersonItem(pose, poseStack);
 			if (Boolean.TRUE.equals(state.getData(life.shizune.mistinn.client.view.OwnBody.KEY))) {
 				TreatmentClient.ownItem(pose, poseStack);

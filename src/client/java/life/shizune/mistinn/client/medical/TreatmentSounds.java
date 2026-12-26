@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 
@@ -117,8 +118,19 @@ public final class TreatmentSounds {
 			// own view: each pull of the 0.5 s beat (key 0.6)
 			List.of(new Beat(0.7F, 0.5F, 0.3F, MistinnSounds.REPAIR_STRAP, 0.6F, 0.3F)),
 			// from outside: the pull of the 1.0 s loop (key 0.8)
-			List.of(new Beat(0.7F, 1.0F, 0.8F, MistinnSounds.REPAIR_STRAP, 0.6F, 0.3F)))
+			List.of(new Beat(0.7F, 1.0F, 0.8F, MistinnSounds.REPAIR_STRAP, 0.6F, 0.3F))),
+		// the whetstone (2 s): cloth as the hunter sits, the weapon off the belt, then the stone along it on each of the
+		// three strokes (keys 0.28, 0.46 and 0.64); the edge is tried on completion (server side)
+		Treatment.SHARPEN, new Score(List.of(
+			new Cue(0.04F, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.5F),
+			new Cue(0.26F, MistinnSounds.SURGERY_CLINK, 0.4F),
+			new Cue(0.56F, MistinnSounds.SHARPEN_STROKE, 0.8F),
+			new Cue(0.92F, MistinnSounds.SHARPEN_STROKE, 0.8F),
+			new Cue(1.28F, MistinnSounds.SHARPEN_STROKE, 0.9F)
+		), List.of(), List.of())
 	);
+	/** The seconds the cues of {@link Treatment#SHARPEN} are written for: its clip is stretched over the whole use, however quick the hands are. */
+	private static final float SHARPENING = 2.0F;
 
 	/** A use being scored: how far it has been heard, and the sounds still playing. */
 	private static final class Heard {
@@ -179,7 +191,7 @@ public final class TreatmentSounds {
 			if (score != null) {
 				boolean ownView = entity == mc.player && mc.options.getCameraType().isFirstPerson();
 				for (Cue cue : score.cues()) {
-					float at = cue.at() < 0.0F ? heard.duration + cue.at() : cue.at();
+					float at = cue.at() < 0.0F ? heard.duration + cue.at() : cue.at() * (heard.treatment == Treatment.SHARPEN ? heard.duration / SHARPENING : 1.0F);
 					if (at > heard.last && at <= seconds) {
 						play(mc, heard, entity, cue.sound(), cue.volume());
 					}

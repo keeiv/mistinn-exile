@@ -98,6 +98,7 @@ public final class MistinnHomesteadWorksTest implements FabricClientGameTest {
 				player.getInventory().clearContent();
 				ItemStack sword = new ItemStack(Items.IRON_SWORD);
 				sword.setDamageValue(200);
+				sword.set(life.shizune.mistinn.registry.MistinnComponents.EDGE_LOST, 50);
 				int cost = HomesteadWorks.mendCost(sword);
 				check(cost == 5, "a sword four fifths worn costs five grit: " + cost);
 				ItemStack fine = new ItemStack(Items.NETHERITE_SWORD);
@@ -111,6 +112,7 @@ public final class MistinnHomesteadWorksTest implements FabricClientGameTest {
 				player.getInventory().add(new ItemStack(MistinnItems.CRYSTAL_DUST, 4));
 				HomesteadWorks.useBench(server.overworld(), bench, player, player.getMainHandItem());
 				check(player.getMainHandItem().getDamageValue() == 0, "mended whole");
+				check(life.shizune.mistinn.edge.Edge.lost(player.getMainHandItem()) == 0, "and sharp again");
 				check(Carried.count(player, MistinnItems.CRYSTAL_DUST) == 2, "for five of the seven grit: " + Carried.count(player, MistinnItems.CRYSTAL_DUST));
 				check(server.overworld().getBlockState(bench).getValue(WorkbenchBlock.LIT), "and the bench's lamp is lit with the hub");
 			});

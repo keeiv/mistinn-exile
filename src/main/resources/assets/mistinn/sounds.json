@@ -350,6 +350,21 @@
     ],
     "subtitle": "subtitles.mistinn.treatment.repair.finish"
   },
+  "treatment.sharpen.stroke": {
+    "sounds": [
+      "mistinn:treatment/sharpen/stroke_1",
+      "mistinn:treatment/sharpen/stroke_2",
+      "mistinn:treatment/sharpen/stroke_3"
+    ],
+    "subtitle": "subtitles.mistinn.treatment.sharpen.stroke"
+  },
+  "treatment.sharpen.finish": {
+    "sounds": [
+      "mistinn:treatment/sharpen/finish_1",
+      "mistinn:treatment/sharpen/finish_2"
+    ],
+    "subtitle": "subtitles.mistinn.treatment.sharpen.finish"
+  },
   "treatment.pills.cap": {
     "sounds": [
       "mistinn:treatment/pills/cap_1",

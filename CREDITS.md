@@ -488,6 +488,11 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `treatment/repair/strap_1.ogg` | `kenney_rpg:beltHandle`; `kenney_rpg:metalLatch`; `synth:leather creak grains` | CC0 1.0 sources + project synthesis |
 | `treatment/repair/strap_2.ogg` | `kenney_rpg:beltHandle`; `kenney_rpg:metalLatch`; `synth:leather creak grains` | CC0 1.0 sources + project synthesis |
 | `treatment/repair/strap_3.ogg` | `kenney_rpg:beltHandle`; `kenney_rpg:metalLatch`; `synth:leather creak grains` | CC0 1.0 sources + project synthesis |
+| `treatment/sharpen/finish_1.ogg` | `synth:filtered noise grains and metal partials` | project synthesis |
+| `treatment/sharpen/finish_2.ogg` | `synth:filtered noise grains and metal partials` | project synthesis |
+| `treatment/sharpen/stroke_1.ogg` | `synth:filtered noise grains and metal partials` | project synthesis |
+| `treatment/sharpen/stroke_2.ogg` | `synth:filtered noise grains and metal partials` | project synthesis |
+| `treatment/sharpen/stroke_3.ogg` | `synth:filtered noise grains and metal partials` | project synthesis |
 | `treatment/surgery/clink_1.ogg` | `kenney_rpg:metalLatch`; `synth:noise tick` | CC0 1.0 sources + project synthesis |
 | `treatment/surgery/clink_2.ogg` | `kenney_impact:impactMetal_light_000`; `synth:noise tick` | CC0 1.0 sources + project synthesis |
 | `treatment/surgery/clink_3.ogg` | `kenney_impact:impactMetal_light_002`; `synth:noise tick` | CC0 1.0 sources + project synthesis |

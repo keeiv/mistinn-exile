@@ -58,6 +58,9 @@ public final class MistinnSounds {
 	public static final SoundEvent REPAIR_HAMMER = register("treatment.repair.hammer");
 	public static final SoundEvent REPAIR_STRAP = register("treatment.repair.strap");
 	public static final SoundEvent REPAIR_FINISH = register("treatment.repair.finish");
+	/** A whetstone drawn along a blade, hilt to tip; and the edge tried, and the stone put away. */
+	public static final SoundEvent SHARPEN_STROKE = register("treatment.sharpen.stroke");
+	public static final SoundEvent SHARPEN_FINISH = register("treatment.sharpen.finish");
 	public static final SoundEvent PILLS_CAP = register("treatment.pills.cap");
 	public static final SoundEvent PILLS_RATTLE = register("treatment.pills.rattle");
 	public static final SoundEvent PILLS_POUR = register("treatment.pills.pour");

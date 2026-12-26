@@ -1,5 +1,6 @@
 package life.shizune.mistinn.fix;
 
+import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.mixin.LivingEntityInvoker;
 import life.shizune.mistinn.mixin.PlayerHeldAccessor;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,6 +23,7 @@ public final class HeldSwap {
 			return;
 		}
 		((LivingEntityInvoker) player).mistinn$detectEquipmentUpdates();
+		Edge.settle(player);
 		// the same test Player#tick makes: another item altogether starts its charge again
 		PlayerHeldAccessor held = (PlayerHeldAccessor) player;
 		ItemStack hand = player.getMainHandItem();

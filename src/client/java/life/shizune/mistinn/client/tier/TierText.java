@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.tier;
 
 import java.util.List;
+import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.gear.Gear;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridShape;
@@ -28,6 +29,9 @@ public final class TierText {
 	/** A piece's costs in red, what it gives back in green. */
 	static final int BAD = 0xFFC54242;
 	static final int GOOD = 0xFF7FBF7F;
+	/** A weapon's edge, in the yellow of its strip, and once it hits no longer as hard as it did. */
+	private static final int SHARP = 0xFFE8D27A;
+	private static final int BLUNTED = 0xFFD08A3A;
 	/** What a whole set adds. */
 	private static final int SET = 0xFFB9A46A;
 
@@ -95,6 +99,18 @@ public final class TierText {
 		if (wear != null && wear > 0 && stack.isDamageableItem()) {
 			// repairs above the kit's tier (and every tier VI repair) wear the maximum down for good
 			lines.add(at++, Component.translatable("tooltip.mistinn.durability_worn", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage(), wear).withColor(0xFFC58A42));
+		}
+
+		if (Edge.has(stack)) {
+			// the two a weapon lives by: what it has left of its edge and of itself
+			int percent = Edge.percent(stack);
+			lines.add(at++, Component.translatable("tooltip.mistinn.edge", Edge.left(stack), Edge.most(stack)).withColor(percent < 100 ? BLUNTED : SHARP));
+			if (percent < 100) {
+				lines.add(at++, Component.translatable("tooltip.mistinn.edge.blunt", percent).withColor(BAD));
+			}
+			if (wear == null || wear <= 0) {
+				lines.add(at++, Component.translatable("tooltip.mistinn.durability", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()).withColor(GOOD));
+			}
 		}
 
 		// light or heavy: which line made it, and what it costs to wear

@@ -2,6 +2,8 @@ package life.shizune.mistinn.client.anim;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import life.shizune.mistinn.client.edge.SharpenPose;
+import life.shizune.mistinn.medical.Treatment;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -146,6 +148,7 @@ public final class CameraSwing {
 		if (drop > 0.0F) {
 			pose.translate(0.0F, drop, 0.0F);
 		}
+		SharpenPose.eye(pose, player.getXRot());
 		if (enabled()) {
 			life.shizune.mistinn.client.view.ViewMotion.apply(pose, player, partialTicks);
 		}
@@ -174,6 +177,9 @@ public final class CameraSwing {
 		if (work != null && life.shizune.mistinn.client.view.OwnBody.active()) {
 			float[] look = life.shizune.mistinn.client.medical.TreatmentClient.camera(work, player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1);
 			// never past straight down or straight up, wherever they were looking
+			if (work.treatment() == Treatment.SHARPEN) {
+				look[0] = SharpenPose.look(work, player.getXRot());
+			}
 			pitch += Mth.clamp(look[0], -80.0F - player.getXRot(), 80.0F - player.getXRot());
 			yaw += look[1];
 		}

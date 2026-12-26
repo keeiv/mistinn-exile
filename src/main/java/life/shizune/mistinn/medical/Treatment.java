@@ -18,11 +18,18 @@ public enum Treatment {
 	/** 止血帶: a strap wound round the limb above the wound and wrenched tight. */
 	TOURNIQUET("tourniquet", 0.4),
 	/** 夾板: boards bound along a broken limb. */
-	SPLINT("splint", 0.5);
+	SPLINT("splint", 0.5),
+	/** 磨刀: sat on the ground with a weapon across the lap, drawing a stone along it. The keys do nothing while they sit, so nothing is slowed. */
+	SHARPEN("sharpen", 0.0);
 
 	public final String id;
 	/** Walking speed lost while it runs: 0.4 is 40% slower. */
 	public final double slow;
+
+	/** Whether this is done to the hunter's body: what helps the one who is treated helps with nothing else. */
+	public boolean heals() {
+		return this != ARMOR_REPAIR && this != HELMET_REPAIR && this != SHARPEN;
+	}
 
 	Treatment(final String id, final double slow) {
 		this.id = id;

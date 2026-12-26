@@ -26,6 +26,13 @@ public final class MistinnComponents {
 		DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build()
 	);
 
+	/** 銳利: how much of its edge a weapon has lost; one that has none of this is sharp. The hand does not bob for it. */
+	public static final DataComponentType<Integer> EDGE_LOST = Registry.register(
+		BuiltInRegistries.DATA_COMPONENT_TYPE,
+		Mistinn.id("edge_lost"),
+		DataComponentType.<Integer>builder().persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).ignoreSwapAnimation().build()
+	);
+
 	/** 武器覺醒: the traits a liberated weapon has been awakened to, a step each from the first. */
 	public static final DataComponentType<List<Trait>> AWAKENING = Registry.register(
 		BuiltInRegistries.DATA_COMPONENT_TYPE,

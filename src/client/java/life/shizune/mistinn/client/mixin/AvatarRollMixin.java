@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.Poser;
+import life.shizune.mistinn.client.edge.SharpenPose;
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.client.view.OwnBody;
@@ -266,6 +267,7 @@ public abstract class AvatarRollMixin {
 		}
 		RollClient.Pose roll = state.getData(RollClient.KEY);
 		if (roll == null) {
+			pose.translate(0.0F, SharpenPose.root(state) * entityScale, 0.0F);
 			return;
 		}
 		float t = roll.t();

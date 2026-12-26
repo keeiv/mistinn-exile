@@ -209,6 +209,11 @@ public class HunterScreen extends AbstractContainerScreen<InventoryMenu> {
 		), false);
 	}
 
+	/** Where the grid's cells and places are now, for a screen that draws over them. */
+	protected final GridPanel.Layout laidOut() {
+		return this.gridLayout;
+	}
+
 	// ── Drawing ───────────────────────────────────────────────────
 
 	@Override

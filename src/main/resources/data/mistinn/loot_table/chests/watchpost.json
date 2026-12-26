@@ -61,6 +61,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "mistinn:whetstone",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
           "name": "mistinn:armor_repair_kit_3",
           "weight": 2
         },

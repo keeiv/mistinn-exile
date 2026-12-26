@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.client.duel.DuelDraw;
 import life.shizune.mistinn.client.duel.DuelStage;
+import life.shizune.mistinn.client.edge.SharpenPose;
 import life.shizune.mistinn.client.mixin.ItemLayerAccessor;
 import life.shizune.mistinn.client.mixin.ItemLayersAccessor;
 import life.shizune.mistinn.client.view.OwnBody;
@@ -101,7 +102,7 @@ public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			boolean out = staged != null ? staged.blade() && ItemStack.isSameItem(stack, DuelDraw.weapon(entity)) : hung.holds(place) && !home;
 			// what stands up over the shoulders is right under one's own eye
 			boolean near = own && place != Place.HIP && place != Place.SCABBARD;
-			if (stack.isEmpty() || out || near || place == Place.SCABBARD && sheathed) {
+			if (stack.isEmpty() || out || near || SharpenPose.has(state, stack) || place == Place.SCABBARD && sheathed) {
 				continue;
 			}
 			boolean ours = Weapons.profile(stack) != null;
