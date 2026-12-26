@@ -6,6 +6,9 @@ import io.netty.buffer.Unpooled;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.body.Wounds;
 import life.shizune.mistinn.client.combat.HurtDirection;
 import life.shizune.mistinn.client.team.TeamClient;
 import life.shizune.mistinn.epic.EpicService;
@@ -14,6 +17,7 @@ import life.shizune.mistinn.epic.EpicStep;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.team.TeamPayload;
+import life.shizune.mistinn.team.TeamService;
 import life.shizune.mistinn.udasru.Udasru;
 import life.shizune.mistinn.udasru.UdasruPlaces;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -47,7 +51,7 @@ public final class MistinnCoopTest implements FabricClientGameTest {
 		}
 		// what is sent of another hunter comes through whole
 		TeamPayload.Member sent = new TeamPayload.Member(UUID.randomUUID(), "mate", 0x55FF55, Identifier.parse("minecraft:overworld"), 12.5, -40.0, 90.0F,
-			true, 0.25F, 41);
+			true, 0.25F, 41, TeamPayload.BLEEDING | TeamPayload.LOST);
 		ByteBuf buf = Unpooled.buffer();
 		TeamPayload.Member.CODEC.encode(buf, sent);
 		check(TeamPayload.Member.CODEC.decode(buf).equals(sent), "another hunter's health and bleeding time come through the wire");
@@ -60,16 +64,27 @@ public final class MistinnCoopTest implements FabricClientGameTest {
 			// the panel: one hunter well, one down, one in another world
 			double[] at = context.computeOnClient(mc -> new double[] {mc.player.getX(), mc.player.getZ()});
 			context.runOnClient(mc -> TeamClient.show(List.of(
-				new TeamPayload.Member(UUID.randomUUID(), "Rin", 0x55FFFF, mc.player.level().dimension().identifier(), at[0] + 30, at[1] - 30, 0.0F, false, 0.8F, 0),
+				new TeamPayload.Member(UUID.randomUUID(), "Rin", 0x55FFFF, mc.player.level().dimension().identifier(), at[0] + 30, at[1] - 30, 0.0F, false, 0.8F, 0, 7),
 				new TeamPayload.Member(UUID.randomUUID(), "Haku", 0xFFAA00, mc.player.level().dimension().identifier(), at[0] - 12, at[1] + 5, 0.0F, true, 0.0F,
-					37),
-				new TeamPayload.Member(UUID.randomUUID(), "Sora", 0xFF55FF, Identifier.parse("minecraft:the_nether"), 0, 0, 0.0F, false, 0.5F, 0))));
+					37, 0),
+				new TeamPayload.Member(UUID.randomUUID(), "Sora", 0xFF55FF, Identifier.parse("minecraft:the_nether"), 0, 0, 0.0F, false, 0.5F, 0, TeamPayload.BROKEN))));
 			context.waitTicks(5);
 			Path shot = context.takeScreenshot(TestScreenshotOptions.of("team-panel").disableCounterPrefix().withDestinationDir(Path.of("coop")));
 			int[] seen = colours(shot);
 			check(seen[0] > 20, "the health bars under the minimap: " + seen[0] + " pixels");
 			check(seen[1] > 10, "and the one who is down, in red: " + seen[1] + " pixels");
 			context.runOnClient(mc -> TeamClient.show(List.of()));
+
+			// what is wrong with one of them is told, until it is seen to
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+				check(TeamService.hurt(player) == 0, "a sound hunter has nothing to show");
+				WoundService.inflict(player, BodyPart.LEFT_ARM, true, true);
+				check(TeamService.hurt(player) == (TeamPayload.BLEEDING | TeamPayload.BROKEN), "an arm broken and bleeding: " + TeamService.hurt(player));
+				WoundService.set(player, Wounds.NONE);
+				check(TeamService.hurt(player) == 0, "and nothing once it is seen to");
+			});
 
 			// a blow from a zombie behind: an arc shows; a fall: none
 			world.getServer().runOnServer(server -> {
