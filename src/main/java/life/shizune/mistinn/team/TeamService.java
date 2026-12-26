@@ -5,6 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.body.Wounds;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -147,9 +152,33 @@ public final class TeamService {
 			float health = other.getMaxHealth() > 0.0F ? Math.max(0.0F, Math.min(1.0F, other.getHealth() / other.getMaxHealth())) : 0.0F;
 			members.add(new TeamPayload.Member(other.getUUID(), other.getScoreboardName(), colour(other),
 				other.level().dimension().identifier(), other.getX(), other.getZ(), other.getYRot(), down != null, health,
-				down != null ? Math.max(0, down.left() / 20) : 0));
+				down != null ? Math.max(0, down.left() / 20) : 0, hurt(other)));
 		}
 		return members;
+	}
+
+	/** What a teammate with the right thing in their pockets could see to: {@link TeamPayload#BLEEDING} and the others, added up. */
+	public static int hurt(final ServerPlayer hunter) {
+		if (!BodyService.applies(hunter)) {
+			return 0;
+		}
+		Body body = BodyService.get(hunter);
+		Wounds wounds = WoundService.get(hunter);
+		long now = hunter.level().getGameTime();
+		int hurt = 0;
+		for (BodyPart part : BodyPart.values()) {
+			Wounds.Wound wound = wounds.get(part);
+			if (body.destroyed(part)) {
+				hurt |= TeamPayload.LOST;
+			}
+			if (wound.bleeding() && !wound.tied()) {
+				hurt |= TeamPayload.BLEEDING;
+			}
+			if (wound.fractured() && !wound.splinted(now)) {
+				hurt |= TeamPayload.BROKEN;
+			}
+		}
+		return hurt;
 	}
 
 	private static void report(final MinecraftServer server) {

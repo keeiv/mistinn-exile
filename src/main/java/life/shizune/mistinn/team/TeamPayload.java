@@ -14,12 +14,19 @@ import net.minecraft.resources.Identifier;
 public record TeamPayload(List<Member> members) implements CustomPacketPayload {
 	public static final Type<TeamPayload> TYPE = new Type<>(Mistinn.id("team"));
 
+	/** An open wound with nothing tied over it. */
+	public static final int BLEEDING = 1;
+	/** A broken bone with no splint on it. */
+	public static final int BROKEN = 2;
+	/** A part of the body that is quite gone, until a surgery kit. */
+	public static final int LOST = 4;
+
 	/**
 	 * One other hunter: who, their colour, where they stand and face, how much of their health is left (0 to 1), and, when
-	 * they are down, how many seconds they have before they bleed out.
+	 * they are down, how many seconds they have before they bleed out; and what is wrong with them (see {@link #BLEEDING}).
 	 */
 	public record Member(UUID id, String name, int colour, Identifier dimension, double x, double z, float yaw, boolean downed, float health,
-		int bleed) {
+		int bleed, int hurt) {
 		public static final StreamCodec<ByteBuf, Member> CODEC = StreamCodec.composite(
 			UUIDUtil.STREAM_CODEC, Member::id,
 			ByteBufCodecs.stringUtf8(16), Member::name,
@@ -31,6 +38,7 @@ public record TeamPayload(List<Member> members) implements CustomPacketPayload {
 			ByteBufCodecs.BOOL, Member::downed,
 			ByteBufCodecs.FLOAT, Member::health,
 			ByteBufCodecs.VAR_INT, Member::bleed,
+			ByteBufCodecs.VAR_INT, Member::hurt,
 			Member::new);
 	}
 

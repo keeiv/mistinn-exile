@@ -88,8 +88,8 @@ public final class MistinnHunterMapTest implements FabricClientGameTest {
 
 			// one teammate near, one far to the north and down
 			context.runOnClient(mc -> TeamClient.show(java.util.List.of(
-				new TeamPayload.Member(new java.util.UUID(0, 1), "Near", 0x5CE1E6, mc.level.dimension().identifier(), mc.player.getX() - 18, mc.player.getZ() + 26, 0.0F, false, 1.0F, 0),
-				new TeamPayload.Member(new java.util.UUID(0, 2), "Far", 0xE6A05C, mc.level.dimension().identifier(), mc.player.getX() + 60, mc.player.getZ() - 5000, 0.0F, true, 0.0F, 40))));
+				new TeamPayload.Member(new java.util.UUID(0, 1), "Near", 0x5CE1E6, mc.level.dimension().identifier(), mc.player.getX() - 18, mc.player.getZ() + 26, 0.0F, false, 1.0F, 0, 0),
+				new TeamPayload.Member(new java.util.UUID(0, 2), "Far", 0xE6A05C, mc.level.dimension().identifier(), mc.player.getX() + 60, mc.player.getZ() - 5000, 0.0F, true, 0.0F, 40, 0))));
 
 			// M opens the map, on the hunter
 			context.getInput().pressKey(InputConstants.KEY_M);

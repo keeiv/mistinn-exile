@@ -16,7 +16,8 @@ import net.minecraft.util.Mth;
 /**
  * The other hunters at a glance, under the minimap: each one's colour and name, how much health they have left, and which
  * way and how far they are from where this hunter is looking. One who is down shows it in red, with the seconds they have
- * left before they bleed out, so the nearest can go to them; one in another world says so.
+ * left before they bleed out, so the nearest can go to them; one in another world says so. Beside the bar, what is wrong
+ * with them: a drop for an open wound, a snapped bone, a cross for a part that is gone.
  */
 public final class TeamHud implements HudElement {
 	private static final int MARGIN = 6;
@@ -32,6 +33,14 @@ public final class TeamHud implements HudElement {
 	private static final int HEALTH = 0xFFD8483C;
 	private static final int HEALTH_LOW = 0xFFFF6A3C;
 	private static final int BAR_BACK = 0xFF2A2024;
+	private static final int EDGE = 0xFF120E10;
+	/** In the order of the payload's marks: an open wound, a broken bone, a part that is gone. */
+	private static final String[][] SIGNS = {
+		{"  #  ", " ### ", "#####", "#####", " ### "},
+		{"##   ", "# #  ", "  #  ", "  # #", "   ##"},
+		{"#   #", " # # ", "  #  ", " # # ", "#   #"},
+	};
+	private static final int[] SIGN_COLOURS = {0xFFE0343A, 0xFFE8DFC8, 0xFF9A948A};
 	/** The eight ways another hunter can lie, turning with this hunter's view: ahead, ahead right, right, ... */
 	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
@@ -102,5 +111,26 @@ public final class TeamHud implements HudElement {
 		float health = Mth.clamp(member.health(), 0.0F, 1.0F);
 		g.fill(x + 9, barY, x + 9 + BAR, barY + 3, BAR_BACK);
 		g.fill(x + 9, barY, x + 9 + Math.round(BAR * health), barY + 3, health < 0.3F && blink ? HEALTH_LOW : HEALTH);
+		int at = x + 9 + BAR + 5;
+		for (int i = 0; i < SIGNS.length; i++) {
+			if ((member.hurt() & 1 << i) != 0) {
+				sign(g, SIGNS[i], at, barY - 2, SIGN_COLOURS[i]);
+				at += 10;
+			}
+		}
+	}
+
+	/** One of the little signs, its dark edge first so that it reads on anything. */
+	private static void sign(final GuiGraphicsExtractor g, final String[] rows, final int x, final int y, final int colour) {
+		for (int pass = 0; pass < 2; pass++) {
+			for (int row = 0; row < rows.length; row++) {
+				for (int column = 0; column < rows[row].length(); column++) {
+					if (rows[row].charAt(column) == '#') {
+						int grow = pass == 0 ? 1 : 0;
+						g.fill(x + column - grow, y + row - grow, x + column + 1 + grow, y + row + 1 + grow, pass == 0 ? EDGE : colour);
+					}
+				}
+			}
+		}
 	}
 }
