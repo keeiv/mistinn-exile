@@ -15,7 +15,9 @@ import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.Evoker;
+import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -167,6 +169,25 @@ public final class MistinnOpeningsTest {
 			gone(hunter);
 			helper.assertFalse(idle, "with no beam it is not open");
 			helper.assertTrue(caught && !beam, "its beam breaks: " + caught + ", " + beam);
+		});
+	}
+
+	/** A pillager struck as it winds its crossbow has it slip. */
+	@GameTest(maxTicks = 200)
+	public void aPillagersStringSlips(final GameTestHelper helper) {
+		ServerPlayer hunter = here(helper);
+		Pillager pillager = helper.spawn(EntityTypes.PILLAGER, new BlockPos(6, 2, 6));
+		pillager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
+		helper.onEachTick(() -> pillager.setTarget(hunter));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(pillager.isChargingCrossbow() && pillager.isUsingItem(), "not winding yet");
+			strike(hunter, pillager);
+			boolean caught = StaggerService.staggered(pillager);
+			boolean winding = pillager.isChargingCrossbow() || pillager.isUsingItem();
+			boolean loaded = CrossbowItem.isCharged(pillager.getMainHandItem());
+			pillager.discard();
+			gone(hunter);
+			helper.assertTrue(caught && !winding && !loaded, "the string slips: " + caught + ", " + winding + ", " + loaded);
 		});
 	}
 
