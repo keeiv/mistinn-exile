@@ -3829,6 +3829,7 @@
   "message.mistinn.bounty.claimed": "%1$s beat %2$s and collected the bounty: %3$s salt!",
   "message.mistinn.bounty.claimed_together": "%1$s beat %2$s together, and collected %3$s salt each!",
   "nemesis.mistinn.name": "[Nemesis] %1$s",
+  "nemesis.mistinn.bar": "%1$s  Kills: %2$s",
   "message.mistinn.nemesis.risen": "%1$s killed you, and is now your nemesis. It won't go away until someone deals with it.",
   "message.mistinn.nemesis.again": "%1$s has killed you again, and grown stronger for it.",
   "message.mistinn.supply.ordered": "The station has your order: %1$s ×%2$s for %3$s salt. It'll drop near you in about a minute.",

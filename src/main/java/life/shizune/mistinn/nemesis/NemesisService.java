@@ -200,6 +200,15 @@ public final class NemesisService {
 		return Component.translatable("nemesis.mistinn.name", EliteService.name(mob.getType(), EliteService.affixes(mob))).withStyle(ChatFormatting.RED);
 	}
 
+	/** What its bar says: its name, and how many times it has felled its hunter. Null for a creature that is nobody's nemesis. */
+	public static @Nullable Component tally(final Mob mob) {
+		if (!isNemesis(mob)) {
+			return null;
+		}
+		Foe foe = of(((ServerLevel) mob.level()).getServer(), mob.getAttachedOrThrow(OF));
+		return Component.translatable("nemesis.mistinn.bar", mob.getDisplayName(), foe.felled()).withStyle(ChatFormatting.RED);
+	}
+
 	/** It turned into another kind (a husk soaked, a zombie drowned): it is still the one that felled them. */
 	public static void turned(final Mob from, final Mob to) {
 		if (!isNemesis(from) || !(from.level() instanceof ServerLevel level)) {
