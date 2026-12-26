@@ -52,6 +52,7 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 			context.runOnClient(mc -> everyRecipeHasItsPage());
 			theCraftingBookmarkAndItsContents(context);
 			thePagesContents(context);
+			theWhetstone(context);
 			findTheCase(context, world);
 		}
 	}
@@ -221,6 +222,39 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 		} finally {
 			context.runOnClient(mc -> Language.inject(before));
 		}
+	}
+
+	/** The page on sharpness is a chapter of its own, and how a whetstone is made stands with the other repairs. */
+	private static void theWhetstone(final ClientGameTestContext context) {
+		HunterGuideScreen screen = context.computeOnClient(mc -> {
+			HunterGuideScreen opened = new HunterGuideScreen();
+			mc.gui.setScreen(opened);
+			return opened;
+		});
+		context.waitTicks(3);
+		int sharpness = 82;
+		click(context, context.computeOnClient(mc -> screen.contentsLink()));
+		int spread = GuideContents.spreadOf(GuideContents.CHAPTERS.indexOf(sharpness));
+		while (context.computeOnClient(mc -> screen.contentsSpread()) < spread) {
+			click(context, context.computeOnClient(mc -> screen.nextPage()));
+		}
+		click(context, context.computeOnClient(mc -> screen.contentsLine(sharpness)));
+		check(context.computeOnClient(mc -> !screen.contentsOpen() && screen.spread() == (sharpness - 1) / 2), "the contents turn to sharpness");
+		context.takeScreenshot("mistinn-guide-sharpness");
+		List<GuideRecipes.Entry> entries = GuideRecipes.entries();
+		int made = 0;
+		while (entries.get(made).result() != MistinnItems.WHETSTONE) {
+			made++;
+		}
+		check(entries.get(made).chapter() == GuideRecipes.Chapter.REPAIR, "a whetstone is with the repairs");
+		int at = (made + 1) / 2;
+		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.RECIPES)));
+		click(context, context.computeOnClient(mc -> screen.chapterLine(GuideRecipes.Chapter.REPAIR)));
+		while (context.computeOnClient(mc -> screen.recipeSpread()) < at) {
+			click(context, context.computeOnClient(mc -> screen.nextPage()));
+		}
+		context.takeScreenshot("mistinn-guide-whetstone");
+		context.runOnClient(mc -> mc.gui.setScreen(null));
 	}
 
 	private static void click(final ClientGameTestContext context, final double[] gui) {

@@ -16,6 +16,7 @@ import life.shizune.mistinn.medical.TreatmentService;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.terra.TillerTools;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -33,6 +34,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -160,6 +162,26 @@ public final class MistinnEdgeBlowsTest {
 				helper.assertTrue(lost == 1, "a throw that lands takes one: " + lost);
 				helper.assertTrue(share > 0.3F && share < 0.5F, "a blunt one does about four tenths: " + share + " of " + sharp);
 				done(helper, hunter, husk);
+			});
+		});
+	}
+
+	/** What is hard takes twice as much off a blade, and no more than anything else once it is dressed with crystal grit. */
+	@GameTest(maxTicks = 80)
+	public void hardThings(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper, new ItemStack(Items.IRON_SWORD));
+		IronGolem golem = helper.spawn(EntityTypes.IRON_GOLEM, 3, 2, 4);
+		golem.setNoAi(true);
+		helper.runAfterDelay(20, () -> {
+			hunter.attack(golem);
+			int bare = Edge.lost(hunter.getMainHandItem());
+			hunter.setAttached(TillerTools.EDGED, helper.getLevel().getGameTime() + 200L);
+			helper.runAfterDelay(20, () -> {
+				hunter.attack(golem);
+				int dressed = Edge.lost(hunter.getMainHandItem()) - bare;
+				helper.assertTrue(bare == 2 && dressed == 1, "iron takes two, and one from a dressed blade: " + bare + ", " + dressed);
+				golem.discard();
+				done(helper, hunter);
 			});
 		});
 	}
