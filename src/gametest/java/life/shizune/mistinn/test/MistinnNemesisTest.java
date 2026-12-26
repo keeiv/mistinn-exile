@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.util.List;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.nemesis.GraveGoal;
 import life.shizune.mistinn.nemesis.NemesisService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -16,7 +17,9 @@ import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** The creature that fells a hunter: what it becomes, which may, and that it stays the same one until it is gone. */
@@ -95,6 +98,35 @@ public final class MistinnNemesisTest {
 		helper.succeed();
 	}
 
+	/** Drawn away and left alone, it walks back to where it felled them; with someone to fight it does not. */
+	@GameTest(maxTicks = 200)
+	public void backToTheGrave(final GameTestHelper helper) {
+		// high over the other tests' ground: it is a longer way than one test's own
+		MockHunter.hold(helper.getLevel(), helper.absolutePos(new BlockPos(8, 40, 3)), 24);
+		for (BlockPos pos : BlockPos.betweenClosed(0, 40, 0, 15, 40, 6)) {
+			helper.setBlock(pos, Blocks.STONE);
+		}
+		ServerPlayer hunter = hunter(helper);
+		Vec3 grave = helper.absoluteVec(new Vec3(1.5, 41.0, 1.5));
+		hunter.snapTo(grave.x, grave.y, grave.z, 0.0F, 0.0F);
+		PathfinderMob zombie = (PathfinderMob) creature(helper, EntityTypes.ZOMBIE);
+		NemesisService.felled(hunter, zombie);
+		Vec3 far = helper.absoluteVec(new Vec3(14.5, 41.0, 1.5));
+		zombie.snapTo(far.x, far.y, far.z, 0.0F, 0.0F);
+		GraveGoal goal = new GraveGoal(zombie);
+		helper.assertTrue(goal.canUse(), "it has somewhere to go back to");
+		zombie.setTarget(hunter);
+		helper.assertFalse(goal.canUse(), "not while it has them to fight");
+		zombie.setTarget(null);
+		gone(hunter);
+		zombie.setNoAi(false);
+		helper.succeedWhen(() -> {
+			double left = zombie.position().distanceTo(grave);
+			helper.assertTrue(left < GraveGoal.NEAR, "it is back by the grave: " + left);
+			zombie.discard();
+		});
+	}
+
 	private static Mob creature(final GameTestHelper helper, final net.minecraft.world.entity.EntityType<? extends Mob> type) {
 		Mob mob = type.create(helper.getLevel(), EntitySpawnReason.COMMAND);
 		Vec3 at = helper.absoluteVec(new Vec3(4.5, 2.0, 4.5));
@@ -106,7 +138,7 @@ public final class MistinnNemesisTest {
 
 	private static ServerPlayer hunter(final GameTestHelper helper) {
 		for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 1, 6)) {
-			helper.setBlock(pos, net.minecraft.world.level.block.Blocks.STONE);
+			helper.setBlock(pos, Blocks.STONE);
 		}
 		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
 		Vec3 feet = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
