@@ -7,6 +7,7 @@ import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.elite.Affix;
+import life.shizune.mistinn.elite.EliteBars;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.enemy.ExecutionService;
 import life.shizune.mistinn.salt.SaltService;
@@ -107,7 +108,7 @@ public final class MistinnEliteTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				ServerPlayer player = player(server);
 				Zombie zombie = (Zombie) server.overworld().getEntity(zombieId[0]);
-				ServerBossEvent bar = EliteService.bar(zombie);
+				ServerBossEvent bar = EliteBars.of(zombie);
 				check(bar != null && bar.getPlayers().contains(player), "an elite after a hunter shows its life on a bar");
 				player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, false, false));
 			});
