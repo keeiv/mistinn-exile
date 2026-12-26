@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -43,14 +42,11 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -107,8 +103,6 @@ public final class EliteService {
 	/** A mistwalker, struck, goes into the fog this often; once at most in {@link #BLINK_REST} ticks. */
 	public static final float BLINK = 0.35F;
 	public static final int BLINK_REST = 60;
-	/** Hunters this near an elite that is fighting see its bar. */
-	public static final double BAR = 24.0;
 	/** For each affix, the chance a hunter's kill leaves something behind. */
 	public static final float SPOILS = 0.6F;
 	/** The chance a hunter's kill also leaves a piece of gear. */
@@ -147,7 +141,6 @@ public final class EliteService {
 	/** Creatures that came of themselves this tick, weighed at its end in their final form. */
 	private static final List<Mob> SPAWNED = new ArrayList<>();
 	private static final Set<Mob> LOADED = Collections.newSetFromMap(new WeakHashMap<>());
-	private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
 	private static final Map<Mob, Long> BLINKED = new WeakHashMap<>();
 	/** The quarry each warchief last roared at. */
 	private static final Map<Mob, UUID> ROARED = new WeakHashMap<>();
@@ -179,8 +172,7 @@ public final class EliteService {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SPAWNED.clear();
 			LOADED.clear();
-			BARS.values().forEach(ServerBossEvent::removeAllPlayers);
-			BARS.clear();
+			EliteBars.clear();
 			BLINKED.clear();
 			ROARED.clear();
 			BURSTS.clear();
@@ -359,53 +351,20 @@ public final class EliteService {
 				continue;
 			}
 			aura(level, mob);
-			bar(level, mob);
+			EliteBars.show(level, mob);
 			fighting.add(mob.getUUID());
 			if (now % RALLY_EVERY == 0 && has(mob, Affix.WARCHIEF)) {
 				rally(level, mob);
 			}
 		}
 		// the bars of elites that are gone (dead, despawned, unloaded) come down
-		BARS.entrySet().removeIf(entry -> {
-			if (fighting.contains(entry.getKey())) {
-				return false;
-			}
-			entry.getValue().removeAllPlayers();
-			return true;
-		});
+		EliteBars.keepOnly(fighting);
 	}
 
 	private static void aura(final ServerLevel level, final Mob mob) {
 		double width = mob.getBbWidth();
 		double height = mob.getBbHeight();
 		level.sendParticles(DUST, mob.getX(), mob.getY() + height * 0.55, mob.getZ(), 2, width * 0.45, height * 0.3, width * 0.45, 0.0);
-	}
-
-	/** The elite's life on a bar, for the hunters near it while it fights (it is after a hunter, or one struck it). */
-	private static void bar(final ServerLevel level, final Mob mob) {
-		boolean fights = mob.getTarget() instanceof Player || mob.getLastHurtByPlayer() != null;
-		ServerBossEvent bar = BARS.get(mob.getUUID());
-		if (bar == null) {
-			if (!fights) {
-				return;
-			}
-			bar = new ServerBossEvent(UUID.randomUUID(), mob.getDisplayName(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
-			BARS.put(mob.getUUID(), bar);
-		}
-		bar.setProgress(Mth.clamp(mob.getHealth() / mob.getMaxHealth(), 0.0F, 1.0F));
-		for (ServerPlayer player : List.copyOf(bar.getPlayers())) {
-			if (player.level() != level) {
-				bar.removePlayer(player);
-			}
-		}
-		for (ServerPlayer player : level.players()) {
-			boolean sees = fights && player.isAlive() && !player.isSpectator() && player.distanceToSqr(mob) < BAR * BAR;
-			if (sees && !bar.getPlayers().contains(player)) {
-				bar.addPlayer(player);
-			} else if (!sees && bar.getPlayers().contains(player)) {
-				bar.removePlayer(player);
-			}
-		}
 	}
 
 	/** A warchief after a hunter drives the fighters round it on: faster, harder, and after the same hunter. */
@@ -496,10 +455,7 @@ public final class EliteService {
 		if (!(entity instanceof Mob mob) || !isElite(mob) || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
-		ServerBossEvent bar = BARS.remove(mob.getUUID());
-		if (bar != null) {
-			bar.removeAllPlayers();
-		}
+		EliteBars.drop(mob);
 		List<Affix> affixes = affixes(mob);
 		if (affixes.contains(Affix.VOLATILE)) {
 			BURSTS.add(new Burst(level.dimension(), mob.position().add(0.0, mob.getBbHeight() * 0.4, 0.0), level.getGameTime() + FUSE));
@@ -568,11 +524,6 @@ public final class EliteService {
 			level.explode(null, cause, SPARES_LOOT, at.x, at.y, at.z, BURST, false, Level.ExplosionInteraction.NONE);
 			level.sendParticles(SALT, at.x, at.y, at.z, 40, 1.2, 0.8, 1.2, 0.0);
 		}
-	}
-
-	/** The bar an elite's life shows on, if it has had one, for tests. */
-	public static @Nullable ServerBossEvent bar(final Mob mob) {
-		return BARS.get(mob.getUUID());
 	}
 
 	/** How many volatile elites are still to burst, for tests. */
