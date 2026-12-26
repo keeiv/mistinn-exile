@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -16,8 +17,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -29,6 +35,8 @@ public final class Openings {
 	/** How long a creature that was caught cannot be caught again, in ticks. */
 	public static final int WARY = 200;
 	private static final double FALL = 1.1;
+	/** What slows a witch as she drinks. */
+	private static final Identifier DRINKING = Identifier.withDefaultNamespace("drinking");
 
 	/** When a blow catches it, for how long it is staggered, whether it falls out of the air, and what else is undone. */
 	private record Opening(BiPredicate<Mob, DamageSource> caught, int ticks, boolean falls, Consumer<Mob> undo) {
@@ -41,6 +49,7 @@ public final class Openings {
 
 	static {
 		KINDS.put(EntityTypes.PHANTOM, new Opening((mob, source) -> doing(mob, Swoop.class), 50, true, mob -> { }));
+		KINDS.put(EntityTypes.WITCH, new Opening((mob, source) -> mob instanceof Witch witch && witch.isDrinkingPotion(), 40, false, Openings::spill));
 		// one more to a line
 	}
 
@@ -95,6 +104,17 @@ public final class Openings {
 			}
 		}
 		return false;
+	}
+
+	/** The bottle at a witch's lips breaks, and what was in it does her no good. */
+	private static void spill(final Mob mob) {
+		((Witch) mob).setUsingItem(false);
+		mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed != null) {
+			speed.removeModifier(DRINKING);
+		}
+		mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SPLASH_POTION_BREAK, SoundSource.HOSTILE, 1.0F, 1.0F);
 	}
 
 	/** Whatever keeps it up is no use to it: it drops until it lands or has its wits back. */

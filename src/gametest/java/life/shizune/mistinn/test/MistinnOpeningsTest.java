@@ -7,8 +7,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.monster.Witch;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.GameType;
 
 /** The moment each creature of the wild leaves itself open, and that it is not open the rest of the time. */
@@ -37,6 +42,25 @@ public final class MistinnOpeningsTest {
 			helper.assertTrue(wary, "and is wary after");
 			helper.succeed();
 		});
+	}
+
+	/** A witch struck as she drinks loses the bottle, and what was in it. */
+	@GameTest(maxTicks = 80)
+	public void aDrinkingWitchSpills(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Witch witch = helper.spawn(EntityTypes.WITCH, new BlockPos(3, 2, 3));
+		strike(hunter, witch);
+		boolean idle = StaggerService.staggered(witch);
+		witch.setItemSlot(EquipmentSlot.MAINHAND, PotionContents.createItemStack(Items.POTION, Potions.HEALING));
+		witch.setUsingItem(true);
+		strike(hunter, witch);
+		boolean caught = StaggerService.staggered(witch);
+		boolean spilt = !witch.isDrinkingPotion() && witch.getMainHandItem().isEmpty();
+		witch.discard();
+		gone(hunter);
+		helper.assertFalse(idle, "with nothing at her lips she is not open");
+		helper.assertTrue(caught && spilt, "drinking, she is, and the bottle is gone: " + caught + ", " + spilt);
+		helper.succeed();
 	}
 
 	/** A blow of a hunter's. */
