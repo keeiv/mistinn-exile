@@ -35,6 +35,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -68,6 +69,11 @@ public final class NemesisService {
 
 	public static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register(NemesisService::died);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && isNemesis(mob)) {
+				haunt(mob);
+			}
+		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			// taken out of the world unbeaten (peace, a tide's end): there is nothing left to settle
 			if (entity.getRemovalReason() == Entity.RemovalReason.DISCARDED && isNemesis(entity)) {
@@ -91,6 +97,19 @@ public final class NemesisService {
 		}
 		Foe foe = of(level.getServer(), hunter);
 		return foe != null && foe.creature().equals(entity.getUUID());
+	}
+
+	/** Where this nemesis last felled its hunter; null for any other creature. */
+	static @Nullable GlobalPos grave(final Entity entity) {
+		return isNemesis(entity) ? of(((ServerLevel) entity.level()).getServer(), entity.getAttachedOrThrow(OF)).grave() : null;
+	}
+
+	/** It keeps to its hunter's grave while it has nobody to fight. */
+	private static void haunt(final Mob mob) {
+		if (mob instanceof PathfinderMob walker) {
+			// behind a sound to look into (4), before a stroll (5 and up)
+			mob.getGoalSelector().addGoal(5, new GraveGoal(walker));
+		}
 	}
 
 	private static void set(final MinecraftServer server, final UUID hunter, final @Nullable Foe foe) {
@@ -141,6 +160,9 @@ public final class NemesisService {
 		mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1, 0, false, false));
 		mob.setCustomName(name(mob));
 		set(level.getServer(), hunter.getUUID(), new Foe(mob.getUUID(), had == null ? 1 : had.felled() + 1, grave));
+		if (had == null) {
+			haunt(mob);
+		}
 		hunter.sendSystemMessage(Component.translatable(had == null ? "message.mistinn.nemesis.risen" : "message.mistinn.nemesis.again", name(mob))
 			.withStyle(ChatFormatting.RED));
 	}
