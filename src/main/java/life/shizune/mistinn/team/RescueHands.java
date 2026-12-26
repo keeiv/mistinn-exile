@@ -32,7 +32,7 @@ public final class RescueHands {
 	public static boolean withinReach(final Player rescuer, final Player casualty) {
 		DownService.Down down = DownService.get(casualty);
 		return down != null && (down.rescuer() < 0 || down.rescuer() == rescuer.getId()) && casualty.isAlive()
-			&& rescuer.level() == casualty.level() && rescuer.distanceToSqr(casualty) <= DownService.REACH * DownService.REACH
+			&& rescuer.level() == casualty.level() && rescuer.distanceToSqr(casualty) <= RescueService.REACH * RescueService.REACH
 			&& rescuer.hasLineOfSight(casualty);
 	}
 
@@ -48,7 +48,7 @@ public final class RescueHands {
 		if (down != null && down.rescuer() >= 0) {
 			for (ServerPlayer hunter : casualty.level().getServer().getPlayerList().getPlayers()) {
 				if (hunter.getId() == down.rescuer()) {
-					DownService.stopRescue(hunter, casualty);
+					RescueService.stopRescue(hunter, casualty);
 					return;
 				}
 			}
@@ -57,6 +57,6 @@ public final class RescueHands {
 
 	private static void part(final ServerPlayer player) {
 		release(player);
-		DownService.letGo(player);
+		RescueService.letGo(player);
 	}
 }

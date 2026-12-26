@@ -107,7 +107,7 @@ public final class MistinnHomesteadTravelTest implements FabricClientGameTest {
 				mate[0] = MockHunter.in(server.overworld(), GameType.SURVIVAL);
 				mate[0].teleportTo(server.overworld(), player.getX() + 1.0, player.getY(), player.getZ(), Set.of(), 0.0F, 0.0F, true);
 				life.shizune.mistinn.team.DownService.knockDown(mate[0]);
-				check(life.shizune.mistinn.team.DownService.startRescue(player, mate[0], false), "the hunter takes hold of the teammate");
+				check(life.shizune.mistinn.team.RescueService.startRescue(player, mate[0], false), "the hunter takes hold of the teammate");
 			});
 			context.waitTicks(3);
 			world.getServer().runOnServer(server -> {

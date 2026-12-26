@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.team;
 import java.util.Locale;
 import life.shizune.mistinn.faction.StationAid;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -50,7 +51,7 @@ public final class RescueHud implements HudElement {
 			DownService.Down down = DownService.get(helped);
 			if (down != null) {
 				Component label = Component.translatable(RescueClient.key(down.dragging() ? "dragging" : "helping"), helped.getDisplayName());
-				this.bar(g, font, (g.guiWidth() - WIDTH) / 2, g.guiHeight() - LIFT - 27, label, down.progress() / (float) DownService.RESCUE_TICKS,
+				this.bar(g, font, (g.guiWidth() - WIDTH) / 2, g.guiHeight() - LIFT - 27, label, down.progress() / (float) RescueService.RESCUE_TICKS,
 					down.secondsToUp(), HELP);
 			}
 			return;
@@ -90,7 +91,7 @@ public final class RescueHud implements HudElement {
 		g.pose().popMatrix();
 		g.text(font, seconds, (w - font.width(seconds)) / 2, y + 20, TEXT, true);
 		if (rescuer != null) {
-			this.bar(g, font, (w - WIDTH) / 2, y + 34, below, down.progress() / (float) DownService.RESCUE_TICKS,
+			this.bar(g, font, (w - WIDTH) / 2, y + 34, below, down.progress() / (float) RescueService.RESCUE_TICKS,
 				down.secondsToUp(), HELP);
 		} else {
 			g.text(font, below, (w - font.width(below)) / 2, y + 34, HINT, true);

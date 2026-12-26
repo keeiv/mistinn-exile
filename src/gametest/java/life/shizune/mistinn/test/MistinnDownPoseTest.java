@@ -8,6 +8,7 @@ import life.shizune.mistinn.client.team.AidPose;
 import life.shizune.mistinn.client.team.DownPose;
 import life.shizune.mistinn.client.team.DragPose;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -60,7 +61,7 @@ public final class MistinnDownPoseTest implements FabricClientGameTest {
 				RemotePlayer lying = remote(level, LYING, "lying", c.getX() + 0.5, c.getY(), c.getZ() - 3.0, 0.0F);
 				lying.setAttached(DownService.DOWN, new DownService.Down(1200, now - 120, 0L, -1, 0, false));
 				RemotePlayer rescuer = remote(level, RESCUER, "rescuer", c.getX() + 0.5, c.getY(), c.getZ() + 1.5, 180.0F);
-				RemotePlayer dragged = remote(level, DRAGGED, "dragged", c.getX() + 0.5, c.getY(), c.getZ() + 1.5 + DownService.DRAG_BEHIND, 0.0F);
+				RemotePlayer dragged = remote(level, DRAGGED, "dragged", c.getX() + 0.5, c.getY(), c.getZ() + 1.5 + RescueService.DRAG_BEHIND, 0.0F);
 				dragged.setAttached(DownService.DOWN, new DownService.Down(1200, now - 200, 0L, rescuer.getId(), 10, true));
 			});
 			context.waitTicks(15);

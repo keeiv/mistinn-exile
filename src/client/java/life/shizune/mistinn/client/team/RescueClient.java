@@ -6,6 +6,7 @@ import life.shizune.mistinn.client.skytow.SkytowClient;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.team.DownService;
 import life.shizune.mistinn.team.RescueHands;
+import life.shizune.mistinn.team.RescueService;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -57,7 +58,7 @@ public final class RescueClient {
 				continue;
 			}
 			Vec3 eye = self.getEyePosition();
-			Vec3 end = eye.add(self.getViewVector(1.0F).scale(DownService.REACH + 1.0));
+			Vec3 end = eye.add(self.getViewVector(1.0F).scale(RescueService.REACH + 1.0));
 			boolean looking = other.getBoundingBox().inflate(0.25).clip(eye, end).isPresent();
 			double distance = self.distanceToSqr(other);
 			if (looking && !aimed || looking == aimed && distance < bestDistance) {
@@ -89,10 +90,10 @@ public final class RescueClient {
 		boolean down = rescue.isDown() && mc.gui.screen() == null;
 		if (down && holding < 0 && target != null) {
 			holding = target.getId();
-			ClientPlayNetworking.send(new DownService.RescuePayload(DownService.RescuePayload.HOLD, holding));
+			ClientPlayNetworking.send(new RescueService.RescuePayload(RescueService.RescuePayload.HOLD, holding));
 		} else if (!down && holding >= 0) {
 			// always said, even before the server's answer arrives: a quick tap must not leave a rescue running
-			ClientPlayNetworking.send(new DownService.RescuePayload(DownService.RescuePayload.RELEASE, holding));
+			ClientPlayNetworking.send(new RescueService.RescuePayload(RescueService.RescuePayload.RELEASE, holding));
 			holding = -1;
 		}
 		boolean asked = false;
@@ -106,7 +107,7 @@ public final class RescueClient {
 			Player helped = helping(mc);
 			Player who = helped != null ? helped : target;
 			if (who != null) {
-				ClientPlayNetworking.send(new DownService.RescuePayload(DownService.RescuePayload.DRAG, who.getId()));
+				ClientPlayNetworking.send(new RescueService.RescuePayload(RescueService.RescuePayload.DRAG, who.getId()));
 			}
 		}
 	}

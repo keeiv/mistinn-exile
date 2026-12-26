@@ -33,6 +33,7 @@ import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.skytow.SkytowSnares;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.team.DownService;
+import life.shizune.mistinn.team.RescueService;
 import life.shizune.mistinn.weapon.ParryService;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -229,7 +230,7 @@ public final class MistinnHandsTest {
 		ServerPlayer hunter = beside(helper, 0.0);
 		ServerPlayer mate = beside(helper, 1.5);
 		DownService.knockDown(mate);
-		helper.assertTrue(DownService.startRescue(hunter, mate, true), "the mate is dragged");
+		helper.assertTrue(RescueService.startRescue(hunter, mate, true), "the mate is dragged");
 		move.accept(hunter);
 		boolean held = DownService.get(mate).rescuer() == hunter.getId();
 		DownService.revive(mate, null);
@@ -245,15 +246,15 @@ public final class MistinnHandsTest {
 		ServerPlayer mate = beside(helper, 1.5);
 		DownService.knockDown(mate);
 		treat(hunter);
-		helper.assertTrue(DownService.startRescue(hunter, mate, false), "the hunter kneels by them");
+		helper.assertTrue(RescueService.startRescue(hunter, mate, false), "the hunter kneels by them");
 		helper.assertFalse(TreatmentService.active(hunter), "the bandage is put down");
 		DownService.Down down = DownService.get(mate);
 		mate.setAttached(DownService.DOWN, new DownService.Down(down.left(), down.since(), down.lastHit(), hunter.getId(), 40, false, false));
-		helper.assertTrue(DownService.startRescue(hunter, mate, false) && DownService.get(mate).progress() == 40 && DownService.get(mate).rescuer() == hunter.getId(),
+		helper.assertTrue(RescueService.startRescue(hunter, mate, false) && DownService.get(mate).progress() == 40 && DownService.get(mate).rescuer() == hunter.getId(),
 			"kneeling again keeps what was done: " + DownService.get(mate));
-		DownService.letGo(hunter);
+		RescueService.letGo(hunter);
 		grip(helper, hunter);
-		helper.assertFalse(DownService.startRescue(hunter, mate, false), "nobody rescues from inside a finisher");
+		helper.assertFalse(RescueService.startRescue(hunter, mate, false), "nobody rescues from inside a finisher");
 		hunter.removeAttached(ExecutionService.SEQUENCE);
 		DownService.revive(mate, null);
 		gone(hunter);

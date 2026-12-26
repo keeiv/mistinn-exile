@@ -26,14 +26,11 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -42,7 +39,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -52,7 +48,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -73,25 +68,15 @@ public final class DownService {
 	public static final int STRAIN_LIMIT = 3;
 	/** Distance within which a standing teammate in the same dimension counts as able to rescue. */
 	public static final double RESCUE_RANGE = 64.0;
-	/** Ticks a rescue takes, either way: fixed, nothing shortens it. */
-	public static final int RESCUE_TICKS = 10 * 20;
 	/** What one hit takes off the time a downed hunter has left. */
 	public static final int HIT_PENALTY = 10 * 20;
 	/** Ticks between two hits that each cost time: a fire or a fall of blows counts once a second. */
 	public static final int HIT_GAP = 20;
-	/** How near a teammate must be to start a rescue, and to keep one going in place. */
-	public static final double REACH = 2.5;
-	/** How far behind the rescuer a dragged hunter is held, and how far they may trail before it breaks off. */
-	public static final double DRAG_BEHIND = 1.1;
-	public static final double DRAG_BREAK = 4.0;
 	/** Share of a part's ceiling every part under it comes back to when rescued. */
 	public static final float REVIVED_SHARE = 0.25F;
-	/** A rescuer dragging someone walks this much slower. */
-	public static final double DRAG_SLOW = -0.4;
 
 	public static final ResourceKey<DamageType> BLED_OUT = ResourceKey.create(Registries.DAMAGE_TYPE, Mistinn.id("bled_out"));
 	private static final Identifier HOLD = Mistinn.id("downed_hold");
-	private static final Identifier DRAGGING = Mistinn.id("dragging");
 
 	/**
 	 * A downed hunter: the ticks they have left, the game time they went down, the last game time a
@@ -118,7 +103,7 @@ public final class DownService {
 
 		/** Seconds until the hands on them have them up, at the pace those hands go. */
 		public float secondsToUp() {
-			return (RESCUE_TICKS - this.progress) / (this.quick ? MindPerks.QUARTER_SHORTER_PACE : 1.0F) / 20.0F;
+			return (RescueService.RESCUE_TICKS - this.progress) / (this.quick ? MindPerks.QUARTER_SHORTER_PACE : 1.0F) / 20.0F;
 		}
 
 		Down left(final int value) {
@@ -344,97 +329,12 @@ public final class DownService {
 		player.setAttached(DOWN, new Down(down.left() - HIT_PENALTY, down.since(), now, down.rescuer(), down.progress(), down.dragging(), down.quick()));
 	}
 
-	// ── Rescuing ──────────────────────────────────────────────────
-
-	/**
-	 * {@code rescuer} starts bringing {@code casualty} back, in place or dragging them; false when they
-	 * may not (too far, already helped by someone else, or not their own to move themselves).
-	 */
-	public static boolean startRescue(final ServerPlayer rescuer, final ServerPlayer casualty, final boolean drag) {
-		Down down = get(casualty);
-		if (down == null || rescuer == casualty || life.shizune.mistinn.path.Floored.bound(rescuer) || !rescuer.isAlive() || rescuer.isSpectator()
-			|| !RescueHands.withinReach(rescuer, casualty) || !RescueHands.available(rescuer, casualty)) {
-			return false;
-		}
-		life.shizune.mistinn.body.Hands.take(rescuer);
-		casualty.setAttached(DOWN, down.helped(rescuer.getId(), down.progress(), drag, MindPerks.quickHands(rescuer)));
-		if (drag) {
-			slowDragging(rescuer);
-		} else {
-			stopDragging(rescuer);
-		}
-		return true;
-	}
-
-	/** One of the station's patrol beside a downed hunter nobody else is seeing to. */
-	public static void aid(final FactionFighter helper, final ServerPlayer casualty) {
-		Down down = get(casualty);
-		if (down != null && down.rescuer() < 0) {
-			casualty.setAttached(DOWN, down.helped(helper.getId(), down.progress(), false));
-		}
-	}
-
-	/**
-	 * A rescuer's key. F held starts the rescue in place, and F let go ends it (a drag goes on: the
-	 * key may be let go before the server has even heard it was dragging); H starts or stops dragging.
-	 */
-	public static void handle(final ServerPlayer rescuer, final RescuePayload payload) {
-		if (rescuer.level().getEntity(payload.casualty()) instanceof ServerPlayer casualty) {
-			handle(rescuer, casualty, payload.action());
-		}
-	}
-
-	/** {@link #handle(ServerPlayer, RescuePayload)} for the casualty itself. */
-	public static void handle(final ServerPlayer rescuer, final ServerPlayer casualty, final int action) {
-		Down down = get(casualty);
-		switch (action) {
-			case RescuePayload.HOLD -> startRescue(rescuer, casualty, false);
-			case RescuePayload.DRAG -> {
-				if (down != null && down.rescuer() == rescuer.getId() && down.dragging()) {
-					stopRescue(rescuer, casualty);
-				} else {
-					startRescue(rescuer, casualty, true);
-				}
-			}
-			default -> {
-				if (down != null && down.rescuer() == rescuer.getId() && !down.dragging()) {
-					stopRescue(rescuer, casualty);
-				}
-			}
-		}
-	}
-
-	/** A rescuer who swings at something lets go of whoever they were helping. */
-	public static void letGo(final ServerPlayer rescuer) {
-		for (ServerPlayer other : rescuer.level().getServer().getPlayerList().getPlayers()) {
-			letGo(rescuer, other);
-		}
-	}
-
-	/** {@link #letGo(ServerPlayer)} for one casualty. */
-	public static void letGo(final ServerPlayer rescuer, final ServerPlayer casualty) {
-		Down down = get(casualty);
-		if (down != null && down.rescuer() == rescuer.getId()) {
-			stopRescue(rescuer, casualty);
-		}
-	}
-
-	/** The rescuer lets go: what was done fades as fast as it was gained, so whoever takes over soon goes on from there. */
-	public static void stopRescue(final ServerPlayer rescuer, final ServerPlayer casualty) {
-		Down down = get(casualty);
-		if (down != null && down.rescuer() == rescuer.getId()) {
-			casualty.setAttached(DOWN, down.helped(-1, down.progress(), false));
-			stopDragging(rescuer);
-		}
-	}
-
 	// ── Every tick ────────────────────────────────────────────────
 
 	public static void register() {
 		RescueHands.register();
 		Respite.register();
-		PayloadTypeRegistry.serverboundPlay().register(RescuePayload.TYPE, RescuePayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(RescuePayload.TYPE, (payload, context) -> handle(context.player(), payload));
+		RescueService.register();
 		ServerTickEvents.END_SERVER_TICK.register(DownService::tickAll);
 		ServerPlayerEvents.JOIN.register(player -> {
 			Down down = get(player);
@@ -496,9 +396,9 @@ public final class DownService {
 		int by = down.rescuer();
 		boolean dragging = down.dragging();
 		if (by >= 0 && (helper == null || !helper.isAlive() || isDown(helper) || helper.isSpectator()
-			|| helper.distanceTo(casualty) > (dragging ? DRAG_BREAK : REACH) || rescuer != null && !rescuer.hasLineOfSight(casualty))) {
+			|| helper.distanceTo(casualty) > (dragging ? RescueService.DRAG_BREAK : RescueService.REACH) || rescuer != null && !rescuer.hasLineOfSight(casualty))) {
 			if (rescuer != null) {
-				stopDragging(rescuer);
+				RescueService.stopDragging(rescuer);
 			}
 			helper = null;
 			by = -1;
@@ -508,9 +408,9 @@ public final class DownService {
 			// 急救: a medic gets a mate up a quarter sooner
 			progress += helper instanceof net.minecraft.world.entity.player.Player hand ? MindPerks.rescue(hand, casualty.level().getGameTime()) : 1;
 			if (dragging && rescuer != null) {
-				drag(rescuer, casualty);
+				RescueService.drag(rescuer, casualty);
 			}
-			if (progress >= RESCUE_TICKS) {
+			if (progress >= RescueService.RESCUE_TICKS) {
 				revive(casualty, helper);
 				return;
 			}
@@ -522,23 +422,6 @@ public final class DownService {
 		int left = helper != null || lone && station ? down.left() : down.left() - 1;
 		boolean quick = helper instanceof net.minecraft.world.entity.player.Player hand && MindPerks.quickHands(hand);
 		casualty.setAttached(DOWN, new Down(left, down.since(), down.lastHit(), by, progress, dragging, quick));
-	}
-
-	/** The dragged hunter is pulled along to a point just behind the rescuer, by their own motion so it stays smooth. */
-	private static void drag(final ServerPlayer rescuer, final ServerPlayer casualty) {
-		float yaw = rescuer.getYRot() * Mth.DEG_TO_RAD;
-		Vec3 behind = rescuer.position().add(Mth.sin(yaw) * DRAG_BEHIND, 0.0, -Mth.cos(yaw) * DRAG_BEHIND);
-		Vec3 pull = behind.subtract(casualty.position());
-		Vec3 flat = new Vec3(pull.x, 0.0, pull.z);
-		if (flat.lengthSqr() < 0.04) {
-			return;
-		}
-		Vec3 step = flat.scale(0.35);
-		if (step.length() > 0.6) {
-			step = step.normalize().scale(0.6);
-		}
-		casualty.setDeltaMovement(step.x, casualty.getDeltaMovement().y, step.z);
-		casualty.syncVelocity = true;
 	}
 
 	// ── Holding still ─────────────────────────────────────────────
@@ -553,21 +436,13 @@ public final class DownService {
 		remove(player.getAttribute(Attributes.JUMP_STRENGTH), HOLD);
 	}
 
-	private static void slowDragging(final ServerPlayer rescuer) {
-		modifier(rescuer.getAttribute(Attributes.MOVEMENT_SPEED), DRAGGING, DRAG_SLOW);
-	}
-
-	private static void stopDragging(final ServerPlayer rescuer) {
-		remove(rescuer.getAttribute(Attributes.MOVEMENT_SPEED), DRAGGING);
-	}
-
-	private static void modifier(final @Nullable AttributeInstance instance, final Identifier id, final double amount) {
+	static void modifier(final @Nullable AttributeInstance instance, final Identifier id, final double amount) {
 		if (instance != null && !instance.hasModifier(id)) {
 			instance.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 	}
 
-	private static void remove(final @Nullable AttributeInstance instance, final Identifier id) {
+	static void remove(final @Nullable AttributeInstance instance, final Identifier id) {
 		if (instance != null) {
 			instance.removeModifier(id);
 		}
@@ -576,25 +451,6 @@ public final class DownService {
 	private static void tellEveryone(final MinecraftServer server, final Component message) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			player.sendSystemMessage(message);
-		}
-	}
-
-	// ── The rescuer's keys ────────────────────────────────────────
-
-	/** A rescuer's key: hold F (start and stop), or H to start or stop dragging. */
-	public record RescuePayload(int action, int casualty) implements CustomPacketPayload {
-		public static final int HOLD = 0;
-		public static final int RELEASE = 1;
-		public static final int DRAG = 2;
-		public static final Type<RescuePayload> TYPE = new Type<>(Mistinn.id("rescue"));
-		public static final StreamCodec<ByteBuf, RescuePayload> CODEC = StreamCodec.composite(
-			ByteBufCodecs.VAR_INT, RescuePayload::action,
-			ByteBufCodecs.VAR_INT, RescuePayload::casualty,
-			RescuePayload::new);
-
-		@Override
-		public Type<? extends CustomPacketPayload> type() {
-			return TYPE;
 		}
 	}
 }
