@@ -80,14 +80,18 @@ public final class TeamHud implements HudElement {
 		}
 	}
 
+	/** A name as it goes beside where they are, that taking {@code beside} pixels: whole if it fits, else cut short with an ellipsis. */
+	public static String name(final Font font, final String name, final int beside) {
+		int room = WIDTH - 9 - beside - 4;
+		return font.width(name) <= room ? name : font.plainSubstrByWidth(name, Math.max(0, room - font.width("…"))).stripTrailing() + "…";
+	}
+
 	private static void row(final GuiGraphicsExtractor g, final Font font, final LocalPlayer player, final TeamPayload.Member member, final int x,
 		final int y) {
 		boolean blink = (player.tickCount / 8) % 2 == 0;
 		int colour = 0xFF000000 | member.colour();
 		g.fill(x, y + 1, x + 6, y + 7, 0xFF101010);
 		g.fill(x + 1, y + 2, x + 5, y + 6, colour);
-		String name = font.plainSubstrByWidth(member.name(), 58);
-		g.text(font, name, x + 9, y, member.downed() ? (blink ? DOWN : NAME) : NAME, true);
 		// where they are, from here
 		Component where;
 		if (!member.dimension().equals(player.level().dimension().identifier())) {
@@ -101,11 +105,12 @@ public final class TeamHud implements HudElement {
 			where = Component.translatable("hud.mistinn.team.way", ARROWS[way], distance);
 		}
 		g.text(font, where, x + WIDTH - font.width(where), y, DIM, true);
+		g.text(font, name(font, member.name(), font.width(where)), x + 9, y, member.downed() ? (blink ? DOWN : NAME) : NAME, true);
 		// how they are
 		int barY = y + 10;
 		if (member.downed()) {
 			Component down = Component.translatable("hud.mistinn.team.down", member.bleed());
-			g.text(font, down, x + 9, barY - 1, DOWN, true);
+			g.text(font, down, x + 9, barY - 2, DOWN, true);
 			return;
 		}
 		float health = Mth.clamp(member.health(), 0.0F, 1.0F);

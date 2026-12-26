@@ -11,6 +11,7 @@ import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.body.Wounds;
 import life.shizune.mistinn.client.combat.HurtDirection;
 import life.shizune.mistinn.client.team.TeamClient;
+import life.shizune.mistinn.client.team.TeamHud;
 import life.shizune.mistinn.epic.EpicService;
 import life.shizune.mistinn.epic.EpicState;
 import life.shizune.mistinn.epic.EpicStep;
@@ -67,10 +68,16 @@ public final class MistinnCoopTest implements FabricClientGameTest {
 				new TeamPayload.Member(UUID.randomUUID(), "Rin", 0x55FFFF, mc.player.level().dimension().identifier(), at[0] + 30, at[1] - 30, 0.0F, false, 0.8F, 0, 7),
 				new TeamPayload.Member(UUID.randomUUID(), "Haku", 0xFFAA00, mc.player.level().dimension().identifier(), at[0] - 12, at[1] + 5, 0.0F, true, 0.0F,
 					37, 0),
-				new TeamPayload.Member(UUID.randomUUID(), "Sora", 0xFF55FF, Identifier.parse("minecraft:the_nether"), 0, 0, 0.0F, false, 0.5F, 0, TeamPayload.BROKEN))));
+				new TeamPayload.Member(UUID.randomUUID(), "Sixteen_Letters_", 0xFF55FF, Identifier.parse("minecraft:the_nether"), 0, 0, 0.0F, false, 0.5F, 0, TeamPayload.BROKEN))));
 			context.waitTicks(5);
 			Path shot = context.takeScreenshot(TestScreenshotOptions.of("team-panel").disableCounterPrefix().withDestinationDir(Path.of("coop")));
 			int[] seen = colours(shot);
+			check(context.computeOnClient(mc -> TeamHud.name(mc.font, "Sixteen_Letters_", 0)).equals("Sixteen_Letters_"), "a name with room for it is whole");
+			context.runOnClient(mc -> {
+				String cut = TeamHud.name(mc.font, "Sixteen_Letters_", 60);
+				check(cut.endsWith("…") && "Sixteen_Letters_".startsWith(cut.substring(0, cut.length() - 1)) && mc.font.width(cut) <= 51,
+					"one without ends in an ellipsis, short of what is beside it: " + cut);
+			});
 			check(seen[0] > 20, "the health bars under the minimap: " + seen[0] + " pixels");
 			check(seen[1] > 10, "and the one who is down, in red: " + seen[1] + " pixels");
 			context.runOnClient(mc -> TeamClient.show(List.of()));
