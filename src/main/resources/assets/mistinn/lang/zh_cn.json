@@ -6275,6 +6275,8 @@
   "message.mistinn.trial.learnt": "学会了新技能“%1$s”：%2$s",
   "message.mistinn.trial.elsewhere": "已经记下来了。进入你自己的单人世界，就会学到技能。盐会在“普通”或“锈锚站”的世界给一次。",
   "message.mistinn.trial.exempt": "身上有予愿的装备时，不会计入高难度挑战。",
+  "message.mistinn.trial.along": "高难度挑战“%1$s”：%2$s",
+  "message.mistinn.trial.broken": "高难度挑战“%1$s”断在 %2$s，下次要重新算起。",
   "message.mistinn.boon.clotted": "血自己止住了。",
   "message.mistinn.boon.answered": "风里有谁应了你一声。",
   "death.attack.mistinn.echo": "%1$s 被 %2$s 的影子砍倒了",

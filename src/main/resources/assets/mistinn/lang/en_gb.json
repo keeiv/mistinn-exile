@@ -6275,6 +6275,8 @@
   "message.mistinn.trial.learnt": "New skill: %1$s. %2$s",
   "message.mistinn.trial.elsewhere": "It's written down. You'll have the skill in every singleplayer world of your own, and the salt once, in a Normal or Rust Anchor one.",
   "message.mistinn.trial.exempt": "The hardest challenges don't count whilst you have Mellow Wish gear on you.",
+  "message.mistinn.trial.along": "“%1$s”: %2$s",
+  "message.mistinn.trial.broken": "“%1$s” is broken off at %2$s. It begins again from nothing.",
   "message.mistinn.boon.clotted": "The bleeding has stopped by itself.",
   "message.mistinn.boon.answered": "Something in the wind answered you.",
   "death.attack.mistinn.echo": "%1$s was cut down by %2$s's shadow",

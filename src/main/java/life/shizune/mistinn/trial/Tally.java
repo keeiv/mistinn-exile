@@ -11,10 +11,13 @@ import life.shizune.mistinn.net.Synced;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 
 /** How far a hunter has come with each challenge that is counted ({@link Trial#goal}), kept with them and known to their client. */
 public final class Tally {
@@ -44,7 +47,8 @@ public final class Tally {
 
 	/** Puts the count where it is now; the challenge is met when that is far enough. */
 	public static void set(final ServerPlayer player, final Trial trial, final int count) {
-		if (count != of(player, trial)) {
+		int had = of(player, trial);
+		if (count != had) {
 			Map<String, Integer> counts = new HashMap<>(player.getAttachedOrElse(COUNTS, Map.of()));
 			if (count <= 0) {
 				counts.remove(trial.id);
@@ -55,7 +59,28 @@ public final class Tally {
 		}
 		if (count >= trial.goal) {
 			Trials.met(player, trial);
+			return;
 		}
+		Component news = news(trial, had, count);
+		if (news != null && !Trials.has(player, trial)) {
+			// how far along is read in passing; a long row gone is worth being able to read again
+			player.sendSystemMessage(news, count > had);
+		}
+	}
+
+	/** How much further along is worth a word: each of a few, and a quarter of the way for the long ones. */
+	private static int stride(final Trial trial) {
+		return trial.goal < 20 ? 1 : trial.goal / 4;
+	}
+
+	/** What the hunter is told when a count goes from one number to another, or null for what is not worth a word. */
+	public static @Nullable Component news(final Trial trial, final int had, final int count) {
+		int stride = stride(trial);
+		if (trial.goal <= 1 || trial.road == null || had / stride == count / stride) {
+			return null;
+		}
+		return count > had ? Component.translatable("message.mistinn.trial.along", Component.translatable(trial.key()), trial.progress(count)).withStyle(ChatFormatting.AQUA)
+			: Component.translatable("message.mistinn.trial.broken", Component.translatable(trial.key()), trial.progress(had)).withStyle(ChatFormatting.GRAY);
 	}
 
 	static void add(final ServerPlayer player, final Trial trial, final int more) {
