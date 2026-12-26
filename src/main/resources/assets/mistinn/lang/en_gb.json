@@ -3850,6 +3850,8 @@
   "direction.mistinn.nw": "north-west",
   "achievement.mistinn.bounty": "Bounty Hunter",
   "achievement.mistinn.bounty.desc": "Kill an elite with a bounty on it",
+  "achievement.mistinn.nemesis": "Old Scores",
+  "achievement.mistinn.nemesis.desc": "Settle the score with a creature that once killed you",
   "block.mistinn.rift_turf": "Rift Scab",
   "block.mistinn.rift_soil": "Rift Soil",
   "block.mistinn.scorched_stone": "Scorched Stone",

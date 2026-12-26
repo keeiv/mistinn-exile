@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.achievement.Achievement;
+import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.board.Board;
 import life.shizune.mistinn.bounty.BountyService;
 import life.shizune.mistinn.duel.DuelService;
@@ -169,6 +171,9 @@ public final class NemesisService {
 		}
 		int prize = prize(felled);
 		List<ServerPlayer> hunters = Spoils.split(killer, creature, prize, SHARE_RANGE);
+		if (hunter != null && hunters.contains(hunter)) {
+			AchievementService.grant(hunter, Achievement.NEMESIS);
+		}
 		List<ServerPlayer> told = new ArrayList<>(hunters);
 		if (hunter != null && !told.contains(hunter)) {
 			told.add(hunter);

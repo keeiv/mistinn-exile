@@ -30,6 +30,8 @@ public enum Achievement {
 	ELITE_TRIPLE(AchievementService.ELITE_TRIPLE, 900),
 	TIDE(AchievementService.TIDE, 500),
 	BOUNTY(AchievementService.BOUNTY, 500),
+	/** 舊帳: the creature that once felled the hunter brought down, by them or with them there. */
+	NEMESIS("nemesis", 500),
 	RIFT_SEALED(AchievementService.RIFT_SEALED, 600),
 	DRAKE_SHATTERED(AchievementService.DRAKE_SHATTERED, 400),
 	HOMESTEAD(AchievementService.HOMESTEAD, 500),
