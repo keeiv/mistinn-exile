@@ -407,7 +407,7 @@ public final class DrawPose {
 	}
 
 	/** An arm that points this way: hanging back for what is low, up in front of the body and over for what is behind the shoulder. */
-	private static Quaternionf toward(final Vector3f way) {
+	public static Quaternionf toward(final Vector3f way) {
 		Vector3f to = way.normalize();
 		boolean over = to.y < 0.0F;
 		float x = over ? -Mth.PI - (float) Math.asin(to.z) : (float) Math.asin(to.z);
@@ -415,11 +415,11 @@ public final class DrawPose {
 		return new Quaternionf().rotationZYX(z, 0.0F, x);
 	}
 
-	private static Quaternionf of(final ModelPart part) {
+	public static Quaternionf of(final ModelPart part) {
 		return new Quaternionf().rotationZYX(part.zRot, part.yRot, part.xRot);
 	}
 
-	private static void turn(final ModelPart part, final Quaternionf to) {
+	public static void turn(final ModelPart part, final Quaternionf to) {
 		Vector3f turned = to.getEulerAnglesZYX(new Vector3f());
 		part.setRotation(turned.x, turned.y, turned.z);
 	}

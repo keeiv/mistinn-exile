@@ -88,7 +88,7 @@ public final class GuideRecipes {
 				return Chapter.WEAPONS;
 			}
 			String path = BuiltInRegistries.ITEM.getKey(this.result).getPath();
-			if (this.result instanceof RepairKitItem) {
+			if (this.result instanceof RepairKitItem || this.result == MistinnItems.WHETSTONE) {
 				return Chapter.REPAIR;
 			}
 			if (this.result instanceof TreatmentItem) {

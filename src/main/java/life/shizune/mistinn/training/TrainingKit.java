@@ -144,7 +144,7 @@ public final class TrainingKit {
 			case SURGERY -> TrainingLesson.SURGERY;
 			case INJECT -> TrainingLesson.INJECTOR;
 			case ARMOR_REPAIR -> TrainingLesson.REPAIR;
-			case HELMET_REPAIR -> null;
+			case HELMET_REPAIR, SHARPEN -> null;
 		};
 		// wherever they walked to while it ran: a wound tied off cannot be tied again beside the bed
 		if (current != null && TrainingService.on(player, current)) {

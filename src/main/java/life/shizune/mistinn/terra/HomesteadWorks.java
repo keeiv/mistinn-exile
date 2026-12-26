@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.tier.Tier;
@@ -193,7 +194,7 @@ public final class HomesteadWorks {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.bench.asleep").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
-		if (held.isEmpty() || !held.isDamageableItem() || !held.isDamaged()) {
+		if (held.isEmpty() || held.is(MistinnItems.WHETSTONE) || !held.isDamageableItem() || !held.isDamaged() && Edge.lost(held) == 0) {
 			hunter.sendSystemMessage(Component.translatable("message.mistinn.bench.what", MEND, mendAtMost(Tier.VI)).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
@@ -204,6 +205,7 @@ public final class HomesteadWorks {
 		}
 		Carried.take(hunter, MistinnItems.CRYSTAL_DUST, cost);
 		held.setDamageValue(0);
+		Edge.sharpen(held);
 		level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
 		level.sendParticles(ParticleTypes.WAX_OFF, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 8, 0.3, 0.2, 0.3, 0.0);
 		hunter.sendSystemMessage(Component.translatable("message.mistinn.bench.mended", held.getHoverName(), cost).withStyle(ChatFormatting.AQUA), true);

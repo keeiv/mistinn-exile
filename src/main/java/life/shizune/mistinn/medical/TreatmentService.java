@@ -129,7 +129,9 @@ public final class TreatmentService {
 
 	/** A roll or a slide: it breaks the use off, unless the hunter is a field medic. */
 	public static void moved(final ServerPlayer player) {
-		if (!life.shizune.mistinn.skill.MindPerks.keepsTreating(player)) {
+		Channel channel = CHANNELS.get(player.getUUID());
+		// nobody rolls sitting down
+		if (channel != null && channel.treatment() == Treatment.SHARPEN || !life.shizune.mistinn.skill.MindPerks.keepsTreating(player)) {
 			interrupt(player);
 		}
 	}

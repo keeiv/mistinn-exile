@@ -31,6 +31,7 @@ public final class Tiers {
 		FIXED.put(MistinnItems.RUST_RIM, Tier.V);
 		FIXED.put(MistinnItems.SPLINT, Tier.N);
 		FIXED.put(MistinnItems.TOURNIQUET, Tier.I);
+		FIXED.put(MistinnItems.WHETSTONE, Tier.N);
 		FIXED.put(MistinnItems.PAINKILLERS, Tier.III);
 		// by its id alone it would pass for a piece of iron gear
 		FIXED.put(MistinnItems.IRON_LIMB, Tier.III);

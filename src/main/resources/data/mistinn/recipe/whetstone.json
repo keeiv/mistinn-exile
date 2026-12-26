@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#minecraft:stone_tool_materials",
+    "#minecraft:stone_tool_materials",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "mistinn:whetstone"
+  }
+}

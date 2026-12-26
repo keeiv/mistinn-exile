@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.mixin;
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.client.medical.TreatmentClient;
 import life.shizune.mistinn.client.move.RollClient;
+import life.shizune.mistinn.medical.Treatment;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.world.entity.HumanoidArm;
@@ -17,7 +18,7 @@ public abstract class HumanoidTreatmentMixin {
 	@Inject(method = "setupAnim", at = @At("TAIL"))
 	private void mistinn$treat(final HumanoidRenderState state, final CallbackInfo ci) {
 		TreatmentClient.Pose pose = state.getData(TreatmentClient.KEY);
-		if (pose == null || state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null) {
+		if (pose == null || pose.treatment() == Treatment.SHARPEN || state.getData(RollClient.KEY) != null || state.getData(ExecutionView.KEY) != null) {
 			return;
 		}
 		TreatmentClient.thirdPerson(pose, (HumanoidModel<?>) (Object) this, state.mainArm == HumanoidArm.RIGHT ? 1 : -1);

@@ -11,7 +11,7 @@
 		"HoglinWindupMixin",
 		"InventoryMixin",
 		"ItemCodecMixin",
-		"ItemPickupMixin", "ItemWearMixin",
+		"ItemPickupMixin", "ItemWearMixin", "EdgeBlowMixin", "AnvilEdgeMixin", "GrindstoneEdgeMixin",
 		"LivingEntityHealMixin",
 		"LivingEntityInvoker",
 		"QuickMouthfulMixin", "LetterSignMixin",

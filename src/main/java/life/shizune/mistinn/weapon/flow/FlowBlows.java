@@ -3,6 +3,7 @@ package life.shizune.mistinn.weapon.flow;
 import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.awakening.TraitSteps;
+import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.hunt.BeastBalance;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.net.Latency;
@@ -48,14 +49,17 @@ public final class FlowBlows {
 		double amount = hunter.getAttributeValue(Attributes.ATTACK_DAMAGE) * move.cut.share() * (unmet ? UNMET : 1.0)
 			* Scabbards.share(hunter, move);
 		int struck = 0;
+		boolean hard = false;
 		for (LivingEntity target : HeavyReach.targets(hunter, move.cut.shape())) {
 			double much = move.leaps() && target instanceof Player ? amount * ON_HUNTERS : amount;
 			if (HeavyService.strike(hunter, hunter.getMainHandItem(), WeaponStyle.DRAW, target, much, move.cut.shape(), full)) {
 				struck++;
+				hard |= target.is(Edge.HARD);
 			}
 		}
 		flow.hit = struck > 0;
 		if (flow.hit) {
+			Edge.landed(hunter, hunter.getMainHandItem(), Math.max(Edge.LIGHT, move.cut.wear()), hard);
 			hunter.causeFoodExhaustion(HUNGER);
 			StrengthPerks.landed(hunter);
 			if (full && struck >= 3) {

@@ -11,6 +11,7 @@ import java.util.function.BooleanSupplier;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.body.UsableBody;
+import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.SkillService;
@@ -266,6 +267,15 @@ public final class HeavyService {
 		PENDING.addAll(follow);
 	}
 
+	/** What a landed blow takes off the edge: once, however many it reached; a flurry's blows share it out between them. */
+	private static void dull(final ServerPlayer player, final Strike strike, final boolean hard) {
+		ItemStack held = player.getMainHandItem();
+		// the blow carries a copy of the weapon: it is the one still in the hand that goes blunt
+		if (held.is(strike.weapon().getItem())) {
+			Edge.landed(player, held, strike.shape().hits() > 1 ? Edge.LIGHT : Edge.HEAVY, hard);
+		}
+	}
+
 	private static void land(final ServerPlayer player, final Strike strike) {
 		ServerLevel level = player.level();
 		Shape shape = strike.shape();
@@ -274,11 +284,13 @@ public final class HeavyService {
 		boolean full = strike.charge() >= 0.999F;
 		LivingEntity farthest = null;
 		int struck = 0;
+		boolean hard = false;
 		for (LivingEntity target : hit) {
 			if (!blow(player, strike.weapon(), target, amount, shape, full, strike.special())) {
 				continue;
 			}
 			struck++;
+			hard |= target.is(Edge.HARD);
 			if (farthest == null || target.distanceToSqr(player) > farthest.distanceToSqr(player)) {
 				farthest = target;
 			}
@@ -287,6 +299,7 @@ public final class HeavyService {
 			SilkArts.contact(player, strike.art(), strike.hitsLeft() == 1, struck > 0);
 		}
 		if (struck > 0) {
+			dull(player, strike, hard);
 			player.causeFoodExhaustion(HUNGER);
 			life.shizune.mistinn.skill.StrengthPerks.landed(player);
 		}

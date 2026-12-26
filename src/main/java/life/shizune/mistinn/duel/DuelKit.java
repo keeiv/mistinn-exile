@@ -88,6 +88,7 @@ public final class DuelKit {
 		stow(player, MistinnItems.SPLINT, 2);
 		stow(player, MistinnItems.TOURNIQUET, 2);
 		stow(player, MistinnItems.ARMOR_REPAIR_KITS.getFirst(), 1);
+		stow(player, MistinnItems.WHETSTONE, 1);
 	}
 
 	private static void stow(final ServerPlayer player, final Item item, final int count) {

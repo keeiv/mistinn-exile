@@ -69,7 +69,7 @@ public final class ItemSizes {
 		}
 		put(1, 2, MistinnItems.SURGERY_KIT, MistinnItems.SPLINT);
 		put(1, 3, MistinnItems.IRON_LIMB);
-		put(1, 1, MistinnItems.TOURNIQUET);
+		put(1, 1, MistinnItems.TOURNIQUET, MistinnItems.WHETSTONE);
 		put(1, 1, MistinnItems.POTENT_INJECTOR, MistinnItems.PAINKILLERS);
 		MistinnItems.WEAPONS.forEach((style, byMaterial) -> {
 			int[] size = switch (style) {

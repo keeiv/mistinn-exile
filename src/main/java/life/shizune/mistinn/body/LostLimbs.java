@@ -191,7 +191,7 @@ public final class LostLimbs {
 	/** Things that take both hands: a bow, a crossbow, a trident, and binding, splinting or operating on a wound. */
 	public static boolean twoHanded(final ItemStack stack) {
 		return stack.getItem() instanceof BowItem || stack.getItem() instanceof CrossbowItem || stack.getItem() instanceof TridentItem
-			|| stack.is(MistinnItems.TOURNIQUET) || stack.is(MistinnItems.SPLINT) || stack.is(MistinnItems.SURGERY_KIT);
+			|| stack.is(MistinnItems.TOURNIQUET) || stack.is(MistinnItems.SPLINT) || stack.is(MistinnItems.SURGERY_KIT) || stack.is(MistinnItems.WHETSTONE);
 	}
 
 	/** Whether this hunter cannot use what is in this hand: its arm is missing, or it takes two hands and one is. An iron limb goes on whichever is. */

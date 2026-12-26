@@ -68,6 +68,7 @@ public final class SupplyService {
 		new Offer("painkillers", () -> MistinnItems.PAINKILLERS, 1, 120),
 		new Offer("potent_injector", () -> MistinnItems.POTENT_INJECTOR, 1, 400),
 		new Offer("surgery_kit", () -> MistinnItems.SURGERY_KIT, 1, 600),
+		new Offer("whetstone", () -> MistinnItems.WHETSTONE, 1, 60),
 		new Offer("paper_cartridge", () -> MistinnItems.PAPER_CARTRIDGE, 6, 80),
 		new Offer("salt_bomb", () -> MistinnItems.SALT_BOMB, 2, 100),
 		new Offer("flare", () -> MistinnItems.FLARE, 2, 120),

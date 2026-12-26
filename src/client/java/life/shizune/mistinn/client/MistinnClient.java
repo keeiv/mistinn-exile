@@ -78,6 +78,9 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.letter.HunterLetterItem.opener = letter -> net.minecraft.client.Minecraft.getInstance().gui
 			.setScreen(new life.shizune.mistinn.client.letter.LetterScreen(letter));
 		// the guide opens its own screen, and hears back from the server about skills it bought
+		life.shizune.mistinn.edge.WhetstoneItem.chooser = hand -> life.shizune.mistinn.client.edge.SharpenScreen.open(life.shizune.mistinn.edge.Sharpening.Where.slot(
+			hand == net.minecraft.world.InteractionHand.OFF_HAND ? net.minecraft.world.entity.player.Inventory.SLOT_OFFHAND
+				: net.minecraft.client.Minecraft.getInstance().player.getInventory().getSelectedSlot()));
 		life.shizune.mistinn.story.HunterGuideItem.opener = () -> {
 			net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 			mc.gui.setScreen(life.shizune.mistinn.client.guide.GuideLeaf.open(mc));
@@ -125,6 +128,8 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.weapon.HeavyService.clientBusy = life.shizune.mistinn.client.move.RollClient::busy;
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.stamina.RollService.RollAnimPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.move.RollClient.received(payload));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.edge.Sharpening.BladePayload.TYPE,
+			(payload, context) -> life.shizune.mistinn.client.edge.SharpenPose.chosen(payload.entity(), payload.blade()));
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.medical.TreatmentService.TreatmentPayload.TYPE,
 			(payload, context) -> {
 				life.shizune.mistinn.client.medical.TreatmentClient.received(payload);
@@ -269,6 +274,7 @@ public class MistinnClient implements ClientModInitializer {
 				helper.register(new life.shizune.mistinn.client.gear.GearLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.NecklaceLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.HungLayer(parent));
+				helper.register(new life.shizune.mistinn.client.edge.SharpenLayer(parent));
 				helper.register(new life.shizune.mistinn.client.flow.ScabbardLayer(parent));
 				helper.register(new life.shizune.mistinn.client.body.IronLimbLayer(parent, context));
 			}
@@ -474,6 +480,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.gear.FlashBlindClient.tick(minecraft);
 			life.shizune.mistinn.client.combat.ParryClient.tick(minecraft, parry);
 			life.shizune.mistinn.client.medical.TreatmentClient.tick(minecraft);
+			life.shizune.mistinn.client.edge.SharpenPose.tick(minecraft);
 			life.shizune.mistinn.client.medical.TreatmentSounds.tick(minecraft);
 			life.shizune.mistinn.client.music.KeeperMusic.tick(minecraft);
 			life.shizune.mistinn.client.naval.NavalClient.tick(minecraft);

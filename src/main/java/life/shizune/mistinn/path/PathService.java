@@ -503,9 +503,10 @@ public final class PathService {
 			true);
 	}
 
-	/** What a tiller sets out with: bread, and the stone spear they tend the fields with. */
+	/** What a tiller sets out with: bread, the stone spear they tend the fields with, and a whetstone for it. */
 	static void kit(final ServerPlayer player) {
-		for (ItemStack stack : List.of(new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.THRUST).get(WeaponMaterial.STONE)), new ItemStack(Items.BREAD, 6))) {
+		for (ItemStack stack : List.of(new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.THRUST).get(WeaponMaterial.STONE)),
+			new ItemStack(MistinnItems.WHETSTONE), new ItemStack(Items.BREAD, 6))) {
 			ItemStack giving = stack.copy();
 			if (!player.getInventory().add(giving)) {
 				GridService.insert(player, giving);

@@ -1,5 +1,7 @@
 package life.shizune.mistinn.mixin;
 
+import life.shizune.mistinn.edge.Edge;
+import life.shizune.mistinn.hardship.RustAnchorWeapons;
 import life.shizune.mistinn.skill.StrengthPerks;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -13,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class StrengthBlowMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float mistinn$strengthBlow(final float amount, final ServerLevel level, final DamageSource source, final float original) {
-		return StrengthPerks.blow((LivingEntity) (Object) this, source, life.shizune.mistinn.hardship.RustAnchorWeapons.loosed(source, amount));
+		LivingEntity struck = (LivingEntity) (Object) this;
+		return StrengthPerks.blow(struck, source, Edge.thrown(struck, source, RustAnchorWeapons.loosed(source, amount)));
 	}
 }

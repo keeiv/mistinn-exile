@@ -4,6 +4,7 @@ import static life.shizune.mistinn.client.grid.GridPanel.CELL;
 
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.client.edge.EdgeBars;
 import life.shizune.mistinn.client.tier.TierPaint;
 import life.shizune.mistinn.grid.GridInventory;
 import life.shizune.mistinn.grid.GridLogic;
@@ -77,6 +78,7 @@ public final class GridDraw {
 			g.item(placed.stack(), -8, -8);
 		}
 		pose.popMatrix();
+		EdgeBars.placed(g, placed.stack(), x, y, w * CELL, h * CELL);
 		if (placed.stack().getCount() > 1) {
 			String count = Integer.toString(placed.stack().getCount());
 			g.text(font, count, x + w * CELL - font.width(count) - 1, y + h * CELL - 9, 0xFFFFFFFF, true);
