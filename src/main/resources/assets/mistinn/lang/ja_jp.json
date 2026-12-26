@@ -5029,7 +5029,7 @@
   "epic.mistinn.hud.way_here": "● このあたり",
   "epic.mistinn.map.goal": "目標：%s",
   "hud.mistinn.team.way": "%s %s マス",
-  "hud.mistinn.team.elsewhere": "別の世界にいる",
+  "hud.mistinn.team.elsewhere": "別の世界",
   "hud.mistinn.team.down": "倒れている・残り %s 秒",
   "epic.mistinn.joined_late": "ほかの狩人はもう先へ進んでいます。いちばん近い、すでに鳴らした鐘楼から始めます。",
   "block.mistinn.frost_bell": "霜銀の鐘",

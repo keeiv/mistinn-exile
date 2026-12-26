@@ -5029,7 +5029,7 @@
   "epic.mistinn.hud.way_here": "● Somewhere near here",
   "epic.mistinn.map.goal": "Objective: %s",
   "hud.mistinn.team.way": "%s %s m",
-  "hud.mistinn.team.elsewhere": "in another world",
+  "hud.mistinn.team.elsewhere": "elsewhere",
   "hud.mistinn.team.down": "Down · %s s left",
   "epic.mistinn.joined_late": "The other hunters are well ahead, so you start from the nearest bell tower they have already rung.",
   "block.mistinn.frost_bell": "Frostsilver Bell",
