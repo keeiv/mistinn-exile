@@ -3991,7 +3991,7 @@
   "item.mistinn.crystal_whetstone.usage": "使うと刃を研ぐ。三分間、晶竜や晶蜥のような結晶の生き物に近接攻撃が滑らなくなり、ダメージも 1.15 倍になる。切れ味は戻らない。それには携帯砥石を使う。",
   "item.mistinn.crystal_whetstone.lore.1": "晶耕の民の砥石。晶屑を塗った刃は、晶竜に当てても滑らない。",
   "item.mistinn.whetstone": "携帯砥石",
-  "item.mistinn.whetstone.usage": "使うとバッグが開き、切れ味の落ちた武器が光る。一つ選ぶと座って研ぎはじめ、2 秒で切れ味が全快する。12 回使える。重い攻撃を受けるか、回避や攻撃をすると中断する。",
+  "item.mistinn.whetstone.usage": "バッグを開くと、切れ味の落ちた武器が光る。一つ選べば、座って研ぐ。2 秒かかり、重い攻撃を受けるか、回避や攻撃をすると中断する。12 回使える。",
   "item.mistinn.whetstone.lore.1": "まず粗い面、それから細かい面。",
   "item.mistinn.resonance_fork": "共鳴の音叉",
   "item.mistinn.resonance_fork.usage": "鳴らすと、40 マス以内の晶竜と晶蜥が 10 秒間光る。石のふりをしているものも見つかる。10 秒たてばまた鳴らせる。",

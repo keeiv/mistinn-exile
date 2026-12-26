@@ -3991,7 +3991,7 @@
   "item.mistinn.crystal_whetstone.usage": "Use it to dress your blade. For three minutes, melee blows won't slip off crystal creatures such as drakes and lizards, and do 1.15 times the damage. It doesn't restore sharpness; a plain whetstone does that.",
   "item.mistinn.crystal_whetstone.lore.1": "The tillers' sharpening stone. A blade dressed with grit won't slip on a crystal drake.",
   "item.mistinn.whetstone": "Whetstone",
-  "item.mistinn.whetstone.usage": "Use it to open your pack with your worn weapons lit up. Click one, and you sit down and bring it back to full sharpness in 2 seconds. Good for 12 uses. A heavy hit, a roll or a blow of your own breaks it off.",
+  "item.mistinn.whetstone.usage": "Opens your pack with the worn weapons lit up. Click one to sit down and sharpen it. It takes 2 seconds, and a heavy hit, a roll or a blow of your own breaks it off. Good for 12 uses.",
   "item.mistinn.whetstone.lore.1": "Coarse side first, then the fine.",
   "item.mistinn.resonance_fork": "Resonance Fork",
   "item.mistinn.resonance_fork.usage": "Strike it, and crystal drakes and lizards within 40 blocks glow for 10 seconds, even those pretending to be rocks. You can strike it again after 10 seconds.",

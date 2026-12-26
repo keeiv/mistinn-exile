@@ -21,7 +21,7 @@ import net.minecraft.world.item.TooltipFlag;
  * what it makes, and the item's own lines on what it is for. Ingredients that may be any of a kind
  * (any planks) show each in turn; hovering a slot names the item.
  */
-final class GuideRecipePages {
+public final class GuideRecipePages {
 	private static final int PAGE = HunterGuideScreen.PAGE_WIDTH;
 
 	private GuideRecipePages() {
@@ -177,14 +177,37 @@ final class GuideRecipePages {
 		}
 		// what it is for: the item's own tooltip under its name (its use and story, or a weapon's damage and speed)
 		for (Component line : description(made)) {
-			for (FormattedCharSequence row : font.split(line, PAGE)) {
-				if (ty > py + 146) {
-					return;
-				}
+			String whole = line.getString();
+			String told = fitted(font, whole, (py + 156 - ty) / 10);
+			for (FormattedCharSequence row : font.split(Component.literal(told), PAGE)) {
 				g.text(font, row, px, ty, HunterGuideScreen.FADED, false);
 				ty += 10;
 			}
+			if (told.length() < whole.length()) {
+				return;
+			}
 		}
+	}
+
+	/** As much of a text as this many rows of the page hold: all of it, or up to the last sentence that ends within them, or cut short with dots. */
+	public static String fitted(final Font font, final String text, final int rows) {
+		if (rows <= 0) {
+			return "";
+		}
+		if (font.split(Component.literal(text), PAGE).size() <= rows) {
+			return text;
+		}
+		for (int i = text.length() - 1; i > 0; i--) {
+			boolean ends = "。！？".indexOf(text.charAt(i)) >= 0 || ".!?".indexOf(text.charAt(i)) >= 0 && i + 1 < text.length() && text.charAt(i + 1) == ' ';
+			if (ends && font.split(Component.literal(text.substring(0, i + 1)), PAGE).size() <= rows) {
+				return text.substring(0, i + 1);
+			}
+		}
+		int end = text.length() - 1;
+		while (end > 1 && font.split(Component.literal(text.substring(0, end).strip() + "…"), PAGE).size() > rows) {
+			end--;
+		}
+		return text.substring(0, end).strip() + "…";
 	}
 
 	/** The item's tooltip lines after its name, as plain ink: the page cannot show the tooltip's own colours. */

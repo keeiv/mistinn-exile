@@ -14,6 +14,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.guide.GuideContents;
+import life.shizune.mistinn.client.guide.GuideRecipePages;
 import life.shizune.mistinn.client.guide.GuideRecipes;
 import life.shizune.mistinn.client.guide.HunterGuideScreen;
 import life.shizune.mistinn.client.tier.TierText;
@@ -247,6 +248,15 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 			made++;
 		}
 		check(entries.get(made).chapter() == GuideRecipes.Chapter.REPAIR, "a whetstone is with the repairs");
+		context.runOnClient(mc -> {
+			for (GuideRecipes.Entry entry : entries) {
+				for (int rows = 1; rows <= 6; rows++) {
+					String whole = Component.translatable(entry.result().getDescriptionId() + ".usage").getString();
+					String told = GuideRecipePages.fitted(mc.font, whole, rows);
+					check(told.equals(whole) || "。！？.!?…".indexOf(told.charAt(told.length() - 1)) >= 0, "no page stops in the middle of a sentence: " + told);
+				}
+			}
+		});
 		int at = (made + 1) / 2;
 		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.RECIPES)));
 		click(context, context.computeOnClient(mc -> screen.chapterLine(GuideRecipes.Chapter.REPAIR)));
