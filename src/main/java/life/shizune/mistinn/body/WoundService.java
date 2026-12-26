@@ -91,6 +91,21 @@ public final class WoundService {
 		set(player, wounds.with(part, wound));
 	}
 
+	/** Breaks the bone of a limb that is still whole, and tells the hunter so. Returns whether it did: a head and a chest have no such bone. */
+	public static boolean fracture(final ServerPlayer player, final BodyPart part) {
+		if (!part.isArm() && !part.isLeg() || get(player).get(part).fractured()) {
+			return false;
+		}
+		inflict(player, part, true, false);
+		player.sendSystemMessage(Component.translatable("message.mistinn.wound.fracture", partName(part)), true);
+		snap(player);
+		return true;
+	}
+
+	private static void snap(final ServerPlayer player) {
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.LIMB_DESTROYED, SoundSource.PLAYERS, 0.7F, 1.25F);
+	}
+
 	// ── What a limb can do ────────────────────────────────────────
 
 	/** A broken bone not held by a splint, on a living limb: it works as if destroyed. */
@@ -235,7 +250,7 @@ public final class WoundService {
 			set(player, wounds);
 			player.sendSystemMessage(news.getLast(), true);
 			if (broke) {
-				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.LIMB_DESTROYED, SoundSource.PLAYERS, 0.7F, 1.25F);
+				snap(player);
 			}
 		}
 	}

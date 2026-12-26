@@ -103,6 +103,8 @@ public final class EliteService {
 	/** A mistwalker, struck, goes into the fog this often; once at most in {@link #BLINK_REST} ticks. */
 	public static final float BLINK = 0.35F;
 	public static final int BLINK_REST = 60;
+	/** A bonebreaker's blow on a limb breaks it this often, before the world's hardship. */
+	public static final float BREAK = 0.5F;
 	/** For each affix, the chance a hunter's kill leaves something behind. */
 	public static final float SPOILS = 0.6F;
 	/** The chance a hunter's kill also leaves a piece of gear. */
@@ -436,14 +438,22 @@ public final class EliteService {
 
 	/**
 	 * A hunter took a blow ({@code damage} after armour, in a creature's measure): a bloodthirsty
-	 * elite's opens a bleeding wound where it landed, and what it took heals the elite.
+	 * elite's opens a bleeding wound where it landed, and what it took heals the elite; a
+	 * bonebreaker's may break the limb it landed on.
 	 */
 	public static void struck(final ServerPlayer player, final BodyService.Hit hit, final DamageSource source, final float damage) {
-		if (!(source.getEntity() instanceof Mob mob) || !mob.isAlive() || !has(mob, Affix.BLOODTHIRSTY)) {
+		if (!(source.getEntity() instanceof Mob mob) || !mob.isAlive() || !isElite(mob)) {
 			return;
 		}
 		BodyPart part = hit.part() != null ? hit.part()
 			: hit.legs() ? (player.getRandom().nextBoolean() ? BodyPart.LEFT_LEG : BodyPart.RIGHT_LEG) : BodyPart.TORSO;
+		if (has(mob, Affix.BONEBREAKER) && !BodyService.get(player).destroyed(part)
+			&& (certain || player.getRandom().nextFloat() < BREAK * Hardship.of(player).woundChance)) {
+			WoundService.fracture(player, part);
+		}
+		if (!has(mob, Affix.BLOODTHIRSTY)) {
+			return;
+		}
 		WoundService.inflict(player, part, false, true);
 		mob.heal(damage);
 		if (mob.level() instanceof ServerLevel level) {
