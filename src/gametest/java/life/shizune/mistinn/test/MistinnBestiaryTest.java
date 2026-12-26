@@ -8,6 +8,7 @@ import life.shizune.mistinn.achievement.Achievement;
 import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.bestiary.BestiaryService;
+import life.shizune.mistinn.bestiary.Haunts;
 import life.shizune.mistinn.client.guide.GuideBestiaryPage;
 import life.shizune.mistinn.client.guide.GuideHuntLeaf;
 import life.shizune.mistinn.client.guide.GuideTitles;
@@ -158,6 +159,11 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 		click(context, context.computeOnClient(mc -> screen.tabCentre(HunterGuideScreen.Tab.BESTIARY)));
 		check(context.computeOnClient(mc -> screen.tab()) == HunterGuideScreen.Tab.BESTIARY, "the bestiary has a bookmark of its own");
 		context.takeScreenshot("mistinn-bestiary-first");
+		context.runOnClient(mc -> screen.selectBestiary(Bestiary.ENTRIES.indexOf(Bestiary.of(MistinnEntities.GATE_SENTRY))));
+		context.waitTicks(2);
+		context.takeScreenshot("mistinn-bestiary-unmet");
+		context.runOnClient(mc -> screen.selectBestiary(0));
+		context.waitTicks(2);
 		int zombie = Bestiary.ENTRIES.indexOf(Bestiary.of(EntityTypes.ZOMBIE));
 		// the arrow turns the list a page at a time, as far as the zombie's
 		for (int page = 1; page <= zombie / GuideBestiaryPage.PER_PAGE; page++) {
@@ -312,6 +318,15 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				check(width <= GuideTitles.WIDTH, code + " title " + title + " fits: " + width + " wide");
 			}
 			for (Bestiary.Entry entry : Bestiary.ENTRIES) {
+				String haunt = Haunts.key(entry);
+				// the child of the rift is come upon, not looked for; the hermit is gone
+				check(haunt == null == (entry.type() == MistinnEntities.RIFT_CHILD || life.shizune.mistinn.edition.Vanished.is(entry.type())),
+					entry.id() + " is said to be found somewhere, or is meant not to be: " + haunt);
+				if (haunt != null) {
+					int told = rows(mc, language.getOrDefault("gui.mistinn.bestiary.unmet"))
+						+ rows(mc, language.getOrDefault("gui.mistinn.bestiary.where").replace("%s", language.getOrDefault(haunt)));
+					check(language.has(haunt) && told <= GuideBestiaryPage.TEXT_ROWS, code + " says where to find " + entry.id() + " on its page: " + told);
+				}
 				String name = language.getOrDefault(entry.type().getDescriptionId());
 				check(mc.font.width(name) <= GuideBestiaryPage.NAME_WIDTH, code + " " + entry.id() + "'s name fits its line");
 				int desc = rows(mc, language.getOrDefault(GuideBestiaryPage.key(entry, "desc")));

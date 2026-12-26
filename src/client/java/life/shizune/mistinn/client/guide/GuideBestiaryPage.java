@@ -5,6 +5,7 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.bestiary.BestiaryService;
+import life.shizune.mistinn.bestiary.Haunts;
 import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.hunt.HuntLog;
@@ -236,7 +237,12 @@ public final class GuideBestiaryPage {
 		Bestiary.Entry entry = Bestiary.ENTRIES.get(selected);
 		if (!Bestiary.knows(record, entry, Bestiary.Detail.NAME)) {
 			g.text(font, Component.translatable("gui.mistinn.bestiary.unknown"), px, y + 18, HunterGuideScreen.FADED, false);
-			words(font, g, px, y + TEXT_TOP, Component.translatable(Vanished.is(entry.type()) ? "tooltip.mistinn.vanished" : "gui.mistinn.bestiary.unmet"), HunterGuideScreen.FADED);
+			boolean gone = Vanished.is(entry.type());
+			int next = words(font, g, px, y + TEXT_TOP, Component.translatable(gone ? "tooltip.mistinn.vanished" : "gui.mistinn.bestiary.unmet"), HunterGuideScreen.FADED);
+			String haunt = Haunts.key(entry);
+			if (haunt != null && !gone) {
+				words(font, g, px, next + 6, Component.translatable("gui.mistinn.bestiary.where", Component.translatable(haunt)), HunterGuideScreen.INK);
+			}
 			return;
 		}
 		g.text(font, entry.type().getDescription(), px, y + 18, entry.great() ? HunterGuideScreen.RED : HunterGuideScreen.INK, false);

@@ -2766,6 +2766,7 @@
   "life.shizune.mistinn.bell.RestService",
   "life.shizune.mistinn.bestiary.Bestiary",
   "life.shizune.mistinn.bestiary.BestiaryService",
+  "life.shizune.mistinn.bestiary.Haunts",
   "life.shizune.mistinn.block.BloodThornBlock",
   "life.shizune.mistinn.block.ConduitBlock",
   "life.shizune.mistinn.block.CrystalSproutBlock",
