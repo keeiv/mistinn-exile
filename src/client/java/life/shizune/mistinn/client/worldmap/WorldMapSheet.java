@@ -27,26 +27,64 @@ final class WorldMapSheet {
 	private static final int CARD_W = 320;
 	private static final int CARD_H = 180;
 
+	/** From the strip's top to its first row of words, a row's height, and the rows for the way on and the chapter's steps. */
+	private static final int HEAD = 39;
+	private static final int ROW = 11;
+	private static final int FOOT = 15;
+	private static final int STEPS = 13;
+	/** What the strip always leaves of the map, for the title and a way to click it shut. */
+	private static final int SKY = 30;
+
 	private WorldMapSheet() {
 	}
 
-	/** Where the picture goes in a strip this far down and this high: left, top, width, height. */
-	static int[] picture(final int top, final int h) {
-		int ph = h - 26;
+	/** How high the strip is on a screen this high, unless a place has more to say. */
+	private static int usual(final int height) {
+		return Mth.clamp(Math.round(height * 0.38F), 104, 164);
+	}
+
+	/** How high the strip is for a place: high enough for the longest of its cards, so that it stays put as they are turned. */
+	static int height(final Font font, final int width, final int height, final WorldMap.@Nullable Place place) {
+		int usual = usual(height);
+		return place == null ? usual : Mth.clamp(needed(font, width, height, place), usual, Math.max(usual, height - SKY));
+	}
+
+	/** How high the strip has to be for all of a place's words. */
+	static int needed(final Font font, final int width, final int height, final WorldMap.Place place) {
+		return needed(font, width, place, picture(0, height, wordy(font, width, height, place)));
+	}
+
+	/** Whether a place has so much to say that its picture makes way for the words: they would take most of the screen beside a whole one. */
+	static boolean wordy(final Font font, final int width, final int height, final WorldMap.Place place) {
+		return needed(font, width, place, picture(0, height, false)) > height * 2 / 3;
+	}
+
+	private static int needed(final Font font, final int width, final WorldMap.Place place, final int[] pic) {
+		int wide = width - (pic[0] + pic[2] + 14) - 12;
+		List<String> cards = WorldMapScreen.cards(place);
+		int rows = 0;
+		for (int i = 0; i < Math.max(1, cards.size()); i++) {
+			rows = Math.max(rows, lines(place, cards.isEmpty() ? null : StoryScript.card(cards.get(i))).stream().mapToInt(line -> font.split(line, wide).size()).sum());
+		}
+		return HEAD + rows * ROW + FOOT + (steps(place) == null ? 0 : STEPS);
+	}
+
+	/** Where the picture goes in a strip this far down on a screen this high, whole or at half its size: left, top, width, height. */
+	static int[] picture(final int top, final int height, final boolean half) {
+		int ph = (usual(height) - 26) / (half ? 2 : 1);
 		int pw = ph * 16 / 9;
 		return new int[] {12, top + 9, pw, ph};
 	}
 
-	/** Draws the strip; {@code at} is the screen's width and height, then the strip's top and height. */
+	/** Draws the strip; {@code at} is the screen's width and height, then the strip's top. */
 	static void draw(final GuiGraphicsExtractor g, final Font font, final int[] at, final WorldMap.Place place, final int card, final int mouseX, final int mouseY) {
 		int width = at[0];
 		int height = at[1];
 		int top = at[2];
-		int h = at[3];
 		g.fill(0, top, width, height, 0xEC0C0E14);
 		g.fill(0, top, width, top + 1, 0xFF000000 | ACCENT);
 
-		int[] pic = picture(top, h);
+		int[] pic = picture(top, height, wordy(font, width, height, place));
 		List<String> cards = WorldMapScreen.cards(place);
 		StoryScript.Card shownCard = cards.isEmpty() ? null : StoryScript.card(cards.get(Math.min(card, cards.size() - 1)));
 		g.fill(pic[0] - 1, pic[1] - 1, pic[0] + pic[2] + 1, pic[1] + pic[3] + 1, 0xFF1C1E24);
