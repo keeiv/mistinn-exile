@@ -4,6 +4,7 @@ import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bounty.BountyService;
 import life.shizune.mistinn.epic.EpicHunts;
+import life.shizune.mistinn.nemesis.NemesisService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -49,6 +50,7 @@ public final class Turning {
 		to.setHealth(Math.max(1.0F, to.getMaxHealth() * share));
 		BountyService.turned(from, to);
 		EpicHunts.turned(from, to);
+		NemesisService.turned(from, to);
 	}
 
 	/** What the mod laid on the old body lasts on the new one: a bounty's or a quarry's own life on top of an elite's. */
