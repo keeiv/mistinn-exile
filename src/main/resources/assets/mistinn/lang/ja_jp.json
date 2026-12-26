@@ -1284,6 +1284,8 @@
   "death.mistinn.title.path": "倒れた",
   "death.mistinn.title.home": "倒れた",
   "death.mistinn.title.hirari": "あっ、落ちちゃった",
+  "death.mistinn.nemesis.risen": "宿敵になった。ここで、あなたが戻るのを待っている。",
+  "death.mistinn.nemesis.again": "宿敵に倒されるのは、これで %s 度目。さらに強くなった。",
   "death.mistinn.return": "任務に戻る",
   "death.mistinn.return.path": "次の人が旅立つ",
   "death.mistinn.return.path.last": "もう少し一緒にいる",

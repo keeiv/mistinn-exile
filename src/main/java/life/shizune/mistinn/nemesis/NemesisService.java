@@ -211,7 +211,9 @@ public final class NemesisService {
 		// the sun would settle most of them by the morning
 		mob.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1, 0, false, false));
 		mob.setCustomName(name(mob));
-		set(level.getServer(), hunter.getUUID(), new Foe(mob.getUUID(), had == null ? 1 : had.felled() + 1, grave));
+		int times = had == null ? 1 : had.felled() + 1;
+		set(level.getServer(), hunter.getUUID(), new Foe(mob.getUUID(), times, grave));
+		hunter.setAttached(NemesisMark.FELLED, times);
 		if (had == null) {
 			haunt(mob);
 		}

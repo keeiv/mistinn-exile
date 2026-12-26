@@ -1284,6 +1284,8 @@
   "death.mistinn.title.path": "Fallen",
   "death.mistinn.title.home": "Fallen",
   "death.mistinn.title.hirari": "Oh no, you fell",
+  "death.mistinn.nemesis.risen": "It is your nemesis now. It will be waiting here.",
+  "death.mistinn.nemesis.again": "Your nemesis has killed you %s times now, and grown stronger for it.",
   "death.mistinn.return": "Return to the mission",
   "death.mistinn.return.path": "Send the next traveller",
   "death.mistinn.return.path.last": "Stay with them a while",
