@@ -112,7 +112,12 @@ public class WorldMapScreen extends Screen {
 	}
 
 	private int sheetHeight() {
-		return Mth.clamp(Math.round(this.height * 0.38F), 104, 164);
+		return WorldMapSheet.height(this.font, this.width, this.height, this.selected);
+	}
+
+	/** Whether a place's strip is high enough for all of its words. */
+	public boolean holds(final WorldMap.Place place) {
+		return WorldMapSheet.height(this.font, this.width, this.height, place) >= WorldMapSheet.needed(this.font, this.width, this.height, place);
 	}
 
 	private int sheetTop() {
@@ -269,7 +274,7 @@ public class WorldMapScreen extends Screen {
 			this.step(mx < this.width - 76 ? -1 : 1);
 			return;
 		}
-		int[] pic = WorldMapSheet.picture(top, h);
+		int[] pic = WorldMapSheet.picture(top, this.height, WorldMapSheet.wordy(this.font, this.width, this.height, this.selected));
 		if (mx >= pic[0] && mx < pic[0] + pic[2] && my >= pic[1] && my < pic[1] + pic[3]) {
 			this.turnCard();
 		}
@@ -449,7 +454,7 @@ public class WorldMapScreen extends Screen {
 		this.drawRail(g, mouseX, mouseY);
 		this.drawFooter(g, mouseX, mouseY);
 		if (this.sheet > 0.01F && this.selected != null) {
-			WorldMapSheet.draw(g, this.font, new int[] {this.width, this.height, this.sheetTop(), this.sheetHeight()}, this.selected, this.card, mouseX, mouseY);
+			WorldMapSheet.draw(g, this.font, new int[] {this.width, this.height, this.sheetTop()}, this.selected, this.card, mouseX, mouseY);
 		}
 
 		float fade = 1.0F - Math.min(1.0F, time / FADE_FOR);

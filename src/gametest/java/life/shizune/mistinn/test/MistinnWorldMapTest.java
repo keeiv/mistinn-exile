@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.resources.language.ClientLanguage;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
@@ -247,6 +248,16 @@ public final class MistinnWorldMapTest implements FabricClientGameTest {
 		}
 		check(WorldMapScreen.visibleRoute().size() == WorldMap.ROUTE.size(), "the whole way is drawn");
 		context.runOnClient(mc -> {
+			Language before = Language.getInstance();
+			for (String code : List.of("zh_tw", "en_gb", "ja_jp")) {
+				Language.inject(ClientLanguage.loadFrom(mc.getResourceManager(), List.of("en_us", code), false));
+				for (WorldMap.Place place : WorldMap.PLACES) {
+					check(map(mc.gui.screen()).holds(place), code + ": all that is said of " + place.id() + " is on its strip");
+				}
+			}
+			Language.inject(before);
+		});
+		context.runOnClient(mc -> {
 			map(mc.gui.screen()).close();
 			map(mc.gui.screen()).jump("overworld");
 		});
@@ -268,6 +279,10 @@ public final class MistinnWorldMapTest implements FabricClientGameTest {
 		}
 		context.waitTicks(15);
 		shot(context, "worldmap-mist-inn");
+		context.runOnClient(mc -> Language.inject(ClientLanguage.loadFrom(mc.getResourceManager(), List.of("en_us", "en_gb"), false)));
+		context.waitTicks(15);
+		shot(context, "worldmap-mist-inn-english");
+		context.runOnClient(mc -> Language.inject(ClientLanguage.loadFrom(mc.getResourceManager(), List.of("en_us", mc.getLanguageManager().getSelected()), false)));
 		context.runOnClient(mc -> map(mc.gui.screen()).close());
 
 		// the rail jumps to each layer; the wheel scrolls
