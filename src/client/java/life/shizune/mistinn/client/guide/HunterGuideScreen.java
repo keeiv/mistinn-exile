@@ -1,14 +1,8 @@
 package life.shizune.mistinn.client.guide;
 
-import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.registry.MistinnItems;
-import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.SkillService;
-import life.shizune.mistinn.skill.SkillTree;
-import life.shizune.mistinn.skill.Skills;
-import life.shizune.mistinn.skill.Stat;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,7 +12,6 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
-import org.jspecify.annotations.Nullable;
 
 /**
  * 追獵者手冊: an open field manual with seven bookmarks. The guide's pages read as spreads; the
@@ -60,29 +53,16 @@ public class HunterGuideScreen extends Screen {
 	/** The bookmark texture is wider than a bookmark: it is drawn as its two ends. */
 	private static final int TABS_TEX_W = 64;
 	private static final int TAB_H = 20;
-	private static final int MAJOR = 32;
-	private static final int MINOR = 24;
 	static final int INK = 0xFF3B2A1E;
 	static final int FADED = 0xFF7A6650;
 	static final int RED = 0xFF8E2A1E;
-	private static final int AMBER = 0xFFB8822E;
 	/** A stat the Rust Anchor has blessed: rust, past the cap. */
 	static final int BLESSED = 0xFF9A4A1C;
 	static final int LINE_DARK = 0xFF6E5A44;
 
 	private static final Identifier SPREAD = tex("spread");
 	private static final Identifier TABS = tex("tabs");
-	private static final Identifier NODE_MAJOR = tex("node_major");
-	private static final Identifier NODE_MINOR = tex("node_minor");
-	private static final Identifier ICONS = tex("icons");
 	static final Identifier ARROWS = tex("arrows");
-	private static final Identifier GLOW = tex("glow");
-
-	/** The answer the server last gave to an unlock request, for the line under the tree. */
-	private static @Nullable Component notice;
-	private static long noticeAt;
-	private static @Nullable String glowNode;
-	private static long glowAt;
 
 	private Tab tab = Tab.PAGES;
 	private int spread;
@@ -92,13 +72,13 @@ public class HunterGuideScreen extends Screen {
 	private int contentsSpread;
 	/** The crafting pages' open spread: the contents and the first recipe, then two recipes at a time. */
 	private int recipeSpread;
-	private @Nullable String armed;
+	private final GuideSkillsPage skills = new GuideSkillsPage();
 
 	public HunterGuideScreen() {
 		super(Component.translatable("item.mistinn.hunter_guide"));
 	}
 
-	private static Identifier tex(final String name) {
+	static Identifier tex(final String name) {
 		return Mistinn.id("textures/gui/guide/" + name + ".png");
 	}
 
@@ -240,32 +220,6 @@ public class HunterGuideScreen extends Screen {
 		return new double[] {this.left() + 2 + tab.ordinal() * (TAB_W - 1) + TAB_W / 2.0, this.top() - TAB_H / 2.0};
 	}
 
-	/** Top-left of a node's frame on the skills page, relative to the spread. */
-	private static int[] nodeAt(final SkillTree.Node node) {
-		if (node.major()) {
-			return node.stat() == null ? new int[] {20, 84} : reservedAt(node.stat().ordinal());
-		}
-		int row = node.stat().ordinal();
-		int col = Integer.parseInt(node.id().substring(node.id().lastIndexOf('_') + 1)) - 1;
-		int x = col < 3 ? 66 + col * 30 : 176 + (col - 3) * 30;
-		return new int[] {x, 22 + row * 42 + (MAJOR - MINOR) / 2};
-	}
-
-	/** The major node closing a stat's row, or null while that place is still kept for a later one. */
-	private static SkillTree.@Nullable Node closing(final Stat stat) {
-		for (SkillTree.Node node : SkillTree.LEGACY) {
-			if (node.major() && node.stat() == stat) {
-				return node;
-			}
-		}
-		return null;
-	}
-
-	/** Top-left of the locked major node that closes each row (a later keeper's skill). */
-	private static int[] reservedAt(final int row) {
-		return new int[] {250, 22 + row * 42};
-	}
-
 	/** Centre of an offer's row on the supply page, in GUI pixels. */
 	public double[] offerCentre(final int index) {
 		return GuideSupplyPage.rowCentre(this.left(), this.top(), index);
@@ -278,10 +232,12 @@ public class HunterGuideScreen extends Screen {
 
 	/** Centre of a node on the skills page, in GUI pixels. */
 	public double[] nodeCentre(final String id) {
-		SkillTree.Node node = SkillTree.node(id);
-		int[] at = nodeAt(node);
-		int size = node.major() ? MAJOR : MINOR;
-		return new double[] {this.left() + at[0] + size / 2.0, this.top() + at[1] + size / 2.0};
+		return GuideSkillsPage.nodeCentre(this.left(), this.top(), id);
+	}
+
+	/** Centre of the skills page's way to the chart, in GUI pixels (for tests). */
+	public double[] chartLinkCentre() {
+		return GuideSkillsPage.linkCentre(this.font, this.left(), this.top());
 	}
 
 	// ── Input ─────────────────────────────────────────────────────
@@ -309,7 +265,7 @@ public class HunterGuideScreen extends Screen {
 				}
 				if (this.tab != each) {
 					this.tab = each;
-					this.armed = null;
+					this.skills.disarm();
 					GuideSupplyPage.disarm();
 					click(SoundEvents.BOOK_PAGE_TURN);
 				}
@@ -371,28 +327,8 @@ public class HunterGuideScreen extends Screen {
 				return true;
 			}
 		}
-		if (this.tab == Tab.SKILLS) {
-			if (this.overChartLink(mx, my)) {
-				click(SoundEvents.BOOK_PAGE_TURN);
-				this.minecraft.gui.setScreen(new SkillChartScreen());
-				return true;
-			}
-			SkillTree.Node node = this.nodeUnder(mx, my);
-			if (node != null) {
-				Skills skills = SkillService.get(this.minecraft.player);
-				if (skills.has(node.id())) {
-					this.armed = null;
-				} else if (node.id().equals(this.armed)) {
-					// the second click buys it
-					ClientPlayNetworking.send(new SkillService.UnlockPayload(node.id()));
-					this.armed = null;
-				} else {
-					this.armed = node.id();
-					click(SoundEvents.UI_BUTTON_CLICK.value());
-				}
-				return true;
-			}
-			this.armed = null;
+		if (this.tab == Tab.SKILLS && this.skills.clicked(this.minecraft, this.left(), this.top(), mx, my)) {
+			return true;
 		}
 		return super.mouseClicked(event, doubleClick);
 	}
@@ -410,29 +346,9 @@ public class HunterGuideScreen extends Screen {
 		return mx >= x && mx < x + w && my >= y && my < y + h;
 	}
 
-	private SkillTree.@Nullable Node nodeUnder(final double mx, final double my) {
-		for (SkillTree.Node node : SkillTree.LEGACY) {
-			int[] at = nodeAt(node);
-			int size = node.major() ? MAJOR : MINOR;
-			if (inside(mx, my, this.left() + at[0], this.top() + at[1], size, size)) {
-				return node;
-			}
-		}
-		return null;
-	}
-
 	/** The server answered an unlock request. */
 	public static void answered(final SkillService.UnlockResultPayload payload) {
-		SkillService.Result result = SkillService.Result.byId(payload.result());
-		noticeAt = System.currentTimeMillis();
-		if (result == SkillService.Result.UNLOCKED) {
-			glowNode = payload.id();
-			glowAt = noticeAt;
-			notice = Component.translatable("gui.mistinn.guide.unlocked", Component.translatable(SkillText.nodeKey(payload.id())));
-			Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(MistinnSounds.SKILL_UNLOCK, 1.0F, 0.9F));
-		} else {
-			notice = Component.translatable("gui.mistinn.guide.result." + result.name().toLowerCase(java.util.Locale.ROOT));
-		}
+		GuideSkillsPage.answered(payload);
 	}
 
 	// ── Drawing ───────────────────────────────────────────────────
@@ -457,7 +373,7 @@ public class HunterGuideScreen extends Screen {
 		switch (this.tab) {
 			case PAGES -> this.pages(g, x, y, mouseX, mouseY);
 			case STATS -> GuideStatsPage.draw(g, this.font, this.minecraft.player, x, y, mouseX, mouseY);
-			case SKILLS -> this.skills(g, x, y, mouseX, mouseY);
+			case SKILLS -> this.skills.draw(this.font, g, this.minecraft.player, x, y, mouseX, mouseY);
 			case RECIPES -> GuideRecipePages.draw(this, g, x, y, mouseX, mouseY);
 			case SUPPLY -> GuideSupplyPage.draw(this, g, x, y, mouseX, mouseY);
 			case BESTIARY -> GuideBestiaryPage.draw(this.font, g, x, y, mouseX, mouseY);
@@ -500,100 +416,5 @@ public class HunterGuideScreen extends Screen {
 			boolean hover = inside(mouseX, mouseY, x + W - 34, y + 176, 18, 12);
 			g.blit(RenderPipelines.GUI_TEXTURED, ARROWS, x + W - 34, y + 176, 18.0F, hover ? 12 : 0, 18, 12, 36, 24);
 		}
-	}
-
-	private void skills(final GuiGraphicsExtractor g, final int x, final int y, final int mouseX, final int mouseY) {
-		Skills skills = SkillService.get(this.minecraft.player);
-		long now = System.currentTimeMillis();
-		// the lines first, under the nodes: root to each row, along each row, on to the locked major
-		int[] root = nodeAt(SkillTree.node(SkillTree.ROOT));
-		int rootCy = y + root[1] + MAJOR / 2;
-		for (Stat stat : Stat.values()) {
-			int rowCy = y + 22 + stat.ordinal() * 42 + MAJOR / 2;
-			int spine = x + root[0] + MAJOR + 6;
-			int lit = skills.has(SkillTree.ROOT) ? AMBER : LINE_DARK;
-			hLine(g, x + root[0] + MAJOR, spine, rootCy, lit);
-			vLine(g, spine, Math.min(rootCy, rowCy), Math.max(rootCy, rowCy), lit);
-			for (int i = 1; i <= SkillTree.BRANCH; i++) {
-				int[] at = nodeAt(SkillTree.node(stat.id + "_" + i));
-				int from = i == 1 ? spine : x + nodeAt(SkillTree.node(stat.id + "_" + (i - 1)))[0] + MINOR;
-				boolean on = skills.has(stat.id + "_" + i);
-				hLine(g, from, x + at[0], rowCy, on ? AMBER : LINE_DARK);
-			}
-			int[] last = nodeAt(SkillTree.node(stat.id + "_" + SkillTree.BRANCH));
-			SkillTree.Node closing = closing(stat);
-			hLine(g, x + last[0] + MINOR, x + reservedAt(stat.ordinal())[0], rowCy, closing != null && skills.has(closing.id()) ? AMBER : LINE_DARK);
-		}
-		SkillTree.Node hovered = null;
-		for (SkillTree.Node node : SkillTree.LEGACY) {
-			int[] at = nodeAt(node);
-			int size = node.major() ? MAJOR : MINOR;
-			int nx = x + at[0];
-			int ny = y + at[1];
-			boolean has = skills.has(node.id());
-			boolean open = SkillTree.open(skills, node);
-			int state = has ? 2 : open ? 1 : 0;
-			if (node.id().equals(this.armed) && (now / 250) % 2 == 0) {
-				state = 2;
-			}
-			g.blit(RenderPipelines.GUI_TEXTURED, node.major() ? NODE_MAJOR : NODE_MINOR, nx, ny, (float) (state * size), 0.0F, size, size, size * 3, size);
-			int icon = node.stat() == null ? 0 : 1 + node.stat().ordinal();
-			icon(g, icon, nx + (size - 16) / 2, ny + (size - 16) / 2, has || open ? 0xFFFFFFFF : 0xFF707070);
-			if (node.id().equals(glowNode) && now - glowAt < 700) {
-				float k = 1.0F - (now - glowAt) / 700.0F;
-				int alpha = (int) (255 * k);
-				g.blit(RenderPipelines.GUI_TEXTURED, GLOW, nx + size / 2 - 24, ny + size / 2 - 24, 0.0F, 0.0F, 48, 48, 48, 48, alpha << 24 | 0xFFFFFF);
-			}
-			if (inside(mouseX, mouseY, nx, ny, size, size)) {
-				hovered = node;
-			}
-		}
-		for (int row = 0; row < Stat.values().length; row++) {
-			if (closing(Stat.values()[row]) != null) {
-				continue;
-			}
-			int[] at = reservedAt(row);
-			g.blit(RenderPipelines.GUI_TEXTURED, NODE_MAJOR, x + at[0], y + at[1], 0.0F, 0.0F, MAJOR, MAJOR, MAJOR * 3, MAJOR);
-			icon(g, 7, x + at[0] + 8, y + at[1] + 8, 0xFF909090);
-			if (inside(mouseX, mouseY, x + at[0], y + at[1], MAJOR, MAJOR)) {
-				g.setTooltipForNextFrame(this.font, List.of(Component.translatable("gui.mistinn.guide.reserved"),
-					Component.translatable("gui.mistinn.guide.reserved.hint").withColor(0xFFA0A0A0)), java.util.Optional.empty(), mouseX, mouseY);
-			}
-		}
-		if (notice != null && now - noticeAt < 4000) {
-			g.text(this.font, notice, x + 172, y + 182, INK, false);
-		}
-		boolean link = this.overChartLink(mouseX, mouseY);
-		g.text(this.font, Component.translatable("gui.mistinn.guide.open_chart").withStyle(style -> style.withUnderlined(link)), x + 20, y + 182,
-			link ? AMBER : INK, false);
-		if (hovered != null) {
-			g.setTooltipForNextFrame(this.font, SkillText.describe(hovered, skills, hovered.id().equals(this.armed), false, false), java.util.Optional.empty(), mouseX, mouseY);
-		}
-	}
-
-	/** Whether the pointer is on the skills page's way to the chart. */
-	private boolean overChartLink(final double mx, final double my) {
-		return inside(mx, my, this.left() + 20, this.top() + 180, this.font.width(Component.translatable("gui.mistinn.guide.open_chart")), 12);
-	}
-
-	/** Centre of the skills page's way to the chart, in GUI pixels (for tests). */
-	public double[] chartLinkCentre() {
-		return new double[] {this.left() + 20 + this.font.width(Component.translatable("gui.mistinn.guide.open_chart")) / 2.0, this.top() + 186};
-	}
-
-	static void icon(final GuiGraphicsExtractor g, final int index, final int x, final int y) {
-		icon(g, index, x, y, 0xFFFFFFFF);
-	}
-
-	private static void icon(final GuiGraphicsExtractor g, final int index, final int x, final int y, final int tint) {
-		g.blit(RenderPipelines.GUI_TEXTURED, ICONS, x, y, index * 16.0F, 0.0F, 16, 16, 16, 16, 128, 16, tint);
-	}
-
-	private static void hLine(final GuiGraphicsExtractor g, final int x0, final int x1, final int y, final int colour) {
-		g.fill(Math.min(x0, x1), y - 1, Math.max(x0, x1), y + 1, colour);
-	}
-
-	private static void vLine(final GuiGraphicsExtractor g, final int x, final int y0, final int y1, final int colour) {
-		g.fill(x - 1, y0, x + 1, y1 + 1, colour);
 	}
 }
