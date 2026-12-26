@@ -35,7 +35,7 @@ final class GuideStatsPage {
 				py = ry;
 			}
 			int value = SkillService.stat(player, stat);
-			HunterGuideScreen.icon(g, 1 + stat.ordinal(), px, py);
+			GuideSkillsPage.icon(g, 1 + stat.ordinal(), px, py);
 			g.text(font, Component.translatable(stat.key()), px + 20, py + 4, HunterGuideScreen.INK, false);
 			String number = value + " / " + Stat.CAP;
 			// the anchor's blessing shows in its own rust-gold, past the cap if need be
@@ -51,10 +51,10 @@ final class GuideStatsPage {
 		ry = py + 8;
 		g.text(font, Component.translatable("gui.mistinn.guide.carried"), rx, ry, HunterGuideScreen.INK, false);
 		ry += 16;
-		HunterGuideScreen.icon(g, 5, rx, ry);
+		GuideSkillsPage.icon(g, 5, rx, ry);
 		g.text(font, Component.translatable("gui.mistinn.guide.salt", player.getAttachedOrElse(MistinnAttachments.SALT, 0)), rx + 20, ry + 4, HunterGuideScreen.INK, false);
 		ry += 20;
-		HunterGuideScreen.icon(g, 6, rx, ry);
+		GuideSkillsPage.icon(g, 6, rx, ry);
 		g.text(font, Component.translatable("gui.mistinn.guide.rust_salt", rustSalt(player)), rx + 20, ry + 4, HunterGuideScreen.INK, false);
 		ry += 28;
 		Skills skills = SkillService.get(player);
