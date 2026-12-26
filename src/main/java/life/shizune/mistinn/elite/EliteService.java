@@ -353,6 +353,7 @@ public final class EliteService {
 				continue;
 			}
 			aura(level, mob);
+			SaltCrust.shed(level, mob);
 			EliteBars.show(level, mob);
 			fighting.add(mob.getUUID());
 			if (now % RALLY_EVERY == 0 && has(mob, Affix.WARCHIEF)) {
