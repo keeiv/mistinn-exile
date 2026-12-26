@@ -5,8 +5,10 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.bestiary.BestiaryService;
+import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.registry.MistinnItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -43,6 +46,8 @@ public final class GuideBestiaryPage {
 	private static final int MODEL_TOP = 30;
 	private static final int MODEL_BOTTOM = 80;
 	private static final int TEXT_TOP = 84;
+	/** Where across the page the whetstone of a hard creature lies. */
+	private static final int HARD_X = 112;
 	private static final int LEAF_TOP = 30;
 	/** How far a ghast hangs below the box it is hit in, as a share of the box. */
 	private static final float TRAILS = 1.7F;
@@ -98,6 +103,17 @@ public final class GuideBestiaryPage {
 		return rows(font, Component.translatable(key(entry, "desc")))
 			+ rows(font, Component.translatable("gui.mistinn.bestiary.weak", Component.translatable(key(entry, "weak"))))
 			+ rows(font, Component.translatable("gui.mistinn.bestiary.tell", Component.translatable(key(entry, "tell")))) > TEXT_ROWS;
+	}
+
+	/** Whether an edge goes twice as fast on this kind ({@link Edge#HARD}); its picture says so with a whetstone. */
+	public static boolean dulls(final Bestiary.Entry entry) {
+		return entry.type().builtInRegistryHolder().is(Edge.HARD);
+	}
+
+	/** Centre of the whetstone beside a hard creature's picture, on a window this large, in GUI pixels. */
+	public static double[] hardCentre(final HunterGuideScreen screen) {
+		double[] arrow = screen.nextPage();
+		return new double[] {arrow[0] - HunterGuideScreen.W + 25.0 + 172 + HARD_X + 8.0, arrow[1] - 182.0 + MODEL_TOP + 8.0};
 	}
 
 	/** How many leaves a creature's page has: its words' one or two, and a great beast's log. */
@@ -240,6 +256,13 @@ public final class GuideBestiaryPage {
 			float extent = Math.max(model.getBbHeight(), model.getBbWidth()) * (entry.type() == EntityTypes.GHAST ? TRAILS : 1.0F);
 			int size = (int) Math.max(5.0F, Math.min(30.0F, tall * 0.8F / extent));
 			InventoryScreen.extractEntityInInventoryFollowsMouse(g, px + 14, y + MODEL_TOP, px + 114, y + MODEL_BOTTOM, size, 0.0625F, mouseX, mouseY, model);
+		}
+		if (dulls(entry)) {
+			// a whetstone in the corner of its picture: bring one
+			g.fakeItem(new ItemStack(MistinnItems.WHETSTONE), px + HARD_X, y + MODEL_TOP);
+			if (HunterGuideScreen.inside(mouseX, mouseY, px + HARD_X, y + MODEL_TOP, 16, 16)) {
+				g.setTooltipForNextFrame(font, Component.translatable("gui.mistinn.bestiary.hard"), mouseX, mouseY);
+			}
 		}
 		int ty = words(font, g, px, y + TEXT_TOP, Component.translatable(key(entry, "desc")), HunterGuideScreen.INK);
 		if (!two) {
