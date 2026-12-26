@@ -28,7 +28,9 @@ public enum Affix {
 	/** 鹽爆: a breath after it dies, it bursts in a blast of salt. */
 	VOLATILE("volatile"),
 	/** 號令: the creatures round it go faster and harder, and after its quarry. */
-	WARCHIEF("warchief");
+	WARCHIEF("warchief"),
+	/** 碎骨: a blow of its on an arm or a leg is likely to break the bone. */
+	BONEBREAKER("bonebreaker");
 
 	public final String id;
 
