@@ -244,6 +244,7 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.client.wild.EyeShine.register();
 		life.shizune.mistinn.client.wild.Dozing.register();
 		life.shizune.mistinn.client.wild.Footprints.register();
+		life.shizune.mistinn.client.wild.BloodTrail.register();
 		// hunters see their body parts where the hearts were
 		HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, BodyHud::new);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HEALTH_BAR, Mistinn.id("stamina"), new life.shizune.mistinn.client.body.StaminaHud());

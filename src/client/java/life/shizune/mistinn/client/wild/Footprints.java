@@ -120,7 +120,8 @@ public final class Footprints {
 		}
 	}
 
-	private record Shown(Vec3 at, Vec3 ahead, int picture, float size, int light, int color) {
+	/** One mark on the ground as it is drawn: where it is from the camera, which way it points, and which picture it is. */
+	record Shown(Vec3 at, Vec3 ahead, int picture, float size, int light, int color) {
 	}
 
 	private static final List<Print> LEFT = new ArrayList<>();
@@ -235,12 +236,12 @@ public final class Footprints {
 		return Math.abs(ground(level, at.x, at.y, at.z) - at.y) < 0.02;
 	}
 
-	private static boolean wet(final ClientLevel level, final Vec3 at) {
+	static boolean wet(final ClientLevel level, final Vec3 at) {
 		BlockPos above = BlockPos.containing(at.x, at.y + 0.5, at.z);
 		return level.getRainLevel(1.0F) > 0.2F && level.canSeeSky(above) && level.getBiome(above).value().getPrecipitationAt(above, level.getSeaLevel()) != Biome.Precipitation.NONE;
 	}
 
-	private static int light(final ClientLevel level, final Vec3 at) {
+	static int light(final ClientLevel level, final Vec3 at) {
 		return LightCoordsUtil.getLightCoords(level, BlockPos.containing(at.x, at.y + 0.1, at.z));
 	}
 
@@ -257,11 +258,15 @@ public final class Footprints {
 	}
 
 	private static void submit(final LevelRenderContext context) {
-		List<Shown> shown = ((FabricRenderState) context.levelState()).getData(SHOWN);
+		draw(context, ((FabricRenderState) context.levelState()).getData(SHOWN), PRINTS, PICTURES);
+	}
+
+	/** Lays them flat on the ground, each with its picture out of a row of {@code pictures}. */
+	static void draw(final LevelRenderContext context, final @Nullable List<Shown> shown, final RenderType from, final int pictures) {
 		if (shown == null || shown.isEmpty()) {
 			return;
 		}
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), PRINTS, (pose, buffer) -> {
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), from, (pose, buffer) -> {
 			for (int i = 0; i < shown.size(); i++) {
 				Shown print = shown.get(i);
 				double half = print.size() * 0.5;
@@ -274,7 +279,7 @@ public final class Footprints {
 					int along = corner < 2 ? -1 : 1;
 					Vec3 at = print.at().add(up.scale(along)).add(right.scale(over));
 					buffer.addVertex(pose, (float) at.x, (float) (at.y + lift), (float) at.z).setColor(print.color())
-						.setUv((print.picture() + (over + 1) / 2.0F) / PICTURES, (1 - along) / 2.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(print.light())
+						.setUv((print.picture() + (over + 1) / 2.0F) / pictures, (1 - along) / 2.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(print.light())
 						.setNormal(pose, 0.0F, 1.0F, 0.0F);
 				}
 			}
