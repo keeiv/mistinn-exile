@@ -45,6 +45,24 @@ public final class MistinnBuildingLookTest implements FabricClientGameTest {
 				world.getConnection().waitForChunksRender();
 				context.takeScreenshot(TestScreenshotOptions.of("building-" + (i + 1)).disableCounterPrefix().withDestinationDir(Path.of("building")));
 			}
+			world.getServer().runOnServer(MistinnBuildingLookTest::layPatches);
+			context.waitTicks(20);
+			context.takeScreenshot(TestScreenshotOptions.of("building-patches").disableCounterPrefix().withDestinationDir(Path.of("building")));
+		}
+	}
+
+	/** What is worked but not cut (pillars, grates, bars): a patch of each, three wide and two high. */
+	private static void layPatches(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		lay(server, List.of());
+		BlockPos p = server.getPlayerList().getPlayers().getFirst().blockPosition().atY(Y);
+		List<Block> patches = BuildingBlocks.worked().stream().filter(block -> BuildingBlocks.cutFrom(block).isEmpty()).toList();
+		for (int i = 0; i < patches.size(); i++) {
+			for (int x = 0; x < 3; x++) {
+				for (int y = 0; y < 2; y++) {
+					level.setBlock(p.offset(6 - i % 4 * 4 - x, y, 5 + i / 4 * 4), patches.get(i).defaultBlockState(), Block.UPDATE_ALL);
+				}
+			}
 		}
 	}
 

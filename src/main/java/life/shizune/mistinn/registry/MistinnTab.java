@@ -121,7 +121,7 @@ public final class MistinnTab {
 				stone(output, MistinnItems.RUST_TIDE_BRICKS);
 				output.accept(MistinnItems.TIDE_MOSS);
 				output.accept(MistinnItems.CHAIN_KELP);
-				output.accept(MistinnItems.ANCHOR_IRON);
+				stone(output, MistinnItems.ANCHOR_IRON);
 				output.accept(MistinnItems.JADE_GRASS);
 				output.accept(MistinnItems.JADE_FERN);
 				output.accept(MistinnItems.MIST_REED);

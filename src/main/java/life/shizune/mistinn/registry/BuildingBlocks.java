@@ -13,10 +13,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.WaterloggedTransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** 建材: what the mod's own stones are worked into, and the stairs, slabs and walls cut from them, each kept with the stone it comes from. */
@@ -34,6 +37,11 @@ public final class BuildingBlocks {
 	/** 鹽磚, 鹽柱: salt pressed hard enough to build with, where the crust itself crumbles under a boot. */
 	public static final Block SALT_BRICKS = made(MistinnBlocks.SALT_CRUST, "salt_bricks", Block::new, pressedSalt());
 	public static final Block SALT_PILLAR = made(MistinnBlocks.SALT_CRUST, "salt_pillar", RotatedPillarBlock::new, pressedSalt());
+	/** 錨鐵板, 錨鐵格柵, 錨鐵欄杆: what the great anchors left, beaten flat, pierced and drawn into bars. */
+	public static final Block ANCHOR_IRON_PLATE = worked(MistinnBlocks.ANCHOR_IRON, "anchor_iron_plate", "anchor_iron_plate", false);
+	public static final Block ANCHOR_IRON_GRATE = made(MistinnBlocks.ANCHOR_IRON, "anchor_iron_grate", WaterloggedTransparentBlock::new, openIron()
+		.isValidSpawn(Blocks::never).isRedstoneConductor(Blocks::never).isSuffocating(Blocks::never));
+	public static final Block ANCHOR_IRON_BARS = made(MistinnBlocks.ANCHOR_IRON, "anchor_iron_bars", IronBarsBlock::new, openIron());
 
 	static {
 		cut(SALT_BRICKS, "salt_brick", true);
@@ -94,6 +102,10 @@ public final class BuildingBlocks {
 
 	private static BlockBehaviour.Properties pressedSalt() {
 		return BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.SALT_CRUST).requiresCorrectToolForDrops().strength(1.2F, 4.0F);
+	}
+
+	private static BlockBehaviour.Properties openIron() {
+		return BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.ANCHOR_IRON).noOcclusion();
 	}
 
 	private static Block register(final String name, final Function<BlockBehaviour.Properties, Block> factory, final BlockBehaviour.Properties properties) {
