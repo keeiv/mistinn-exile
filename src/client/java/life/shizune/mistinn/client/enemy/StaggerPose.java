@@ -11,6 +11,9 @@ import net.minecraft.world.entity.LivingEntity;
  *
  * <p>翻肚: a spider knocked out of its leap turns over as it falls and lies on its back, its legs drawn in and kicking,
  * until it gets a foot down and heaves itself over again.
+ *
+ * <p>斧頭卡住: whoever's axe is fast in a tree has both hands on it and pulls, plants a foot against the trunk and pulls
+ * again, and staggers back when it comes.
  */
 final class StaggerPose {
 	/** How it is staggered, for how long it has been, in ticks, and how long there is to go. */
@@ -20,6 +23,9 @@ final class StaggerPose {
 	private static final RenderStateDataKey<Held> KEY = RenderStateDataKey.create(() -> "mistinn:stagger_pose");
 	private static final float GOES_OVER = 6.0F;
 	private static final float COMES_BACK = 9.0F;
+	/** One pull at an axe to the next, and how long before the end it comes loose. */
+	private static final float TUG = 14.0F;
+	private static final float COMES_LOOSE = 9.0F;
 	/** The height a spider's body hangs at in its model, and how far it is from there to the ground lying on its back. */
 	private static final float MIDDLE = 15.0F;
 	private static final float DROP = 5.0F;
@@ -46,11 +52,35 @@ final class StaggerPose {
 		}
 		switch (held.way()) {
 			case ON_ITS_BACK -> onItsBack(bones, held, time);
+			case AXE_STUCK -> axeStuck(bones, held);
 			default -> {
 				return false;
 			}
 		}
 		return true;
+	}
+
+	private static void axeStuck(final EnemyBones bones, final Held held) {
+		float in = Mth.smoothstep(Math.min(1.0F, held.since() / 4.0F));
+		float out = 1.0F - Mth.smoothstep(Mth.clamp((COMES_LOOSE - held.left()) / COMES_LOOSE, 0.0F, 1.0F));
+		float hold = in * out;
+		// a quick heave and a slower giving way again
+		float beat = held.since() % TUG / TUG;
+		float heave = hold * (beat < 0.35F ? Mth.smoothstep(beat / 0.35F) : 1.0F - Mth.smoothstep((beat - 0.35F) / 0.65F));
+		// free all at once, and over backwards with it
+		float loose = held.left() < COMES_LOOSE ? Mth.sin(Mth.PI * (1.0F - held.left() / COMES_LOOSE)) : 0.0F;
+		float back = 0.08F * hold + 0.16F * heave + 0.30F * loose;
+		bones.lean(-back, 0.0F, 0.0F, 0.0F);
+		float foot = hold * Mth.smoothstep(Mth.clamp((held.since() - 1.6F * TUG) / 5.0F, 0.0F, 1.0F));
+		// the hands stay where the axe is while the body goes back from it
+		float reach = -0.82F + back - 0.20F * heave;
+		bones.set("right_arm", reach, -0.32F, 0.0F, hold);
+		bones.set("left_arm", reach + 0.05F, 0.55F, 0.0F, hold);
+		bones.set("right_leg", Mth.lerp(foot, 0.30F + back, -0.95F + back), 0.0F, 0.05F, Math.max(hold, loose));
+		bones.set("left_leg", -0.22F * (1.0F - foot) + back, 0.0F, -0.05F, Math.max(hold, loose));
+		bones.set("head", 0.12F + back * 0.6F - 0.3F * heave, 0.0F, 0.10F * heave, hold);
+		bones.turn("right_arm", -0.9F * loose, 0.0F, 0.4F * loose);
+		bones.turn("left_arm", -0.5F * loose, 0.0F, -0.8F * loose);
 	}
 
 	private static void onItsBack(final EnemyBones bones, final Held held, final float time) {

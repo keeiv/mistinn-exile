@@ -1,7 +1,10 @@
 package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.enemy.Openings;
+import life.shizune.mistinn.enemy.Overreach;
 import life.shizune.mistinn.enemy.StaggerService;
+import life.shizune.mistinn.enemy.WindupService;
+import life.shizune.mistinn.stamina.RollService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -91,6 +94,37 @@ public final class MistinnMoreOpeningsTest {
 			check(helper, !helper.getEntities(EntityTypes.ITEM).isEmpty(), "and a piece of it lies there");
 			hunter.level().getServer().getPlayerList().remove(hunter);
 			helper.succeed();
+		});
+	}
+
+	/** A vindicator whose hunter steps aside leaves its axe in the tree behind them, stands there however it is struck, and has it out in the end. */
+	@GameTest(maxTicks = 140)
+	public void anAxeSticksInWood(final GameTestHelper helper) {
+		floor(helper);
+		BlockPos.betweenClosed(5, 2, 2, 5, 4, 4).forEach(pos -> helper.setBlock(pos, Blocks.OAK_LOG));
+		ServerPlayer hunter = hunter(helper, new Vec3(4.0, 2.0, 3.5));
+		Mob vindicator = helper.spawnWithNoFreeWill(EntityTypes.VINDICATOR, new Vec3(2.6, 2.0, 3.5));
+		vindicator.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_AXE));
+		WindupService.intercept(vindicator, helper.getLevel(), hunter);
+		helper.runAfterDelay(2, () -> hunter.snapTo(helper.absoluteVec(new Vec3(4.4, 2.0, 3.5)), 0.0F, 0.0F));
+		helper.runAfterDelay(3, () -> RollService.request(hunter, 0.0F));
+		boolean[] seen = new boolean[1];
+		helper.onEachTick(() -> {
+			StaggerService.Stagger stagger = vindicator.getAttached(StaggerService.STAGGER);
+			if (!seen[0] && stagger != null) {
+				seen[0] = true;
+				check(helper, stagger.way() == StaggerService.Way.AXE_STUCK, "it is fast in the wood: " + stagger.way());
+				helper.runAfterDelay(20, () -> {
+					Vec3 stood = vindicator.position();
+					vindicator.setDeltaMovement(-1.5, 0.3, 0.0);
+					helper.runAfterDelay(20, () -> check(helper, vindicator.position().distanceTo(stood) < 0.4, "it does not let go: " + vindicator.position().distanceTo(stood)));
+				});
+				helper.runAfterDelay(Overreach.STUCK + 2, () -> {
+					check(helper, !StaggerService.staggered(vindicator) && vindicator.isHolding(Items.IRON_AXE), "and has it out in the end");
+					hunter.level().getServer().getPlayerList().remove(hunter);
+					helper.succeed();
+				});
+			}
 		});
 	}
 }

@@ -289,10 +289,12 @@ public final class WindupService {
 		}
 		boolean inReach = ((MobAttackBoxInvoker) mob).mistinn$attackBox(MELEE_REACH + reach).intersects(hunter.getBoundingBox())
 			&& EnemyRig.perceives(mob, hunter);
-		if (inReach) {
-			life.shizune.mistinn.cunning.Moves.strike(level, mob, hunter);
-		} else {
+		if (!inReach) {
 			life.shizune.mistinn.cunning.Moves.forgetCharge(mob);
+			Overreach.missed(level, mob, direction, reach);
+		} else if (!life.shizune.mistinn.cunning.Moves.strike(level, mob, hunter) && life.shizune.mistinn.stamina.RollService.dodging(hunter)) {
+			// rolled under: it goes over them and on
+			Overreach.missed(level, mob, direction, reach);
 		}
 	}
 
