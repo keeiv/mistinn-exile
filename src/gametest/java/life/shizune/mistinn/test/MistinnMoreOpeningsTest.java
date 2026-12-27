@@ -7,10 +7,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -63,6 +67,28 @@ public final class MistinnMoreOpeningsTest {
 			check(helper, spider.getAttached(StaggerService.STAGGER).way() == StaggerService.Way.ON_ITS_BACK && StaggerService.remaining(spider) >= 89,
 				"and one struck as it lies there only lies there for longer");
 			check(helper, !leap.isRunning() && Openings.wary(spider), "its leap is over, and it is wary after");
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.succeed();
+		});
+	}
+
+	/** A skeleton struck as it nocks its arrow only loses the shot; struck with the bow drawn, the string goes, and it has to come closer. */
+	@GameTest(maxTicks = 60)
+	public void aDrawnBowSnaps(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer hunter = hunter(helper, new Vec3(1.5, 2.0, 1.5));
+		Mob skeleton = helper.spawnWithNoFreeWill(EntityTypes.SKELETON, new Vec3(4.5, 2.0, 1.5));
+		skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+		skeleton.startUsingItem(InteractionHand.MAIN_HAND);
+		helper.runAfterDelay(3, () -> {
+			strike(hunter, skeleton);
+			check(helper, !StaggerService.staggered(skeleton) && skeleton.isHolding(Items.BOW), "just begun, the string holds");
+			skeleton.startUsingItem(InteractionHand.MAIN_HAND);
+		});
+		helper.runAfterDelay(18, () -> {
+			strike(hunter, skeleton);
+			check(helper, StaggerService.staggered(skeleton) && skeleton.getMainHandItem().isEmpty(), "drawn, it goes: " + skeleton.getTicksUsingItem());
+			check(helper, !helper.getEntities(EntityTypes.ITEM).isEmpty(), "and a piece of it lies there");
 			hunter.level().getServer().getPlayerList().remove(hunter);
 			helper.succeed();
 		});
