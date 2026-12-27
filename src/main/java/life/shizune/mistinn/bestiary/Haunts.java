@@ -36,7 +36,7 @@ public final class Haunts {
 		at("storm_snow", "stormhide_white", "frostabyss");
 		at("desert", "dunecoil", "greatpincer_salt", "husk");
 		at("beach", "dunecoil_tide", "greatpincer");
-		at("woods", "scytheweaver");
+		at("woods", "scytheweaver", "mist_finch");
 		at("night_swamp", "scytheweaver_dream", "drumbelly_jade");
 		at("night_peaks", "mistcrown");
 		at("fen", "lantern_toad", "lantern_lurker", "mire_leech");
