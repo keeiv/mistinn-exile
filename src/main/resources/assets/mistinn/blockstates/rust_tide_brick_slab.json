@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mistinn:block/rust_tide_brick_slab"
+    },
+    "type=double": {
+      "model": "mistinn:block/rust_tide_bricks"
+    },
+    "type=top": {
+      "model": "mistinn:block/rust_tide_brick_slab_top"
+    }
+  }
+}
