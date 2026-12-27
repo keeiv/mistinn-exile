@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class StirredMixin {
 	@Inject(method = "gameEvent(Lnet/minecraft/core/Holder;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/level/gameevent/GameEvent$Context;)V", at = @At("HEAD"))
 	private void mistinn$heard(final Holder<GameEvent> event, final Vec3 at, final GameEvent.Context context, final CallbackInfo ci) {
-		Clatter.stirred(event, context);
+		Clatter.stirred((ServerLevel) (Object) this, event, at, context);
 	}
 }
