@@ -1,8 +1,10 @@
 package life.shizune.mistinn.world;
 
+import life.shizune.mistinn.registry.PotterySherds;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -140,7 +142,10 @@ public final class SaltCairn {
 		}
 
 		// offerings at its foot: an oil jar, a bone half in the salt, sometimes a skull
-		b.onGround(2, 4, Blocks.DECORATED_POT.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 3);
+		int jar = b.onGround(2, 4, Blocks.DECORATED_POT.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH), 3);
+		if (jar != Integer.MIN_VALUE && b.level().getBlockEntity(b.at(2, jar, 4)) instanceof DecoratedPotBlockEntity pot) {
+			pot.applyComponentsFromItemStack(PotterySherds.pot(PotterySherds.HERON));
+		}
 		int bone = b.surface(-3, 3);
 		if (Math.abs(bone) <= 3) {
 			b.set(-3, bone, 3, Blocks.BONE_BLOCK.defaultBlockState().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
@@ -153,6 +158,7 @@ public final class SaltCairn {
 		for (int z = 11; z >= 4; z--) {
 			b.cover((z & 1) == 0 ? 0 : 1, z, Blocks.CALCITE, 3);
 		}
+		b.bury(3, 4, 8, "archaeology/salt_cairn");
 		b.settle();
 	}
 }

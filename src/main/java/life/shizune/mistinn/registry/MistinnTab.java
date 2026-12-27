@@ -159,6 +159,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.RUST_GOD_SALT);
 				output.accept(MistinnItems.LAMP_OIL);
 				output.accept(MistinnItems.GILT_DUST);
+				PotterySherds.all().forEach(output::accept);
 				output.accept(MistinnItems.FLINTLOCK);
 				output.accept(MistinnItems.FLINTLOCK_PISTOL);
 				output.accept(MistinnItems.PAPER_CARTRIDGE);

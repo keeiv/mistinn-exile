@@ -147,6 +147,7 @@ public final class AnchorWreck {
 			b.cover(cx + c[0], cz + c[1], Blocks.CALCITE, 4);
 		}
 		b.container(cx, floor - 1, cz, Blocks.CHEST, Direction.NORTH, "chests/anchor_wreck");
+		b.bury(4, 5, 11, "archaeology/anchor_wreck");
 		b.settle();
 	}
 
