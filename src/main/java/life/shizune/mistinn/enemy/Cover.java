@@ -2,23 +2,30 @@ package life.shizune.mistinn.enemy;
 
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.Mistinn;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * 掩護: what the world itself takes off a hunter's noise and their scent. Rain drums on leaves, roofs and ground, and a
  * step or a blow under it carries less far; in a thunderstorm less again. It is heard under a roof and a little way
- * into the ground too, and no deeper. Falling on the hunter, it washes the smell of blood off them.
+ * into the ground too, and no deeper. Falling on the hunter, it washes the smell of blood off them. What they go on
+ * tells as well: moss, snow, wool and a hide on the floor swallow a step, gravel, iron, glass and shallow water give it
+ * away.
  *
  * <p>However much of this comes together, a noise still carries at least a share of its own reach ({@link #LEAST}): the
  * world helps a careful hunter, it does not make them silent. The one thing that does is thunder: while a clap rolls over
@@ -36,6 +43,11 @@ public final class Cover {
 	public static final int ROLLS = 50;
 	public static final double THUNDER_REACH = 160.0;
 	public static final int THUNDER_DEPTH = 24;
+	/** What is left of a step, a roll or a slide on soft ground, and how much louder it is on what rings, crunches or splashes. */
+	public static final double SOFT = 0.6;
+	public static final double LOUD = 1.35;
+	public static final TagKey<Block> QUIET_GROUND = TagKey.create(Registries.BLOCK, Mistinn.id("quiet_ground"));
+	public static final TagKey<Block> LOUD_GROUND = TagKey.create(Registries.BLOCK, Mistinn.id("loud_ground"));
 	/** However well covered, a noise carries at least this share of its own reach. */
 	public static final double LEAST = 0.3;
 
@@ -65,7 +77,31 @@ public final class Cover {
 			return 0.0;
 		}
 		// what the hunter's own quiet already took is theirs to keep, the floor is only for what the world adds to it
-		return Math.max(Math.min(bare, noise.radius * ears * LEAST), bare * rain(hunter.level(), hunter.blockPosition()));
+		return Math.max(Math.min(bare, noise.radius * ears * LEAST), bare * rain(hunter.level(), hunter.blockPosition()) * (feet(noise) ? ground(hunter) : 1.0));
+	}
+
+	/** Whether it is a noise of the hunter's feet or body on the ground. */
+	private static boolean feet(final NoiseService.Noise noise) {
+		return switch (noise) {
+			case SPRINT, ROLL, SLIDE -> true;
+			default -> false;
+		};
+	}
+
+	/** What the ground under the hunter makes of their steps. */
+	public static double ground(final ServerPlayer hunter) {
+		if (hunter.isInWater()) {
+			return hunter.isUnderWater() ? SOFT : LOUD;
+		}
+		// a thin thing lying on the ground is what the foot meets
+		BlockState lying = hunter.level().getBlockState(hunter.blockPosition());
+		double on = ground(lying);
+		return on != 1.0 ? on : ground(hunter.level().getBlockState(hunter.getOnPos()));
+	}
+
+	/** What a kind of ground makes of a step. */
+	public static double ground(final BlockState state) {
+		return state.is(QUIET_GROUND) ? SOFT : state.is(LOUD_GROUND) ? LOUD : 1.0;
 	}
 
 	/** How much of the scent of a bleeding hunter is left where they stand. */

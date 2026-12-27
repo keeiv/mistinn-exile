@@ -2,6 +2,8 @@ package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.enemy.Cover;
 import life.shizune.mistinn.enemy.NoiseService;
+import life.shizune.mistinn.registry.HomeBlocks;
+import life.shizune.mistinn.registry.MistinnBlocks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -14,6 +16,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -55,6 +58,7 @@ public final class MistinnCoverTest {
 			FillBiomeCommand.fill(level, hunter.blockPosition().offset(-2, -2, -2), hunter.blockPosition().offset(2, 2, 2),
 				level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
 			near(helper, radius(hunter, NoiseService.Noise.BLOOD), scent * Cover.WASHED, "blood in the open rain");
+			hunter.snapTo(here.getX() + 0.5, here.getY(), here.getZ() + 0.5, 0.0F, 0.0F);
 			near(helper, radius(hunter, NoiseService.Noise.BELL), bell, "a bell in the rain");
 			level.setThunderLevel(1.0F);
 			near(helper, radius(hunter, NoiseService.Noise.SPRINT), dry * Cover.STORM, "a run in a storm");
@@ -91,6 +95,29 @@ public final class MistinnCoverTest {
 			level.getServer().getPlayerList().remove(hunter);
 			helper.succeed();
 		});
+	}
+
+	/** The same run is quieter on moss, a hide and snow, louder on gravel, iron and in the shallows; a blow is a blow on any of them. */
+	@GameTest(maxTicks = 20)
+	public void theGroundUnderfoot(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		BlockPos under = new BlockPos(2, 1, 2);
+		double plain = radius(hunter, NoiseService.Noise.SPRINT);
+		double blow = radius(hunter, NoiseService.Noise.HEAVY);
+		for (Block soft : new Block[] {Blocks.MOSS_BLOCK, Blocks.SNOW_BLOCK, Blocks.WOOL.white(), MistinnBlocks.TIDE_MOSS}) {
+			helper.setBlock(under, soft);
+			near(helper, radius(hunter, NoiseService.Noise.SPRINT), plain * Cover.SOFT, "a run on " + soft);
+		}
+		for (Block loud : new Block[] {Blocks.GRAVEL, Blocks.IRON_BLOCK, Blocks.GLASS, MistinnBlocks.ANCHOR_IRON}) {
+			helper.setBlock(under, loud);
+			near(helper, radius(hunter, NoiseService.Noise.SPRINT), plain * Cover.LOUD, "a run on " + loud);
+			near(helper, radius(hunter, NoiseService.Noise.HEAVY), blow, "a blow on " + loud);
+		}
+		// a hide over the iron
+		helper.setBlock(under.above(), HomeBlocks.rugs().getFirst());
+		near(helper, radius(hunter, NoiseService.Noise.SPRINT), plain * Cover.SOFT, "a run on a hide");
+		hunter.level().getServer().getPlayerList().remove(hunter);
+		helper.succeed();
 	}
 
 	private static void near(final GameTestHelper helper, final double found, final double wanted, final String what) {
