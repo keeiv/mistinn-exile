@@ -35,6 +35,7 @@
     "mistinn:mistcrown",
     "mistinn:blazegale",
     "mistinn:frostabyss",
+    "mistinn:wendrake",
     {
       "id": "minecraft:zombie",
       "required": false

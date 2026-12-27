@@ -118,6 +118,10 @@ public final class MistinnItems {
 	public static final Item LEGACY_SEAL = register("legacy_seal", life.shizune.mistinn.epic.LegacySealItem::new,
 		new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
+	/** 羽哨 and 曳風羽: the whistle a wendrake comes to, and one of the long quills it is cut from. */
+	public static final Item QUILL_WHISTLE = register("quill_whistle", life.shizune.mistinn.wendrake.QuillWhistleItem::new, new Item.Properties().stacksTo(1));
+	public static final Item WENDRAKE_PLUME = register("wendrake_plume", Item::new, new Item.Properties());
+
 	/** 舊編號牌: a hunter's tag found under a cairn of the salt road; its number and last words are on the stack. */
 	public static final Item HUNTER_TAG = register("hunter_tag", Item::new, new Item.Properties().stacksTo(1));
 

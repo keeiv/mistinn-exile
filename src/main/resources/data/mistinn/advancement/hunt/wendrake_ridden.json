@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/tab_survival",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.wendrake_ridden.desc"
+    },
+    "icon": {
+      "id": "minecraft:saddle"
+    },
+    "title": {
+      "translate": "achievement.mistinn.wendrake_ridden"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

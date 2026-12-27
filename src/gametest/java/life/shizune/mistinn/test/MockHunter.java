@@ -11,7 +11,9 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.TagValueInput;
 
 /**
  * A stand-in hunter joined to the test's level the way a real one is, through the player list and over a connection
@@ -34,7 +36,12 @@ final class MockHunter {
 
 	/** A new hunter in {@code mode} in {@code level}, for a test with a world of its own (a client test's teammate). */
 	static ServerPlayer in(final ServerLevel level, final GameType mode) {
-		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
+		return in(level, mode, UUID.randomUUID());
+	}
+
+	/** The hunter {@code who} in {@code mode} in {@code level}: one who was here before comes back with what they had. */
+	static ServerPlayer in(final ServerLevel level, final GameType mode, final UUID who) {
+		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(who, "test-mock-player"), false);
 		ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
 			@Override
 			public GameType gameMode() {
@@ -42,6 +49,9 @@ final class MockHunter {
 			}
 		};
 		Connection connection = new Connection(PacketFlow.SERVERBOUND);
+		level.getServer().getPlayerList().loadPlayerData(new net.minecraft.server.players.NameAndId(cookie.gameProfile())).ifPresent(kept -> {
+			player.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), kept));
+		});
 		// the channel only gives the connection somewhere to write; nothing reads it
 		new EmbeddedChannel(connection);
 		level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
@@ -57,7 +67,8 @@ final class MockHunter {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> force(level, middle, half, false));
 	}
 
-	private static void force(final ServerLevel level, final BlockPos middle, final int half, final boolean in) {
+	/** Keeps the ground this far round {@code middle} at work, or lets go of it. */
+	static void force(final ServerLevel level, final BlockPos middle, final int half, final boolean in) {
 		for (int x = (middle.getX() - half) >> 4; x <= (middle.getX() + half) >> 4; x++) {
 			for (int z = (middle.getZ() - half) >> 4; z <= (middle.getZ() + half) >> 4; z++) {
 				level.setChunkForced(x, z, in);

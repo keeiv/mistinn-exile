@@ -207,6 +207,14 @@ public final class MistinnEntities {
 		.clientTrackingRange(16)
 		.fireImmune());
 
+	/** 曳風龍: a tall runner of the open country, its two long tail plumes always streaming down the wind; a hunter's mount, and it comes back to them. */
+	public static final EntityType<life.shizune.mistinn.wendrake.Wendrake> WENDRAKE = register("wendrake",
+		EntityType.Builder.<life.shizune.mistinn.wendrake.Wendrake>of(life.shizune.mistinn.wendrake.Wendrake::new, MobCategory.CREATURE)
+		.sized(1.25F, 1.95F)
+		.eyeHeight(1.85F)
+		.passengerAttachments(1.62F)
+		.clientTrackingRange(10));
+
 	/** 玉角羚: the gentle grazer of Terra's valleys, horned with jade crystal; its hide is leather. */
 	public static final EntityType<life.shizune.mistinn.terra.JadeAntelope> JADE_ANTELOPE = register("jade_antelope",
 		EntityType.Builder.<life.shizune.mistinn.terra.JadeAntelope>of(life.shizune.mistinn.terra.JadeAntelope::new, MobCategory.CREATURE)
@@ -404,6 +412,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(RIFT_HOUND, life.shizune.mistinn.rift.RiftHound.createAttributes());
 		FabricDefaultAttributeRegistry.register(CRYSTAL_LIZARD, life.shizune.mistinn.terra.CrystalLizard.createAttributes());
 		FabricDefaultAttributeRegistry.register(GATE_SENTRY, life.shizune.mistinn.terra.GateSentry.createAttributes());
+		FabricDefaultAttributeRegistry.register(WENDRAKE, life.shizune.mistinn.wendrake.Wendrake.createAttributes());
 		FabricDefaultAttributeRegistry.register(JADE_ANTELOPE, life.shizune.mistinn.terra.JadeAntelope.createAttributes());
 		FabricDefaultAttributeRegistry.register(LANTERN_TOAD, life.shizune.mistinn.wild.LanternToad.createAttributes());
 		FabricDefaultAttributeRegistry.register(MIRE_LEECH, life.shizune.mistinn.wild.MireLeech.createAttributes());

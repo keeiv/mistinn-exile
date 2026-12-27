@@ -66,6 +66,9 @@ public final class AchievementService {
 	public static final String ALPHA_SLAIN = "alpha_slain";
 	/** 晶蜥的朋友: a crystal lizard tamed. */
 	public static final String LIZARD_TAMED = "lizard_tamed";
+	public static final String WENDRAKE_RIDDEN = "wendrake_ridden";
+	public static final String WENDRAKE_RETURNED = "wendrake_returned";
+	public static final String WENDRAKE_LONG_WAY = "wendrake_long_way";
 	/** 遺跡尋寶: a vein ruin's chest opened. */
 	public static final String RUIN_OPENED = "ruin_opened";
 	/** 呼喚天裂: a rift torn open with a beacon. */

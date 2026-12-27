@@ -1907,6 +1907,50 @@
     "subtitle": "subtitles.mistinn.entity.salt_crab.hurt",
     "sounds": ["mistinn:mob/salt_crab/hurt_1", "mistinn:mob/salt_crab/hurt_2"]
   },
+  "entity.wendrake.ambient": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.ambient",
+    "sounds": ["mistinn:mob/wendrake/ambient_1", "mistinn:mob/wendrake/ambient_2", "mistinn:mob/wendrake/ambient_3", "mistinn:mob/wendrake/ambient_4"]
+  },
+  "entity.wendrake.cry": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.cry",
+    "sounds": [{ "name": "mistinn:mob/wendrake/cry_1", "attenuation_distance": 48 }, { "name": "mistinn:mob/wendrake/cry_2", "attenuation_distance": 48 }, { "name": "mistinn:mob/wendrake/cry_3", "attenuation_distance": 48 }]
+  },
+  "entity.wendrake.alarm": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.alarm",
+    "sounds": [{ "name": "mistinn:mob/wendrake/alarm_1", "attenuation_distance": 40 }, { "name": "mistinn:mob/wendrake/alarm_2", "attenuation_distance": 40 }]
+  },
+  "entity.wendrake.greet": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.greet",
+    "sounds": ["mistinn:mob/wendrake/greet_1"]
+  },
+  "entity.wendrake.eat": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.eat",
+    "sounds": ["mistinn:mob/wendrake/eat_1", "mistinn:mob/wendrake/eat_2", "mistinn:mob/wendrake/eat_3"]
+  },
+  "entity.wendrake.breath": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.breath",
+    "sounds": ["mistinn:mob/wendrake/breath_1", "mistinn:mob/wendrake/breath_2"]
+  },
+  "entity.wendrake.hurt": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.hurt",
+    "sounds": ["mistinn:mob/wendrake/hurt_1", "mistinn:mob/wendrake/hurt_2"]
+  },
+  "entity.wendrake.step": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.step",
+    "sounds": ["mistinn:mob/wendrake/step_1", "mistinn:mob/wendrake/step_2", "mistinn:mob/wendrake/step_3", "mistinn:mob/wendrake/step_4"]
+  },
+  "entity.wendrake.leap": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.leap",
+    "sounds": ["mistinn:mob/wendrake/leap_1", "mistinn:mob/wendrake/leap_2"]
+  },
+  "entity.wendrake.wings": {
+    "subtitle": "subtitles.mistinn.entity.wendrake.wings",
+    "sounds": ["mistinn:mob/wendrake/wings_1", "mistinn:mob/wendrake/wings_2"]
+  },
+  "item.quill_whistle.blow": {
+    "subtitle": "subtitles.mistinn.item.quill_whistle.blow",
+    "sounds": [{ "name": "mistinn:item/quill_whistle_1", "attenuation_distance": 32 }, { "name": "mistinn:item/quill_whistle_2", "attenuation_distance": 32 }]
+  },
   "ambient.insect.chirp": {
     "subtitle": "subtitles.mistinn.ambient.insect.chirp",
     "sounds": [{ "name": "mistinn:ambience/insect_1", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_2", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_3", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_4", "attenuation_distance": 20 }]

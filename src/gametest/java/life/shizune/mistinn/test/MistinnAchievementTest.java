@@ -512,6 +512,9 @@ public final class MistinnAchievementTest implements FabricClientGameTest {
 	private static void guidePage(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		// the epic's own are earned only in Udasru (see MistinnEpicTest); here they are given, to be counted with the rest
 		world.getServer().runOnServer(s -> Achievement.EPIC.forEach(each -> AchievementService.grant(player(s), each)));
+		// and a wendrake's take days (see MistinnWendrakeTest, MistinnWendrakeWayTest)
+		world.getServer().runOnServer(s -> java.util.List.of(Achievement.WENDRAKE_RIDDEN, Achievement.WENDRAKE_RETURNED, Achievement.WENDRAKE_LONG_WAY)
+			.forEach(each -> AchievementService.grant(player(s), each)));
 		int server = world.getServer().computeOnServer(s -> AchievementService.earned(player(s)));
 		context.waitTicks(5);
 		int client = context.computeOnClient(mc -> AchievementService.earned(mc.player));

@@ -13,6 +13,7 @@
     "mistinn:station_hand",
     "mistinn:board_post",
     "mistinn:board_pawn",
-    "mistinn:board_piece"
+    "mistinn:board_piece",
+    "mistinn:wendrake"
   ]
 }

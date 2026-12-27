@@ -65,7 +65,7 @@ public final class MistinnBestiaryTest implements FabricClientGameTest {
 				Bestiary.Record record = BestiaryService.get(player);
 				check(Bestiary.ENTRIES.stream().noneMatch(entry -> record.seen(entry.id())), "a new hunter knows nothing of what they hunt");
 				int hunts = life.shizune.mistinn.hunt.HuntKinds.all().size();
-				check(Bestiary.ENTRIES.size() == 45 + hunts, "forty-five creatures in the bestiary and the " + hunts + " great beasts of the hunt: " + Bestiary.ENTRIES.size());
+				check(Bestiary.ENTRIES.size() == 46 + hunts, "forty-six creatures in the bestiary and the " + hunts + " great beasts of the hunt: " + Bestiary.ENTRIES.size());
 			});
 			hunted(context, world);
 			theGuide(context, world);

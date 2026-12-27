@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/wendrake_ridden",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.wendrake_returned.desc"
+    },
+    "icon": {
+      "id": "mistinn:quill_whistle"
+    },
+    "title": {
+      "translate": "achievement.mistinn.wendrake_returned"
+    },
+    "frame": "task"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}
