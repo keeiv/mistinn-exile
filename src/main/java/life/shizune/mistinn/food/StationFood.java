@@ -28,6 +28,12 @@ public enum StationFood {
 	FISH_OFFAL("fish_offal", 1, 0.1F, 1.6F, MobEffects.NAUSEA, 160, 0.5F, false),
 	/** One off the beach, still kicking. */
 	SALT_CRAB("salt_crab", 2, 0.2F, 2.4F, MobEffects.HUNGER, 400, 0.3F, false),
+	/** From the lantern fen: whoever eats it raw lights up like it. */
+	LANTERN_LOACH("lantern_loach", 2, 0.1F, 1.6F, MobEffects.GLOWING, 300, 1.0F, false),
+	/** From the misted shore: it carries its own salt. */
+	SALTBACK("saltback", 2, 0.1F, 1.6F, MobEffects.HUNGER, 300, 0.3F, false),
+	/** From the lakes of the Terra highlands. */
+	JADE_PERCH("jade_perch", 2, 0.2F, 1.6F, null, 0, 0.0F, false),
 	// cooked over a fire
 	PORK_CRACKLINGS("pork_cracklings", 4, 0.4F, 1.6F, null, 0, 0.0F, false),
 	TALLOW_CRACKLINGS("tallow_cracklings", 4, 0.4F, 1.6F, null, 0, 0.0F, false),
@@ -36,8 +42,11 @@ public enum StationFood {
 	ROASTED_CHICKEN_SCRAPS("roasted_chicken_scraps", 3, 0.5F, 1.6F, null, 0, 0.0F, false),
 	GRILLED_OFFAL("grilled_offal", 3, 0.3F, 1.6F, null, 0, 0.0F, false),
 	STEAMED_CRAB("steamed_crab", 6, 0.6F, 2.4F, null, 0, 0.0F, false),
+	GRILLED_LOACH("grilled_loach", 4, 0.5F, 1.6F, MobEffects.NIGHT_VISION, 800, 1.0F, false),
+	GRILLED_PERCH("grilled_perch", 7, 0.8F, 1.6F, null, 0, 0.0F, false),
 	// salted and dried on a rack
 	SALTED_STRIPS("salted_strips", 3, 0.8F, 0.8F, null, 0, 0.0F, false),
+	DRIED_SALTBACK("dried_saltback", 5, 0.9F, 0.8F, null, 0, 0.0F, false),
 	// made at a crafting table
 	HARDTACK("hardtack", 3, 0.5F, 2.4F, null, 0, 0.0F, false),
 	KELP_CAKE("kelp_cake", 3, 0.3F, 1.6F, null, 0, 0.0F, false),
