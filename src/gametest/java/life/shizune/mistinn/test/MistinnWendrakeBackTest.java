@@ -39,8 +39,9 @@ public final class MistinnWendrakeBackTest {
 		Vec3 at = MistinnWendrakeTest.flat(helper, lane).add(60.0, 0.0, 0.0);
 		ServerLevel level = helper.getLevel();
 		ServerPlayer hunter = MistinnWendrakeTest.hunter(helper, at);
-		Wendrake self = MistinnWendrakeTest.own(helper, hunter, at.add(0.0, 0.0, 6.0));
+		Wendrake self = MistinnWendrakeTest.own(helper, hunter, ridden ? at.add(3.0, 0.0, 10.0) : at.add(0.0, 0.0, 6.0));
 		ServerPlayer[] now = {hunter};
+		Vec3[] fell = {at};
 		double[] leap = {0.0};
 		Vec3[] last = {self.position()};
 		helper.onEachTick(() -> {
@@ -55,6 +56,8 @@ public final class MistinnWendrakeBackTest {
 					helper.assertTrue(hunter.getVehicle() == self, "they are in the saddle");
 				}
 				hunter.kill(level);
+				// from the saddle that is where it had got to with them, not where they first stood
+				fell[0] = hunter.position();
 			})
 			.thenExecuteAfter(30, () -> {
 				helper.assertTrue(!self.isVehicle() && !self.isComing() && self.isAlive(), "it is still there, and waits for them to get up");
@@ -65,7 +68,7 @@ public final class MistinnWendrakeBackTest {
 				helper.assertTrue(self.isComing(), "and knows it");
 				helper.assertValueEqual(self.stageName(), "WATCH", "what it does first");
 			})
-			.thenExecuteAfter(700, () -> helper.assertTrue(self.distanceToSqr(at) < 100.0, "it stays by the place they fell: " + self.position().subtract(at)))
+			.thenExecuteAfter(700, () -> helper.assertTrue(self.distanceToSqr(fell[0]) < 16.0, "it stays by the place they fell: " + self.position().subtract(fell[0])))
 			.thenWaitUntil(() -> helper.assertTrue(!self.isComing() && self.distanceTo(now[0]) < 12.0F, "it comes the whole way: " + self.stageName() + " " + self.distanceTo(now[0])))
 			.thenExecute(() -> {
 				helper.assertTrue(leap[0] < 2.0, "a step at a time: " + leap[0]);
