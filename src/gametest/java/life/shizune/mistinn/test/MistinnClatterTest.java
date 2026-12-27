@@ -7,6 +7,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -14,7 +17,7 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
-/** What a hunter does to the world is heard as well: a hard landing, a door. */
+/** What a hunter does to the world is heard as well: a hard landing, a door, an arrow where it strikes. */
 public final class MistinnClatterTest {
 	private static ServerPlayer hunter(final GameTestHelper helper, final Vec3 where) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
@@ -78,6 +81,33 @@ public final class MistinnClatterTest {
 			gone(hunter);
 			helper.succeed();
 		});
+	}
+
+	/** An arrow is heard where it strikes and one that passes it by looks there; one buried in moss, or somebody else's, is not. */
+	@GameTest(maxTicks = 20)
+	public void anArrowIsHeardWhereItStrikes(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer hunter = hunter(helper, new Vec3(1.5, 2.0, 1.5));
+		Mob near = listener(helper, new Vec3(1.5, 2.0, 6.5));
+		BlockPos struck = new BlockPos(6, 1, 6);
+		Arrow arrow = new Arrow(helper.getLevel(), hunter, new ItemStack(Items.ARROW), null);
+		helper.setBlock(struck, Blocks.MOSS_BLOCK);
+		strike(helper, arrow, struck);
+		helper.assertTrue(NoiseService.heard(near) == null, "five blocks off, in moss, it is not heard");
+		helper.setBlock(struck, Blocks.STONE);
+		Arrow stray = new Arrow(EntityTypes.ARROW, helper.getLevel());
+		strike(helper, stray, struck);
+		helper.assertTrue(NoiseService.heard(near) == null, "one that no hunter loosed is nothing to it");
+		strike(helper, arrow, struck);
+		NoiseService.Heard heard = NoiseService.heard(near);
+		helper.assertTrue(heard != null && heard.at().closerThan(Vec3.atCenterOf(helper.absolutePos(struck)), 3.0), "on stone it is, and it looks where the arrow struck: " + heard);
+		gone(hunter);
+		helper.succeed();
+	}
+
+	private static void strike(final GameTestHelper helper, final Arrow arrow, final BlockPos where) {
+		BlockPos at = helper.absolutePos(where);
+		helper.getLevel().gameEvent(GameEvent.PROJECTILE_LAND, at, GameEvent.Context.of(arrow, helper.getLevel().getBlockState(at)));
 	}
 
 	private static void land(final ServerPlayer hunter, final double fell) {
