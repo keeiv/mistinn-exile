@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:spider",
+    "minecraft:cave_spider",
+    "minecraft:silverfish",
+    "minecraft:endermite",
+    "mistinn:salt_crab",
+    "mistinn:rime_hermit",
+    "mistinn:chalk_scorpion",
+    "mistinn:crystal_lizard",
+    "mistinn:salt_mimic",
+    "mistinn:greatpincer",
+    "mistinn:greatpincer_salt",
+    "mistinn:greatpincer_rust",
+    "mistinn:scytheweaver",
+    "mistinn:scytheweaver_dream",
+    "mistinn:scytheweaver_silver"
+  ]
+}
