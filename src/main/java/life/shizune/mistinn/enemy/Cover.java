@@ -81,9 +81,9 @@ public final class Cover {
 	}
 
 	/** Whether it is a noise of the hunter's feet or body on the ground. */
-	private static boolean feet(final NoiseService.Noise noise) {
+	public static boolean feet(final NoiseService.Noise noise) {
 		return switch (noise) {
-			case SPRINT, ROLL, SLIDE -> true;
+			case SPRINT, ROLL, SLIDE, LANDING -> true;
 			default -> false;
 		};
 	}

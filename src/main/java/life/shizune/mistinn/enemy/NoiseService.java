@@ -56,6 +56,8 @@ public final class NoiseService {
 		ROLL(10.0, true, false),
 		SLIDE(12.0, true, false),
 		SPRINT(12.0, true, false),
+		/** Coming down hard, from a fall just long enough to count; a longer one carries further ({@link Clatter}). */
+		LANDING(8.0, true, false),
 		/** Tearing a kit open, a syringe cap: treatment is never quiet. */
 		TREATMENT(16.0, false, false),
 		/** A golden bell calls whatever walks the shore: rung inside a lighthouse's stone, it is meant to carry past it. */
@@ -134,6 +136,11 @@ public final class NoiseService {
 
 	/** The hunter made this noise where they stand. */
 	public static void emit(final ServerPlayer hunter, final Noise noise) {
+		emit(hunter, noise, 1.0);
+	}
+
+	/** As {@link #emit(ServerPlayer, Noise)}, {@code louder} times as far as such a noise usually carries. */
+	public static void emit(final ServerPlayer hunter, final Noise noise, final double louder) {
 		if (!BodyService.applies(hunter) || hunter.isSpectator() || hunter.isDeadOrDying() || life.shizune.mistinn.team.DownService.isDown(hunter)) {
 			return;
 		}
@@ -147,7 +154,7 @@ public final class NoiseService {
 			return;
 		}
 		last[noise.ordinal()] = now;
-		reach(hunter.level(), hunter.position(), radius(hunter, noise), !noise.throughWalls, null);
+		reach(hunter.level(), hunter.position(), radius(hunter, noise) * louder, !noise.throughWalls, null);
 	}
 
 	/** Every listening creature in range with nothing to chase, and no wall too thick between, comes to look. */

@@ -126,8 +126,7 @@ public final class SpeedPerks {
 		if (hunter.isShiftKeyDown() && has(hunter, SILENT)) {
 			return 0.0;
 		}
-		boolean feet = noise == NoiseService.Noise.SPRINT || noise == NoiseService.Noise.ROLL || noise == NoiseService.Noise.SLIDE;
-		return feet && has(hunter, SOFT) ? SOFT_NOISE : 1.0;
+		return life.shizune.mistinn.enemy.Cover.feet(noise) && has(hunter, SOFT) ? SOFT_NOISE : 1.0;
 	}
 
 	/** 霧裡人: how far off a creature sees the hunter, of what it would. */
