@@ -67,6 +67,11 @@
     "mistinn:scorched_stone_polished_slab",
     "mistinn:scorched_stone_brick_stairs",
     "mistinn:scorched_stone_brick_slab",
-    "mistinn:scorched_stone_brick_wall"
+    "mistinn:scorched_stone_brick_wall",
+    "mistinn:salt_bricks",
+    "mistinn:salt_pillar",
+    "mistinn:salt_brick_stairs",
+    "mistinn:salt_brick_slab",
+    "mistinn:salt_brick_wall"
   ]
 }

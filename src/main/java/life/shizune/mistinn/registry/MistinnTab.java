@@ -109,7 +109,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.UDASRU_ROOF_TILE_SLAB);
 				output.accept(MistinnItems.UDASRU_PLASTER);
 				output.accept(MistinnItems.UDASRU_TIMBER);
-				output.accept(MistinnItems.SALT_CRUST);
+				stone(output, MistinnItems.SALT_CRUST);
 				output.accept(MistinnItems.RUST_SOIL);
 				output.accept(MistinnItems.BELL_BRONZE);
 				output.accept(MistinnItems.SALT_CINDER);

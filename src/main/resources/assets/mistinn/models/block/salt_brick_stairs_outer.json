@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "mistinn:block/salt_bricks",
+    "side": "mistinn:block/salt_bricks",
+    "top": "mistinn:block/salt_bricks"
+  }
+}
