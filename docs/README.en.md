@@ -59,6 +59,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 - [Body parts](#body-parts)
 - [Vanilla monsters and executions](#vanilla-monsters-and-executions)
 - [Death and the end of the mission](#death-and-the-end-of-the-mission)
+- [Wendrakes](#wendrakes)
 - [Swings, stamina and rolls](#swings-stamina-and-rolls)
 - [The Mist Shore lighthouse and the Gloamkeeper](#the-mist-shore-lighthouse-and-the-gloamkeeper)
 - [The fog-bell station and the Drowned Toller](#the-fog-bell-station-and-the-drowned-toller)
@@ -105,6 +106,7 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Mist herons | Up to two wary grey herons on the shallows in the fog round the lighthouse, by the water where they can. One sees you at nine blocks, fourteen if you run, and only three and a half if you sneak; when it cries, the herons near it take flight and the monsters that hunt by ear come to look. They fly from what walks in the fog too: a heron flying up where no one walked means something is coming. Bring one down in a single blow before it cries and there is no sound at all, kept as the achievement Not a Sound. A hungry one stalks the salt crabs near it, and has less of an eye out for you while it does. |
 | Reading the wild | Beasts know before you do that something is coming. By day **mist finches** sing in the treetops in threes and fives; they fall silent when a monster is about, and go up together when it walks under their tree, when you run past or at a loud noise, but not for a crouched step. Cattle, sheep, hens and rabbits bolt from a heavy blow or a monster's cry, then stop and look back; at night cattle, sheep, pigs and hens lie down and sleep, so a herd on its feet means something is near. On clear nights insects sing in the grass and fall silent on the side something walks. Snow, sand, mud and salt keep footprints, even of what cannot be seen. With a light in your hand, the eyes of beasts looking your way shine in the dark. Page 84 of the guide. |
 | Salt crabs and local fish | **Salt crabs** run sideways over beaches and the sand of the misted shore and dig in when someone comes near: crouch to catch one bare-handed, use a shovel on one that has dug in, and steam it. The lantern fen has **lantern loach** (grilled, they let you see in the dark for a while), the misted shore **saltback** (dries on a rack without salt) and the Terra highlands **jade perch**. |
+| Wendrakes | Tall feathered runners of plains, badlands and snow, and a mount. They gather speed on a straight run, glide on their wings and go up a cliff by their claws; and when you die, yours **runs all the way back to you**. See [Wendrakes](#wendrakes). Pages 88 and 89 of the guide. |
 | Pottery sherds | Something is buried in the ground by anchor wrecks, watchposts and salt cairns: a brush brings up anchor, bell and heron pottery sherds, which make decorated pots as the game's own do. |
 | Campfires | Use a lit campfire with a bare hand to sit down by it: frost leaves you quickly and your body mends twice as fast, three times with company at the same fire. A blow, the fire going out or the sneak key has you up. |
 | Building and home | Vein stone, chalk stone, scorched stone, salt cinder, rust tide stone and salt crust all make bricks, stairs, slabs and walls; mist pine has its saplings, wood and shelves, anchor iron makes plates, grates and bars, and there are three new lamps. A **weapon rack** holds three weapons, a **drying rack** turns meat into salted meat strips, a **practice post** takes your blows, and a hide rug on the floor makes your steps much quieter. |
@@ -147,10 +149,10 @@ damage by body part, gear in seven tiers, a grid inventory inspired by extractio
 | Mouth armour plate | A tier III plate of hardened steel buckled over the chin, worn over the lower face: lower face armour +3, 240 durability (2 string, 3 iron ingots and a leather; the recipe unlocks with your first iron ingot). A raised breathing ridge down its middle, guards round both sides of the jaw, a thin strap round the back of the head that a helmet hides. Worn with the night-vision goggles, the detector or the dockhand goggle mask. |
 | Counters | Things answer one another, so think before you use them: goggles that are on, looking at a burning flare, go white and wear their tube (worn through, they burst on your face as under a blow); firing a gun with them on, the muzzle flash whitens your own view a moment; a flare's light shows up a stalking hunter, and so does a flashbang a creature throws; a flash scorches a detector's plate, so the ores it showed go and it shows nothing for a minute; a salt bomb smothers a flare burning within 4 blocks. A target frozen stiff shatters under a blast arrow, hurt the more and thawed, and takes half again from a shock arrow; heavy body armour carries the transit station's surges half again as hard; behind a mouth armour plate stamina comes back a tenth slower. |
 | Flintlock and pistol | Taken from pirates (a captain always carries a pistol, a marksman now and then leaves a musket, the captain's chest may hold one). Hold use to raise and aim, let go to fire one paper cartridge; the musket reaches further and hits harder, the pistol comes up quicker. Held until the lock clicks (1.4 seconds for the musket, 0.6 for the pistol) the shot is **steady**: four tenths more damage, and it breaks off a blow being wound up and staggers the creature for a second (keepers and great beasts only take the damage). Paper cartridges: paper, gunpowder and an iron nugget make three; they are taken from the hotbar, the offhand, or the pockets, rig and backpack. |
-| Hunter's Guide | Placed in your hotbar the first time you join. A guide screen of its own: eighty-two pages on the world, the mission, the rules and what you hunt, the stats, the skill tree, the recipes, supply, the bestiary and the achievements. The mouse wheel, the left and right keys or Page Up and Page Down turn its pages. |
+| Hunter's Guide | Placed in your hotbar the first time you join. A guide screen of its own: eighty-nine pages on the world, the mission, the rules and what you hunt, the stats, the skill tree, the recipes, supply, the bestiary and the achievements. The mouse wheel, the left and right keys or Page Up and Page Down turn its pages. |
 | Nether reactor | The block the early pocket edition removed is back. Craft the core from three diamonds and six iron ingots, frame it in the old 3×3×3 pattern of four gold blocks and fourteen cobblestone (its tooltip and the guide say how), stand beside it and tap twice: the first tap warns, the second lights it. It raises a netherrack tower forty-nine blocks high around itself and empties a hall twenty-five blocks across, lit with glowstone; then come three stages, heating, overload and the core awake: waves of zombified piglins, blazes, wither skeletons and magma cubes, and at last a magma rockjaw (now and then an obsidian one) drawn by the heat. Creatures crowding the core drain its steadiness, and at nothing it melts down; bring the beast down to win glowstone, quartz, blaze rods, nether wart, ghast tears and ancient debris. Afterwards the frame cools to obsidian, the tower crumbles in places and night falls. It will not light in the Nether, in creative or near towns, every player must be close, and a reaction carries on after a reload. |
 | Bestiary | The guide's Bestiary bookmark keeps seventy creatures: the shore's, the three keepers, the pirates and bandits, the rift's, Terra's, the lantern fen's and the ochre spires', the deep places', the great beasts of the wilds, and the zombies, skeletons, spiders, creepers and others found everywhere. Once one strikes you, you strike it or it winds up at you, its name, a picture that turns after the pointer, and what it is are written down; one brought down tells its **weakness**, five its **tell** (a boss such as a keeper, the Crown Elder or the rift herald tells everything at once). A whetstone beside the picture marks what dulls a weapon twice as fast. One you have not met yet says where it is found: in the desert, in the swamps at night, deep under the ground. Hunters within 24 blocks share the count. Old worlds fill in the bosses already brought down from the achievements earned. |
-| Achievements | A hundred and one of them (five hidden), from the first hunt, a monster down with each of six branches and three hit by one heavy blow, to bringing down the Gloamkeeper, the Drowned Toller and the Wheelbound, taking a pirate ship, holding the shore, bringing down an elite of three affixes, the story's two endings, the salt vein in the Nether and the anchor chain in the End, the end of the Path of Longing, and every step of An Epic Written. The game's toast shows at the top right and some salt is paid; they are kept on six tabs of the advancements screen: the hunt, the mist shore, survival, afar, the Path of Longing and An Epic Written. See [Achievements](#achievements). |
+| Achievements | A hundred and four of them (five hidden), from the first hunt, a monster down with each of six branches and three hit by one heavy blow, to bringing down the Gloamkeeper, the Drowned Toller and the Wheelbound, taking a pirate ship, holding the shore, bringing down an elite of three affixes, the story's two endings, the salt vein in the Nether and the anchor chain in the End, the end of the Path of Longing, and every step of An Epic Written. The game's toast shows at the top right and some salt is paid; they are kept on six tabs of the advancements screen: the hunt, the mist shore, survival, afar, the Path of Longing and An Epic Written. See [Achievements](#achievements). |
 | World and structures | You always start at a broken or counterfeit drop station; drop stations, salt cairns, anchor wrecks and mist watchposts with supplies are scattered across the world. |
 | Tiers | N and I–VI; names show as "◆ name" in the tier colour, and inventory cells sit on the tier colour. |
 | Gear | A helmet, mask, body armour, chest rig and backpack per tier, plus leggings and boots from N to V, and two more lines beside them, light (helmet, armour, pack) and heavy (helmet, armour, rig, pack): see [Light and heavy lines](#light-and-heavy-lines); each with its own durability, protection, capacity, layout and a two-line story. |
@@ -574,6 +576,59 @@ A creature of a kind that may be an elite becomes your **nemesis** once it has k
 - **The end of the mission**: the view darkens to red words saying the mission is terminated, the cause of death and a line from Rust Anchor that fits it. *Return to the mission* takes you back to the golden bell or bed you last rested at, and lists each with its distance when you have both; *Rest* saves and goes back to the title screen. Below them, a heart run through by a short knife slowly stops; after an execution the heart is bitten open, and the word *executed* in the cause is crimson.
 - The gravestone rises as the body turns to smoke. If something was put down on that spot in the meantime, it rises nearby instead and the minimap mark follows.
 
+## Wendrakes
+
+A wendrake is a tall feathered runner with two very long plumes at the end of its tail. By day they walk in ones and twos over plains, savannas, badlands and snow, and their coats go with the country: mist grey, ochre or salt white.
+
+### Having one take to you
+
+1. **Read the wind**: the tail plumes stream the way it blows. Upwind of one you are smelt from thirty blocks and more; its head goes up, it cries twice and is gone. Go round to the downwind side and come up slowly, crouched.
+2. **Feed it**: hold fruit, berries, carrots, beetroot, raw fish or a salt crab, and it minds you less. Fed three times, it crouches low for you.
+3. **Run with it**: climb on with an empty hand and it bolts for twelve seconds. Keep looking the way it runs: look away for too long and you are thrown, and have to feed it once more. Last it out and it is yours.
+
+A hunter keeps only one. A name tag gives it a name.
+
+### Riding
+
+| | |
+| --- | --- |
+| Saddle | The game's own. Without one you can sit on it but not steer. Crouch and right-click it for its bags, which have nine slots |
+| Way | The longer it runs straight, the faster it goes, up to 45% faster after six and a half seconds; a sharp turn or a stop loses it. At full speed it leaves a draught behind it that carries along anyone running after |
+| Leaping | At the press of the key, and further the faster it goes |
+| Gliding | Hold jump in the air and it spreads its wings. It goes far with the wind behind it; against the wind it goes slowly and sinks slowly |
+| Climbing | Hold forward and jump at a cliff and it goes up by its claws, twelve blocks at most at a time |
+| Snow | Its toes spread wide: it does not sink in powder snow, and does not freeze |
+| Loose reins | Mark a place (`G`) from the saddle and it takes you there by itself, leaving your hands free to dress a wound, reload or sharpen a blade; any movement key takes the reins again |
+
+The saddle is not a safe place: monsters hear it run from further than they hear you, and a hard blow knocks you off. It does not fight for you.
+
+### The way back
+
+You die, and wake at your bell or your bed; your wendrake is still where you fell. It stays there a while, and then it sets out, **on its own two feet the whole way**:
+
+- It is not moved to you. It goes back along the ways the two of you came, up hills by its claws, over water swimming and down cliffs on its wings, and anyone it passes can see it.
+- By day it runs and rests; at dusk it finds a place to curl up and sleep. It covers about two thousand blocks a day, so five thousand take it two or three, and longer over mountains. Sleep a night through and it has another day to run in.
+- Both maps show how far it has come.
+- It comes from other dimensions too, by the portal you went through together.
+- Leave the game and it stops where it is; come back and it goes on.
+- One that has come eight hundred blocks or more brings you something it picked up on the road.
+
+Beaten down, it does not die but lies where it fell. Anyone can get it up again by feeding it three times; left alone, it stands up by itself in a day and goes on.
+
+### The quill whistle
+
+As it takes to you it shakes out a quill, which makes a **quill whistle**. If you lose it, a wendrake plume, string and an iron nugget make another.
+
+- Blown within 96 blocks, it brings your wendrake straight to you.
+- Blown further off, it still sets out, and the answer tells you which way it is and about how many days it needs.
+- Monsters nearby hear the whistle too.
+- Used twice on your own wendrake while crouched, it lets it go free.
+
+### What it does for you
+
+- **Keeping watch**: at night, when something hostile comes near your camp, it is the first to raise its head and crest and call.
+- **Dragging you clear**: in a multiplayer world, when you are down, a wendrake within 24 blocks runs in, takes you by the collar and drags you away from the monsters.
+
 ## Swings, stamina and rolls
 
 | | |
@@ -881,6 +936,9 @@ Achievements are the game's own **advancements**: press `L` and the mod's achiev
 | A Hand Up | Help a teammate who's down | 300 |
 | Special Delivery | Collect a supply drop you ordered | 150 |
 | Fully Kitted | Wear a full light or heavy set of the same tier | 300 |
+| Run With It | Stay on a wild wendrake through its first run, and have it take to you | 300 |
+| It Knows the Way | Have your wendrake find its own way back to you | 300 |
+| Five Thousand Blocks | Have your wendrake come 5,000 blocks or more to be with you again | 1000 |
 
 **Afar** (the fog sea, the sky rifts and the Terra highland)
 
@@ -956,7 +1014,7 @@ Achievements are the game's own **advancements**: press `L` and the mod's achiev
 
 The epic's achievements are sealed into the pack with its gear: in a world where the pack can be opened (your own single-player Road of Rust or Free exploration), they are recorded as you come in, and their tab appears; achievements carried in this way pay no salt.
 
-**The hardest challenges** (a tab of their own, with frames and pictures of their own; not counted among the hundred and one)
+**The hardest challenges** (a tab of their own, with frames and pictures of their own; not counted among the hundred and four)
 
 Thirty-one of them, and they are meant to be hard. All are shown from the start; hover one for what it asks, what it gives and how far you are. One that counts up tells you at each quarter of the way, and a long enough row that breaks leaves a line in chat saying how far it had come.
 
@@ -987,7 +1045,7 @@ Thirty-one of them, and they are meant to be hard. All are shown from the start;
 | Hold `R` | Quick-use wheel: food, medicine and repair kits in the pockets and rig, used where they lie; move the mouse to pick, let go to use, or bring it back to the middle and let go to put it away; keep walking |
 | Hold `F` (by a downed teammate) | Bring them back where they lie, ten seconds |
 | `H` (by a downed teammate) | Drag them along while bringing them back, ten seconds; `H` again lets go |
-| `G` | Mark what is under the crosshair (a place, a creature or a thing) for the whole team; twice, a danger mark |
+| `G` | Mark what is under the crosshair (a place, a creature or a thing) for the whole team; twice, a danger mark. From the saddle of a wendrake, it takes you to the place you mark |
 | `J` | Toggle the first-person swing view |
 | `F7` | In a fight with No. 3412, see what they are thinking: off, code, plain words |
 | `V` | Change your voice (a man's, a girl's, none) |
