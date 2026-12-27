@@ -58,6 +58,8 @@ public final class NoiseService {
 		SPRINT(12.0, true, false),
 		/** Coming down hard, from a fall just long enough to count; a longer one carries further ({@link Clatter}). */
 		LANDING(8.0, true, false),
+		/** A door, a gate or a lid opened or shut by hand ({@link Clatter}). */
+		DOOR(8.0, true, false),
 		/** Tearing a kit open, a syringe cap: treatment is never quiet. */
 		TREATMENT(16.0, false, false),
 		/** A golden bell calls whatever walks the shore: rung inside a lighthouse's stone, it is meant to carry past it. */
