@@ -108,7 +108,7 @@ public final class BuildingBlocks {
 		return BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.ANCHOR_IRON).noOcclusion();
 	}
 
-	private static Block register(final String name, final Function<BlockBehaviour.Properties, Block> factory, final BlockBehaviour.Properties properties) {
+	static Block register(final String name, final Function<BlockBehaviour.Properties, Block> factory, final BlockBehaviour.Properties properties) {
 		Block block = Registry.register(BuiltInRegistries.BLOCK, ResourceKey.create(Registries.BLOCK, Mistinn.id(name)),
 			factory.apply(properties.setId(ResourceKey.create(Registries.BLOCK, Mistinn.id(name)))));
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Mistinn.id(name));

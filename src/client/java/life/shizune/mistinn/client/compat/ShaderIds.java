@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiFunction;
 import life.shizune.mistinn.registry.BuildingBlocks;
+import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -148,6 +149,9 @@ public final class ShaderIds {
 		// the nether reactor: its frame's glow, the core while it gives light, and the spent core as plain obsidian
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.GLOWING_OBSIDIAN, glow(Blocks.CRYING_OBSIDIAN, 1));
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.CORE, glow(Blocks.OBSIDIAN, 1));
+		for (Block lamp : new Block[] {HomeBlocks.CRYSTAL_LAMP, HomeBlocks.RIFT_LAMP, HomeBlocks.MOSS_LAMP}) {
+			map.put(lamp, glow(Blocks.GLASS, 1));
+		}
 		// what is worked and cut from the stones is stone, whichever stone it is
 		BuildingBlocks.worked().forEach(worked -> map.put(worked, like(Blocks.STONE_BRICKS)));
 		for (Block shape : BuildingBlocks.shapes()) {
@@ -208,7 +212,8 @@ public final class ShaderIds {
 	private static final String[][] ITEMS = {{"facility_lamp", "sea_lantern"}, {"lattice_crystal", "sea_lantern"}, {"terra_crystal_block", "sea_lantern"},
 		{"terra_crystal_cluster", "sea_lantern"}, {"terra_crystal_large_bud", "sea_lantern"}, {"terra_crystal_medium_bud", "sea_lantern"},
 		{"terra_crystal_small_bud", "sea_lantern"}, {"rift_crystal_cluster", "redstone_torch"}, {"rift_crystal_bud", "redstone_torch"},
-		{"rift_crystal_block", "redstone_torch"}, {"lamp_stand", "lantern"}, {"mist_pine_boat", "spruce_boat"}, {"mist_pine_chest_boat", "spruce_chest_boat"}};
+		{"rift_crystal_block", "redstone_torch"}, {"lamp_stand", "lantern"}, {"crystal_lamp", "sea_lantern"}, {"moss_lamp", "sea_lantern"},
+		{"rift_lamp", "redstone_torch"}, {"mist_pine_boat", "spruce_boat"}, {"mist_pine_chest_boat", "spruce_chest_boat"}};
 
 	/** For the boats as entities. */
 	public static <K> int aliasEntities(final Object2IntMap<K> ids, final BiFunction<String, String, K> key) {

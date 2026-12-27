@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "mistinn:block/moss_lamp"
+    },
+    "lit=true": {
+      "model": "mistinn:block/moss_lamp_on"
+    }
+  }
+}

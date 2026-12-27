@@ -53,6 +53,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.hunt.HideLining.init();
 		life.shizune.mistinn.registry.ReactorBlocks.init();
 		life.shizune.mistinn.registry.BuildingBlocks.init();
+		life.shizune.mistinn.registry.HomeBlocks.init();
 		life.shizune.mistinn.registry.HuntSounds.init();
 		MistinnBlockEntities.init();
 		MistinnAttachments.init();

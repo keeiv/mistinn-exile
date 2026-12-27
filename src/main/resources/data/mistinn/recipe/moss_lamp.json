@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "mistinn:mist_reed",
+    "o": "mistinn:lantern_moss"
+  },
+  "pattern": [
+    " # ",
+    "#o#",
+    " # "
+  ],
+  "result": {
+    "id": "mistinn:moss_lamp"
+  }
+}

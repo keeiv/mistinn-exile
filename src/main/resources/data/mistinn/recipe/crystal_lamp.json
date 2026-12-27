@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "mistinn:mist_pine_planks",
+    "o": "mistinn:terra_crystal_block"
+  },
+  "pattern": [
+    " # ",
+    "#o#",
+    " # "
+  ],
+  "result": {
+    "count": 4,
+    "id": "mistinn:crystal_lamp"
+  }
+}

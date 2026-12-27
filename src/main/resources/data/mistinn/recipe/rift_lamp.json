@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "mistinn:charred_log",
+    "o": "mistinn:rift_crystal_block"
+  },
+  "pattern": [
+    " # ",
+    "#o#",
+    " # "
+  ],
+  "result": {
+    "count": 4,
+    "id": "mistinn:rift_lamp"
+  }
+}
