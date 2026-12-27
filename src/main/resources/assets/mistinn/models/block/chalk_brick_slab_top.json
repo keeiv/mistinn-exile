@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "mistinn:block/chalk_bricks",
+    "side": "mistinn:block/chalk_bricks",
+    "top": "mistinn:block/chalk_bricks"
+  }
+}

@@ -18,10 +18,15 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
-/** 建材: the stairs, slabs and walls cut from the mod's own stones, each family kept with the stone it is cut from. */
+/** 建材: what the mod's own stones are worked into, and the stairs, slabs and walls cut from them, each kept with the stone it comes from. */
 public final class BuildingBlocks {
+	/** Each stone as it is dug, and what it is worked into: bricks, a polished face. */
+	private static final Map<Block, List<Block>> WORKED = new LinkedHashMap<>();
 	/** Each stone, and what is cut from it in the order it is shown. */
 	private static final Map<Block, List<Block>> CUT = new LinkedHashMap<>();
+	/** 白堊岩磚, 磨製白堊岩: the pale rock of the dry heights. */
+	public static final Block CHALK_POLISHED = worked(MistinnBlocks.CHALK_STONE, "chalk_polished", "chalk_polished", false);
+	public static final Block CHALK_BRICKS = worked(MistinnBlocks.CHALK_STONE, "chalk_bricks", "chalk_brick", true);
 
 	static {
 		cut(MistinnBlocks.VEIN_STONE_POLISHED, "vein_stone_polished", false);
@@ -33,6 +38,16 @@ public final class BuildingBlocks {
 	private BuildingBlocks() {
 	}
 
+	/** What this stone is worked into; nothing, if it is not one of these. */
+	public static List<Block> workedFrom(final Block stone) {
+		return WORKED.getOrDefault(stone, List.of());
+	}
+
+	/** Every worked stone there is. */
+	public static List<Block> worked() {
+		return WORKED.values().stream().flatMap(List::stream).toList();
+	}
+
 	/** What is cut from this stone; nothing, if it is not one of these. */
 	public static List<Block> cutFrom(final Block stone) {
 		return CUT.getOrDefault(stone, List.of());
@@ -41,6 +56,14 @@ public final class BuildingBlocks {
 	/** Every shape there is. */
 	public static List<Block> shapes() {
 		return CUT.values().stream().flatMap(List::stream).toList();
+	}
+
+	/** A stone worked from another, as hard and as loud as it was, with what is cut from it. */
+	private static Block worked(final Block raw, final String name, final String shapes, final boolean wall) {
+		Block block = register(name, Block::new, BlockBehaviour.Properties.ofLegacyCopy(raw));
+		WORKED.computeIfAbsent(raw, stone -> new ArrayList<>()).add(block);
+		cut(block, shapes, wall);
+		return block;
 	}
 
 	/** Stairs and a slab as hard and as loud as the stone itself, and a wall if it is a stone for walls. */

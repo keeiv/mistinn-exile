@@ -35,6 +35,12 @@ public final class MistinnBuildingBlocksTest {
 				look(helper.getLevel(), stone, shape, wrong);
 			}
 		}
+		for (Block worked : BuildingBlocks.worked()) {
+			check(wrong, worked.defaultBlockState().is(BlockTags.MINEABLE_WITH_PICKAXE), name(worked) + " has no tool");
+			check(wrong, helper.getLevel().getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name(worked)))).isPresent(),
+				"no table makes " + name(worked));
+			drops(helper.getLevel(), worked, worked.defaultBlockState(), 1, wrong);
+		}
 		helper.assertFalse(stones.isEmpty(), "there are stones to cut");
 		helper.assertTrue(wrong.isEmpty(), "every shape is whole; wrong " + wrong.size() + ": " + String.join("; ", wrong));
 		helper.succeed();

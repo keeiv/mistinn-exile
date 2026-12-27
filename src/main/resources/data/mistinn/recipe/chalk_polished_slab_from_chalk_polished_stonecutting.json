@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mistinn:chalk_polished",
+  "result": {
+    "count": 2,
+    "id": "mistinn:chalk_polished_slab"
+  }
+}

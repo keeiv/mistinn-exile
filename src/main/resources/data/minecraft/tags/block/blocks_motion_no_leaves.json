@@ -91,6 +91,13 @@
     "mistinn:salt_cinder_brick_wall",
     "mistinn:rust_tide_brick_stairs",
     "mistinn:rust_tide_brick_slab",
-    "mistinn:rust_tide_brick_wall"
+    "mistinn:rust_tide_brick_wall",
+    "mistinn:chalk_bricks",
+    "mistinn:chalk_polished",
+    "mistinn:chalk_polished_stairs",
+    "mistinn:chalk_polished_slab",
+    "mistinn:chalk_brick_stairs",
+    "mistinn:chalk_brick_slab",
+    "mistinn:chalk_brick_wall"
   ]
 }

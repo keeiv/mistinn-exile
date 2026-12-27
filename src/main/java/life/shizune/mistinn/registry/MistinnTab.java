@@ -130,8 +130,8 @@ public final class MistinnTab {
 				output.accept(MistinnItems.LANTERN_MOSS);
 				output.accept(MistinnItems.LANTERN_REED);
 				output.accept(MistinnItems.OCHRE_GRIT);
-				output.accept(MistinnItems.CHALK_STONE);
 				output.accept(MistinnItems.BANDED_CHALK);
+				stone(output, MistinnItems.CHALK_STONE);
 				output.accept(MistinnItems.DRY_TUSSOCK);
 				output.accept(MistinnItems.CRYSTAL_SPROUT);
 				output.accept(MistinnItems.TERRA_CRYSTAL_SMALL_BUD);
@@ -185,10 +185,11 @@ public final class MistinnTab {
 	private MistinnTab() {
 	}
 
-	/** A stone, and the stairs, slab and wall cut from it. */
+	/** A stone, the stairs, slab and wall cut from it, and what it is worked into. */
 	private static void stone(final CreativeModeTab.Output output, final Item stone) {
 		output.accept(stone);
 		BuildingBlocks.cutFrom(Block.byItem(stone)).forEach(output::accept);
+		BuildingBlocks.workedFrom(Block.byItem(stone)).forEach(worked -> stone(output, worked.asItem()));
 	}
 
 	public static void init() {
