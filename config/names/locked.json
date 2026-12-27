@@ -4266,6 +4266,7 @@
   "life.shizune.mistinn.mixin.GiantSoundMixin",
   "life.shizune.mistinn.mixin.GreatDeathMixin",
   "life.shizune.mistinn.mixin.GrindstoneEdgeMixin",
+  "life.shizune.mistinn.mixin.GuardSendsBackMixin",
   "life.shizune.mistinn.mixin.HealthReloadMixin",
   "life.shizune.mistinn.mixin.HoglinWindupMixin",
   "life.shizune.mistinn.mixin.InventoryCraftingMixin",

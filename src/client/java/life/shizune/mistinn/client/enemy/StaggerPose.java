@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.enemy;
 
 import life.shizune.mistinn.enemy.StaggerService;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,6 +18,8 @@ import net.minecraft.world.entity.LivingEntity;
  *
  * <p>撞暈: a beast that ran its head into a wall is thrown back on its haunches, then stands with its legs apart and its
  * head hanging, swinging from side to side, and shakes it clear at the end.
+ *
+ * <p>風停: with no wind under it a breeze is a head and three rods lying on the ground, until the wind gets up again.
  */
 final class StaggerPose {
 	/** How it is staggered, for how long it has been, in ticks, and how long there is to go. */
@@ -29,6 +32,8 @@ final class StaggerPose {
 	/** One pull at an axe to the next, and how long before the end it comes loose. */
 	private static final float TUG = 14.0F;
 	private static final float COMES_LOOSE = 9.0F;
+	/** Where the ground is in a model, in its pixels. */
+	private static final float GROUND = 24.0F;
 	/** The height a spider's body hangs at in its model, and how far it is from there to the ground lying on its back. */
 	private static final float MIDDLE = 15.0F;
 	private static final float DROP = 5.0F;
@@ -57,6 +62,7 @@ final class StaggerPose {
 			case ON_ITS_BACK -> onItsBack(bones, held, time);
 			case AXE_STUCK -> axeStuck(bones, held);
 			case DAZED -> dazed(bones, held);
+			case WINDLESS -> windless(bones, held);
 			default -> {
 				return false;
 			}
@@ -105,6 +111,41 @@ final class StaggerPose {
 		bones.turn("left_front_leg", -0.30F * struck, 0.0F, -0.13F * hangs);
 		bones.turn("right_hind_leg", 0.20F * struck, 0.0F, 0.10F * hangs);
 		bones.turn("left_hind_leg", 0.20F * struck, 0.0F, -0.10F * hangs);
+	}
+
+	private static void windless(final EnemyBones bones, final Held held) {
+		float t = held.since();
+		float rises = Mth.smoothstep(Mth.clamp((14.0F - held.left()) / 14.0F, 0.0F, 1.0F));
+		float fallen = Mth.square(Math.min(1.0F, t / 6.0F)) * (1.0F - rises);
+		float bounce = t < 6.0F ? 0.0F : Mth.abs(Mth.sin((t - 6.0F) * 0.62F)) * 4.5F * (float) Math.exp(-(t - 6.0F) * 0.30F) * (1.0F - rises);
+		// the head comes down on its jaw and rolls a little to one side
+		float tilt = 0.48F * fallen;
+		ModelPart head = bones.part("head");
+		if (head != null) {
+			head.x += 2.0F * fallen;
+			head.y = Mth.lerp(fallen, head.y, GROUND - 4.0F * Mth.sin(tilt)) - bounce;
+		}
+		bones.turn("head", 0.16F * fallen, 0.0F, tilt + 0.05F * fallen * Mth.sin(t * 0.21F));
+		ModelPart rods = bones.part("rods");
+		if (rods != null) {
+			rods.yRot = Mth.lerp(fallen, rods.yRot, 0.7F);
+			rods.xRot *= 1.0F - fallen;
+			rods.zRot *= 1.0F - fallen;
+			rods.y = Mth.lerp(fallen, rods.y, GROUND - 0.1F);
+		}
+		for (int i = 0; i < 3; i++) {
+			String rod = "rod_" + (i + 1);
+			float way = i * Mth.TWO_PI / 3.0F;
+			bones.set(rod, Mth.HALF_PI, way + 0.8F, 0.0F, fallen);
+			bones.shift(rod, 6.0F * fallen * Mth.sin(way + 0.6F), 0.0F, 6.0F * fallen * Mth.cos(way + 0.6F));
+		}
+		ModelPart wind = bones.part("wind_bottom");
+		if (wind != null) {
+			float left = Math.max(0.01F, Math.max(1.0F - Mth.smoothstep(Math.min(1.0F, t / 5.0F)), rises));
+			wind.xScale *= left;
+			wind.yScale *= left;
+			wind.zScale *= left;
+		}
 	}
 
 	private static void onItsBack(final EnemyBones bones, final Held held, final float time) {

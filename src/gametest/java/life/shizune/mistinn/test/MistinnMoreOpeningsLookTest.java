@@ -58,6 +58,7 @@ public final class MistinnMoreOpeningsLookTest implements FabricClientGameTest {
 			spiders(context, world);
 			axes(context, world);
 			beasts(context, world);
+			breeze(context, world);
 		}
 	}
 
@@ -66,6 +67,15 @@ public final class MistinnMoreOpeningsLookTest implements FabricClientGameTest {
 		context.waitTicks(5);
 		with(world, (mob, hunter) -> StaggerService.stagger(mob, 70, new Vec3(0.0, 0.0, 1.0), StaggerService.Way.DAZED));
 		reel(context, "beast", 2, 2, 9, 8, 10, 10, 18, 4, 3);
+		run(world, "kill @e[type=!player]");
+		context.waitTicks(60);
+	}
+
+	private static void breeze(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		run(world, "summon breeze 0.5 200 3.8 {Rotation:[170f,0f]}");
+		context.waitTicks(5);
+		with(world, (mob, hunter) -> StaggerService.stagger(mob, 80, new Vec3(0.0, 0.0, 1.0), StaggerService.Way.WINDLESS));
+		reel(context, "breeze", 2, 3, 3, 4, 30, 24, 5, 4, 8);
 		run(world, "kill @e[type=!player]");
 		context.waitTicks(60);
 	}

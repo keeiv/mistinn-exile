@@ -4,7 +4,11 @@ import life.shizune.mistinn.enemy.Openings;
 import life.shizune.mistinn.enemy.Overreach;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
+import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.weapon.ParryService;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -17,6 +21,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Enderman;
+import net.minecraft.world.entity.monster.breeze.Breeze;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.BreezeWindCharge;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -173,6 +179,29 @@ public final class MistinnMoreOpeningsTest {
 			check(helper, StaggerService.staggered(enderman), "just arrived, it is");
 			check(helper, !enderman.teleport(to.x, to.y, to.z - 3.0), "and it is held there");
 			enderman.discard();
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.succeed();
+		});
+	}
+
+	/** A guard timed to a breeze's wind sends it back, and the breeze it finds is left without any. */
+	@GameTest(maxTicks = 80)
+	public void theWindGoesBack(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer hunter = hunter(helper, new Vec3(1.5, 2.0, 3.5));
+		hunter.setYRot(-90.0F);
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SLASH).get(WeaponMaterial.IRON)));
+		Mob breeze = helper.spawnWithNoFreeWill(EntityTypes.BREEZE, new Vec3(6.5, 2.0, 3.5));
+		BreezeWindCharge wind = new BreezeWindCharge((Breeze) breeze, helper.getLevel());
+		Vec3 from = helper.absoluteVec(new Vec3(4.2, 2.9, 3.5));
+		wind.snapTo(from.x, from.y, from.z);
+		wind.setDeltaMovement(-0.7, 0.0, 0.0);
+		check(helper, ParryService.raise(hunter), "the guard goes up");
+		helper.getLevel().addFreshEntity(wind);
+		helper.runAfterDelay(20, () -> {
+			StaggerService.Stagger stagger = breeze.getAttached(StaggerService.STAGGER);
+			check(helper, stagger != null && stagger.way() == StaggerService.Way.WINDLESS, "it is down: " + stagger);
+			breeze.discard();
 			hunter.level().getServer().getPlayerList().remove(hunter);
 			helper.succeed();
 		});

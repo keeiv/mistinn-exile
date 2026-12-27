@@ -30,6 +30,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -37,6 +38,8 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -48,7 +51,7 @@ import org.jspecify.annotations.Nullable;
  * blocked, half of it coming through. A great foe's blow is never turned aside whole: a parry
  * takes seven tenths off it and, on a keeper, wears at its balance as a full heavy blow does; a great beast stumbles
  * at the third in a row. A slow connection is given a few ticks more ({@link life.shizune.mistinn.net.Latency}).
- * An arrow from in front is knocked aside by a guard timed to it, and by nothing less.
+ * An arrow from in front is knocked aside by a guard timed to it, and by nothing less; a breeze's wind goes back to it.
  * The guard wants a weapon in hand, costs stamina and has a cooldown. The client asks; the server
  * keeps the guard's time and shows it to everyone watching.
  */
@@ -71,6 +74,9 @@ public final class ParryService {
 	public static final double FRONT = 0.25;
 	/** How far apart, body edge to body edge, a blow may be struck from and still be met: arm's length and a lunge. */
 	public static final double REACH = 3.0;
+
+	/** How fast a breeze's wind goes back to it, in blocks a tick. */
+	private static final double RETURNED = 1.5;
 
 	/** What a guard met, for the watchers' animation. */
 	public static final int RAISED = 0;
@@ -266,6 +272,28 @@ public final class ParryService {
 		level.sendParticles(ParticleTypes.CRIT, arrow.getX(), arrow.getY(), arrow.getZ(), 8, 0.1, 0.1, 0.1, 0.3);
 		show(player, PARRIED);
 		return true;
+	}
+
+	/** 回風: a guard timed to a breeze's wind sends it back where it came from. Returns how it flies, or null when it is not met. */
+	public static @Nullable ProjectileDeflection sendBack(final ServerPlayer player, final Projectile wind) {
+		int held = held(player);
+		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
+		Vec3 from = wind.getDeltaMovement().multiply(-1.0, 0.0, -1.0);
+		if (held < 0 || !perfect(player, held) || look.lengthSqr() < 1.0E-6 || from.lengthSqr() < 1.0E-6 || look.normalize().dot(from.normalize()) < FRONT) {
+			return null;
+		}
+		Entity thrower = wind.getOwner();
+		Vec3 to = thrower == null ? player.getLookAngle() : thrower.getBoundingBox().getCenter().subtract(wind.position()).normalize();
+		// it is the hunter's now, and hurts the one who sent it
+		wind.setOwner(player);
+		turned++;
+		StaminaService.restore(player, COST);
+		player.level().playSound(null, player.blockPosition(), SoundEvents.BREEZE_DEFLECT, SoundSource.PLAYERS, 1.2F, 0.9F);
+		show(player, PARRIED);
+		return (projectile, by, random, power) -> {
+			projectile.setDeltaMovement(to.scale(RETURNED));
+			projectile.needsSync = true;
+		};
 	}
 
 	/** Test hook: the hunter's guard went up this many ticks ago. */
