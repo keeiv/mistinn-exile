@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
  * on the salt flats and watches. A hunter who walks up on it is seen well off, one who runs further still; only one who
  * creeps up crouching comes close. Seen, it takes off with a harsh cry that carries into the fog, and whatever there
  * hunts by ear comes to look; any heron near it goes up crying too. It startles at the mist's creatures the same way,
- * so a heron going up where nobody walked tells a hunter something is coming. Brought down by one blow before it cries,
+ * so a heron going up where nobody walked tells a hunter something is coming. It lives on salt crabs ({@link HeronStrikeGoal}),
+ * and while it is after one it minds a hunter less. Brought down by one blow before it cries,
  * it makes no sound at all.
  */
 public class MistHeron extends PathfinderMob {
@@ -53,7 +54,16 @@ public class MistHeron extends PathfinderMob {
 	/** How long it flies before it is gone into the mist. */
 	public static final int FLIGHT_TICKS = 160;
 
+	/** How much of its watch on hunters is left while it is after a crab. */
+	public static final double INTENT = 0.6;
+
+	/** What it is at while it hunts: nothing, creeping up with its neck low, the neck drawn back, the stab, and getting one down. */
+	public enum Posture {
+		NONE, STALK, DRAWN, STAB, SWALLOW
+	}
+
 	private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(MistHeron.class, EntityDataSerializers.BOOLEAN);
+	private static final EntityDataAccessor<Byte> POSTURE = SynchedEntityData.defineId(MistHeron.class, EntityDataSerializers.BYTE);
 
 	private int flight;
 	private Vec3 away = Vec3.ZERO;
@@ -74,11 +84,13 @@ public class MistHeron extends PathfinderMob {
 	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(FLYING, false);
+		builder.define(POSTURE, (byte) 0);
 	}
 
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(3, new HeronStrikeGoal(this));
 		this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.6, 0.0F) {
 			@Override
 			public boolean canUse() {
@@ -93,6 +105,14 @@ public class MistHeron extends PathfinderMob {
 	/** Whether it has gone up and is flying off. */
 	public boolean flying() {
 		return this.entityData.get(FLYING);
+	}
+
+	public Posture posture() {
+		return Posture.values()[this.entityData.get(POSTURE)];
+	}
+
+	void pose(final Posture posture) {
+		this.entityData.set(POSTURE, (byte) posture.ordinal());
 	}
 
 	/** How far off it would see this hunter come, as they move now; 0 for one it does not watch. */
@@ -116,7 +136,7 @@ public class MistHeron extends PathfinderMob {
 			return;
 		}
 		for (Player hunter : level.players()) {
-			double reach = reach(hunter);
+			double reach = reach(hunter) * (this.posture() == Posture.NONE ? 1.0 : INTENT);
 			if (reach > 0.0 && hunter.distanceToSqr(this) < reach * reach && this.hasLineOfSight(hunter)) {
 				this.startle(level, hunter.position());
 				return;
@@ -135,6 +155,7 @@ public class MistHeron extends PathfinderMob {
 			return;
 		}
 		this.entityData.set(FLYING, true);
+		this.pose(Posture.NONE);
 		this.setNoGravity(true);
 		this.getNavigation().stop();
 		this.flight = 0;

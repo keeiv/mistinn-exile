@@ -124,10 +124,11 @@ public class MistHeronModel extends EntityModel<MistHeronRenderState> {
 		this.wingLeft.zRot = -flap;
 		this.body.xRot *= ground;
 		this.body.y += Mth.cos(t) * 0.5F * flying;
-		float look = state.yRot * Mth.DEG_TO_RAD * ground;
+		float busy = Math.min(1.0F, state.stalk + state.drawn + state.stab + state.swallow);
+		float look = state.yRot * Mth.DEG_TO_RAD * ground * (1.0F - 0.7F * busy);
 		this.neck.yRot = look * 0.4F;
 		this.head.yRot = look * 0.4F;
-		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F * ground;
+		this.head.xRot += state.xRot * Mth.DEG_TO_RAD * 0.5F * ground * (1.0F - busy);
 		float step = state.walkAnimationPos * 0.6662F;
 		float swing = Math.min(1.0F, state.walkAnimationSpeed) * 0.9F * ground;
 		this.legRight.xRot = Mth.cos(step) * swing + 1.35F * flying;
@@ -135,5 +136,30 @@ public class MistHeronModel extends EntityModel<MistHeronRenderState> {
 		this.neck.xRot += 0.7F * flying;
 		// a heron's walk nods its head with each step
 		this.neckUpper.xRot += Mth.sin(step * 2.0F) * 0.12F * swing - 0.5F * flying;
+		this.hunt(state, ground);
+	}
+
+	/** After a crab: low and level to creep up, the neck folded back over the body, all of it thrown down along the beak, and the beak up to swallow. */
+	private void hunt(final MistHeronRenderState state, final float ground) {
+		this.reach(state.stalk * ground, 0.12F, 1.05F, -0.15F, -0.75F);
+		this.reach(state.drawn * ground, 0.3F, 0.05F, -1.25F, 1.55F);
+		this.reach(state.stab * ground, 0.75F, 1.45F, 0.15F, -0.85F);
+		// it goes in with its whole weight, over feet that stay where they are
+		float lunge = state.stab * ground * 3.0F;
+		this.body.z -= lunge;
+		for (ModelPart leg : new ModelPart[] {this.legRight, this.legLeft}) {
+			leg.z -= lunge;
+			leg.xRot += lunge * 0.11F;
+		}
+		float gulp = Mth.sin(state.ageInTicks * 0.8F) * 0.1F;
+		this.reach(state.swallow * ground, -0.35F, 0.35F, -0.1F + gulp, -0.65F - gulp);
+	}
+
+	/** Brings body, neck and head this much of the way to these bends, each measured from the part it hangs on. */
+	private void reach(final float much, final float bodyBend, final float low, final float high, final float beak) {
+		this.body.xRot = Mth.lerp(much, this.body.xRot, bodyBend);
+		this.neck.xRot = Mth.lerp(much, this.neck.xRot, low);
+		this.neckUpper.xRot = Mth.lerp(much, this.neckUpper.xRot, high);
+		this.head.xRot = Mth.lerp(much, this.head.xRot, beak);
 	}
 }
