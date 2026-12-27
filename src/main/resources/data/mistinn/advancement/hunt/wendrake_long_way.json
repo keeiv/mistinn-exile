@@ -1,0 +1,26 @@
+{
+  "parent": "mistinn:hunt/wendrake_returned",
+  "criteria": {
+    "earned": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "achievement.mistinn.wendrake_long_way.desc"
+    },
+    "icon": {
+      "id": "mistinn:wendrake_plume"
+    },
+    "title": {
+      "translate": "achievement.mistinn.wendrake_long_way"
+    },
+    "frame": "goal"
+  },
+  "requirements": [
+    [
+      "earned"
+    ]
+  ]
+}

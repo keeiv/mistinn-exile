@@ -40,6 +40,12 @@ public enum Achievement {
 	SIEGE_HELD(AchievementService.SIEGE_HELD, 600),
 	ALPHA_SLAIN(AchievementService.ALPHA_SLAIN, 400),
 	LIZARD_TAMED(AchievementService.LIZARD_TAMED, 200),
+	/** 一人一騎: a wendrake's first run borne to its end. */
+	WENDRAKE_RIDDEN(AchievementService.WENDRAKE_RIDDEN, 300),
+	/** 牠記得路: one's own wendrake come back over a way of its own. */
+	WENDRAKE_RETURNED(AchievementService.WENDRAKE_RETURNED, 300),
+	/** 走了好幾天: five thousand blocks of it. */
+	WENDRAKE_LONG_WAY(AchievementService.WENDRAKE_LONG_WAY, 1000),
 	RUIN_OPENED(AchievementService.RUIN_OPENED, 300),
 	RIFT_CALLED(AchievementService.RIFT_CALLED, 300),
 	ENDING_ANCHOR(AchievementService.ENDING_ANCHOR, 2000),

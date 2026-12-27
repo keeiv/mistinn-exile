@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "mistinn:wendrake_plume",
+    "S": "minecraft:string",
+    "N": "minecraft:iron_nugget"
+  },
+  "pattern": [
+    "P",
+    "S",
+    "N"
+  ],
+  "result": {
+    "id": "mistinn:quill_whistle",
+    "count": 1
+  }
+}

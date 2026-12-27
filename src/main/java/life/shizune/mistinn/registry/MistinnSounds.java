@@ -328,6 +328,19 @@ public final class MistinnSounds {
 	public static final SoundEvent SALT_CRAB_SNAP = register("entity.salt_crab.snap");
 	public static final SoundEvent SALT_CRAB_DIG = register("entity.salt_crab.dig");
 	public static final SoundEvent SALT_CRAB_HURT = register("entity.salt_crab.hurt");
+	/** The wendrake: its small talk, its call, its warning, its welcome, how it eats and breathes, struck, afoot, leaping and spreading its wings. */
+	public static final SoundEvent WENDRAKE_AMBIENT = register("entity.wendrake.ambient");
+	public static final SoundEvent WENDRAKE_CRY = register("entity.wendrake.cry");
+	public static final SoundEvent WENDRAKE_ALARM = register("entity.wendrake.alarm");
+	public static final SoundEvent WENDRAKE_GREET = register("entity.wendrake.greet");
+	public static final SoundEvent WENDRAKE_EAT = register("entity.wendrake.eat");
+	public static final SoundEvent WENDRAKE_BREATH = register("entity.wendrake.breath");
+	public static final SoundEvent WENDRAKE_HURT = register("entity.wendrake.hurt");
+	public static final SoundEvent WENDRAKE_STEP = register("entity.wendrake.step");
+	public static final SoundEvent WENDRAKE_LEAP = register("entity.wendrake.leap");
+	public static final SoundEvent WENDRAKE_WINGS = register("entity.wendrake.wings");
+	/** The whistle that calls one, cut from its own quill. */
+	public static final SoundEvent QUILL_WHISTLE = register("item.quill_whistle.blow");
 	/** Crickets in the grass on a dry night, and another kind that trills. */
 	public static final SoundEvent INSECT_CHIRP = register("ambient.insect.chirp");
 	public static final SoundEvent INSECT_TRILL = register("ambient.insect.trill");

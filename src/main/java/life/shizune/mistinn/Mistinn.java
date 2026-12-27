@@ -198,6 +198,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.terra.Elders.register();
 		life.shizune.mistinn.terra.Squall.register();
 		life.shizune.mistinn.wild.WildWeather.register();
+		life.shizune.mistinn.wendrake.Keeping.register();
 		life.shizune.mistinn.wild.FenGas.register();
 		life.shizune.mistinn.wild.ChalkFall.register();
 		life.shizune.mistinn.wild.DustGusts.register();
