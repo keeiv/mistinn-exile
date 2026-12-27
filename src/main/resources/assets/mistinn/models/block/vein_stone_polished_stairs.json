@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "mistinn:block/vein_stone_polished",
+    "side": "mistinn:block/vein_stone_polished",
+    "top": "mistinn:block/vein_stone_polished"
+  }
+}

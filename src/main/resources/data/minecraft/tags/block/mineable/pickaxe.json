@@ -42,6 +42,11 @@
     "mistinn:silver_block",
     "mistinn:nether_reactor_core",
     "mistinn:glowing_obsidian",
-    "mistinn:unbinding_stand"
+    "mistinn:unbinding_stand",
+    "mistinn:vein_stone_polished_stairs",
+    "mistinn:vein_stone_polished_slab",
+    "mistinn:vein_stone_brick_stairs",
+    "mistinn:vein_stone_brick_slab",
+    "mistinn:vein_stone_brick_wall"
   ]
 }

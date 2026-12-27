@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "mistinn:udasru_stone_bricks"
+    "mistinn:udasru_stone_bricks",
+    "mistinn:vein_stone_bricks"
   ]
 }

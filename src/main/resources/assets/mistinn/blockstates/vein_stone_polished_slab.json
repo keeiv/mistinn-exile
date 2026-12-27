@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mistinn:block/vein_stone_polished_slab"
+    },
+    "type=double": {
+      "model": "mistinn:block/vein_stone_polished"
+    },
+    "type=top": {
+      "model": "mistinn:block/vein_stone_polished_slab_top"
+    }
+  }
+}
