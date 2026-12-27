@@ -6,6 +6,7 @@ import life.shizune.mistinn.achievement.AchievementService;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteBars;
 import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.nemesis.GraveGoal;
 import life.shizune.mistinn.nemesis.NemesisMark;
 import life.shizune.mistinn.nemesis.NemesisService;
@@ -142,12 +143,10 @@ public final class MistinnNemesisTest {
 	public void backToTheGrave(final GameTestHelper helper) {
 		// high over the other tests' ground: it is a longer way than one test's own
 		MockHunter.hold(helper.getLevel(), helper.absolutePos(new BlockPos(8, 40, 3)), 24);
-		for (BlockPos pos : BlockPos.betweenClosed(0, 40, 0, 15, 40, 6)) {
-			helper.setBlock(pos, Blocks.STONE);
-			// walled in: a creature that strays off the edge up here never comes back
-			if (pos.getX() == 0 || pos.getX() == 15 || pos.getZ() == 0 || pos.getZ() == 6) {
-				helper.setBlock(pos.above(), Blocks.STONE_BRICK_WALL);
-			}
+		// a closed room: it sees half as far again as its kind, and another test's hunter or noise could draw it off
+		for (BlockPos pos : BlockPos.betweenClosed(0, 40, 0, 15, 44, 6)) {
+			boolean shell = pos.getX() == 0 || pos.getX() == 15 || pos.getY() == 40 || pos.getY() == 44 || pos.getZ() == 0 || pos.getZ() == 6;
+			helper.setBlock(pos, shell ? Blocks.STONE : Blocks.AIR);
 		}
 		ServerPlayer hunter = hunter(helper);
 		Vec3 grave = helper.absoluteVec(new Vec3(1.5, 41.0, 1.5));
@@ -165,7 +164,8 @@ public final class MistinnNemesisTest {
 		zombie.setNoAi(false);
 		helper.succeedWhen(() -> {
 			double left = zombie.position().distanceTo(grave);
-			helper.assertTrue(left < GraveGoal.NEAR, "it is back by the grave: " + left);
+			helper.assertTrue(left < GraveGoal.NEAR, "it is back by the grave: " + left + " after " + zombie.tickCount + " ticks of its own, at " + helper.relativeVec(zombie.position())
+				+ ", chasing " + zombie.getTarget() + ", hearing " + NoiseService.heard(zombie) + ", " + EliteService.affixes(zombie));
 			zombie.discard();
 		});
 	}
