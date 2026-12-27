@@ -1,0 +1,22 @@
+{
+  "values": [
+    "minecraft:cow",
+    "minecraft:mooshroom",
+    "minecraft:pig",
+    "minecraft:sheep",
+    "minecraft:goat",
+    "minecraft:horse",
+    "minecraft:donkey",
+    "minecraft:mule",
+    "minecraft:llama",
+    "minecraft:trader_llama",
+    "minecraft:camel",
+    "minecraft:skeleton_horse",
+    "minecraft:zombie_horse",
+    "minecraft:hoglin",
+    "minecraft:zoglin",
+    "mistinn:jade_antelope",
+    "mistinn:crystal_sheep",
+    "minecraft:camel_husk"
+  ]
+}
