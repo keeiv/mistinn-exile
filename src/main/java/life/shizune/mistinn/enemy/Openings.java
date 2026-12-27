@@ -53,6 +53,8 @@ public final class Openings {
 	private static final double FALL = 1.1;
 	/** Ticks into its draw from which a bowstring is tight enough to snap; the arrow is let go at twenty. */
 	private static final int DRAWN = 10;
+	/** Ticks an enderman takes to find its feet where it has just stepped to. */
+	private static final int FINDS_ITS_FEET = 14;
 	/** What slows a witch as she drinks. */
 	private static final Identifier DRINKING = Identifier.withDefaultNamespace("drinking");
 
@@ -65,6 +67,8 @@ public final class Openings {
 
 	private static final Map<EntityType<?>, Opening> KINDS = new HashMap<>();
 	private static final Map<Mob, Long> CAUGHT = new WeakHashMap<>();
+	/** When each that steps from place to place last did. */
+	private static final Map<Mob, Long> ARRIVED = new WeakHashMap<>();
 	/** Those dropping out of the air. */
 	private static final Map<Mob, Boolean> FALLING = new WeakHashMap<>();
 
@@ -83,6 +87,7 @@ public final class Openings {
 		KINDS.put(EntityTypes.CAVE_SPIDER, leaping);
 		Opening drawn = new Opening((mob, source) -> mob.isUsingItem() && mob.getUseItem().is(Items.BOW) && mob.getTicksUsingItem() >= DRAWN, 40, false, Openings::snap);
 		List.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED).forEach(type -> KINDS.put(type, drawn));
+		KINDS.put(EntityTypes.ENDERMAN, new Opening((mob, source) -> mob.level().getGameTime() - ARRIVED.getOrDefault(mob, -100L) <= FINDS_ITS_FEET, 50, false, mob -> { }));
 		// one more to a line
 	}
 
@@ -106,6 +111,11 @@ public final class Openings {
 	public static boolean wary(final Mob mob) {
 		Long at = CAUGHT.get(mob);
 		return at != null && mob.level().getGameTime() - at < WARY;
+	}
+
+	/** An enderman has just stepped somewhere else. */
+	public static void arrived(final Mob mob) {
+		ARRIVED.put(mob, mob.level().getGameTime());
 	}
 
 	private static void struck(final Mob mob, final DamageSource source, final ServerPlayer hunter) {
