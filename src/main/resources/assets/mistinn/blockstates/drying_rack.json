@@ -1,0 +1,173 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "mistinn:block/drying_rack"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_1": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_1": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_2": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_2": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_3": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_3"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_3": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_3"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_4": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_4"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_4": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_4"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "mistinn:block/drying_rack",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_1": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_1": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_2": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_2": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_3": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_3": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_4": "fresh"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_fresh_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_4": "dried"
+      },
+      "apply": {
+        "model": "mistinn:block/salted_strip_dried_4",
+        "y": 90
+      }
+    }
+  ]
+}

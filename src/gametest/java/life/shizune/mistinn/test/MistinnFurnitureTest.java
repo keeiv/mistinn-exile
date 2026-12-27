@@ -2,16 +2,21 @@ package life.shizune.mistinn.test;
 
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.block.DryingRackBlock;
 import life.shizune.mistinn.block.WeaponRackBlockEntity;
+import life.shizune.mistinn.food.RustAnchorFood;
+import life.shizune.mistinn.food.StationFood;
 import life.shizune.mistinn.forge.FacingBlock;
 import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.salt.SaltService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -63,6 +68,40 @@ public final class MistinnFurnitureTest {
 				"what a hopper brings follows the same rule");
 		}
 		helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityTypes.ITEM).size() == 6, "each rack taken down with two weapons in it lets go of them");
+		helper.succeed();
+	}
+
+	private static int hanging(final GameTestHelper helper, final DryingRackBlock.Strip strip) {
+		return (int) DryingRackBlock.PLACES.stream().filter(place -> helper.getBlockState(SPOT).getValue(place) == strip).count();
+	}
+
+	/** Meat goes up for a little salt, dries of itself, comes down as strips, and what else is in the hand is no business of the rack. */
+	@GameTest(maxTicks = 20)
+	public void meatDriesOnTheRack(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos at = helper.absolutePos(SPOT);
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Item strips = MistinnItems.FOODS.get(StationFood.SALTED_STRIPS);
+		helper.setBlock(SPOT, HomeBlocks.DRYING_RACK);
+		SaltService.set(hunter, 0);
+		helper.assertTrue(click(helper, hunter, Direction.NORTH, 0.5, new ItemStack(Items.BEEF)).is(Items.BEEF) && hanging(helper, DryingRackBlock.Strip.FRESH) == 0, "not without salt");
+		SaltService.set(hunter, 9);
+		click(helper, hunter, Direction.NORTH, 0.5, new ItemStack(Items.BEEF, 3));
+		helper.assertTrue(hunter.getMainHandItem().getCount() == 2 && SaltService.get(hunter) == 9 - DryingRackBlock.SALT, "one piece and its salt");
+		click(helper, hunter, Direction.NORTH, 0.5, new ItemStack(MistinnItems.FOODS.get(StationFood.FISH_OFFAL)));
+		helper.assertTrue(click(helper, hunter, Direction.NORTH, 0.5, new ItemStack(Items.BREAD)).is(Items.BREAD), "bread is not dried");
+		helper.assertTrue(hanging(helper, DryingRackBlock.Strip.FRESH) == 2, "two hang");
+		for (int i = 0; i < 200 && hanging(helper, DryingRackBlock.Strip.FRESH) > 0; i++) {
+			level.getBlockState(at).randomTick(level, at, level.getRandom());
+		}
+		helper.assertTrue(hanging(helper, DryingRackBlock.Strip.DRIED) == 2, "both are dry in the end");
+		click(helper, hunter, Direction.NORTH, 0.5, new ItemStack(Items.CHICKEN));
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		level.getBlockState(at).useWithoutItem(level, hunter, new BlockHitResult(Vec3.atCenterOf(at), Direction.NORTH, at, false));
+		helper.assertTrue(hunter.getMainHandItem().is(strips) && hunter.getMainHandItem().getCount() == DryingRackBlock.STRIPS, "two strips a piece: " + hunter.getMainHandItem());
+		List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(at), level, at, null);
+		helper.assertTrue(drops.stream().filter(stack -> stack.is(strips)).mapToInt(ItemStack::getCount).sum() == 3, "a rack taken down gives a dry piece whole and a wet one half: " + drops);
+		helper.assertTrue(!RustAnchorFood.spoils(new ItemStack(strips)), "and what is salted keeps in a Rust Anchor world");
 		helper.succeed();
 	}
 }

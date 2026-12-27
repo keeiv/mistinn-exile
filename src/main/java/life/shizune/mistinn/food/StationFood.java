@@ -33,6 +33,8 @@ public enum StationFood {
 	ROASTED_MUTTON_FAT("roasted_mutton_fat", 4, 0.3F, 1.6F, null, 0, 0.0F, false),
 	ROASTED_CHICKEN_SCRAPS("roasted_chicken_scraps", 3, 0.5F, 1.6F, null, 0, 0.0F, false),
 	GRILLED_OFFAL("grilled_offal", 3, 0.3F, 1.6F, null, 0, 0.0F, false),
+	// salted and dried on a rack
+	SALTED_STRIPS("salted_strips", 3, 0.8F, 0.8F, null, 0, 0.0F, false),
 	// made at a crafting table
 	HARDTACK("hardtack", 3, 0.5F, 2.4F, null, 0, 0.0F, false),
 	KELP_CAKE("kelp_cake", 3, 0.3F, 1.6F, null, 0, 0.0F, false),

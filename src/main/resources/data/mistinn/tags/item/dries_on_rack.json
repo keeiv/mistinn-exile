@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:beef",
+    "minecraft:porkchop",
+    "minecraft:mutton",
+    "minecraft:chicken",
+    "minecraft:rabbit",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "mistinn:beef_sinew",
+    "mistinn:chicken_scraps",
+    "mistinn:fish_offal"
+  ]
+}

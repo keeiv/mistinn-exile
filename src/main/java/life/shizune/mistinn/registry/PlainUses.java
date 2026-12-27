@@ -36,7 +36,7 @@ public final class PlainUses {
 		ContextIntProviders.COOKING_TIME_WOOD_BLOCKS, List.of(MistinnItems.MIST_PINE_LOG, MistinnItems.STRIPPED_MIST_PINE_LOG, MistinnItems.MIST_PINE_PLANKS,
 			MistinnItems.MIST_PINE_STAIRS, MistinnItems.MIST_PINE_FENCE, MistinnItems.MIST_PINE_FENCE_GATE, MistinnItems.MIST_PINE_TRAPDOOR,
 			MistinnItems.MIST_PINE_PRESSURE_PLATE, MistinnItems.CHARRED_LOG, MistinnItems.UDASRU_TIMBER, HomeBlocks.MIST_PINE_WOOD.asItem(),
-			HomeBlocks.STRIPPED_MIST_PINE_WOOD.asItem(), HomeBlocks.MIST_PINE_SHELF.asItem(), HomeBlocks.WEAPON_RACK.asItem()),
+			HomeBlocks.STRIPPED_MIST_PINE_WOOD.asItem(), HomeBlocks.MIST_PINE_SHELF.asItem(), HomeBlocks.WEAPON_RACK.asItem(), HomeBlocks.DRYING_RACK.asItem()),
 		ContextIntProviders.COOKING_TIME_WOOD_SLABS, List.of(MistinnItems.MIST_PINE_SLAB),
 		ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE, List.of(MistinnItems.MIST_PINE_DOOR, MistinnItems.MIST_PINE_SIGN),
 		ContextIntProviders.COOKING_TIME_WOOD_ITEMS_EXTRA_SMALL, List.of(MistinnItems.MIST_PINE_BUTTON),
@@ -74,6 +74,7 @@ public final class PlainUses {
 		fire.add(MistinnBlocks.MIST_PINE_LEAVES, 30, 60);
 		fire.add(HomeBlocks.MIST_PINE_SHELF, 30, 20);
 		fire.add(HomeBlocks.WEAPON_RACK, 5, 20);
+		fire.add(HomeBlocks.DRYING_RACK, 5, 20);
 		// creatures walk round the rift's thorns as they do round a berry bush
 		LandPathTypeRegistry.register(MistinnBlocks.BLOOD_THORN, PathType.DAMAGING, PathType.DAMAGING_IN_NEIGHBOR);
 		DispenserBlock.registerBehavior(MistinnItems.MIST_PINE_BOAT, new BoatDispenseItemBehavior(MistinnEntities.MIST_PINE_BOAT));

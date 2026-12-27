@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.block.DryingRackBlock;
 import life.shizune.mistinn.block.MistPineSaplingBlock;
 import life.shizune.mistinn.block.QuietLampBlock;
 import life.shizune.mistinn.block.WeaponRackBlock;
@@ -42,6 +43,10 @@ public final class HomeBlocks {
 	public static final Block WEAPON_RACK = shown("weapon_rack", WeaponRackBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F, 3.0F)
 		.sound(SoundType.WOOD).noOcclusion().ignitedByLava());
 	public static final BlockEntityType<WeaponRackBlockEntity> WEAPON_RACK_ENTITY = holder("weapon_rack", WeaponRackBlockEntity::new, WEAPON_RACK);
+
+	/** 晾架: for meat to dry on. */
+	public static final Block DRYING_RACK = shown("drying_rack", DryingRackBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F, 3.0F)
+		.sound(SoundType.WOOD).noOcclusion().ignitedByLava().randomTicks());
 
 	/** 霧松木塊, and with the bark off: bark on every side, as any wood has it. */
 	public static final Block MIST_PINE_WOOD = pine("mist_pine_wood", RotatedPillarBlock::new, BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.MIST_PINE_LOG));
