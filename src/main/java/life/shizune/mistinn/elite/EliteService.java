@@ -175,6 +175,7 @@ public final class EliteService {
 			SPAWNED.clear();
 			LOADED.clear();
 			EliteBars.clear();
+			SharedFate.clear();
 			BLINKED.clear();
 			ROARED.clear();
 			BURSTS.clear();
@@ -250,6 +251,7 @@ public final class EliteService {
 			}
 		}
 		make(mob, pick(mob, random, count));
+		SharedFate.accompany(level, mob);
 	}
 
 	/** {@code count} different affixes that suit the creature, at random, in a steady order. */
@@ -354,6 +356,7 @@ public final class EliteService {
 			}
 			aura(level, mob);
 			SaltCrust.shed(level, mob);
+			SharedFate.tick(level, mob);
 			EliteBars.show(level, mob);
 			fighting.add(mob.getUUID());
 			if (now % RALLY_EVERY == 0 && has(mob, Affix.WARCHIEF)) {
@@ -463,6 +466,9 @@ public final class EliteService {
 	}
 
 	private static void died(final LivingEntity entity, final DamageSource source) {
+		if (entity.level() instanceof ServerLevel here) {
+			SharedFate.fell(here, entity);
+		}
 		if (!(entity instanceof Mob mob) || !isElite(mob) || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
