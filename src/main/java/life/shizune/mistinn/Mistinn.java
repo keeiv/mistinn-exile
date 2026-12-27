@@ -131,6 +131,7 @@ public class Mistinn implements ModInitializer {
 		ExecutionService.init();
 		life.shizune.mistinn.enemy.WindupService.init();
 		life.shizune.mistinn.enemy.StaggerService.init();
+		life.shizune.mistinn.enemy.Overreach.init();
 		life.shizune.mistinn.enemy.Openings.init();
 		life.shizune.mistinn.enemy.FallService.init();
 		life.shizune.mistinn.registry.MistinnEntities.init();

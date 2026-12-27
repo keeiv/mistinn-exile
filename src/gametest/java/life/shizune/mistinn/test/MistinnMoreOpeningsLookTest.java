@@ -56,7 +56,20 @@ public final class MistinnMoreOpeningsLookTest implements FabricClientGameTest {
 				}
 			});
 			spiders(context, world);
+			axes(context, world);
 		}
+	}
+
+	private static void axes(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		run(world, "fill 0 200 4 0 203 4 oak_log", "summon vindicator -0.78 200 4.5 {Rotation:[-90f,0f],equipment:{mainhand:{id:\"iron_axe\"}}}");
+		context.waitTicks(5);
+		with(world, (mob, hunter) -> {
+			mob.setAggressive(true);
+			StaggerService.stagger(mob, 60, new Vec3(1.0, 0.0, 0.0), StaggerService.Way.AXE_STUCK);
+		});
+		reel(context, "axe", 2, 5, 9, 14, 4, 4, 13, 3, 3);
+		run(world, "fill 0 200 4 0 203 4 air", "kill @e[type=!player]");
+		context.waitTicks(60);
 	}
 
 	private static void spiders(final ClientGameTestContext context, final TestSingleplayerContext world) {
@@ -65,5 +78,6 @@ public final class MistinnMoreOpeningsLookTest implements FabricClientGameTest {
 		with(world, (mob, hunter) -> StaggerService.stagger(mob, 60, new Vec3(1.0, 0.0, 0.0), StaggerService.Way.ON_ITS_BACK));
 		reel(context, "spider", 3, 3, 8, 22, 20, 4, 6);
 		run(world, "kill @e[type=!player]");
+		context.waitTicks(60);
 	}
 }

@@ -37,7 +37,9 @@ public final class StaggerService {
 		/** Rocked back on its heels. */
 		ROCKED,
 		/** Lying on its back, legs in the air. */
-		ON_ITS_BACK;
+		ON_ITS_BACK,
+		/** Tugging at an axe that is fast in a tree. */
+		AXE_STUCK;
 
 		static final StreamCodec<ByteBuf, Way> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(id -> values()[Math.floorMod(id, values().length)], Way::ordinal);
 	}
@@ -118,6 +120,14 @@ public final class StaggerService {
 			return 0;
 		}
 		return (int) Math.max(0L, stagger.start() + stagger.length() - mob.level().getGameTime());
+	}
+
+	/** Leaves it no more than {@code ticks} of the stagger it is in. */
+	static void shorten(final Mob mob, final int ticks) {
+		Stagger now = mob.getAttached(STAGGER);
+		if (now != null && remaining(mob) > ticks) {
+			mob.setAttached(STAGGER, new Stagger(now.start(), (int) (mob.level().getGameTime() - now.start()) + ticks, now.side(), now.way()));
+		}
 	}
 
 	/** Runs in place of the creature's own AI each tick: a rocked creature goes nowhere and does nothing. */
