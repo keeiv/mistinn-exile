@@ -55,7 +55,7 @@
 		"SlotMixin",
 		"SmokeSightMixin",
 		"SpawnPlacementsInvoker",
-		"WorkDropsMixin", "WorkPistonMixin"
+		"WorkDropsMixin", "WorkPistonMixin", "ArmorStandDropMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -248,11 +248,21 @@ public class MaskLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 			coloredCutoutModelCopyLayerRender(this.mouthPlate, MOUTH_TEXTURE, poseStack, collector, light, state, -1, 2);
 			return;
 		}
-		if (worn < 0 || worn > Tier.VI.ordinal()) {
+		Identifier texture = texture(worn);
+		if (texture == null) {
 			return;
 		}
 		only(this.model);
-		Identifier texture = Mistinn.id("textures/entity/mask/mask_" + Tier.values()[worn].id() + ".png");
 		coloredCutoutModelCopyLayerRender(this.model, texture, poseStack, collector, light, state, -1, 2);
+	}
+
+	/** The sheet of a piece worn on the face, by its number; null for nothing. */
+	static @org.jspecify.annotations.Nullable Identifier texture(final int worn) {
+		return switch (worn) {
+			case DETECTOR -> GOGGLES_TEXTURE;
+			case NIGHT_VISION_OFF, NIGHT_VISION_ON -> NIGHT_VISION_TEXTURE;
+			case MOUTH -> MOUTH_TEXTURE;
+			default -> worn < 0 || worn > Tier.VI.ordinal() ? null : Mistinn.id("textures/entity/mask/mask_" + Tier.values()[worn].id() + ".png");
+		};
 	}
 }

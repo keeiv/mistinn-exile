@@ -448,6 +448,7 @@
   "message.mistinn.face.mouth_first": "この面は顔全体を覆う。先に顔の下半分の装備を外そう。",
   "message.mistinn.grid.refit": "アイテムの大きさが変わった。元の場所に入らない %s 点は、背嚢の別の場所、ホットバー、または足もとへ移した。",
   "message.mistinn.face.full_mask": "今の面が顔全体を覆っているので、これは着けられない。",
+  "message.mistinn.stand.face": "台の顔に着けた物が邪魔になる。先に外そう。",
   "tooltip.mistinn.compare": "いまの%sと比べて：",
   "tooltip.mistinn.compare.held": "手に持っている%sと比べて：",
   "tooltip.mistinn.compare.damage": "攻撃力 %s",

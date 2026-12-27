@@ -3,7 +3,9 @@ package life.shizune.mistinn.test;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.gear.StandGear;
 import life.shizune.mistinn.registry.HomeBlocks;
+import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -13,6 +15,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -43,6 +49,10 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			world.getServer().runOnServer(MistinnHomeLookTest::corner);
 			context.waitTicks(20);
 			picture(context, "pine-and-pots");
+			world.getServer().runOnServer(MistinnHomeLookTest::stands);
+			context.waitTicks(20);
+			picture(context, "stands");
+			dress(context, world);
 		}
 	}
 
@@ -87,6 +97,59 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			level.setBlock(p.offset(at--, 0, 4), pot.defaultBlockState(), Block.UPDATE_ALL);
 		}
 		look(server, p, 0.6, 0.0, 14.0F);
+	}
+
+	/** Armour stands with the kit of four tiers on them, seen from in front and from behind. */
+	private static void stands(final MinecraftServer server) {
+		BlockPos p = floor(server);
+		for (int i = 0; i < 6; i++) {
+			ArmorStand stand = EntityTypes.ARMOR_STAND.create(server.overworld(), EntitySpawnReason.COMMAND);
+			stand.snapTo(p.getX() + 4.5 - i * 1.6, Y, p.getZ() + 4.5, i % 3 == 2 ? 20.0F : 200.0F, 0.0F);
+			stand.setYRot(i % 3 == 2 ? 20.0F : 200.0F);
+			if (i > 0) {
+				stand.setItemSlot(EquipmentSlot.CHEST, new ItemStack(MistinnItems.ARMORS.get(i)));
+				stand.setItemSlot(EquipmentSlot.HEAD, new ItemStack(MistinnItems.HELMETS.get(i)));
+			}
+			ItemStack mouth = i % 2 == 1 ? new ItemStack(MistinnItems.MOUTH_PLATE) : ItemStack.EMPTY;
+			ItemStack mask = new ItemStack(i % 2 == 1 ? MistinnItems.NIGHT_VISION : MistinnItems.MASKS.get(i));
+			StandGear.wear(stand, new StandGear(mask, mouth, new ItemStack(MistinnItems.RIGS.get(i + 1)), new ItemStack(MistinnItems.BACKPACKS.get(i + 1))));
+			server.overworld().addFreshEntity(stand);
+		}
+		look(server, p, 0.4, 0.4, 8.0F);
+	}
+
+	/** One bare stand, dressed with real clicks: what is held goes on it, and an empty hand takes it off again. */
+	private static void dress(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		world.getServer().runOnServer(server -> {
+			BlockPos p = floor(server);
+			server.overworld().getEntitiesOfClass(ArmorStand.class, new net.minecraft.world.phys.AABB(p).inflate(12.0)).forEach(net.minecraft.world.entity.Entity::discard);
+			ArmorStand stand = EntityTypes.ARMOR_STAND.create(server.overworld(), EntitySpawnReason.COMMAND);
+			stand.snapTo(p.getX() + 0.5, Y, p.getZ() + 3.5, 180.0F, 0.0F);
+			server.overworld().addFreshEntity(stand);
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+			player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.RIGS.get(3)));
+			look(server, p, 0.0, 1.5, 10.0F);
+		});
+		context.waitTicks(20);
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(10);
+		world.getServer().runOnServer(server -> check(hung(server).rig().is(MistinnItems.RIGS.get(3)), "a click hangs the rig on the stand: " + hung(server)));
+		context.getInput().pressKey(options -> options.keyUse);
+		context.waitTicks(10);
+		world.getServer().runOnServer(server -> check(hung(server).rig().isEmpty()
+			&& server.getPlayerList().getPlayers().getFirst().getMainHandItem().is(MistinnItems.RIGS.get(3)), "and another takes it back: " + hung(server)));
+	}
+
+	private static StandGear hung(final MinecraftServer server) {
+		ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+		return server.overworld().getEntitiesOfClass(ArmorStand.class, player.getBoundingBox().inflate(8.0)).getFirst().getAttachedOrElse(StandGear.WORN, StandGear.NONE);
+	}
+
+	private static void check(final boolean so, final String what) {
+		if (!so) {
+			throw new AssertionError(what);
+		}
 	}
 
 	/** A floor of planks with a wall at the back. */

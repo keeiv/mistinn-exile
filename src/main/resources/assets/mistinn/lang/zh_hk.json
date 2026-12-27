@@ -448,6 +448,7 @@
   "message.mistinn.face.mouth_first": "請先拿下臉下半部的裝備，才能戴這個全罩面具。",
   "message.mistinn.grid.refit": "物品的大小有調整，有 %s 樣放不回原位，已經移到背包其他地方、快捷欄或你腳邊。",
   "message.mistinn.face.full_mask": "全罩面具已經蓋住臉的下半部，不能再戴了。",
+  "message.mistinn.stand.face": "架上的面罩會擋到，先把它拿下來。",
   "tooltip.mistinn.compare": "比起身上的%s：",
   "tooltip.mistinn.compare.held": "比起手上的%s：",
   "tooltip.mistinn.compare.damage": "攻擊力 %s",
