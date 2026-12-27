@@ -156,7 +156,12 @@ public final class NoiseService {
 			return;
 		}
 		last[noise.ordinal()] = now;
-		reach(hunter.level(), hunter.position(), radius(hunter, noise) * louder, !noise.throughWalls, mob -> true, null);
+		double carries = radius(hunter, noise) * louder;
+		reach(hunter.level(), hunter.position(), carries, !noise.throughWalls, mob -> true, null);
+		// what the hunter does with their hands, or a bell, frightens no animal
+		if (noise.muffled) {
+			BoltGoal.startle(hunter.level(), hunter.position(), carries);
+		}
 	}
 
 	/** Every listening creature in range with nothing to chase, and no wall too thick between, comes to look. */
@@ -166,6 +171,7 @@ public final class NoiseService {
 
 	/** As {@link #hear(ServerLevel, Vec3, double)}, telling {@code each} of every creature that comes. */
 	public static int hear(final ServerLevel level, final Vec3 at, final double radius, final java.util.function.@Nullable Consumer<Mob> each) {
+		BoltGoal.startle(level, at, radius);
 		return reach(level, at, radius, true, mob -> true, each);
 	}
 
@@ -341,6 +347,7 @@ public final class NoiseService {
 
 	public static void register() {
 		Cover.register();
+		BoltGoal.register();
 		ServerTickEvents.END_SERVER_TICK.register(NoiseService::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof PathfinderMob mob && listens(mob) && mob.getGoalSelector().getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof InvestigateGoal)) {
