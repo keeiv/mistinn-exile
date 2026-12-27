@@ -78,6 +78,13 @@ public final class MistinnEntities {
 			.eyeHeight(1.2F)
 			.clientTrackingRange(10));
 
+	/** 鹽蟹: a small crab of the beaches that digs itself into the sand. */
+	public static final EntityType<life.shizune.mistinn.shore.SaltCrab> SALT_CRAB = register("salt_crab",
+		EntityType.Builder.<life.shizune.mistinn.shore.SaltCrab>of(life.shizune.mistinn.shore.SaltCrab::new, MobCategory.CREATURE)
+			.sized(0.6F, 0.4F)
+			.eyeHeight(0.35F)
+			.clientTrackingRange(8));
+
 	/** 霧雀: small birds of the treetops, singing by day; a flock goes up from whatever comes near. */
 	public static final EntityType<life.shizune.mistinn.shore.MistFinch> MIST_FINCH = register("mist_finch",
 		EntityType.Builder.<life.shizune.mistinn.shore.MistFinch>of(life.shizune.mistinn.shore.MistFinch::new, MobCategory.CREATURE)
@@ -378,6 +385,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(MIST_SHADE, MistShade.createAttributes());
 		FabricDefaultAttributeRegistry.register(GILT_MOTH, life.shizune.mistinn.shore.GiltMoth.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIME_HERMIT, life.shizune.mistinn.shore.RimeHermit.createAttributes());
+		FabricDefaultAttributeRegistry.register(SALT_CRAB, life.shizune.mistinn.shore.SaltCrab.createAttributes());
 		FabricDefaultAttributeRegistry.register(MIST_FINCH, life.shizune.mistinn.shore.MistFinch.createAttributes());
 		FabricDefaultAttributeRegistry.register(MIST_HERON, life.shizune.mistinn.shore.MistHeron.createAttributes());
 		FabricDefaultAttributeRegistry.register(SALT_MIMIC, life.shizune.mistinn.deep.SaltMimic.createAttributes());

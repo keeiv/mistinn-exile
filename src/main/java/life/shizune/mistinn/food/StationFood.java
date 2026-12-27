@@ -26,6 +26,8 @@ public enum StationFood {
 	MUTTON_FAT("mutton_fat", 2, 0.1F, 1.6F, MobEffects.HUNGER, 600, 0.3F, false),
 	CHICKEN_SCRAPS("chicken_scraps", 1, 0.1F, 1.6F, MobEffects.HUNGER, 600, 0.4F, false),
 	FISH_OFFAL("fish_offal", 1, 0.1F, 1.6F, MobEffects.NAUSEA, 160, 0.5F, false),
+	/** One off the beach, still kicking. */
+	SALT_CRAB("salt_crab", 2, 0.2F, 2.4F, MobEffects.HUNGER, 400, 0.3F, false),
 	// cooked over a fire
 	PORK_CRACKLINGS("pork_cracklings", 4, 0.4F, 1.6F, null, 0, 0.0F, false),
 	TALLOW_CRACKLINGS("tallow_cracklings", 4, 0.4F, 1.6F, null, 0, 0.0F, false),
@@ -33,6 +35,7 @@ public enum StationFood {
 	ROASTED_MUTTON_FAT("roasted_mutton_fat", 4, 0.3F, 1.6F, null, 0, 0.0F, false),
 	ROASTED_CHICKEN_SCRAPS("roasted_chicken_scraps", 3, 0.5F, 1.6F, null, 0, 0.0F, false),
 	GRILLED_OFFAL("grilled_offal", 3, 0.3F, 1.6F, null, 0, 0.0F, false),
+	STEAMED_CRAB("steamed_crab", 6, 0.6F, 2.4F, null, 0, 0.0F, false),
 	// salted and dried on a rack
 	SALTED_STRIPS("salted_strips", 3, 0.8F, 0.8F, null, 0, 0.0F, false),
 	// made at a crafting table

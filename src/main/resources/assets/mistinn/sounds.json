@@ -1887,6 +1887,22 @@
     "subtitle": "subtitles.mistinn.entity.mist_finch.hurt",
     "sounds": ["mistinn:mob/mist_finch/hurt"]
   },
+  "entity.salt_crab.scuttle": {
+    "subtitle": "subtitles.mistinn.entity.salt_crab.scuttle",
+    "sounds": ["mistinn:mob/salt_crab/scuttle_1", "mistinn:mob/salt_crab/scuttle_2", "mistinn:mob/salt_crab/scuttle_3"]
+  },
+  "entity.salt_crab.snap": {
+    "subtitle": "subtitles.mistinn.entity.salt_crab.snap",
+    "sounds": ["mistinn:mob/salt_crab/snap_1", "mistinn:mob/salt_crab/snap_2"]
+  },
+  "entity.salt_crab.dig": {
+    "subtitle": "subtitles.mistinn.entity.salt_crab.dig",
+    "sounds": ["mistinn:mob/salt_crab/dig_1", "mistinn:mob/salt_crab/dig_2"]
+  },
+  "entity.salt_crab.hurt": {
+    "subtitle": "subtitles.mistinn.entity.salt_crab.hurt",
+    "sounds": ["mistinn:mob/salt_crab/hurt_1", "mistinn:mob/salt_crab/hurt_2"]
+  },
   "ambient.insect.chirp": {
     "subtitle": "subtitles.mistinn.ambient.insect.chirp",
     "sounds": [{ "name": "mistinn:ambience/insect_1", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_2", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_3", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_4", "attenuation_distance": 20 }]

@@ -322,6 +322,11 @@ public final class MistinnSounds {
 	public static final SoundEvent MIST_FINCH_ALARM = register("entity.mist_finch.alarm");
 	public static final SoundEvent MIST_FINCH_WINGS = register("entity.mist_finch.wings");
 	public static final SoundEvent MIST_FINCH_HURT = register("entity.mist_finch.hurt");
+	/** The salt crab: its legs over the sand as it runs, its claw shut on a finger, the sand it throws up, and one struck. */
+	public static final SoundEvent SALT_CRAB_SCUTTLE = register("entity.salt_crab.scuttle");
+	public static final SoundEvent SALT_CRAB_SNAP = register("entity.salt_crab.snap");
+	public static final SoundEvent SALT_CRAB_DIG = register("entity.salt_crab.dig");
+	public static final SoundEvent SALT_CRAB_HURT = register("entity.salt_crab.hurt");
 	/** Crickets in the grass on a dry night, and another kind that trills. */
 	public static final SoundEvent INSECT_CHIRP = register("ambient.insect.chirp");
 	public static final SoundEvent INSECT_TRILL = register("ambient.insect.trill");
