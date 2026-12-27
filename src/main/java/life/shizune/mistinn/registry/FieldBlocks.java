@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Function;
 import life.shizune.mistinn.field.BarricadeBlock;
 import life.shizune.mistinn.field.BellLineBlock;
+import life.shizune.mistinn.field.SandbagsBlock;
 import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -24,6 +25,10 @@ public final class FieldBlocks {
 	/** 鈴繩: small bells on a line across the ground. */
 	public static final Block BELL_LINE = shown("bell_line", BellLineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE).instabreak()
 		.sound(SoundType.CHAIN).noCollision().noOcclusion().pushReaction(PushReaction.POPPED));
+
+	/** 沙包: laid half a block at a time, against blasts and what listens. */
+	public static final Block SANDBAGS = shown("sandbags", SandbagsBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(1.0F, 30.0F)
+		.sound(SoundType.SAND).noOcclusion());
 
 	private FieldBlocks() {
 	}

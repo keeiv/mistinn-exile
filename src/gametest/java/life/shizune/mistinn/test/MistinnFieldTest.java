@@ -5,7 +5,11 @@ import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.field.BarricadeBlock;
 import life.shizune.mistinn.field.BellLineBlock;
+import life.shizune.mistinn.field.SandbagsBlock;
+import life.shizune.mistinn.naval.FlintlockItem;
 import life.shizune.mistinn.registry.FieldBlocks;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.sound.Surfaces;
 import life.shizune.mistinn.stamina.RollService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -17,9 +21,12 @@ import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.Vec3;
 
 /** What is set up in the open, and what comes against it. */
@@ -187,6 +194,55 @@ public final class MistinnFieldTest {
 		hunter.setKnownMovement(new Vec3(0.0, 0.0, 0.2));
 		hunter.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(at)));
 		helper.getBlockState(at).entityInside(helper.getLevel(), helper.absolutePos(at), hunter, InsideBlockEffectApplier.NOOP, true);
+	}
+
+	/** A creeper's blast against a wall of sandbags leaves it standing, and stone beside it gone. */
+	@GameTest(maxTicks = 20)
+	public void theBagsTakeTheBlast(final GameTestHelper helper) {
+		floor(helper);
+		BlockPos.betweenClosed(2, 2, 5, 3, 3, 5).forEach(pos -> helper.setBlock(pos, sandbags(SlabType.DOUBLE)));
+		BlockPos.betweenClosed(4, 2, 5, 5, 3, 5).forEach(pos -> helper.setBlock(pos, Blocks.STONE_BRICKS));
+		Vec3 at = helper.absoluteVec(new Vec3(4.0, 2.5, 3.9));
+		helper.getLevel().explode(null, at.x, at.y, at.z, 3.0F, Level.ExplosionInteraction.TNT);
+		long bags = BlockPos.betweenClosedStream(2, 2, 5, 3, 3, 5).filter(pos -> helper.getBlockState(pos).is(FieldBlocks.SANDBAGS)).count();
+		long bricks = BlockPos.betweenClosedStream(4, 2, 5, 5, 3, 5).filter(pos -> helper.getBlockState(pos).is(Blocks.STONE_BRICKS)).count();
+		helper.assertTrue(bags == 4, "every bag stands: " + bags);
+		helper.assertTrue(bricks < 4, "where bricks do not: " + bricks);
+		helper.succeed();
+	}
+
+	private static BlockState sandbags(final SlabType type) {
+		return FieldBlocks.SANDBAGS.defaultBlockState().setValue(SlabBlock.TYPE, type);
+	}
+
+	/** A gun rests on bags of the height of the chest, standing or crouched behind them, and on nothing lower, higher or behind the hunter. */
+	@GameTest(maxTicks = 20)
+	public void aGunRestsOnThem(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer hunter = hunter(helper, new Vec3(3.5, 2.0, 2.65));
+		hunter.setYRot(0.0F);
+		FlintlockItem musket = (FlintlockItem) MistinnItems.FLINTLOCK;
+		BlockPos low = new BlockPos(3, 2, 3);
+		int free = musket.steadyAfter(hunter);
+		helper.setBlock(low, sandbags(SlabType.BOTTOM));
+		helper.assertTrue(!SandbagsBlock.rests(hunter), "half a block is too low");
+		helper.setBlock(low, sandbags(SlabType.DOUBLE));
+		helper.assertTrue(SandbagsBlock.rests(hunter), "a whole one is right");
+		int rested = musket.steadyAfter(hunter);
+		helper.assertTrue(rested < free * 0.75, "and steady sooner: " + rested + " against " + free);
+		helper.setBlock(low.above(), sandbags(SlabType.BOTTOM));
+		helper.assertTrue(SandbagsBlock.rests(hunter), "one and a half is as high as it goes");
+		helper.setBlock(low.above(), sandbags(SlabType.DOUBLE));
+		helper.assertTrue(!SandbagsBlock.rests(hunter), "two is over the head");
+		helper.setBlock(low.above(), Blocks.AIR);
+		hunter.setYRot(180.0F);
+		helper.assertTrue(!SandbagsBlock.rests(hunter), "nor do they help behind the back");
+		helper.assertTrue(helper.getBlockState(low).getLightDampening() == 15 && sandbags(SlabType.BOTTOM).getLightDampening() < 15, "no light through a full block of them");
+		float stone = Surfaces.damping(Blocks.STONE.defaultBlockState(), helper.getLevel(), helper.absolutePos(low));
+		float bags = Surfaces.damping(helper.getBlockState(low), helper.getLevel(), helper.absolutePos(low));
+		helper.assertTrue(bags > stone, "less is heard through them than through stone: " + bags + " against " + stone);
+		leave(hunter);
+		helper.succeed();
 	}
 
 	/** Nothing under it, it falls. */

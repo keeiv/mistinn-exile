@@ -1,6 +1,7 @@
 package life.shizune.mistinn.sound;
 
 import it.unimi.dsi.fastutil.objects.Reference2FloatOpenHashMap;
+import life.shizune.mistinn.field.SandbagsBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
@@ -12,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 /**
  * What a block does to sound. Off its face some of it comes back: nearly all off stone, glass and metal, about half off
  * wood and earth, little off wool, snow and moss. Through its depth some of it is swallowed: a whole solid block takes
- * one measure, wool nearly two, glass under half, a closed door most of one, leaves and water a little; a fence or a
+ * one measure, wool nearly two, sandbags one and a half, glass under half, a closed door most of one, leaves and water a little; a fence or a
  * plant hardly any. Blocks are told apart by the sound they make underfoot, which already sorts them by what they are
  * made of.
  */
@@ -88,6 +89,9 @@ public final class Surfaces {
 		}
 		if (state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS)) {
 			return closedDoor(state) ? DOOR : OPEN_DOOR;
+		}
+		if (state.getBlock() instanceof SandbagsBlock) {
+			return SandbagsBlock.swallows(state);
 		}
 		if (state.isCollisionShapeFullBlock(level, pos)) {
 			return state.getSoundType() == SoundType.GLASS ? GLASS : SOLID;

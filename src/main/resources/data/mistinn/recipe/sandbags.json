@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "s": [
+      "minecraft:sand",
+      "minecraft:red_sand",
+      "minecraft:gravel"
+    ],
+    "w": "#minecraft:wool"
+  },
+  "pattern": [
+    "sss",
+    "www",
+    "sss"
+  ],
+  "result": {
+    "count": 8,
+    "id": "mistinn:sandbags"
+  }
+}
