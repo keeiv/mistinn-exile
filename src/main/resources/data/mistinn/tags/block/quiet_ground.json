@@ -1,0 +1,24 @@
+{
+  "values": [
+    "#minecraft:dampens_vibrations",
+    "#minecraft:moss_blocks",
+    "#minecraft:snow",
+    "#minecraft:wool_slabs",
+    "#minecraft:wool_stairs",
+    "minecraft:moss_carpet",
+    "minecraft:pale_moss_carpet",
+    "minecraft:powder_snow",
+    "minecraft:hay_block",
+    "minecraft:mud",
+    "minecraft:sculk",
+    "minecraft:sponge",
+    "minecraft:dried_kelp_block",
+    "mistinn:crimson_moss",
+    "mistinn:crimson_moss_carpet",
+    "mistinn:lantern_moss",
+    "mistinn:tide_moss",
+    "mistinn:jade_turf",
+    "mistinn:fen_peat",
+    "mistinn:mist_pine_leaves"
+  ]
+}
