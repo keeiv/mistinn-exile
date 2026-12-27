@@ -1,0 +1,162 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:drying_rack"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_1": "dried"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_1": "fresh"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_2": "dried"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_2": "fresh"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_3": "dried"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_3": "fresh"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_4": "dried"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 2
+          },
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_4": "fresh"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mistinn:blocks/drying_rack"
+}

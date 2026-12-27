@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "/": "minecraft:stick",
+    "~": "minecraft:string",
+    "#": "#minecraft:planks"
+  },
+  "pattern": [
+    "/~/",
+    "/ /",
+    "# #"
+  ],
+  "result": {
+    "id": "mistinn:drying_rack"
+  }
+}

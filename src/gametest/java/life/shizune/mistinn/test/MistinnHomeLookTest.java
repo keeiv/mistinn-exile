@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.block.DryingRackBlock;
 import life.shizune.mistinn.gear.StandGear;
 import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
@@ -56,6 +57,9 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			world.getServer().runOnServer(MistinnHomeLookTest::racks);
 			context.waitTicks(20);
 			picture(context, "racks");
+			world.getServer().runOnServer(MistinnHomeLookTest::drying);
+			context.waitTicks(20);
+			picture(context, "drying");
 		}
 	}
 
@@ -139,6 +143,22 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 				new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(arms.get(i)))));
 		}
 		look(server, p, 0.2, 0.6, 10.0F);
+	}
+
+	/** A drying rack bare, with wet meat, half dry and dry, along both axes. */
+	private static void drying(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		BlockPos p = floor(server);
+		for (int i = 0; i < 5; i++) {
+			net.minecraft.world.level.block.state.BlockState rack = HomeBlocks.DRYING_RACK.defaultBlockState()
+				.setValue(DryingRackBlock.AXIS, i == 4 ? Direction.Axis.Z : Direction.Axis.X);
+			for (int s = 0; s < 4; s++) {
+				rack = rack.setValue(DryingRackBlock.PLACES.get(s), i == 0 ? DryingRackBlock.Strip.NONE
+					: i == 1 || i == 2 && s % 2 == 0 ? DryingRackBlock.Strip.FRESH : DryingRackBlock.Strip.DRIED);
+			}
+			level.setBlock(p.offset(3 - i * 3 / 2, 0, 3), rack, Block.UPDATE_ALL);
+		}
+		look(server, p, 0.2, 0.2, 10.0F);
 	}
 
 	/** One bare stand, dressed with real clicks: what is held goes on it, and an empty hand takes it off again. */

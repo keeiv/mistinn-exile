@@ -153,6 +153,7 @@ public final class ShaderIds {
 		map.put(HomeBlocks.STRIPPED_MIST_PINE_WOOD, like(Blocks.STRIPPED_SPRUCE_WOOD));
 		map.put(HomeBlocks.MIST_PINE_SHELF, like(Blocks.SPRUCE_SHELF));
 		map.put(HomeBlocks.WEAPON_RACK, like(Blocks.SPRUCE_PLANKS));
+		map.put(HomeBlocks.DRYING_RACK, like(Blocks.SPRUCE_PLANKS));
 		map.put(HomeBlocks.MIST_PINE_SAPLING, like(Blocks.SPRUCE_SAPLING));
 		HomeBlocks.potted().forEach(pot -> map.put(pot, like(Blocks.POTTED_FERN)));
 		for (Block lamp : new Block[] {HomeBlocks.CRYSTAL_LAMP, HomeBlocks.RIFT_LAMP, HomeBlocks.MOSS_LAMP}) {
