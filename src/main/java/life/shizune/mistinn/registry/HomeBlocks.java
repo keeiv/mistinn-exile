@@ -4,9 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import life.shizune.mistinn.block.QuietLampBlock;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -25,6 +29,8 @@ public final class HomeBlocks {
 	public static final Block MIST_PINE_WOOD = pine("mist_pine_wood", RotatedPillarBlock::new, BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.MIST_PINE_LOG));
 	public static final Block STRIPPED_MIST_PINE_WOOD = pine("stripped_mist_pine_wood", RotatedPillarBlock::new,
 		BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.STRIPPED_MIST_PINE_LOG));
+	/** 霧松層架: three things on it, seen from across the room, as on any shelf. */
+	public static final Block MIST_PINE_SHELF = pine("mist_pine_shelf", ShelfBlock::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.PALE_OAK_SHELF));
 
 	private HomeBlocks() {
 	}
@@ -55,6 +61,7 @@ public final class HomeBlocks {
 	}
 
 	public static void init() {
-		// loading the class registers the blocks above
+		// loading the class registers the blocks above; a shelf holds things only where its block entity knows the block
+		((FabricBlockEntityType) BlockEntityTypes.SHELF).addValidBlock(MIST_PINE_SHELF);
 	}
 }

@@ -151,6 +151,7 @@ public final class ShaderIds {
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.CORE, glow(Blocks.OBSIDIAN, 1));
 		map.put(HomeBlocks.MIST_PINE_WOOD, like(Blocks.SPRUCE_WOOD));
 		map.put(HomeBlocks.STRIPPED_MIST_PINE_WOOD, like(Blocks.STRIPPED_SPRUCE_WOOD));
+		map.put(HomeBlocks.MIST_PINE_SHELF, like(Blocks.SPRUCE_SHELF));
 		for (Block lamp : new Block[] {HomeBlocks.CRYSTAL_LAMP, HomeBlocks.RIFT_LAMP, HomeBlocks.MOSS_LAMP}) {
 			map.put(lamp, glow(Blocks.GLASS, 1));
 		}
