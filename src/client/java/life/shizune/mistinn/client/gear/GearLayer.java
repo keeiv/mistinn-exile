@@ -183,7 +183,7 @@ public class GearLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 	}
 
 	/** The worn sheet of the piece at that index: named for its item, as {@code backpack_3} or {@code backpack_heavy_3}. */
-	private static @Nullable Identifier texture(final java.util.List<net.minecraft.world.item.Item> items, final @Nullable Integer index) {
+	static @Nullable Identifier texture(final java.util.List<net.minecraft.world.item.Item> items, final @Nullable Integer index) {
 		if (index == null || index < 0 || index >= items.size()) {
 			return null;
 		}

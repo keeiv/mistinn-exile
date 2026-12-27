@@ -205,6 +205,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.path.Floored.register();
 		// after every refusal of a held item (a lost hand, a downed or floored hunter), so those still stop it
 		GridWear.register();
+		life.shizune.mistinn.gear.StandGear.register();
 		life.shizune.mistinn.path.BladeBind.register();
 		life.shizune.mistinn.path.ApostleThoughts.register();
 		life.shizune.mistinn.path.ApostleTow.register();

@@ -279,6 +279,9 @@ public class MistinnClient implements ClientModInitializer {
 				helper.register(new life.shizune.mistinn.client.flow.ScabbardLayer(parent));
 				helper.register(new life.shizune.mistinn.client.body.IronLimbLayer(parent, context));
 			}
+			if (renderer instanceof net.minecraft.client.renderer.entity.ArmorStandRenderer stand) {
+				helper.register(new life.shizune.mistinn.client.gear.StandGearLayer(stand, context));
+			}
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.keeper.SnufferModel.LAYER,
 			life.shizune.mistinn.client.keeper.SnufferModel::definition);
