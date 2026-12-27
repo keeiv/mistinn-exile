@@ -1887,6 +1887,14 @@
     "subtitle": "subtitles.mistinn.entity.mist_finch.hurt",
     "sounds": ["mistinn:mob/mist_finch/hurt"]
   },
+  "ambient.insect.chirp": {
+    "subtitle": "subtitles.mistinn.ambient.insect.chirp",
+    "sounds": [{ "name": "mistinn:ambience/insect_1", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_2", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_3", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_4", "attenuation_distance": 20 }]
+  },
+  "ambient.insect.trill": {
+    "subtitle": "subtitles.mistinn.ambient.insect.trill",
+    "sounds": [{ "name": "mistinn:ambience/insect_far_1", "attenuation_distance": 20 }, { "name": "mistinn:ambience/insect_far_2", "attenuation_distance": 20 }]
+  },
   "weather.dust_storm.gust": {
     "subtitle": "subtitles.mistinn.weather.dust_storm.gust",
     "sounds": [{"name": "mistinn:weather/dust_storm/gust_1", "attenuation_distance": 32}, {"name": "mistinn:weather/dust_storm/gust_2", "attenuation_distance": 32}, {"name": "mistinn:weather/dust_storm/gust_3", "attenuation_distance": 32}]

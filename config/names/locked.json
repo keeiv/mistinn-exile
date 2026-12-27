@@ -856,6 +856,8 @@
  "sound_events": [
   "ambient.fen.additions",
   "ambient.fen.loop",
+  "ambient.insect.chirp",
+  "ambient.insect.trill",
   "ambient.shore_mist",
   "ambient.spires.additions",
   "ambient.spires.loop",
@@ -3718,6 +3720,7 @@
   "life.shizune.mistinn.client.sound.Acoustics",
   "life.shizune.mistinn.client.sound.Deafness",
   "life.shizune.mistinn.client.sound.Efx",
+  "life.shizune.mistinn.client.sound.Insects",
   "life.shizune.mistinn.client.sound.Muffle",
   "life.shizune.mistinn.client.sound.Reverb",
   "life.shizune.mistinn.client.sound.Wind",

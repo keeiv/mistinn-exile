@@ -2231,6 +2231,8 @@
   "subtitles.mistinn.entity.mist_finch.alarm": "鳥發出警覺的叫聲",
   "subtitles.mistinn.entity.mist_finch.wings": "一群鳥飛起來",
   "subtitles.mistinn.entity.mist_finch.hurt": "霧雀受傷",
+  "subtitles.mistinn.ambient.insect.chirp": "草叢裡有蟲在叫",
+  "subtitles.mistinn.ambient.insect.trill": "樹叢裡的蟲鳴",
   "subtitles.mistinn.weather.dust_storm.gust": "塵暴呼嘯",
   "message.mistinn.dust_storm.gathers": "石林那邊颳起大風，赭塵暴快來了！等一下會看不遠也聽不清楚，有夜視儀的話請打開。",
   "message.mistinn.dust_storm.passes": "赭塵暴過去了。",
