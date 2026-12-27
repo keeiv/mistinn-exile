@@ -9,10 +9,12 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
 
-/** What a hunter does to the world is heard as well: a hard landing. */
+/** What a hunter does to the world is heard as well: a hard landing, a door. */
 public final class MistinnClatterTest {
 	private static ServerPlayer hunter(final GameTestHelper helper, final Vec3 where) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
@@ -47,6 +49,35 @@ public final class MistinnClatterTest {
 		helper.assertTrue(NoiseService.heard(near) != null, "a long drop is");
 		gone(hunter);
 		helper.succeed();
+	}
+
+	/** A door is heard opened, thrown open at a run from further, eased open crouched hardly; one a lever works is not. */
+	@GameTest(maxTicks = 40)
+	public void aDoorIsHeard(final GameTestHelper helper) {
+		floor(helper);
+		BlockPos door = new BlockPos(1, 2, 2);
+		helper.setBlock(door, Blocks.SPRUCE_DOOR.defaultBlockState());
+		helper.setBlock(door.above(), Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+		ServerPlayer hunter = hunter(helper, new Vec3(1.5, 2.0, 1.2));
+		Mob near = listener(helper, new Vec3(1.5, 2.0, 7.2));
+		DoorBlock leaf = (DoorBlock) Blocks.SPRUCE_DOOR;
+		BlockPos at = helper.absolutePos(door);
+		leaf.setOpen(null, helper.getLevel(), helper.getLevel().getBlockState(at), at, true);
+		helper.assertTrue(NoiseService.heard(near) == null, "one that opens by itself gives nobody away");
+		hunter.setShiftKeyDown(true);
+		leaf.setOpen(hunter, helper.getLevel(), helper.getLevel().getBlockState(at), at, false);
+		helper.assertTrue(NoiseService.heard(near) == null, "eased shut, it is not heard six blocks off");
+		hunter.setShiftKeyDown(false);
+		helper.runAfterDelay(NoiseService.REPEAT + 1, () -> {
+			near.setTarget(null);
+			NoiseService.forget(near);
+			hunter.snapTo(helper.absoluteVec(new Vec3(1.5, 2.0, 1.2)));
+			near.snapTo(helper.absoluteVec(new Vec3(1.5, 2.0, 7.2)));
+			leaf.setOpen(hunter, helper.getLevel(), helper.getLevel().getBlockState(at), at, true);
+			helper.assertTrue(NoiseService.heard(near) != null, "opened as anyone opens a door, it is");
+			gone(hunter);
+			helper.succeed();
+		});
 	}
 
 	private static void land(final ServerPlayer hunter, final double fell) {
