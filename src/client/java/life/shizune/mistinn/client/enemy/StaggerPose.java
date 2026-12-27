@@ -14,6 +14,9 @@ import net.minecraft.world.entity.LivingEntity;
  *
  * <p>斧頭卡住: whoever's axe is fast in a tree has both hands on it and pulls, plants a foot against the trunk and pulls
  * again, and staggers back when it comes.
+ *
+ * <p>撞暈: a beast that ran its head into a wall is thrown back on its haunches, then stands with its legs apart and its
+ * head hanging, swinging from side to side, and shakes it clear at the end.
  */
 final class StaggerPose {
 	/** How it is staggered, for how long it has been, in ticks, and how long there is to go. */
@@ -53,6 +56,7 @@ final class StaggerPose {
 		switch (held.way()) {
 			case ON_ITS_BACK -> onItsBack(bones, held, time);
 			case AXE_STUCK -> axeStuck(bones, held);
+			case DAZED -> dazed(bones, held);
 			default -> {
 				return false;
 			}
@@ -81,6 +85,26 @@ final class StaggerPose {
 		bones.set("head", 0.12F + back * 0.6F - 0.3F * heave, 0.0F, 0.10F * heave, hold);
 		bones.turn("right_arm", -0.9F * loose, 0.0F, 0.4F * loose);
 		bones.turn("left_arm", -0.5F * loose, 0.0F, -0.8F * loose);
+	}
+
+	private static void dazed(final EnemyBones bones, final Held held) {
+		float t = held.since();
+		float struck = t < 3.0F ? Mth.smoothstep(t / 3.0F) : 1.0F - Mth.smoothstep(Math.min(1.0F, (t - 3.0F) / 9.0F));
+		float hangs = Mth.smoothstep(Mth.clamp((t - 5.0F) / 9.0F, 0.0F, 1.0F)) * Mth.smoothstep(Math.min(1.0F, held.left() / 10.0F));
+		// slow and wide at first, dying away; then a quick shake to clear it
+		float swing = hangs * (0.42F - 0.004F * t) * Mth.sin(t * 0.30F);
+		float shake = held.left() < 16.0F ? 0.34F * Mth.sin(Mth.PI * held.left() / 16.0F) * Mth.sin(t * 1.9F) : 0.0F;
+		bones.lean(-0.20F * struck, 0.05F * hangs * Mth.sin(t * 0.30F - 0.9F), 0.0F, -2.0F * struck);
+		bones.turn("neck", -0.25F * struck + 0.16F * hangs, swing * 0.5F, 0.0F);
+		bones.turn("head", -0.35F * struck + 0.26F * hangs, swing + shake, 0.45F * swing - shake * 0.4F);
+		bones.turn("mouth", 0.35F * struck + 0.16F * hangs, 0.0F, 0.0F);
+		bones.turn("right_ear", 0.0F, 0.0F, 0.5F * hangs - shake);
+		bones.turn("left_ear", 0.0F, 0.0F, -0.5F * hangs - shake);
+		// legs set wide to stay up on
+		bones.turn("right_front_leg", -0.42F * struck, 0.0F, 0.13F * hangs);
+		bones.turn("left_front_leg", -0.30F * struck, 0.0F, -0.13F * hangs);
+		bones.turn("right_hind_leg", 0.20F * struck, 0.0F, 0.10F * hangs);
+		bones.turn("left_hind_leg", 0.20F * struck, 0.0F, -0.10F * hangs);
 	}
 
 	private static void onItsBack(final EnemyBones bones, final Held held, final float time) {

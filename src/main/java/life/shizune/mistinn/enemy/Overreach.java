@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * 揮空: a blow let go at a hunter who is no longer there goes on to whatever stands behind them. An axe bites into wood
- * and has to be worked loose, and until it is, whoever swung it is fast to the spot.
+ * and has to be worked loose, and until it is, whoever swung it is fast to the spot; a heavy beast runs on ({@link Slam}).
  */
 public final class Overreach {
 	/** How long an axe takes to work loose, in ticks. */
@@ -48,7 +48,11 @@ public final class Overreach {
 
 	/** A blow with this much reach went past its hunter, along {@code way} (flat, of length one). */
 	static void missed(final ServerLevel level, final Mob mob, final Vec3 way, final double reach) {
-		if (mob.isPassenger() || !StaggerService.staggers(mob) || !mob.getMainHandItem().is(ItemTags.AXES)) {
+		if (mob.isPassenger()) {
+			return;
+		}
+		Slam.charged(mob, way);
+		if (!StaggerService.staggers(mob) || !mob.getMainHandItem().is(ItemTags.AXES)) {
 			return;
 		}
 		for (double height : HEIGHTS) {

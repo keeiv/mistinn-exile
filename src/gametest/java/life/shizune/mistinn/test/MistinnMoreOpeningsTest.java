@@ -127,4 +127,33 @@ public final class MistinnMoreOpeningsTest {
 			}
 		});
 	}
+
+	/** A ravager whose hunter rolls out from under its blow runs on into the wall behind them, and stands there dazed; with nothing there it only runs on. */
+	@GameTest(maxTicks = 60)
+	public void aChargeEndsAtTheWall(final GameTestHelper helper) {
+		this.charge(helper, true);
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aChargeIntoTheOpenIsOnlyAMiss(final GameTestHelper helper) {
+		this.charge(helper, false);
+	}
+
+	private void charge(final GameTestHelper helper, final boolean wall) {
+		floor(helper);
+		if (wall) {
+			BlockPos.betweenClosed(6, 2, 0, 6, 4, 7).forEach(pos -> helper.setBlock(pos, Blocks.STONE_BRICKS));
+		}
+		ServerPlayer hunter = hunter(helper, new Vec3(5.2, 2.0, 3.5));
+		Mob ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, new Vec3(3.2, 2.0, 3.5));
+		WindupService.intercept(ravager, helper.getLevel(), hunter);
+		helper.runAfterDelay(6, () -> RollService.request(hunter, 0.0F));
+		helper.runAfterDelay(30, () -> {
+			StaggerService.Stagger stagger = ravager.getAttached(StaggerService.STAGGER);
+			check(helper, wall == (stagger != null && stagger.way() == StaggerService.Way.DAZED), "dazed: " + stagger + " with a wall " + wall);
+			ravager.discard();
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.succeed();
+		});
+	}
 }

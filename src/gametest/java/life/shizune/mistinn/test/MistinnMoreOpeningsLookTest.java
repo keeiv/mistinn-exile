@@ -57,7 +57,17 @@ public final class MistinnMoreOpeningsLookTest implements FabricClientGameTest {
 			});
 			spiders(context, world);
 			axes(context, world);
+			beasts(context, world);
 		}
+	}
+
+	private static void beasts(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		run(world, "summon ravager 1.9 200 6.5 {Rotation:[200f,0f]}", "summon hoglin -1.5 200 5 {Rotation:[160f,0f],IsImmuneToZombification:1b}");
+		context.waitTicks(5);
+		with(world, (mob, hunter) -> StaggerService.stagger(mob, 70, new Vec3(0.0, 0.0, 1.0), StaggerService.Way.DAZED));
+		reel(context, "beast", 2, 2, 9, 8, 10, 10, 18, 4, 3);
+		run(world, "kill @e[type=!player]");
+		context.waitTicks(60);
 	}
 
 	private static void axes(final ClientGameTestContext context, final TestSingleplayerContext world) {
