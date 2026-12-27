@@ -6,6 +6,7 @@ import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.hardship.RustAnchorWeapons;
+import life.shizune.mistinn.home.PracticeRounds;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.skill.StrengthPerks;
@@ -146,7 +147,7 @@ public final class Edge {
 
 	/** As above, for a blow that may have reached several; {@code hard} when any of them was hard. */
 	public static void landed(final ServerPlayer hunter, final ItemStack weapon, final int units, final boolean hard) {
-		if (units <= 0 || hunter.hasInfiniteMaterials() || !has(weapon)) {
+		if (units <= 0 || hunter.hasInfiniteMaterials() || !has(weapon) || PracticeRounds.at(hunter)) {
 			return;
 		}
 		// a blade dressed with crystal grit is made for what is hard

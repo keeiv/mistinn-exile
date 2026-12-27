@@ -39,7 +39,7 @@ public final class ItemSizes {
 		put(2, 3, Items.ELYTRA);
 		// shears are small for a tool; an armour stand is as tall as a hunter
 		put(1, 2, Items.SHEARS, Items.BRUSH);
-		put(1, 3, Items.ARMOR_STAND);
+		put(1, 3, Items.ARMOR_STAND, life.shizune.mistinn.registry.HomeEntities.PRACTICE_POST_ITEM);
 
 		put(1, 1, MistinnItems.SALT);
 		put(1, 2, MistinnItems.LAMP_OIL);

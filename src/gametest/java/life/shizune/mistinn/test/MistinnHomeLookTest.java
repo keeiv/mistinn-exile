@@ -63,6 +63,19 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			world.getServer().runOnServer(MistinnHomeLookTest::rugs);
 			context.waitTicks(20);
 			picture(context, "rugs");
+			world.getServer().runOnServer(MistinnHomeLookTest::posts);
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> strike(server, 30.0F));
+			context.waitTicks(1);
+			picture(context, "post-over");
+			context.waitTicks(4);
+			picture(context, "post-back");
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> strike(server, 12.5F));
+			context.waitTicks(20);
+			world.getServer().runOnServer(server -> strike(server, 12.5F));
+			context.waitTicks(80);
+			picture(context, "post-round");
 		}
 	}
 
@@ -182,6 +195,30 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 		}
 		look(server, p, 0.5, -0.6, 32.0F);
 		server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+	}
+
+	/** Three posts: one facing the hunter, one turned an eighth, one with its back to them; each about to be struck from the hunter's left. */
+	private static void posts(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		BlockPos p = floor(server);
+		for (int i = 0; i < 3; i++) {
+			life.shizune.mistinn.home.PracticePost post = life.shizune.mistinn.registry.HomeEntities.PRACTICE_POST.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			post.snapTo(p.getX() + 2.5 - i * 1.8, p.getY(), p.getZ() + 2.8, i == 0 ? 180.0F : i == 1 ? 225.0F : 0.0F, 0.0F);
+			post.setYBodyRot(post.getYRot());
+			post.setYHeadRot(post.getYRot());
+			level.addFreshEntity(post);
+		}
+		look(server, p, 0.2, 0.0, 8.0F);
+	}
+
+	private static void strike(final MinecraftServer server, final float much) {
+		ServerLevel level = server.overworld();
+		net.minecraft.server.level.ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
+		for (life.shizune.mistinn.home.PracticePost post : level.getEntitiesOfClass(life.shizune.mistinn.home.PracticePost.class, hunter.getBoundingBox().inflate(12.0))) {
+			net.minecraft.world.entity.projectile.arrow.Arrow shaft = net.minecraft.world.entity.EntityTypes.ARROW.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+			shaft.setPos(post.getX() + 5.0, post.getY() + 1.0, post.getZ());
+			post.hurtServer(level, level.damageSources().arrow(shaft, hunter), much);
+		}
 	}
 
 	/** One bare stand, dressed with real clicks: what is held goes on it, and an empty hand takes it off again. */
