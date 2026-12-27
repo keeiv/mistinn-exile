@@ -41,7 +41,9 @@ public final class StaggerService {
 		/** Tugging at an axe that is fast in a tree. */
 		AXE_STUCK,
 		/** On its feet, but its head is going round. */
-		DAZED;
+		DAZED,
+		/** Fallen to the ground, with no wind left to carry it. */
+		WINDLESS;
 
 		static final StreamCodec<ByteBuf, Way> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(id -> values()[Math.floorMod(id, values().length)], Way::ordinal);
 	}

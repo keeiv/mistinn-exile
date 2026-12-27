@@ -33,6 +33,7 @@ import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.Witch;
 import net.minecraft.world.entity.monster.illager.Pillager;
 import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.BreezeWindCharge;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
@@ -88,6 +89,7 @@ public final class Openings {
 		Opening drawn = new Opening((mob, source) -> mob.isUsingItem() && mob.getUseItem().is(Items.BOW) && mob.getTicksUsingItem() >= DRAWN, 40, false, Openings::snap);
 		List.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED).forEach(type -> KINDS.put(type, drawn));
 		KINDS.put(EntityTypes.ENDERMAN, new Opening((mob, source) -> mob.level().getGameTime() - ARRIVED.getOrDefault(mob, -100L) <= FINDS_ITS_FEET, 50, false, mob -> { }));
+		KINDS.put(EntityTypes.BREEZE, new Opening((mob, source) -> source.getDirectEntity() instanceof BreezeWindCharge, 80, StaggerService.Way.WINDLESS, true, Openings::blownOut));
 		// one more to a line
 	}
 
@@ -185,6 +187,11 @@ public final class Openings {
 		if (mob.level() instanceof ServerLevel level) {
 			level.sendParticles(ParticleTypes.CLOUD, mob.getX(), mob.getY(0.5), mob.getZ(), 20, 0.3, 0.5, 0.3, 0.03);
 		}
+	}
+
+	/** Its own wind blows out the one that carries it. */
+	private static void blownOut(final Mob mob) {
+		mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.BREEZE_HURT, SoundSource.HOSTILE, 1.4F, 0.6F);
 	}
 
 	/** Whatever keeps it up is no use to it: it drops until it lands or has its wits back. */
