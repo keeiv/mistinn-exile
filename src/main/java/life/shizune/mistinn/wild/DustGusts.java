@@ -36,6 +36,8 @@ public final class DustGusts {
 	public static final double SHOVE = 1.1;
 	public static final double BRACED = 0.2;
 	private static final int REST = 160;
+	/** How far round from the wind a gust may come, in all, in radians. */
+	private static final float SLANT = 1.4F;
 	/** How far upwind a pillar or wall still keeps the gust off a hunter. */
 	private static final double LEE = 2.5;
 
@@ -93,7 +95,8 @@ public final class DustGusts {
 				|| !certain && level.getRandom().nextInt(ODDS) != 0) {
 				continue;
 			}
-			float angle = level.getRandom().nextFloat() * Mth.TWO_PI;
+			// from about where the wind blows
+			float angle = Airs.way(level.getGameTime(), 0.0F) + (level.getRandom().nextFloat() - 0.5F) * SLANT;
 			Vec3 way = new Vec3(Mth.cos(angle), 0.0, Mth.sin(angle));
 			COMING.put(id, new Gust(way, WARNS));
 			Vec3 from = player.position().subtract(way.scale(6.0));
