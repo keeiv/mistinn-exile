@@ -1,0 +1,7 @@
+{
+  "parent": "mistinn:item/hide_rug",
+  "textures": {
+    "head": "mistinn:block/frostmane_gold_rug_head",
+    "foot": "mistinn:block/frostmane_gold_rug_foot"
+  }
+}

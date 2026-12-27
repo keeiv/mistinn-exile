@@ -1,0 +1,7 @@
+{
+  "parent": "mistinn:block/hide_rug",
+  "textures": {
+    "rug": "mistinn:block/stormhide_rug_head",
+    "particle": "mistinn:block/stormhide_rug_head"
+  }
+}

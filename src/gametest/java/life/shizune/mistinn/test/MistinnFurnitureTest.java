@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.block.DryingRackBlock;
+import life.shizune.mistinn.block.HideRugBlock;
 import life.shizune.mistinn.block.WeaponRackBlockEntity;
 import life.shizune.mistinn.food.RustAnchorFood;
 import life.shizune.mistinn.food.StationFood;
@@ -24,6 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -69,6 +71,42 @@ public final class MistinnFurnitureTest {
 		}
 		helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityTypes.ITEM).size() == 6, "each rack taken down with two weapons in it lets go of them");
 		helper.succeed();
+	}
+
+	/** A rug lies two blocks long, is not laid where its head would hang in the air, and comes up whole and once from either end. */
+	@GameTest(maxTicks = 40)
+	public void aRugLiesInTwoHalvesAndComesUpOnce(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		for (int z = 1; z <= 6; z++) {
+			helper.setBlock(new BlockPos(3, 1, z), z == 6 ? Blocks.AIR : Blocks.STONE);
+		}
+		BlockPos at = helper.absolutePos(SPOT);
+		hunter.setYRot(0.0F);
+		for (net.minecraft.world.level.block.Block rug : HomeBlocks.rugs()) {
+			for (boolean head : new boolean[] {true, false}) {
+				lay(level, hunter, rug, at);
+				helper.assertTrue(level.getBlockState(at).is(rug) && level.getBlockState(at.south()).is(rug) && level.getBlockState(at.south()).getValue(HideRugBlock.PART) == BedPart.HEAD,
+					"the head lies away from whoever lays it");
+				level.destroyBlock(head ? at.south() : at, true, hunter);
+				helper.assertTrue(level.getBlockState(at).isAir() && level.getBlockState(at.south()).isAir(), "both halves are gone");
+				List<net.minecraft.world.entity.item.ItemEntity> left = helper.getEntities(net.minecraft.world.entity.EntityTypes.ITEM);
+				helper.assertTrue(left.size() == 1 && left.getFirst().getItem().is(rug.asItem()), "one rug comes up, from its " + (head ? "head" : "foot") + ": " + left);
+				left.getFirst().discard();
+			}
+		}
+		lay(level, hunter, HomeBlocks.rugs().getFirst(), at.south(2));
+		helper.assertTrue(level.getBlockState(at.south(2)).isAir(), "not over an edge");
+		lay(level, hunter, HomeBlocks.rugs().getFirst(), at);
+		level.destroyBlock(at.south().below(), false);
+		helper.assertTrue(level.getBlockState(at).isAir() && level.getBlockState(at.south()).isAir(), "and it does not hang in the air when the floor goes");
+		helper.succeed();
+	}
+
+	private static void lay(final ServerLevel level, final ServerPlayer hunter, final net.minecraft.world.level.block.Block rug, final BlockPos at) {
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(rug));
+		hunter.getMainHandItem().useOn(new net.minecraft.world.item.context.UseOnContext(hunter, InteractionHand.MAIN_HAND,
+			new BlockHitResult(Vec3.atBottomCenterOf(at), Direction.UP, at.below(), false)));
 	}
 
 	private static int hanging(final GameTestHelper helper, final DryingRackBlock.Strip strip) {

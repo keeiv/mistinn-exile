@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "mistinn:frostmane_gold_pelt",
+    "~": "minecraft:string"
+  },
+  "pattern": [
+    "#",
+    "#",
+    "~"
+  ],
+  "result": {
+    "id": "mistinn:frostmane_gold_rug"
+  }
+}
