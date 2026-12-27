@@ -1,6 +1,7 @@
 package life.shizune.mistinn.registry;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.home.Fireside;
 import life.shizune.mistinn.home.PracticePost;
 import life.shizune.mistinn.home.PracticePostItem;
 import life.shizune.mistinn.home.PracticeRounds;
@@ -22,11 +23,17 @@ public final class HomeEntities {
 	private static final ResourceKey<Item> POST_ITEM = ResourceKey.create(Registries.ITEM, Mistinn.id("practice_post"));
 	public static final Item PRACTICE_POST_ITEM = Registry.register(BuiltInRegistries.ITEM, POST_ITEM, new PracticePostItem(new Item.Properties().stacksTo(16).setId(POST_ITEM)));
 
+	private static final ResourceKey<EntityType<?>> SEAT = ResourceKey.create(Registries.ENTITY_TYPE, Mistinn.id("fireside"));
+	/** 火邊: where someone sits by a campfire; nothing of it is seen, and it is gone when they get up. */
+	public static final EntityType<Fireside> FIRESIDE = Registry.register(BuiltInRegistries.ENTITY_TYPE, SEAT,
+		EntityType.Builder.<Fireside>of(Fireside::new, MobCategory.MISC).sized(0.2F, 0.1F).passengerAttachments(0.0F).clientTrackingRange(10).noSummon().build(SEAT));
+
 	private HomeEntities() {
 	}
 
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(PRACTICE_POST, PracticePost.createAttributes());
 		PracticeRounds.init();
+		Fireside.register();
 	}
 }

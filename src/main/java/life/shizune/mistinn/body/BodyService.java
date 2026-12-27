@@ -527,7 +527,7 @@ public final class BodyService {
 					// an open wound or a starved limb does not mend by itself
 					if (value > 0.0F && value < max && !WoundService.drains(player, part)) {
 						mended = mended.with(part, Math.min(max, value + life.shizune.mistinn.skill.BodyPerks.mending(player)
-							* life.shizune.mistinn.trial.BoonGuards.mending(player)));
+							* life.shizune.mistinn.trial.BoonGuards.mending(player) * life.shizune.mistinn.home.Fireside.mending(player)));
 						player.causeFoodExhaustion(0.05F);
 					}
 				}
