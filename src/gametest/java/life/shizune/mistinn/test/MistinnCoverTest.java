@@ -9,6 +9,9 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -66,6 +69,28 @@ public final class MistinnCoverTest {
 			level.getServer().getPlayerList().remove(hunter);
 		}
 		helper.succeed();
+	}
+
+	/** While thunder rolls nothing the hunter does is heard but a bell, and it is over soon. */
+	@GameTest(maxTicks = 120)
+	public void thunderCoversBlows(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer hunter = hunter(helper);
+		double blow = radius(hunter, NoiseService.Noise.HEAVY);
+		helper.assertTrue(blow > 0.0, "a heavy blow is heard");
+		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+		bolt.setVisualOnly(true);
+		// high above, so that the tests round about hear as well as ever
+		bolt.snapTo(hunter.getX(), hunter.getY() + Cover.THUNDER_REACH - 0.5, hunter.getZ(), 0.0F, 0.0F);
+		level.addFreshEntity(bolt);
+		helper.assertTrue(radius(hunter, NoiseService.Noise.HEAVY) == 0.0, "not while the thunder rolls");
+		helper.assertTrue(radius(hunter, NoiseService.Noise.BELL) > 0.0, "a bell is");
+		helper.assertFalse(Cover.thunder(level, hunter.position().add(Cover.THUNDER_REACH + 20.0, 0.0, 0.0)), "nor is it over the next valley");
+		helper.runAfterDelay(Cover.ROLLS + 5, () -> {
+			near(helper, radius(hunter, NoiseService.Noise.HEAVY), blow, "a blow after the thunder");
+			level.getServer().getPlayerList().remove(hunter);
+			helper.succeed();
+		});
 	}
 
 	private static void near(final GameTestHelper helper, final double found, final double wanted, final String what) {
