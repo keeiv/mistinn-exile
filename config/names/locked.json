@@ -4254,6 +4254,7 @@
   "life.shizune.mistinn.mixin.DownedNoPreyMixin",
   "life.shizune.mistinn.mixin.DrillRecipeBookMixin",
   "life.shizune.mistinn.mixin.EdgeBlowMixin",
+  "life.shizune.mistinn.mixin.EndermanStepMixin",
   "life.shizune.mistinn.mixin.EntityRideMixin",
   "life.shizune.mistinn.mixin.EntityStorageAccessor",
   "life.shizune.mistinn.mixin.ExhibitStillMixin",

@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -152,6 +153,26 @@ public final class MistinnMoreOpeningsTest {
 			StaggerService.Stagger stagger = ravager.getAttached(StaggerService.STAGGER);
 			check(helper, wall == (stagger != null && stagger.way() == StaggerService.Way.DAZED), "dazed: " + stagger + " with a wall " + wall);
 			ravager.discard();
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.succeed();
+		});
+	}
+
+	/** An enderman struck where it stands is only struck; struck as it arrives it is caught, and cannot step away. */
+	@GameTest(maxTicks = 60)
+	public void anEndermanArrivesOffBalance(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer hunter = hunter(helper, new Vec3(1.5, 2.0, 1.5));
+		Enderman enderman = helper.spawnWithNoFreeWill(EntityTypes.ENDERMAN, new Vec3(4.5, 2.0, 1.5));
+		strike(hunter, enderman);
+		check(helper, !StaggerService.staggered(enderman), "one that has stood there is not open");
+		Vec3 to = helper.absoluteVec(new Vec3(3.5, 2.0, 5.5));
+		check(helper, enderman.teleport(to.x, to.y, to.z), "it steps across");
+		helper.runAfterDelay(6, () -> {
+			strike(hunter, enderman);
+			check(helper, StaggerService.staggered(enderman), "just arrived, it is");
+			check(helper, !enderman.teleport(to.x, to.y, to.z - 3.0), "and it is held there");
+			enderman.discard();
 			hunter.level().getServer().getPlayerList().remove(hunter);
 			helper.succeed();
 		});
