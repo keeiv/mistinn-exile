@@ -24,6 +24,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -96,6 +97,25 @@ public final class MistinnHomeBlocksTest {
 		helper.assertTrue(grown, "the sapling in the open is a tree with a trunk");
 		helper.assertTrue(needles, "and has its needles");
 		helper.assertTrue(waits, "the one under a roof waits, and the roof is whole");
+		helper.succeed();
+	}
+
+	/** Each small plant goes into a pot by hand, and the pot gives both back. */
+	@GameTest(maxTicks = 20)
+	public void plantsGoIntoPots(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos pot = new BlockPos(2, 2, 2);
+		BlockPos at = helper.absolutePos(pot);
+		Player hunter = helper.makeMockPlayer(GameType.SURVIVAL);
+		for (Block potted : HomeBlocks.potted()) {
+			Block plant = ((FlowerPotBlock) potted).getPotted();
+			helper.setBlock(pot, Blocks.FLOWER_POT);
+			hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(plant));
+			level.getBlockState(at).useItemOn(hunter.getMainHandItem(), level, hunter, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
+			helper.assertBlockPresent(potted, pot);
+			List<ItemStack> drops = Block.getDrops(potted.defaultBlockState(), level, at, null, null, ItemStack.EMPTY);
+			helper.assertTrue(drops.size() == 2 && drops.getFirst().is(Items.FLOWER_POT) && drops.getLast().is(plant.asItem()), "a pot and a plant come of " + potted + ": " + drops);
+		}
 		helper.succeed();
 	}
 
