@@ -156,7 +156,7 @@ public final class NoiseService {
 			return;
 		}
 		last[noise.ordinal()] = now;
-		reach(hunter.level(), hunter.position(), radius(hunter, noise) * louder, !noise.throughWalls, null);
+		reach(hunter.level(), hunter.position(), radius(hunter, noise) * louder, !noise.throughWalls, mob -> true, null);
 	}
 
 	/** Every listening creature in range with nothing to chase, and no wall too thick between, comes to look. */
@@ -166,7 +166,7 @@ public final class NoiseService {
 
 	/** As {@link #hear(ServerLevel, Vec3, double)}, telling {@code each} of every creature that comes. */
 	public static int hear(final ServerLevel level, final Vec3 at, final double radius, final java.util.function.@Nullable Consumer<Mob> each) {
-		return reach(level, at, radius, true, each);
+		return reach(level, at, radius, true, mob -> true, each);
 	}
 
 	/**
@@ -185,7 +185,12 @@ public final class NoiseService {
 
 	/** Every listening creature in range with nothing to chase comes after a scent, whatever stands between. */
 	public static int smell(final ServerLevel level, final Vec3 at, final double radius) {
-		return reach(level, at, radius, false, null);
+		return smell(level, at, radius, mob -> true);
+	}
+
+	/** As {@link #smell(ServerLevel, Vec3, double)}, only for the creatures {@code whose} noses it can reach. */
+	public static int smell(final ServerLevel level, final Vec3 at, final double radius, final java.util.function.Predicate<Mob> whose) {
+		return reach(level, at, radius, false, whose, null);
 	}
 
 	/** How much of a noise's reach is left with a depth of solid blocks in its way. */
@@ -212,13 +217,14 @@ public final class NoiseService {
 		return far <= radius * carry(RAYS.around(blocks, at, ear));
 	}
 
-	private static int reach(final ServerLevel level, final Vec3 at, final double radius, final boolean walls, final java.util.function.@Nullable Consumer<Mob> each) {
+	private static int reach(final ServerLevel level, final Vec3 at, final double radius, final boolean walls, final java.util.function.Predicate<Mob> whose,
+		final java.util.function.@Nullable Consumer<Mob> each) {
 		long now = level.getGameTime();
 		double radiusSq = radius * radius;
 		LoadedBlocks blocks = walls ? new LoadedBlocks(level) : null;
 		int heard = 0;
 		for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(at, at).inflate(radius),
-			m -> m.isAlive() && !m.isNoAi() && m.getTarget() == null && listens(m))) {
+			m -> m.isAlive() && !m.isNoAi() && m.getTarget() == null && listens(m) && whose.test(m))) {
 			double distSq = mob.position().distanceToSqr(at);
 			if (distSq > radiusSq || ExecutionService.holdsMob(mob)) {
 				continue;
@@ -308,11 +314,14 @@ public final class NoiseService {
 				}
 			}
 		}
+		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
+			BloodInWater.tick(hunter, server.getTickCount());
+		}
 		if (server.getTickCount() % SCENT_INTERVAL != 0) {
 			return;
 		}
 		for (ServerPlayer hunter : server.getPlayerList().getPlayers()) {
-			if (bleeding(hunter)) {
+			if (bleeding(hunter) && !BloodInWater.smell(hunter, radius(hunter, Noise.BLOOD))) {
 				smell(hunter.level(), hunter.position(), radius(hunter, Noise.BLOOD));
 			}
 		}
@@ -339,8 +348,12 @@ public final class NoiseService {
 				mob.getGoalSelector().addGoal(4, new InvestigateGoal(mob));
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.getPlayer().getUUID()));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			LAST.remove(handler.getPlayer().getUUID());
+			BloodInWater.forget(handler.getPlayer().getUUID());
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			BloodInWater.clear();
 			LAST.clear();
 			HEARD.clear();
 		});
