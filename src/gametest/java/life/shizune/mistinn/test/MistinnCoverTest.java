@@ -1,0 +1,74 @@
+package life.shizune.mistinn.test;
+
+import life.shizune.mistinn.enemy.Cover;
+import life.shizune.mistinn.enemy.NoiseService;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.commands.FillBiomeCommand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/** What the world takes off a hunter's noise and scent. The weather is the whole world's: it is turned and turned back within one tick, so no other test ever sees it. */
+public final class MistinnCoverTest {
+	/** A hunter standing on plain ground on the test's own spot. */
+	private static ServerPlayer hunter(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.DIRT);
+		Vec3 at = helper.absoluteVec(new Vec3(2.5, 2.0, 2.5));
+		hunter.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		return hunter;
+	}
+
+	private static double radius(final ServerPlayer hunter, final NoiseService.Noise noise) {
+		return NoiseService.radius(hunter, noise);
+	}
+
+	/** Rain drowns out part of a noise and washes off part of a scent, a storm more, and a bell is heard over both. */
+	@GameTest(maxTicks = 20)
+	public void rainCoversSteps(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer hunter = hunter(helper);
+		// the ground the tests stand on is a desert, where it never rains
+		BlockPos here = hunter.blockPosition();
+		FillBiomeCommand.fill(level, here.offset(-2, -2, -2), here.offset(2, 2, 2), level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+		float rain = level.getRainLevel(1.0F);
+		float thunder = level.getThunderLevel(1.0F);
+		try {
+			level.setRainLevel(0.0F);
+			double dry = radius(hunter, NoiseService.Noise.SPRINT);
+			double scent = radius(hunter, NoiseService.Noise.BLOOD);
+			double bell = radius(hunter, NoiseService.Noise.BELL);
+			level.setRainLevel(1.0F);
+			near(helper, radius(hunter, NoiseService.Noise.SPRINT), dry * Cover.RAIN, "a run in the rain");
+			near(helper, radius(hunter, NoiseService.Noise.BLOOD), scent, "blood under a roof");
+			hunter.snapTo(hunter.getX(), level.getHeight(Heightmap.Types.MOTION_BLOCKING, here.getX(), here.getZ()), hunter.getZ(), 0.0F, 0.0F);
+			FillBiomeCommand.fill(level, hunter.blockPosition().offset(-2, -2, -2), hunter.blockPosition().offset(2, 2, 2),
+				level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+			near(helper, radius(hunter, NoiseService.Noise.BLOOD), scent * Cover.WASHED, "blood in the open rain");
+			near(helper, radius(hunter, NoiseService.Noise.BELL), bell, "a bell in the rain");
+			level.setThunderLevel(1.0F);
+			near(helper, radius(hunter, NoiseService.Noise.SPRINT), dry * Cover.STORM, "a run in a storm");
+			BlockPos deep = hunter.blockPosition().below(Cover.RAIN_DEPTH + 2);
+			helper.assertTrue(Cover.rain(level, deep) == 1.0, "deep under the ground nothing is heard of it");
+			// crouched as well, the noise is still there
+			hunter.setShiftKeyDown(true);
+			helper.assertTrue(radius(hunter, NoiseService.Noise.SPRINT) >= NoiseService.Noise.SPRINT.radius * Math.min(0.5, Cover.LEAST) - 0.01, "never less than its floor");
+		} finally {
+			level.setRainLevel(rain);
+			level.setThunderLevel(thunder);
+			level.getServer().getPlayerList().remove(hunter);
+		}
+		helper.succeed();
+	}
+
+	private static void near(final GameTestHelper helper, final double found, final double wanted, final String what) {
+		helper.assertTrue(Math.abs(found - wanted) < 0.01, what + " carries " + found + ", not " + wanted);
+	}
+}

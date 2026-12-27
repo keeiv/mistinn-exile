@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * every block of stone between a noise and its ears cuts how far the noise carries, wool more, a closed door less, and a
  * noise finds its way round through a doorway or past a corner. A hunter crouched behind a thick wall is near silent; one
  * sprinting past an open door is not. A scent is no sound: it drifts by distance alone; and a golden bell's toll, meant
- * to call the whole shore from inside a lighthouse, carries past any wall.
+ * to call the whole shore from inside a lighthouse, carries past any wall. What the world itself drowns out or washes
+ * off (the rain) is {@link Cover}'s to say.
  *
  * <p>Light gives a hunter away, and the dark hides one who keeps low. In the dark (the place's own light, not what they
  * carry; in a world with a sky), a hunter crouched with no light in hand is seen from only a share of a creature's usual
@@ -122,11 +123,13 @@ public final class NoiseService {
 		// a Rust Anchor shore listens harder
 		double ears = life.shizune.mistinn.hardship.Ferocity.of(hunter.level()).hearing();
 		if (noise == Noise.BLOOD) {
-			return (noise.radius + SCENT_PER_DEAD_PART * BodyService.get(hunter).destroyedCount()) * ears;
+			return (noise.radius + SCENT_PER_DEAD_PART * BodyService.get(hunter).destroyedCount()) * ears * Cover.scent(hunter);
 		}
 		// what the hunter wears rattles or keeps quiet
-		return (noise.muffled && hunter.isShiftKeyDown() ? noise.radius / 2.0 : noise.radius) * ears * life.shizune.mistinn.gear.GearBurden.noise(hunter)
+		double bare = (noise.muffled && hunter.isShiftKeyDown() ? noise.radius / 2.0 : noise.radius) * ears * life.shizune.mistinn.gear.GearBurden.noise(hunter)
 			* life.shizune.mistinn.skill.SpeedPerks.noise(hunter, noise);
+		// a bell is meant to be heard over anything
+		return noise.throughWalls ? bare : Cover.noise(hunter, noise, bare, ears);
 	}
 
 	/** The hunter made this noise where they stand. */
