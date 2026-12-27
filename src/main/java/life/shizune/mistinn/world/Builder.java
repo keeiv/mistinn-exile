@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.entity.BrushableBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.SignText;
 import net.minecraft.world.level.block.entity.SignTextSlot;
@@ -345,6 +346,33 @@ public final class Builder {
 		this.facing(x, y, z, block, direction);
 		ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Mistinn.id(lootTable));
 		RandomizableContainer.setBlockEntityLootTable(this.level, this.random, this.at(x, y, z), key);
+	}
+
+	/**
+	 * Hides things in the open ground round the structure, for whoever comes with a brush: up to {@code count} of them, between
+	 * {@code near} and {@code far} blocks out, wherever the dry ground is earth, sand, gravel or salt and nothing stands on it.
+	 */
+	public void bury(final int count, final int near, final int far, final String lootTable) {
+		ResourceKey<LootTable> key = ResourceKey.create(Registries.LOOT_TABLE, Mistinn.id(lootTable));
+		int hidden = 0;
+		for (int i = 0; i < count * 12 && hidden < count; i++) {
+			double angle = this.random.nextDouble() * Math.PI * 2.0;
+			double out = near + this.random.nextDouble() * (far - near);
+			int x = (int) Math.round(Math.cos(angle) * out);
+			int z = (int) Math.round(Math.sin(angle) * out);
+			int y = this.surface(x, z);
+			BlockState ground = this.get(x, y, z);
+			boolean sand = ground.is(BlockTags.SAND);
+			if (Math.abs(y) > 3 || this.wet(x, z) || !this.get(x, y + 1, z).canBeReplaced() || !this.get(x, y - 1, z).isCollisionShapeFullBlock(this.level, this.at(x, y - 1, z))
+				|| !sand && !ground.is(BlockTags.SUBSTRATE_OVERWORLD) && !ground.is(Blocks.GRAVEL) && !ground.is(Blocks.CALCITE)) {
+				continue;
+			}
+			this.set(x, y, z, sand ? Blocks.SUSPICIOUS_SAND : Blocks.SUSPICIOUS_GRAVEL);
+			if (this.level.getBlockEntity(this.at(x, y, z)) instanceof BrushableBlockEntity brushed) {
+				brushed.setLootTable(key, this.random.nextLong());
+			}
+			hidden++;
+		}
 	}
 
 	// ── The ground ────────────────────────────────────────────────

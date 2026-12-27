@@ -210,6 +210,7 @@ public final class Watchpost {
 		for (int z = -4; z >= -12; z--) {
 			b.cover((z & 1) == 0 ? 0 : -1, z, Blocks.CALCITE, 3);
 		}
+		b.bury(4, 5, 10, "archaeology/watchpost");
 		b.settle();
 	}
 

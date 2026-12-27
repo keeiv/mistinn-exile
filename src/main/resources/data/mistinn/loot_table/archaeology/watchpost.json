@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:archaeology",
+  "random_sequence": "mistinn:archaeology/watchpost",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:bell_pottery_sherd",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_nugget",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:candle",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:flint",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:paper_cartridge",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}
