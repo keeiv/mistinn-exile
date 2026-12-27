@@ -39,7 +39,9 @@ public final class StaggerService {
 		/** Lying on its back, legs in the air. */
 		ON_ITS_BACK,
 		/** Tugging at an axe that is fast in a tree. */
-		AXE_STUCK;
+		AXE_STUCK,
+		/** On its feet, but its head is going round. */
+		DAZED;
 
 		static final StreamCodec<ByteBuf, Way> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(id -> values()[Math.floorMod(id, values().length)], Way::ordinal);
 	}
