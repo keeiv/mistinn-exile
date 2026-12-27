@@ -9,11 +9,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ShelfBlock;
+import net.minecraft.world.level.block.entity.ShelfBlockEntity;
 
 /** The things for a house, set down in a small room at night and by day, to be looked at. */
 public final class MistinnHomeLookTest implements FabricClientGameTest {
@@ -34,6 +39,10 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			// the words on the screen fade first
 			context.waitTicks(220);
 			picture(context, "lamps-night");
+			world.getServer().runCommand("time set 5000");
+			world.getServer().runOnServer(MistinnHomeLookTest::corner);
+			context.waitTicks(20);
+			picture(context, "pine-and-pots");
 		}
 	}
 
@@ -53,6 +62,31 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			level.setBlock(at.offset(-2, 0, 0), lamps.get(i).defaultBlockState().setValue(life.shizune.mistinn.block.QuietLampBlock.LIT, false), Block.UPDATE_ALL);
 		}
 		look(server, p, 1.0, -0.5, 14.0F);
+	}
+
+	/** Mist pine wood, a shelf with things on it, a sapling in the ground and every pot in a row. */
+	private static void corner(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		BlockPos p = floor(server);
+		for (int y = 0; y < 3; y++) {
+			level.setBlock(p.offset(5, y, 6), HomeBlocks.MIST_PINE_WOOD.defaultBlockState(), Block.UPDATE_ALL);
+			level.setBlock(p.offset(4, y, 6), HomeBlocks.STRIPPED_MIST_PINE_WOOD.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		for (int x = 0; x < 3; x++) {
+			BlockPos shelf = p.offset(2 - x, 1, 7);
+			level.setBlock(shelf, HomeBlocks.MIST_PINE_SHELF.defaultBlockState().setValue(ShelfBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
+			if (level.getBlockEntity(shelf) instanceof ShelfBlockEntity things) {
+				things.setItem(x, new ItemStack(Items.CLOCK));
+				things.setItem((x + 1) % 3, new ItemStack(Items.BOOK));
+			}
+		}
+		level.setBlock(p.offset(-4, -1, 5), Blocks.GRASS_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
+		level.setBlock(p.offset(-4, 0, 5), HomeBlocks.MIST_PINE_SAPLING.defaultBlockState(), Block.UPDATE_ALL);
+		int at = 3;
+		for (Block pot : HomeBlocks.potted()) {
+			level.setBlock(p.offset(at--, 0, 4), pot.defaultBlockState(), Block.UPDATE_ALL);
+		}
+		look(server, p, 0.6, 0.0, 14.0F);
 	}
 
 	/** A floor of planks with a wall at the back. */

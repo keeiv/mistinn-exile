@@ -3,11 +3,18 @@ package life.shizune.mistinn.registry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Stream;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.block.MistPineSaplingBlock;
 import life.shizune.mistinn.block.QuietLampBlock;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.ShelfBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -35,6 +42,10 @@ public final class HomeBlocks {
 	/** 霧松樹苗: so that a felled pine can be planted again. */
 	public static final Block MIST_PINE_SAPLING = pine("mist_pine_sapling", MistPineSaplingBlock::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.SPRUCE_SAPLING));
 
+	/** What a flower pot takes: the small plants of the zone, each as bright in the pot as it is in the ground. */
+	private static final List<Block> POTTED = Stream.of(MIST_PINE_SAPLING, MistinnBlocks.JADE_GRASS, MistinnBlocks.JADE_FERN, MistinnBlocks.BLOOD_THORN,
+		MistinnBlocks.DRY_TUSSOCK, MistinnBlocks.CHAIN_KELP).map(HomeBlocks::potted).toList();
+
 	private HomeBlocks() {
 	}
 
@@ -44,6 +55,19 @@ public final class HomeBlocks {
 
 	public static List<Block> pine() {
 		return List.copyOf(PINE);
+	}
+
+	public static List<Block> potted() {
+		return POTTED;
+	}
+
+	/** Without an item of its own: it is a pot and a plant, and comes apart into the two. */
+	private static Block potted(final Block plant) {
+		String name = "potted_" + BuiltInRegistries.BLOCK.getKey(plant).getPath();
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Mistinn.id(name));
+		int light = plant.defaultBlockState().getLightEmission();
+		return Registry.register(BuiltInRegistries.BLOCK, key,
+			new FlowerPotBlock(plant, BlockBehaviour.Properties.ofLegacyCopy(Blocks.POTTED_FERN).lightLevel(state -> light).setId(key)));
 	}
 
 	private static Block pine(final String name, final Function<BlockBehaviour.Properties, Block> factory, final BlockBehaviour.Properties properties) {
