@@ -144,6 +144,10 @@ public final class MistinnNemesisTest {
 		MockHunter.hold(helper.getLevel(), helper.absolutePos(new BlockPos(8, 40, 3)), 24);
 		for (BlockPos pos : BlockPos.betweenClosed(0, 40, 0, 15, 40, 6)) {
 			helper.setBlock(pos, Blocks.STONE);
+			// walled in: a creature that strays off the edge up here never comes back
+			if (pos.getX() == 0 || pos.getX() == 15 || pos.getZ() == 0 || pos.getZ() == 6) {
+				helper.setBlock(pos.above(), Blocks.STONE_BRICK_WALL);
+			}
 		}
 		ServerPlayer hunter = hunter(helper);
 		Vec3 grave = helper.absoluteVec(new Vec3(1.5, 41.0, 1.5));
