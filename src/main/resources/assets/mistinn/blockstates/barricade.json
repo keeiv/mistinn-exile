@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "mistinn:block/barricade"
+    },
+    "axis=z": {
+      "model": "mistinn:block/barricade",
+      "y": 90
+    }
+  }
+}

@@ -1,9 +1,13 @@
 package life.shizune.mistinn.enemy;
 
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.WeakHashMap;
+import life.shizune.mistinn.field.BarricadeBlock;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -84,8 +88,11 @@ public final class Slam {
 			Flight flight = entry.getValue();
 			if (!mob.isAlive() || level.getGameTime() > flight.until()) {
 				it.remove();
-			} else if (mob.horizontalCollision) {
-				BlockHitResult wall = wall(level, mob, flight.way());
+				continue;
+			}
+			BlockHitResult points = points(level, mob, flight.way());
+			if (points != null || mob.horizontalCollision) {
+				BlockHitResult wall = points != null ? points : wall(level, mob, flight.way());
 				if (wall != null) {
 					it.remove();
 					if (flight.thrower() == null) {
@@ -107,9 +114,20 @@ public final class Slam {
 		return hit.getType() == HitResult.Type.MISS ? null : hit;
 	}
 
+	/** The barricade it is running onto, if there is one: the points stop a body before it has come up against anything hard. */
+	private static @Nullable BlockHitResult points(final ServerLevel level, final Mob mob, final Vec3 way) {
+		Vec3 ahead = mob.position().add(way.scale(mob.getBbWidth() * 0.5));
+		return BlockPos.betweenClosedStream(mob.getBoundingBox().expandTowards(way.scale(0.35))).map(BlockPos::immutable)
+			.filter(pos -> level.getBlockState(pos).getBlock() instanceof BarricadeBlock)
+			.filter(pos -> Vec3.atCenterOf(pos).subtract(mob.position()).dot(way) > 0.0)
+			.min(Comparator.comparingDouble(pos -> pos.distToCenterSqr(ahead)))
+			.map(pos -> new BlockHitResult(Vec3.atCenterOf(pos), Direction.getApproximateNearest(way.reverse()), pos, false)).orElse(null);
+	}
+
 	private static void against(final ServerLevel level, final Mob mob, final Flight flight, final ServerPlayer thrower, final BlockHitResult wall) {
 		mob.damageCooldownTime = 0;
 		mob.hurtServer(level, new DamageSource(level.registryAccess().getOrThrow(DamageTypes.FLY_INTO_WALL), thrower), Mth.clamp((float) flight.speed() * HURT, LEAST, MOST));
+		BarricadeBlock.impale(level, wall.getBlockPos(), mob, thrower, false);
 		mob.setDeltaMovement(flight.way().scale(-0.12));
 		mob.needsSync = true;
 		if (mob.isAlive()) {
@@ -129,5 +147,6 @@ public final class Slam {
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), mob instanceof Ravager ? SoundEvents.RAVAGER_STUNNED : SoundEvents.HOGLIN_HURT, SoundSource.HOSTILE, 1.2F, 0.8F);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(wall.getBlockPos())), at.x, at.y, at.z, 40, 0.4, 0.5, 0.4, 0.1);
 		level.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 10, 0.3, 0.4, 0.3, 0.03);
+		BarricadeBlock.impale(level, wall.getBlockPos(), mob, null, true);
 	}
 }

@@ -1,3 +1,8 @@
 {
-  "values": ["mistinn:execution", "mistinn:crystal_squall", "mistinn:crystal_shards"]
+  "values": [
+    "mistinn:execution",
+    "mistinn:crystal_squall",
+    "mistinn:crystal_shards",
+    "mistinn:stakes"
+  ]
 }
