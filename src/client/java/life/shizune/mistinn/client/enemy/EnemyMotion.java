@@ -231,6 +231,7 @@ public final class EnemyMotion {
 			drawnSize(entity),
 			execution != null && execution.striker() ? finisherClip(execution.finisher(), entity.getType()) : null,
 			rocked(entity, partialTicks), side(entity)));
+		StaggerPose.extract(entity, state, partialTicks);
 	}
 
 	/** How far back the creature is rocked now: quickly to the furthest, then slowly back up. */
@@ -316,7 +317,7 @@ public final class EnemyMotion {
 			bones.turn("left_arm", -strain, 0, 0);
 			bones.turn("head", strain * 0.5F, 0, 0);
 		}
-		if (motion.rocked > 0.0F) {
+		if (!StaggerPose.pose(bones, living, state.ageInTicks) && motion.rocked > 0.0F) {
 			EnemyPoses.rock(bones, motion.rig, motion.rocked, motion.rockedSide);
 		}
 		// a hit travels through the supporting body before the head catches up

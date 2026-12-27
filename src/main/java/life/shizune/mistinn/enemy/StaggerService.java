@@ -32,15 +32,26 @@ public final class StaggerService {
 	/** How long a creature is rocked back: 0.8 seconds. */
 	public static final int TICKS = 16;
 
+	/** What a staggered creature looks like. */
+	public enum Way {
+		/** Rocked back on its heels. */
+		ROCKED,
+		/** Lying on its back, legs in the air. */
+		ON_ITS_BACK;
+
+		static final StreamCodec<ByteBuf, Way> STREAM_CODEC = ByteBufCodecs.VAR_INT.map(id -> values()[Math.floorMod(id, values().length)], Way::ordinal);
+	}
+
 	/**
-	 * A stagger: when it began, how long it lasts, and which way the blow rocked the creature, from
-	 * -1 (toward its left) to 1 (toward its right).
+	 * A stagger: when it began, how long it lasts, which way the blow rocked the creature, from
+	 * -1 (toward its left) to 1 (toward its right), and what it looks like.
 	 */
-	public record Stagger(long start, int length, float side) {
+	public record Stagger(long start, int length, float side, Way way) {
 		public static final StreamCodec<ByteBuf, Stagger> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Stagger::start,
 			ByteBufCodecs.VAR_INT, Stagger::length,
 			ByteBufCodecs.FLOAT, Stagger::side,
+			Way.STREAM_CODEC, Stagger::way,
 			Stagger::new
 		);
 	}
@@ -69,6 +80,11 @@ public final class StaggerService {
 	 * is rocked afresh, never for less than it still had to come.
 	 */
 	public static void stagger(final Mob mob, final int ticks, final Vec3 blow) {
+		stagger(mob, ticks, blow, Way.ROCKED);
+	}
+
+	/** As {@link #stagger(Mob, int, Vec3)}, but in a way of its own; one already down in such a way only stays down for longer. */
+	public static void stagger(final Mob mob, final int ticks, final Vec3 blow, final Way way) {
 		if (!staggers(mob) || !(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -77,7 +93,11 @@ public final class StaggerService {
 		double side = Mth.clamp(blow.x * -Mth.cos(yaw) + blow.z * -Mth.sin(yaw), -1.0, 1.0);
 		WindupService.interrupt(mob);
 		life.shizune.mistinn.elite.SaltCrust.crack(mob);
-		mob.setAttached(STAGGER, new Stagger(level.getGameTime(), Math.max(ticks, remaining(mob)), (float) side));
+		Stagger now = staggered(mob) ? mob.getAttached(STAGGER) : null;
+		int length = Math.max(ticks, remaining(mob));
+		mob.setAttached(STAGGER, now != null && now.way() != Way.ROCKED
+			? new Stagger(now.start(), (int) (level.getGameTime() - now.start()) + length, now.side(), now.way())
+			: new Stagger(level.getGameTime(), length, (float) side, way));
 		mob.getNavigation().stop();
 		mob.stopUsingItem();
 		if (mob instanceof Creeper creeper) {

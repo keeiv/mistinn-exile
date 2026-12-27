@@ -23,6 +23,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.monster.Guardian;
@@ -48,8 +49,11 @@ public final class Openings {
 	/** What slows a witch as she drinks. */
 	private static final Identifier DRINKING = Identifier.withDefaultNamespace("drinking");
 
-	/** When a blow catches it, for how long it is staggered, whether it falls out of the air, and what else is undone. */
-	private record Opening(BiPredicate<Mob, DamageSource> caught, int ticks, boolean falls, Consumer<Mob> undo) {
+	/** When a blow catches it, for how long it is staggered and how, whether it falls out of the air, and what else is undone. */
+	private record Opening(BiPredicate<Mob, DamageSource> caught, int ticks, StaggerService.Way way, boolean falls, Consumer<Mob> undo) {
+		Opening(final BiPredicate<Mob, DamageSource> caught, final int ticks, final boolean falls, final Consumer<Mob> undo) {
+			this(caught, ticks, StaggerService.Way.ROCKED, falls, undo);
+		}
 	}
 
 	private static final Map<EntityType<?>, Opening> KINDS = new HashMap<>();
@@ -66,6 +70,10 @@ public final class Openings {
 		KINDS.put(EntityTypes.GHAST, new Opening((mob, source) -> mob instanceof Ghast ghast && ghast.isCharging(), 80, true, mob -> { }));
 		KINDS.put(EntityTypes.GUARDIAN, new Opening((mob, source) -> mob instanceof Guardian guardian && guardian.hasActiveAttackTarget(), 50, false, mob -> { }));
 		KINDS.put(EntityTypes.PILLAGER, new Opening((mob, source) -> mob instanceof Pillager pillager && pillager.isChargingCrossbow(), 40, false, mob -> { }));
+		Opening leaping = new Opening((mob, source) -> !mob.onGround() && doing(mob, LeapAtTargetGoal.class), 60, StaggerService.Way.ON_ITS_BACK, true,
+			mob -> { });
+		KINDS.put(EntityTypes.SPIDER, leaping);
+		KINDS.put(EntityTypes.CAVE_SPIDER, leaping);
 		// one more to a line
 	}
 
@@ -104,7 +112,7 @@ public final class Openings {
 		}
 		opening.undo().accept(mob);
 		Vec3 away = mob.position().subtract(hunter.position()).multiply(1.0, 0.0, 1.0);
-		StaggerService.stagger(mob, opening.ticks(), away.lengthSqr() < 1.0E-4 ? hunter.getLookAngle() : away.normalize());
+		StaggerService.stagger(mob, opening.ticks(), away.lengthSqr() < 1.0E-4 ? hunter.getLookAngle() : away.normalize(), opening.way());
 		if (opening.falls() && !mob.onGround()) {
 			FALLING.put(mob, true);
 		}
