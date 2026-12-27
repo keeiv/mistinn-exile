@@ -53,6 +53,9 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			context.waitTicks(20);
 			picture(context, "stands");
 			dress(context, world);
+			world.getServer().runOnServer(MistinnHomeLookTest::racks);
+			context.waitTicks(20);
+			picture(context, "racks");
 		}
 	}
 
@@ -116,6 +119,26 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			server.overworld().addFreshEntity(stand);
 		}
 		look(server, p, 0.4, 0.4, 8.0F);
+	}
+
+	/** Every branch of weapon in racks, with the game's own arms and tools at the end. */
+	private static void racks(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		BlockPos p = floor(server);
+		server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+		level.getEntitiesOfClass(ArmorStand.class, new net.minecraft.world.phys.AABB(p).inflate(12.0)).forEach(net.minecraft.world.entity.Entity::discard);
+		List<String> arms = List.of("mistinn:iron_blade", "mistinn:bell_greatsword", "mistinn:mist_spear", "mistinn:salt_fang", "mistinn:iron_hammer", "mistinn:diamond_scythe",
+			"mistinn:iron_longsword", "mistinn:iron_greatsword", "mistinn:flintlock", "minecraft:iron_sword", "minecraft:diamond_axe", "minecraft:bow",
+			"minecraft:trident", "minecraft:mace", "minecraft:iron_pickaxe");
+		for (int i = 0; i < arms.size(); i++) {
+			BlockPos at = p.offset(4 - i / 3 * 2, 0, 4);
+			if (i % 3 == 0) {
+				level.setBlock(at, HomeBlocks.WEAPON_RACK.defaultBlockState().setValue(life.shizune.mistinn.forge.FacingBlock.FACING, Direction.NORTH), Block.UPDATE_ALL);
+			}
+			((life.shizune.mistinn.block.WeaponRackBlockEntity) level.getBlockEntity(at)).setItem(i % 3,
+				new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.parse(arms.get(i)))));
+		}
+		look(server, p, 0.2, 0.6, 10.0F);
 	}
 
 	/** One bare stand, dressed with real clicks: what is held goes on it, and an empty hand takes it off again. */

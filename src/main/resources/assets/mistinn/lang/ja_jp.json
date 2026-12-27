@@ -552,6 +552,7 @@
   "block.mistinn.crystal_lamp": "晶の灯",
   "block.mistinn.rift_lamp": "裂晶の灯",
   "block.mistinn.moss_lamp": "苔灯り",
+  "block.mistinn.weapon_rack": "武器立て",
   "message.mistinn.snuffer.sealed": "霧が出口をふさいだ。倒すまで出られない。",
   "message.mistinn.snuffer.dark": "灯りが全部消えた！ 灯台座に火を灯そう！",
   "message.mistinn.snuffer.stagger": "四つの灯台座に火が灯り、灯断ちがよろめいた！",

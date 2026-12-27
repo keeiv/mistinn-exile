@@ -552,6 +552,7 @@
   "block.mistinn.crystal_lamp": "Crystal Lamp",
   "block.mistinn.rift_lamp": "Rift Lamp",
   "block.mistinn.moss_lamp": "Moss Lamp",
+  "block.mistinn.weapon_rack": "Weapon Rack",
   "message.mistinn.snuffer.sealed": "Fog blocks the way out. You'll have to finish this first.",
   "message.mistinn.snuffer.dark": "Every lamp is out! Light the lamp stands!",
   "message.mistinn.snuffer.stagger": "All four lamps are lit! The Gloamkeeper staggers!",

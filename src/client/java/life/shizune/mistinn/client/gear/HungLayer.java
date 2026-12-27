@@ -68,7 +68,7 @@ public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 	/** A trident hangs as its picture and is held as a solid, prongs up the other way: from the solid to where the picture has the same. */
 	private static final Matrix4f PICTURE_OF_TRIDENT = new Matrix4f().translation(0.5F, 0.5F, 0.5F).rotateZ(-Mth.PI / 4.0F).rotateX(Mth.PI).scale(0.73F).translate(0.0F, -0.75F, 0.0F);
 	/** A picture's corner to its other corner, in its own pixels. */
-	private static final float LENGTH = 22.6F;
+	static final float LENGTH = 22.6F;
 	/** The back of the body, with a coat or a chestplate on it. */
 	private static final float BACK = 3.35F;
 	private static final float ARMOURED = 3.9F;
@@ -156,6 +156,23 @@ public final class HungLayer extends RenderLayer<AvatarRenderState, PlayerModel>
 			return 0.95F;
 		}
 		return place == Place.HIP ? BELTED : TOOL;
+	}
+
+	/** Its size where it stands by itself, as in the hand. */
+	static float stood(final ItemStack stack) {
+		return size(stack, Place.BACK);
+	}
+
+	/** Whether it stands on the end of its shaft, its head or its point up; a blade stands on its point with its grip to the hand. */
+	static boolean stoodHeadUp(final ItemStack stack) {
+		Weapons.Profile profile = Weapons.profile(stack);
+		if (profile != null) {
+			return switch (profile.style()) {
+				case THRUST, SMASH, REAP -> true;
+				default -> false;
+			};
+		}
+		return !stack.is(ItemTags.SWORDS);
 	}
 
 	/** Where a place is on this body, given what else it wears. */
