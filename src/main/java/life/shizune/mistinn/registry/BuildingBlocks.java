@@ -26,6 +26,8 @@ public final class BuildingBlocks {
 	static {
 		cut(MistinnBlocks.VEIN_STONE_POLISHED, "vein_stone_polished", false);
 		cut(MistinnBlocks.VEIN_STONE_BRICKS, "vein_stone_brick", true);
+		cut(MistinnBlocks.SALT_CINDER_BRICKS, "salt_cinder_brick", true);
+		cut(MistinnBlocks.RUST_TIDE_BRICKS, "rust_tide_brick", true);
 	}
 
 	private BuildingBlocks() {
