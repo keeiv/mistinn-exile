@@ -62,7 +62,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.GRASS_REDSTONE_SOIL);
 				output.accept(MistinnItems.RIFT_TURF);
 				output.accept(MistinnItems.RIFT_SOIL);
-				output.accept(MistinnItems.SCORCHED_STONE);
+				stone(output, MistinnItems.SCORCHED_STONE);
 				output.accept(MistinnItems.CRIMSON_MOSS);
 				output.accept(MistinnItems.CRIMSON_MOSS_CARPET);
 				output.accept(MistinnItems.BLOOD_THORN);

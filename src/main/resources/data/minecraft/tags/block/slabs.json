@@ -8,6 +8,8 @@
     "mistinn:salt_cinder_brick_slab",
     "mistinn:rust_tide_brick_slab",
     "mistinn:chalk_polished_slab",
-    "mistinn:chalk_brick_slab"
+    "mistinn:chalk_brick_slab",
+    "mistinn:scorched_stone_polished_slab",
+    "mistinn:scorched_stone_brick_slab"
   ]
 }
