@@ -3970,6 +3970,7 @@
   "life.shizune.mistinn.client.wendrake.WendrakeMotion",
   "life.shizune.mistinn.client.wendrake.WendrakeRenderState",
   "life.shizune.mistinn.client.wendrake.WendrakeRenderer",
+  "life.shizune.mistinn.client.wendrake.WendrakeSign",
   "life.shizune.mistinn.client.wild.AftershockClient",
   "life.shizune.mistinn.client.wild.BloodTrail",
   "life.shizune.mistinn.client.wild.ChalkScorpionModel",

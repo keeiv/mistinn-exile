@@ -156,6 +156,13 @@ public final class MinimapHud implements HudElement {
 			NemesisSign.draw(g, at[0], at[1], (player.tickCount / 10) % 2 == 0 || at[2] == 1);
 		}
 
+		// the hunter's own wendrake, once it is further off than they would see it, pinned to the edge when far
+		life.shizune.mistinn.wendrake.Whereabouts wendrake = player.getAttached(life.shizune.mistinn.wendrake.Whereabouts.WHERE);
+		if (wendrake != null && wendrake.at().dimension() == player.level().dimension() && !(player.getVehicle() instanceof life.shizune.mistinn.wendrake.Wendrake)) {
+			int[] at = place(wendrake.at().pos().getX() + 0.5 - originX, wendrake.at().pos().getZ() + 0.5 - originZ, scale, cx, cy, size);
+			life.shizune.mistinn.client.wendrake.WendrakeSign.draw(g, at[0], at[1], wendrake, (player.tickCount / 10) % 2 == 0);
+		}
+
 		// a supply barrel coming down or lying where it fell, pinned to the edge when far
 		life.shizune.mistinn.supply.SupplyService.Drop drop = player.getAttached(life.shizune.mistinn.supply.SupplyService.DROP);
 		if (drop != null && player.level().dimension() == net.minecraft.world.level.Level.OVERWORLD) {

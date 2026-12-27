@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.client.map.MinimapHud;
 import life.shizune.mistinn.client.map.NemesisSign;
+import life.shizune.mistinn.client.wendrake.WendrakeSign;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.nemesis.NemesisMark;
@@ -15,6 +16,7 @@ import life.shizune.mistinn.residue.OldStones;
 import life.shizune.mistinn.supply.SupplyService;
 import life.shizune.mistinn.terra.HomesteadTravel;
 import life.shizune.mistinn.terra.Settlements;
+import life.shizune.mistinn.wendrake.Whereabouts;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -347,7 +349,7 @@ public class ExploredMapScreen extends Screen {
 		return false;
 	}
 
-	/** The hunter's gravestones, a standing bounty, their nemesis and a supply barrel. */
+	/** The hunter's gravestones, a standing bounty, their nemesis, their wendrake and a supply barrel. */
 	private void marks(final GuiGraphicsExtractor g) {
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null) {
@@ -369,6 +371,11 @@ public class ExploredMapScreen extends Screen {
 		if (nemesis != null && nemesis.dimension() == Level.OVERWORLD) {
 			double[] at = this.toScreen(nemesis.pos().getX() + 0.5, nemesis.pos().getZ() + 0.5);
 			NemesisSign.draw(g, (int) at[0], (int) at[1], true);
+		}
+		Whereabouts wendrake = player.getAttached(Whereabouts.WHERE);
+		if (wendrake != null && wendrake.at().dimension() == Level.OVERWORLD) {
+			double[] at = this.toScreen(wendrake.at().pos().getX() + 0.5, wendrake.at().pos().getZ() + 0.5);
+			WendrakeSign.draw(g, (int) at[0], (int) at[1], wendrake, true);
 		}
 		SupplyService.Drop drop = player.getAttached(SupplyService.DROP);
 		if (drop != null) {
@@ -422,6 +429,11 @@ public class ExploredMapScreen extends Screen {
 		lines.add(new MapChrome.Entry((g, x, y) -> MapChrome.hunter(g, x, y, 180.0F), Component.translatable("gui.mistinn.map.legend.you")));
 		if (player != null) {
 			lines.addAll(MapCompany.legend(player));
+		}
+		if (player != null && player.hasAttached(Whereabouts.WHERE)) {
+			Whereabouts where = player.getAttached(Whereabouts.WHERE);
+			lines.add(new MapChrome.Entry((g, x, y) -> WendrakeSign.draw(g, x, y, where, true),
+				Component.translatable(where.downed() ? "gui.mistinn.map.legend.wendrake.down" : where.coming() ? "gui.mistinn.map.legend.wendrake.coming" : "gui.mistinn.map.legend.wendrake")));
 		}
 		lines.add(new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, true), Component.translatable("gui.mistinn.map.homestead")));
 		lines.add(new MapChrome.Entry((g, x, y) -> drawHome(g, x, y + 1, false), Component.translatable("gui.mistinn.map.settlement")));
