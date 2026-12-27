@@ -57,6 +57,7 @@ public final class BoltGoal extends Goal {
 
 	private final Animal animal;
 	private @Nullable Fright fright;
+	private @Nullable Path way;
 	private int lookBack;
 
 	public BoltGoal(final Animal animal) {
@@ -111,7 +112,11 @@ public final class BoltGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		return startled(this.animal) && this.run();
+		if (!startled(this.animal)) {
+			return false;
+		}
+		this.way = this.seek();
+		return this.way != null;
 	}
 
 	@Override
@@ -119,8 +124,8 @@ public final class BoltGoal extends Goal {
 		return this.fright != null && this.lookBack < LOOK_BACK && !this.animal.isInLove();
 	}
 
-	/** Sets off for somewhere its feet will really take it: the first of a few places that is well clear of the noise, else the furthest of them. */
-	private boolean run() {
+	/** The way to somewhere its feet will really take it: the first of a few places that is well clear of the noise, else the furthest of them. */
+	private @Nullable Path seek() {
 		this.fright = FRIGHTS.get(this.animal);
 		Vec3 from = this.fright.from();
 		double here = this.animal.position().distanceTo(from);
@@ -136,18 +141,21 @@ public final class BoltGoal extends Goal {
 				way = path;
 			}
 		}
-		return way != null && this.animal.getNavigation().moveTo(way, SPEED);
+		return way;
 	}
 
+	/** Sets off only here: what it was at before, a stroll or a graze, is stopped after {@link #canUse} and takes any way already begun with it. */
 	@Override
 	public void start() {
 		this.lookBack = 0;
+		this.animal.getNavigation().moveTo(this.way, SPEED);
 	}
 
 	@Override
 	public void stop() {
 		FRIGHTS.remove(this.animal);
 		this.fright = null;
+		this.way = null;
 		this.animal.getNavigation().stop();
 	}
 
@@ -156,10 +164,13 @@ public final class BoltGoal extends Goal {
 		if (!this.animal.getNavigation().isDone()) {
 			return;
 		}
-		if (startled(this.animal) && FRIGHTS.get(this.animal) != this.fright && this.run()) {
+		if (startled(this.animal) && FRIGHTS.get(this.animal) != this.fright) {
 			// frightened again while it ran
-			this.lookBack = 0;
-			return;
+			this.way = this.seek();
+			if (this.way != null) {
+				this.start();
+				return;
+			}
 		}
 		// clear of it: it stands and looks where it came from
 		this.lookBack += 2;
