@@ -81,6 +81,7 @@ public final class BoltGoal extends Goal {
 		double near = radius * MIND;
 		life.shizune.mistinn.shore.MistFinch.hear(level, at, near);
 		life.shizune.mistinn.shore.SaltCrab.hear(level, at, near);
+		life.shizune.mistinn.wild.DozeGoal.rouse(level, at, near);
 		List<Animal> herd = level.getEntitiesOfClass(Animal.class, new AABB(at, at).inflate(near), a -> a.position().closerThan(at, near) && wild(a));
 		if (herd.size() > MOST) {
 			herd.sort(Comparator.comparingDouble(a -> a.distanceToSqr(at)));

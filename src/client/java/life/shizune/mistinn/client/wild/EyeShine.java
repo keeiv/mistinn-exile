@@ -92,7 +92,7 @@ public final class EyeShine {
 	/** Works out how strongly this one's eyes shine back at the camera, for its render state. */
 	public static void extract(final LivingEntity beast, final LivingEntityRenderState state, final float partialTicks) {
 		Eyes eyes = KINDS.get(beast.getType());
-		float shine = eyes == null || state.isBaby || beast.isSleeping() || beast.isDeadOrDying() ? 0.0F : shine(beast, eyes, partialTicks);
+		float shine = eyes == null || state.isBaby || beast.isSleeping() || Dozing.shut(beast) || beast.isDeadOrDying() ? 0.0F : shine(beast, eyes, partialTicks);
 		state.setData(KEY, shine > 0.02F ? shine : null);
 	}
 
