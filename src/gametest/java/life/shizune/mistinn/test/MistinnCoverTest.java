@@ -1,11 +1,14 @@
 package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.enemy.Cover;
+import life.shizune.mistinn.enemy.Mud;
 import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.commands.FillBiomeCommand;
@@ -14,11 +17,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** What the world takes off a hunter's noise and scent. The weather is the whole world's: it is turned and turned back within one tick, so no other test ever sees it. */
@@ -118,6 +125,35 @@ public final class MistinnCoverTest {
 		near(helper, radius(hunter, NoiseService.Noise.SPRINT), plain * Cover.SOFT, "a run on a hide");
 		hunter.level().getServer().getPlayerList().remove(hunter);
 		helper.succeed();
+	}
+
+	/** Mud rubbed on with empty hands hides the smell of blood, and water takes it off. */
+	@GameTest(maxTicks = 60)
+	public void mudHidesTheScent(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		BlockPos under = new BlockPos(2, 1, 2);
+		helper.setBlock(under, Blocks.MUD);
+		double bare = radius(hunter, NoiseService.Noise.BLOOD);
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+		rub(helper, hunter, under);
+		helper.assertTrue(Mud.left(hunter) == 0L, "not with something in the hand");
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		rub(helper, hunter, under);
+		helper.assertTrue(Mud.left(hunter) == Mud.LASTS, "with both empty the mud goes on");
+		near(helper, radius(hunter, NoiseService.Noise.BLOOD), bare * Mud.SCENT, "blood under mud");
+		helper.setBlock(under.above(), Blocks.WATER);
+		helper.succeedWhen(() -> {
+			// a stand-in does not notice the water by itself
+			hunter.doTick();
+			helper.assertTrue(Mud.left(hunter) == 0L, "standing in water, it comes off");
+			near(helper, radius(hunter, NoiseService.Noise.BLOOD), bare, "blood once it is off");
+			hunter.level().getServer().getPlayerList().remove(hunter);
+		});
+	}
+
+	private static void rub(final GameTestHelper helper, final ServerPlayer hunter, final BlockPos pos) {
+		BlockPos at = helper.absolutePos(pos);
+		UseBlockCallback.EVENT.invoker().interact(hunter, helper.getLevel(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false));
 	}
 
 	private static void near(final GameTestHelper helper, final double found, final double wanted, final String what) {

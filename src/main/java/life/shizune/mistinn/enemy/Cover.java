@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * step or a blow under it carries less far; in a thunderstorm less again. It is heard under a roof and a little way
  * into the ground too, and no deeper. Falling on the hunter, it washes the smell of blood off them. What they go on
  * tells as well: moss, snow, wool and a hide on the floor swallow a step, gravel, iron, glass and shallow water give it
- * away.
+ * away. Mud rubbed on hides the smell of them ({@link Mud}).
  *
  * <p>However much of this comes together, a noise still carries at least a share of its own reach ({@link #LEAST}): the
  * world helps a careful hunter, it does not make them silent. The one thing that does is thunder: while a clap rolls over
@@ -106,7 +106,7 @@ public final class Cover {
 
 	/** How much of the scent of a bleeding hunter is left where they stand. */
 	static double scent(final ServerPlayer hunter) {
-		return hunter.level().isRainingAt(BlockPos.containing(hunter.getEyePosition())) ? WASHED : 1.0;
+		return hunter.level().isRainingAt(BlockPos.containing(hunter.getEyePosition())) ? WASHED : Mud.left(hunter) > 0L ? Mud.SCENT : 1.0;
 	}
 
 	/** Whether a clap of thunder is rolling over this place. */
