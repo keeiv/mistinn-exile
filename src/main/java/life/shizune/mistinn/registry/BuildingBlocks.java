@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBlock;
@@ -30,8 +31,12 @@ public final class BuildingBlocks {
 	/** 焦岩磚, 磨製焦岩: what the rifts left of the rock, the embers still in the joints. */
 	public static final Block SCORCHED_STONE_POLISHED = worked(MistinnBlocks.SCORCHED_STONE, "scorched_stone_polished", "scorched_stone_polished", false);
 	public static final Block SCORCHED_STONE_BRICKS = worked(MistinnBlocks.SCORCHED_STONE, "scorched_stone_bricks", "scorched_stone_brick", true);
+	/** 鹽磚, 鹽柱: salt pressed hard enough to build with, where the crust itself crumbles under a boot. */
+	public static final Block SALT_BRICKS = made(MistinnBlocks.SALT_CRUST, "salt_bricks", Block::new, pressedSalt());
+	public static final Block SALT_PILLAR = made(MistinnBlocks.SALT_CRUST, "salt_pillar", RotatedPillarBlock::new, pressedSalt());
 
 	static {
+		cut(SALT_BRICKS, "salt_brick", true);
 		cut(MistinnBlocks.VEIN_STONE_POLISHED, "vein_stone_polished", false);
 		cut(MistinnBlocks.VEIN_STONE_BRICKS, "vein_stone_brick", true);
 		cut(MistinnBlocks.SALT_CINDER_BRICKS, "salt_cinder_brick", true);
@@ -63,9 +68,16 @@ public final class BuildingBlocks {
 
 	/** A stone worked from another, as hard and as loud as it was, with what is cut from it. */
 	private static Block worked(final Block raw, final String name, final String shapes, final boolean wall) {
-		Block block = register(name, Block::new, BlockBehaviour.Properties.ofLegacyCopy(raw));
-		WORKED.computeIfAbsent(raw, stone -> new ArrayList<>()).add(block);
+		Block block = made(raw, name, Block::new, BlockBehaviour.Properties.ofLegacyCopy(raw));
 		cut(block, shapes, wall);
+		return block;
+	}
+
+	/** Anything else made of a stone, shown beside it. */
+	private static Block made(final Block raw, final String name, final Function<BlockBehaviour.Properties, Block> factory,
+		final BlockBehaviour.Properties properties) {
+		Block block = register(name, factory, properties);
+		WORKED.computeIfAbsent(raw, stone -> new ArrayList<>()).add(block);
 		return block;
 	}
 
@@ -78,6 +90,10 @@ public final class BuildingBlocks {
 			family.add(register(name + "_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(stone).forceSolidOn()));
 		}
 		CUT.put(stone, List.copyOf(family));
+	}
+
+	private static BlockBehaviour.Properties pressedSalt() {
+		return BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.SALT_CRUST).requiresCorrectToolForDrops().strength(1.2F, 4.0F);
 	}
 
 	private static Block register(final String name, final Function<BlockBehaviour.Properties, Block> factory, final BlockBehaviour.Properties properties) {
