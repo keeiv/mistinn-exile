@@ -115,6 +115,9 @@
     "mistinn:anchor_iron_grate",
     "mistinn:anchor_iron_bars",
     "mistinn:anchor_iron_plate_stairs",
-    "mistinn:anchor_iron_plate_slab"
+    "mistinn:anchor_iron_plate_slab",
+    "mistinn:crystal_lamp",
+    "mistinn:rift_lamp",
+    "mistinn:moss_lamp"
   ]
 }
