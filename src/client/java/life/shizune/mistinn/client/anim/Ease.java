@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 
 /** Values that change at once in a creature (perched or not, holding or not) and should not in how it is drawn: each goes after its mark at its own pace. */
 public final class Ease {
-	private static final int SLOTS = 4;
+	private static final int SLOTS = 5;
 
 	/** What each value is at and when it was last moved. */
 	private static final class Seen {
@@ -21,7 +21,7 @@ public final class Ease {
 	private Ease() {
 	}
 
-	/** Moves one of a creature's values (0 to 3, the renderer's own count) toward its mark by at most {@code rate} a tick. First seen, or after a while unseen, it is at its mark. */
+	/** Moves one of a creature's values (0 to 4, the renderer's own count) toward its mark by at most {@code rate} a tick. First seen, or after a while unseen, it is at its mark. */
 	public static float toward(final Entity entity, final int slot, final float mark, final float partialTicks, final float rate) {
 		Seen seen = SEEN.computeIfAbsent(entity, e -> new Seen());
 		float age = entity.tickCount + partialTicks;

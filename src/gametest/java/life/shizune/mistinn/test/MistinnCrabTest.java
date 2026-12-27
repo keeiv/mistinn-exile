@@ -1,9 +1,11 @@
 package life.shizune.mistinn.test;
 
+import java.util.EnumSet;
 import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.food.StationFood;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.shore.MistHeron;
 import life.shizune.mistinn.shore.SaltCrab;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -17,7 +19,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** Salt crabs: they run and dig in from who walks up on them and from noise, and come up in a hand from any side but the front. */
+/** Salt crabs: they run and dig in from who walks up on them and from noise, and come up in a hand from any side but the front; and what herons do about them. */
 public final class MistinnCrabTest {
 	private static SaltCrab crab(final GameTestHelper helper) {
 		for (BlockPos at : BlockPos.betweenClosed(0, 0, 0, 7, 1, 7)) {
@@ -92,6 +94,24 @@ public final class MistinnCrabTest {
 		helper.runAfterDelay(20, () -> {
 			helper.assertTrue(crab.buried(), "a loud noise sends it into the sand at once");
 			helper.succeed();
+		});
+	}
+
+	/** Well away from the other tests: a heron that sees a hunter or a creature of the mist goes up. */
+	@GameTest(maxTicks = 1200, padding = 12)
+	public void aHeronStalksOneAndStabs(final GameTestHelper helper) {
+		SaltCrab crab = crab(helper);
+		crab.setNoAi(true);
+		crab.snapTo(helper.absoluteVec(new Vec3(6.0, 2.0, 6.0)));
+		// one that never moves never finds out that it stands on something, and only digs in where it does
+		crab.setOnGround(true);
+		MistHeron heron = helper.spawn(MistinnEntities.MIST_HERON, new Vec3(1.5, 2.0, 1.5));
+		EnumSet<MistHeron.Posture> seen = EnumSet.noneOf(MistHeron.Posture.class);
+		helper.onEachTick(() -> seen.add(heron.posture()));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(crab.isRemoved() || crab.buried(), "it is eaten, or dug in from a stab that missed; crab on the ground: " + crab.onGround());
+			helper.assertTrue(seen.containsAll(EnumSet.of(MistHeron.Posture.STALK, MistHeron.Posture.DRAWN, MistHeron.Posture.STAB)), "after a stalk and a drawn neck: " + seen);
+			helper.assertTrue(heron.posture() == MistHeron.Posture.NONE, "and the heron stands easy again");
 		});
 	}
 }

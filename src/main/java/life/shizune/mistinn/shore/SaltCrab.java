@@ -34,6 +34,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -257,12 +258,17 @@ public class SaltCrab extends PathfinderMob {
 		if (player instanceof ServerPlayer hunter) {
 			BestiaryService.met(hunter, this);
 		}
-		ItemStack caught = new ItemStack(MistinnItems.FOODS.get(StationFood.SALT_CRAB));
+		ItemStack caught = new ItemStack(caught());
 		player.playSound(MistinnSounds.SALT_CRAB_SCUTTLE, 0.8F, 1.1F);
 		this.playSound(MistinnSounds.SALT_CRAB_SCUTTLE, 0.8F, 1.1F);
 		this.discard();
 		player.getInventory().placeItemBackInInventory(caught, Prediction.SERVER_ONLY);
 		return InteractionResult.SUCCESS_SERVER;
+	}
+
+	/** What it is once somebody has it. */
+	static Item caught() {
+		return MistinnItems.FOODS.get(StationFood.SALT_CRAB);
 	}
 
 	/** Whether its claws are towards a place: the front of it, as it stands. */
