@@ -110,6 +110,11 @@
     "mistinn:salt_pillar",
     "mistinn:salt_brick_stairs",
     "mistinn:salt_brick_slab",
-    "mistinn:salt_brick_wall"
+    "mistinn:salt_brick_wall",
+    "mistinn:anchor_iron_plate",
+    "mistinn:anchor_iron_grate",
+    "mistinn:anchor_iron_bars",
+    "mistinn:anchor_iron_plate_stairs",
+    "mistinn:anchor_iron_plate_slab"
   ]
 }

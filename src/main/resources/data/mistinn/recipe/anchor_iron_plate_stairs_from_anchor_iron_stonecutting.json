@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mistinn:anchor_iron",
+  "result": {
+    "id": "mistinn:anchor_iron_plate_stairs"
+  }
+}

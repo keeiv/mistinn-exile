@@ -153,6 +153,11 @@ public final class ShaderIds {
 		for (Block shape : BuildingBlocks.shapes()) {
 			map.put(shape, like(shape instanceof StairBlock ? Blocks.STONE_BRICK_STAIRS : shape instanceof SlabBlock ? Blocks.STONE_BRICK_SLAB : Blocks.STONE_BRICK_WALL));
 		}
+		// all but the anchor's iron, which stays metal
+		map.put(BuildingBlocks.ANCHOR_IRON_PLATE, like(Blocks.IRON_BLOCK));
+		BuildingBlocks.cutFrom(BuildingBlocks.ANCHOR_IRON_PLATE).forEach(shape -> map.put(shape, like(Blocks.IRON_BLOCK)));
+		map.put(BuildingBlocks.ANCHOR_IRON_GRATE, like(Blocks.IRON_BARS));
+		map.put(BuildingBlocks.ANCHOR_IRON_BARS, like(Blocks.IRON_BARS));
 		likes = map;
 		return map;
 	}

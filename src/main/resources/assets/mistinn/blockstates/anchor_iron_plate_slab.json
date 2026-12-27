@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "mistinn:block/anchor_iron_plate_slab"
+    },
+    "type=double": {
+      "model": "mistinn:block/anchor_iron_plate"
+    },
+    "type=top": {
+      "model": "mistinn:block/anchor_iron_plate_slab_top"
+    }
+  }
+}
