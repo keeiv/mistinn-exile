@@ -42,10 +42,10 @@ public final class PlainUses {
 		ContextIntProviders.COOKING_TIME_WOOD_ITEMS_EXTRA_SMALL, List.of(MistinnItems.MIST_PINE_BUTTON),
 		ContextIntProviders.COOKING_TIME_HANGING_SIGNS, List.of(MistinnItems.MIST_PINE_HANGING_SIGN),
 		ContextIntProviders.COOKING_TIME_BOATS, List.of(MistinnItems.MIST_PINE_BOAT, MistinnItems.MIST_PINE_CHEST_BOAT),
-		ContextIntProviders.COOKING_TIME_DRY_PLANTS, List.of(MistinnItems.DRY_TUSSOCK));
+		ContextIntProviders.COOKING_TIME_DRY_PLANTS, List.of(MistinnItems.DRY_TUSSOCK, HomeBlocks.MIST_PINE_SAPLING.asItem()));
 	/** How much each fills a composter. */
 	private static final Map<ResourceKey<ContextIntProvider>, List<Item>> COMPOST = Map.of(
-		ContextIntProviders.COMPOSTABLE_LOW, List.of(MistinnItems.MIST_PINE_LEAVES, MistinnItems.JADE_GRASS, MistinnItems.DRY_TUSSOCK,
+		ContextIntProviders.COMPOSTABLE_LOW, List.of(HomeBlocks.MIST_PINE_SAPLING.asItem(), MistinnItems.MIST_PINE_LEAVES, MistinnItems.JADE_GRASS, MistinnItems.DRY_TUSSOCK,
 			MistinnItems.CRIMSON_MOSS_CARPET, MistinnItems.LANTERN_MOSS, MistinnItems.CHAIN_KELP),
 		ContextIntProviders.COMPOSTABLE_LOW_MEDIUM, List.of(MistinnItems.MIST_REED, MistinnItems.LANTERN_REED),
 		ContextIntProviders.COMPOSTABLE_MEDIUM, List.of(MistinnItems.JADE_FERN, MistinnItems.CRIMSON_MOSS, MistinnItems.DAMP_FOOD));

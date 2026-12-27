@@ -3,6 +3,7 @@ package life.shizune.mistinn.registry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import life.shizune.mistinn.block.MistPineSaplingBlock;
 import life.shizune.mistinn.block.QuietLampBlock;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityType;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +32,8 @@ public final class HomeBlocks {
 		BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.STRIPPED_MIST_PINE_LOG));
 	/** 霧松層架: three things on it, seen from across the room, as on any shelf. */
 	public static final Block MIST_PINE_SHELF = pine("mist_pine_shelf", ShelfBlock::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.PALE_OAK_SHELF));
+	/** 霧松樹苗: so that a felled pine can be planted again. */
+	public static final Block MIST_PINE_SAPLING = pine("mist_pine_sapling", MistPineSaplingBlock::new, BlockBehaviour.Properties.ofLegacyCopy(Blocks.SPRUCE_SAPLING));
 
 	private HomeBlocks() {
 	}

@@ -6,6 +6,7 @@ import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.block.QuietLampBlock;
 import life.shizune.mistinn.registry.HomeBlocks;
+import life.shizune.mistinn.registry.MistinnBlocks;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,6 +17,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
@@ -34,7 +36,8 @@ public final class MistinnHomeBlocksTest {
 		List<String> wrong = new ArrayList<>();
 		for (Block block : Stream.concat(HomeBlocks.shown().stream(), HomeBlocks.pine().stream()).toList()) {
 			String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
-			if (level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name))).isEmpty()) {
+			// a sapling comes out of the leaves, not off a table
+			if (block != HomeBlocks.MIST_PINE_SAPLING && level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name))).isEmpty()) {
 				wrong.add("nothing makes " + name);
 			}
 			List<ItemStack> drops = Block.getDrops(block.defaultBlockState(), level, BlockPos.ZERO, null, null, new ItemStack(Items.NETHERITE_AXE));
@@ -63,6 +66,36 @@ public final class MistinnHomeBlocksTest {
 		BlockPos at = helper.absolutePos(wood);
 		hunter.getMainHandItem().useOn(new UseOnContext(hunter, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(at), Direction.UP, at, false)));
 		helper.assertBlockPresent(HomeBlocks.STRIPPED_MIST_PINE_WOOD, wood);
+		helper.succeed();
+	}
+
+	/** Fed bone meal in the open, a sapling is a pine before long; under a roof it stays as it is, and what it stands under is left whole. */
+	@GameTest(maxTicks = 20)
+	public void aSaplingIsAPineInTheOpen(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos open = helper.absolutePos(new BlockPos(3, 60, 3));
+		BlockPos roofed = open.offset(8, 0, 0);
+		for (BlockPos at : List.of(open, roofed)) {
+			level.setBlockAndUpdate(at.below(), Blocks.DIRT.defaultBlockState());
+			level.setBlockAndUpdate(at, HomeBlocks.MIST_PINE_SAPLING.defaultBlockState());
+		}
+		level.setBlockAndUpdate(roofed.above(3), Blocks.GLASS.defaultBlockState());
+		for (int i = 0; i < 80; i++) {
+			for (BlockPos at : List.of(open, roofed)) {
+				if (level.getBlockState(at).is(HomeBlocks.MIST_PINE_SAPLING)) {
+					BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), level, at);
+				}
+			}
+		}
+		boolean grown = level.getBlockState(open).is(MistinnBlocks.MIST_PINE_LOG) && level.getBlockState(open.above(6)).is(MistinnBlocks.MIST_PINE_LOG);
+		boolean needles = level.getBlockState(open.offset(1, 5, 0)).is(MistinnBlocks.MIST_PINE_LEAVES);
+		boolean waits = level.getBlockState(roofed).is(HomeBlocks.MIST_PINE_SAPLING) && level.getBlockState(roofed.above(3)).is(Blocks.GLASS);
+		for (BlockPos at : BlockPos.betweenClosed(open.offset(-3, -1, -3), roofed.offset(3, 14, 3))) {
+			level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+		}
+		helper.assertTrue(grown, "the sapling in the open is a tree with a trunk");
+		helper.assertTrue(needles, "and has its needles");
+		helper.assertTrue(waits, "the one under a roof waits, and the roof is whole");
 		helper.succeed();
 	}
 

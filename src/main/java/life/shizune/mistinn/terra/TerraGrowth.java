@@ -1,6 +1,7 @@
 package life.shizune.mistinn.terra;
 
 import java.util.Set;
+import java.util.function.Predicate;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.core.BlockPos;
@@ -10,7 +11,6 @@ import net.minecraft.tags.BlockItemTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 
@@ -85,34 +85,13 @@ public final class TerraGrowth {
 		if (!stands || !chunk.getBlockState(new BlockPos(x, ground, z)).is(MistinnBlocks.JADE_TURF)) {
 			return false;
 		}
-		int height = 7 + (int) (TerraShaper.hash(x, z, domain.id() + 73) * 5);
+		int height = MistPine.LOWEST + (int) (TerraShaper.hash(x, z, domain.id() + 73) * MistPine.HEIGHTS);
 		BlockPos base = new BlockPos(x, ground + 1, z);
-		for (int i = 0; i < height; i++) {
-			if (!chunk.getBlockState(base.above(i)).isAir()) {
-				return false;
-			}
+		Predicate<BlockPos> clear = at -> chunk.getBlockState(at).isAir();
+		if (!MistPine.room(clear, base, height, 0)) {
+			return false;
 		}
-		for (int i = 0; i < height; i++) {
-			level.setBlock(base.above(i), MistinnBlocks.MIST_PINE_LOG.defaultBlockState(), Block.UPDATE_CLIENTS);
-		}
-		// a narrow cone of needles: ring by ring from the top down, two wide then one, as pines grow
-		BlockState needles = MistinnBlocks.MIST_PINE_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1);
-		level.setBlock(base.above(height), needles, Block.UPDATE_CLIENTS);
-		for (int layer = 1; layer < height - 2; layer++) {
-			int y = height - layer;
-			int reach = layer < 2 ? 1 : (layer % 2 == 0 ? 2 : 1);
-			for (int dx = -reach; dx <= reach; dx++) {
-				for (int dz = -reach; dz <= reach; dz++) {
-					if ((dx == 0 && dz == 0) || Math.abs(dx) + Math.abs(dz) > reach + 1 || (reach == 2 && Math.abs(dx) == 2 && Math.abs(dz) == 2)) {
-						continue;
-					}
-					BlockPos leaf = base.offset(dx, y, dz);
-					if (chunk.getBlockState(leaf).isAir()) {
-						level.setBlock(leaf, needles, Block.UPDATE_CLIENTS);
-					}
-				}
-			}
-		}
+		MistPine.raise(level, clear, base, height, Block.UPDATE_CLIENTS);
 		return true;
 	}
 
