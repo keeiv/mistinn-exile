@@ -322,6 +322,9 @@ public final class MistinnSounds {
 	public static final SoundEvent MIST_FINCH_ALARM = register("entity.mist_finch.alarm");
 	public static final SoundEvent MIST_FINCH_WINGS = register("entity.mist_finch.wings");
 	public static final SoundEvent MIST_FINCH_HURT = register("entity.mist_finch.hurt");
+	/** Crickets in the grass on a dry night, and another kind that trills. */
+	public static final SoundEvent INSECT_CHIRP = register("ambient.insect.chirp");
+	public static final SoundEvent INSECT_TRILL = register("ambient.insect.trill");
 	public static final SoundEvent DUST_STORM_GUST = register("weather.dust_storm.gust");
 	public static final SoundEvent WISP_NIGHT_HUSH = register("weather.wisp_night.hush");
 	public static final SoundEvent AFTERSHOCK_RUMBLE = register("weather.aftershock.rumble");

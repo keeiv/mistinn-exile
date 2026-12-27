@@ -2231,6 +2231,8 @@
   "subtitles.mistinn.entity.mist_finch.alarm": "A finch calls out",
   "subtitles.mistinn.entity.mist_finch.wings": "Birds take off",
   "subtitles.mistinn.entity.mist_finch.hurt": "Finch hurts",
+  "subtitles.mistinn.ambient.insect.chirp": "Crickets chirp",
+  "subtitles.mistinn.ambient.insect.trill": "Insects trill",
   "subtitles.mistinn.weather.dust_storm.gust": "Dust storm gusts",
   "message.mistinn.dust_storm.gathers": "The wind's getting up over the spires. A dust storm is coming! You won't see or hear much in it, so switch on your night-vision goggles if you have them.",
   "message.mistinn.dust_storm.passes": "The dust storm has passed.",
