@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiFunction;
 import life.shizune.mistinn.registry.BuildingBlocks;
+import life.shizune.mistinn.registry.FieldBlocks;
 import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.world.level.block.Block;
@@ -154,6 +155,7 @@ public final class ShaderIds {
 		map.put(HomeBlocks.MIST_PINE_SHELF, like(Blocks.SPRUCE_SHELF));
 		map.put(HomeBlocks.WEAPON_RACK, like(Blocks.SPRUCE_PLANKS));
 		map.put(HomeBlocks.DRYING_RACK, like(Blocks.SPRUCE_PLANKS));
+		map.put(FieldBlocks.BARRICADE, like(Blocks.SPRUCE_PLANKS));
 		HomeBlocks.rugs().forEach(rug -> map.put(rug, like(Blocks.CARPET.white())));
 		map.put(HomeBlocks.MIST_PINE_SAPLING, like(Blocks.SPRUCE_SAPLING));
 		HomeBlocks.potted().forEach(pot -> map.put(pot, like(Blocks.POTTED_FERN)));
