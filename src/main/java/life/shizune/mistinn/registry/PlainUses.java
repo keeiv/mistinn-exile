@@ -75,6 +75,7 @@ public final class PlainUses {
 		fire.add(HomeBlocks.MIST_PINE_SHELF, 30, 20);
 		fire.add(HomeBlocks.WEAPON_RACK, 5, 20);
 		fire.add(HomeBlocks.DRYING_RACK, 5, 20);
+		HomeBlocks.rugs().forEach(rug -> fire.add(rug, 60, 20));
 		// creatures walk round the rift's thorns as they do round a berry bush
 		LandPathTypeRegistry.register(MistinnBlocks.BLOOD_THORN, PathType.DAMAGING, PathType.DAMAGING_IN_NEIGHBOR);
 		DispenserBlock.registerBehavior(MistinnItems.MIST_PINE_BOAT, new BoatDispenseItemBehavior(MistinnEntities.MIST_PINE_BOAT));

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "mistinn:stormhide_mist_hide",
+    "~": "minecraft:string"
+  },
+  "pattern": [
+    "#",
+    "#",
+    "~"
+  ],
+  "result": {
+    "id": "mistinn:stormhide_mist_rug"
+  }
+}

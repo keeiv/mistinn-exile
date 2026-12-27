@@ -1,0 +1,7 @@
+{
+  "parent": "mistinn:item/hide_rug",
+  "textures": {
+    "head": "mistinn:block/stormhide_white_rug_head",
+    "foot": "mistinn:block/stormhide_white_rug_foot"
+  }
+}

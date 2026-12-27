@@ -1,0 +1,7 @@
+{
+  "parent": "mistinn:block/hide_rug",
+  "textures": {
+    "rug": "mistinn:block/frostmane_miasma_rug_foot",
+    "particle": "mistinn:block/frostmane_miasma_rug_foot"
+  }
+}

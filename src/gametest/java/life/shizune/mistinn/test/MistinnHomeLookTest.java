@@ -60,6 +60,9 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			world.getServer().runOnServer(MistinnHomeLookTest::drying);
 			context.waitTicks(20);
 			picture(context, "drying");
+			world.getServer().runOnServer(MistinnHomeLookTest::rugs);
+			context.waitTicks(20);
+			picture(context, "rugs");
 		}
 	}
 
@@ -159,6 +162,26 @@ public final class MistinnHomeLookTest implements FabricClientGameTest {
 			level.setBlock(p.offset(3 - i * 3 / 2, 0, 3), rack, Block.UPDATE_ALL);
 		}
 		look(server, p, 0.2, 0.2, 10.0F);
+	}
+
+	/** The six rugs side by side, their items in frames on the wall behind. */
+	private static void rugs(final MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		BlockPos p = floor(server);
+		for (BlockPos at : BlockPos.betweenClosed(p.offset(-6, 0, 1), p.offset(6, 1, 6))) {
+			level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+		}
+		level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(p).inflate(12.0)).forEach(net.minecraft.world.entity.Entity::discard);
+		List<Block> rugs = HomeBlocks.rugs();
+		for (int i = 0; i < rugs.size(); i++) {
+			net.minecraft.world.level.block.state.BlockState rug = rugs.get(i).defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING, Direction.SOUTH);
+			level.setBlock(p.offset(3 - i, 0, 2), rug, Block.UPDATE_CLIENTS);
+			level.setBlock(p.offset(3 - i, 0, 3), rug.setValue(life.shizune.mistinn.block.HideRugBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD), Block.UPDATE_CLIENTS);
+			level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, p.getX() + 3.5 - i, p.getY() + 1.0, p.getZ() + 4.6, new ItemStack(rugs.get(i)), 0.0, 0.0, 0.0));
+			server.getPlayerList().getPlayers().getFirst().getInventory().setItem(i, new ItemStack(rugs.get(i)));
+		}
+		look(server, p, 0.5, -0.6, 32.0F);
+		server.getPlayerList().getPlayers().getFirst().setGameMode(net.minecraft.world.level.GameType.CREATIVE);
 	}
 
 	/** One bare stand, dressed with real clicks: what is held goes on it, and an empty hand takes it off again. */

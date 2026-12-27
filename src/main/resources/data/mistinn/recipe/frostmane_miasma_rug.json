@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": "mistinn:frostmane_miasma_pelt",
+    "~": "minecraft:string"
+  },
+  "pattern": [
+    "#",
+    "#",
+    "~"
+  ],
+  "result": {
+    "id": "mistinn:frostmane_miasma_rug"
+  }
+}

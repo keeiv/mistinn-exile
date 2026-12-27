@@ -6,6 +6,7 @@ import java.util.function.Function;
 import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.block.DryingRackBlock;
+import life.shizune.mistinn.block.HideRugBlock;
 import life.shizune.mistinn.block.MistPineSaplingBlock;
 import life.shizune.mistinn.block.QuietLampBlock;
 import life.shizune.mistinn.block.WeaponRackBlock;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 /** 居所: what makes a house of a shelter out in the zone: lamps, shelves, things to put things on. */
 public final class HomeBlocks {
@@ -47,6 +49,14 @@ public final class HomeBlocks {
 	/** 晾架: for meat to dry on. */
 	public static final Block DRYING_RACK = shown("drying_rack", DryingRackBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5F, 3.0F)
 		.sound(SoundType.WOOD).noOcclusion().ignitedByLava().randomTicks());
+
+	/** 獸皮毯: a frostmane's pelt or a stormhide's hide, spread on the floor. */
+	public static final Block FROSTMANE_RUG = rug("frostmane_rug", MapColor.SNOW);
+	public static final Block FROSTMANE_MIASMA_RUG = rug("frostmane_miasma_rug", MapColor.COLOR_GREEN);
+	public static final Block FROSTMANE_GOLD_RUG = rug("frostmane_gold_rug", MapColor.GOLD);
+	public static final Block STORMHIDE_RUG = rug("stormhide_rug", MapColor.COLOR_BLUE);
+	public static final Block STORMHIDE_MIST_RUG = rug("stormhide_mist_rug", MapColor.COLOR_GRAY);
+	public static final Block STORMHIDE_WHITE_RUG = rug("stormhide_white_rug", MapColor.COLOR_LIGHT_GRAY);
 
 	/** 霧松木塊, and with the bark off: bark on every side, as any wood has it. */
 	public static final Block MIST_PINE_WOOD = pine("mist_pine_wood", RotatedPillarBlock::new, BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.MIST_PINE_LOG));
@@ -93,6 +103,16 @@ public final class HomeBlocks {
 
 	private static <T extends BlockEntity> BlockEntityType<T> holder(final String name, final FabricBlockEntityTypeBuilder.Factory<T> factory, final Block block) {
 		return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mistinn.id(name), FabricBlockEntityTypeBuilder.<T>create(factory, block).build());
+	}
+
+	private static Block rug(final String name, final MapColor colour) {
+		return shown(name, HideRugBlock::new, BlockBehaviour.Properties.of().mapColor(colour).strength(0.1F).sound(SoundType.WOOL).noOcclusion().ignitedByLava()
+			.pushReaction(PushReaction.POPPED));
+	}
+
+	/** The rugs, for whatever treats them all alike. */
+	public static List<Block> rugs() {
+		return List.of(FROSTMANE_RUG, FROSTMANE_MIASMA_RUG, FROSTMANE_GOLD_RUG, STORMHIDE_RUG, STORMHIDE_MIST_RUG, STORMHIDE_WHITE_RUG);
 	}
 
 	private static Block lamp(final String name, final MapColor colour, final SoundType sound, final int light) {

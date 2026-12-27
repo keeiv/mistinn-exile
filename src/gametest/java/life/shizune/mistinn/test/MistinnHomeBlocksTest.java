@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.block.HideRugBlock;
 import life.shizune.mistinn.block.QuietLampBlock;
 import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnBlocks;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.entity.ShelfBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,13 +44,19 @@ public final class MistinnHomeBlocksTest {
 			if (block != HomeBlocks.MIST_PINE_SAPLING && level.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Mistinn.id(name))).isEmpty()) {
 				wrong.add("nothing makes " + name);
 			}
-			List<ItemStack> drops = Block.getDrops(block.defaultBlockState(), level, BlockPos.ZERO, null, null, new ItemStack(Items.NETHERITE_AXE));
+			List<ItemStack> drops = Block.getDrops(whole(block), level, BlockPos.ZERO, null, null, new ItemStack(Items.NETHERITE_AXE));
 			if (drops.size() != 1 || !drops.getFirst().is(block.asItem()) || drops.getFirst().getCount() != 1) {
 				wrong.add(name + " drops " + drops);
 			}
 		}
 		helper.assertTrue(wrong.isEmpty(), "the things for a house are whole: " + String.join("; ", wrong));
 		helper.succeed();
+	}
+
+	/** The state it is taken up from: a rug comes up by its head. */
+	private static BlockState whole(final Block block) {
+		BlockState state = block.defaultBlockState();
+		return block instanceof HideRugBlock ? state.setValue(HideRugBlock.PART, BedPart.HEAD) : state;
 	}
 
 	/** A thing set on the shelf stays on it and falls with it, and an axe takes the bark off the wood. */
