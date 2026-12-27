@@ -109,7 +109,7 @@ public final class WindupService {
 			return true;
 		}
 		// the one gate for "may this creature strike now": a pack member waiting its turn may not
-		if (!PackService.mayStrike(mob)) {
+		if (!PackService.mayStrike(mob) || FireShy.shying(mob)) {
 			return true;
 		}
 		EnemyRig rig = EnemyRig.of(mob.getType());
