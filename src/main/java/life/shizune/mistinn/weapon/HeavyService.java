@@ -429,6 +429,9 @@ public final class HeavyService {
 			life.shizune.mistinn.enemy.StaggerService.stagger(mob,
 				life.shizune.mistinn.skill.StrengthPerks.staggerTicks(player, life.shizune.mistinn.enemy.StaggerService.TICKS),
 				from.lengthSqr() < 1.0E-4 ? flatLook(player) : from.normalize());
+			if (WeaponStyle.of(weapon) == WeaponStyle.SMASH) {
+				life.shizune.mistinn.enemy.Disarm.unhelm(mob, flatLook(player));
+			}
 			life.shizune.mistinn.skill.StrengthPerks.split(player, target);
 		}
 		Weapons.Profile profile = Weapons.profile(weapon);

@@ -1,16 +1,24 @@
 package life.shizune.mistinn.test;
 
 import life.shizune.mistinn.enemy.Disarm;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.weapon.HeavyService;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -61,5 +69,36 @@ public final class MistinnDisarmTest {
 		mob.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
 		check(helper, !Disarm.strike(mob, new Vec3(1.0, 0.0, 0.0)) && mob.isHolding(Items.BOW), "the bow is still there");
 		helper.succeed();
+	}
+
+	/** A war hammer swung in full takes a helmet off; a sword's heavy blow does not. */
+	@GameTest(maxTicks = 80)
+	public void aHammerTakesTheHelmet(final GameTestHelper helper) {
+		this.heavy(helper, WeaponStyle.SMASH, true);
+	}
+
+	@GameTest(maxTicks = 80)
+	public void aSwordDoesNot(final GameTestHelper helper) {
+		this.heavy(helper, WeaponStyle.SLASH, false);
+	}
+
+	private void heavy(final GameTestHelper helper, final WeaponStyle style, final boolean off) {
+		BlockPos.betweenClosed(0, 1, 0, 7, 1, 7).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 at = helper.absoluteVec(new Vec3(3.5, 2.0, 2.0));
+		hunter.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(MistinnItems.WEAPONS.get(style).get(WeaponMaterial.IRON)));
+		Mob zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new Vec3(3.5, 2.0, 3.8));
+		zombie.getAttribute(Attributes.MAX_HEALTH).setBaseValue(400.0);
+		zombie.setHealth(400.0F);
+		zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+		check(helper, HeavyService.release(hunter, hunter.getMainHandItem(), 60), "the blow is on its way");
+		helper.runAfterDelay(20, () -> {
+			check(helper, zombie.getHealth() < 400.0F, "it lands");
+			check(helper, zombie.getItemBySlot(EquipmentSlot.HEAD).isEmpty() == off, "the helmet is off: " + off);
+			check(helper, helper.getEntities(EntityTypes.ITEM).size() == (off ? 1 : 0), "and lies there: " + off);
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.succeed();
+		});
 	}
 }
