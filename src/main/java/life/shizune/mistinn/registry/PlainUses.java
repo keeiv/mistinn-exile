@@ -35,7 +35,8 @@ public final class PlainUses {
 	private static final Map<ResourceKey<ContextIntProvider>, List<Item>> FUEL = Map.of(
 		ContextIntProviders.COOKING_TIME_WOOD_BLOCKS, List.of(MistinnItems.MIST_PINE_LOG, MistinnItems.STRIPPED_MIST_PINE_LOG, MistinnItems.MIST_PINE_PLANKS,
 			MistinnItems.MIST_PINE_STAIRS, MistinnItems.MIST_PINE_FENCE, MistinnItems.MIST_PINE_FENCE_GATE, MistinnItems.MIST_PINE_TRAPDOOR,
-			MistinnItems.MIST_PINE_PRESSURE_PLATE, MistinnItems.CHARRED_LOG, MistinnItems.UDASRU_TIMBER),
+			MistinnItems.MIST_PINE_PRESSURE_PLATE, MistinnItems.CHARRED_LOG, MistinnItems.UDASRU_TIMBER, HomeBlocks.MIST_PINE_WOOD.asItem(),
+			HomeBlocks.STRIPPED_MIST_PINE_WOOD.asItem()),
 		ContextIntProviders.COOKING_TIME_WOOD_SLABS, List.of(MistinnItems.MIST_PINE_SLAB),
 		ContextIntProviders.COOKING_TIME_WOOD_ITEMS_LARGE, List.of(MistinnItems.MIST_PINE_DOOR, MistinnItems.MIST_PINE_SIGN),
 		ContextIntProviders.COOKING_TIME_WOOD_ITEMS_EXTRA_SMALL, List.of(MistinnItems.MIST_PINE_BUTTON),
@@ -54,6 +55,7 @@ public final class PlainUses {
 
 	public static void register() {
 		BlockTransformerHelper.registerStripping(MistinnBlocks.MIST_PINE_LOG, new CopyPropertiesProvider(MistinnBlocks.STRIPPED_MIST_PINE_LOG));
+		BlockTransformerHelper.registerStripping(HomeBlocks.MIST_PINE_WOOD, new CopyPropertiesProvider(HomeBlocks.STRIPPED_MIST_PINE_WOOD));
 		for (Item item : BuiltInRegistries.ITEM) {
 			if (item instanceof ElementArrowItem || item instanceof ThrowableToolItem) {
 				DispenserBlock.registerProjectileBehavior(item);
@@ -65,7 +67,8 @@ public final class PlainUses {
 			MistinnBlocks.MIST_PINE_FENCE_GATE)) {
 			fire.add(plank, 5, 20);
 		}
-		for (Block log : List.of(MistinnBlocks.MIST_PINE_LOG, MistinnBlocks.STRIPPED_MIST_PINE_LOG)) {
+		for (Block log : List.of(MistinnBlocks.MIST_PINE_LOG, MistinnBlocks.STRIPPED_MIST_PINE_LOG, HomeBlocks.MIST_PINE_WOOD,
+			HomeBlocks.STRIPPED_MIST_PINE_WOOD)) {
 			fire.add(log, 5, 5);
 		}
 		fire.add(MistinnBlocks.MIST_PINE_LEAVES, 30, 60);

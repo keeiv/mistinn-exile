@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Function;
 import life.shizune.mistinn.block.QuietLampBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -13,16 +14,33 @@ import net.minecraft.world.level.material.MapColor;
 public final class HomeBlocks {
 	/** All of them, in the order they are shown. */
 	private static final List<Block> SHOWN = new ArrayList<>();
+	/** What is made of mist pine, shown beside its planks. */
+	private static final List<Block> PINE = new ArrayList<>();
 	/** 晶燈, 裂晶燈, 苔燈: lit by what is in them, from bright to dim, and dark while a signal reaches them. */
 	public static final Block CRYSTAL_LAMP = lamp("crystal_lamp", MapColor.DIAMOND, SoundType.GLASS, 15);
 	public static final Block RIFT_LAMP = lamp("rift_lamp", MapColor.COLOR_RED, SoundType.GLASS, 12);
 	public static final Block MOSS_LAMP = lamp("moss_lamp", MapColor.WARPED_NYLIUM, SoundType.BAMBOO_WOOD, 9);
+
+	/** 霧松木塊, and with the bark off: bark on every side, as any wood has it. */
+	public static final Block MIST_PINE_WOOD = pine("mist_pine_wood", RotatedPillarBlock::new, BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.MIST_PINE_LOG));
+	public static final Block STRIPPED_MIST_PINE_WOOD = pine("stripped_mist_pine_wood", RotatedPillarBlock::new,
+		BlockBehaviour.Properties.ofLegacyCopy(MistinnBlocks.STRIPPED_MIST_PINE_LOG));
 
 	private HomeBlocks() {
 	}
 
 	public static List<Block> shown() {
 		return List.copyOf(SHOWN);
+	}
+
+	public static List<Block> pine() {
+		return List.copyOf(PINE);
+	}
+
+	private static Block pine(final String name, final Function<BlockBehaviour.Properties, Block> factory, final BlockBehaviour.Properties properties) {
+		Block block = BuildingBlocks.register(name, factory, properties);
+		PINE.add(block);
+		return block;
 	}
 
 	private static Block lamp(final String name, final MapColor colour, final SoundType sound, final int light) {

@@ -96,6 +96,7 @@ public final class MistinnTab {
 				output.accept(MistinnItems.MIST_PINE_BUTTON);
 				output.accept(MistinnItems.MIST_PINE_PRESSURE_PLATE);
 				output.accept(MistinnItems.STRIPPED_MIST_PINE_LOG);
+				HomeBlocks.pine().forEach(output::accept);
 				output.accept(MistinnItems.MIST_PINE_SIGN);
 				output.accept(MistinnItems.MIST_PINE_HANGING_SIGN);
 				output.accept(MistinnItems.MIST_PINE_BOAT);
