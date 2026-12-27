@@ -142,7 +142,9 @@ public final class FlowService {
 			if (move.draws()) {
 				Scabbards.drew(hunter, weapon);
 			}
-			weapon.hurtAndBreak(move.cut.wear() + (move.draws() && Scabbards.rubs(hunter, weapon) ? 1 : 0), hunter, EquipmentSlot.MAINHAND);
+			if (!life.shizune.mistinn.home.PracticeRounds.at(hunter)) {
+				weapon.hurtAndBreak(move.cut.wear() + (move.draws() && Scabbards.rubs(hunter, weapon) ? 1 : 0), hunter, EquipmentSlot.MAINHAND);
+			}
 		}
 		show(hunter, FlowPayloads.BEGUN, move, way);
 	}

@@ -16,6 +16,7 @@
     "mistinn:rift_child",
     "mistinn:gilt_moth",
     "mistinn:rime_hermit",
+    "mistinn:practice_post",
     {
       "id": "minecraft:iron_golem",
       "required": false

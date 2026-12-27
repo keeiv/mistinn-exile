@@ -112,7 +112,7 @@ public final class GuideRecipes {
 	/** What a house is built of and furnished with, as against the benches and machines that do something. */
 	private static boolean building(final Item result, final String path) {
 		if (!(result instanceof BlockItem item)) {
-			return path.startsWith("mist_pine_");
+			return path.startsWith("mist_pine_") || path.equals("practice_post");
 		}
 		Block block = item.getBlock();
 		return path.startsWith("mist_pine_") || path.startsWith("udasru_") || BuildingBlocks.worked().contains(block) || BuildingBlocks.shapes().contains(block)

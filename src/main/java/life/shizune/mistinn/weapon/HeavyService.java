@@ -224,7 +224,9 @@ public final class HeavyService {
 			level.playSound(null, player.getX(), player.getEyeY() - 0.3, player.getZ(), profile.swing(), SoundSource.PLAYERS,
 				1.0F, profile.pitch() * (0.78F + 0.08F * player.getRandom().nextFloat()));
 		}
-		stack.hurtAndBreak(DURABILITY, player, EquipmentSlot.MAINHAND);
+		if (!life.shizune.mistinn.home.PracticeRounds.at(player)) {
+			stack.hurtAndBreak(DURABILITY, player, EquipmentSlot.MAINHAND);
+		}
 		HeavyAnimPayload anim = new HeavyAnimPayload(player.getId(), style.ordinal(), charge);
 		for (ServerPlayer watcher : PlayerLookup.tracking(player)) {
 			if (watcher != player) {

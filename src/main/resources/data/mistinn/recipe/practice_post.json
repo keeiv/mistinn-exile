@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "minecraft:hay_block",
+    "/": "minecraft:stick",
+    "#": "#minecraft:planks"
+  },
+  "pattern": [
+    "/H/",
+    " / ",
+    "###"
+  ],
+  "result": {
+    "id": "mistinn:practice_post"
+  }
+}

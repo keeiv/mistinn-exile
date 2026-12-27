@@ -58,6 +58,7 @@ public final class MistinnTab {
 				MistinnItems.HELMET_REPAIR_KITS.forEach(output::accept);
 				output.accept(MistinnItems.LAMP_STAND);
 				HomeBlocks.shown().forEach(output::accept);
+				output.accept(HomeEntities.PRACTICE_POST_ITEM);
 				output.accept(MistinnItems.MARKER_BEACON);
 				output.accept(MistinnItems.REDSTONE_SOIL);
 				output.accept(MistinnItems.GRASS_REDSTONE_SOIL);
