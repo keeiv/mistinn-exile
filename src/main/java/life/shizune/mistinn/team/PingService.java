@@ -115,6 +115,10 @@ public final class PingService {
 			kind = DANGER;
 		}
 		LAST.put(player.getUUID(), now);
+		if (kind == PLACE) {
+			// marked from the saddle, it is where the wendrake under them is to go
+			life.shizune.mistinn.wendrake.Errand.marked(player, net.minecraft.core.BlockPos.containing(at));
+		}
 		ShowPayload show = new ShowPayload(player.getUUID(), player.getScoreboardName(), TeamService.colour(player), at, entity, kind);
 		for (ServerPlayer other : player.level().players()) {
 			ServerPlayNetworking.send(other, show);
