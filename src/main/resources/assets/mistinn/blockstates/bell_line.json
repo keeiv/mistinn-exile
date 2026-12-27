@@ -1,0 +1,81 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x",
+        "ringing": "false"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "ringing": "true"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line_rung"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "start": "true"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line_peg"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "end": "true"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line_peg",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "ringing": "false"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "ringing": "true"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line_rung",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "start": "true"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line_peg",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "end": "true"
+      },
+      "apply": {
+        "model": "mistinn:block/bell_line_peg",
+        "y": 270
+      }
+    }
+  ]
+}

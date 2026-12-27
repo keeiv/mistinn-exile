@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 import life.shizune.mistinn.field.BarricadeBlock;
+import life.shizune.mistinn.field.BellLineBlock;
 import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathType;
 
 /** 野戰工事: what is set up in the open before something comes. */
@@ -18,6 +20,10 @@ public final class FieldBlocks {
 	/** 拒馬: sharpened stakes that a charge ends on. */
 	public static final Block BARRICADE = shown("barricade", BarricadeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(2.0F, 4.0F)
 		.sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+
+	/** 鈴繩: small bells on a line across the ground. */
+	public static final Block BELL_LINE = shown("bell_line", BellLineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE).instabreak()
+		.sound(SoundType.CHAIN).noCollision().noOcclusion().pushReaction(PushReaction.POPPED));
 
 	private FieldBlocks() {
 	}

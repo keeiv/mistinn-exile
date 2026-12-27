@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "~": "minecraft:string",
+    "o": "minecraft:iron_nugget",
+    "/": "minecraft:stick"
+  },
+  "pattern": [
+    "~~~",
+    "ooo",
+    "/ /"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mistinn:bell_line"
+  }
+}

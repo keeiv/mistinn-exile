@@ -102,6 +102,7 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `block/golden_bell/rest_1.ogg` | `kenney_impact:impactBell_heavy_002`; `synth:fog air, noise room` | CC0 1.0 sources + project synthesis |
 | `block/golden_bell/rest_2.ogg` | `kenney_impact:impactBell_heavy_003`; `synth:fog air, noise room` | CC0 1.0 sources + project synthesis |
 | `block/ore_bell/break_1.ogg` | `kenney_impact:impactBell_heavy_003`; `kenney_impact:impactGlass_heavy_002`; `kenney_impact:impactMining_001`; `synth:crumble grains` | CC0 1.0 sources + project synthesis |
+| `block/bell_line/ring_*.ogg` | `synth:three small cast bells on one rope, struck over and over and fading, after the jerk of the rope` | project synthesis |
 | `block/radio/static_1.ogg` | `synth:band-limited static with crackle` | project synthesis |
 | `block/radio/static_2.ogg` | `synth:band-limited static with crackle` | project synthesis |
 | `block/radio/tune_1.ogg` | `kenney_ui:click`; `synth:static and a moving-band dial sweep` | CC0 1.0 sources + project synthesis |
