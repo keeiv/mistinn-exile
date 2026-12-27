@@ -3001,6 +3001,7 @@
   "gui.mistinn.guide.recipes.medicine": "医療",
   "gui.mistinn.guide.recipes.repair": "修理キット",
   "gui.mistinn.guide.recipes.food": "食べ物",
+  "gui.mistinn.guide.recipes.building": "建材",
   "gui.mistinn.guide.recipes.other": "その他",
   "gui.mistinn.guide.recipes.count": "%s ×%s",
   "gui.mistinn.guide.recipes.any_order": "材料はどこに置いてもいい。",

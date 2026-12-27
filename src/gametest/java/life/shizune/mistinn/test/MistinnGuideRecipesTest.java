@@ -22,6 +22,8 @@ import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.grid.Area;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.grid.Placed;
+import life.shizune.mistinn.registry.BuildingBlocks;
+import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -35,6 +37,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Recipe;
@@ -129,6 +132,9 @@ public final class MistinnGuideRecipesTest implements FabricClientGameTest {
 			throw new AssertionError(e);
 		}
 		check(files > 100, "every recipe file was read: " + files);
+		check(entries.stream().filter(e -> e.result() instanceof BlockItem item && !BuildingBlocks.cutFrom(item.getBlock()).isEmpty())
+			.allMatch(e -> e.chapter() == GuideRecipes.Chapter.BUILDING), "the stones to build with are together");
+		check(entries.stream().noneMatch(e -> e.result() == HuntItems.CARBON_FURNACE && e.chapter() == GuideRecipes.Chapter.BUILDING), "and a furnace is not among them");
 		check(cooking.containsValue(Set.of("smelting", "smoking", "campfire_cooking")), "food has pages with every way to cook it");
 		for (GuideRecipes.Entry entry : entries) {
 			if (entry.kind() == GuideRecipes.Kind.COOKING) {
