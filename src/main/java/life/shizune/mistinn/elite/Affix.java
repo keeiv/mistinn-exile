@@ -37,7 +37,9 @@ public enum Affix {
 	/** 無聲: neither a step nor a cry comes from it, and no sound tells of the blow it winds up. */
 	HUSHED("hushed"),
 	/** 同命: tied to another fighter, which takes most of what is done to it ({@link SharedFate}). */
-	FATEBOUND("fatebound");
+	FATEBOUND("fatebound"),
+	/** 裂身: brought down by an ordinary blow, it comes apart into two small ones ({@link Cloven}). */
+	CLOVEN("cloven");
 
 	public final String id;
 

@@ -1,22 +1,38 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.elite.Affix;
+import life.shizune.mistinn.elite.Cloven;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.elite.SharedFate;
 import life.shizune.mistinn.enemy.CryService;
 import life.shizune.mistinn.enemy.StaggerService;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.weapon.HeavyNumbers;
+import life.shizune.mistinn.weapon.HeavyService;
+import life.shizune.mistinn.weapon.Shock;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** What each of the later affixes does, one at a time. */
@@ -120,6 +136,52 @@ public final class MistinnAffixesTest {
 			helper.assertTrue(Math.abs(free - whole) < 0.6F, "a blow goes home now: " + free + " of " + whole);
 			helper.succeed();
 		});
+	}
+
+	/** Brought down by an ordinary blow it comes apart in two; by a full heavy one, or burning, it does not. */
+	@GameTest(maxTicks = 120, padding = 12)
+	public void itComesApart(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		// what comes into the world far from everybody is gone again at once
+		hunter.snapTo(helper.absoluteVec(new Vec3(8.0, 2.0, 8.0)));
+		Mob first = elite(helper, Affix.CLOVEN);
+		first.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+		first.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+		first.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 400.0F);
+		helper.runAfterDelay(Cloven.AFTER + 3, () -> {
+			List<Zombie> halves = halves(helper);
+			helper.assertTrue(halves.size() == 2, "two get up: " + halves.size());
+			for (Zombie half : halves) {
+				helper.assertTrue(half.getScale() < 0.7F && half.getAttribute(Attributes.MAX_HEALTH).hasModifier(Mistinn.id("cloven_life")), "small, and with little life: " + half.getScale());
+				helper.assertFalse(EliteService.isElite(half), "neither comes apart again");
+				helper.assertTrue(half.getMainHandItem().is(Items.IRON_SWORD), "it holds the like of what the whole held");
+				Shock.disarm(helper.getLevel(), half);
+				half.discard();
+			}
+			helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, around(helper), item -> item.getItem().is(Items.IRON_SWORD)).isEmpty(),
+				"and shaken out of the hand it is nobody's to pick up");
+			Mob second = elite(helper, Affix.CLOVEN);
+			second.igniteForSeconds(5.0F);
+			second.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 400.0F);
+			Mob third = elite(helper, Affix.CLOVEN);
+			ItemStack hammer = new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.SMASH).get(WeaponMaterial.IRON));
+			HeavyService.strike(hunter, hammer, WeaponStyle.SMASH, third, 400.0, HeavyNumbers.shape(WeaponStyle.SMASH, null), true);
+			helper.assertTrue(third.isDeadOrDying(), "a heavy blow brought the last one down");
+			helper.runAfterDelay(Cloven.AFTER + 3, () -> {
+				int more = halves(helper).size();
+				hunter.level().getServer().getPlayerList().remove(hunter);
+				helper.assertTrue(more == 0, "nothing gets up from fire or a full blow: " + more);
+				helper.succeed();
+			});
+		});
+	}
+
+	private static List<Zombie> halves(final GameTestHelper helper) {
+		return helper.getLevel().getEntitiesOfClass(Zombie.class, around(helper), LivingEntity::isAlive);
+	}
+
+	private static AABB around(final GameTestHelper helper) {
+		return new AABB(helper.absolutePos(new BlockPos(3, 2, 3))).inflate(7.0);
 	}
 
 	/** What a blow of ten does to it, its life made whole before and after. */

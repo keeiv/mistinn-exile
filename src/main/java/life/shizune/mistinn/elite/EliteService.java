@@ -176,6 +176,7 @@ public final class EliteService {
 			LOADED.clear();
 			EliteBars.clear();
 			SharedFate.clear();
+			Cloven.clear();
 			BLINKED.clear();
 			ROARED.clear();
 			BURSTS.clear();
@@ -345,6 +346,7 @@ public final class EliteService {
 			}
 		}
 		bursts(server);
+		Cloven.tick();
 		int now = server.getTickCount();
 		if (now % 10 != 0) {
 			return;
@@ -473,6 +475,7 @@ public final class EliteService {
 			return;
 		}
 		EliteBars.drop(mob);
+		Cloven.fell(level, mob);
 		List<Affix> affixes = affixes(mob);
 		if (affixes.contains(Affix.VOLATILE)) {
 			BURSTS.add(new Burst(level.dimension(), mob.position().add(0.0, mob.getBbHeight() * 0.4, 0.0), level.getGameTime() + FUSE));

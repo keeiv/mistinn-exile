@@ -1,5 +1,6 @@
 package life.shizune.mistinn.weapon;
 
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -44,6 +46,12 @@ public final class Shock {
 		}
 		ItemStack thrown = held.copy();
 		living.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		if (living instanceof Mob mob && mob.getDropChances().byEquipment(EquipmentSlot.MAINHAND) <= 0.0F) {
+			// one it was only ever lent is nobody's to pick up: it breaks as it is let go
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(thrown)), living.getX(), living.getY(0.7), living.getZ(), 12, 0.15, 0.15, 0.15, 0.08);
+			level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.HOSTILE, 0.8F, 0.9F);
+			return true;
+		}
 		Vec3 look = living.getViewVector(1.0F).multiply(1.0, 0.0, 1.0);
 		Vec3 fling = (look.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : look.normalize()).scale(0.25).add(0.0, 0.3, 0.0);
 		ItemEntity item = new ItemEntity(level, living.getX(), living.getEyeY() - 0.3, living.getZ(), thrown, fling.x, fling.y, fling.z);
