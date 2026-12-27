@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "type=bottom": [
+      {
+        "model": "mistinn:block/sandbags"
+      },
+      {
+        "model": "mistinn:block/sandbags",
+        "y": 90
+      },
+      {
+        "model": "mistinn:block/sandbags",
+        "y": 180
+      },
+      {
+        "model": "mistinn:block/sandbags",
+        "y": 270
+      }
+    ],
+    "type=double": [
+      {
+        "model": "mistinn:block/sandbags_double"
+      },
+      {
+        "model": "mistinn:block/sandbags_double",
+        "y": 90
+      },
+      {
+        "model": "mistinn:block/sandbags_double",
+        "y": 180
+      },
+      {
+        "model": "mistinn:block/sandbags_double",
+        "y": 270
+      }
+    ],
+    "type=top": [
+      {
+        "model": "mistinn:block/sandbags_top"
+      },
+      {
+        "model": "mistinn:block/sandbags_top",
+        "y": 90
+      },
+      {
+        "model": "mistinn:block/sandbags_top",
+        "y": 180
+      },
+      {
+        "model": "mistinn:block/sandbags_top",
+        "y": 270
+      }
+    ]
+  }
+}

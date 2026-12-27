@@ -2,6 +2,7 @@ package life.shizune.mistinn.naval;
 
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
+import life.shizune.mistinn.field.SandbagsBlock;
 import life.shizune.mistinn.grid.Carried;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.ParryService;
@@ -27,7 +28,8 @@ import net.minecraft.world.phys.Vec3;
  * steadier the longer it is held, up to a point), let go to fire one paper cartridge from the
  * hotbar, the offhand or the pockets, rig and backpack. Then it must be reloaded. A long gun reaches
  * far and hits hard; a pistol comes up quicker. Held until the lock clicks (twice the aim) the shot is
- * a steady one: it hits harder, and breaks off a blow the creature was winding up.
+ * a steady one: it hits harder, and breaks off a blow the creature was winding up. Rested on sandbags it is steady
+ * much sooner.
  */
 public class FlintlockItem extends Item {
 	/** How much a shot's flash glares in night-vision goggles that are on. */
@@ -35,6 +37,8 @@ public class FlintlockItem extends Item {
 
 	/** What a steady shot does over one let off as soon as the gun is up. */
 	public static final float STEADY = 1.4F;
+	/** How much of its spread is left to a gun that rests on sandbags. */
+	private static final double RESTED = 0.4;
 	/** How long a steady shot rocks back a creature that is no great foe. */
 	public static final int STEADY_STAGGER = 20;
 
@@ -75,14 +79,22 @@ public class FlintlockItem extends Item {
 		return InteractionResult.CONSUME;
 	}
 
-	/** Whether a gun held up this long is steady. */
-	public boolean steady(final int held) {
-		return held >= this.aim * 2;
+	/** How long this gun must be held up to be steady: twice the aim, or a third over it where it rests on sandbags. */
+	public int steadyAfter(final LivingEntity holder) {
+		return SandbagsBlock.rests(holder) ? this.aim + this.aim / 3 : this.aim * 2;
 	}
 
 	@Override
 	public void onUseTick(final Level level, final LivingEntity user, final ItemStack stack, final int remaining) {
-		if (level.isClientSide() || this.getUseDuration(stack, user) - remaining != this.aim * 2) {
+		int held = this.getUseDuration(stack, user) - remaining;
+		if (level.isClientSide()) {
+			return;
+		}
+		if (held == 1 && SandbagsBlock.rests(user)) {
+			// laid down on the bags
+			level.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.WOOL_PLACE, SoundSource.PLAYERS, 0.5F, 0.8F);
+		}
+		if (held != this.steadyAfter(user)) {
 			return;
 		}
 		// a small click by the ear: it will not get any steadier
@@ -112,11 +124,13 @@ public class FlintlockItem extends Item {
 		}
 		Vec3 eye = player.getEyePosition();
 		Vec3 look = player.getViewVector(1.0F);
-		// steadier the longer it was held, up to twice the aim
-		double steadiness = Math.min(1.0, (held - this.aim) / (double) Math.max(1, this.aim));
-		boolean steady = this.steady(held);
+		// steadier the longer it was held, up to the click
+		boolean rests = SandbagsBlock.rests(player);
+		int after = this.steadyAfter(player);
+		double steadiness = Math.min(1.0, (held - this.aim) / (double) Math.max(1, after - this.aim));
+		boolean steady = held >= after;
 		LivingEntity struck = GunShot.fire(server, player, eye.add(look.scale(0.5)), eye.add(look.scale(this.range)),
-			steady ? this.damage * STEADY : this.damage, this.spread * (1.6 - 0.6 * steadiness), this.range);
+			steady ? this.damage * STEADY : this.damage, this.spread * (1.6 - 0.6 * steadiness) * (rests ? RESTED : 1.0), this.range);
 		if (steady && struck instanceof Mob mob && mob.isAlive() && !ParryService.great(mob)) {
 			WindupService.interrupt(mob);
 			StaggerService.stagger(mob, STEADY_STAGGER, look);
