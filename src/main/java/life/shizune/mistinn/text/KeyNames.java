@@ -47,6 +47,7 @@ public final class KeyNames {
 		line("item.mistinn.hunter_guide.page.62.epic", MAP),
 		line("item.mistinn.hunter_guide.page.64", "key.mistinn.skytow"),
 		line("item.mistinn.hunter_guide.page.77", "key.mistinn.parry", "key.sneak"),
+		line("item.mistinn.hunter_guide.page.89", "key.mistinn.ping"),
 		line("tooltip.mistinn.flow.steps", "key.mistinn.parry"),
 		line("tooltip.mistinn.flow.sheathe", "key.sneak"));
 
