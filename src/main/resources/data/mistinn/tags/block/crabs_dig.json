@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:sand",
+    "minecraft:gravel",
+    "minecraft:clay",
+    "minecraft:mud",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt",
+    "mistinn:salt_crust"
+  ]
+}

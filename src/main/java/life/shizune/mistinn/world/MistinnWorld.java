@@ -196,6 +196,7 @@ public final class MistinnWorld {
 		life.shizune.mistinn.shore.ShoreSpawner.init();
 		life.shizune.mistinn.shore.HeronSpawner.init();
 		life.shizune.mistinn.shore.FinchSpawner.init();
+		life.shizune.mistinn.shore.CrabSpawner.init();
 	}
 
 	/** Udasru's land is drawn and built by hand: the coast's scattered buildings never stand on it. */

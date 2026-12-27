@@ -30,8 +30,8 @@ public final class SpawnEggs {
 		MistinnEntities.SALT_CORPSE, MistinnEntities.LAMP_THRALL, MistinnEntities.MIST_SHADE, MistinnEntities.SALT_MIMIC, MistinnEntities.RUST_JELLY,
 		MistinnEntities.RIFT_WALKER, MistinnEntities.RIFT_HOUND, MistinnEntities.CRYSTAL_DRAKE, MistinnEntities.CRYSTAL_LIZARD, MistinnEntities.GATE_SENTRY,
 		MistinnEntities.LAND_SHARK, MistinnEntities.LANTERN_LURKER, MistinnEntities.MIRE_LEECH, MistinnEntities.CHALK_SCORPION, MistinnEntities.OCHRE_VULTURE,
-		MistinnEntities.GILT_MOTH, MistinnEntities.MIST_HERON, MistinnEntities.MIST_FINCH, MistinnEntities.CRYSTAL_SHEEP, MistinnEntities.JADE_ANTELOPE, MistinnEntities.LANTERN_TOAD,
-		MistinnEntities.CHALK_TORTOISE,
+		MistinnEntities.GILT_MOTH, MistinnEntities.MIST_HERON, MistinnEntities.MIST_FINCH, MistinnEntities.SALT_CRAB, MistinnEntities.CRYSTAL_SHEEP,
+		MistinnEntities.JADE_ANTELOPE, MistinnEntities.LANTERN_TOAD, MistinnEntities.CHALK_TORTOISE,
 		MistinnEntities.PIRATE, MistinnEntities.BANDIT, MistinnEntities.MILITIA, MistinnEntities.STATION_PATROL, MistinnEntities.STATION_HAND, MistinnEntities.TILLER);
 
 	private static final Map<EntityType<?>, Item> EGGS = new LinkedHashMap<>();
