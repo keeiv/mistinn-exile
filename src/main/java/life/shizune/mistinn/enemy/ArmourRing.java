@@ -53,11 +53,7 @@ public final class ArmourRing {
 		if (!(source.getEntity() instanceof Player) || CrystalShards.crystal(body) != null || !hard(body)) {
 			return;
 		}
-		// the side it was struck from: towards whatever dealt the blow
-		Vec3 from = source.getDirectEntity() != null ? source.getDirectEntity().position() : source.getEntity().position();
-		Vec3 centre = body.position().add(0.0, body.getBbHeight() * 0.65, 0.0);
-		Vec3 toward = from.subtract(centre).multiply(1.0, 0.0, 1.0);
-		Vec3 at = toward.lengthSqr() < 1.0E-4 ? centre : centre.add(toward.normalize().scale(body.getBbWidth() * 0.55));
+		Vec3 at = side(body, source);
 		boolean deep = taken >= DEEP;
 		int sparks = Math.min(16, 3 + (int) taken);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, sparks, 0.08, 0.1, 0.08, deep ? 0.35 : 0.2);
@@ -68,6 +64,14 @@ public final class ArmourRing {
 			level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 6, 0.15, 0.15, 0.15, 0.25);
 		}
 		rings++;
+	}
+
+	/** The place on a body a blow landed: the side towards whatever dealt it. */
+	static Vec3 side(final LivingEntity body, final DamageSource source) {
+		Vec3 from = source.getDirectEntity() != null ? source.getDirectEntity().position() : source.getEntity().position();
+		Vec3 centre = body.position().add(0.0, body.getBbHeight() * 0.65, 0.0);
+		Vec3 toward = from.subtract(centre).multiply(1.0, 0.0, 1.0);
+		return toward.lengthSqr() < 1.0E-4 ? centre : centre.add(toward.normalize().scale(body.getBbWidth() * 0.55));
 	}
 
 	/** How many times armour has rung, for tests. */

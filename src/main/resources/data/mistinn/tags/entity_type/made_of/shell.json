@@ -1,0 +1,36 @@
+{
+  "values": [
+    {
+      "id": "minecraft:spider",
+      "required": false
+    },
+    {
+      "id": "minecraft:cave_spider",
+      "required": false
+    },
+    {
+      "id": "minecraft:silverfish",
+      "required": false
+    },
+    {
+      "id": "minecraft:endermite",
+      "required": false
+    },
+    {
+      "id": "minecraft:turtle",
+      "required": false
+    },
+    {
+      "id": "minecraft:armadillo",
+      "required": false
+    },
+    {
+      "id": "minecraft:shulker",
+      "required": false
+    },
+    "mistinn:salt_crab",
+    "mistinn:chalk_scorpion",
+    "mistinn:chalk_tortoise",
+    "mistinn:rime_hermit"
+  ]
+}
