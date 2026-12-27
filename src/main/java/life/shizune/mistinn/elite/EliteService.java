@@ -359,6 +359,7 @@ public final class EliteService {
 			aura(level, mob);
 			SaltCrust.shed(level, mob);
 			SharedFate.tick(level, mob);
+			Gloomfed.tick(level, mob);
 			EliteBars.show(level, mob);
 			fighting.add(mob.getUUID());
 			if (now % RALLY_EVERY == 0 && has(mob, Affix.WARCHIEF)) {
