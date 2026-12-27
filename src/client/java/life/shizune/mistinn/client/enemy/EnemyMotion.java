@@ -232,6 +232,7 @@ public final class EnemyMotion {
 			execution != null && execution.striker() ? finisherClip(execution.finisher(), entity.getType()) : null,
 			rocked(entity, partialTicks), side(entity)));
 		StaggerPose.extract(entity, state, partialTicks);
+		Limp.extract(entity, state);
 	}
 
 	/** How far back the creature is rocked now: quickly to the furthest, then slowly back up. */
@@ -303,6 +304,7 @@ public final class EnemyMotion {
 		if (motion.twitchy && motion.windup < 0.0F) {
 			EnemyPoses.twitch(bones, twitch(motion.id, state.ageInTicks, motion.hunting > 0.5F));
 		}
+		Limp.pose(bones, motion.rig, living, motion.aggressive, walk, time, motion.windup >= 0.0F || motion.swing > 0.0F ? 0.6F : motion.rocked);
 		String windup = windupClip(motion.rig);
 		WindupPose.Cut cut = WindupPose.cut(living);
 		if (windup != null && cut != null) {
