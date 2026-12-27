@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.mixin;
 import life.shizune.mistinn.client.cunning.CunningPose;
 import life.shizune.mistinn.client.enemy.EnemyMotion;
 import life.shizune.mistinn.client.enemy.FallPose;
+import life.shizune.mistinn.client.wild.Dozing;
 import life.shizune.mistinn.client.wild.EyeShine;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
@@ -23,6 +24,7 @@ public abstract class EnemyStateMixin {
 		EnemyMotion.extract(entity, state, partialTicks);
 		FallPose.extract(entity, state);
 		CunningPose.extract(entity, state, partialTicks);
+		Dozing.extract(entity, state, partialTicks);
 		EyeShine.extract(entity, state, partialTicks);
 	}
 

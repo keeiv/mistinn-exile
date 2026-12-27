@@ -348,6 +348,7 @@ public final class NoiseService {
 	public static void register() {
 		Cover.register();
 		BoltGoal.register();
+		life.shizune.mistinn.wild.DozeGoal.register();
 		Mud.register();
 		ServerTickEvents.END_SERVER_TICK.register(NoiseService::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
