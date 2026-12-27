@@ -27,6 +27,9 @@ public final class BuildingBlocks {
 	/** 白堊岩磚, 磨製白堊岩: the pale rock of the dry heights. */
 	public static final Block CHALK_POLISHED = worked(MistinnBlocks.CHALK_STONE, "chalk_polished", "chalk_polished", false);
 	public static final Block CHALK_BRICKS = worked(MistinnBlocks.CHALK_STONE, "chalk_bricks", "chalk_brick", true);
+	/** 焦岩磚, 磨製焦岩: what the rifts left of the rock, the embers still in the joints. */
+	public static final Block SCORCHED_STONE_POLISHED = worked(MistinnBlocks.SCORCHED_STONE, "scorched_stone_polished", "scorched_stone_polished", false);
+	public static final Block SCORCHED_STONE_BRICKS = worked(MistinnBlocks.SCORCHED_STONE, "scorched_stone_bricks", "scorched_stone_brick", true);
 
 	static {
 		cut(MistinnBlocks.VEIN_STONE_POLISHED, "vein_stone_polished", false);

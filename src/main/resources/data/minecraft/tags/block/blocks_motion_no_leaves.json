@@ -98,6 +98,13 @@
     "mistinn:chalk_polished_slab",
     "mistinn:chalk_brick_stairs",
     "mistinn:chalk_brick_slab",
-    "mistinn:chalk_brick_wall"
+    "mistinn:chalk_brick_wall",
+    "mistinn:scorched_stone_bricks",
+    "mistinn:scorched_stone_polished",
+    "mistinn:scorched_stone_polished_stairs",
+    "mistinn:scorched_stone_polished_slab",
+    "mistinn:scorched_stone_brick_stairs",
+    "mistinn:scorched_stone_brick_slab",
+    "mistinn:scorched_stone_brick_wall"
   ]
 }
