@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "mistinn:chalk_stone",
+  "result": {
+    "id": "mistinn:chalk_brick_wall"
+  }
+}

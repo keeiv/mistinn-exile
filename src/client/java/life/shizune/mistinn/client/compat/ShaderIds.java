@@ -148,7 +148,8 @@ public final class ShaderIds {
 		// the nether reactor: its frame's glow, the core while it gives light, and the spent core as plain obsidian
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.GLOWING_OBSIDIAN, glow(Blocks.CRYING_OBSIDIAN, 1));
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.CORE, glow(Blocks.OBSIDIAN, 1));
-		// what is cut from the stones is stone, whichever stone it is
+		// what is worked and cut from the stones is stone, whichever stone it is
+		BuildingBlocks.worked().forEach(worked -> map.put(worked, like(Blocks.STONE_BRICKS)));
 		for (Block shape : BuildingBlocks.shapes()) {
 			map.put(shape, like(shape instanceof StairBlock ? Blocks.STONE_BRICK_STAIRS : shape instanceof SlabBlock ? Blocks.STONE_BRICK_SLAB : Blocks.STONE_BRICK_WALL));
 		}

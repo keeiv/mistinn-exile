@@ -6,6 +6,8 @@
     "mistinn:vein_stone_polished_stairs",
     "mistinn:vein_stone_brick_stairs",
     "mistinn:salt_cinder_brick_stairs",
-    "mistinn:rust_tide_brick_stairs"
+    "mistinn:rust_tide_brick_stairs",
+    "mistinn:chalk_polished_stairs",
+    "mistinn:chalk_brick_stairs"
   ]
 }
