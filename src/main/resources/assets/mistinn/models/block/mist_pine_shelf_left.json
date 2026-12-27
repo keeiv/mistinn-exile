@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_shelf_left",
+  "textures": {
+    "all": "mistinn:block/mist_pine_shelf",
+    "particle": "mistinn:block/stripped_mist_pine_log"
+  }
+}
