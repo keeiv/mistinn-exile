@@ -3001,6 +3001,7 @@
   "gui.mistinn.guide.recipes.medicine": "Medicine",
   "gui.mistinn.guide.recipes.repair": "Repair kits",
   "gui.mistinn.guide.recipes.food": "Food",
+  "gui.mistinn.guide.recipes.building": "Building",
   "gui.mistinn.guide.recipes.other": "Other",
   "gui.mistinn.guide.recipes.count": "%s ×%s",
   "gui.mistinn.guide.recipes.any_order": "Put the ingredients anywhere in the grid.",

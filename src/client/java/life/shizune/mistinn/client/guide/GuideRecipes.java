@@ -21,6 +21,8 @@ import java.util.stream.Stream;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.medical.RepairKitItem;
 import life.shizune.mistinn.medical.TreatmentItem;
+import life.shizune.mistinn.registry.BuildingBlocks;
+import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.Weapons;
 import net.fabricmc.loader.api.FabricLoader;
@@ -31,8 +33,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -48,7 +52,7 @@ public final class GuideRecipes {
 
 	/** The chapters of the crafting pages, in order. */
 	public enum Chapter {
-		WEAPONS, GEAR, MEDICINE, REPAIR, FOOD, OTHER;
+		WEAPONS, GEAR, MEDICINE, REPAIR, FOOD, BUILDING, OTHER;
 
 		public String key() {
 			return "gui.mistinn.guide.recipes." + this.name().toLowerCase(java.util.Locale.ROOT);
@@ -101,8 +105,18 @@ public final class GuideRecipes {
 			if (this.result.components().has(DataComponents.FOOD)) {
 				return Chapter.FOOD;
 			}
-			return Chapter.OTHER;
+			return building(this.result, path) ? Chapter.BUILDING : Chapter.OTHER;
 		}
+	}
+
+	/** What a house is built of and furnished with, as against the benches and machines that do something. */
+	private static boolean building(final Item result, final String path) {
+		if (!(result instanceof BlockItem item)) {
+			return path.startsWith("mist_pine_");
+		}
+		Block block = item.getBlock();
+		return path.startsWith("mist_pine_") || path.startsWith("udasru_") || BuildingBlocks.worked().contains(block) || BuildingBlocks.shapes().contains(block)
+			|| !BuildingBlocks.cutFrom(block).isEmpty() || HomeBlocks.shown().contains(block) || HomeBlocks.pine().contains(block);
 	}
 
 	/** Read and index the pages together on first opening the book, never again while it is being drawn. */

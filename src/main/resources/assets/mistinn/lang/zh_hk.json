@@ -3001,6 +3001,7 @@
   "gui.mistinn.guide.recipes.medicine": "醫療",
   "gui.mistinn.guide.recipes.repair": "維修包",
   "gui.mistinn.guide.recipes.food": "食物",
+  "gui.mistinn.guide.recipes.building": "建材",
   "gui.mistinn.guide.recipes.other": "其他",
   "gui.mistinn.guide.recipes.count": "%s ×%s",
   "gui.mistinn.guide.recipes.any_order": "材料的位置可以隨便放。",
