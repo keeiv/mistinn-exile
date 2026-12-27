@@ -348,6 +348,7 @@ public final class NoiseService {
 	public static void register() {
 		Cover.register();
 		BoltGoal.register();
+		Mud.register();
 		ServerTickEvents.END_SERVER_TICK.register(NoiseService::tick);
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof PathfinderMob mob && listens(mob) && mob.getGoalSelector().getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof InvestigateGoal)) {

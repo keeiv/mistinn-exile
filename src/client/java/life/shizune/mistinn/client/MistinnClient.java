@@ -277,6 +277,7 @@ public class MistinnClient implements ClientModInitializer {
 				net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState,
 					net.minecraft.client.model.player.PlayerModel> parent = (net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.AvatarRenderState,
 					net.minecraft.client.model.player.PlayerModel>) avatar;
+				helper.register(new life.shizune.mistinn.client.body.MudLayer(parent));
 				helper.register(new life.shizune.mistinn.client.gear.MaskLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.GearLayer(parent, context));
 				helper.register(new life.shizune.mistinn.client.gear.NecklaceLayer(parent, context));
