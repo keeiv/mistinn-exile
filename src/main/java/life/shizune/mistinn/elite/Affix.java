@@ -35,7 +35,9 @@ public enum Affix {
 	/** 鹽殼: a crust of salt turns most of every blow until something heavy cracks it ({@link SaltCrust}). */
 	SALTCRUSTED("saltcrusted"),
 	/** 無聲: neither a step nor a cry comes from it, and no sound tells of the blow it winds up. */
-	HUSHED("hushed");
+	HUSHED("hushed"),
+	/** 同命: tied to another fighter, which takes most of what is done to it ({@link SharedFate}). */
+	FATEBOUND("fatebound");
 
 	public final String id;
 
@@ -56,11 +58,11 @@ public enum Affix {
 		return null;
 	}
 
-	/** Whether this suits the creature: an enderman already walks in and out of the world, and a crust must be one that can be cracked. */
+	/** Whether this suits the creature: an enderman already walks in and out of the world, and a crust or a thread must be one whose breaking can rock it. */
 	public boolean fits(final Mob mob) {
 		return switch (this) {
 			case MISTWALKER -> !(mob instanceof Enderman);
-			case SALTCRUSTED -> StaggerService.staggers(mob);
+			case SALTCRUSTED, FATEBOUND -> StaggerService.staggers(mob);
 			default -> true;
 		};
 	}

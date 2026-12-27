@@ -7,6 +7,7 @@ import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.elite.SaltCrust;
+import life.shizune.mistinn.elite.SharedFate;
 import life.shizune.mistinn.enemy.CryService;
 import life.shizune.mistinn.enemy.StaggerService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -88,6 +89,37 @@ public final class MistinnAffixesTest {
 		helper.assertTrue(silent && quiet == 0, "it makes no sound, and calls nobody: " + quiet);
 		helper.assertTrue(called == 1, "as any other would: " + called);
 		helper.succeed();
+	}
+
+	/** Tied to another, most of a blow goes there; when that one dies the thread snaps, and the elite is hurt and rocked. */
+	@GameTest(maxTicks = 80, padding = 12)
+	public void theThreadSnaps(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Mob bound = elite(helper, Affix.FATEBOUND);
+		Mob other = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(6, 2, 3));
+		helper.runAfterDelay(22, () -> {
+			helper.assertTrue(SharedFate.tied(bound) == other, "it has tied itself to the other");
+			float whole = harm(hunter, other);
+			bound.setHealth(bound.getMaxHealth());
+			other.setHealth(other.getMaxHealth());
+			bound.damageCooldownTime = 0;
+			bound.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 10.0F);
+			float kept = bound.getMaxHealth() - bound.getHealth();
+			float passed = other.getMaxHealth() - other.getHealth();
+			helper.assertTrue(Math.abs(kept / whole - SharedFate.KEPT) < 0.1F, "it keeps a third of the blow: " + kept + " of " + whole);
+			helper.assertTrue(passed > kept * 1.4F, "the other takes the rest: " + passed);
+			float before = bound.getHealth();
+			other.damageCooldownTime = 0;
+			other.hurtServer(helper.getLevel(), hunter.damageSources().playerAttack(hunter), 200.0F);
+			helper.assertTrue(StaggerService.staggered(bound), "the other dead, it is rocked");
+			helper.assertTrue(before - bound.getHealth() > bound.getMaxHealth() * 0.15F, "and hurt: " + (before - bound.getHealth()));
+			helper.assertTrue(SharedFate.tied(bound) == null, "and tied to nobody");
+			float free = harm(hunter, bound);
+			bound.discard();
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.assertTrue(Math.abs(free - whole) < 0.6F, "a blow goes home now: " + free + " of " + whole);
+			helper.succeed();
+		});
 	}
 
 	/** What a blow of ten does to it, its life made whole before and after. */
