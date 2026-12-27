@@ -50,6 +50,8 @@ public final class GuideBestiaryPage {
 	/** Where across the page the whetstone of a hard creature lies. */
 	private static final int HARD_X = 112;
 	private static final int LEAF_TOP = 30;
+	/** How large the smallest creature is drawn, in pixels of the page. */
+	private static final float SMALLEST = 30.0F;
 	/** How far a ghast hangs below the box it is hit in, as a share of the box. */
 	private static final float TRAILS = 1.7F;
 	/** Ids the pictured creatures are given, counting down from here. */
@@ -270,7 +272,8 @@ public final class GuideBestiaryPage {
 		if (model != null) {
 			int tall = MODEL_BOTTOM - MODEL_TOP;
 			float extent = Math.max(model.getBbHeight(), model.getBbWidth()) * (entry.type() == EntityTypes.GHAST ? TRAILS : 1.0F);
-			int size = (int) Math.max(5.0F, Math.min(30.0F, tall * 0.8F / extent));
+			// what is smaller than a hen is drawn larger than life, or there would be nothing to see
+			int size = (int) Math.max(5.0F, Math.min(Math.max(30.0F, SMALLEST / extent), tall * 0.8F / extent));
 			InventoryScreen.extractEntityInInventoryFollowsMouse(g, px + 14, y + MODEL_TOP, px + 114, y + MODEL_BOTTOM, size, 0.0625F, mouseX, mouseY, model);
 		}
 		if (dulls(entry)) {
