@@ -190,7 +190,7 @@ public final class MistinnStaggerTest implements FabricClientGameTest {
 		context.waitTicks(6);
 		int length = 200;
 		world.getServer().runOnServer(server -> mob(server, husk).setAttached(StaggerService.STAGGER,
-			new StaggerService.Stagger(server.overworld().getGameTime(), length, 0.0F)));
+			new StaggerService.Stagger(server.overworld().getGameTime(), length, 0.0F, StaggerService.Way.ROCKED)));
 		// the furthest of the lean comes a fifth of the way in
 		context.waitTicks(length / 5);
 		context.takeScreenshot("stagger-02-side");

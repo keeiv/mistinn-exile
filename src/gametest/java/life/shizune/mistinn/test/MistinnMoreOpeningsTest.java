@@ -1,0 +1,70 @@
+package life.shizune.mistinn.test;
+
+import life.shizune.mistinn.enemy.Openings;
+import life.shizune.mistinn.enemy.StaggerService;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** More of the moments a creature leaves itself open, beside those of {@link MistinnOpeningsTest}. */
+public final class MistinnMoreOpeningsTest {
+	private static ServerPlayer hunter(final GameTestHelper helper, final Vec3 where) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 at = helper.absoluteVec(where);
+		hunter.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		return hunter;
+	}
+
+	private static void floor(final GameTestHelper helper) {
+		BlockPos.betweenClosed(0, 1, 0, 7, 1, 7).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+	}
+
+	private static void strike(final ServerPlayer hunter, final Mob mob) {
+		mob.damageCooldownTime = 0;
+		mob.hurtServer(hunter.level(), hunter.damageSources().playerAttack(hunter), 1.0F);
+	}
+
+	private static void check(final GameTestHelper helper, final boolean ok, final String what) {
+		helper.assertTrue(ok, Component.literal(what));
+	}
+
+	/** A spider struck as it stands is only struck; one struck in the middle of its leap goes over on its back. */
+	@GameTest(maxTicks = 60)
+	public void aLeapingSpiderGoesOver(final GameTestHelper helper) {
+		floor(helper);
+		ServerPlayer hunter = hunter(helper, new Vec3(1.5, 2.0, 1.5));
+		Mob spider = helper.spawn(EntityTypes.SPIDER, new Vec3(4.5, 2.0, 1.5));
+		helper.runAfterDelay(5, () -> {
+			WrappedGoal leap = spider.getGoalSelector().getAvailableGoals().stream().filter(goal -> goal.getGoal() instanceof LeapAtTargetGoal).findFirst().orElseThrow();
+			// it may have seen the hunter and gone for them by itself
+			leap.stop();
+			spider.setOnGround(true);
+			strike(hunter, spider);
+			check(helper, !StaggerService.staggered(spider), "one with its feet on the ground is not open");
+			spider.setTarget(hunter);
+			for (int i = 0; i < 400 && !leap.canUse(); i++) {
+				spider.snapTo(helper.absoluteVec(new Vec3(4.5, 2.0, 1.5)));
+			}
+			leap.start();
+			spider.setOnGround(false);
+			strike(hunter, spider);
+			StaggerService.Stagger lying = spider.getAttached(StaggerService.STAGGER);
+			check(helper, lying != null && lying.way() == StaggerService.Way.ON_ITS_BACK, "one in the air goes over");
+			StaggerService.stagger(spider, 90, new Vec3(1.0, 0.0, 0.0));
+			check(helper, spider.getAttached(StaggerService.STAGGER).way() == StaggerService.Way.ON_ITS_BACK && StaggerService.remaining(spider) >= 89,
+				"and one struck as it lies there only lies there for longer");
+			check(helper, !leap.isRunning() && Openings.wary(spider), "its leap is over, and it is wary after");
+			hunter.level().getServer().getPlayerList().remove(hunter);
+			helper.succeed();
+		});
+	}
+}

@@ -1,0 +1,74 @@
+package life.shizune.mistinn.client.enemy;
+
+import life.shizune.mistinn.enemy.StaggerService;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+
+/**
+ * The staggers that look like more than a rock back on the heels ({@link StaggerService.Way}).
+ *
+ * <p>翻肚: a spider knocked out of its leap turns over as it falls and lies on its back, its legs drawn in and kicking,
+ * until it gets a foot down and heaves itself over again.
+ */
+final class StaggerPose {
+	/** How it is staggered, for how long it has been, in ticks, and how long there is to go. */
+	private record Held(StaggerService.Way way, float since, float left) {
+	}
+
+	private static final RenderStateDataKey<Held> KEY = RenderStateDataKey.create(() -> "mistinn:stagger_pose");
+	private static final float GOES_OVER = 6.0F;
+	private static final float COMES_BACK = 9.0F;
+	/** The height a spider's body hangs at in its model, and how far it is from there to the ground lying on its back. */
+	private static final float MIDDLE = 15.0F;
+	private static final float DROP = 5.0F;
+	private static final String[] LEGS = {"hind_leg", "middle_hind_leg", "middle_front_leg", "front_leg"};
+
+	private StaggerPose() {
+	}
+
+	static void extract(final LivingEntity entity, final LivingEntityRenderState state, final float partialTicks) {
+		StaggerService.Stagger stagger = entity.getAttached(StaggerService.STAGGER);
+		if (stagger == null || stagger.way() == StaggerService.Way.ROCKED) {
+			state.setData(KEY, null);
+			return;
+		}
+		float since = entity.level().getGameTime() - stagger.start() + partialTicks;
+		state.setData(KEY, since >= 0.0F && since < stagger.length() ? new Held(stagger.way(), since, stagger.length() - since) : null);
+	}
+
+	/** Poses it, and returns whether it has a pose of its own: one that does is not rocked back as others are. */
+	static boolean pose(final EnemyBones bones, final LivingEntityRenderState state, final float time) {
+		Held held = state.getData(KEY);
+		if (held == null) {
+			return false;
+		}
+		switch (held.way()) {
+			case ON_ITS_BACK -> onItsBack(bones, held, time);
+			default -> {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private static void onItsBack(final EnemyBones bones, final Held held, final float time) {
+		float over = Mth.smoothstep(Math.min(1.0F, held.since() / GOES_OVER)) * Mth.smoothstep(Math.min(1.0F, held.left() / COMES_BACK));
+		// it kicks hardest at first and once more to throw itself over
+		float kicks = over * (0.10F + 0.22F * Math.max(0.0F, 1.0F - held.since() / 24.0F) + 0.22F * Math.max(0.0F, 1.0F - held.left() / 20.0F));
+		float sway = 0.07F * over * Mth.sin(time * 0.55F);
+		float roll = Mth.PI * over + sway;
+		// a cave spider is the same model drawn smaller, all but where its root stands
+		float size = bones.root.yScale;
+		bones.root.zRot += roll;
+		bones.root.x += size * MIDDLE * Mth.sin(roll);
+		bones.root.y += size * (MIDDLE * (1.0F - Mth.cos(roll)) + DROP * over - 5.0F * Mth.sin(over * Mth.PI));
+		for (int i = 0; i < LEGS.length; i++) {
+			float curl = 0.62F * over;
+			bones.turn("right_" + LEGS[i], 0.0F, 0.0F, -curl + kicks * Mth.sin(time * 1.15F + i * 2.1F));
+			bones.turn("left_" + LEGS[i], 0.0F, 0.0F, curl + kicks * Mth.sin(time * 1.05F + i * 2.6F + 1.3F));
+		}
+		bones.turn("head", -0.35F * over + kicks * 0.6F * Mth.sin(time * 0.8F), 0.0F, 0.0F);
+	}
+}
