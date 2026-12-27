@@ -317,6 +317,11 @@ public final class MistinnSounds {
 	public static final SoundEvent OCHRE_VULTURE_PECK = register("entity.ochre_vulture.peck");
 	public static final SoundEvent OCHRE_VULTURE_HURT = register("entity.ochre_vulture.hurt");
 	public static final SoundEvent OCHRE_VULTURE_DEATH = register("entity.ochre_vulture.death");
+	/** The mist finch: a few notes from a treetop, the dry sip before a flock is off, its wings, and one struck. */
+	public static final SoundEvent MIST_FINCH_SING = register("entity.mist_finch.sing");
+	public static final SoundEvent MIST_FINCH_ALARM = register("entity.mist_finch.alarm");
+	public static final SoundEvent MIST_FINCH_WINGS = register("entity.mist_finch.wings");
+	public static final SoundEvent MIST_FINCH_HURT = register("entity.mist_finch.hurt");
 	public static final SoundEvent DUST_STORM_GUST = register("weather.dust_storm.gust");
 	public static final SoundEvent WISP_NIGHT_HUSH = register("weather.wisp_night.hush");
 	public static final SoundEvent AFTERSHOCK_RUMBLE = register("weather.aftershock.rumble");

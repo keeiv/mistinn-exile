@@ -53,6 +53,7 @@ public final class Bestiary {
 		new Entry(MistinnEntities.GILT_MOTH, false),
 		new Entry(MistinnEntities.RIME_HERMIT, false),
 		new Entry(MistinnEntities.MIST_HERON, false),
+		new Entry(MistinnEntities.MIST_FINCH, false),
 		new Entry(MistinnEntities.SNUFFER, true),
 		new Entry(MistinnEntities.SUNKEN_BELL, true),
 		new Entry(MistinnEntities.RUST_WHEEL, true),

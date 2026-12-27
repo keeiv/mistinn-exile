@@ -78,6 +78,13 @@ public final class MistinnEntities {
 			.eyeHeight(1.2F)
 			.clientTrackingRange(10));
 
+	/** 霧雀: small birds of the treetops, singing by day; a flock goes up from whatever comes near. */
+	public static final EntityType<life.shizune.mistinn.shore.MistFinch> MIST_FINCH = register("mist_finch",
+		EntityType.Builder.<life.shizune.mistinn.shore.MistFinch>of(life.shizune.mistinn.shore.MistFinch::new, MobCategory.CREATURE)
+			.sized(0.35F, 0.35F)
+			.eyeHeight(0.25F)
+			.clientTrackingRange(8));
+
 	/** 鹽偽蜥: a lizard of the Salt Embers whose salted back hides it among the salt stalks; it bites and runs to hide again. */
 	public static final EntityType<life.shizune.mistinn.deep.SaltMimic> SALT_MIMIC = register("salt_mimic",
 		EntityType.Builder.<life.shizune.mistinn.deep.SaltMimic>of(life.shizune.mistinn.deep.SaltMimic::new, MobCategory.MONSTER)
@@ -371,6 +378,7 @@ public final class MistinnEntities {
 		FabricDefaultAttributeRegistry.register(MIST_SHADE, MistShade.createAttributes());
 		FabricDefaultAttributeRegistry.register(GILT_MOTH, life.shizune.mistinn.shore.GiltMoth.createAttributes());
 		FabricDefaultAttributeRegistry.register(RIME_HERMIT, life.shizune.mistinn.shore.RimeHermit.createAttributes());
+		FabricDefaultAttributeRegistry.register(MIST_FINCH, life.shizune.mistinn.shore.MistFinch.createAttributes());
 		FabricDefaultAttributeRegistry.register(MIST_HERON, life.shizune.mistinn.shore.MistHeron.createAttributes());
 		FabricDefaultAttributeRegistry.register(SALT_MIMIC, life.shizune.mistinn.deep.SaltMimic.createAttributes());
 		FabricDefaultAttributeRegistry.register(RUST_JELLY, life.shizune.mistinn.deep.RustJelly.createAttributes());
