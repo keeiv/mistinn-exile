@@ -552,6 +552,7 @@
   "block.mistinn.crystal_lamp": "晶燈",
   "block.mistinn.rift_lamp": "裂晶燈",
   "block.mistinn.moss_lamp": "苔燈",
+  "block.mistinn.weapon_rack": "武器架",
   "message.mistinn.snuffer.sealed": "霧擋住了出口，要打完才能離開。",
   "message.mistinn.snuffer.dark": "燈全部熄了！去把燈台點亮！",
   "message.mistinn.snuffer.stagger": "四座燈台都亮了，熄燈人站不穩了！",

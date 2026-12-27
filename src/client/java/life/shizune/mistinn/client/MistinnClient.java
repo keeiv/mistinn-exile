@@ -247,6 +247,8 @@ public class MistinnClient implements ClientModInitializer {
 		// the flash whitens everything on the view, so it goes over every other element
 		HudElementRegistry.addLast(Mistinn.id("flashbang"), new life.shizune.mistinn.client.gear.FlashbangClient());
 		// the mask over every player's face, the backpack on the back and the rig on the chest
+		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(life.shizune.mistinn.registry.HomeBlocks.WEAPON_RACK_ENTITY,
+			life.shizune.mistinn.client.gear.WeaponRackRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.LAYER, life.shizune.mistinn.client.gear.MaskLayer::definition);
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.gear.MaskLayer.GOGGLES,
 			life.shizune.mistinn.client.gear.MaskLayer::goggles);

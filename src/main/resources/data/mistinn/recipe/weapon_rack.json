@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "/": "minecraft:stick",
+    "#": "#minecraft:planks",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "/ /",
+    "#I#",
+    "###"
+  ],
+  "result": {
+    "id": "mistinn:weapon_rack"
+  }
+}
