@@ -54,6 +54,38 @@
         "type": "minecraft:match_block",
         "blocks": "mistinn:drying_rack",
         "state": {
+          "strip_1": "dried_fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:dried_saltback"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_1": "fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:saltback"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
           "strip_2": "dried"
         }
       },
@@ -81,6 +113,38 @@
         {
           "type": "minecraft:item",
           "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_2": "dried_fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:dried_saltback"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_2": "fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:saltback"
         }
       ],
       "rolls": 1
@@ -126,6 +190,38 @@
         "type": "minecraft:match_block",
         "blocks": "mistinn:drying_rack",
         "state": {
+          "strip_3": "dried_fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:dried_saltback"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_3": "fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:saltback"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
           "strip_4": "dried"
         }
       },
@@ -153,6 +249,38 @@
         {
           "type": "minecraft:item",
           "name": "mistinn:salted_strips"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_4": "dried_fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:dried_saltback"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "mistinn:drying_rack",
+        "state": {
+          "strip_4": "fish"
+        }
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mistinn:saltback"
         }
       ],
       "rolls": 1

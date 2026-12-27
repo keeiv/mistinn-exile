@@ -29,6 +29,24 @@
     {
       "when": {
         "axis": "x",
+        "strip_1": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_1": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
         "strip_2": "fresh"
       },
       "apply": {
@@ -42,6 +60,24 @@
       },
       "apply": {
         "model": "mistinn:block/salted_strip_dried_2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_2": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_2": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_2"
       }
     },
     {
@@ -65,6 +101,24 @@
     {
       "when": {
         "axis": "x",
+        "strip_3": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_3"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_3": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_3"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
         "strip_4": "fresh"
       },
       "apply": {
@@ -78,6 +132,24 @@
       },
       "apply": {
         "model": "mistinn:block/salted_strip_dried_4"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_4": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_4"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "strip_4": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_4"
       }
     },
     {
@@ -112,6 +184,26 @@
     {
       "when": {
         "axis": "z",
+        "strip_1": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_1": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
         "strip_2": "fresh"
       },
       "apply": {
@@ -126,6 +218,26 @@
       },
       "apply": {
         "model": "mistinn:block/salted_strip_dried_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_2": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_2": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_2",
         "y": 90
       }
     },
@@ -152,6 +264,26 @@
     {
       "when": {
         "axis": "z",
+        "strip_3": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_3": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
         "strip_4": "fresh"
       },
       "apply": {
@@ -166,6 +298,26 @@
       },
       "apply": {
         "model": "mistinn:block/salted_strip_dried_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_4": "fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_fish_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "strip_4": "dried_fish"
+      },
+      "apply": {
+        "model": "mistinn:block/rack_dried_fish_4",
         "y": 90
       }
     }

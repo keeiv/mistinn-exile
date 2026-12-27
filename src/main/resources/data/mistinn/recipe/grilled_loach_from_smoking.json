@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "mistinn:lantern_loach",
+  "result": {
+    "id": "mistinn:grilled_loach"
+  }
+}

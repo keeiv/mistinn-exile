@@ -142,6 +142,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.hardship.Hardship.init();
 		life.shizune.mistinn.food.HungerCap.init();
 		life.shizune.mistinn.food.RustAnchorFood.init();
+		life.shizune.mistinn.food.LocalCatch.init();
 		life.shizune.mistinn.hardship.RustAnchorWeapons.init();
 		life.shizune.mistinn.edge.Edge.init();
 		life.shizune.mistinn.edge.Sharpening.register();

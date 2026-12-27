@@ -1,6 +1,7 @@
 package life.shizune.mistinn.block;
 
 import java.util.List;
+import java.util.function.Predicate;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.food.StationFood;
 import life.shizune.mistinn.registry.MistinnItems;
@@ -38,7 +39,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 晾架: raw meat hangs on it, rubbed with a little of the hunter's own salt, and dries by itself: a few minutes in the open air,
- * half that in the smoke of a campfire under it, and not at all in the rain. What is dry keeps, and is eaten on the move.
+ * half that in the smoke of a campfire under it, and not at all in the rain. A saltback has salt enough of its own. What is dry
+ * keeps, and is eaten on the move.
  */
 public class DryingRackBlock extends Block {
 	/** What will dry on it: raw meat, and the scraps that still have meat on them. */
@@ -52,7 +54,7 @@ public class DryingRackBlock extends Block {
 
 	/** One place on a pole. */
 	public enum Strip implements StringRepresentable {
-		NONE("none"), FRESH("fresh"), DRIED("dried");
+		NONE("none"), FRESH("fresh"), DRIED("dried"), FISH("fish"), DRIED_FISH("dried_fish");
 
 		private final String id;
 
@@ -63,6 +65,20 @@ public class DryingRackBlock extends Block {
 		@Override
 		public String getSerializedName() {
 			return this.id;
+		}
+
+		/** Whether it still hangs there wet. */
+		public boolean wet() {
+			return this == FRESH || this == FISH;
+		}
+
+		public boolean dry() {
+			return this == DRIED || this == DRIED_FISH;
+		}
+
+		/** What it is once dry. */
+		public Strip dried() {
+			return this == FISH ? DRIED_FISH : DRIED;
 		}
 	}
 
@@ -104,9 +120,9 @@ public class DryingRackBlock extends Block {
 		return state.getValue(AXIS) == Direction.Axis.X ? ALONG_X : ALONG_Z;
 	}
 
-	/** The first place with this in it, or null. */
-	private static @org.jspecify.annotations.Nullable EnumProperty<Strip> first(final BlockState state, final Strip strip) {
-		return PLACES.stream().filter(place -> state.getValue(place) == strip).findFirst().orElse(null);
+	/** The first place with one of this kind in it, or null. */
+	private static @org.jspecify.annotations.Nullable EnumProperty<Strip> first(final BlockState state, final Predicate<Strip> kind) {
+		return PLACES.stream().filter(place -> kind.test(state.getValue(place))).findFirst().orElse(null);
 	}
 
 	@Override
@@ -115,14 +131,15 @@ public class DryingRackBlock extends Block {
 		if (!held.is(MEAT)) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
-		EnumProperty<Strip> free = first(state, Strip.NONE);
+		EnumProperty<Strip> free = first(state, strip -> strip == Strip.NONE);
 		if (free == null) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		if (!(player instanceof ServerPlayer hunter)) {
 			return InteractionResult.SUCCESS;
 		}
-		if (!hunter.hasInfiniteMaterials()) {
+		boolean fish = held.is(MistinnItems.FOODS.get(StationFood.SALTBACK));
+		if (!fish && !hunter.hasInfiniteMaterials()) {
 			if (SaltService.get(hunter) < SALT) {
 				hunter.sendOverlayMessage(Component.translatable("message.mistinn.drying_rack.salt", SALT));
 				return InteractionResult.FAIL;
@@ -130,23 +147,24 @@ public class DryingRackBlock extends Block {
 			SaltService.set(hunter, SaltService.get(hunter) - SALT);
 		}
 		held.consume(1, hunter);
-		level.setBlockAndUpdate(pos, state.setValue(free, Strip.FRESH));
+		level.setBlockAndUpdate(pos, state.setValue(free, fish ? Strip.FISH : Strip.FRESH));
 		level.playSound(null, pos, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.BLOCKS, 0.5F, 1.3F);
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
 	@Override
 	protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hit) {
-		EnumProperty<Strip> dry = first(state, Strip.DRIED);
+		EnumProperty<Strip> dry = first(state, Strip::dry);
 		if (dry == null) {
-			boolean waiting = first(state, Strip.FRESH) != null;
+			boolean waiting = first(state, Strip::wet) != null;
 			if (waiting && player instanceof ServerPlayer hunter) {
 				hunter.sendOverlayMessage(Component.translatable(level.isRainingAt(pos.above()) ? "message.mistinn.drying_rack.rain" : "message.mistinn.drying_rack.wait"));
 			}
 			return waiting ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		}
 		if (player instanceof ServerPlayer hunter) {
-			ItemStack strips = new ItemStack(MistinnItems.FOODS.get(StationFood.SALTED_STRIPS), STRIPS);
+			ItemStack strips = state.getValue(dry) == Strip.DRIED_FISH ? new ItemStack(MistinnItems.FOODS.get(StationFood.DRIED_SALTBACK))
+				: new ItemStack(MistinnItems.FOODS.get(StationFood.SALTED_STRIPS), STRIPS);
 			level.setBlockAndUpdate(pos, state.setValue(dry, Strip.NONE));
 			level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 0.7F, 0.9F);
 			if (hunter.getMainHandItem().isEmpty()) {
@@ -160,7 +178,7 @@ public class DryingRackBlock extends Block {
 
 	@Override
 	protected boolean isRandomlyTicking(final BlockState state) {
-		return first(state, Strip.FRESH) != null;
+		return first(state, Strip::wet) != null;
 	}
 
 	@Override
@@ -171,8 +189,8 @@ public class DryingRackBlock extends Block {
 		int within = CampfireBlock.isSmokeyPos(level, pos) ? DRYING / 2 : DRYING;
 		BlockState drier = state;
 		for (EnumProperty<Strip> place : PLACES) {
-			if (drier.getValue(place) == Strip.FRESH && random.nextInt(within) == 0) {
-				drier = drier.setValue(place, Strip.DRIED);
+			if (drier.getValue(place).wet() && random.nextInt(within) == 0) {
+				drier = drier.setValue(place, drier.getValue(place).dried());
 			}
 		}
 		if (drier != state) {
@@ -183,7 +201,7 @@ public class DryingRackBlock extends Block {
 	/** A drop now and then off what is still wet. */
 	@Override
 	public void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random) {
-		if (random.nextInt(14) == 0 && first(state, Strip.FRESH) != null) {
+		if (random.nextInt(14) == 0 && first(state, Strip::wet) != null) {
 			level.addParticle(ParticleTypes.FALLING_WATER, pos.getX() + 0.25 + random.nextDouble() * 0.5, pos.getY() + 0.25, pos.getZ() + 0.25 + random.nextDouble() * 0.5, 0.0, 0.0, 0.0);
 		}
 	}
