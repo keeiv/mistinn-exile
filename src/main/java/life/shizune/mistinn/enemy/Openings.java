@@ -2,6 +2,7 @@ package life.shizune.mistinn.enemy;
 
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.BiPredicate;
@@ -10,12 +11,14 @@ import life.shizune.mistinn.mixin.SpellcasterCastAccessor;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -33,6 +36,8 @@ import net.minecraft.world.entity.monster.illager.SpellcasterIllager;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.phys.Vec3;
@@ -46,6 +51,8 @@ public final class Openings {
 	/** How long a creature that was caught cannot be caught again, in ticks. */
 	public static final int WARY = 200;
 	private static final double FALL = 1.1;
+	/** Ticks into its draw from which a bowstring is tight enough to snap; the arrow is let go at twenty. */
+	private static final int DRAWN = 10;
 	/** What slows a witch as she drinks. */
 	private static final Identifier DRINKING = Identifier.withDefaultNamespace("drinking");
 
@@ -74,6 +81,8 @@ public final class Openings {
 			mob -> { });
 		KINDS.put(EntityTypes.SPIDER, leaping);
 		KINDS.put(EntityTypes.CAVE_SPIDER, leaping);
+		Opening drawn = new Opening((mob, source) -> mob.isUsingItem() && mob.getUseItem().is(Items.BOW) && mob.getTicksUsingItem() >= DRAWN, 40, false, Openings::snap);
+		List.of(EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.BOGGED, EntityTypes.PARCHED).forEach(type -> KINDS.put(type, drawn));
 		// one more to a line
 	}
 
@@ -139,6 +148,19 @@ public final class Openings {
 			speed.removeModifier(DRINKING);
 		}
 		mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.SPLASH_POTION_BREAK, SoundSource.HOSTILE, 1.0F, 1.0F);
+	}
+
+	/** Its bowstring goes, and the bow with it: from now on it has only its bare hands. */
+	private static void snap(final Mob mob) {
+		InteractionHand hand = mob.getUsedItemHand();
+		ItemStack bow = mob.getItemInHand(hand).copy();
+		mob.stopUsingItem();
+		mob.setItemInHand(hand, ItemStack.EMPTY);
+		if (mob.level() instanceof ServerLevel level) {
+			level.playSound(null, mob.getX(), mob.getEyeY(), mob.getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.HOSTILE, 1.0F, 1.5F);
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(bow)), mob.getX(), mob.getEyeY() - 0.2, mob.getZ(), 10, 0.2, 0.2, 0.2, 0.08);
+			mob.spawnAtLocation(level, Items.STRING);
+		}
 	}
 
 	/** Whether it was a snowball, or a splash of plain water. */
