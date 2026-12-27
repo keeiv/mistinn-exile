@@ -252,6 +252,8 @@ public class MistinnClient implements ClientModInitializer {
 		// the mask over every player's face, the backpack on the back and the rig on the chest
 		net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(life.shizune.mistinn.client.home.PracticePostModel.LAYER,
 			life.shizune.mistinn.client.home.PracticePostModel::definition);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.HomeEntities.FIRESIDE,
+			net.minecraft.client.renderer.entity.NoopRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(life.shizune.mistinn.registry.HomeEntities.PRACTICE_POST,
 			life.shizune.mistinn.client.home.PracticePostRenderer::new);
 		net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(life.shizune.mistinn.registry.HomeBlocks.WEAPON_RACK_ENTITY,
