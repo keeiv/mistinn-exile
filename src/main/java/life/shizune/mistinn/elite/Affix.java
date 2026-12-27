@@ -39,7 +39,9 @@ public enum Affix {
 	/** 同命: tied to another fighter, which takes most of what is done to it ({@link SharedFate}). */
 	FATEBOUND("fatebound"),
 	/** 裂身: brought down by an ordinary blow, it comes apart into two small ones ({@link Cloven}). */
-	CLOVEN("cloven");
+	CLOVEN("cloven"),
+	/** 吞光: mends in the dark and drinks carried light; in the light, blows go deeper ({@link Gloomfed}). */
+	GLOOMFED("gloomfed");
 
 	public final String id;
 

@@ -1,5 +1,6 @@
 package life.shizune.mistinn.gear;
 
+import life.shizune.mistinn.elite.Gloomfed;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -50,8 +51,13 @@ public final class CarriedLight {
 		return 0;
 	}
 
-	/** How bright the light a thing carries is: in either hand, lying on the ground, in flight, or burning. */
+	/** How bright the light a thing carries shines: as it burns, unless something near is drinking it ({@link Gloomfed}). */
 	public static int bright(final Entity entity) {
+		return Gloomfed.left(entity, burning(entity));
+	}
+
+	/** How bright the light a thing carries burns: in either hand, lying on the ground, in flight, or on fire. */
+	public static int burning(final Entity entity) {
 		if (entity.isOnFire() && !entity.isInWater()) {
 			return FIRE;
 		}

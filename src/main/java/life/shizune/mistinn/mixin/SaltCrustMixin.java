@@ -1,6 +1,7 @@
 package life.shizune.mistinn.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
+import life.shizune.mistinn.elite.Gloomfed;
 import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.elite.SharedFate;
 import net.minecraft.world.damagesource.DamageSource;
@@ -15,6 +16,6 @@ public abstract class SaltCrustMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float mistinn$crust(final float amount, @Local(argsOnly = true) final DamageSource source) {
 		LivingEntity struck = (LivingEntity) (Object) this;
-		return SaltCrust.met(struck, source, SharedFate.met(struck, source, amount));
+		return SaltCrust.met(struck, source, SharedFate.met(struck, source, Gloomfed.met(struck, source, amount)));
 	}
 }

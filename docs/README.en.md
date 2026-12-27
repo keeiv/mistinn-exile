@@ -515,6 +515,7 @@ Zombies of every kind, skeletons of every kind, spiders, endermen and wither ske
 | Hushed | It makes no sound walking or hurt, and gives no cry before it strikes: watch how it moves. Nor does it call others to it |
 | Fatebound | A red thread runs from its chest to an ordinary monster within 10 blocks, which takes 65% of what your blows do. When that one dies the thread snaps: the elite loses a fifth of its life, staggers for two and a half seconds, and needs ten more to tie another |
 | Cloven | Killed by an ordinary blow, the body comes apart into two small quick ones with little life. Finish it with a full heavy blow, or let it die burning, and it does not |
+| Gloomfed | In the dark its wounds close by themselves (4% of its life a second), and any light carried within 7 blocks burns down to a glimmer. A light that is set down it can do nothing about: in the light, by day or on fire it does not heal, and takes 40% more |
 
 - While an elite is fighting you (or you it), hunters within 24 blocks see its golden bar at the top of the screen.
 - An elite pays (its affixes + 1) times its kind's salt, counting the extra life; brought down by a hunter, each affix has a 60% chance to leave something: salt, a tourniquet, a splint, painkillers, now and then a surgery kit or a potent injector.

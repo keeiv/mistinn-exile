@@ -8,10 +8,12 @@ import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.elite.Affix;
 import life.shizune.mistinn.elite.Cloven;
 import life.shizune.mistinn.elite.EliteService;
+import life.shizune.mistinn.elite.Gloomfed;
 import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.elite.SharedFate;
 import life.shizune.mistinn.enemy.CryService;
 import life.shizune.mistinn.enemy.StaggerService;
+import life.shizune.mistinn.gear.CarriedLight;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.HeavyNumbers;
 import life.shizune.mistinn.weapon.HeavyService;
@@ -22,6 +24,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +35,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -172,6 +176,43 @@ public final class MistinnAffixesTest {
 				hunter.level().getServer().getPlayerList().remove(hunter);
 				helper.assertTrue(more == 0, "nothing gets up from fire or a full blow: " + more);
 				helper.succeed();
+			});
+		});
+	}
+
+	/** It mends in the dark and drinks a torch that is carried; beside one that was set down it does neither, and is hurt more. */
+	@GameTest(maxTicks = 160, padding = 12, skyAccess = false)
+	public void itLivesOnTheDark(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		hunter.snapTo(helper.absoluteVec(new Vec3(6.0, 2.0, 3.0)));
+		for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 5, 7)) {
+			boolean shell = pos.getX() == 0 || pos.getX() == 7 || pos.getZ() == 0 || pos.getZ() == 7 || pos.getY() == 1 || pos.getY() == 5;
+			helper.setBlock(pos, shell ? Blocks.STONE : Blocks.AIR);
+		}
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
+		Mob elite = elite(helper, Affix.GLOOMFED);
+		helper.runAfterDelay(10, () -> {
+			helper.assertFalse(Gloomfed.lit(elite), "it is dark in here");
+			helper.assertTrue(CarriedLight.bright(hunter) == Gloomfed.GLIMMER, "the torch burns down: " + CarriedLight.bright(hunter));
+			elite.setHealth(5.0F);
+			helper.runAfterDelay(40, () -> {
+				float mended = elite.getHealth();
+				float dark = harm(hunter, elite);
+				helper.assertTrue(mended > 6.5F, "it mends: " + mended);
+				helper.setBlock(new BlockPos(2, 2, 3), Blocks.TORCH);
+				// light spreads on a thread of its own, and may be a while about it
+				helper.startSequence().thenWaitUntil(() -> helper.assertTrue(Gloomfed.lit(elite), "the torch lights it")).thenExecute(() -> {
+					float lit = harm(hunter, elite);
+					elite.setHealth(5.0F);
+					helper.runAfterDelay(30, () -> {
+						float still = elite.getHealth();
+						elite.discard();
+						hunter.level().getServer().getPlayerList().remove(hunter);
+						helper.assertTrue(lit > dark * 1.25F, "a blow goes deeper in the light: " + lit + " beside " + dark);
+						helper.assertTrue(still <= 5.0F, "and nothing mends: " + still);
+						helper.succeed();
+					});
+				});
 			});
 		});
 	}
