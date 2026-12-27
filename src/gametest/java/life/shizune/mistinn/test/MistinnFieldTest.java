@@ -1,8 +1,10 @@
 package life.shizune.mistinn.test;
 
+import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.enemy.StaggerService;
 import life.shizune.mistinn.enemy.WindupService;
 import life.shizune.mistinn.field.BarricadeBlock;
+import life.shizune.mistinn.field.BellLineBlock;
 import life.shizune.mistinn.registry.FieldBlocks;
 import life.shizune.mistinn.stamina.RollService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -11,9 +13,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -87,6 +92,101 @@ public final class MistinnFieldTest {
 				helper.assertTrue(hurt < 3.0F, "round the points with a scratch at most, and not through them: " + hurt);
 			});
 		});
+	}
+
+	private static long ringing(final GameTestHelper helper) {
+		return BlockPos.betweenClosedStream(0, 2, 0, 7, 2, 7).map(helper::getBlockState).filter(state -> state.is(FieldBlocks.BELL_LINE) && state.getValue(BellLineBlock.RINGING)).count();
+	}
+
+	/** A line of bells between two pegs: something walking over one of them rings them all, and a lamp beside it lights until they are still. */
+	@GameTest(maxTicks = 120)
+	public void theWholeLineRings(final GameTestHelper helper) {
+		floor(helper);
+		BlockPos.betweenClosed(1, 2, 3, 6, 2, 3).forEach(pos -> helper.setBlock(pos, FieldBlocks.BELL_LINE));
+		// each settles its own ends by what is set down beside it
+		BlockState first = helper.getBlockState(new BlockPos(1, 2, 3));
+		BlockState middle = helper.getBlockState(new BlockPos(3, 2, 3));
+		BlockState last = helper.getBlockState(new BlockPos(6, 2, 3));
+		helper.assertTrue(first.getValue(BellLineBlock.START) && !first.getValue(BellLineBlock.END), "pegged where it starts: " + first);
+		helper.assertTrue(!middle.getValue(BellLineBlock.START) && !middle.getValue(BellLineBlock.END), "and nowhere between: " + middle);
+		helper.assertTrue(!last.getValue(BellLineBlock.START) && last.getValue(BellLineBlock.END), "and where it ends: " + last);
+		helper.setBlock(new BlockPos(6, 2, 4), Blocks.REDSTONE_LAMP);
+		Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2.5, 2.0, 2.2));
+		husk.setNoAi(false);
+		int[] walked = {0};
+		helper.onEachTick(() -> {
+			if (walked[0]++ < 14) {
+				husk.setDeltaMovement(0.0, husk.getDeltaMovement().y, 0.14);
+			}
+		});
+		helper.startSequence().thenWaitUntil(() -> {
+			helper.assertTrue(ringing(helper) == 6, "all six ring: " + ringing(helper));
+			helper.assertBlockProperty(new BlockPos(6, 2, 4), RedstoneLampBlock.LIT, true);
+		}).thenExecute(husk::discard).thenWaitUntil(() -> {
+			helper.assertTrue(ringing(helper) == 0, "and are still again: " + ringing(helper));
+			helper.assertBlockProperty(new BlockPos(6, 2, 4), RedstoneLampBlock.LIT, false);
+		}).thenSucceed();
+	}
+
+	/** A hunter who steps over it crouched is not heard; one who walks through it is, and so is an arrow. */
+	@GameTest(maxTicks = 160)
+	public void steppedOverItIsStill(final GameTestHelper helper) {
+		floor(helper);
+		BlockPos.betweenClosed(1, 2, 3, 6, 2, 3).forEach(pos -> helper.setBlock(pos, FieldBlocks.BELL_LINE));
+		ServerPlayer hunter = hunter(helper, new Vec3(2.5, 2.0, 1.5));
+		BellLineBlock line = (BellLineBlock) FieldBlocks.BELL_LINE;
+		BlockPos at = new BlockPos(2, 2, 3);
+		hunter.setShiftKeyDown(true);
+		pass(helper, hunter, at);
+		helper.assertTrue(ringing(helper) == 0, "crouched, over it without a sound");
+		hunter.setShiftKeyDown(false);
+		pass(helper, hunter, at);
+		helper.assertTrue(ringing(helper) == 6, "upright, through it: " + ringing(helper));
+		helper.runAfterDelay(BellLineBlock.RINGS + 2, () -> {
+			helper.assertTrue(ringing(helper) == 0, "it is still again");
+			Mob husk = helper.spawn(EntityTypes.HUSK, new BlockPos(6, 2, 6));
+			line.ring(helper.getLevel(), helper.absolutePos(at), husk);
+			helper.assertTrue(NoiseService.heard(husk) == null, "one of their own on it brings nobody");
+			line.ring(helper.getLevel(), helper.absolutePos(at), null);
+			helper.assertTrue(NoiseService.heard(husk) != null, "anything else is worth a look");
+			husk.discard();
+			leave(hunter);
+			helper.succeed();
+		});
+	}
+
+	/** An arrow rings it as it comes down through it, and not again for lying there; with the ground gone from under it the line falls. */
+	@GameTest(maxTicks = 160)
+	public void anArrowRingsItOnce(final GameTestHelper helper) {
+		floor(helper);
+		BlockPos.betweenClosed(1, 2, 3, 6, 2, 3).forEach(pos -> helper.setBlock(pos, FieldBlocks.BELL_LINE));
+		Arrow arrow = helper.spawn(EntityTypes.ARROW, new Vec3(2.5, 4.5, 3.5));
+		arrow.setDeltaMovement(0.0, -1.0, 0.0);
+		int[] rung = {0};
+		boolean[] rings = {false};
+		helper.onEachTick(() -> {
+			boolean now = ringing(helper) > 0;
+			if (now && !rings[0]) {
+				rung[0]++;
+			}
+			rings[0] = now;
+		});
+		helper.runAfterDelay(110, () -> {
+			helper.assertTrue(arrow.isAlive() && arrow.position().y < helper.absoluteVec(new Vec3(0.0, 2.4, 0.0)).y, "the arrow lies under the line: " + helper.relativeVec(arrow.position()));
+			helper.assertTrue(rung[0] == 1, "and rang it once: " + rung[0]);
+			helper.setBlock(new BlockPos(4, 1, 3), Blocks.AIR);
+			helper.assertBlockNotPresent(FieldBlocks.BELL_LINE, new BlockPos(4, 2, 3));
+			helper.assertTrue(helper.getBlockState(new BlockPos(3, 2, 3)).getValue(BellLineBlock.END), "the line beside the gap is pegged down");
+			arrow.discard();
+			helper.succeed();
+		});
+	}
+
+	/** The hunter comes through the block at a walk, as the game would tell it. */
+	private static void pass(final GameTestHelper helper, final ServerPlayer hunter, final BlockPos at) {
+		hunter.setKnownMovement(new Vec3(0.0, 0.0, 0.2));
+		hunter.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(at)));
+		helper.getBlockState(at).entityInside(helper.getLevel(), helper.absolutePos(at), hunter, InsideBlockEffectApplier.NOOP, true);
 	}
 
 	/** Nothing under it, it falls. */

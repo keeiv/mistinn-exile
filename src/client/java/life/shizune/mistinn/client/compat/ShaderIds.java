@@ -156,6 +156,7 @@ public final class ShaderIds {
 		map.put(HomeBlocks.WEAPON_RACK, like(Blocks.SPRUCE_PLANKS));
 		map.put(HomeBlocks.DRYING_RACK, like(Blocks.SPRUCE_PLANKS));
 		map.put(FieldBlocks.BARRICADE, like(Blocks.SPRUCE_PLANKS));
+		map.put(FieldBlocks.BELL_LINE, like(Blocks.TRIPWIRE));
 		HomeBlocks.rugs().forEach(rug -> map.put(rug, like(Blocks.CARPET.white())));
 		map.put(HomeBlocks.MIST_PINE_SAPLING, like(Blocks.SPRUCE_SAPLING));
 		HomeBlocks.potted().forEach(pot -> map.put(pot, like(Blocks.POTTED_FERN)));

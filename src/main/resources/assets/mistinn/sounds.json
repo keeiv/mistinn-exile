@@ -832,6 +832,10 @@
     ],
     "subtitle": "subtitles.mistinn.body.heartbeat"
   },
+  "block.bell_line.ring": {
+    "subtitle": "subtitles.mistinn.block.bell_line.ring",
+    "sounds": ["mistinn:block/bell_line/ring_1", "mistinn:block/bell_line/ring_2", "mistinn:block/bell_line/ring_3"]
+  },
   "block.radio.static": {
     "sounds": [
       "mistinn:block/radio/static_1",
