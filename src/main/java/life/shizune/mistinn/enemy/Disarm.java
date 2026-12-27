@@ -5,6 +5,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,12 +18,16 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * 繳械: a guard timed to the blow now and then takes the weapon out of the hand that struck. It lands some way off; the
  * creature fights on with its bare hands only until it can get to it, and goes for it before anything else. Until it is
  * there the weapon is anyone's, if it is one the creature would ever leave behind.
+ *
+ * <p>打落頭盔: a war hammer swung in full takes the helmet off a head. Nobody goes back for that.
  */
 public final class Disarm {
 	/** How often a timed guard does it. */
@@ -59,12 +66,7 @@ public final class Disarm {
 		}
 		float drops = mob.getDropChances().byEquipment(EquipmentSlot.MAINHAND);
 		RandomSource random = mob.getRandom();
-		ItemStack flung = held.copy();
-		if (drops <= 1.0F && flung.isDamageableItem()) {
-			// as worn as one it would have left behind
-			int most = flung.getMaxDamage();
-			flung.setDamageValue(Math.max(flung.getDamageValue(), most - random.nextInt(1 + random.nextInt(Math.max(most - 3, 1)))));
-		}
+		ItemStack flung = drops > 1.0F ? held.copy() : used(held, random);
 		mob.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 		ItemEntity weapon = new ItemEntity(level, mob.getX(), mob.getY(0.7), mob.getZ(), flung);
 		double side = random.nextBoolean() ? 1.0 : -1.0;
@@ -81,6 +83,39 @@ public final class Disarm {
 		}
 		level.playSound(null, mob.getX(), mob.getEyeY(), mob.getZ(), SoundEvents.TRIDENT_HIT, SoundSource.HOSTILE, 1.0F, 1.5F);
 		return true;
+	}
+
+	/** Knocks the helmet off its head, along {@code way} (flat, of length one); returns whether it wore one. */
+	public static boolean unhelm(final Mob mob, final Vec3 way) {
+		ItemStack worn = mob.getItemBySlot(EquipmentSlot.HEAD);
+		Equippable place = worn.get(DataComponents.EQUIPPABLE);
+		if (!worn.isDamageableItem() || place == null || place.slot() != EquipmentSlot.HEAD || !StaggerService.staggers(mob) || !(mob.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		float drops = mob.getDropChances().byEquipment(EquipmentSlot.HEAD);
+		mob.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+		level.playSound(null, mob.getX(), mob.getEyeY(), mob.getZ(), SoundEvents.ANVIL_LAND, SoundSource.HOSTILE, 0.5F, 1.7F);
+		if (drops <= 0.0F) {
+			// one it would never leave behind is beaten to pieces
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(worn)), mob.getX(), mob.getEyeY() + 0.2, mob.getZ(), 14, 0.2, 0.2, 0.2, 0.12);
+			level.playSound(null, mob.getX(), mob.getEyeY(), mob.getZ(), SoundEvents.ITEM_BREAK.value(), SoundSource.HOSTILE, 1.0F, 0.8F);
+			return true;
+		}
+		ItemEntity helmet = new ItemEntity(level, mob.getX(), mob.getEyeY() + 0.2, mob.getZ(), drops > 1.0F ? worn.copy() : used(worn, mob.getRandom()));
+		helmet.setDeltaMovement(way.x * 0.28, 0.36, way.z * 0.28);
+		helmet.setPickUpDelay(LANDS);
+		level.addFreshEntity(helmet);
+		return true;
+	}
+
+	/** One as worn as it would have left behind. */
+	private static ItemStack used(final ItemStack stack, final RandomSource random) {
+		ItemStack used = stack.copy();
+		if (used.isDamageableItem()) {
+			int most = used.getMaxDamage();
+			used.setDamageValue(Math.max(used.getDamageValue(), most - random.nextInt(1 + random.nextInt(Math.max(most - 3, 1)))));
+		}
+		return used;
 	}
 
 	/** Something swung in one hand, not a bow, a tool of another sort or a torch. */
