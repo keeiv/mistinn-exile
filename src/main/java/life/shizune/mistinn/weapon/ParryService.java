@@ -47,7 +47,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * 格擋: the hunter raises their weapon across the body for a moment. A melee blow from in front,
  * struck at arm's length, that lands in the guard's first few ticks is parried: it is turned aside whole, the attacker
- * rocks back on its heels and some of the stamina comes back. Later in the guard the blow is only
+ * rocks back on its heels, now and then without its weapon, and some of the stamina comes back. Later in the guard the blow is only
  * blocked, half of it coming through. A great foe's blow is never turned aside whole: a parry
  * takes seven tenths off it and, on a keeper, wears at its balance as a full heavy blow does; a great beast stumbles
  * at the third in a row. A slow connection is given a few ticks more ({@link life.shizune.mistinn.net.Latency}).
@@ -225,6 +225,7 @@ public final class ParryService {
 			} else if (!great && attacker instanceof Mob mob) {
 				life.shizune.mistinn.enemy.WindupService.interrupt(mob);
 				StaggerService.stagger(mob, STAGGER, toward.normalize());
+				life.shizune.mistinn.enemy.Disarm.parried(mob, toward.normalize());
 			}
 			if (!great) {
 				HeavyService.shove(attacker, player.getX() - attacker.getX(), player.getZ() - attacker.getZ(), 0.45);
