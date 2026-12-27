@@ -6,6 +6,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.world.item.ItemStack;
@@ -72,8 +74,8 @@ public final class MistinnTab {
 				output.accept(MistinnItems.JADE_TURF);
 				output.accept(MistinnItems.VEIN_SOIL);
 				output.accept(MistinnItems.VEIN_STONE);
-				output.accept(MistinnItems.VEIN_STONE_POLISHED);
-				output.accept(MistinnItems.VEIN_STONE_BRICKS);
+				stone(output, MistinnItems.VEIN_STONE_POLISHED);
+				stone(output, MistinnItems.VEIN_STONE_BRICKS);
 				output.accept(MistinnItems.VEIN_CRYSTAL_ORE);
 				output.accept(MistinnItems.BLAST_ARROW);
 				output.accept(MistinnItems.FROST_ARROW);
@@ -181,6 +183,12 @@ public final class MistinnTab {
 	);
 
 	private MistinnTab() {
+	}
+
+	/** A stone, and the stairs, slab and wall cut from it. */
+	private static void stone(final CreativeModeTab.Output output, final Item stone) {
+		output.accept(stone);
+		BuildingBlocks.cutFrom(Block.byItem(stone)).forEach(output::accept);
 	}
 
 	public static void init() {

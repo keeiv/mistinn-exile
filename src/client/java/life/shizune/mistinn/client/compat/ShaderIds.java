@@ -4,9 +4,12 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.BiFunction;
+import life.shizune.mistinn.registry.BuildingBlocks;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.jspecify.annotations.Nullable;
@@ -145,6 +148,10 @@ public final class ShaderIds {
 		// the nether reactor: its frame's glow, the core while it gives light, and the spent core as plain obsidian
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.GLOWING_OBSIDIAN, glow(Blocks.CRYING_OBSIDIAN, 1));
 		map.put(life.shizune.mistinn.registry.ReactorBlocks.CORE, glow(Blocks.OBSIDIAN, 1));
+		// what is cut from the stones is stone, whichever stone it is
+		for (Block shape : BuildingBlocks.shapes()) {
+			map.put(shape, like(shape instanceof StairBlock ? Blocks.STONE_BRICK_STAIRS : shape instanceof SlabBlock ? Blocks.STONE_BRICK_SLAB : Blocks.STONE_BRICK_WALL));
+		}
 		likes = map;
 		return map;
 	}

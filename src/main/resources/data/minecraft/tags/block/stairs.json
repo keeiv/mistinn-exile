@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "mistinn:udasru_stone_brick_stairs",
-    "mistinn:udasru_roof_tile_stairs"
+    "mistinn:udasru_roof_tile_stairs",
+    "mistinn:vein_stone_polished_stairs",
+    "mistinn:vein_stone_brick_stairs"
   ]
 }

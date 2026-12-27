@@ -80,6 +80,11 @@
     "mistinn:goggle_bench",
     "mistinn:deepslate_silver_ore",
     "mistinn:hunters_ledger",
-    "mistinn:silver_block"
+    "mistinn:silver_block",
+    "mistinn:vein_stone_polished_stairs",
+    "mistinn:vein_stone_polished_slab",
+    "mistinn:vein_stone_brick_stairs",
+    "mistinn:vein_stone_brick_slab",
+    "mistinn:vein_stone_brick_wall"
   ]
 }
