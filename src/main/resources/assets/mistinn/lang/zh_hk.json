@@ -2159,6 +2159,8 @@
   "message.mistinn.repair.red": "%s 修得跟新的一樣，只是最大耐久少了一點：耐久 %s / %s",
   "message.mistinn.edge.dulling": "%s 開始鈍了，傷害會越來越低。用磨刀石磨一磨吧。",
   "message.mistinn.edge.blunt": "%1$s 完全鈍了，傷害只剩 %2$s%%。快用磨刀石磨利它。",
+  "message.mistinn.edge.dulling.wheel": "%1$s 開始鈍了，傷害會越來越低。按住 %2$s，拿磨刀石磨一磨吧。",
+  "message.mistinn.edge.blunt.wheel": "%1$s 完全鈍了，傷害只剩 %2$s%%。快按住 %3$s，拿磨刀石磨利它。",
   "message.mistinn.sharpen.none": "身上的武器都還很利，不用磨。",
   "message.mistinn.sharpen.ground": "要站穩在地上，才能坐下來磨刀。",
   "message.mistinn.sharpen.done": "%s 磨利了。",

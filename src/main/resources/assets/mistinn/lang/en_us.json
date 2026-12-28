@@ -2159,6 +2159,8 @@
   "message.mistinn.repair.red": "%s looks as good as new, but its maximum is slightly lower: durability %s / %s",
   "message.mistinn.edge.dulling": "%s is losing its edge and hits less hard. A whetstone will bring it back.",
   "message.mistinn.edge.blunt": "%1$s has gone blunt: only %2$s%% of its damage is left. Take a whetstone to it.",
+  "message.mistinn.edge.dulling.wheel": "%1$s is losing its edge. Hold %2$s for your whetstone.",
+  "message.mistinn.edge.blunt.wheel": "%1$s is blunt: %2$s%% damage. Hold %3$s for your whetstone.",
   "message.mistinn.sharpen.none": "Nothing on you needs sharpening.",
   "message.mistinn.sharpen.ground": "You need solid ground to sit on.",
   "message.mistinn.sharpen.done": "%s is sharp again.",
