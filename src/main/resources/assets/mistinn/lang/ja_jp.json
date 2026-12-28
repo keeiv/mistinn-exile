@@ -2159,6 +2159,8 @@
   "message.mistinn.repair.red": "%s は新品同様になったが、最大耐久値が少し下がった：耐久値 %s / %s",
   "message.mistinn.edge.dulling": "%s の切れ味が落ちてきた。威力も下がっていく。携帯砥石で研ごう。",
   "message.mistinn.edge.blunt": "%1$s はすっかり鈍ってしまった。威力は %2$s%% しかない。携帯砥石で研ごう。",
+  "message.mistinn.edge.dulling.wheel": "%1$s の切れ味が落ちてきた。威力も下がっていく。%2$s を長押しして携帯砥石で研ごう。",
+  "message.mistinn.edge.blunt.wheel": "%1$s はすっかり鈍ってしまった。威力は %2$s%% しかない。%3$s を長押しして携帯砥石で研ごう。",
   "message.mistinn.sharpen.none": "研ぐ必要のある武器は持っていない。",
   "message.mistinn.sharpen.ground": "地面に立っていないと、座って研げない。",
   "message.mistinn.sharpen.done": "%s を研ぎ終えた。",

@@ -55,19 +55,19 @@ public final class MistinnKeeperRulesTest {
 		});
 	}
 
-	/** The medicine of a head-on fight lies where the quick-use wheel reaches it, whichever rig it is packed in. */
+	/** The medicine of a head-on fight, and the whetstone, lie where the quick-use wheel reaches it, whichever rig it is packed in. */
 	@GameTest(maxTicks = 20)
 	public void theKitsMedicineIsOnTheWheel(final GameTestHelper helper) {
 		ServerPlayer player = MockHunter.in(helper, GameType.SURVIVAL);
 		DuelKit.equip(player);
 		GridInventory standard = GridService.get(player);
 		boolean inRig = holds(standard, Area.RIG, MistinnItems.TOURNIQUET) && holds(standard, Area.RIG, MistinnItems.SPLINT) && holds(standard, Area.RIG, MistinnItems.SURGERY_KIT)
-			&& holds(standard, Area.RIG, MistinnItems.ARMOR_REPAIR_KITS.getFirst());
+			&& holds(standard, Area.RIG, MistinnItems.ARMOR_REPAIR_KITS.getFirst()) && holds(standard, Area.RIG, MistinnItems.WHETSTONE);
 		String missed = "";
 		for (Item rig : MistinnItems.RIGS) {
 			GridService.set(player, GridInventory.EMPTY.withBackpack(standard.backpack()).withRig(new ItemStack(rig)));
 			DuelKit.stowAll(player);
-			for (Item medicine : new Item[] {MistinnItems.TOURNIQUET, MistinnItems.SPLINT, MistinnItems.SURGERY_KIT}) {
+			for (Item medicine : new Item[] {MistinnItems.TOURNIQUET, MistinnItems.SPLINT, MistinnItems.SURGERY_KIT, MistinnItems.WHETSTONE}) {
 				if (QuickUse.spots(player).stream().noneMatch(spot -> QuickUse.at(player, spot).is(medicine))) {
 					missed += rig + " " + medicine + "; ";
 				}

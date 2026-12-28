@@ -6,6 +6,7 @@ import life.shizune.mistinn.elite.EliteService;
 import life.shizune.mistinn.elite.SaltCrust;
 import life.shizune.mistinn.hardship.Hardship;
 import life.shizune.mistinn.hardship.RustAnchorWeapons;
+import life.shizune.mistinn.grid.QuickUse;
 import life.shizune.mistinn.home.PracticeRounds;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.registry.MistinnSounds;
@@ -170,12 +171,24 @@ public final class Edge {
 		}
 		weapon.set(MistinnComponents.EDGE_LOST, after);
 		if (after == most) {
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.edge.blunt", weapon.getHoverName(), percent(hunter, weapon)).withStyle(ChatFormatting.RED), true);
+			hunter.sendSystemMessage((onTheWheel(hunter) ? Component.translatable("message.mistinn.edge.blunt.wheel", weapon.getHoverName(), percent(hunter, weapon), wheel())
+				: Component.translatable("message.mistinn.edge.blunt", weapon.getHoverName(), percent(hunter, weapon))).withStyle(ChatFormatting.RED), true);
 			cue(hunter, MistinnSounds.EDGE_BLUNT);
 		} else if (most - after < most * KEEN && most - before >= most * KEEN) {
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.edge.dulling", weapon.getHoverName()).withStyle(ChatFormatting.YELLOW), true);
+			hunter.sendSystemMessage((onTheWheel(hunter) ? Component.translatable("message.mistinn.edge.dulling.wheel", weapon.getHoverName(), wheel())
+				: Component.translatable("message.mistinn.edge.dulling", weapon.getHoverName())).withStyle(ChatFormatting.YELLOW), true);
 			cue(hunter, MistinnSounds.EDGE_DULLING);
 		}
+	}
+
+	/** Whether a whetstone lies where the hunter's quick-use wheel reaches it. */
+	private static boolean onTheWheel(final ServerPlayer hunter) {
+		return QuickUse.spots(hunter).stream().anyMatch(spot -> QuickUse.at(hunter, spot).getItem() instanceof WhetstoneItem);
+	}
+
+	/** The key the wheel is on, as the hunter has it. */
+	private static Component wheel() {
+		return Component.keybind("key.mistinn.quick_use");
 	}
 
 	/** For the hunter alone, over the noise of the blow itself: their eyes are on what they are fighting. */
