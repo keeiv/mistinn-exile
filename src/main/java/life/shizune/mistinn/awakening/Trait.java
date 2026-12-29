@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import life.shizune.mistinn.weapon.bow.HuntingBowItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -72,8 +73,11 @@ public enum Trait implements StringRepresentable {
 		return Component.translatable("trait.mistinn." + this.id() + ".desc");
 	}
 
-	/** The same for this weapon: one that is never charged gets something else out of what is told of charges, and of parries. */
+	/** The same for this weapon: one that is never charged gets something else out of what is told of charges, and of parries, and a bow has its own reading of all of it. */
 	public Component told(final ItemStack weapon) {
+		if (HuntingBowItem.material(weapon) != null) {
+			return Component.translatable("trait.mistinn." + this.id() + ".desc.bow");
+		}
 		return switch (this) {
 			case ROOTED, BORROWED_FORCE, AFTERSHOCK, CAST_OFF, REVERSED_SCALE, EDGE_TURNER, SECOND_WIND, MARROW_QUAKE, MOUNTAIN_BREAKER, RECLAIM ->
 				WeaponStyle.of(weapon) == WeaponStyle.DRAW ? Component.translatable("trait.mistinn." + this.id() + ".desc.longsword") : this.told();

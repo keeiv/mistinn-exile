@@ -4,7 +4,10 @@ import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.fix.Fleeting;
 import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponItem;
+import life.shizune.mistinn.weapon.bow.BowDraw;
+import life.shizune.mistinn.weapon.bow.BowStep;
 import life.shizune.mistinn.weapon.flow.Flow;
 import life.shizune.mistinn.weapon.flow.FlowService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -59,8 +62,13 @@ public final class TraitSteps {
 
 	/** The hunter has turned aside a great beast's blow at the last moment. */
 	public static void parried(final ServerPlayer hunter) {
+		turned(hunter, ParryService.REFUND);
+	}
+
+	/** The same, however they did it: {@code back} is the breath it has already given them. */
+	private static void turned(final ServerPlayer hunter, final float back) {
 		TraitMoments.open(hunter, Trait.EDGE_TURNER, MOMENT);
-		TraitTurns.parried(hunter);
+		TraitTurns.parried(hunter, back);
 		TraitCrowns.parried(hunter);
 		if (Awakening.works(hunter, Trait.BORROWED_FORCE)) {
 			HeadStart.give(hunter, Trait.BORROWED_FORCE, BORROWED, MOMENT);
@@ -71,6 +79,18 @@ public final class TraitSteps {
 	public static void slipped(final ServerPlayer hunter, final DamageSource source) {
 		if (source.getEntity() instanceof GreatBeast) {
 			TraitMoments.open(hunter, Trait.AFTERSTEP, MOMENT);
+			if (BowStep.slipped(hunter)) {
+				// a bow parries nothing: out of the way with the string in hand is as near as it comes
+				turned(hunter, 0.0F);
+			}
+		}
+	}
+
+	/** An arrow leaves the hunter's bow: 掠影 throws them back from it, out of reach. */
+	public static void loosed(final ServerPlayer hunter) {
+		if (TraitMoments.take(hunter, Trait.AFTERSTEP)) {
+			Vec3 look = hunter.getLookAngle().multiply(1.0, 0.0, 1.0);
+			push(hunter, look.normalize().scale(-LUNGE));
 		}
 	}
 
@@ -96,6 +116,9 @@ public final class TraitSteps {
 
 	/** Carries the hunter along the ground about this far. */
 	static void push(final ServerPlayer hunter, final Vec3 along) {
+		if (hunter.isPassenger()) {
+			return;
+		}
 		Vec3 now = hunter.getDeltaMovement();
 		hunter.setDeltaMovement(along.x * SPEED, now.y, along.z * SPEED);
 		hunter.syncVelocity = true;
@@ -129,7 +152,7 @@ public final class TraitSteps {
 				continue;
 			}
 			Flow flow = FlowService.of(hunter);
-			if ((flow == null || !flow.move.sheathes()) && (!hunter.isUsingItem() || !(hunter.getUseItem().getItem() instanceof WeaponItem))) {
+			if ((flow == null || !flow.move.sheathes()) && !BowDraw.drawing(hunter) && (!hunter.isUsingItem() || !(hunter.getUseItem().getItem() instanceof WeaponItem))) {
 				ROOTED.remove(id);
 			} else if (shoved) {
 				hold(hunter);

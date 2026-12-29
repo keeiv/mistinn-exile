@@ -7,8 +7,8 @@ import life.shizune.mistinn.fix.Fleeting;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.HeavyNumbers;
 import life.shizune.mistinn.weapon.HeavyService;
-import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import life.shizune.mistinn.weapon.bow.BowDraw;
 import life.shizune.mistinn.weapon.flow.Flow;
 import life.shizune.mistinn.weapon.flow.FlowService;
 import life.shizune.mistinn.weapon.flow.SpiritService;
@@ -39,11 +39,11 @@ public final class TraitTurns {
 	private TraitTurns() {
 	}
 
-	/** 回天: a parry with next to no breath left gives half of it back. */
-	static void parried(final ServerPlayer hunter) {
+	/** 回天: a parry with next to no breath left gives half of it back; {@code back} is what the parry itself gave. */
+	static void parried(final ServerPlayer hunter, final float back) {
 		float max = StaminaService.max(hunter);
 		long now = hunter.level().getGameTime();
-		if (StaminaService.get(hunter) - ParryService.REFUND >= max * SPENT || !Awakening.works(hunter, Trait.SECOND_WIND)
+		if (StaminaService.get(hunter) - back >= max * SPENT || !Awakening.works(hunter, Trait.SECOND_WIND)
 			|| now - WINDED.getOrDefault(hunter.getUUID(), -(long) WIND_REST) < WIND_REST) {
 			return;
 		}
@@ -95,6 +95,15 @@ public final class TraitTurns {
 			// a spirit cut left before it lands gives back what went into it
 			StaminaService.spend(hunter, cost);
 			SpiritService.gain(hunter, flow.move.spirit);
+			return;
+		}
+		if (BowDraw.drawing(hunter)) {
+			float share = BowDraw.share(hunter);
+			if (share >= (float) BowDraw.ticks(1) / BowDraw.ticks(BowDraw.FULL) && StaminaService.has(hunter, cost) && Awakening.works(hunter, Trait.CAST_OFF)
+				&& Awakening.hunting(hunter)) {
+				StaminaService.spend(hunter, cost);
+				HeadStart.give(hunter, Trait.CAST_OFF, share, TraitSteps.MOMENT);
+			}
 			return;
 		}
 		WeaponStyle style = WeaponStyle.of(hunter.getUseItem());

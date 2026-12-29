@@ -6,6 +6,7 @@ import life.shizune.mistinn.awakening.Awakening;
 import life.shizune.mistinn.awakening.Trait;
 import life.shizune.mistinn.client.hunt.UnbindingScreen;
 import life.shizune.mistinn.hunt.Rageheart;
+import life.shizune.mistinn.registry.BowItems;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.salt.SaltService;
@@ -35,9 +36,13 @@ public final class MistinnUnbindingScreenTest implements FabricClientGameTest {
 			for (String code : Languages.codes(mc)) {
 				ClientLanguage language = ClientLanguage.loadFrom(mc.getResourceManager(), List.of(code), false);
 				for (Trait trait : Trait.values()) {
-					FormattedText told = FormattedText.of(language.getOrDefault("trait.mistinn." + trait.id() + ".desc"));
-					int lines = mc.font.getSplitter().splitLines(told, UnbindingScreen.PAGE, net.minecraft.network.chat.Style.EMPTY).size();
-					check(language.has("trait.mistinn." + trait.id()) && lines <= UnbindingScreen.LINES, code + " " + trait + " fits: " + lines + " lines");
+					check(language.has("trait.mistinn." + trait.id()) && language.has("trait.mistinn." + trait.id() + ".desc.bow"), code + " " + trait + " is told");
+					for (String reading : List.of("", ".longsword", ".bow")) {
+						// a long sword has words of its own only where it reads a trait another way
+						FormattedText told = FormattedText.of(language.getOrDefault("trait.mistinn." + trait.id() + ".desc" + reading, ""));
+						int lines = mc.font.getSplitter().splitLines(told, UnbindingScreen.PAGE, net.minecraft.network.chat.Style.EMPTY).size();
+						check(lines <= UnbindingScreen.LINES, code + " " + trait + reading + " fits: " + lines + " lines");
+					}
 				}
 			}
 		});
@@ -76,7 +81,19 @@ public final class MistinnUnbindingScreenTest implements FabricClientGameTest {
 				List<Trait> traits = Awakening.traits(player(server).getMainHandItem());
 				check(traits.equals(List.of(Trait.ROOTED, Trait.AFTERSHOCK, Trait.MARROW_QUAKE)), "the third step is taken: " + traits);
 				check(SaltService.get(player(server)) == 1000 + Achievement.UNBOUND.reward, "and paid for: " + SaltService.get(player(server)));
+				ItemStack bow = new ItemStack(BowItems.HUNTING_BOWS.get(WeaponMaterial.LIBERATED));
+				Awakening.choose(bow, Trait.BORROWED_FORCE);
+				player(server).setItemInHand(InteractionHand.MAIN_HAND, bow);
+				player(server).closeContainer();
 			});
+			context.setScreen(() -> null);
+			context.waitTicks(4);
+			context.getInput().pressKey(options -> options.keyUse);
+			context.waitTicks(8);
+			check(context.computeOnClient(mc -> mc.gui.screen() instanceof UnbindingScreen), "a bow opens it too");
+			context.runOnClient(mc -> ((UnbindingScreen) mc.gui.screen()).pick(Trait.UNRIVETER));
+			context.waitTicks(2);
+			context.takeScreenshot("mistinn-unbinding-bow");
 		}
 	}
 

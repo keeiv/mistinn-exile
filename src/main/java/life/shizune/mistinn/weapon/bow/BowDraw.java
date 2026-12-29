@@ -1,5 +1,6 @@
 package life.shizune.mistinn.weapon.bow;
 
+import life.shizune.mistinn.awakening.HeadStart;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
@@ -123,7 +124,7 @@ public final class BowDraw {
 
 	/** How far the bow in this hunter's hands is drawn after {@code held} ticks, in ticks of an ordinary draw. In the saddle it stops short, and is held there for nothing. */
 	public static float drawn(final Player hunter, final ItemStack bow, final float held) {
-		float drawn = held * pace(hunter, bow);
+		float drawn = held * pace(hunter, bow) + HeadStart.of(hunter, held) * TICKS[FULL];
 		return astride(hunter) ? Math.min(drawn, TICKS[ASTRIDE]) : drawn;
 	}
 
@@ -134,6 +135,11 @@ public final class BowDraw {
 
 	public static boolean drawing(final Player hunter) {
 		return hunter.isUsingItem() && hunter.getUseItem().getItem() instanceof HuntingBowItem;
+	}
+
+	/** How much of a full draw is behind the string now, 0 to 1. */
+	public static float share(final Player hunter) {
+		return Math.min(1.0F, drawn(hunter, 0.0F) / TICKS[FULL]);
 	}
 
 	/** The stage a draw has come to; 0 while there is nothing in it yet. */

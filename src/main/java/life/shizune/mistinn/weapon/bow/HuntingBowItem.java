@@ -1,6 +1,8 @@
 package life.shizune.mistinn.weapon.bow;
 
 import java.util.List;
+import life.shizune.mistinn.awakening.HeadStart;
+import life.shizune.mistinn.awakening.TraitSteps;
 import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.stamina.StaminaService;
@@ -46,6 +48,11 @@ public class HuntingBowItem extends BowItem {
 		return stack.getItem() instanceof HuntingBowItem bow ? bow.material : null;
 	}
 
+	public static boolean liberated(final ItemStack stack) {
+		WeaponMaterial material = material(stack);
+		return material == WeaponMaterial.LIBERATED || material == WeaponMaterial.LIBERATED_SILVER;
+	}
+
 	/** Gold draws light, netherite is stiff but stands long at full draw. */
 	public static Temper temper(final ItemStack stack) {
 		return switch (material(stack)) {
@@ -67,6 +74,7 @@ public class HuntingBowItem extends BowItem {
 		if (player instanceof ServerPlayer hunter) {
 			Hands.take(hunter);
 			BowStep.fresh(hunter);
+			TraitSteps.charging(hunter);
 		}
 		player.startUsingItem(hand);
 		return InteractionResult.CONSUME;
@@ -124,6 +132,8 @@ public class HuntingBowItem extends BowItem {
 			StaminaService.spend(hunter, BowDraw.breath(stage));
 		}
 		this.send(level, hunter, bow, arrows.getFirst(), new BowShot(stage, BowDraw.power(stage), hunter.getEyePosition()), 0.0F, spread);
+		HeadStart.spend(hunter);
+		TraitSteps.loosed(hunter);
 		hunter.getCooldowns().addCooldown(bow, BowDraw.recovery(hunter));
 		BowVolley.after(hunter, stage);
 		BowLeap.loosed(hunter);

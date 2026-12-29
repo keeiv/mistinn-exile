@@ -7,6 +7,7 @@ import life.shizune.mistinn.forge.Liberation;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.registry.MistinnComponents;
 import life.shizune.mistinn.weapon.WeaponStyle;
+import life.shizune.mistinn.weapon.bow.HuntingBowItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,9 +28,9 @@ public final class Awakening {
 		return stack.getOrDefault(MistinnComponents.AWAKENING, List.of());
 	}
 
-	/** Whether this can be awakened: a liberated weapon with a heavy blow of its own, not a tool. */
+	/** Whether this can be awakened: a liberated weapon with a heavy blow of its own, not a tool, or a liberated hunting bow. */
 	public static boolean takes(final ItemStack stack) {
-		return Liberation.weapon(stack) && WeaponStyle.of(stack) != null;
+		return HuntingBowItem.liberated(stack) || Liberation.weapon(stack) && WeaponStyle.of(stack) != null;
 	}
 
 	/** Puts this trait on the weapon in place of whatever its step had; false if the steps before it are not awakened. */
@@ -50,7 +51,7 @@ public final class Awakening {
 	/** Whether the weapon in this hunter's hand has the trait and it does anything where they are. */
 	public static boolean works(final Player hunter, final Trait trait) {
 		ItemStack weapon = hunter.getMainHandItem();
-		return traits(weapon).contains(trait) && Liberation.weapon(weapon) && !DuelService.practice(hunter.level());
+		return traits(weapon).contains(trait) && takes(weapon) && !DuelService.practice(hunter.level());
 	}
 
 	/** Whether a great beast is near enough for this to be a hunt. */
