@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -64,11 +65,12 @@ public abstract class SceneCameraMixin {
 	}
 
 	/**
-	 * Over the board the eye is put in place as soon as the game has set it on the hunter, before it works out what
-	 * is in view: what the world leaves undrawn is decided from where the eye really is, not from behind the hunter.
+	 * Whatever takes the eye from the hunter takes it as soon as the game has set it on them, before it works out what is
+	 * in view: what the world leaves undrawn is decided from where the eye really is. Moved any later, the shot is drawn
+	 * without whatever ground the hunter themselves was not looking at.
 	 */
 	@Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;alignWithEntity(F)V", shift = At.Shift.AFTER))
-	private void mistinn$overTheBoard(final DeltaTracker deltaTracker, final CallbackInfo ci) {
+	private void mistinn$placed(final DeltaTracker deltaTracker, final CallbackInfo ci) {
 		if (life.shizune.mistinn.client.board.BoardView.hung()) {
 			float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
 			this.setPosition(life.shizune.mistinn.client.board.BoardView.eye(partial));
@@ -78,18 +80,19 @@ public abstract class SceneCameraMixin {
 		if (shot != null) {
 			this.mistinn$aim(shot.eye(), shot.look());
 		}
+		this.mistinn$scene(deltaTracker.getGameTimeDeltaPartialTick(false));
 	}
 
-	@Inject(method = "update", at = @At("TAIL"))
-	private void mistinn$scene(final DeltaTracker deltaTracker, final CallbackInfo ci) {
-		float partial = deltaTracker.getGameTimeDeltaPartialTick(false);
+	@Unique
+	private void mistinn$scene(final float partial) {
 		if (life.shizune.mistinn.client.board.BoardView.hung() || life.shizune.mistinn.client.still.StillClient.outside()) {
 			// already over the board (above): no other shot takes the eye from it
 			return;
 		}
 		life.shizune.mistinn.client.duel.DuelCutscene opening = life.shizune.mistinn.client.duel.DuelCutscene.current();
 		if (opening != null) {
-			this.mistinn$aim(opening.eye(partial), opening.look(partial));
+			Vec3[] view = opening.frame(partial);
+			this.mistinn$aim(view[0], view[1]);
 			return;
 		}
 		life.shizune.mistinn.client.naval.NavalIntro intro = life.shizune.mistinn.client.naval.NavalIntro.current();

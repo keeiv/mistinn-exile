@@ -13,9 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The shore mist thickens whatever fog the world was going to be drawn with, before it is sent to the screen (and the
- * night-vision goggles darken it).
+ * night-vision goggles darken it). It has its say before any renderer put in the game's place: one of those takes its own
+ * copy of the fog as it is handed over, and draws the ground in whatever it was by then.
  */
-@Mixin(FogRenderer.class)
+@Mixin(value = FogRenderer.class, priority = 900)
 public abstract class ShoreMistFogMixin {
 	@Inject(method = "setupFog", at = @At("RETURN"))
 	private void mistinn$shoreMist(final Camera camera, final int renderDistance, final DeltaTracker deltaTracker, final float darken,

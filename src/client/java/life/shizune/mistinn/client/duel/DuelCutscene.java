@@ -51,6 +51,8 @@ public final class DuelCutscene {
 	private boolean closed;
 	/** Ticks run; the picture shows one behind this, between the last two places the bodies were put. */
 	private int ticks;
+	/** How many views it has gone over in the black before it begins. */
+	private int looks;
 	private @Nullable CameraType cameraBefore;
 	private boolean hudWasHidden;
 
@@ -198,6 +200,24 @@ public final class DuelCutscene {
 	/** Where the view stands. */
 	public Vec3 eye(final float partial) {
 		return this.point("cam.x", "cam.y", "cam.z", this.time(partial));
+	}
+
+	/**
+	 * One more frame is about to be drawn: where its view stands, and what it looks at. In the black before the opening
+	 * begins it goes over every shot there will be, first as each begins and then as each ends. Ground nobody has looked at
+	 * yet is only then made ready to be drawn, and after a cut it would come in late, a piece at a time.
+	 */
+	public Vec3[] frame(final float partial) {
+		if (this.ticks - 1 + partial >= 0.0F) {
+			return new Vec3[] {this.eye(partial), this.look(partial)};
+		}
+		int shots = this.script.cuts.size() + 1;
+		int shot = this.looks % shots;
+		float begins = shot == 0 ? 0.0F : this.script.cuts.get(shot - 1) + 0.5F;
+		float ends = (shot == shots - 1 ? this.script.length : this.script.cuts.get(shot)) - 1.5F;
+		float at = this.looks / shots % 2 == 0 ? begins : ends;
+		this.looks++;
+		return new Vec3[] {this.point("cam.x", "cam.y", "cam.z", at), this.point("cam.tx", "cam.ty", "cam.tz", at)};
 	}
 
 	/** Whether the view is so near the hunter's head, on its way into it, that they are better left out of the picture. */
