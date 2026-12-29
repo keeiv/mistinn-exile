@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "g": "minecraft:gunpowder",
+    "s": "minecraft:string",
+    "b": "minecraft:barrel"
+  },
+  "pattern": [
+    "gsg",
+    "gbg"
+  ],
+  "result": {
+    "id": "mistinn:breaching_cask"
+  }
+}

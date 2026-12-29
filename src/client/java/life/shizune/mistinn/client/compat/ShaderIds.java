@@ -159,6 +159,7 @@ public final class ShaderIds {
 		map.put(FieldBlocks.BELL_LINE, like(Blocks.TRIPWIRE));
 		map.put(FieldBlocks.SANDBAGS, like(Blocks.SANDSTONE));
 		map.put(life.shizune.mistinn.registry.GearBlocks.SINKSTAKE, like(Blocks.SPRUCE_PLANKS));
+		map.put(life.shizune.mistinn.registry.GearBlocks.BREACHING_CASK, like(Blocks.BARREL));
 		map.put(life.shizune.mistinn.registry.GearBlocks.STORMWIRE, like(Blocks.COPPER_BLOCK.waxed().unaffected()));
 		HomeBlocks.rugs().forEach(rug -> map.put(rug, like(Blocks.CARPET.white())));
 		map.put(HomeBlocks.MIST_PINE_SAPLING, like(Blocks.SPRUCE_SAPLING));
