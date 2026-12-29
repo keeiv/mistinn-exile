@@ -1,9 +1,14 @@
 package life.shizune.mistinn.dragon;
 
 import life.shizune.mistinn.hunt.BeastPart;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,6 +27,8 @@ final class DragonWounds {
 	private static final float NEARLY = 0.8F;
 	/** How far toward breaking one of them has to be for that to be seen. */
 	private static final double SHOWS = 0.35;
+	/** How much more than it is a blow has to tell for before that is heard. */
+	private static final float TELLS = 1.1F;
 
 	private final WhiteDragon dragon;
 	private final float[] worn = new float[DragonQuarter.values().length];
@@ -36,13 +43,16 @@ final class DragonWounds {
 		this.dragon = dragon;
 	}
 
+	/** How far this quarter is toward breaking, 1 for broken: nothing for one that never breaks, and for one that has. */
+	double toward(final DragonQuarter quarter) {
+		return quarter.breaksAt > 0.0F && !this.broken[quarter.ordinal()] ? this.worn[quarter.ordinal()] / (quarter.breaksAt * this.dragon.getMaxHealth()) : 0.0;
+	}
+
 	/** How near it is to losing whichever of its quarters has been worked at most, 0 to 1. */
 	double sorest() {
 		double most = 0.0;
 		for (DragonQuarter quarter : DragonQuarter.values()) {
-			if (quarter.breaksAt > 0.0F && !this.broken[quarter.ordinal()]) {
-				most = Math.max(most, this.worn[quarter.ordinal()] / (quarter.breaksAt * this.dragon.getMaxHealth()));
-			}
+			most = Math.max(most, this.toward(quarter));
 		}
 		return Math.min(1.0, most);
 	}
@@ -52,7 +62,7 @@ final class DragonWounds {
 		DragonQuarter worst = null;
 		double most = SHOWS;
 		for (DragonQuarter quarter : DragonQuarter.values()) {
-			double at = quarter.breaksAt > 0.0F && !this.broken[quarter.ordinal()] ? this.worn[quarter.ordinal()] / (quarter.breaksAt * this.dragon.getMaxHealth()) : 0.0;
+			double at = this.toward(quarter);
 			if (at > most) {
 				most = at;
 				worst = quarter;
@@ -66,10 +76,24 @@ final class DragonWounds {
 		return quarter.tells * (1.0F + this.sore[quarter.ordinal()]);
 	}
 
+	/** Shows a hunter where their blow has landed, and lets them hear it where it tells for more than it is. */
+	private void marks(final DamageSource source, final @Nullable BeastPart part) {
+		Vec3 at = source.isDirect() ? this.dragon.hands().landed() : null;
+		if (at == null || part == null || !(this.dragon.level() instanceof ServerLevel level)) {
+			return;
+		}
+		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 7, 0.12, 0.12, 0.12, 0.25);
+		if (this.tells(DragonQuarter.of(part)) > TELLS) {
+			level.sendParticles(ParticleTypes.ENCHANTED_HIT, at.x, at.y, at.z, 12, 0.18, 0.18, 0.18, 0.45);
+			level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 0.9F, 0.75F);
+		}
+	}
+
 	/** A blow has done it this much harm: a hunter's on one of its parts is counted where it is dealt. */
 	void struck(final DamageSource source, final @Nullable BeastPart part, final float harm) {
 		if (source.getEntity() instanceof ServerPlayer hunter) {
 			this.hunters += harm;
+			this.marks(source, part);
 			this.dragon.will().crowd.heard(hunter, DragonAlly.Deed.STRIKES);
 			return;
 		}

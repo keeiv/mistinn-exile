@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.BeastReach;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.living.Shots;
@@ -34,6 +35,9 @@ import static life.shizune.mistinn.weapon.HeavyService.Shape;
 public final class HeavyReach {
 	/** How far a great beast's parts may stick out past the box in the middle of it. */
 	private static final double LONGEST = 26.0;
+	/** How far beside its own line a thrust still catches a living body, in degrees, and how near one is to be seen whatever hides its middle. */
+	private static final double THRUST_WIDE = 12.0;
+	private static final double SEEN = 8.0;
 
 	private HeavyReach() {
 	}
@@ -59,7 +63,7 @@ public final class HeavyReach {
 		List<LivingEntity> found = new ArrayList<>();
 		if (shape.kind() == Kind.LINE) {
 			found.addAll(thrust(player, radius, shape.width() / 2.0));
-			outstretched(player, radius, found);
+			outstretched(player, radius, THRUST_WIDE, found);
 			return found;
 		}
 		Set<LivingEntity> seen = new HashSet<>();
@@ -74,15 +78,17 @@ public final class HeavyReach {
 			}
 		}
 		if (shape.kind() == Kind.ARC) {
-			outstretched(player, radius, found);
+			outstretched(player, radius, shape.arc() / 2.0, found);
 		}
 		return found;
 	}
 
-	/** Adds each great beast whose head, tail or limb the hunter looks at within reach, past the box in the middle of it. */
-	private static void outstretched(final ServerPlayer player, final double reach, final List<LivingEntity> found) {
+	/** Adds each great beast whose head, tail or limb the hunter looks at within reach, past the box in the middle of it; one with a living body in it, so many degrees beside that as well. */
+	private static void outstretched(final ServerPlayer player, final double reach, final double wide, final List<LivingEntity> found) {
 		for (GreatBeast beast : player.level().getEntitiesOfClass(GreatBeast.class, player.getBoundingBox().inflate(reach + LONGEST), each -> !found.contains(each))) {
-			if (attackable(player, beast) && BeastPart.reachedAt(beast, beast.size(), beast.boxes(), player.getEyePosition(), player.getLookAngle(), reach) <= reach) {
+			boolean met = beast instanceof LivingBeast living ? living.hands().reached(player.getEyePosition(), player.getLookAngle(), reach, wide) != null
+				: BeastPart.reachedAt(beast, beast.size(), beast.boxes(), player.getEyePosition(), player.getLookAngle(), reach) <= reach;
+			if (met && attackable(player, beast)) {
 				found.add(beast);
 			}
 		}
@@ -179,7 +185,7 @@ public final class HeavyReach {
 		if (kept(player, target)) {
 			return false;
 		}
-		return player.hasLineOfSight(target);
+		return player.hasLineOfSight(target) || target instanceof LivingBeast beast && BeastReach.before(player, beast, SEEN);
 	}
 
 	static Vec3 flatLook(final Player player) {

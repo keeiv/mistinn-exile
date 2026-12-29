@@ -2,6 +2,7 @@ package life.shizune.mistinn.hunt;
 
 import java.util.List;
 import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.living.LivingBeast;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -104,6 +105,9 @@ public record BeastPart(String id, Vec3 from, Vec3 to, float toughness, List<Dro
 	public static @Nullable BeastPart struck(final Entity beast, final float scale, final List<BeastPart> parts, final @Nullable Vec3 eye,
 		final @Nullable Vec3 look, final Vec3 at) {
 		if (eye != null && look != null) {
+			if (beast instanceof LivingBeast living) {
+				return living.hands().struck(eye, look);
+			}
 			BeastPart best = reached(beast, scale, parts, eye, look, 8.0);
 			if (best != null) {
 				return best;

@@ -75,15 +75,13 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	private float rises = 1.0F;
 	/** How fast it was going when it last ran into something, until that is answered. */
 	protected float crashed;
-	/** Where the last thing shot at it met it, and when. */
-	private @Nullable Vec3 shotAt;
-	private int shotWhen;
 	/** Where the last blow it gave was given from. */
 	protected @Nullable Vec3 blowFrom;
 	/** How hard the ground has been shaken by it since that was last asked. */
 	private float quake;
 	private boolean shown;
 	private final Members members = new Members(this);
+	private @Nullable Hands hands;
 
 	protected LivingBeast(final EntityType<? extends LivingBeast> type, final Level level) {
 		super(type, level);
@@ -495,10 +493,17 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		return this.members.crossed(from, to, margin);
 	}
 
-	/** Something shot at it has met it here. */
-	public void shotAt(final Vec3 place) {
-		this.shotAt = place;
-		this.shotWhen = this.tickCount;
+	/** What blows and shots meet of it. */
+	public Hands hands() {
+		if (this.hands == null) {
+			this.hands = this.made();
+		}
+		return this.hands;
+	}
+
+	/** The same, made for the first time: its parts and no more, unless a kind has more to be struck. */
+	protected Hands made() {
+		return new Hands(this, List.of(), new int[0], part -> 0.0);
 	}
 
 	/** Whether something that asks this of whatever is in its way may hit it. */
@@ -538,10 +543,8 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 
 	@Override
 	protected @Nullable BeastPart struck(final DamageSource source) {
-		if (this.shotAt != null && this.shotWhen == this.tickCount && !source.isDirect()) {
-			return BeastPart.struck(this, this.size(), this.parts(), null, null, this.shotAt);
-		}
-		return super.struck(source);
+		BeastPart shot = source.isDirect() ? null : this.hands().shot();
+		return shot == null ? super.struck(source) : shot;
 	}
 
 	@Override
@@ -555,7 +558,6 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		if (hurt) {
 			this.wounded(level, source, part, before - this.getHealth());
 		}
-		this.shotAt = null;
 		return hurt;
 	}
 

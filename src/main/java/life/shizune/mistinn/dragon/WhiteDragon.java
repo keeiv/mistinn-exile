@@ -12,6 +12,7 @@ import life.shizune.mistinn.living.Body;
 import life.shizune.mistinn.living.Build;
 import life.shizune.mistinn.living.Channel;
 import life.shizune.mistinn.living.Clip;
+import life.shizune.mistinn.living.Hands;
 import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.living.Skeleton;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -64,7 +65,6 @@ public final class WhiteDragon extends LivingBeast {
 	private @Nullable DragonScene scene;
 	private int played;
 	private final Map<UUID, Landed> landed = new HashMap<>();
-	private int @Nullable [] follows;
 	/** The quarter a blow that came by a lamp is dealt to, while it is dealt, and whether it is told in full. */
 	private @Nullable DragonQuarter meant;
 	private boolean whole;
@@ -121,10 +121,12 @@ public final class WhiteDragon extends LivingBeast {
 
 	@Override
 	protected int[] follows(final Skeleton bones) {
-		if (this.follows == null) {
-			this.follows = DragonQuarter.bones(bones);
-		}
-		return this.follows;
+		return DragonQuarter.bones(bones);
+	}
+
+	@Override
+	protected Hands made() {
+		return DragonQuarter.hands(this);
 	}
 
 	@Override

@@ -8,7 +8,6 @@ import life.shizune.mistinn.forge.Liberation;
 import life.shizune.mistinn.forge.MountedGoggles;
 import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.BeastReach;
-import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
 import life.shizune.mistinn.registry.HuntBlocks;
@@ -82,15 +81,16 @@ public final class HuntClient {
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> decorate(stack, lines));
 		ClientPreAttackCallback.EVENT.register((client, player, clicks) -> {
 			// a swing at a beast's tail or wing, past the box it stands in, still lands
-			if (clicks <= 0 || client.hitResult != null && client.hitResult.getType() == HitResult.Type.ENTITY) {
+			if (clicks <= 0 || client.hitResult != null && client.hitResult.getType() == HitResult.Type.ENTITY
+				&& !(client.hitResult instanceof net.minecraft.world.phys.EntityHitResult met && met.getEntity() instanceof life.shizune.mistinn.comrade.Comrade)) {
 				return false;
 			}
 			double within = player.entityInteractionRange();
 			if (client.hitResult != null && client.hitResult.getType() == HitResult.Type.BLOCK) {
 				within = Math.min(within, client.hitResult.getLocation().distanceTo(player.getEyePosition()));
 			}
-			GreatBeast beast = BeastReach.aimed(player, within);
-			if (beast == null) {
+			BeastReach.Aim aim = BeastReach.aim(player, within);
+			if (aim == null) {
 				return false;
 			}
 			if (StaminaService.applies(player)) {
@@ -101,7 +101,7 @@ public final class HuntClient {
 				reachedAt = player.tickCount;
 				ClientPlayNetworking.send(new RollService.SwingPayload());
 			}
-			ClientPlayNetworking.send(new BeastReach.Payload(beast.getId()));
+			ClientPlayNetworking.send(new BeastReach.Payload(aim.beast().getId(), aim.box()));
 			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			player.resetAttackStrengthTicker();
 			return true;
