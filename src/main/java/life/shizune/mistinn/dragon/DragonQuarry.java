@@ -70,7 +70,8 @@ final class DragonQuarry {
 			this.seen = o;
 		}
 		boolean heals = o != null && o.action() == PlayerAction.TREAT;
-		this.doings.addLast(new Doing(time, guards(this.who), draws(this.who), this.who instanceof Player player && DownService.isDown(player), heals,
+		boolean down = this.who instanceof DragonAlly ally ? ally.fallen() : this.who instanceof Player player && DownService.isDown(player);
+		this.doings.addLast(new Doing(time, guards(this.who), draws(this.who), down, heals,
 			this.who.getHealth() / Math.max(1.0F, this.who.getMaxHealth())));
 		while (this.doings.size() > this.study.sight() + 1) {
 			this.doings.removeFirst();
@@ -90,7 +91,7 @@ final class DragonQuarry {
 	}
 
 	private static boolean guards(final LivingEntity who) {
-		return who.isBlocking() || who instanceof ServerPlayer player && ParryService.guarding(player);
+		return who.isBlocking() || who instanceof DragonAlly ally && ally.guards() || who instanceof ServerPlayer player && ParryService.guarding(player);
 	}
 
 	private static boolean draws(final LivingEntity who) {
@@ -103,6 +104,9 @@ final class DragonQuarry {
 		Vec3 velocity = this.own == null || time <= this.own.time() ? Vec3.ZERO : pos.subtract(this.own.pos()).scale(1.0 / (time - this.own.time()));
 		double speed = velocity.horizontalDistance();
 		PlayerAction doing = this.who.isSwinging() ? PlayerAction.SWING : speed > 0.2 ? PlayerAction.SPRINT : speed > 0.02 ? PlayerAction.WALK : PlayerAction.IDLE;
+		if (this.who instanceof DragonAlly ally && ally.seen() != null) {
+			doing = ally.seen();
+		}
 		int swing = this.who.isSwinging() ? Math.round(this.who.getSwingAnimation(0.0F) * 100.0F) : Observation.NO_SWING;
 		this.own = new Observation(time, pos, velocity, this.who.getYRot(), doing, 100.0F, false, 3.0, !this.who.onGround(), swing, this.who.getHealth() / this.who.getMaxHealth());
 		return this.own;

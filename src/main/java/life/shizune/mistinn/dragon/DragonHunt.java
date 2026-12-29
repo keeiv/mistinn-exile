@@ -3,6 +3,8 @@ package life.shizune.mistinn.dragon;
 import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.boss.PlayerModel;
+import life.shizune.mistinn.comrade.ComradeParty;
+import life.shizune.mistinn.comrade.ComradePick;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelLevel;
@@ -51,6 +53,7 @@ public final class DragonHunt {
 	private final DuelLevel level;
 	private final DragonGlims glims;
 	private int fought = -1;
+	private @Nullable ComradeParty party;
 
 	private DragonHunt(final WhiteDragon dragon, final Duel duel, final DuelLevel level) {
 		this.dragon = dragon;
@@ -61,6 +64,7 @@ public final class DragonHunt {
 	/** The lamps of its ground answer a blow or a touch, and nothing else is done to them. */
 	public static void init() {
 		DragonFalls.init();
+		ComradePick.init();
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> touches(player, level, hand, pos));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> touches(player, level, hand, hit.getBlockPos()));
 	}
@@ -88,7 +92,8 @@ public final class DragonHunt {
 	// ── Its course ─────────────────────────────────────────────────
 
 	/** It has been called to its mark: it lies where its opening finds it. */
-	public static void called(final WhiteDragon dragon, final Duel duel, final DuelLevel level, final boolean briefly) {
+	public static void called(final ServerPlayer player, final WhiteDragon dragon, final Duel duel, final DuelLevel level, final boolean briefly) {
+		ComradeParty.hardens(dragon, player);
 		now = new DragonHunt(dragon, duel, level);
 		dragon.setNoAi(false);
 		dragon.setSilent(false);
@@ -108,6 +113,7 @@ public final class DragonHunt {
 		if (now != null && now.dragon == dragon) {
 			now.fought = 0;
 			now.glims.begins();
+			now.party = ComradeParty.comes(player, dragon, now.level.taken);
 		}
 	}
 
@@ -168,6 +174,9 @@ public final class DragonHunt {
 		if (now != null) {
 			now.fought = -1;
 			now.glims.ends(won);
+			if (won && now.party != null) {
+				now.party.leaves(false);
+			}
 		}
 	}
 
@@ -175,6 +184,12 @@ public final class DragonHunt {
 	public static void ending(final ServerPlayer player, final boolean won, final int tick) {
 		if (now == null) {
 			return;
+		}
+		if (now.party != null) {
+			now.party.tick(player);
+			if (!won && tick == PLACES) {
+				now.party.leaves(true);
+			}
 		}
 		if (won) {
 			if (tick == LEAVES) {
@@ -199,6 +214,9 @@ public final class DragonHunt {
 	/** Nothing of it is left: the hunter goes home, or asks for it again. */
 	public static void over(final ServerPlayer player) {
 		DragonFalls.clear(player);
+		if (now != null && now.party != null) {
+			now.party.leaves(true);
+		}
 		now = null;
 	}
 }

@@ -15,7 +15,7 @@ public final class ApostleWounds {
 	/** How fast a wound comes into the way they stand, a tick. */
 	private static final float EASE = 0.12F;
 	/** How much of it shows through a move that has the body: the move is theirs to make, the wound is still there. */
-	private static final float IN_A_MOVE = 0.35F;
+	static final float IN_A_MOVE = 0.35F;
 	/** How much a part that is badly hurt shows beside one that has given out. */
 	private static final float BAD = 0.55F;
 	/** The walk animation's turn of the stride for each step of its position, as the game's own legs swing. */
@@ -70,7 +70,7 @@ public final class ApostleWounds {
 	/** Lays the wounds over a pose already worked out. */
 	public static void lay(final ApostleRenderState s) {
 		float[] w = s.wounds;
-		float m = s.move == null ? 1.0F : s.move.treats() ? 0.0F : IN_A_MOVE;
+		float m = s.shows();
 		if (m <= 0.0F) {
 			return;
 		}

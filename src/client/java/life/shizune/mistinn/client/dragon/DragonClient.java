@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.living.BodyRenderer;
+import life.shizune.mistinn.client.comrade.ComradeHud;
+import life.shizune.mistinn.client.comrade.ComradeRenderer;
 import life.shizune.mistinn.dragon.GhostFire;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.registry.DragonEntities;
@@ -55,10 +57,12 @@ public final class DragonClient {
 	public static void register() {
 		EntityRenderers.register(DragonEntities.WHITE_DRAGON, BodyRenderer::new);
 		EntityRenderers.register(DragonEntities.GHOST_FIRE, GhostFireRenderer::new);
+		EntityRenderers.register(DragonEntities.COMRADE, ComradeRenderer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(DragonSoundscape::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(DragonClient::tick);
 		SaltFires.register();
 		LampFires.register();
 		HudElementRegistry.addLast(Mistinn.id("white_dragon"), new DragonHud());
+		HudElementRegistry.addLast(Mistinn.id("comrades"), new ComradeHud());
 	}
 }

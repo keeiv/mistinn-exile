@@ -1,6 +1,7 @@
 package life.shizune.mistinn.registry;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.comrade.Comrade;
 import life.shizune.mistinn.dragon.GhostFire;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -33,6 +34,16 @@ public final class DragonEntities {
 		.noSummon()
 		.fireImmune());
 
+	/** One of those who may be asked along against it. */
+	public static final EntityType<Comrade> COMRADE = register("comrade",
+		EntityType.Builder.<Comrade>of(Comrade::new, MobCategory.MISC)
+		.sized(0.6F, 1.8F)
+		.eyeHeight(1.62F)
+		.clientTrackingRange(12)
+		.updateInterval(1)
+		.noSave()
+		.noSummon());
+
 	private DragonEntities() {
 	}
 
@@ -44,5 +55,6 @@ public final class DragonEntities {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(WHITE_DRAGON, WhiteDragon.createAttributes());
 		FabricDefaultAttributeRegistry.register(GHOST_FIRE, GhostFire.createAttributes());
+		FabricDefaultAttributeRegistry.register(COMRADE, Comrade.createAttributes());
 	}
 }

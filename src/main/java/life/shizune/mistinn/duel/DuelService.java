@@ -400,7 +400,7 @@ public final class DuelService {
 		if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
 			apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity, level.apostleBind, level == DuelLevel.VETERAN);
 		} else if (foe instanceof WhiteDragon dragon) {
-			DragonHunt.called(dragon, duel, level, how == DragonHunt.BRIEFLY);
+			DragonHunt.called(player, dragon, duel, level, how == DragonHunt.BRIEFLY);
 		}
 		return foe;
 	}

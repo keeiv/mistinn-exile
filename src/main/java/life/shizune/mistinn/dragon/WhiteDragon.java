@@ -465,7 +465,7 @@ public final class WhiteDragon extends LivingBeast {
 				this.lastHurt = before.amount();
 			}
 		}
-		boolean hurt = super.hurtServer(level, source, amount);
+		boolean hurt = super.hurtServer(level, source, DragonCrowd.leaves(this, by, amount));
 		if (hurt && !this.whole) {
 			this.landed.put(who, new Landed(this.tickCount, this.lastHurt));
 		}
@@ -499,9 +499,7 @@ public final class WhiteDragon extends LivingBeast {
 
 	@Override
 	protected void wounded(final ServerLevel level, final DamageSource source, final @Nullable BeastPart part, final float harm) {
-		if (part != null && !(source.getEntity() instanceof ServerPlayer)) {
-			this.wounds.take(DragonQuarter.of(part), harm);
-		}
+		this.wounds.struck(source, part, harm);
 		if (source.getDirectEntity() != null) {
 			this.feels.took(part, source.getDirectEntity().position(), harm);
 		}

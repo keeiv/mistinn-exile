@@ -33,6 +33,7 @@ public final class MistinnDragonSparTest {
 	/** Ground to fight on, the {@code nth} of them: every fight has its own and always the same, for a long one goes another way for no more than the last place of a number elsewhere. */
 	private static BlockPos ground(final ServerLevel level, final int nth) {
 		BlockPos middle = new BlockPos(-800 + 160 * nth, 200, -10000);
+		DragonSpar.keepsClear(middle);
 		MockHunter.force(level, middle, 64, true);
 		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-40, -1, -40), middle.offset(40, -1, 40))) {
 			// nothing comes up out of bedrock: whatever else wandered in would have a part in it
@@ -135,6 +136,7 @@ public final class MistinnDragonSparTest {
 	public void itKnowsItsWayAboutItsGround(final GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		BlockPos middle = new BlockPos(-800, 200, -12000);
+		DragonSpar.keepsClear(middle);
 		MockHunter.force(level, middle, 64, true);
 		DragonPlace.build(level, middle);
 		DragonSpar spar = meet(helper, middle.above(), DragonSpar.Style.LEFT, DragonPhase.WHITE);
@@ -195,11 +197,12 @@ public final class MistinnDragonSparTest {
 		}
 		BlockPos middle = ground(helper.getLevel(), 6);
 		spar(helper, middle, DragonSpar.Style.LEFT, DragonPhase.LIT, 1600, first -> helper.runAfterDelay(20, () -> spar(helper, middle, DragonSpar.Style.LEFT, DragonPhase.LIT, 1600, second -> {
+			Mistinn.LOGGER.info("[spar twice] {}", first.apart(second));
 			int most = Math.max(first.choices.size(), second.choices.size());
 			for (int i = 0; i < most; i++) {
 				String one = i < first.choices.size() ? first.choices.get(i).at + " " + first.choices.get(i).told : "nothing";
 				String two = i < second.choices.size() ? second.choices.get(i).at + " " + second.choices.get(i).told : "nothing";
-				helper.assertTrue(one.equals(two), "the same fight went another way at the " + i + "th: " + one + " and then " + two);
+				helper.assertTrue(one.equals(two), "the same fight went another way at the " + i + "th: " + one + " and then " + two + "; " + first.apart(second));
 			}
 			helper.succeed();
 		})));

@@ -13,6 +13,10 @@ final class DragonWill {
 	final DragonTurns turns;
 	final DragonMind mind;
 	private DragonField field;
+	/** Those who have come with the hunter. */
+	final DragonCrowd crowd = new DragonCrowd();
+	/** What can be told of the move it is in. */
+	@Nullable DragonOmen omen;
 	/** The lamps of the ground it is on, if it has any. */
 	@Nullable DragonGlims glims;
 
@@ -42,12 +46,15 @@ final class DragonWill {
 		this.deeds.means(act);
 		this.dragon.perform(act.move());
 		this.dragon.goes(act.stride(), act.swing());
+		this.omen = new DragonOmen(this.dragon, act);
 		if (act.meant() != null) {
+			this.crowd.begins(act.move(), act.meant());
 			this.peril.plan(act.sends(), act.meant());
 		}
 	}
 
 	void tick(final ServerLevel level) {
+		this.crowd.tick();
 		this.mind.tick(level);
 		this.peril.tick();
 		this.turns.tick(level);

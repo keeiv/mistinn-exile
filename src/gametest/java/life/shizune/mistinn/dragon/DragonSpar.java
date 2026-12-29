@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
@@ -21,6 +23,8 @@ import life.shizune.mistinn.living.Channel;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.ParryService;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -28,6 +32,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.AABB;
@@ -79,6 +84,7 @@ public final class DragonSpar {
 		"dragon/DragonIntent", "dragon/DragonPloys", "dragon/DragonLikes", "dragon/DragonVolley", "dragon/DragonSteps", "dragon/DragonRepertoire", "dragon/DragonQuarry", "dragon/DragonPeril",
 		"dragon/DragonDeeds", "dragon/DragonTurns", "dragon/DragonWill", "dragon/DragonReach", "dragon/WhiteDragon", "boss/Study", "boss/PlayerModel", "boss/Lesson", "boss/Habits");
 
+	private static final List<BlockPos> CLEAR = new CopyOnWriteArrayList<>();
 	private static final int ROLLS = 12;
 	private static final double ROLLED = 4.6;
 	/** How long before a blow falls a hunter who sees it coming rolls, in seconds. */
@@ -91,6 +97,9 @@ public final class DragonSpar {
 	public final Style style;
 	public final List<Choice> choices = new ArrayList<>();
 	public final List<String> wrong = new ArrayList<>();
+	/** All there was to see on every tick of it, and who else came into it. */
+	public final List<String> seen = new ArrayList<>();
+	public final List<String> strangers = new ArrayList<>();
 	private final Map<DragonMove, Integer> hits = new EnumMap<>(DragonMove.class);
 	private final Vec3 middle;
 	private int tick;
@@ -217,11 +226,26 @@ public final class DragonSpar {
 		this.hunter.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100000, 2, false, false));
 	}
 
+	/** Nothing that lives about there comes into being on a ground that is fought on, from before the fight until the world is shut. */
+	public static synchronized void keepsClear(final BlockPos middle) {
+		if (CLEAR.isEmpty()) {
+			ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+				if (entity instanceof Mob && !(entity instanceof WhiteDragon) && !(entity instanceof BareFlame) && !(entity instanceof DragonAlly)
+					&& CLEAR.stream().anyMatch(each -> each.closerThan(entity.blockPosition(), 96.0))) {
+					Mistinn.LOGGER.info("[spar] {} is not let on to the ground", entity.getType());
+					entity.discard();
+				}
+			});
+		}
+		CLEAR.add(middle.immutable());
+	}
+
 	/** Nobody else comes into it: what lives wild about there, or was left there the last time, is put out before it can take a hand. */
 	private void alone(final ServerLevel level) {
 		for (LivingEntity each : level.getEntitiesOfClass(LivingEntity.class, new AABB(this.middle, this.middle).inflate(64.0), one -> one != this.dragon && !(one instanceof Player)
-			&& !(one instanceof BareFlame))) {
+			&& !(one instanceof BareFlame) && !(one instanceof DragonAlly))) {
 			Mistinn.LOGGER.info("[spar] {} is put out of it on tick {}", each.getType(), this.tick);
+			this.strangers.add(each.getType() + " on " + this.tick + " at " + each.position().subtract(this.middle));
 			each.discard();
 		}
 	}
@@ -276,6 +300,7 @@ public final class DragonSpar {
 		this.hunter.snapTo(next.x, this.middle.y, next.z, (float) (Mth.atan2(-faces.x, faces.z) * Mth.RAD_TO_DEG), 0.0F);
 		this.hunter.setOnGround(true);
 		this.counts();
+		this.sees();
 	}
 
 	/** The hunter does about its blows whatever it is that they always do. */
@@ -306,6 +331,32 @@ public final class DragonSpar {
 			this.rolling = ROLLS;
 			RollService.request(this.hunter, (float) (Mth.atan2(-this.rolls.x, this.rolls.z) * Mth.RAD_TO_DEG));
 		}
+	}
+
+	private void sees() {
+		Vec3 at = this.dragon.position().subtract(this.middle);
+		Vec3 theirs = this.hunter.position().subtract(this.middle);
+		StringBuilder fires = new StringBuilder();
+		for (GhostFire each : this.dragon.fires().about()) {
+			Vec3 there = each.position().subtract(this.middle);
+			fires.append(String.format(Locale.ROOT, " %s %s(%.4f %.4f %.4f)", each.state(), each.lamp(), there.x, there.y, there.z));
+		}
+		this.seen.add(String.format(Locale.ROOT, "%s %.3f at %.5f %.5f %.5f yaw %.4f health %.3f | hunter %.5f %.5f %.5f struck %d rolling %d swings %d | laid %d%s", this.dragon.doing(),
+			this.dragon.moment(), at.x, at.y, at.z, this.dragon.getYRot(), this.dragon.getHealth(), theirs.x, theirs.y, theirs.z, this.struck, this.rolling, this.swings,
+			this.dragon.will().peril.laid(), fires));
+	}
+
+	/** Where this fight and another first came apart, and what was seen of either there. */
+	public String apart(final DragonSpar other) {
+		int most = Math.min(this.seen.size(), other.seen.size());
+		for (int i = 0; i < most; i++) {
+			if (!this.seen.get(i).equals(other.seen.get(i))) {
+				return "first apart on " + i + ": [" + this.seen.get(i) + "] and [" + other.seen.get(i) + "]; before that [" + (i == 0 ? "" : this.seen.get(i - 1))
+					+ "]; strangers " + this.strangers + " and "
+					+ other.strangers;
+			}
+		}
+		return "never apart in what is seen; strangers " + this.strangers + " and " + other.strangers;
 	}
 
 	private void counts() {

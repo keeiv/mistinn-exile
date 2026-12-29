@@ -314,6 +314,9 @@ public class RustApostle extends PathfinderMob {
 		float before = this.getHealth();
 		super.actuallyHurt(level, source, amount);
 		// what the blow took from them is taken from the body, where it fell
+		if (source.getEntity() != null) {
+			this.eyes.felt(source.getEntity());
+		}
 		this.flesh.took(this, source, before - this.getHealth());
 		this.medic.struck(before - this.getHealth());
 		this.arms.struck(level);
