@@ -226,6 +226,11 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	}
 
 	@Override
+	public void winded(final float breath) {
+		this.breath.spend(breath);
+	}
+
+	@Override
 	public boolean shields() {
 		return this.shields && this.guards();
 	}
@@ -359,9 +364,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 			this.owed++;
 			comes *= timed ? ParryService.GREAT : ParryService.BLOCKED;
 			ComradeActs.guarded(level, this, timed);
-			if (timed) {
-				this.breath.give(ParryService.REFUND);
-			}
+			this.breath.give(timed ? ParryService.REFUND : 0.0F);
 		}
 		return super.hurtServer(level, source, comes);
 	}

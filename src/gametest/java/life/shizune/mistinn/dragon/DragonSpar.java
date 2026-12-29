@@ -86,6 +86,11 @@ public final class DragonSpar {
 
 	private static final List<BlockPos> CLEAR = new CopyOnWriteArrayList<>();
 	private static final int ROLLS = 12;
+	/** How far a blade goes, and how long somebody who has been struck does not cut, in ticks. */
+	private static final double CUTS = 3.5;
+	private static final int DAZED = 16;
+	/** The breath a cut of a longsword takes. */
+	private static final float CUT = 11.0F;
 	private static final double ROLLED = 4.6;
 	/** How long before a blow falls a hunter who sees it coming rolls, in seconds. */
 	private static final float LEAD = 0.18F;
@@ -124,6 +129,15 @@ public final class DragonSpar {
 	private int up;
 	private int busy;
 	private int highest;
+	/** Ticks on which the hunter could have cut at it, and how a cut told there, all of them together. */
+	private int within;
+	private int strikesAgain;
+	private float harm;
+	private int every;
+	private int cutsAgain;
+	private int breathes;
+	private float breath = StaminaService.MAX;
+	private double tells;
 
 	public DragonSpar(final WhiteDragon dragon, final ServerPlayer hunter, final Style style) {
 		this.dragon = dragon;
@@ -258,6 +272,7 @@ public final class DragonSpar {
 		if (seen != null && seen.struck() != this.struckAt) {
 			this.struckAt = seen.struck();
 			this.struck++;
+			this.strikesAgain = this.tick + DAZED;
 			Choice last = this.choices.isEmpty() ? null : this.choices.getLast();
 			if (last != null) {
 				last.hits++;
@@ -299,6 +314,7 @@ public final class DragonSpar {
 		Vec3 faces = near.subtract(next);
 		this.hunter.snapTo(next.x, this.middle.y, next.z, (float) (Mth.atan2(-faces.x, faces.z) * Mth.RAD_TO_DEG), 0.0F);
 		this.hunter.setOnGround(true);
+		this.reaches();
 		this.counts();
 		this.sees();
 	}
@@ -331,6 +347,54 @@ public final class DragonSpar {
 			this.rolling = ROLLS;
 			RollService.request(this.hunter, (float) (Mth.atan2(-this.rolls.x, this.rolls.z) * Mth.RAD_TO_DEG));
 		}
+	}
+
+	/** Whether they could be cutting at it now: on their feet, not just struck, and some of it no further off than a blade goes. */
+	private void reaches() {
+		if (this.tick >= this.breathes) {
+			this.breath = Math.min(StaminaService.MAX, this.breath + StaminaService.REGEN);
+		}
+		if (this.rolling > 0 || this.tick < this.strikesAgain) {
+			return;
+		}
+		Vec3 eye = this.hunter.getEyePosition();
+		double least = CUTS;
+		DragonQuarter at = null;
+		for (DragonOmen.Spot spot : DragonOmen.spots(this.dragon)) {
+			double far = Math.sqrt(spot.box().distanceToSqr(eye));
+			if (far < least) {
+				least = far;
+				at = spot.quarter();
+			}
+		}
+		if (at != null) {
+			this.within++;
+			this.tells += at.tells;
+			this.cuts(at);
+		}
+	}
+
+	/** One blow of theirs for real, as often as their arms and their breath let them, if this is a fight to the end. */
+	private void cuts(final DragonQuarter at) {
+		if (this.harm <= 0.0F || this.tick < this.cutsAgain || this.breath < CUT) {
+			return;
+		}
+		this.cutsAgain = this.tick + this.every;
+		this.breath -= CUT;
+		this.breathes = this.tick + StaminaService.REGEN_DELAY;
+		this.dragon.damageCooldownTime = 0;
+		this.dragon.struckAt((ServerLevel) this.dragon.level(), this.dragon.damageSources().playerAttack(this.hunter), at, this.harm);
+	}
+
+	/** From here on they cut at it in earnest: this hard, and once in so many ticks at the most. */
+	public void inEarnest(final float hard, final int apart) {
+		this.harm = hard;
+		this.every = apart;
+	}
+
+	/** How long it has gone on, in ticks, and how far it has come. */
+	public int lasted() {
+		return this.tick;
 	}
 
 	private void sees() {
@@ -418,6 +482,7 @@ public final class DragonSpar {
 		all.append(String.format(Locale.ROOT, "%s: %d ticks, %d chosen, struck %d, most at once %d, on the whole %.2f, open least %.2f, jaw at %.1f, ", this.style, this.tick, this.choices.size(),
 			this.struck, this.most, this.units / (double) this.tick, this.least, this.heads / this.tick));
 		long threats = this.choices.stream().filter(each -> DragonPeril.last(each.move) > 0.0F || DragonPloys.sends(each.move) || each.move == DragonMove.SHAKE).count();
+		all.append(String.format(Locale.ROOT, "within reach %.2f, telling %.2f, ", this.within / (double) this.tick, this.tells / Math.max(1, this.within)));
 		all.append(String.format(Locale.ROOT, "up longest %d, idle longest %d, busy %.2f, threats a minute %.1f, lamps a minute %.1f%n", this.highest, this.longest, this.busy / (double) this.tick,
 			threats * 1200.0 / this.tick, this.sent.size() * 1200.0 / this.tick));
 		all.append("  ").append(times).append(System.lineSeparator()).append("  hits ").append(this.hits).append(System.lineSeparator());

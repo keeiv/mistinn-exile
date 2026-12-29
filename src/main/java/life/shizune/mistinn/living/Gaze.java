@@ -16,6 +16,11 @@ final class Gaze {
 	private final Weight neckYaw = new Weight(0.55F, 0.9F);
 	private final Weight chest = new Weight(0.35F, 1.0F);
 	private final Vector3f toward = new Vector3f();
+	/** Nearer to its head than the first there is no telling which way something lies, and past the second it is plain, in blocks. */
+	private static final float UNDER_IT = 1.2F;
+	private static final float PLAIN = 3.6F;
+	private float wasYaw;
+	private float wasPitch;
 	/** Once it has begun to look round one way for what is behind it, it keeps to that way. */
 	private float round;
 
@@ -30,6 +35,12 @@ final class Gaze {
 			if (Math.abs(yaw) > 140.0F && this.round != 0.0F) {
 				yaw = Math.copySign(Math.abs(yaw), this.round);
 			}
+			// what is at its very nose jumps from side to side of it with every sway: it goes on looking where it looked
+			float sure = Math.clamp((this.toward.length() - UNDER_IT) / (PLAIN - UNDER_IT), 0.0F, 1.0F);
+			yaw = this.wasYaw + (yaw - this.wasYaw) * sure;
+			pitch = this.wasPitch + (pitch - this.wasPitch) * sure;
+			this.wasYaw = yaw;
+			this.wasPitch = pitch;
 			this.round = Math.abs(yaw) > 60.0F ? Math.signum(yaw) : 0.0F;
 			yaw = Math.clamp(yaw, -SIDEWAYS, SIDEWAYS) * eager;
 			pitch = Math.clamp(pitch, -50.0F, 62.0F) * eager;

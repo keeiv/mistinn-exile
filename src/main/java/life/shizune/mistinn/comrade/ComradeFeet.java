@@ -2,6 +2,7 @@ package life.shizune.mistinn.comrade;
 
 import life.shizune.mistinn.dragon.DragonOmen;
 import net.minecraft.util.Mth;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -13,6 +14,8 @@ import org.jspecify.annotations.Nullable;
 final class ComradeFeet {
 	static final double WALK = 0.2158;
 	static final double RUN = 0.2806;
+	/** What is left of their pace while their legs are heavy. */
+	private static final double HEAVY = 0.55;
 	/** How much their pace changes in a tick, and how near a place is near enough. */
 	private static final double GAINS = 0.06;
 	private static final double THERE = 0.35;
@@ -67,7 +70,7 @@ final class ComradeFeet {
 			Vec3 off = this.to.subtract(this.self.position()).multiply(1.0, 0.0, 1.0);
 			double far = off.horizontalDistance();
 			if (far > THERE) {
-				double fast = (this.runs && this.self.breath.left() > 1.0F ? RUN : WALK) * this.self.flesh.hurt().pace();
+				double fast = (this.runs && this.self.breath.left() > 1.0F ? RUN : WALK) * this.self.flesh.hurt().pace() * (this.self.hasEffect(MobEffects.SLOWNESS) ? HEAVY : 1.0);
 				wants = this.about(off.normalize()).scale(Math.min(fast, Math.max(0.05, far * 0.4)));
 			}
 		}

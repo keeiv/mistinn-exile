@@ -97,6 +97,16 @@ public final class DragonOmen {
 		return this.move == DragonMove.NONE || this.move.clip == null ? 0.0F : Math.max(0.0F, this.move.ticks() * 0.05F - this.gone(now));
 	}
 
+	/** Seconds until its roar next goes over somebody who stands here, or more than they could ever wait. */
+	public float roars(final Vec3 at, final long now) {
+		for (DragonRoar each : DragonRoar.of(this.move)) {
+			if (each.at > this.gone(now) && each.reaches(this.feet, at)) {
+				return each.at - this.gone(now);
+			}
+		}
+		return 99.0F;
+	}
+
 	/** Whether it is one that is met alone, with everybody's whole mind. */
 	public boolean great() {
 		return DragonPeril.great(this.move);

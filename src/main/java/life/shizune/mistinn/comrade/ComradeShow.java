@@ -131,7 +131,8 @@ final class ComradeShow {
 
 	/** Whether there is time for it, nothing falls on them in the course of it, and there is a place to stand at the end. */
 	private static boolean fits(final Comrade self, final DragonOmen omen, final long now, final ComradeWays.Does does) {
-		if (omen.left(now) + SOONEST < does.move().settled() * 0.05F || omen.harm(does, now, WIDE) > 0.0F) {
+		float settled = does.move().settled() * 0.05F;
+		if (omen.left(now) + SOONEST < settled || omen.harm(does, now, WIDE) > 0.0F || omen.roars(self.position(), now) < settled) {
 			return false;
 		}
 		Vec3 ends = does.at(does.move().length * 0.05F);

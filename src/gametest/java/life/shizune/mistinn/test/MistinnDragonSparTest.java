@@ -111,6 +111,46 @@ public final class MistinnDragonSparTest {
 		});
 	}
 
+	/**
+	 * The whole of it against a longsword, from the first blow to the last. Asked for with {@code DRAGON_WHOLE}, which is how hard a
+	 * blow of theirs is and how many ticks go by between two of them, as in {@code 10,15}: it takes as long as a fight does.
+	 */
+	@GameTest(maxTicks = 40000)
+	public void fromFirstToLast(final GameTestHelper helper) {
+		String asked = System.getenv("DRAGON_WHOLE");
+		if (asked == null) {
+			helper.succeed();
+			return;
+		}
+		String[] says = asked.split(",");
+		DragonSpar spar = meet(helper, ground(helper.getLevel(), 9), DragonSpar.Style.LEFT, DragonPhase.WHITE);
+		DragonPhase[] in = {DragonPhase.WHITE};
+		int[] at = {0};
+		helper.onEachTick(() -> {
+			if (++at[0] < SETTLES || at[0] < 0) {
+				return;
+			}
+			if (at[0] == SETTLES) {
+				spar.begins(3);
+				spar.inEarnest(Float.parseFloat(says[0]), Integer.parseInt(says[1]));
+				return;
+			}
+			if (spar.dragon.phase() != in[0]) {
+				in[0] = spar.dragon.phase();
+				Mistinn.LOGGER.info("[whole] {} after {} s", in[0], spar.lasted() / 20);
+			}
+			if (spar.dragon.isDeadOrDying()) {
+				Mistinn.LOGGER.info("[whole] over after {} s: {}", spar.lasted() / 20, spar.told());
+				at[0] = Integer.MIN_VALUE;
+				spar.ends(helper.getLevel());
+				helper.assertTrue(in[0] == DragonPhase.LAST, "it dies in " + in[0]);
+				helper.succeed();
+				return;
+			}
+			spar.goes(helper.getLevel());
+		});
+	}
+
 	@GameTest(maxTicks = 2600)
 	public void theOneWhoRollsLeft(final GameTestHelper helper) {
 		fights(helper, DragonSpar.Style.LEFT, DragonPhase.WHITE);

@@ -40,6 +40,9 @@ final class ComradeMind {
 	private static final double PLACED = 1.2;
 	/** How near they have to be to somebody to put their hands on them. */
 	private static final double HANDS = 1.8;
+	/** How long before its roar goes over them they have their guard up, in seconds. */
+	private static final float BRACES = 0.25F;
+	private static final float UNDER = 0.16F;
 	private static final Set<ComradeMove.Kind> STRIKES = EnumSet.of(ComradeMove.Kind.BLOW, ComradeMove.Kind.SHOW, ComradeMove.Kind.SWAP, ComradeMove.Kind.SLIP);
 	/** Where each of them stands with the hunter before it begins: so far to the right, and so far ahead. */
 	private static final double[][] BESIDE = {{2.8, -0.6}, {-2.8, -1.4}, {-4.6, 0.2}};
@@ -165,7 +168,7 @@ final class ComradeMind {
 		if (move != null && !this.breaks(move)) {
 			return;
 		}
-		if (this.lamp(dragon, now) || this.danger(omen, now) || move != null) {
+		if (this.lamp(dragon, now) || this.danger(omen, now) || this.braces(dragon, omen, now) || move != null) {
 			return;
 		}
 		if (this.helps(omen, now) || aids != null && aids.begins(this.self, dragon, omen, now)) {
@@ -216,6 +219,11 @@ final class ComradeMind {
 			this.score.answers++;
 			return true;
 		}
+		return this.rolls(from);
+	}
+
+	/** Out to the side of what comes from this way, and to the better of the two; whether they have the breath. */
+	private boolean rolls(final Vec3 from) {
 		if (!this.self.breath.has(ComradeMove.ROLL_LEFT.price)) {
 			return false;
 		}
@@ -226,6 +234,25 @@ final class ComradeMind {
 			way = way.scale(-1.0);
 		}
 		this.self.begins(ComradeMove.ROLL_LEFT, way);
+		this.score.answers++;
+		return true;
+	}
+
+	/** Its roar is about to go over them: their guard is up before it does, or if they have none they roll under it. */
+	private boolean braces(final WhiteDragon dragon, final @Nullable DragonOmen omen, final long now) {
+		float left = omen == null ? 99.0F : omen.roars(this.self.position(), now);
+		if (left > BRACES) {
+			return false;
+		}
+		ComradeMove guard = ComradeMove.of(ComradeMove.Kind.GUARD, this.self.who(), this.self.arm());
+		Vec3 from = dragon.where("head").subtract(this.self.position()).multiply(1.0, 0.0, 1.0).normalize();
+		if (guard == null) {
+			return left <= UNDER && this.rolls(from);
+		}
+		if (!this.self.breath.has(guard.price)) {
+			return false;
+		}
+		this.self.begins(guard, from);
 		this.score.answers++;
 		return true;
 	}
