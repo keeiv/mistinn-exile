@@ -14,5 +14,6 @@ public final class DragonClient {
 		EntityRenderers.register(DragonEntities.WHITE_DRAGON, BodyRenderer::new);
 		EntityRenderers.register(DragonEntities.GHOST_FIRE, GhostFireRenderer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(DragonSoundscape::tick);
+		SaltFires.register();
 	}
 }

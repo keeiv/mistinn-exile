@@ -51,8 +51,8 @@ final class DragonFeeling {
 		if (!this.dragon.isAlive() || this.dragon.aloft() || move.suffered()) {
 			return false;
 		}
-		float[] when = DragonBlows.when(move);
-		return move == DragonMove.NONE || move.ordinal() >= DragonMove.LOOK_LEFT.ordinal() || when != null && this.dragon.moment() > when[1] + 0.15F;
+		float[] when = DragonStrikes.when(move);
+		return move.idle() || when != null && this.dragon.moment() > when[1] + 0.15F;
 	}
 
 	private DragonMove under(final @Nullable BeastPart part, final Vec3 from) {

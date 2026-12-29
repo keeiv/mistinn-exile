@@ -27,7 +27,7 @@ final class DragonNoise {
 	/** Something heard at this moment of a move, from this bone; how hard it shakes the ground, and how much of it is thrown up, how wide. */
 	private record Cue(float at, SoundEvent sound, String from, float shakes, int dust, float wide) {
 		Cue other() {
-			return this.from.endsWith("_l") ? new Cue(this.at, this.sound, this.from.substring(0, this.from.length() - 2) + "_r", this.shakes, this.dust, this.wide) : this;
+			return new Cue(this.at, this.sound, DragonStrikes.across(this.from), this.shakes, this.dust, this.wide);
 		}
 	}
 
@@ -41,10 +41,10 @@ final class DragonNoise {
 		cues(DragonMove.STAMP_LEFT, hits(0.86, STEP_HEAVY, "hoof1_l", 0.5, 26, 1.4), hits(1.46, STEP_HEAVY, "hoof1_r", 0.5, 26, 1.4), hits(1.96, STEP_HEAVY, "hoof1_l", 0.8, 44, 1.9));
 		cues(DragonMove.TOSS, cue(0.40, STRAIN, "head"), cue(0.72, CLAW_SWIPE, "head"));
 		cues(DragonMove.KICK_LEFT, cue(0.30, STRAIN, "head"), cue(0.64, CLAW_SWIPE, "hoof2_l"));
-		cues(DragonMove.BELLY, cue(0.20, DragonSounds.LOW_IMPATIENT, "head"), hits(1.22, STEP_HEAVY, "chest", 1.0, 90, 3.4), cue(1.24, DragonSounds.SALT_CRACK, "chest"));
+		cues(DragonMove.BELLY, cue(0.20, DragonSounds.LOW_IMPATIENT, "head"), hits(1.34, STEP_HEAVY, "chest", 1.0, 90, 3.4), cue(1.36, DragonSounds.SALT_CRACK, "chest"));
 		cues(DragonMove.CHARGE, cue(0.10, DragonSounds.LOW_WARN, "head"), cue(1.10, STRAIN, "head"));
 		cues(DragonMove.TAIL_ROUND_LEFT, cue(0.63, TAIL_SWING, "tail9"));
-		cues(DragonMove.TAIL_DOWN, cue(0.92, TAIL_SWING, "tail9"), hits(1.52, DragonSounds.TAIL_LAND, "ring", 0.6, 44, 1.6));
+		cues(DragonMove.TAIL_DOWN, cue(0.92, TAIL_SWING, "tail9"), hits(1.56, DragonSounds.TAIL_LAND, "ring", 0.6, 44, 1.6));
 		cues(DragonMove.WING_DRAG_LEFT, cue(0.30, DragonSounds.WING_OPEN, "wing2_l"), hits(1.18, DragonSounds.WING_STRIKE, "thumb_l", 0.45, 36, 1.5));
 		cues(DragonMove.BREATH_LINE, cue(0.42, CHARGE_BREATH, "neck5"));
 		cues(DragonMove.REAR_FALL, cue(0.35, DragonSounds.WING_OPEN, "chest"), cue(0.70, STRAIN, "head"), hits(2.12, STEP_HEAVY, "hoof1_l", 1.0, 100, 3.8),
@@ -64,8 +64,8 @@ final class DragonNoise {
 		cues(DragonMove.DRAW_IN, cue(0.90, DragonSounds.BREATH_IN, "head"));
 		cues(DragonMove.BLOW_OUT, cue(1.48, DragonSounds.BLOW_OUT, "jaw"));
 		cues(DragonMove.TAKE_OFF, cue(0.30, DragonSounds.WING_OPEN, "chest"), hits(0.92, STRAIN, "head", 0.35, 40, 3.0));
-		cues(DragonMove.DROP, cue(0.55, DragonSounds.WING_FOLD, "chest"), hits(1.76, STEP_HEAVY, "chest", 1.0, 110, 4.0),
-			cue(1.80, CLAW_LAND, "hoof1_l"), cue(1.86, DragonSounds.SALT_BURST, "chest"));
+		cues(DragonMove.DROP, cue(0.55, DragonSounds.WING_FOLD, "chest"), hits(1.88, STEP_HEAVY, "chest", 1.0, 110, 4.0),
+			cue(1.86, CLAW_LAND, "hoof1_l"), cue(1.95, DragonSounds.SALT_BURST, "chest"));
 		cues(DragonMove.LAND, hits(1.98, STEP_HEAVY, "hoof2_l", 0.6, 60, 2.8), cue(2.10, DragonSounds.WING_FOLD, "chest"));
 		cues(DragonMove.SHOT_LEFT, cue(0.0, DragonSounds.STAGGER, "head"), hits(1.32, STEP_HEAVY, "chest", 1.0, 120, 4.0),
 			cue(1.36, DragonSounds.WING_STRIKE, "wing2_l"), cue(1.40, DragonSounds.SALT_BURST, "chest"));
@@ -104,6 +104,8 @@ final class DragonNoise {
 	private int next;
 	private int rang;
 	private boolean filling;
+	/** The tick at which something went down its throat, less than nothing if nothing has. */
+	private int fedAt = -1;
 
 	DragonNoise(final WhiteDragon dragon) {
 		this.dragon = dragon;
@@ -124,6 +126,11 @@ final class DragonNoise {
 		}
 	}
 
+	/** How long ago something went down its throat, in seconds; less than nothing if nothing warms it. */
+	float fedFor(final float partial) {
+		return this.fedAt < 0 ? -1.0F : (this.dragon.tickCount + partial - this.fedAt) / 20.0F;
+	}
+
 	/** One step of the body has gone by, where it is seen. */
 	void step(final Body now) {
 		DragonMove move = this.dragon.doing();
@@ -134,6 +141,12 @@ final class DragonNoise {
 			while (this.next < CUES.getOrDefault(move, List.of()).size() && CUES.get(move).get(this.next).at < now.playing.moment() - 0.3F) {
 				this.next++;
 			}
+		}
+		if (!this.dragon.fed()) {
+			this.fedAt = -1;
+		} else if (this.fedAt < 0) {
+			this.fedAt = this.dragon.tickCount;
+			this.say(this.dragon.where("neck5"), DragonSounds.GULP, 1.0F);
 		}
 		List<Cue> cues = CUES.getOrDefault(move, List.of());
 		while (this.next < cues.size() && now.playing.moment() >= cues.get(this.next).at) {
