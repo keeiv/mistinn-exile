@@ -37,6 +37,7 @@ public final class BeastAilments {
 	private final GreatBeast beast;
 	private final BeastTraps traps;
 	private final Capture capture;
+	private final BeastWind wind;
 	private final float[] built = new float[BeastAilment.values().length];
 	private final int[] times = new int[BeastAilment.values().length];
 	private final int[] quiet = new int[BeastAilment.values().length];
@@ -49,6 +50,7 @@ public final class BeastAilments {
 		this.beast = beast;
 		this.traps = new BeastTraps(beast);
 		this.capture = new Capture(beast);
+		this.wind = new BeastWind(beast);
 	}
 
 	/** The traps it has trodden on: they hold it as paralysis and sleep do, and one of them all at a time. */
@@ -59,6 +61,11 @@ public final class BeastAilments {
 	/** What of the smoke that takes it alive is in it. */
 	public Capture capture() {
 		return this.capture;
+	}
+
+	/** How much breath it has left. */
+	public BeastWind wind() {
+		return this.wind;
 	}
 
 	/** Puts this much of one into it, 1 for a shot worth calling one; returns whether that was enough. */
@@ -155,7 +162,8 @@ public final class BeastAilments {
 			return true;
 		}
 		if (this.holds == null) {
-			return false;
+			this.wind.tick(level, this.beast.getTarget());
+			return this.wind.stopped();
 		}
 		this.beast.getNavigation().stop();
 		if (this.left % 4 == 0) {
@@ -192,6 +200,7 @@ public final class BeastAilments {
 
 	/** Wakes it, if it was put to sleep. */
 	void wake() {
+		this.wind.recover();
 		if (this.holds == BeastAilment.SLEEP) {
 			this.free();
 		}

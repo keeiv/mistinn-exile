@@ -212,9 +212,9 @@ public abstract class GreatBeast extends Monster {
 		return this.wear[this.parts().indexOf(part)];
 	}
 
-	/** Raging now (a mistbitten beast always is). */
+	/** Raging now, and not too tired to (a mistbitten beast always is). */
 	public boolean angry() {
-		return this.entityData.get(DATA_ANGRY) || this.mark() == BeastMark.MISTBITTEN;
+		return this.entityData.get(DATA_ANGRY) && BeastWind.of(this) == BeastWind.State.FRESH || this.mark() == BeastMark.MISTBITTEN;
 	}
 
 	/** What this one has been through. */

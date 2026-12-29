@@ -115,6 +115,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		state.locked = held == BeastAilment.PARALYSIS || Trap.holding(entity) == Trap.STORMWIRE;
 		state.limping = entity.limping();
 		SunkenPose.extract(entity, state, entity.tickCount + partialTicks);
+		WearyPose.extract(entity, state, entity.tickCount + partialTicks);
 		state.mistbitten = entity.mark() == life.shizune.mistinn.hunt.BeastMark.MISTBITTEN;
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
 		state.entrance = staged;
@@ -138,6 +139,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			state.drowse = state.sleeping ? 1.0F : 0.0F;
 			state.locked = false;
 			state.sunk = 0.0F;
+			state.weary = 0.0F;
 			state.limping = false;
 			state.hasRedOverlay = false;
 		} else {

@@ -30,10 +30,13 @@ final class DrowsyModel extends EntityModel<GreatBeastRenderState> {
 	private static final Map<GreatBeast, Turn> TURNS = new WeakHashMap<>();
 
 	private final EntityModel<GreatBeastRenderState> body;
+	/** What a tired one hangs its weariness on. */
+	private final WearyPose.Body limbs;
 
 	DrowsyModel(final EntityModel<GreatBeastRenderState> body) {
 		super(body.root(), body::renderType);
 		this.body = body;
+		this.limbs = WearyPose.Body.of(body.root());
 	}
 
 	/** How far gone this beast is, from 0 awake to 1 asleep. */
@@ -78,6 +81,7 @@ final class DrowsyModel extends EntityModel<GreatBeastRenderState> {
 		if (state.drowse <= 0.0F || state.drowse >= 1.0F) {
 			state.sleeping = state.drowse >= 1.0F;
 			this.body.setupAnim(state);
+			WearyPose.over(state, this.limbs);
 			state.sleeping = asleep;
 			return;
 		}
@@ -85,6 +89,7 @@ final class DrowsyModel extends EntityModel<GreatBeastRenderState> {
 		PartPose[] awake = new PartPose[parts.size()];
 		state.sleeping = false;
 		this.body.setupAnim(state);
+		WearyPose.over(state, this.limbs);
 		for (int i = 0; i < awake.length; i++) {
 			awake[i] = parts.get(i).storePose();
 		}
