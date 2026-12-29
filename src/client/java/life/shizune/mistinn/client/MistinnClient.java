@@ -101,6 +101,7 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.weapon.WeaponItem.releasedOnClient = life.shizune.mistinn.client.anim.HeavyClient::released;
 		life.shizune.mistinn.client.combat.OffHandTap.init();
 		life.shizune.mistinn.client.flow.FlowInput.init();
+		life.shizune.mistinn.client.bow.BowDrawProperty.register();
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			life.shizune.mistinn.client.anim.HeavyClient.forgetAll();
 			life.shizune.mistinn.client.anim.SwingChain.forgetAll();

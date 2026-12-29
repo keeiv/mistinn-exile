@@ -35,6 +35,9 @@ public final class MistinnTab {
 						output.accept(MistinnItems.WEAPONS.get(style).get(material));
 					}
 					output.accept(MistinnItems.SCABBARDS.get(material));
+					if (material.obtainable()) {
+						output.accept(BowItems.HUNTING_BOWS.get(material));
+					}
 				}
 				HuntItems.MELLOW_WISH_ARMOR.forEach(output::accept);
 				output.accept(MistinnItems.RIGS.getLast());

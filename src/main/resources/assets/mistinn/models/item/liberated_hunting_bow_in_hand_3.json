@@ -1,0 +1,6 @@
+{
+  "parent": "mistinn:item/hunting_bow_in_hand",
+  "textures": {
+    "layer0": "mistinn:item/liberated_hunting_bow_in_hand_3"
+  }
+}

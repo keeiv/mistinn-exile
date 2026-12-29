@@ -1,0 +1,131 @@
+package life.shizune.mistinn.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import life.shizune.mistinn.registry.BowItems;
+import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.bow.BowDraw;
+import life.shizune.mistinn.weapon.bow.BowShot;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** 獵弓: three stages to a draw, each worth more than the last, and arms that give out when a full one is held too long. */
+public final class MistinnBowTest {
+	/** A hunter with a diamond bow and arrows, on their feet in the test's own ground. */
+	static ServerPlayer archer(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		Vec3 at = helper.absoluteVec(new Vec3(1.5, 2.0, 1.5));
+		hunter.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BowItems.HUNTING_BOWS.get(WeaponMaterial.DIAMOND)));
+		hunter.getInventory().setItem(8, new ItemStack(Items.ARROW, 64));
+		StaminaService.restore(hunter, StaminaService.MAX);
+		return hunter;
+	}
+
+	/** Lets go of the bow after this many ticks of drawing, and gives back the arrows it sent. */
+	static List<AbstractArrow> loose(final ServerPlayer hunter, final int held) {
+		ItemStack bow = hunter.getMainHandItem();
+		AABB round = hunter.getBoundingBox().inflate(6.0);
+		List<AbstractArrow> before = hunter.level().getEntitiesOfClass(AbstractArrow.class, round);
+		bow.getItem().releaseUsing(bow, hunter.level(), hunter, bow.getUseDuration(hunter) - held);
+		List<AbstractArrow> sent = new ArrayList<>(hunter.level().getEntitiesOfClass(AbstractArrow.class, round));
+		sent.removeAll(before);
+		return sent;
+	}
+
+	private static void leave(final ServerPlayer hunter) {
+		hunter.level().getServer().getPlayerList().remove(hunter);
+	}
+
+	@GameTest(maxTicks = 40)
+	public void threeStages(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		List<String> wrong = new ArrayList<>();
+		int[] held = {BowDraw.ticks(1) - 1, BowDraw.ticks(1), BowDraw.ticks(2) - 1, BowDraw.ticks(2), BowDraw.ticks(3) - 1, BowDraw.ticks(3), 40};
+		int[] stage = {0, 1, 1, 2, 2, 3, 3};
+		for (int i = 0; i < held.length; i++) {
+			float breath = StaminaService.get(hunter);
+			List<AbstractArrow> sent = loose(hunter, held[i]);
+			float spent = breath - StaminaService.get(hunter);
+			if (sent.size() != (stage[i] == 0 ? 0 : 1)) {
+				wrong.add(held[i] + " ticks sent " + sent.size());
+				continue;
+			}
+			if (stage[i] == 0) {
+				continue;
+			}
+			BowShot shot = BowShot.of(sent.getFirst());
+			double speed = sent.getFirst().getDeltaMovement().length();
+			if (shot == null || shot.stage() != stage[i] || Math.abs(speed - BowDraw.speed(stage[i])) > 0.15 || Math.abs(spent - BowDraw.breath(stage[i])) > 0.01F) {
+				wrong.add(held[i] + " ticks: " + shot + " at " + speed + " for " + spent);
+			}
+			sent.getFirst().discard();
+			StaminaService.restore(hunter, StaminaService.MAX);
+		}
+		int left = hunter.getInventory().getItem(8).getCount();
+		leave(hunter);
+		helper.assertTrue(wrong.isEmpty(), "each stage lets go as it should: " + wrong);
+		helper.assertTrue(left == 58, "six arrows are gone: " + left);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void eachStageHitsHarder(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		float[] done = new float[BowDraw.FULL + 1];
+		for (int stage = 1; stage <= BowDraw.FULL; stage++) {
+			Mob golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 5));
+			AbstractArrow arrow = loose(hunter, BowDraw.ticks(stage)).getFirst();
+			golem.damageCooldownTime = 0;
+			float before = golem.getHealth();
+			golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, hunter), 10.0F);
+			done[stage] = before - golem.getHealth();
+			arrow.discard();
+			golem.discard();
+		}
+		leave(hunter);
+		helper.assertTrue(Math.abs(done[1] - 4.5F) < 0.1F && Math.abs(done[2] - 10.0F) < 0.1F && Math.abs(done[3] - 17.0F) < 0.1F,
+			"of ten: " + done[1] + ", " + done[2] + ", " + done[3]);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void theArmsGive(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		ItemStack bow = hunter.getMainHandItem();
+		int full = bow.getUseDuration(hunter);
+		bow.use(helper.getLevel(), hunter, InteractionHand.MAIN_HAND);
+		boolean drawing = BowDraw.drawing(hunter);
+		int steady = BowDraw.ticks(BowDraw.FULL) + BowDraw.STEADY;
+		for (int held = 1; held <= steady; held++) {
+			bow.getItem().onUseTick(helper.getLevel(), hunter, bow, full - held);
+		}
+		float held = StaminaService.get(hunter);
+		bow.getItem().onUseTick(helper.getLevel(), hunter, bow, full - steady - 1);
+		float shaking = StaminaService.get(hunter);
+		StaminaService.spend(hunter, shaking - BowDraw.STRAIN / 2.0F);
+		bow.getItem().onUseTick(helper.getLevel(), hunter, bow, full - steady - 2);
+		List<AbstractArrow> sent = helper.getLevel().getEntitiesOfClass(AbstractArrow.class, hunter.getBoundingBox().inflate(6.0));
+		BowShot shot = sent.isEmpty() ? null : BowShot.of(sent.getFirst());
+		boolean still = BowDraw.drawing(hunter);
+		sent.forEach(AbstractArrow::discard);
+		leave(hunter);
+		helper.assertTrue(drawing, "the bow is drawn");
+		helper.assertTrue(held == StaminaService.max(hunter), "a full draw is held for nothing at first: " + held);
+		helper.assertTrue(shaking < held, "and costs breath after that: " + shaking);
+		helper.assertTrue(shot != null && shot.stage() == 1 && !still, "with none left the arrow slips: " + shot + ", still drawing " + still);
+		helper.succeed();
+	}
+}

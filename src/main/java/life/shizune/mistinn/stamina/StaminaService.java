@@ -114,8 +114,9 @@ public final class StaminaService {
 				}
 				continue;
 			}
-			// holding a heavy blow back is no rest
-			if (player.isUsingItem() && player.getUseItem().getItem() instanceof life.shizune.mistinn.weapon.WeaponItem) {
+			// holding a heavy blow back is no rest, nor is a drawn bow
+			if (player.isUsingItem() && player.getUseItem().getItem() instanceof life.shizune.mistinn.weapon.WeaponItem
+				|| life.shizune.mistinn.weapon.bow.BowDraw.drawing(player)) {
 				continue;
 			}
 			int delay = DELAY.getOrDefault(player.getUUID(), 0);
