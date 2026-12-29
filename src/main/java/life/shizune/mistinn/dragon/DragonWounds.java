@@ -20,6 +20,8 @@ final class DragonWounds {
 	private static final float SOREST = 0.6F;
 	/** How far toward either anybody but a hunter brings it. */
 	private static final float NEARLY = 0.8F;
+	/** How far toward breaking one of them has to be for that to be seen. */
+	private static final double SHOWS = 0.35;
 
 	private final WhiteDragon dragon;
 	private final float[] worn = new float[DragonQuarter.values().length];
@@ -43,6 +45,20 @@ final class DragonWounds {
 		return Math.min(1.0, most);
 	}
 
+	/** The one that is nearest to breaking, if any is some way to it. */
+	@Nullable DragonQuarter worst() {
+		DragonQuarter worst = null;
+		double most = SHOWS;
+		for (DragonQuarter quarter : DragonQuarter.values()) {
+			double at = quarter.breaksAt > 0.0F && !this.broken[quarter.ordinal()] ? this.worn[quarter.ordinal()] / (quarter.breaksAt * this.dragon.getMaxHealth()) : 0.0;
+			if (at > most) {
+				most = at;
+				worst = quarter;
+			}
+		}
+		return worst;
+	}
+
 	/** How a blow on this quarter tells. */
 	float tells(final DragonQuarter quarter) {
 		return quarter.tells * (1.0F + this.sore[quarter.ordinal()]);
@@ -51,7 +67,7 @@ final class DragonWounds {
 	/** A blow has done it this much harm: a hunter's on one of its parts is counted where it is dealt. */
 	void struck(final DamageSource source, final @Nullable BeastPart part, final float harm) {
 		if (source.getEntity() instanceof ServerPlayer hunter) {
-			this.dragon.will().crowd.heard(hunter);
+			this.dragon.will().crowd.heard(hunter, DragonAlly.Deed.STRIKES);
 			return;
 		}
 		if (part == null) {

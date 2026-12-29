@@ -308,6 +308,7 @@ public final class DuelService {
 				}
 			}
 			case RESULT -> {
+				DragonHunt.after(player, state.outcome() == WON);
 				if (now - state.start() >= RESULT_TICKS) {
 					home(player, ground, state.outcome());
 				}

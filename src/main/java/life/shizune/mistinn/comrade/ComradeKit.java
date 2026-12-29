@@ -127,7 +127,7 @@ final class ComradeKit {
 			if (down != null && down.distanceTo(this.self) <= HANDS) {
 				DragonFalls.helps(down, this.self);
 			} else if (other != null && other.distanceTo(this.self) <= HANDS) {
-				other.helped(SOONER);
+				other.helped(SOONER, this.self);
 			} else {
 				this.self.ends();
 			}

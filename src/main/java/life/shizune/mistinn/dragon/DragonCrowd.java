@@ -58,10 +58,10 @@ final class DragonCrowd {
 	}
 
 	/** They hear of what one of the hunters has done to it. */
-	void heard(final LivingEntity by) {
+	void heard(final LivingEntity by, final DragonAlly.Deed what) {
 		for (LivingEntity each : List.copyOf(this.with)) {
 			if (each instanceof DragonAlly ally) {
-				ally.along(by);
+				ally.along(by, what);
 			}
 		}
 	}

@@ -2,6 +2,7 @@ package life.shizune.mistinn.dragon;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
@@ -185,6 +186,22 @@ public final class DragonOmen {
 			}
 		}
 		return all;
+	}
+
+	/** Its lamps that lie on the ground for anybody to put out. */
+	public static List<Vec3> lost(final WhiteDragon dragon) {
+		return dragon.fires().about().stream().filter(fire -> fire.state() == GhostFire.State.LOST && fire.onGround()).map(GhostFire::position).toList();
+	}
+
+	/** How many of its lamps a lamp of the ground keeps from it. */
+	public static int keeps(final WhiteDragon dragon) {
+		return dragon.will().glims == null ? 0 : dragon.will().glims.keeps();
+	}
+
+	/** What the part of it is called that has been hurt the most, once that can be seen: null for nothing yet. */
+	public static @Nullable String sorest(final WhiteDragon dragon) {
+		DragonQuarter worst = dragon.wounds().worst();
+		return worst == null ? null : worst.name().toLowerCase(Locale.ROOT);
 	}
 
 	/** Every box of its body, where it is now. */

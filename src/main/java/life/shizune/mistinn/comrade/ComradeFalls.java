@@ -4,6 +4,8 @@ import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.registry.ComradeSounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 
 /** How one of them goes down, and gets up again: by themselves, in a while, and with half of what they had. */
 final class ComradeFalls {
@@ -16,6 +18,7 @@ final class ComradeFalls {
 	private static final float BREATH = 60.0F;
 	private final Comrade self;
 	private int times;
+	private @Nullable LivingEntity helper;
 
 	ComradeFalls(final Comrade self) {
 		this.self = self;
@@ -25,6 +28,7 @@ final class ComradeFalls {
 	void down(final ServerLevel level) {
 		int lasts = Math.min(LONGEST, DOWN + LONGER * this.times);
 		this.times++;
+		this.helper = null;
 		this.self.setHealth(Math.max(1.0F, this.self.getHealth()));
 		this.self.lies(level.getGameTime() + lasts);
 		this.self.feet.halt();
@@ -43,6 +47,16 @@ final class ComradeFalls {
 		this.self.breath.give(BREATH);
 		this.self.begins(ComradeMove.RISE, this.self.faces());
 		this.self.level().playSound(null, this.self, ComradeSounds.UP, SoundSource.NEUTRAL, 1.0F, 1.0F);
+	}
+
+	/** Somebody has them by the arm. */
+	void helped(final LivingEntity by) {
+		this.helper = by;
+	}
+
+	/** Who it was that had them up, if it was anybody but themselves. */
+	@Nullable LivingEntity helper() {
+		return this.helper;
 	}
 
 	/** How often they have gone down. */

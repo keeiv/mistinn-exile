@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.dragon.DragonAlly;
 import life.shizune.mistinn.dragon.DragonFalls;
 import life.shizune.mistinn.dragon.DragonOmen;
 import life.shizune.mistinn.dragon.WhiteDragon;
@@ -39,6 +40,8 @@ public final class ComradeBand {
 	private final ComradeSongs songs;
 	private final ComradeGreat chord = new ComradeGreat(this);
 	private final ComradeAids aids = new ComradeAids(this);
+	private final ComradeVoice voice = new ComradeVoice(this);
+	private final ComradeWatch watch = new ComradeWatch(this);
 	private long ticked;
 
 	/** {@code taken} is what a blow does to anybody in a fight as hard as this one. */
@@ -56,6 +59,8 @@ public final class ComradeBand {
 			this.songs.tick(now);
 			this.chord.tick(now);
 			this.aids.tick(now);
+			this.watch.tick(now);
+			this.voice.tick(now);
 		}
 	}
 
@@ -72,6 +77,19 @@ public final class ComradeBand {
 	/** What they do for the hunter. */
 	ComradeAids aids() {
 		return this.aids;
+	}
+
+	/** What they say. */
+	ComradeVoice voice() {
+		return this.voice;
+	}
+
+	/** The hunter has done something to the dragon: they come in upon it if it is time for that, and may have something to say to it. */
+	void hears(final LivingEntity by, final DragonAlly.Deed what, final long now) {
+		if (what == DragonAlly.Deed.STRIKES || what == DragonAlly.Deed.TURNS) {
+			this.chord.answers(by, now);
+		}
+		this.watch.deed(by, what, now);
 	}
 
 	/** Whether there has been nothing great for a while. */

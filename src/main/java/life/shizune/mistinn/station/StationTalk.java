@@ -108,7 +108,8 @@ public final class StationTalk {
 		TrainingService.greeted(hunter, hand.role());
 		String lesson = life.shizune.mistinn.epic.EpicService.active(hunter.level().getServer())
 			? life.shizune.mistinn.epic.EpicService.opening(hunter, hand.role()) : TrainingService.opening(hunter, hand.role());
-		ServerPlayNetworking.send(hunter, new OpenPayload(hand.getId(), hand.role(), lesson == null ? HELLO : lesson, topics(hand.role()),
+		String after = lesson == null ? life.shizune.mistinn.comrade.ComradeLog.opens(hunter, hand.role()) : null;
+		ServerPlayNetworking.send(hunter, new OpenPayload(hand.getId(), hand.role(), lesson != null ? lesson : after != null ? after : HELLO, topics(hand.role()),
 			known(hunter, hand.role())));
 	}
 
