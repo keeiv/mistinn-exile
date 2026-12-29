@@ -191,8 +191,8 @@ public final class MistinnAffixesTest {
 		}
 		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
 		Mob elite = elite(helper, Affix.GLOOMFED);
-		helper.runAfterDelay(10, () -> {
-			helper.assertFalse(Gloomfed.lit(elite), "it is dark in here");
+		// light goes out on a thread of its own, and may be a while about it
+		helper.startSequence().thenIdle(10).thenWaitUntil(() -> helper.assertFalse(Gloomfed.lit(elite), "it is dark in here")).thenExecute(() -> {
 			helper.assertTrue(CarriedLight.bright(hunter) == Gloomfed.GLIMMER, "the torch burns down: " + CarriedLight.bright(hunter));
 			elite.setHealth(5.0F);
 			helper.runAfterDelay(40, () -> {
