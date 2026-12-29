@@ -68,7 +68,7 @@ public final class BowVolley {
 
 	/** Whether the arms are up to it. */
 	public static boolean able(final Player hunter) {
-		return StaminaService.applies(hunter) && StaminaService.has(hunter, COST) && !hunter.isUsingItem() && !Floored.bound(hunter)
+		return StaminaService.applies(hunter) && StaminaService.has(hunter, COST) && !hunter.isUsingItem() && !Floored.bound(hunter) && !BowLeap.spent(hunter)
 			&& hunter.getMainHandItem().getItem() instanceof HuntingBowItem;
 	}
 

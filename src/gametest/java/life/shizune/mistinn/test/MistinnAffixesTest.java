@@ -181,7 +181,7 @@ public final class MistinnAffixesTest {
 	}
 
 	/** It mends in the dark and drinks a torch that is carried; beside one that was set down it does neither, and is hurt more. */
-	@GameTest(maxTicks = 160, padding = 12, skyAccess = false)
+	@GameTest(maxTicks = 400, padding = 12, skyAccess = false)
 	public void itLivesOnTheDark(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
 		hunter.snapTo(helper.absoluteVec(new Vec3(6.0, 2.0, 3.0)));
@@ -190,9 +190,18 @@ public final class MistinnAffixesTest {
 			helper.setBlock(pos, shell ? Blocks.STONE : Blocks.AIR);
 		}
 		hunter.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
+		BlockPos stands = helper.absolutePos(new BlockPos(3, 2, 3));
+		// light goes out on a thread of its own: a zombie put there before it has is out in the sun, takes fire and burns for eight seconds
+		helper.startSequence().thenWaitUntil(() -> {
+			int bright = helper.getLevel().getMaxLocalRawBrightness(stands);
+			helper.assertTrue(bright < Gloomfed.LIGHT, "it is dark in here: " + bright);
+		}).thenExecute(() -> livesOnTheDark(helper, hunter));
+	}
+
+	private static void livesOnTheDark(final GameTestHelper helper, final ServerPlayer hunter) {
 		Mob elite = elite(helper, Affix.GLOOMFED);
-		// light goes out on a thread of its own, and may be a while about it
-		helper.startSequence().thenIdle(10).thenWaitUntil(() -> helper.assertFalse(Gloomfed.lit(elite), "it is dark in here")).thenExecute(() -> {
+		helper.runAfterDelay(10, () -> {
+			helper.assertFalse(Gloomfed.lit(elite), "nothing lights it, and it is not on fire: " + elite.getRemainingFireTicks());
 			helper.assertTrue(CarriedLight.bright(hunter) == Gloomfed.GLIMMER, "the torch burns down: " + CarriedLight.bright(hunter));
 			elite.setHealth(5.0F);
 			helper.runAfterDelay(40, () -> {
@@ -200,7 +209,7 @@ public final class MistinnAffixesTest {
 				float dark = harm(hunter, elite);
 				helper.assertTrue(mended > 6.5F, "it mends: " + mended);
 				helper.setBlock(new BlockPos(2, 2, 3), Blocks.TORCH);
-				// light spreads on a thread of its own, and may be a while about it
+				// and it comes on in its own time too
 				helper.startSequence().thenWaitUntil(() -> helper.assertTrue(Gloomfed.lit(elite), "the torch lights it")).thenExecute(() -> {
 					float lit = harm(hunter, elite);
 					elite.setHealth(5.0F);

@@ -22,9 +22,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** A hunter at full charge lets bugs guide the blow. Only the server may take the bugs and commit the strike. */
 public final class SilkArts {
-	/** Bugs a leap on silk with a long sword takes, and how long each is away for it, in ticks. */
+	/** Bugs a leap on silk with a long sword takes, and how long each is away for it, in ticks; and with a bow drawn, one. */
 	public static final int LIFTS = 2;
 	private static final int LIFT_REST = 440;
+	private static final int LEAP_REST = 240;
 
 	private SilkArts() {
 	}
@@ -72,12 +73,21 @@ public final class SilkArts {
 
 	/** 蟲絲兜割: takes the hunter up on two bugs' silk; whether there were any to take them. */
 	public static boolean lift(final ServerPlayer hunter) {
+		return lift(hunter, LIFTS, LIFT_REST);
+	}
+
+	/** 騰空射: the same with a hunting bow drawn, on one. */
+	public static boolean leap(final ServerPlayer hunter) {
+		return lift(hunter, 1, LEAP_REST);
+	}
+
+	private static boolean lift(final ServerPlayer hunter, final int count, final int rest) {
 		Skytow bugs = Skytow.of(hunter);
-		if (!SkytowService.canCast(hunter) || bugs.ready() < LIFTS) {
+		if (!SkytowService.canCast(hunter) || bugs.ready() < count) {
 			return false;
 		}
-		for (int i = 0; i < LIFTS; i++) {
-			bugs = bugs.spend(life.shizune.mistinn.comrade.ComradeSongs.rests(hunter, LIFT_REST));
+		for (int i = 0; i < count; i++) {
+			bugs = bugs.spend(life.shizune.mistinn.comrade.ComradeSongs.rests(hunter, rest));
 		}
 		hunter.setAttached(Skytow.BUGS, bugs);
 		hunter.level().playSound(null, hunter.blockPosition(), MistinnSounds.SKYTOW_CAST, SoundSource.PLAYERS, 0.8F, 0.8F);

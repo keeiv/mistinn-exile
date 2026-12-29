@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.weapon.bow.BowDraw;
+import life.shizune.mistinn.weapon.bow.BowLeap;
 import life.shizune.mistinn.weapon.bow.BowVolley;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -107,6 +108,7 @@ public final class BowVolleyClient {
 			ANIMS.put(hunter.getId(), System.nanoTime());
 			hunter.getCooldowns().addCooldown(hunter.getMainHandItem(), BowVolley.NOCK + BowVolley.RECOVERY);
 			ClientPlayNetworking.send(new BowVolley.AskPayload());
+			BowLeap.loosed(hunter);
 		}
 		return true;
 	}

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.EffectVertex;
+import life.shizune.mistinn.client.bow.BowLeapClient;
 import life.shizune.mistinn.skytow.SkytowService;
 import life.shizune.mistinn.skytow.SkytowSnares;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
@@ -128,6 +129,12 @@ public final class SkytowLine {
 	static Vec3 hand(final LivingEntity player, final Vec3 toward, final float partial, final float lean) {
 		Minecraft mc = Minecraft.getInstance();
 		int side = SkytowPose.rightHand(player) ? 1 : -1;
+		if (BowLeapClient.sample(player) != null) {
+			// from the belt, both hands being on the bow; to their own eyes it runs up past the side of the view
+			float turn = Mth.lerp(partial, player.yBodyRotO, player.yBodyRot) * Mth.DEG_TO_RAD;
+			boolean own = player == mc.player && mc.options.getCameraType().isFirstPerson();
+			return player.getPosition(partial).add(new Vec3(Mth.cos(turn), 0.0, Mth.sin(turn)).scale(own ? 0.55 : 0.28)).add(0.0, 0.95 * player.getScale(), 0.0);
+		}
 		if (player == mc.player && mc.options.getCameraType().isFirstPerson()) {
 			Vec3 eye = player.getEyePosition(partial);
 			Vec3 look = player.getViewVector(partial);

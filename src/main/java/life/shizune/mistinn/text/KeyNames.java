@@ -50,6 +50,7 @@ public final class KeyNames {
 		line("item.mistinn.hunter_guide.page.89", "key.mistinn.ping"),
 		line("tooltip.mistinn.bow.step", "key.mistinn.roll"),
 		line("tooltip.mistinn.bow.volley", "key.attack"),
+		line("tooltip.mistinn.bow.leap", "key.mistinn.skytow"),
 		line("tooltip.mistinn.flow.steps", "key.mistinn.parry"),
 		line("tooltip.mistinn.flow.sheathe", "key.sneak"));
 

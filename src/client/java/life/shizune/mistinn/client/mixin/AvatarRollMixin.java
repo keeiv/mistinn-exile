@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.Poser;
+import life.shizune.mistinn.client.bow.BowLeapClient;
 import life.shizune.mistinn.client.bow.BowStepClient;
 import life.shizune.mistinn.client.bow.BowVolleyClient;
 import life.shizune.mistinn.client.edge.SharpenPose;
@@ -35,6 +36,7 @@ public abstract class AvatarRollMixin {
 		state.setData(RollClient.KEY, RollClient.sample(entity.getId()));
 		state.setData(BowStepClient.KEY, BowStepClient.sample(entity.getId()));
 		state.setData(BowVolleyClient.KEY, BowVolleyClient.sample(entity.getId()));
+		state.setData(BowLeapClient.KEY, BowLeapClient.sample(entity));
 		state.setData(life.shizune.mistinn.client.combat.ParryClient.KEY, life.shizune.mistinn.client.combat.ParryClient.sample(entity.getId()));
 		state.setData(life.shizune.mistinn.client.gear.DetectorClient.KEY, life.shizune.mistinn.client.gear.DetectorClient.reach(entity.getId()));
 		int mask = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_MASK, -1);
@@ -278,6 +280,12 @@ public abstract class AvatarRollMixin {
 				pose.translate(0.0F, -root[0] * entityScale, 0.0F);
 				pose.rotateDegrees(Axis.XP, root[1]);
 				pose.rotateDegrees(Axis.ZP, root[2]);
+			}
+			BowLeapClient.Pose leap = state.getData(BowLeapClient.KEY);
+			if (leap != null) {
+				float[] root = BowLeapClient.root(leap);
+				pose.translate(0.0F, -root[0] * entityScale, 0.0F);
+				pose.rotateDegrees(Axis.XP, root[1]);
 			}
 			BowVolleyClient.Pose volley = state.getData(BowVolleyClient.KEY);
 			if (volley != null) {
