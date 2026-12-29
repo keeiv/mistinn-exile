@@ -21,6 +21,8 @@ public class GreatBeastRenderState extends LivingEntityRenderState {
 	/** How far gone it is with being tired, 0 to 1, and how many breaths into it. */
 	public float weary;
 	public float breath;
+	/** At a meal: its head is down in it, and the breaths are bites. */
+	public boolean feeds;
 	/** Paralysed, or with a storm run through it: it shakes where it stands. */
 	public boolean locked;
 	public boolean limping;

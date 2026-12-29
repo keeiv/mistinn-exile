@@ -8,7 +8,9 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.hunt.Trap;
 import life.shizune.mistinn.trap.CaskBlock;
 import life.shizune.mistinn.trap.CaskBlockEntity;
-import life.shizune.mistinn.trap.CaskItem;
+import life.shizune.mistinn.trap.HaunchBlock;
+import life.shizune.mistinn.trap.HaunchBlockEntity;
+import life.shizune.mistinn.trap.LaidItem;
 import life.shizune.mistinn.trap.TrapBlock;
 import life.shizune.mistinn.trap.TrapBlockEntity;
 import life.shizune.mistinn.trap.TrapItem;
@@ -39,11 +41,18 @@ public final class GearBlocks {
 		FabricBlockEntityTypeBuilder.create(TrapBlockEntity::new, SINKSTAKE, STORMWIRE).build());
 
 	/** 開山藥桶: a barrel of powder, for a great beast to be standing by. */
-	public static final CaskBlock BREACHING_CASK = shown("breaching_cask", CaskBlock::new, CaskItem::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F)
+	public static final CaskBlock BREACHING_CASK = shown("breaching_cask", CaskBlock::new, LaidItem::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F)
 		.sound(SoundType.WOOD).lightLevel(state -> state.getValue(CaskBlock.LIT) ? 6 : 0).noOcclusion().pushReaction(PushReaction.IMMOVEABLE), new Item.Properties().stacksTo(2));
 
 	public static final BlockEntityType<CaskBlockEntity> CASK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mistinn.id("cask"),
 		FabricBlockEntityTypeBuilder.create(CaskBlockEntity::new, BREACHING_CASK).build());
+
+	/** 帶血肉餌: raw meat, for a great beast to come to. */
+	public static final HaunchBlock BLOODY_HAUNCH = shown("bloody_haunch", HaunchBlock::new, LaidItem::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.4F)
+		.sound(SoundType.SLIME_BLOCK).noCollision().noOcclusion().pushReaction(PushReaction.POPPED), new Item.Properties().stacksTo(4));
+
+	public static final BlockEntityType<HaunchBlockEntity> HAUNCH_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mistinn.id("haunch"),
+		FabricBlockEntityTypeBuilder.create(HaunchBlockEntity::new, BLOODY_HAUNCH).build());
 
 	private GearBlocks() {
 	}

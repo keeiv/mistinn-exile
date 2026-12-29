@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "m": [
+      "minecraft:beef",
+      "minecraft:porkchop",
+      "minecraft:mutton"
+    ],
+    "b": "minecraft:bone"
+  },
+  "pattern": [
+    "mm",
+    " b"
+  ],
+  "result": {
+    "id": "mistinn:bloody_haunch"
+  }
+}

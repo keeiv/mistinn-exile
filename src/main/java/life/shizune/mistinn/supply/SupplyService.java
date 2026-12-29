@@ -76,6 +76,7 @@ public final class SupplyService {
 		new Offer("bell_lure", () -> MistinnItems.BELL_LURE, 1, 100),
 		new Offer("sinkstake", () -> life.shizune.mistinn.registry.GearBlocks.SINKSTAKE.asItem(), 1, 180),
 		new Offer("stormwire", () -> life.shizune.mistinn.registry.GearBlocks.STORMWIRE.asItem(), 1, 180),
+		new Offer("bloody_haunch", () -> life.shizune.mistinn.registry.GearBlocks.BLOODY_HAUNCH.asItem(), 2, 70),
 		new Offer("breaching_cask", () -> life.shizune.mistinn.registry.GearBlocks.BREACHING_CASK.asItem(), 1, 260),
 		new Offer("hushsmoke", () -> MistinnItems.HUSHSMOKE, 2, 140),
 		new Offer("ring_smoke", () -> MistinnItems.RING_SMOKE, 2, 160),

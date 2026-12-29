@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "mistinn:bloody_haunch",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "mistinn:bloody_haunch",
+                "state": {
+                  "eaten": "0"
+                }
+              }
+            },
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:bone"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "random_sequence": "mistinn:blocks/bloody_haunch"
+}
