@@ -210,15 +210,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 
 	@Override
 	public @Nullable PlayerAction seen() {
-		if (this.move == null) {
-			return this.feet.running() ? PlayerAction.SPRINT : null;
-		}
-		return switch (this.move.kind) {
-			case ROLL, SLIP -> PlayerAction.ROLL;
-			case TEND, HELP, PLAY -> PlayerAction.TREAT;
-			case BLOW, SHOW, SWAP -> PlayerAction.SWING;
-			default -> null;
-		};
+		return this.move != null ? this.move.taken() : this.feet.running() ? PlayerAction.SPRINT : null;
 	}
 
 	@Override
@@ -488,6 +480,11 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		this.feet.halt();
 		this.breath.spend(ComradeSongs.spends(this, which.price));
 		this.done.put(which, this.level().getGameTime());
+		this.tells(which, far);
+	}
+
+	/** What anybody who sees them is told of what they are at. */
+	private void tells(final ComradeMove which, final float far) {
 		int hands = 0;
 		for (int i = 0; i < this.arms.size(); i++) {
 			hands |= this.arms.get(i).ordinal() << i * 4;
@@ -496,6 +493,14 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		this.entityData.set(DATA_FAR, far);
 		this.entityData.set(DATA_MOVE, which.ordinal() + 1);
 		this.entityData.set(DATA_MOVE_START, (int) this.level().getGameTime());
+	}
+
+	/** Only for a picture of them, where nothing is fought: they are at this, or on their feet again. */
+	public void shown(final @Nullable ComradeMove which) {
+		this.entityData.set(DATA_MOVE, 0);
+		if (which != null) {
+			this.tells(which, 0.0F);
+		}
 	}
 
 	void ends() {

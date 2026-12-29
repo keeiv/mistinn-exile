@@ -31,7 +31,7 @@ import org.joml.Vector3f;
  * and four pouches), then what is worn.
  * On the left a card to each place; in the middle the piece the page is on and every piece the place may be given,
  * the kit's own first; on the right the hunter as they stand on the quay, wearing what has been chosen; at the lower
- * right the three steps and the key that goes on. Up and down choose a place, right or Enter goes among its pieces,
+ * right the steps and the key that goes on. Up and down choose a place, right or Enter goes among its pieces,
  * Enter takes one, R hands the page's places back to the kit, Tab goes on (and from the last page, begins), Esc goes
  * back. The pointer does all of it too. Nothing chosen is the kit as it always was.
  */
@@ -112,13 +112,17 @@ public class DuelLoadoutScreen extends Screen {
 			return;
 		}
 		play(MistinnSounds.DUEL_MOVE, to > this.step ? 1.2F : 0.8F);
-		this.minecraft.gui.setScreen(to == DuelSteps.FOE ? this.list : new DuelLoadoutScreen(this.list, to));
+		this.minecraft.gui.setScreen(DuelSteps.page(this.list, to));
 	}
 
-	/** The key under the steps: on to what is worn, and from there to the fight itself. */
+	private int steps() {
+		return DuelSteps.count(this.list.duel());
+	}
+
+	/** The key under the steps: on to the next page, and from the last to the fight itself. */
 	private void on() {
-		if (this.step == DuelSteps.WEAPONS) {
-			this.go(DuelSteps.GEAR);
+		if (this.step < this.steps() - 1) {
+			this.go(this.step + 1);
 		} else if (this.minecraft != null) {
 			this.minecraft.gui.setScreen(this.list);
 			this.list.begin();
@@ -284,7 +288,7 @@ public class DuelLoadoutScreen extends Screen {
 	}
 
 	private int stepsTop() {
-		return this.height - 8 - DuelSteps.TALL;
+		return this.height - 8 - DuelSteps.tall(this.steps());
 	}
 
 	/** Where the middle of a step's row at the bottom right is, for a pointer sent there: 0 the fights, 1 the weapons, 2 what is worn. */
@@ -336,7 +340,7 @@ public class DuelLoadoutScreen extends Screen {
 		}
 		int row = this.rowAt(event.x(), event.y());
 		int piece = this.pieceAt(event.x(), event.y());
-		int stepAt = DuelSteps.at(this.width - 14, this.stepsTop(), event.x(), event.y());
+		int stepAt = DuelSteps.at(this.steps(), this.width - 14, this.stepsTop(), event.x(), event.y());
 		if (row >= 0) {
 			this.place(row);
 			this.among = true;
@@ -382,8 +386,8 @@ public class DuelLoadoutScreen extends Screen {
 		int right = this.width - 14;
 		DuelSteps.fitted(g, this.font, Component.translatable("duel.mistinn.loadout.hint"), LIST_X, this.height - 20,
 			right - DuelSteps.WIDE - 10 - LIST_X, alpha(in * 0.8F) | FADED, false);
-		DuelSteps.draw(g, this.font, right, this.stepsTop(), this.step, DuelSteps.at(right, this.stepsTop(), mouseX, mouseY),
-			Component.translatable(this.step == DuelSteps.GEAR ? "duel.mistinn.loadout.fight" : "duel.mistinn.loadout.next"), in);
+		DuelSteps.draw(g, this.font, this.steps(), right, this.stepsTop(), this.step, DuelSteps.at(this.steps(), right, this.stepsTop(), mouseX, mouseY),
+			Component.translatable(this.step == this.steps() - 1 ? "duel.mistinn.loadout.fight" : "duel.mistinn.loadout.next"), in);
 	}
 
 	private void heading(final GuiGraphicsExtractor g, final float in) {

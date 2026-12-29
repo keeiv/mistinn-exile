@@ -8,7 +8,6 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelLevel;
-import life.shizune.mistinn.duel.DuelLoadout;
 import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -107,7 +106,7 @@ public class DuelSelectScreen extends Screen {
 			this.leaving++;
 			if (this.leaving == LEAVE) {
 				// what is carried is told first: the kit is laid out as the fight is picked
-				ClientPlayNetworking.send(new DuelLoadout.Payload(DuelLoadoutStore.get().told()));
+				DuelSteps.tells(this.duel());
 				ClientPlayNetworking.send(new DuelService.PickPayload(this.duel().ordinal(), this.level().ordinal()));
 			} else if (this.leaving > LEAVE + PATIENCE) {
 				this.leaving = -1;
@@ -200,7 +199,7 @@ public class DuelSelectScreen extends Screen {
 	private void loadout(final int step) {
 		if (this.leaving < 0 && this.minecraft != null) {
 			play(MistinnSounds.DUEL_MOVE, 1.2F);
-			this.minecraft.gui.setScreen(new DuelLoadoutScreen(this, step));
+			this.minecraft.gui.setScreen(DuelSteps.page(this, step));
 		}
 	}
 
@@ -211,7 +210,7 @@ public class DuelSelectScreen extends Screen {
 
 	/** Which of the steps at the top right is under a point; see {@link DuelSteps#at}. */
 	private int stepAt(final double x, final double y) {
-		return DuelSteps.at(this.width - 14, 6, x, y);
+		return DuelSteps.at(DuelSteps.count(this.duel()), this.width - 14, 6, x, y);
 	}
 
 	/** The row under a point, or -1. */
@@ -256,7 +255,7 @@ public class DuelSelectScreen extends Screen {
 		}
 		int step = this.stepAt(event.x(), event.y());
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && step > DuelSteps.FOE) {
-			this.loadout(step == DuelSteps.GEAR ? DuelSteps.GEAR : DuelSteps.WEAPONS);
+			this.loadout(step == DuelSteps.ON ? DuelSteps.WEAPONS : step);
 			return true;
 		}
 		DuelLevel pointed = this.levelAt(event.x(), event.y());
@@ -401,7 +400,7 @@ public class DuelSelectScreen extends Screen {
 		this.words(g, duel, turned);
 		Component hint = Component.translatable("duel.mistinn.hint");
 		DuelSteps.fitted(g, this.font, hint, LIST_X, this.height - 20, this.width - LIST_X - 26 - this.font.width(Component.translatable("duel.mistinn.begin")), alpha(in * 0.8F) | FADED, false);
-		DuelSteps.draw(g, this.font, this.width - 14, 6, DuelSteps.FOE, this.stepAt(mouseX, mouseY), Component.translatable("duel.mistinn.loadout.next"), in);
+		DuelSteps.draw(g, this.font, DuelSteps.count(this.duel()), this.width - 14, 6, DuelSteps.FOE, this.stepAt(mouseX, mouseY), Component.translatable("duel.mistinn.loadout.next"), in);
 		if (this.leaving >= 0) {
 			float gone = Mth.clamp((this.leaving + a) / LEAVE, 0.0F, 1.0F);
 			g.fill(0, 0, this.width, this.height, alpha(gone));
