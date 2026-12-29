@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.bow;
 
 import com.mojang.serialization.MapCodec;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.comrade.Comrade;
 import life.shizune.mistinn.weapon.bow.BowDraw;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties;
@@ -21,6 +22,9 @@ public record BowDrawProperty() implements RangeSelectItemModelProperty {
 
 	@Override
 	public float get(final ItemStack stack, final @Nullable ClientLevel level, final @Nullable ItemOwner owner, final int seed) {
+		if (owner != null && owner.asLivingEntity() instanceof Comrade ally) {
+			return ally.drawn;
+		}
 		return owner != null && owner.asLivingEntity() instanceof Player hunter && hunter.getUseItem() == stack ? BowDraw.drawn(hunter, 0.0F) : 0.0F;
 	}
 

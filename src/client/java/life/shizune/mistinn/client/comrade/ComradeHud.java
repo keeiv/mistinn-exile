@@ -92,6 +92,7 @@ public final class ComradeHud implements HudElement {
 		if (down) {
 			Component left = Component.translatable("hud.mistinn.team.down", (one.rises() + 19) / 20);
 			g.text(font, left, x + 22, y + 13, LOST, true);
+			sign(g, at("state_down"), x, y);
 			return;
 		}
 		int lost = Math.round(LONG * SHOWN[who]);
@@ -102,8 +103,12 @@ public final class ComradeHud implements HudElement {
 		arm(g, one, x + 54, y + 3);
 		Identifier sign = sign(one);
 		if (sign != null) {
-			g.blit(RenderPipelines.GUI_TEXTURED, sign, x - SIGN - 2, y + (HIGH - SIGN) / 2, 0.0F, 0.0F, SIGN, SIGN, SIGN, SIGN, -1);
+			sign(g, sign, x, y);
 		}
+	}
+
+	private static void sign(final GuiGraphicsExtractor g, final Identifier what, final int x, final int y) {
+		g.blit(RenderPipelines.GUI_TEXTURED, what, x - SIGN - 2, y + (HIGH - SIGN) / 2, 0.0F, 0.0F, SIGN, SIGN, SIGN, SIGN, -1);
 	}
 
 	/** What they have in hand, small. */
@@ -125,7 +130,8 @@ public final class ComradeHud implements HudElement {
 		}
 		return switch (move.kind) {
 			case TEND -> at(move == ComradeMove.WHET ? "state_whet" : "state_mend");
-			case HELP -> at("state_help");
+			case HELP, SAVE -> at("state_help");
+			case PLAY -> at("state_play");
 			default -> null;
 		};
 	}

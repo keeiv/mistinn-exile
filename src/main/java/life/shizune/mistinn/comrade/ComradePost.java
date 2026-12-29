@@ -32,6 +32,7 @@ final class ComradePost {
 	private @Nullable Vec3 place;
 	private int looks;
 	private @Nullable Vec3 left;
+	private boolean seen;
 
 	ComradePost(final Comrade self) {
 		this.self = self;
@@ -40,6 +41,11 @@ final class ComradePost {
 	/** The part they work at now. */
 	@Nullable DragonQuarter quarter() {
 		return this.quarter;
+	}
+
+	/** Which of its boxes that is, or -1 for none. */
+	int box() {
+		return this.box;
 	}
 
 	/** Where they mean to stand. */
@@ -57,6 +63,11 @@ final class ComradePost {
 	@Nullable AABB at(final WhiteDragon dragon) {
 		List<AABB> spread = dragon.spread();
 		return this.box < 0 || this.box >= spread.size() ? null : spread.get(this.box);
+	}
+
+	/** Whether they are to be where the hunter can see them. */
+	void seen(final boolean now) {
+		this.seen = now;
 	}
 
 	void look(final WhiteDragon dragon, final @Nullable DragonOmen omen) {
@@ -108,7 +119,7 @@ final class ComradePost {
 			return me;
 		}
 		Vec3 middle = part.getCenter();
-		double off = this.self.arm() == ComradeArm.BOW ? this.self.arm().reach * 0.6 : this.self.arm().reach * 0.6;
+		double off = this.self.arm().reach * 0.6;
 		LivingEntity hunter = this.self.hunter();
 		List<DragonOmen.Spot> spots = DragonOmen.spots(dragon);
 		Vec3 best = me;
@@ -125,6 +136,7 @@ final class ComradePost {
 			if (hunter != null) {
 				cost += Math.max(0.0, 3.0 - flat(at, hunter.position())) * 4.0;
 				cost += between(hunter.getEyePosition(), middle, at) ? 5.0 : 0.0;
+				cost += this.seen ? hides(dragon, hunter, at) : 0.0;
 			}
 			for (Comrade other : this.self.others()) {
 				cost += Math.max(0.0, 2.6 - flat(at, other.position())) * 2.0;
@@ -140,6 +152,14 @@ final class ComradePost {
 			}
 		}
 		return best;
+	}
+
+	/** What there is against being here for somebody who wants to be looked at: too near to the hunter, off to one side of what they see, or behind the dragon. */
+	private static double hides(final WhiteDragon dragon, final LivingEntity hunter, final Vec3 at) {
+		Vec3 off = at.subtract(hunter.position());
+		double cost = Math.max(0.0, ComradeShow.NEAR + 0.6 - off.horizontalDistance()) * 3.0;
+		cost += Math.max(0.0, ComradeShow.SEEN + 0.1 - off.normalize().dot(hunter.getLookAngle())) * 12.0;
+		return cost + (dragon.crossed(hunter.getEyePosition(), at.add(0.0, 1.6, 0.0), 0.0) == null ? 0.0 : 6.0);
 	}
 
 	/** Whether somebody here is in the way of somebody there who looks at this. */

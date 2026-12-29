@@ -1,5 +1,6 @@
 package life.shizune.mistinn.comrade;
 
+import java.util.List;
 import life.shizune.mistinn.dragon.DragonOmen;
 import life.shizune.mistinn.stamina.StaminaService;
 import net.minecraft.world.phys.AABB;
@@ -17,6 +18,13 @@ final class ComradeArts {
 	/** What one has to be worth beside doing nothing. */
 	private static final double LEAST = 0.4;
 	private static final double WIDE = 0.4;
+	/** How long they keep what is in hand before they have the next of what they brought out, and what doing that is worth to them. */
+	private static final int HANDS = 400;
+	private static final double SWAPS = 1.5;
+	private static final int RELAYS = 240;
+	/** How long goes by between two of them, in ticks, and how little having left one alone counts for while the dragon lies open. */
+	private static final int BETWEEN = 22;
+	private static final double OPEN = 0.3;
 
 	private ComradeArts() {
 	}
@@ -27,17 +35,15 @@ final class ComradeArts {
 		double most = LEAST;
 		float open = omen != null && omen.open() ? omen.left(now) : 0.0F;
 		for (ComradeMove move : ComradeMove.values()) {
-			if (move.kind != ComradeMove.Kind.BLOW || move.arm != self.arm() || !self.breath.has(move.price + (open > 1.0F ? 0.0F : StaminaService.ROLL))) {
+			if (!offers(self, move) || !self.breath.has(move.price + (open > 1.0F ? 0.0F : StaminaService.ROLL))) {
 				continue;
 			}
 			double lands = lands(self, move, part);
 			if (lands <= 0.0) {
 				continue;
 			}
-			double worth = lands / (move.free + 6) * 1.6 + FRESH * Math.min(1.0, self.since(move) / WHILE);
-			if (open > 0.0F && move.free * 0.05F > open + 0.2F) {
-				worth -= 0.4;
-			}
+			double fresh = FRESH * Math.min(1.0, self.since(move) / WHILE) + (move.kind == ComradeMove.Kind.SWAP ? SWAPS : 0.0);
+			double worth = open > 0.5F ? within(move, lands, open * 20.0) + fresh * OPEN : lands / (move.free + 6) * 1.6 + fresh;
 			if (worth > most && safe(self, omen, now, move)) {
 				most = worth;
 				best = move;
@@ -46,14 +52,40 @@ final class ComradeArts {
 		return best;
 	}
 
+	/** What it comes to over all the while the dragon lies open: as many of them as there is time for, and nothing for one that is not done by then. */
+	private static double within(final ComradeMove move, final double lands, final double open) {
+		if (move.free > open + 4.0) {
+			return lands / (move.free + 6) * 0.8;
+		}
+		int times = 1 + (int) ((open + 4.0 - move.free) / (move.free + BETWEEN));
+		return lands * times / Math.max(open, 24.0) * 2.4;
+	}
+
+	/** Whether it is theirs to do at all, with what is in hand and what else they brought. */
+	private static boolean offers(final Comrade self, final ComradeMove move) {
+		if (!move.fits(self.who(), self.arm())) {
+			return false;
+		}
+		boolean more = self.arms().size() > 1;
+		return switch (move) {
+			case CHANGE -> more && self.armed() >= HANDS;
+			case RELAY -> more && self.rested(move, RELAYS);
+			default -> move.kind == ComradeMove.Kind.BLOW;
+		};
+	}
+
 	/** What of it would land on this part, done from where they stand. */
-	private static double lands(final Comrade self, final ComradeMove move, final AABB part) {
+	static double lands(final Comrade self, final ComradeMove move, final AABB part) {
 		Vec3 forward = toward(self.position(), part);
+		Vec3 right = new Vec3(-forward.z, 0.0, forward.x);
+		List<ComradeArm> arms = self.arms();
 		double sum = 0.0;
 		for (ComradeMove.Hit hit : move.hits) {
-			double[] by = move.carried(hit.tick());
-			Vec3 at = self.position().add(forward.scale(by[0])).add(0.0, 1.2, 0.0);
-			sum += Math.sqrt(part.distanceToSqr(at)) <= hit.reach() - 0.25 ? hit.harm() : 0.0;
+			double[] by = move.carried(hit.tick(), 0.0);
+			Vec3 at = self.position().add(forward.scale(by[0])).add(right.scale(by[1])).add(0.0, 1.2, 0.0);
+			ComradeArm with = arms.get(Math.clamp(move.held(hit.tick()), 0, arms.size() - 1));
+			boolean lands = hit.of() == ComradeMove.Of.LATE ? sum > 0.0 : Math.sqrt(part.distanceToSqr(at)) <= move.reach(hit, with) - 0.25;
+			sum += lands ? hit.harm() : 0.0;
 		}
 		return sum;
 	}
@@ -70,7 +102,7 @@ final class ComradeArts {
 		}
 		AABB part = self.mind.post.at(self.dragon());
 		Vec3 forward = part == null ? self.faces() : toward(self.position(), part);
-		ComradeWays.Does does = new ComradeWays.Does(self.position(), forward, move, 0.0F);
+		ComradeWays.Does does = new ComradeWays.Does(self.position(), forward, move, 0.0F, 0.0);
 		float free = move.free * 0.05F;
 		float falls = omen.first(does, now, WIDE);
 		if (falls > 90.0F) {

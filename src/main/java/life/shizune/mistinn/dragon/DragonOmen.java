@@ -208,6 +208,11 @@ public final class DragonOmen {
 		return dragon.will().field().middle();
 	}
 
+	/** The middles of the pillars that stand about on it. */
+	public static List<Vec3> pillars(final WhiteDragon dragon) {
+		return dragon.will().field().pillars();
+	}
+
 	/** Somebody has come with the hunter. */
 	public static void joins(final WhiteDragon dragon, final Mob ally) {
 		dragon.will().crowd.joins(ally);

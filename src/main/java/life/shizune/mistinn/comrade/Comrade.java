@@ -1,5 +1,6 @@
 package life.shizune.mistinn.comrade;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -27,9 +29,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.LookControl;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -46,6 +49,10 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	/** The game time at which they get up again, 0 while they are on their feet. */
 	private static final EntityDataAccessor<Integer> DATA_RISES = SynchedEntityData.defineId(Comrade.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> DATA_FELT = SynchedEntityData.defineId(Comrade.class, EntityDataSerializers.INT);
+	/** All that they brought, as they had it when what they are at began: what was in the hand first, four bits to each. */
+	private static final EntityDataAccessor<Integer> DATA_HANDS = SynchedEntityData.defineId(Comrade.class, EntityDataSerializers.INT);
+	/** How far off that is which they are at, for a move that goes to something. */
+	private static final EntityDataAccessor<Float> DATA_FAR = SynchedEntityData.defineId(Comrade.class, EntityDataSerializers.FLOAT);
 	/** A point of their health is what a point of a hunter's is to the six parts. */
 	private static final double HEALTH = 100.0;
 	/** How long they are down the first time, how much longer each time after, and the longest it comes to, in ticks. */
@@ -67,7 +74,9 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	final ComradeKit kit = new ComradeKit(this);
 	private final Map<ComradeMove, Long> done = new EnumMap<>(ComradeMove.class);
 	private @Nullable ComradeBand band;
-	private List<ComradeArm> arms = List.of(ComradeArm.LONGSWORD);
+	/** What they brought, the one in hand first and the one they had last at the end. */
+	private final List<ComradeArm> arms = new ArrayList<>(List.of(ComradeArm.LONGSWORD));
+	private long armed;
 	private @Nullable ComradeMove move;
 	private int moveTicks;
 	/** Which way the move in hand goes, and which way they face in it. */
@@ -75,6 +84,10 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	private float facing;
 	private int reels;
 	private int falls;
+	/** How many blows they have stopped since they last gave anything back for them. */
+	private int owed;
+	/** Where they last cut it. */
+	ComradeActs.@Nullable Cut cut;
 	private boolean leaving;
 
 	public Comrade(final EntityType<? extends Comrade> type, final Level level) {
@@ -106,20 +119,28 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		builder.define(DATA_MOVE_START, 0);
 		builder.define(DATA_RISES, 0);
 		builder.define(DATA_FELT, 0);
+		builder.define(DATA_HANDS, 0);
+		builder.define(DATA_FAR, 0.0F);
 	}
 
 	/** They have come: who they are, what they brought, and whom they are with. */
-	public void comes(final ComradeWho who, final List<ComradeArm> brought, final ComradeBand with) {
+	public void comes(final ComradeWho who, final List<ComradeArm> brought, final @Nullable ComradeBand with) {
 		this.entityData.set(DATA_WHO, who.ordinal());
-		this.arms = who.brings(brought);
+		this.arms.clear();
+		this.arms.addAll(who.brings(brought));
 		this.band = with;
 		if (who == ComradeWho.APOSTLE) {
 			ApostleArms.dress(this);
 		}
 		this.takes(this.arms.getFirst());
 		this.flesh.wake(this);
-		with.joins(this);
+		if (with != null) {
+			with.joins(this);
+		}
 	}
+
+	/** How far the bow in their hand is drawn, for whoever draws a picture of it: only ever known where there is somebody to see it. */
+	public float drawn;
 
 	// ── What anybody can see of them ───────────────────────────────
 
@@ -142,6 +163,16 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		return this.entityData.get(DATA_MOVE_START);
 	}
 
+	/** The arm that stood in this place, the one in hand first, when what they are at began. */
+	public ComradeArm hand(final int place) {
+		return ComradeArm.of(this.entityData.get(DATA_HANDS) >> place * 4 & 15);
+	}
+
+	/** How far off that is which they are at, or 0 when it is no matter. */
+	public float far() {
+		return this.entityData.get(DATA_FAR);
+	}
+
 	/** Which of their wounds they feel, a bit for each ({@link ApostleBody#felt}). */
 	public int felt() {
 		return this.entityData.get(DATA_FELT);
@@ -161,7 +192,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 
 	@Override
 	public boolean guards() {
-		return this.move == ComradeMove.GUARD;
+		return this.move != null && this.move.meets(this.moveTicks);
 	}
 
 	@Override
@@ -170,9 +201,9 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 			return this.feet.running() ? PlayerAction.SPRINT : null;
 		}
 		return switch (this.move.kind) {
-			case ROLL -> PlayerAction.ROLL;
-			case TEND, HELP -> PlayerAction.TREAT;
-			case BLOW -> PlayerAction.SWING;
+			case ROLL, SLIP -> PlayerAction.ROLL;
+			case TEND, HELP, PLAY -> PlayerAction.TREAT;
+			case BLOW, SHOW, SWAP -> PlayerAction.SWING;
 			default -> null;
 		};
 	}
@@ -183,9 +214,22 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 			return Meets.PAST;
 		}
 		if (this.guards() && this.before(fire.position())) {
-			return this.moveTicks <= ParryService.PERFECT ? Meets.TURNS : Meets.STOPS;
+			this.owed++;
+			return this.timed() ? Meets.TURNS : Meets.STOPS;
 		}
 		return Meets.TAKES;
+	}
+
+	/** Whether they were behind it only just in time, which is the best there is. */
+	private boolean timed() {
+		return this.move != null && this.move.raised(this.moveTicks) <= ParryService.PERFECT;
+	}
+
+	/** How many blows they have stopped and given nothing back for; they are even again from here on if {@code paid}. */
+	int owed(final boolean paid) {
+		int all = this.owed;
+		this.owed = paid ? 0 : all;
+		return all;
 	}
 
 	// ── Whom they are with ─────────────────────────────────────────
@@ -240,15 +284,30 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		return this.leaving;
 	}
 
-	/** What all of them brought, in the order they would rather use it. */
+	/** What they brought, the one in hand first. */
 	List<ComradeArm> arms() {
 		return this.arms;
 	}
 
-	void takes(final ComradeArm arm) {
+	/** For how many ticks they have had what is in hand now. */
+	long armed() {
+		return this.level().getGameTime() - this.armed;
+	}
+
+	/** This in hand from here on, out of what they brought and nothing else. */
+	private void takes(final ComradeArm arm) {
+		if (!this.arms.contains(arm)) {
+			return;
+		}
+		while (this.arms.getFirst() != arm) {
+			this.arms.add(this.arms.removeFirst());
+		}
+		if (this.move == null || this.move.kind == ComradeMove.Kind.SWAP) {
+			this.armed = this.level().getGameTime();
+		}
 		this.entityData.set(DATA_ARM, arm.ordinal());
-		Item item = arm.item();
-		this.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, item == null ? ItemStack.EMPTY : new ItemStack(item));
+		this.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(arm.item()));
+		this.setItemInHand(InteractionHand.OFF_HAND, arm == ComradeArm.SHIELD ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
 	}
 
 	// ── What is done to them ───────────────────────────────────────
@@ -274,7 +333,8 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		}
 		float comes = amount * (this.band == null ? 1.0F : this.band.taken());
 		if (this.guards() && source.getSourcePosition() != null && this.before(source.getSourcePosition())) {
-			boolean timed = this.moveTicks <= ParryService.PERFECT;
+			boolean timed = this.timed();
+			this.owed++;
 			comes *= timed ? ParryService.GREAT : ParryService.BLOCKED;
 			ComradeActs.guarded(level, this, timed);
 			if (timed) {
@@ -365,18 +425,14 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		}
 	}
 
-	/** A blow of theirs meets the dragon here: whether it was hurt by it. */
-	boolean lands(final ServerLevel level, final WhiteDragon dragon, final Vec3 at, final float harm) {
-		float yaw = this.getYRot();
-		float pitch = this.getXRot();
-		Vec3 toward = at.subtract(this.getEyePosition());
-		// which part it falls on is told from their eye and the way it looks
-		this.setYRot(yaw(toward));
-		this.setXRot((float) -(Mth.atan2(toward.y, toward.horizontalDistance()) * Mth.RAD_TO_DEG));
-		boolean hurt = dragon.hurtServer(level, this.damageSources().mobAttack(this), harm);
-		this.setYRot(yaw);
-		this.setXRot(pitch);
-		return hurt;
+	/** How high off the ground what they are at has them, at this tick of it. */
+	double height(final int tick) {
+		return this.move == null ? 0.0 : Math.max(0.0, this.move.take().up(tick));
+	}
+
+	/** What a blow of theirs does, beside a hunter's. */
+	float share() {
+		return this.band == null ? 1.0F : this.band.share();
 	}
 
 	/** How far into it they are, in ticks. */
@@ -384,8 +440,18 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		return this.moveTicks;
 	}
 
-	/** Something begun, going this way; a roll goes there side on, and everything else with their face to it. */
 	void begins(final ComradeMove next, final Vec3 toward) {
+		this.begins(next, toward, 0.0F);
+	}
+
+	/**
+	 * Something begun, going this way; a roll goes there side on, and everything else with their face to it. {@code far} is how
+	 * far off what it goes to is, for one that goes to something.
+	 */
+	void begins(final ComradeMove next, final Vec3 toward, final float far) {
+		if (this.move != null) {
+			this.ends();
+		}
 		Vec3 flat = toward.multiply(1.0, 0.0, 1.0);
 		this.way = flat.lengthSqr() < 1.0E-6 ? this.faces() : flat.normalize();
 		ComradeMove which = next;
@@ -402,6 +468,12 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		this.feet.halt();
 		this.breath.spend(which.price);
 		this.done.put(which, this.level().getGameTime());
+		int hands = 0;
+		for (int i = 0; i < this.arms.size(); i++) {
+			hands |= this.arms.get(i).ordinal() << i * 4;
+		}
+		this.entityData.set(DATA_HANDS, hands);
+		this.entityData.set(DATA_FAR, far);
 		this.entityData.set(DATA_MOVE, which.ordinal() + 1);
 		this.entityData.set(DATA_MOVE_START, (int) this.level().getGameTime());
 	}
@@ -425,23 +497,43 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 			}
 		}
 		this.turns(this.facing, now.aside() ? 60.0F : 34.0F);
-		for (ComradeMove.Impulse impulse : now.impulses) {
-			if (impulse.tick() == t) {
-				Vec3 right = new Vec3(-this.way.z, 0.0, this.way.x);
-				Vec3 push = this.way.scale(impulse.forward() * (now.kind == ComradeMove.Kind.ROLL ? this.flesh.hurt().roll() : 1.0)).add(right.scale(impulse.side()));
-				this.setDeltaMovement(push.x, impulse.up() > 0.0 ? impulse.up() : this.getDeltaMovement().y, push.z);
-				this.syncVelocity = true;
-			}
+		int held = now.held(t);
+		if (held >= 0 && this.arm() != this.hand(held) && held < this.arms.size()) {
+			this.takes(this.hand(held));
 		}
+		this.goes(now, t);
 		for (ComradeMove.Hit hit : now.hits) {
 			if (hit.tick() == t) {
-				ComradeActs.strikes(level, this, hit, this.way);
+				ComradeActs.strikes(level, this, now, hit, this.way);
 			}
 		}
 		this.kit.uses(level, now, t);
 		if (++this.moveTicks >= now.length) {
 			this.ends();
 		}
+	}
+
+	/** Over the ground as the take has it, for one tick: not into the dragon, unless it is one that goes through, and not off the ground of the fight. */
+	private void goes(final ComradeMove now, final int t) {
+		double[] was = now.carried(t, this.far());
+		double[] is = now.carried(t + 1.0F, this.far());
+		double share = now.kind == ComradeMove.Kind.ROLL ? this.flesh.hurt().roll() : 1.0;
+		Vec3 ahead = Vec3.directionFromRotation(0.0F, this.facing);
+		Vec3 step = ahead.scale((is[0] - was[0]) * share).add(new Vec3(-ahead.z, 0.0, ahead.x).scale((is[1] - was[1]) * share));
+		if (step.lengthSqr() > 1.0E-8 && (!now.passes() && this.meets(step) || this.dragon() != null && !DragonOmen.inside(this.dragon(), this.position().add(step)))) {
+			step = Vec3.ZERO;
+		}
+		this.setDeltaMovement(step.x, this.getDeltaMovement().y, step.z);
+	}
+
+	/** Whether a step this way would take them into some part of the dragon that they are not in already. */
+	private boolean meets(final Vec3 step) {
+		if (this.dragon() == null) {
+			return false;
+		}
+		AABB here = this.getBoundingBox();
+		AABB there = here.move(step).inflate(0.1, 0.0, 0.1);
+		return DragonOmen.spots(this.dragon()).stream().anyMatch(spot -> spot.box().intersects(there) && !spot.box().intersects(here));
 	}
 
 	/** Turned toward this, no faster than {@code step} degrees a tick, with their eyes still on what they mind. */

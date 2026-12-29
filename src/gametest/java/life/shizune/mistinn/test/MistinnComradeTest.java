@@ -78,6 +78,32 @@ public final class MistinnComradeTest {
 		});
 	}
 
+	/** All three of them, with a horn among them, against one that is burning. */
+	@GameTest(maxTicks = 2600)
+	public void allThree(final GameTestHelper helper) {
+		fight(helper, DragonSpar.Style.LEFT, DragonPhase.LIT, 2400, with -> {
+			with.joins(helper.getLevel(), ComradeWho.APOSTLE, ComradeArm.LONGSWORD, ComradeArm.HORN, ComradeArm.GREATSWORD);
+			with.joins(helper.getLevel(), ComradeWho.CLARE, ComradeArm.BOW);
+			with.joins(helper.getLevel(), ComradeWho.MAREN, ComradeArm.SHIELD);
+		}, with -> {
+			helper.assertTrue(with.hunters() >= 0.6, "no more than " + with.hunters() + " of it is meant for the hunter");
+			helper.succeed();
+		});
+	}
+
+	/** The other two arms of the two from the village, against one that is up in the air for half of it. */
+	@GameTest(maxTicks = 2600)
+	public void threeHorns(final GameTestHelper helper) {
+		fight(helper, DragonSpar.Style.LEFT, DragonPhase.LIT, 2400, with -> {
+			with.joins(helper.getLevel(), ComradeWho.APOSTLE, ComradeArm.HORN, ComradeArm.SCYTHE, ComradeArm.DAGGER);
+			with.joins(helper.getLevel(), ComradeWho.CLARE, ComradeArm.HORN);
+			with.joins(helper.getLevel(), ComradeWho.MAREN, ComradeArm.HORN);
+		}, with -> {
+			helper.assertTrue(with.hunters() >= 0.6, "no more than " + with.hunters() + " of it is meant for the hunter");
+			helper.succeed();
+		});
+	}
+
 	/** No more may be brought than each of them can carry, nothing they do not know, and nothing twice. */
 	@GameTest
 	public void whatEachMayBring(final GameTestHelper helper) {
@@ -93,6 +119,14 @@ public final class MistinnComradeTest {
 		for (ComradeWho who : ComradeWho.values()) {
 			helper.assertTrue(!who.may(List.of()), who + " may come with nothing");
 		}
+		helper.succeed();
+	}
+
+	/** Every take is there for whoever does it, lasts as long as the move says, and strikes when the move says. */
+	@GameTest
+	public void theTakesAgreeWithTheMoves(final GameTestHelper helper) {
+		List<String> wrong = ComradeSpar.takes();
+		helper.assertTrue(wrong.isEmpty(), String.join("; ", wrong));
 		helper.succeed();
 	}
 
