@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.path.ApostleRenderState;
 import life.shizune.mistinn.comrade.ComradeArm;
@@ -12,6 +13,7 @@ import life.shizune.mistinn.comrade.ComradeMove;
 import life.shizune.mistinn.comrade.ComradeWho;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -50,6 +52,8 @@ public final class ComradeRenderState extends ApostleRenderState {
 	public ComradeWho who = ComradeWho.APOSTLE;
 	public ComradeArm arm = ComradeArm.LONGSWORD;
 	public @Nullable ComradeMove act;
+	/** Whoever has the other end of their line, or null for nobody. */
+	public @Nullable Vec3 hauled;
 	/** How far off what they are at is. */
 	public float far;
 	/** Which of what they brought is in the hand, -1 for none; and whether the shield is on the arm. */

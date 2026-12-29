@@ -81,7 +81,7 @@ public final class StaminaService {
 
 	/** Pays {@code cost}; going below zero empties the bar and delays recovery further. */
 	public static void spend(final ServerPlayer player, final float cost) {
-		float left = get(player) - cost;
+		float left = get(player) - life.shizune.mistinn.comrade.ComradeSongs.spends(player, cost);
 		set(player, left);
 		int delay = life.shizune.mistinn.skill.SpeedPerks.breathDelay(player, left <= 0.0F ? SPENT_DELAY : REGEN_DELAY);
 		DELAY.put(player.getUUID(), life.shizune.mistinn.trial.BoonSteps.breathDelay(player, delay, left <= 0.0F));
@@ -148,6 +148,7 @@ public final class StaminaService {
 		if (life.shizune.mistinn.hunt.HuntTrip.warm(player)) {
 			rate *= life.shizune.mistinn.work.HotSpring.WARMTH;
 		}
+		rate = life.shizune.mistinn.comrade.ComradeSongs.breathes(player, rate);
 		return life.shizune.mistinn.trial.BoonSteps.breath(player, life.shizune.mistinn.skill.SpeedPerks.breath(player, rate));
 	}
 

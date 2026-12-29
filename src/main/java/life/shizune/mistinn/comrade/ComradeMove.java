@@ -128,9 +128,9 @@ public enum ComradeMove {
 	/** 搭台: down on a knee with the shield over their head, for the hunter to go up from. */
 	PLATFORM(Kind.BRIDGE, ComradeArm.SHIELD, null, "platform", 96, 12, 14, 0.0F, hits()),
 	PLATFORM_UP(Kind.BRIDGE, ComradeArm.SHIELD, null, "platform_up", 40, 0, 22, 0.0F, hits()),
-	PLAY(Kind.PLAY, ComradeArm.HORN, ComradeWho.APOSTLE, "play", 60, 14, 56, 24.0F, hits()),
-	PLAY_CLARE(Kind.PLAY, ComradeArm.HORN, ComradeWho.CLARE, "play_clare", 60, 14, 56, 24.0F, hits()),
-	PLAY_MAREN(Kind.PLAY, ComradeArm.HORN, ComradeWho.MAREN, "play_maren", 60, 14, 56, 24.0F, hits()),
+	PLAY(Kind.PLAY, ComradeArm.HORN, ComradeWho.APOSTLE, "play", 84, 14, 80, 24.0F, hits()),
+	PLAY_CLARE(Kind.PLAY, ComradeArm.HORN, ComradeWho.CLARE, "play_clare", 84, 14, 80, 24.0F, hits()),
+	PLAY_MAREN(Kind.PLAY, ComradeArm.HORN, ComradeWho.MAREN, "play_maren", 84, 14, 80, 24.0F, hits()),
 	NOTE_APOSTLE(Kind.NOTE, null, ComradeWho.APOSTLE, "note_apostle", 30, 8, 16, 0.0F, hits()),
 	NOTE_CLARE(Kind.NOTE, ComradeArm.BOW, null, "note_clare", 34, 8, 18, 0.0F, hits()),
 	NOTE_MAREN(Kind.NOTE, ComradeArm.SHIELD, null, "note_maren", 34, 8, 18, 0.0F, hits()),

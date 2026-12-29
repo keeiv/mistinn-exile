@@ -1,7 +1,9 @@
 package life.shizune.mistinn.client.music;
 
 import java.util.Set;
+
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.comrade.ComradeChord;
 import life.shizune.mistinn.client.enemy.Pressure;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -140,6 +142,6 @@ public final class MistinnMusic extends AbstractTickableSoundInstance {
 			this.risen++;
 			this.voice = Math.max(SILENT, (float) this.risen / RISE);
 		}
-		this.volume = Math.max(SILENT, this.voice * (this.calm ? share(Pressure.tension()) : 1.0F));
+		this.volume = Math.max(SILENT, this.voice * ComradeChord.hush() * (this.calm ? share(Pressure.tension()) : 1.0F));
 	}
 }

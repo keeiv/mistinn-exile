@@ -106,7 +106,7 @@ final class ComradeGear {
 
 		@Override
 		public void submit(final PoseStack pose, final SubmitNodeCollector collector, final int light, final ApostleRenderState given, final float yRot, final float xRot) {
-			if (!(given instanceof ComradeRenderState state) || state.isInvisible || state.loose.stream().noneMatch(one -> one.silk)) {
+			if (!(given instanceof ComradeRenderState state) || state.isInvisible || state.hauled == null && state.loose.stream().noneMatch(one -> one.silk)) {
 				return;
 			}
 			Vec3 camera = Minecraft.getInstance().gameRenderer.mainCamera().position();
@@ -114,6 +114,9 @@ final class ComradeGear {
 			this.getParentModel().leftArm.translateAndRotate(pose);
 			Vector3f hand = pose.last().pose().transformPosition(new Vector3f(1.0F / 16.0F, PALM, 0.0F));
 			pose.popPose();
+			if (state.hauled != null) {
+				SkytowLine.one(collector, camera, new SkytowLine.Strand(camera.add(hand.x, hand.y, hand.z), state.hauled, SAG, 1.0F, 0, Vec3.ZERO));
+			}
 			Quaternionf body = Axis.YP.rotationDegrees(-state.bodyRot);
 			for (ComradeRenderState.Loose one : state.loose) {
 				if (one.silk) {

@@ -2,6 +2,8 @@ package life.shizune.mistinn.dragon;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import life.shizune.mistinn.comrade.ComradeSongs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -277,6 +279,9 @@ final class DragonDeeds {
 			double far = away.length();
 			boolean lost = each instanceof GhostFire fire && fire.state() == GhostFire.State.LOST && fire.dragon() == this.dragon;
 			if (far > BLOWS || !lost && !DragonBlows.harms(each)) {
+				continue;
+			}
+			if (ComradeSongs.stands(each)) {
 				continue;
 			}
 			double hard = BLOWN * (1.0 - 0.6 * far / BLOWS);

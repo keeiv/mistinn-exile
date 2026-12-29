@@ -34,6 +34,9 @@ final class ComradeKit {
 	/** How much there is for a needle to mend before they think of one, in all and in any one part. */
 	private static final float MUCH = 150.0F;
 	private static final float BAD = 60.0F;
+	/** How near somebody has to be to be given a hand, and how much sooner every tick of it has one of the others up. */
+	private static final float HANDS = 2.8F;
+	private static final int SOONER = 2;
 	private final Comrade self;
 	private int needles = NEEDLES;
 	private int sutures = SUTURES;
@@ -120,11 +123,16 @@ final class ComradeKit {
 				level.playSound(null, this.self.blockPosition(), ComradeSounds.REACH, SoundSource.NEUTRAL, 1.0F, 1.0F);
 			}
 			ServerPlayer down = this.self.band() == null ? null : this.self.band().down();
-			if (down == null || down.distanceTo(this.self) > 2.8F) {
-				this.self.ends();
-			} else {
+			Comrade other = this.self.band() == null || down != null ? null : this.self.band().lies(this.self);
+			if (down != null && down.distanceTo(this.self) <= HANDS) {
 				DragonFalls.helps(down, this.self);
+			} else if (other != null && other.distanceTo(this.self) <= HANDS) {
+				other.helped(SOONER);
+			} else {
+				this.self.ends();
 			}
+		} else if (this.self.band() != null) {
+			this.self.band().aids().goes(level, this.self, move, tick);
 		}
 	}
 }

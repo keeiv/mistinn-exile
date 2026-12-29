@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import life.shizune.mistinn.body.BodyPart;
+
+import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.boss.PlayerAction;
 import life.shizune.mistinn.dragon.DragonAlly;
 import life.shizune.mistinn.dragon.DragonOmen;
+import life.shizune.mistinn.dragon.DragonQuarter;
 import life.shizune.mistinn.dragon.GhostFire;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.path.ApostleArms;
@@ -17,9 +19,11 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -32,7 +36,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -53,14 +56,12 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	private static final EntityDataAccessor<Integer> DATA_HANDS = SynchedEntityData.defineId(Comrade.class, EntityDataSerializers.INT);
 	/** How far off that is which they are at, for a move that goes to something. */
 	private static final EntityDataAccessor<Float> DATA_FAR = SynchedEntityData.defineId(Comrade.class, EntityDataSerializers.FLOAT);
+	/** The two they have blown that hold, as {@link ComradeSong#read} reads them. */
+	private static final EntityDataAccessor<Integer> DATA_SONGS = SynchedEntityData.defineId(Comrade.class, EntityDataSerializers.INT);
+	/** How many ticks sooner a hunter's hand has them up, each time it is given. */
+	private static final int HAND = 9;
 	/** A point of their health is what a point of a hunter's is to the six parts. */
 	private static final double HEALTH = 100.0;
-	/** How long they are down the first time, how much longer each time after, and the longest it comes to, in ticks. */
-	private static final int DOWN = 240;
-	private static final int LONGER = 60;
-	private static final int LONGEST = 420;
-	/** What share of its whole health every part is back to when they get up. */
-	private static final float SHARE = 0.5F;
 	/** How long a hard blow has them reel. */
 	private static final int REELS = 7;
 	private static final float HARD = 8.0F;
@@ -72,6 +73,9 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	final ComradeEyes eyes = new ComradeEyes(this);
 	final ComradeMind mind = new ComradeMind(this);
 	final ComradeKit kit = new ComradeKit(this);
+	final ComradeHorn horn = new ComradeHorn(this);
+	/** Whether it is the hunter they have their guard up for. */
+	boolean shields;
 	private final Map<ComradeMove, Long> done = new EnumMap<>(ComradeMove.class);
 	private @Nullable ComradeBand band;
 	/** What they brought, the one in hand first and the one they had last at the end. */
@@ -83,7 +87,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	private Vec3 way = Vec3.ZERO;
 	private float facing;
 	private int reels;
-	private int falls;
+	private final ComradeFalls falls = new ComradeFalls(this);
 	/** How many blows they have stopped since they last gave anything back for them. */
 	private int owed;
 	/** Where they last cut it. */
@@ -121,6 +125,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		builder.define(DATA_FELT, 0);
 		builder.define(DATA_HANDS, 0);
 		builder.define(DATA_FAR, 0.0F);
+		builder.define(DATA_SONGS, ComradeSong.NOTHING);
 	}
 
 	/** They have come: who they are, what they brought, and whom they are with. */
@@ -173,6 +178,14 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		return this.entityData.get(DATA_FAR);
 	}
 
+	public int songs() {
+		return this.entityData.get(DATA_SONGS);
+	}
+
+	void sings(final int songs) {
+		this.entityData.set(DATA_SONGS, songs);
+	}
+
 	/** Which of their wounds they feel, a bit for each ({@link ApostleBody#felt}). */
 	public int felt() {
 		return this.entityData.get(DATA_FELT);
@@ -215,9 +228,26 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		}
 		if (this.guards() && this.before(fire.position())) {
 			this.owed++;
-			return this.timed() ? Meets.TURNS : Meets.STOPS;
+			return this.timed() && !this.shields ? Meets.TURNS : Meets.STOPS;
 		}
 		return Meets.TAKES;
+	}
+
+	@Override
+	public boolean shields() {
+		return this.shields && this.guards();
+	}
+
+	@Override
+	public float gathers(final DragonQuarter quarter) {
+		return this.band == null ? 1.0F : this.band.songs().gathers(quarter);
+	}
+
+	@Override
+	public void along(final LivingEntity by) {
+		if (this.band != null) {
+			this.band.chord().answers(by, this.level().getGameTime());
+		}
 	}
 
 	/** Whether they were behind it only just in time, which is the best there is. */
@@ -331,7 +361,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		if (this.leaving || this.fallen() || this.untouched() || by instanceof Player || by instanceof Comrade || source.is(DamageTypeTags.IS_FALL)) {
 			return false;
 		}
-		float comes = amount * (this.band == null ? 1.0F : this.band.taken());
+		float comes = ComradeSongs.taken(this, source, null, amount * (this.band == null ? 1.0F : this.band.taken()));
 		if (this.guards() && source.getSourcePosition() != null && this.before(source.getSourcePosition())) {
 			boolean timed = this.timed();
 			this.owed++;
@@ -352,25 +382,21 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		if (this.getHealth() <= 0.0F) {
 			this.setHealth(0.5F);
 		}
+		Body was = this.flesh.body();
 		this.flesh.took(this, source, lost);
+		ComradeSongs.spares(this, was);
 		this.mind.hurt(lost);
 		if (this.getHealth() <= 0.5F || this.flesh.body().lethal()) {
-			this.falls(level);
+			this.falls.down(level);
 		} else if (lost >= HARD && !this.guards()) {
 			this.reels = REELS;
 			this.ends();
 		}
 	}
 
-	/** They go down where they are, and will be up again by themselves. */
-	private void falls(final ServerLevel level) {
-		int lasts = Math.min(LONGEST, DOWN + LONGER * this.falls);
-		this.falls++;
-		this.setHealth(Math.max(1.0F, this.getHealth()));
-		this.entityData.set(DATA_RISES, (int) level.getGameTime() + lasts);
-		this.feet.halt();
-		this.mind.forgets();
-		this.begins(ComradeMove.DOWN, this.faces());
+	/** Down until then, or 0 for on their feet. */
+	void lies(final long until) {
+		this.entityData.set(DATA_RISES, (int) until);
 	}
 
 	/** Somebody has them by the arm: they are up so many ticks sooner. */
@@ -380,20 +406,9 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		}
 	}
 
-	private void gets() {
-		this.entityData.set(DATA_RISES, 0);
-		for (BodyPart part : BodyPart.values()) {
-			this.flesh.operate(this, part, 0.0F);
-			this.flesh.set(this, part, BodyPart.MAX * SHARE);
-		}
-		this.setHealth(this.getMaxHealth() * SHARE);
-		this.breath.give(60.0F);
-		this.begins(ComradeMove.RISE, this.faces());
-	}
-
 	/** How often they have gone down. */
 	public int fell() {
-		return this.falls;
+		return this.falls.times();
 	}
 
 	// ── Each tick ──────────────────────────────────────────────────
@@ -403,11 +418,14 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		super.customServerAiStep(level);
 		long now = level.getGameTime();
 		this.flesh.tick(this, this.fallen() ? 1L : now);
-		this.breath.tick(this.feet.running(), (float) (1.0 / this.flesh.hurt().breath()));
+		this.breath.tick(this.feet.running(), ComradeSongs.breathes(this, (float) (1.0 / this.flesh.hurt().breath())));
+		if (this.band != null) {
+			this.band.tick(now);
+		}
 		this.entityData.set(DATA_FELT, this.flesh.felt(now));
 		if (this.fallen()) {
 			if (this.rises() <= 0) {
-				this.gets();
+				this.falls.up();
 			}
 			this.moveTicks++;
 			return;
@@ -415,6 +433,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		if (this.reels > 0) {
 			this.reels--;
 			this.feet.halt();
+			this.feet.keeps();
 			return;
 		}
 		this.mind.tick(level);
@@ -423,6 +442,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		} else {
 			this.feet.tick(this.mind.looks());
 		}
+		this.feet.keeps();
 	}
 
 	/** How high off the ground what they are at has them, at this tick of it. */
@@ -466,7 +486,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		this.move = which;
 		this.moveTicks = 0;
 		this.feet.halt();
-		this.breath.spend(which.price);
+		this.breath.spend(ComradeSongs.spends(this, which.price));
 		this.done.put(which, this.level().getGameTime());
 		int hands = 0;
 		for (int i = 0; i < this.arms.size(); i++) {
@@ -482,6 +502,8 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		if (this.move != null) {
 			ComradeMove before = this.move;
 			this.move = null;
+			this.shields = false;
+			this.horn.ends(this.moveTicks);
 			this.entityData.set(DATA_MOVE, 0);
 			this.mind.ended(before);
 		}
@@ -501,39 +523,17 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 		if (held >= 0 && this.arm() != this.hand(held) && held < this.arms.size()) {
 			this.takes(this.hand(held));
 		}
-		this.goes(now, t);
+		this.feet.carried(now, t, this.facing);
 		for (ComradeMove.Hit hit : now.hits) {
 			if (hit.tick() == t) {
 				ComradeActs.strikes(level, this, now, hit, this.way);
 			}
 		}
 		this.kit.uses(level, now, t);
+		this.horn.tick(level, t);
 		if (++this.moveTicks >= now.length) {
 			this.ends();
 		}
-	}
-
-	/** Over the ground as the take has it, for one tick: not into the dragon, unless it is one that goes through, and not off the ground of the fight. */
-	private void goes(final ComradeMove now, final int t) {
-		double[] was = now.carried(t, this.far());
-		double[] is = now.carried(t + 1.0F, this.far());
-		double share = now.kind == ComradeMove.Kind.ROLL ? this.flesh.hurt().roll() : 1.0;
-		Vec3 ahead = Vec3.directionFromRotation(0.0F, this.facing);
-		Vec3 step = ahead.scale((is[0] - was[0]) * share).add(new Vec3(-ahead.z, 0.0, ahead.x).scale((is[1] - was[1]) * share));
-		if (step.lengthSqr() > 1.0E-8 && (!now.passes() && this.meets(step) || this.dragon() != null && !DragonOmen.inside(this.dragon(), this.position().add(step)))) {
-			step = Vec3.ZERO;
-		}
-		this.setDeltaMovement(step.x, this.getDeltaMovement().y, step.z);
-	}
-
-	/** Whether a step this way would take them into some part of the dragon that they are not in already. */
-	private boolean meets(final Vec3 step) {
-		if (this.dragon() == null) {
-			return false;
-		}
-		AABB here = this.getBoundingBox();
-		AABB there = here.move(step).inflate(0.1, 0.0, 0.1);
-		return DragonOmen.spots(this.dragon()).stream().anyMatch(spot -> spot.box().intersects(there) && !spot.box().intersects(here));
 	}
 
 	/** Turned toward this, no faster than {@code step} degrees a tick, with their eyes still on what they mind. */
@@ -557,7 +557,16 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	/** Nobody's blow and nobody's eye stops at them while they are on their feet; down, they can be given a hand. */
 	@Override
 	public boolean isPickable() {
-		return this.fallen();
+		return this.fallen() || ComradeAids.offered(this);
+	}
+
+	/** A hand to somebody who is down, or a foot on the shield held up for them. */
+	@Override
+	protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
+		if (player instanceof ServerPlayer hunter && hand == InteractionHand.MAIN_HAND && this.band != null && !this.band.aids().steps(this, hunter)) {
+			this.helped(HAND);
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	@Override

@@ -2,7 +2,9 @@ package life.shizune.mistinn.dragon;
 
 import java.util.List;
 import java.util.Set;
+
 import life.shizune.mistinn.boss.PlayerModel;
+import life.shizune.mistinn.comrade.ComradeGreat;
 import life.shizune.mistinn.comrade.ComradeParty;
 import life.shizune.mistinn.comrade.ComradePick;
 import life.shizune.mistinn.duel.Duel;
@@ -65,6 +67,7 @@ public final class DragonHunt {
 	public static void init() {
 		DragonFalls.init();
 		ComradePick.init();
+		ComradeGreat.init();
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> touches(player, level, hand, pos));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> touches(player, level, hand, hit.getBlockPos()));
 	}

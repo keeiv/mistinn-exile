@@ -343,6 +343,7 @@ public final class BodyService {
 		// and by what the hardest challenges taught
 		damage *= life.shizune.mistinn.trial.BoonGuards.taken(player, source, Covering.bared(hit));
 		damage = life.shizune.mistinn.gear.WishArmor.met(player, source, hit, damage);
+		damage = life.shizune.mistinn.comrade.ComradeSongs.taken(player, source, hit.part(), damage);
 		player.causeFoodExhaustion(source.getFoodExhaustion());
 		// a heavy blow breaks off whatever the hunter was treating or mending
 		TreatmentService.hurt(player, damage);

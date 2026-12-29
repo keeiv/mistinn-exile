@@ -25,6 +25,12 @@ final class ComradeMind {
 	/** How long they stand off between two things they do, in ticks. */
 	private static final int RESTS = 22;
 	private static final int HURT = 14;
+	private static final int SETTLES = 6;
+	/** For how long nothing may be coming for a song to be begun, in seconds; how far from any of it that is done; and how long they wait for the time, and leave it after. */
+	private static final float SONG = 3.4F;
+	private static final double OFF = 5.5;
+	private static final int WAITS = 110;
+	private static final int LEAVES = 200;
 	/** How near a lamp may come before they do something about it, in seconds. */
 	private static final float LAMP = 0.3F;
 	/** How far a place is that they run to rather than walk. */
@@ -58,6 +64,8 @@ final class ComradeMind {
 	private int rests;
 	/** The lamp they are letting come on. */
 	private @Nullable GhostFire fire;
+	/** Since when they have been waiting for the time to blow what they have the notes of. */
+	private long waits;
 
 	ComradeMind(final Comrade self) {
 		this.self = self;
@@ -80,6 +88,9 @@ final class ComradeMind {
 		if (this.fire != null && this.fire.isAlive() && this.self.move() == ComradeMove.THROUGH_FIRE) {
 			return this.fire.position();
 		}
+		if (this.self.hunter() != null && (this.self.move() == ComradeMove.PLATFORM || this.self.move() == ComradeMove.SILK_SAVE)) {
+			return this.self.hunter().position();
+		}
 		AABB part = dragon == null ? null : this.post.at(dragon);
 		return part == null ? this.looks() : part.getCenter();
 	}
@@ -99,6 +110,9 @@ final class ComradeMind {
 	}
 
 	void ended(final ComradeMove move) {
+		if (move.kind == ComradeMove.Kind.PLAY) {
+			this.rests = Math.max(this.rests, SETTLES);
+		}
 		if (STRIKES.contains(move.kind)) {
 			// wherever they have just struck from is where they are looked for
 			this.post.leaves(this.self.position());
@@ -143,13 +157,21 @@ final class ComradeMind {
 			this.self.band().sees(omen, now);
 		}
 		ComradeMove move = this.self.move();
+		ComradeAids aids = this.self.band() == null ? null : this.self.band().aids();
+		if (aids != null && (move == null || move.kind == ComradeMove.Kind.BLOW || this.breaks(move)) && aids.hauls(this.self, dragon, omen, now)) {
+			this.forgets();
+			return;
+		}
 		if (move != null && !this.breaks(move)) {
 			return;
 		}
 		if (this.lamp(dragon, now) || this.danger(omen, now) || move != null) {
 			return;
 		}
-		if (this.helps() || this.tends(omen, now)) {
+		if (this.helps(omen, now) || aids != null && aids.begins(this.self, dragon, omen, now)) {
+			return;
+		}
+		if (this.gathers(dragon, now) || this.tends(omen, now) || this.plays(dragon, omen, now)) {
 			return;
 		}
 		this.fights(dragon, omen, now);
@@ -264,10 +286,16 @@ final class ComradeMind {
 
 	// ── The hunter, and themselves ─────────────────────────────────
 
-	private boolean helps() {
+	private boolean helps(final @Nullable DragonOmen omen, final long now) {
 		ComradeBand band = this.self.band();
-		ServerPlayer down = band == null ? null : band.down();
-		if (down == null || !band.goes(this.self)) {
+		LivingEntity down = band == null ? null : band.down();
+		if (down != null && !band.goes(this.self)) {
+			return false;
+		}
+		if (down == null && band != null && (omen == null || !omen.comes(now) || omen.open())) {
+			down = band.lies(this.self);
+		}
+		if (down == null) {
 			return false;
 		}
 		if (this.self.distanceTo(down) > HANDS) {
@@ -303,6 +331,59 @@ final class ComradeMind {
 		return false;
 	}
 
+	/** They have been called together for something: a step back, and their eyes on the dragon. */
+	private boolean gathers(final WhiteDragon dragon, final long now) {
+		if (this.self.band() == null || !this.self.band().chord().holds(this.self, now)) {
+			return false;
+		}
+		Vec3 here = this.self.position();
+		AABB nearest = DragonOmen.spots(dragon).get(ComradeActs.nearest(DragonOmen.spots(dragon), here)).box();
+		Vec3 away = here.subtract(nearest.getCenter()).multiply(1.0, 0.0, 1.0);
+		Vec3 out = here.add((away.lengthSqr() < 0.01 ? this.self.faces().scale(-1.0) : away.normalize()).scale(3.0));
+		if (nearest.distanceToSqr(here) < OFF * OFF && this.self.stands(out)) {
+			this.self.feet.go(out, true);
+		} else {
+			this.self.feet.stop();
+		}
+		return true;
+	}
+
+	/**
+	 * A song they have the notes of is blown from a little way off, when nothing is about to come there for as long as it takes. They
+	 * wait for that, but not for ever; and while the dragon lies open there are better things to do.
+	 */
+	private boolean plays(final WhiteDragon dragon, final @Nullable DragonOmen omen, final long now) {
+		ComradeSong song = this.self.horn.best(now);
+		if (song == null || omen != null && omen.open() || now < this.waits) {
+			return false;
+		}
+		if (this.waits == 0L || now - this.waits > WAITS + LEAVES) {
+			this.waits = now;
+		}
+		if (now - this.waits > WAITS) {
+			this.waits = now + LEAVES;
+			return false;
+		}
+		Vec3 here = this.self.position();
+		AABB nearest = DragonOmen.spots(dragon).get(ComradeActs.nearest(DragonOmen.spots(dragon), here)).box();
+		Vec3 away = here.subtract(nearest.getCenter()).multiply(1.0, 0.0, 1.0);
+		Vec3 out = here.add((away.lengthSqr() < 0.01 ? this.self.faces().scale(-1.0) : away.normalize()).scale(4.0));
+		if (Math.sqrt(nearest.distanceToSqr(here)) < OFF && this.self.stands(out)) {
+			if (omen != null && omen.comes(now) && omen.first(this.goes(here, out), now, WIDE) < MINDS) {
+				return false;
+			}
+			this.self.feet.go(out, true);
+			return true;
+		}
+		if (omen != null && omen.comes(now) && omen.first(new ComradeWays.Stand(here), now, WIDE) < SONG) {
+			this.self.feet.stop();
+			return true;
+		}
+		this.waits = 0L;
+		this.self.horn.begins(song, dragon.position().subtract(here));
+		return true;
+	}
+
 	/** One of those they are looked at for. */
 	private void shows(final ComradeShow.Cue cue, final long now) {
 		this.fire = null;
@@ -320,6 +401,7 @@ final class ComradeMind {
 		boolean turn = this.self.band() != null && this.self.band().turn(this.self, now);
 		this.post.seen(turn);
 		this.post.look(dragon, omen);
+		this.self.horn.thinks();
 		AABB part = this.post.at(dragon);
 		if (part != null && this.rests <= 0) {
 			ComradeShow.Cue cue = ComradeShow.best(this.self, omen, now, part);

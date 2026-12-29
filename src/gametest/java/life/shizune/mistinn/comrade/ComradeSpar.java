@@ -8,6 +8,7 @@ import java.util.Map;
 import life.shizune.mistinn.dragon.DragonOmen;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.registry.DragonEntities;
+import life.shizune.mistinn.stamina.StaminaService;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
 public final class ComradeSpar {
 	/** Everything they think with. */
 	public static final List<String> THINKS = List.of("comrade/Comrade", "comrade/ComradeActs", "comrade/ComradeArts", "comrade/ComradeBand", "comrade/ComradeBreath", "comrade/ComradeDodge",
-		"comrade/ComradeEyes", "comrade/ComradeFeet", "comrade/ComradeKit", "comrade/ComradeMind", "comrade/ComradeMove", "comrade/ComradePost", "comrade/ComradeWays", "comrade/ComradeWho",
+		"comrade/ComradeEyes", "comrade/ComradeFalls", "comrade/ComradeHorn", "comrade/ComradeSongs", "comrade/ComradeGreat", "comrade/ComradeAids",
+		"comrade/ComradeFeet", "comrade/ComradeKit", "comrade/ComradeMind", "comrade/ComradeMove", "comrade/ComradePost", "comrade/ComradeWays", "comrade/ComradeWho",
 		"comrade/ComradeShow", "comrade/ComradeTake", "comrade/ComradeArrow", "comrade/ComradeArm", "comrade/ComradeParty",
 		"dragon/DragonOmen", "dragon/DragonCrowd");
 
@@ -28,6 +30,7 @@ public final class ComradeSpar {
 	private static final class Told {
 		final Map<ComradeMove, Integer> moves = new EnumMap<>(ComradeMove.class);
 		final List<String> lines = new ArrayList<>();
+		final List<ComradeArm> arms = new ArrayList<>();
 		ComradeMove last;
 		int start = -1;
 		int running;
@@ -45,6 +48,9 @@ public final class ComradeSpar {
 	private final WhiteDragon dragon;
 	private final ServerPlayer hunter;
 	private final Map<Comrade, Told> all = new java.util.LinkedHashMap<>();
+	/** Whether the hunter strikes as well, and whether they never have any breath. */
+	public boolean answers;
+	public boolean breathless;
 	private int tick;
 	private int times = -1;
 	private int hunters;
@@ -92,12 +98,41 @@ public final class ComradeSpar {
 		one.comes(who, List.of(arms), this.band);
 		level.addFreshEntity(one);
 		this.all.put(one, new Told());
+		this.all.get(one).arms.addAll(List.of(arms));
 		return one;
+	}
+
+	/** Whether the hunter has struck back in time, how often the dragon has been brought down between them, and how often they were hauled out. */
+	public int answered() {
+		return this.band.chord().struck;
+	}
+
+	public int stuns() {
+		return this.band.chord().stuns;
+	}
+
+	public int hauls() {
+		return this.band.aids().hauls;
+	}
+
+	/** How many songs were blown to the end. */
+	public int blown() {
+		return this.all.keySet().stream().mapToInt(one -> one.horn.blown.size()).sum();
 	}
 
 	/** One tick looked at. */
 	public void goes(final ServerLevel level) {
 		this.tick++;
+		if (this.breathless) {
+			StaminaService.spend(this.hunter, 200.0F);
+		}
+		if (this.answers && this.tick % 12 == 0) {
+			// a hunter who goes on striking, as one does
+			float before = this.dragon.getHealth();
+			this.dragon.damageCooldownTime = 0;
+			this.dragon.hurtServer(level, this.hunter.damageSources().playerAttack(this.hunter), 1.0F);
+			this.health -= before - this.dragon.getHealth();
+		}
 		// whoever fights it has their eyes on it
 		this.hunter.lookAt(EntityAnchorArgument.Anchor.EYES, this.dragon.where("head"));
 		this.done += Math.max(0.0F, this.health - this.dragon.getHealth());
@@ -125,6 +160,9 @@ public final class ComradeSpar {
 			}
 			if (one.fallen()) {
 				told.down++;
+			}
+			if (!told.arms.contains(one.arm())) {
+				this.wrong.add(this.tick + ": " + one.who() + " has a " + one.arm() + " they never brought");
 			}
 			double went = one.position().subtract(told.was).horizontalDistance();
 			told.running += one.feet.running() ? 1 : 0;
@@ -155,6 +193,11 @@ public final class ComradeSpar {
 				one.who(), score.blows, score.landed, score.shows, score.answers, score.hurts, one.fell(),
 				one.kit.needles(), score.helps, told.running / (double) this.tick, told.walking / (double) this.tick, told.down / (double) this.tick, told.longest,
 				told.near / (double) this.tick, told.breath / this.tick, told.moves));
+			ComradeGreat chord = one.band().chord();
+			ComradeAids aids = one.band().aids();
+			out.append(String.format(Locale.ROOT, "    hauled %d, offered %d, lifted %d, warded %d%n", aids.hauls, aids.offers, aids.lifts, aids.wards));
+			out.append(String.format(Locale.ROOT, "    blew %s, broke off %d; together %d, answered %d, lost %d, broken into %d, brought down %d%n", one.horn.blown, one.horn.broken,
+				chord.times, chord.struck, chord.lost, chord.brokenInto, chord.stuns));
 			told.lines.stream().limit(lines).forEach(line -> out.append("    ").append(line).append(System.lineSeparator()));
 		});
 		return out.toString();

@@ -46,6 +46,9 @@ final class ComradeActs {
 	/** One blow of a move, on the tick it lands. */
 	static void strikes(final ServerLevel level, final Comrade self, final ComradeMove move, final ComradeMove.Hit hit, final Vec3 way) {
 		sounds(level, self, move, hit);
+		if (hit.of() == ComradeMove.Of.BLUNT) {
+			self.horn.struck(move.note(hit));
+		}
 		WhiteDragon dragon = self.dragon();
 		if (dragon == null) {
 			return;
@@ -105,6 +108,9 @@ final class ComradeActs {
 		boolean silk = hit.of() == ComradeMove.Of.SILK;
 		float harm = harm(self, hit.harm()) * (silk ? 1.0F : self.kit.strength(arm));
 		self.mind.cut(blow(level, self, dragon, spots.get(box).quarter(), self, harm));
+		if (hit.of() == ComradeMove.Of.BLUNT && self.band() != null) {
+			self.band().chord().blunt(dragon, spots.get(box).quarter() == DragonQuarter.HEAD, hit.harm(), level.getGameTime());
+		}
 		self.cut = new Cut(box, at.subtract(spots.get(box).box().getCenter()), level.getGameTime());
 		if (!silk) {
 			self.kit.wears(arm, hit.harm() >= WHOLE * 1.6F ? Edge.HEAVY : Edge.LIGHT);

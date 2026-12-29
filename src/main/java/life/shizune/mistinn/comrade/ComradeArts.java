@@ -22,6 +22,11 @@ final class ComradeArts {
 	private static final int HANDS = 400;
 	private static final double SWAPS = 1.5;
 	private static final int RELAYS = 240;
+	/** From when on a song is wanted enough for them to have the horn out for it, and how soon they do. */
+	private static final double CALLED = 0.5;
+	private static final int SOONER = 120;
+	/** What it is worth to them that a blow has the notes in it for the song they are working at. */
+	private static final double SONGS = 1.6;
 	/** How long goes by between two of them, in ticks, and how little having left one alone counts for while the dragon lies open. */
 	private static final int BETWEEN = 22;
 	private static final double OPEN = 0.3;
@@ -42,7 +47,7 @@ final class ComradeArts {
 			if (lands <= 0.0) {
 				continue;
 			}
-			double fresh = FRESH * Math.min(1.0, self.since(move) / WHILE) + (move.kind == ComradeMove.Kind.SWAP ? SWAPS : 0.0);
+			double fresh = FRESH * Math.min(1.0, self.since(move) / WHILE) + (move.kind == ComradeMove.Kind.SWAP ? SWAPS + self.horn.calls() : 0.0) + SONGS * self.horn.brings(move);
 			double worth = open > 0.5F ? within(move, lands, open * 20.0) + fresh * OPEN : lands / (move.free + 6) * 1.6 + fresh;
 			if (worth > most && safe(self, omen, now, move)) {
 				most = worth;
@@ -68,8 +73,8 @@ final class ComradeArts {
 		}
 		boolean more = self.arms().size() > 1;
 		return switch (move) {
-			case CHANGE -> more && self.armed() >= HANDS;
-			case RELAY -> more && self.rested(move, RELAYS);
+			case CHANGE -> more && !self.horn.busy() && self.armed() >= (self.horn.calls() > CALLED ? SOONER : HANDS);
+			case RELAY -> more && !self.horn.busy() && self.rested(move, RELAYS);
 			default -> move.kind == ComradeMove.Kind.BLOW;
 		};
 	}

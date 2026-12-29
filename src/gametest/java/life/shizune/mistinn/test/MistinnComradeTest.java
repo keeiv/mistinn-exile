@@ -85,7 +85,10 @@ public final class MistinnComradeTest {
 			with.joins(helper.getLevel(), ComradeWho.APOSTLE, ComradeArm.LONGSWORD, ComradeArm.HORN, ComradeArm.GREATSWORD);
 			with.joins(helper.getLevel(), ComradeWho.CLARE, ComradeArm.BOW);
 			with.joins(helper.getLevel(), ComradeWho.MAREN, ComradeArm.SHIELD);
+			with.answers = true;
 		}, with -> {
+			helper.assertTrue(with.blown() >= 1, "not one song in two minutes");
+			helper.assertTrue(with.answered() >= 1, "the hunter never had the last note");
 			helper.assertTrue(with.hunters() >= 0.6, "no more than " + with.hunters() + " of it is meant for the hunter");
 			helper.succeed();
 		});
@@ -99,7 +102,48 @@ public final class MistinnComradeTest {
 			with.joins(helper.getLevel(), ComradeWho.CLARE, ComradeArm.HORN);
 			with.joins(helper.getLevel(), ComradeWho.MAREN, ComradeArm.HORN);
 		}, with -> {
+			helper.assertTrue(with.blown() >= 3, "no more than " + with.blown() + " songs from three horns in two minutes");
+			helper.assertTrue(with.stuns() >= 1, "three horns do not bring it down");
 			helper.assertTrue(with.hunters() >= 0.6, "no more than " + with.hunters() + " of it is meant for the hunter");
+			helper.succeed();
+		});
+	}
+
+	/** All three beside somebody who stays far off, as one with a bow does, against one whose lamps are out. */
+	@GameTest(maxTicks = 2600)
+	public void threeInTheDark(final GameTestHelper helper) {
+		fight(helper, DragonSpar.Style.FAR, DragonPhase.DARK, 2400, with -> {
+			with.joins(helper.getLevel(), ComradeWho.APOSTLE, ComradeArm.SPEAR, ComradeArm.BLADE, ComradeArm.HORN);
+			with.joins(helper.getLevel(), ComradeWho.CLARE, ComradeArm.BOW);
+			with.joins(helper.getLevel(), ComradeWho.MAREN, ComradeArm.SHIELD);
+		}, with -> {
+			helper.assertTrue(with.hunters() >= 0.6, "no more than " + with.hunters() + " of it is meant for the hunter");
+			helper.succeed();
+		});
+	}
+
+	/** And at the very last, beside one who strikes at whatever is near. */
+	@GameTest(maxTicks = 2600)
+	public void threeAtTheLast(final GameTestHelper helper) {
+		fight(helper, DragonSpar.Style.GREEDY, DragonPhase.LAST, 2400, with -> {
+			with.joins(helper.getLevel(), ComradeWho.APOSTLE, ComradeArm.GREATSWORD, ComradeArm.LONGSWORD, ComradeArm.HORN);
+			with.joins(helper.getLevel(), ComradeWho.CLARE, ComradeArm.HORN);
+			with.joins(helper.getLevel(), ComradeWho.MAREN, ComradeArm.SHIELD);
+		}, with -> {
+			helper.assertTrue(with.hunters() >= 0.6, "no more than " + with.hunters() + " of it is meant for the hunter");
+			helper.succeed();
+		});
+	}
+
+	/** Somebody with no breath left who stands where it falls is hauled out from under it, now and then. */
+	@GameTest(maxTicks = 2600)
+	public void theLine(final GameTestHelper helper) {
+		fight(helper, DragonSpar.Style.GUARD, DragonPhase.WHITE, 2400, with -> {
+			with.joins(helper.getLevel(), ComradeWho.APOSTLE, ComradeArm.LONGSWORD);
+			with.breathless = true;
+		}, with -> {
+			helper.assertTrue(with.hauls() >= 1, "nobody ever hauled them out");
+			helper.assertTrue(with.hauls() <= 3, "they were hauled out " + with.hauls() + " times in two minutes");
 			helper.succeed();
 		});
 	}

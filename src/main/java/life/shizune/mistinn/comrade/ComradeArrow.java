@@ -1,7 +1,9 @@
 package life.shizune.mistinn.comrade;
 
 import java.util.List;
+
 import life.shizune.mistinn.dragon.DragonOmen;
+import life.shizune.mistinn.dragon.DragonQuarter;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -133,6 +135,7 @@ public final class ComradeArrow extends Entity {
 			return;
 		}
 		boolean hurt = ComradeActs.blow(level, this.by, dragon, spots.get(this.box).quarter(), this, this.harm);
+		this.opened(spots.get(this.box).quarter());
 		this.by.mind.cut(hurt);
 		if (this.lit()) {
 			this.bursts(level);
@@ -153,12 +156,20 @@ public final class ComradeArrow extends Entity {
 			this.setPos(spot.box().getCenter().add(this.off));
 			if (level.getGameTime() >= this.due) {
 				this.by.mind.cut(ComradeActs.blow(level, this.by, dragon, spot.quarter(), this, this.harm));
+				this.opened(spot.quarter());
 				this.bursts(level);
 			}
 		} else if (this.due > 0L && level.getGameTime() >= this.due) {
 			this.bursts(level);
 		} else if (++this.stood > STANDS && this.due == 0L) {
 			this.discard();
+		}
+	}
+
+	/** One that goes off in a part of it leaves that open for the hunter for a while. */
+	private void opened(final DragonQuarter quarter) {
+		if (this.lit() && this.by.band() != null) {
+			this.by.band().songs().opens(quarter);
 		}
 	}
 

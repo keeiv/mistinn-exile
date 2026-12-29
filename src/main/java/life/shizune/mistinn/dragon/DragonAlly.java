@@ -1,6 +1,7 @@
 package life.shizune.mistinn.dragon;
 
 import life.shizune.mistinn.boss.PlayerAction;
+import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -16,6 +17,20 @@ public interface DragonAlly {
 
 	/** What they are seen to be at, if it is more than walking and striking. */
 	@Nullable PlayerAction seen();
+
+	/** Whether they stand behind a guard for somebody else, and stop what is meant for them. */
+	default boolean shields() {
+		return false;
+	}
+
+	/** Somebody else has struck the dragon, or sent a lamp back to it. */
+	default void along(final LivingEntity by) {
+	}
+
+	/** How much more of a blow stays in this quarter of the dragon for what they have done, 1 for no more than ever. */
+	default float gathers(final DragonQuarter quarter) {
+		return 1.0F;
+	}
 
 	/** A lamp has come to them: how they meet it. */
 	Meets meets(GhostFire fire);

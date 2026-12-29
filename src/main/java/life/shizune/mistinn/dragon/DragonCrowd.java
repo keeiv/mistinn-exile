@@ -5,6 +5,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import life.shizune.mistinn.comrade.ComradeSongs;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +22,7 @@ final class DragonCrowd {
 	private static final double MOST = 0.34;
 	private static final double KEEPS = 0.955;
 	/** So many moves are taken to have been the hunter's before it all begins. */
-	private static final double AT_FIRST = 3.0;
+	private static final double AT_FIRST = 1.0;
 	/** What a hunter is worth to it beside somebody else who stands as near, and the most that being struck by them adds. */
 	private static final double LESS = 5.0;
 	private static final double GALLED = 14.0;
@@ -55,6 +57,15 @@ final class DragonCrowd {
 		}
 	}
 
+	/** They hear of what one of the hunters has done to it. */
+	void heard(final LivingEntity by) {
+		for (LivingEntity each : List.copyOf(this.with)) {
+			if (each instanceof DragonAlly ally) {
+				ally.along(by);
+			}
+		}
+	}
+
 	/** It has settled on something, meant for this one. */
 	void begins(final DragonMove move, final LivingEntity meant) {
 		if (this.with.isEmpty() || DragonPeril.last(move) <= 0.0F) {
@@ -82,10 +93,19 @@ final class DragonCrowd {
 		return this.lets() ? this.galled.getOrDefault(one.getUUID(), 0.0) - LESS : -1000.0;
 	}
 
-	/** The last of its health is a hunter's to take: what a blow of anybody else's is, so that it leaves that. */
+	/** How much more of a blow stays in this quarter of it, for what they have done there or blown. */
+	float gathers(final DragonQuarter quarter) {
+		float most = 1.0F;
+		for (LivingEntity each : this.with) {
+			most = each instanceof DragonAlly ally ? Math.max(most, ally.gathers(quarter)) : most;
+		}
+		return most;
+	}
+
+	/** What a blow of this one's comes to with all that holds for them; but the last of its health is a hunter's to take, and anybody else's leaves that. */
 	static float leaves(final LivingEntity dragon, final @Nullable Entity by, final float amount) {
 		// where it is sorest a blow tells twice as much and a little more
-		return by instanceof DragonAlly ? Math.clamp((dragon.getHealth() - dragon.getMaxHealth() * LAST) / 2.1F, 0.0F, amount) : amount;
+		return by instanceof DragonAlly ? Math.clamp((dragon.getHealth() - dragon.getMaxHealth() * LAST) / 2.1F, 0.0F, amount * ComradeSongs.power(by)) : amount * ComradeSongs.power(by);
 	}
 
 	/** Whether this may be meant for that one: its great moves are the hunter's. */
