@@ -29,7 +29,7 @@ final class DragonCrowd {
 	/** How fast it gets over that. */
 	private static final double COOLS = 0.988;
 	/** What a hard blow of theirs counts for, by the share of its health it took. */
-	private static final double GALLS = 900.0;
+	private static final double GALLS = 1800.0;
 	private static final float LAST = 0.01F;
 	private final List<LivingEntity> with = new ArrayList<>();
 	private final Map<UUID, Double> galled = new HashMap<>();

@@ -102,6 +102,10 @@ final class ComradeArts {
 
 	/** Whether nothing comes to them before they could be off again, and there is a way out of what comes after that. */
 	private static boolean safe(final Comrade self, final @Nullable DragonOmen omen, final long now, final ComradeMove move) {
+		if (omen != null && omen.roars(self.position(), now) < move.free * 0.05F) {
+			// they would be caught by its roar with their arms full
+			return false;
+		}
 		if (omen == null || !omen.comes(now)) {
 			return true;
 		}

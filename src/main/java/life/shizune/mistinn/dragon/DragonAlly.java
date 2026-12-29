@@ -32,6 +32,10 @@ public interface DragonAlly {
 		return 1.0F;
 	}
 
+	/** This much breath is roared out of them. */
+	default void winded(final float breath) {
+	}
+
 	/** A lamp has come to them: how they meet it. */
 	Meets meets(GhostFire fire);
 

@@ -187,6 +187,13 @@ final class DragonDeeds {
 					this.lays(level);
 				}
 			}
+			case ROAR, CRY -> {
+				for (DragonRoar each : DragonRoar.of(move)) {
+					if (this.comes(now, each.at)) {
+						each.out(level, this.dragon);
+					}
+				}
+			}
 			case HANG_BEAT -> {
 				if (this.comes(now, 0.98F) || this.comes(now, 1.80F)) {
 					this.blows(level);
