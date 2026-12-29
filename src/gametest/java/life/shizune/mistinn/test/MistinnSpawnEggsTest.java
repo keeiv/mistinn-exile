@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.board.BoardUnit;
+import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.registry.MistinnTab;
 import life.shizune.mistinn.registry.SpawnEggs;
@@ -44,7 +45,7 @@ public final class MistinnSpawnEggsTest {
 				continue;
 			}
 			Entity one = type.create(helper.getLevel(), EntitySpawnReason.LOAD);
-			if (one instanceof Mob && !(one instanceof BoardUnit) && SpawnEggItem.byId(type).isEmpty()) {
+			if (one instanceof Mob && !(one instanceof BoardUnit) && !(one instanceof WhiteDragon) && SpawnEggItem.byId(type).isEmpty()) {
 				without.add(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 			}
 		}

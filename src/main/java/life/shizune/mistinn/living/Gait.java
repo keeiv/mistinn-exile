@@ -9,6 +9,8 @@ package life.shizune.mistinn.living;
 public final class Gait {
 	/** Standing, a foot this far out of its place is moved, in lengths of its leg. */
 	private static final float STRAY = 0.1F;
+	/** Two feet no further apart than this are as far back as each other. */
+	private static final double EVEN = 0.03;
 	/** How long before it is lifted a foot begins to give up its weight, as a share of the cycle. */
 	private static final float GIVES = 0.16F;
 	/** A foot that has been hanging has this for how far through its swing it is. */
@@ -148,7 +150,8 @@ public final class Gait {
 		double right = this.behind(this.legs[2], way);
 		float down = this.build.down(0.3F);
 		this.since = 0.0F;
-		this.beat = (left > right ? down - 0.09F : down + 0.41F) % 1.0F;
+		// standing square it always leads with the same foot, or a hair's breadth would settle how the whole of it swings
+		this.beat = (left > right - EVEN ? down - 0.09F : down + 0.41F) % 1.0F;
 		for (int i = 0; i < this.legs.length; i++) {
 			this.legs[i].was = this.at(i);
 			this.legs[i].due = false;

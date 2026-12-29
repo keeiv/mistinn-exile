@@ -1,0 +1,598 @@
+package life.shizune.mistinn.dragon;
+
+import life.shizune.mistinn.registry.DragonEntities;
+import life.shizune.mistinn.registry.DragonSounds;
+import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.weapon.ParryService;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * 鬼火: one of the lamps about the white dragon. It is a thing in the world, with a place, a pace and a weight of its own.
+ * With a thread to a bone it is the dragon's, and a blow on it runs up the thread; with none it is anybody's. A lost one
+ * lies low on the ground and goes out if it is struck; one sent at a hunter bursts on them, or goes back where it is struck.
+ */
+public final class GhostFire extends LivingEntity {
+	private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(GhostFire.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> DATA_DRAGON = SynchedEntityData.defineId(GhostFire.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Integer> DATA_LAMP = SynchedEntityData.defineId(GhostFire.class, EntityDataSerializers.INT);
+	/** How near its thread is to parting, 0 to 1. */
+	private static final EntityDataAccessor<Float> DATA_STRAIN = SynchedEntityData.defineId(GhostFire.class, EntityDataSerializers.FLOAT);
+
+	/** What one of them may be doing. */
+	public enum State {
+		/** About the dragon, on its thread. */
+		KEPT,
+		/** On its thread still, and swelling: it is about to be let go at someone. */
+		READY,
+		/** On its way to someone. */
+		SENT,
+		/** On its way back, by a hunter's hand. */
+		TURNED,
+		/** Low on the ground, and nobody's. */
+		LOST,
+		/** Carried in the dragon's teeth. */
+		HELD,
+		/** Going out. */
+		OUT;
+
+		private static final State[] ALL = values();
+	}
+
+	/** How long it swells before it is let go, in ticks: as seen, and longer for someone who is looking away. */
+	public static final int WINDUP = 17;
+	public static final int WINDUP_UNSEEN = 23;
+	/** In the last of those it no longer follows whoever it is meant for. */
+	private static final int LOCKED = 3;
+	/** Blocks a tick: as it is let go, at its fastest, and near whoever it is for. */
+	private static final double SLOWEST = 8.0 / 20.0;
+	private static final double FASTEST = 14.0 / 20.0;
+	private static final double NEAR = 9.0 / 20.0;
+	private static final double GAINS = 0.6 / 20.0;
+	/** How long it bends after them, and how far round it may come in all, in radians. */
+	private static final int FOLLOWS = 11;
+	private static final double BENDS = 28.0 * Mth.DEG_TO_RAD;
+	/** How far it goes before it is lost, and how fast and how far once it is struck back. */
+	private static final double FARTHEST = 22.0;
+	private static final double BACK = 26.0 / 20.0;
+	private static final double BACK_FARTHEST = 56.0;
+	/** A lost one cannot be taken up again before this many ticks. */
+	public static final int COOLS = 44;
+	/** How long one takes to go out. */
+	public static final int DIES = 8;
+	/** A swing that begins this many ticks before it could reach is still a swing at it. */
+	private static final int EARLY = 3;
+	private static final double REACHED = 4.0;
+
+	private Vec3 way = Vec3.ZERO;
+	private double gone;
+	private double bent;
+	private int since;
+	private int windup;
+	private double pace = 1.0;
+	private @Nullable Entity meant;
+	private Vec3 lockedOn = Vec3.ZERO;
+	private int struckAt = -100;
+	private Vec3 struckWay = Vec3.ZERO;
+	private @Nullable LivingEntity struckBy;
+	private int seenState = -1;
+	private int before;
+	private int stateSince;
+
+	public GhostFire(final EntityType<? extends GhostFire> type, final Level level) {
+		super(type, level);
+		this.setNoGravity(true);
+	}
+
+	public static AttributeSupplier.Builder createAttributes() {
+		return LivingEntity.createLivingAttributes().add(Attributes.MAX_HEALTH, 4.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+	}
+
+	/** Lights one where a lamp of the dragon's belongs. */
+	static @Nullable GhostFire light(final ServerLevel level, final WhiteDragon dragon, final DragonLamp lamp, final Vec3 at) {
+		GhostFire fire = DragonEntities.GHOST_FIRE.create(level, EntitySpawnReason.TRIGGERED);
+		if (fire == null) {
+			return null;
+		}
+		fire.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		fire.entityData.set(DATA_DRAGON, dragon.getId());
+		fire.entityData.set(DATA_LAMP, lamp.ordinal());
+		level.addFreshEntity(fire);
+		return fire;
+	}
+
+	@Override
+	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(DATA_STATE, 0);
+		builder.define(DATA_DRAGON, -1);
+		builder.define(DATA_LAMP, 0);
+		builder.define(DATA_STRAIN, 0.0F);
+	}
+
+	// ── What it is ─────────────────────────────────────────────────
+
+	public State state() {
+		return State.ALL[Math.clamp(this.entityData.get(DATA_STATE), 0, State.ALL.length - 1)];
+	}
+
+	void become(final State state) {
+		this.entityData.set(DATA_STATE, state.ordinal());
+		this.since = 0;
+	}
+
+	/** What it was before that, on this side. */
+	public State before() {
+		return State.ALL[this.before];
+	}
+
+	/** Ticks since it became what it is, on this side. */
+	public float age(final float partial) {
+		return this.tickCount - this.stateSince + partial;
+	}
+
+	public @Nullable WhiteDragon dragon() {
+		return this.level().getEntity(this.entityData.get(DATA_DRAGON)) instanceof WhiteDragon dragon ? dragon : null;
+	}
+
+	public DragonLamp lamp() {
+		return DragonLamp.of(this.entityData.get(DATA_LAMP));
+	}
+
+	void tie(final DragonLamp lamp) {
+		this.entityData.set(DATA_LAMP, lamp.ordinal());
+		this.entityData.set(DATA_STRAIN, 0.0F);
+		this.become(State.KEPT);
+	}
+
+	/** Whether there is a thread from it to a bone. */
+	public boolean tied() {
+		State state = this.state();
+		return state == State.KEPT || state == State.READY;
+	}
+
+	public float strain() {
+		return this.entityData.get(DATA_STRAIN);
+	}
+
+	void strain(final float strain) {
+		if (Math.abs(strain - this.strain()) > 0.02F) {
+			this.entityData.set(DATA_STRAIN, strain);
+		}
+	}
+
+	/** Whether the dragon may take it up again. */
+	boolean cooled() {
+		return this.state() == State.LOST && this.since >= COOLS && this.onGround();
+	}
+
+	/** Who it is meant for, while it swells or flies. */
+	@Nullable Entity meant() {
+		return this.meant;
+	}
+
+	public Vec3 middle() {
+		return this.position().add(0.0, this.getBbHeight() * 0.5, 0.0);
+	}
+
+	// ── Each tick ──────────────────────────────────────────────────
+
+	@Override
+	public void onSyncedDataUpdated(final EntityDataAccessor<?> key) {
+		super.onSyncedDataUpdated(key);
+		if (DATA_STATE.equals(key) && this.seenState != this.entityData.get(DATA_STATE)) {
+			this.before = Math.max(0, this.seenState);
+			this.seenState = this.entityData.get(DATA_STATE);
+			this.stateSince = this.tickCount;
+		}
+	}
+
+	/** It has no limbs, no breath and no hunger: nothing of a creature's tick is its own. */
+	@Override
+	public void tick() {
+		this.baseTick();
+		if (!(this.level() instanceof ServerLevel level)) {
+			return;
+		}
+		this.since++;
+		WhiteDragon dragon = this.dragon();
+		if (dragon == null || dragon.isRemoved()) {
+			this.discard();
+			return;
+		}
+		switch (this.state()) {
+			case KEPT -> this.keep(dragon, 0.0);
+			case READY -> this.swell(level, dragon);
+			case SENT -> this.fly(level, dragon);
+			case TURNED -> this.back(level, dragon);
+			case LOST -> this.lie();
+			case HELD -> {
+				Vec3 at = dragon.where("jaw").subtract(0.0, this.getBbHeight() * 0.5, 0.0);
+				this.setDeltaMovement(at.subtract(this.position()));
+				this.setPos(at);
+			}
+			case OUT -> {
+				if (this.since >= DIES) {
+					this.discard();
+				}
+			}
+		}
+	}
+
+	/** Drawn after the bone it is tied to, as something light on a thread is: it lags, swings past, and comes to rest. */
+	private void keep(final WhiteDragon dragon, final double ahead) {
+		Vec3 home = dragon.lampHome(this.lamp(), this.tickCount);
+		if (ahead > 0.0 && this.meant != null) {
+			Vec3 toward = this.meant.position().subtract(home).multiply(1.0, 0.0, 1.0);
+			home = home.add(toward.normalize().scale(ahead)).add(0.0, ahead * 0.5, 0.0);
+		}
+		Vec3 off = home.subtract(this.middle());
+		Vec3 moves = this.getDeltaMovement().scale(0.72).add(off.scale(0.14));
+		double most = 1.4 + off.length() * 0.12;
+		if (moves.length() > most) {
+			moves = moves.normalize().scale(most);
+		}
+		this.setDeltaMovement(moves);
+		this.setPos(this.position().add(moves));
+		// its thread is only so long
+		Vec3 tied = dragon.lampTied(this.lamp());
+		Vec3 from = this.middle().subtract(tied);
+		double longest = this.lamp().off.length() * dragon.getScale() * 2.0 + ahead;
+		if (from.length() > longest) {
+			this.setPos(tied.add(from.normalize().scale(longest)).subtract(0.0, this.getBbHeight() * 0.5, 0.0));
+		}
+	}
+
+	/** Sets it to swell, and to be let go at someone when it has. */
+	void ready(final Entity meant, final boolean seen, final double pace) {
+		this.meant = meant;
+		this.windup = seen ? WINDUP : WINDUP_UNSEEN;
+		this.pace = pace;
+		this.become(State.READY);
+		this.say(DragonSounds.FIRE_READY);
+	}
+
+	private void swell(final ServerLevel level, final WhiteDragon dragon) {
+		if (this.meant == null || !this.meant.isAlive()) {
+			this.become(State.KEPT);
+			return;
+		}
+		float share = Math.min(1.0F, this.since / (float) this.windup);
+		this.keep(dragon, 2.2 * share);
+		if (this.windup - this.since >= LOCKED) {
+			this.lockedOn = this.meant.position().add(0.0, this.meant.getBbHeight() * 0.55, 0.0);
+		}
+		if (this.since >= this.windup) {
+			this.way = this.lockedOn.subtract(this.middle()).normalize();
+			this.gone = 0.0;
+			this.bent = 0.0;
+			this.become(State.SENT);
+			this.setDeltaMovement(this.way.scale(SLOWEST * this.pace));
+			this.say(DragonSounds.FIRE_SEND);
+			dragon.fires().sent(this);
+		}
+	}
+
+	/** Lets it go from here at a place, as it is thrown from the dragon's teeth or shaken off a wing. */
+	void cast(final Entity meant, final Vec3 at, final double pace) {
+		this.meant = meant;
+		this.pace = pace;
+		this.way = at.subtract(this.middle()).normalize();
+		this.gone = 0.0;
+		// thrown, it goes where it was thrown
+		this.bent = BENDS;
+		this.become(State.SENT);
+		this.say(DragonSounds.FIRE_SEND);
+	}
+
+	private void fly(final ServerLevel level, final WhiteDragon dragon) {
+		double speed = Math.min(FASTEST, SLOWEST + this.since * GAINS);
+		if (this.meant != null && this.meant.isAlive()) {
+			Vec3 toward = this.meant.position().add(0.0, this.meant.getBbHeight() * 0.55, 0.0).subtract(this.middle());
+			double far = toward.length();
+			if (far < 5.0) {
+				speed = Math.min(speed, NEAR);
+			}
+			if (far > 3.0 && this.since <= FOLLOWS && this.bent < BENDS && this.way.dot(toward) > 0.0) {
+				double off = Math.acos(Math.clamp(this.way.dot(toward.normalize()), -1.0, 1.0));
+				double turn = Math.min(Math.min(off, BENDS / FOLLOWS * 1.6), BENDS - this.bent);
+				if (off > 1.0E-4) {
+					this.way = this.way.lerp(toward.normalize(), turn / off).normalize();
+					this.bent += turn;
+				}
+			}
+		}
+		Vec3 from = this.middle();
+		Vec3 step = this.way.scale(speed * this.pace);
+		if (this.lateTurn(level, dragon)) {
+			return;
+		}
+		Vec3 wall = this.wall(level, from, from.add(step));
+		LivingEntity met = this.met(level, from, wall == null ? from.add(step) : wall);
+		if (met != null) {
+			this.meets(level, dragon, met);
+			return;
+		}
+		this.go(step);
+		this.gone += step.length();
+		if (wall != null || this.gone >= FARTHEST || dragon.fires().doused()) {
+			this.lose(step.scale(wall == null ? 0.35 : -0.15));
+		}
+	}
+
+	private void go(final Vec3 step) {
+		this.setDeltaMovement(step);
+		this.setPos(this.position().add(step));
+		this.setYRot((float) (Mth.atan2(-step.x, step.z) * Mth.RAD_TO_DEG));
+	}
+
+	private @Nullable Vec3 wall(final ServerLevel level, final Vec3 from, final Vec3 to) {
+		HitResult hit = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+		return hit.getType() == HitResult.Type.MISS ? null : hit.getLocation();
+	}
+
+	/** Whoever it runs into on this stretch of its way, but for the dragon and its other lamps. */
+	private @Nullable LivingEntity met(final ServerLevel level, final Vec3 from, final Vec3 to) {
+		LivingEntity first = null;
+		double nearest = Double.MAX_VALUE;
+		for (LivingEntity each : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0), DragonBlows::harms)) {
+			AABB box = each.getBoundingBox().inflate(0.35);
+			Vec3 at = box.contains(from) ? from : box.clip(from, to).orElse(null);
+			if (at != null && at.distanceToSqr(from) < nearest) {
+				nearest = at.distanceToSqr(from);
+				first = each;
+			}
+		}
+		return first;
+	}
+
+	/** It has come to someone: they are past it, or they turn it, or they stop it, or it bursts on them. */
+	private void meets(final ServerLevel level, final WhiteDragon dragon, final LivingEntity met) {
+		if (met instanceof ServerPlayer player) {
+			if (RollService.dodging(player)) {
+				this.go(this.way.scale(SLOWEST * this.pace));
+				return;
+			}
+			int guard = dragon.fires().guard(player, this);
+			if (guard == DragonFires.PAST) {
+				this.go(this.way.scale(SLOWEST * this.pace));
+				return;
+			}
+			if (guard == ParryService.PARRIED) {
+				this.turn(player, player.getLookAngle());
+				return;
+			}
+			if (guard == ParryService.BLOCKED_BLOW) {
+				this.stopped(level, player);
+				return;
+			}
+		}
+		AABB box = met.getBoundingBox();
+		this.burst(level, dragon, box.clip(this.middle(), box.getCenter()).orElse(this.middle()));
+	}
+
+	/** Stopped on a shield: it breaks over it and drops in front of whoever holds it. */
+	void stopped(final ServerLevel level, final LivingEntity by) {
+		Vec3 look = by.getLookAngle().multiply(1.0, 0.0, 1.0);
+		look = look.lengthSqr() < 1.0E-4 ? this.way.scale(-1.0) : look.normalize();
+		Vec3 at = by.position().add(look.scale(2.0)).add(0.0, 0.6, 0.0);
+		this.setPos(this.wall(level, by.getEyePosition(), at) == null ? at : by.position().add(look.scale(0.7)));
+		this.lose(look.scale(0.06).add(0.0, 0.12, 0.0));
+		this.say(DragonSounds.FIRE_BLOCKED);
+	}
+
+	/** Struck back by someone, the way they mean it to go. */
+	void turn(final LivingEntity by, final Vec3 look) {
+		WhiteDragon dragon = this.dragon();
+		this.struckBy = by;
+		this.way = look.normalize();
+		if (dragon != null) {
+			// near enough to where they looked is where they looked
+			Vec3 toward = dragon.nearestPart(this.middle(), this.way).subtract(this.middle());
+			if (toward.normalize().dot(this.way) > 0.94) {
+				this.way = toward.normalize();
+			}
+		}
+		this.gone = 0.0;
+		this.become(State.TURNED);
+		this.setDeltaMovement(this.way.scale(BACK));
+		this.say(DragonSounds.FIRE_TURNED);
+		if (dragon != null) {
+			dragon.fires().turned(this, by);
+		}
+	}
+
+	private void back(final ServerLevel level, final WhiteDragon dragon) {
+		Vec3 from = this.middle();
+		Vec3 step = this.way.scale(BACK);
+		Vec3 wall = this.wall(level, from, from.add(step));
+		Vec3 at = dragon.isAlive() ? dragon.crossed(from, wall == null ? from.add(step) : wall, 0.35) : null;
+		if (at != null) {
+			this.setPos(at.subtract(0.0, this.getBbHeight() * 0.5, 0.0));
+			dragon.fires().cameBack(level, this, at, this.struckBy);
+			this.become(State.OUT);
+			this.setDeltaMovement(Vec3.ZERO);
+			return;
+		}
+		this.go(step);
+		this.gone += step.length();
+		if (wall != null || this.gone >= BACK_FARTHEST) {
+			this.lose(step.scale(wall == null ? 0.2 : -0.1));
+		}
+	}
+
+	/** Its thread has parted. */
+	void snapped(final Vec3 moves) {
+		this.say(DragonSounds.FIRE_SNAP);
+		this.lose(moves);
+	}
+
+	/** Its thread is gone, or nobody was where it was going: it drops, and lies where it drops. */
+	void lose(final Vec3 moves) {
+		this.meant = null;
+		this.entityData.set(DATA_STRAIN, 0.0F);
+		this.become(State.LOST);
+		this.setDeltaMovement(moves);
+		WhiteDragon dragon = this.dragon();
+		if (dragon != null) {
+			dragon.fires().lost(this);
+		}
+	}
+
+	private void lie() {
+		boolean was = this.onGround();
+		Vec3 moves = this.getDeltaMovement();
+		this.setDeltaMovement(moves.x * (was ? 0.7 : 0.96), moves.y - 0.045, moves.z * (was ? 0.7 : 0.96));
+		double fell = this.getDeltaMovement().y;
+		this.move(MoverType.SELF, this.getDeltaMovement());
+		if (this.onGround() && !was) {
+			this.say(DragonSounds.FIRE_LOST);
+			if (fell < -0.2) {
+				this.setDeltaMovement(this.getDeltaMovement().multiply(0.6, 0.0, 0.6).add(0.0, -fell * 0.35, 0.0));
+				this.setOnGround(false);
+			}
+		}
+		if (this.getY() < this.level().getMinY()) {
+			this.discard();
+		}
+	}
+
+	/** Goes out where it is. */
+	void goOut() {
+		if (this.state() != State.OUT) {
+			this.become(State.OUT);
+			this.setDeltaMovement(Vec3.ZERO);
+			this.say(DragonSounds.FIRE_OUT);
+		}
+	}
+
+	private void burst(final ServerLevel level, final WhiteDragon dragon, final Vec3 at) {
+		this.setPos(at.subtract(0.0, this.getBbHeight() * 0.5, 0.0));
+		level.playSound(null, at.x, at.y, at.z, DragonSounds.FIRE_BURST, SoundSource.HOSTILE, 1.0F, 1.0F);
+		dragon.fires().burst(level, this, at, this.way);
+		this.become(State.OUT);
+		this.setDeltaMovement(Vec3.ZERO);
+	}
+
+	private void say(final SoundEvent sound) {
+		this.level().playSound(null, this.getX(), this.getY(), this.getZ(), sound, SoundSource.HOSTILE, 1.0F, 1.0F);
+	}
+
+	// ── Struck ─────────────────────────────────────────────────────
+
+	/** A swing that came a moment before it was here still finds it, if it has come that way since. */
+	private boolean lateTurn(final ServerLevel level, final WhiteDragon dragon) {
+		LivingEntity by = this.struckBy;
+		if (by == null || this.tickCount - this.struckAt > EARLY || !by.isAlive() || by.getEyePosition().distanceTo(this.middle()) > REACHED) {
+			return false;
+		}
+		this.turn(by, this.struckWay);
+		return true;
+	}
+
+	/** Someone swings where it is about to be: kept for a moment. */
+	void meant(final LivingEntity by, final Vec3 look) {
+		this.struckBy = by;
+		this.struckWay = look;
+		this.struckAt = this.tickCount;
+	}
+
+	@Override
+	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
+		WhiteDragon dragon = this.dragon();
+		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			this.discard();
+			return true;
+		}
+		if (dragon == null || !(source.getEntity() instanceof LivingEntity by) || by == dragon || by instanceof GhostFire) {
+			return false;
+		}
+		switch (this.state()) {
+			case KEPT, READY -> dragon.fires().tugged(level, this, source, amount);
+			case SENT -> this.turn(by, source.isDirect() ? by.getLookAngle() : this.way.scale(-1.0));
+			case LOST -> dragon.fires().putOut(level, this, by);
+			default -> {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Nothing pushes it, draws it, poisons it or hurts it but a hand. */
+	@Override
+	public boolean isPushable() {
+		return false;
+	}
+
+	@Override
+	protected void doPush(final Entity entity) {
+	}
+
+	@Override
+	public boolean isPickable() {
+		return this.state() != State.OUT && this.state() != State.HELD;
+	}
+
+	/** One that is flying is easier met than it looks. */
+	@Override
+	public float getPickRadius() {
+		return this.state() == State.SENT ? 0.6F : this.state() == State.LOST ? 0.25F : 0.1F;
+	}
+
+	@Override
+	public boolean isAffectedByPotions() {
+		return false;
+	}
+
+	@Override
+	public boolean canBeSeenAsEnemy() {
+		return false;
+	}
+
+	@Override
+	public boolean causeFallDamage(final double distance, final float multiplier, final DamageSource source) {
+		return false;
+	}
+
+	@Override
+	public boolean fireImmune() {
+		return true;
+	}
+
+	@Override
+	public HumanoidArm getMainArm() {
+		return HumanoidArm.RIGHT;
+	}
+
+	@Override
+	protected void addAdditionalSaveData(final ValueOutput output) {
+	}
+
+	@Override
+	protected void readAdditionalSaveData(final ValueInput input) {
+	}
+}

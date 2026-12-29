@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.anim;
 import java.util.Map;
 import java.util.WeakHashMap;
 import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.terra.CrystalElder;
 import life.shizune.mistinn.terra.GateSentry;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -49,6 +50,9 @@ public final class Tremors {
 			float strength = 0.0F;
 			for (int a = from; move != 0 && a <= age && a - from < CATCH_UP; a++) {
 				strength = Math.max(strength, beast.tremor(move, a));
+			}
+			if (beast instanceof LivingBeast living) {
+				strength = Math.max(strength, living.quake());
 			}
 			if (strength > 0.0F) {
 				double felt = Math.min(FELT_MOST, beast.felt());

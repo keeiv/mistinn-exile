@@ -140,6 +140,8 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.enemy.FallService.init();
 		life.shizune.mistinn.registry.MistinnEntities.init();
 		life.shizune.mistinn.registry.HuntEntities.init();
+		life.shizune.mistinn.registry.DragonEntities.init();
+		life.shizune.mistinn.registry.DragonSounds.init();
 		life.shizune.mistinn.registry.SpawnEggs.init();
 		MistinnWorld.init();
 		life.shizune.mistinn.udasru.Udasru.register();

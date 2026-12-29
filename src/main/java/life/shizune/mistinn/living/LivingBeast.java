@@ -221,12 +221,12 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		}
 	}
 
-	protected void lookAt(final @Nullable Entity what) {
+	public void lookAt(final @Nullable Entity what) {
 		this.entityData.set(DATA_LOOK, what == null ? -1 : what.getId());
 	}
 
 	/** Sets the place its move goes for. */
-	protected void aimAt(final Vec3 place) {
+	public void aimAt(final Vec3 place) {
 		if (place.distanceToSqr(this.aimed()) > 1.0E-3) {
 			this.entityData.set(DATA_AIM, place.toVector3f());
 		}
