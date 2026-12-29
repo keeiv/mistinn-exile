@@ -51,13 +51,18 @@ public final class BeastTrips {
 		};
 	}
 
+	/** The move it is dazed in. */
+	static int dazed(final GreatBeast beast) {
+		return switch (beast) {
+			case Cinderback brute -> Cinderback.STUNNED;
+			case Grindmaw roller -> Grindmaw.STUNNED;
+			default -> HuntBeast.STUNNED;
+		};
+	}
+
 	/** Whether this move is lying dazed. */
 	static boolean down(final GreatBeast beast, final int move) {
-		return switch (beast) {
-			case Cinderback brute -> move == Cinderback.STUNNED;
-			case Grindmaw roller -> move == Grindmaw.STUNNED;
-			default -> move == HuntBeast.STUNNED;
-		};
+		return move == dazed(beast);
 	}
 
 	/** Whether this move is a blow of its own, not standing, roaring or down. */

@@ -13,6 +13,10 @@ public class GreatBeastRenderState extends LivingEntityRenderState {
 	public boolean[] broken = new boolean[8];
 	public boolean angry;
 	public boolean sleeping;
+	/** How far gone it is on the way there or back, from 0 awake to 1 asleep. */
+	public float drowse;
+	/** Paralysed: it shakes where it stands. */
+	public boolean locked;
 	public boolean limping;
 	/** Mistbitten: drawn darker. */
 	public boolean mistbitten;

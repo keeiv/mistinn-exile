@@ -98,6 +98,10 @@ public final class MistinnAttachments {
 		.persistent(life.shizune.mistinn.body.Wounds.CODEC)
 		.syncWith(life.shizune.mistinn.body.Wounds.STREAM_CODEC, AttachmentSyncPredicate.targetOnly())), life.shizune.mistinn.body.Wounds.STREAM_CODEC, Synced.Reach.SELF);
 
+	/** What holds a great beast (0 for nothing, else its ailment's place and one), sent to everyone so it can be drawn locked or asleep. */
+	public static final AttachmentType<Integer> BEAST_HELD = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("beast_held"), builder -> builder
+		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);
+
 	/** Tier index of the worn mask (-1 for none), sent to everyone so it can be drawn on the face. */
 	public static final AttachmentType<Integer> WORN_MASK = Synced.of(AttachmentRegistry.<Integer>create(Mistinn.id("worn_mask"), builder -> builder
 		.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())), ByteBufCodecs.VAR_INT, Synced.Reach.ALL);

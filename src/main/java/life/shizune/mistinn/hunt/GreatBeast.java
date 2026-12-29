@@ -33,7 +33,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -76,7 +75,8 @@ public abstract class GreatBeast extends Monster {
 	public static final float GOLD_SMALL = 0.90F;
 
 	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_12);
-	private final Map<UUID, Float> dealt = new HashMap<>();
+	/** The work each hunter has done on it so far. */
+	final Map<UUID, Float> dealt = new HashMap<>();
 	private float[] wear;
 	protected @Nullable BlockPos home;
 	private int rage;
@@ -94,6 +94,7 @@ public abstract class GreatBeast extends Monster {
 	/** What it makes of a hunter, if it is 歷戰. */
 	private final BeastMind mind = new BeastMind(this);
 	private final FrenzyMoves frenzy = new FrenzyMoves(this);
+	private final BeastAilments ailments = new BeastAilments(this);
 
 	protected GreatBeast(final EntityType<? extends GreatBeast> type, final Level level) {
 		super(type, level);
@@ -184,6 +185,11 @@ public abstract class GreatBeast extends Monster {
 	/** What it makes of a hunter: nothing, unless it is 歷戰. */
 	public BeastMind mind() {
 		return this.mind;
+	}
+
+	/** What hunters have got into it. */
+	public BeastAilments ailments() {
+		return this.ailments;
 	}
 
 	/** Whether the part at this place in its kind's list is broken. */
@@ -314,7 +320,7 @@ public abstract class GreatBeast extends Monster {
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
 		Entity by = source.getEntity();
 		BeastPart part = this.struck(source);
-		float landed = amount * this.resist(source, part) * WritTwist.resist(this, part);
+		float landed = this.ailments.struck(amount * this.resist(source, part) * WritTwist.resist(this, part), source);
 		if (this.sleeping()) {
 			landed *= 2.0F;
 			this.roused = true;
@@ -376,13 +382,7 @@ public abstract class GreatBeast extends Monster {
 		BeastPart part = this.parts().get(index);
 		this.lose(index);
 		Vec3 at = part.centre(this, this.size());
-		for (BeastPart.Drop drop : part.drops()) {
-			if (this.random.nextFloat() < drop.chance() && !life.shizune.mistinn.duel.DuelService.practice(level)) {
-				net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level, at.x, at.y, at.z, new ItemStack(drop.item(), drop.count()));
-				item.setDefaultPickUpDelay();
-				level.addFreshEntity(item);
-			}
-		}
+		part.drop(level, at, this.random);
 		level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y, at.z, 2, 0.3, 0.3, 0.3, 0.0);
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 30, 0.6, 0.6, 0.6, 0.4);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.ANVIL_DESTROY, SoundSource.HOSTILE, 1.4F, 0.6F);
@@ -442,6 +442,9 @@ public abstract class GreatBeast extends Monster {
 		life.shizune.mistinn.team.PartyScale.hunted(this, level, target);
 		if (this.roused && this.getHealth() >= this.getMaxHealth() * WAKES_AT) {
 			this.roused = false;
+		}
+		if (this.ailments.tick(level)) {
+			return;
 		}
 		if (!this.limping() && this.getHealth() < this.getMaxHealth() * LIMP_AT && !this.roused && !this.mind.standsLast()) {
 			this.entityData.set(DATA_LIMP, true);
