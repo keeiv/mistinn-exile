@@ -54,6 +54,8 @@ public final class MistinnCoverTest {
 		float rain = level.getRainLevel(1.0F);
 		float thunder = level.getThunderLevel(1.0F);
 		try {
+			// a storm of the world's own may be going on, and it covers more than rain does
+			level.setThunderLevel(0.0F);
 			level.setRainLevel(0.0F);
 			double dry = radius(hunter, NoiseService.Noise.SPRINT);
 			double scent = radius(hunter, NoiseService.Noise.BLOOD);
