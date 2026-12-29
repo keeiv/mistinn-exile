@@ -102,6 +102,16 @@ public final class Clip {
 		}
 	}
 
+	/** What one channel alone should be at this moment. */
+	public float at(final Channel channel, final float moment) {
+		return this.moves(channel) ? this.sample(channel.ordinal(), this.round ? moment % this.length : Math.min(moment, this.length)) : 0.0F;
+	}
+
+	/** Whether it asks anything of this channel. */
+	public boolean moves(final Channel channel) {
+		return this.times[channel.ordinal()] != null;
+	}
+
 	private float sample(final int channel, final float at) {
 		float[] time = this.times[channel];
 		float[] value = this.values[channel];

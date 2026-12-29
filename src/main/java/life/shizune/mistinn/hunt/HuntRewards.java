@@ -62,6 +62,10 @@ public final class HuntRewards {
 			return;
 		}
 		List<Reward> table = beast.rewards();
+		if (table.isEmpty()) {
+			// one that is only ever met on the duel ground has nothing about it to give
+			return;
+		}
 		int total = table.stream().mapToInt(Reward::weight).sum();
 		String crown = beast.crown();
 		Component size = Component.translatable("message.mistinn.hunt.size", beast.getDisplayName(),

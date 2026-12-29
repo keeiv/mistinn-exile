@@ -13,7 +13,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The world's blocks as a creature's feet find them, in the creature's own metres: one of twice the size has feet twice as far apart. */
 final class BlockGround implements Ground {
-	/** How far down a foot feels before it gives up and hangs where it is. */
+	/** How far down it is felt for before there is said to be none. */
 	private static final int DEEP = 6;
 
 	private final Level level;
@@ -48,7 +48,7 @@ final class BlockGround implements Ground {
 				return top / by;
 			}
 		}
-		return from - 1.3;
+		return from - NOWHERE;
 	}
 
 	@Override

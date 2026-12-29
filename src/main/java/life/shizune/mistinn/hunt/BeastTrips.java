@@ -1,5 +1,6 @@
 package life.shizune.mistinn.hunt;
 
+import life.shizune.mistinn.living.LivingBeast;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -24,6 +25,7 @@ public final class BeastTrips {
 			case HuntBeast hunted -> hunted.stun(level);
 			case Cinderback brute -> daze(brute, level, Cinderback.STUNNED, Cinderback.STUN);
 			case Grindmaw roller -> daze(roller, level, Grindmaw.STUNNED, Grindmaw.STUN);
+			case LivingBeast living -> living.reel();
 			default -> {
 				beast.setDeltaMovement(Vec3.ZERO);
 				beast.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWED_TICKS, 3));
@@ -74,6 +76,7 @@ public final class BeastTrips {
 			case HuntBeast hunted -> hunted.move() == HuntBeast.STUNNED;
 			case Cinderback brute -> brute.move() == Cinderback.STUNNED;
 			case Grindmaw roller -> roller.move() == Grindmaw.STUNNED;
+			case LivingBeast living -> living.reeling();
 			default -> beast.hasEffect(MobEffects.SLOWNESS);
 		};
 	}
