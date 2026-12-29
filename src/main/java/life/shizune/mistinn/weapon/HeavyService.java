@@ -1,5 +1,16 @@
 package life.shizune.mistinn.weapon;
 
+import static life.shizune.mistinn.weapon.HeavyNumbers.burstDamage;
+import static life.shizune.mistinn.weapon.HeavyNumbers.charge;
+import static life.shizune.mistinn.weapon.HeavyNumbers.cost;
+import static life.shizune.mistinn.weapon.HeavyNumbers.damage;
+import static life.shizune.mistinn.weapon.HeavyNumbers.shape;
+import static life.shizune.mistinn.weapon.HeavyReach.attackable;
+import static life.shizune.mistinn.weapon.HeavyReach.burstCentre;
+import static life.shizune.mistinn.weapon.HeavyReach.flat;
+import static life.shizune.mistinn.weapon.HeavyReach.flatLook;
+import static life.shizune.mistinn.weapon.HeavyReach.targets;
+
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -19,6 +30,7 @@ import life.shizune.mistinn.skill.Stat;
 import life.shizune.mistinn.skytow.SilkArt;
 import life.shizune.mistinn.skytow.SilkArts;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.bow.BowDraw;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -27,6 +39,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,21 +55,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-import static life.shizune.mistinn.weapon.HeavyReach.attackable;
-import static life.shizune.mistinn.weapon.HeavyReach.burstCentre;
-import static life.shizune.mistinn.weapon.HeavyReach.flat;
-import static life.shizune.mistinn.weapon.HeavyReach.flatLook;
-import static life.shizune.mistinn.weapon.HeavyReach.targets;
-import static life.shizune.mistinn.weapon.HeavyNumbers.burstDamage;
-import static life.shizune.mistinn.weapon.HeavyNumbers.charge;
-import static life.shizune.mistinn.weapon.HeavyNumbers.cost;
-import static life.shizune.mistinn.weapon.HeavyNumbers.damage;
-import static life.shizune.mistinn.weapon.HeavyNumbers.shape;
 
 /**
  * 蓄力重擊: holding the use key with one of the mod's weapons draws it back; letting go strikes.
@@ -163,10 +165,10 @@ public final class HeavyService {
 	/**
 	 * A roll or a slide ends a charge in progress, on the server and on the hunter's own client alike,
 	 * without letting it go: no heavy blow is ever let go mid-roll, so neither side has to judge that.
-	 * A meal in the hand ends the same way, as one from the pouch does.
+	 * A meal in the hand ends the same way, as one from the pouch does, and so does a hunting bow half drawn.
 	 */
 	public static void breakCharge(final Player player) {
-		if (player.isUsingItem() && player.getUseItem().getItem() instanceof WeaponItem || Hands.feeding(player)) {
+		if (player.isUsingItem() && player.getUseItem().getItem() instanceof WeaponItem || BowDraw.drawing(player) || Hands.feeding(player)) {
 			player.stopUsingItem();
 		}
 	}

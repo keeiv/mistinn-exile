@@ -156,6 +156,11 @@ public final class RollService {
 		ServerPlayNetworking.send(player, anim);
 	}
 
+	/** Blows pass through this hunter for so many ticks, in a move that is no roll. */
+	public static void slip(final ServerPlayer player, final int ticks) {
+		DODGE.merge(player.getUUID(), ticks + life.shizune.mistinn.net.Latency.grace(player), Math::max);
+	}
+
 	/** The body pays for what it cannot feel, all over, {@code ticks} from now; returns whether it had anything to pay for. */
 	public static boolean payNumb(final ServerPlayer player, final int ticks) {
 		if (!TreatmentService.numb(player) || !UsableBody.hurts(player)) {

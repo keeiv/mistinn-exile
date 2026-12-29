@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.Poser;
+import life.shizune.mistinn.client.bow.BowStepClient;
 import life.shizune.mistinn.client.death.DeathScene;
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.client.move.RollClient;
@@ -74,6 +75,10 @@ public abstract class HumanoidRollMixin {
 		}
 		RollClient.Pose roll = state.getData(RollClient.KEY);
 		if (roll == null) {
+			BowStepClient.Pose step = state.getData(BowStepClient.KEY);
+			if (step != null) {
+				BowStepClient.limbs(step, model, state.bodyRot);
+			}
 			return;
 		}
 		float t = roll.t();

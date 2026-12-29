@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.Poser;
+import life.shizune.mistinn.client.bow.BowStepClient;
 import life.shizune.mistinn.client.edge.SharpenPose;
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.client.move.RollClient;
@@ -31,6 +32,7 @@ public abstract class AvatarRollMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"))
 	private void mistinn$rollState(final Avatar entity, final AvatarRenderState state, final float partialTicks, final CallbackInfo ci) {
 		state.setData(RollClient.KEY, RollClient.sample(entity.getId()));
+		state.setData(BowStepClient.KEY, BowStepClient.sample(entity.getId()));
 		state.setData(life.shizune.mistinn.client.combat.ParryClient.KEY, life.shizune.mistinn.client.combat.ParryClient.sample(entity.getId()));
 		state.setData(life.shizune.mistinn.client.gear.DetectorClient.KEY, life.shizune.mistinn.client.gear.DetectorClient.reach(entity.getId()));
 		int mask = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_MASK, -1);
@@ -268,6 +270,13 @@ public abstract class AvatarRollMixin {
 		RollClient.Pose roll = state.getData(RollClient.KEY);
 		if (roll == null) {
 			pose.translate(0.0F, SharpenPose.root(state) * entityScale, 0.0F);
+			BowStepClient.Pose step = state.getData(BowStepClient.KEY);
+			if (step != null) {
+				float[] root = BowStepClient.root(step, state.bodyRot);
+				pose.translate(0.0F, -root[0] * entityScale, 0.0F);
+				pose.rotateDegrees(Axis.XP, root[1]);
+				pose.rotateDegrees(Axis.ZP, root[2]);
+			}
 			return;
 		}
 		float t = roll.t();

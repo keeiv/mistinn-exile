@@ -64,6 +64,7 @@ public class HuntingBowItem extends BowItem {
 		}
 		if (player instanceof ServerPlayer hunter) {
 			Hands.take(hunter);
+			BowStep.fresh(hunter);
 		}
 		player.startUsingItem(hand);
 		return InteractionResult.CONSUME;
