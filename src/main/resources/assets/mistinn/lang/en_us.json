@@ -2153,6 +2153,7 @@
   "tooltip.mistinn.bow.stages": "Draw: %s / %s / %s damage",
   "tooltip.mistinn.bow.bite": "Bites deepest from %s to %s blocks away",
   "tooltip.mistinn.bow.step": "%1$s while drawing: a sliding step, the string still back",
+  "tooltip.mistinn.bow.volley": "%1$s straight after an arrow: three more, side by side",
   "hud.mistinn.using": "Using %s",
   "hud.mistinn.interrupted": "Interrupted: %s",
   "hud.mistinn.seconds": "%ss",

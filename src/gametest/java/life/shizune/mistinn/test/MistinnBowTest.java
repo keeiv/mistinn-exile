@@ -9,6 +9,7 @@ import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.bow.BowDraw;
 import life.shizune.mistinn.weapon.bow.BowShot;
 import life.shizune.mistinn.weapon.bow.BowStep;
+import life.shizune.mistinn.weapon.bow.BowVolley;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -154,6 +155,50 @@ public final class MistinnBowTest {
 			helper.assertTrue(Math.abs(spent - BowStep.COST) < 0.01F, "it costs its breath: " + spent);
 			helper.assertTrue(!second && again, "one to a draw: a second " + second + ", in the next " + again);
 			helper.assertTrue(dropped, "a roll lets the string down");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void threeAbreast(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		loose(hunter, BowDraw.ticks(1)).forEach(AbstractArrow::discard);
+		boolean weak = BowVolley.handle(hunter);
+		loose(hunter, BowDraw.ticks(2)).forEach(AbstractArrow::discard);
+		float before = StaminaService.get(hunter);
+		boolean asked = BowVolley.handle(hunter);
+		boolean twice = BowVolley.handle(hunter);
+		float spent = before - StaminaService.get(hunter);
+		AABB round = hunter.getBoundingBox().inflate(12.0);
+		helper.runAfterDelay(BowVolley.NOCK + 1, () -> {
+			List<AbstractArrow> sent = helper.getLevel().getEntitiesOfClass(AbstractArrow.class, round, each -> each.getOwner() == hunter);
+			int left = hunter.getInventory().getItem(8).getCount();
+			Mob golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 5));
+			float whole = golem.getHealth();
+			for (AbstractArrow arrow : sent) {
+				arrow.setPos(hunter.getEyePosition().add(0.0, 0.0, EVEN));
+				golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, hunter), 10.0F);
+				arrow.discard();
+			}
+			float done = whole - golem.getHealth();
+			golem.discard();
+			leave(hunter);
+			helper.assertTrue(!weak && asked && !twice, "after a second stage, once: " + weak + ", " + asked + ", " + twice);
+			helper.assertTrue(Math.abs(spent - BowVolley.COST) < 0.01F, "it costs its breath: " + spent);
+			helper.assertTrue(sent.size() == 3 && left == 59, "three go, and are gone: " + sent.size() + ", " + left + " left");
+			helper.assertTrue(Math.abs(done - 30.0F * BowVolley.SHARE) < 0.1F, "all three are felt: " + done);
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void tooLateForThree(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		loose(hunter, BowDraw.ticks(3)).forEach(AbstractArrow::discard);
+		helper.runAfterDelay(BowVolley.WINDOW + 5, () -> {
+			boolean asked = BowVolley.handle(hunter);
+			leave(hunter);
+			helper.assertTrue(!asked, "the arms have come down");
 			helper.succeed();
 		});
 	}

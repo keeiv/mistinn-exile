@@ -1,12 +1,13 @@
 package life.shizune.mistinn.client.view;
 
 import life.shizune.mistinn.client.anim.HeavyClient;
+import life.shizune.mistinn.client.bow.BowVolleyClient;
 import life.shizune.mistinn.client.move.RollClient;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.FishingRodItem;
@@ -116,7 +117,7 @@ public final class OwnBody {
 		}
 		// a map is there to be read, and a line in the water to be watched
 		return player.isSwinging() || player.isUsingItem() || map(player.getMainHandItem()) || map(player.getOffhandItem()) || player.fishing != null || HeavyClient.sample(player, 1.0F) != null
-			|| life.shizune.mistinn.client.combat.ParryClient.sample(player.getId()) != null
+			|| life.shizune.mistinn.client.combat.ParryClient.sample(player.getId()) != null || BowVolleyClient.sample(player.getId()) != null
 			|| (mc.gameMode != null && mc.gameMode.isDestroying());
 	}
 
@@ -133,7 +134,7 @@ public final class OwnBody {
 		if (HeavyClient.sample(player, 1.0F) != null || life.shizune.mistinn.client.combat.ParryClient.sample(player.getId()) != null) {
 			return false;
 		}
-		return player.isUsingItem() || player.fishing != null && !player.isSwinging();
+		return player.isUsingItem() || BowVolleyClient.sample(player.getId()) != null || player.fishing != null && !player.isSwinging();
 	}
 
 	/** The one hand that has something to do, or null when it takes both or neither. */

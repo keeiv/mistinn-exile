@@ -1,5 +1,6 @@
 package life.shizune.mistinn.client.mixin;
 
+import life.shizune.mistinn.client.bow.BowVolleyClient;
 import life.shizune.mistinn.weapon.bow.BowDraw;
 import net.minecraft.client.player.FirstPersonHandsAndItems;
 import net.minecraft.client.player.LocalPlayer;
@@ -14,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BowHandsMixin {
 	@Inject(method = "evaluateWhichHandsToRender", at = @At("HEAD"), cancellable = true)
 	private static void mistinn$onTheString(final LocalPlayer player, final CallbackInfoReturnable<FirstPersonHandsAndItemsRenderState.HandRenderSelection> cir) {
-		if (BowDraw.drawing(player)) {
+		if (BowDraw.drawing(player) || BowVolleyClient.sample(player.getId()) != null) {
 			cir.setReturnValue(FirstPersonHandsAndItemsRenderState.HandRenderSelection.RENDER_MAIN_HAND_ONLY);
 		}
 	}

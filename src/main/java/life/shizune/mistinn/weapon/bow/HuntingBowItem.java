@@ -3,6 +3,7 @@ package life.shizune.mistinn.weapon.bow;
 import java.util.List;
 import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.enemy.NoiseService;
+import life.shizune.mistinn.grid.GridAmmo;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.minecraft.server.level.ServerLevel;
@@ -14,11 +15,13 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -106,6 +109,7 @@ public class HuntingBowItem extends BowItem {
 			return this.loose(world, hunter, stack, stage, BowDraw.spread(stack, stage, drawn));
 		}
 		player.getCooldowns().addCooldown(stack, BowDraw.RECOVERY);
+		BowVolley.after(player, stage);
 		return true;
 	}
 
@@ -121,11 +125,55 @@ public class HuntingBowItem extends BowItem {
 		}
 		this.send(level, hunter, bow, arrows.getFirst(), new BowShot(stage, BowDraw.power(stage), hunter.getEyePosition()), 0.0F, spread);
 		hunter.getCooldowns().addCooldown(bow, BowDraw.RECOVERY);
+		BowVolley.after(hunter, stage);
 		sound(level, hunter, SoundEvents.ARROW_SHOOT, 1.0F, 1.15F - 0.12F * stage);
 		sound(level, hunter, SoundEvents.CROSSBOW_SHOOT, 0.25F + 0.2F * stage, 0.6F);
 		NoiseService.emit(hunter, NoiseService.Noise.SWING);
 		hunter.awardStat(Stats.ITEM_USED.get(this));
 		return true;
+	}
+
+	/** Three arrows go on the string together. */
+	static void nocked(final ServerPlayer hunter) {
+		sound(hunter.level(), hunter, SoundEvents.CROSSBOW_LOADING_MIDDLE.value(), 0.8F, 1.5F);
+	}
+
+	/** Lets them go: what is on the string in the middle, a plain arrow to each side of it if there are any. */
+	void abreast(final ServerLevel level, final ServerPlayer hunter, final ItemStack bow) {
+		ItemStack ammo = hunter.getProjectile(bow);
+		List<ItemStack> middle = ammo.isEmpty() ? List.of() : draw(bow, ammo, hunter);
+		if (middle.isEmpty()) {
+			return;
+		}
+		BowShot shot = new BowShot(BowVolley.LEAST, BowVolley.SHARE, hunter.getEyePosition());
+		this.send(level, hunter, bow, middle.getFirst(), shot, 0.0F, 0.0F);
+		for (int side = -1; side <= 1 && !bow.isEmpty(); side += 2) {
+			ItemStack plain = plain(hunter);
+			List<ItemStack> beside = plain.isEmpty() ? List.of() : draw(bow, plain, hunter);
+			if (!beside.isEmpty()) {
+				this.send(level, hunter, bow, beside.getFirst(), shot, side * BowVolley.APART, 0.0F);
+			}
+		}
+		sound(level, hunter, SoundEvents.ARROW_SHOOT, 1.0F, 0.75F);
+		sound(level, hunter, SoundEvents.CROSSBOW_SHOOT, 0.8F, 0.85F);
+		NoiseService.emit(hunter, NoiseService.Noise.SWING);
+	}
+
+	/** The next plain arrow this hunter has: in the other hand, on the belt, or packed away. */
+	private static ItemStack plain(final ServerPlayer hunter) {
+		if (hunter.hasInfiniteMaterials()) {
+			return new ItemStack(Items.ARROW);
+		}
+		if (hunter.getOffhandItem().is(Items.ARROW)) {
+			return hunter.getOffhandItem();
+		}
+		for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
+			ItemStack there = hunter.getInventory().getItem(slot);
+			if (there.is(Items.ARROW)) {
+				return there;
+			}
+		}
+		return GridAmmo.find(hunter, there -> there.is(Items.ARROW));
 	}
 
 	/** Puts one arrow in the air, {@code aside} degrees off where the hunter looks. */

@@ -132,6 +132,8 @@ public class MistinnClient implements ClientModInitializer {
 			(payload, context) -> life.shizune.mistinn.client.move.RollClient.received(payload));
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.weapon.bow.BowStep.ShownPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.bow.BowStepClient.received(payload));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.weapon.bow.BowVolley.ShownPayload.TYPE,
+			(payload, context) -> life.shizune.mistinn.client.bow.BowVolleyClient.received(payload));
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.edge.Sharpening.BladePayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.edge.SharpenPose.chosen(payload.entity(), payload.blade()));
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.medical.TreatmentService.TreatmentPayload.TYPE,

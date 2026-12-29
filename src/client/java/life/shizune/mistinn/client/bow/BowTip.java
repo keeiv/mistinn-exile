@@ -24,7 +24,7 @@ public final class BowTip {
 		}
 		return List.of(Component.translatable("tooltip.mistinn.bow.stages", at(material, 1), at(material, 2), at(material, BowDraw.FULL)).withColor(TOLD),
 			Component.translatable("tooltip.mistinn.bow.bite", Math.round(BowDraw.NEAR), Math.round(BowDraw.FAR)).withStyle(ChatFormatting.GRAY),
-			KeyNames.say("tooltip.mistinn.bow.step").withStyle(ChatFormatting.GRAY));
+			KeyNames.say("tooltip.mistinn.bow.step").withStyle(ChatFormatting.GRAY), KeyNames.say("tooltip.mistinn.bow.volley").withStyle(ChatFormatting.GRAY));
 	}
 
 	private static String at(final WeaponMaterial material, final int stage) {

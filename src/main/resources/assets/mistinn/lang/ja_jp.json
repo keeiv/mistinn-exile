@@ -2153,6 +2153,7 @@
   "tooltip.mistinn.bow.stages": "三段の引きのダメージ %s／%s／%s",
   "tooltip.mistinn.bow.bite": "%s～%sブロック先の相手に最もよく効く",
   "tooltip.mistinn.bow.step": "引いている間に%1$s：弦を戻さず一歩すべる",
+  "tooltip.mistinn.bow.volley": "放った直後に%1$s：弓を寝かせ、三本を並べて射る",
   "hud.mistinn.using": "%s を使用中",
   "hud.mistinn.interrupted": "中断：%s",
   "hud.mistinn.seconds": "%s秒",

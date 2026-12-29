@@ -1,7 +1,8 @@
 package life.shizune.mistinn.client.view;
 
-import life.shizune.mistinn.client.gear.LanternArm;
 import life.shizune.mistinn.client.bow.BowSight;
+import life.shizune.mistinn.client.bow.BowVolleyClient;
+import life.shizune.mistinn.client.gear.LanternArm;
 import life.shizune.mistinn.weapon.bow.BowDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -99,6 +100,14 @@ public final class OwnStance {
 		if (stack.getItem() instanceof BowItem) {
 			// drawn back below the eye, so the arrow runs up toward the middle of the view; the stave leans outward
 			Vector3f out = new Vector3f(side * 0.15F, 0.16F, -0.37F).normalize();
+			BowVolleyClient.Pose volley = BowVolleyClient.sample(player.getId());
+			if (volley != null) {
+				// laid over to the side the fist is on, and kicked up and back as the arrows go
+				Vector3f stave = new Vector3f(side * 0.15F, 0.98F, 0.0F).rotateAxis(-side * BowVolleyClient.FLAT * volley.over(), out.x, out.y, out.z);
+				Vector3f fist = new Vector3f(side * STAVE_X, STAVE_Y + 0.02F * volley.kick(), STAVE_Z + 0.09F * volley.kick());
+				out.add(0.0F, 0.12F * volley.kick(), 0.0F).normalize();
+				return strung(OwnHand.Grip.STAVE, fist, out, stave.cross(out), STAVE_SIZE, BowSight.string(volley.drawn()));
+			}
 			Vector3f face = new Vector3f(side * 0.15F, 0.98F, 0.0F).cross(out);
 			return strung(OwnHand.Grip.STAVE, new Vector3f(side * STAVE_X, STAVE_Y, STAVE_Z), out, face, STAVE_SIZE,
 				BowDraw.drawing(player) ? BowSight.string(player, partial) : Mth.lerp(used(player, BOW_TICKS, partial), STRING, DRAWN));

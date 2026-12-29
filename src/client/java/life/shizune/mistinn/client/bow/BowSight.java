@@ -21,7 +21,11 @@ public final class BowSight {
 
 	/** Where the hand on the string is on the picture. */
 	public static float string(final LocalPlayer hunter, final float partial) {
-		float drawn = BowDraw.drawn(hunter, partial);
+		return string(BowDraw.drawn(hunter, partial));
+	}
+
+	/** The same for a bow drawn as far as in so many ticks of an ordinary draw. */
+	public static float string(final float drawn) {
 		float at = STRING[0];
 		for (int i = 0; i < SHOWN.length; i++) {
 			float pulled = Mth.clamp((drawn - SHOWN[i]) / Math.min(PULL, SHOWN[i]) + 1.0F, 0.0F, 1.0F);
