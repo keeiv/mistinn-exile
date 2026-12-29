@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
@@ -101,7 +102,7 @@ public final class MinimapTexture {
 					northY = Integer.MIN_VALUE;
 					continue;
 				}
-				int y = cave ? caveSurface(level, pos, wx, wz, playerY) : level.getHeight(Heightmap.Types.WORLD_SURFACE, wx, wz) - 1;
+				int y = cave ? caveSurface(level, pos, wx, wz, playerY) : surface(level, pos, wx, wz);
 				if (pz >= 0) {
 					pixels.setPixel(px, pz, y == Integer.MIN_VALUE ? ROCK : colour(level, pos.set(wx, y, wz), y, northY));
 				}
@@ -142,6 +143,19 @@ public final class MinimapTexture {
 	/** Whether the map shows the floor underground now. */
 	public static boolean cave() {
 		return underground;
+	}
+
+	/** The top of the land here: what is seen of it, and not the roof nobody can see that some grounds are fought under. */
+	private static int surface(final ClientLevel level, final BlockPos.MutableBlockPos pos, final int x, final int z) {
+		int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+		if (!level.getBlockState(pos.set(x, top, z)).is(Blocks.BARRIER)) {
+			return top;
+		}
+		int y = top;
+		while (y > level.getMinY() && (level.getBlockState(pos.set(x, y, z)).is(Blocks.BARRIER) || level.getBlockState(pos).isAir())) {
+			y--;
+		}
+		return y;
 	}
 
 	/**
