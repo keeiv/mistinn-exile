@@ -115,7 +115,8 @@ public final class MistinnComradeSceneTest implements FabricClientGameTest {
 		MistinnDuelTest.closeWorld(context);
 	}
 
-	private static List<List<Integer>> picks(final String told) {
+	/** Who comes and with what, as the page would tell it. */
+	static List<List<Integer>> picks(final String told) {
 		List<List<Integer>> all = new ArrayList<>();
 		for (ComradeWho who : ComradeWho.values()) {
 			List<Integer> arms = new ArrayList<>();

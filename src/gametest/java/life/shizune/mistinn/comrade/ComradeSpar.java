@@ -23,6 +23,7 @@ public final class ComradeSpar {
 	public static final List<String> THINKS = List.of("comrade/Comrade", "comrade/ComradeActs", "comrade/ComradeArts", "comrade/ComradeBand", "comrade/ComradeBreath", "comrade/ComradeDodge",
 		"comrade/ComradeEyes", "comrade/ComradeFalls", "comrade/ComradeHorn", "comrade/ComradeSongs", "comrade/ComradeGreat", "comrade/ComradeAids",
 		"comrade/ComradeFeet", "comrade/ComradeKit", "comrade/ComradeMind", "comrade/ComradeMove", "comrade/ComradePost", "comrade/ComradeWays", "comrade/ComradeWho",
+		"comrade/ComradeVoice", "comrade/ComradeWatch", "comrade/ComradeWord", "comrade/ComradeLog", "comrade/ComradeLines", "comrade/ComradeSaid",
 		"comrade/ComradeShow", "comrade/ComradeTake", "comrade/ComradeArrow", "comrade/ComradeArm", "comrade/ComradeParty",
 		"dragon/DragonOmen", "dragon/DragonCrowd");
 
@@ -200,6 +201,9 @@ public final class ComradeSpar {
 				chord.times, chord.struck, chord.lost, chord.brokenInto, chord.stuns));
 			told.lines.stream().limit(lines).forEach(line -> out.append("    ").append(line).append(System.lineSeparator()));
 		});
+		ComradeVoice voice = this.band.voice();
+		out.append(String.format(Locale.ROOT, "  said %d, spoken over %d, talk broken off %d%n", voice.told.size(), voice.cut, voice.broken));
+		voice.told.forEach(line -> out.append("    ").append(line).append(System.lineSeparator()));
 		return out.toString();
 	}
 

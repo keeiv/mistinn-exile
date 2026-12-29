@@ -2,6 +2,7 @@ package life.shizune.mistinn.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import life.shizune.mistinn.body.Body;
@@ -11,6 +12,8 @@ import life.shizune.mistinn.client.dragon.DragonClient;
 import life.shizune.mistinn.client.duel.DuelClient;
 import life.shizune.mistinn.client.duel.DuelCutscene;
 import life.shizune.mistinn.client.duel.DuelLoadoutStore;
+import life.shizune.mistinn.client.station.StationTalkScreen;
+import life.shizune.mistinn.comrade.ComradePick;
 import life.shizune.mistinn.dragon.DragonFalls;
 import life.shizune.mistinn.dragon.DragonHunt;
 import life.shizune.mistinn.dragon.WhiteDragon;
@@ -19,6 +22,10 @@ import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.duel.DuelLoadout;
 import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.duel.DuelVillage;
+import life.shizune.mistinn.station.StaffRole;
+import life.shizune.mistinn.station.StationHand;
+import life.shizune.mistinn.station.StationTalk;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -26,12 +33,14 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The fight with the white dragon from its opening to both its ends: two minutes of it seen through, the hunter down five
  * times and the fight lost with the fifth, asked for again with the short opening, and won. Pictures all the way, of
  * whichever parts are named in the environment ({@code DRAGON_SCENE}: long, short, lost, won; all of them if it is not set).
+ * With somebody asked along ({@code COMRADES}) it is seen what they have to say to either end, and afterwards in the village.
  */
 public final class MistinnDragonSceneTest implements FabricClientGameTest {
 	private static final Path SHOTS = Path.of("dragon-shots");
@@ -50,7 +59,14 @@ public final class MistinnDragonSceneTest implements FabricClientGameTest {
 		DuelBoard.list(context);
 		context.waitTicks(20);
 		// asked of the world outright: it is on nobody's list yet
-		context.runOnClient(mc -> ClientPlayNetworking.send(new DuelLoadout.Payload(DuelLoadoutStore.get().told())));
+		String with = System.getenv("COMRADES");
+		boolean others = with != null && !with.isBlank();
+		context.runOnClient(mc -> {
+			ClientPlayNetworking.send(new DuelLoadout.Payload(DuelLoadoutStore.get().told()));
+			if (others) {
+				ClientPlayNetworking.send(new ComradePick.Payload(MistinnComradeSceneTest.picks(with)));
+			}
+		});
 		context.waitTicks(5);
 		MistinnDuelTest.onServer(context, server -> {
 			DuelService.pick(hunter(server), Duel.WHITE_DRAGON, DuelLevel.SPAR);
@@ -109,6 +125,10 @@ public final class MistinnDragonSceneTest implements FabricClientGameTest {
 		context.waitFor(mc -> phase(mc) == DuelService.RESULT, 100);
 		context.waitTicks(30);
 		shot(context, "scene-lost-result");
+		if (others) {
+			context.waitTicks(25);
+			shot(context, "scene-lost-result-1");
+		}
 
 		// asked for again at once
 		context.getInput().holdKeyFor(InputConstants.KEY_RETURN, 3);
@@ -164,6 +184,9 @@ public final class MistinnDragonSceneTest implements FabricClientGameTest {
 		context.waitTicks(30);
 		shot(context, "scene-won-result");
 		context.waitFor(mc -> phase(mc) == DuelService.SELECT, 400);
+		if (others) {
+			this.home(context);
+		}
 		MistinnDuelTest.onServer(context, server -> {
 			ServerPlayer player = hunter(server);
 			MistinnDuelTest.check(!DragonFalls.keeps(player) && player.isAlive(), "nothing of the fight is left on the hunter");
@@ -171,6 +194,30 @@ public final class MistinnDragonSceneTest implements FabricClientGameTest {
 			return null;
 		});
 		MistinnDuelTest.closeWorld(context);
+	}
+
+	/** Back in the village: what was still being said goes on, and those who were there have something of their own to say to it. */
+	private void home(final ClientGameTestContext context) {
+		for (int i = 0; i < 6; i++) {
+			context.waitTicks(40);
+			shot(context, "scene-home-" + i);
+		}
+		for (StaffRole role : List.of(StaffRole.GODFIRE_QUEST, StaffRole.GODFIRE_HALL)) {
+			MistinnDuelTest.onServer(context, server -> {
+				ServerPlayer player = hunter(server);
+				Vec3 middle = Vec3.atCenterOf(DuelVillage.ORIGIN);
+				StationHand keeper = player.level().getEntitiesOfClass(StationHand.class, new AABB(middle, middle).inflate(140.0), each -> each.role() == role).getFirst();
+				player.teleportTo(player.level(), keeper.getX(), keeper.getY(), keeper.getZ() + 2.0, Set.of(), 180.0F, 0.0F, true);
+				StationTalk.open(player, keeper);
+				return null;
+			});
+			context.waitForScreen(StationTalkScreen.class);
+			MistinnDuelTest.check(context.computeOnClient(mc -> ((StationTalkScreen) mc.gui.screen()).topic()).startsWith("dragon_won_"), role + " has something of their own to say");
+			context.waitTicks(80);
+			shot(context, "scene-home-" + role.id);
+			context.runOnClient(mc -> mc.gui.setScreen(null));
+			context.waitTicks(5);
+		}
 	}
 
 	/** Seen through to its end, with a picture every so many ticks. */

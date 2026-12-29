@@ -23,8 +23,8 @@ public interface DragonAlly {
 		return false;
 	}
 
-	/** Somebody else has struck the dragon, or sent a lamp back to it. */
-	default void along(final LivingEntity by) {
+	/** Somebody else has done this to the dragon. */
+	default void along(final LivingEntity by, final Deed what) {
 	}
 
 	/** How much more of a blow stays in this quarter of the dragon for what they have done, 1 for no more than ever. */
@@ -34,6 +34,20 @@ public interface DragonAlly {
 
 	/** A lamp has come to them: how they meet it. */
 	Meets meets(GhostFire fire);
+
+	/** What others can see a hunter do to the dragon. */
+	enum Deed {
+		/** A blow lands on it. */
+		STRIKES,
+		/** One of its lamps is struck back the way it came. */
+		TURNS,
+		/** And has come to it, and burst on it. */
+		RETURNS,
+		/** One that lay on the ground is put out. */
+		PUTS_OUT,
+		/** A blow of its own is met at the last moment. */
+		MEETS
+	}
 
 	/** The ways to meet a lamp. */
 	enum Meets {

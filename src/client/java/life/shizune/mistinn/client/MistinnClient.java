@@ -220,6 +220,8 @@ public class MistinnClient implements ClientModInitializer {
 		life.shizune.mistinn.client.path.PathClient.init();
 		HudElementRegistry.addLast(Mistinn.id("training"), TrainingClient::draw);
 		HudElementRegistry.addLast(Mistinn.id("duel"), life.shizune.mistinn.client.duel.DuelClient::draw);
+		// over the picture gone dark
+		HudElementRegistry.addLast(Mistinn.id("comrade_words"), new life.shizune.mistinn.client.comrade.ComradeWords());
 		life.shizune.mistinn.client.duel.DuelClient.init();
 		LevelExtractionEvents.END_EXTRACTION.register(TrainingGuide::extract);
 		LevelExtractionEvents.END_EXTRACTION.register(SwordQi::extract);

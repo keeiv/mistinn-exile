@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.comrade.ComradeArm;
 import life.shizune.mistinn.comrade.ComradeSpar;
+import life.shizune.mistinn.comrade.ComradeTalk;
 import life.shizune.mistinn.comrade.ComradeWho;
 import life.shizune.mistinn.dragon.DragonPhase;
 import life.shizune.mistinn.dragon.DragonSpar;
@@ -60,6 +61,8 @@ public final class MistinnComradeTest {
 				with.ends();
 				spar.ends(level);
 				helper.assertTrue(with.wrong.isEmpty(), style + ": " + with.wrong);
+				List<String> over = ComradeTalk.over(with);
+				helper.assertTrue(over.isEmpty(), style + " said over one another: " + over);
 				then.accept(with);
 			} else if (tick > SETTLES && tick < SETTLES + ticks) {
 				spar.goes(level);

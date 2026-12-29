@@ -87,7 +87,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	private Vec3 way = Vec3.ZERO;
 	private float facing;
 	private int reels;
-	private final ComradeFalls falls = new ComradeFalls(this);
+	final ComradeFalls falls = new ComradeFalls(this);
 	/** How many blows they have stopped since they last gave anything back for them. */
 	private int owed;
 	/** Where they last cut it. */
@@ -236,9 +236,9 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	}
 
 	@Override
-	public void along(final LivingEntity by) {
+	public void along(final LivingEntity by, final Deed what) {
 		if (this.band != null) {
-			this.band.chord().answers(by, this.level().getGameTime());
+			this.band.hears(by, what, this.level().getGameTime());
 		}
 	}
 
@@ -392,8 +392,9 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	}
 
 	/** Somebody has them by the arm: they are up so many ticks sooner. */
-	public void helped(final int sooner) {
+	public void helped(final int sooner, final LivingEntity by) {
 		if (this.fallen()) {
+			this.falls.helped(by);
 			this.entityData.set(DATA_RISES, Math.max((int) this.level().getGameTime() + 1, this.entityData.get(DATA_RISES) - sooner));
 		}
 	}
@@ -569,7 +570,7 @@ public final class Comrade extends PathfinderMob implements DragonAlly {
 	@Override
 	protected InteractionResult mobInteract(final Player player, final InteractionHand hand) {
 		if (player instanceof ServerPlayer hunter && hand == InteractionHand.MAIN_HAND && this.band != null && !this.band.aids().steps(this, hunter)) {
-			this.helped(HAND);
+			this.helped(HAND, hunter);
 		}
 		return InteractionResult.SUCCESS;
 	}

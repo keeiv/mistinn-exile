@@ -104,7 +104,8 @@ public final class MinimapTexture {
 				}
 				int y = cave ? caveSurface(level, pos, wx, wz, playerY) : surface(level, pos, wx, wz);
 				if (pz >= 0) {
-					pixels.setPixel(px, pz, y == Integer.MIN_VALUE ? ROCK : colour(level, pos.set(wx, y, wz), y, northY));
+					int colour = y == Integer.MIN_VALUE ? ROCK : colour(level, pos.set(wx, y, wz), y, northY);
+					pixels.setPixel(px, pz, life.shizune.mistinn.client.dragon.DragonClient.beyond(wx, wz) ? night(colour) : colour);
 				}
 				northY = y;
 			}
@@ -177,6 +178,14 @@ public final class MinimapTexture {
 			}
 		}
 		return room ? playerY - 24 : Integer.MIN_VALUE;
+	}
+
+	/** What lies past the edge of a ground that is fought on: there, and no more than that. */
+	private static int night(final int argb) {
+		int r = 0x15 + (argb >> 16 & 0xFF) / 7;
+		int g = 0x18 + (argb >> 8 & 0xFF) / 7;
+		int b = 0x1C + (argb & 0xFF) / 7;
+		return 0xFF000000 | r << 16 | g << 8 | b;
 	}
 
 	/** A remembered colour, a shade dimmer than the land in sight. */

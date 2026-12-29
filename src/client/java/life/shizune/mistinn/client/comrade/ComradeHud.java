@@ -43,6 +43,7 @@ public final class ComradeHud implements HudElement {
 	private static final int OVER = 8;
 	private static final int PAPER = 0xFFE6DDC7;
 	private static final int DIM = 0xFF9A948A;
+	private static final int SPEAKS = 0xFFF3BD62;
 	private static final int LOST = 0xFFB4442E;
 	private static final float LOW = 0.3F;
 	/** What was last seen to be left of each, a little behind what is. */
@@ -64,6 +65,11 @@ public final class ComradeHud implements HudElement {
 		}
 		found.sort(Comparator.comparing(Comrade::who));
 		return found;
+	}
+
+	/** How much of the picture their cards take up at its right. */
+	static int side(final Minecraft mc) {
+		return all(mc).isEmpty() ? 0 : WIDE + MARGIN;
 	}
 
 	@Override
@@ -91,7 +97,7 @@ public final class ComradeHud implements HudElement {
 		g.blit(RenderPipelines.GUI_TEXTURED, skin, x + 3, y + 3, 8.0F, 8.0F, 16, 16, 8, 8, 64, 64, tint);
 		g.blit(RenderPipelines.GUI_TEXTURED, skin, x + 3, y + 3, 40.0F, 8.0F, 16, 16, 8, 8, 64, 64, tint);
 		Component name = Component.translatable("comrade.mistinn." + one.who().id);
-		g.text(font, name, x + 22, y + 4, down ? DIM : PAPER, true);
+		g.text(font, name, x + 22, y + 4, down ? DIM : ComradeWords.speaks() == one.who() ? SPEAKS : PAPER, true);
 		int who = one.who().ordinal();
 		float share = Mth.clamp(one.getHealth() / one.getMaxHealth(), 0.0F, 1.0F);
 		SHOWN[who] = share > SHOWN[who] ? share : Math.max(share, SHOWN[who] - 0.004F);

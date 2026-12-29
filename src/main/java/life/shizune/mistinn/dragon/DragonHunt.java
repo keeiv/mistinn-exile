@@ -2,11 +2,12 @@ package life.shizune.mistinn.dragon;
 
 import java.util.List;
 import java.util.Set;
-
 import life.shizune.mistinn.boss.PlayerModel;
 import life.shizune.mistinn.comrade.ComradeGreat;
+import life.shizune.mistinn.comrade.ComradeLog;
 import life.shizune.mistinn.comrade.ComradeParty;
 import life.shizune.mistinn.comrade.ComradePick;
+import life.shizune.mistinn.comrade.ComradeSaid;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelLevel;
@@ -19,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -49,17 +51,23 @@ public final class DragonHunt {
 	private static final int TEACHES = 46;
 	private static final double SLOWLY = 0.75;
 
+	/** The tick of a fight won from which those who came along have something to say to it: the ground has been quiet until then. */
+	private static final int SPEAKS = 380;
+
 	private static @Nullable DragonHunt now;
 
 	private final WhiteDragon dragon;
 	private final DuelLevel level;
+	private final boolean briefly;
 	private final DragonGlims glims;
 	private int fought = -1;
 	private @Nullable ComradeParty party;
+	private boolean said;
 
-	private DragonHunt(final WhiteDragon dragon, final Duel duel, final DuelLevel level) {
+	private DragonHunt(final WhiteDragon dragon, final Duel duel, final DuelLevel level, final boolean briefly) {
 		this.dragon = dragon;
 		this.level = level;
+		this.briefly = briefly;
 		this.glims = new DragonGlims(dragon, duel.origin);
 	}
 
@@ -68,6 +76,8 @@ public final class DragonHunt {
 		DragonFalls.init();
 		ComradePick.init();
 		ComradeGreat.init();
+		ComradeSaid.init();
+		ComradeLog.init();
 		AttackBlockCallback.EVENT.register((player, level, hand, pos, side) -> touches(player, level, hand, pos));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> touches(player, level, hand, hit.getBlockPos()));
 	}
@@ -96,8 +106,9 @@ public final class DragonHunt {
 
 	/** It has been called to its mark: it lies where its opening finds it. */
 	public static void called(final ServerPlayer player, final WhiteDragon dragon, final Duel duel, final DuelLevel level, final boolean briefly) {
+		ComradeSaid.hush(player);
 		ComradeParty.hardens(dragon, player);
-		now = new DragonHunt(dragon, duel, level);
+		now = new DragonHunt(dragon, duel, level, briefly);
 		dragon.setNoAi(false);
 		dragon.setSilent(false);
 		dragon.will().on(DragonPlace.field(duel.centre()));
@@ -116,7 +127,7 @@ public final class DragonHunt {
 		if (now != null && now.dragon == dragon) {
 			now.fought = 0;
 			now.glims.begins();
-			now.party = ComradeParty.comes(player, dragon, now.level.taken);
+			now.party = ComradeParty.comes(player, dragon, now.level.taken, now.briefly);
 		}
 	}
 
@@ -177,8 +188,8 @@ public final class DragonHunt {
 		if (now != null) {
 			now.fought = -1;
 			now.glims.ends(won);
-			if (won && now.party != null) {
-				now.party.leaves(false);
+			if (now.party != null) {
+				now.party.ended(player, won);
 			}
 		}
 	}
@@ -198,6 +209,9 @@ public final class DragonHunt {
 			if (tick == LEAVES) {
 				now.glims.leaves(player.position());
 			}
+			if (tick >= SPEAKS) {
+				after(player, true);
+			}
 			return;
 		}
 		if (tick == PLACES) {
@@ -211,6 +225,21 @@ public final class DragonHunt {
 			if (tick == FADES[i]) {
 				now.glims.burns(i, false);
 			}
+		}
+	}
+
+	/** It is over and seen to the end: those who came along say what they have to say to it, once. */
+	public static void after(final ServerPlayer player, final boolean won) {
+		if (now != null && now.party != null && !now.said) {
+			now.said = true;
+			now.party.after(player, won);
+		}
+	}
+
+	/** A hunter has met a blow of this one's at the last moment: whoever came along with them sees it. */
+	public static void met(final ServerPlayer player, final @Nullable Entity by) {
+		if (by instanceof WhiteDragon dragon) {
+			dragon.will().crowd.heard(player, DragonAlly.Deed.MEETS);
 		}
 	}
 

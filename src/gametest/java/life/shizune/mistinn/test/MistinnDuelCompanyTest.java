@@ -2,14 +2,19 @@ package life.shizune.mistinn.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import life.shizune.mistinn.client.comrade.ComradeStore;
+import life.shizune.mistinn.client.comrade.ComradeWords;
 import life.shizune.mistinn.client.duel.DuelClient;
 import life.shizune.mistinn.client.duel.DuelCompanyScreen;
 import life.shizune.mistinn.client.duel.DuelSelectScreen;
 import life.shizune.mistinn.comrade.ComradeArm;
+import life.shizune.mistinn.comrade.ComradeLines;
 import life.shizune.mistinn.comrade.ComradePick;
 import life.shizune.mistinn.comrade.ComradeWho;
 import life.shizune.mistinn.duel.Duel;
@@ -18,6 +23,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 /**
  * 同行: nobody comes who is not asked. By hand: 3412 is asked and brings three, a fourth is refused until one is put down; each
@@ -41,6 +47,7 @@ public class MistinnDuelCompanyTest implements FabricClientGameTest {
 		context.waitFor(mc -> mc.player != null && mc.level != null, 2400);
 		DuelBoard.list(context);
 		context.waitTicks(20);
+		fits(context, "zh_tw");
 		context.setScreen(() -> new DuelCompanyScreen(new DuelSelectScreen(Duel.WHITE_DRAGON)));
 		context.waitTicks(20);
 		shot(context, "0-nobody");
@@ -89,6 +96,7 @@ public class MistinnDuelCompanyTest implements FabricClientGameTest {
 		for (String language : List.of("en_gb", "ja_jp")) {
 			speaks(context, language);
 			context.waitTicks(60);
+			fits(context, language);
 			for (ComradeWho who : ComradeWho.values()) {
 				for (int i = -1; i < DuelCompanyScreen.known(who).size(); i++) {
 					int which = i;
@@ -105,6 +113,33 @@ public class MistinnDuelCompanyTest implements FabricClientGameTest {
 		MistinnDuelTest.check(told(context).isEmpty(), "and nobody again");
 		context.runOnClient(mc -> ComradeStore.get().save());
 		MistinnDuelTest.closeWorld(context);
+	}
+
+	/** Nothing any of them says is longer than the two rows there are for it, on the smallest picture there is. */
+	private static void fits(final ClientGameTestContext context, final String language) {
+		List<String> wrong = context.computeOnClient(mc -> {
+			List<String> over = new ArrayList<>();
+			for (String name : ComradeLines.named("")) {
+				for (ComradeLines.Line line : ComradeLines.of(name)) {
+					if (name.startsWith("home_")) {
+						continue;
+					}
+					List<Component> longest = name.startsWith("arms_a_")
+						? DuelCompanyScreen.known(ComradeWho.APOSTLE).stream().<Component>map(arm -> Component.translatable("talk.mistinn.comrade.arm." + arm.id)).toList()
+						: Stream.of("talk.mistinn.comrade.part.fore_right", "talk.mistinn.comrade.part.wing_right", "comrade.mistinn.apostle").<Component>map(Component::translatable).toList();
+					Object[] with = longest.stream().sorted(Comparator.comparingInt(each -> -mc.font.width(each))).limit(3).toArray();
+					Component words = Component.translatable(line.key(), with);
+					boolean page = name.matches("(ask|stay|arms)_.*");
+					Component all = page ? Component.translatable("duel.mistinn.company.says", Component.translatable("comrade.mistinn." + line.who().id), words) : words;
+					int rows = mc.font.split(all, page ? DuelCompanyScreen.room(427) : ComradeWords.WIDE).size();
+					if (rows > 2) {
+						over.add(line.key() + " " + rows + ": " + all.getString());
+					}
+				}
+			}
+			return over;
+		});
+		MistinnDuelTest.check(wrong.isEmpty(), "in " + language + " there is no room for " + wrong);
 	}
 
 	private static void speaks(final ClientGameTestContext context, final String language) {

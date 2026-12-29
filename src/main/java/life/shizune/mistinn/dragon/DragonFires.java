@@ -306,7 +306,7 @@ public final class DragonFires {
 	void turned(final GhostFire fire, final LivingEntity by) {
 		this.untie(fire);
 		this.dragon.turnedBack(by, fire.lamp().quarter);
-		this.dragon.will().crowd.heard(by);
+		this.dragon.will().crowd.heard(by, DragonAlly.Deed.TURNS);
 	}
 
 	/** One struck back has come to the dragon itself: it bursts on whatever it met. */
@@ -315,6 +315,9 @@ public final class DragonFires {
 		DragonQuarter met = this.dragon.quarterAt(at);
 		this.dragon.burnt(level, fire, by, met, BROUGHT_BACK);
 		this.dragon.wounds().sore(met);
+		if (by != null) {
+			this.dragon.will().crowd.heard(by, DragonAlly.Deed.RETURNS);
+		}
 		level.playSound(null, at.x, at.y, at.z, DragonSounds.FIRE_TURNED_HIT, SoundSource.HOSTILE, 1.0F, 1.0F);
 		if (this.dragon.aloft() && ++this.shot >= BRINGS_DOWN) {
 			this.shot = 0;
@@ -348,6 +351,9 @@ public final class DragonFires {
 		fire.goOut();
 		this.dragon.wounds().sore(from);
 		this.dragon.burnt(level, fire, by, from, PUT_OUT);
+		if (by != null) {
+			this.dragon.will().crowd.heard(by, DragonAlly.Deed.PUTS_OUT);
+		}
 	}
 
 	/** Its own light lies on the salt: whatever of its burns low there is drowned in it, and is lost to it like any other. */

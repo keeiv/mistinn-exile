@@ -48,6 +48,8 @@ public final class ComradeGreat {
 	/** For how long nothing may be coming, in seconds, and how near to some part of the dragon the hunter has to be. */
 	private static final float QUIET = 2.2F;
 	private static final double NEAR = 8.0;
+	/** For how long the dragon is down for that and nothing else, in ticks. */
+	private static final int JUST = 10;
 	/** A blow already on its way when the third note sounds is no answer to it. */
 	private static final int NEW = 4;
 	/** What the blows of a horn come to before the dragon goes down for them, what one counts for anywhere but on its head, and how it is forgotten. */
@@ -163,8 +165,25 @@ public final class ComradeGreat {
 			this.called = 0L;
 			this.begun = now;
 			this.times++;
+			this.calls(now);
 			this.goes(level, dragon, 0, now);
 		}
+	}
+
+	/** One of the two who do not begin it tells the hunter what is wanted of them: at more length the first time it ever comes to it. */
+	private void calls(final long now) {
+		List<Comrade> later = this.all().stream().filter(each -> each.who() != ComradeWho.APOSTLE).toList();
+		boolean first = ComradeLog.times(this.band.hunter(), "chord_first.clare") + ComradeLog.times(this.band.hunter(), "chord_first.maren") == 0;
+		this.band.voice().says(first ? ComradeWord.CHORD_FIRST : ComradeWord.CHORD, later, List.of(), now);
+	}
+
+	/** Whether it is sounding, and whether it has only now brought the dragon down. */
+	boolean sounds() {
+		return this.begun != 0L;
+	}
+
+	boolean just(final long now) {
+		return this.struck > 0 && now - this.reeled < JUST && !this.sounds();
 	}
 
 	/** One tick of it: whoever's turn it is begins, whoever's note it is strikes it, and then it is the hunter's. */
@@ -191,6 +210,7 @@ public final class ComradeGreat {
 			ServerPlayer hunter = this.band.hunter();
 			level.playSound(null, hunter, ComradeSounds.GREAT_LOST, SoundSource.NEUTRAL, 1.0F, 1.0F);
 			this.over(now + AGAIN);
+			this.band.voice().says(ComradeWord.MISSED, now);
 		}
 	}
 
@@ -235,6 +255,7 @@ public final class ComradeGreat {
 		this.tells(Told.ANSWERED);
 		level.playSound(null, by, ComradeSounds.GREAT_FOURTH, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		this.down(dragon, now);
+		this.band.voice().says(ComradeWord.ANSWERED, now);
 	}
 
 	/** A horn has been brought down on it, on the head or somewhere else. */

@@ -41,8 +41,8 @@ public final class ComradeParty {
 		}
 	}
 
-	/** They walk in behind the hunter, or null if nobody was asked. */
-	public static @Nullable ComradeParty comes(final ServerPlayer hunter, final WhiteDragon dragon, final float taken) {
+	/** They walk in behind the hunter, or null if nobody was asked. {@code again} is whether they were all here only a moment ago, and have nothing to say to it. */
+	public static @Nullable ComradeParty comes(final ServerPlayer hunter, final WhiteDragon dragon, final float taken, final boolean again) {
 		Map<ComradeWho, List<ComradeArm>> asked = ComradePick.of(hunter);
 		if (asked.isEmpty() || !(hunter.level() instanceof ServerLevel level)) {
 			return null;
@@ -64,11 +64,32 @@ public final class ComradeParty {
 			level.addFreshEntity(one);
 			at++;
 		}
+		if (!again) {
+			band.voice().comes(level.getGameTime());
+		}
 		return new ComradeParty(band);
 	}
 
 	public ComradeBand band() {
 		return this.band;
+	}
+
+	/** How it went is kept for the next time they meet; and if it was won they go. */
+	public void ended(final ServerPlayer hunter, final boolean won) {
+		ComradeSaid.hush(hunter);
+		ComradeLog.ended(hunter, this.who(), won);
+		if (won) {
+			this.leaves(false);
+		}
+	}
+
+	/** What they have to say when all of it is over. */
+	public void after(final ServerPlayer hunter, final boolean won) {
+		ComradeVoice.after(hunter, this.who(), won);
+	}
+
+	private List<ComradeWho> who() {
+		return this.band.all().stream().map(Comrade::who).sorted().toList();
 	}
 
 	/** It is over: they put up what they hold and go back the way they came, or are gone at once. */

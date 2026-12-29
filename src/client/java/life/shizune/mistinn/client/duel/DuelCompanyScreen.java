@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
+import life.shizune.mistinn.client.comrade.ComradeAnswers;
 import life.shizune.mistinn.client.comrade.ComradeStore;
 import life.shizune.mistinn.comrade.Comrade;
 import life.shizune.mistinn.comrade.ComradeArm;
@@ -28,6 +29,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
@@ -62,6 +64,7 @@ public final class DuelCompanyScreen extends Screen {
 
 	private final DuelSelectScreen list;
 	private final ComradeStore store = ComradeStore.get();
+	private final ComradeAnswers answers = new ComradeAnswers();
 	private final Map<ComradeWho, Comrade> bodies = new EnumMap<>(ComradeWho.class);
 	private final float[] lit = new float[ALL.length];
 	private final long opened = System.nanoTime();
@@ -147,6 +150,8 @@ public final class DuelCompanyScreen extends Screen {
 	/** Asks whoever the page is on, or no longer; or gives them what it is on, or takes it back. */
 	private void take() {
 		ComradeWho one = ALL[this.who];
+		boolean came = this.store.asks(one);
+		List<ComradeArm> had = List.copyOf(this.store.arms(one));
 		if (this.arm < 0) {
 			this.store.ask(one, !this.store.asks(one));
 		} else if (!this.store.take(one, known(one).get(this.arm))) {
@@ -156,6 +161,7 @@ public final class DuelCompanyScreen extends Screen {
 		}
 		this.refused = 0L;
 		boolean comes = this.store.asks(one);
+		this.answers.changed(one, came, comes, had, this.store.arms(one));
 		play(MistinnSounds.DUEL_PICK, comes ? 1.3F : 0.8F);
 		this.dresses(one, comes ? this.arm < 0 ? this.store.arms(one).getFirst() : known(one).get(this.arm) : null);
 	}
@@ -246,6 +252,11 @@ public final class DuelCompanyScreen extends Screen {
 	/** Where what is said of the piece the page is on begins, and the arms over it. */
 	private int wordsTop() {
 		return this.height - 44;
+	}
+
+	/** And how much room there is for them on a page so wide. */
+	public static int room(final int width) {
+		return width - 14 - DuelSteps.WIDE - 10 - LIST_X;
 	}
 
 	private int armsTop() {
@@ -458,8 +469,17 @@ public final class DuelCompanyScreen extends Screen {
 	/** The two lines under it all: whoever the page is on, or what they do with the piece it is on. */
 	private void words(final GuiGraphicsExtractor g, final float in, final long now) {
 		ComradeWho one = ALL[this.who];
-		int room = this.width - 14 - DuelSteps.WIDE - 10 - LIST_X;
+		int room = room(this.width);
 		int y = this.wordsTop();
+		Component said = now - this.refused < 2.0E9 ? null : this.answers.said(one, now);
+		if (said != null) {
+			// they answer for themselves, over what is said of them
+			List<FormattedCharSequence> rows = this.font.split(said, room);
+			for (int i = 0; i < rows.size(); i++) {
+				g.text(this.font, rows.get(i), LIST_X, y + i * 11, alpha(in) | PAPER, true);
+			}
+			return;
+		}
 		Component head = Component.translatable("comrade.mistinn." + one.id);
 		Component under = Component.translatable("duel.mistinn.company." + one.id);
 		if (this.arm >= 0) {

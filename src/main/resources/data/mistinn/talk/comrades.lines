@@ -1,0 +1,208 @@
+# What those who come along say, in the order it is said or taken turns with: who says it, and how many ticks it stands to be read.
+# A line with ! after it is only said once. The words themselves are in the language files.
+heals.apostle apostle:67 apostle:82 apostle:86 apostle:76
+heals.clare clare:61 clare:64 clare:82 clare:70
+heals.maren maren:97 maren:98 maren:109 maren:70
+turned.apostle apostle:75 apostle:75 apostle:79 apostle:70
+turned.clare clare:55 clare:49 clare:57 clare:85
+turned.maren maren:73 maren:78 maren:91 maren:104
+snuffed.apostle apostle:84 apostle:65 apostle:75
+snuffed.clare clare:63 clare:64 clare:63
+snuffed.maren maren:67 maren:82 maren:76
+lost.apostle apostle:106 apostle:105 apostle:75 apostle:82
+lost.clare clare:66 clare:85 clare:82 clare:91
+lost.maren maren:92 maren:98 maren:90 maren:94
+goes.apostle apostle:73 apostle:58 apostle:57 apostle:51
+goes.clare clare:54 clare:41 clare:60 clare:57
+goes.maren maren:70 maren:65 maren:88 maren:75
+draws.apostle apostle:72 apostle:88
+draws.clare clare:61 clare:57 clare:58
+draws.maren maren:89 maren:78
+lifts.apostle apostle:55 apostle:84 apostle:105
+lifts.clare clare:72 clare:58 clare:66
+lifts.maren maren:64 maren:67 maren:81
+alone_up.apostle apostle:85 apostle:81
+alone_up.clare clare:78 clare:69
+alone_up.maren maren:70 maren:91
+last_fall.apostle apostle:100 apostle:79
+last_fall.clare clare:85 clare:86
+last_fall.maren maren:91 maren:94
+fell.apostle apostle:81 apostle:70 apostle:57
+fell.clare clare:51 clare:74 clare:53
+fell.maren maren:70 maren:70 maren:99
+rises.apostle apostle:65 apostle:64 apostle:65
+rises.clare clare:38 clare:50 clare:49
+rises.maren maren:67 maren:75 maren:74
+thanks.apostle apostle:73 apostle:59 apostle:67
+thanks.clare clare:72 clare:79 clare:66
+thanks.maren maren:97 maren:81 maren:74
+helped.apostle apostle:59 apostle:62
+helped.clare clare:55 clare:37
+helped.maren maren:48 maren:84
+breath.apostle apostle:62 apostle:78 apostle:100 apostle:92
+breath.clare clare:78 clare:75 clare:85
+breath.maren maren:80 maren:91 maren:92
+dull.apostle apostle:83 apostle:98
+dull.clare clare:79 clare:86
+dull.maren maren:105 maren:97
+behind.apostle apostle:58 apostle:56 apostle:61
+behind.clare clare:52 clare:62 clare:68
+behind.maren maren:69 maren:70 maren:66
+horn.apostle apostle:94 apostle:85
+horn.clare clare:51 clare:54
+horn.maren maren:79 maren:91
+wing.apostle apostle:87 apostle:93
+wing.clare clare:78 clare:56
+wing.maren maren:93 maren:98
+tail.apostle apostle:98 apostle:88
+tail.clare clare:69 clare:70
+tail.maren maren:100 maren:105
+shell.apostle apostle:78 apostle:74
+shell.clare clare:62 clare:85
+shell.maren maren:56 maren:102
+reels.apostle apostle:67 apostle:55 apostle:56
+reels.clare clare:51 clare:63 clare:44
+reels.maren maren:62 maren:80 maren:67
+flies.apostle apostle:93 apostle:68
+flies.clare clare:88! clare:61
+flies.maren maren:80 maren:84
+last.apostle apostle:81 apostle:89
+last.clare clare:54 clare:62
+last.maren maren:78 maren:84
+post.apostle apostle:93
+post.clare clare:106
+post.maren maren:93
+lit.apostle apostle:83 apostle:82
+lit.clare clare:76 clare:87
+lit.maren maren:92 maren:89!
+plays.apostle apostle:85 apostle:82 apostle:85
+plays.clare clare:63 clare:43 clare:78
+plays.maren maren:78 maren:83 maren:67
+chord_first.clare clare:92
+chord_first.maren maren:99
+chord.clare clare:80 clare:57 clare:78
+chord.maren maren:73 maren:67 maren:70
+answered.apostle apostle:51 apostle:82 apostle:87
+answered.clare clare:51 clare:50 clare:84
+answered.maren maren:62 maren:73 maren:57
+missed.apostle apostle:73
+missed.clare clare:55
+missed.maren maren:81
+platform.maren maren:67 maren:65 maren:70
+hauls.apostle apostle:52 apostle:62 apostle:72
+wards.apostle apostle:46 apostle:70
+wards.clare clare:51 clare:63
+wards.maren maren:69 maren:54
+tends.apostle apostle:70 apostle:93
+tends.clare clare:68 clare:72
+tends.maren maren:63 maren:76
+out.apostle apostle:75
+out.clare clare:90
+out.maren maren:94
+whets.apostle apostle:69 apostle:84
+whets.clare clare:85
+whets.maren maren:69 maren:81
+parried.apostle apostle:43 apostle:70 apostle:69
+parried.clare clare:73 clare:52 clare:38
+parried.maren maren:69 maren:72 maren:67
+hurt.apostle apostle:73 apostle:78 apostle:60
+hurt.clare clare:57 clare:57 clare:74
+hurt.maren maren:73 maren:82 maren:79
+come_a_first apostle:97
+come_a_again apostle:84
+come_c_first clare:76 clare:98
+come_c_again clare:114
+come_m_first maren:120
+come_m_again maren:102
+come_ac_first clare:120 apostle:81
+come_ac_again apostle:42 clare:81
+come_am_first maren:104 apostle:116
+come_am_again apostle:75 maren:113
+come_cm_first clare:68 maren:61 clare:68
+come_cm_again maren:73 clare:59 maren:67
+come_acm_first clare:73 maren:34 clare:34 apostle:57 clare:35
+come_acm_again apostle:54 clare:98 maren:49
+dark_a apostle:120
+dark_c clare:97
+dark_m maren:115
+dark_ac clare:68 apostle:115
+dark_am maren:73 apostle:73
+dark_cm clare:69 maren:75
+dark_acm clare:76 apostle:120
+lull_a_1 apostle:118
+lull_a_2 apostle:109
+lull_a_3 apostle:103
+lull_a_4 apostle:70
+lull_a_5 apostle:105
+lull_a_6 apostle:100
+lull_c_1 clare:115
+lull_c_2 clare:95
+lull_c_3 clare:108
+lull_c_4 clare:102
+lull_c_5 clare:120
+lull_c_6 clare:120
+lull_m_1 maren:117
+lull_m_2 maren:120
+lull_m_3 maren:118
+lull_m_4 maren:120
+lull_m_5 maren:97
+lull_m_6 maren:105
+lull_ac_1 clare:58 apostle:59 clare:37 apostle:37 clare:88
+lull_ac_2 clare:85 apostle:69 clare:49
+lull_ac_3 apostle:76 clare:79 apostle:34
+lull_ac_4 clare:75 apostle:49 clare:69
+lull_am_1 maren:92 apostle:120 maren:48 apostle:48
+lull_am_2 apostle:73 maren:49 apostle:54 maren:53
+lull_am_3 maren:70 apostle:114 maren:62
+lull_am_4 apostle:78 maren:96 apostle:38 maren:62
+lull_cm_1 maren:94 clare:34 maren:73
+lull_cm_2 clare:73 maren:63 clare:70 maren:46
+lull_cm_3 maren:94 clare:46 maren:57
+lull_cm_4 clare:43 maren:91 clare:49 maren:57
+lull_acm_1 clare:62 apostle:57 maren:59 clare:70
+lull_acm_2 maren:69 clare:41 apostle:40
+lull_acm_3 clare:56 apostle:65 maren:63
+lull_acm_4 apostle:66 maren:51 clare:54
+won_a_1 apostle:80
+won_a_2 apostle:78
+won_a_3 apostle:88
+won_c_1 clare:84
+won_c_2 clare:117
+won_c_3 clare:106
+won_m_1 maren:86
+won_m_2 maren:103
+won_m_3 maren:97
+won_ac clare:60 apostle:86
+won_am apostle:61 maren:81
+won_cm clare:50 maren:34 clare:61
+won_acm clare:67 maren:46 apostle:107
+lost_a_1 apostle:120
+lost_a_2 apostle:96
+lost_a_3 apostle:120
+lost_c_1 clare:103
+lost_c_2 clare:109
+lost_c_3 clare:86
+lost_m_1 maren:120
+lost_m_2 maren:102
+lost_m_3 maren:113
+lost_ac clare:67 apostle:120
+lost_am maren:56 apostle:66
+lost_cm clare:54 maren:78
+lost_acm apostle:36 clare:34 maren:34 apostle:59
+ask_a apostle:85 apostle:68
+ask_c clare:115 clare:91
+ask_m maren:91 maren:91
+stay_a apostle:76
+stay_c clare:73
+stay_m maren:85
+arms_a_1 apostle:73
+arms_a_2 apostle:58
+arms_a_3 apostle:96
+arms_c_bow clare:120 clare:106
+arms_c_horn clare:90 clare:108
+arms_m_shield maren:97 maren:97
+arms_m_horn maren:120 maren:78
+home_c_won clare:116 clare:99
+home_c_lost clare:120
+home_m_won maren:120 maren:120
+home_m_lost maren:120
