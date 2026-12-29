@@ -280,7 +280,7 @@ public final class DragonFires {
 	/** One has been struck back the way it came. */
 	void turned(final GhostFire fire, final LivingEntity by) {
 		this.untie(fire);
-		this.dragon.turnedBack(by);
+		this.dragon.turnedBack(by, fire.lamp().quarter);
 	}
 
 	/** One struck back has come to the dragon itself: it bursts on whatever it met. */
@@ -354,6 +354,7 @@ public final class DragonFires {
 			victim.push(push.x, push.y, push.z);
 			victim.syncVelocity = true;
 			this.dragon.harmed(victim);
+			this.dragon.will().mind.met(victim);
 		}
 	}
 

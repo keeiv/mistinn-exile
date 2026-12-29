@@ -286,12 +286,18 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		}
 	}
 
+	/** How much quicker than its build has it, it turns just now: on the wing nothing holds it to the ground. */
+	protected float nimble() {
+		return this.flying ? 2.4F : 1.0F;
+	}
+
 	/** Moves its own going on, and gives the facing it comes to. */
 	private float turned() {
 		float off = Mth.wrapDegrees(this.heading - this.getYRot());
 		Drive drive = this.drive();
 		float by = 1.0F / this.getScale();
 		drive.grip = this.flying ? 0.7F : 1.0F - 0.6F * this.ground().slick(this.getX() * by, this.getY() * by, this.getZ() * by);
+		drive.nimble = this.nimble();
 		drive.step(this.pace, off, this.haste, 0.05F);
 		return this.getYRot() + drive.turning * 0.05F;
 	}

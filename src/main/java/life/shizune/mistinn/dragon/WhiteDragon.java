@@ -264,6 +264,23 @@ public final class WhiteDragon extends LivingBeast {
 		return this.will;
 	}
 
+	/** Has it fight: how many ticks late it sees, how many moves ahead it looks, and how long it rests beside what is usual. */
+	public void rouse(final int sight, final int ahead, final float rests) {
+		this.will.mind.rouse(sight, ahead, rests);
+	}
+
+	/** What it means to do with its feet while no move has them. */
+	void walks(final float fast, final float toward, final boolean hurry) {
+		this.pace = fast;
+		this.heading = toward;
+		this.haste = hurry;
+	}
+
+	@Override
+	protected float nimble() {
+		return this.flying || this.pace > 4.0F ? super.nimble() : 1.45F;
+	}
+
 	/** How far what it does now carries it, and how far to the side and round, beside what it usually would. */
 	void goes(final float ahead, final float round) {
 		this.stride = ahead;
@@ -381,7 +398,8 @@ public final class WhiteDragon extends LivingBeast {
 	}
 
 	/** Somebody has struck a lamp back at it. */
-	void turnedBack(final LivingEntity by) {
+	void turnedBack(final LivingEntity by, final DragonQuarter from) {
+		this.will.mind.turnedBack(by, from);
 	}
 
 	/** Struck out of the air by its own lamps. */
@@ -405,6 +423,7 @@ public final class WhiteDragon extends LivingBeast {
 
 	/** Something of its has hurt somebody. */
 	void harmed(final LivingEntity victim) {
+		this.will.mind.harmed(victim);
 	}
 
 	// ── What is done to it ─────────────────────────────────────────

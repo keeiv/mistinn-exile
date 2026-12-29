@@ -55,6 +55,8 @@ final class DragonReach {
 		final byte[] blow;
 		private final float[] harm;
 		private final boolean[] falls;
+		/** The ground it takes up, all told: from here to there across, and along. */
+		private final float[] over = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
 
 		private Way(final DragonMove move, final float aimX, final float aimZ, final List<float[]> steps, final float[] harm, final boolean[] falls) {
 			this.move = move;
@@ -75,6 +77,10 @@ final class DragonReach {
 				for (int k = this.from[i], j = 1; k < this.from[i + 1]; k++, j += 5) {
 					System.arraycopy(step, j, this.points, k * 4, 4);
 					this.blow[k] = (byte) step[j + 4];
+					this.over[0] = Math.min(this.over[0], step[j] - step[j + 3]);
+					this.over[1] = Math.max(this.over[1], step[j] + step[j + 3]);
+					this.over[2] = Math.min(this.over[2], step[j + 2] - step[j + 3]);
+					this.over[3] = Math.max(this.over[3], step[j + 2] + step[j + 3]);
 				}
 			}
 		}
@@ -85,6 +91,11 @@ final class DragonReach {
 
 		float last() {
 			return this.time[this.time.length - 1];
+		}
+
+		/** Whether a place is within this far of any ground it takes up. */
+		boolean near(final double x, final double z, final double by) {
+			return x > this.over[0] - by && x < this.over[1] + by && z > this.over[2] - by && z < this.over[3] + by;
 		}
 
 		/** What the move costs somebody who goes this way through it, with its parts thought this much thicker than they are. */
