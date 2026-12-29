@@ -1,14 +1,18 @@
 package life.shizune.mistinn.test;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.comrade.Comrade;
 import life.shizune.mistinn.comrade.ComradeArm;
+import life.shizune.mistinn.comrade.ComradeParty;
 import life.shizune.mistinn.comrade.ComradeSpar;
 import life.shizune.mistinn.comrade.ComradeTalk;
 import life.shizune.mistinn.comrade.ComradeWho;
 import life.shizune.mistinn.dragon.DragonPhase;
+import life.shizune.mistinn.dragon.DragonQuarter;
 import life.shizune.mistinn.dragon.DragonSpar;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.registry.DragonEntities;
@@ -18,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
@@ -81,6 +86,40 @@ public final class MistinnComradeTest {
 		});
 	}
 
+	/** They do not win it for a hunter who does next to nothing: the further ahead of the hunter they are, the less their blows are worth, until the hunter strikes. */
+	@GameTest
+	public void theyKeepToTheHuntersPace(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos middle = ground(level);
+		WhiteDragon dragon = DragonEntities.WHITE_DRAGON.create(level, EntitySpawnReason.COMMAND);
+		dragon.snapTo(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0.0F, 0.0F);
+		level.addFreshEntity(dragon);
+		ServerPlayer hunter = MockHunter.in(level, GameType.SURVIVAL);
+		hunter.teleportTo(level, middle.getX() + 0.5, middle.getY(), middle.getZ() + 18.5, Set.of(), 180.0F, 0.0F, true);
+		ComradeSpar with = new ComradeSpar(dragon, hunter);
+		Comrade ally = with.joins(level, ComradeWho.APOSTLE, ComradeArm.GREATSWORD);
+		float first = with.share();
+		float lost = 0.0F;
+		for (int i = 0; i < 60; i++) {
+			float before = dragon.getHealth();
+			dragon.damageCooldownTime = 0;
+			dragon.struckAt(level, ally.damageSources().mobAttack(ally), DragonQuarter.CHEST, 10.0F * with.share());
+			lost += before - dragon.getHealth();
+		}
+		float slack = with.share();
+		helper.assertTrue(lost > 0.0F && slack < first * 0.8F, "a blow of theirs is worth " + slack + " after doing " + lost + " alone, and was " + first);
+		for (int i = 0; i < 30; i++) {
+			dragon.damageCooldownTime = 0;
+			dragon.struckAt(level, hunter.damageSources().playerAttack(hunter), DragonQuarter.CHEST, 10.0F);
+		}
+		float after = with.share();
+		helper.assertTrue(after >= first * 0.99F, "the hunter has struck, and a blow of theirs is still worth " + after);
+		with.ends();
+		dragon.discard();
+		level.getServer().getPlayerList().remove(hunter);
+		helper.succeed();
+	}
+
 	/** All three of them, with a horn among them, against one that is burning. */
 	@GameTest(maxTicks = 2600)
 	public void allThree(final GameTestHelper helper) {
@@ -109,6 +148,76 @@ public final class MistinnComradeTest {
 			helper.assertTrue(with.stuns() >= 1, "three horns do not bring it down");
 			helper.assertTrue(with.hunters() >= 0.6, "no more than " + with.hunters() + " of it is meant for the hunter");
 			helper.succeed();
+		});
+	}
+
+	/**
+	 * The whole of it with so many of them, from the first blow to the last. Asked for with {@code COMRADE_WHOLE}: how hard a blow of the
+	 * hunter's is, how many ticks go by between two, how many come along and how the hunter fights, as in {@code 10,15,3,LEFT}, and as
+	 * many of those as are wanted with a semicolon between them.
+	 */
+	@GameTest(maxTicks = 40000)
+	public void fromFirstToLastTogether(final GameTestHelper helper) {
+		String asked = System.getenv("COMRADE_WHOLE");
+		if (asked == null) {
+			helper.succeed();
+			return;
+		}
+		String[] each = asked.split(";");
+		int[] left = {each.length};
+		for (String one : each) {
+			whole(helper, one, () -> {
+				if (--left[0] == 0) {
+					helper.succeed();
+				}
+			});
+		}
+	}
+
+	private static void whole(final GameTestHelper helper, final String asked, final Runnable over) {
+		String[] says = asked.split(",");
+		int many = Integer.parseInt(says[2]);
+		ServerLevel level = helper.getLevel();
+		BlockPos middle = ground(level);
+		WhiteDragon dragon = DragonEntities.WHITE_DRAGON.create(level, EntitySpawnReason.COMMAND);
+		dragon.snapTo(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0.0F, 0.0F);
+		dragon.getAttribute(Attributes.MAX_HEALTH).setBaseValue(dragon.getMaxHealth() * ComradeParty.tougher(many));
+		dragon.setHealth(dragon.getMaxHealth());
+		level.addFreshEntity(dragon);
+		ServerPlayer hunter = MockHunter.in(level, GameType.SURVIVAL);
+		hunter.teleportTo(level, middle.getX() + 0.5, middle.getY(), middle.getZ() + 18.5, Set.of(), 180.0F, 0.0F, true);
+		DragonSpar spar = new DragonSpar(dragon, hunter, DragonSpar.Style.valueOf(says[3]));
+		ComradeSpar with = new ComradeSpar(dragon, hunter);
+		with.whole = true;
+		int[] at = {0};
+		helper.onEachTick(() -> {
+			if (++at[0] < SETTLES || at[0] < 0) {
+				return;
+			}
+			if (at[0] == SETTLES) {
+				if (many > 0) {
+					with.joins(level, ComradeWho.APOSTLE, ComradeArm.LONGSWORD, ComradeArm.HORN, ComradeArm.GREATSWORD);
+				}
+				if (many > 1) {
+					with.joins(level, ComradeWho.CLARE, ComradeArm.BOW);
+				}
+				if (many > 2) {
+					with.joins(level, ComradeWho.MAREN, ComradeArm.SHIELD);
+				}
+				spar.begins(3);
+				spar.inEarnest(Float.parseFloat(says[0]), Integer.parseInt(says[1]));
+				return;
+			}
+			if (dragon.isDeadOrDying()) {
+				Mistinn.LOGGER.info("[together] {} over after {} s, {} of it the hunter's, {}", asked, spar.lasted() / 20, String.format(Locale.ROOT, "%.2f", with.hunters()), with.dealt());
+				at[0] = Integer.MIN_VALUE;
+				with.ends();
+				spar.ends(level);
+				over.run();
+				return;
+			}
+			spar.goes(level);
+			with.goes(level);
 		});
 	}
 

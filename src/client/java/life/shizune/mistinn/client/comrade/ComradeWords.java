@@ -4,9 +4,10 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import life.shizune.mistinn.client.gear.FlashBlindClient;
-import life.shizune.mistinn.comrade.ComradeSaid;
 import life.shizune.mistinn.comrade.ComradeSaid.Said;
+import life.shizune.mistinn.comrade.ComradeSaid;
 import life.shizune.mistinn.comrade.ComradeWho;
+import life.shizune.mistinn.dragon.DragonFalls;
 import life.shizune.mistinn.duel.DuelService;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -101,12 +102,13 @@ public final class ComradeWords implements HudElement {
 		if (in <= 0.02F) {
 			return;
 		}
-		draw(g, mc.font, now, g.guiHeight() - (phase(mc) == DuelService.RESULT ? UNDER : FOOT), ComradeHud.side(mc), in);
+		int up = phase(mc) == DuelService.RESULT ? UNDER : DragonFalls.of(mc.player).down() ? g.guiHeight() / 3 + 8 : FOOT;
+		draw(g, mc.font, now, g.guiHeight() - up, ComradeHud.side(mc), in);
 	}
 
 	private static void draw(final GuiGraphicsExtractor g, final Font font, final Said said, final int foot, final int side, final float in) {
 		ComradeWho who = ComradeWho.values()[said.who()];
-		List<FormattedCharSequence> rows = font.split(words(said), Math.min(WIDE, g.guiWidth() - 4 * ROOM - FACE));
+		List<FormattedCharSequence> rows = even(font, words(said), Math.min(WIDE, g.guiWidth() - 4 * ROOM - FACE));
 		Component name = Component.translatable("comrade.mistinn." + who.id);
 		int wide = Math.max(font.width(name), rows.stream().mapToInt(font::width).max().orElse(0));
 		int all = FACE + ROOM + wide;
@@ -127,6 +129,22 @@ public final class ComradeWords implements HudElement {
 			g.text(font, row, x, y, alpha(in) | PAPER, true);
 			y += ROW;
 		}
+	}
+
+	/** Broken into as few rows as it goes into, and those as nearly as long as each other as may be: no word is left alone under the rest. */
+	private static List<FormattedCharSequence> even(final Font font, final Component words, final int most) {
+		List<FormattedCharSequence> rows = font.split(words, most);
+		if (rows.size() < 2) {
+			return rows;
+		}
+		int least = font.width(words) / rows.size();
+		for (int wide = least; wide < most; wide += 4) {
+			List<FormattedCharSequence> tried = font.split(words, wide);
+			if (tried.size() == rows.size()) {
+				return tried;
+			}
+		}
+		return rows;
 	}
 
 	private static int alpha(final float a) {

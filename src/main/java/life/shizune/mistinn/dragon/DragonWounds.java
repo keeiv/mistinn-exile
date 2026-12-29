@@ -29,6 +29,8 @@ final class DragonWounds {
 	private final float[] sore = new float[this.worn.length];
 	private final boolean[] broken = new boolean[this.worn.length];
 	private float legs;
+	private float hunters;
+	private float allies;
 
 	DragonWounds(final WhiteDragon dragon) {
 		this.dragon = dragon;
@@ -67,8 +69,12 @@ final class DragonWounds {
 	/** A blow has done it this much harm: a hunter's on one of its parts is counted where it is dealt. */
 	void struck(final DamageSource source, final @Nullable BeastPart part, final float harm) {
 		if (source.getEntity() instanceof ServerPlayer hunter) {
+			this.hunters += harm;
 			this.dragon.will().crowd.heard(hunter, DragonAlly.Deed.STRIKES);
 			return;
+		}
+		if (source.getEntity() instanceof DragonAlly) {
+			this.allies += harm;
 		}
 		if (part == null) {
 			return;
@@ -88,6 +94,11 @@ final class DragonWounds {
 		if (this.dragon.fires().tied(quarter)) {
 			this.pulled[at] = Math.max(this.pulled[at], Math.min(this.pulled[at] + harm * 0.5F, THREAD * whole * NEARLY));
 		}
+	}
+
+	/** How far those who came along may still go, as a share of its whole health, if they are to do {@code portion} of what the hunter does and {@code ahead} more. */
+	float owed(final float portion, final float ahead) {
+		return (this.hunters * portion - this.allies) / this.dragon.getMaxHealth() + ahead;
 	}
 
 	/** Harm done to a quarter of it. */
