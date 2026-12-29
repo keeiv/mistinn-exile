@@ -143,7 +143,7 @@ public final class DuelService {
 		VillagePeople.init();
 		PayloadTypeRegistry.serverboundPlay().register(PickPayload.TYPE, PickPayload.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PassPayload.TYPE, PassPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> pick(context.player(), listed(payload.duel()),
+		ServerPlayNetworking.registerGlobalReceiver(PickPayload.TYPE, (payload, context) -> pick(context.player(), Duel.byIndex(payload.duel()),
 			payload.level() >= 0 && payload.level() < DuelLevel.values().length ? DuelLevel.values()[payload.level()] : null));
 		ServerPlayNetworking.registerGlobalReceiver(PassPayload.TYPE, (payload, context) -> pass(context.player(), payload.phase()));
 		ServerTickEvents.END_SERVER_TICK.register(DuelService::tick);
@@ -166,12 +166,6 @@ public final class DuelService {
 			beaten(player);
 			return false;
 		});
-	}
-
-	/** The fight a list may ask for by this number: none that is not on it. */
-	private static @Nullable Duel listed(final int number) {
-		Duel duel = Duel.byIndex(number);
-		return duel != null && duel.listed() ? duel : null;
 	}
 
 	// ── The one question everything else asks ─────────────────────

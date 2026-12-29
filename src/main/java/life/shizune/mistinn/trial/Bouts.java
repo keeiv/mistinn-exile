@@ -73,7 +73,7 @@ public final class Bouts {
 		private boolean mended;
 		private boolean armoured;
 		private boolean exempt;
-		/** Another hunter struck it. */
+		/** Another hunter struck it, or one who came along to the fight. */
 		private boolean helped;
 		/** Something thrown, fired or set off hurt it, or someone else did. */
 		private boolean shot;
@@ -170,7 +170,7 @@ public final class Bouts {
 			for (Bout bout : each.getValue()) {
 				if (bout.foe == foe && (striker == null || !striker.getUUID().equals(each.getKey()))) {
 					bout.shot = true;
-					bout.helped |= striker != null;
+					bout.helped |= striker != null || source.getEntity() instanceof life.shizune.mistinn.dragon.DragonAlly;
 				}
 			}
 		}

@@ -52,7 +52,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	private static final EntityDataAccessor<Float> DATA_FACES = SynchedEntityData.defineId(LivingBeast.class, EntityDataSerializers.FLOAT);
 
 	private @Nullable Body body;
-	private @Nullable BlockGround ground;
+	private @Nullable Ground ground;
 	private @Nullable Drive drive;
 	/** Where its bones were at the end of the last tick and after each step of this one. */
 	private float[][] shots = new float[0][];
@@ -127,13 +127,25 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	/** The living body, made the first time it is wanted. */
 	public Body body() {
 		if (this.body == null) {
-			this.ground = new BlockGround(this.level(), this::getScale);
+			// one made for a page stands on nothing but its own height
+			this.ground = this.pictured() ? (x, z, from) -> this.getY() : new BlockGround(this.level(), this::getScale);
 			this.body = new Body(Skeleton.of(this.frame()), this.build(), this.ground);
 			this.shots = new float[STEPS + 1][this.body.pose.bones.size() * 12];
 			this.faced = this.getYRot();
 			this.put();
 		}
 		return this.body;
+	}
+
+	/** Whether it was made only to be drawn on a page, and is in no world. */
+	@Override
+	public boolean pictured() {
+		return this.getId() < 0;
+	}
+
+	/** One tick of it on a page: it stands there and breathes, and is not heard. */
+	public void poses() {
+		this.live();
 	}
 
 	/** Puts it down here, facing this way, on its feet and doing nothing. */
@@ -249,6 +261,9 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 
 	/** How high its feet are over whatever would bear them, in blocks. */
 	public float high() {
+		if (this.pictured()) {
+			return 0.0F;
+		}
 		BlockPos.MutableBlockPos at = BlockPos.containing(this.getX(), this.getY() + 0.05, this.getZ()).mutable();
 		for (int down = 0; down < HIGHEST; down++) {
 			VoxelShape shape = this.level().getBlockState(at).getCollisionShape(this.level(), at);
@@ -407,7 +422,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 			this.shots[0] = last;
 		}
 		float was = this.faced;
-		float faces = client ? this.entityData.get(DATA_FACES) : this.getYRot();
+		float faces = client && !this.pictured() ? this.entityData.get(DATA_FACES) : this.getYRot();
 		float turns = Mth.wrapDegrees(faces - was);
 		this.faced = was + (client && Math.abs(turns) < 60.0F ? turns * 0.5F : turns);
 		if (client) {
@@ -417,7 +432,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 			float share = (float) i / STEPS;
 			now.step(Mth.lerp(share, this.xo, this.getX()) * by, Mth.lerp(share, this.yo, this.getY()) * by, Mth.lerp(share, this.zo, this.getZ()) * by,
 				Mth.lerp(share, was, this.faced) * Mth.DEG_TO_RAD, STEP);
-			if (this.tickCount > 5) {
+			if (this.tickCount > 5 && !this.pictured()) {
 				this.stepped(now);
 			}
 			if (client) {

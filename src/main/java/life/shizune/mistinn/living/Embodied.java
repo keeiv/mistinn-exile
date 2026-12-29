@@ -39,6 +39,11 @@ public interface Embodied {
 		return 2.7F;
 	}
 
+	/** Whether it is in no world, and only drawn on a page: it is lit there from the front, wherever it says it is. */
+	default boolean pictured() {
+		return false;
+	}
+
 	/** Which groups of faces are still on it, a bit each. */
 	long groups();
 }

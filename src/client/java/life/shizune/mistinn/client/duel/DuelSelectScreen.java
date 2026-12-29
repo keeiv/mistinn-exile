@@ -6,9 +6,11 @@ import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.client.dragon.DragonPortrait;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelLevel;
 import life.shizune.mistinn.duel.DuelService;
+import life.shizune.mistinn.living.Embodied;
 import life.shizune.mistinn.registry.MistinnSounds;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -25,7 +27,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -62,6 +63,7 @@ public class DuelSelectScreen extends Screen {
 		METAL.put(Duel.SUNKEN_BELL, 0x7FCDB0);
 		METAL.put(Duel.RUST_WHEEL, 0xD27A45);
 		METAL.put(Duel.RUST_APOSTLE, 0xCFD6E6);
+		METAL.put(Duel.WHITE_DRAGON, 0x6FBEFF);
 	}
 
 	private final long opened = System.nanoTime();
@@ -102,6 +104,7 @@ public class DuelSelectScreen extends Screen {
 	@Override
 	public void tick() {
 		this.ticks++;
+		DragonPortrait.tick(this.model);
 		if (this.leaving >= 0) {
 			this.leaving++;
 			if (this.leaving == LEAVE) {
@@ -497,7 +500,10 @@ public class DuelSelectScreen extends Screen {
 			float tallness = clip.number("height", body.getBbHeight());
 			float scale = tall * 0.80F / tallness;
 			int slide = Math.round((1.0F - turned) * 16.0F);
-			this.body(g, body, left + slide, floor - Math.round(tallness * scale) - 8, this.width + slide, floor, scale, tallness);
+			float middle = (left + this.width) * 0.5F + slide;
+			DragonPortrait.fires(g, body, middle, floor, scale, partial, shown, false);
+			this.body(g, body, left + slide, floor - Math.round(tallness * scale) - 8, this.width + slide, floor, scale, tallness, partial);
+			DragonPortrait.fires(g, body, middle, floor, scale, partial, shown, true);
 		}
 	}
 
@@ -514,10 +520,11 @@ public class DuelSelectScreen extends Screen {
 	}
 
 	/** Draws the body with its feet on the bottom of the box, as it stands: no following of the pointer. */
-	private void body(final GuiGraphicsExtractor g, final LivingEntity body, final int x0, final int y0, final int x1, final int y1, final float scale, final float tallness) {
+	private void body(final GuiGraphicsExtractor g, final LivingEntity body, final int x0, final int y0, final int x1, final int y1, final float scale, final float tallness,
+		final float partial) {
 		Minecraft mc = Minecraft.getInstance();
 		EntityRenderer<? super LivingEntity, ?> renderer = mc.getEntityRenderDispatcher().getRenderer(body);
-		EntityRenderState state = renderer.createRenderState(body, 1.0F);
+		EntityRenderState state = renderer.createRenderState(body, body instanceof Embodied ? partial : 1.0F);
 		state.shadowPieces.clear();
 		state.outlineColor = 0;
 		state.lightCoords = 0xF000F0;
@@ -532,13 +539,7 @@ public class DuelSelectScreen extends Screen {
 			return this.model;
 		}
 		this.modelOf = duel;
-		this.model = null;
-		if (Minecraft.getInstance().level != null && duel.foe().create(Minecraft.getInstance().level, EntitySpawnReason.LOAD) instanceof LivingEntity made) {
-			// never in the world: an id of its own, clear of every real body and of the guide's models
-			made.setId(-5000 - duel.ordinal());
-			DuelStage.dress(made);
-			this.model = made;
-		}
+		this.model = DuelStage.made(duel);
 		return this.model;
 	}
 

@@ -353,7 +353,7 @@ public final class WhiteDragon extends LivingBeast {
 		return this.lines.tied(lamp);
 	}
 
-	DragonLines lines() {
+	public DragonLines lines() {
 		return this.lines;
 	}
 

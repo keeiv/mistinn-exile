@@ -6,7 +6,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Where its lamps hang about it: the bone each thread is made fast to, and the place the lamp drifts about at the end of it. */
-final class DragonLines {
+public final class DragonLines {
 	private final WhiteDragon dragon;
 	private int @Nullable [] ties;
 
@@ -26,7 +26,7 @@ final class DragonLines {
 	}
 
 	/** Where a lamp would hang if nothing moved it. */
-	Vec3 home(final DragonLamp lamp, final int tick) {
+	public Vec3 home(final DragonLamp lamp, final int tick) {
 		float yaw = this.dragon.getYRot() * Mth.DEG_TO_RAD;
 		float scale = this.dragon.getScale();
 		double sin = Mth.sin(yaw);

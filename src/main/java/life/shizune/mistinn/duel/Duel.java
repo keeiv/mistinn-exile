@@ -63,8 +63,8 @@ public enum Duel {
 	WHITE_DRAGON("white_dragon", () -> life.shizune.mistinn.registry.DragonEntities.WHITE_DRAGON, new BlockPos(-800, 64, 400), 2400, new Vec3(0.0, 1.0, 33.0),
 		new Vec3(0.0, 1.0, 11.0), 180.0F, new Vec3(0.0, 1.0, -13.0), 0.0F, 2401);
 
-	/** Those a hunter is offered: every one but what is not yet to be spoken of. */
-	private static final List<Duel> LISTED = java.util.Arrays.stream(values()).filter(Duel::listed).toList();
+	/** Those a hunter is offered. */
+	private static final List<Duel> LISTED = List.of(values());
 
 	public final String id;
 	private final Supplier<EntityType<? extends Mob>> foe;
@@ -117,11 +117,6 @@ public enum Duel {
 		this.turn = stage.opening + 1;
 		this.clip = stage.id;
 		this.stage = stage;
-	}
-
-	/** Whether a hunter is offered it. */
-	public boolean listed() {
-		return this != WHITE_DRAGON;
 	}
 
 	/** Every fight a hunter is offered, as the list has them. */
