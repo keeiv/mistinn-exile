@@ -9,6 +9,7 @@ import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.client.enemy.Limp;
+import life.shizune.mistinn.wild.SoftGround;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -127,7 +128,7 @@ public final class BloodTrail {
 			if ((ticks + drop.hashCode()) % WEAR_EVERY != 0) {
 				return false;
 			}
-			drop.worn += WEAR_EVERY * (Footprints.wet(level, drop.at) ? IN_THE_WET : 1);
+			drop.worn += WEAR_EVERY * (SoftGround.wet(level, drop.at) ? IN_THE_WET : 1);
 			drop.light = Footprints.light(level, drop.at);
 			return drop.worn >= LASTS || !drop.at.closerThan(eye, FORGOTTEN) || !(Math.abs(ground(level, drop.at) - drop.at.y) < 0.02);
 		});
@@ -205,7 +206,7 @@ public final class BloodTrail {
 		if (!here.getFluidState().isEmpty()) {
 			return Double.NaN;
 		}
-		if (here.is(Footprints.SOFT) || Block.isFaceFull(here.getCollisionShape(level, feet), Direction.UP)) {
+		if (here.is(SoftGround.ANY) || Block.isFaceFull(here.getCollisionShape(level, feet), Direction.UP)) {
 			return feet.getY() + here.getShape(level, feet).max(Direction.Axis.Y);
 		}
 		BlockPos under = feet.below();

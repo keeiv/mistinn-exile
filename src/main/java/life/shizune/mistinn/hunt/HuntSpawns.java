@@ -190,6 +190,7 @@ public final class HuntSpawns {
 			}
 			Frenzy.drive(beast, frenzy);
 			level.addFreshEntity(beast);
+			BeastTracks.cameBy(level, player, beast);
 			player.sendSystemMessage(Component.translatable("message.mistinn.hunt." + beast.kind() + "_near").withStyle(ChatFormatting.GOLD));
 			Frenzy.warn(beast, player);
 			return beast;

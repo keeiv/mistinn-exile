@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#mistinn:takes_prints",
+    "#minecraft:substrate_overworld",
+    "#minecraft:terracotta",
+    "minecraft:gravel",
+    "minecraft:dirt_path",
+    "minecraft:farmland",
+    "minecraft:snow_block",
+    "mistinn:jade_turf",
+    "mistinn:lantern_moss"
+  ]
+}
