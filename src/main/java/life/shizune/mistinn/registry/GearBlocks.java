@@ -6,6 +6,9 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.hunt.Trap;
+import life.shizune.mistinn.trap.CaskBlock;
+import life.shizune.mistinn.trap.CaskBlockEntity;
+import life.shizune.mistinn.trap.CaskItem;
 import life.shizune.mistinn.trap.TrapBlock;
 import life.shizune.mistinn.trap.TrapBlockEntity;
 import life.shizune.mistinn.trap.TrapItem;
@@ -34,6 +37,13 @@ public final class GearBlocks {
 
 	public static final BlockEntityType<TrapBlockEntity> TRAP_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mistinn.id("trap"),
 		FabricBlockEntityTypeBuilder.create(TrapBlockEntity::new, SINKSTAKE, STORMWIRE).build());
+
+	/** 開山藥桶: a barrel of powder, for a great beast to be standing by. */
+	public static final CaskBlock BREACHING_CASK = shown("breaching_cask", CaskBlock::new, CaskItem::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F)
+		.sound(SoundType.WOOD).lightLevel(state -> state.getValue(CaskBlock.LIT) ? 6 : 0).noOcclusion().pushReaction(PushReaction.IMMOVEABLE), new Item.Properties().stacksTo(2));
+
+	public static final BlockEntityType<CaskBlockEntity> CASK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mistinn.id("cask"),
+		FabricBlockEntityTypeBuilder.create(CaskBlockEntity::new, BREACHING_CASK).build());
 
 	private GearBlocks() {
 	}

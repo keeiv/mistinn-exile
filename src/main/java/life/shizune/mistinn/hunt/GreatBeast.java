@@ -347,7 +347,7 @@ public abstract class GreatBeast extends Monster {
 	protected @Nullable BeastPart struck(final DamageSource source) {
 		Entity direct = source.getDirectEntity();
 		Entity by = source.getEntity();
-		Vec3 at = direct != null ? direct.position().add(0.0, direct.getBbHeight() * 0.5, 0.0) : this.position();
+		Vec3 at = direct != null ? direct.position().add(0.0, direct.getBbHeight() * 0.5, 0.0) : source.getSourcePosition() != null ? source.getSourcePosition() : this.position();
 		if (direct != null && direct == by && by instanceof LivingEntity striker) {
 			return BeastPart.struck(this, this.size(), this.parts(), striker.getEyePosition(), striker.getLookAngle(), at);
 		}

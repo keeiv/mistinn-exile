@@ -1,3 +1,6 @@
 {
-  "values": ["mistinn:execution"]
+  "values": [
+    "mistinn:execution",
+    "mistinn:breaching_cask"
+  ]
 }
