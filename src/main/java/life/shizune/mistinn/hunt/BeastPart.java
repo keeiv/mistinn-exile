@@ -1,9 +1,14 @@
 package life.shizune.mistinn.hunt;
 
 import java.util.List;
+import life.shizune.mistinn.duel.DuelService;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -17,6 +22,17 @@ import org.jspecify.annotations.Nullable;
 public record BeastPart(String id, Vec3 from, Vec3 to, float toughness, List<Drop> drops) {
 	/** What a broken part drops: so many of an item, with this chance (1 for always). */
 	public record Drop(Item item, int count, float chance) {
+	}
+
+	/** Leaves what it was made of at this point (nothing on the practice ground). */
+	void drop(final ServerLevel level, final Vec3 at, final RandomSource random) {
+		for (Drop drop : this.drops) {
+			if (random.nextFloat() < drop.chance() && !DuelService.practice(level)) {
+				ItemEntity item = new ItemEntity(level, at.x, at.y, at.z, new ItemStack(drop.item(), drop.count()));
+				item.setDefaultPickUpDelay();
+				level.addFreshEntity(item);
+			}
+		}
 	}
 
 	/** The box in the beast's own frame, at its size. */

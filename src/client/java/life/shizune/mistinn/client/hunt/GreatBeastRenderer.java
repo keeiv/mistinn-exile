@@ -3,10 +3,11 @@ package life.shizune.mistinn.client.hunt;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.BeastAilment;
 import life.shizune.mistinn.hunt.BeastKind;
-import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.Grindmaw;
+import life.shizune.mistinn.hunt.HuntBeast;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -15,6 +16,7 @@ import net.minecraft.client.renderer.entity.layers.EyesLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -27,12 +29,18 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 	/** Where a curled grindmaw's middle is, in blocks above its feet at its ordinary size, and how fast it turns. */
 	private static final float BALL_MIDDLE = 1.0F;
 	private static final float ROLL_TURN = 28.0F;
+	/** How far gone it is when its eyes shut. */
+	private static final float SHUT = 0.6F;
+	/** How far paralysis shakes it, in degrees. */
+	private static final float SHAKES = 1.7F;
 	/** How a mistbitten beast is tinted. */
 	private static final int MISTBITTEN_TINT = 0xFF7E7890;
 
 	private final Identifier texture;
 	/** How large each unit of its model is drawn, against a sixteenth of a block. */
 	private final float drawn;
+	/** Whether its body is one that curls up and rolls. */
+	private final boolean rolls;
 
 	private GreatBeastRenderer(final EntityRendererProvider.Context context, final EntityModel<GreatBeastRenderState> model, final String kind,
 		final float shadow) {
@@ -41,15 +49,16 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 
 	private GreatBeastRenderer(final EntityRendererProvider.Context context, final EntityModel<GreatBeastRenderState> model, final String kind,
 		final float shadow, final float drawn) {
-		super(context, model, shadow);
+		super(context, new DrowsyModel(model), shadow);
 		this.drawn = drawn;
+		this.rolls = model instanceof GrindmawModel;
 		this.texture = Mistinn.id("textures/entity/hunt/" + kind + ".png");
 		RenderType glow = RenderTypes.eyes(Mistinn.id("textures/entity/hunt/" + kind + "_glow.png"));
 		this.addLayer(new EyesLayer<>(this) {
 			@Override
 			public void submit(final PoseStack poseStack, final SubmitNodeCollector collector, final int light, final GreatBeastRenderState state,
 				final float yRot, final float xRot) {
-				if (!state.sleeping) {
+				if (state.drowse < SHUT) {
 					super.submit(poseStack, collector, light, state, yRot, xRot);
 				}
 			}
@@ -99,7 +108,10 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			state.broken[i] = entity.broken(i);
 		}
 		state.angry = entity.angry();
-		state.sleeping = entity.sleeping();
+		BeastAilment held = BeastAilment.holding(entity);
+		state.sleeping = entity.sleeping() || held == BeastAilment.SLEEP;
+		state.drowse = DrowsyModel.gone(entity, state.sleeping, entity.tickCount + partialTicks);
+		state.locked = held == BeastAilment.PARALYSIS;
 		state.limping = entity.limping();
 		state.mistbitten = entity.mark() == life.shizune.mistinn.hunt.BeastMark.MISTBITTEN;
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
@@ -121,6 +133,8 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			state.stagePivot = staged.clip().at("beast.pivot", staged.p());
 			state.angry = staged.clip().at("beast.angry", staged.p()) > 0.5F;
 			state.sleeping = staged.clip().at("beast.sleep", staged.p()) > 0.5F;
+			state.drowse = state.sleeping ? 1.0F : 0.0F;
+			state.locked = false;
 			state.limping = false;
 			state.hasRedOverlay = false;
 		} else {
@@ -151,7 +165,13 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			poseStack.rotateDegrees(Axis.ZP, -state.stageRoll);
 			poseStack.translate(0.0F, 0.0F, state.stagePivot);
 		}
-		if (this.model instanceof GrindmawModel && state.move == Grindmaw.ROLL) {
+		if (state.locked) {
+			// every limb of it pulling against itself, in fits
+			float fit = SHAKES * (0.45F + 0.55F * Mth.abs(Mth.sin(state.ageInTicks * 0.31F)));
+			poseStack.rotateDegrees(Axis.ZP, Mth.sin(state.ageInTicks * 2.9F) * fit);
+			poseStack.rotateDegrees(Axis.YP, Mth.sin(state.ageInTicks * 2.3F + 1.0F) * fit);
+		}
+		if (this.rolls && state.move == Grindmaw.ROLL) {
 			// curled into a ball, it turns end over end about its middle
 			poseStack.translate(0.0F, BALL_MIDDLE, 0.0F);
 			poseStack.rotateDegrees(Axis.XP, state.moveAge * ROLL_TURN);
