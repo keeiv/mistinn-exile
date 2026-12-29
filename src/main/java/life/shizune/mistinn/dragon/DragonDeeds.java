@@ -14,13 +14,13 @@ import org.jspecify.annotations.Nullable;
 /** What comes of its moves besides the blows of its body: the salt that burns, and all it does with its lamps. */
 final class DragonDeeds {
 	/** How far from its teeth a lamp may lie to be taken up, in blocks. */
-	private static final double TAKES = 4.2;
+	static final double TAKES = 4.2;
 	/** From how far lamps on the ground are drawn in to its breast, and how near is home. */
 	private static final double DRAWS = 27.0;
 	private static final double HOME = 2.8;
 	/** The longest its breath runs along the ground, and how far it may lie off the way it faces, in degrees. */
-	private static final double BREATH = 28.0;
-	private static final float ASIDE = 14.0F;
+	static final double BREATH = 28.0;
+	static final float ASIDE = 14.0F;
 	/** Whoever is under the beats of its wings is blown this hard, and from how far. */
 	private static final double BLOWN = 0.85;
 	private static final double BLOWS = 17.0;
@@ -170,6 +170,9 @@ final class DragonDeeds {
 					LivingEntity to = this.meant();
 					held.cast(to, to == null ? this.act.at() : to.position().add(0.0, to.getBbHeight() * 0.55, 0.0), SLUNG);
 					this.peril.thrown();
+					if (to != null) {
+						this.dragon.will().mind.sent(to);
+					}
 				}
 			}
 			case DRAW_IN -> {

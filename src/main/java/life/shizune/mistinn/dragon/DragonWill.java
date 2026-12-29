@@ -10,6 +10,7 @@ final class DragonWill {
 	final DragonPeril peril;
 	final DragonDeeds deeds;
 	final DragonTurns turns;
+	final DragonMind mind;
 	private DragonField field;
 
 	DragonWill(final WhiteDragon dragon) {
@@ -18,6 +19,7 @@ final class DragonWill {
 		this.peril = new DragonPeril(dragon);
 		this.deeds = new DragonDeeds(dragon, this.peril, this.salt);
 		this.turns = new DragonTurns(dragon);
+		this.mind = new DragonMind(dragon, this);
 	}
 
 	/** The ground it is on. */
@@ -43,6 +45,7 @@ final class DragonWill {
 	}
 
 	void tick(final ServerLevel level) {
+		this.mind.tick(level);
 		this.peril.tick();
 		this.turns.tick(level);
 		this.deeds.tick(level);

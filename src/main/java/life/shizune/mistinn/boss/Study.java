@@ -39,7 +39,12 @@ public final class Study {
 	 * Whether that sighting is a new one is {@link #fresh}.
 	 */
 	public @Nullable Observation watch(final ServerPlayer hunter, final long now, final Vec3 at, final boolean pressed) {
-		this.latest = Observation.of(hunter, now, this.latest);
+		return this.watch(Observation.of(hunter, now, this.latest), now, at, pressed);
+	}
+
+	/** The same for somebody who is no player, told by whoever can tell what they are doing. */
+	public @Nullable Observation watch(final Observation sighting, final long now, final Vec3 at, final boolean pressed) {
+		this.latest = sighting;
 		this.trace.record(this.latest);
 		Observation o = this.trace.seen(now);
 		this.fresh = o != null && o != this.seen;

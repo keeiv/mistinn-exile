@@ -24,6 +24,17 @@ final class DragonWounds {
 		this.dragon = dragon;
 	}
 
+	/** How near it is to losing whichever of its quarters has been worked at most, 0 to 1. */
+	double sorest() {
+		double most = 0.0;
+		for (DragonQuarter quarter : DragonQuarter.values()) {
+			if (quarter.breaksAt > 0.0F && !this.broken[quarter.ordinal()]) {
+				most = Math.max(most, this.worn[quarter.ordinal()] / (quarter.breaksAt * this.dragon.getMaxHealth()));
+			}
+		}
+		return Math.min(1.0, most);
+	}
+
 	/** How a blow on this quarter tells. */
 	float tells(final DragonQuarter quarter) {
 		return quarter.tells * (1.0F + this.sore[quarter.ordinal()]);

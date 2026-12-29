@@ -11,6 +11,8 @@ public final class Drive {
 	public float turning;
 	/** How well its feet hold: 1 on firm ground, less on wet mud. */
 	public float grip = 1.0F;
+	/** How much quicker it comes round than on its feet: more than 1 on the wing, where there is nothing under it to turn upon. */
+	public float nimble = 1.0F;
 
 	public Drive(final Build build) {
 		this.build = build;
@@ -29,10 +31,11 @@ public final class Drive {
 		this.speed += Math.clamp(change, -limit, limit);
 		float quick = Math.clamp(this.speed / this.build.most(), 0.0F, 1.0F);
 		float round = this.build.turnStill() + (this.build.turnFast() - this.build.turnStill()) * quick;
+		round *= this.nimble;
 		// it begins to straighten in time to stop on the mark, not past it
-		float stops = (float) Math.sqrt(2.0F * this.build.turnGather() * Math.abs(off)) * 0.85F;
+		float stops = (float) Math.sqrt(2.0F * this.build.turnGather() * this.nimble * Math.abs(off)) * 0.85F;
 		float wants = Math.copySign(Math.min(Math.min(round, stops), Math.abs(off) * 2.0F), off);
-		float pull = this.build.turnGather() * this.grip * time;
+		float pull = this.build.turnGather() * this.nimble * this.grip * time;
 		this.turning += Math.clamp(wants - this.turning, -pull, pull);
 	}
 

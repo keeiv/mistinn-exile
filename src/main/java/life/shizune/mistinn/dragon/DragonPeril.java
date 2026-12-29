@@ -63,6 +63,11 @@ final class DragonPeril {
 		return this.dragon.fires().count(GhostFire.State.LAID);
 	}
 
+	/** How long it has let none go, in ticks. */
+	int quiet() {
+		return this.dragon.tickCount - this.letGo;
+	}
+
 	/** All there is to mind now. */
 	int units() {
 		return this.body() + this.flying() + this.laid();
@@ -106,6 +111,7 @@ final class DragonPeril {
 			return false;
 		}
 		this.letGo = this.dragon.tickCount;
+		this.dragon.will().mind.sent(to);
 		return true;
 	}
 
