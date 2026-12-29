@@ -245,20 +245,28 @@ final class DragonMind {
 				here.add(player);
 			}
 		}
+		here.addAll(this.will.crowd.standing());
 		this.known.values().removeIf(each -> !here.contains(each.who) && !each.who.isAlive());
+		for (LivingEntity each : here) {
+			this.known.computeIfAbsent(each.getUUID(), id -> this.meets(each)).watch(now, DragonQuarry.nearest(this.dragon, each.position()));
+		}
+		boolean hunted = here.stream().anyMatch(each -> each instanceof Player && !this.known.get(each.getUUID()).down());
 		DragonQuarry best = null;
 		double most = -Double.MAX_VALUE;
 		for (LivingEntity each : here) {
-			DragonQuarry one = this.known.computeIfAbsent(each.getUUID(), id -> this.meets(each));
-			one.watch(now, DragonQuarry.nearest(this.dragon, each.position()));
+			DragonQuarry one = this.known.get(each.getUUID());
 			if (one.down()) {
 				continue;
 			}
-			double wants = -one.at().distanceTo(this.dragon.position()) + (one == this.foe ? 7.0 : 0.0) + (one.does(PlayerAction.TREAT) ? 6.0 : 0.0);
+			double wants = this.will.crowd.wants(each, hunted) - one.at().distanceTo(this.dragon.position()) + (one == this.foe ? 7.0 : 0.0) + (one.does(PlayerAction.TREAT) ? 6.0 : 0.0);
 			if (wants > most) {
 				most = wants;
 				best = one;
 			}
+		}
+		if (!this.will.crowd.alone() && this.foe != null && !this.foe.down() && this.dragon.doing() != DragonMove.NONE) {
+			// what it has begun on somebody it finishes on them
+			return;
 		}
 		if (best != this.foe) {
 			this.foe = best;
@@ -449,7 +457,8 @@ final class DragonMind {
 	/** Which moves it may think of at all just now. */
 	private Predicate<DragonMove> let() {
 		boolean held = this.dragon.fires().held() != null;
-		return move -> this.will.peril.allows(move) && (!held || DragonPloys.sends(move) || DragonPeril.last(move) <= 0.0F) && !(this.will.turns.due() && move == DragonMove.TAKE_OFF);
+		return move -> this.will.peril.allows(move) && (this.foe == null || DragonCrowd.may(move, this.foe.who))
+			&& (!held || DragonPloys.sends(move) || DragonPeril.last(move) <= 0.0F) && !(this.will.turns.due() && move == DragonMove.TAKE_OFF);
 	}
 
 	/** Gives ground for them to follow, if they have been making the most of it whenever it is open and nothing else has come to much. */

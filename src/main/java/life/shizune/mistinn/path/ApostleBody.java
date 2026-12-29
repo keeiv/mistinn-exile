@@ -59,7 +59,7 @@ public final class ApostleBody {
 	}
 
 	/** A fight between equals begins: whole, nothing bleeding, nothing taken. */
-	void wake(final LivingEntity self) {
+	public void wake(final LivingEntity self) {
 		this.awake = true;
 		this.body = Body.FULL;
 		java.util.Arrays.fill(this.bleeding, false);
@@ -169,10 +169,7 @@ public final class ApostleBody {
 	// ── Taking a blow ──────────────────────────────────────────────
 
 	/** A blow has taken {@code lost} of their health: the same is taken from the body, where it fell. */
-	void took(final LivingEntity self, final DamageSource source, final float lost) {
-		if (self instanceof RustApostle apostle && source.getEntity() != null) {
-			apostle.eyes.felt(source.getEntity());
-		}
+	public void took(final LivingEntity self, final DamageSource source, final float lost) {
 		if (!this.awake || lost <= 0.0F) {
 			return;
 		}
@@ -215,7 +212,7 @@ public final class ApostleBody {
 	// ── Each tick ──────────────────────────────────────────────────
 
 	/** Once a second: wounds bleed, a strap left on too long starves its limb, and the body and the bar are made to agree. */
-	void tick(final LivingEntity self, final long now) {
+	public void tick(final LivingEntity self, final long now) {
 		if (!this.awake || !self.isAlive()) {
 			return;
 		}
@@ -304,12 +301,12 @@ public final class ApostleBody {
 
 	// ── Tending it (see ApostleMedic) ──────────────────────────────
 
-	void strap(final BodyPart part, final long now) {
+	public void strap(final BodyPart part, final long now) {
 		this.tied[part.ordinal()] = Math.max(1L, now);
 	}
 
 	/** One part seen to: its wound closed and its strap off, and brought back to {@code revive} if it had given out. */
-	void operate(final LivingEntity self, final BodyPart part, final float revive) {
+	public void operate(final LivingEntity self, final BodyPart part, final float revive) {
 		this.bleeding[part.ordinal()] = false;
 		this.tied[part.ordinal()] = 0L;
 		if (this.body.destroyed(part) && revive > 0.0F) {
@@ -320,7 +317,7 @@ public final class ApostleBody {
 	}
 
 	/** A needle: {@code amount} of part health, given over the seconds a dose takes. */
-	void inject(final float amount) {
+	public void inject(final float amount) {
 		this.mending += amount;
 	}
 
@@ -337,7 +334,7 @@ public final class ApostleBody {
 	}
 
 	/** A roll: numbed, with a part gone, the body pays for it what any hunter's does. */
-	void rolled(final LivingEntity self, final long now) {
+	public void rolled(final LivingEntity self, final long now) {
 		if (this.awake && this.numb(now) && this.body.destroyedCount() > 0) {
 			this.strain(self, life.shizune.mistinn.medical.TreatmentService.NUMB_STRAIN);
 		}

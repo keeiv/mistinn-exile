@@ -91,6 +91,36 @@ public class ApostleRenderState extends HumanoidRenderState {
 		return theirs != null ? theirs : Clip.find(folder + name);
 	}
 
+	/** How they stand between moves, with what they have in hand; null for the way anybody stands. */
+	protected @Nullable Clip stance() {
+		return this.style == null ? null : this.drawn ? Clip.find(folder + "ready_" + this.style.id) : this.own("carry");
+	}
+
+	/** What they are doing, and nothing else of it than which it is; null between moves. */
+	protected @Nullable Enum<?> doing() {
+		return this.move;
+	}
+
+	/** The take of what they are doing. */
+	protected @Nullable Clip doingIt() {
+		return this.move == null ? null : this.own(this.move.id);
+	}
+
+	/** How long it takes in all, in ticks. */
+	protected float lasts() {
+		return this.move == null ? 1.0F : this.move.length;
+	}
+
+	/** Whether where they are in it is told by somebody else's body, and nothing is to be brought over into it or out of it. */
+	protected boolean told() {
+		return this.move != null && (this.move.binds() || this.move.floors());
+	}
+
+	/** How much of their wounds is seen in what they do now. */
+	protected float shows() {
+		return this.move == null ? 1.0F : this.move.treats() ? 0.0F : ApostleWounds.IN_A_MOVE;
+	}
+
 	/** Whether the long sword is out of sight in its scabbard: put away, or left there for another arm. */
 	public boolean home() {
 		return this.style != WeaponStyle.DRAW || this.sheath[HOME] >= 0.5F;
@@ -98,9 +128,9 @@ public class ApostleRenderState extends HumanoidRenderState {
 
 	/** Works the pose out: the stance, breathing, with the move over it. */
 	public void pose() {
-		Clip stance = this.style == null ? null : this.drawn ? Clip.find(folder + "ready_" + this.style.id) : this.own("carry");
-		Clip clip = this.take != null ? this.take : this.move == null ? null : this.own(this.move.id);
-		if (clip != null && this.take == null && (this.over || this.beside)) {
+		Clip stance = this.stance();
+		Clip clip = this.take != null ? this.take : this.doingIt();
+		if (clip != null && this.take == null && this.move != null && (this.over || this.beside)) {
 			Clip there = Clip.find(folder + this.move.id + (this.over ? "_on" : "_by"));
 			clip = there != null ? there : clip;
 		}
@@ -116,7 +146,7 @@ public class ApostleRenderState extends HumanoidRenderState {
 			float length = stance.number("length", 60.0F);
 			breath = this.ageInTicks % length / length;
 		}
-		float p = clip == null ? 0.0F : this.take != null ? this.takeAt : Mth.clamp(this.moveTicks / this.move.length, 0.0F, 1.0F);
+		float p = clip == null ? 0.0F : this.take != null ? this.takeAt : Mth.clamp(this.moveTicks / this.lasts(), 0.0F, 1.0F);
 		if (clip != null && this.before != null && this.carried < 1.0F) {
 			// out of one take into another: both worked out whole, and the one let go of as the other takes hold
 			this.lay(stance, breath, this.before, this.beforeAt);

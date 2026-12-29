@@ -1,5 +1,11 @@
 package life.shizune.mistinn.dragon;
 
+import life.shizune.mistinn.hunt.BeastPart;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
+
 /**
  * What has been done to the white dragon, quarter by quarter. Three things are kept of each: how far it is toward
  * breaking, how far the thread of a lamp tied there is toward parting, and how sore the lamps already put out there have
@@ -12,6 +18,8 @@ final class DragonWounds {
 	/** How much sorer each lamp put out leaves the quarter it was tied to, and the most that comes to. */
 	private static final float SORE = 0.1F;
 	private static final float SOREST = 0.6F;
+	/** How far toward either anybody but a hunter brings it. */
+	private static final float NEARLY = 0.8F;
 
 	private final WhiteDragon dragon;
 	private final float[] worn = new float[DragonQuarter.values().length];
@@ -38,6 +46,28 @@ final class DragonWounds {
 	/** How a blow on this quarter tells. */
 	float tells(final DragonQuarter quarter) {
 		return quarter.tells * (1.0F + this.sore[quarter.ordinal()]);
+	}
+
+	/** A blow has done it this much harm: a hunter's on one of its parts is counted where it is dealt. */
+	void struck(final DamageSource source, final @Nullable BeastPart part, final float harm) {
+		if (part == null || source.getEntity() instanceof ServerPlayer) {
+			return;
+		}
+		DragonQuarter quarter = DragonQuarter.of(part);
+		if (!(source.getEntity() instanceof DragonAlly) || !(source.getEntity() instanceof LivingEntity by)) {
+			this.take(quarter, harm);
+			return;
+		}
+		// they bring a part near to breaking and a thread near to parting: the rest is the hunter's to do
+		int at = quarter.ordinal();
+		float whole = this.dragon.getMaxHealth();
+		this.dragon.will().crowd.struck(by, harm / whole);
+		if (quarter.breaksAt > 0.0F && !this.broken[at]) {
+			this.worn[at] = Math.max(this.worn[at], Math.min(this.worn[at] + harm, quarter.breaksAt * whole * NEARLY));
+		}
+		if (this.dragon.fires().tied(quarter)) {
+			this.pulled[at] = Math.max(this.pulled[at], Math.min(this.pulled[at] + harm * 0.5F, THREAD * whole * NEARLY));
+		}
 	}
 
 	/** Harm done to a quarter of it. */

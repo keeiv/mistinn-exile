@@ -42,8 +42,8 @@ final class DragonBlows {
 
 	/** Whether what the dragon does is anything to this one: the living, but for it, its lamps and whoever is only watching. */
 	static boolean harms(final LivingEntity victim) {
-		return victim.isAlive() && !(victim instanceof WhiteDragon) && !(victim instanceof BareFlame) && !(victim instanceof ArmorStand) && !victim.isInvulnerable()
-			&& !(victim instanceof Player player && (player.isCreative() || player.isSpectator()));
+		return victim.isAlive() && !(victim instanceof DragonAlly ally && ally.fallen()) && !(victim instanceof WhiteDragon) && !(victim instanceof BareFlame)
+			&& !(victim instanceof ArmorStand) && !victim.isInvulnerable() && !(victim instanceof Player player && (player.isCreative() || player.isSpectator()));
 	}
 
 	/** Whether somebody is one of those who have come for it. */

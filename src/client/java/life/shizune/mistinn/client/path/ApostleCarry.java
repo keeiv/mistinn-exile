@@ -21,7 +21,7 @@ public final class ApostleCarry {
 	private static final float DONE = 3.0F;
 
 	/** How one of them was last drawn. */
-	private record Seen(@Nullable ApostleMove move, float ticks, float age, float[] arms, float[] limbs, float[] root, float[] sheath, float pivot, @Nullable Cut cut) {
+	private record Seen(@Nullable Enum<?> move, boolean whole, float ticks, float age, float[] arms, float[] limbs, float[] root, float[] sheath, float pivot, @Nullable Cut cut) {
 	}
 
 	/** The pose a move was cut off in, and when; the arms may take longer to come back than the rest. */
@@ -47,12 +47,12 @@ public final class ApostleCarry {
 			last = null;
 			cut = null;
 		}
-		boolean held = s.over || s.move != null && (s.move.binds() || s.move.floors());
-		if (last != null && last.move != null && (last.move != s.move || s.moveTicks < last.ticks - 1.5F)) {
-			boolean whole = last.ticks >= last.move.length - DONE || last.move.binds() || last.move.floors();
+		Enum<?> doing = s.doing();
+		boolean held = s.over || s.told();
+		if (last != null && last.move != null && (last.move != doing || s.moveTicks < last.ticks - 1.5F)) {
 			// a move stopped with the feet (踏み止め) takes the body at once, and the arms come down as they would to the stance
-			float lasts = s.move == null ? BACK : OVER;
-			cut = whole ? null : new Cut(last.arms, last.limbs, last.root, last.sheath, last.pivot, last.age, lasts, s.move == ApostleMove.LET_GO ? BACK : lasts);
+			float lasts = doing == null ? BACK : OVER;
+			cut = last.whole ? null : new Cut(last.arms, last.limbs, last.root, last.sheath, last.pivot, last.age, lasts, doing == ApostleMove.LET_GO ? BACK : lasts);
 		}
 		if (held || cut != null && age - cut.at >= Math.max(cut.lasts, cut.armsLast)) {
 			cut = null;
@@ -60,7 +60,7 @@ public final class ApostleCarry {
 		if (cut != null) {
 			float now = smooth(Math.max(0.0F, age - cut.at) / cut.lasts);
 			float arms = smooth(Math.max(0.0F, age - cut.at) / cut.armsLast);
-			if (s.move == null) {
+			if (doing == null) {
 				// between moves the body's root is let be
 				Arrays.fill(s.root, 0.0F);
 				s.pivot = cut.pivot;
@@ -79,8 +79,8 @@ public final class ApostleCarry {
 			s.pivot = Mth.lerp(now, cut.pivot, s.pivot);
 			s.carrying = true;
 		}
-		float[] root = s.move != null || s.carrying ? s.root.clone() : new float[s.root.length];
-		SEEN.put(id, new Seen(s.move, s.moveTicks, age, s.arms.clone(), s.limbs.clone(), root, s.sheath.clone(), s.pivot, cut));
+		float[] root = doing != null || s.carrying ? s.root.clone() : new float[s.root.length];
+		SEEN.put(id, new Seen(doing, s.told() || s.moveTicks >= s.lasts() - DONE, s.moveTicks, age, s.arms.clone(), s.limbs.clone(), root, s.sheath.clone(), s.pivot, cut));
 	}
 
 	private static float smooth(final float t) {

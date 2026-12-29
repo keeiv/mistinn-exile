@@ -1,13 +1,10 @@
 package life.shizune.mistinn.dragon;
 
 import life.shizune.mistinn.registry.DragonSounds;
-import life.shizune.mistinn.stamina.RollService;
-import life.shizune.mistinn.weapon.ParryService;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
@@ -216,6 +213,18 @@ public final class GhostFire extends BareFlame {
 		return this.meant;
 	}
 
+	/** Whether it is on its way to a hunter: nobody else puts themselves in its way. */
+	boolean huntersOwn() {
+		return this.state() == State.SENT && this.meant instanceof Player;
+	}
+
+	/** How many seconds it is from somebody, the rest of its swelling and all of its way. */
+	float reaches(final LivingEntity who) {
+		double far = who.position().add(0.0, who.getBbHeight() * 0.55, 0.0).distanceTo(this.middle());
+		int swells = this.state() == State.READY ? this.windup - this.since : 0;
+		return (float) (swells + far / (this.pace * Math.min(FASTEST, SLOWEST + GAINS * 8.0))) * 0.05F;
+	}
+
 	public Vec3 middle() {
 		return this.position().add(0.0, this.getBbHeight() * 0.5, 0.0);
 	}
@@ -416,27 +425,12 @@ public final class GhostFire extends BareFlame {
 
 	/** It has come to someone: they are past it, or they turn it, or they stop it, or it bursts on them. */
 	private void meets(final ServerLevel level, final WhiteDragon dragon, final LivingEntity met) {
-		if (met instanceof ServerPlayer player) {
-			if (RollService.dodging(player)) {
-				this.go(this.way.scale(SLOWEST * this.pace));
-				return;
-			}
-			int guard = dragon.fires().guard(player, this);
-			if (guard == DragonFires.PAST) {
-				this.go(this.way.scale(SLOWEST * this.pace));
-				return;
-			}
-			if (guard == ParryService.PARRIED) {
-				this.turn(player, player.getLookAngle());
-				return;
-			}
-			if (guard == ParryService.BLOCKED_BLOW) {
-				this.stopped(level, player);
-				return;
-			}
+		switch (dragon.fires().meets(met, this)) {
+			case PAST -> this.go(this.way.scale(SLOWEST * this.pace));
+			case STOPS -> this.stopped(level, met);
+			case TURNS -> this.turn(met, met instanceof Player ? met.getLookAngle() : dragon.position().add(0.0, 5.0, 0.0).subtract(this.middle()));
+			case TAKES -> this.burst(level, dragon, met.getBoundingBox().clip(this.middle(), met.getBoundingBox().getCenter()).orElse(this.middle()));
 		}
-		AABB box = met.getBoundingBox();
-		this.burst(level, dragon, box.clip(this.middle(), box.getCenter()).orElse(this.middle()));
 	}
 
 	/** Stopped on a shield: it breaks over it and drops in front of whoever holds it. */

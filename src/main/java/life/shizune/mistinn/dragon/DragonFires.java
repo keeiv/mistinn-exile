@@ -1,5 +1,6 @@
 package life.shizune.mistinn.dragon;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -10,6 +11,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.registry.DragonEntities;
 import life.shizune.mistinn.registry.DragonSounds;
+import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import life.shizune.mistinn.weapon.flow.Flow;
@@ -102,6 +104,17 @@ public final class DragonFires {
 
 	@Nullable GhostFire at(final DragonLamp lamp) {
 		return this.hung[lamp.ordinal()];
+	}
+
+	/** Every one of them, on its thread or off it. */
+	List<GhostFire> about() {
+		List<GhostFire> all = new ArrayList<>(this.loose);
+		for (GhostFire fire : this.hung) {
+			if (fire != null) {
+				all.add(fire);
+			}
+		}
+		return all;
 	}
 
 	Set<GhostFire> loose() {
@@ -374,7 +387,7 @@ public final class DragonFires {
 	 * How a hunter meets one that has come to them: {@link ParryService#PARRIED} if it goes back, {@link ParryService#BLOCKED_BLOW} if
 	 * it is stopped, {@link #PAST} if they are no longer where it came, or -1 if it bursts on them.
 	 */
-	int guard(final ServerPlayer player, final GhostFire fire) {
+	private int guard(final ServerPlayer player, final GhostFire fire) {
 		if (FlowBlows.evading(player)) {
 			Flow flow = FlowService.of(player);
 			FlowBlows.met(player, player.damageSources().mobAttack(fire));
@@ -385,7 +398,23 @@ public final class DragonFires {
 		return met == ParryService.BLOCKED_BLOW && WeaponStyle.of(player.getMainHandItem()) == WeaponStyle.CLEAVE ? ParryService.PARRIED : met;
 	}
 
-	static final int PAST = 99;
+	private static final int PAST = 99;
+
+	/** How somebody it has come to meets one of them. */
+	DragonAlly.Meets meets(final LivingEntity met, final GhostFire fire) {
+		if (met instanceof DragonAlly ally) {
+			return ally.meets(fire);
+		}
+		if (!(met instanceof ServerPlayer player)) {
+			return DragonAlly.Meets.TAKES;
+		}
+		return switch (RollService.dodging(player) ? PAST : this.guard(player, fire)) {
+			case PAST -> DragonAlly.Meets.PAST;
+			case ParryService.PARRIED -> DragonAlly.Meets.TURNS;
+			case ParryService.BLOCKED_BLOW -> DragonAlly.Meets.STOPS;
+			default -> DragonAlly.Meets.TAKES;
+		};
+	}
 
 	/** Everything it had goes out at once. */
 	void allOut() {

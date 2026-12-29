@@ -7,6 +7,7 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.board.BoardUnit;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.edition.Vanished;
+import life.shizune.mistinn.registry.DragonEntities;
 import life.shizune.mistinn.registry.MistinnTab;
 import life.shizune.mistinn.registry.SpawnEggs;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -41,7 +42,7 @@ public final class MistinnSpawnEggsTest {
 	public void noCreatureIsWithoutAnEgg(final GameTestHelper helper) {
 		List<String> without = new ArrayList<>();
 		for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-			if (!BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(Mistinn.MOD_ID) || Vanished.is(type)) {
+			if (!BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(Mistinn.MOD_ID) || Vanished.is(type) || type == DragonEntities.COMRADE) {
 				continue;
 			}
 			Entity one = type.create(helper.getLevel(), EntitySpawnReason.LOAD);

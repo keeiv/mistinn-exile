@@ -21,15 +21,15 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** What 3412 wears, moved by their choreography as the body under it is: the chestplate, the scabbard, and the skytow case on it. */
-final class ApostleGear {
+public final class ApostleGear {
 	private ApostleGear() {
 	}
 
 	/** The chestplate over one of the two builds of the player's shape: drawn only on whoever has that build. */
-	static final class Armour extends HumanoidArmorLayer<ApostleRenderState, ApostleModel, ApostleModel> {
+	public static final class Armour extends HumanoidArmorLayer<ApostleRenderState, ApostleModel, ApostleModel> {
 		private final PlayerModelType build;
 
-		Armour(final RenderLayerParent<ApostleRenderState, ApostleModel> parent, final EntityRendererProvider.Context context, final PlayerModelType build) {
+		public Armour(final RenderLayerParent<ApostleRenderState, ApostleModel> parent, final EntityRendererProvider.Context context, final PlayerModelType build) {
 			super(parent, ArmorModelSet.bake(build == PlayerModelType.SLIM ? ModelLayers.PLAYER_SLIM_ARMOR : ModelLayers.PLAYER_ARMOR, context.getModelSet(),
 				ApostleModel::new), context.getEquipmentRenderer());
 			this.build = build;
@@ -49,13 +49,13 @@ final class ApostleGear {
 	}
 
 	/** The scabbard at the left hip, the long sword's hilt at its mouth whenever that is not in the hand. */
-	static final class Scabbard extends RenderLayer<ApostleRenderState, ApostleModel> {
-		Scabbard(final RenderLayerParent<ApostleRenderState, ApostleModel> parent) {
+	public static final class Scabbard extends RenderLayer<ApostleRenderState, ApostleModel> {
+		public Scabbard(final RenderLayerParent<ApostleRenderState, ApostleModel> parent) {
 			super(parent);
 		}
 
 		/** The scabbard as they wear it in this frame, {@code metal} its material's number; null for one below nought. */
-		static ScabbardShape.@Nullable Worn worn(final ApostleRenderState state, final int metal, final boolean home) {
+		public static ScabbardShape.@Nullable Worn worn(final ApostleRenderState state, final int metal, final boolean home) {
 			if (metal < 0 || metal >= WeaponMaterial.values().length) {
 				return null;
 			}
@@ -77,10 +77,10 @@ final class ApostleGear {
 	}
 
 	/** The case on the belt, with a light in it for each bug at home: how many lines they have left can be read off it. */
-	static final class Case extends RenderLayer<ApostleRenderState, ApostleModel> {
+	public static final class Case extends RenderLayer<ApostleRenderState, ApostleModel> {
 		private final CaseModel model;
 
-		Case(final RenderLayerParent<ApostleRenderState, ApostleModel> parent, final EntityRendererProvider.Context context) {
+		public Case(final RenderLayerParent<ApostleRenderState, ApostleModel> parent, final EntityRendererProvider.Context context) {
 			super(parent);
 			this.model = new CaseModel(context.bakeLayer(GearLayer.CASE_LAYER), context);
 		}
@@ -94,12 +94,12 @@ final class ApostleGear {
 	}
 
 	/** The silk from the hand that threw it, wherever the choreography has that hand, or from the case once it is made fast there. */
-	static final class Silk extends RenderLayer<ApostleRenderState, ApostleModel> {
+	public static final class Silk extends RenderLayer<ApostleRenderState, ApostleModel> {
 		/** The palm of the free hand in its arm's own pixels, and the case's mouth in the body's. */
 		private static final float PALM = 9.5F / 16.0F;
 		private static final org.joml.Vector3fc BELT = new org.joml.Vector3f(4.5F / 16.0F, 9.5F / 16.0F, 0.0F);
 
-		Silk(final RenderLayerParent<ApostleRenderState, ApostleModel> parent) {
+		public Silk(final RenderLayerParent<ApostleRenderState, ApostleModel> parent) {
 			super(parent);
 		}
 
