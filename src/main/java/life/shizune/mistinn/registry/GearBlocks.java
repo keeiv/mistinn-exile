@@ -29,8 +29,11 @@ public final class GearBlocks {
 	/** 陷地樁: driven into soft ground, which gives way under a great beast. */
 	public static final TrapBlock SINKSTAKE = trap(Trap.SINKSTAKE, SoundType.ROOTED_DIRT);
 
+	/** 伏雷索: pegged out on any ground, it locks a great beast up. */
+	public static final TrapBlock STORMWIRE = trap(Trap.STORMWIRE, SoundType.COPPER);
+
 	public static final BlockEntityType<TrapBlockEntity> TRAP_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mistinn.id("trap"),
-		FabricBlockEntityTypeBuilder.create(TrapBlockEntity::new, SINKSTAKE).build());
+		FabricBlockEntityTypeBuilder.create(TrapBlockEntity::new, SINKSTAKE, STORMWIRE).build());
 
 	private GearBlocks() {
 	}
@@ -41,8 +44,9 @@ public final class GearBlocks {
 	}
 
 	private static TrapBlock trap(final Trap trap, final SoundType sound) {
-		return shown(trap.id(), properties -> new TrapBlock(trap, properties), TrapItem::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.4F)
-			.sound(sound).noCollision().noOcclusion().pushReaction(PushReaction.POPPED), new Item.Properties().stacksTo(3));
+		BlockBehaviour.Properties lies = BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.4F).sound(sound)
+			.lightLevel(state -> trap == Trap.STORMWIRE && state.getValue(TrapBlock.SPRUNG) ? 9 : 0).noCollision().noOcclusion().pushReaction(PushReaction.POPPED);
+		return shown(trap.id(), properties -> new TrapBlock(trap, properties), TrapItem::new, lies, new Item.Properties().stacksTo(3));
 	}
 
 	private static <B extends Block> B shown(final String name, final Function<BlockBehaviour.Properties, B> factory, final BiFunction<B, Item.Properties, Item> held,

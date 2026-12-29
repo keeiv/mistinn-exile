@@ -24,6 +24,8 @@ public final class BeastTraps {
 	public static final int LEAST = 40;
 	/** Ticks after it is out in which it steps over whatever is set for it. */
 	public static final int WARY = 200;
+	/** What is left of the time for a beast that is at home in what holds it: under the ground, or with thunder in it. */
+	public static final float AT_HOME = 0.5F;
 	/** How deep one that goes into the ground stands in it, against how tall it is. */
 	public static final float DEEP = 0.36F;
 	/** The share of the way to the middle of the trap it is drawn each tick. */
@@ -68,14 +70,27 @@ public final class BeastTraps {
 		this.beast.begin(BeastTrips.dazed(this.beast), this.left);
 		this.beast.setAttached(MistinnAttachments.BEAST_HELD, trap.held());
 		this.beast.playSound(SoundEvents.RAVAGER_STUNNED, 2.5F, 0.7F);
-		this.throwEarth(level, 60);
+		if (trap == Trap.STORMWIRE) {
+			BeastElement.THUNDER.sound(level, this.beast.position(), 2.5F);
+			this.crackle(level, 40);
+		} else {
+			this.throwEarth(level, 60);
+		}
 		this.tell(level, trap.id(), trap);
 		return Tread.HELD;
 	}
 
 	/** How long one of these would hold it now, in ticks. */
 	public int holds(final Trap trap) {
-		return Math.max(LEAST, Math.round(trap.holds() * (float) Math.pow(SOONER, this.times[trap.ordinal()])));
+		float home = this.atHome(trap) ? AT_HOME : 1.0F;
+		return Math.max(LEAST, Math.round(trap.holds() * home * (float) Math.pow(SOONER, this.times[trap.ordinal()])));
+	}
+
+	private boolean atHome(final Trap trap) {
+		return switch (trap) {
+			case SINKSTAKE -> this.beast instanceof Grindmaw;
+			case STORMWIRE -> this.beast instanceof HuntBeast hunted && (hunted.beastKind().element() == BeastElement.THUNDER || hunted.beastKind().second() == BeastElement.THUNDER);
+		};
 	}
 
 	/** Which one it is in, if any. */
@@ -92,7 +107,14 @@ public final class BeastTraps {
 		this.beast.getNavigation().stop();
 		Vec3 way = this.middle.subtract(this.beast.position()).scale(DRAWN);
 		this.beast.setDeltaMovement(way.x, Math.min(0.0, this.beast.getDeltaMovement().y), way.z);
-		if (this.left % 9 == 0) {
+		if (this.in == Trap.STORMWIRE) {
+			if (this.left % 3 == 0) {
+				this.crackle(level, 4);
+			}
+			if (this.left % 22 == 0) {
+				BeastElement.THUNDER.sound(level, this.beast.position(), 1.2F);
+			}
+		} else if (this.left % 9 == 0) {
 			this.throwEarth(level, 12);
 			this.beast.playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.6F, 0.6F);
 		}
@@ -104,12 +126,22 @@ public final class BeastTraps {
 
 	/** Out of it, with whatever it was in thrown about. */
 	private void free(final ServerLevel level) {
+		Trap was = this.in;
 		this.in = null;
 		this.wary = WARY;
 		this.beast.setAttached(MistinnAttachments.BEAST_HELD, 0);
-		this.throwEarth(level, 80);
+		if (was == Trap.STORMWIRE) {
+			this.crackle(level, 30);
+		} else {
+			this.throwEarth(level, 80);
+		}
 		this.beast.playSound(SoundEvents.RAVAGER_ATTACK, 2.5F, 0.6F);
 		this.beast.end(REST);
+	}
+
+	private void crackle(final ServerLevel level, final int count) {
+		Vec3 middle = this.beast.position().add(0.0, this.beast.getBbHeight() * 0.45, 0.0);
+		BeastElement.THUNDER.trail(level, middle, count, this.beast.getBbWidth() * 0.5);
 	}
 
 	private void throwEarth(final ServerLevel level, final int count) {

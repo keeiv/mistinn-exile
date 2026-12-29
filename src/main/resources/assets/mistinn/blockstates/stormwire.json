@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sprung=false": {
+      "model": "mistinn:block/stormwire"
+    },
+    "sprung=true": {
+      "model": "mistinn:block/stormwire"
+    }
+  }
+}

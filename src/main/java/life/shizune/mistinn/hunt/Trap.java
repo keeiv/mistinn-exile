@@ -9,7 +9,9 @@ import org.jspecify.annotations.Nullable;
  */
 public enum Trap {
 	/** 陷地樁: it shakes soft ground loose, and the beast goes in to the hips. */
-	SINKSTAKE("sinkstake", 180, 40);
+	SINKSTAKE("sinkstake", 180, 40),
+	/** 伏雷索: a wire on four pegs with a storm wound up in its reel, on any ground there is; it is out sooner, and the beast sooner out of it. */
+	STORMWIRE("stormwire", 110, 24);
 
 	private final String id;
 	private final int holds;

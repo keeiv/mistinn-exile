@@ -89,6 +89,7 @@ public final class MistinnTrapTest {
 		helper.assertTrue(ground(helper) == TrapBlock.Ground.UNEVEN, "a hole at one side: " + ground(helper));
 		helper.setBlock(MIDDLE.offset(-1, -1, 0), Blocks.STONE);
 		helper.assertTrue(ground(helper) == TrapBlock.Ground.HARD, "one block of it is stone: " + ground(helper));
+		helper.assertTrue(TrapBlock.ground(helper.getLevel(), helper.absolutePos(MIDDLE), Trap.STORMWIRE) == TrapBlock.Ground.FIT, "which is all one to a wire");
 		helper.succeed();
 	}
 
@@ -179,6 +180,38 @@ public final class MistinnTrapTest {
 				helper.assertTrue(Math.abs(twice - once * BeastTraps.SOONER) <= 2, "and half of it: " + twice);
 				helper.succeed();
 			}
+		});
+	}
+
+	/** The wire locks it up where it stands, no deeper; and each is little to a beast that is at home in it. */
+	@GameTest(maxTicks = 160)
+	public void theWireLocksIt(final GameTestHelper helper) {
+		floor(helper, Blocks.STONE);
+		GreatBeast beast = beast(helper, HuntEntities.CINDERBACK);
+		int[] held = {0};
+		helper.runAfterDelay(5, () -> helper.setBlock(MIDDLE, GearBlocks.STORMWIRE));
+		helper.onEachTick(() -> {
+			if (Trap.holding(beast) == Trap.STORMWIRE) {
+				held[0]++;
+				helper.assertTrue(BeastTraps.sunk(beast) == 0.0, "it stands on the ground");
+			}
+		});
+		helper.runAfterDelay(Trap.STORMWIRE.holds() + 20, () -> {
+			beast.discard();
+			helper.assertTrue(Math.abs(held[0] - Trap.STORMWIRE.holds()) <= 2, "five and a half seconds: " + held[0]);
+			GreatBeast digs = beast(helper, HuntEntities.GRINDMAW);
+			GreatBeast storm = beast(helper, HuntKinds.byId("stormhide").type());
+			int[] times = new int[4];
+			int at = 0;
+			for (GreatBeast one : new GreatBeast[] {digs, storm}) {
+				for (Trap trap : Trap.values()) {
+					times[at++] = one.ailments().traps().holds(trap);
+				}
+				one.discard();
+			}
+			helper.assertTrue(times[0] == Trap.SINKSTAKE.holds() / 2 && times[1] == Trap.STORMWIRE.holds(), "one that digs is soon out of the ground: " + times[0] + ", " + times[1]);
+			helper.assertTrue(times[2] == Trap.SINKSTAKE.holds() && times[3] == Trap.STORMWIRE.holds() / 2, "and one with thunder in it out of the wire: " + times[2] + ", " + times[3]);
+			helper.succeed();
 		});
 	}
 
