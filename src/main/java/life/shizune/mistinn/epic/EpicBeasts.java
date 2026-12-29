@@ -73,6 +73,11 @@ public final class EpicBeasts {
 	}
 
 	static void died(final LivingEntity entity, final DamageSource source) {
+		brought(entity);
+	}
+
+	/** One is out of the way, brought down or taken alive. */
+	public static void brought(final LivingEntity entity) {
 		if (!(entity.level() instanceof ServerLevel level) || !active(level.getServer()) || level != level.getServer().overworld()) {
 			return;
 		}

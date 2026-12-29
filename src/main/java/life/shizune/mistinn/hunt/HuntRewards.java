@@ -28,7 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 狩獵報酬: what each hunter takes home from a great beast brought down, besides what it drops where it fell. Every hunter
+ * 狩獵報酬: what each hunter takes home from a great beast brought down or taken alive, besides what it drops where it fell. Every hunter
  * who did a fair share of the work draws {@link #DRAWS} times from the beast's table, each draw weighed by its weight; what
  * they draw goes into their pack (or at their feet, if it is full). They are told its size, and a gold crown when it earns
  * one.
@@ -36,6 +36,10 @@ import net.minecraft.world.item.ItemStack;
 public final class HuntRewards {
 	/** How many times each hunter draws. */
 	public static final int DRAWS = 3;
+
+	/** How many fewer of them there are for one taken alive, and how much of its plain hide there is instead. */
+	public static final int FEWER = 2;
+	public static final int HIDES = 4;
 
 	/** What each hunter has dealt a beast, saved with it: whoever wore it down is paid even when it falls another day. */
 	public static final Codec<Map<UUID, Float>> SHARES = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.FLOAT);
@@ -70,6 +74,7 @@ public final class HuntRewards {
 		String crown = beast.crown();
 		Component size = Component.translatable("message.mistinn.hunt.size", beast.getDisplayName(),
 			String.format(java.util.Locale.ROOT, "%.1f", beast.measured()));
+		boolean caught = Capture.taken(beast);
 		int hunters = (int) dealt.values().stream().filter(share -> share >= least).count();
 		BeastSize.over(level, beast);
 		for (Map.Entry<UUID, Float> share : dealt.entrySet()) {
@@ -79,10 +84,14 @@ public final class HuntRewards {
 			List<ItemStack> drawn = new ArrayList<>();
 			ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
 			// 多帶一份: one more for whoever has brought home enough of them
-			int draws = DRAWS + beast.mark().draws + (hunter != null && Boons.has(hunter, Boon.GOOD_HAUL) ? 1 : 0);
+			int draws = DRAWS - (caught ? FEWER : 0) + beast.mark().draws + (hunter != null && Boons.has(hunter, Boon.GOOD_HAUL) ? 1 : 0);
 			for (int i = 0; i < draws && total > 0; i++) {
 				Reward reward = draw(table, total, level.getRandom());
 				drawn.add(new ItemStack(reward.item(), reward.count()));
+			}
+			if (caught) {
+				// the first line of every table is the hide it is known by
+				drawn.add(new ItemStack(table.getFirst().item(), HIDES));
 			}
 			if (beast.mark() == BeastMark.MISTBITTEN) {
 				// what the mist left in it
@@ -99,13 +108,17 @@ public final class HuntRewards {
 				keep(level.getServer(), OWED, share.getKey(), drawn);
 				continue;
 			}
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.done", beast.getDisplayName()).withStyle(ChatFormatting.GOLD));
+			hunter.sendSystemMessage(done(caught, beast.getDisplayName()));
 			hunter.sendSystemMessage(size.copy().withStyle(ChatFormatting.GRAY));
 			if (crown != null) {
 				hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.crown." + crown).withStyle(ChatFormatting.YELLOW));
 			}
 			give(hunter, drawn);
 		}
+	}
+
+	private static Component done(final boolean caught, final Component name) {
+		return Component.translatable(caught ? "message.mistinn.hunt.caught" : "message.mistinn.hunt.done", name).withStyle(ChatFormatting.GOLD);
 	}
 
 	/** Puts one brought down into a hunter's records, with what it pays them for that. */
@@ -169,7 +182,7 @@ public final class HuntRewards {
 		}
 		List<ItemStack> drawn = new ArrayList<>(taken(hunter, OWED).stream().map(ItemStack::copy).toList());
 		for (Kill kill : taken(hunter, UNTOLD)) {
-			hunter.sendSystemMessage(Component.translatable("message.mistinn.hunt.done", Frenzy.name(kill.frenzy(), kill.name())).withStyle(ChatFormatting.GOLD));
+			hunter.sendSystemMessage(done(kill.caught(), Frenzy.name(kill.frenzy(), kill.name())));
 			told(hunter, kill, drawn);
 		}
 		if (!drawn.isEmpty()) {

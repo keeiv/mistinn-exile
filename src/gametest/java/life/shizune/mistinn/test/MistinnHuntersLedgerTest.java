@@ -11,6 +11,7 @@ import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntLog;
 import life.shizune.mistinn.hunt.HuntSpawns;
 import life.shizune.mistinn.hunt.HuntTrip;
+import life.shizune.mistinn.hunt.Trap;
 import life.shizune.mistinn.registry.HuntBlocks;
 import life.shizune.mistinn.salt.SaltService;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -106,6 +107,25 @@ public final class MistinnHuntersLedgerTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> {
 				check(player(server).position().distanceTo(from) < 2.0, "back at the ledger");
 				check(!HuntTrip.on(player(server)), "and the hunt is over");
+				check(Departure.ask(player(server), "stormhide", 0) == Departure.Result.GONE, "out again, for a plain one");
+			});
+			for (int i = 0; i < 60 && world.getServer().computeOnServer(server -> HuntTrip.quarry(player(server)) == null); i++) {
+				context.waitTicks(10);
+			}
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = player(server);
+				GreatBeast quarry = HuntTrip.quarry(player);
+				quarry.setHealth(quarry.getMaxHealth() * 0.1F);
+				quarry.ailments().capture().breathe(player.level(), player);
+				quarry.ailments().capture().breathe(player.level(), player);
+				quarry.setOnGround(true);
+				quarry.ailments().traps().tread(player.level(), Trap.SINKSTAKE, quarry.position());
+			});
+			context.waitTicks(20);
+			context.takeScreenshot("mistinn-ledger-taken");
+			world.getServer().runOnServer(server -> {
+				check(HuntLog.get(player(server)).line("stormhide").largest() > 0.0F, "it was taken alive");
+				check(HuntTrip.home(player(server)), "and that is the end of a hunt as well");
 			});
 		}
 	}

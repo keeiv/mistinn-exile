@@ -428,7 +428,7 @@ public abstract class GreatBeast extends Monster {
 			this.setTarget(null);
 			target = null;
 		}
-		if (this.sleeping()) {
+		if (this.sleeping() && !Capture.taken(this)) {
 			this.getNavigation().stop();
 			if (this.tickCount % SLEEP_HEAL_EVERY == 0) {
 				this.heal(1.0F);
@@ -454,16 +454,21 @@ public abstract class GreatBeast extends Monster {
 			// worn down, it limps back to its lair and lies down there
 			this.setMove(0);
 			if (this.limp.there(level, this, this.home == null ? this.blockPosition() : this.home)) {
-				this.entityData.set(DATA_LIMP, false);
-				this.entityData.set(DATA_SLEEP, true);
-				this.setTarget(null);
-				this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.0F, 0.4F);
+				this.lie();
 			}
 			return;
 		}
 		this.mind.tick(level, target);
 		LivingEntity quarry = target;
 		this.frenzy.tick(level, quarry, () -> this.fight(level, quarry));
+	}
+
+	/** Lies down where it is and sleeps. */
+	void lie() {
+		this.entityData.set(DATA_LIMP, false);
+		this.entityData.set(DATA_SLEEP, true);
+		this.setTarget(null);
+		this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.0F, 0.4F);
 	}
 
 	private void wake(final ServerLevel level) {

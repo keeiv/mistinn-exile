@@ -83,6 +83,7 @@ public final class MistinnItems {
 	public static final Item FLASHBANG = register("flashbang", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(8));
 	public static final Item BELL_LURE = register("bell_lure", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(4));
 	public static final Item RING_SMOKE = register("ring_smoke", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(8));
+	public static final Item HUSHSMOKE = register("hushsmoke", life.shizune.mistinn.tool.ThrowableToolItem::new, throwable(8));
 	public static final Item RUST_GOD_SALT = register("rust_god_salt", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
 
 	/** The named weapons: each a branch's own, with sounds made for it. */

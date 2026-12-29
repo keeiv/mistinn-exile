@@ -21,8 +21,8 @@ import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 
 /**
- * A salt bomb, a flare, a bell lure, a flashbang or a ring of smoke, thrown as a hunter throws a grenade: the use key
- * held, the pin is pulled (a click those near can hear; a flare is struck instead), then the arm goes back, further the
+ * A salt bomb, a flare, a bell lure, a flashbang, a ring of smoke or a ball of hushsmoke, thrown as a hunter throws a grenade: the use key
+ * held, the pin is pulled (a click those near can hear; a flare or a fuse is lit instead), then the arm goes back, further the
  * longer it is held; let go, it is thrown, as far as the arm was drawn. Let go crouched, it is lobbed underhand, short
  * and low. Let go before the pin is out and nothing is thrown: the pin goes back in. While one is held ready the hunter
  * walks, though not at a run. A dispenser throws one too, its pin already out.
@@ -66,7 +66,7 @@ public class ThrowableToolItem extends Item implements ProjectileItem {
 	@Override
 	public void onUseTick(final Level level, final LivingEntity user, final ItemStack stack, final int remaining) {
 		if (HELD - remaining == READY && level instanceof ServerLevel server) {
-			SoundEvent ready = ThrowService.Kind.of(stack) == ThrowService.Kind.FLARE ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.TRIPWIRE_CLICK_ON;
+			SoundEvent ready = ThrowService.Kind.of(stack).lit() ? SoundEvents.FLINTANDSTEEL_USE : SoundEvents.TRIPWIRE_CLICK_ON;
 			server.playSound(null, user.getX(), user.getEyeY(), user.getZ(), ready, SoundSource.PLAYERS, 0.8F, 1.6F);
 			NoiseService.hear(server, user.position(), CLICK_HEARD);
 		}

@@ -36,6 +36,7 @@ public final class BeastAilments {
 
 	private final GreatBeast beast;
 	private final BeastTraps traps;
+	private final Capture capture;
 	private final float[] built = new float[BeastAilment.values().length];
 	private final int[] times = new int[BeastAilment.values().length];
 	private final int[] quiet = new int[BeastAilment.values().length];
@@ -47,11 +48,17 @@ public final class BeastAilments {
 	BeastAilments(final GreatBeast beast) {
 		this.beast = beast;
 		this.traps = new BeastTraps(beast);
+		this.capture = new Capture(beast);
 	}
 
 	/** The traps it has trodden on: they hold it as paralysis and sleep do, and one of them all at a time. */
 	public BeastTraps traps() {
 		return this.traps;
+	}
+
+	/** What of the smoke that takes it alive is in it. */
+	public Capture capture() {
+		return this.capture;
 	}
 
 	/** Puts this much of one into it, 1 for a shot worth calling one; returns whether that was enough. */
@@ -137,6 +144,9 @@ public final class BeastAilments {
 
 	/** Each tick it is up; whether something holds it, and it does nothing of its own. */
 	boolean tick(final ServerLevel level) {
+		if (this.capture.tick(level)) {
+			return true;
+		}
 		for (int i = 0; i < this.quiet.length; i++) {
 			this.quiet[i] = Math.max(0, this.quiet[i] - 1);
 		}

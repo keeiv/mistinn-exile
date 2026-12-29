@@ -94,8 +94,8 @@ public final class EpicHunts {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity.entityTags().contains(TAG) && entity.level() instanceof ServerLevel level) {
-				downed(level, entity, source.getEntity() instanceof ServerPlayer killer ? killer : null);
+			if (entity.level() instanceof ServerLevel level) {
+				brought(level, entity, source.getEntity() instanceof ServerPlayer killer ? killer : null);
 			}
 		});
 		// a quarry whose hunt ended while it lay out of reach is gone when it comes back into the world
@@ -293,7 +293,10 @@ public final class EpicHunts {
 	}
 
 	/** A quarry down: those who drew its blood split its salt, and whoever it was sent after rests before the next. */
-	private static void downed(final ServerLevel level, final Entity quarry, final @Nullable ServerPlayer killer) {
+	public static void brought(final ServerLevel level, final Entity quarry, final @Nullable ServerPlayer killer) {
+		if (!quarry.entityTags().contains(TAG)) {
+			return;
+		}
 		ServerPlayer owner = null;
 		for (ServerPlayer hunter : level.getServer().getPlayerList().getPlayers()) {
 			Hunt hunt = hunter.getAttachedOrElse(HUNT, Hunt.NONE);

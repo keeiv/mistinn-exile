@@ -437,7 +437,7 @@ public final class HuntTrip {
 			}
 			return false;
 		}
-		if (there != null && !there.isAlive()) {
+		if (there != null && (!there.isAlive() || Capture.taken(there))) {
 			this.stage = Stage.DONE;
 			this.age = 0;
 			if (this.chain != null) {

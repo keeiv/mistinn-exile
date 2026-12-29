@@ -47,11 +47,16 @@ public final class SpentArrows {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			// the one that brought it down is in it too
 			stick(entity, source);
-			List<ItemStack> arrows = STUCK.remove(entity);
-			if (arrows != null && entity.level() instanceof ServerLevel level) {
-				arrows.forEach(arrow -> lay(level, entity, arrow));
-			}
+			shed(entity);
 		});
+	}
+
+	/** Lays the whole arrows that are in a creature about it. */
+	public static void shed(final LivingEntity body) {
+		List<ItemStack> arrows = STUCK.remove(body);
+		if (arrows != null && body.level() instanceof ServerLevel level) {
+			arrows.forEach(arrow -> lay(level, body, arrow));
+		}
 	}
 
 	/** How many whole arrows are in a creature. */

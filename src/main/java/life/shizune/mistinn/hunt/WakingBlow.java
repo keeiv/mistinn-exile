@@ -48,6 +48,9 @@ public record WakingBlow(boolean lair, boolean whole) {
 
 	/** This blow, if the beast it is about to land on is asleep; null if it is awake, or if nobody struck it and it sleeps on. */
 	static @Nullable WakingBlow of(final GreatBeast beast, final DamageSource source) {
+		if (Capture.taken(beast)) {
+			return null;
+		}
 		boolean lair = beast.sleeping();
 		return lair || source.getEntity() != null && BeastAilment.holding(beast) == BeastAilment.SLEEP ? new WakingBlow(lair, whole(source)) : null;
 	}

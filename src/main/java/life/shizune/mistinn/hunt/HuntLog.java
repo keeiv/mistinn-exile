@@ -77,6 +77,11 @@ public final class HuntLog {
 				quicker(this.quickest, ticks), solo ? quicker(this.alone, ticks) : this.alone, this.unhurt + (scratched ? 0 : 1), this.frenzy, this.frenzied);
 		}
 
+		/** This line with one taken alive in it: there is only its size to go by. */
+		Line taken(final float size) {
+			return new Line(Math.max(this.largest, size), this.smallest <= 0.0F ? size : Math.min(this.smallest, size), this.quickest, this.alone, this.unhurt, this.frenzy, this.frenzied);
+		}
+
 		/** This line with a frenzied one of this level brought down in so many ticks: a higher level's time takes the place of a lower's. */
 		Line frenzied(final int level, final int ticks) {
 			if (level <= 0 || level < this.frenzy) {
@@ -198,7 +203,7 @@ public final class HuntLog {
 		}
 		Log log = get(hunter);
 		Line was = log.line(kill.kind());
-		Line now = was.with(kill.size(), kill.ticks(), kill.solo(), kill.scratched());
+		Line now = kill.caught() ? was.taken(kill.size()) : was.with(kill.size(), kill.ticks(), kill.solo(), kill.scratched());
 		// one easier than the hardest they have beaten says nothing about how quickly that one falls
 		if (kill.frenzy() > 0 && kill.frenzy() >= was.frenzy()) {
 			now = now.frenzied(Frenzy.beaten(log, kill.kind(), kill.frenzy()), kill.ticks());
