@@ -39,6 +39,7 @@ public final class BeastAilments {
 	private final Capture capture;
 	private final BeastWind wind;
 	private final BeastMeal meal;
+	private final BeastTracks tracks;
 	private final float[] built = new float[BeastAilment.values().length];
 	private final int[] times = new int[BeastAilment.values().length];
 	private final int[] quiet = new int[BeastAilment.values().length];
@@ -53,6 +54,7 @@ public final class BeastAilments {
 		this.capture = new Capture(beast);
 		this.wind = new BeastWind(beast);
 		this.meal = new BeastMeal(beast);
+		this.tracks = new BeastTracks(beast);
 	}
 
 	/** The traps it has trodden on: they hold it as paralysis and sleep do, and one of them all at a time. */
@@ -68,6 +70,11 @@ public final class BeastAilments {
 	/** How much breath it has left. */
 	public BeastWind wind() {
 		return this.wind;
+	}
+
+	/** The prints it leaves. */
+	public BeastTracks tracks() {
+		return this.tracks;
 	}
 
 	/** The meat it has smelled, and is at. */
@@ -158,6 +165,7 @@ public final class BeastAilments {
 
 	/** Each tick it is up; whether something holds it, and it does nothing of its own. */
 	boolean tick(final ServerLevel level) {
+		this.tracks.walks(level);
 		if (this.capture.tick(level)) {
 			return true;
 		}

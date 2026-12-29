@@ -1,7 +1,9 @@
 package life.shizune.mistinn.test;
 
 import java.nio.file.Path;
+import life.shizune.mistinn.client.hunt.TracksClient;
 import life.shizune.mistinn.client.wild.Footprints;
+import life.shizune.mistinn.hunt.GreatBeast;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -52,10 +54,16 @@ public final class MistinnPrintsLookTest implements FabricClientGameTest {
 						Vec3 at = body.position();
 						body.setPos(at.x, 200.0 - (at.x > 9.0 ? 0.125 : 0.0), at.z + 0.16);
 						body.setOnGround(true);
+						if (body instanceof GreatBeast beast) {
+							beast.ailments().tracks().walks(server.overworld());
+						}
 					}
 				});
 				context.waitTick();
 			}
+			context.waitTicks(30);
+			int heavy = context.computeOnClient(mc -> TracksClient.count());
+			check(heavy >= 10, "the great beasts leave their own: " + heavy);
 			world.getServer().runCommand("tp @a -9.5 206 7 0 62");
 			shot(context, "left");
 			world.getServer().runCommand("tp @a 7.5 206 7 0 62");
