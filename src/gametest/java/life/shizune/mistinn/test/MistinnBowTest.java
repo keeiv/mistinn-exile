@@ -8,11 +8,13 @@ import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.ElementArrow;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.bow.BowDraw;
 import life.shizune.mistinn.weapon.bow.BowLeap;
 import life.shizune.mistinn.weapon.bow.BowShot;
 import life.shizune.mistinn.weapon.bow.BowStep;
+import life.shizune.mistinn.weapon.bow.BowString;
 import life.shizune.mistinn.weapon.bow.BowVolley;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -254,6 +256,35 @@ public final class MistinnBowTest {
 			helper.assertTrue(still && landed && over, "up until the ground, and a moment on it: " + still + ", " + landed + ", " + over);
 			helper.succeed();
 		});
+	}
+
+	@GameTest(maxTicks = 40)
+	public void anotherArrow(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		ItemStack bow = hunter.getMainHandItem();
+		ItemStack frost = new ItemStack(MistinnItems.FROST_ARROW, 5);
+		boolean none = BowString.settle(hunter, frost);
+		hunter.getInventory().setItem(7, frost);
+		hunter.getInventory().setItem(3, new ItemStack(Items.ARROW, 2));
+		List<ItemStack> kinds = BowString.kinds(hunter, bow);
+		boolean settled = BowString.settle(hunter, new ItemStack(MistinnItems.FROST_ARROW));
+		bow.use(helper.getLevel(), hunter, InteractionHand.MAIN_HAND);
+		float breath = StaminaService.get(hunter);
+		boolean eased = BowString.ease(hunter) && !BowDraw.drawing(hunter) && StaminaService.get(hunter) == breath;
+		boolean kept = hunter.getInventory().getItem(7).getCount() == 5;
+		AbstractArrow first = loose(hunter, BowDraw.ticks(2)).getFirst();
+		hunter.getInventory().setItem(7, ItemStack.EMPTY);
+		AbstractArrow after = loose(hunter, BowDraw.ticks(2)).getFirst();
+		boolean headed = first instanceof ElementArrow arrow && arrow.kind() == ElementArrow.Kind.FROST;
+		boolean plain = !(after instanceof ElementArrow);
+		first.discard();
+		after.discard();
+		leave(hunter);
+		helper.assertTrue(!none && settled, "only a kind they have: " + none + ", " + settled);
+		helper.assertTrue(kinds.size() == 2 && kinds.getFirst().getCount() == 66 && kinds.getLast().getCount() == 5, "two kinds, counted: " + kinds);
+		helper.assertTrue(eased && kept, "let down, nothing is spent: " + eased + ", " + kept);
+		helper.assertTrue(headed && plain, "the kind settled on goes, and with none left whatever there is: " + headed + ", " + plain);
+		helper.succeed();
 	}
 
 	@GameTest(maxTicks = 40)

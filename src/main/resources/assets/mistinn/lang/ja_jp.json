@@ -2155,6 +2155,7 @@
   "tooltip.mistinn.bow.step": "引いている間に%1$s：弦を戻さず一歩すべる",
   "tooltip.mistinn.bow.volley": "放った直後に%1$s：弓を寝かせ、三本を並べて射る",
   "tooltip.mistinn.bow.leap": "引いている間に%1$s：絲に乗って宙へ、着地までに二本射てる",
+  "tooltip.mistinn.bow.string": "引いている間に%1$s：矢を放さず弦を戻す。ホイールで矢を替える",
   "hud.mistinn.using": "%s を使用中",
   "hud.mistinn.interrupted": "中断：%s",
   "hud.mistinn.seconds": "%s秒",

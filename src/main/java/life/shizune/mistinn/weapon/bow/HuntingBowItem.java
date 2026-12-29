@@ -3,7 +3,6 @@ package life.shizune.mistinn.weapon.bow;
 import java.util.List;
 import life.shizune.mistinn.body.Hands;
 import life.shizune.mistinn.enemy.NoiseService;
-import life.shizune.mistinn.grid.GridAmmo;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +14,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -164,19 +162,7 @@ public class HuntingBowItem extends BowItem {
 
 	/** The next plain arrow this hunter has: in the other hand, on the belt, or packed away. */
 	private static ItemStack plain(final ServerPlayer hunter) {
-		if (hunter.hasInfiniteMaterials()) {
-			return new ItemStack(Items.ARROW);
-		}
-		if (hunter.getOffhandItem().is(Items.ARROW)) {
-			return hunter.getOffhandItem();
-		}
-		for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
-			ItemStack there = hunter.getInventory().getItem(slot);
-			if (there.is(Items.ARROW)) {
-				return there;
-			}
-		}
-		return GridAmmo.find(hunter, there -> there.is(Items.ARROW));
+		return hunter.hasInfiniteMaterials() ? new ItemStack(Items.ARROW) : BowString.find(hunter, there -> there.is(Items.ARROW));
 	}
 
 	/** Puts one arrow in the air, {@code aside} degrees off where the hunter looks. */
