@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.view;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.bow.BowVolleyClient;
 import life.shizune.mistinn.client.move.RollClient;
+import life.shizune.mistinn.client.trap.SetPose;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -114,6 +115,10 @@ public final class OwnBody {
 		if (life.shizune.mistinn.client.medical.TreatmentClient.sample(player.getId()) != null) {
 			// a wound is treated with the hands up in front of the eye; a plate is mended on the body, in sight below it
 			return life.shizune.mistinn.client.medical.TreatmentClient.inHands(player) != null;
+		}
+		if (SetPose.sets(player)) {
+			// on one knee the whole body is at it
+			return false;
 		}
 		// a map is there to be read, and a line in the water to be watched
 		return player.isSwinging() || player.isUsingItem() || map(player.getMainHandItem()) || map(player.getOffhandItem()) || player.fishing != null || HeavyClient.sample(player, 1.0F) != null

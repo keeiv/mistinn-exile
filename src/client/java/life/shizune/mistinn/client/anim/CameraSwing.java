@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.anim;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.client.edge.SharpenPose;
+import life.shizune.mistinn.client.trap.SetPose;
 import life.shizune.mistinn.medical.Treatment;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.Minecraft;
@@ -149,6 +150,7 @@ public final class CameraSwing {
 			pose.translate(0.0F, drop, 0.0F);
 		}
 		SharpenPose.eye(pose, player.getXRot());
+		SetPose.eye(pose, player, player.getXRot());
 		if (enabled()) {
 			life.shizune.mistinn.client.view.ViewMotion.apply(pose, player, partialTicks);
 		}

@@ -10,6 +10,7 @@ import life.shizune.mistinn.client.bow.BowVolleyClient;
 import life.shizune.mistinn.client.edge.SharpenPose;
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.client.move.RollClient;
+import life.shizune.mistinn.client.trap.SetPose;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.stamina.RollService;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -273,7 +274,7 @@ public abstract class AvatarRollMixin {
 		}
 		RollClient.Pose roll = state.getData(RollClient.KEY);
 		if (roll == null) {
-			pose.translate(0.0F, SharpenPose.root(state) * entityScale, 0.0F);
+			pose.translate(0.0F, (SharpenPose.root(state) + SetPose.root(state)) * entityScale, 0.0F);
 			BowStepClient.Pose step = state.getData(BowStepClient.KEY);
 			if (step != null) {
 				float[] root = BowStepClient.root(step, state.bodyRot);

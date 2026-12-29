@@ -23,6 +23,7 @@ import life.shizune.mistinn.medical.RepairKitItem;
 import life.shizune.mistinn.medical.TreatmentItem;
 import life.shizune.mistinn.registry.BuildingBlocks;
 import life.shizune.mistinn.registry.FieldBlocks;
+import life.shizune.mistinn.registry.GearBlocks;
 import life.shizune.mistinn.registry.HomeBlocks;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.weapon.Weapons;
@@ -100,7 +101,8 @@ public final class GuideRecipes {
 				return Chapter.MEDICINE;
 			}
 			if (this.result == MistinnItems.SKYTOW_CASE || path.startsWith("helmet_") || path.startsWith("armor_") || path.startsWith("leggings_") || path.startsWith("boots_")
-				|| path.startsWith("mask_") || path.startsWith("rig_") || path.startsWith("backpack_")) {
+				|| path.startsWith("mask_") || path.startsWith("rig_") || path.startsWith("backpack_")
+				|| this.result instanceof BlockItem item && GearBlocks.shown().contains(item.getBlock())) {
 				return Chapter.GEAR;
 			}
 			if (this.result.components().has(DataComponents.FOOD)) {

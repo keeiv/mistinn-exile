@@ -63,6 +63,7 @@ public final class MistinnTab {
 				HomeBlocks.shown().forEach(output::accept);
 				output.accept(HomeEntities.PRACTICE_POST_ITEM);
 				FieldBlocks.shown().forEach(output::accept);
+				GearBlocks.shown().forEach(output::accept);
 				output.accept(MistinnItems.MARKER_BEACON);
 				output.accept(MistinnItems.REDSTONE_SOIL);
 				output.accept(MistinnItems.GRASS_REDSTONE_SOIL);
