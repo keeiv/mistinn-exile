@@ -8,11 +8,14 @@ import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.BeastTrips;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.bow.BowDraw;
+import life.shizune.mistinn.weapon.bow.HuntingBowItem;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /** The third step's traits: what blow after blow on the same beast comes to. */
@@ -70,7 +73,8 @@ public final class TraitMarks {
 		long now = hunter.level().getGameTime();
 		if (Awakening.works(hunter, Trait.OPEN_WOUND) && now - BREATHED.getOrDefault(hunter.getUUID(), -(long) BREATH) >= BREATH) {
 			BREATHED.put(hunter.getUUID(), now);
-			StaminaService.restore(hunter, StaminaService.swingCost(hunter.getMainHandItem()));
+			ItemStack weapon = hunter.getMainHandItem();
+			StaminaService.restore(hunter, HuntingBowItem.material(weapon) == null ? StaminaService.swingCost(weapon) : BowDraw.breath(2));
 		}
 	}
 

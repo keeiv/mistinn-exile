@@ -76,7 +76,7 @@ public final class Unbinding {
 	public static Cost cost(final ItemStack weapon, final Trait trait) {
 		WeaponStyle style = WeaponStyle.of(weapon);
 		Rageheart[] kinds = Rageheart.values();
-		Rageheart kind = kinds[((style == null ? 0 : style.ordinal()) + trait.step - 1) % kinds.length];
+		Rageheart kind = kinds[((style == null ? WeaponStyle.values().length : style.ordinal()) + trait.step - 1) % kinds.length];
 		int[] step = STEPS[trait.step - 1];
 		return Awakening.traits(weapon).size() >= trait.step ? new Cost(ANEW, kind, 0, 0) : new Cost(step[0], kind, step[1], step[2]);
 	}

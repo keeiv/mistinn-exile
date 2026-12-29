@@ -37,6 +37,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.LevelResource;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps the hardest challenges ({@link Trial}): what counts toward them, what one pays when it is met, and those met head
@@ -348,8 +349,8 @@ public final class Trials {
 	}
 
 	/** A weapon of this branch has its last trait. */
-	public static void awakened(final ServerPlayer hunter, final WeaponStyle style, final int traits) {
-		if (traits >= Unbinding.MOST && afield(hunter)) {
+	public static void awakened(final ServerPlayer hunter, final @Nullable WeaponStyle style, final int traits) {
+		if (style != null && traits >= Unbinding.MOST && afield(hunter)) {
 			Tally.mark(hunter, Trial.SEVEN_AWAKE, style.id);
 		}
 	}

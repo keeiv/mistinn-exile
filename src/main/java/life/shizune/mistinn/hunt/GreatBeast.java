@@ -330,13 +330,13 @@ public abstract class GreatBeast extends Monster {
 		if (!hurt) {
 			return false;
 		}
-		WakingBlow.lands(waking, this, level, source, part, landed);
 		float done = before - this.getHealth();
 		// the killing blow is counted in die(), which runs inside the blow, before this
 		if (by instanceof ServerPlayer hunter && this.isAlive()) {
 			this.dealt.merge(hunter.getUUID(), done, Float::sum);
 			life.shizune.mistinn.awakening.TraitBlows.struck(hunter, this, source, part, landed, worn -> this.partBlow(level, part, worn));
 		}
+		WakingBlow.lands(waking, this, level, source, part, landed);
 		if (this.getHealth() < this.getMaxHealth() * ANGRY_AT) {
 			this.entityData.set(DATA_ANGRY, true);
 		}

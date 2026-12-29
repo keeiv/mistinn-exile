@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.awakening.EasedRoll;
 import life.shizune.mistinn.body.UsableBody;
 import life.shizune.mistinn.enemy.NoiseService;
 import life.shizune.mistinn.mixin.UseTimeAccessor;
@@ -40,8 +41,9 @@ public final class BowStep {
 	public static final int TICKS = 6;
 	public static final int ANIM_TICKS = 9;
 
-	/** Those who have had their step in the draw they are in. */
+	/** Those who have had their step in the draw they are in, and those who have slipped a blow with it. */
 	private static final Set<UUID> STEPPED = new HashSet<>();
+	private static final Set<UUID> SLIPPED = new HashSet<>();
 
 	private BowStep() {
 	}
@@ -49,7 +51,17 @@ public final class BowStep {
 	/** Whether this hunter could step now, were it the first of the draw. */
 	public static boolean able(final Player hunter) {
 		return BowDraw.drawing(hunter) && StaminaService.applies(hunter) && hunter.onGround() && !hunter.isPassenger() && !Floored.bound(hunter)
-			&& RollService.kind(hunter) == RollService.Kind.ROLL && StaminaService.has(hunter, COST);
+			&& RollService.kind(hunter) == RollService.Kind.ROLL && StaminaService.has(hunter, cost(hunter));
+	}
+
+	/** What the step costs this hunter now: 游刃 makes it lighter for a moment, as it does a roll. */
+	private static float cost(final Player hunter) {
+		return EasedRoll.cost(hunter, COST);
+	}
+
+	/** A blow went by this hunter: whether it was the step that took them out of its way, and the first it did. */
+	public static boolean slipped(final ServerPlayer hunter) {
+		return BowDraw.drawing(hunter) && STEPPED.contains(hunter.getUUID()) && SLIPPED.add(hunter.getUUID());
 	}
 
 	/** How far the step carries this hunter: shorter on bad legs. */
@@ -66,6 +78,7 @@ public final class BowStep {
 	/** A new draw, a new step. */
 	static void fresh(final ServerPlayer hunter) {
 		STEPPED.remove(hunter.getUUID());
+		SLIPPED.remove(hunter.getUUID());
 	}
 
 	/** The client asked to step towards {@code yaw}; returns whether it does. */
@@ -73,7 +86,8 @@ public final class BowStep {
 		if (hunter.isDeadOrDying() || !Float.isFinite(yaw) || !able(hunter) || !STEPPED.add(hunter.getUUID())) {
 			return false;
 		}
-		StaminaService.spend(hunter, COST);
+		StaminaService.spend(hunter, cost(hunter));
+		EasedRoll.spend(hunter);
 		RollService.slip(hunter, DODGE);
 		gain(hunter);
 		NoiseService.emit(hunter, NoiseService.Noise.SLIDE);
