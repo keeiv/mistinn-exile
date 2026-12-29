@@ -57,7 +57,7 @@ public final class SilkArts {
 			hunter.getCooldowns().addCooldown(weapon, art.shape().strikeTicks());
 		}
 		for (int i = 0; i < art.bugs(); i++) {
-			bugs = bugs.spend(art.seconds() * 20);
+			bugs = bugs.spend(life.shizune.mistinn.comrade.ComradeSongs.rests(hunter, art.seconds() * 20));
 		}
 		hunter.setAttached(Skytow.BUGS, bugs);
 		hunter.level().playSound(null, hunter.blockPosition(), MistinnSounds.SKYTOW_CAST, SoundSource.PLAYERS, 0.8F, art.bugs() == 1 ? 1.3F : 0.8F);
@@ -77,7 +77,7 @@ public final class SilkArts {
 			return false;
 		}
 		for (int i = 0; i < LIFTS; i++) {
-			bugs = bugs.spend(LIFT_REST);
+			bugs = bugs.spend(life.shizune.mistinn.comrade.ComradeSongs.rests(hunter, LIFT_REST));
 		}
 		hunter.setAttached(Skytow.BUGS, bugs);
 		hunter.level().playSound(null, hunter.blockPosition(), MistinnSounds.SKYTOW_CAST, SoundSource.PLAYERS, 0.8F, 0.8F);

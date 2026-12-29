@@ -306,6 +306,7 @@ public final class DragonFires {
 	void turned(final GhostFire fire, final LivingEntity by) {
 		this.untie(fire);
 		this.dragon.turnedBack(by, fire.lamp().quarter);
+		this.dragon.will().crowd.heard(by);
 	}
 
 	/** One struck back has come to the dragon itself: it bursts on whatever it met. */

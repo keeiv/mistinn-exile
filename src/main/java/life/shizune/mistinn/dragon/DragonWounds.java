@@ -50,7 +50,11 @@ final class DragonWounds {
 
 	/** A blow has done it this much harm: a hunter's on one of its parts is counted where it is dealt. */
 	void struck(final DamageSource source, final @Nullable BeastPart part, final float harm) {
-		if (part == null || source.getEntity() instanceof ServerPlayer) {
+		if (source.getEntity() instanceof ServerPlayer hunter) {
+			this.dragon.will().crowd.heard(hunter);
+			return;
+		}
+		if (part == null) {
 			return;
 		}
 		DragonQuarter quarter = DragonQuarter.of(part);
@@ -78,14 +82,15 @@ final class DragonWounds {
 		float whole = this.dragon.getMaxHealth();
 		int at = quarter.ordinal();
 		this.pull(quarter, harm);
-		this.worn[at] += harm;
+		float stays = harm * this.dragon.will().crowd.gathers(quarter);
+		this.worn[at] += stays;
 		if (!this.broken[at] && quarter.breaksAt > 0.0F && this.worn[at] >= quarter.breaksAt * whole) {
 			this.broken[at] = true;
 			this.dragon.feels().breaks(quarter);
 			return;
 		}
 		if (quarter == DragonQuarter.HIND || quarter == DragonQuarter.FORE_LEFT || quarter == DragonQuarter.FORE_RIGHT) {
-			this.legs += harm;
+			this.legs += stays;
 			if (this.legs >= LEG * whole && this.dragon.feels().legGives(quarter)) {
 				this.legs = 0.0F;
 			}
@@ -101,7 +106,7 @@ final class DragonWounds {
 			this.pulled[at] = 0.0F;
 			return;
 		}
-		this.pulled[at] += harm;
+		this.pulled[at] += harm * this.dragon.will().crowd.gathers(quarter);
 		while (this.pulled[at] >= parts && this.dragon.fires().loosen(quarter)) {
 			this.pulled[at] -= parts;
 		}

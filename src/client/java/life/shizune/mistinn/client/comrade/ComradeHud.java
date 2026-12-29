@@ -8,6 +8,7 @@ import life.shizune.mistinn.client.gear.FlashBlindClient;
 import life.shizune.mistinn.client.team.TeamHud;
 import life.shizune.mistinn.comrade.Comrade;
 import life.shizune.mistinn.comrade.ComradeMove;
+import life.shizune.mistinn.comrade.ComradeSong;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -36,6 +37,10 @@ public final class ComradeHud implements HudElement {
 	private static final int MARGIN = 6;
 	private static final int LONG = 44;
 	private static final int SIGN = 9;
+	private static final int NOTE = 12;
+	/** For how long the name of a new song stands beside it, and when it is nearly over, in seconds. */
+	private static final int NEW = 4;
+	private static final int OVER = 8;
 	private static final int PAPER = 0xFFE6DDC7;
 	private static final int DIM = 0xFF9A948A;
 	private static final int LOST = 0xFFB4442E;
@@ -67,6 +72,7 @@ public final class ComradeHud implements HudElement {
 		if (mc.player == null || mc.getDebugOverlay().showDebugScreen() || !FlashBlindClient.sees()) {
 			return;
 		}
+		ComradeChord.draw(g, delta.getGameTimeDeltaPartialTick(false));
 		List<Comrade> all = all(mc);
 		int x = g.guiWidth() - WIDE - MARGIN;
 		int y = TeamHud.bottom(mc) + 2;
@@ -93,6 +99,7 @@ public final class ComradeHud implements HudElement {
 			Component left = Component.translatable("hud.mistinn.team.down", (one.rises() + 19) / 20);
 			g.text(font, left, x + 22, y + 13, LOST, true);
 			sign(g, at("state_down"), x, y);
+			songs(g, font, one, x, y);
 			return;
 		}
 		int lost = Math.round(LONG * SHOWN[who]);
@@ -101,6 +108,7 @@ public final class ComradeHud implements HudElement {
 		boolean blink = share < LOW && one.tickCount / 8 % 2 == 0;
 		picture(g, STRENGTH, x + 22, y + 14, 0, has, 4, LONG, 4, blink ? 0xFFFFA890 : -1);
 		arm(g, one, x + 54, y + 3);
+		songs(g, font, one, x, y);
 		Identifier sign = sign(one);
 		if (sign != null) {
 			sign(g, sign, x, y);
@@ -108,7 +116,30 @@ public final class ComradeHud implements HudElement {
 	}
 
 	private static void sign(final GuiGraphicsExtractor g, final Identifier what, final int x, final int y) {
-		g.blit(RenderPipelines.GUI_TEXTURED, what, x - SIGN - 2, y + (HIGH - SIGN) / 2, 0.0F, 0.0F, SIGN, SIGN, SIGN, SIGN, -1);
+		g.blit(RenderPipelines.GUI_TEXTURED, what, x - SIGN - 2, y + 1, 0.0F, 0.0F, SIGN, SIGN, SIGN, SIGN, -1);
+	}
+
+	/** What they have blown that still holds, with the name of it for as long as it is new, and winking when it is nearly over. */
+	private static void songs(final GuiGraphicsExtractor g, final Font font, final Comrade one, final int x, final int y) {
+		int at = x - 2;
+		Component name = null;
+		for (int slot = 0; slot < 2; slot++) {
+			ComradeSong song = ComradeSong.read(one.songs(), slot);
+			int left = song == null ? 0 : ComradeSong.left(one.songs(), slot, one.level().getGameTime());
+			if (left <= 0) {
+				continue;
+			}
+			at -= NOTE + 1;
+			if (left > OVER || one.tickCount / 6 % 2 == 0) {
+				g.blit(RenderPipelines.GUI_TEXTURED, at("song_" + song.id), at, y + HIGH - NOTE, 0.0F, 0.0F, NOTE, NOTE, NOTE, NOTE, -1);
+			}
+			if (left > ComradeSong.LASTS / 20 - NEW) {
+				name = Component.translatable("song.mistinn." + song.id);
+			}
+		}
+		if (name != null) {
+			g.text(font, name, at - 3 - font.width(name), y + HIGH - NOTE + 2, PAPER, true);
+		}
 	}
 
 	/** What they have in hand, small. */

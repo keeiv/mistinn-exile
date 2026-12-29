@@ -19,6 +19,9 @@ public final class ComradeBand {
 	private static final float[] SHARES = {0.15F, 0.15F, 0.11F};
 	/** How much breath it takes to go and get somebody. */
 	private static final float WIND = 15.0F;
+	/** Somebody who is up again by themselves in less than this is left to it, in ticks; and so is one further off than that. */
+	private static final int SOON = 70;
+	private static final float WALK = 12.0F;
 	/** How long it is between two things they are looked at for, whoever does them, and how long after something great, in ticks. */
 	private static final int SHOWS = 240;
 	private static final int QUIET = 60;
@@ -33,12 +36,51 @@ public final class ComradeBand {
 	private final ServerPlayer hunter;
 	private final float taken;
 	private final List<Comrade> all = new ArrayList<>();
+	private final ComradeSongs songs;
+	private final ComradeGreat chord = new ComradeGreat(this);
+	private final ComradeAids aids = new ComradeAids(this);
+	private long ticked;
 
 	/** {@code taken} is what a blow does to anybody in a fight as hard as this one. */
 	public ComradeBand(final WhiteDragon dragon, final ServerPlayer hunter, final float taken) {
 		this.dragon = dragon;
 		this.hunter = hunter;
 		this.taken = taken;
+		this.songs = new ComradeSongs(this, hunter);
+	}
+
+	/** One tick of what they have between them, whichever of them comes to it first. */
+	void tick(final long now) {
+		if (this.ticked != now) {
+			this.ticked = now;
+			this.songs.tick(now);
+			this.chord.tick(now);
+			this.aids.tick(now);
+		}
+	}
+
+	/** What has been blown, and holds. */
+	ComradeSongs songs() {
+		return this.songs;
+	}
+
+	/** What they do all three together. */
+	ComradeGreat chord() {
+		return this.chord;
+	}
+
+	/** What they do for the hunter. */
+	ComradeAids aids() {
+		return this.aids;
+	}
+
+	/** Whether there has been nothing great for a while. */
+	boolean calm(final long now) {
+		return now - this.great >= QUIET;
+	}
+
+	ServerPlayer hunter() {
+		return this.hunter;
 	}
 
 	/** Something great has been drawn up against them all: nobody has eyes for anything else, then or for a while after. */
@@ -114,6 +156,17 @@ public final class ComradeBand {
 
 	List<Comrade> others(final Comrade self) {
 		return this.all.stream().filter(each -> each != self && !each.fallen() && !each.isRemoved()).toList();
+	}
+
+	/** One of the others who is down, if this one is the nearest to them and has nobody else to go to; and nearer than a walk. */
+	@Nullable Comrade lies(final Comrade self) {
+		for (Comrade each : this.all) {
+			if (each != self && each.fallen() && !each.isRemoved() && each.rises() > SOON && each.distanceTo(self) < WALK
+				&& this.others(self).stream().noneMatch(other -> other.distanceToSqr(each) < self.distanceToSqr(each))) {
+				return each;
+			}
+		}
+		return null;
 	}
 
 	/** Whether it is this one who goes to the hunter: the nearest of those with the breath for it. */

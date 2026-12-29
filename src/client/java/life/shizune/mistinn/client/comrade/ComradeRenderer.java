@@ -10,6 +10,7 @@ import life.shizune.mistinn.client.path.ApostleWounds;
 import life.shizune.mistinn.client.path.RustApostleRenderer;
 import life.shizune.mistinn.client.station.StationHandRenderer;
 import life.shizune.mistinn.comrade.Comrade;
+import life.shizune.mistinn.comrade.ComradeMove;
 import life.shizune.mistinn.comrade.ComradeWho;
 import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.station.StaffRole;
@@ -21,15 +22,21 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Those who come along, in the player's shape: 3412 in the skin of whoever looks, as ever, and the two from the village in their own. */
 public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleRenderState, ApostleModel> {
+	/** From when to when into it they have somebody on their line, in ticks. */
+	private static final float OUT = 3.0F;
+	private static final float IN = 15.0F;
 	private final ApostleModel wide;
 	private final ApostleModel slim;
 	private final ArrowModel arrow;
@@ -77,6 +84,7 @@ public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleR
 			state.hands[i] = entity.hand(i);
 		}
 		state.moveTicks = state.act == null ? 0.0F : Math.max(0.0F, (float) (entity.level().getGameTime() - entity.moveStart()) + partialTicks - 1.0F);
+		state.hauled = state.act == ComradeMove.SILK_SAVE && state.moveTicks > OUT && state.moveTicks < IN ? hauled(entity, partialTicks) : null;
 		state.tells();
 		entity.drawn = state.ticks();
 		super.extractRenderState(entity, into, partialTicks);
@@ -100,6 +108,13 @@ public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleR
 		if (state.scabbard != null && state.style == WeaponStyle.DRAW && state.home()) {
 			state.rightHandItemState.clear();
 		}
+	}
+
+	/** Whoever they have on their line: the nearest to where that goes. */
+	private static @Nullable Vec3 hauled(final Comrade entity, final float partialTicks) {
+		Vec3 at = entity.position().add(Vec3.directionFromRotation(0.0F, entity.getYRot()).scale(entity.far()));
+		Player one = entity.level().getNearestPlayer(at.x, at.y, at.z, 9.0, false);
+		return one == null ? null : one.getPosition(partialTicks).add(0.0, 1.0, 0.0);
 	}
 
 	/** What the take has in their hands, and out of them. */

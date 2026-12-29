@@ -125,4 +125,40 @@ final class ComradeFeet {
 		}
 		return true;
 	}
+
+	/** Over the ground as the take has it, for one tick: not into the dragon, unless it is one that goes through, and not off the ground of the fight. */
+	void carried(final ComradeMove now, final int t, final float facing) {
+		double[] was = now.carried(t, this.self.far());
+		double[] is = now.carried(t + 1.0F, this.self.far());
+		double share = now.kind == ComradeMove.Kind.ROLL ? this.self.flesh.hurt().roll() : 1.0;
+		Vec3 ahead = Vec3.directionFromRotation(0.0F, facing);
+		Vec3 step = ahead.scale((is[0] - was[0]) * share).add(new Vec3(-ahead.z, 0.0, ahead.x).scale((is[1] - was[1]) * share));
+		if (step.lengthSqr() > 1.0E-8 && !now.passes() && this.meets(step)) {
+			step = Vec3.ZERO;
+		}
+		this.self.setDeltaMovement(step.x, this.self.getDeltaMovement().y, step.z);
+	}
+
+	/** Whatever it is that carries them, a take, their feet or a blow: not off the ground of the fight. */
+	void keeps() {
+		if (this.self.dragon() == null) {
+			return;
+		}
+		Vec3 now = this.self.getDeltaMovement();
+		Vec3 out = this.self.position().subtract(DragonOmen.middle(this.self.dragon())).multiply(1.0, 0.0, 1.0).normalize();
+		double off = now.dot(out);
+		if (off > 0.0 && !DragonOmen.inside(this.self.dragon(), this.self.position().add(now))) {
+			this.self.setDeltaMovement(now.subtract(out.scale(off)));
+		}
+	}
+
+	/** Whether a step this way would take them into some part of the dragon that they are not in already. */
+	private boolean meets(final Vec3 step) {
+		if (this.self.dragon() == null) {
+			return false;
+		}
+		AABB here = this.self.getBoundingBox();
+		AABB there = here.move(step).inflate(0.1, 0.0, 0.1);
+		return DragonOmen.spots(this.self.dragon()).stream().anyMatch(spot -> spot.box().intersects(there) && !spot.box().intersects(here));
+	}
 }

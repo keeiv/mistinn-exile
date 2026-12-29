@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.client.comrade.ComradeArrowRenderer;
+import life.shizune.mistinn.client.comrade.ComradeChord;
 import life.shizune.mistinn.client.comrade.ComradeHud;
 import life.shizune.mistinn.client.comrade.ComradeRenderer;
 import life.shizune.mistinn.client.living.BodyRenderer;
@@ -52,6 +53,7 @@ public final class DragonClient {
 		DragonAir.tick(mc);
 		DragonMusic.tick(mc, DragonHud.state(mc));
 		DragonHud.tick(mc);
+		ComradeChord.tick(mc);
 		CarriedLight.tick(mc);
 	}
 
@@ -66,5 +68,6 @@ public final class DragonClient {
 		LampFires.register();
 		HudElementRegistry.addLast(Mistinn.id("white_dragon"), new DragonHud());
 		HudElementRegistry.addLast(Mistinn.id("comrades"), new ComradeHud());
+		ComradeChord.init();
 	}
 }

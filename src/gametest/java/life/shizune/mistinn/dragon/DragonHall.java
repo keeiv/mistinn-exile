@@ -89,4 +89,9 @@ public final class DragonHall {
 	public static void clear(final ServerPlayer hunter) {
 		DragonFalls.clear(hunter);
 	}
+
+	/** Whether there is a lamp on its thread at this quarter of it. */
+	public static boolean tied(final WhiteDragon dragon, final DragonQuarter quarter) {
+		return dragon.fires().tied(quarter);
+	}
 }

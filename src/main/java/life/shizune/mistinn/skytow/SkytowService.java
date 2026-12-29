@@ -194,7 +194,7 @@ public final class SkytowService {
 		if (kind == Kind.PULL && !StaminaService.has(player, COST)) {
 			return false;
 		}
-		player.setAttached(Skytow.BUGS, bugs.spend(BACK_TICKS));
+		player.setAttached(Skytow.BUGS, bugs.spend(life.shizune.mistinn.comrade.ComradeSongs.rests(player, BACK_TICKS)));
 		if (kind == Kind.PULL) {
 			StaminaService.spend(player, COST);
 			Vec3 anchor = new Vec3(payload.x(), payload.y(), payload.z());

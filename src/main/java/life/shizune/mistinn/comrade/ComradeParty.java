@@ -68,6 +68,7 @@ public final class ComradeParty {
 
 	/** It is over: they put up what they hold and go back the way they came, or are gone at once. */
 	public void leaves(final boolean atOnce) {
+		this.band.songs().ends();
 		if (atOnce) {
 			this.band.all().forEach(Comrade::discard);
 		} else {

@@ -52,7 +52,7 @@ public final class SkytowRescue {
 			return false;
 		}
 		life.shizune.mistinn.body.Hands.take(rescuer);
-		rescuer.setAttached(Skytow.BUGS, Skytow.of(rescuer).spend(SkytowService.BACK_TICKS));
+		rescuer.setAttached(Skytow.BUGS, Skytow.of(rescuer).spend(life.shizune.mistinn.comrade.ComradeSongs.rests(rescuer, SkytowService.BACK_TICKS)));
 		StaminaService.spend(rescuer, COST);
 		HAULS.put(casualty.getUUID(), new Haul(rescuer.getUUID(), casualtyId, rescuer.level().getServer().getTickCount() + HAUL_TICKS));
 		rescuer.level().playSound(null, rescuer.blockPosition(), MistinnSounds.SKYTOW_CAST, SoundSource.PLAYERS, 0.8F, 0.85F);

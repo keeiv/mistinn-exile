@@ -208,6 +208,16 @@ public final class DragonOmen {
 		return dragon.will().field().middle();
 	}
 
+	/** Whether it is at that part of the fight in which it takes to the air. */
+	public static boolean flies(final WhiteDragon dragon) {
+		return dragon.phase() == DragonPhase.LIT;
+	}
+
+	/** How near it is to losing the part of it that has been worked at most, 0 to 1. */
+	public static double worn(final WhiteDragon dragon) {
+		return dragon.wounds().sorest();
+	}
+
 	/** The middles of the pillars that stand about on it. */
 	public static List<Vec3> pillars(final WhiteDragon dragon) {
 		return dragon.will().field().pillars();

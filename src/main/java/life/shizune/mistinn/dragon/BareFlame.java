@@ -55,7 +55,7 @@ abstract class BareFlame extends LivingEntity {
 		LivingEntity first = null;
 		double nearest = Double.MAX_VALUE;
 		for (LivingEntity each : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.0), DragonBlows::harms)) {
-			if (each instanceof DragonAlly && this instanceof GhostFire fire && fire.huntersOwn()) {
+			if (each instanceof DragonAlly ally && !ally.shields() && this instanceof GhostFire fire && fire.huntersOwn()) {
 				continue;
 			}
 			AABB box = each.getBoundingBox().inflate(0.35);
