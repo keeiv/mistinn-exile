@@ -61,7 +61,7 @@ public final class StationTalk {
 		Map.entry(StaffRole.FROST_GUARD, List.of("gate", "ridge", "north")),
 		Map.entry(StaffRole.FORGE_SMITH, List.of("forge", "rust", "wheel")),
 		Map.entry(StaffRole.GODFIRE_HEAD, List.of("fire", "drum", "village")),
-		Map.entry(StaffRole.GODFIRE_QUEST, List.of("hunt", "beasts", "you")),
+		Map.entry(StaffRole.GODFIRE_QUEST, List.of("hunt", "slip", "beasts", "you")),
 		Map.entry(StaffRole.GODFIRE_HALL, List.of("trial", "ledger", "came")),
 		Map.entry(StaffRole.GODFIRE_SMITH, List.of("iron", "blade")),
 		Map.entry(StaffRole.GODFIRE_ARMOURER, List.of("master", "armour")),

@@ -471,7 +471,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		}
 		java.util.Set<String> bodies = new java.util.HashSet<>();
 		for (Duel each : Duel.values()) {
-			if (each.listed() && (each.stage == null || bodies.add(each.clip))) {
+			if (each != Duel.WHITE_DRAGON && (each.stage == null || bodies.add(each.clip))) {
 				out.add(each);
 			}
 		}

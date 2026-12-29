@@ -13,7 +13,6 @@ import org.joml.Vector3f;
 public final class Skinner {
 	/** How many numbers a bone comes as. */
 	public static final int BONE = 12;
-	private static final int WHITE = -1;
 	/** How far every face is taken to look up toward the light: a flank as tall as a house is not left as dark as a cow's. */
 	private static final float LEAN = 0.35F;
 	/** Faces lit by this lamp are the sails, which are not drawn right before the eyes of someone they have been folded over. */
@@ -90,8 +89,8 @@ public final class Skinner {
 		}
 	}
 
-	/** Draws a hide already laid: each point's own light, and only the groups of faces whose bit is set. */
-	public static void draw(final Skin skin, final float[] at, final int[] light, final long groups, final int overlay,
+	/** Draws a hide already laid: each point's own light, its paint toned down by this much, and only the groups of faces whose bit is set. */
+	public static void draw(final Skin skin, final float[] at, final int[] light, final long groups, final int tone, final int overlay,
 		final PoseStack.Pose pose, final VertexConsumer into) {
 		Matrix4f turn = pose.pose();
 		float a00 = turn.m00();
@@ -147,7 +146,7 @@ public final class Skinner {
 				float x = at[p];
 				float y = at[p + 1];
 				float z = at[p + 2];
-				into.addVertex(a00 * x + a01 * y + a02 * z + a03, a10 * x + a11 * y + a12 * z + a13, a20 * x + a21 * y + a22 * z + a23, WHITE, uv[c * 2], uv[c * 2 + 1],
+				into.addVertex(a00 * x + a01 * y + a02 * z + a03, a10 * x + a11 * y + a12 * z + a13, a20 * x + a21 * y + a22 * z + a23, tone, uv[c * 2], uv[c * 2 + 1],
 					overlay, light[i], nx, ny, nz);
 			}
 		}

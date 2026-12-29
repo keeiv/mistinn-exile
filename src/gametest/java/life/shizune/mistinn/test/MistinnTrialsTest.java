@@ -124,6 +124,23 @@ public final class MistinnTrialsTest {
 
 	// ── Fights ────────────────────────────────────────────────────
 
+	/** One who came along to the fight and gave a blow in it is help, as another hunter's would be. */
+	@GameTest(maxTicks = 120)
+	public void inCompanyIsNotAlone(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		// a mock hunter cannot be hurt at first
+		helper.runAfterDelay(70, () -> {
+			life.shizune.mistinn.comrade.Comrade ally = java.util.Objects.requireNonNull(
+				life.shizune.mistinn.registry.DragonEntities.COMRADE.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD));
+			fight(helper, veteran(helper), hunter, foe -> foe.hurtServer(helper.getLevel(), foe.damageSources().mobAttack(ally), 1.0F));
+			boolean alone = Trials.has(hunter, Trial.CLEAN_TEN);
+			int names = Tally.of(hunter, Trial.THREE_CLEAN);
+			leave(helper, hunter);
+			helper.assertTrue(!alone && names == 0, "with help it still counted as alone: " + alone + ", " + names);
+			helper.succeed();
+		});
+	}
+
 	/** A veteran beast brought down alone and unhurt counts; hurt, helped, already worn down, or in gear that makes it easy, it does not. */
 	@GameTest(maxTicks = 120)
 	public void cleanAndAlone(final GameTestHelper helper) {

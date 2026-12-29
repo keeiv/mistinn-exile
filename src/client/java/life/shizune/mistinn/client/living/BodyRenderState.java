@@ -13,4 +13,6 @@ public final class BodyRenderState extends EntityRenderState {
 	public long groups;
 	public float scale = 1.0F;
 	public float shade;
+	/** What its paint is toned down by; none of it in the world. */
+	public int tone = -1;
 }

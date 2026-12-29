@@ -43,10 +43,23 @@ public final class DuelStage {
 	}
 
 	/** Gives a body made only to be drawn what it comes to its fight in. */
-	static void dress(final net.minecraft.world.entity.LivingEntity made) {
+	private static void dress(final net.minecraft.world.entity.LivingEntity made) {
 		if (made instanceof life.shizune.mistinn.path.RustApostle) {
 			life.shizune.mistinn.path.ApostleArms.dress(made);
 		}
+	}
+
+	/** One of these made only to stand on the list's right; null when there is nobody to make it for. */
+	static net.minecraft.world.entity.@Nullable LivingEntity made(final life.shizune.mistinn.duel.Duel duel) {
+		net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+		if (level == null || !(duel.foe().create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD) instanceof net.minecraft.world.entity.LivingEntity made)) {
+			return null;
+		}
+		// never in the world: an id of its own, clear of every real body and of the guide's models
+		made.setId(-5000 - duel.ordinal());
+		dress(made);
+		life.shizune.mistinn.client.dragon.DragonPortrait.sets(made, 180.0F + Clip.get("duel/" + duel.clip + "/portrait").number("turn", 28.0F));
+		return made;
 	}
 
 	/** Stands this body on the list's right in this pose; null takes it down. */

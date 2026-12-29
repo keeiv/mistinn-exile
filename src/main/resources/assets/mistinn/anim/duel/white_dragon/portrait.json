@@ -1,0 +1,9 @@
+{
+  "_comment": "How the white dragon stands on the list's right: its body lives there by itself, so nothing here moves.",
+  "keys": [0.0, 1.0],
+  "eases": ["linear"],
+  "length": 80,
+  "pivot": 0.0,
+  "turn": 24,
+  "height": 12.0
+}

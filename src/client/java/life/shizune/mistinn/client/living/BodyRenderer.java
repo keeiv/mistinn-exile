@@ -27,6 +27,8 @@ public final class BodyRenderer<T extends LivingEntity & Embodied> extends Entit
 	private static final int LAMPS = 16;
 	/** What share of the way to the light now over a bone the light on it goes in a frame, so that it never jumps. */
 	private static final float SETTLE = 0.12F;
+	/** What one on a page is toned down by: a page is lit so hard that whatever is pale loses every line in it. */
+	private static final int PICTURED = 0xFFC4CAD0;
 
 	/** What is kept of a creature from frame to frame, so that nothing is made anew for each. */
 	static final class Laid {
@@ -78,6 +80,7 @@ public final class BodyRenderer<T extends LivingEntity & Embodied> extends Entit
 		state.groups = entity.groups();
 		state.scale = entity.getScale();
 		state.shade = entity.shade();
+		state.tone = entity.pictured() ? PICTURED : -1;
 		try {
 			entity.bones(partialTicks, kept.bones);
 			this.light(entity, state, kept);
@@ -95,7 +98,7 @@ public final class BodyRenderer<T extends LivingEntity & Embodied> extends Entit
 		for (int bone = 0; bone < kept.lamps.length / 2; bone++) {
 			int b = bone * Skinner.BONE;
 			BlockPos at = BlockPos.containing(state.x + kept.bones[b + 3] * state.scale, state.y + Math.max(0.5, kept.bones[b + 7] * state.scale), state.z + kept.bones[b + 11] * state.scale);
-			int over = LightCoordsUtil.getLightCoords(entity.level(), at);
+			int over = entity.pictured() ? LightCoordsUtil.FULL_BRIGHT : LightCoordsUtil.getLightCoords(entity.level(), at);
 			float share = kept.lit ? SETTLE : 1.0F;
 			kept.lamps[bone * 2] += (LightCoordsUtil.smoothBlock(over) - kept.lamps[bone * 2]) * share;
 			kept.lamps[bone * 2 + 1] += (LightCoordsUtil.smoothSky(over) - kept.lamps[bone * 2 + 1]) * share;
@@ -115,7 +118,7 @@ public final class BodyRenderer<T extends LivingEntity & Embodied> extends Entit
 		RenderType type = RenderTypes.entityCutoutCull(Mistinn.id("textures/entity/" + state.paint + ".png"));
 		poseStack.pushPose();
 		poseStack.scale(state.scale, state.scale, state.scale);
-		collector.submitCustomGeometry(poseStack, type, (pose, into) -> Skinner.draw(skin, kept.at, kept.light, groups, OverlayTexture.NO_OVERLAY, pose, into));
+		collector.submitCustomGeometry(poseStack, type, (pose, into) -> Skinner.draw(skin, kept.at, kept.light, groups, state.tone, OverlayTexture.NO_OVERLAY, pose, into));
 		if (state.glow != null) {
 			collector.submitCustomGeometry(poseStack, RenderTypes.eyes(Mistinn.id("textures/entity/" + state.glow + ".png")),
 				(pose, into) -> Skinner.glow(skin, kept.at, kept.burns, groups, OverlayTexture.NO_OVERLAY, LightCoordsUtil.FULL_BRIGHT, pose, into));
