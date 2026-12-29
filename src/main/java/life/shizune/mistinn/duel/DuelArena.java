@@ -41,6 +41,7 @@ public final class DuelArena {
 			case SUNKEN_BELL -> belfry(new Builder(level, duel.origin.below(BellTower.DECK), random));
 			case RUST_WHEEL -> saltYard(new Builder(level, duel.origin, random));
 			case RUST_APOSTLE -> innerFloor(new Builder(level, duel.origin, random));
+			case WHITE_DRAGON -> life.shizune.mistinn.dragon.DragonPlace.build(level, duel.origin);
 			default -> BeastArena.build(level, java.util.Objects.requireNonNull(duel.stage, duel.id));
 		}
 	}
@@ -95,6 +96,8 @@ public final class DuelArena {
 					level.setBlockAndUpdate(duel.origin.offset(chain[0], CHAIN_END - 1, chain[1]),
 						Blocks.SOUL_LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true));
 				}
+			}
+			case WHITE_DRAGON -> {
 			}
 			default -> {
 				// a great beast's place is left as its coming leaves it, every scar of it

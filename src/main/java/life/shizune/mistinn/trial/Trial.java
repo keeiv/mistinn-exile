@@ -31,7 +31,7 @@ public enum Trial {
 	/** The one who was trained whole, at the hardest, with nothing to mend on. */
 	EMPTY_POUCH(Road.BLADE, Boon.FEED, 12000, 1),
 	/** Every name on the list, head on, at the hardest. */
-	EVERY_NAME(Road.BLADE, Boon.OLD_HAND, 16000, life.shizune.mistinn.duel.Duel.values().length),
+	EVERY_NAME(Road.BLADE, Boon.OLD_HAND, 16000, life.shizune.mistinn.duel.Duel.all().size()),
 	/** The one who was trained whole, at the hardest, without a scratch. */
 	NOT_A_MARK(Road.BLADE, Boon.ECHO, 20000, 1),
 	// ── The feet ──────────────────────────────────────────────────

@@ -20,7 +20,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +29,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -61,9 +60,11 @@ public final class WhiteDragon extends LivingBeast {
 	private final DragonBlows blows = new DragonBlows(this);
 	private final DragonNoise noise = new DragonNoise(this);
 	private final DragonWill will = new DragonWill(this);
+	private final DragonLines lines = new DragonLines(this);
+	private @Nullable DragonScene scene;
+	private int played;
 	private final Map<UUID, Landed> landed = new HashMap<>();
 	private int @Nullable [] follows;
-	private int @Nullable [] ties;
 	/** The quarter a blow that came by a lamp is dealt to, while it is dealt, and whether it is told in full. */
 	private @Nullable DragonQuarter meant;
 	private boolean whole;
@@ -210,13 +211,9 @@ public final class WhiteDragon extends LivingBeast {
 		return DragonPhase.of(this.entityData.get(DATA_PHASE));
 	}
 
-	void phase(final DragonPhase phase) {
-		this.entityData.set(DATA_PHASE, phase.ordinal());
-	}
-
-	/** Test hook: it is at this stretch of the fight, whatever its health says. */
+	/** It is at this stretch of the fight from now on. */
 	public void fate(final DragonPhase phase) {
-		this.phase(phase);
+		this.entityData.set(DATA_PHASE, phase.ordinal());
 	}
 
 	/** Lights lamps about it until it has this many. */
@@ -257,7 +254,23 @@ public final class WhiteDragon extends LivingBeast {
 		if (this.doing() != DragonMove.NONE && --this.moveTimer <= 0) {
 			this.after(this.doing());
 		}
-		this.will.tick(level);
+		if (this.scene == null) {
+			this.will.tick(level);
+		} else {
+			this.scene.play(level, this, this.played++);
+		}
+	}
+
+	/** Gives it over to a scene from its first tick, or back to its own mind with none. */
+	public void stages(final @Nullable DragonScene over) {
+		this.scene = over;
+		this.played = 0;
+		this.pace = 0.0F;
+	}
+
+	/** Whether a scene has it now. */
+	public boolean staged() {
+		return this.scene != null;
 	}
 
 	DragonWill will() {
@@ -269,11 +282,23 @@ public final class WhiteDragon extends LivingBeast {
 		this.will.mind.rouse(sight, ahead, rests);
 	}
 
+	/** How fast it was going when it last ran into something, asked once. */
+	float ranInto() {
+		float fast = this.crashed;
+		this.crashed = 0.0F;
+		return fast;
+	}
+
 	/** What it means to do with its feet while no move has them. */
 	void walks(final float fast, final float toward, final boolean hurry) {
 		this.pace = fast;
 		this.heading = toward;
 		this.haste = hurry;
+	}
+
+	/** How fast it means to go on its feet, for the game tests. */
+	public float meansToGo() {
+		return this.pace;
 	}
 
 	@Override
@@ -325,26 +350,11 @@ public final class WhiteDragon extends LivingBeast {
 
 	/** Where a lamp's thread is made fast. */
 	public Vec3 lampTied(final DragonLamp lamp) {
-		if (this.ties == null) {
-			this.ties = new int[DragonLamp.COUNT];
-			for (DragonLamp each : DragonLamp.values()) {
-				this.ties[each.ordinal()] = this.body().pose.bones.find(each.bone);
-			}
-		}
-		return this.where(this.ties[lamp.ordinal()], lamp.tied);
+		return this.lines.tied(lamp);
 	}
 
-	/** Where a lamp would hang if nothing moved it. */
-	Vec3 lampHome(final DragonLamp lamp, final int tick) {
-		float yaw = this.getYRot() * Mth.DEG_TO_RAD;
-		float scale = this.getScale();
-		double sin = Mth.sin(yaw);
-		double cos = Mth.cos(yaw);
-		double beat = tick * 0.071 + lamp.ordinal() * 1.9;
-		double x = lamp.off.x() + Math.sin(beat * 0.7) * 0.16;
-		double y = lamp.off.y() + Math.sin(beat) * 0.2;
-		double z = lamp.off.z() + Math.cos(beat * 0.6) * 0.16;
-		return this.lampTied(lamp).add((x * cos - z * sin) * scale, y * scale, (x * sin + z * cos) * scale);
+	DragonLines lines() {
+		return this.lines;
 	}
 
 	void tellLamps(final int told) {
@@ -374,20 +384,6 @@ public final class WhiteDragon extends LivingBeast {
 			count += (told >> i * 3 & 7) == 0 ? 0 : 1;
 		}
 		return count;
-	}
-
-	/** The middle of whichever of its parts lies nearest to this way from here. */
-	Vec3 nearestPart(final Vec3 from, final Vec3 way) {
-		Vec3 best = this.position().add(0.0, 4.0, 0.0);
-		double most = -2.0;
-		for (AABB part : this.spread()) {
-			double dot = part.getCenter().subtract(from).normalize().dot(way);
-			if (dot > most) {
-				most = dot;
-				best = part.getCenter();
-			}
-		}
-		return best;
 	}
 
 	/** Its last lamp is gone. */
@@ -456,6 +452,9 @@ public final class WhiteDragon extends LivingBeast {
 	 */
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
+		if (this.staged() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			return false;
+		}
 		Entity by = source.getEntity();
 		UUID who = by == null ? this.getUUID() : by.getUUID();
 		if (this.damageCooldownTime > GRACE) {

@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Blows;
+import life.shizune.mistinn.registry.DragonEntities;
 import life.shizune.mistinn.registry.DragonSounds;
 import life.shizune.mistinn.weapon.ParryService;
 import life.shizune.mistinn.weapon.WeaponStyle;
@@ -23,6 +24,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -113,13 +115,23 @@ public final class DragonFires {
 				return;
 			}
 			if (this.hung[lamp.ordinal()] == null) {
-				GhostFire fire = GhostFire.light(level, this.dragon, lamp, this.dragon.lampTied(lamp));
-				if (fire != null) {
-					this.hung[lamp.ordinal()] = fire;
-					this.alight = true;
-				}
+				this.light(level, lamp, this.dragon.lampTied(lamp));
 			}
 		}
+	}
+
+	/** Lights this one here, wherever that is: it goes to its own place from there, or to where something else has it. */
+	@Nullable GhostFire light(final ServerLevel level, final DragonLamp lamp, final Vec3 at) {
+		GhostFire fire = DragonEntities.GHOST_FIRE.create(level, EntitySpawnReason.TRIGGERED);
+		if (fire == null) {
+			return null;
+		}
+		fire.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
+		fire.belongs(this.dragon, lamp);
+		level.addFreshEntity(fire);
+		this.hung[lamp.ordinal()] = fire;
+		this.alight = true;
+		return fire;
 	}
 
 	// ── Each tick ──────────────────────────────────────────────────
@@ -213,7 +225,7 @@ public final class DragonFires {
 	/** Sets the lamp here to swell, and to be let go at someone. */
 	boolean send(final DragonLamp lamp, final LivingEntity meant, final boolean seen, final double pace) {
 		GhostFire fire = this.hung[lamp.ordinal()];
-		if (fire == null || fire.state() != GhostFire.State.KEPT) {
+		if (fire == null || !fire.free()) {
 			return false;
 		}
 		fire.ready(meant, seen, pace);

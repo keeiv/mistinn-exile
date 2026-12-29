@@ -2,6 +2,7 @@ package life.shizune.mistinn.dragon;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 
 /** All of it that decides: what it does next, what that is meant for, and what comes of it. It holds on the server alone. */
 final class DragonWill {
@@ -12,6 +13,8 @@ final class DragonWill {
 	final DragonTurns turns;
 	final DragonMind mind;
 	private DragonField field;
+	/** The lamps of the ground it is on, if it has any. */
+	@Nullable DragonGlims glims;
 
 	DragonWill(final WhiteDragon dragon) {
 		this.dragon = dragon;

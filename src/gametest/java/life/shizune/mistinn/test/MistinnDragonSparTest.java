@@ -6,8 +6,10 @@ import java.util.Set;
 import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.boss.Response;
+import life.shizune.mistinn.dragon.DragonHall;
 import life.shizune.mistinn.dragon.DragonMove;
 import life.shizune.mistinn.dragon.DragonPhase;
+import life.shizune.mistinn.dragon.DragonPlace;
 import life.shizune.mistinn.dragon.DragonSpar;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.registry.DragonEntities;
@@ -17,27 +19,44 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** The white dragon left to think for itself, against hunters who always do the same. */
 public final class MistinnDragonSparTest {
 	/** What a hunter is left unhurt for as they come into the world, and a little. */
 	private static final int SETTLES = 70;
 
-	private static int grounds;
-
-	private static synchronized BlockPos ground(final ServerLevel level) {
-		BlockPos middle = new BlockPos(-800 + 160 * grounds++, 200, -10000);
+	/** Ground to fight on, the {@code nth} of them: every fight has its own and always the same, for a long one goes another way for no more than the last place of a number elsewhere. */
+	private static BlockPos ground(final ServerLevel level, final int nth) {
+		BlockPos middle = new BlockPos(-800 + 160 * nth, 200, -10000);
 		MockHunter.force(level, middle, 64, true);
 		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-40, -1, -40), middle.offset(40, -1, 40))) {
-			level.setBlock(each, Blocks.STONE.defaultBlockState(), 2);
+			// nothing comes up out of bedrock: whatever else wandered in would have a part in it
+			level.setBlock(each, Blocks.BEDROCK.defaultBlockState(), 2);
 		}
 		return middle;
 	}
 
+	/** Whether all of it is at work: a lamp over ground that is late to it would be a tick behind the rest from then on. */
+	private static boolean ready(final ServerLevel level, final BlockPos middle) {
+		for (int x = -48; x <= 48; x += 16) {
+			for (int z = -48; z <= 48; z += 16) {
+				if (!level.isPositionEntityTicking(middle.offset(x, 0, z))) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
 	private static DragonSpar meet(final GameTestHelper helper, final BlockPos middle, final DragonSpar.Style style, final DragonPhase phase) {
 		ServerLevel level = helper.getLevel();
+		// the world is kept from one run to the next, with whatever was left standing here
+		level.getEntitiesOfClass(Mob.class, new AABB(middle).inflate(70.0)).forEach(Mob::discard);
 		WhiteDragon dragon = DragonEntities.WHITE_DRAGON.create(level, EntitySpawnReason.COMMAND);
 		dragon.snapTo(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0.0F, 0.0F);
 		level.addFreshEntity(dragon);
@@ -50,14 +69,20 @@ public final class MistinnDragonSparTest {
 
 	/** Has a hunter of this kind fight it for so long, and then looks at what came of it. */
 	private static void spar(final GameTestHelper helper, final BlockPos middle, final DragonSpar.Style style, final DragonPhase phase, final int ticks, final Consumer<DragonSpar> then) {
-		DragonSpar spar = meet(helper, middle, style, phase);
+		DragonSpar[] met = {null};
 		int[] at = {0};
 		boolean[] over = {false};
+		long[] was = {-1};
 		helper.onEachTick(() -> {
-			at[0]++;
-			if (over[0]) {
+			// one set going from within another may be called on twice in its first tick
+			long now = helper.getLevel().getGameTime();
+			if (over[0] || now == was[0] || met[0] == null && !ready(helper.getLevel(), middle)) {
 				return;
 			}
+			was[0] = now;
+			met[0] = met[0] == null ? meet(helper, middle, style, phase) : met[0];
+			DragonSpar spar = met[0];
+			at[0]++;
 			if (at[0] == SETTLES) {
 				spar.begins(3);
 			} else if (at[0] >= SETTLES + ticks) {
@@ -74,7 +99,7 @@ public final class MistinnDragonSparTest {
 
 	/** However it is fought and at whatever stretch, it goes on fighting: never a long while of nothing, never more at once than can be minded, and never one thing over and over. */
 	private static void fights(final GameTestHelper helper, final DragonSpar.Style style, final DragonPhase phase) {
-		spar(helper, ground(helper.getLevel()), style, phase, 2400, spar -> {
+		spar(helper, ground(helper.getLevel(), style.ordinal()), style, phase, 2400, spar -> {
 			helper.assertTrue(spar.longest() < 220, style + ": it does nothing for " + spar.longest() + " ticks");
 			helper.assertTrue(spar.highest() <= 130, style + ": it keeps off the ground for " + spar.highest() + " ticks");
 			helper.assertTrue(spar.busy() > 0.55, style + ": it is at it for no more than " + spar.busy() + " of the time");
@@ -105,13 +130,69 @@ public final class MistinnDragonSparTest {
 		fights(helper, DragonSpar.Style.GREEDY, DragonPhase.LAST);
 	}
 
+	/** On the ground made for it, with its pillars: it fights there as well as anywhere, finds its way round them, and a hunter who lights the lamps has it come and blow them out. */
+	@GameTest(maxTicks = 3300)
+	public void itKnowsItsWayAboutItsGround(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos middle = new BlockPos(-800, 200, -12000);
+		MockHunter.force(level, middle, 64, true);
+		DragonPlace.build(level, middle);
+		DragonSpar spar = meet(helper, middle.above(), DragonSpar.Style.LEFT, DragonPhase.WHITE);
+		DragonHall hall = DragonHall.of(level, middle, spar.dragon);
+		int[] at = {0};
+		int[] stuck = {0};
+		int[] longest = {0};
+		int[] blown = {0};
+		int[] lit = {0};
+		int[] seen = {-1};
+		Vec3[] was = {spar.dragon.position()};
+		helper.onEachTick(() -> {
+			int tick = at[0]++;
+			if (tick < SETTLES || tick > SETTLES + 3000) {
+				return;
+			}
+			if (tick == SETTLES) {
+				spar.begins(3);
+				return;
+			}
+			hall.tick(spar.hunter);
+			if (tick == SETTLES + 3000) {
+				Mistinn.LOGGER.info("[spar on its ground] {}; {} lit, {} blown out, stuck {} at most", spar.told(), lit[0], blown[0], longest[0]);
+				spar.ends(level);
+				helper.assertTrue(spar.wrong.isEmpty(), "on its ground: " + spar.wrong);
+				helper.assertTrue(spar.busy() > 0.55 && spar.longest() < 220, "it is at it for " + spar.busy() + " of the time, and does nothing for " + spar.longest() + " ticks");
+				helper.assertTrue(longest[0] < 60, "it stands against something for " + longest[0] + " ticks");
+				helper.assertTrue(lit[0] >= 5 && blown[0] >= 1, "of " + lit[0] + " lamps lit against it, it blows out " + blown[0]);
+				helper.succeed();
+				return;
+			}
+			spar.goes(level);
+			if (tick % 400 == 0) {
+				int near = 0;
+				for (int i = 1; i < DragonPlace.pillars(); i++) {
+					near = DragonHall.pillar(middle, i).distanceTo(spar.hunter.position()) < DragonHall.pillar(middle, near).distanceTo(spar.hunter.position()) ? i : near;
+				}
+				hall.touch(spar.hunter, near);
+				lit[0] += hall.lit(near) ? 1 : 0;
+			}
+			if (spar.dragon.times() != seen[0]) {
+				seen[0] = spar.dragon.times();
+				blown[0] += spar.dragon.doing() == DragonMove.BLOW_OUT ? 1 : 0;
+			}
+			boolean goes = spar.dragon.doing() == DragonMove.NONE && spar.dragon.meansToGo() > 1.5F;
+			stuck[0] = goes && spar.dragon.position().distanceTo(was[0]) < 0.02 ? stuck[0] + 1 : 0;
+			longest[0] = Math.max(longest[0], stuck[0]);
+			was[0] = spar.dragon.position();
+		});
+	}
+
 	/** No dice: the same fight fought twice is the same fight, move for move, and nothing it thinks with knows how to throw any. */
 	@GameTest(maxTicks = 3800)
 	public void noDiceAreThrown(final GameTestHelper helper) {
 		for (String each : DragonSpar.THINKS) {
 			helper.assertTrue(!DragonSpar.throwsDice(each), each + " throws dice");
 		}
-		BlockPos middle = ground(helper.getLevel());
+		BlockPos middle = ground(helper.getLevel(), 6);
 		spar(helper, middle, DragonSpar.Style.LEFT, DragonPhase.LIT, 1600, first -> helper.runAfterDelay(20, () -> spar(helper, middle, DragonSpar.Style.LEFT, DragonPhase.LIT, 1600, second -> {
 			int most = Math.max(first.choices.size(), second.choices.size());
 			for (int i = 0; i < most; i++) {
@@ -126,7 +207,7 @@ public final class MistinnDragonSparTest {
 	/** It learns: from the very same place it means the very same moment for wherever this one has always gone, and does something else about one who stays. */
 	@GameTest(maxTicks = 200)
 	public void itMeansItForWhereTheyGo(final GameTestHelper helper) {
-		DragonSpar spar = meet(helper, ground(helper.getLevel()), DragonSpar.Style.GUARD, DragonPhase.WHITE);
+		DragonSpar spar = meet(helper, ground(helper.getLevel(), 7), DragonSpar.Style.GUARD, DragonPhase.WHITE);
 		helper.runAfterDelay(SETTLES, () -> {
 			Map<Response, DragonSpar.Meant> meant = new EnumMap<>(Response.class);
 			for (Response each : new Response[] {Response.ROLL_LEFT, Response.ROLL_RIGHT, Response.ROLL_BACK, Response.STAY, Response.BACK_OFF, Response.TRADE}) {
@@ -143,21 +224,31 @@ public final class MistinnDragonSparTest {
 		});
 	}
 
+	/** How much of what it strikes with is its teeth, before it or to a side: wherever the hunter is, it has a bite for there. */
+	private static double bites(final DragonSpar spar) {
+		return spar.share(DragonMove.BITES, DragonMove.SIDE_BITE_LEFT);
+	}
+
+	/** And how much goes all the way round it, tail or wing. */
+	private static double sweeps(final DragonSpar spar) {
+		return spar.share(DragonMove.TAIL_ROUND_LEFT, DragonMove.WING_DRAG_LEFT);
+	}
+
 	/** And what it learns tells in what it fights with: one who rolls is swept for longer than a roll lasts, one who stands behind a guard bitten until it is down. */
 	@GameTest(maxTicks = 5000)
 	public void itLearnsHowTheyAnswer(final GameTestHelper helper) {
 		Map<DragonSpar.Style, DragonSpar> done = new EnumMap<>(DragonSpar.Style.class);
 		for (DragonSpar.Style style : new DragonSpar.Style[] {DragonSpar.Style.LEFT, DragonSpar.Style.GUARD}) {
-			spar(helper, ground(helper.getLevel()), style, DragonPhase.WHITE, 4800, spar -> {
+			spar(helper, ground(helper.getLevel(), 8 + style.ordinal()), style, DragonPhase.WHITE, 4800, spar -> {
 				done.put(style, spar);
-				Mistinn.LOGGER.info("[spar] {}: bites {}, sweeps {}", style, spar.share(DragonMove.BITES), spar.share(DragonMove.TAIL_ROUND_LEFT));
+				Mistinn.LOGGER.info("[spar] {}: bites {}, sweeps {}", style, bites(spar), sweeps(spar));
 				if (done.size() < 2) {
 					return;
 				}
 				DragonSpar rolls = done.get(DragonSpar.Style.LEFT);
 				DragonSpar guard = done.get(DragonSpar.Style.GUARD);
-				helper.assertTrue(guard.share(DragonMove.BITES) > rolls.share(DragonMove.BITES), "it does not bite the more at one who stands");
-				helper.assertTrue(rolls.share(DragonMove.TAIL_ROUND_LEFT) > guard.share(DragonMove.TAIL_ROUND_LEFT), "it does not sweep the more at one who rolls");
+				helper.assertTrue(bites(guard) > bites(rolls) * 1.3, "it does not bite the more at one who stands: " + bites(guard) + " and " + bites(rolls));
+				helper.assertTrue(sweeps(rolls) > sweeps(guard) * 1.3, "it does not sweep the more at one who rolls: " + sweeps(rolls) + " and " + sweeps(guard));
 				helper.succeed();
 			});
 		}

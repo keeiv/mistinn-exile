@@ -74,6 +74,13 @@ final class DragonSteps {
 	private void treads(final DragonSight sight, final DragonField field, final float fast, final float toward, final boolean hurry) {
 		Vec3 next = sight.feet().add(Vec3.directionFromRotation(0.0F, sight.yaw()).scale(3.0));
 		boolean off = field.room(sight.feet()) < 0.0 && field.room(next) < field.room(sight.feet());
+		if (!off && fast > 0.0F && field.bars(sight.feet(), sight.feet().add(Vec3.directionFromRotation(0.0F, sight.yaw()).scale(6.0)), 5.0)) {
+			// round a pillar and not through it
+			float left = toward - 42.0F;
+			boolean clear = !field.bars(sight.feet(), sight.feet().add(Vec3.directionFromRotation(0.0F, left).scale(7.0)), 5.0);
+			this.dragon.walks(Math.min(fast, 2.0F), clear ? left : toward + 42.0F, hurry);
+			return;
+		}
 		this.dragon.walks(off ? 0.0F : fast, toward, hurry);
 	}
 

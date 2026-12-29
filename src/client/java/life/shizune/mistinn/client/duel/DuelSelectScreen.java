@@ -117,7 +117,7 @@ public class DuelSelectScreen extends Screen {
 
 	/** The fight the list is on. */
 	public Duel duel() {
-		return Duel.values()[Mth.clamp(this.selected, 0, Duel.values().length - 1)];
+		return Duel.all().get(Mth.clamp(this.selected, 0, Duel.all().size() - 1));
 	}
 
 	private static int metal(final Duel duel) {
@@ -131,7 +131,7 @@ public class DuelSelectScreen extends Screen {
 	// ── Choosing ─────────────────────────────────────────────────
 
 	private void choose(final int index) {
-		int to = Math.floorMod(index, Duel.values().length);
+		int to = Math.floorMod(index, Duel.all().size());
 		if (to != this.selected && this.leaving < 0) {
 			this.selected = to;
 			// the row chosen is always on the page
@@ -178,7 +178,7 @@ public class DuelSelectScreen extends Screen {
 		} else if (key == InputConstants.KEY_HOME) {
 			this.choose(0);
 		} else if (key == InputConstants.KEY_END) {
-			this.choose(Duel.values().length - 1);
+			this.choose(Duel.all().size() - 1);
 		} else if (key == InputConstants.KEY_LEFT || key == InputConstants.KEY_A) {
 			this.harder(-1);
 		} else if (key == InputConstants.KEY_RIGHT || key == InputConstants.KEY_D) {
@@ -220,12 +220,12 @@ public class DuelSelectScreen extends Screen {
 			return -1;
 		}
 		int row = (int) Math.floor((y - LIST_TOP) / ROW_H);
-		return y >= LIST_TOP && row < this.rows() && this.top + row < Duel.values().length ? this.top + row : -1;
+		return y >= LIST_TOP && row < this.rows() && this.top + row < Duel.all().size() ? this.top + row : -1;
 	}
 
 	/** How many rows the page has room for, above the levels and what they mean. */
 	private int rows() {
-		return Mth.clamp((this.height - LIST_TOP - 74) / ROW_H, 3, Duel.values().length);
+		return Mth.clamp((this.height - LIST_TOP - 74) / ROW_H, 3, Duel.all().size());
 	}
 
 	@Override
@@ -422,10 +422,10 @@ public class DuelSelectScreen extends Screen {
 
 	private void list(final GuiGraphicsExtractor g, final float in) {
 		int wide = this.listWidth();
-		Duel[] all = Duel.values();
-		int last = Math.min(all.length, this.top + this.rows());
+		java.util.List<Duel> all = Duel.all();
+		int last = Math.min(all.size(), this.top + this.rows());
 		for (int i = this.top; i < last; i++) {
-			Duel each = all[i];
+			Duel each = all.get(i);
 			int shown = i - this.top;
 			// the rows come in one after another
 			float mine = ease(Mth.clamp((this.seconds() - 0.12F - shown * 0.07F) / 0.35F, 0.0F, 1.0F));
@@ -450,7 +450,7 @@ public class DuelSelectScreen extends Screen {
 		if (this.top > 0) {
 			g.text(this.font, "\u25B2", LIST_X + wide + 1, LIST_TOP + 2, alpha(in * 0.7F) | FADED, false);
 		}
-		if (last < all.length) {
+		if (last < all.size()) {
 			g.text(this.font, "\u25BC", LIST_X + wide + 1, LIST_TOP + this.rows() * ROW_H - 12, alpha(in * 0.7F) | FADED, false);
 		}
 	}

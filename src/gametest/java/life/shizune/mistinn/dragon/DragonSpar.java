@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.boss.Response;
 import life.shizune.mistinn.living.Channel;
 import life.shizune.mistinn.stamina.RollService;
@@ -225,6 +226,9 @@ public final class DragonSpar {
 			}
 		}
 		BodyService.restoreAll(this.hunter);
+		WoundService.clearAll(this.hunter);
+		// where a blow lands on them and whether it opens are rolled for, by their own body: the same rolls every time, so that all that is left is the dragon
+		this.hunter.getRandom().setSeed(this.tick);
 		this.hunter.setHealth(this.hunter.getMaxHealth());
 		StaminaService.restore(this.hunter, 100.0F);
 		Vec3 at = this.hunter.position();

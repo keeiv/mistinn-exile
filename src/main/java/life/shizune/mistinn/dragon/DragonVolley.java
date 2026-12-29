@@ -60,7 +60,7 @@ final class DragonVolley {
 		double least = Double.MAX_VALUE;
 		for (DragonLamp lamp : DragonLamp.values()) {
 			GhostFire fire = this.dragon.fires().at(lamp);
-			if (lamp == but || fire == null || fire.state() != GhostFire.State.KEPT) {
+			if (lamp == but || fire == null || !fire.free()) {
 				continue;
 			}
 			double[] at = DragonSight.local(sight.feet(), sight.yaw(), fire.middle());

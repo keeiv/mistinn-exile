@@ -3,6 +3,10 @@ package life.shizune.mistinn.duel;
 import io.netty.buffer.ByteBuf;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.dragon.DragonFalls;
+import life.shizune.mistinn.dragon.DragonHunt;
+import life.shizune.mistinn.dragon.GhostFire;
+import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.hunt.BeastMark;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.keeper.Keeper;
@@ -64,6 +68,8 @@ public final class DuelService {
 	public static final int ARRIVE_TICKS = 100;
 	/** Asked for at the board: the drum sends the hunter out, and the place is made ready as its last stroke falls. */
 	public static final int DEPART = 5;
+	/** The fight is over and its end is being gone through: only one of them has one. */
+	public static final int END = 6;
 	/** How long the sending-off is, and the ticks of it the drum is struck on: slow, then quick. */
 	public static final int DEPART_TICKS = 64;
 	private static final int[] STROKES = {2, 18, 32, 42, 49, 54};
@@ -148,7 +154,7 @@ public final class DuelService {
 				return true;
 			}
 			if (entity instanceof ServerPlayer player) {
-				return state(player).phase() == FIGHT;
+				return state(player).phase() == FIGHT && !DragonFalls.safe(player);
 			}
 			return !(entity instanceof Mob mob) || !mob.entityTags().contains(FOE) || !mob.isNoAi();
 		});
@@ -253,12 +259,15 @@ public final class DuelService {
 					DuelArena.turn(ground, duel);
 				}
 				DuelArena.scar(ground, duel, tick);
-				if (tick >= duel.opening) {
+				if (tick >= DragonHunt.opening(duel, state.outcome())) {
 					begin(player, ground, duel, foe);
 				}
 			}
 			case FIGHT -> {
 				Mob foe = foe(ground, state);
+				if (duel == Duel.WHITE_DRAGON) {
+					DragonHunt.fights(player);
+				}
 				if (foe == null || !foe.isAlive()) {
 					finish(player, ground, state, WON);
 				} else if (foe.isNoAi() && now - state.start() >= DuelLevel.byIndex(state.level()).breath) {
@@ -276,14 +285,19 @@ public final class DuelService {
 				// then is put away with it and comes back as another, so the other is called only once it is awake
 				if (ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
 					sweep(ground);
-					Mob foe = summon(player, ground, duel, DuelLevel.byIndex(state.level()));
+					Mob foe = summon(player, ground, duel, DuelLevel.byIndex(state.level()), state.outcome());
 					if (foe == null) {
 						home(player, ground, 0);
 					} else {
-						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), 0, state.level()));
+						player.setAttached(STATE, new State(INTRO, state.duel(), now + LEAD, foe.getId(), state.outcome(), state.level()));
 					}
 				} else if (now - state.start() > ARRIVE_TICKS) {
 					home(player, ground, 0);
+				}
+			}
+			case END -> {
+				if (now - state.start() >= (state.outcome() == WON ? DragonHunt.WON : DragonHunt.LOST)) {
+					player.setAttached(STATE, new State(RESULT, state.duel(), now, state.foe(), state.outcome(), state.level()));
 				}
 			}
 			case RESULT -> {
@@ -301,7 +315,7 @@ public final class DuelService {
 				if (!DuelVillage.holds(player.position())) {
 					arrive(player, ground);
 				} else if (tick >= DEPART_TICKS) {
-					embark(player, ground, duel, DuelLevel.byIndex(state.level()));
+					embark(player, ground, duel, DuelLevel.byIndex(state.level()), 0);
 				}
 			}
 			default -> {
@@ -333,17 +347,17 @@ public final class DuelService {
 	 * The drum's last stroke: the place is built as new, the hunter kitted and stood where the opening has them first;
 	 * the other is called and the opening begins once the place is awake.
 	 */
-	private static void embark(final ServerPlayer player, final ServerLevel ground, final Duel duel, final DuelLevel level) {
+	private static void embark(final ServerPlayer player, final ServerLevel ground, final Duel duel, final DuelLevel level, final int how) {
 		sweep(ground);
 		DuelArena.build(ground, duel);
 		DuelKit.equip(player);
 		Vec3 stand = duel.hunterFrom();
 		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
-		player.setAttached(STATE, new State(ARRIVE, duel.ordinal(), ground.getGameTime(), -1, 0, level.ordinal()));
+		player.setAttached(STATE, new State(ARRIVE, duel.ordinal(), ground.getGameTime(), -1, how, level.ordinal()));
 	}
 
-	/** Stands the other on its mark, as the opening leaves it, with the health the level gives it. */
-	private static @Nullable Mob summon(final ServerPlayer player, final ServerLevel ground, final Duel duel, final DuelLevel level) {
+	/** Stands the other on its mark, as the opening asked for finds it, with the health the level gives it. */
+	private static @Nullable Mob summon(final ServerPlayer player, final ServerLevel ground, final Duel duel, final DuelLevel level, final int how) {
 		Mob foe = duel.foe().create(ground, EntitySpawnReason.EVENT);
 		if (foe == null) {
 			return null;
@@ -356,7 +370,7 @@ public final class DuelService {
 		foe.setNoAi(true);
 		foe.setSilent(true);
 		foe.addTag(FOE);
-		if (foe instanceof GreatBeast beast) {
+		if (foe instanceof GreatBeast beast && !(foe instanceof WhiteDragon)) {
 			// every great beast met here is a 歷戰 one, shown to the hunter by the opening
 			beast.setMark(BeastMark.VETERAN);
 			beast.mind().introduce();
@@ -378,6 +392,8 @@ public final class DuelService {
 		ground.addFreshEntity(foe);
 		if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
 			apostle.spar(player, level.apostleTaken, level.apostleEarnest, level.ferocity, level.apostleBind, level == DuelLevel.VETERAN);
+		} else if (foe instanceof WhiteDragon dragon) {
+			DragonHunt.called(dragon, duel, level, how == DragonHunt.BRIEFLY);
 		}
 		return foe;
 	}
@@ -397,6 +413,8 @@ public final class DuelService {
 		} else if (phase == FIGHT) {
 			Bouts.headOn(player, duel, DuelLevel.byIndex(state.level()), false);
 			home(player, ground, 0);
+		} else if (phase == END) {
+			player.setAttached(STATE, new State(RESULT, state.duel(), ground.getGameTime(), state.foe(), state.outcome(), state.level()));
 		} else if (phase == RESULT && ground.getGameTime() - state.start() >= AGAIN_FROM) {
 			again(player, ground, duel, state);
 		}
@@ -408,14 +426,15 @@ public final class DuelService {
 			paid(player, state);
 		}
 		DuelLevel level = DuelLevel.byIndex(state.level());
-		if (!ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
-			embark(player, ground, duel, level);
+		DragonHunt.over(player);
+		if (duel == Duel.WHITE_DRAGON || !ground.isPositionEntityTicking(BlockPos.containing(duel.foeMark()))) {
+			embark(player, ground, duel, level, duel == Duel.WHITE_DRAGON ? DragonHunt.BRIEFLY : 0);
 			return;
 		}
 		sweep(ground);
 		DuelArena.build(ground, duel);
 		DuelKit.equip(player);
-		Mob foe = summon(player, ground, duel, level);
+		Mob foe = summon(player, ground, duel, level, 0);
 		if (foe == null) {
 			home(player, ground, 0);
 		} else {
@@ -439,45 +458,57 @@ public final class DuelService {
 		Vec3 stand = duel.hunterMark();
 		player.teleportTo(ground, stand.x, stand.y, stand.z, Set.of(), duel.hunterYaw, 0.0F, true);
 		player.getInventory().setSelectedSlot(DuelKit.BLADE_SLOT);
-		if (foe instanceof GreatBeast beast) {
+		if (foe instanceof WhiteDragon dragon) {
+			DragonHunt.begins(player, dragon);
+		} else if (foe instanceof GreatBeast beast) {
 			// it knows the one it faces from the first, and the fight is kept however soon it ends
 			beast.mind().meet(player);
 		}
 		player.setAttached(STATE, new State(FIGHT, duel.ordinal(), ground.getGameTime(), foe.getId(), 0, state(player).level()));
 	}
 
-	/** A blow that would have killed: the fight is lost, and the hunter is whole. */
+	/** A blow that would have killed: the fight is lost, and the hunter is whole; or they may get up from it, and it is not. */
 	private static void beaten(final ServerPlayer player) {
 		State state = state(player);
-		DuelKit.mend(player);
+		if (state.phase() == FIGHT ? DragonHunt.falls(player) : DragonFalls.holds(player)) {
+			return;
+		}
+		if (!DragonFalls.keeps(player)) {
+			DuelKit.mend(player);
+		}
 		if (state.phase() == FIGHT && player.level() instanceof ServerLevel ground) {
 			finish(player, ground, state, LOST);
 		}
 	}
 
 	private static void finish(final ServerPlayer player, final ServerLevel ground, final State state, final int outcome) {
+		Duel duel = Duel.values()[state.duel()];
 		// asked while the fight is still on: how it was fought is all that leaves this world
-		Bouts.headOn(player, Duel.values()[state.duel()], DuelLevel.byIndex(state.level()), outcome == WON);
+		Bouts.headOn(player, duel, DuelLevel.byIndex(state.level()), outcome == WON);
 		Mob foe = foe(ground, state);
 		if (foe instanceof life.shizune.mistinn.path.RustApostle apostle) {
 			// a fight 3412 keeps, however it ended (a death is kept as it happens, and not twice)
 			life.shizune.mistinn.path.ApostleMemory.remember(apostle, player, outcome == WON);
 		} else if (foe instanceof Keeper keeper && keeper.brain().model(player.getUUID()) instanceof life.shizune.mistinn.boss.PlayerModel model) {
-			life.shizune.mistinn.path.ApostleMemory.keepFoe(player, Duel.values()[state.duel()].id, model, outcome == WON);
+			life.shizune.mistinn.path.ApostleMemory.keepFoe(player, duel.id, model, outcome == WON);
+		} else if (duel == Duel.WHITE_DRAGON) {
+			DragonHunt.ends(player, foe instanceof WhiteDragon dragon ? dragon : null, outcome == WON);
 		} else if (foe instanceof GreatBeast beast && beast.mind().studies(player)) {
 			// what it made of the hunter, kept under its kind: the next 歷戰 one of it, here or in the wild, knows them
 			beast.mind().keep(player, outcome == WON);
 		}
-		if (foe != null && foe.isAlive()) {
+		if (foe != null && foe.isAlive() && duel != Duel.WHITE_DRAGON) {
 			// it stands over a beaten hunter and does no more
 			foe.setNoAi(true);
 			foe.setTarget(null);
 		}
-		DuelKit.mend(player);
-		if (outcome == WON) {
-			VillagePurse.pay(player, Duel.values()[state.duel()], state.level());
+		if (!DragonFalls.keeps(player)) {
+			DuelKit.mend(player);
 		}
-		player.setAttached(STATE, new State(RESULT, state.duel(), ground.getGameTime(), state.foe(), outcome, state.level()));
+		if (outcome == WON) {
+			VillagePurse.pay(player, duel, state.level());
+		}
+		player.setAttached(STATE, new State(duel == Duel.WHITE_DRAGON ? END : RESULT, state.duel(), ground.getGameTime(), state.foe(), outcome, state.level()));
 	}
 
 	/** Onto the road in, as a hunter comes to the village: at the world's first tick, and whenever they have left its ground. */
@@ -508,6 +539,7 @@ public final class DuelService {
 		State before = state(player);
 		sweep(ground);
 		raise(ground);
+		DragonHunt.over(player);
 		DuelKit.mend(player);
 		// the last fight and how it went stay on the state for the list to show
 		player.setAttached(STATE, new State(SELECT, before.duel(), ground.getGameTime(), -1, before.outcome(), before.level()));
@@ -541,10 +573,10 @@ public final class DuelService {
 	/** Empties every place of what a fight left in it: the other and anything it called up, what was dropped, what was thrown. */
 	private static void sweep(final ServerLevel ground) {
 		for (Duel duel : Duel.values()) {
-			double reach = duel.stage == null ? 24.0 : duel.stage.reach + 8.0;
+			double reach = duel.reach() + 8.0;
 			AABB place = new AABB(duel.origin).inflate(reach, 48.0, reach);
 			for (Entity entity : ground.getEntities((Entity) null, place,
-				each -> each instanceof Mob || each instanceof ItemEntity || each instanceof ExperienceOrb || each instanceof Projectile)) {
+				each -> each instanceof Mob || each instanceof ItemEntity || each instanceof ExperienceOrb || each instanceof Projectile || each instanceof GhostFire)) {
 				entity.discard();
 			}
 		}

@@ -39,7 +39,7 @@ final class DragonTurns {
 	/** Goes on to the stretch it is due for, and says so. */
 	void goesOn() {
 		DragonPhase next = DragonPhase.at(this.dragon.getHealth() / this.dragon.getMaxHealth());
-		this.dragon.phase(next);
+		this.dragon.fate(next);
 		this.emptied = 0;
 		this.owed = next.lamps;
 		this.dragon.perform(DragonMove.ROAR);
