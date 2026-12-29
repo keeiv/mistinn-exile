@@ -192,9 +192,10 @@ public final class FlowClient {
 		if (shown.flow().move == FlowMove.LIGHT) {
 			return shown.before();
 		}
-		Before before = before(entity);
+		// the move may have run out already and only not been put away yet: then it sets out from nothing, and the chain is not asked, for it is the chain that asks
+		Flowing flowing = sample(entity, 0.0F);
 		SHOWN.remove(entity.getId());
-		return before;
+		return flowing == null ? null : new Before(flowing.clip(), flowing.tick());
 	}
 
 	/** The move this body is drawn in now, or null. */
