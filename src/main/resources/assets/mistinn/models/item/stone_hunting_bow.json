@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mistinn:item/stone_hunting_bow"
+  }
+}

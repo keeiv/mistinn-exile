@@ -2,6 +2,7 @@ package life.shizune.mistinn.hardship;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.weapon.Weapons;
+import life.shizune.mistinn.weapon.bow.HuntingBowItem;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -52,7 +53,7 @@ public final class RustAnchorWeapons {
 		if (stack.isEmpty()) {
 			return Kind.NONE;
 		}
-		if (Weapons.profile(stack) != null) {
+		if (Weapons.profile(stack) != null || HuntingBowItem.material(stack) != null) {
 			return Kind.STATION;
 		}
 		Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());

@@ -1,0 +1,121 @@
+package life.shizune.mistinn.weapon.bow;
+
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.UsableBody;
+import life.shizune.mistinn.path.Floored;
+import life.shizune.mistinn.skill.SkillService;
+import life.shizune.mistinn.skill.Stat;
+import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.HeavyService;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * 拉弓: a hunting bow is drawn in three stages, each harder and straighter than the one before. Past the last the arms
+ * hold for a moment and then begin to pay for it. The numbers of it, the same on both sides.
+ */
+public final class BowDraw {
+	/** The last stage. */
+	public static final int FULL = 3;
+	/** Ticks a whole hunter with an ordinary bow draws to reach each stage. */
+	private static final int[] TICKS = {0, 8, 18, 32};
+	/** What an arrow loosed at each stage does, of what the bow does. */
+	private static final float[] POWER = {0.0F, 0.45F, 1.0F, 1.7F};
+	/** How fast it leaves the string, and how far it strays. */
+	private static final float[] SPEED = {0.0F, 2.0F, 2.8F, 3.5F};
+	private static final float[] SPREAD = {0.0F, 1.0F, 0.5F, 0.15F};
+	/** The breath it takes to let one go. */
+	private static final float[] BREATH = {0.0F, 4.0F, 7.0F, 11.0F};
+	/** How long a full draw is held for nothing, in ticks, and what each tick after costs. */
+	public static final int STEADY = 12;
+	public static final float STRAIN = 0.8F;
+	/** How far an arm that has begun to shake throws the arrow off, at worst, and after how many ticks of it. */
+	public static final float SHAKE = 3.0F;
+	public static final int SHAKEN = 60;
+	/** Ticks after an arrow before the next can be drawn. */
+	public static final int RECOVERY = 6;
+	/** What a bow of nothing much does with a second-stage arrow; its material adds to it. */
+	private static final double DAMAGE = 5.2;
+	/** What is left of the pace with the worse arm all but gone. */
+	private static final float LAMED = 0.55F;
+
+	private BowDraw() {
+	}
+
+	/** The ticks of an ordinary draw to this stage. */
+	public static int ticks(final int stage) {
+		return TICKS[stage];
+	}
+
+	public static float power(final int stage) {
+		return POWER[stage];
+	}
+
+	public static float speed(final int stage) {
+		return SPEED[stage];
+	}
+
+	public static float breath(final int stage) {
+		return BREATH[stage];
+	}
+
+	/** What a second-stage arrow off a bow of this material does. */
+	public static double damage(final WeaponMaterial material) {
+		return DAMAGE + material.bonus;
+	}
+
+	/** How quickly this hunter draws: speed as with any weapon, the worse of the two arms, and the bow's own temper. */
+	public static float pace(final Player hunter, final ItemStack bow) {
+		Body body = UsableBody.of(hunter);
+		float arm = Math.min(UsableBody.share(hunter, body, BodyPart.LEFT_ARM), UsableBody.share(hunter, body, BodyPart.RIGHT_ARM));
+		return (float) SkillService.swingScale(SkillService.stat(hunter, Stat.SPEED)) * (LAMED + (1.0F - LAMED) * arm) * HuntingBowItem.temper(bow).pace();
+	}
+
+	/** How far the bow in this hunter's hands is drawn after {@code held} ticks, in ticks of an ordinary draw. */
+	public static float drawn(final Player hunter, final ItemStack bow, final float held) {
+		return held * pace(hunter, bow);
+	}
+
+	/** The same for the bow being drawn now, or 0. */
+	public static float drawn(final Player hunter, final float partial) {
+		return drawing(hunter) ? drawn(hunter, hunter.getUseItem(), hunter.getTicksUsingItem() + partial) : 0.0F;
+	}
+
+	public static boolean drawing(final Player hunter) {
+		return hunter.isUsingItem() && hunter.getUseItem().getItem() instanceof HuntingBowItem;
+	}
+
+	/** The stage a draw has come to; 0 while there is nothing in it yet. */
+	public static int stage(final float drawn) {
+		int stage = 0;
+		while (stage < FULL && drawn >= TICKS[stage + 1]) {
+			stage++;
+		}
+		return stage;
+	}
+
+	/** Ticks a full draw has been held past what the arms bear for nothing, or 0. */
+	public static float strained(final ItemStack bow, final float drawn) {
+		return Math.max(0.0F, drawn - TICKS[FULL] - STEADY * HuntingBowItem.temper(bow).steady());
+	}
+
+	/** How far an arrow strays now, as the game counts it. */
+	public static float spread(final ItemStack bow, final int stage, final float drawn) {
+		return SPREAD[stage] + SHAKE * Math.min(1.0F, strained(bow, drawn) / SHAKEN);
+	}
+
+	/** Whether the hunter cannot take the string now, whatever is on it. */
+	public static boolean refused(final Player hunter) {
+		if (Floored.bound(hunter)) {
+			return true;
+		}
+		if (!StaminaService.applies(hunter)) {
+			return false;
+		}
+		boolean busy = hunter.level().isClientSide() ? HeavyService.clientBusy.getAsBoolean() : RollService.dodging(hunter);
+		return busy || StaminaService.get(hunter) <= 0.0F;
+	}
+}

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "mistinn:wooden_hunting_bow",
+    "mistinn:stone_hunting_bow",
+    "mistinn:iron_hunting_bow",
+    "mistinn:diamond_hunting_bow",
+    "mistinn:netherite_hunting_bow",
+    "mistinn:carbon_gold_hunting_bow",
+    "mistinn:liberated_hunting_bow",
+    "mistinn:carbon_silver_hunting_bow",
+    "mistinn:liberated_silver_hunting_bow"
+  ]
+}

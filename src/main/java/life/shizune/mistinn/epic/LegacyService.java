@@ -23,8 +23,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /**
  * 行囊: the epic's gear carried to another world. The server only hands it over: when the epic is written a hunter seals
@@ -120,7 +120,7 @@ public final class LegacyService {
 		if (stack.isEmpty()) {
 			return false;
 		}
-		if (stack.is(Items.BOW)) {
+		if (stack.getItem() instanceof BowItem) {
 			return true;
 		}
 		net.minecraft.resources.Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());

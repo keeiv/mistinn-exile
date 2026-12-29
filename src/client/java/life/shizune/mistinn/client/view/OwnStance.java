@@ -1,6 +1,8 @@
 package life.shizune.mistinn.client.view;
 
 import life.shizune.mistinn.client.gear.LanternArm;
+import life.shizune.mistinn.client.bow.BowSight;
+import life.shizune.mistinn.weapon.bow.BowDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.ArmedEntityRenderState;
@@ -99,7 +101,7 @@ public final class OwnStance {
 			Vector3f out = new Vector3f(side * 0.15F, 0.16F, -0.37F).normalize();
 			Vector3f face = new Vector3f(side * 0.15F, 0.98F, 0.0F).cross(out);
 			return strung(OwnHand.Grip.STAVE, new Vector3f(side * STAVE_X, STAVE_Y, STAVE_Z), out, face, STAVE_SIZE,
-				Mth.lerp(used(player, BOW_TICKS, partial), STRING, DRAWN));
+				BowDraw.drawing(player) ? BowSight.string(player, partial) : Mth.lerp(used(player, BOW_TICKS, partial), STRING, DRAWN));
 		}
 		if (stack.getItem() instanceof FishingRodItem && player.fishing != null) {
 			float up = Mth.clamp((player.fishing.tickCount + partial) / ROD_TICKS, 0.0F, 1.0F);

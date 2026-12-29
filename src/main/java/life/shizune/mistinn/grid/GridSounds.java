@@ -84,7 +84,7 @@ public final class GridSounds {
 			String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
 			return id.startsWith("wooden_") ? Material.WOOD : Material.METAL;
 		}
-		if (stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS) || stack.is(Items.STICK) || stack.is(Items.BOW) || stack.is(Items.CROSSBOW)) {
+		if (stack.is(ItemTags.LOGS) || stack.is(ItemTags.PLANKS) || stack.is(Items.STICK) || stack.getItem() instanceof net.minecraft.world.item.BowItem || stack.is(Items.CROSSBOW)) {
 			return Material.WOOD;
 		}
 		return Material.PLAIN;

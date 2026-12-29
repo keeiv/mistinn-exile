@@ -113,6 +113,10 @@ public final class TierText {
 			}
 		}
 
+		for (Component told : life.shizune.mistinn.client.bow.BowTip.lines(stack)) {
+			lines.add(at++, told);
+		}
+
 		// light or heavy: which line made it, and what it costs to wear
 		Gear.Line line = life.shizune.mistinn.gear.GearBurden.line(stack);
 		if (line != null && line != Gear.Line.STANDARD) {

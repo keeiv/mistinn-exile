@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "minecraft:string",
+    "X": "#minecraft:stone_tool_materials"
+  },
+  "pattern": [
+    " XS",
+    "P S",
+    " XS"
+  ],
+  "result": {
+    "id": "mistinn:stone_hunting_bow"
+  }
+}

@@ -50,6 +50,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.forge.MountedGoggles.init();
 		life.shizune.mistinn.registry.HuntBlocks.init();
 		life.shizune.mistinn.registry.HuntItems.init();
+		life.shizune.mistinn.registry.BowItems.init();
 		life.shizune.mistinn.hunt.HideLining.init();
 		life.shizune.mistinn.registry.ReactorBlocks.init();
 		life.shizune.mistinn.registry.BuildingBlocks.init();
@@ -120,6 +121,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.voice.Voice.register();
 		life.shizune.mistinn.weapon.HeavyService.register();
 		life.shizune.mistinn.weapon.BlowPace.register();
+		life.shizune.mistinn.weapon.bow.BowShot.register();
 		life.shizune.mistinn.stamina.Stride.register();
 		life.shizune.mistinn.salt.Spoils.register();
 		life.shizune.mistinn.weapon.ParryService.register();
