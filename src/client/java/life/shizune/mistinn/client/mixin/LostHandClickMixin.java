@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import life.shizune.mistinn.body.LostLimbs;
 import life.shizune.mistinn.client.anim.InHand;
 import life.shizune.mistinn.client.anim.SpentUse;
+import life.shizune.mistinn.client.bow.BowStringClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -36,6 +37,6 @@ public abstract class LostHandClickMixin {
 			+ "Lnet/minecraft/world/InteractionResult;"))
 	private InteractionResult mistinn$spentPress(final MultiPlayerGameMode mode, final Player player, final InteractionHand hand,
 		final Operation<InteractionResult> use) {
-		return hand == InteractionHand.OFF_HAND && SpentUse.held() || InHand.keepsUse(player) ? InteractionResult.PASS : use.call(mode, player, hand);
+		return hand == InteractionHand.OFF_HAND && SpentUse.held() || BowStringClient.slack() || InHand.keepsUse(player) ? InteractionResult.PASS : use.call(mode, player, hand);
 	}
 }

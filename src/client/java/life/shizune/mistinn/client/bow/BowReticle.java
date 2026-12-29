@@ -68,6 +68,7 @@ public final class BowReticle implements HudElement {
 			int left = x + (i - 2) * 5 - 1;
 			g.fill(left, y + 16, left + 3, y + 18, i <= stage ? i == BowDraw.FULL ? LIT : ARGB.opaque(PALE) : UNDRAWN);
 		}
+		BowStringClient.draw(g, hunter, x, y);
 	}
 
 	/** One corner, its arms drawn back towards the middle. */
