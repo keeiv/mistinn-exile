@@ -45,6 +45,7 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `mob/ochre_vulture/*.ogg` | `synth:a harsh breathy croak falling away, far overhead, for its cry; a low hiss and grunt when perched; heavy wingbeats; wind tearing past folded wings for its dive; a beak strike; a rasping squawk when hurt; a sinking rasp and a last flutter for its death` | project synthesis |
 | `mob/mist_finch/*.ogg` | `synth:a few thin sliding notes from a treetop for its song; two or three dry sips for its warning; fast light wingbeats of several birds thinning out for a flock going up; one note cut short when struck` | project synthesis |
 | `mob/wendrake/*.ogg` | `synth:a large bird-like throat through the resonances of a long neck, its breath, claws on earth, and long feathers opening in the wind` | project synthesis |
+| `mob/white_dragon/**/*.ogg` | `synth:a cracked bell in a great chest behind a very long throat, salt breaking underfoot, stiff sails, and cold flame shaped from glass rims and drawn air` | project synthesis |
 | `item/quill_whistle_*.ogg` | `synth:a stopped pipe cut from a quill, two notes, with the breath over its edge` | project synthesis |
 | `mob/salt_crab/*.ogg` | `synth:dry clicks of eight small legs over sand, a claw shut on itself, sand thrown aside, and a cracked shell` | project synthesis |
 | `ambience/insect_*.ogg` | `synth:crickets drawing a file of teeth a few times and resting, each kind at a pitch of its own; a second kind with a long dry trill` | project synthesis |
