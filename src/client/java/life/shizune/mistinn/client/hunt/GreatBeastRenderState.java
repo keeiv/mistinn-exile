@@ -18,7 +18,7 @@ public class GreatBeastRenderState extends LivingEntityRenderState {
 	/** How deep in the ground it is, 1 for as deep as it goes, and how many ticks it has been struggling to get out. */
 	public float sunk;
 	public float struggle;
-	/** Paralysed: it shakes where it stands. */
+	/** Paralysed, or with a storm run through it: it shakes where it stands. */
 	public boolean locked;
 	public boolean limping;
 	/** Mistbitten: drawn darker. */

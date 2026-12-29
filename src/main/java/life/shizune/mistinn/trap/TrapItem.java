@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -27,10 +28,9 @@ import org.jspecify.annotations.Nullable;
 
 /** A trap in a hunter's hands: the use key held on level ground sets it, bent over it all the while. A blow, or looking away, and it is not set. */
 public final class TrapItem extends BlockItem {
-	/** The tick the first stroke of the work ends on, the ticks from one to the next, and how many there are. */
+	/** The tick the first stroke of the work ends on, and the ticks from one to the next. */
 	public static final int FIRST = 11;
 	public static final int STROKE = 9;
-	public static final int STROKES = 4;
 
 	private final Trap trap;
 
@@ -41,6 +41,11 @@ public final class TrapItem extends BlockItem {
 
 	public Trap trap() {
 		return this.trap;
+	}
+
+	/** How many strokes of it there are. */
+	public static int strokes(final Trap trap) {
+		return (trap.sets() - FIRST) / STROKE + 1;
 	}
 
 	@Override
@@ -95,7 +100,8 @@ public final class TrapItem extends BlockItem {
 			return;
 		}
 		if (held >= FIRST && (held - FIRST) % STROKE == 0 && user instanceof ServerPlayer hunter) {
-			hunter.level().playSound(null, hunter.blockPosition(), SoundEvents.ROOTED_DIRT_HIT, SoundSource.PLAYERS, 1.0F, 0.7F + 0.3F * held / this.trap.sets());
+			SoundEvent goesIn = this.trap == Trap.STORMWIRE ? SoundEvents.COPPER_HIT : SoundEvents.ROOTED_DIRT_HIT;
+			hunter.level().playSound(null, hunter.blockPosition(), goesIn, SoundSource.PLAYERS, 1.0F, 0.7F + 0.3F * held / this.trap.sets());
 		}
 	}
 

@@ -12,6 +12,7 @@ import life.shizune.mistinn.client.edge.SharpenPose;
 import life.shizune.mistinn.client.gear.HungLayer;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.client.view.RunPose;
+import life.shizune.mistinn.hunt.Trap;
 import life.shizune.mistinn.trap.TrapItem;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -31,7 +32,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 埋樁: a hunter goes down on one knee over a trap and works it into the ground with both hands on its bar: wound back, then
+ * 埋樁: a hunter goes down on one knee over a trap and works it into the ground with both hands on it: wound back, then
  * brought round with the whole of their weight over it, and it is lower by that much each time. Everything is in the pixels of
  * the body's model: x to the hunter's left, y down from the neck, z behind them.
  */
@@ -56,8 +57,9 @@ public final class SetPose {
 	/** The same in their own view, where nearer would be right under the eye. */
 	private static final float OWN_AHEAD = -14.6F;
 	private static final float BLOCK = 1.0F / 0.9375F;
-	/** Where its bar is held, out from the middle and up, in the pixels of its block. */
+	/** Where its bar is held, out from the middle and up, in the pixels of its block; a reel has none, and is taken round its middle. */
 	private static final float GRIP_OUT = 6.4F;
+	private static final float REEL_OUT = 2.7F;
 	private static final float GRIP_UP = 7.0F;
 	/** How far over the ground it stands before the first stroke, and how far one is wound back and brought round (radians). */
 	private static final float STANDS = 4.4F;
@@ -77,14 +79,16 @@ public final class SetPose {
 		private final float ticks;
 		private final int side;
 		private final boolean out;
+		private final Trap trap;
 		private final ItemStackRenderState item = new ItemStackRenderState();
 		private final Matrix4f at = new Matrix4f();
 
-		private State(final float weight, final float ticks, final int side, final boolean out) {
+		private State(final float weight, final float ticks, final int side, final boolean out, final Trap trap) {
 			this.weight = weight;
 			this.ticks = ticks;
 			this.side = side;
 			this.out = out;
+			this.trap = trap;
 		}
 
 		public boolean out() {
@@ -105,6 +109,7 @@ public final class SetPose {
 		private float weight;
 		private float ticks;
 		private int side = 1;
+		private Trap trap = Trap.SINKSTAKE;
 		private float last = Float.NaN;
 	}
 
@@ -157,13 +162,14 @@ public final class SetPose {
 		if (at) {
 			work.side = entity.getUsedItemHand().asArm(state.mainArm) == HumanoidArm.RIGHT ? 1 : -1;
 			work.ticks = state.ticksUsingItem;
+			work.trap = ((TrapItem) entity.getUseItem().getItem()).trap();
 		}
 		work.weight = Mth.clamp(work.weight + (at ? dt : -dt) / EASE, 0.0F, 1.0F);
 		if (work.weight <= 0.0F && !at) {
 			WORKS.remove(entity.getId());
 			return;
 		}
-		State made = new State(Mth.smoothstep(work.weight), work.ticks, work.side, at);
+		State made = new State(Mth.smoothstep(work.weight), work.ticks, work.side, at, work.trap);
 		state.setData(KEY, made);
 		state.isCrouching = false;
 		state.walkAnimationSpeed *= 1.0F - made.weight;
@@ -189,11 +195,12 @@ public final class SetPose {
 	}
 
 	/** How far through its stroke the work is, 0 as the last one ended to 1 as this one does; and how much of the whole has gone in. */
-	private static float[] stroke(final float ticks) {
+	private static float[] stroke(final float ticks, final Trap trap) {
+		int strokes = TrapItem.strokes(trap);
 		float at = (ticks - TrapItem.FIRST) / TrapItem.STROKE + 1.0F;
 		float p = at <= 0.0F ? 0.0F : at - Mth.floor(at);
 		float press = Mth.clamp((p - WOUND) / (1.0F - WOUND), 0.0F, 1.0F);
-		return new float[] {p, Mth.clamp(Mth.floor(at) + press * press, 0.0F, TrapItem.STROKES) / TrapItem.STROKES, press * press};
+		return new float[] {p, Mth.clamp(Mth.floor(at) + press * press, 0.0F, strokes) / strokes, press * press};
 	}
 
 	/** Lays the whole body, over whatever pose it had. */
@@ -204,7 +211,7 @@ public final class SetPose {
 		}
 		boolean own = Boolean.TRUE.equals(state.getData(OwnBody.KEY));
 		float w = work.weight;
-		float[] stroke = stroke(work.ticks);
+		float[] stroke = stroke(work.ticks, work.trap);
 		float back = Mth.smoothstep(Mth.clamp((stroke[0] - RESTED) / (WOUND - RESTED), 0.0F, 1.0F));
 		float press = stroke[2];
 		// wound back as far as it was brought round, and round again
@@ -230,7 +237,7 @@ public final class SetPose {
 		Quaternionf upright = new Quaternionf().rotationX(Mth.PI).rotateY(turn);
 		for (ModelPart arm : new ModelPart[] {model.rightArm, model.leftArm}) {
 			int side = arm == model.rightArm ? 1 : -1;
-			Vector3f grip = upright.transform(new Vector3f(-side * GRIP_OUT, GRIP_UP, 0.0F).mul(BLOCK)).add(foot);
+			Vector3f grip = upright.transform(new Vector3f(-side * (work.trap == Trap.STORMWIRE ? REEL_OUT : GRIP_OUT), GRIP_UP, 0.0F).mul(BLOCK)).add(foot);
 			SharpenPose.reach(arm, side, grip, brought * w);
 		}
 		if (rest != null) {

@@ -8,6 +8,7 @@ import life.shizune.mistinn.hunt.BeastKind;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.Grindmaw;
 import life.shizune.mistinn.hunt.HuntBeast;
+import life.shizune.mistinn.hunt.Trap;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -111,7 +112,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		BeastAilment held = BeastAilment.holding(entity);
 		state.sleeping = entity.sleeping() || held == BeastAilment.SLEEP;
 		state.drowse = DrowsyModel.gone(entity, state.sleeping, entity.tickCount + partialTicks);
-		state.locked = held == BeastAilment.PARALYSIS;
+		state.locked = held == BeastAilment.PARALYSIS || Trap.holding(entity) == Trap.STORMWIRE;
 		state.limping = entity.limping();
 		SunkenPose.extract(entity, state, entity.tickCount + partialTicks);
 		state.mistbitten = entity.mark() == life.shizune.mistinn.hunt.BeastMark.MISTBITTEN;
