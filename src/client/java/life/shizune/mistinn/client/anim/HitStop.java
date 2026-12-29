@@ -12,6 +12,8 @@ public final class HitStop {
 	public static final float FULL = 0.09F;
 	/** How long a heavy blow catches: longer, it is a heavier thing to stop. */
 	public static final float HEAVY = 0.14F;
+	/** And how long one with everything in it, on a great beast that never saw it coming. */
+	public static final float DEEP = 0.26F;
 	private static final float RUN_ON = 0.07F;
 
 	/** When the weapon meets the target (nanos), how long it holds, and the swing progress it holds at (-1 until then). */
@@ -50,6 +52,13 @@ public final class HitStop {
 	public static void cut(final long delay, final boolean whole) {
 		heavy(delay);
 		hold = whole ? HEAVY : FULL;
+	}
+
+	/** The blow the weapon is caught in now went deeper than any on something awake: it stays in longer. */
+	public static void deepen() {
+		if (caught()) {
+			hold = DEEP;
+		}
 	}
 
 	/** Whether a creature is under the crosshair, within reach. */

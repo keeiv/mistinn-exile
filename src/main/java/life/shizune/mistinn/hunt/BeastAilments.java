@@ -9,7 +9,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -171,13 +170,11 @@ public final class BeastAilments {
 		}
 	}
 
-	/** How hard a blow lands on it: harder on one sleeping, which wakes. */
-	float struck(final float landed, final DamageSource source) {
-		if (this.holds != BeastAilment.SLEEP || source.getEntity() == null) {
-			return landed;
+	/** Wakes it, if it was put to sleep. */
+	void wake() {
+		if (this.holds == BeastAilment.SLEEP) {
+			this.free();
 		}
-		this.free();
-		return landed * ASLEEP;
 	}
 
 	private Vec3 middle() {

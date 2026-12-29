@@ -62,6 +62,13 @@ public final class HuntClient {
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.Departure.OpenPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger(), payload.week(), payload.lodge())));
+		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.WakingBlow.Payload.TYPE, (payload, context) -> {
+			// it goes through the whole beast and into the ground: felt under every hunter near, and the weapon that dealt it stays in
+			net.minecraft.world.entity.Entity beast = context.player().level().getEntity(payload.beast());
+			float far = beast == null ? 32.0F : beast.distanceTo(context.player());
+			life.shizune.mistinn.client.anim.HitStop.deepen();
+			life.shizune.mistinn.client.anim.CameraSwing.tremor(Math.max(0.0F, 0.85F - far / 32.0F));
+		});
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.HuntChain.OfferPayload.TYPE,
 			(payload, context) -> context.client().gui.setScreen(new ChainScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.awakening.Unbinding.OpenPayload.TYPE,
