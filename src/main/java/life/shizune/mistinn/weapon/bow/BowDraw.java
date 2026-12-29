@@ -12,6 +12,7 @@ import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -50,6 +51,9 @@ public final class BowDraw {
 	private static final double SPENT = 22.0;
 	private static final float SHORT = 0.7F;
 	private static final float TIRED = 0.65F;
+	/** How far a bow comes back in the saddle, with nothing to set the feet against, and how much wider its arrows stray. */
+	private static final int ASTRIDE = 2;
+	private static final float UNSTEADY = 2.0F;
 	/** What is left of the pace with the worse arm all but gone. */
 	private static final float LAMED = 0.55F;
 
@@ -107,9 +111,20 @@ public final class BowDraw {
 		}
 	}
 
-	/** How far the bow in this hunter's hands is drawn after {@code held} ticks, in ticks of an ordinary draw. */
+	/** Whether this hunter is on the back of something with legs of its own. */
+	public static boolean astride(final Player hunter) {
+		return hunter.getVehicle() instanceof LivingEntity;
+	}
+
+	/** The last stage this hunter's arms get to now. */
+	public static int most(final Player hunter) {
+		return astride(hunter) ? ASTRIDE : FULL;
+	}
+
+	/** How far the bow in this hunter's hands is drawn after {@code held} ticks, in ticks of an ordinary draw. In the saddle it stops short, and is held there for nothing. */
 	public static float drawn(final Player hunter, final ItemStack bow, final float held) {
-		return held * pace(hunter, bow);
+		float drawn = held * pace(hunter, bow);
+		return astride(hunter) ? Math.min(drawn, TICKS[ASTRIDE]) : drawn;
 	}
 
 	/** The same for the bow being drawn now, or 0. */
@@ -136,8 +151,8 @@ public final class BowDraw {
 	}
 
 	/** How far an arrow strays now, as the game counts it. */
-	public static float spread(final ItemStack bow, final int stage, final float drawn) {
-		return SPREAD[stage] + SHAKE * Math.min(1.0F, strained(bow, drawn) / SHAKEN);
+	public static float spread(final Player hunter, final ItemStack bow, final int stage, final float drawn) {
+		return (SPREAD[stage] + SHAKE * Math.min(1.0F, strained(bow, drawn) / SHAKEN)) * (astride(hunter) ? UNSTEADY : 1.0F);
 	}
 
 	/** Whether the hunter cannot take the string now, whatever is on it. */

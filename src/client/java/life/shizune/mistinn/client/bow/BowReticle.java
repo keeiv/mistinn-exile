@@ -64,7 +64,8 @@ public final class BowReticle implements HudElement {
 			}
 		}
 		int stage = BowDraw.stage(BowDraw.drawn(hunter, deltaTracker.getGameTimeDeltaPartialTick(false)));
-		for (int i = 1; i <= BowDraw.FULL; i++) {
+		// in the saddle the last is not to be had, and is not shown
+		for (int i = 1; i <= BowDraw.most(hunter); i++) {
 			int left = x + (i - 2) * 5 - 1;
 			g.fill(left, y + 16, left + 3, y + 18, i <= stage ? i == BowDraw.FULL ? LIT : ARGB.opaque(PALE) : UNDRAWN);
 		}

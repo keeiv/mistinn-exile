@@ -3,6 +3,7 @@ package life.shizune.mistinn.wendrake;
 import java.util.UUID;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.registry.MistinnSounds;
+import life.shizune.mistinn.weapon.bow.BowDraw;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -386,7 +388,12 @@ public class Wendrake extends Runner {
 	@Override
 	protected Vec3 getRiddenInput(final Player controller, final Vec3 selfInput) {
 		float forward = controller.zza;
-		return new Vec3(controller.xxa * 0.3F, 0.0, forward <= 0.0F ? forward * 0.25F : forward);
+		return new Vec3(BowDraw.drawing(controller) ? 0.0 : controller.xxa * 0.3F, 0.0, forward <= 0.0F ? forward * 0.25F : forward);
+	}
+
+	@Override
+	protected Vec2 getRiddenRotation(final LivingEntity controller) {
+		return this.gait.heading(controller, super.getRiddenRotation(controller));
 	}
 
 	@Override

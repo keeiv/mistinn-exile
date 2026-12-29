@@ -7,6 +7,7 @@ import life.shizune.mistinn.hunt.BeastAilments;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.registry.BowItems;
 import life.shizune.mistinn.registry.HuntEntities;
+import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.stamina.RollService;
@@ -19,6 +20,7 @@ import life.shizune.mistinn.weapon.bow.BowShot;
 import life.shizune.mistinn.weapon.bow.BowStep;
 import life.shizune.mistinn.weapon.bow.BowString;
 import life.shizune.mistinn.weapon.bow.BowVolley;
+import life.shizune.mistinn.wendrake.Wendrake;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -27,6 +29,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -65,6 +68,40 @@ public final class MistinnBowTest {
 
 	private static void leave(final ServerPlayer hunter) {
 		hunter.level().getServer().getPlayerList().remove(hunter);
+	}
+
+	/** From a saddle the bow comes back two stages and no more, is held there for nothing, and sends its arrow where they look, whatever is under them does. */
+	@GameTest(maxTicks = 100)
+	public void fromTheSaddle(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		Wendrake self = MistinnEntities.WENDRAKE.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		self.snapTo(hunter.getX(), hunter.getY(), hunter.getZ(), 0.0F, 0.0F);
+		helper.getLevel().addFreshEntity(self);
+		self.joins(hunter);
+		self.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+		helper.assertTrue(hunter.startRiding(self, true, true) && self.getControllingPassenger() == hunter, "they are in the saddle");
+		hunter.setYRot(-90.0F);
+		hunter.setXRot(0.0F);
+		hunter.setKnownMovement(new Vec3(0.0, 0.0, 0.8));
+		float breath = StaminaService.get(hunter);
+		AbstractArrow arrow = loose(hunter, 200).getFirst();
+		Vec3 flies = arrow.getDeltaMovement();
+		BowShot shot = BowShot.of(arrow);
+		helper.assertTrue(shot.stage() == 2 && Math.abs(breath - StaminaService.get(hunter) - BowDraw.breath(2)) < 0.01F, "the second stage, and the breath for that: " + shot);
+		helper.assertTrue(flies.normalize().dot(new Vec3(1.0, 0.0, 0.0)) > 0.99, "it goes where they look: " + flies);
+		arrow.discard();
+		ItemStack bow = hunter.getMainHandItem();
+		float astride = BowDraw.spread(hunter, bow, 2, BowDraw.ticks(2));
+		hunter.startUsingItem(InteractionHand.MAIN_HAND);
+		helper.runAfterDelay(6, () -> {
+			helper.assertTrue(BowDraw.drawing(hunter) && Math.abs(self.getYRot()) < 1.0F, "it keeps its way while they aim: " + self.getYRot());
+			hunter.stopUsingItem();
+			hunter.stopRiding();
+			helper.assertTrue(Math.abs(astride - 2.0F * BowDraw.spread(hunter, bow, 2, BowDraw.ticks(2))) < 0.001F, "and it strays twice as wide");
+			leave(hunter);
+			self.discard();
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 40)

@@ -2,11 +2,12 @@ package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.anim.AirPose;
 import life.shizune.mistinn.client.anim.AsleepPose;
+import life.shizune.mistinn.client.anim.Astride;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
-import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.DigPose;
 import life.shizune.mistinn.client.anim.DrawPose;
+import life.shizune.mistinn.client.anim.Grasp;
 import life.shizune.mistinn.client.anim.HeavyClient;
 import life.shizune.mistinn.client.anim.MealPose;
 import life.shizune.mistinn.client.anim.Reins;
@@ -28,6 +29,7 @@ public abstract class HumanoidHeavyMixin {
 	private void mistinn$carry(final HumanoidRenderState state, final CallbackInfo ci) {
 		AirPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		Reins.limbs(state, (HumanoidModel<?>) (Object) this);
+		Astride.limbs(state, (HumanoidModel<?>) (Object) this);
 		Carry.limbs(state, (HumanoidModel<?>) (Object) this);
 		WoundPose.limbs(state, (HumanoidModel<?>) (Object) this);
 		MealPose.limbs(state, (HumanoidModel<?>) (Object) this);
