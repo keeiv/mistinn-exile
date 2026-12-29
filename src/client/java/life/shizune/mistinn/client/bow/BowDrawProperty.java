@@ -25,7 +25,11 @@ public record BowDrawProperty() implements RangeSelectItemModelProperty {
 		if (owner != null && owner.asLivingEntity() instanceof Comrade ally) {
 			return ally.drawn;
 		}
-		return owner != null && owner.asLivingEntity() instanceof Player hunter && hunter.getUseItem() == stack ? BowDraw.drawn(hunter, 0.0F) : 0.0F;
+		if (owner == null || !(owner.asLivingEntity() instanceof Player hunter)) {
+			return 0.0F;
+		}
+		BowVolleyClient.Pose volley = hunter.getMainHandItem() == stack ? BowVolleyClient.sample(hunter.getId()) : null;
+		return volley != null ? volley.drawn() : hunter.getUseItem() == stack ? BowDraw.drawn(hunter, 0.0F) : 0.0F;
 	}
 
 	@Override

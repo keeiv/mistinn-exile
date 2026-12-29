@@ -1,10 +1,11 @@
 package life.shizune.mistinn.client.mixin;
 
 import life.shizune.mistinn.client.anim.InHand;
+import life.shizune.mistinn.client.bow.BowVolleyClient;
 import life.shizune.mistinn.client.combat.ParryClient;
-import life.shizune.mistinn.client.hunt.HuntClient;
 import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.client.flow.FlowInput;
+import life.shizune.mistinn.client.hunt.HuntClient;
 import life.shizune.mistinn.client.move.EarlyPress;
 import life.shizune.mistinn.client.move.RollClient;
 import life.shizune.mistinn.stamina.RollService;
@@ -90,6 +91,7 @@ public abstract class StaminaInputMixin {
 	private void mistinn$swingOutOfTheRoll(final CallbackInfo ci) {
 		if (this.player != null) {
 			FlowInput.read(this.player, this.options);
+			BowVolleyClient.read(this.player, this.options);
 		}
 		this.mistinn$swing.tick(() -> {
 			if (InHand.busy()) {
@@ -154,7 +156,7 @@ public abstract class StaminaInputMixin {
 	/** A move of the long sword's has both hands, and what is not yet out cannot dig: a block looked at meanwhile is left alone. */
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void mistinn$handsFull(final boolean down, final CallbackInfo ci) {
-		if (this.gameMode != null && (FlowClient.moving() || InHand.busy())) {
+		if (this.gameMode != null && (FlowClient.moving() || InHand.busy() || this.player != null && BowVolleyClient.sample(this.player.getId()) != null)) {
 			this.gameMode.stopDestroyBlock();
 			ci.cancel();
 		}
@@ -172,6 +174,10 @@ public abstract class StaminaInputMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void mistinn$payForSwing(final CallbackInfoReturnable<Boolean> cir) {
 		LocalPlayer self = this.player;
+		if (self != null && BowVolleyClient.press(self)) {
+			cir.setReturnValue(false);
+			return;
+		}
 		if (self != null && InHand.busy()) {
 			this.mistinn$swing.press();
 			cir.setReturnValue(false);

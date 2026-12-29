@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -22,6 +23,14 @@ public record BowShot(int stage, float power, Vec3 from) {
 	private static final AttachmentType<BowShot> SHOT = AttachmentRegistry.create(Mistinn.id("bow_shot"));
 
 	public static void register() {
+		// arrows that come abreast strike as one: the grace after a blow must not swallow the second and the third
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((struck, source, amount) -> {
+			BowShot shot = struck instanceof Mob ? of(source) : null;
+			if (shot != null && shot.power() == BowVolley.SHARE) {
+				struck.damageCooldownTime = 0;
+			}
+			return true;
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((struck, source, base, taken, blocked) -> {
 			BowShot shot = blocked || taken <= 0.0F ? null : of(source);
 			if (shot != null && source.getEntity() instanceof ServerPlayer hunter && struck.level() instanceof ServerLevel level) {

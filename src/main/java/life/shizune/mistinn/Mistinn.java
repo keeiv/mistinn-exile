@@ -125,6 +125,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.weapon.BlowPace.register();
 		life.shizune.mistinn.weapon.bow.BowShot.register();
 		life.shizune.mistinn.weapon.bow.BowStep.register();
+		life.shizune.mistinn.weapon.bow.BowVolley.register();
 		life.shizune.mistinn.stamina.Stride.register();
 		life.shizune.mistinn.salt.Spoils.register();
 		life.shizune.mistinn.weapon.ParryService.register();

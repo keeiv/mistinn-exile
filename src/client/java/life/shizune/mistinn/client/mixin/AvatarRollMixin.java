@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import life.shizune.mistinn.client.anim.Clip;
 import life.shizune.mistinn.client.anim.Poser;
 import life.shizune.mistinn.client.bow.BowStepClient;
+import life.shizune.mistinn.client.bow.BowVolleyClient;
 import life.shizune.mistinn.client.edge.SharpenPose;
 import life.shizune.mistinn.client.enemy.ExecutionView;
 import life.shizune.mistinn.client.move.RollClient;
@@ -33,6 +34,7 @@ public abstract class AvatarRollMixin {
 	private void mistinn$rollState(final Avatar entity, final AvatarRenderState state, final float partialTicks, final CallbackInfo ci) {
 		state.setData(RollClient.KEY, RollClient.sample(entity.getId()));
 		state.setData(BowStepClient.KEY, BowStepClient.sample(entity.getId()));
+		state.setData(BowVolleyClient.KEY, BowVolleyClient.sample(entity.getId()));
 		state.setData(life.shizune.mistinn.client.combat.ParryClient.KEY, life.shizune.mistinn.client.combat.ParryClient.sample(entity.getId()));
 		state.setData(life.shizune.mistinn.client.gear.DetectorClient.KEY, life.shizune.mistinn.client.gear.DetectorClient.reach(entity.getId()));
 		int mask = entity.getAttachedOrElse(life.shizune.mistinn.registry.MistinnAttachments.WORN_MASK, -1);
@@ -276,6 +278,10 @@ public abstract class AvatarRollMixin {
 				pose.translate(0.0F, -root[0] * entityScale, 0.0F);
 				pose.rotateDegrees(Axis.XP, root[1]);
 				pose.rotateDegrees(Axis.ZP, root[2]);
+			}
+			BowVolleyClient.Pose volley = state.getData(BowVolleyClient.KEY);
+			if (volley != null) {
+				pose.rotateDegrees(Axis.XP, BowVolleyClient.lean(volley));
 			}
 			return;
 		}
