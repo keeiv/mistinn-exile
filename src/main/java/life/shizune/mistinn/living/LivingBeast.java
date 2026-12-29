@@ -136,6 +136,17 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		return this.body;
 	}
 
+	/** Puts it down here, facing this way, on its feet and doing nothing. */
+	public void settle(final Vec3 at, final float yaw) {
+		this.flying = false;
+		this.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		this.setYHeadRot(yaw);
+		this.setYBodyRot(yaw);
+		this.setDeltaMovement(Vec3.ZERO);
+		this.pace = 0.0F;
+		this.heading = yaw;
+	}
+
 	/** Stands the body where the creature is, whatever it was doing. */
 	private void put() {
 		float by = 1.0F / this.getScale();
@@ -298,7 +309,8 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		float by = 1.0F / this.getScale();
 		drive.grip = this.flying ? 0.7F : 1.0F - 0.6F * this.ground().slick(this.getX() * by, this.getY() * by, this.getZ() * by);
 		drive.nimble = this.nimble();
-		drive.step(this.pace, off, this.haste, 0.05F);
+		// what has fallen goes nowhere any more, whatever it last had in mind
+		drive.step(this.isAlive() ? this.pace : 0.0F, this.isAlive() ? off : 0.0F, this.haste, 0.05F);
 		return this.getYRot() + drive.turning * 0.05F;
 	}
 

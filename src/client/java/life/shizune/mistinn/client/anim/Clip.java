@@ -166,14 +166,23 @@ public final class Clip {
 			return 0.0F;
 		}
 		float c = Mth.clamp(p, 0.0F, 1.0F);
-		for (int i = 0; i < this.eases.length; i++) {
-			if (c <= this.keys[i + 1]) {
-				float span = this.keys[i + 1] - this.keys[i];
-				float t = span <= 0.0F ? 1.0F : (c - this.keys[i]) / span;
-				return Mth.lerp(this.eases[i].apply(t), values[i], values[i + 1]);
+		if (!(c <= this.keys[this.eases.length])) {
+			return values[values.length - 1];
+		}
+		// the first segment that ends at it or after: a scene two minutes long has thousands of them
+		int low = 0;
+		int high = this.eases.length - 1;
+		while (low < high) {
+			int middle = low + high >>> 1;
+			if (c <= this.keys[middle + 1]) {
+				high = middle;
+			} else {
+				low = middle + 1;
 			}
 		}
-		return values[values.length - 1];
+		float span = this.keys[low + 1] - this.keys[low];
+		float t = span <= 0.0F ? 1.0F : (c - this.keys[low]) / span;
+		return Mth.lerp(this.eases[low].apply(t), values[low], values[low + 1]);
 	}
 
 	/** The tracks of one group, by their names inside the group (without the {@code group.} prefix). */

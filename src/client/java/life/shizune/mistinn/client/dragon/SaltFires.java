@@ -319,7 +319,10 @@ public final class SaltFires {
 			double z = ((number >> 9 & 15) / 15.0 - 0.5) * 0.7;
 			double tall = TALL * (i == 0 ? 1.0 : 0.62) * (0.78 + (number >> 5 & 7) * 0.055) * up * leaps * (0.35 + 0.65 * going);
 			int frame = (int) (tick * 0.7 + (number >> 4 & 7)) % FRAMES;
-			shown.flames.add(new Flame(at.add(x, -0.03, z), UP, WIDE * (i == 0 ? 1.0 : 0.72) * (0.5 + 0.5 * going), tall, frame, Math.min(1.0F, 0.25F + going)));
+			// one the eye is all but in is low and thin, or there is nothing to be seen but it
+			double off = Math.clamp((at.add(x, 0.0, z).horizontalDistance() - 0.7) / 1.9, 0.0, 1.0);
+			shown.flames.add(new Flame(at.add(x, -0.03, z), UP, WIDE * (i == 0 ? 1.0 : 0.72) * (0.5 + 0.5 * going), tall * (0.3 + 0.7 * off), frame,
+				Math.min(1.0F, 0.25F + going) * (float) (0.4 + 0.6 * off)));
 		}
 		if ((cell.number & 3) == 0) {
 			float life = Mth.frac((float) (tick * 0.045 + (cell.number >> 4 & 31) / 31.0));

@@ -93,7 +93,7 @@ public final class Leg {
 
 	/** Turned in the air toward where the body will be facing. */
 	void turn(final float toward) {
-		this.facing = this.fromFacing + Body.wrap(toward - this.fromFacing) * ease(Math.min(1.0F, this.swing * 1.15F));
+		this.facing = this.fromFacing + Gait.wrap(toward - this.fromFacing) * ease(Math.min(1.0F, this.swing * 1.15F));
 	}
 
 	void peel(final float want, final float time) {

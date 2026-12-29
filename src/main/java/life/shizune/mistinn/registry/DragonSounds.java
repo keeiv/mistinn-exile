@@ -62,6 +62,15 @@ public final class DragonSounds {
 	public static final SoundEvent SALT_BURNS = register("entity.white_dragon.salt_burns", 56);
 	public static final SoundEvent FLOOD = register("entity.white_dragon.flood", 96);
 	public static final SoundEvent FLOOD_WARN = register("entity.white_dragon.flood_warn", 96);
+	public static final SoundEvent DOWN = register("duel.white_dragon.down", 24);
+	public static final SoundEvent DOWN_HUM = register("duel.white_dragon.down_hum", 24);
+	public static final SoundEvent LIFT = register("duel.white_dragon.lift", 24);
+	public static final SoundEvent RISE = register("duel.white_dragon.rise", 24);
+	public static final SoundEvent HOOK_CUT = register("duel.white_dragon.hook_cut", 24);
+	public static final SoundEvent HOOK_LAST = register("duel.white_dragon.hook_last", 24);
+	public static final SoundEvent BAR_IN = register("duel.white_dragon.bar_in", 24);
+	public static final SoundEvent BAR_BREAK = register("duel.white_dragon.bar_break", 24);
+	public static final SoundEvent BAR_LAMP_OUT = register("duel.white_dragon.bar_lamp_out", 24);
 	public static final SoundEvent FIRE_HUM = register("entity.ghost_fire.hum", 20);
 	public static final SoundEvent FIRE_HUM_LOW = register("entity.ghost_fire.hum_low", 20);
 	public static final SoundEvent FIRE_TENSE = register("entity.ghost_fire.tense", 32);

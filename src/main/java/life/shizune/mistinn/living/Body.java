@@ -24,6 +24,9 @@ public final class Body {
 	private static final Vector3f RUNNING = new Vector3f(0.0F, 1.7F, 7.3F);
 	private static final Vector3f REARED = new Vector3f(0.0F, 4.2F, 5.4F);
 	private static final Vector3f FLYING = new Vector3f(0.0F, 0.9F, 7.9F);
+	/** How it is let come to rest where it has just been put: so many steps, each so long. */
+	private static final int SETTLES = 90;
+	private static final float SETTLE = 1.0F / 60.0F;
 	/** Where its mouth is from the joint of its head. */
 	private static final Vector3f MOUTH = new Vector3f(0.0F, -0.3F, 2.3F);
 	/** Where its feet hang from the joints of the legs: a forefoot reared, tucked up, and put out; a hind foot trailed, and put out. */
@@ -96,6 +99,8 @@ public final class Body {
 	/** How far its hips are swung to one side by its steps, in degrees. */
 	private float swings;
 	private boolean stood;
+	/** Whether its move is held where it is while all the rest of it goes on. */
+	private boolean waits;
 	private final double[] origin = new double[3];
 	private final Quaternionf flat = new Quaternionf();
 	private final Quaternionf lies = new Quaternionf();
@@ -126,7 +131,7 @@ public final class Body {
 		float[] hangs = {bones.rest(this.pelvis).y - bones.rest(this.limbs[0].hip()).y, bones.rest(this.chest).y - bones.rest(this.limbs[1].hip()).y};
 		this.trunk = new Trunk(build, reach, hangs);
 		this.neck = new Neck(bones, this.head, NECK);
-		this.tail = new Dangle(bones, 1.5F, 0.3F, 0.32F, new float[] {1.0F, 1.2F}, bones.rest(bones.find("ring")), TAIL);
+		this.tail = new Dangle(bones, 1.5F, 0.3F, 0.32F, new float[] {0.55F, 0.22F, 1.15F}, bones.rest(bones.find("ring")), TAIL);
 		this.wings = new Wing[] {new Wing(bones, "l"), new Wing(bones, "r")};
 		this.hung = Hung.all(bones);
 		this.flesh = new Flesh(bones);
@@ -154,7 +159,17 @@ public final class Body {
 		this.aloft.put(this.airborne ? 1.0F : 0.0F);
 		this.nape.put(this.pose.bones.rest(this.neck.root()).y);
 		this.aiming = false;
+		this.tail.put();
 		this.stood = true;
+	}
+
+	/** It has been here a while, however lately it was put here: whatever hangs from it hangs still, and its move has not gone on for that. */
+	public void settle() {
+		this.waits = true;
+		for (int i = 0; i < SETTLES; i++) {
+			this.step(this.x, this.y, this.z, this.yaw, SETTLE);
+		}
+		this.waits = false;
 	}
 
 	/** What it looks at, in the world, and how much it cares: 0 for nothing in particular. */
@@ -265,8 +280,9 @@ public final class Body {
 	public void step(final double toX, final double toY, final double toZ, final float toYaw, final float time) {
 		if (!this.stood || Math.abs(toX - this.x) + Math.abs(toZ - this.z) > 8.0) {
 			this.stand(toX, toY, toZ, toYaw);
+			this.settle();
 		}
-		float turned = wrap(toYaw - this.yaw);
+		float turned = Gait.wrap(toYaw - this.yaw);
 		double movedX = toX - this.x;
 		double movedY = toY - this.y;
 		double movedZ = toZ - this.z;
@@ -286,7 +302,7 @@ public final class Body {
 		this.gathering.toward((this.ahead.at - this.lastAhead) / time, time);
 		this.lastAhead = this.ahead.at;
 		this.follow(movedX, movedY, movedZ, time);
-		float[] moves = this.playing.step(time);
+		float[] moves = this.playing.step(this.waits ? 0.0F : time);
 		for (int c = 0; c < this.asked.length; c++) {
 			this.asked[c] = moves[c] + this.carried[c].toward(this.bearing[c], time);
 		}
@@ -579,11 +595,5 @@ public final class Body {
 		}
 		float held = Math.clamp(0.46F + this.ask(Channel.TAIL_HELD), 0.0F, 1.0F);
 		this.tail.step(this.pose, this.origin, this.ground, held, time);
-	}
-
-	static float wrap(final float turn) {
-		float round = (float) Math.PI * 2.0F;
-		float left = turn % round;
-		return left > Math.PI ? left - round : left < -Math.PI ? left + round : left;
 	}
 }

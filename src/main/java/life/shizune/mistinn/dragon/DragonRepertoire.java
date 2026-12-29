@@ -113,12 +113,12 @@ final class DragonRepertoire {
 
 	/** Whether it could do this from where it stands, if somebody were rightly placed for it. */
 	boolean may(final DragonMove move) {
-		return this.dragon.tickCount >= this.ready[move.ordinal()] && this.whole(move) && this.due(move) && this.dragon.aloft() == flown(move);
+		return !move.staged() && this.dragon.tickCount >= this.ready[move.ordinal()] && this.whole(move) && this.due(move) && this.dragon.aloft() == flown(move);
 	}
 
 	/** The same, a little later: it is to be ready by then. */
 	boolean soon(final DragonMove move) {
-		return this.dragon.tickCount + 40 >= this.ready[move.ordinal()] && this.whole(move) && this.due(move) && !flown(move);
+		return !move.staged() && this.dragon.tickCount + 40 >= this.ready[move.ordinal()] && this.whole(move) && this.due(move) && !flown(move);
 	}
 
 	static boolean flown(final DragonMove move) {

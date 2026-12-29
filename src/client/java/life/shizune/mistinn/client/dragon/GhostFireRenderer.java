@@ -147,6 +147,9 @@ public final class GhostFireRenderer extends EntityRenderer<GhostFire, GhostFire
 		if (state.doing == GhostFire.State.LOST || state.doing == GhostFire.State.LAID && state.age > GhostFire.FALLS) {
 			collector.submitCustomGeometry(poseStack, SCORCH, (pose, into) -> flat(pose, into, 0.95, Math.min(1.0F, state.age / 12.0F)));
 		}
+		float light = size * (state.doing == GhostFire.State.LOST ? 0.12F : state.doing == GhostFire.State.SENT || state.doing == GhostFire.State.TURNED ? 0.34F : 0.24F);
+		collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, into) ->
+			Halo.about(pose, into, new Vec3(0.0, MIDDLE, 0.0), eye, 1.7 * size, state.doing == GhostFire.State.TURNED ? Halo.TURNED : Halo.COLD, light));
 		collector.submitCustomGeometry(poseStack, type, (pose, into) -> {
 			if (state.tied != null) {
 				thread(pose, into, state, eye);

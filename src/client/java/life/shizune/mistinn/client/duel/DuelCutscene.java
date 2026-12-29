@@ -1,13 +1,11 @@
 package life.shizune.mistinn.client.duel;
 
-import life.shizune.mistinn.client.anim.Clip;
-import life.shizune.mistinn.duel.Duel;
-import life.shizune.mistinn.duel.DuelService;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -15,8 +13,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
+
+import life.shizune.mistinn.client.anim.Clip;
+import life.shizune.mistinn.duel.Duel;
+import life.shizune.mistinn.duel.DuelService;
 
 /**
  * 開場: a fight's opening, played on the game's own ticks. Three clips run side by side, a key to a tick: the
@@ -29,14 +32,19 @@ public final class DuelCutscene {
 	/** How long the picture takes to come up out of black at the start. */
 	private static final float FADE_IN = 14.0F;
 
+	/** How near the hunter's head the view may come and still show them, in blocks. */
+	private static final double NEAR = 0.8;
 	private static @Nullable DuelCutscene current;
 	/** Whether the last opening to end was skipped. */
 	private static boolean lastSkipped;
 
 	public final Duel duel;
+	/** What the fight stands at while it plays: what the world is asked to be past when it is cut short. */
+	private final int phase;
 	private final int foeId;
 	private final Clip hunter;
-	private final Clip foe;
+	/** Null when the other goes through it by itself. */
+	private final @Nullable Clip foe;
 	private final Clip camera;
 	public final DuelScript script;
 	/** Whether its screen is gone already. */
@@ -46,14 +54,15 @@ public final class DuelCutscene {
 	private @Nullable CameraType cameraBefore;
 	private boolean hudWasHidden;
 
-	private DuelCutscene(final Duel duel, final int foeId, final int ticks) {
+	private DuelCutscene(final Duel duel, final String clip, final int phase, final int foeId, final int ticks) {
 		this.duel = duel;
+		this.phase = phase;
 		this.foeId = foeId;
 		this.ticks = ticks;
-		this.hunter = Clip.get("duel/" + duel.clip + "/hunter");
-		this.foe = Clip.get("duel/" + duel.clip + "/foe");
-		this.camera = Clip.get("duel/" + duel.clip + "/camera");
-		this.script = DuelScript.get(duel.clip);
+		this.hunter = Clip.get("duel/" + clip + "/hunter");
+		this.camera = Clip.get("duel/" + clip + "/camera");
+		this.script = DuelScript.get(clip);
+		this.foe = this.script.itself ? null : Clip.get("duel/" + clip + "/foe");
 	}
 
 	public static @Nullable DuelCutscene current() {
@@ -65,12 +74,12 @@ public final class DuelCutscene {
 		return lastSkipped;
 	}
 
-	/** Begins the opening of a fight whose first tick is at game time {@code start}. */
-	public static void begin(final Minecraft mc, final Duel duel, final int foeId, final long start) {
+	/** Begins the scene {@code clip} of a fight, that is seen while the fight stands at {@code phase} and whose first tick is at game time {@code start}. */
+	public static void begin(final Minecraft mc, final Duel duel, final String clip, final int phase, final int foeId, final long start) {
 		if (current != null || mc.level == null) {
 			return;
 		}
-		DuelCutscene scene = new DuelCutscene(duel, foeId, (int) Math.max(-40L, Math.min(0L, mc.level.getGameTime() - start)));
+		DuelCutscene scene = new DuelCutscene(duel, clip, phase, foeId, (int) Math.max(-40L, Math.min(0L, mc.level.getGameTime() - start)));
 		current = scene;
 		// a new opening is not yet cut short, whatever the last one was
 		lastSkipped = false;
@@ -129,7 +138,7 @@ public final class DuelCutscene {
 		}
 		put(player, this.hunter, this.ticks);
 		Entity other = mc.level.getEntity(this.foeId);
-		if (other != null) {
+		if (other != null && this.foe != null) {
 			put(other, this.foe, this.ticks);
 		}
 	}
@@ -174,11 +183,11 @@ public final class DuelCutscene {
 	public DuelStage.@Nullable Pose pose(final Entity entity, final float partial) {
 		Minecraft mc = Minecraft.getInstance();
 		float time = this.time(partial);
-		if (entity == mc.player) {
+		if (entity == mc.player && !this.script.lies) {
 			return new DuelStage.Pose(this.hunter, time, this.script.length, this.hunter.at("path.yaw", this.p(time)),
 				time >= this.script.draw, time < this.script.drop);
 		}
-		if (entity.getId() == this.foeId) {
+		if (entity.getId() == this.foeId && this.foe != null) {
 			return new DuelStage.Pose(this.foe, time, this.script.length, this.foe.at("path.yaw", this.p(time)), true, false);
 		}
 		return null;
@@ -189,6 +198,11 @@ public final class DuelCutscene {
 	/** Where the view stands. */
 	public Vec3 eye(final float partial) {
 		return this.point("cam.x", "cam.y", "cam.z", this.time(partial));
+	}
+
+	/** Whether the view is so near the hunter's head, on its way into it, that they are better left out of the picture. */
+	public static boolean hides(final Entity entity, final double x, final double y, final double z) {
+		return current != null && entity == Minecraft.getInstance().player && !current.script.lies && entity.position().add(0.0, 1.62, 0.0).distanceToSqr(x, y, z) < NEAR * NEAR;
 	}
 
 	/** What the view looks at. */
@@ -212,10 +226,10 @@ public final class DuelCutscene {
 		return this.camera.at("cam.bars", this.p(this.time(partial)));
 	}
 
-	/** How dark the whole picture is, 0 to 1: it comes up out of black. */
+	/** How dark the whole picture is, 0 to 1: it comes up out of black, and goes back to it where the view's clip says so. */
 	public float dark(final float partial) {
 		float since = this.ticks - 1 + partial;
-		return 1.0F - Mth.clamp(since / FADE_IN, 0.0F, 1.0F);
+		return Math.max(1.0F - Mth.clamp(since / FADE_IN, 0.0F, 1.0F), Mth.clamp(this.camera.at("cam.dark", this.p(this.time(partial))), 0.0F, 1.0F));
 	}
 
 	// ── What happens on a tick ───────────────────────────────────
@@ -252,6 +266,13 @@ public final class DuelCutscene {
 				for (int i = 0; i < 10; i++) {
 					double a = i * 0.63;
 					mc.level.addParticle(ParticleTypes.CRIT, at.x, at.y, at.z, Math.cos(a) * 0.25, 0.12 + (i % 3) * 0.06, Math.sin(a) * 0.25);
+				}
+			}
+			case "salt" -> {
+				for (int i = 0; i < 9; i++) {
+					double a = i * 0.7;
+					mc.level.addParticle(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.CALCITE.defaultBlockState()),
+						at.x + Math.cos(a) * 0.05 * i, at.y + (i % 4) * 0.16, at.z + Math.sin(a) * 0.05 * i, 0.0, 0.0, 0.0);
 				}
 			}
 			case "burst" -> DuelFx.burst(mc.level, at, cue.what(), cue.volume(), cue.pitch());
@@ -307,7 +328,7 @@ public final class DuelCutscene {
 			mc.gui.setScreen(null);
 		}
 		if (skipped && mc.getConnection() != null) {
-			ClientPlayNetworking.send(new DuelService.PassPayload(DuelService.INTRO));
+			ClientPlayNetworking.send(new DuelService.PassPayload(this.phase));
 		}
 	}
 }

@@ -15,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class NightVisionSkyMixin {
 	@Inject(method = "extractRenderState", at = @At("TAIL"))
 	private void mistinn$nightVision(final ClientLevel level, final float partialTick, final Camera camera, final SkyRenderState state, final CallbackInfo ci) {
+		life.shizune.mistinn.client.dragon.DragonAir.sky(state, partialTick);
 		NightVisionClient.sky(state, partialTick);
 	}
 }

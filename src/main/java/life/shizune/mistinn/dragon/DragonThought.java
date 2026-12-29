@@ -301,10 +301,12 @@ final class DragonThought {
 	/** What it is worth less for leaving it too near the edge of the ground, or off it. */
 	private double crowded(final double[] left) {
 		double out = this.sight.world(left[0], left[1]).subtract(this.sight.middle()).horizontalDistance();
-		double keeps = this.sight.room() + this.sight.feet().subtract(this.sight.middle()).horizontalDistance();
+		double here = this.sight.feet().subtract(this.sight.middle()).horizontalDistance();
+		double keeps = this.sight.room() + here;
 		// on the wing it may go out over the edge, and turns back from there
 		keeps += this.dragon.aloft() ? 9.0 : 0.0;
-		return out <= keeps ? 0.0 : (out - keeps) * 0.16;
+		// where it is already is no fault of what it does next: what brings it back in is worth the more for it
+		return (Math.max(0.0, out - keeps) - Math.max(0.0, here - keeps)) * 0.16;
 	}
 
 	/** A place of the frame it began in, in the one it is left in. */

@@ -102,7 +102,7 @@ final class DragonLikes {
 			case TAKE_LAMP -> 0.7 - (sight.near() < 3.0 ? 0.2 : 0.0);
 			case SLING_LEFT, SLING_RIGHT -> Math.abs(round) < 65.0 && sight.far() < 30.0 ? 1.3 + (left == round > 0.0 ? 0.05 : 0.0) : 0.2;
 			// the more so the more of its own it keeps from it, and not with somebody close enough to make the most of it
-			case BLOW_OUT -> 0.24 + 0.24 * this.dragon.will().glims.keeps() - (sight.near() < 5.0 ? 0.42 : 0.0) + (sight.near() > 12.0 ? 0.12 : 0.0);
+			case BLOW_OUT -> 0.3 + 0.44 * this.dragon.will().glims.keeps() - (sight.near() < 5.0 ? 0.12 : 0.0) + (sight.near() > 12.0 ? 0.12 : 0.0);
 			case DRAW_IN -> 0.3 + 0.12 * this.dragon.fires().count(GhostFire.State.LOST) - (sight.near() < 5.0 ? 0.3 : 0.0);
 			case SHAKE -> 0.42 - (sight.near() < 3.0 ? 0.15 : 0.0);
 			// out from under somebody it cannot get at, and never merely for something to do

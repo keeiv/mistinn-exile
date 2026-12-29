@@ -32,6 +32,7 @@ public abstract class ShoreMistFogMixin {
 		life.shizune.mistinn.client.wild.DustStormClient.fog(cir.getReturnValue());
 		life.shizune.mistinn.client.wild.WispNightClient.fog(cir.getReturnValue());
 		life.shizune.mistinn.client.wild.AftershockClient.fog(cir.getReturnValue());
+		life.shizune.mistinn.client.dragon.DragonAir.fog(cir.getReturnValue(), deltaTracker.getGameTimeDeltaPartialTick(false));
 		life.shizune.mistinn.client.gear.NightVisionClient.fog(cir.getReturnValue(), deltaTracker.getGameTimeDeltaPartialTick(false));
 	}
 }

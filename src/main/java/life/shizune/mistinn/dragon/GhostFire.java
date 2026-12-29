@@ -18,6 +18,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -35,6 +36,8 @@ public final class GhostFire extends BareFlame {
 	private static final EntityDataAccessor<Integer> DATA_LAMP = SynchedEntityData.defineId(GhostFire.class, EntityDataSerializers.INT);
 	/** How near its thread is to parting, 0 to 1. */
 	private static final EntityDataAccessor<Float> DATA_STRAIN = SynchedEntityData.defineId(GhostFire.class, EntityDataSerializers.FLOAT);
+
+	private static final int HUNTED = 16;
 
 	/** What one of them may be doing. */
 	public enum State {
@@ -98,9 +101,6 @@ public final class GhostFire extends BareFlame {
 	private double pace = 1.0;
 	private @Nullable Entity meant;
 	private Vec3 lockedOn = Vec3.ZERO;
-	private int struckAt = -100;
-	private Vec3 struckWay = Vec3.ZERO;
-	private @Nullable LivingEntity struckBy;
 	/** Where one that is laid comes down, and the tick somebody woke it. */
 	private Vec3 lies = Vec3.ZERO;
 	private int woken;
@@ -161,7 +161,17 @@ public final class GhostFire extends BareFlame {
 	}
 
 	public DragonLamp lamp() {
-		return DragonLamp.of(this.entityData.get(DATA_LAMP));
+		return DragonLamp.of(this.entityData.get(DATA_LAMP) & HUNTED - 1);
+	}
+
+	/** Whether it is a hunter it was last meant for, and not somebody who has come with them. */
+	public boolean meantForHunter() {
+		return (this.entityData.get(DATA_LAMP) & HUNTED) != 0;
+	}
+
+	private void means(final Entity whom) {
+		this.meant = whom;
+		this.entityData.set(DATA_LAMP, this.lamp().ordinal() | (whom instanceof Player ? HUNTED : 0));
 	}
 
 	void tie(final DragonLamp lamp) {
@@ -281,7 +291,7 @@ public final class GhostFire extends BareFlame {
 
 	/** Sets it to swell, and to be let go at someone when it has. */
 	void ready(final Entity meant, final boolean seen, final double pace) {
-		this.meant = meant;
+		this.means(meant);
 		this.windup = seen ? WINDUP : WINDUP_UNSEEN;
 		this.pace = pace;
 		this.become(State.READY);
@@ -311,7 +321,7 @@ public final class GhostFire extends BareFlame {
 
 	/** Lets it go from here at a place, as it is thrown from the dragon's teeth or shaken off a wing. */
 	void cast(final Entity meant, final Vec3 at, final double pace) {
-		this.meant = meant;
+		this.means(meant);
 		this.pace = pace;
 		this.way = at.subtract(this.middle()).normalize();
 		this.gone = 0.0;
@@ -552,13 +562,6 @@ public final class GhostFire extends BareFlame {
 		}
 		this.turn(by, this.struckWay);
 		return true;
-	}
-
-	/** Someone swings where it is about to be: kept for a moment. */
-	void meant(final LivingEntity by, final Vec3 look) {
-		this.struckBy = by;
-		this.struckWay = look;
-		this.struckAt = this.tickCount;
 	}
 
 	@Override

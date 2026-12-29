@@ -1,0 +1,31 @@
+{
+	"length": 240,
+	"draw": 196,
+	"drop": 0,
+	"itself": true,
+	"draws": true,
+	"cuts": [
+		58,
+		104,
+		140,
+		192
+	],
+	"cards": [
+		{
+			"from": 140,
+			"to": 190,
+			"key": "@foe",
+			"style": "name"
+		}
+	],
+	"cues": [
+		{
+			"tick": 140,
+			"kind": "sound",
+			"what": "mistinn:ui.duel.name",
+			"at": "ui",
+			"volume": 0.9,
+			"pitch": 1.0
+		}
+	]
+}

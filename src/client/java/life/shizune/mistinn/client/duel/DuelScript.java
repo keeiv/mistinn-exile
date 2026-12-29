@@ -29,7 +29,7 @@ public final class DuelScript {
 	public record Card(int from, int to, String key, String style) {
 	}
 
-	private static final DuelScript EMPTY = new DuelScript(1, 0, 0, false, "mistinn:lamp_oil", List.of(), List.of(), List.of());
+	private static final DuelScript EMPTY = new DuelScript(1, 0, 0, false, "mistinn:lamp_oil", List.of(), List.of(), List.of(), false, false);
 	private static final Map<String, DuelScript> CACHE = new ConcurrentHashMap<>();
 
 	public final int length;
@@ -44,9 +44,12 @@ public final class DuelScript {
 	public final List<Card> cards;
 	/** The ticks on which the view cuts: the camera does not glide across them. */
 	public final List<Integer> cuts;
+	/** Whether the other goes through it by itself, in the world, and whether the hunter only lies where they are put. */
+	public final boolean itself;
+	public final boolean lies;
 
 	private DuelScript(final int length, final int draw, final int drop, final boolean draws, final String carry, final List<Cue> cues, final List<Card> cards,
-		final List<Integer> cuts) {
+		final List<Integer> cuts, final boolean itself, final boolean lies) {
 		this.length = length;
 		this.draw = draw;
 		this.drop = drop;
@@ -55,6 +58,8 @@ public final class DuelScript {
 		this.cues = cues;
 		this.cards = cards;
 		this.cuts = cuts;
+		this.itself = itself;
+		this.lies = lies;
 	}
 
 	public static DuelScript get(final String id) {
@@ -85,13 +90,18 @@ public final class DuelScript {
 				for (JsonElement each : array(json, "cuts")) {
 					cuts.add(each.getAsInt());
 				}
-				return new DuelScript(json.get("length").getAsInt(), json.get("draw").getAsInt(), json.get("drop").getAsInt(), json.has("draws") && json.get("draws").getAsBoolean(),
-					json.has("carry") ? json.get("carry").getAsString() : EMPTY.carry, List.copyOf(cues), List.copyOf(cards), List.copyOf(cuts));
+				return new DuelScript(json.get("length").getAsInt(), json.get("draw").getAsInt(), json.get("drop").getAsInt(), flag(json, "draws"),
+					json.has("carry") ? json.get("carry").getAsString() : EMPTY.carry, List.copyOf(cues), List.copyOf(cards), List.copyOf(cuts),
+					flag(json, "itself"), flag(json, "lies"));
 			}
 		} catch (IOException | RuntimeException e) {
 			Mistinn.LOGGER.error("Broken opening script {}", path, e);
 			return EMPTY;
 		}
+	}
+
+	private static boolean flag(final JsonObject json, final String name) {
+		return json.has(name) && json.get(name).getAsBoolean();
 	}
 
 	private static JsonArray array(final JsonObject json, final String name) {

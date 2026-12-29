@@ -471,7 +471,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		}
 		java.util.Set<String> bodies = new java.util.HashSet<>();
 		for (Duel each : Duel.values()) {
-			if (each.stage == null || bodies.add(each.clip)) {
+			if (each.listed() && (each.stage == null || bodies.add(each.clip))) {
 				out.add(each);
 			}
 		}
@@ -580,7 +580,7 @@ public class MistinnDuelTest implements FabricClientGameTest {
 		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(1280, 720));
 	}
 
-	private static void closeWorld(final ClientGameTestContext context) {
+	static void closeWorld(final ClientGameTestContext context) {
 		net.minecraft.client.server.IntegratedServer previous = context.computeOnClient(Minecraft::getSingleplayerServer);
 		context.runOnClient(mc -> {
 			if (mc.level != null) {

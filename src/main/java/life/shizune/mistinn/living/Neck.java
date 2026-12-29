@@ -275,7 +275,7 @@ final class Neck {
 		Vector3f brow = new Vector3f(1.0F, 0.0F, 0.0F).rotate(headWay);
 		brow.fma(-brow.dot(was), was);
 		if (brow.lengthSquared() > 0.02F) {
-			float off = Body.wrap(left.angleSigned(brow, was) - this.twisted);
+			float off = Gait.wrap(left.angleSigned(brow, was) - this.twisted);
 			float most = TWISTS * time;
 			this.twisted += Math.clamp(off * 0.35F, -most, most);
 			if (Math.abs(this.twisted) > MOST_TWIST) {

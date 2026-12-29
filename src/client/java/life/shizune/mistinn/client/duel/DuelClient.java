@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.dragon.DragonHunt;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelService;
@@ -110,10 +111,15 @@ public final class DuelClient {
 		DuelService.State state = state(mc);
 		Duel duel = Duel.byIndex(state.duel());
 		int phase = state.phase();
-		if (phase == DuelService.INTRO && duel != null && state.start() != begun && DuelCutscene.current() == null) {
-			begun = state.start();
-			DuelCutscene.begin(mc, duel, state.foe(), state.start());
-		} else if (phase != DuelService.INTRO && DuelCutscene.current() != null) {
+		boolean lost = phase == DuelService.END && state.outcome() == DuelService.LOST;
+		if ((phase == DuelService.INTRO || lost) && duel != null) {
+			// an end is seen out where they fell first, and only then from outside
+			long from = state.start() + (lost ? DragonHunt.DIMS : 0);
+			if (state.start() != begun && DuelCutscene.current() == null && (!lost || mc.level.getGameTime() >= from)) {
+				begun = state.start();
+				DuelCutscene.begin(mc, duel, lost ? duel.clip + "_lost" : state.outcome() == DragonHunt.BRIEFLY ? duel.clip + "_short" : duel.clip, phase, state.foe(), from);
+			}
+		} else if (DuelCutscene.current() != null) {
 			// the world has gone on without it
 			DuelCutscene.current().end(mc, false);
 		}
@@ -125,18 +131,19 @@ public final class DuelClient {
 		if (phase == DuelService.RESULT) {
 			if (lastPhase != DuelService.RESULT) {
 				resultTicks = 0;
-				enterHeld = true;
 				mc.getSoundManager().play(SimpleSoundInstance.forUI(
 					state.outcome() == DuelService.WON ? MistinnSounds.DUEL_WON : MistinnSounds.DUEL_LOST, 1.0F, 0.9F));
 			}
 			resultTicks++;
+		}
+		if (phase == DuelService.RESULT || phase == DuelService.END) {
 			// Enter is nobody's key out of a screen: it asks for the same fight again
 			boolean enter = InputConstants.isKeyDown(InputConstants.KEY_RETURN) || InputConstants.isKeyDown(InputConstants.KEY_NUMPADENTER);
 			// and only a press of its own: the one that sent a line of chat is still down when the chat has closed
-			boolean pressed = enter && !enterHeld;
+			boolean pressed = enter && !enterHeld && lastPhase == phase;
 			enterHeld = enter;
-			if (pressed && resultTicks > DuelService.AGAIN_FROM && mc.gui.screen() == null) {
-				ClientPlayNetworking.send(new DuelService.PassPayload(DuelService.RESULT));
+			if (pressed && (phase == DuelService.END || resultTicks > DuelService.AGAIN_FROM) && mc.gui.screen() == null) {
+				ClientPlayNetworking.send(new DuelService.PassPayload(phase));
 			}
 		}
 		lastPhase = phase;
@@ -193,8 +200,16 @@ public final class DuelClient {
 			DuelCards.village(g, mc, arrived + delta.getGameTimeDeltaPartialTick(false), ARRIVED_TICKS);
 			return;
 		}
+		if (state.phase() == DuelService.END && state.outcome() == DuelService.WON && mc.level.getGameTime() - state.start() > 100L) {
+			Component hint = Component.translatable("duel.mistinn.skip.enter");
+			g.text(mc.font, hint, g.guiWidth() - mc.font.width(hint) - 8, g.guiHeight() - 14, 0x66FFFFFF, false);
+		}
 		if (state.phase() != DuelService.RESULT) {
 			return;
+		}
+		if (Duel.byIndex(state.duel()) == Duel.WHITE_DRAGON && state.outcome() != DuelService.WON) {
+			// its last picture went dark, and nothing is to be seen after it
+			g.fill(0, 0, g.guiWidth(), g.guiHeight(), 0xFF000000);
 		}
 		float t = resultTicks + delta.getGameTimeDeltaPartialTick(false);
 		boolean won = state.outcome() == DuelService.WON;

@@ -33,6 +33,8 @@ final class DragonLooks {
 	private static final int SAILS = 11;
 	private static final int MOUTH = 12;
 	private static final int SEAMS = 13;
+	/** The ticks after its death on which its light goes, a step at a time. */
+	private static final int[] GOES = {85, 97, 109, 124, 139, 156, 174, 190};
 	/** How many rings a second what it swallows goes down. */
 	private static final float SWALLOWS = 6.5F;
 
@@ -77,7 +79,7 @@ final class DragonLooks {
 		DragonPhase phase = dragon.phase();
 		float time = dragon.tickCount + partial;
 		// the fewer lamps are left about it, the lower it burns itself
-		float left = dragon.isAlive() ? Math.min(1.0F, 0.35F + dragon.lampsLeft() * 0.1F) : Math.max(0.0F, 1.0F - dragon.deathTime / 90.0F);
+		float left = dragon.isAlive() ? Math.min(1.0F, 0.35F + dragon.lampsLeft() * 0.1F) : 0.9F;
 		float fire = body.ask(Channel.FIRE);
 		float beats = 0.5F + 0.5F * Mth.sin(time * 0.105F) * Mth.sin(time * 0.105F);
 		float heart = Math.clamp((phase == DragonPhase.WHITE ? 0.42F : 0.58F) * left * (0.7F + 0.3F * beats) + fire * 0.55F, 0.0F, 1.0F);
@@ -102,5 +104,25 @@ final class DragonLooks {
 		into[SAILS] = Math.clamp(sails + body.ask(Channel.SAILS), 0.0F, 1.0F);
 		into[MOUTH] = Math.clamp(Math.max(0.0F, throat - RINGS + 1.0F) + Math.max(0.0F, fire) * 0.3F + 0.08F * left, 0.0F, 1.0F);
 		into[SEAMS] = Math.clamp((phase.ordinal() * 0.16F + 0.06F) * left * (0.75F + 0.25F * beats) + fire * 0.3F + body.ask(Channel.CAGE) * 0.25F, 0.0F, 1.0F);
+		if (!dragon.isAlive()) {
+			goes(dragon.deathTime + partial, into);
+		}
+	}
+
+	/** What light there is in it goes from the ends of it inward, a note of the music to each, and its heart is the last. */
+	private static void goes(final float since, final float[] into) {
+		into[SAILS] *= left(since, 0);
+		into[MOUTH] *= left(since, 1);
+		for (int i = 0; i < RINGS; i++) {
+			// down its throat, two rings at a time
+			into[THROAT + i] = Math.max(into[THROAT + i], 0.42F) * left(since, 2 + (RINGS - 1 - i) / 2);
+		}
+		into[SEAMS] = Math.max(into[SEAMS], 0.3F) * left(since, 6);
+		into[EYES] = 0.6F * left(since, 5);
+		into[HEART] = Math.max(into[HEART], 0.5F) * left(since, 7);
+	}
+
+	private static float left(final float since, final int note) {
+		return Math.clamp(1.0F - (since - GOES[note]) / 9.0F, 0.0F, 1.0F);
 	}
 }
