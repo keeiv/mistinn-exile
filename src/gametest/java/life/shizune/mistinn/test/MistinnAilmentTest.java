@@ -5,16 +5,28 @@ import java.util.List;
 import life.shizune.mistinn.hunt.BeastAilment;
 import life.shizune.mistinn.hunt.BeastAilments;
 import life.shizune.mistinn.hunt.BeastKind;
+import life.shizune.mistinn.hunt.BeastTrips;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntBeast;
 import life.shizune.mistinn.hunt.HuntKinds;
+import life.shizune.mistinn.hunt.WakingBlow;
 import life.shizune.mistinn.registry.HuntEntities;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.weapon.HeavyNumbers;
+import life.shizune.mistinn.weapon.HeavyService;
+import life.shizune.mistinn.weapon.WeaponMaterial;
+import life.shizune.mistinn.weapon.WeaponStyle;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /** What hunters get into a great beast: how much of it tells, what it does, and how long until the next. */
@@ -106,6 +118,52 @@ public final class MistinnAilmentTest {
 			beast.discard();
 			helper.succeed();
 		});
+	}
+
+	/** Lets a blow with everything in it go at a beast from right in front of it; what it took off. */
+	private static float whole(final GameTestHelper helper, final GreatBeast beast, final ServerPlayer hunter, final double amount, final boolean full) {
+		float before = beast.getHealth();
+		ItemStack axe = new ItemStack(MistinnItems.WEAPONS.get(WeaponStyle.CLEAVE).get(WeaponMaterial.IRON));
+		HeavyService.strike(hunter, axe, WeaponStyle.CLEAVE, beast, amount, HeavyNumbers.shape(WeaponStyle.CLEAVE, null), full);
+		return before - beast.getHealth();
+	}
+
+	/** Put to sleep and struck with everything a weapon has, it goes down where it would have got up; a lighter blow only wakes it. */
+	@GameTest(maxTicks = 80)
+	public void theFirstBlowTells(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper, new BlockPos(1, 1, 1));
+		for (boolean full : new boolean[] {true, false}) {
+			GreatBeast beast = beast(helper, HuntEntities.CINDERBACK);
+			float plain = whole(helper, beast, hunter, 10.0 * BeastAilments.ASLEEP, full);
+			helper.assertTrue(!BeastTrips.tripped(beast), "awake it stands, struck in full or not");
+			shots(helper, beast, BeastAilment.SLEEP, hunter);
+			float woken = whole(helper, beast, hunter, 10.0, full);
+			helper.assertTrue(Math.abs(woken - plain) < 0.1F, "half again as hard asleep: " + woken + " against " + plain);
+			helper.assertTrue(BeastAilment.holding(beast) == null && BeastTrips.tripped(beast) == full, "down from a full one and only then: " + full);
+			beast.discard();
+		}
+		hunter.discard();
+		helper.succeed();
+	}
+
+	/** So does one asleep in its lair, and the beast is awake and angry once it is up. */
+	@GameTest(maxTicks = 200)
+	public void theFirstBlowInItsLair(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper, new BlockPos(1, 1, 1));
+		GreatBeast beast = beast(helper, HuntEntities.CINDERBACK);
+		float plain = whole(helper, beast, hunter, 10.0 * WakingBlow.IN_LAIR, true);
+		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+		beast.saveWithoutId(out);
+		CompoundTag kept = out.buildResult();
+		kept.putBoolean("sleeping", true);
+		beast.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), kept));
+		helper.assertTrue(beast.sleeping(), "asleep in its lair");
+		float woken = whole(helper, beast, hunter, 10.0, true);
+		helper.assertTrue(Math.abs(woken - plain) < 0.1F, "twice as hard: " + woken + " against " + plain);
+		helper.assertTrue(!beast.sleeping() && BeastTrips.tripped(beast) && beast.angry(), "awake, down and angry");
+		hunter.discard();
+		beast.discard();
+		helper.succeed();
 	}
 
 	/** A beast that carries poison takes twice as much of it, and every kind of the table can be held and let go. */

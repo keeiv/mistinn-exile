@@ -83,7 +83,6 @@ public abstract class GreatBeast extends Monster {
 	/** Whether a blow has woken it since it last lay down: it goes home to sleep once, and then it fights to the end. */
 	private boolean roused;
 	private final BeastLimp limp = new BeastLimp();
-	private boolean firstBlowAsleep;
 	protected int moveTimer;
 	protected int gap = 40;
 	/** Who the present move has already struck, so a sweep or a rush lands on each only once. */
@@ -320,10 +319,9 @@ public abstract class GreatBeast extends Monster {
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
 		Entity by = source.getEntity();
 		BeastPart part = this.struck(source);
-		float landed = this.ailments.struck(amount * this.resist(source, part) * WritTwist.resist(this, part), source);
-		if (this.sleeping()) {
-			landed *= 2.0F;
-			this.roused = true;
+		WakingBlow waking = WakingBlow.of(this, source);
+		float landed = amount * this.resist(source, part) * WritTwist.resist(this, part) * WakingBlow.harder(waking);
+		if (waking != null) {
 			this.wake(level);
 		}
 		float before = this.getHealth();
@@ -332,6 +330,7 @@ public abstract class GreatBeast extends Monster {
 		if (!hurt) {
 			return false;
 		}
+		WakingBlow.lands(waking, this, level, source, part, landed);
 		float done = before - this.getHealth();
 		// the killing blow is counted in die(), which runs inside the blow, before this
 		if (by instanceof ServerPlayer hunter && this.isAlive()) {
@@ -456,7 +455,6 @@ public abstract class GreatBeast extends Monster {
 			this.setMove(0);
 			if (this.limp.there(level, this, this.home == null ? this.blockPosition() : this.home)) {
 				this.entityData.set(DATA_LIMP, false);
-				this.firstBlowAsleep = true;
 				this.entityData.set(DATA_SLEEP, true);
 				this.setTarget(null);
 				this.playSound(SoundEvents.RAVAGER_AMBIENT, 1.0F, 0.4F);
@@ -469,19 +467,16 @@ public abstract class GreatBeast extends Monster {
 	}
 
 	private void wake(final ServerLevel level) {
+		this.ailments.wake();
 		if (!this.sleeping()) {
 			return;
 		}
+		// struck or healed, it has slept this one off; one healed forgets that again at once
+		this.roused = true;
 		this.entityData.set(DATA_SLEEP, false);
-		this.firstBlowAsleep = false;
 		this.rage = RAGE_TIME;
 		this.entityData.set(DATA_ANGRY, true);
 		this.playSound(SoundEvents.RAVAGER_ROAR, 3.0F, 0.6F);
-	}
-
-	/** Whether it is still asleep from its last limp home (for the client game test). */
-	public boolean sleptOff() {
-		return this.firstBlowAsleep;
 	}
 
 	/** Strikes every living thing but itself within {@code reach} of a point: this much harm, and a shove away from it. */
