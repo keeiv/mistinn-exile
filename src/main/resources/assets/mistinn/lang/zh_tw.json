@@ -2151,6 +2151,7 @@
   "tooltip.mistinn.edge": "銳利 %s / %s",
   "tooltip.mistinn.edge.blunt": "鈍了：傷害剩 %s%%",
   "tooltip.mistinn.bow.stages": "拉弓三段傷害 %s／%s／%s",
+  "tooltip.mistinn.bow.bite": "離目標 %s 到 %s 格時最痛",
   "hud.mistinn.using": "正在使用 %s",
   "hud.mistinn.interrupted": "%s 被打斷了",
   "hud.mistinn.seconds": "%s秒",

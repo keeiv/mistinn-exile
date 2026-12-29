@@ -3611,6 +3611,7 @@
   "life.shizune.mistinn.client.body.MudLayer",
   "life.shizune.mistinn.client.body.StaminaHud",
   "life.shizune.mistinn.client.bow.BowDrawProperty",
+  "life.shizune.mistinn.client.bow.BowReticle",
   "life.shizune.mistinn.client.bow.BowSight",
   "life.shizune.mistinn.client.bow.BowTip",
   "life.shizune.mistinn.client.combat.ChargeHud",

@@ -2151,6 +2151,7 @@
   "tooltip.mistinn.edge": "切れ味 %s / %s",
   "tooltip.mistinn.edge.blunt": "鈍っている：ダメージ %s%%",
   "tooltip.mistinn.bow.stages": "三段の引きのダメージ %s／%s／%s",
+  "tooltip.mistinn.bow.bite": "%s～%sブロック先の相手に最もよく効く",
   "hud.mistinn.using": "%s を使用中",
   "hud.mistinn.interrupted": "中断：%s",
   "hud.mistinn.seconds": "%s秒",
