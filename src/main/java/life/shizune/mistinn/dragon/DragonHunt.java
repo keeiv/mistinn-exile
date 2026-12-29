@@ -34,13 +34,18 @@ import org.jspecify.annotations.Nullable;
 public final class DragonHunt {
 	/** How long its opening is for one who has asked for it again at once, and how long either end of it is, in ticks. */
 	public static final int BRIEF = 240;
-	public static final int WON = 520;
+	/** A fight won is seen in the hunter's own eyes this long, for the last blow is theirs, and from outside after that. */
+	public static final int SEEN = 38;
+	public static final int WON = SEEN + 580;
 	public static final int LOST = 320;
 	/** A fight lost goes dark first: the tick everybody is put where its end is seen, and the tick it is seen from. */
 	static final int PLACES = 18;
 	public static final int DIMS = 26;
-	/** The tick of a fight won on which the lamp nearest to the hunter is seen to burn: there is no other light soon. */
-	private static final int LEAVES = 60;
+	/** The tick of a fight won on which everybody is put where its end is seen, and the one from which nothing lies under the mist any more. */
+	private static final int STANDS = 30;
+	private static final int GOES = SEEN + 412;
+	/** How far south of the middle of its ground it lies then. */
+	static final int LAY = -6;
 	/** Where a hunter lies then, from the middle of the ground. */
 	private static final Vec3 LIES = new Vec3(0.0, 1.0, 10.0);
 	/** The ticks on which the lamps at the pillars go out after it. */
@@ -51,9 +56,6 @@ public final class DragonHunt {
 	private static final int TEACHES = 46;
 	private static final double SLOWLY = 0.75;
 
-	/** The tick of a fight won from which those who came along have something to say to it: the ground has been quiet until then. */
-	private static final int SPEAKS = 380;
-
 	private static @Nullable DragonHunt now;
 
 	private final WhiteDragon dragon;
@@ -63,6 +65,8 @@ public final class DragonHunt {
 	private int fought = -1;
 	private @Nullable ComradeParty party;
 	private boolean said;
+	private boolean stood;
+	private boolean gone;
 
 	private DragonHunt(final WhiteDragon dragon, final Duel duel, final DuelLevel level, final boolean briefly) {
 		this.dragon = dragon;
@@ -177,6 +181,9 @@ public final class DragonHunt {
 			}
 			if (!won) {
 				dragon.stages(DragonStagings::lost);
+			} else if (dragon.doing() == DragonMove.DIES) {
+				// it only reels yet: how it goes down is seen from outside
+				dragon.perform(DragonMove.STAGGER);
 			}
 		}
 		if (won) {
@@ -201,16 +208,17 @@ public final class DragonHunt {
 		}
 		if (now.party != null) {
 			now.party.tick(player);
-			if (!won && tick == PLACES) {
+			if (tick == (won ? STANDS : PLACES)) {
 				now.party.leaves(true);
 			}
 		}
 		if (won) {
-			if (tick == LEAVES) {
-				now.glims.leaves(player.position());
-			}
-			if (tick >= SPEAKS) {
-				after(player, true);
+			if (tick == STANDS) {
+				now.stands(player);
+			} else if (tick == SEEN) {
+				now.dragon.perform(DragonMove.DIES);
+			} else if (tick == GOES) {
+				now.goes(player);
 			}
 			return;
 		}
@@ -228,8 +236,31 @@ public final class DragonHunt {
 		}
 	}
 
+	/** Beaten, it stands up to the hunter once more, and the lamp nearest to them is left burning: there is no other light soon. */
+	private void stands(final ServerPlayer player) {
+		this.stood = true;
+		Vec3 at = Duel.WHITE_DRAGON.hunterMark();
+		player.teleportTo(player.level(), at.x, at.y, at.z, Set.of(), Duel.WHITE_DRAGON.hunterYaw, 0.0F, true);
+		DragonStagings.beaten(this.dragon);
+		this.glims.leaves(at);
+	}
+
+	/** Under the mist it is there no longer. Nobody saw it go, and only the shape of it is left in the salt. */
+	private void goes(final ServerPlayer player) {
+		this.gone = true;
+		DragonShape.press(player.level(), Duel.WHITE_DRAGON.origin, LAY);
+		this.dragon.discard();
+	}
+
 	/** It is over and seen to the end: those who came along say what they have to say to it, once. */
 	public static void after(final ServerPlayer player, final boolean won) {
+		// not seen to its end, it has ended so all the same
+		if (now != null && won && !now.stood) {
+			now.stands(player);
+		}
+		if (now != null && won && !now.gone) {
+			now.goes(player);
+		}
 		if (now != null && now.party != null && !now.said) {
 			now.said = true;
 			now.party.after(player, won);

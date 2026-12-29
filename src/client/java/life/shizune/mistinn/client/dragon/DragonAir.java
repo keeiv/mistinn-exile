@@ -2,17 +2,16 @@ package life.shizune.mistinn.client.dragon;
 
 import java.util.Map;
 import java.util.TreeMap;
-
+import life.shizune.mistinn.dragon.DragonHunt;
+import life.shizune.mistinn.dragon.DragonPhase;
+import life.shizune.mistinn.dragon.WhiteDragon;
+import life.shizune.mistinn.duel.DuelService;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
-
-import life.shizune.mistinn.dragon.DragonPhase;
-import life.shizune.mistinn.dragon.WhiteDragon;
-import life.shizune.mistinn.duel.DuelService;
 
 /**
  * The air over the ground the white dragon is met on: clear and cold at first, bluer once it burns, close and black once its
@@ -35,12 +34,12 @@ public final class DragonAir {
 	/** Nothing but the one lamp of theirs; the mist that comes in over what lies there; and a little of the morning behind it. */
 	private static final Mood NIGHT = new Mood(0x040609, 0x020305, 3.0F, 30.0F);
 	private static final Mood OVER = new Mood(0x5F6C74, 0x46535C, 1.0F, 15.0F);
-	private static final Mood MORNING = new Mood(0xA3ACAC, 0x7E8F98, 3.0F, 34.0F);
+	private static final Mood MORNING = new Mood(0xA3ACAC, 0x7E8F98, 6.0F, 44.0F);
 	private static final Mood LEFT = new Mood(0x0E1925, 0x060B12, 8.0F, 58.0F);
 	private static final Mood GONE = new Mood(0x070B10, 0x030508, 2.0F, 44.0F);
 	private static final Mood BEFORE = new Mood(0x141D27, 0x080E16, 18.0F, 70.0F);
 	private static final float SLOW = 0.016F;
-	/** What the air comes to, and on which tick of either end; what it was as the fight ended is what it comes from. */
+	/** What the air comes to, and on which tick of either end, a fight won being counted from when it is seen from outside; what it was as the fight ended is what it comes from. */
 	private static final Map<Integer, Mood> WON = new TreeMap<>(Map.of(84, LAST, 196, NIGHT, 244, NIGHT, 400, OVER, 440, OVER, 520, MORNING));
 	private static final Map<Integer, Mood> LOST = new TreeMap<>(Map.of(18, LEFT, 240, LEFT, 306, GONE));
 	private static final float[] FROM = new float[8];
@@ -63,7 +62,7 @@ public final class DragonAir {
 		}
 		DuelService.State state = DragonHud.state(mc);
 		if (state != null && (state.phase() == DuelService.END || state.phase() == DuelService.RESULT)) {
-			ends(state, (int) (mc.level.getGameTime() - state.start()));
+			ends(state, (int) (mc.level.getGameTime() - state.start()) - (state.outcome() == DuelService.WON ? DragonHunt.SEEN : 0));
 			return;
 		}
 		ending = false;
@@ -90,7 +89,7 @@ public final class DragonAir {
 		for (Map.Entry<Integer, Mood> each : (state.outcome() == DuelService.WON ? WON : LOST).entrySet()) {
 			float[] next = each.getValue().parts();
 			if (state.phase() == DuelService.END && tick < each.getKey()) {
-				float share = Mth.smoothstep((tick - since) / (float) (each.getKey() - since));
+				float share = Mth.smoothstep(Math.max(0, tick - since) / (float) (each.getKey() - since));
 				for (int i = 0; i < NOW.length; i++) {
 					NOW[i] = Mth.lerp(share, before[i], next[i]);
 				}
