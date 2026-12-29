@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import life.shizune.mistinn.client.anim.SwingChain;
 import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skill.Skills;
@@ -28,9 +29,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.block.Blocks;
 import static life.shizune.mistinn.test.MistinnCombatTest.check;
 import static life.shizune.mistinn.test.MistinnCombatTest.husk;
@@ -70,7 +73,8 @@ public final class MistinnLongswordTest implements FabricClientGameTest {
 			for (Part part : List.<Part>of(
 				MistinnLongswordTest::theFourCuts, MistinnLongswordTest::nothingInTheScabbard, MistinnLongswordTest::readAndAnswered,
 				MistinnLongswordTest::drawnIntoABlow, MistinnLongswordTest::goingAway, MistinnLongswordTest::upOffTheThrust,
-				MistinnLongswordTest::upOnTheSilk, MistinnLongswordTest::whatItHasNot, MistinnLongswordTest::whatEndsIt, MistinnLongswordTest::handsKeptForTheWorld)) {
+				MistinnLongswordTest::upOnTheSilk, MistinnLongswordTest::whatItHasNot, MistinnLongswordTest::whatEndsIt, MistinnLongswordTest::handsKeptForTheWorld,
+				MistinnLongswordTest::aSwingOnTheHeelsOfAMove)) {
 				try {
 					part.run(context, world, floor);
 				} catch (AssertionError e) {
@@ -372,6 +376,25 @@ public final class MistinnLongswordTest implements FabricClientGameTest {
 		check(world.getServer().computeOnServer(server -> player(server).getOffhandItem().getCount()) == 3, "the torches stay in hand");
 		context.waitTicks(20);
 		world.getServer().runOnServer(server -> player(server).setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY));
+	}
+
+	/** A move that has run out but is not put away yet, and just then the arm swings for something else. */
+	private static void aSwingOnTheHeelsOfAMove(final ClientGameTestContext context, final TestSingleplayerContext world, final BlockPos floor) {
+		for (int late : new int[] {0, 3, 6}) {
+			ready(context, world, floor, new Spirit(100.0F, 0, 0L));
+			context.getInput().pressKey(USE);
+			until(context, world, FlowMove.SPIRIT_1);
+			for (int i = 0; i < 80 && context.computeOnClient(mc -> FlowClient.own() != null); i++) {
+				context.waitTicks(1);
+			}
+			context.waitTicks(late);
+			boolean seen = context.computeOnClient(mc -> {
+				mc.player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+				return SwingChain.sample(mc.player, 0.0F) != null;
+			});
+			check(seen, "the arm is seen to swing " + late + " ticks after a cut has run out");
+			context.waitTicks(20);
+		}
 	}
 
 	/** Presses the use key for each of these in turn, as the one before it lands: early, and kept until it may follow. */
