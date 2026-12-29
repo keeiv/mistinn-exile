@@ -139,7 +139,7 @@ public final class MistinnBeastFrameworkTest implements FabricClientGameTest {
 		for (int i = 0; i < 40; i++) {
 			player.tick();
 		}
-		BeastReach.reach(player, beast.getId());
+		BeastReach.reach(player, beast.getId(), -1);
 		check(beast.getHealth() < before, "and the swing at the tail lands");
 	}
 

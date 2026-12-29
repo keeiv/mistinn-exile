@@ -14,11 +14,15 @@ final class Members {
 	/** How fast whoever stands where a part is, is eased out of it, in blocks a tick. */
 	private static final double EASES = 0.06;
 	private static final double NEAR = 40.0;
+	/** How near the middle of somebody a part comes when it touches them. */
+	private static final double WIDE = 0.3;
 
 	private final LivingBeast beast;
 	private List<BeastPart> live = List.of();
 	private List<AABB> spread = List.of();
 	private int at = Integer.MIN_VALUE;
+	/** The bone each follows, looked up once. */
+	private int @Nullable [] bones;
 
 	Members(final LivingBeast beast) {
 		this.beast = beast;
@@ -43,11 +47,13 @@ final class Members {
 		this.at = this.beast.tickCount;
 		Body body = this.beast.body();
 		List<BeastPart> rest = this.beast.resting();
-		int[] bones = this.beast.follows(body.pose.bones);
+		if (this.bones == null) {
+			this.bones = this.beast.follows(body.pose.bones);
+		}
 		List<BeastPart> made = new ArrayList<>(rest.size());
 		List<AABB> lies = new ArrayList<>(rest.size());
 		for (int i = 0; i < rest.size(); i++) {
-			made.add(this.moved(body, rest.get(i), bones[i], lies));
+			made.add(this.moved(body, rest.get(i), this.bones[i], lies));
 		}
 		this.live = made;
 		this.spread = lies;
@@ -90,6 +96,13 @@ final class Members {
 		return best == null ? null : BeastPart.toWorld(this.beast, best);
 	}
 
+	/** Whether somebody stands in the part itself, and not only in the square room about it. */
+	private boolean inside(final int part, final Player player) {
+		Hands hands = this.beast.hands();
+		return hands.gap(part, player.position().add(0.0, 0.2, 0.0)) < WIDE || hands.gap(part, player.position().add(0.0, player.getBbHeight() * 0.5, 0.0)) < WIDE
+			|| hands.gap(part, player.position().add(0.0, player.getBbHeight() - 0.1, 0.0)) < WIDE;
+	}
+
 	/** Whoever is where one of them is, is eased out of it; only they themselves can be moved, so it is done where they are. */
 	void ease() {
 		for (Player player : this.beast.level().players()) {
@@ -97,8 +110,10 @@ final class Members {
 				continue;
 			}
 			AABB stands = player.getBoundingBox().deflate(0.05);
-			for (AABB part : this.spread()) {
-				if (part.intersects(stands)) {
+			List<AABB> all = this.spread();
+			for (int i = 0; i < all.size(); i++) {
+				AABB part = all.get(i);
+				if (part.intersects(stands) && this.inside(i, player)) {
 					Vec3 out = player.position().subtract(part.getCenter()).multiply(1.0, 0.0, 1.0);
 					out = out.lengthSqr() < 1.0E-4 ? new Vec3(EASES, 0.0, 0.0) : out.normalize().scale(EASES);
 					player.push(out.x, 0.0, out.z);
