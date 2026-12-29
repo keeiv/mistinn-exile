@@ -3,6 +3,7 @@ package life.shizune.mistinn.weapon.bow;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
+import life.shizune.mistinn.mixin.UseTimeAccessor;
 import life.shizune.mistinn.path.Floored;
 import life.shizune.mistinn.skill.SkillService;
 import life.shizune.mistinn.skill.Stat;
@@ -85,11 +86,25 @@ public final class BowDraw {
 		return DAMAGE + material.bonus;
 	}
 
-	/** How quickly this hunter draws: speed as with any weapon, the worse of the two arms, and the bow's own temper. */
+	/** How quickly this hunter draws: speed as with any weapon, the worse of the two arms, the bow's own temper, and the silk if it has them. */
 	public static float pace(final Player hunter, final ItemStack bow) {
 		Body body = UsableBody.of(hunter);
 		float arm = Math.min(UsableBody.share(hunter, body, BodyPart.LEFT_ARM), UsableBody.share(hunter, body, BodyPart.RIGHT_ARM));
-		return (float) SkillService.swingScale(SkillService.stat(hunter, Stat.SPEED)) * (LAMED + (1.0F - LAMED) * arm) * HuntingBowItem.temper(bow).pace();
+		return (float) SkillService.swingScale(SkillService.stat(hunter, Stat.SPEED)) * (LAMED + (1.0F - LAMED) * arm) * HuntingBowItem.temper(bow).pace()
+			* (BowLeap.aloft(hunter) ? BowLeap.PACE : 1.0F);
+	}
+
+	/** Ticks after an arrow before this hunter can take the string again. */
+	public static int recovery(final Player hunter) {
+		return BowLeap.aloft(hunter) ? BowLeap.RECOVERY : RECOVERY;
+	}
+
+	/** Counts what has been drawn so far as {@code factor} times as many ticks: a pace that changes must not move the string. */
+	static void keep(final Player hunter, final float factor) {
+		if (drawing(hunter)) {
+			int whole = hunter.getUseItem().getUseDuration(hunter);
+			((UseTimeAccessor) hunter).mistinn$useItemRemaining(whole - Math.round(hunter.getTicksUsingItem() * factor));
+		}
 	}
 
 	/** How far the bow in this hunter's hands is drawn after {@code held} ticks, in ticks of an ordinary draw. */
@@ -127,7 +142,7 @@ public final class BowDraw {
 
 	/** Whether the hunter cannot take the string now, whatever is on it. */
 	public static boolean refused(final Player hunter) {
-		if (Floored.bound(hunter)) {
+		if (Floored.bound(hunter) || BowLeap.spent(hunter)) {
 			return true;
 		}
 		if (!StaminaService.applies(hunter)) {

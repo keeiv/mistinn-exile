@@ -2154,6 +2154,7 @@
   "tooltip.mistinn.bow.bite": "Bites deepest from %s to %s blocks away",
   "tooltip.mistinn.bow.step": "%1$s while drawing: a sliding step, the string still back",
   "tooltip.mistinn.bow.volley": "%1$s straight after an arrow: three more, side by side",
+  "tooltip.mistinn.bow.leap": "%1$s while drawing: up on the silk, with time for two arrows",
   "hud.mistinn.using": "Using %s",
   "hud.mistinn.interrupted": "Interrupted: %s",
   "hud.mistinn.seconds": "%ss",

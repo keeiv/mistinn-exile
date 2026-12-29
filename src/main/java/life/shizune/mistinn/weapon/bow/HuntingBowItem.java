@@ -108,8 +108,9 @@ public class HuntingBowItem extends BowItem {
 		if (player instanceof ServerPlayer hunter && level instanceof ServerLevel world) {
 			return this.loose(world, hunter, stack, stage, BowDraw.spread(stack, stage, drawn));
 		}
-		player.getCooldowns().addCooldown(stack, BowDraw.RECOVERY);
+		player.getCooldowns().addCooldown(stack, BowDraw.recovery(player));
 		BowVolley.after(player, stage);
+		BowLeap.loosed(player);
 		return true;
 	}
 
@@ -124,8 +125,9 @@ public class HuntingBowItem extends BowItem {
 			StaminaService.spend(hunter, BowDraw.breath(stage));
 		}
 		this.send(level, hunter, bow, arrows.getFirst(), new BowShot(stage, BowDraw.power(stage), hunter.getEyePosition()), 0.0F, spread);
-		hunter.getCooldowns().addCooldown(bow, BowDraw.RECOVERY);
+		hunter.getCooldowns().addCooldown(bow, BowDraw.recovery(hunter));
 		BowVolley.after(hunter, stage);
+		BowLeap.loosed(hunter);
 		sound(level, hunter, SoundEvents.ARROW_SHOOT, 1.0F, 1.15F - 0.12F * stage);
 		sound(level, hunter, SoundEvents.CROSSBOW_SHOOT, 0.25F + 0.2F * stage, 0.6F);
 		NoiseService.emit(hunter, NoiseService.Noise.SWING);
@@ -145,6 +147,7 @@ public class HuntingBowItem extends BowItem {
 		if (middle.isEmpty()) {
 			return;
 		}
+		BowLeap.loosed(hunter);
 		BowShot shot = new BowShot(BowVolley.LEAST, BowVolley.SHARE, hunter.getEyePosition());
 		this.send(level, hunter, bow, middle.getFirst(), shot, 0.0F, 0.0F);
 		for (int side = -1; side <= 1 && !bow.isEmpty(); side += 2) {

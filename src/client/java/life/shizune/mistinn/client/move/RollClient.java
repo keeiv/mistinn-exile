@@ -5,6 +5,7 @@ import java.util.Map;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
+import life.shizune.mistinn.client.bow.BowLeapClient;
 import life.shizune.mistinn.client.bow.BowStepClient;
 import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.client.trial.BoonClient;
@@ -112,6 +113,7 @@ public final class RollClient {
 		}
 		WANTED.tick(() -> tryRoll(player));
 		BowStepClient.tick(mc);
+		BowLeapClient.tick(mc);
 		// 滑鏟: crouch pressed while running (the run ends the moment crouch goes down, so it is last tick's)
 		boolean crouching = mc.options.keyShift.isDown();
 		if (crouching && !wasCrouching && wasSprinting) {
@@ -206,7 +208,7 @@ public final class RollClient {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Pose pose = player == null ? null : sample(player.getId());
 		if (pose == null || pose.kind() != RollService.Kind.SLIDE) {
-			return pose == null ? BowStepClient.viewDrop() : 0.0F;
+			return pose == null ? BowStepClient.viewDrop() + BowLeapClient.viewDrop() : 0.0F;
 		}
 		float t = pose.t();
 		float down = t < 0.15F ? t / 0.15F : t < 0.7F ? 1.0F : 1.0F - (t - 0.7F) / 0.3F;

@@ -180,6 +180,16 @@ public final class SkytowClient {
 		return pullLeft > 0 || wall >= 0;
 	}
 
+	/** A line that takes a body straight up: drawn taut for {@code ticks}, and then the bug comes home. */
+	public static void lifted(final int entity, final Vec3 anchor, final int ticks) {
+		Minecraft mc = Minecraft.getInstance();
+		follow(mc.player);
+		TOWS.put(entity, new Tow(SkytowService.Kind.PULL, System.nanoTime(), anchor, ticks, -1));
+		if (mc.level != null) {
+			mc.level.playLocalSound(anchor.x, anchor.y, anchor.z, life.shizune.mistinn.registry.MistinnSounds.SKYTOW_WINGS, SoundSource.PLAYERS, 0.6F, 1.0F, false);
+		}
+	}
+
 	/** Another hunter let a bug go (or the server echoes the hunter's own), or a line snapped. */
 	private static void received(final SkytowService.TowAnimPayload payload, final Minecraft mc) {
 		follow(mc.player);
@@ -270,7 +280,8 @@ public final class SkytowClient {
 		if (cutting || busy() || catchLeft > 0 || current != null && current.kind() == SkytowService.Kind.RESCUE || System.nanoTime() - lastTow < SkytowService.COOLDOWN * 50_000_000L) {
 			return EarlyPress.Answer.LATER;
 		}
-		if (life.shizune.mistinn.client.flow.FlowInput.tow(player, bugs) || SilkClient.cast(player, bugs)) {
+		if (life.shizune.mistinn.client.flow.FlowInput.tow(player, bugs) || SilkClient.cast(player, bugs)
+			|| life.shizune.mistinn.client.bow.BowLeapClient.leap(player, bugs)) {
 			lastTow = System.nanoTime();
 			return EarlyPress.Answer.SPENT;
 		}

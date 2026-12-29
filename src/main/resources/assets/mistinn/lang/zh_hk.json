@@ -2154,6 +2154,7 @@
   "tooltip.mistinn.bow.bite": "離目標 %s 到 %s 格時最痛",
   "tooltip.mistinn.bow.step": "拉弓時按 %1$s：滑一步，不必放弦",
   "tooltip.mistinn.bow.volley": "放箭後立刻按 %1$s：弓放平，三支一起射出去",
+  "tooltip.mistinn.bow.leap": "拉弓時按 %1$s：蟲絲把你帶上半空，落地前能放兩箭",
   "hud.mistinn.using": "正在使用 %s",
   "hud.mistinn.interrupted": "%s 被打斷了",
   "hud.mistinn.seconds": "%s秒",

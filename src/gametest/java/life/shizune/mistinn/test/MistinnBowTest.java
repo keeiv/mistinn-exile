@@ -2,11 +2,15 @@ package life.shizune.mistinn.test;
 
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.registry.BowItems;
+import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.bow.BowDraw;
+import life.shizune.mistinn.weapon.bow.BowLeap;
 import life.shizune.mistinn.weapon.bow.BowShot;
 import life.shizune.mistinn.weapon.bow.BowStep;
 import life.shizune.mistinn.weapon.bow.BowVolley;
@@ -199,6 +203,55 @@ public final class MistinnBowTest {
 			boolean asked = BowVolley.handle(hunter);
 			leave(hunter);
 			helper.assertTrue(!asked, "the arms have come down");
+			helper.succeed();
+		});
+	}
+
+	@GameTest(maxTicks = 60)
+	public void upOnTheSilk(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		ItemStack bow = hunter.getMainHandItem();
+		hunter.setOnGround(true);
+		bow.use(helper.getLevel(), hunter, InteractionHand.MAIN_HAND);
+		boolean bare = BowLeap.handle(hunter);
+		GridService.set(hunter, GridService.get(hunter).withBelt(new ItemStack(MistinnItems.SKYTOW_CASE)));
+		hunter.setAttached(Skytow.BUGS, new Skytow(2, List.of(), 0));
+		List<String> wrong = new ArrayList<>();
+		helper.runAfterDelay(20, () -> {
+			hunter.setOnGround(true);
+			StaminaService.restore(hunter, StaminaService.MAX);
+			float before = BowDraw.drawn(hunter, 0.0F);
+			float pace = BowDraw.pace(hunter, bow);
+			boolean up = BowLeap.handle(hunter);
+			float after = BowDraw.drawn(hunter, 0.0F);
+			float faster = BowDraw.pace(hunter, bow) / pace;
+			float spent = StaminaService.max(hunter) - StaminaService.get(hunter);
+			hunter.setOnGround(false);
+			if (bare || !up || BowLeap.handle(hunter) || Skytow.of(hunter).ready() != 1 || Math.abs(spent - BowLeap.COST) > 0.01F) {
+				wrong.add("one bug and its breath, once: " + bare + ", " + up + ", " + Skytow.of(hunter) + ", " + spent);
+			}
+			if (Math.abs(after - before) > 1.0F || Math.abs(faster - BowLeap.PACE) > 0.01F) {
+				wrong.add("the string stays where it was and comes on faster: " + before + " to " + after + ", " + faster);
+			}
+			for (int i = 0; i < BowLeap.ARROWS; i++) {
+				if (BowDraw.refused(hunter)) {
+					wrong.add("arrow " + (i + 1) + " refused");
+				}
+				hunter.stopUsingItem();
+				loose(hunter, BowDraw.ticks(2)).forEach(AbstractArrow::discard);
+			}
+			if (!BowDraw.refused(hunter) || BowVolley.handle(hunter)) {
+				wrong.add("more than two");
+			}
+		});
+		helper.runAfterDelay(30, () -> {
+			boolean still = BowLeap.aloft(hunter);
+			hunter.setOnGround(true);
+			boolean landed = BowLeap.tick(hunter);
+			boolean over = !BowLeap.aloft(hunter) && hunter.getCooldowns().isOnCooldown(bow) && !BowDraw.refused(hunter);
+			leave(hunter);
+			helper.assertTrue(wrong.isEmpty(), wrong.toString());
+			helper.assertTrue(still && landed && over, "up until the ground, and a moment on it: " + still + ", " + landed + ", " + over);
 			helper.succeed();
 		});
 	}

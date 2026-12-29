@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.skytow;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import life.shizune.mistinn.client.bow.BowLeapClient;
 import life.shizune.mistinn.skytow.SkytowService;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.Minecraft;
@@ -43,7 +44,8 @@ public final class SkytowPose {
 	/** The pose for this body now, or null when no line is out. */
 	public static @Nullable State sample(final LivingEntity player, final float partial) {
 		boolean wall = player == Minecraft.getInstance().player && SkytowClient.wallTicks() >= 0;
-		SkytowClient.Tow tow = SkytowClient.sample(player.getId());
+		// up with a bow drawn the arms are the bow's, and the line is on the belt
+		SkytowClient.Tow tow = BowLeapClient.sample(player) != null ? null : SkytowClient.sample(player.getId());
 		if (tow == null) {
 			return wall ? new State(SkytowService.Kind.PULL, SkytowClient.wallTicks() + partial, 0.0F, -60.0F, 1.0F, true, rightHand(player)) : null;
 		}
