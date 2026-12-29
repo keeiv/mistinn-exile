@@ -1,6 +1,5 @@
 package life.shizune.mistinn.dragon;
 
-import life.shizune.mistinn.registry.DragonEntities;
 import life.shizune.mistinn.registry.DragonSounds;
 import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.weapon.ParryService;
@@ -14,7 +13,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -108,6 +106,8 @@ public final class GhostFire extends BareFlame {
 	private int woken;
 	/** Where one on the ground is being drawn to, for the tick it is. */
 	private @Nullable Vec3 drawn;
+	/** Where one on its thread hangs in place of its own, while something else has it. */
+	private @Nullable Vec3 snare;
 	private int seenState = -1;
 	private int before;
 	private int stateSince;
@@ -120,17 +120,10 @@ public final class GhostFire extends BareFlame {
 		return LivingEntity.createLivingAttributes().add(Attributes.MAX_HEALTH, 4.0).add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
 	}
 
-	/** Lights one where a lamp of the dragon's belongs. */
-	static @Nullable GhostFire light(final ServerLevel level, final WhiteDragon dragon, final DragonLamp lamp, final Vec3 at) {
-		GhostFire fire = DragonEntities.GHOST_FIRE.create(level, EntitySpawnReason.TRIGGERED);
-		if (fire == null) {
-			return null;
-		}
-		fire.snapTo(at.x, at.y, at.z, 0.0F, 0.0F);
-		fire.entityData.set(DATA_DRAGON, dragon.getId());
-		fire.entityData.set(DATA_LAMP, lamp.ordinal());
-		level.addFreshEntity(fire);
-		return fire;
+	/** Makes it this one of the dragon's lamps. */
+	void belongs(final WhiteDragon dragon, final DragonLamp lamp) {
+		this.entityData.set(DATA_DRAGON, dragon.getId());
+		this.entityData.set(DATA_LAMP, lamp.ordinal());
 	}
 
 	@Override
@@ -191,6 +184,16 @@ public final class GhostFire extends BareFlame {
 		if (Math.abs(strain - this.strain()) > 0.02F) {
 			this.entityData.set(DATA_STRAIN, strain);
 		}
+	}
+
+	/** Something warmer than the dragon has it, here: it hangs about that, and cannot be let go. None gives it back. */
+	void snared(final @Nullable Vec3 at) {
+		this.snare = at;
+	}
+
+	/** Whether it could be let go at somebody now. */
+	boolean free() {
+		return this.state() == State.KEPT && this.snare == null;
 	}
 
 	/** Whether the dragon may take it up again. */
@@ -254,7 +257,7 @@ public final class GhostFire extends BareFlame {
 
 	/** Drawn after the bone it is tied to, as something light on a thread is: it lags, swings past, and comes to rest. */
 	private void keep(final WhiteDragon dragon, final double ahead) {
-		Vec3 home = dragon.lampHome(this.lamp(), this.tickCount);
+		Vec3 home = this.snare != null ? this.snare : dragon.lines().home(this.lamp(), this.tickCount);
 		if (ahead > 0.0 && this.meant != null) {
 			Vec3 toward = this.meant.position().subtract(home).multiply(1.0, 0.0, 1.0);
 			home = home.add(toward.normalize().scale(ahead)).add(0.0, ahead * 0.5, 0.0);
@@ -271,7 +274,7 @@ public final class GhostFire extends BareFlame {
 		Vec3 tied = dragon.lampTied(this.lamp());
 		Vec3 from = this.middle().subtract(tied);
 		double longest = this.lamp().off.length() * dragon.getScale() * 2.0 + ahead;
-		if (from.length() > longest) {
+		if (this.snare == null && from.length() > longest) {
 			this.setPos(tied.add(from.normalize().scale(longest)).subtract(0.0, this.getBbHeight() * 0.5, 0.0));
 		}
 	}
@@ -443,7 +446,7 @@ public final class GhostFire extends BareFlame {
 		this.way = look.normalize();
 		if (dragon != null) {
 			// near enough to where they looked is where they looked
-			Vec3 toward = dragon.nearestPart(this.middle(), this.way).subtract(this.middle());
+			Vec3 toward = dragon.lines().nearestPart(this.middle(), this.way).subtract(this.middle());
 			if (toward.normalize().dot(this.way) > 0.94) {
 				this.way = toward.normalize();
 			}

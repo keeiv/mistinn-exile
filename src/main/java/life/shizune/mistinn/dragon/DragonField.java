@@ -18,6 +18,20 @@ public record DragonField(Vec3 middle, double keeps, double reach, List<Vec3> pi
 		return this.keeps - at.subtract(this.middle).horizontalDistance();
 	}
 
+	/** Whether going from here to there would take it into a pillar it is not already up against. */
+	boolean bars(final Vec3 from, final Vec3 to, final double wide) {
+		for (Vec3 pillar : this.pillars) {
+			double near = pillar.subtract(from).horizontalDistance();
+			for (int i = 1; i <= 8; i++) {
+				double here = pillar.subtract(from.lerp(to, i / 8.0)).horizontalDistance();
+				if (here < wide && here < near - 0.4) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
 	/** How far somebody standing here is from the wall. */
 	double wall(final Vec3 at) {
 		return this.reach - at.subtract(this.middle).horizontalDistance();

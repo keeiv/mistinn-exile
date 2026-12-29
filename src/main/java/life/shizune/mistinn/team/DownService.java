@@ -345,7 +345,7 @@ public final class DownService {
 	 */
 	public static void hitWhileDown(final ServerPlayer player, final DamageSource source) {
 		Down down = get(player);
-		if (down == null || life.shizune.mistinn.body.Ailments.within(source)) {
+		if (down == null || life.shizune.mistinn.dragon.DragonFalls.keeps(player) || life.shizune.mistinn.body.Ailments.within(source)) {
 			return;
 		}
 		long now = player.level().getGameTime();
@@ -398,7 +398,8 @@ public final class DownService {
 	/** One tick of a downed hunter: the time runs down, or a rescue goes on and holds it, or breaks off. */
 	public static void tick(final ServerPlayer casualty) {
 		Down down = get(casualty);
-		if (down == null) {
+		if (down == null || life.shizune.mistinn.dragon.DragonFalls.keeps(casualty)) {
+			// in the fight with the white dragon it is the fight that gets them up again
 			return;
 		}
 		if (!casualty.isAlive() || !BodyService.applies(casualty)) {

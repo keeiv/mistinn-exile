@@ -284,7 +284,18 @@ final class DragonThought {
 		Vec3 middle = this.sight.middle();
 		double out = this.sight.world(move.clip.at(Channel.GO_LEFT, over), move.clip.at(Channel.GO_AHEAD, over) * stride).subtract(middle).horizontalDistance();
 		double most = this.sight.reach() - (this.dragon.aloft() && move != DragonMove.LAND && move != DragonMove.DROP ? -5.0 : 5.0);
-		return out > most && out > this.sight.feet().subtract(middle).horizontalDistance() + 0.5;
+		return out > most && out > this.sight.feet().subtract(middle).horizontalDistance() + 0.5 || this.barred(move, stride);
+	}
+
+	/** Whether something stands in the way of it. It runs without looking for that, until it has once run into something. */
+	private boolean barred(final DragonMove move, final float stride) {
+		if (move == DragonMove.CHARGE && !this.dragon.will().mind.wary()) {
+			return false;
+		}
+		float over = move.ticks() * 0.05F;
+		double ahead = move.clip.at(Channel.GO_AHEAD, over) * stride;
+		double aside = move.clip.at(Channel.GO_LEFT, over);
+		return Math.hypot(ahead, aside) > 1.5 && this.dragon.will().field().bars(this.sight.feet(), this.sight.world(aside, ahead), 4.6);
 	}
 
 	/** What it is worth less for leaving it too near the edge of the ground, or off it. */

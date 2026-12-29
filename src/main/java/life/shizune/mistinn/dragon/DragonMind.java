@@ -95,6 +95,7 @@ final class DragonMind {
 	private boolean strange;
 	private boolean displeased;
 	private int vain;
+	private boolean wary;
 
 	DragonMind(final WhiteDragon dragon, final DragonWill will) {
 		this.dragon = dragon;
@@ -159,6 +160,16 @@ final class DragonMind {
 		if (foe != null) {
 			foe.turnedBack();
 		}
+	}
+
+	/** It has run into something it had not thought of. */
+	void bumped() {
+		this.wary = true;
+	}
+
+	/** Whether it has learnt to look for what stands in its way before it runs. */
+	boolean wary() {
+		return this.wary;
 	}
 
 	/** What is believed of one of them, null for a stranger. */
@@ -487,7 +498,8 @@ final class DragonMind {
 			this.answered = foe.model().answered();
 			foe.study().lesson(family, foe.who.getUUID(), DragonQuarry.nearest(this.dragon, foe.at()), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
 		}
-		this.dragon.aimAt(at.add(0.0, 1.0, 0.0));
+		Vec3 flame = move == DragonMove.BLOW_OUT && this.will.glims != null ? this.will.glims.burning() : null;
+		this.dragon.aimAt(flame != null ? flame : at.add(0.0, 1.0, 0.0));
 		this.will.begins(new DragonAct(move, foe.who, at, option.stride, 1.0F, sight.yaw() + option.lane, sends));
 		this.can.did(move);
 		this.ploys.tries(option.ploy, now);

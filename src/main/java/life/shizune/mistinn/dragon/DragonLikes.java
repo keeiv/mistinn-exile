@@ -2,6 +2,8 @@ package life.shizune.mistinn.dragon;
 
 import java.util.Arrays;
 import life.shizune.mistinn.boss.PlayerAction;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What it thinks of the moves that strike nobody, and what it has come to think of those that do: how often each has landed
@@ -71,9 +73,17 @@ final class DragonLikes {
 			case DRAW_IN -> this.turns.mayDraw();
 			case SEND_LEFT, SEND_RIGHT, AIR_SEND -> this.volley.may();
 			case SHAKE -> this.peril.lays(2);
-			case BLOW_OUT, ROAR, CRY -> false;
+			case BLOW_OUT -> this.warm() != null;
+			case ROAR, CRY -> false;
 			default -> true;
 		};
+	}
+
+	/** A lamp burning against it that it could blow out from where it stands. */
+	private @Nullable Vec3 warm() {
+		DragonGlims glims = this.dragon.will().glims;
+		Vec3 flame = glims == null ? null : glims.burning();
+		return flame != null && glims.reaches(flame) ? flame : null;
 	}
 
 	/** What doing it is worth, for one that strikes nobody, but for where it leaves them. */
@@ -91,6 +101,8 @@ final class DragonLikes {
 			case AIR_SEND -> 0.3 + this.volley.worth(sight);
 			case TAKE_LAMP -> 0.7 - (sight.near() < 3.0 ? 0.2 : 0.0);
 			case SLING_LEFT, SLING_RIGHT -> Math.abs(round) < 65.0 && sight.far() < 30.0 ? 1.3 + (left == round > 0.0 ? 0.05 : 0.0) : 0.2;
+			// the more so the more of its own it keeps from it, and not with somebody close enough to make the most of it
+			case BLOW_OUT -> 0.24 + 0.24 * this.dragon.will().glims.keeps() - (sight.near() < 5.0 ? 0.42 : 0.0) + (sight.near() > 12.0 ? 0.12 : 0.0);
 			case DRAW_IN -> 0.3 + 0.12 * this.dragon.fires().count(GhostFire.State.LOST) - (sight.near() < 5.0 ? 0.3 : 0.0);
 			case SHAKE -> 0.42 - (sight.near() < 3.0 ? 0.15 : 0.0);
 			// out from under somebody it cannot get at, and never merely for something to do

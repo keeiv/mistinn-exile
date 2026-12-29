@@ -1,5 +1,6 @@
 package life.shizune.mistinn.duel;
 
+import java.util.List;
 import java.util.function.Supplier;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.minecraft.core.BlockPos;
@@ -57,7 +58,13 @@ public enum Duel {
 	BLAZEGALE(BeastStage.ELDER, "blazegale"),
 	FROSTABYSS(BeastStage.ELDER, "frostabyss"),
 	CINDERBACK(BeastStage.CINDERBACK, "cinderback"),
-	GRINDMAW(BeastStage.GRINDMAW, "grindmaw");
+	GRINDMAW(BeastStage.GRINDMAW, "grindmaw"),
+	/** A road of salt between dead lamps, which light themselves behind whoever walks it; and one white hill too many. */
+	WHITE_DRAGON("white_dragon", () -> life.shizune.mistinn.registry.DragonEntities.WHITE_DRAGON, new BlockPos(-800, 64, 400), 2400, new Vec3(0.0, 1.0, 33.0),
+		new Vec3(0.0, 1.0, 11.0), 180.0F, new Vec3(0.0, 1.0, -13.0), 0.0F, 2401);
+
+	/** Those a hunter is offered: every one but what is not yet to be spoken of. */
+	private static final List<Duel> LISTED = java.util.Arrays.stream(values()).filter(Duel::listed).toList();
 
 	public final String id;
 	private final Supplier<EntityType<? extends Mob>> foe;
@@ -112,6 +119,21 @@ public enum Duel {
 		this.stage = stage;
 	}
 
+	/** Whether a hunter is offered it. */
+	public boolean listed() {
+		return this != WHITE_DRAGON;
+	}
+
+	/** Every fight a hunter is offered, as the list has them. */
+	public static List<Duel> all() {
+		return LISTED;
+	}
+
+	/** How far its place goes from its middle. */
+	public double reach() {
+		return this == WHITE_DRAGON ? life.shizune.mistinn.dragon.DragonPlace.REACH : this.stage == null ? 16.0 : this.stage.reach;
+	}
+
 	/** Its music: its own, every keeper and every kind of great beast alike. */
 	public String music() {
 		return this.id;
@@ -152,18 +174,18 @@ public enum Duel {
 	 * it, already there) up it: a keeper is a kind of its own, the great beasts on one body are one.
 	 */
 	public static int kind(final int at, final int way) {
-		Duel[] all = values();
+		List<Duel> all = LISTED;
 		int row = at;
 		if (way > 0) {
-			while (row < all.length - 1 && all[row + 1].clip.equals(all[at].clip)) {
+			while (row < all.size() - 1 && all.get(row + 1).clip.equals(all.get(at).clip)) {
 				row++;
 			}
-			return Math.min(row + 1, all.length - 1);
+			return Math.min(row + 1, all.size() - 1);
 		}
-		if (row > 0 && !all[row - 1].clip.equals(all[row].clip)) {
+		if (row > 0 && !all.get(row - 1).clip.equals(all.get(row).clip)) {
 			row--;
 		}
-		while (row > 0 && all[row - 1].clip.equals(all[row].clip)) {
+		while (row > 0 && all.get(row - 1).clip.equals(all.get(row).clip)) {
 			row--;
 		}
 		return row;
