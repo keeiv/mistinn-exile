@@ -21,6 +21,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -104,7 +105,7 @@ public class HuntingBowItem extends BowItem {
 			return false;
 		}
 		if (player instanceof ServerPlayer hunter && level instanceof ServerLevel world) {
-			return this.loose(world, hunter, stack, stage, BowDraw.spread(stack, stage, drawn));
+			return this.loose(world, hunter, stack, stage, BowDraw.spread(hunter, stack, stage, drawn));
 		}
 		player.getCooldowns().addCooldown(stack, BowDraw.recovery(player));
 		BowVolley.after(player, stage);
@@ -174,7 +175,15 @@ public class HuntingBowItem extends BowItem {
 			shot.mark(shaft);
 			shaft.setBaseDamage(BowDraw.damage(this.material) / speed);
 		}
-		Projectile.spawnProjectile(arrow, level, ammo, sent -> sent.shootFromRotation(hunter, hunter.getXRot(), hunter.getYRot() + aside, 0.0F, speed, spread));
+		Projectile.spawnProjectile(arrow, level, ammo, sent -> {
+			if (BowDraw.astride(hunter)) {
+				// at a run the pace under them would carry it wide of all they aim at: it goes where they look
+				Vec3 looks = Vec3.directionFromRotation(hunter.getXRot(), hunter.getYRot() + aside);
+				sent.shoot(looks.x, looks.y, looks.z, speed, spread);
+			} else {
+				sent.shootFromRotation(hunter, hunter.getXRot(), hunter.getYRot() + aside, 0.0F, speed, spread);
+			}
+		});
 		bow.hurtAndBreak(this.getDurabilityUse(ammo), hunter, InteractionHand.MAIN_HAND.asEquipmentSlot());
 	}
 

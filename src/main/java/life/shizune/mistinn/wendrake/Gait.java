@@ -1,9 +1,12 @@
 package life.shizune.mistinn.wendrake;
 
 import life.shizune.mistinn.registry.MistinnSounds;
+import life.shizune.mistinn.weapon.bow.BowDraw;
 import life.shizune.mistinn.wild.Airs;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -35,7 +38,12 @@ public final class Gait {
 	private static final double ALIGHTS = 1.6;
 	private static final double SETTLES = 0.32;
 
+	/** Degrees a tick it turns at the touch of a rein, and comes round to where its rider looks once they are done aiming. */
+	private static final float REINS = 3.0F;
+	private static final float COMES_ROUND = 9.0F;
+
 	private final Wendrake self;
+	private boolean apart;
 	private float way;
 	private int rests;
 	private double climbed;
@@ -110,6 +118,26 @@ public final class Gait {
 		} else if (this.went > GOING) {
 			this.way = Math.min(1.0F, this.way + 1.0F / GATHERS);
 		}
+	}
+
+	/**
+	 * Which way it faces under a rider: the way they look, but not with a bow drawn, when they need their eyes for something
+	 * else. Then it keeps its way and the keys to either side turn it; and once the arrow is gone it comes round to them again.
+	 */
+	Vec2 heading(final LivingEntity rider, final Vec2 looks) {
+		boolean aims = rider instanceof Player hunter && BowDraw.drawing(hunter);
+		this.apart |= aims;
+		if (!this.apart) {
+			return looks;
+		}
+		float faces = this.self.getYRot();
+		float off = Mth.wrapDegrees(looks.y - faces);
+		this.apart = aims || Math.abs(off) > COMES_ROUND;
+		if (!this.self.isLocalInstanceAuthoritative()) {
+			// the rider's own side says where it faces
+			return new Vec2(aims ? 0.0F : looks.x, faces);
+		}
+		return new Vec2(aims ? 0.0F : looks.x, faces + (aims ? -rider.xxa * REINS : Mth.clamp(off, -COMES_ROUND, COMES_ROUND)));
 	}
 
 	/** What the rider asks of it this tick, on the rider's own side. */

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import life.shizune.mistinn.client.anim.AirPose;
 import life.shizune.mistinn.client.anim.AsleepPose;
+import life.shizune.mistinn.client.anim.Astride;
 import life.shizune.mistinn.client.anim.Blow;
 import life.shizune.mistinn.client.anim.Carry;
 import life.shizune.mistinn.client.anim.DigPose;
@@ -41,6 +42,7 @@ public abstract class AvatarHeavyMixin {
 		state.setData(Carry.KEY, Carry.sample(entity, state));
 		state.setData(DrawPose.KEY, DrawPose.sample(entity, state));
 		state.setData(Reins.KEY, Reins.sample(entity, state, partialTicks));
+		state.setData(Astride.KEY, Astride.sample(entity, state, partialTicks));
 		state.setData(AirPose.KEY, state.getData(DuelStage.KEY) != null ? null : AirPose.sample(entity, state));
 		state.setData(MealPose.KEY, MealPose.sample(entity, state));
 		state.setData(DigPose.KEY, DigPose.sample(entity, state));
