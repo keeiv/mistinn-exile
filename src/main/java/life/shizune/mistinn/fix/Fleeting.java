@@ -37,6 +37,14 @@ public final class Fleeting {
 		return map;
 	}
 
+	/** A map of things in the world to something about them, forgotten when it closes. */
+	public static <K, V> Map<K, V> inWorldMap() {
+		Map<K, V> map = new HashMap<>();
+		// clearing the keys clears the map
+		WORLDS.add(map.keySet());
+		return map;
+	}
+
 	/** A list of things going on in the world, forgotten when it closes. */
 	public static <T> List<T> inWorld() {
 		List<T> list = new ArrayList<>();

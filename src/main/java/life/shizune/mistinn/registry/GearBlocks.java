@@ -1,0 +1,62 @@
+package life.shizune.mistinn.registry;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.Trap;
+import life.shizune.mistinn.trap.TrapBlock;
+import life.shizune.mistinn.trap.TrapBlockEntity;
+import life.shizune.mistinn.trap.TrapItem;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+
+/** 獵具: what a hunter puts down on the ground for a great beast. */
+public final class GearBlocks {
+	private static final List<Block> SHOWN = new ArrayList<>();
+
+	/** 陷地樁: driven into soft ground, which gives way under a great beast. */
+	public static final TrapBlock SINKSTAKE = trap(Trap.SINKSTAKE, SoundType.ROOTED_DIRT);
+
+	public static final BlockEntityType<TrapBlockEntity> TRAP_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Mistinn.id("trap"),
+		FabricBlockEntityTypeBuilder.create(TrapBlockEntity::new, SINKSTAKE).build());
+
+	private GearBlocks() {
+	}
+
+	/** All of them, in the order they are shown. */
+	public static List<Block> shown() {
+		return List.copyOf(SHOWN);
+	}
+
+	private static TrapBlock trap(final Trap trap, final SoundType sound) {
+		return shown(trap.id(), properties -> new TrapBlock(trap, properties), TrapItem::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.4F)
+			.sound(sound).noCollision().noOcclusion().pushReaction(PushReaction.POPPED), new Item.Properties().stacksTo(3));
+	}
+
+	private static <B extends Block> B shown(final String name, final Function<BlockBehaviour.Properties, B> factory, final BiFunction<B, Item.Properties, Item> held,
+		final BlockBehaviour.Properties properties, final Item.Properties carried) {
+		B block = Registry.register(BuiltInRegistries.BLOCK, ResourceKey.create(Registries.BLOCK, Mistinn.id(name)),
+			factory.apply(properties.setId(ResourceKey.create(Registries.BLOCK, Mistinn.id(name)))));
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Mistinn.id(name));
+		Item item = Registry.register(BuiltInRegistries.ITEM, key, held.apply(block, carried.useBlockDescriptionPrefix().setId(key)));
+		((net.minecraft.world.item.BlockItem) item).registerBlocks(Item.BY_BLOCK, item);
+		SHOWN.add(block);
+		return block;
+	}
+
+	public static void init() {
+		// loading the class registers them
+	}
+}

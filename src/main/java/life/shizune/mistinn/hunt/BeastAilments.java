@@ -35,6 +35,7 @@ public final class BeastAilments {
 	private static final int REST = 12;
 
 	private final GreatBeast beast;
+	private final BeastTraps traps;
 	private final float[] built = new float[BeastAilment.values().length];
 	private final int[] times = new int[BeastAilment.values().length];
 	private final int[] quiet = new int[BeastAilment.values().length];
@@ -45,12 +46,18 @@ public final class BeastAilments {
 
 	BeastAilments(final GreatBeast beast) {
 		this.beast = beast;
+		this.traps = new BeastTraps(beast);
+	}
+
+	/** The traps it has trodden on: they hold it as paralysis and sleep do, and one of them all at a time. */
+	public BeastTraps traps() {
+		return this.traps;
 	}
 
 	/** Puts this much of one into it, 1 for a shot worth calling one; returns whether that was enough. */
 	public boolean build(final ServerLevel level, final BeastAilment ailment, final float amount, final @Nullable ServerPlayer by) {
 		int at = ailment.ordinal();
-		if (!this.takes() || this.quiet[at] > 0 || ailment.holds() && this.holds != null) {
+		if (!this.takes() || this.quiet[at] > 0 || ailment.holds() && (this.holds != null || this.traps.in() != null)) {
 			return false;
 		}
 		this.built[at] += this.carries(ailment.element()) ? amount * USED_TO : amount;
@@ -134,6 +141,9 @@ public final class BeastAilments {
 			this.quiet[i] = Math.max(0, this.quiet[i] - 1);
 		}
 		this.sicken(level);
+		if (this.traps.tick(level)) {
+			return true;
+		}
 		if (this.holds == null) {
 			return false;
 		}

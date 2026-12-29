@@ -6,6 +6,7 @@ import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.client.flow.ScabbardLayer;
 import life.shizune.mistinn.client.flow.ScabbardShape;
 import life.shizune.mistinn.client.gear.HungLayer;
+import life.shizune.mistinn.client.trap.SetPose;
 import life.shizune.mistinn.gear.Hung;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -25,6 +26,7 @@ public abstract class AvatarScabbardMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/Avatar;Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;F)V", at = @At("TAIL"), order = 2000)
 	private void mistinn$scabbard(final Avatar entity, final AvatarRenderState state, final float partialTicks, final CallbackInfo ci) {
 		SharpenPose.extract(entity, state);
+		SetPose.extract(entity, state);
 		Hung hung = HungLayer.hung(entity);
 		ScabbardShape.Worn worn = ScabbardLayer.worn(entity, state, hung);
 		state.setData(ScabbardLayer.KEY, worn);

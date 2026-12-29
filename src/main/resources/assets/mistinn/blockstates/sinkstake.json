@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "sprung=false": {
+      "model": "mistinn:block/sinkstake"
+    },
+    "sprung=true": {
+      "model": "mistinn:block/sinkstake_sprung"
+    }
+  }
+}

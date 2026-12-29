@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "ground": "mistinn:block/sinkstake_ground",
+    "particle": "mistinn:block/sinkstake_ground"
+  },
+  "elements": [
+    {
+      "from": [
+        -16,
+        0.15,
+        -16
+      ],
+      "to": [
+        32,
+        0.15,
+        32
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#ground"
+        }
+      }
+    }
+  ]
+}

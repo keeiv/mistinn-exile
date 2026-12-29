@@ -53,6 +53,7 @@ public final class Tiers {
 		FIXED.put(MistinnItems.FLASHBANG, Tier.II);
 		FIXED.put(MistinnItems.RING_SMOKE, Tier.II);
 		FIXED.put(MistinnItems.BELL_LURE, Tier.II);
+		FIXED.put(life.shizune.mistinn.registry.GearBlocks.SINKSTAKE.asItem(), Tier.II);
 		FIXED.put(MistinnItems.QUILL_WHISTLE, Tier.II);
 		FIXED.put(MistinnItems.WENDRAKE_PLUME, Tier.II);
 		for (int i = 0; i < life.shizune.mistinn.expedition.Salvage.KINDS.size(); i++) {

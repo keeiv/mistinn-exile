@@ -8,6 +8,7 @@ import life.shizune.mistinn.client.anim.DrawPose;
 import life.shizune.mistinn.client.anim.LegBend;
 import life.shizune.mistinn.client.gear.HungLayer;
 import life.shizune.mistinn.client.medical.TreatmentClient;
+import life.shizune.mistinn.client.trap.SetPose;
 import life.shizune.mistinn.client.view.OwnBody;
 import life.shizune.mistinn.medical.Treatment;
 import life.shizune.mistinn.registry.MistinnItems;
@@ -331,7 +332,7 @@ public final class SharpenPose {
 	}
 
 	/** A thing as a hand plainly holds it: from the body to its own model. */
-	private static Matrix4f resting(final ModelPart arm, final int side, final Matrix4f held) {
+	public static Matrix4f resting(final ModelPart arm, final int side, final Matrix4f held) {
 		return new Matrix4f().translation(arm.x / 16.0F, arm.y / 16.0F, arm.z / 16.0F).rotateZYX(arm.zRot, arm.yRot, arm.xRot)
 			.rotateX(-Mth.HALF_PI).rotateY(Mth.PI).translate(side / 16.0F, 2.0F / 16.0F, -10.0F / 16.0F).mul(held);
 	}
@@ -355,7 +356,7 @@ public final class SharpenPose {
 	}
 
 	/** Brings the fist of an arm to a spot; what it falls short of it, the shoulder gives a little of. */
-	private static void reach(final ModelPart arm, final int side, final Vector3f spot, final float w) {
+	public static void reach(final ModelPart arm, final int side, final Vector3f spot, final float w) {
 		if (w <= 0.0F) {
 			return;
 		}
@@ -377,9 +378,14 @@ public final class SharpenPose {
 		float in = folded * folded * (3.0F - 2.0F * folded);
 		float hip = side * 1.9F;
 		Vector3f foot = new Vector3f(Mth.lerp(in, hip, -side * 2.2F) - hip, HIP - DOWN * down - (front ? 3.0F : 1.9F) * folded * folded * folded, in * (front ? -7.0F : -3.6F));
-		float far = Math.min(foot.length(), 2.0F * HALF - 0.001F);
-		Vector3f along = foot.normalize();
-		Vector3f knee = new Vector3f(side * in, -0.1F * in, -1.0F + 0.45F * in);
+		fold(leg, hip, foot, new Vector3f(side * in, -0.1F * in, -1.0F + 0.45F * in), w);
+	}
+
+	/** Bends a leg from its hip, this far to the side, so that its foot is at {@code to} from there and its knee looks {@code way}. */
+	public static void fold(final ModelPart leg, final float hip, final Vector3f to, final Vector3f way, final float w) {
+		float far = Math.min(to.length(), 2.0F * HALF - 0.001F);
+		Vector3f along = new Vector3f(to).normalize();
+		Vector3f knee = new Vector3f(way);
 		knee.sub(new Vector3f(along).mul(along.dot(knee))).normalize();
 		float half = (float) Math.acos(far / (2.0F * HALF));
 		float cos = Mth.cos(half);
@@ -392,12 +398,12 @@ public final class SharpenPose {
 		LegBend.bend(leg, 2.0F * half * w);
 	}
 
-	private static void lay(final ModelPart part, final Vector3f at, final Quaternionf turn, final float w) {
+	public static void lay(final ModelPart part, final Vector3f at, final Quaternionf turn, final float w) {
 		move(part, at, w);
 		DrawPose.turn(part, DrawPose.of(part).slerp(turn, w));
 	}
 
-	private static void move(final ModelPart part, final Vector3f to, final float w) {
+	public static void move(final ModelPart part, final Vector3f to, final float w) {
 		part.x = Mth.lerp(w, part.x, to.x);
 		part.y = Mth.lerp(w, part.y, to.y);
 		part.z = Mth.lerp(w, part.z, to.z);
@@ -413,6 +419,7 @@ public final class SharpenPose {
 		if (mc.level == null) {
 			BLADES.clear();
 			BITES.clear();
+			SetPose.forgetAll();
 			return;
 		}
 		BITES.forEach((id, at) -> {

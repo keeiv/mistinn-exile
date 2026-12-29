@@ -53,7 +53,7 @@ public record BeastPart(String id, Vec3 from, Vec3 to, float toughness, List<Dro
 		// the beast faces -sin, +cos (Minecraft's yaw); its own +X is to its left as it looks
 		double x = local.x * cos - local.z * sin;
 		double z = local.x * sin + local.z * cos;
-		return beast.position().add(x, local.y, z);
+		return beast.position().add(x, local.y - BeastTraps.sunk(beast), z);
 	}
 
 	/** A point in the world, in the beast's own frame. */
@@ -62,7 +62,7 @@ public record BeastPart(String id, Vec3 from, Vec3 to, float toughness, List<Dro
 		double sin = Mth.sin(yaw);
 		double cos = Mth.cos(yaw);
 		Vec3 d = world.subtract(beast.position());
-		return new Vec3(d.x * cos + d.z * sin, d.y, -d.x * sin + d.z * cos);
+		return new Vec3(d.x * cos + d.z * sin, d.y + BeastTraps.sunk(beast), -d.x * sin + d.z * cos);
 	}
 
 	/** The first part box a line from {@code eye} along {@code look} meets within {@code reach} blocks; null for none. */
