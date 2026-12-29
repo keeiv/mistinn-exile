@@ -33,7 +33,7 @@ final class DragonLooks {
 	private static final int SAILS = 11;
 	private static final int MOUTH = 12;
 	private static final int SEAMS = 13;
-	/** The ticks after its death on which its light goes, a step at a time. */
+	/** The ticks on which its light goes, a step at a time, from when the end of it is seen from outside. */
 	private static final int[] GOES = {85, 97, 109, 124, 139, 156, 174, 190};
 	/** How many rings a second what it swallows goes down. */
 	private static final float SWALLOWS = 6.5F;
@@ -105,7 +105,7 @@ final class DragonLooks {
 		into[MOUTH] = Math.clamp(Math.max(0.0F, throat - RINGS + 1.0F) + Math.max(0.0F, fire) * 0.3F + 0.08F * left, 0.0F, 1.0F);
 		into[SEAMS] = Math.clamp((phase.ordinal() * 0.16F + 0.06F) * left * (0.75F + 0.25F * beats) + fire * 0.3F + body.ask(Channel.CAGE) * 0.25F, 0.0F, 1.0F);
 		if (!dragon.isAlive()) {
-			goes(dragon.deathTime + partial, into);
+			goes(dragon.deathTime + partial - DragonHunt.SEEN, into);
 		}
 	}
 

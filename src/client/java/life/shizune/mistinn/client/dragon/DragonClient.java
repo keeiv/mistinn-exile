@@ -13,6 +13,7 @@ import life.shizune.mistinn.dragon.DragonPlace;
 import life.shizune.mistinn.dragon.GhostFire;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.duel.Duel;
+import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.registry.DragonEntities;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -26,6 +27,9 @@ import org.jspecify.annotations.Nullable;
 public final class DragonClient {
 	private static @Nullable WhiteDragon dragon;
 	private static List<GhostFire> fires = List.of();
+
+	/** Whether the hunter is on its ground, though nothing may be left of it there. */
+	private static boolean ground;
 
 	private DragonClient() {
 	}
@@ -41,6 +45,8 @@ public final class DragonClient {
 	}
 
 	private static void tick(final Minecraft mc) {
+		DuelService.State state = DragonHud.state(mc);
+		ground = state != null && state.phase() != DuelService.SELECT && state.phase() != DuelService.DEPART;
 		WhiteDragon found = null;
 		List<GhostFire> burning = new ArrayList<>();
 		if (mc.level != null) {
@@ -55,7 +61,7 @@ public final class DragonClient {
 		dragon = found;
 		fires = burning;
 		DragonAir.tick(mc);
-		DragonMusic.tick(mc, DragonHud.state(mc));
+		DragonMusic.tick(mc, state);
 		DragonHud.tick(mc);
 		ComradeChord.tick(mc);
 		ComradeWords.tick(mc);
@@ -64,7 +70,7 @@ public final class DragonClient {
 
 	/** Whether this lies outside the ground it is fought on, where nobody can go. */
 	public static boolean beyond(final int x, final int z) {
-		if (dragon == null) {
+		if (!ground && dragon == null) {
 			return false;
 		}
 		Vec3 middle = Duel.WHITE_DRAGON.centre();

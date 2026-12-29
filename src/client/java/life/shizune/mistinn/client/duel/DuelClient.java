@@ -111,13 +111,14 @@ public final class DuelClient {
 		DuelService.State state = state(mc);
 		Duel duel = Duel.byIndex(state.duel());
 		int phase = state.phase();
-		boolean lost = phase == DuelService.END && state.outcome() == DuelService.LOST;
-		if ((phase == DuelService.INTRO || lost) && duel != null) {
-			// an end is seen out where they fell first, and only then from outside
-			long from = state.start() + (lost ? DragonHunt.DIMS : 0);
-			if (state.start() != begun && DuelCutscene.current() == null && (!lost || mc.level.getGameTime() >= from)) {
+		boolean over = phase == DuelService.END;
+		if ((phase == DuelService.INTRO || over) && duel != null) {
+			// an end is seen out in the hunter's own eyes first, and only then from outside
+			long from = state.start() + (!over ? 0 : state.outcome() == DuelService.WON ? DragonHunt.SEEN : DragonHunt.DIMS);
+			if (state.start() != begun && DuelCutscene.current() == null && (!over || mc.level.getGameTime() >= from)) {
 				begun = state.start();
-				DuelCutscene.begin(mc, duel, lost ? duel.clip + "_lost" : state.outcome() == DragonHunt.BRIEFLY ? duel.clip + "_short" : duel.clip, phase, state.foe(), from);
+				String which = over ? state.outcome() == DuelService.WON ? "_won" : "_lost" : state.outcome() == DragonHunt.BRIEFLY ? "_short" : "";
+				DuelCutscene.begin(mc, duel, duel.clip + which, phase, state.foe(), from);
 			}
 		} else if (DuelCutscene.current() != null) {
 			// the world has gone on without it
@@ -199,10 +200,6 @@ public final class DuelClient {
 		if (state.phase() == DuelService.SELECT && arrived >= 0) {
 			DuelCards.village(g, mc, arrived + delta.getGameTimeDeltaPartialTick(false), ARRIVED_TICKS);
 			return;
-		}
-		if (state.phase() == DuelService.END && state.outcome() == DuelService.WON && mc.level.getGameTime() - state.start() > 100L) {
-			Component hint = Component.translatable("duel.mistinn.skip.enter");
-			g.text(mc.font, hint, g.guiWidth() - mc.font.width(hint) - 8, g.guiHeight() - 14, 0x66FFFFFF, false);
 		}
 		if (state.phase() != DuelService.RESULT) {
 			return;

@@ -1,0 +1,60 @@
+{
+	"length": 580,
+	"draw": 0,
+	"drop": 0,
+	"itself": true,
+	"cuts": [
+		52,
+		78,
+		120,
+		168,
+		206,
+		300,
+		392,
+		448,
+		540
+	],
+	"cards": [],
+	"cues": [
+		{
+			"tick": 21,
+			"kind": "sound",
+			"what": "minecraft:block.calcite.step",
+			"at": "0.00,0.05,13.05",
+			"volume": 0.45,
+			"pitch": 0.87
+		},
+		{
+			"tick": 468,
+			"kind": "sound",
+			"what": "minecraft:block.calcite.step",
+			"at": "0.00,0.05,13.04",
+			"volume": 0.45,
+			"pitch": 0.87
+		},
+		{
+			"tick": 480,
+			"kind": "sound",
+			"what": "minecraft:block.calcite.step",
+			"at": "0.00,0.05,12.47",
+			"volume": 0.45,
+			"pitch": 0.9199999999999999
+		},
+		{
+			"tick": 491,
+			"kind": "sound",
+			"what": "minecraft:block.calcite.step",
+			"at": "0.00,0.05,11.88",
+			"volume": 0.45,
+			"pitch": 0.82
+		},
+		{
+			"tick": 503,
+			"kind": "sound",
+			"what": "minecraft:block.calcite.step",
+			"at": "0.00,0.05,11.32",
+			"volume": 0.45,
+			"pitch": 0.87
+		}
+	]
+}

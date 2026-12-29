@@ -60,6 +60,11 @@ final class DragonStagings {
 		}
 	}
 
+	/** Beaten, and up once more all the same: it is put where the end of it is seen from. */
+	static void beaten(final WhiteDragon dragon) {
+		stands(dragon, 0.0, DragonHunt.LAY, 0.0F);
+	}
+
 	/** Puts it down here, on its feet and still: this far to the east and the south of the middle of its ground. */
 	private static void stands(final WhiteDragon dragon, final double east, final double south, final float yaw) {
 		dragon.settle(Duel.WHITE_DRAGON.centre().add(east, 1.0, south), yaw);

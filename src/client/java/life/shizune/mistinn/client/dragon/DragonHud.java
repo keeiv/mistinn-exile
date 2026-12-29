@@ -163,9 +163,14 @@ public final class DragonHud implements HudElement {
 		float partial = delta.getGameTimeDeltaPartialTick(true);
 		DuelService.State state = state(mc);
 		DragonFalls.Tally tally = DragonFalls.of(mc.player);
-		if (state != null && state.phase() == DuelService.END && state.outcome() == DuelService.LOST) {
-			// everything goes, from the edge in; what comes after is seen from outside
-			float gone = Math.clamp((mc.level.getGameTime() - state.start() + partial - 6.0F) / (DragonHunt.DIMS - 12.0F), 0.0F, 1.0F);
+		if (state != null && state.phase() == DuelService.END) {
+			// everything goes; what comes after is seen from outside. A last blow landed is looked at a little longer, and goes faster
+			boolean won = state.outcome() == DuelService.WON;
+			float past = mc.level.getGameTime() - state.start() + partial;
+			float gone = Math.clamp(won ? (past - DragonHunt.SEEN + 16.0F) / 8.0F : (past - 6.0F) / (DragonHunt.DIMS - 12.0F), 0.0F, 1.0F);
+			if (won && FlashBlindClient.sees()) {
+				this.bar(g, dragon, Math.min(1.0F, (up + partial) / COMES), partial);
+			}
 			g.fill(0, 0, g.guiWidth(), g.guiHeight(), (int) (gone * 255.0F) << 24);
 			return;
 		}
@@ -176,8 +181,7 @@ public final class DragonHud implements HudElement {
 			hooks(g, tally);
 		}
 		if (FlashBlindClient.sees()) {
-			float over = state != null && state.phase() == DuelService.END ? Math.clamp((mc.level.getGameTime() - state.start() + partial - 50.0F) / 30.0F, 0.0F, 1.0F) : 0.0F;
-			this.bar(g, dragon, Math.min(1.0F, (up + partial) / COMES) * (1.0F - over), partial);
+			this.bar(g, dragon, Math.min(1.0F, (up + partial) / COMES), partial);
 			sides(g, mc, partial);
 		}
 	}

@@ -33,6 +33,8 @@ public final class DragonMusic {
 	private static int turning;
 	private static @Nullable SoundInstance once;
 	private static int lastPhase = -1;
+	/** A fight won has nothing played to it until its end is seen from outside: the last blow is heard by itself. */
+	private static boolean waits;
 
 	private DragonMusic() {
 	}
@@ -60,9 +62,16 @@ public final class DragonMusic {
 			}
 			if (phase == DuelService.END) {
 				mc.getMusicManager().stopPlaying();
-				play(mc, state.outcome() == DuelService.WON ? "won" : "lost");
+				waits = state.outcome() == DuelService.WON;
+				if (!waits) {
+					play(mc, "lost");
+				}
 			}
 			lastPhase = phase;
+		}
+		if (waits && phase == DuelService.END && mc.level.getGameTime() - state.start() >= DragonHunt.SEEN) {
+			waits = false;
+			play(mc, "won");
 		}
 		turning = Math.max(0, turning - 1);
 		WhiteDragon dragon = DragonClient.dragon();

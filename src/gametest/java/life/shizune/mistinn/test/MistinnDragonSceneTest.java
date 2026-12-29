@@ -156,31 +156,25 @@ public final class MistinnDragonSceneTest implements FabricClientGameTest {
 			return null;
 		});
 		context.waitFor(mc -> phase(mc) == DuelService.END, 100);
-		long start = context.computeOnClient(mc -> mc.player.getAttachedOrElse(DuelService.STATE, DuelService.State.WAITING).start());
-		Vec3 fell = context.computeOnClient(mc -> DragonClient.dragon().position());
-		if (parts.contains("won")) {
-			int next = 0;
-			while (context.computeOnClient(mc -> phase(mc)) == DuelService.END) {
-				int at = (int) (context.computeOnClient(mc -> mc.level.getGameTime()) - start);
-				if (at >= next) {
-					context.runOnClient(mc -> {
-						// kept in sight, as anybody would
-						Vec3 way = DragonClient.dragon() == null ? null : DragonClient.dragon().position().subtract(mc.player.position());
-						if (way != null) {
-							mc.player.setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
-						}
-					});
-					context.waitTick();
-					shot(context, String.format("scene-won-%04d", next));
-					next += 20;
-				} else {
-					context.waitTick();
-				}
-			}
+		for (int i = 0; i < 4; i++) {
+			context.waitTicks(8);
+			shot(context, "scene-won-own-" + i);
 		}
-		context.waitFor(mc -> phase(mc) == DuelService.RESULT, 700);
-		double slid = context.computeOnClient(mc -> DragonClient.dragon().position().subtract(fell).horizontalDistance());
-		MistinnDuelTest.check(slid < 3.0, "it lies where it fell: " + slid);
+		context.waitFor(mc -> DuelCutscene.current() != null, 60);
+		if (parts.contains("won")) {
+			this.seen(context, "won", DragonHunt.WON - DragonHunt.SEEN, 12);
+		} else {
+			this.skips(context);
+		}
+		context.waitFor(mc -> phase(mc) == DuelService.RESULT, 100);
+		context.waitTicks(3);
+		MistinnDuelTest.onServer(context, server -> {
+			ServerPlayer player = hunter(server);
+			MistinnDuelTest.check(dragon(server) == null, "nothing lies there any more");
+			MistinnDuelTest.check(player.level().getBlockState(Duel.WHITE_DRAGON.origin.offset(0, 0, -8)).isAir(), "but the shape of it is left in the salt");
+			MistinnDuelTest.check(player.position().distanceTo(Duel.WHITE_DRAGON.hunterMark()) < 1.0, "and the hunter stands before it: " + player.position());
+			return null;
+		});
 		context.waitTicks(30);
 		shot(context, "scene-won-result");
 		context.waitFor(mc -> phase(mc) == DuelService.SELECT, 400);
