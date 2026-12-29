@@ -48,6 +48,10 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `mob/mist_finch/*.ogg` | `synth:a few thin sliding notes from a treetop for its song; two or three dry sips for its warning; fast light wingbeats of several birds thinning out for a flock going up; one note cut short when struck` | project synthesis |
 | `mob/wendrake/*.ogg` | `synth:a large bird-like throat through the resonances of a long neck, its breath, claws on earth, and long feathers opening in the wind` | project synthesis |
 | `mob/white_dragon/**/*.ogg` | `synth:a cracked bell in a great chest behind a very long throat, salt breaking underfoot, stiff sails, and cold flame shaped from glass rims and drawn air` | project synthesis |
+| `duel/comrade/body/*.ogg` | `synth:a knee and buckles on salt, a hand on a sleeve, a glass needle, thread, and a blade on stone` | project synthesis |
+| `duel/comrade/great/*.ogg` | `vsco_ce:tuba`; `vsco_ce:F horn`; `vsco_ce:tenor trombone`; `vsco_ce:flute`; `vsco_ce:VSCO 1 drums and metal`; `vcsl:tubular bells and bass drum`; `synth:a blade against a line, a whistling arrow, a struck shield` | CC0 1.0 sources + project synthesis |
+| `duel/comrade/horn/*.ogg` | `synth:salt cracking under a great bronze horn, its body ringing after, air over its mouth`; `vsco_ce:tuba`; `vsco_ce:F horn`; `vsco_ce:tenor trombone`; `vsco_ce:flute` | CC0 1.0 sources + project synthesis |
+| `duel/comrade/song/*.ogg` | `vsco_ce:tuba`; `vsco_ce:F horn`; `vsco_ce:tenor trombone`; `vsco_ce:flute` | CC0 1.0 sources, arranged and mixed for this project |
 | `duel/white_dragon/*.ogg` | `synth:knees and buckles on salt, a pulse heard from inside, hooks off a cord, cracking salt`; `vcsl:one tubular bell (bar_in)` | project synthesis |
 | `item/quill_whistle_*.ogg` | `synth:a stopped pipe cut from a quill, two notes, with the breath over its edge` | project synthesis |
 | `mob/salt_crab/*.ogg` | `synth:dry clicks of eight small legs over sand, a claw shut on itself, sand thrown aside, and a cracked shell` | project synthesis |

@@ -28,6 +28,8 @@ final class ComradeDodge {
 	private static final double OFF = 0.03;
 	private static final double[] RUNS = {1.6, 3.2, 5.5, 9.0, 13.0};
 	private static final int WAYS = 12;
+	/** How long it is until they slip by something the same way again, in ticks. */
+	private static final int SLIPS = 100;
 
 	private ComradeDodge() {
 	}
@@ -57,17 +59,19 @@ final class ComradeDodge {
 			}
 		}
 		Vec3 toward = self.faces();
-		if (self.arm() == ComradeArm.LONGSWORD && self.breath.has(ComradeMove.FORESIGHT.price) && self.rested(ComradeMove.FORESIGHT, 100)) {
-			float starts = Math.max(can, falls - 0.2F);
-			ComradeWays.Does back = new ComradeWays.Does(from, toward, ComradeMove.FORESIGHT, starts);
-			best = better(self, best, omen, now, back, ComradeMove.FORESIGHT, toward, 0.0, starts, NARROW, 0.1, from, wanted);
+		ComradeMove slip = ComradeMove.of(ComradeMove.Kind.SLIP, self.who(), self.arm());
+		if (slip != null && self.breath.has(slip.price) && self.rested(slip, SLIPS)) {
+			float starts = Math.max(can, falls - slip.spares() * 0.05F - 0.15F);
+			ComradeWays.Does by = new ComradeWays.Does(from, toward, slip, starts, 0.0);
+			best = better(self, best, omen, now, by, slip, toward, 0.0, starts, NARROW, 0.1, by.at(starts + slip.length * 0.05F), wanted);
 		}
-		if (self.arm().guards && self.breath.has(ComradeMove.GUARD.price)) {
+		ComradeMove guard = ComradeMove.of(ComradeMove.Kind.GUARD, self.who(), self.arm());
+		if (guard != null && self.breath.has(guard.price)) {
 			float starts = Math.max(can, falls - RAISED);
 			float through = omen.harm(new ComradeWays.Stand(from), now, NARROW) * THROUGH;
 			double cost = through * HARMS + 0.3;
 			if (cost < best.cost) {
-				best = new Answer(ComradeMove.GUARD, toward, 0.0, starts, through, cost);
+				best = new Answer(guard, toward, 0.0, starts, through, cost);
 			}
 		}
 		return best;

@@ -1,6 +1,9 @@
 package life.shizune.mistinn.comrade;
 
+import java.util.EnumSet;
+import java.util.Set;
 import life.shizune.mistinn.dragon.DragonOmen;
+import life.shizune.mistinn.dragon.GhostFire;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,8 +30,11 @@ final class ComradeMind {
 	/** How far a place is that they run to rather than walk. */
 	private static final double RUNS = 3.5;
 	private static final double WIDE = 0.4;
+	/** How near to where they mean to be is there. */
+	private static final double PLACED = 1.2;
 	/** How near they have to be to somebody to put their hands on them. */
 	private static final double HANDS = 1.8;
+	private static final Set<ComradeMove.Kind> STRIKES = EnumSet.of(ComradeMove.Kind.BLOW, ComradeMove.Kind.SHOW, ComradeMove.Kind.SWAP, ComradeMove.Kind.SLIP);
 	/** Where each of them stands with the hunter before it begins: so far to the right, and so far ahead. */
 	private static final double[][] BESIDE = {{2.8, -0.6}, {-2.8, -1.4}, {-4.6, 0.2}};
 
@@ -39,6 +45,7 @@ final class ComradeMind {
 		int answers;
 		int hurts;
 		int helps;
+		int shows;
 	}
 
 	private final Comrade self;
@@ -49,6 +56,8 @@ final class ComradeMind {
 	private long answered;
 	private long due;
 	private int rests;
+	/** The lamp they are letting come on. */
+	private @Nullable GhostFire fire;
 
 	ComradeMind(final Comrade self) {
 		this.self = self;
@@ -68,6 +77,9 @@ final class ComradeMind {
 	/** What they turn to as they strike. */
 	Vec3 aims() {
 		WhiteDragon dragon = this.self.dragon();
+		if (this.fire != null && this.fire.isAlive() && this.self.move() == ComradeMove.THROUGH_FIRE) {
+			return this.fire.position();
+		}
 		AABB part = dragon == null ? null : this.post.at(dragon);
 		return part == null ? this.looks() : part.getCenter();
 	}
@@ -87,7 +99,7 @@ final class ComradeMind {
 	}
 
 	void ended(final ComradeMove move) {
-		if (move.kind == ComradeMove.Kind.BLOW) {
+		if (STRIKES.contains(move.kind)) {
 			// wherever they have just struck from is where they are looked for
 			this.post.leaves(this.self.position());
 			this.rests = (int) Math.round(RESTS * this.self.flesh.hurt().breath());
@@ -127,11 +139,14 @@ final class ComradeMind {
 		this.self.eyes.look(dragon);
 		long now = level.getGameTime();
 		DragonOmen omen = this.self.eyes.omen();
+		if (this.self.band() != null) {
+			this.self.band().sees(omen, now);
+		}
 		ComradeMove move = this.self.move();
 		if (move != null && !this.breaks(move)) {
 			return;
 		}
-		if (this.lamp(dragon) || this.danger(omen, now) || move != null) {
+		if (this.lamp(dragon, now) || this.danger(omen, now) || move != null) {
 			return;
 		}
 		if (this.helps() || this.tends(omen, now)) {
@@ -143,8 +158,10 @@ final class ComradeMind {
 	/** Whether they could be off again out of what they are at. */
 	private boolean breaks(final ComradeMove move) {
 		return switch (move.kind) {
-			case TEND, HELP -> true;
+			case TEND, HELP, PLAY -> true;
 			case DOWN -> false;
+			// for nothing but what is about to fall on them
+			case SHOW -> this.self.moveTicks() >= move.settled();
 			default -> this.self.moveTicks() >= move.free;
 		};
 	}
@@ -152,18 +169,28 @@ final class ComradeMind {
 	// ── What comes at them ─────────────────────────────────────────
 
 	/** A lamp on its way to them is met as late as they can: turned if they have something to turn it with, stepped out of if not. */
-	private boolean lamp(final WhiteDragon dragon) {
+	private boolean lamp(final WhiteDragon dragon, final long now) {
 		DragonOmen.Flight flight = this.self.eyes.lamp(dragon);
-		if (flight == null || flight.left() > LAMP) {
+		if (flight == null) {
 			return false;
 		}
 		Vec3 toward = flight.fire().position().subtract(this.self.position()).multiply(1.0, 0.0, 1.0);
+		if (this.self.move() == null && ComradeShow.through(this.self, flight, now)) {
+			this.shows(new ComradeShow.Cue(ComradeMove.THROUGH_FIRE, toward, 0.0F), now);
+			this.fire = flight.fire();
+			this.score.answers++;
+			return true;
+		}
+		if (flight.left() > LAMP) {
+			return false;
+		}
 		if (toward.lengthSqr() < 1.0E-4) {
 			return false;
 		}
 		Vec3 from = toward.normalize();
-		if (this.self.arm().guards && this.self.breath.has(ComradeMove.GUARD.price) && this.self.move() != ComradeMove.GUARD) {
-			this.self.begins(ComradeMove.GUARD, from);
+		ComradeMove guard = ComradeMove.of(ComradeMove.Kind.GUARD, this.self.who(), this.self.arm());
+		if (guard != null && this.self.breath.has(guard.price) && this.self.move() != guard) {
+			this.self.begins(guard, from);
 			this.score.answers++;
 			return true;
 		}
@@ -265,6 +292,9 @@ final class ComradeMind {
 			this.self.begins(wants, away.scale(-1.0));
 			return true;
 		}
+		if (wants == ComradeMove.WHET) {
+			return false;
+		}
 		Vec3 out = this.self.position().add(away.normalize().scale(6.0));
 		if (away.length() < 16.0 && this.self.stands(out)) {
 			this.self.feet.go(out, true);
@@ -273,19 +303,39 @@ final class ComradeMind {
 		return false;
 	}
 
+	/** One of those they are looked at for. */
+	private void shows(final ComradeShow.Cue cue, final long now) {
+		this.fire = null;
+		this.self.band().shown(this.self, now);
+		this.self.begins(cue.move(), cue.way(), cue.far());
+		this.score.shows++;
+		if (cue.move() == ComradeMove.SETTLE) {
+			this.self.owed(true);
+		}
+	}
+
 	// ── The dragon ─────────────────────────────────────────────────
 
 	private void fights(final WhiteDragon dragon, final @Nullable DragonOmen omen, final long now) {
+		boolean turn = this.self.band() != null && this.self.band().turn(this.self, now);
+		this.post.seen(turn);
 		this.post.look(dragon, omen);
 		AABB part = this.post.at(dragon);
 		if (part != null && this.rests <= 0) {
-			ComradeMove blow = ComradeArts.best(this.self, omen, now, part);
+			ComradeShow.Cue cue = ComradeShow.best(this.self, omen, now, part);
+			if (cue != null) {
+				this.shows(cue, now);
+				return;
+			}
+			// whoever's turn it is gets to where they can be seen first
+			ComradeMove blow = turn && ComradePost.flat(this.post.place(), this.self.position()) > PLACED ? null : ComradeArts.best(this.self, omen, now, part);
 			if (blow != null) {
 				this.self.begins(blow, ComradeArts.toward(this.self.position(), part));
 				return;
 			}
 		}
-		Vec3 place = this.post.place();
+		Vec3 stair = ComradeShow.stair(this.self, now);
+		Vec3 place = stair == null ? this.post.place() : stair;
 		double far = ComradePost.flat(place, this.self.position());
 		if (far < 0.4) {
 			this.self.feet.stop();

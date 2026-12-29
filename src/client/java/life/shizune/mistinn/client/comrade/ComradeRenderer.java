@@ -15,6 +15,7 @@ import life.shizune.mistinn.registry.MistinnAttachments;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.weapon.WeaponStyle;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.model.object.projectile.ArrowModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
@@ -22,12 +23,18 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 
 /** Those who come along, in the player's shape: 3412 in the skin of whoever looks, as ever, and the two from the village in their own. */
 public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleRenderState, ApostleModel> {
 	private final ApostleModel wide;
 	private final ApostleModel slim;
+	private final ArrowModel arrow;
+	/** How far round them something of theirs may be in the air. */
+	private static final double ABOUT = 12.0;
 
 	public ComradeRenderer(final EntityRendererProvider.Context context) {
 		super(context, new ApostleModel(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
@@ -37,6 +44,9 @@ public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleR
 		this.addLayer(new ApostleGear.Armour(this, context, PlayerModelType.SLIM));
 		this.addLayer(new ApostleGear.Scabbard(this));
 		this.addLayer(new ApostleGear.Case(this, context));
+		this.arrow = new ArrowModel(context.bakeLayer(ModelLayers.ARROW));
+		this.addLayer(new ComradeGear.Nocked(this, this.arrow));
+		this.addLayer(new ComradeGear.Lines(this));
 	}
 
 	/** The skin each of them is drawn in. */
@@ -55,20 +65,28 @@ public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleR
 
 	@Override
 	public void extractRenderState(final Comrade entity, final ApostleRenderState into, final float partialTicks) {
-		super.extractRenderState(entity, into, partialTicks);
 		if (!(into instanceof ComradeRenderState state)) {
+			super.extractRenderState(entity, into, partialTicks);
 			return;
 		}
 		state.who = entity.who();
 		state.arm = entity.arm();
 		state.act = entity.move();
+		state.far = entity.far();
+		for (int i = 0; i < state.hands.length; i++) {
+			state.hands[i] = entity.hand(i);
+		}
+		state.moveTicks = state.act == null ? 0.0F : Math.max(0.0F, (float) (entity.level().getGameTime() - entity.moveStart()) + partialTicks - 1.0F);
+		state.tells();
+		entity.drawn = state.ticks();
+		super.extractRenderState(entity, into, partialTicks);
+		this.hands(entity, state);
 		state.skin = skin(state.who);
 		state.style = WeaponStyle.of(entity.getMainHandItem());
 		state.headEquipment = ItemStack.EMPTY;
 		state.legsEquipment = ItemStack.EMPTY;
 		state.feetEquipment = ItemStack.EMPTY;
 		state.bugs = entity.getAttachedOrElse(MistinnAttachments.WORN_CASE, -1);
-		state.moveTicks = state.act == null ? 0.0F : Math.max(0.0F, (float) (entity.level().getGameTime() - entity.moveStart()) + partialTicks - 1.0F);
 		ApostleWounds.feel(entity.getId(), entity.felt(), state.ageInTicks, state.wounds);
 		state.walkAnimationPos = ApostleWounds.stride(state.walkAnimationPos, state.wounds);
 		state.pose();
@@ -84,6 +102,32 @@ public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleR
 		}
 	}
 
+	/** What the take has in their hands, and out of them. */
+	private void hands(final Comrade entity, final ComradeRenderState state) {
+		if (state.held < 0) {
+			state.rightHandItemState.clear();
+		} else if (state.act != null && state.brought(state.held) != state.arm) {
+			this.itemModelResolver.updateForLiving(state.rightHandItemState, new ItemStack(state.brought(state.held).item()), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
+		}
+		if (!state.shielded) {
+			state.leftHandItemState.clear();
+		}
+		for (ComradeRenderState.Loose one : state.loose) {
+			if (one.what < ComradeRenderState.SHIELD) {
+				this.itemModelResolver.updateForLiving(one.item, new ItemStack(state.brought(one.what).item()), ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, entity);
+			} else if (one.what == ComradeRenderState.SHIELD) {
+				this.itemModelResolver.updateForLiving(one.item, new ItemStack(Items.SHIELD), ItemDisplayContext.THIRD_PERSON_LEFT_HAND, entity);
+			}
+		}
+	}
+
+	/** What they have thrown is to be seen even when they are not. */
+	@Override
+	protected AABB getBoundingBoxForCulling(final Comrade entity, final float partialTicks) {
+		AABB box = super.getBoundingBoxForCulling(entity, partialTicks);
+		return entity.move() == null ? box : box.inflate(ABOUT, 4.0, ABOUT);
+	}
+
 	@Override
 	protected void setupRotations(final ApostleRenderState state, final PoseStack pose, final float bodyRot, final float entityScale) {
 		super.setupRotations(state, pose, bodyRot, entityScale);
@@ -97,6 +141,9 @@ public final class ComradeRenderer extends HumanoidMobRenderer<Comrade, ApostleR
 	public void submit(final ApostleRenderState state, final PoseStack pose, final SubmitNodeCollector collector, final CameraRenderState camera) {
 		this.model = state.skin.model() == PlayerModelType.SLIM ? this.slim : this.wide;
 		super.submit(state, pose, collector, camera);
+		if (state instanceof ComradeRenderState comrade) {
+			ComradeGear.loose(comrade, this.arrow, pose, collector);
+		}
 	}
 
 	@Override

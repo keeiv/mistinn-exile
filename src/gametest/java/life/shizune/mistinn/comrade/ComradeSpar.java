@@ -8,6 +8,7 @@ import java.util.Map;
 import life.shizune.mistinn.dragon.DragonOmen;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.registry.DragonEntities;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -20,6 +21,7 @@ public final class ComradeSpar {
 	/** Everything they think with. */
 	public static final List<String> THINKS = List.of("comrade/Comrade", "comrade/ComradeActs", "comrade/ComradeArts", "comrade/ComradeBand", "comrade/ComradeBreath", "comrade/ComradeDodge",
 		"comrade/ComradeEyes", "comrade/ComradeFeet", "comrade/ComradeKit", "comrade/ComradeMind", "comrade/ComradeMove", "comrade/ComradePost", "comrade/ComradeWays", "comrade/ComradeWho",
+		"comrade/ComradeShow", "comrade/ComradeTake", "comrade/ComradeArrow", "comrade/ComradeArm", "comrade/ComradeParty",
 		"dragon/DragonOmen", "dragon/DragonCrowd");
 
 	/** What one of them came to. */
@@ -57,6 +59,32 @@ public final class ComradeSpar {
 		this.health = dragon.getHealth();
 	}
 
+	/** What of the takes does not go with the moves they are of. */
+	public static List<String> takes() {
+		List<String> wrong = new ArrayList<>();
+		for (ComradeMove move : ComradeMove.values()) {
+			for (ComradeWho who : ComradeWho.values()) {
+				if (move.who != null && move.who != who || move.arm != null && !who.may(List.of(move.arm))) {
+					continue;
+				}
+				ComradeTake take = ComradeTake.of(move.clip(who));
+				if (take.length <= 1.0F) {
+					wrong.add(move + " has no take for " + who);
+				} else if (move.kind != ComradeMove.Kind.DOWN && Math.abs(take.length - move.length) > 0.5F) {
+					wrong.add(move + " is " + move.length + " long, and its take for " + who + " " + take.length);
+				} else if (move.kind != ComradeMove.Kind.DOWN && take.held((int) take.length) < 0) {
+					wrong.add(move + " ends with nothing in hand for " + who);
+				}
+				for (ComradeMove.Hit hit : move.hits) {
+					if (hit.near() && hit.of() != ComradeMove.Of.SHOVE && move != ComradeMove.HORN_BELL && take.held(hit.tick()) < 0) {
+						wrong.add(move + " strikes with nothing in hand at " + hit.tick());
+					}
+				}
+			}
+		}
+		return wrong;
+	}
+
 	public Comrade joins(final ServerLevel level, final ComradeWho who, final ComradeArm... arms) {
 		Comrade one = DragonEntities.COMRADE.create(level, EntitySpawnReason.COMMAND);
 		Vec3 at = this.hunter.position().add(2.0 * this.all.size() - 2.0, 0.0, 4.0);
@@ -70,6 +98,8 @@ public final class ComradeSpar {
 	/** One tick looked at. */
 	public void goes(final ServerLevel level) {
 		this.tick++;
+		// whoever fights it has their eyes on it
+		this.hunter.lookAt(EntityAnchorArgument.Anchor.EYES, this.dragon.where("head"));
 		this.done += Math.max(0.0F, this.health - this.dragon.getHealth());
 		if (this.dragon.getHealth() < this.dragon.getMaxHealth() * 0.9F) {
 			// it is kept at the same stretch of the fight all along
@@ -120,9 +150,10 @@ public final class ComradeSpar {
 			this.done * 1200.0 / this.tick));
 		this.all.forEach((one, told) -> {
 			ComradeMind.Score score = one.mind.score;
-			out.append(String.format(Locale.ROOT, "  %s: blows %d landed %d, answers %d, struck %d, fell %d, needles left %d, helped %d; ran %.2f, walked %.2f, down %.2f of the time, stood still %d"
-				+ " at most, by the hunter %.2f, breath %.0f on the whole%n  %s%n", one.who(), score.blows, score.landed, score.answers, score.hurts, one.fell(), one.kit.needles(), score.helps,
-				told.running / (double) this.tick, told.walking / (double) this.tick, told.down / (double) this.tick, told.longest,
+			out.append(String.format(Locale.ROOT, "  %s: blows %d landed %d, shown %d, answers %d, struck %d, fell %d, needles left %d, helped %d;"
+				+ " ran %.2f, walked %.2f, down %.2f of the time, stood still %d at most, by the hunter %.2f, breath %.0f on the whole%n  %s%n",
+				one.who(), score.blows, score.landed, score.shows, score.answers, score.hurts, one.fell(),
+				one.kit.needles(), score.helps, told.running / (double) this.tick, told.walking / (double) this.tick, told.down / (double) this.tick, told.longest,
 				told.near / (double) this.tick, told.breath / this.tick, told.moves));
 			told.lines.stream().limit(lines).forEach(line -> out.append("    ").append(line).append(System.lineSeparator()));
 		});

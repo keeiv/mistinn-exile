@@ -2,6 +2,7 @@ package life.shizune.mistinn.registry;
 
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.comrade.Comrade;
+import life.shizune.mistinn.comrade.ComradeArrow;
 import life.shizune.mistinn.dragon.GhostFire;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -43,6 +44,17 @@ public final class DragonEntities {
 		.updateInterval(1)
 		.noSave()
 		.noSummon());
+
+	/** What the one with the bow lets fly. */
+	public static final EntityType<ComradeArrow> COMRADE_ARROW = register("comrade_arrow",
+		EntityType.Builder.<ComradeArrow>of(ComradeArrow::new, MobCategory.MISC)
+		.sized(0.3F, 0.3F)
+		.eyeHeight(0.15F)
+		.clientTrackingRange(8)
+		.updateInterval(1)
+		.noSave()
+		.noSummon()
+		.fireImmune());
 
 	private DragonEntities() {
 	}

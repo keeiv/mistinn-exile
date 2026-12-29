@@ -7,9 +7,9 @@ import net.minecraft.world.phys.Vec3;
 final class ComradeWays {
 	/** How long it takes them to be off, in seconds, and how long a roll carries them. */
 	private static final float OFF = 0.12F;
-	private static final float ROLLS = 0.5F;
+	private static final float ROLLS = 0.625F;
 	/** How far a roll goes in all, and what of it nothing reaches them through. */
-	static final double FAR = 3.2;
+	static final double FAR = 3.4;
 	private static final float SPARES = 0.55F;
 
 	/** Staying where they are. */
@@ -49,10 +49,10 @@ final class ComradeWays {
 	}
 
 	/** Something they do, begun this long from now with their face this way, and standing at the end of it. */
-	record Does(Vec3 from, Vec3 forward, ComradeMove move, float starts) implements DragonOmen.Way {
+	record Does(Vec3 from, Vec3 forward, ComradeMove move, float starts, double far) implements DragonOmen.Way {
 		@Override
 		public Vec3 at(final float seconds) {
-			double[] by = this.move.carried(Math.clamp((seconds - this.starts) * 20.0F, 0.0F, this.move.length));
+			double[] by = this.move.carried(Math.clamp((seconds - this.starts) * 20.0F, 0.0F, this.move.length), this.far);
 			Vec3 right = new Vec3(-this.forward.z, 0.0, this.forward.x);
 			return this.from.add(this.forward.scale(by[0])).add(right.scale(by[1]));
 		}
