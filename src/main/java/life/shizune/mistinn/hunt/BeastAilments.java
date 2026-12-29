@@ -38,6 +38,7 @@ public final class BeastAilments {
 	private final BeastTraps traps;
 	private final Capture capture;
 	private final BeastWind wind;
+	private final BeastMeal meal;
 	private final float[] built = new float[BeastAilment.values().length];
 	private final int[] times = new int[BeastAilment.values().length];
 	private final int[] quiet = new int[BeastAilment.values().length];
@@ -51,6 +52,7 @@ public final class BeastAilments {
 		this.traps = new BeastTraps(beast);
 		this.capture = new Capture(beast);
 		this.wind = new BeastWind(beast);
+		this.meal = new BeastMeal(beast);
 	}
 
 	/** The traps it has trodden on: they hold it as paralysis and sleep do, and one of them all at a time. */
@@ -66,6 +68,11 @@ public final class BeastAilments {
 	/** How much breath it has left. */
 	public BeastWind wind() {
 		return this.wind;
+	}
+
+	/** The meat it has smelled, and is at. */
+	public BeastMeal meal() {
+		return this.meal;
 	}
 
 	/** Puts this much of one into it, 1 for a shot worth calling one; returns whether that was enough. */
@@ -159,12 +166,17 @@ public final class BeastAilments {
 		}
 		this.sicken(level);
 		if (this.traps.tick(level)) {
+			this.meal.leave();
 			return true;
 		}
 		if (this.holds == null) {
+			if (this.meal.tick(level, this.beast.getTarget())) {
+				return true;
+			}
 			this.wind.tick(level, this.beast.getTarget());
 			return this.wind.stopped();
 		}
+		this.meal.leave();
 		this.beast.getNavigation().stop();
 		if (this.left % 4 == 0) {
 			this.holds.element().trail(level, this.holds == BeastAilment.SLEEP ? this.beast.ahead(this.beast.length() * 0.35, 1.2) : this.middle(), 3,

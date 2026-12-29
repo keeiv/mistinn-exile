@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "eaten=0,facing=north": {
+      "model": "mistinn:block/bloody_haunch"
+    },
+    "eaten=0,facing=east": {
+      "model": "mistinn:block/bloody_haunch",
+      "y": 90
+    },
+    "eaten=0,facing=south": {
+      "model": "mistinn:block/bloody_haunch",
+      "y": 180
+    },
+    "eaten=0,facing=west": {
+      "model": "mistinn:block/bloody_haunch",
+      "y": 270
+    },
+    "eaten=1,facing=north": {
+      "model": "mistinn:block/bloody_haunch_gnawed"
+    },
+    "eaten=1,facing=east": {
+      "model": "mistinn:block/bloody_haunch_gnawed",
+      "y": 90
+    },
+    "eaten=1,facing=south": {
+      "model": "mistinn:block/bloody_haunch_gnawed",
+      "y": 180
+    },
+    "eaten=1,facing=west": {
+      "model": "mistinn:block/bloody_haunch_gnawed",
+      "y": 270
+    },
+    "eaten=2,facing=north": {
+      "model": "mistinn:block/bloody_haunch_bone"
+    },
+    "eaten=2,facing=east": {
+      "model": "mistinn:block/bloody_haunch_bone",
+      "y": 90
+    },
+    "eaten=2,facing=south": {
+      "model": "mistinn:block/bloody_haunch_bone",
+      "y": 180
+    },
+    "eaten=2,facing=west": {
+      "model": "mistinn:block/bloody_haunch_bone",
+      "y": 270
+    }
+  }
+}

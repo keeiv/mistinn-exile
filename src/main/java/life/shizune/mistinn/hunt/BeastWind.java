@@ -52,9 +52,9 @@ public final class BeastWind {
 	private static final int GASPS = 17;
 	private static final Identifier PACE = Mistinn.id("weary");
 
-	/** What one sees of it: nothing, that it is tired, or that it has stopped for breath. */
+	/** What one sees of it: nothing, that it is tired, that it has stopped for breath, or that it is at a meal. */
 	public enum State {
-		FRESH, TIRED, STOPPED
+		FRESH, TIRED, STOPPED, EATING
 	}
 
 	/** Its state's place in the list, sent to everyone so that it can be drawn. */
@@ -189,6 +189,11 @@ public final class BeastWind {
 		this.show(State.FRESH);
 	}
 
+	/** It has its head down to a meal, or has left it. */
+	void eats(final boolean at) {
+		this.show(at ? State.EATING : this.tired() ? State.TIRED : State.FRESH);
+	}
+
 	private void show(final State state) {
 		if (of(this.beast) == state) {
 			return;
@@ -198,7 +203,7 @@ public final class BeastWind {
 		if (speed != null) {
 			speed.removeModifier(PACE);
 			if (state != State.FRESH) {
-				speed.addTransientModifier(new AttributeModifier(PACE, state == State.STOPPED ? -1.0 : SLOWER, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+				speed.addTransientModifier(new AttributeModifier(PACE, state == State.TIRED ? SLOWER : -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			}
 		}
 	}

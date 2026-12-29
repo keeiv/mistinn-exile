@@ -8,9 +8,9 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
 
-/** A breaching cask carried: set down like any block, though not where two are fighting it out head on. */
-public final class CaskItem extends BlockItem {
-	public CaskItem(final Block block, final Properties properties) {
+/** A piece of hunting gear carried: set down like any block, though not where two are fighting it out head on. */
+public final class LaidItem extends BlockItem {
+	public LaidItem(final Block block, final Properties properties) {
 		super(block, properties);
 	}
 
@@ -18,7 +18,7 @@ public final class CaskItem extends BlockItem {
 	public InteractionResult place(final BlockPlaceContext context) {
 		if (DuelService.practice(context.getLevel())) {
 			if (context.getPlayer() instanceof ServerPlayer hunter) {
-				hunter.sendOverlayMessage(Component.translatable("message.mistinn.cask.duel"));
+				hunter.sendOverlayMessage(Component.translatable("message.mistinn.gear.duel", this.getName(context.getItemInHand())));
 			}
 			return InteractionResult.FAIL;
 		}
