@@ -3,10 +3,12 @@ package life.shizune.mistinn.test;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.registry.BowItems;
+import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.bow.BowDraw;
 import life.shizune.mistinn.weapon.bow.BowShot;
+import life.shizune.mistinn.weapon.bow.BowStep;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -123,6 +125,37 @@ public final class MistinnBowTest {
 		leave(hunter);
 		helper.assertTrue(wrong.isEmpty(), "of ten, at these distances: " + wrong);
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void aStepToEachDraw(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		ItemStack bow = hunter.getMainHandItem();
+		hunter.setOnGround(true);
+		boolean slack = BowStep.handle(hunter, 90.0F);
+		bow.use(helper.getLevel(), hunter, InteractionHand.MAIN_HAND);
+		float before = BowDraw.drawn(hunter, 0.0F);
+		boolean first = BowStep.handle(hunter, 90.0F);
+		float gained = BowDraw.drawn(hunter, 0.0F) - before;
+		float spent = StaminaService.max(hunter) - StaminaService.get(hunter);
+		boolean slips = RollService.dodging(hunter);
+		boolean second = BowStep.handle(hunter, 90.0F);
+		hunter.stopUsingItem();
+		// a hunter still slipping by a blow cannot take the string
+		helper.runAfterDelay(BowStep.ANIM_TICKS, () -> {
+			hunter.setOnGround(true);
+			bow.use(helper.getLevel(), hunter, InteractionHand.MAIN_HAND);
+			boolean again = BowStep.handle(hunter, 90.0F);
+			RollService.request(hunter, 90.0F);
+			boolean dropped = !BowDraw.drawing(hunter);
+			leave(hunter);
+			helper.assertTrue(!slack, "no step with the string down");
+			helper.assertTrue(first && slips && Math.abs(gained - BowStep.GAINED) < 0.6F, "one with it back, and the draw goes on: " + gained);
+			helper.assertTrue(Math.abs(spent - BowStep.COST) < 0.01F, "it costs its breath: " + spent);
+			helper.assertTrue(!second && again, "one to a draw: a second " + second + ", in the next " + again);
+			helper.assertTrue(dropped, "a roll lets the string down");
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = 40)

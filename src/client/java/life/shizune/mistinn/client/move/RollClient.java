@@ -2,10 +2,11 @@ package life.shizune.mistinn.client.move;
 
 import java.util.HashMap;
 import java.util.Map;
-import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.body.Body;
 import life.shizune.mistinn.body.BodyPart;
 import life.shizune.mistinn.body.UsableBody;
+import life.shizune.mistinn.client.bow.BowStepClient;
+import life.shizune.mistinn.client.flow.FlowClient;
 import life.shizune.mistinn.client.trial.BoonClient;
 import life.shizune.mistinn.path.Floored;
 import life.shizune.mistinn.skill.SlideService;
@@ -110,6 +111,7 @@ public final class RollClient {
 			return;
 		}
 		WANTED.tick(() -> tryRoll(player));
+		BowStepClient.tick(mc);
 		// 滑鏟: crouch pressed while running (the run ends the moment crouch goes down, so it is last tick's)
 		boolean crouching = mc.options.keyShift.isDown();
 		if (crouching && !wasCrouching && wasSprinting) {
@@ -130,7 +132,7 @@ public final class RollClient {
 	}
 
 	private static EarlyPress.Answer tryRoll(final LocalPlayer player) {
-		if (!StaminaService.applies(player) || player.isPassenger() || Floored.bound(player)) {
+		if (!StaminaService.applies(player) || player.isPassenger() || Floored.bound(player) || BowStepClient.step(player)) {
 			return EarlyPress.Answer.SPENT;
 		}
 		if (!player.onGround() && !BoonClient.rollsInAir(player) || busy() || FlowClient.holds() || System.nanoTime() - lastRoll < RollService.COOLDOWN * 50_000_000L) {
@@ -204,7 +206,7 @@ public final class RollClient {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Pose pose = player == null ? null : sample(player.getId());
 		if (pose == null || pose.kind() != RollService.Kind.SLIDE) {
-			return 0.0F;
+			return pose == null ? BowStepClient.viewDrop() : 0.0F;
 		}
 		float t = pose.t();
 		float down = t < 0.15F ? t / 0.15F : t < 0.7F ? 1.0F : 1.0F - (t - 0.7F) / 0.3F;
@@ -220,6 +222,7 @@ public final class RollClient {
 		LocalPlayer player = Minecraft.getInstance().player;
 		Pose pose = player == null ? null : sample(player.getId());
 		if (pose == null) {
+			extra[2] = BowStepClient.viewRoll();
 			return extra;
 		}
 		float t = pose.t();

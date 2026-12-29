@@ -2152,6 +2152,7 @@
   "tooltip.mistinn.edge.blunt": "Blunted: deals %s%% of its damage",
   "tooltip.mistinn.bow.stages": "Draw: %s / %s / %s damage",
   "tooltip.mistinn.bow.bite": "Bites deepest from %s to %s blocks away",
+  "tooltip.mistinn.bow.step": "%1$s while drawing: a sliding step, the string still back",
   "hud.mistinn.using": "Using %s",
   "hud.mistinn.interrupted": "Interrupted: %s",
   "hud.mistinn.seconds": "%ss",

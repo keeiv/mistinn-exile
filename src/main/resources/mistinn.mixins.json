@@ -14,7 +14,7 @@
 		"ItemPickupMixin", "ItemWearMixin", "EdgeBlowMixin", "AnvilEdgeMixin", "GrindstoneEdgeMixin",
 		"LivingEntityHealMixin",
 		"LivingEntityInvoker",
-		"QuickMouthfulMixin", "LetterSignMixin",
+		"QuickMouthfulMixin", "UseTimeAccessor", "LetterSignMixin",
 		"MeleeGapMixin",
 		"MobAttackBoxInvoker",
 		"MobEliteMixin",

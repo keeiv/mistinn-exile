@@ -2152,6 +2152,7 @@
   "tooltip.mistinn.edge.blunt": "钝了：伤害剩 %s%%",
   "tooltip.mistinn.bow.stages": "拉弓三段伤害 %s／%s／%s",
   "tooltip.mistinn.bow.bite": "离目标 %s 到 %s 格时最痛",
+  "tooltip.mistinn.bow.step": "拉弓时按 %1$s：滑一步，不必放弦",
   "hud.mistinn.using": "正在使用 %s",
   "hud.mistinn.interrupted": "%s 被打断了",
   "hud.mistinn.seconds": "%s秒",
