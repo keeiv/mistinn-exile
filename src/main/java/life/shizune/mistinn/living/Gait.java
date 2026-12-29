@@ -244,6 +244,12 @@ public final class Gait {
 		return up ? Leg.ease(Math.min(1.0F, swing * 1.7F)) : Leg.ease(Math.clamp(swing * 1.7F - 0.7F, 0.0F, 1.0F));
 	}
 
+	static float wrap(final float turn) {
+		float round = (float) Math.PI * 2.0F;
+		float left = turn % round;
+		return left > Math.PI ? left - round : left < -Math.PI ? left + round : left;
+	}
+
 	static float smooth(final float at, final float from, final float to) {
 		float t = Math.clamp((at - from) / (to - from), 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
@@ -316,7 +322,7 @@ public final class Gait {
 		leg.toY = floor;
 		leg.toZ = leg.z;
 		leg.falls = was - leg.y;
-		leg.facing += Body.wrap(way.yaw - leg.facing) * 0.15F;
+		leg.facing += wrap(way.yaw - leg.facing) * 0.15F;
 		// the paw hangs from its wrist, and is brought level for the ground
 		leg.peel(0.9F * smooth((float) (leg.y - floor), 0.3F, 2.2F), time);
 		leg.borne = 0.0F;
@@ -350,7 +356,7 @@ public final class Gait {
 			leg.x += (x + leg.offX - leg.x) * share;
 			leg.y += (y - leg.y) * share;
 			leg.z += (z + leg.offZ - leg.z) * share;
-			leg.facing += Body.wrap(way.yaw - leg.facing) * 0.18F * share;
+			leg.facing += wrap(way.yaw - leg.facing) * 0.18F * share;
 			leg.toX = leg.x;
 			leg.toZ = leg.z;
 			leg.toY = floor;

@@ -185,7 +185,7 @@ public final class WhiteDragon extends LivingBeast {
 			this.fires.flies();
 		}
 		this.setMove(move.ordinal());
-		this.moveTimer = move.clip != null && move.clip.round ? this.lies : move.ticks();
+		this.moveTimer = move == DragonMove.LAIN ? Integer.MAX_VALUE : move.clip != null && move.clip.round ? this.lies : move.ticks();
 	}
 
 	/** What follows a move that has run its length. */
@@ -319,7 +319,7 @@ public final class WhiteDragon extends LivingBeast {
 
 	@Override
 	protected void carry(final Body now) {
-		float low = this.isAlive() ? 1.0F : 0.0F;
+		float low = this.isAlive() || this.doing() == DragonMove.DIES ? 1.0F : 0.0F;
 		now.bearing[Channel.HEAD_Y.ordinal()] = DragonReach.LOW * low;
 		now.bearing[Channel.HEAD_Z.ordinal()] = DragonReach.FORWARD * low;
 		now.breaths = !this.isAlive() ? 3.0F : this.phase() == DragonPhase.LAST ? 22.0F : 12.0F + this.phase().ordinal() * 2.5F;
@@ -552,8 +552,11 @@ public final class WhiteDragon extends LivingBeast {
 		super.die(source);
 		if (this.level() instanceof ServerLevel) {
 			this.fires.allOut();
-			if (!this.doing().down()) {
-				this.perform(this.feels.struckLeft() ? DragonMove.FALL_LEFT : DragonMove.FALL_RIGHT);
+			DragonMove was = this.doing();
+			if (this.flying || was == DragonMove.SHOT_LEFT || was == DragonMove.SHOT_RIGHT) {
+				this.perform(this.feels.struckLeft() ? DragonMove.SHOT_LEFT : DragonMove.SHOT_RIGHT);
+			} else if (was == DragonMove.EMPTY || !was.down()) {
+				this.perform(DragonMove.DIES);
 			}
 		}
 	}
@@ -563,8 +566,8 @@ public final class WhiteDragon extends LivingBeast {
 	protected void tickDeath() {
 		this.deathTime++;
 		DragonMove move = this.doing();
-		if (!this.level().isClientSide() && (move == DragonMove.FALL_LEFT || move == DragonMove.FALL_RIGHT) && this.moment() * 20.0F >= move.ticks()) {
-			this.perform(move == DragonMove.FALL_LEFT ? DragonMove.DOWN_LEFT : DragonMove.DOWN_RIGHT);
+		if (!this.level().isClientSide() && move != DragonMove.DIES && move != DragonMove.STILL_LEFT && move != DragonMove.STILL_RIGHT && (this.moment() * 20.0F >= move.ticks() || move.clip.round)) {
+			this.perform(DragonMove.STILL_LEFT.side(move.name().endsWith("_LEFT")));
 		}
 	}
 

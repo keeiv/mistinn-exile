@@ -126,7 +126,7 @@ final class Limb {
 		}
 		float way = this.fore && !this.back ? 1.0F : -1.0F;
 		float pitch = lean * (0.72F + 0.28F * straight) + heel * 0.62F + (this.fore ? 0.35F : -0.55F) * bent * 1.6F + fold * this.lays.toward(way, time) * (this.fore ? 1.35F : 0.35F);
-		pitch += this.over.toward(Body.wrap(this.kept(this.flat(pitch, this.a.y, way), reach, way, (float) Math.atan2(this.a.z, this.a.y)) - pitch), time);
+		pitch += this.over.toward(Gait.wrap(this.kept(this.flat(pitch, this.a.y, way), reach, way, (float) Math.atan2(this.a.z, this.a.y)) - pitch), time);
 		this.q.set(up).rotateY(-yaw).rotateX(pitch);
 		Vector3f ankleAt = this.b.set(this.cannon).rotate(this.q).add(hoofAt);
 		// and the two above it reach from the hip to there

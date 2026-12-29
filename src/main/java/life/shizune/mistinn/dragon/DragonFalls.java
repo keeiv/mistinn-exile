@@ -1,18 +1,8 @@
 package life.shizune.mistinn.dragon;
 
-import io.netty.buffer.ByteBuf;
 import java.util.Objects;
-import life.shizune.mistinn.Mistinn;
-import life.shizune.mistinn.body.Body;
-import life.shizune.mistinn.body.BodyPart;
-import life.shizune.mistinn.body.BodyService;
-import life.shizune.mistinn.body.Hands;
-import life.shizune.mistinn.body.LostLimbs;
-import life.shizune.mistinn.body.WoundService;
-import life.shizune.mistinn.net.Synced;
-import life.shizune.mistinn.registry.MistinnSounds;
-import life.shizune.mistinn.skytow.SkytowService;
-import life.shizune.mistinn.team.DownService;
+
+import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -20,7 +10,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,6 +18,18 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
+
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.body.Body;
+import life.shizune.mistinn.body.BodyPart;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.Hands;
+import life.shizune.mistinn.body.LostLimbs;
+import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.net.Synced;
+import life.shizune.mistinn.registry.DragonSounds;
+import life.shizune.mistinn.skytow.SkytowService;
+import life.shizune.mistinn.team.DownService;
 
 /**
  * 倒地 in the fight with the white dragon: a blow that would end a hunter puts them on the ground, and they may get up again,
@@ -125,7 +126,7 @@ public final class DragonFalls {
 			SkytowService.rest(player);
 			player.setAttached(DownService.DOWN, new DownService.Down(ALONE, now, now, -1, 0, false));
 			crawls(player, true);
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), MistinnSounds.LIMB_DESTROYED, SoundSource.PLAYERS, 1.0F, 0.8F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), DragonSounds.DOWN, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}
 		// what was left of them is held at its last
 		Body low = BodyService.get(player);
@@ -187,7 +188,7 @@ public final class DragonFalls {
 		player.removeEffect(MobEffects.POISON);
 		player.removeEffect(MobEffects.WITHER);
 		BodyService.set(player, body);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 0.7F);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), share > SHARE ? DragonSounds.LIFT : DragonSounds.RISE, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
 	/** Nothing of this fight is left on them. */

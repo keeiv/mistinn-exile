@@ -70,6 +70,9 @@ public final class OwnBody {
 	private static float raisedO;
 	/** Whether the work the arms are raised to now, or were last raised to, is one they reach out for. */
 	private static boolean reaching;
+	/** Ticks since the hunter lay on the ground that the eye still needs to come up from it to where the body has its head. */
+	private static int rising;
+	private static final int RISES = 7;
 	/** The hand whose thing they reach out for, while only one of the two is at work; null for a treatment. */
 	private static @Nullable InteractionHand busy;
 
@@ -92,7 +95,7 @@ public final class OwnBody {
 			return false;
 		}
 		// lying on the ground the hunter sees the sky, not their own body under the eye
-		if (player.isSpectator() || player.isSleeping() || !player.isAlive() || player.isInvisible() || life.shizune.mistinn.team.DownService.isDown(player)) {
+		if (player.isSpectator() || player.isSleeping() || !player.isAlive() || player.isInvisible() || rising > 0 || life.shizune.mistinn.team.DownService.isDown(player)) {
 			return false;
 		}
 		// lying, swimming, gliding or tumbling, the eye would be inside the body: it is left out
@@ -152,6 +155,7 @@ public final class OwnBody {
 			reaching = false;
 			return;
 		}
+		rising = life.shizune.mistinn.team.DownService.isDown(player) ? RISES : Math.max(0, rising - 1);
 		boolean working = working(mc, player);
 		if (working) {
 			// kept while the arms come down, so they come down the way they went up

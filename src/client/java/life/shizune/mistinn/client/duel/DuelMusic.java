@@ -3,6 +3,7 @@ package life.shizune.mistinn.client.duel;
 import java.util.EnumMap;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.client.dragon.DragonMusic;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelService;
@@ -63,7 +64,7 @@ public final class DuelMusic {
 		return switch (state.phase()) {
 			// the village's own tune while the hunter walks it; the board's quiet one while its list is up
 			case DuelService.SELECT, DuelService.ARRIVE -> sinceList < LINGER ? LIST : VILLAGE;
-			case DuelService.FIGHT -> duel == null ? null : LOOPS.computeIfAbsent(duel, each -> loop("music.duel." + each.music()));
+			case DuelService.FIGHT -> duel == null ? null : duel == Duel.WHITE_DRAGON ? DragonMusic.current() : LOOPS.computeIfAbsent(duel, each -> loop("music.duel." + each.music()));
 			default -> null;
 		};
 	}
@@ -91,7 +92,7 @@ public final class DuelMusic {
 		Duel duel = Duel.byIndex(state.duel());
 		if (state.phase() == DuelService.INTRO && duel != null) {
 			mc.getMusicManager().stopPlaying();
-			leadIn = new SimpleSoundInstance(Mistinn.id("music.duel." + duel.music() + ".intro"), SoundSource.MUSIC, 1.0F, 1.0F,
+			leadIn = new SimpleSoundInstance(Mistinn.id(duel == Duel.WHITE_DRAGON ? DragonMusic.leadIn(state) : "music.duel." + duel.music() + ".intro"), SoundSource.MUSIC, 1.0F, 1.0F,
 				SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
 			mc.getSoundManager().play(leadIn);
 		} else if (state.phase() == DuelService.FIGHT) {

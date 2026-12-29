@@ -94,6 +94,16 @@ final class DragonNoise {
 		cues(DragonMove.GROWL, cue(0.50, DragonSounds.LOW_WARN, "head"));
 		cues(DragonMove.PAW_LEFT, cue(0.55, DragonSounds.LOW_IMPATIENT, "head"), hits(1.1, CLAW_LAND, "hoof1_l", 0.1, 16, 0.8));
 		cues(DragonMove.SWALLOW, cue(1.50, DragonSounds.GULP, "neck5"));
+		cues(DragonMove.TAIL_AWAY, cue(1.10, DragonSounds.SLIDE, "tail9"), cue(2.90, DragonSounds.SLIDE, "tail9"));
+		cues(DragonMove.WAKES, cue(1.10, DragonSounds.WING_OPEN, "wing2_l"), cue(4.70, DragonSounds.WING_OPEN, "chest"), cue(6.60, STRAIN, "head"), hits(8.05, CLAW_LAND, "hoof1_l", 0.25, 26, 1.4),
+			hits(8.80, STEP_HEAVY, "hoof1_r", 0.4, 34, 1.6), hits(9.90, STEP_HEAVY, "hoof2_l", 0.45, 34, 1.6), cue(12.60, DragonSounds.WING_FOLD, "chest"));
+		cues(DragonMove.LOOMS, cue(7.60, DragonSounds.LOW_ASK, "head"), cue(12.70, DragonSounds.BREATH_IN, "head"), cue(13.70, DragonSounds.BREATH_OUT, "jaw"));
+		cues(DragonMove.KINDLES, cue(0.70, DragonSounds.BREATH_IN, "chest"), cue(1.20, DragonSounds.COUNT, "neck5"), cue(2.20, DragonSounds.COUNT, "neck5"), cue(3.20, DragonSounds.COUNT, "neck5"));
+		cues(DragonMove.DIES, cue(0.0, DragonSounds.STAGGER, "head"), hits(0.95, CLAW_LAND, "hoof1_l", 0.3, 26, 1.4), hits(1.60, CLAW_LAND, "hoof1_r", 0.3, 26, 1.4), cue(2.60, STRAIN, "head"),
+			hits(4.20, STEP_HEAVY, "chest", 1.0, 120, 4.4), cue(4.22, DragonSounds.SALT_CRACK, "chest"), cue(4.26, DragonSounds.SALT_BURST, "chest"), hits(4.95, STEP_HEAVY, "pelvis", 0.5, 60, 3.0),
+			hits(6.72, DragonSounds.HORN_IN, "head", 0.35, 40, 1.6), cue(7.10, DragonSounds.BREATH_OUT, "head"));
+		cues(DragonMove.STILL_LEFT, cue(1.40, STRAIN, "head"), hits(4.25, DragonSounds.HORN_IN, "head", 0.25, 26, 1.2), cue(4.60, DragonSounds.BREATH_OUT, "head"));
+		cues(DragonMove.PEERS, cue(2.35, DragonSounds.SNORT, "head"), cue(4.07, DragonSounds.LOW_KNOWS, "head"));
 	}
 
 	/** The iron in its ring is not heard again within this many ticks. */

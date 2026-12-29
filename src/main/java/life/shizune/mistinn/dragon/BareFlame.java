@@ -20,9 +20,21 @@ import org.jspecify.annotations.Nullable;
 
 /** A flame that is counted among the living only so that a blade can find it: nothing else that is done to a creature is done to it. */
 abstract class BareFlame extends LivingEntity {
+	/** Who last swung where it was about to be, which way, and when. */
+	@Nullable LivingEntity struckBy;
+	Vec3 struckWay = Vec3.ZERO;
+	int struckAt = -100;
+
 	BareFlame(final EntityType<? extends BareFlame> type, final Level level) {
 		super(type, level);
 		this.setNoGravity(true);
+	}
+
+	/** Someone swings where it is about to be: kept for a moment. */
+	final void meant(final LivingEntity by, final Vec3 look) {
+		this.struckBy = by;
+		this.struckWay = look;
+		this.struckAt = this.tickCount;
 	}
 
 	/** Goes on by this much, facing the way it goes. */

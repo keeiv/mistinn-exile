@@ -1,10 +1,12 @@
 package life.shizune.mistinn.dragon;
 
 import java.util.List;
+import java.util.Set;
 import life.shizune.mistinn.boss.PlayerModel;
 import life.shizune.mistinn.duel.Duel;
 import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.duel.DuelLevel;
+import life.shizune.mistinn.duel.DuelService;
 import life.shizune.mistinn.keeper.LampStandBlock;
 import life.shizune.mistinn.path.ApostleMemory;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -28,6 +30,15 @@ public final class DragonHunt {
 	public static final int BRIEF = 240;
 	public static final int WON = 520;
 	public static final int LOST = 320;
+	/** A fight lost goes dark first: the tick everybody is put where its end is seen, and the tick it is seen from. */
+	static final int PLACES = 18;
+	public static final int DIMS = 26;
+	/** The tick of a fight won on which the lamp nearest to the hunter is seen to burn: there is no other light soon. */
+	private static final int LEAVES = 60;
+	/** Where a hunter lies then, from the middle of the ground. */
+	private static final Vec3 LIES = new Vec3(0.0, 1.0, 10.0);
+	/** The ticks on which the lamps at the pillars go out after it. */
+	private static final int[] FADES = {260, 274, 288, 302};
 	/** What the state of the fight says of an opening that is the short one. */
 	public static final int BRIEFLY = 3;
 	/** The first lamp it ever lets go at a hunter comes slowly and from the front, this long after it wakes. */
@@ -83,7 +94,9 @@ public final class DragonHunt {
 		dragon.setSilent(false);
 		dragon.will().on(DragonPlace.field(duel.centre()));
 		dragon.will().glims = now.glims;
-		dragon.stages(briefly ? DragonStagings::brief : DragonStagings.opening());
+		DragonScene scene = briefly ? DragonStagings::brief : DragonStagings.opening();
+		// whoever looks on sees it from a little later than it is called: every tick of it is one of theirs
+		dragon.stages((ground, it, tick) -> scene.play(ground, it, tick - DuelService.LEAD));
 	}
 
 	/** Its opening is over, seen or not: it stands ready, with its lamps about it, and waits out the hunter's first breath. */
@@ -143,7 +156,7 @@ public final class DragonHunt {
 				ApostleMemory.keepFoe(player, Duel.WHITE_DRAGON.id, model, won);
 			}
 			if (!won) {
-				dragon.stages(DragonStagings::leaves);
+				dragon.stages(DragonStagings::lost);
 			}
 		}
 		if (won) {
@@ -155,6 +168,31 @@ public final class DragonHunt {
 		if (now != null) {
 			now.fought = -1;
 			now.glims.ends(won);
+		}
+	}
+
+	/** One tick of either end of it. */
+	public static void ending(final ServerPlayer player, final boolean won, final int tick) {
+		if (now == null) {
+			return;
+		}
+		if (won) {
+			if (tick == LEAVES) {
+				now.glims.leaves(player.position());
+			}
+			return;
+		}
+		if (tick == PLACES) {
+			Vec3 at = Duel.WHITE_DRAGON.centre().add(LIES);
+			player.teleportTo(player.level(), at.x, at.y, at.z, Set.of(), Duel.WHITE_DRAGON.hunterYaw, 0.0F, true);
+			for (int i = 0; i < DragonPlace.pillars(); i++) {
+				now.glims.burns(i, true);
+			}
+		}
+		for (int i = 0; i < FADES.length; i++) {
+			if (tick == FADES[i]) {
+				now.glims.burns(i, false);
+			}
 		}
 	}
 

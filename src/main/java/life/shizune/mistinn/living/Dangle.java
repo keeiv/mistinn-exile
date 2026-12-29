@@ -29,17 +29,19 @@ final class Dangle {
 	private final double[] want = new double[3];
 	/** Where each joint hung from last. */
 	private final double[][] hangs;
-	/** How thick it is at its root and its end, which is as near as each comes to the ground. */
+	/** How thick it is at its root, at its last joint and at whatever is on the end of it, which is as near as each comes to the ground. */
 	private final double root;
+	private final double last;
 	private final double end;
 
 	/**
-	 * The joints in turn, how thick it is at either end, and where the last one's far end lies at rest. {@code hertz} is how often it would swing by its own
+	 * The joints in turn, how thick it is at its root, its last joint and its end, and where the last one's far end lies at rest. {@code hertz} is how often it would swing by its own
 	 * stiffness, {@code drag} how much of its way it loses in a second, {@code most} how far one joint of it bends, in radians.
 	 */
 	Dangle(final Skeleton bones, final float hertz, final float drag, final float most, final float[] thick, final Vector3f end, final String... names) {
 		this.root = thick[0];
-		this.end = thick[1];
+		this.last = thick[1];
+		this.end = thick[2];
 		this.joints = new int[names.length];
 		this.tips = new Vector3f[names.length];
 		for (int i = 0; i < names.length; i++) {
@@ -62,6 +64,11 @@ final class Dangle {
 		return this.joints[index];
 	}
 
+	/** It has been put somewhere else: it lies as the muscles have it, and brings none of the way there with it. */
+	void put() {
+		this.hung = false;
+	}
+
 	/** Moves it on from the muscles' own pose, already set. {@code held} is how hard they hold it, 0 to 1. */
 	void step(final Pose pose, final double[] origin, final Ground ground, final float held, final float time) {
 		for (int i = 0; i < this.joints.length; i++) {
@@ -70,14 +77,15 @@ final class Dangle {
 			Vector3f root = pose.at[joint];
 			this.held.set(this.tips[i]).rotate(pose.way[joint]).add(root);
 			double[] here = this.at[i];
-			double[] last = this.was[i];
+			double[] before = this.was[i];
 			float length = this.tips[i].length();
 			this.want[0] = origin[0] + this.held.x;
 			this.want[1] = origin[1] + this.held.y;
 			this.want[2] = origin[2] + this.held.z;
-			if (!this.hung || Math.abs(here[0] - this.want[0]) + Math.abs(here[1] - this.want[1]) + Math.abs(here[2] - this.want[2]) > 9.0) {
+			boolean anew = !this.hung || Math.abs(here[0] - this.want[0]) + Math.abs(here[1] - this.want[1]) + Math.abs(here[2] - this.want[2]) > 9.0;
+			if (anew) {
 				System.arraycopy(this.want, 0, here, 0, 3);
-				System.arraycopy(here, 0, last, 0, 3);
+				System.arraycopy(here, 0, before, 0, 3);
 			}
 			// held hard it follows the root nearly at once; let go, it is so much weight on a rope
 			float pace = this.hertz * (0.55F + 2.6F * held) * (1.0F - 0.012F * i) * 2.0F * (float) Math.PI;
@@ -88,9 +96,9 @@ final class Dangle {
 			for (int k = 0; k < 3; k++) {
 				// slowed against what it hangs from, not against the air: a chain of these held back by the air would lash about
 				double hangs = origin[k] + root.get(k);
-				double borne = this.hung ? hangs - this.hangs[i][k] : 0.0;
+				double borne = anew ? 0.0 : hangs - this.hangs[i][k];
 				this.hangs[i][k] = hangs;
-				this.next[k] = here[k] + borne + (here[k] - last[k] - borne) * keep;
+				this.next[k] = here[k] + borne + (here[k] - before[k] - borne) * keep;
 				this.next[k] += (this.want[k] - this.next[k]) * pull;
 			}
 			this.next[1] -= 9.81 * 0.3 * (1.0F - held) * time * time;
@@ -98,7 +106,7 @@ final class Dangle {
 			double ry = origin[1] + root.y;
 			double rz = origin[2] + root.z;
 			this.keep(rx, ry, rz, length);
-			double thick = i == this.joints.length - 1 ? this.end : this.root + (this.end - this.root) * i / this.joints.length;
+			double thick = i == this.joints.length - 1 ? this.end : this.root + (this.last - this.root) * i / (this.joints.length - 1);
 			double floor = ground.top(this.next[0], this.next[2], Math.max(this.next[1], here[1]) + 1.4) + thick;
 			if (this.next[1] < floor) {
 				this.next[1] = floor;
@@ -113,7 +121,7 @@ final class Dangle {
 				this.next[1] = floor;
 				this.keep(rx, ry, rz, length);
 			}
-			System.arraycopy(here, 0, last, 0, 3);
+			System.arraycopy(here, 0, before, 0, 3);
 			System.arraycopy(this.next, 0, here, 0, 3);
 			this.work.set((float) (this.next[0] - rx), (float) (this.next[1] - ry), (float) (this.next[2] - rz));
 			this.held.sub(root);

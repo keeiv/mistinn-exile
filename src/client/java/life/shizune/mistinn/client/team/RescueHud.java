@@ -39,6 +39,10 @@ public final class RescueHud implements HudElement {
 		}
 		Font font = mc.font;
 		DownService.Down own = DownService.get(mc.player);
+		if (life.shizune.mistinn.dragon.DragonFalls.keeps(mc.player)) {
+			// there a hunter gets up by themselves, and is told so in its own way
+			return;
+		}
 		if (own != null) {
 			this.downed(g, font, mc, own);
 			return;

@@ -1,8 +1,8 @@
 package life.shizune.mistinn.dragon;
 
+import life.shizune.mistinn.duel.Duel;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -10,21 +10,26 @@ import org.jspecify.annotations.Nullable;
  * scenes made for them, which are cut to the same ticks.
  */
 final class DragonStagings {
+	/** The tick of the short opening on which its voice comes. */
+	private static final int ROARS = 60;
+
 	private DragonStagings() {
 	}
 
 	/** The whole of its opening. */
 	static DragonScene opening() {
-		return DragonStagings::brief;
+		return new DragonOpening();
 	}
 
 	/** Its opening for one who has seen it: it is there, it rises, it tells them so. */
 	static void brief(final ServerLevel level, final WhiteDragon dragon, final int tick) {
-		if (tick == 40) {
-			dragon.light(DragonPhase.WHITE.lamps);
-		} else if (tick == 80) {
+		if (tick == 0) {
+			dragon.perform(DragonMove.KINDLES);
+		} else if (tick == ROARS) {
 			dragon.perform(DragonMove.ROAR);
 		}
+		DragonOpening.flares(level, dragon, tick + 30);
+		DragonOpening.carries(level, dragon, tick - ROARS - 30);
 	}
 
 	/** It stands and waits for the hunter to make the first move. */
@@ -39,18 +44,26 @@ final class DragonStagings {
 		}
 	}
 
-	/** It has done with the hunter: it looks at them a while, and goes. */
-	static void leaves(final ServerLevel level, final WhiteDragon dragon, final int tick) {
-		if (dragon.doing() != DragonMove.NONE) {
-			return;
+	/** It comes to the one who lies there, looks at them, does nothing to them, and goes. The lamps of the place go out after it. */
+	static void lost(final ServerLevel level, final WhiteDragon dragon, final int tick) {
+		if (tick < DragonHunt.PLACES) {
+			dragon.walks(0.0F, dragon.getYRot(), false);
+		} else if (tick == DragonHunt.PLACES) {
+			stands(dragon, 0.0, -17.5, 0.0F);
+		} else if (tick < DragonHunt.PLACES + 78) {
+			dragon.walks(2.6F, 0.0F, false);
+		} else if (tick == DragonHunt.PLACES + 78) {
+			dragon.walks(0.0F, 0.0F, false);
+			dragon.perform(DragonMove.PEERS);
+		} else if (dragon.doing() == DragonMove.NONE) {
+			dragon.walks(2.6F, 128.0F, true);
 		}
-		if (dragon.aloft()) {
-			dragon.perform(DragonMove.LAND);
-			return;
-		}
-		Player near = nearest(level, dragon);
-		Vec3 away = near == null ? dragon.getLookAngle() : dragon.position().subtract(near.position());
-		dragon.walks(tick < 120 ? 0.0F : 2.4F, tick < 120 && near != null ? DragonSteps.yaw(dragon.position(), near.position()) : DragonSteps.yaw(Vec3.ZERO, away), false);
+	}
+
+	/** Puts it down here, on its feet and still: this far to the east and the south of the middle of its ground. */
+	private static void stands(final WhiteDragon dragon, final double east, final double south, final float yaw) {
+		dragon.settle(Duel.WHITE_DRAGON.centre().add(east, 1.0, south), yaw);
+		dragon.perform(DragonMove.NONE);
 	}
 
 	private static @Nullable Player nearest(final ServerLevel level, final WhiteDragon dragon) {

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.body.WoundService;
 import life.shizune.mistinn.boss.Response;
@@ -26,7 +27,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -177,6 +181,7 @@ public final class DragonSpar {
 
 	/** Has it think the same thing through twice more: both have to come to the same, and in no more time than a tick can spare. */
 	private void again(final DragonThought thought) {
+		thought.options().stream().filter(each -> each.move.staged()).forEach(each -> this.wrong.add(this.tick + ": it thinks of doing what is only for a scene: " + each));
 		String[] came = new String[2];
 		for (int i = 0; i < came.length; i++) {
 			DragonThought anew = thought.anew();
@@ -212,9 +217,19 @@ public final class DragonSpar {
 		this.hunter.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100000, 2, false, false));
 	}
 
+	/** Nobody else comes into it: what lives wild about there, or was left there the last time, is put out before it can take a hand. */
+	private void alone(final ServerLevel level) {
+		for (LivingEntity each : level.getEntitiesOfClass(LivingEntity.class, new AABB(this.middle, this.middle).inflate(64.0), one -> one != this.dragon && !(one instanceof Player)
+			&& !(one instanceof BareFlame))) {
+			Mistinn.LOGGER.info("[spar] {} is put out of it on tick {}", each.getType(), this.tick);
+			each.discard();
+		}
+	}
+
 	/** One tick of the hunter. */
 	public void goes(final ServerLevel level) {
 		this.tick++;
+		this.alone(level);
 		DragonQuarry seen = this.dragon.will().mind.of(this.hunter);
 		if (seen != null && seen.struck() != this.struckAt) {
 			this.struckAt = seen.struck();

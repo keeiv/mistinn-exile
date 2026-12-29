@@ -40,6 +40,13 @@ final class DragonSteps {
 			this.fetches(sight, lamp);
 			return;
 		}
+		Vec3 flame = this.dragon.will().glims == null ? null : this.dragon.will().glims.troubles();
+		if (flame != null) {
+			// what holds its lamps from it has to be before it to be blown out, whoever stands about meanwhile
+			boolean near = flame.subtract(sight.feet()).horizontalDistance() < 14.0;
+			this.treads(sight, field, near ? 0.0F : SLOWEST, yaw(sight.feet(), flame), near);
+			return;
+		}
 		if (Math.abs(round) > 48.0) {
 			// first of all it has them before it; with somebody close in at its side it walks on out from beside them as it turns
 			this.treads(sight, field, sight.near() < 5.0 ? 3.4F : 1.2F, toward, false);

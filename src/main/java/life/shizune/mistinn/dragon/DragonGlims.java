@@ -67,6 +67,32 @@ final class DragonGlims {
 		this.lets();
 	}
 
+	/** One lamp is left burning, the nearest to here, however long it has burnt already. */
+	void leaves(final Vec3 near) {
+		int nearest = 0;
+		for (int i = 1; i < DragonPlace.pillars(); i++) {
+			if (this.flame(i).distanceTo(near) < this.flame(nearest).distanceTo(near)) {
+				nearest = i;
+			}
+		}
+		if (this.lit != nearest) {
+			Vec3 flame = this.flame(nearest);
+			this.level().playSound(null, flame.x, flame.y, flame.z, DragonSounds.LAMP_LIT, SoundSource.BLOCKS, 1.0F, 1.0F);
+		}
+		for (int i = 0; i < DragonPlace.pillars(); i++) {
+			DragonPlace.lights(this.level(), this.origin, i, i == nearest);
+		}
+	}
+
+	/** Has the lamp at this pillar burn, or go out, whatever the hunter does. */
+	void burns(final int pillar, final boolean burns) {
+		DragonPlace.lights(this.level(), this.origin, pillar, burns);
+		Vec3 flame = this.flame(pillar);
+		if (!burns) {
+			this.level().playSound(null, flame.x, flame.y, flame.z, DragonSounds.LAMP_OUT, SoundSource.BLOCKS, 1.0F, 1.0F);
+		}
+	}
+
 	/** Where the one that burns does, once the dragon has had time to see it. */
 	@Nullable Vec3 burning() {
 		return this.lit >= 0 && this.time - this.since >= SEES ? this.flame(this.lit) : null;
@@ -75,6 +101,13 @@ final class DragonGlims {
 	/** How many of the dragon's own it keeps from it. */
 	int keeps() {
 		return this.drawn.size();
+	}
+
+	/** The one that keeps lamps of its from it now, if it is not too far off to be seen to and burns long enough for that to be worth its while. */
+	@Nullable Vec3 troubles() {
+		Vec3 flame = this.drawn.isEmpty() ? null : this.burning();
+		boolean time = this.time - this.since < BURNS - BLOWN * 20.0F - 6;
+		return flame != null && time && flame.subtract(this.dragon.position()).horizontalDistance() < BLOWS + 5.0 ? flame : null;
 	}
 
 	private Vec3 flame(final int pillar) {
@@ -90,8 +123,7 @@ final class DragonGlims {
 			this.again = this.time + AGAIN;
 			DragonPlace.lights(this.level(), this.origin, pillar, true);
 			Vec3 flame = this.flame(pillar);
-			this.level().playSound(null, flame.x, flame.y, flame.z, SoundEvents.FLINTANDSTEEL_USE, SoundSource.PLAYERS, 1.2F, 0.8F);
-			this.level().playSound(null, flame.x, flame.y, flame.z, SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.7F, 0.7F);
+			this.level().playSound(null, flame.x, flame.y, flame.z, DragonSounds.LAMP_LIT, SoundSource.PLAYERS, 1.0F, 1.0F);
 		}
 	}
 
@@ -142,7 +174,7 @@ final class DragonGlims {
 	private void out() {
 		Vec3 flame = this.flame(this.lit);
 		DragonPlace.lights(this.level(), this.origin, this.lit, false);
-		this.level().playSound(null, flame.x, flame.y, flame.z, DragonSounds.FIRE_OUT, SoundSource.BLOCKS, 0.8F, 0.7F);
+		this.level().playSound(null, flame.x, flame.y, flame.z, DragonSounds.LAMP_OUT, SoundSource.BLOCKS, 1.0F, 1.0F);
 		this.lets();
 		this.lit = -1;
 	}

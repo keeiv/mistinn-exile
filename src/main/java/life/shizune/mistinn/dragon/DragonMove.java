@@ -29,7 +29,9 @@ public enum DragonMove {
 	LOOK_LEFT(DragonEase.LOOK_LEFT), LOOK_RIGHT(DragonEase.LOOK_RIGHT), SNIFF(DragonEase.SNIFF), TILT_LEFT(DragonEase.TILT_LEFT), TILT_RIGHT(DragonEase.TILT_RIGHT),
 	COUNT(DragonEase.COUNT), SHELTER_LEFT(DragonEase.SHELTER_LEFT), SHELTER_RIGHT(DragonEase.SHELTER_RIGHT), WAVER_LEFT(DragonEase.WAVER_LEFT),
 	WAVER_RIGHT(DragonEase.WAVER_RIGHT), SNORT(DragonEase.SNORT), GROWL(DragonEase.GROWL), SETTLE(DragonEase.SETTLE), PAW_LEFT(DragonEase.PAW_LEFT),
-	PAW_RIGHT(DragonEase.PAW_RIGHT), SWALLOW(DragonEase.SWALLOW);
+	PAW_RIGHT(DragonEase.PAW_RIGHT), SWALLOW(DragonEase.SWALLOW),
+	LAIN(DragonShown.LAIN), TAIL_AWAY(DragonShown.TAIL_AWAY), WAKES(DragonShown.WAKES), LOOMS(DragonShown.LOOMS), KINDLES(DragonShown.KINDLES), PEERS(DragonShown.PEERS),
+	DIES(DragonShown.DIES), STILL_LEFT(DragonShown.STILL_LEFT), STILL_RIGHT(DragonShown.STILL_RIGHT);
 
 	private static final DragonMove[] ALL = values();
 	public final @Nullable Clip clip;
@@ -68,8 +70,13 @@ public enum DragonMove {
 		return this == NONE || this.ordinal() >= LOOK_LEFT.ordinal() && this.ordinal() <= SWALLOW.ordinal();
 	}
 
+	/** Whether it is only for a scene, or for its end: nothing it would ever do of itself in a fight. */
+	public boolean staged() {
+		return this.ordinal() >= LAIN.ordinal();
+	}
+
 	/** Whether it lies on its side. */
 	public boolean down() {
-		return this == FALL_LEFT || this == FALL_RIGHT || this == DOWN_LEFT || this == DOWN_RIGHT || this == EMPTY;
+		return this == FALL_LEFT || this == FALL_RIGHT || this == DOWN_LEFT || this == DOWN_RIGHT || this == EMPTY || this.ordinal() >= DIES.ordinal();
 	}
 }

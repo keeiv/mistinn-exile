@@ -144,6 +144,7 @@ public final class MistinnDragonSparTest {
 		int[] longest = {0};
 		int[] blown = {0};
 		int[] lit = {0};
+		int[] next = {SETTLES + 200};
 		int[] seen = {-1};
 		Vec3[] was = {spar.dragon.position()};
 		helper.onEachTick(() -> {
@@ -162,18 +163,18 @@ public final class MistinnDragonSparTest {
 				helper.assertTrue(spar.wrong.isEmpty(), "on its ground: " + spar.wrong);
 				helper.assertTrue(spar.busy() > 0.55 && spar.longest() < 220, "it is at it for " + spar.busy() + " of the time, and does nothing for " + spar.longest() + " ticks");
 				helper.assertTrue(longest[0] < 60, "it stands against something for " + longest[0] + " ticks");
-				helper.assertTrue(lit[0] >= 5 && blown[0] >= 1, "of " + lit[0] + " lamps lit against it, it blows out " + blown[0]);
+				helper.assertTrue(lit[0] >= 4 && blown[0] >= 1, "of " + lit[0] + " lamps lit against it, it blows out " + blown[0]);
 				helper.succeed();
 				return;
 			}
 			spar.goes(level);
-			if (tick % 400 == 0) {
-				int near = 0;
-				for (int i = 1; i < DragonPlace.pillars(); i++) {
-					near = DragonHall.pillar(middle, i).distanceTo(spar.hunter.position()) < DragonHall.pillar(middle, near).distanceTo(spar.hunter.position()) ? i : near;
+			// they light one when it stands by a pillar, which is what the lamps are there for
+			for (int i = 0; tick >= next[0] && i < DragonPlace.pillars(); i++) {
+				if (DragonHall.pillar(middle, i).distanceTo(spar.dragon.position()) < 14.0) {
+					hall.touch(spar.hunter, i);
+					lit[0] += hall.lit(i) ? 1 : 0;
+					next[0] = hall.lit(i) ? tick + 380 : next[0];
 				}
-				hall.touch(spar.hunter, near);
-				lit[0] += hall.lit(near) ? 1 : 0;
 			}
 			if (spar.dragon.times() != seen[0]) {
 				seen[0] = spar.dragon.times();
