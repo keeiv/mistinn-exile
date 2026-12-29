@@ -18,6 +18,15 @@ import org.jspecify.annotations.Nullable;
 public final class ComradeBand {
 	/** What share of a hunter's blow one of theirs does, by how many they are. */
 	private static final float[] SHARES = {0.15F, 0.15F, 0.11F};
+	/**
+	 * What all of them do to it together may come to of what the hunter does, by how many they are, and how much of its health they may
+	 * be ahead of that. It is always a little less than it takes more for their being there, so that nobody wins it for a hunter who is slow.
+	 */
+	private static final float[] PORTIONS = {0.14F, 0.24F, 0.33F};
+	private static final float AHEAD = 0.02F;
+	/** From how much of it left to them they hold back, and the least a blow of theirs is still worth. */
+	private static final float HOLDS = 0.015F;
+	private static final float LEAST = 0.2F;
 	/** How much breath it takes to go and get somebody. */
 	private static final float WIND = 15.0F;
 	/** Somebody who is up again by themselves in less than this is left to it, in ticks; and so is one further off than that. */
@@ -157,9 +166,10 @@ public final class ComradeBand {
 		return this.taken;
 	}
 
-	/** What a blow of theirs does, beside a hunter's. */
+	/** What a blow of theirs does, beside a hunter's: the less, the further they have got ahead of the hunter they are here for. */
 	float share() {
-		return SHARES[Math.clamp(this.all.size() - 1, 0, SHARES.length - 1)];
+		int many = Math.clamp(this.all.size() - 1, 0, SHARES.length - 1);
+		return SHARES[many] * Math.clamp(DragonOmen.owed(this.dragon, PORTIONS[many], AHEAD) / HOLDS, LEAST, 1.0F);
 	}
 
 	/** The hunter, on their feet. */

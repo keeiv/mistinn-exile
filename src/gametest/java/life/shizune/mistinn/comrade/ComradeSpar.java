@@ -52,6 +52,8 @@ public final class ComradeSpar {
 	/** Whether the hunter strikes as well, and whether they never have any breath. */
 	public boolean answers;
 	public boolean breathless;
+	/** Whether it is to run its course, and not be kept at the same stretch of the fight. */
+	public boolean whole;
 	private int tick;
 	private int times = -1;
 	private int hunters;
@@ -121,6 +123,17 @@ public final class ComradeSpar {
 		return this.all.keySet().stream().mapToInt(one -> one.horn.blown.size()).sum();
 	}
 
+	/** How much of its health the hunter took, and how much they did. */
+	public String dealt() {
+		float theirs = this.dragon.getMaxHealth() * -DragonOmen.owed(this.dragon, 0.0F, 0.0F);
+		return String.format(Locale.ROOT, "the hunter %.0f, they %.0f", this.dragon.getMaxHealth() - theirs, theirs);
+	}
+
+	/** What a blow of theirs is worth just now, beside a hunter's. */
+	public float share() {
+		return this.band.share();
+	}
+
 	/** One tick looked at. */
 	public void goes(final ServerLevel level) {
 		this.tick++;
@@ -137,7 +150,7 @@ public final class ComradeSpar {
 		// whoever fights it has their eyes on it
 		this.hunter.lookAt(EntityAnchorArgument.Anchor.EYES, this.dragon.where("head"));
 		this.done += Math.max(0.0F, this.health - this.dragon.getHealth());
-		if (this.dragon.getHealth() < this.dragon.getMaxHealth() * 0.9F) {
+		if (!this.whole && this.dragon.getHealth() < this.dragon.getMaxHealth() * 0.9F) {
 			// it is kept at the same stretch of the fight all along
 			this.dragon.setHealth(this.dragon.getMaxHealth() * 0.95F);
 		}

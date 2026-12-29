@@ -245,6 +245,11 @@ public final class DragonOmen {
 		return dragon.wounds().sorest();
 	}
 
+	/** How much of its health is still theirs to take, as a share of the whole, if they are to do {@code portion} of what the hunter has done and {@code ahead} more. */
+	public static float owed(final WhiteDragon dragon, final float portion, final float ahead) {
+		return dragon.wounds().owed(portion, ahead);
+	}
+
 	/** The middles of the pillars that stand about on it. */
 	public static List<Vec3> pillars(final WhiteDragon dragon) {
 		return dragon.will().field().pillars();
