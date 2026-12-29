@@ -23,6 +23,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** 獵弓: three stages to a draw, each worth more than the last, and arms that give out when a full one is held too long. */
 public final class MistinnBowTest {
+	/** So far off an arrow does neither more nor less than its stage. */
+	private static final double EVEN = 3.5 + 3.5 * (1.0 - 0.7) / (BowDraw.BITE - 0.7);
+
 	/** A hunter with a diamond bow and arrows, on their feet in the test's own ground. */
 	static ServerPlayer archer(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
@@ -88,6 +91,7 @@ public final class MistinnBowTest {
 		for (int stage = 1; stage <= BowDraw.FULL; stage++) {
 			Mob golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 2, 5));
 			AbstractArrow arrow = loose(hunter, BowDraw.ticks(stage)).getFirst();
+			arrow.setPos(hunter.getEyePosition().add(0.0, 0.0, EVEN));
 			golem.damageCooldownTime = 0;
 			float before = golem.getHealth();
 			golem.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, hunter), 10.0F);
@@ -98,6 +102,26 @@ public final class MistinnBowTest {
 		leave(hunter);
 		helper.assertTrue(Math.abs(done[1] - 4.5F) < 0.1F && Math.abs(done[2] - 10.0F) < 0.1F && Math.abs(done[3] - 17.0F) < 0.1F,
 			"of ten: " + done[1] + ", " + done[2] + ", " + done[3]);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void deepestAtTheRightDistance(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		double[] far = {1.0, 3.5, BowDraw.NEAR, 10.0, BowDraw.FAR, 22.0, 60.0};
+		float[] share = {0.7F, 0.7F, BowDraw.BITE, BowDraw.BITE, BowDraw.BITE, 0.65F, 0.65F};
+		List<String> wrong = new ArrayList<>();
+		for (int i = 0; i < far.length; i++) {
+			AbstractArrow arrow = loose(hunter, BowDraw.ticks(2)).getFirst();
+			arrow.setPos(hunter.getEyePosition().add(0.0, far[i], 0.0));
+			float done = BowShot.weigh(helper.getLevel().damageSources().arrow(arrow, hunter), 10.0F);
+			if (Math.abs(done - 10.0F * share[i]) > 0.05F || BowShot.of(arrow).bites(arrow.position()) != share[i] >= BowDraw.BITE) {
+				wrong.add(far[i] + ": " + done);
+			}
+			arrow.discard();
+		}
+		leave(hunter);
+		helper.assertTrue(wrong.isEmpty(), "of ten, at these distances: " + wrong);
 		helper.succeed();
 	}
 

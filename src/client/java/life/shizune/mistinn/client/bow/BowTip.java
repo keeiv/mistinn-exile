@@ -5,10 +5,11 @@ import java.util.Locale;
 import life.shizune.mistinn.weapon.WeaponMaterial;
 import life.shizune.mistinn.weapon.bow.BowDraw;
 import life.shizune.mistinn.weapon.bow.HuntingBowItem;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** What a hunting bow says of itself: what an arrow does at each stage it can be loosed at. */
+/** What a hunting bow says of itself: what an arrow does at each stage it can be loosed at, and from how far it bites deepest. */
 public final class BowTip {
 	private static final int TOLD = 0xFFE9E6EA;
 
@@ -20,7 +21,8 @@ public final class BowTip {
 		if (material == null) {
 			return List.of();
 		}
-		return List.of(Component.translatable("tooltip.mistinn.bow.stages", at(material, 1), at(material, 2), at(material, BowDraw.FULL)).withColor(TOLD));
+		return List.of(Component.translatable("tooltip.mistinn.bow.stages", at(material, 1), at(material, 2), at(material, BowDraw.FULL)).withColor(TOLD),
+			Component.translatable("tooltip.mistinn.bow.bite", Math.round(BowDraw.NEAR), Math.round(BowDraw.FAR)).withStyle(ChatFormatting.GRAY));
 	}
 
 	private static String at(final WeaponMaterial material, final int stage) {

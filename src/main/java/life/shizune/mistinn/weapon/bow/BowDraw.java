@@ -10,6 +10,7 @@ import life.shizune.mistinn.stamina.RollService;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.weapon.HeavyService;
 import life.shizune.mistinn.weapon.WeaponMaterial;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -39,6 +40,15 @@ public final class BowDraw {
 	public static final int RECOVERY = 6;
 	/** What a bow of nothing much does with a second-stage arrow; its material adds to it. */
 	private static final double DAMAGE = 5.2;
+	/** Between these, in blocks from the hunter, an arrow bites deepest. */
+	public static final double NEAR = 7.0;
+	public static final double FAR = 14.0;
+	public static final float BITE = 1.25F;
+	/** Nearer than the first it has not straightened yet, past the second there is little behind it; what it does there. */
+	private static final double CRAMPED = 3.5;
+	private static final double SPENT = 22.0;
+	private static final float SHORT = 0.7F;
+	private static final float TIRED = 0.65F;
 	/** What is left of the pace with the worse arm all but gone. */
 	private static final float LAMED = 0.55F;
 
@@ -60,6 +70,14 @@ public final class BowDraw {
 
 	public static float breath(final int stage) {
 		return BREATH[stage];
+	}
+
+	/** What the way it has come makes of an arrow's blow: most at a middling distance, less too near and too far. */
+	public static float bite(final double blocks) {
+		if (blocks < NEAR) {
+			return Mth.clampedLerp((float) ((blocks - CRAMPED) / (NEAR - CRAMPED)), SHORT, BITE);
+		}
+		return Mth.clampedLerp((float) ((blocks - FAR) / (SPENT - FAR)), BITE, TIRED);
 	}
 
 	/** What a second-stage arrow off a bow of this material does. */

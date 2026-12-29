@@ -242,6 +242,7 @@ public class MistinnClient implements ClientModInitializer {
 		HudElementRegistry.addLast(Mistinn.id("rescue"), new life.shizune.mistinn.client.team.RescueHud());
 		// the heavy blow's charge, under the crosshair
 		HudElementRegistry.addLast(Mistinn.id("charge"), new life.shizune.mistinn.client.combat.ChargeHud());
+		HudElementRegistry.addLast(Mistinn.id("bow"), new life.shizune.mistinn.client.bow.BowReticle());
 		// the window wears the mod's name and bell
 		life.shizune.mistinn.client.look.WindowLook.register();
 		life.shizune.mistinn.client.wild.EyeShine.register();
