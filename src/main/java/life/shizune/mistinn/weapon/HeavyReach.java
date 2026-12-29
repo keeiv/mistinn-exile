@@ -7,6 +7,8 @@ import java.util.Set;
 import life.shizune.mistinn.faction.FactionFighter;
 import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.living.LivingBeast;
+import life.shizune.mistinn.living.Shots;
 import life.shizune.mistinn.station.StationHand;
 import life.shizune.mistinn.terra.Tiller;
 import net.minecraft.server.level.ServerLevel;
@@ -31,7 +33,7 @@ import static life.shizune.mistinn.weapon.HeavyService.Shape;
 /** Which creatures a heavy blow covers: its arc, its reach, and who may be struck. */
 public final class HeavyReach {
 	/** How far a great beast's parts may stick out past the box in the middle of it. */
-	private static final double LONGEST = 8.0;
+	private static final double LONGEST = 26.0;
 
 	private HeavyReach() {
 	}
@@ -66,6 +68,11 @@ public final class HeavyReach {
 				found.add(target);
 			}
 		}
+		for (LivingBeast beast : Shots.in(level)) {
+			if (attackable(player, beast) && seen.add(beast) && covers(player, shape, beast, reach)) {
+				found.add(beast);
+			}
+		}
 		if (shape.kind() == Kind.ARC) {
 			outstretched(player, radius, found);
 		}
@@ -86,13 +93,21 @@ public final class HeavyReach {
 		Vec3 eye = player.getEyePosition();
 		Vec3 tip = eye.add(player.getLookAngle().scale(length));
 		return player.level().getEntitiesOfClass(LivingEntity.class, new AABB(eye, tip).inflate(halfWidth), target -> {
+			if (target instanceof LivingBeast) {
+				// there is room to stand under it: only its parts are met
+				return false;
+			}
 			AABB box = target.getBoundingBox().inflate(halfWidth);
 			return (box.contains(eye) || box.contains(tip) || box.clip(eye, tip).isPresent()) && attackable(player, target);
 		});
 	}
 
 	private static boolean covers(final ServerPlayer player, final Shape shape, final LivingEntity target, final double reach) {
-		AABB box = target.getBoundingBox();
+		return target instanceof LivingBeast beast ? beast.spread().stream().anyMatch(part -> covers(player, shape, part, reach))
+			: covers(player, shape, target.getBoundingBox(), reach);
+	}
+
+	private static boolean covers(final ServerPlayer player, final Shape shape, final AABB box, final double reach) {
 		if (shape.kind() == Kind.BURST) {
 			Vec3 centre = burstCentre(player);
 			double dx = Math.max(Math.max(box.minX - centre.x, 0.0), centre.x - box.maxX);
@@ -104,9 +119,9 @@ public final class HeavyReach {
 		if (box.minY > player.getY() + 2.5 || box.maxY < player.getY() - 1.0) {
 			return false;
 		}
-		Vec3 to = flat(target.position().subtract(player.position()));
+		Vec3 to = flat(box.getCenter().subtract(player.position()));
 		double radius = shape.kind() == Kind.RING ? shape.reach() : reach + shape.reach();
-		double distance = to.length() - target.getBbWidth() / 2.0;
+		double distance = to.length() - box.getXsize() / 2.0;
 		if (distance > radius) {
 			return false;
 		}

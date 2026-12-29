@@ -339,7 +339,7 @@ public abstract class GreatBeast extends Monster {
 	}
 
 	/** Which part a blow from this source lands on. */
-	private @Nullable BeastPart struck(final DamageSource source) {
+	protected @Nullable BeastPart struck(final DamageSource source) {
 		Entity direct = source.getDirectEntity();
 		Entity by = source.getEntity();
 		Vec3 at = direct != null ? direct.position().add(0.0, direct.getBbHeight() * 0.5, 0.0) : this.position();
@@ -359,7 +359,7 @@ public abstract class GreatBeast extends Monster {
 		}
 	}
 
-	private void partBlow(final ServerLevel level, final BeastPart part, final float amount) {
+	protected void partBlow(final ServerLevel level, final BeastPart part, final float amount) {
 		int index = this.parts().indexOf(part);
 		if (index < 0 || (this.entityData.get(DATA_BROKEN) >> index & 1) != 0) {
 			return;
@@ -374,7 +374,7 @@ public abstract class GreatBeast extends Monster {
 	/** Breaks a part: it drops what it was made of, the beast rages, and every hunter near is told. */
 	public void breakPart(final ServerLevel level, final int index) {
 		BeastPart part = this.parts().get(index);
-		this.entityData.set(DATA_BROKEN, this.entityData.get(DATA_BROKEN) | 1 << index);
+		this.lose(index);
 		Vec3 at = part.centre(this, this.size());
 		for (BeastPart.Drop drop : part.drops()) {
 			if (this.random.nextFloat() < drop.chance() && !life.shizune.mistinn.duel.DuelService.practice(level)) {
@@ -395,6 +395,11 @@ public abstract class GreatBeast extends Monster {
 		this.rage = RAGE_TIME;
 		this.entityData.set(DATA_ANGRY, true);
 		this.broke(level, part);
+	}
+
+	/** Sets one of its parts down as broken, and does nothing more about it. */
+	protected void lose(final int index) {
+		this.entityData.set(DATA_BROKEN, this.entityData.get(DATA_BROKEN) | 1 << index);
 	}
 
 	/** The words naming one of its parts. */

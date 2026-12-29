@@ -50,7 +50,8 @@ public final class Gait {
 	public void stand(final double x, final double y, final double z, final float yaw) {
 		for (Leg leg : this.legs) {
 			double[] home = this.home(leg, x, z, yaw);
-			leg.put(home[0], this.ground.top(home[0], home[1], y), home[1]);
+			double top = this.ground.top(home[0], home[1], y);
+			leg.put(home[0], Ground.none(top, y) ? y : top, home[1]);
 			leg.facing = yaw;
 			leg.load = (leg.fore ? this.build.foreShare() : 1.0F - this.build.foreShare()) * 0.5F;
 		}
@@ -245,14 +246,15 @@ public final class Gait {
 		return t * t * (3.0F - 2.0F * t);
 	}
 
-	/** The ground under a whole foot: the highest of what is under the middle of it and its edges, short of a wall. */
+	/** The ground under a whole foot: the highest of what is under the middle of it and its edges, short of a wall. Over nothing it hangs where it is. */
 	private double feel(final double x, final double z, final double from) {
 		double sole = this.build.sole();
 		double best = this.ground.top(x, z, from);
 		best = Math.max(best, this.ground.top(x + sole, z, from));
 		best = Math.max(best, this.ground.top(x - sole, z, from));
 		best = Math.max(best, this.ground.top(x, z + sole, from));
-		return Math.max(best, this.ground.top(x, z - sole, from));
+		best = Math.max(best, this.ground.top(x, z - sole, from));
+		return Ground.none(best, from) ? from - 1.3 : best;
 	}
 
 	/** Standing: the foot furthest out of its place is moved, if it is out far enough and the rest are down. */

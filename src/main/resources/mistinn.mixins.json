@@ -31,7 +31,7 @@
 		"PlayerDodgeMixin",
 		"PlayerEatMixin",
 		"PlayerProjectileMixin",
-		"ProjectileDrawMixin",
+		"ProjectileDrawMixin", "ShotPartsMixin",
 		"InventoryCraftingMixin", "QuickMoveOutMixin", "TradeFromPacksMixin", "PickFromPacksMixin",
 		"PackInShulkerSlotMixin", "PackInShulkerHopperMixin", "PackInBundleMixin",
 		"PlaceRecipeMixin",

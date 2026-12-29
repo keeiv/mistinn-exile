@@ -66,7 +66,7 @@ final class Claw {
 		}
 		double floor = ground.top(toX, toZ, body.y + 2.0);
 		this.last = this.y;
-		this.y = floor + HIGH + Math.max(0.0F, up);
+		this.y = (Ground.none(floor, body.y + 2.0) ? body.y : floor) + HIGH + Math.max(0.0F, up);
 		return this.to.set((float) (toX - body.x), (float) (this.y - body.y), (float) (toZ - body.z));
 	}
 }

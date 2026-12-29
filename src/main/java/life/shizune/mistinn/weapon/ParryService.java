@@ -9,6 +9,7 @@ import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.enemy.StaggerService;
+import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.stamina.StaminaService;
 import life.shizune.mistinn.trial.Boon;
 import life.shizune.mistinn.trial.BoonSteps;
@@ -199,8 +200,10 @@ public final class ParryService {
 			return null;
 		}
 		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
-		Vec3 toward = attacker.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
-		if (toward.length() - (attacker.getBbWidth() + player.getBbWidth()) / 2.0 > REACH) {
+		// a creature with a body in it strikes from where its tooth or its foot is
+		boolean far = attacker instanceof LivingBeast;
+		Vec3 toward = (far ? ((LivingBeast) attacker).blowFrom() : attacker.position()).subtract(player.position()).multiply(1.0, 0.0, 1.0);
+		if (toward.length() - ((far ? 0.0F : attacker.getBbWidth()) + player.getBbWidth()) / 2.0 > REACH) {
 			return null;
 		}
 		if (look.lengthSqr() < 1.0E-6 || toward.lengthSqr() < 1.0E-6 || !Boons.has(player, Boon.ALL_ROUND) && look.normalize().dot(toward.normalize()) < FRONT) {
@@ -295,6 +298,31 @@ public final class ParryService {
 			projectile.setDeltaMovement(to.scale(RETURNED));
 			projectile.needsSync = true;
 		};
+	}
+
+	/**
+	 * Something neither a blow nor an arrow comes at a hunter from this way: {@link #PARRIED} if their guard was timed to it,
+	 * {@link #BLOCKED_BLOW} if it is only up, or -1 when it is not met at all. A shield held up meets it as a guard does.
+	 */
+	public static int thrown(final ServerPlayer player, final Vec3 from) {
+		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
+		Vec3 toward = from.subtract(player.position()).multiply(1.0, 0.0, 1.0);
+		if (look.lengthSqr() < 1.0E-6 || toward.lengthSqr() < 1.0E-6 || !Boons.has(player, Boon.ALL_ROUND) && look.normalize().dot(toward.normalize()) < FRONT) {
+			return -1;
+		}
+		int held = held(player);
+		if (held < 0) {
+			return player.isBlocking() ? BLOCKED_BLOW : -1;
+		}
+		boolean perfect = perfect(player, held);
+		if (perfect) {
+			turned++;
+			StaminaService.restore(player, COST);
+		} else {
+			blocks++;
+		}
+		show(player, perfect ? PARRIED : BLOCKED_BLOW);
+		return perfect ? PARRIED : BLOCKED_BLOW;
 	}
 
 	/** Test hook: the hunter's guard went up this many ticks ago. */
