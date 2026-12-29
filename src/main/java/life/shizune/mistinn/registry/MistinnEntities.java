@@ -273,6 +273,10 @@ public final class MistinnEntities {
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> SHOCK_ARROW = arrow("shock_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.SHOCK);
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> GILT_ARROW = arrow("gilt_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.GILT);
 	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> CHIME_ARROW = arrow("chime_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.CHIME);
+	/** 蝕毒箭、麻骨箭、沉眠箭: arrows steeped in something. */
+	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> VENOM_ARROW = arrow("venom_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.VENOM);
+	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> NUMB_ARROW = arrow("numb_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.NUMB);
+	public static final EntityType<life.shizune.mistinn.weapon.ElementArrow> SLUMBER_ARROW = arrow("slumber_arrow", life.shizune.mistinn.weapon.ElementArrow.Kind.SLUMBER);
 	/** The mist pine's boats, plain and with a chest. */
 	public static final EntityType<net.minecraft.world.entity.vehicle.boat.Boat> MIST_PINE_BOAT = register("mist_pine_boat",
 		EntityType.Builder.<net.minecraft.world.entity.vehicle.boat.Boat>of(

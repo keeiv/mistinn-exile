@@ -3,7 +3,10 @@ package life.shizune.mistinn.test;
 import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.grid.GridService;
+import life.shizune.mistinn.hunt.BeastAilments;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.registry.BowItems;
+import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import life.shizune.mistinn.skytow.Skytow;
 import life.shizune.mistinn.stamina.RollService;
@@ -21,8 +24,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -284,6 +290,44 @@ public final class MistinnBowTest {
 		helper.assertTrue(kinds.size() == 2 && kinds.getFirst().getCount() == 66 && kinds.getLast().getCount() == 5, "two kinds, counted: " + kinds);
 		helper.assertTrue(eased && kept, "let down, nothing is spent: " + eased + ", " + kept);
 		helper.assertTrue(headed && plain, "the kind settled on goes, and with none left whatever there is: " + headed + ", " + plain);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void whatTheyCarryIn(final GameTestHelper helper) {
+		ServerPlayer hunter = archer(helper);
+		GreatBeast beast = HuntEntities.CINDERBACK.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+		hunter.getInventory().setItem(8, ItemStack.EMPTY);
+		List<String> wrong = new ArrayList<>();
+		for (ElementArrow.Kind kind : ElementArrow.Kind.values()) {
+			if (kind.steeped == null) {
+				continue;
+			}
+			hunter.getInventory().setItem(7, new ItemStack(kind.item(), 5));
+			for (int stage = 1; stage <= BowDraw.FULL; stage++) {
+				float before = beast.ailments().built(kind.steeped);
+				ElementArrow arrow = (ElementArrow) loose(hunter, BowDraw.ticks(stage)).getFirst();
+				arrow.struck(helper.getLevel(), beast);
+				arrow.discard();
+				float dose = (beast.ailments().built(kind.steeped) - before) * BeastAilments.NEEDS;
+				if (Math.abs(dose - BowDraw.power(stage)) > 0.01F) {
+					wrong.add(kind + " " + stage + ": " + dose);
+				}
+			}
+		}
+		Zombie small = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 3));
+		hunter.getInventory().setItem(7, new ItemStack(MistinnItems.NUMB_ARROW, 5));
+		ElementArrow arrow = (ElementArrow) loose(hunter, BowDraw.ticks(1)).getFirst();
+		arrow.struck(helper.getLevel(), small);
+		boolean locked = small.hasEffect(MobEffects.SLOWNESS) && small.getEffect(MobEffects.SLOWNESS).getAmplifier() == 9;
+		small.removeAllEffects();
+		arrow.struck(helper.getLevel(), small);
+		boolean spared = !small.hasEffect(MobEffects.SLOWNESS);
+		arrow.discard();
+		small.discard();
+		leave(hunter);
+		helper.assertTrue(wrong.isEmpty(), "the harder the shot, the more goes in: " + wrong);
+		helper.assertTrue(locked && spared, "a small one locks at the first, and not again at once: " + locked + ", " + spared);
 		helper.succeed();
 	}
 

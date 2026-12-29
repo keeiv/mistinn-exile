@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:poppy",
+    "minecraft:poppy",
+    "minecraft:slime_ball",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow",
+    "minecraft:arrow"
+  ],
+  "result": {
+    "count": 4,
+    "id": "mistinn:slumber_arrow"
+  }
+}

@@ -167,6 +167,13 @@ public final class MistinnItems {
 		new Item.Properties());
 	public static final Item CHIME_ARROW = register("chime_arrow", p -> new life.shizune.mistinn.weapon.ElementArrowItem(life.shizune.mistinn.weapon.ElementArrow.Kind.CHIME, p),
 		new Item.Properties());
+	/** 蝕毒箭、麻骨箭、沉眠箭: steeped in what sickens a great beast, locks it, or puts it to sleep. */
+	public static final Item VENOM_ARROW = register("venom_arrow", p -> new life.shizune.mistinn.weapon.ElementArrowItem(life.shizune.mistinn.weapon.ElementArrow.Kind.VENOM, p),
+		new Item.Properties());
+	public static final Item NUMB_ARROW = register("numb_arrow", p -> new life.shizune.mistinn.weapon.ElementArrowItem(life.shizune.mistinn.weapon.ElementArrow.Kind.NUMB, p),
+		new Item.Properties());
+	public static final Item SLUMBER_ARROW = register("slumber_arrow", p -> new life.shizune.mistinn.weapon.ElementArrowItem(life.shizune.mistinn.weapon.ElementArrow.Kind.SLUMBER, p),
+		new Item.Properties());
 	public static final Item STRIPPED_MIST_PINE_LOG = block("stripped_mist_pine_log", MistinnBlocks.STRIPPED_MIST_PINE_LOG, new Item.Properties());
 	public static final Item MIST_PINE_SIGN = register("mist_pine_sign", p -> new net.minecraft.world.item.StandingAndWallBlockItem(MistinnBlocks.MIST_PINE_SIGN,
 		MistinnBlocks.MIST_PINE_WALL_SIGN, net.minecraft.core.Direction.DOWN, p), new Item.Properties().stacksTo(16).useBlockDescriptionPrefix());

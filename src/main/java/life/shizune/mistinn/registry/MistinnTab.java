@@ -87,6 +87,9 @@ public final class MistinnTab {
 				output.accept(MistinnItems.FROST_ARROW);
 				output.accept(MistinnItems.SHOCK_ARROW);
 				output.accept(MistinnItems.GILT_ARROW);
+				output.accept(MistinnItems.VENOM_ARROW);
+				output.accept(MistinnItems.NUMB_ARROW);
+				output.accept(MistinnItems.SLUMBER_ARROW);
 				output.accept(MistinnItems.DETECTOR);
 				output.accept(MistinnItems.NIGHT_VISION);
 				output.accept(MistinnItems.MOUTH_PLATE);
