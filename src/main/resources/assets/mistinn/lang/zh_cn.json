@@ -4862,6 +4862,7 @@
   "message.mistinn.hunt.ailment.poison": "%s中毒了。",
   "message.mistinn.hunt.ailment.paralysis": "%s全身发麻，动不了了！",
   "message.mistinn.hunt.ailment.sleep": "%s睡着了。第一下，打重一点。",
+  "message.mistinn.hunt.tired": "%s喘不过气了，动作变慢了。",
   "message.mistinn.hunt.waking_blow": "%s还没醒过来，就先倒下了！",
   "message.mistinn.hunt.waking_blow.part": "这一下全打进了%1$s的%2$s！",
   "message.mistinn.hunt.done": "成功狩猎%s！",

@@ -145,7 +145,7 @@ public final class FrenzyMoves {
 
 	/** The rest it takes after the move now ending, from the one it would have taken. */
 	public int rest(final int plain) {
-		return this.after(WritTwist.rest(this.beast, plain));
+		return this.after(this.beast.ailments().wind().rest(this.ending, WritTwist.rest(this.beast, plain)));
 	}
 
 	private int after(final int plain) {
@@ -168,7 +168,7 @@ public final class FrenzyMoves {
 			this.blows = 0;
 			return hit ? plain : this.winded(plain);
 		}
-		if (++this.blows < CHASE_EVERY) {
+		if (this.beast.ailments().wind().tired() || ++this.blows < CHASE_EVERY) {
 			return plain;
 		}
 		this.chasing = true;

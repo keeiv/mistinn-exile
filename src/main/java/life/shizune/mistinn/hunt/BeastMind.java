@@ -143,6 +143,7 @@ public final class BeastMind {
 
 	/** A move of its own has begun, running {@code time} ticks: what the hunter does about it is watched. */
 	public void began(final int move, final int time) {
+		this.beast.ailments().wind().spend(move, time);
 		if (!this.active() || this.quarry == null || time <= 0) {
 			return;
 		}

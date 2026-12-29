@@ -88,7 +88,7 @@ public final class BeastTraps {
 	/** How long one of these would hold it now, in ticks. */
 	public int holds(final Trap trap) {
 		float home = this.atHome(trap) ? AT_HOME : 1.0F;
-		return Math.max(LEAST, Math.round(trap.holds() * home * (float) Math.pow(SOONER, this.times[trap.ordinal()])));
+		return Math.max(LEAST, Math.round(trap.holds() * this.beast.ailments().wind().held() * home * (float) Math.pow(SOONER, this.times[trap.ordinal()])));
 	}
 
 	private boolean atHome(final Trap trap) {

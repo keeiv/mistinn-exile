@@ -4862,6 +4862,7 @@
   "message.mistinn.hunt.ailment.poison": "The %s is poisoned.",
   "message.mistinn.hunt.ailment.paralysis": "The %s has locked up. It can't move!",
   "message.mistinn.hunt.ailment.sleep": "The %s has fallen asleep. Make the first blow count.",
+  "message.mistinn.hunt.tired": "The %s is out of breath and slowing down.",
   "message.mistinn.hunt.waking_blow": "The %s goes down before it can wake!",
   "message.mistinn.hunt.waking_blow.part": "All of it goes into the %1$s's %2$s!",
   "message.mistinn.hunt.done": "You've hunted down the %s!",

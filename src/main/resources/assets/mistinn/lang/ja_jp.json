@@ -4862,6 +4862,7 @@
   "message.mistinn.hunt.ailment.poison": "%sに毒が回った。",
   "message.mistinn.hunt.ailment.paralysis": "%sの体がしびれて動けない！",
   "message.mistinn.hunt.ailment.sleep": "%sが眠りに落ちた。最初の一撃は、重く。",
+  "message.mistinn.hunt.tired": "%sの息が上がり、動きが鈍ってきた。",
   "message.mistinn.hunt.waking_blow": "%sは目を覚ます前に崩れ落ちた！",
   "message.mistinn.hunt.waking_blow.part": "渾身の一撃が%1$sの%2$sに入った！",
   "message.mistinn.hunt.done": "%sの狩猟に成功！",
