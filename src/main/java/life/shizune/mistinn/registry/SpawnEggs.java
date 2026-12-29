@@ -20,7 +20,8 @@ import net.minecraft.world.item.SpawnEggItem;
 /**
  * A spawn egg for every creature a hunter can meet, named after it ({@code <creature>_spawn_egg}), in the mod's own creative
  * tab and in the game's tab of eggs. The great beasts bring theirs with their table ({@link HuntKinds}); any other new creature
- * is added to its row here. The board's pieces and what went with the frostsilver edition have none.
+ * is added to its row here. The board's pieces and what went with the frostsilver edition have none, nor has the white dragon,
+ * which is met in its own fight and nowhere else.
  */
 public final class SpawnEggs {
 	/** Those a hunter fights alone, then the monsters, then the wildlife, then the people. */

@@ -474,6 +474,7 @@ public class MistinnClient implements ClientModInitializer {
 				payload.entity(), payload.role(), payload.opening(), payload.topics(), payload.heard())));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> TierText.decorate(stack, lines));
 		life.shizune.mistinn.client.hunt.HuntClient.init();
+		life.shizune.mistinn.client.dragon.DragonClient.register();
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> life.shizune.mistinn.client.combat.WeaponText.decorate(stack, lines));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> life.shizune.mistinn.client.flow.ScabbardText.decorate(stack, lines));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> life.shizune.mistinn.client.combat.RustAnchorWeaponText.decorate(stack, lines));

@@ -1,0 +1,82 @@
+package life.shizune.mistinn.dragon;
+
+/**
+ * What has been done to the white dragon, quarter by quarter. Three things are kept of each: how far it is toward
+ * breaking, how far the thread of a lamp tied there is toward parting, and how sore the lamps already put out there have
+ * left it. All of it is counted in harm done, so that no weapon is let off cheaper than another.
+ */
+final class DragonWounds {
+	/** The share of its whole health that parts a thread, and that brings a leg down under it. */
+	static final float THREAD = 0.022F;
+	private static final float LEG = 0.06F;
+	/** How much sorer each lamp put out leaves the quarter it was tied to, and the most that comes to. */
+	private static final float SORE = 0.1F;
+	private static final float SOREST = 0.6F;
+
+	private final WhiteDragon dragon;
+	private final float[] worn = new float[DragonQuarter.values().length];
+	private final float[] pulled = new float[this.worn.length];
+	private final float[] sore = new float[this.worn.length];
+	private final boolean[] broken = new boolean[this.worn.length];
+	private float legs;
+
+	DragonWounds(final WhiteDragon dragon) {
+		this.dragon = dragon;
+	}
+
+	/** How a blow on this quarter tells. */
+	float tells(final DragonQuarter quarter) {
+		return quarter.tells * (1.0F + this.sore[quarter.ordinal()]);
+	}
+
+	/** Harm done to a quarter of it. */
+	void take(final DragonQuarter quarter, final float harm) {
+		if (harm <= 0.0F || !this.dragon.isAlive()) {
+			return;
+		}
+		float whole = this.dragon.getMaxHealth();
+		int at = quarter.ordinal();
+		this.pull(quarter, harm);
+		this.worn[at] += harm;
+		if (!this.broken[at] && quarter.breaksAt > 0.0F && this.worn[at] >= quarter.breaksAt * whole) {
+			this.broken[at] = true;
+			this.dragon.feels().breaks(quarter);
+			return;
+		}
+		if (quarter == DragonQuarter.HIND || quarter == DragonQuarter.FORE_LEFT || quarter == DragonQuarter.FORE_RIGHT) {
+			this.legs += harm;
+			if (this.legs >= LEG * whole && this.dragon.feels().legGives(quarter)) {
+				this.legs = 0.0F;
+			}
+		}
+	}
+
+	/** Harm that comes to a quarter's thread and nothing else of it: a blow on the lamp itself runs up it to the bone. */
+	void pull(final DragonQuarter quarter, final float harm) {
+		int at = quarter.ordinal();
+		float parts = THREAD * this.dragon.getMaxHealth();
+		if (!this.dragon.fires().tied(quarter)) {
+			// nothing there to part: it does not wait for the next one
+			this.pulled[at] = 0.0F;
+			return;
+		}
+		this.pulled[at] += harm;
+		while (this.pulled[at] >= parts && this.dragon.fires().loosen(quarter)) {
+			this.pulled[at] -= parts;
+		}
+	}
+
+	/** How near the thread of a quarter's next lamp is to parting, 0 to 1. */
+	float strain(final DragonQuarter quarter) {
+		return Math.clamp(this.pulled[quarter.ordinal()] / (THREAD * this.dragon.getMaxHealth()), 0.0F, 1.0F);
+	}
+
+	/** A lamp that was tied here has been put out. */
+	void sore(final DragonQuarter quarter) {
+		this.sore[quarter.ordinal()] = Math.min(SOREST, this.sore[quarter.ordinal()] + SORE);
+	}
+
+	boolean broken(final DragonQuarter quarter) {
+		return this.broken[quarter.ordinal()];
+	}
+}
