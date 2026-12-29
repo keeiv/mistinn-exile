@@ -63,6 +63,11 @@ public enum DragonMove {
 		return this.ordinal() >= SHOT_LEFT.ordinal() && this.ordinal() <= SLIP_RIGHT.ordinal();
 	}
 
+	/** Whether it is only looking about, or passing the time: nothing is lost if it leaves off. */
+	public boolean idle() {
+		return this == NONE || this.ordinal() >= LOOK_LEFT.ordinal() && this.ordinal() <= SWALLOW.ordinal();
+	}
+
 	/** Whether it lies on its side. */
 	public boolean down() {
 		return this == FALL_LEFT || this == FALL_RIGHT || this == DOWN_LEFT || this == DOWN_RIGHT || this == EMPTY;

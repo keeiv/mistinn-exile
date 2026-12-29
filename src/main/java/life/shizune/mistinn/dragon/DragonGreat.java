@@ -132,9 +132,9 @@ public final class DragonGreat {
 
 	/** 尾砸: the tail lifted over it until the ring hangs above whoever is behind, let hang there, and brought down. */
 	public static final Clip TAIL_DOWN = new Clip("tail_down", 4.4F, false)
-		.key(TAIL_PITCH, 0, 0, 0.4, -6, 1.0, 42, 1.28, 47, 1.52, -17, 2.0, -14, 3.0, -5, 4.0, 0)
-		.key(CURL_PITCH, 0, 0, 0.4, -2, 1.0, 4.5, 1.28, 6.5, 1.52, -1.8, 2.4, -0.6, 3.4, 0)
-		.key(TAIL_HELD, 0, 0, 0.5, 0.35, 1.3, 0.54, 1.6, 0.4, 2.4, 0.1, 3.4, 0)
+		.key(TAIL_PITCH, 0, 0, 0.4, -6, 1.0, 42, 1.3, 48, 1.5, -30, 1.72, -20, 2.1, -14, 3.0, -5, 4.0, 0)
+		.key(CURL_PITCH, 0, 0, 0.4, -2, 1.0, 4.5, 1.3, 6.5, 1.5, -6.0, 1.76, -1.6, 2.4, -0.6, 3.4, 0)
+		.key(TAIL_HELD, 0, 0, 0.5, 0.35, 1.3, 0.54, 1.72, 0.54, 2.0, 0.2, 2.6, 0.05, 3.4, 0)
 		.key(PELVIS_PITCH, 0, 0, 0.5, 5, 1.05, -9, 1.3, -11, 1.52, 9, 2.0, 5, 3.4, 0)
 		.key(HEAVE, 0, 0, 0.5, -0.4, 1.1, 0.25, 1.3, 0.3, 1.52, -0.65, 2.2, -0.4, 3.4, 0)
 		.key(CHEST_PITCH, 0, 0, 0.6, -4, 1.2, 7, 1.52, -4, 2.4, 0)

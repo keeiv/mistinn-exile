@@ -33,6 +33,8 @@ final class DragonLooks {
 	private static final int SAILS = 11;
 	private static final int MOUTH = 12;
 	private static final int SEAMS = 13;
+	/** How many rings a second what it swallows goes down. */
+	private static final float SWALLOWS = 6.5F;
 
 	private DragonLooks() {
 	}
@@ -83,11 +85,18 @@ final class DragonLooks {
 		into[EYES] = dragon.isAlive() && !(dragon.doing() == DragonMove.EMPTY && fire < -0.6F) ? 0.95F * (1.0F - 0.8F * Math.clamp(body.ask(Channel.LIDS), 0.0F, 1.0F)) : 0.0F;
 		into[HEART] = heart;
 		float throat = body.ask(Channel.THROAT) * RINGS;
+		// what it has bitten out of somebody goes down as a light, and stays in its breast until it is spent
+		float fed = dragon.fedFor(partial);
+		float down = fed < 0.0F ? -9.0F : RINGS - fed * SWALLOWS;
+		if (fed >= 0.0F) {
+			into[HEART] = Math.min(1.0F, heart + 0.42F * Math.clamp((fed * SWALLOWS - RINGS) / 3.0F, 0.0F, 1.0F));
+		}
 		for (int i = 0; i < RINGS; i++) {
 			// a light climbing ring by ring, brightest where it has just come to
 			float lit = Math.clamp(throat - i, 0.0F, 1.0F);
 			float past = Math.clamp(throat - i - 2.5F, 0.0F, 1.0F);
-			into[THROAT + i] = Math.clamp(0.1F * left + lit * (1.0F - 0.35F * past), 0.0F, 1.0F);
+			float swallowed = Math.max(0.0F, 1.0F - Math.abs(i - down) * 0.6F);
+			into[THROAT + i] = Math.clamp(0.1F * left + Math.max(swallowed, lit * (1.0F - 0.35F * past)), 0.0F, 1.0F);
 		}
 		float sails = phase == DragonPhase.WHITE ? 0.0F : 0.14F * left + 0.16F * body.aloft();
 		into[SAILS] = Math.clamp(sails + body.ask(Channel.SAILS), 0.0F, 1.0F);

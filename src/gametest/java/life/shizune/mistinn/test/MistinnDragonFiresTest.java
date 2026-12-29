@@ -48,7 +48,7 @@ public final class MistinnDragonFiresTest {
 
 	private static synchronized Field field(final GameTestHelper helper, final int lamps, final double away) {
 		ServerLevel level = helper.getLevel();
-		BlockPos middle = helper.absolutePos(BlockPos.ZERO).offset(4000 + 160 * fields++, 40, 4000);
+		BlockPos middle = new BlockPos(-800 + 160 * fields++, 100, -7000);
 		MockHunter.force(level, middle, 64, true);
 		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-34, -1, -34), middle.offset(34, -1, 34))) {
 			level.setBlock(each, Blocks.STONE.defaultBlockState(), 2);

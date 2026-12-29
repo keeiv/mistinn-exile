@@ -92,6 +92,7 @@ public final class DragonSoundscape {
 			case KEPT, READY, HELD -> fire.lamp().ordinal() % 2 == 0 ? DragonSounds.FIRE_HUM : DragonSounds.FIRE_HUM_LOW;
 			case SENT, TURNED -> DragonSounds.FIRE_FLY;
 			case LOST -> DragonSounds.FIRE_LIES;
+			case LAID -> DragonSounds.FIRE_TENSE;
 			case OUT -> null;
 		};
 	}

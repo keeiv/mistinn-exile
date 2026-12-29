@@ -40,15 +40,14 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WhiteDragon extends LivingBeast {
 	private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(WhiteDragon.class, EntityDataSerializers.INT);
-	/** What each of its ten lamps is about, three bits each: none, hanging, swelling, on its way, on the ground, in its teeth. */
+	/** What each of its ten lamps is about, three bits each: see {@link #lampState}. Past those, whether a bite of somebody warms it. */
 	private static final EntityDataAccessor<Integer> DATA_LAMPS = SynchedEntityData.defineId(WhiteDragon.class, EntityDataSerializers.INT);
 	/** Past the bits for its quarters: whether the horn it has lost is the left one. */
 	static final int LEFT_HORN = DragonQuarter.values().length;
+	private static final int FED = 1 << DragonLamp.COUNT * 3;
 	/** How long it lies once a leg has gone from under it, or once it has been brought out of the air. */
 	private static final int LIES = 52;
 	private static final int LIES_SHOT = 78;
-	/** Whoever its body has just struck is not struck by it again for this long. */
-	private static final int SPARED = 16;
 	/** How long two blows of the same hand have to be apart to be told apart, as the game has it for all of them together. */
 	private static final int GRACE = 10;
 
@@ -61,8 +60,8 @@ public final class WhiteDragon extends LivingBeast {
 	private final DragonFires fires = new DragonFires(this);
 	private final DragonBlows blows = new DragonBlows(this);
 	private final DragonNoise noise = new DragonNoise(this);
+	private final DragonWill will = new DragonWill(this);
 	private final Map<UUID, Landed> landed = new HashMap<>();
-	private final Map<UUID, Long> spared = new HashMap<>();
 	private int @Nullable [] follows;
 	private int @Nullable [] ties;
 	/** The quarter a blow that came by a lamp is dealt to, while it is dealt, and whether it is told in full. */
@@ -215,6 +214,11 @@ public final class WhiteDragon extends LivingBeast {
 		this.entityData.set(DATA_PHASE, phase.ordinal());
 	}
 
+	/** Test hook: it is at this stretch of the fight, whatever its health says. */
+	public void fate(final DragonPhase phase) {
+		this.phase(phase);
+	}
+
 	/** Lights lamps about it until it has this many. */
 	public void light(final int upTo) {
 		if (this.level() instanceof ServerLevel level) {
@@ -224,7 +228,7 @@ public final class WhiteDragon extends LivingBeast {
 
 	/** Lets one of its lamps go at somebody; whether there was one there to let go. */
 	public boolean sends(final DragonLamp lamp, final LivingEntity to) {
-		return this.fires.send(lamp, to, true, 1.0);
+		return this.will.peril.send(lamp, to, 1.0);
 	}
 
 	/** Whether it is off the ground on its wings. */
@@ -244,13 +248,26 @@ public final class WhiteDragon extends LivingBeast {
 
 	@Override
 	protected void customServerAiStep(final ServerLevel level) {
-		if (this.tickCount <= 1) {
+		if (this.tickCount <= 1 || this.doing() != DragonMove.NONE) {
+			// what turns it now is the move and not its feet
 			this.heading = this.getYRot();
+			this.pace = 0.0F;
 		}
 		this.fires.tick();
 		if (this.doing() != DragonMove.NONE && --this.moveTimer <= 0) {
 			this.after(this.doing());
 		}
+		this.will.tick(level);
+	}
+
+	DragonWill will() {
+		return this.will;
+	}
+
+	/** How far what it does now carries it, and how far to the side and round, beside what it usually would. */
+	void goes(final float ahead, final float round) {
+		this.stride = ahead;
+		this.swing = round;
 	}
 
 	@Override
@@ -261,8 +278,8 @@ public final class WhiteDragon extends LivingBeast {
 	@Override
 	protected void carry(final Body now) {
 		float low = this.isAlive() ? 1.0F : 0.0F;
-		now.bearing[Channel.HEAD_Y.ordinal()] = -5.0F * low;
-		now.bearing[Channel.HEAD_Z.ordinal()] = 1.4F * low;
+		now.bearing[Channel.HEAD_Y.ordinal()] = DragonReach.LOW * low;
+		now.bearing[Channel.HEAD_Z.ordinal()] = DragonReach.FORWARD * low;
 		now.breaths = !this.isAlive() ? 3.0F : this.phase() == DragonPhase.LAST ? 22.0F : 12.0F + this.phase().ordinal() * 2.5F;
 	}
 
@@ -314,10 +331,20 @@ public final class WhiteDragon extends LivingBeast {
 	}
 
 	void tellLamps(final int told) {
-		this.entityData.set(DATA_LAMPS, told);
+		this.entityData.set(DATA_LAMPS, told | (this.will.deeds.fed() ? FED : 0));
 	}
 
-	/** What a lamp of its is about: 0 none, 1 hanging, 2 swelling, 3 on its way, 4 on the ground, 5 in its teeth. */
+	/** Whether a bite of somebody warms it still. */
+	public boolean fed() {
+		return (this.entityData.get(DATA_LAMPS) & FED) != 0;
+	}
+
+	/** How long ago that went down its throat, in seconds, where it is seen; less than nothing if it has not. */
+	float fedFor(final float partial) {
+		return this.noise.fedFor(partial);
+	}
+
+	/** What a lamp of its is about: 0 none, 1 hanging, 2 swelling, 3 on its way, 4 on the ground, 5 in its teeth, 6 lying in wait. */
 	public int lampState(final DragonLamp lamp) {
 		return this.entityData.get(DATA_LAMPS) >> lamp.ordinal() * 3 & 7;
 	}
@@ -348,10 +375,9 @@ public final class WhiteDragon extends LivingBeast {
 
 	/** Its last lamp is gone. */
 	void emptied() {
-		if (!this.isAlive() || this.aloft()) {
-			return;
+		if (this.isAlive()) {
+			this.will.turns.emptied();
 		}
-		this.perform(DragonMove.EMPTY);
 	}
 
 	/** Somebody has struck a lamp back at it. */
@@ -365,44 +391,16 @@ public final class WhiteDragon extends LivingBeast {
 
 	// ── What it does to others ─────────────────────────────────────
 
-	/** Lays a blow of its body on somebody, given from here. */
-	void lay(final ServerLevel level, final LivingEntity victim, final float harm, final Vec3 from, final Vec3 thrown) {
-		if (this.spares(victim)) {
-			return;
-		}
+	/** Strikes somebody as hard as this, from here; whether they were hurt. */
+	boolean strikes(final ServerLevel level, final LivingEntity victim, final float harm, final Vec3 from) {
 		this.blowFrom = from;
-		if (this.hit(level, victim, harm)) {
-			this.struckOnce(victim, thrown);
-		}
+		return this.hit(level, victim, harm);
 	}
 
-	/** A weight of its comes down here, and is felt through the ground. */
-	void lands(final ServerLevel level, final Vec3 at, final float reach, final float harm) {
+	/** Its weight, come down here, is felt by somebody as hard as this; whether they were hurt. */
+	boolean crushes(final ServerLevel level, final LivingEntity victim, final float harm, final Vec3 at) {
 		this.blowFrom = at;
-		float wide = reach * this.getScale();
-		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(wide + 1.0), DragonBlows::harms)) {
-			float felt = DragonBlows.felt(victim, at, wide);
-			if (felt <= 0.0F || this.spares(victim)) {
-				continue;
-			}
-			float dealt = harm * felt * this.mark().power * Frenzy.power(this);
-			if (Blows.hurt(level, victim, this.damageSources().mobAttack(this), dealt, true)) {
-				Vec3 away = victim.position().subtract(at).multiply(1.0, 0.0, 1.0);
-				away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(0.5 * felt);
-				this.struckOnce(victim, away.add(0.0, 0.32 * felt, 0.0));
-			}
-		}
-	}
-
-	private boolean spares(final LivingEntity victim) {
-		return this.spared.getOrDefault(victim.getUUID(), Long.MIN_VALUE) > this.level().getGameTime();
-	}
-
-	private void struckOnce(final LivingEntity victim, final Vec3 thrown) {
-		this.spared.put(victim.getUUID(), this.level().getGameTime() + SPARED);
-		victim.push(thrown.x, thrown.y, thrown.z);
-		victim.syncVelocity = true;
-		this.harmed(victim);
+		return Blows.hurt(level, victim, this.damageSources().mobAttack(this), harm * this.mark().power * Frenzy.power(this), true);
 	}
 
 	/** Something of its has hurt somebody. */

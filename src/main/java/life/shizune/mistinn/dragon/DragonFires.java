@@ -2,6 +2,7 @@ package life.shizune.mistinn.dragon;
 
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -146,7 +147,7 @@ public final class DragonFires {
 		for (GhostFire fire : this.loose) {
 			int at = fire.lamp().ordinal() * 3;
 			if ((told >> at & 7) == 0) {
-				told |= (fire.state() == GhostFire.State.LOST ? 4 : fire.state() == GhostFire.State.HELD ? 5 : 3) << at;
+				told |= (fire.state() == GhostFire.State.LOST ? 4 : fire.state() == GhostFire.State.HELD ? 5 : fire.state() == GhostFire.State.LAID ? 6 : 3) << at;
 			}
 		}
 		this.dragon.tellLamps(told);
@@ -197,7 +198,7 @@ public final class DragonFires {
 	}
 
 	/** Parts the thread of the next lamp tied to a quarter; whether there was one. */
-	boolean loosen(final DragonQuarter quarter) {
+	public boolean loosen(final DragonQuarter quarter) {
 		DragonLamp lamp = this.first(quarter);
 		if (lamp == null) {
 			return false;
@@ -236,6 +237,18 @@ public final class DragonFires {
 			}
 		}
 		this.loose.add(fire);
+	}
+
+	/** Shakes one off its thread, to come down here and wait there for somebody. */
+	void lay(final GhostFire fire, final Vec3 where) {
+		this.untie(fire);
+		fire.lay(where);
+	}
+
+	/** Whether those that lie in wait may be set off: not while the ground about them has worse in store. */
+	boolean wakes() {
+		DragonMove move = this.dragon.doing();
+		return move != DragonMove.BOW && move != DragonMove.BOW_CLAWS && move != DragonMove.LIGHT_LEFT && move != DragonMove.LIGHT_RIGHT;
 	}
 
 	/** Takes one up off the ground in its teeth. */
@@ -303,12 +316,22 @@ public final class DragonFires {
 	}
 
 	/** Puts out one that lies on the ground: the dragon loses by it, and is sorer where it was tied. */
-	void putOut(final ServerLevel level, final GhostFire fire, final LivingEntity by) {
+	void putOut(final ServerLevel level, final GhostFire fire, final @Nullable LivingEntity by) {
 		DragonQuarter from = fire.lamp().quarter;
 		this.loose.remove(fire);
 		fire.goOut();
 		this.dragon.wounds().sore(from);
 		this.dragon.burnt(level, fire, by, from, PUT_OUT);
+	}
+
+	/** Its own light lies on the salt: whatever of its burns low there is drowned in it, and is lost to it like any other. */
+	void litUp(final ServerLevel level, final SaltFire light) {
+		for (GhostFire fire : List.copyOf(this.loose)) {
+			if ((fire.state() == GhostFire.State.LOST || fire.state() == GhostFire.State.LAID) && light.covers(fire.getX(), fire.getZ(), 0.0)
+				&& !light.shaded(level, fire, fire.getX(), fire.getY(), fire.getZ())) {
+				this.putOut(level, fire, null);
+			}
+		}
 	}
 
 	/** A blow on one that hangs: half of it runs up the thread to the bone. */

@@ -130,19 +130,21 @@ public final class GhostFireRenderer extends EntityRenderer<GhostFire, GhostFire
 			case SENT, TURNED -> 1.35F;
 			case LOST -> 0.85F;
 			case HELD -> 0.8F;
+			// low while it waits, and swelling once somebody has come too near
+			case LAID -> state.strain > 0.5F ? 1.25F + 0.2F * Mth.sin(state.time * 1.9F) : 0.7F;
 			case OUT -> Math.max(0.0F, 1.0F - state.age / GhostFire.DIES);
 			default -> Math.min(1.0F, state.time / 10.0F);
 		};
 		RenderType type = switch (state.doing) {
 			// it whitens as it swells: that is when to look at it
 			case READY -> state.age < 5.0F ? KEPT : SENT;
-			case SENT -> SENT;
+			case SENT, LAID -> SENT;
 			case TURNED -> TURNED;
 			case LOST -> LOST;
 			case OUT -> state.before == GhostFire.State.LOST ? LOST : KEPT;
 			default -> KEPT;
 		};
-		if (state.doing == GhostFire.State.LOST) {
+		if (state.doing == GhostFire.State.LOST || state.doing == GhostFire.State.LAID && state.age > GhostFire.FALLS) {
 			collector.submitCustomGeometry(poseStack, SCORCH, (pose, into) -> flat(pose, into, 0.95, Math.min(1.0F, state.age / 12.0F)));
 		}
 		collector.submitCustomGeometry(poseStack, type, (pose, into) -> {
