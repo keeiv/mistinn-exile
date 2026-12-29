@@ -27,11 +27,16 @@ public final class ComradeParty {
 		this.band = band;
 	}
 
+	/** How much more it can take for so many who come along. */
+	public static double tougher(final int many) {
+		return TOUGHER[Math.clamp(many, 0, TOUGHER.length - 1)];
+	}
+
 	/** It is to be fought by so many: it can take as much more. */
 	public static void hardens(final WhiteDragon dragon, final ServerPlayer hunter) {
 		AttributeInstance health = dragon.getAttribute(Attributes.MAX_HEALTH);
 		if (health != null) {
-			health.setBaseValue(health.getBaseValue() * TOUGHER[Math.min(TOUGHER.length - 1, ComradePick.of(hunter).size())]);
+			health.setBaseValue(health.getBaseValue() * tougher(ComradePick.of(hunter).size()));
 			dragon.setHealth(dragon.getMaxHealth());
 		}
 	}

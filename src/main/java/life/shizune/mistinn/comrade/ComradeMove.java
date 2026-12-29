@@ -3,6 +3,7 @@ package life.shizune.mistinn.comrade;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import life.shizune.mistinn.boss.PlayerAction;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -310,8 +311,18 @@ public enum ComradeMove {
 		return "comrade/" + this.clip.replace("*", by.id);
 	}
 
+	/** What the dragon takes it for, who knows only what it has seen of hunters; null for nothing it minds. */
+	@Nullable PlayerAction taken() {
+		return switch (this.kind) {
+			case ROLL, SLIP -> PlayerAction.ROLL;
+			case TEND, HELP, PLAY -> PlayerAction.TREAT;
+			case BLOW, SHOW, SWAP -> PlayerAction.SWING;
+			default -> null;
+		};
+	}
+
 	/** Whether it is theirs to do, with this in hand. */
-	boolean fits(final ComradeWho by, final ComradeArm with) {
+	public boolean fits(final ComradeWho by, final ComradeArm with) {
 		return (this.who == null || this.who == by) && (this.arm == null || this.arm == with);
 	}
 
