@@ -101,8 +101,8 @@ public final class BoonBlows {
 			if (hunter != null && entity != hunter) {
 				fed(hunter, entity);
 			}
-			if (ParryService.great(entity) && (source.getEntity() instanceof ServerPlayer ? source.getEntity() : entity.getLastHurtByPlayer()) instanceof ServerPlayer killer) {
-				Spoils.sharers(killer, entity, 0.0).stream().filter(each -> each.isAlive() && Boons.has(each, Boon.AFTER_GLOW)).forEach(BoonBlows::glow);
+			if ((source.getEntity() instanceof ServerPlayer ? source.getEntity() : entity.getLastHurtByPlayer()) instanceof ServerPlayer killer) {
+				brought(killer, entity);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -184,6 +184,13 @@ public final class BoonBlows {
 	private static void fed(final ServerPlayer hunter, final LivingEntity struck) {
 		if (!finishing && struck instanceof Enemy && Boons.has(hunter, Boon.FEED) && hunter.isAlive()) {
 			BodyService.set(hunter, BodyService.mend(BodyService.get(hunter), FEED, BodyService.max(hunter)));
+		}
+	}
+
+	/** A great one is out of the way, brought down or taken alive: whoever has the boon for it, and a share in it, is the better for it. */
+	public static void brought(final ServerPlayer killer, final LivingEntity great) {
+		if (ParryService.great(great)) {
+			Spoils.sharers(killer, great, 0.0).stream().filter(each -> each.isAlive() && Boons.has(each, Boon.AFTER_GLOW)).forEach(BoonBlows::glow);
 		}
 	}
 

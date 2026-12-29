@@ -59,11 +59,14 @@ public final class ThrowService {
 
 	/** What was thrown. */
 	public enum Kind {
-		SALT_BOMB, FLARE, BELL_LURE, FLASHBANG, RING_SMOKE;
+		SALT_BOMB, FLARE, BELL_LURE, FLASHBANG, RING_SMOKE, HUSHSMOKE;
 
 		public static Kind of(final ItemStack stack) {
 			if (stack.is(MistinnItems.RING_SMOKE)) {
 				return RING_SMOKE;
+			}
+			if (stack.is(MistinnItems.HUSHSMOKE)) {
+				return HUSHSMOKE;
 			}
 			if (stack.is(MistinnItems.FLARE)) {
 				return FLARE;
@@ -72,6 +75,11 @@ public final class ThrowService {
 				return FLASHBANG;
 			}
 			return stack.is(MistinnItems.BELL_LURE) ? BELL_LURE : SALT_BOMB;
+		}
+
+		/** Whether it is lit before it is thrown, and has no pin to pull. */
+		public boolean lit() {
+			return this == FLARE || this == HUSHSMOKE;
 		}
 	}
 
@@ -108,6 +116,7 @@ public final class ThrowService {
 			case FLARE -> flare(level, air);
 			case FLASHBANG -> life.shizune.mistinn.gear.Flashbang.burst(level, at, thrown, thrower);
 			case RING_SMOKE -> life.shizune.mistinn.gear.SmokeRing.start(level, at);
+			case HUSHSMOKE -> life.shizune.mistinn.gear.Hushsmoke.burst(level, at, thrower);
 			case BELL_LURE -> {
 				LINGERING.add(new Lingering(level.dimension(), air, false, level.getGameTime() + LURE_TICKS, true));
 				ring(level, air);

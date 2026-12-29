@@ -54,7 +54,7 @@ public final class BeastTraps {
 			|| !this.beast.onGround() || this.beast.isNoGravity()) {
 			return Tread.PAST;
 		}
-		if (this.beast instanceof LivingBeast || this.beast instanceof Elder || Frenzy.of(this.beast) > 0) {
+		if (crushes(this.beast)) {
 			this.tell(level, "crushed", trap);
 			return Tread.CRUSHED;
 		}
@@ -76,8 +76,13 @@ public final class BeastTraps {
 		} else {
 			this.throwEarth(level, 60);
 		}
-		this.tell(level, trap.id(), trap);
+		this.tell(level, this.beast.ailments().capture().weak() ? "weak" : trap.id(), trap);
 		return Tread.HELD;
+	}
+
+	/** Whether this one is too much for any trap: a beast with a will of its own, an elder, or one that is riven. */
+	public static boolean crushes(final GreatBeast beast) {
+		return beast instanceof LivingBeast || beast instanceof Elder || Frenzy.of(beast) > 0;
 	}
 
 	/** How long one of these would hold it now, in ticks. */
@@ -122,6 +127,12 @@ public final class BeastTraps {
 			this.free(level);
 		}
 		return true;
+	}
+
+	/** It is let go of where it is, and nothing is thrown about: it has gone under in it. */
+	void let() {
+		this.in = null;
+		this.beast.setAttached(MistinnAttachments.BEAST_HELD, 0);
 	}
 
 	/** Out of it, with whatever it was in thrown about. */

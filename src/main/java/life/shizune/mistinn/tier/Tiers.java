@@ -52,6 +52,7 @@ public final class Tiers {
 		FIXED.put(MistinnItems.FLARE, Tier.II);
 		FIXED.put(MistinnItems.FLASHBANG, Tier.II);
 		FIXED.put(MistinnItems.RING_SMOKE, Tier.II);
+		FIXED.put(MistinnItems.HUSHSMOKE, Tier.II);
 		FIXED.put(MistinnItems.BELL_LURE, Tier.II);
 		FIXED.put(life.shizune.mistinn.registry.GearBlocks.SINKSTAKE.asItem(), Tier.II);
 		FIXED.put(life.shizune.mistinn.registry.GearBlocks.STORMWIRE.asItem(), Tier.II);
