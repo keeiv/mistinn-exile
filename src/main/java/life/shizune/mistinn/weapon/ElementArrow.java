@@ -1,5 +1,6 @@
 package life.shizune.mistinn.weapon;
 
+import life.shizune.mistinn.hunt.BeastAilment;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,17 +26,26 @@ import org.jspecify.annotations.Nullable;
  * arrow's ice freezes what it strikes, slow and shivering; the shock arrow's copper jolts what it strikes, and a jolted
  * hand lets go of its weapon ({@link Shock#disarm}). Two more are tipped with what the shore gives: the gilt arrow's
  * moth dust leaves what it strikes shining through the mist, so it cannot be lost in the fog; the chime arrow's bell
- * shard rings where it lands, and what hunts by ear and is not yet on a hunter goes to look there instead.
+ * shard rings where it lands, and what hunts by ear and is not yet on a hunter goes to look there instead. And three are
+ * steeped in something ({@link BeastAilment}): a great beast takes a little of it with every shot, lesser creatures all of it at once.
  */
 public class ElementArrow extends AbstractArrow {
 	/** What its head is. */
 	public enum Kind {
-		BLAST("blast_arrow"), FROST("frost_arrow"), SHOCK("shock_arrow"), GILT("gilt_arrow"), CHIME("chime_arrow");
+		BLAST("blast_arrow"), FROST("frost_arrow"), SHOCK("shock_arrow"), GILT("gilt_arrow"), CHIME("chime_arrow"),
+		VENOM("venom_arrow", BeastAilment.POISON), NUMB("numb_arrow", BeastAilment.PARALYSIS), SLUMBER("slumber_arrow", BeastAilment.SLEEP);
 
 		public final String id;
+		/** What it is steeped in, or null for a head that does its work in one go. */
+		public final @Nullable BeastAilment steeped;
 
 		Kind(final String id) {
+			this(id, null);
+		}
+
+		Kind(final String id, final @Nullable BeastAilment steeped) {
 			this.id = id;
+			this.steeped = steeped;
 		}
 
 		public EntityType<ElementArrow> type() {
@@ -45,6 +55,9 @@ public class ElementArrow extends AbstractArrow {
 				case SHOCK -> MistinnEntities.SHOCK_ARROW;
 				case GILT -> MistinnEntities.GILT_ARROW;
 				case CHIME -> MistinnEntities.CHIME_ARROW;
+				case VENOM -> MistinnEntities.VENOM_ARROW;
+				case NUMB -> MistinnEntities.NUMB_ARROW;
+				case SLUMBER -> MistinnEntities.SLUMBER_ARROW;
 			};
 		}
 
@@ -70,6 +83,9 @@ public class ElementArrow extends AbstractArrow {
 				case SHOCK -> MistinnItems.SHOCK_ARROW;
 				case GILT -> MistinnItems.GILT_ARROW;
 				case CHIME -> MistinnItems.CHIME_ARROW;
+				case VENOM -> MistinnItems.VENOM_ARROW;
+				case NUMB -> MistinnItems.NUMB_ARROW;
+				case SLUMBER -> MistinnItems.SLUMBER_ARROW;
 			};
 		}
 	}
@@ -184,6 +200,11 @@ public class ElementArrow extends AbstractArrow {
 				}
 			}
 			case CHIME -> this.chime(level, hit.position());
+			case VENOM, NUMB, SLUMBER -> {
+				if (hit instanceof LivingEntity living) {
+					ArrowSteep.into(level, living, this, this.kind().steeped);
+				}
+			}
 		}
 	}
 
@@ -200,6 +221,7 @@ public class ElementArrow extends AbstractArrow {
 			case SHOCK -> level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 12, 0.2, 0.2, 0.2, 0.1);
 			case GILT -> level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(0xF2C14E, 1.0F), at.x, at.y, at.z, 10, 0.2, 0.2, 0.2, 0.0);
 			case CHIME -> this.chime(level, at);
+			case VENOM, NUMB, SLUMBER -> this.kind().steeped.element().trail(level, at, 6, 0.15);
 		}
 	}
 

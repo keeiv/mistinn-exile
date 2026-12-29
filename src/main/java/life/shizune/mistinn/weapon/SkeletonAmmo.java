@@ -90,6 +90,9 @@ public final class SkeletonAmmo {
 			case SHOCK -> 0xFFE45A;
 			case GILT -> 0xF2C14E;
 			case CHIME -> 0x9FB4C4;
+			case VENOM -> 0xA7C84B;
+			case NUMB -> 0xD9B64A;
+			case SLUMBER -> 0x7F7FB8;
 		};
 		level.sendParticles(new DustParticleOptions(colour, 1.0F), skeleton.getX(), skeleton.getEyeY() - 0.2, skeleton.getZ(), 2, 0.25, 0.15, 0.25, 0.0);
 	}
