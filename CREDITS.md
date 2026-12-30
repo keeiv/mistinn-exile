@@ -1,6 +1,6 @@
 # Credits
 
-Mistinn: Exile is AGPL-3.0-only. Its textures and models are original. Its sound effects use original synthesis and the CC0 recordings below. The score is arranged from CC0 instrument and metal percussion samples. Credits are listed so each file can be traced.
+Mistinn: Exile is AGPL-3.0-only. Its textures and models are original. Its sound effects use original synthesis and the CC0 recordings below. The score uses CC0 instrument and metal percussion samples, except for the generated audio noted as such below. Credits are listed so each file can be traced.
 
 ## Sources
 
@@ -435,6 +435,9 @@ Sound files are listed relative to `src/main/resources/assets/mistinn/sounds/`. 
 | `music/path_end.ogg` | `vsco_ce:harp`; `vsco_ce:solo violin (arco vib)`; `vsco_ce:cello section (susvib)`; `vsco_ce:violin section (susVib)`; `vsco_ce:F horn`; `synth:crystal chimes` | CC0 1.0 sources + project synthesis |
 | `music/epic_end.ogg` | `vsco_ce:harp`; `vsco_ce:solo violin (arco vib)`; `vsco_ce:cello section (susvib)`; `vsco_ce:violin section (susVib)`; `synth:crystal chimes`; `synth:bronze bell` | CC0 1.0 sources + project synthesis |
 | `music/rift.ogg` | `vsco_ce:harp`; `vsco_ce:solo violin (arco vib)`; `vsco_ce:solo contrabass (pizz)`; `vsco_ce:viola section (spic)`; `vsco_ce:bassoon`; `vsco_ce:cello section (susvib)`; `vsco_ce:cello section (spic)`; `vsco_ce:violin section (susVib)`; `vsco_ce:F horn`; `vsco_ce:tenor trombone`; `vsco_ce:bass drum`; `vsco_ce:timpani`; `vsco_ce:crash cymbal` | CC0 1.0 sources |
+| `music/thorncrown.ogg` | Original instrumental for the Stalking Thorncrown hunt. Generated audio, commissioned and selected by the developer. Stereo Vorbis loop. |
+| `music/thorncrown_near.ogg`, `music/thorncrown_fury.ogg`, `music/thorncrown_requiem.ogg` | Original instrumentals for the same hunt: while it only looks on, once its thorns are black, and over it when it is down. Generated audio, commissioned and selected by the developer. Stereo Vorbis loops. |
+| `mob/thorncrown/*.ogg` | The voice, breath and thorns of the Stalking Thorncrown. Generated audio, cut, faded and levelled by the project. Mono Vorbis. |
 | `music/elder.ogg` | `vsco_ce:harp`; `vsco_ce:solo violin (arco vib)`; `vsco_ce:solo contrabass (pizz)`; `vsco_ce:viola section (spic)`; `vsco_ce:cello section (susvib)`; `vsco_ce:cello section (spic)`; `vsco_ce:violin section (susVib)`; `vsco_ce:F horn`; `vsco_ce:tenor trombone`; `vsco_ce:bass drum`; `vsco_ce:timpani`; `vsco_ce:crash cymbal`; `synth:crystal chimes` | CC0 1.0 sources + project synthesis |
 | `music/inn_morning.ogg` | `vsco_ce:harp`; `vsco_ce:solo violin (arco vib)`; `vsco_ce:cello section (susvib)`; `vsco_ce:violin section (susVib)` | CC0 1.0 sources |
 | `music/content_warning.ogg` | `vsco_ce:harp`; `vsco_ce:oboe (vib)`; `vsco_ce:cello section (susvib)`; `vsco_ce:violin section (susVib)`; `synth:crystal chimes` | CC0 1.0 sources + project synthesis |

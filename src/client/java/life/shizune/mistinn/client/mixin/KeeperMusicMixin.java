@@ -48,6 +48,9 @@ public abstract class KeeperMusicMixin {
 			fight = life.shizune.mistinn.client.board.BoardClient.music();
 		}
 		if (fight == null) {
+			fight = life.shizune.mistinn.client.music.ThornMusic.current();
+		}
+		if (fight == null) {
 			fight = KeeperMusic.current();
 		}
 		if (fight == null) {

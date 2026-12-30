@@ -9,6 +9,7 @@ import life.shizune.mistinn.fix.Fleeting;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.terra.HomesteadTravel;
+import life.shizune.mistinn.thorn.Thorncrown;
 import life.shizune.mistinn.work.Work;
 import life.shizune.mistinn.work.WorkService;
 import life.shizune.mistinn.work.WorksPostBlockEntity;
@@ -91,6 +92,8 @@ public final class HuntTrip {
 	private int since;
 	private @Nullable UUID beast;
 	private int missing;
+	private boolean fell;
+	private final ThornVisit visit = new ThornVisit();
 	private @Nullable UUID asked;
 
 	private HuntTrip(final ServerPlayer leader, final BlockPos at, final HuntSpawns.Rule rule, final int level, final int paid, final @Nullable HuntChain chain, final @Nullable Writ writ) {
@@ -170,6 +173,7 @@ public final class HuntTrip {
 
 	/** A hunter is out of it: with what is in the pot between two, and without it while a beast is about. */
 	private void leaves(final ServerPlayer hunter) {
+		hunter.removeAttached(ThornLetter.PURSUIT);
 		this.party.remove(hunter.getUUID());
 		WayHome.forget(hunter);
 		if (this.chain != null && (this.stage == Stage.RESTING || this.missing > GONE)) {
@@ -254,6 +258,10 @@ public final class HuntTrip {
 	private static void tick(final MinecraftServer server) {
 		for (HuntTrip trip : List.copyOf(TRIPS)) {
 			if (!trip.goesOn(server)) {
+				if (trip.beast != null && server.overworld().getEntity(trip.beast) instanceof Thorncrown beast && beast.isAlive()) {
+					beast.discard();
+				}
+				trip.visit.end(server.overworld(), trip.here(server, server.overworld()));
 				trip.release(server.overworld());
 				trip.party.stream().map(server.getPlayerList()::getPlayer).filter(Objects::nonNull).forEach(WayHome::forget);
 				TRIPS.remove(trip);
@@ -272,6 +280,7 @@ public final class HuntTrip {
 				this.paid = this.leader.equals(id) ? 0 : this.paid;
 			} else if (!each.isAlive()) {
 				this.party.remove(id);
+				each.removeAttached(ThornLetter.PURSUIT);
 				this.lost(each);
 			} else if (each.level() != world) {
 				each.sendSystemMessage(Component.translatable("message.mistinn.departure.strayed").withStyle(ChatFormatting.GRAY));
@@ -320,6 +329,13 @@ public final class HuntTrip {
 		}
 		List<ServerPlayer> company = new ArrayList<>(HomesteadTravel.company(hunter));
 		company.removeIf(HuntTrip::on);
+		if (this.rule.type() == life.shizune.mistinn.registry.HuntEntities.THORNCROWN) {
+			if (!ThornLetter.open(hunter)) {
+				this.nothing(List.of(hunter), "left");
+				return false;
+			}
+			company.removeIf(each -> !ThornLetter.open(each));
+		}
 		company.addFirst(hunter);
 		for (ServerPlayer each : company) {
 			this.party.add(each.getUUID());
@@ -389,15 +405,19 @@ public final class HuntTrip {
 		if (this.age % 10 == 0) {
 			GreatBeast found = HuntSpawns.called(world, here.getFirst(), this.rule.type(), this.level);
 			if (found != null) {
-				if (this.scarred) {
+				if (found instanceof Thorncrown crown) {
+					crown.commission(here);
+					crown.errand().mourns();
+				} else if (this.scarred) {
 					found.setMark(BeastMark.SCARRED);
 				}
 				if (this.writ != null) {
 					this.writ.put(found);
-				} else {
+				} else if (!(found instanceof Thorncrown)) {
 					BeastSize.settle(found, here.getFirst(), this.tower);
 				}
 				this.beast = found.getUUID();
+				this.visit.roll(world, here, found, world.getRandom());
 				if (this.chain != null) {
 					this.chain.met(world.getGameTime());
 				}
@@ -428,6 +448,9 @@ public final class HuntTrip {
 			return false;
 		}
 		Entity there = this.beast == null ? null : world.getEntity(this.beast);
+		if (this.fell) {
+			return this.settled(world, here);
+		}
 		this.missing = there == null ? this.missing + 1 : 0;
 		if (this.missing > GONE) {
 			for (ServerPlayer each : here) {
@@ -438,21 +461,37 @@ public final class HuntTrip {
 			return false;
 		}
 		if (there != null && (!there.isAlive() || Capture.taken(there))) {
-			this.stage = Stage.DONE;
-			this.age = 0;
-			if (this.chain != null) {
-				this.won(here, world.getGameTime());
-			}
+			this.fell = true;
+			return this.settled(world, here);
+		}
+		this.visit.tick(world, here, there);
+		return true;
+	}
+
+	/** The beast is down, and whose that is has to be settled first, if somebody else had a hand in it. */
+	private boolean settled(final ServerLevel world, final List<ServerPlayer> here) {
+		if (this.visit.holds(world, here)) {
+			return true;
+		}
+		boolean robbed = this.visit.robbed();
+		this.visit.end(world, here);
+		this.fell = false;
+		this.stage = Stage.DONE;
+		this.age = 0;
+		if (this.chain != null) {
+			this.won(here, world.getGameTime(), !robbed);
 		}
 		return true;
 	}
 
-	/** One of a run is down: the pot is paid out if it is time, and what may come next is put before the hunters. */
-	private void won(final List<ServerPlayer> here, final long now) {
-		this.chain.won(this.level, now);
-		here.forEach(this.chain::remembered);
-		if (this.chain.pays()) {
-			this.payOut(here);
+	/** One of a run is down: the pot is paid out if it is time, and what may come next is put before the hunters. One that was not {@code theirs} counts for nothing. */
+	private void won(final List<ServerPlayer> here, final long now, final boolean theirs) {
+		if (theirs) {
+			this.chain.won(this.level, now);
+			here.forEach(this.chain::remembered);
+			if (this.chain.pays()) {
+				this.payOut(here);
+			}
 		}
 		if (this.chain.wins() >= HuntChain.MOST) {
 			here.forEach(each -> this.chain.over(each, 0));

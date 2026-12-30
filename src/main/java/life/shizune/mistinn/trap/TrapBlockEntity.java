@@ -53,6 +53,23 @@ public final class TrapBlockEntity extends BlockEntity {
 		}
 	}
 
+	/** The nearest one that lies in wait within this far of a place, or null. */
+	public static @Nullable BlockPos near(final ServerLevel level, final BlockPos of, final double within) {
+		BlockPos best = null;
+		double least = within * within;
+		for (GlobalPos each : SET.values()) {
+			if (each.dimension() != level.dimension() || !level.isLoaded(each.pos()) || each.pos().distSqr(of) > least) {
+				continue;
+			}
+			BlockState there = level.getBlockState(each.pos());
+			if (there.getBlock() instanceof TrapBlock && !there.getValue(TrapBlock.SPRUNG)) {
+				least = each.pos().distSqr(of);
+				best = each.pos();
+			}
+		}
+		return best;
+	}
+
 	static void tick(final Level world, final BlockPos pos, final BlockState state, final TrapBlockEntity self) {
 		if (!(world instanceof ServerLevel level) || !(state.getBlock() instanceof TrapBlock block)) {
 			return;

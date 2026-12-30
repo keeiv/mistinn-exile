@@ -51,6 +51,30 @@ import org.jspecify.annotations.Nullable;
 
 /** The hardest challenges: what each asks, what does not count, and how they stand on their tab. What can only be met head on is {@link MistinnTrialsPlayTest}'s. */
 public final class MistinnTrialsTest {
+	/** The Japanese dedication is part of the letter, even in translation. */
+	@GameTest(maxTicks = 40)
+	public void unchangedDedication(final GameTestHelper helper) throws IOException {
+		for (String lang : List.of("zh_tw", "zh_hk", "zh_cn", "ja_jp", "en_us", "en_gb")) {
+			try (var input = MistinnTrialsTest.class.getResourceAsStream("/assets/mistinn/lang/" + lang + ".json")) {
+				JsonObject words = JsonParser.parseString(new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+				helper.assertTrue(words.get("gui.mistinn.thorncrown.title").getAsString().equals("愛しの君とこの世のはたて"), lang);
+			}
+		}
+		helper.succeed();
+	}
+
+	/** A title alone is no substitute for the record behind it. */
+	@GameTest(maxTicks = 40)
+	public void noBorrowedCrown(final GameTestHelper helper) {
+		ServerPlayer hunter = hunter(helper);
+		Trials.give(hunter, Trial.MELLOW_WISH, false);
+		boolean forged = Trials.complete(hunter);
+		leave(helper, hunter);
+		helper.assertFalse(forged, "the last wish alone cannot open the letter");
+		helper.assertTrue(life.shizune.mistinn.hunt.HuntSpawns.rules().stream().noneMatch(rule -> rule.type() == HuntEntities.THORNCROWN), "no ordinary departure or wild spawn");
+		helper.succeed();
+	}
+
 	// ── The tab ───────────────────────────────────────────────────
 
 	/** Every challenge is on the tab in its own place, with the salt and the skill it really gives, and all of it is to be seen. */
@@ -110,9 +134,9 @@ public final class MistinnTrialsTest {
 				Trials.met(hunter, trial);
 			}
 		}
-		boolean early = Trials.has(hunter, Trial.MELLOW_WISH);
+		boolean early = Trials.has(hunter, Trial.MELLOW_WISH) || Trials.complete(hunter);
 		Trials.met(hunter, Trial.ALL_CROWNS);
-		boolean last = Trials.has(hunter, Trial.MELLOW_WISH);
+		boolean last = Trials.has(hunter, Trial.MELLOW_WISH) && Trials.complete(hunter);
 		leave(helper, hunter);
 		helper.assertTrue(paid == Trial.TWENTY_TIDES.reward, "paid once: " + paid);
 		helper.assertTrue(knows && aside && again, "its skill is learnt, laid aside and taken up: " + knows + aside + again);

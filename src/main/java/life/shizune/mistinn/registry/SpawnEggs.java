@@ -26,7 +26,8 @@ import net.minecraft.world.item.SpawnEggItem;
 public final class SpawnEggs {
 	/** Those a hunter fights alone, then the monsters, then the wildlife, then the people. */
 	private static final List<EntityType<? extends Mob>> GREAT = List.of(MistinnEntities.SNUFFER, MistinnEntities.SUNKEN_BELL, MistinnEntities.RUST_WHEEL,
-		MistinnEntities.RUST_APOSTLE, MistinnEntities.RIFT_HERALD, MistinnEntities.RIFT_CHILD, MistinnEntities.CRYSTAL_ELDER, HuntEntities.CINDERBACK, HuntEntities.GRINDMAW);
+		MistinnEntities.RUST_APOSTLE, MistinnEntities.RIFT_HERALD, MistinnEntities.RIFT_CHILD, MistinnEntities.CRYSTAL_ELDER, HuntEntities.CINDERBACK, HuntEntities.GRINDMAW,
+		HuntEntities.THORNCROWN);
 	private static final List<EntityType<? extends Mob>> OTHERS = List.of(
 		MistinnEntities.SALT_CORPSE, MistinnEntities.LAMP_THRALL, MistinnEntities.MIST_SHADE, MistinnEntities.SALT_MIMIC, MistinnEntities.RUST_JELLY,
 		MistinnEntities.RIFT_WALKER, MistinnEntities.RIFT_HOUND, MistinnEntities.CRYSTAL_DRAKE, MistinnEntities.CRYSTAL_LIZARD, MistinnEntities.GATE_SENTRY,

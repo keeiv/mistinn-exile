@@ -865,6 +865,17 @@ The fourth page, after your gear, is **Company**: 3412, Clare and Maren. Take al
 
 ## The late game
 
+<details>
+<summary>A story hunt (spoilers for the unlock)</summary>
+
+### 愛しの君とこの世のはたて
+
+Complete every one of the **hardest challenges** in story mode. An unsigned letter appears in the Hunter's Ledger. Turn the page to take an unknown client's commission to slay the Stalking Thorncrown, Pallbearer of Beasts. Every hunter coming along needs the same record; in multiplayer the single-player duels are exempt as before.
+
+Before then, the Thorncrown may intrude on a ledger hunt. It is in no hurry: it lies far off and watches you fight, and only comes down once the quarry is on its last legs, to take the kill and hang your pay on the thorns of its back. It treads on traps, plants thorns in your way, and lets on that it is leaving when it is not. Drive it off and it drops what it took; let it go and it keeps that until it is driven off or slain. An intruder can only be driven off. Only the commissioned hunt can award Twinned Thorns.
+
+</details>
+
 Once you have killed a great beast, harder versions of it are waiting. All of this is extra: the main story never asks for it, and it changes nothing in a head-on duel.
 
 - **Riven beasts**: any kind you have killed can come back riven, from level 1 to 10; beating one level opens the next. Each level adds 4% health and 3% damage, and levels 3, 5, 7, 9 and 10 each bring a new trick.
@@ -1197,6 +1208,10 @@ Bug fixes, features, tests, art and documentation are welcome; read the [contrib
 
 > [!IMPORTANT]
 > AI-assisted contributions are treated like hand-written ones. Pull requests must pass security review, and all textures and models must be original to the project.
+
+## Special thanks
+
+Special thanks to *Monster Hunter World: Iceborne* for inspiring this hunt. Its title, “愛しの君とこの世のはたて”, pays tribute to the original. The Stalking Thorncrown is an original Mistinn creature with a model, textures, animation and score created for this project.
 
 ## License
 

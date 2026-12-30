@@ -33,6 +33,7 @@ import net.minecraft.world.level.block.Block;
  * other material weapons ({@link life.shizune.mistinn.weapon.WeaponMaterial}).
  */
 public final class HuntItems {
+	public static final Item TWIN_THORN = register("twin_thorn", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.EPIC));
 	/** 燼甲片, 燼心炭, 燼脊玉: the cinderback's plates, the coal of its heart, and the rare gem grown in its spine. */
 	public static final Item CINDER_SCALE = register("cinder_scale", Item::new, new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant());
 	public static final Item CINDER_HEART = register("cinder_heart", Item::new, new Item.Properties().rarity(Rarity.RARE).fireResistant());
@@ -93,7 +94,7 @@ public final class HuntItems {
 	 * The silver is gone from it ({@link life.shizune.mistinn.edition.Vanished}).
 	 */
 	public static List<Item> shown() {
-		List<Item> all = new java.util.ArrayList<>(List.of(CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM, MIST_CRYSTAL,
+		List<Item> all = new java.util.ArrayList<>(List.of(CINDER_SCALE, CINDER_HEART, CINDER_GEM, GRINDMAW_SHELL, GRINDMAW_GIZZARD, GRINDMAW_GEM, MIST_CRYSTAL, TWIN_THORN,
 			CARBON_GOLD, CARBON_SILVER, REFINED_DIAMOND, CARBON_STONE_TEMPLATE, CARBON_SILVER_TEMPLATE));
 		all.addAll(RAGEHEARTS);
 		all.add(CORE_SHARD);

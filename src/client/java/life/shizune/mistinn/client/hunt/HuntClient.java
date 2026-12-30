@@ -42,6 +42,8 @@ public final class HuntClient {
 		TracksClient.register();
 		ModelLayerRegistry.registerModelLayer(CinderbackModel.LAYER, CinderbackModel::createBodyLayer);
 		ModelLayerRegistry.registerModelLayer(GrindmawModel.LAYER, GrindmawModel::createBodyLayer);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.THORNCROWN, life.shizune.mistinn.client.living.BodyRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.THORN_STAKE, life.shizune.mistinn.client.living.BodyRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.CINDERBACK, GreatBeastRenderer::cinderback);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.GRINDMAW, GreatBeastRenderer::grindmaw);
 		ModelLayerRegistry.registerModelLayer(HeavyfootModel.LAYER, HeavyfootModel::createBodyLayer);
@@ -61,7 +63,7 @@ public final class HuntClient {
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.CARBON_FURNACE_MENU, CarbonFurnaceScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(HuntBlocks.GOGGLE_BENCH_MENU, GoggleBenchScreen::new);
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.Departure.OpenPayload.TYPE,
-			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger(), payload.week(), payload.lodge())));
+			(payload, context) -> context.client().gui.setScreen(new HuntersLedgerScreen(payload.ledger(), payload.week(), payload.lodge(), payload.letter())));
 		ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.hunt.WakingBlow.Payload.TYPE, (payload, context) -> {
 			// it goes through the whole beast and into the ground: felt under every hunter near, and the weapon that dealt it stays in
 			net.minecraft.world.entity.Entity beast = context.player().level().getEntity(payload.beast());

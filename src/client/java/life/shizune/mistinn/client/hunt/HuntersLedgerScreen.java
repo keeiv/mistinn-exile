@@ -54,6 +54,7 @@ public final class HuntersLedgerScreen extends Screen {
 	private final BlockPos ledger;
 	private final int week;
 	private final int lodge;
+	private final boolean letter;
 	private final List<EntityType<?>> kinds = new ArrayList<>();
 	private HuntLog.Log log = HuntLog.Log.EMPTY;
 	private int left;
@@ -68,7 +69,12 @@ public final class HuntersLedgerScreen extends Screen {
 	private boolean chain;
 
 	public HuntersLedgerScreen(final BlockPos ledger, final int week, final int lodge) {
+		this(ledger, week, lodge, false);
+	}
+
+	public HuntersLedgerScreen(final BlockPos ledger, final int week, final int lodge, final boolean letter) {
 		super(Component.translatable("block.mistinn.hunters_ledger"));
+		this.letter = letter;
 		this.ledger = ledger;
 		this.week = week;
 		this.lodge = lodge;
@@ -90,6 +96,11 @@ public final class HuntersLedgerScreen extends Screen {
 			}
 		}
 		int x = this.left + LIST + 14;
+		if (this.letter) {
+			this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.thorncrown.seal").withStyle(net.minecraft.ChatFormatting.GOLD),
+				b -> this.minecraft.gui.setScreen(new ThornLetterScreen(this, this.ledger)))
+				.bounds(this.left + 100, this.top + 3, 56, 15).tooltip(Tooltip.create(Component.translatable("gui.mistinn.thorncrown.title"))).build());
+		}
 		this.down = this.addRenderableWidget(Button.builder(Component.literal("−"), b -> this.step(-1)).bounds(x, this.top + 40, 20, 20).build());
 		this.up = this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.step(1)).bounds(this.left + WIDTH - 28, this.top + 40, 20, 20).build());
 		this.go = this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.ledger.go"), b -> this.depart())

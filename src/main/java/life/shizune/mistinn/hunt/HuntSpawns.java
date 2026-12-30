@@ -23,6 +23,7 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.core.registries.Registries;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.thorn.Thorncrown;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -182,7 +183,7 @@ public final class HuntSpawns {
 			beast.snapTo(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 			beast.finalizeSpawn(level, level.getCurrentDifficultyAt(ground), EntitySpawnReason.EVENT, null);
 			beast.setAttached(ABOUT, level.getGameTime());
-			if (frenzy <= 0) {
+			if (frenzy <= 0 && !(beast instanceof Thorncrown)) {
 				beast.setMark(BeastMark.roll(random, level.getCurrentDifficultyAt(ground)));
 			}
 			if (frenzy < 0) {

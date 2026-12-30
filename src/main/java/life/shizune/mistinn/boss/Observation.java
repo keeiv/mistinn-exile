@@ -55,6 +55,11 @@ public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerA
 		return cutting >= 0 ? cutting : player.isSwinging() ? Math.round(player.getSwingAnimation(0.0F) * 100.0F) : NO_SWING;
 	}
 
+	/** Whether they are seeing to themselves, and not to anything else. */
+	public static boolean treating(final ServerPlayer player) {
+		return TreatmentService.active(player) || QuickUse.eating(player);
+	}
+
 	private static PlayerAction action(final ServerPlayer player, final Vec3 velocity) {
 		if (RollService.dodging(player)) {
 			return PlayerAction.ROLL;
@@ -62,7 +67,7 @@ public record Observation(long time, Vec3 pos, Vec3 velocity, float yaw, PlayerA
 		if (SkytowService.towed(player)) {
 			return PlayerAction.TOW;
 		}
-		if (TreatmentService.active(player) || QuickUse.eating(player)) {
+		if (treating(player)) {
 			return PlayerAction.TREAT;
 		}
 		if (player.isSwinging() || FlowService.swinging(player) >= 0) {
