@@ -40,7 +40,7 @@ public final class Gait {
 	public float down = 0.79F;
 
 	/** How the body is moving, as its feet have to answer to it. */
-	public record Way(double x, double z, float yaw, float ahead, float left, float turning, float steady) {
+	public record Way(double x, double z, float yaw, float ahead, float left, float turning, float gathering, boolean detail) {
 	}
 
 	public Gait(final Build build, final Ground ground) {
@@ -55,6 +55,7 @@ public final class Gait {
 			double top = this.ground.top(home[0], home[1], y);
 			leg.put(home[0], Ground.none(top, y) ? y : top, home[1]);
 			leg.facing = yaw;
+			leg.compression.put(0.0F);
 			leg.load = (leg.fore ? this.build.foreShare() : 1.0F - this.build.foreShare()) * 0.5F;
 		}
 	}
@@ -132,7 +133,7 @@ public final class Gait {
 		if (!this.going) {
 			this.settle(way, rest, time);
 		}
-		this.share(time, down);
+		this.share(time, down, way);
 	}
 
 	/** Where a foot is in its own round, which is not the same running as walking. */
@@ -374,12 +375,15 @@ public final class Gait {
 	}
 
 	/** Shares the weight out: a foot takes it up as it comes down and gives it up before it goes, and never at once. */
-	private void share(final float time, final float down) {
+	private void share(final float time, final float down, final Way way) {
+		// the hind feet drive it forward and the forefeet catch it as it slows
+		float transfer = way.detail() ? Math.clamp(way.gathering() * 0.025F, -0.18F, 0.18F) : 0.0F;
+		float fore = this.build.foreShare() - transfer;
 		float[] wants = new float[4];
 		float all = 0.0F;
 		for (int i = 0; i < 4; i++) {
 			Leg leg = this.legs[i];
-			float share = leg.fore ? this.build.foreShare() : 1.0F - this.build.foreShare();
+			float share = leg.fore ? fore : 1.0F - fore;
 			float bearing = 0.0F;
 			if (leg.down && !(leg.held > 0.0F && leg.heldY > 0.02F)) {
 				bearing = 1.0F;
@@ -396,6 +400,10 @@ public final class Gait {
 		}
 		for (int i = 0; i < 4; i++) {
 			Leg leg = this.legs[i];
+			if (way.detail()) {
+				leg.compression.knock(3.2F * leg.struck);
+			}
+			leg.compression.toward(0.0F, time);
 			float want = leg.down ? wants[i] / all : 0.0F;
 			// about a tenth of a second to take up or give up its share
 			leg.load += (want - leg.load) * (1.0F - (float) Math.exp(-time * (leg.down ? 11.0F : 30.0F)));

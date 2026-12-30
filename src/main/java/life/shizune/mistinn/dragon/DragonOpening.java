@@ -57,7 +57,11 @@ final class DragonOpening implements DragonScene {
 				this.lies(dragon, true);
 				dragon.perform(DragonMove.LAIN);
 			}
-			case HILL, AGAIN -> this.lies(dragon, false);
+			case HILL -> this.lies(dragon, false);
+			case AGAIN -> {
+				this.lies(dragon, false);
+				dragon.perform(DragonMove.COILED);
+			}
 			case BACK -> this.lies(dragon, true);
 			case SLIDES -> dragon.perform(DragonMove.TAIL_AWAY);
 			case WAKES -> dragon.perform(DragonMove.WAKES);

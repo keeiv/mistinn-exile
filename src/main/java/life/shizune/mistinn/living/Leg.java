@@ -1,5 +1,7 @@
 package life.shizune.mistinn.living;
 
+import org.joml.Quaternionf;
+
 /** One foot, and what it is about: down and bearing, or on its way from one place to the next. */
 public final class Leg {
 	/** Whether it is a forefoot, and which side it is on: 1 for the left, -1 for the right. */
@@ -50,6 +52,9 @@ public final class Leg {
 	public float sound = 1.0F;
 	/** Set on the one step in which it came down, to how hard it came. */
 	public float struck;
+	private final Weight toe = new Weight(4.0F, 0.9F);
+	/** The brief compression after contact, separate from the weight a planted foot continues to bear. */
+	final Weight compression = new Weight(2.45F, 0.55F);
 	/** Held up by the body for a move, and where, from its place under the body. */
 	public float held;
 	float heldX;
@@ -113,6 +118,24 @@ public final class Leg {
 		this.swing = 0.0F;
 		this.swingTime = time;
 		this.over = this.y;
+	}
+
+	/** Spreads the planted paw under load and lets the toes hang when it leaves the ground. */
+	void press(final Pose pose, final Limb limb, final int toes, final double height, final float give, final boolean followThrough, final float time) {
+		float press = Math.clamp(this.load * 2.0F, 0.0F, 1.4F);
+		if (followThrough) {
+			// the upper leg bunches across the bone without moving the planted foot
+			float bunch = 0.58F * give + 0.06F * (press - 0.5F);
+			pose.swell[limb.hip()].set(1.0F + bunch, 1.0F - bunch * 0.55F, 1.0F + bunch * 0.2F);
+		}
+		int paw = limb.hoof();
+		pose.swell[paw].set(1.0F + 0.07F * press, 1.0F - 0.08F * press, 1.0F + 0.07F * press);
+		// the toes lie on the ground until the foot is off it, and then hang
+		float hangs = this.toe.toward(this.down ? 0.0F : 0.12F + this.heel * 0.75F, time);
+		pose.carry(toes);
+		// and the ground bends them back as the heel comes up off it
+		hangs = Math.min(hangs, (float) Math.asin(Math.clamp((height + pose.at[toes].y - this.floor - 0.34F) / 1.75F, -0.7F, 1.0F)));
+		pose.face(toes, new Quaternionf().rotationY(-this.facing).rotateX(hangs));
 	}
 
 	/** Even from rest to rest, without a jerk at either end. */

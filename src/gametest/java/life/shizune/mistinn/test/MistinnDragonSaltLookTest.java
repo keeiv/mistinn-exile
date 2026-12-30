@@ -23,6 +23,7 @@ public final class MistinnDragonSaltLookTest implements FabricClientGameTest {
 		if (TestFilter.skip(getClass())) {
 			return;
 		}
+		boolean hidden = context.computeOnClient(mc -> mc.gui.hud.isHidden());
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			for (String line : new String[] {"gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamemode spectator @a", "time set 18000",
@@ -85,6 +86,12 @@ public final class MistinnDragonSaltLookTest implements FabricClientGameTest {
 			world.getServer().runOnServer(server -> dragon.fate(DragonPhase.LIT));
 			begins(context, world, DragonMove.CRY, "tp @a -9 201 24 facing 0.5 206 8");
 			at(context, 40, "salt-lit-phase");
+		} finally {
+			context.runOnClient(mc -> {
+				if (mc.gui.hud.isHidden() != hidden) {
+					mc.gui.hud.toggle();
+				}
+			});
 		}
 	}
 

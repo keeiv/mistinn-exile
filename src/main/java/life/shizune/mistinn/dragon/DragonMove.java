@@ -1,5 +1,7 @@
 package life.shizune.mistinn.dragon;
 
+import life.shizune.mistinn.living.Body;
+import life.shizune.mistinn.living.Channel;
 import life.shizune.mistinn.living.Clip;
 import org.jspecify.annotations.Nullable;
 
@@ -31,7 +33,7 @@ public enum DragonMove {
 	WAVER_RIGHT(DragonEase.WAVER_RIGHT), SNORT(DragonEase.SNORT), GROWL(DragonEase.GROWL), SETTLE(DragonEase.SETTLE), PAW_LEFT(DragonEase.PAW_LEFT),
 	PAW_RIGHT(DragonEase.PAW_RIGHT), SWALLOW(DragonEase.SWALLOW),
 	LAIN(DragonShown.LAIN), TAIL_AWAY(DragonShown.TAIL_AWAY), WAKES(DragonShown.WAKES), LOOMS(DragonShown.LOOMS), KINDLES(DragonShown.KINDLES), PEERS(DragonShown.PEERS),
-	DIES(DragonShown.DIES), STILL_LEFT(DragonShown.STILL_LEFT), STILL_RIGHT(DragonShown.STILL_RIGHT);
+	DIES(DragonShown.DIES), STILL_LEFT(DragonShown.STILL_LEFT), STILL_RIGHT(DragonShown.STILL_RIGHT), COILED(DragonShown.COILED);
 
 	private static final DragonMove[] ALL = values();
 	public final @Nullable Clip clip;
@@ -75,8 +77,20 @@ public enum DragonMove {
 		return this.ordinal() >= LAIN.ordinal();
 	}
 
+	/** Keeps the head low through the last fall, until it comes to rest. */
+	void carryHead(final Body now, final boolean alive) {
+		float low = alive || this == DIES || this == STAGGER ? 1.0F : 0.0F;
+		now.bearing[Channel.HEAD_Y.ordinal()] = DragonReach.LOW * low;
+		now.bearing[Channel.HEAD_Z.ordinal()] = DragonReach.FORWARD * low;
+	}
+
+	/** Whether any part of this move has to meet a hunter where it is seen to land. */
+	public boolean strikes() {
+		return !DragonStrikes.swings(this).isEmpty() || !DragonStrikes.falls(this).isEmpty();
+	}
+
 	/** Whether it lies on its side. */
 	public boolean down() {
-		return this == FALL_LEFT || this == FALL_RIGHT || this == DOWN_LEFT || this == DOWN_RIGHT || this == EMPTY || this.ordinal() >= DIES.ordinal();
+		return this == FALL_LEFT || this == FALL_RIGHT || this == DOWN_LEFT || this == DOWN_RIGHT || this == EMPTY || this == DIES || this == STILL_LEFT || this == STILL_RIGHT;
 	}
 }
