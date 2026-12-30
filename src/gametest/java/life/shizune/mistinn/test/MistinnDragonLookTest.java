@@ -3,6 +3,7 @@ package life.shizune.mistinn.test;
 import java.nio.file.Path;
 import life.shizune.mistinn.dragon.DragonLamp;
 import life.shizune.mistinn.dragon.DragonMove;
+import life.shizune.mistinn.dragon.DragonQuarter;
 import life.shizune.mistinn.dragon.GhostFire;
 import life.shizune.mistinn.dragon.WhiteDragon;
 import life.shizune.mistinn.registry.DragonEntities;
@@ -22,6 +23,7 @@ public final class MistinnDragonLookTest implements FabricClientGameTest {
 		if (TestFilter.skip(getClass())) {
 			return;
 		}
+		boolean hidden = context.computeOnClient(mc -> mc.gui.hud.isHidden());
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
 			world.getConnection().waitForChunksRender();
 			for (String line : new String[] {"gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "gamemode spectator @a", "time set 5000",
@@ -56,6 +58,12 @@ public final class MistinnDragonLookTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			moves(context, world);
 			fires(context, world);
+		} finally {
+			context.runOnClient(mc -> {
+				if (mc.gui.hud.isHidden() != hidden) {
+					mc.gui.hud.toggle();
+				}
+			});
 		}
 	}
 
@@ -99,7 +107,8 @@ public final class MistinnDragonLookTest implements FabricClientGameTest {
 		float left = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getHealth());
 		check(left < 20.0F, "it hurts whoever stands there: " + left);
 		world.getServer().runCommand("gamemode spectator @a");
-		world.getServer().runOnServer(server -> dragon.hurtServer(server.overworld(), dragon.damageSources().playerAttack(server.getPlayerList().getPlayers().getFirst()), 100.0F));
+		world.getServer().runOnServer(server -> dragon.struckAt(server.overworld(), dragon.damageSources().playerAttack(server.getPlayerList().getPlayers().getFirst()),
+			DragonQuarter.HEAD, dragon.getMaxHealth() * 0.025F));
 		context.waitTicks(30);
 		int lost = world.getServer().computeOnServer(server -> server.overworld().getEntitiesOfClass(GhostFire.class, dragon.getBoundingBox().inflate(40.0),
 			fire -> fire.state() == GhostFire.State.LOST).size());
