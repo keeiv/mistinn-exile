@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class DragonStagings {
 	/** The tick of the short opening on which its voice comes. */
-	private static final int ROARS = 60;
+	private static final int ROARS = 61;
 
 	private DragonStagings() {
 	}

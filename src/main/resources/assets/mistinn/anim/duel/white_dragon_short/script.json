@@ -1,26 +1,27 @@
 {
 	"length": 240,
-	"draw": 196,
+	"draw": 201,
 	"drop": 0,
 	"itself": true,
 	"draws": true,
 	"cuts": [
-		58,
-		104,
-		140,
-		192
+		31,
+		60,
+		105,
+		152,
+		198
 	],
 	"cards": [
 		{
-			"from": 140,
-			"to": 190,
+			"from": 152,
+			"to": 194,
 			"key": "@foe",
 			"style": "name"
 		}
 	],
 	"cues": [
 		{
-			"tick": 140,
+			"tick": 152,
 			"kind": "sound",
 			"what": "mistinn:ui.duel.name",
 			"at": "ui",
