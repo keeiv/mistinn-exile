@@ -10,7 +10,7 @@ Two kinds of check, run by CI on every pull request:
      zh_tw makes through config/lang/derive_chinese.py;
    - every item has its item model, and every texture a model names exists;
    - every item and block has a name in every language;
-   - every sound file sounds.json names exists, every sound file is named in a sounds.json and credited in CREDITS.md;
+   - every sound file sounds.json names exists, every sound file is named in a sounds.json;
    - every sound event registered in MistinnSounds is in sounds.json;
    - every entity registered in code has a name in every language;
    - every class that declares a synced attachment (.syncWith) has its register() or init() called, so the class is loaded
@@ -27,7 +27,6 @@ Two kinds of check, run by CI on every pull request:
 
 usage: python config/names/check_names.py [--update]
 """
-import fnmatch
 import json
 import re
 import sys
@@ -87,17 +86,6 @@ def sound_refs():
                 if name.startswith("mistinn:"):
                     refs.add(name[len("mistinn:"):] + ".ogg")
     return refs
-
-
-def credited(files):
-    """The sound files CREDITS.md does not account for: by name or pattern, or by directory in the vanilla table."""
-    text = (ROOT / "CREDITS.md").read_text(encoding="utf-8")
-    head, _, vanilla = text.partition("## Vanilla creature voices")
-    patterns = re.findall(r"`([^`\s]+\.ogg)`", head)
-    dirs = []
-    for row in re.findall(r"^\| ([^|]+)\|", vanilla, re.M):
-        dirs += ["entity/vanilla/" + d for d in re.findall(r"`([a-z0-9_/]+/)`", row)]
-    return [f for f in files if not any(fnmatch.fnmatch(f, p) for p in patterns) and not any(f.startswith(d) for d in dirs)]
 
 
 def registered(file, pattern):
@@ -253,8 +241,6 @@ def consistency():
                         "nobody reads.")
     for file in sorted(set(files) - refs):
         problems.append(f"sounds/{file}: in the repository, named by no sounds.json. Either it plays somewhere, or it is only weight.")
-    for file in credited(files):
-        problems.append(f"sounds/{file}: not in CREDITS.md. Every sound here says where it came from; this one is keeping it to itself.")
     in_code = set(registered("MistinnSounds.java", r"register(?:Holder)?\(\s*\"([a-z0-9_.]+)\""))
     # (sounds.json also holds events registered elsewhere: the vanilla creatures' windups, the executions)
     in_json = set(read_json(MOD / "sounds.json"))

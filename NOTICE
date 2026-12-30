@@ -12,14 +12,35 @@ GNU Affero General Public License for more details.
 
 A copy of the license is included in LICENSE.
 
-The textures and models are original works and are covered by the same
-license. The sounds are built from public-domain (CC0 1.0) recordings by
-Kenney Vleugels (Kenney.nl) and by sinny (OpenGameArt), layered and
-processed together with noise-based synthesis made for this project; the
-synthesis is covered by the same license. The keeper's fight music is two
-CC0 1.0 tracks from OpenGameArt, "Epic Boss Battle" by Juhani Junkala and
-"Determined Pursuit" by Emma_MA, used whole. CREDITS.md lists the sources of
-every sound file. The README wordmark is drawn with
-Fusion Pixel Font (SIL Open Font License 1.1).
+The textures, models and sounds made for this project are covered by the
+same license.
+
+Third-party material
+--------------------
+
+Typefaces, under the SIL Open Font License 1.1
+(https://openfontlicense.org):
+
+  Fusion Pixel Font, by TakWolf: the README wordmark
+    https://github.com/TakWolf/fusion-pixel-font
+  Geist, by Vercel: the MoriTeahouse name in the opening
+    https://vercel.com/font
+
+Recordings and samples dedicated to the public domain under CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/), used among others in
+the sounds and the music. No notice is asked for; these are thanks:
+
+  RPG Audio, Impact Sounds, Interface Sounds, Casino Audio, by
+    Kenney Vleugels, https://kenney.nl/assets
+  VSCO 2 Community Edition, by Versilian Studios,
+    https://versilian-studios.com/vsco-community/
+  Versilian Community Sample Library, by Versilian Studios and its
+    contributors, https://github.com/sgossner/VCSL
+  From https://opengameart.org: Various Scissors by sinny; 80 CC0 creature
+    SFX and its second volume by rubberduck; Monster snarls, Zombie moans
+    and Hungry ghoul by Darsycho; Zombies Sound Pack by artisticdude;
+    Monster Sound Effects Pack and Monster Sound Pack, Volume 1, by
+    Ogrebane; Wind Chimes by pmiller
+
 Minecraft is a trademark of Mojang Studios; this project is not affiliated
 with Mojang or Microsoft.

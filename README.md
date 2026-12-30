@@ -1221,7 +1221,7 @@
 
 一般路徑可以直接使用 `./gradlew build`。
 
-貼圖與模型是森之宿茶室自己做的原創素材；音效以 CC0 公眾領域錄音剪接、疊加與處理，再加上專案自己的雜訊合成製成（來源見[授權](#授權)與 [CREDITS.md](CREDITS.md)）。倉庫裡只放成品（PNG、OGG、JSON），不放繪製與生成用的原始檔。
+貼圖與模型是森之宿茶室自己做的原創素材；音效以 CC0 公眾領域錄音剪接、疊加與處理，再加上專案自己的雜訊合成製成（第三方素材見 [NOTICE](NOTICE)）。倉庫裡只放成品（PNG、OGG、JSON），不放繪製與生成用的原始檔。
 
 ## 專案結構
 
@@ -1326,15 +1326,7 @@ Copyright (c) 2026 Keeiv。
 
 所有貼圖與模型為原創，與程式碼使用相同授權。
 
-音效與配樂的素材來源（皆為 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 公眾領域授權，可與 AGPL 併用）：
-
-| 素材 | 作者 | 授權 | 網址 |
-| --- | --- | --- | --- |
-| RPG Audio、Impact Sounds、Interface Sounds、Casino Audio | Kenney Vleugels（Kenney.nl） | CC0 1.0 | <https://kenney.nl/assets> |
-| Various Scissors | sinny（OpenGameArt） | CC0 1.0 | <https://opengameart.org/content/various-scissors> |
-| VSCO 2 Community Edition | Versilian Studios | CC0 1.0 | <https://versilian-studios.com/vsco-community/> |
-
-音效由錄音剪接、疊加、濾波與變速製作，部分混入專案的雜訊合成。配樂由 CC0 樂器與金屬敲擊錄音編曲。每個 OGG 用了哪些素材，逐檔列在 [CREDITS.md](CREDITS.md)。
+音效由錄音剪接、疊加、濾波與變速製作，部分混入專案的雜訊合成。配樂多以 CC0 樂器與金屬敲擊錄音編曲。使用的第三方錄音與字型列在 [NOTICE](NOTICE)。
 
 > [!NOTE]
 > 字標使用 [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font)（SIL Open Font License 1.1）繪製。Minecraft 是 Mojang Studios 的商標，本模組與 Mojang、Microsoft 沒有關聯。

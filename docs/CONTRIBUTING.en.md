@@ -153,7 +153,7 @@ Code is written to the **[Mistinn Code Style](CODE_STYLE.en.md)** shared by ever
 - **Original work only.** No textures, models, sounds or music taken from other games, resource packs or the web.
 - **AI-generated art is banned outright**: images, model textures, music, sound and voice alike, such as music generation services like Suno and image generators of every kind.
 - **Art made by a program is judged case by case.** Art drawn or synthesised step by step by a script (`.py` and the like) is accepted or not by the developers and the core team on how it turns out and how it looks. There is no formal standard for looks; the team's judgement decides.
-- Sound effects may be made from verified CC0 recordings; list the sources of recordings and music by file in [CREDITS.md](../CREDITS.md).
+- Sound effects may be made from verified CC0 recordings. When you use third-party material that [NOTICE](../NOTICE) does not list yet, add its name, author, licence and address there; your own work needs no entry.
 - Commit finished files only (PNG, OGG, JSON); keep working files (project files, generator scripts, layered images) outside the repository.
 
 ### Item and block textures
@@ -235,7 +235,7 @@ Every pull request also has three checks that must pass:
 
 CI's first step is the name check (`config/names/check_names.py`), and any one broken rule fails it:
 
-- **Consistent files**: resource paths use only lower-case letters, digits, `_`, `-` and `.`; every language file holds exactly the same keys; every item has its item model and every texture a model names exists; every item, block and creature has a name in every language; every sound file `sounds.json` names exists, and every sound file is named in a `sounds.json` and credited in `CREDITS.md`.
+- **Consistent files**: resource paths use only lower-case letters, digits, `_`, `-` and `.`; every language file holds exactly the same keys; every item has its item model and every texture a model names exists; every item, block and creature has a name in every language; every sound file `sounds.json` names exists, and every sound file is named in a `sounds.json`.
 - **The lock** (`config/names/locked.json`): the ids saves and players depend on, and the names players know, do not change. That is the ids of items, blocks, creatures, sound events, attachments, network messages, components, menus, block entities and data files (recipes, loot tables, advancements, world generation), the mod's class names, and in every language the names of items, blocks, creatures, places, chapters, modes, skills and achievements. A locked id may not disappear or be renamed, a locked name's text may not change, and anything new must be added.
 
 To add something new, or when a rename is truly meant, run `python config/names/check_names.py --update` and commit `locked.json` with the change; the pull request's diff then shows exactly what was renamed or removed. To run only the name check: `python config/names/check_names.py`.
@@ -284,4 +284,4 @@ Open a GitHub issue for bugs and typos, with the Minecraft and mod versions, ste
 
 ## License
 
-The current version is **AGPL-3.0-only** by **Keeiv**. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE). New contributions use the same license and keep contributors' copyright notices. The project's original textures, models and synthesized sounds share the code's license. See [CREDITS.md](../CREDITS.md) for the public-domain recordings and music.
+The current version is **AGPL-3.0-only** by **Keeiv**. See [LICENSE](../LICENSE) and [NOTICE](../NOTICE). New contributions use the same license and keep contributors' copyright notices. The project's original textures, models and synthesized sounds share the code's license. See [NOTICE](../NOTICE) for third-party material.

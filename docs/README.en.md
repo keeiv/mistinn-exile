@@ -1200,7 +1200,7 @@ JDK 25 is required. From a OneDrive folder or a path with non-ASCII characters u
 .\build.ps1 runClientGameTest   # a real client plays the core loop and saves screenshots
 ```
 
-Textures and models are original work by MoriTeahouse. Sound effects combine edited CC0 recordings with noise synthesis made for the mod. The repository holds the finished PNG, OGG and JSON files. See [CREDITS.md](../CREDITS.md) for the audio sources.
+Textures and models are original work by MoriTeahouse. Sound effects combine edited CC0 recordings with noise synthesis made for the mod. The repository holds the finished PNG, OGG and JSON files. See [NOTICE](../NOTICE) for third-party material.
 
 ## Contributing
 
@@ -1219,15 +1219,7 @@ Copyright (c) 2026 Keeiv.
 
 Licensed under the **GNU Affero General Public License v3.0 only (AGPL-3.0-only)**; see [LICENSE](../LICENSE) and [NOTICE](../NOTICE). The original textures and models share the code's license.
 
-The sounds and the score are made from these, all in the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and free to use beside the AGPL:
-
-| Material | By | License | Where |
-| --- | --- | --- | --- |
-| RPG Audio, Impact Sounds, Interface Sounds, Casino Audio | Kenney Vleugels (Kenney.nl) | CC0 1.0 | <https://kenney.nl/assets> |
-| Various Scissors | sinny (OpenGameArt) | CC0 1.0 | <https://opengameart.org/content/various-scissors> |
-| VSCO 2 Community Edition | Versilian Studios | CC0 1.0 | <https://versilian-studios.com/vsco-community/> |
-
-The sound effects are edited recordings, some layered with the project's own noise synthesis. The score is arranged from CC0 instrument and metal percussion samples. Every sound file's sources are listed in [CREDITS.md](../CREDITS.md).
+The sound effects are edited recordings, some layered with the project's own noise synthesis. Most of the score is arranged from CC0 instrument and metal percussion samples. The third-party recordings and typefaces are listed in [NOTICE](../NOTICE).
 
 > [!NOTE]
 > The wordmark is drawn with [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (SIL Open Font License 1.1). Minecraft is a trademark of Mojang Studios; this mod is not affiliated with Mojang or Microsoft.
