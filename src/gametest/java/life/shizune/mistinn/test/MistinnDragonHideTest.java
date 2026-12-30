@@ -42,6 +42,7 @@ public final class MistinnDragonHideTest implements FabricClientGameTest {
 		MistinnDuelTest.check(Math.abs(at[end + 2] + 8) >= 1.5F, "wing tip pulled into the far side of the pillar");
 		for (DragonMove move : new DragonMove[] {DragonMove.WAKES, DragonMove.ROAR, DragonMove.BOW, DragonMove.GATE, DragonMove.DIES}) {
 			Body body = new Body(bones, Build.DRAGON, (x, z, h) -> 0);
+			body.fitWings = true;
 			body.followThrough = true;
 			body.bearing[Channel.HEAD_Y.ordinal()] = -5;
 			body.bearing[Channel.HEAD_Z.ordinal()] = 1.4F;

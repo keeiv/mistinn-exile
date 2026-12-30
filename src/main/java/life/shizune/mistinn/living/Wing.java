@@ -92,7 +92,7 @@ final class Wing {
 	 * its claw is held, from its feet, and {@code held} how firmly; {@code airs} is how much of its weight it has the air bear.
 	 */
 	void lay(final Pose pose, final Laid laid, final Quaternionf chest, final Quaternionf flat, final Vector3f to, final float held, final float airs,
-		final double[] origin, final float time) {
+		final double[] origin, final float time, final boolean fit) {
 		pose.carry(this.shoulder);
 		float s = this.side;
 		Quaternionf plane = new Quaternionf(chest).rotateZ(s * laid.raise * RAD).rotateX(laid.twist * RAD);
@@ -117,7 +117,7 @@ final class Wing {
 		this.air(up, origin, time);
 		float spread = 1.0F - laid.fold;
 		// the long fingers lie above the haunch when folded, clear of it even as the hip comes up
-		float tucked = Math.clamp((laid.fold - 0.35F) / 0.55F, 0.0F, 1.0F);
+		float tucked = fit ? Math.clamp((laid.fold - 0.35F) / 0.55F, 0.0F, 1.0F) : 0.0F;
 		tucked *= tucked * (3.0F - 2.0F * tucked) * (1.0F - held);
 		pose.face(this.wrist, new Quaternionf(handPlane).rotateY(s * (laid.sweep + laid.fold * 74.0F) * (1.0F - held) * RAD).rotateZ(s * this.hand.at * spread * RAD));
 		pose.face(this.thumb, new Quaternionf(pose.way[this.wrist]).rotateX(35.0F * held * RAD));
@@ -132,7 +132,7 @@ final class Wing {
 			Quaternionf outer = new Quaternionf(handPlane).rotateY(s * (turned + 4.0F * laid.fold) * RAD).rotateZ(s * bends * 2.3F * RAD).rotateY(-s * this.lies[i] * RAD);
 			pose.face(this.tips[i], outer);
 		}
-		this.skin(pose, up, spread, airs, time);
+		this.skin(pose, up, spread, airs, time, fit);
 	}
 
 	/** Bends the two long bones so that the wrist comes to where it is held. */
@@ -177,7 +177,7 @@ final class Wing {
 	}
 
 	/** Hangs each sheet of skin between what is on either side of it, filled by the air under or over it. */
-	private void skin(final Pose pose, final Vector3f up, final float spread, final float airs, final float time) {
+	private void skin(final Pose pose, final Vector3f up, final float spread, final float airs, final float time, final boolean fit) {
 		Vector3f one = new Vector3f();
 		Vector3f two = new Vector3f();
 		for (int i = 0; i < SHEETS; i++) {
@@ -190,7 +190,7 @@ final class Wing {
 			float want = (airs * 0.55F - Math.clamp(this.push * 0.085F, -1.1F, 1.1F)) * spread * spread - 0.35F * (1.0F - spread);
 			float full = Math.clamp(this.fill[i].toward(want, time), -1.3F, 1.3F);
 			one.lerp(two, 0.5F).add(new Vector3f(up).mul(full));
-			if (i == SHEETS - 1) {
+			if (fit && i == SHEETS - 1) {
 				// the free hem folds between the last fingertip and the flank, not a point off the ribs
 				pose.point(first, this.edge, this.a);
 				pose.point(this.flank, this.seam, this.b);

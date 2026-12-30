@@ -10,7 +10,6 @@ import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.HuntRewards;
 import life.shizune.mistinn.living.Body;
 import life.shizune.mistinn.living.Build;
-import life.shizune.mistinn.living.Channel;
 import life.shizune.mistinn.living.Clip;
 import life.shizune.mistinn.living.Hands;
 import life.shizune.mistinn.living.LivingBeast;
@@ -322,10 +321,9 @@ public final class WhiteDragon extends LivingBeast {
 	@Override
 	protected void carry(final Body now) {
 		DragonMove move = this.doing();
-		now.followThrough = this.level().isClientSide() && !move.strikes();
-		float low = this.isAlive() || move == DragonMove.DIES || move == DragonMove.STAGGER ? 1.0F : 0.0F;
-		now.bearing[Channel.HEAD_Y.ordinal()] = DragonReach.LOW * low;
-		now.bearing[Channel.HEAD_Z.ordinal()] = DragonReach.FORWARD * low;
+		now.fitWings = this.level().isClientSide();
+		now.followThrough = now.fitWings && !move.strikes();
+		move.carryHead(now, this.isAlive());
 		now.breaths = !this.isAlive() ? 3.0F : this.phase() == DragonPhase.LAST ? 22.0F : 12.0F + this.phase().ordinal() * 2.5F;
 	}
 

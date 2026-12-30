@@ -1,5 +1,7 @@
 package life.shizune.mistinn.dragon;
 
+import life.shizune.mistinn.living.Body;
+import life.shizune.mistinn.living.Channel;
 import life.shizune.mistinn.living.Clip;
 import org.jspecify.annotations.Nullable;
 
@@ -73,6 +75,13 @@ public enum DragonMove {
 	/** Whether it is only for a scene, or for its end: nothing it would ever do of itself in a fight. */
 	public boolean staged() {
 		return this.ordinal() >= LAIN.ordinal();
+	}
+
+	/** Keeps the head low through the last fall, until it comes to rest. */
+	void carryHead(final Body now, final boolean alive) {
+		float low = alive || this == DIES || this == STAGGER ? 1.0F : 0.0F;
+		now.bearing[Channel.HEAD_Y.ordinal()] = DragonReach.LOW * low;
+		now.bearing[Channel.HEAD_Z.ordinal()] = DragonReach.FORWARD * low;
 	}
 
 	/** Whether any part of this move has to meet a hunter where it is seen to land. */

@@ -43,6 +43,8 @@ public final class Body {
 	public final Playing playing = new Playing();
 	/** Extra give at each footfall for the drawn body, kept out of the reach of a blow. */
 	public boolean followThrough;
+	/** Fold the drawn membrane around the flank without changing the server's reach. */
+	public boolean fitWings;
 	/** How it carries itself when it is making no move: wary, weary, at its ease. Taken up slowly. */
 	public final float[] bearing = new float[Channel.COUNT];
 	private final Weight[] carried = new Weight[Channel.COUNT];
@@ -97,7 +99,6 @@ public final class Body {
 	private boolean aiming;
 	/** How high the root of its neck is carried, without every jolt of the feet. */
 	private final Weight nape = new Weight(1.4F, 0.8F);
-	private final Weight[] toe = {new Weight(4.0F, 0.9F), new Weight(4.0F, 0.9F), new Weight(4.0F, 0.9F), new Weight(4.0F, 0.9F)};
 	/** How far its hips are swung to one side by its steps, in degrees. */
 	private float swings;
 	private boolean stood;
@@ -550,20 +551,7 @@ public final class Body {
 		this.limbs[i].lifted = !foot.down;
 		this.limbs[i].lay(pose, sole, foot.facing, foot.heel, trunkWay, this.upright, fold, time);
 		foot.strain = this.limbs[i].strain;
-		float press = Math.clamp(foot.load * 2.0F, 0.0F, 1.4F);
-		if (this.followThrough) {
-			// the upper leg bunches across the bone without moving the planted foot
-			float bunch = 0.58F * give + 0.06F * (press - 0.5F);
-			pose.swell[this.limbs[i].hip()].set(1.0F + bunch, 1.0F - bunch * 0.55F, 1.0F + bunch * 0.2F);
-		}
-		int paw = this.limbs[i].hoof();
-		pose.swell[paw].set(1.0F + 0.07F * press, 1.0F - 0.08F * press, 1.0F + 0.07F * press);
-		// the toes lie on the ground until the foot is off it, and then hang
-		float hangs = this.toe[i].toward(foot.down ? 0.0F : 0.12F + foot.heel * 0.75F, time);
-		pose.carry(this.toes[i]);
-		// and the ground bends them back as the heel comes up off it
-		hangs = Math.min(hangs, (float) Math.asin(Math.clamp((this.y + pose.at[this.toes[i]].y - foot.floor - 0.34F) / 1.75F, -0.7F, 1.0F)));
-		pose.face(this.toes[i], new Quaternionf().rotationY(-foot.facing).rotateX(hangs));
+		foot.press(pose, this.limbs[i], this.toes[i], this.y, give, this.followThrough, time);
 	}
 
 	private void wing(final int side, final float up, final float time) {
@@ -587,7 +575,7 @@ public final class Body {
 			held = 0.0F;
 			this.claws[side].free();
 		}
-		wing.lay(this.pose, laid, this.ribs, this.flat, to, held, up * 0.9F, this.origin, time);
+		wing.lay(this.pose, laid, this.ribs, this.flat, to, held, up * 0.9F, this.origin, time, this.fitWings);
 	}
 
 	private void tail(final float up, final float rear, final float time) {
