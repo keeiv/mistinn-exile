@@ -1,0 +1,284 @@
+package life.shizune.mistinn.test;
+
+import java.util.List;
+import java.util.Set;
+import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.hunt.GreatBeast;
+import life.shizune.mistinn.hunt.ThornChecks;
+import life.shizune.mistinn.hunt.ThornLetter;
+import life.shizune.mistinn.hunt.ThornSpoils;
+import life.shizune.mistinn.hunt.Trap;
+import life.shizune.mistinn.registry.GearBlocks;
+import life.shizune.mistinn.registry.HuntEntities;
+import life.shizune.mistinn.thorn.ThornHand;
+import life.shizune.mistinn.thorn.ThornStake;
+import life.shizune.mistinn.thorn.ThornTale;
+import life.shizune.mistinn.thorn.Thorncrown;
+import life.shizune.mistinn.trap.TrapBlock;
+import life.shizune.mistinn.trap.TrapHand;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** A thorncrown nobody has sent for, in somebody else's hunt: when it stirs, when it does not, and who has the beast in the end. */
+public final class MistinnThornIntrusionTest {
+	private static final int SETTLES = 70;
+
+	/** One hunt with one of them in it, on ground of its own. */
+	private static final class Hunt {
+		final ServerLevel level;
+		final BlockPos middle;
+		final GreatBeast prey;
+		final ServerPlayer hunter;
+		final Thorncrown crown;
+		final ThornTale tale;
+		private int tick;
+		private float hunted;
+		/** Whether the beast was down when it was over. */
+		private boolean taken;
+		/** Whether there was ever anything that a world left just then would have kept. */
+		private boolean kept;
+		/** The most there ever was on its back. */
+		private int load;
+
+		Hunt(final ServerLevel level, final int nth) {
+			this(level, nth, 64);
+		}
+
+		/** The same with so much ground on every side of it: they do not stay where they began. */
+		Hunt(final ServerLevel level, final int nth, final int wide) {
+			this.level = level;
+			this.middle = new BlockPos(-800 + 200 * nth, 200, -19000);
+			MockHunter.force(level, this.middle, wide + 6, true);
+			for (BlockPos each : BlockPos.betweenClosed(this.middle.offset(-wide, -1, -wide), this.middle.offset(wide, -1, wide))) {
+				level.setBlock(each, Blocks.BEDROCK.defaultBlockState(), 2);
+			}
+			level.getEntitiesOfClass(Mob.class, new AABB(this.middle).inflate(90.0)).forEach(Mob::discard);
+			this.prey = HuntEntities.CINDERBACK.create(level, EntitySpawnReason.COMMAND);
+			this.prey.snapTo(this.middle.getX() + 0.5, this.middle.getY(), this.middle.getZ() + 0.5, 0.0F, 0.0F);
+			level.addFreshEntity(this.prey);
+			this.hunter = MockHunter.in(level, GameType.SURVIVAL);
+			this.puts(0.0, 7.0);
+			this.crown = HuntEntities.THORNCROWN.create(level, EntitySpawnReason.COMMAND);
+			this.crown.snapTo(this.middle.getX() + 0.5, this.middle.getY(), this.middle.getZ() - 40.0, 0.0F, 0.0F);
+			this.crown.errand().after(this.prey, false);
+			level.addFreshEntity(this.crown);
+			this.tale = new ThornTale(this.crown, this.prey, this.hunter);
+		}
+
+		void puts(final double x, final double z) {
+			this.hunter.teleportTo(this.level, this.middle.getX() + 0.5 + x, this.middle.getY(), this.middle.getZ() + 0.5 + z, Set.of(), 180.0F, 0.0F, true);
+		}
+
+		/** The hunter takes this much off the beast. */
+		void cuts(final float much) {
+			float had = this.prey.getHealth();
+			this.prey.hurtServer(this.level, this.level.damageSources().playerAttack(this.hunter), much);
+			this.hunted += had - this.prey.getHealth();
+		}
+
+		/** And this much off the thorncrown. */
+		void cutsAtIt(final float much) {
+			this.crown.hurtServer(this.level, this.level.damageSources().playerAttack(this.hunter), much);
+		}
+
+		void step() {
+			this.tick++;
+			this.tale.step(this.hunted);
+			this.hunted = 0.0F;
+		}
+
+		void over(final String name) {
+			this.taken = !this.prey.isAlive();
+			Mistinn.LOGGER.info(this.tale.told(name));
+			ThornHand.stakes(this.crown).forEach(ThornStake::discard);
+			this.crown.discard();
+			this.prey.discard();
+			this.level.getServer().getPlayerList().remove(this.hunter);
+		}
+	}
+
+	/** It lies and looks on while there is a good deal left of the beast, hurts nobody, and has it as soon as one series of its will do. What there was to be had for it goes with it. */
+	@GameTest(maxTicks = 2400)
+	public void itHasTheBeastAndThePay(final GameTestHelper helper) {
+		Hunt hunt = new Hunt(helper.getLevel(), 0);
+		helper.onEachTick(() -> {
+			hunt.step();
+			hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
+			// the last of it is left to whoever comes for that: a hunter may be the quicker of the two
+			if (hunt.tick > SETTLES && hunt.tick % 20 == 0 && hunt.prey.getHealth() > 16.0F) {
+				hunt.cuts(12.0F);
+			}
+			hunt.load = Math.max(hunt.load, ThornHand.load(hunt.crown));
+			hunt.kept |= !hunt.crown.isRemoved() && ThornHand.stays(hunt.crown);
+			if (hunt.crown.isRemoved() || hunt.tick == 2300) {
+				boolean held = !ThornSpoils.held(hunt.hunter).isEmpty();
+				int hung = ThornHand.load(hunt.crown);
+				boolean back = ThornChecks.returns(hunt.hunter);
+				hunt.over("the whole of it");
+				helper.assertTrue(hunt.taken && hunt.tale.took() > 20.0F, "it does not have the beast");
+				helper.assertTrue(held, "it does not have the pay");
+				helper.assertTrue(hunt.load > 0, "it does not show what it has");
+				helper.assertFalse(hunt.kept, "some of it would be saved");
+				helper.assertTrue(back, "they do not have it back");
+				helper.assertTrue(hung == 0, "what it carried is still there without it: " + hung);
+				helper.assertTrue(hunt.crown.isRemoved(), "it does not go");
+				helper.succeed();
+			}
+		});
+	}
+
+	/** Struck once it only moves over; struck again and again it turns round and answers, and then goes back to looking on. The beast is left alone all the while. */
+	@GameTest(maxTicks = 1100)
+	public void itAnswersTheThirdBlowAndNotTheFirst(final GameTestHelper helper) {
+		Hunt hunt = new Hunt(helper.getLevel(), 1);
+		boolean[] answered = new boolean[2];
+		helper.onEachTick(() -> {
+			hunt.step();
+			hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
+			if (hunt.tick == 200 || hunt.tick == 240 || hunt.tick == 280) {
+				answered[0] |= ThornHand.about(hunt.crown).equals("MINDS_THEM");
+				Vec3 at = hunt.crown.position().subtract(Vec3.atBottomCenterOf(hunt.middle));
+				hunt.puts(at.x, at.z + 6.0);
+				hunt.cutsAtIt(5.0F);
+			}
+			answered[1] |= hunt.tick > 280 && ThornHand.about(hunt.crown).equals("MINDS_THEM");
+			if (hunt.tick == 1000) {
+				hunt.over("struck three times");
+				helper.assertTrue(!answered[0], "it is put out by one blow");
+				helper.assertTrue(answered[1], "it never answers");
+				helper.assertTrue(!ThornHand.about(hunt.crown).equals("MINDS_THEM"), "it does not let them be again");
+				helper.succeed();
+			}
+		});
+	}
+
+	/** A trap laid for the beast is trodden on before the beast comes near it. */
+	@GameTest(maxTicks = 900)
+	public void itTreadsOnWhatIsSetForTheBeast(final GameTestHelper helper) {
+		Hunt hunt = new Hunt(helper.getLevel(), 2);
+		BlockPos trap = hunt.middle.offset(12, 0, 3);
+		helper.onEachTick(() -> {
+			hunt.step();
+			hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
+			if (hunt.tick == 90) {
+				hunt.level.setBlock(trap, GearBlocks.SINKSTAKE.defaultBlockState(), 3);
+				TrapHand.sets(hunt.hunter, Trap.SINKSTAKE, trap);
+			}
+			boolean gone = hunt.tick > 95 && !(hunt.level.getBlockState(trap).getBlock() instanceof TrapBlock);
+			if (gone || hunt.tick == 800) {
+				hunt.over("a trap");
+				helper.assertTrue(gone, "the trap still lies there");
+				helper.assertTrue(hunt.prey.getHealth() > hunt.prey.getMaxHealth() * 0.9F, "it was the beast that was in it");
+				helper.succeed();
+			}
+		});
+	}
+
+	/** Once the hunters are all down it sets a thorn beside them, and has the beast before their eyes. */
+	@GameTest(maxTicks = 2000)
+	public void itBuriesThemBesideTheirOwnBeast(final GameTestHelper helper) {
+		Hunt hunt = new Hunt(helper.getLevel(), 3, 112);
+		double[] nearest = {99.0};
+		helper.onEachTick(() -> {
+			hunt.step();
+			if (hunt.tick < 120) {
+				hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
+			} else if (hunt.tick == 120) {
+				hunt.hunter.kill(hunt.level);
+			}
+			ThornHand.stakes(hunt.crown).forEach(each -> nearest[0] = Math.min(nearest[0], each.distanceTo(hunt.hunter)));
+			if (hunt.crown.isRemoved() || hunt.tick == 1900) {
+				hunt.over("all of them down");
+				helper.assertTrue(nearest[0] < 7.0, "nothing is set beside them: " + nearest[0]);
+				helper.assertTrue(hunt.taken, "it leaves the beast");
+				helper.succeed();
+			}
+		});
+	}
+
+	/** Hurt in earnest it is seen to leave, with a good deal of itself left; that is not what it is. */
+	@GameTest(maxTicks = 900)
+	public void itLetsOnThatItIsLeaving(final GameTestHelper helper) {
+		Hunt hunt = new Hunt(helper.getLevel(), 4);
+		helper.onEachTick(() -> {
+			hunt.step();
+			hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
+			if (hunt.tick > 150 && hunt.tick % 12 == 0 && !hunt.crown.isRemoved()) {
+				hunt.cutsAtIt(20.0F);
+			}
+			if (hunt.crown.isRemoved() || hunt.tick == 800) {
+				hunt.over("let on");
+				helper.assertTrue(hunt.crown.isRemoved(), "it is still there");
+				helper.assertTrue(hunt.crown.errand().shams(), "it means it");
+				helper.assertTrue(!hunt.crown.repulsed(), "it was driven off");
+				helper.assertTrue(hunt.crown.getHealth() > hunt.crown.getMaxHealth() * 0.7F, "it had to: " + hunt.crown.getHealth());
+				helper.succeed();
+			}
+		});
+	}
+
+	/** What is played because of it does not go with a hunter into another world, and is there again when they are back. */
+	@GameTest(maxTicks = 300)
+	public void itIsNotHeardInAnotherWorld(final GameTestHelper helper) {
+		Hunt hunt = new Hunt(helper.getLevel(), 6);
+		boolean[] heard = new boolean[3];
+		helper.onEachTick(() -> {
+			hunt.step();
+			if (hunt.tick == 40) {
+				heard[0] = hunt.hunter.hasAttached(ThornLetter.PURSUIT);
+				ServerLevel other = hunt.level.getServer().getLevel(Level.NETHER);
+				hunt.hunter.teleportTo(other, 0.5, 100.0, 0.5, Set.of(), 0.0F, 0.0F, true);
+			}
+			if (hunt.tick == 60) {
+				heard[1] = hunt.hunter.level() == hunt.level || hunt.hunter.hasAttached(ThornLetter.PURSUIT);
+				hunt.puts(0.0, 7.0);
+			}
+			if (hunt.tick == 90) {
+				heard[2] = hunt.hunter.hasAttached(ThornLetter.PURSUIT);
+				hunt.over("another world");
+				helper.assertTrue(heard[0], "it is not heard at all");
+				helper.assertFalse(heard[1], "it goes with them");
+				helper.assertTrue(heard[2], "it is not heard again");
+				helper.succeed();
+			}
+		});
+	}
+
+	/** One that was sent for waits with its head down inside a ring of its own thorns, and gets up for whoever comes. */
+	@GameTest(maxTicks = 900)
+	public void itGetsUpForWhoeverSentForIt(final GameTestHelper helper) {
+		Hunt hunt = new Hunt(helper.getLevel(), 5);
+		hunt.prey.discard();
+		hunt.crown.errand().mourns();
+		hunt.crown.commission(List.of(hunt.hunter));
+		boolean[] seen = new boolean[3];
+		helper.onEachTick(() -> {
+			hunt.step();
+			hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
+			seen[0] |= hunt.tick < 200 && hunt.crown.doing().name().equals("MOURN") && ThornHand.stakes(hunt.crown).size() >= 7;
+			seen[1] |= hunt.tick < 200 && hunt.crown.doing().name().equals("RISE_UP");
+			seen[2] |= hunt.tick >= 200 && hunt.crown.doing().name().equals("ROAR");
+			if (hunt.tick == 200) {
+				Vec3 at = hunt.crown.position().subtract(Vec3.atBottomCenterOf(hunt.middle));
+				hunt.puts(at.x, at.z + 20.0);
+			}
+			if (hunt.tick == 700) {
+				hunt.over("sent for");
+				helper.assertTrue(seen[0], "it does not wait among its thorns");
+				helper.assertTrue(!seen[1], "it gets up for nobody");
+				helper.assertTrue(seen[2], "it does not get up");
+				helper.succeed();
+			}
+		});
+	}
+}

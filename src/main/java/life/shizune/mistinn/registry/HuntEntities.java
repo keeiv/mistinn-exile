@@ -4,6 +4,8 @@ import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.hunt.Boulder;
 import life.shizune.mistinn.hunt.Cinderback;
 import life.shizune.mistinn.hunt.Grindmaw;
+import life.shizune.mistinn.thorn.ThornStake;
+import life.shizune.mistinn.thorn.Thorncrown;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -11,10 +13,28 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
 
 /** The great beasts hunted for their parts. */
 public final class HuntEntities {
+	/** A visitor or the subject of a letter. Neither outlives the hunt. */
+	public static final EntityType<Thorncrown> THORNCROWN = register("thorncrown",
+		EntityType.Builder.<Thorncrown>of(Thorncrown::new, MobCategory.MONSTER)
+		.sized(3.8F, 4.6F)
+		.eyeHeight(4.2F)
+		.clientTrackingRange(16)
+		.updateInterval(1)
+		.noSave());
+	/** 插下的棘: one of its thorns, wherever it has left it. */
+	public static final EntityType<ThornStake> THORN_STAKE = register("thorn_stake",
+		EntityType.Builder.<ThornStake>of(ThornStake::new, MobCategory.MISC)
+		.sized(0.9F, 2.6F)
+		.clientTrackingRange(10)
+		.updateInterval(1)
+		.noSave()
+		.noSummon()
+		.fireImmune());
 	/** 燼脊獸: the badlands brute with coal under its plates. */
 	public static final EntityType<Cinderback> CINDERBACK = register("cinderback",
 		EntityType.Builder.<Cinderback>of(Cinderback::new, MobCategory.MONSTER)
@@ -45,6 +65,8 @@ public final class HuntEntities {
 	}
 
 	public static void init() {
+		FabricDefaultAttributeRegistry.register(THORNCROWN, Thorncrown.createAttributes());
+		FabricDefaultAttributeRegistry.register(THORN_STAKE, LivingEntity.createLivingAttributes());
 		FabricDefaultAttributeRegistry.register(CINDERBACK, Cinderback.createAttributes());
 		FabricDefaultAttributeRegistry.register(GRINDMAW, Grindmaw.createAttributes());
 		life.shizune.mistinn.hunt.HuntKinds.entities();

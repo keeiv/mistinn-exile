@@ -263,6 +263,11 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_RIFT = register("music.rift");
 	public static final SoundEvent MUSIC_RIFT_SCAR = register("music.rift_scar");
 	public static final SoundEvent MUSIC_ELDER = register("music.elder");
+	public static final SoundEvent MUSIC_THORNCROWN = register("music.thorncrown");
+	/** While it is only somewhere near; once its thorns are black; and over it when it is down. */
+	public static final SoundEvent MUSIC_THORNCROWN_NEAR = register("music.thorncrown.near");
+	public static final SoundEvent MUSIC_THORNCROWN_FURY = register("music.thorncrown.fury");
+	public static final SoundEvent MUSIC_THORNCROWN_REQUIEM = register("music.thorncrown.requiem");
 	/** The expeditions: setting out, out on one, and the way out closing. */
 	public static final SoundEvent MUSIC_MUSTER = register("music.muster");
 	public static final SoundEvent MUSIC_EXPEDITION = register("music.expedition");

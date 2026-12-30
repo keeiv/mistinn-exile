@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -74,7 +75,7 @@ public abstract class GreatBeast extends Monster {
 	public static final float GOLD_LARGE = 1.18F;
 	public static final float GOLD_SMALL = 0.90F;
 
-	private final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_12);
+	protected final ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_12);
 	/** The work each hunter has done on it so far. */
 	final Map<UUID, Float> dealt = new HashMap<>();
 	private float[] wear;
@@ -199,12 +200,7 @@ public abstract class GreatBeast extends Monster {
 	/** Whether the part with this id is broken. */
 	public boolean broken(final String id) {
 		List<BeastPart> parts = this.parts();
-		for (int i = 0; i < parts.size(); i++) {
-			if (parts.get(i).id().equals(id)) {
-				return (this.entityData.get(DATA_BROKEN) >> i & 1) != 0;
-			}
-		}
-		return false;
+		return IntStream.range(0, parts.size()).anyMatch(i -> parts.get(i).id().equals(id) && this.broken(i));
 	}
 
 	/** How much a part has been worn towards breaking. */
@@ -326,8 +322,7 @@ public abstract class GreatBeast extends Monster {
 		}
 		float before = this.getHealth();
 		this.blowBefore = before;
-		boolean hurt = super.hurtServer(level, source, landed);
-		if (!hurt) {
+		if (!super.hurtServer(level, source, landed)) {
 			return false;
 		}
 		float done = before - this.getHealth();
@@ -445,7 +440,7 @@ public abstract class GreatBeast extends Monster {
 		if (this.ailments.tick(level)) {
 			return;
 		}
-		if (!this.limping() && this.getHealth() < this.getMaxHealth() * LIMP_AT && !this.roused && !this.mind.standsLast()) {
+		if (!this.limping() && this.getHealth() < this.getMaxHealth() * LIMP_AT && !this.roused && this.limps()) {
 			this.entityData.set(DATA_LIMP, true);
 			this.setMove(0);
 			this.playSound(SoundEvents.RAVAGER_STUNNED, 2.0F, 0.6F);
@@ -461,6 +456,11 @@ public abstract class GreatBeast extends Monster {
 		this.mind.tick(level, target);
 		LivingEntity quarry = target;
 		this.frenzy.tick(level, quarry, () -> this.fight(level, quarry));
+	}
+
+	/** Whether it goes home once it is worn down. */
+	protected boolean limps() {
+		return !this.mind.standsLast();
 	}
 
 	/** Lies down where it is and sleeps. */
@@ -516,7 +516,7 @@ public abstract class GreatBeast extends Monster {
 		this.mind.died();
 		this.bar.removeAllPlayers();
 		if (this.level() instanceof ServerLevel level) {
-			HuntRewards.pay(level, this, this.dealt, this.getMaxHealth() * SHARE);
+			HuntRewards.pay(level, this, this.dealt, this.getMaxHealth() * SHARE, source.getEntity());
 		}
 	}
 

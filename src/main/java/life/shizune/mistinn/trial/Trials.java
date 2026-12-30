@@ -160,15 +160,24 @@ public final class Trials {
 	}
 
 	/** All the rest are met: the last is too. On someone else's server those that can only be met head on are not waited for. */
-	private static void all(final ServerPlayer player) {
+	private static int towardsLast(final ServerPlayer player) {
 		int met = 0;
 		for (Trial trial : Trial.values()) {
 			if (trial != Trial.MELLOW_WISH && (has(player, trial) || trial.headOn() && !owner(player))) {
 				met++;
 			}
 		}
+		return met;
+	}
+
+	/** The seal checks the record as well as the last wish, even after a challenge has been revoked. */
+	public static boolean complete(final ServerPlayer player) {
+		return has(player, Trial.MELLOW_WISH) && towardsLast(player) == Trial.MELLOW_WISH.goal;
+	}
+
+	private static void all(final ServerPlayer player) {
 		if (!has(player, Trial.MELLOW_WISH)) {
-			Tally.set(player, Trial.MELLOW_WISH, met);
+			Tally.set(player, Trial.MELLOW_WISH, towardsLast(player));
 		}
 	}
 

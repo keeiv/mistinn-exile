@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.grid.GridService;
+import life.shizune.mistinn.thorn.Thorncrown;
 import life.shizune.mistinn.trial.Boon;
 import life.shizune.mistinn.trial.Boons;
 import life.shizune.mistinn.trial.Trials;
@@ -24,8 +25,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * 狩獵報酬: what each hunter takes home from a great beast brought down or taken alive, besides what it drops where it fell. Every hunter
@@ -45,11 +48,11 @@ public final class HuntRewards {
 	public static final Codec<Map<UUID, Float>> SHARES = Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.FLOAT);
 
 	/** What is kept for hunters who were dead or away when their beast fell. */
-	private static final AttachmentType<Map<UUID, List<ItemStack>>> OWED = AttachmentRegistry.<Map<UUID, List<ItemStack>>>create(Mistinn.id("hunt_owed"), builder -> builder
+	static final AttachmentType<Map<UUID, List<ItemStack>>> OWED = AttachmentRegistry.<Map<UUID, List<ItemStack>>>create(Mistinn.id("hunt_owed"), builder -> builder
 		.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, ItemStack.CODEC.listOf())));
 
 	/** And what is still to go into their records. */
-	private static final AttachmentType<Map<UUID, List<Kill>>> UNTOLD = AttachmentRegistry.<Map<UUID, List<Kill>>>create(Mistinn.id("hunt_untold"), builder -> builder
+	static final AttachmentType<Map<UUID, List<Kill>>> UNTOLD = AttachmentRegistry.<Map<UUID, List<Kill>>>create(Mistinn.id("hunt_untold"), builder -> builder
 		.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Kill.CODEC.listOf())));
 
 	/** One line of a beast's table: so many of an item, this often against the others. */
@@ -61,8 +64,30 @@ public final class HuntRewards {
 
 	/** Pays every hunter whose share of the work reached {@code least}. */
 	public static void pay(final ServerLevel level, final GreatBeast beast, final Map<UUID, Float> dealt, final float least) {
+		pay(level, beast, dealt, least, null);
+	}
+
+	/** The same, unless it was the thorncrown that finished it, the last of these: then that has what they would have had. */
+	public static void pay(final ServerLevel level, final GreatBeast beast, final Map<UUID, Float> dealt, final float least, final @Nullable Entity by) {
 		if (life.shizune.mistinn.duel.DuelService.practice(level)) {
 			// a beast brought down on the duel ground pays nothing: it was a practice fight
+			return;
+		}
+		if (beast instanceof Thorncrown crownBeast) {
+			// one keepsake each, without counting an extra species towards the ordinary crowns
+			for (Map.Entry<UUID, Float> share : dealt.entrySet()) {
+				if (share.getValue() >= least && crownBeast.signed(share.getKey())) {
+					ThornSpoils.gives(level, share.getKey());
+					List<ItemStack> gift = List.of(new ItemStack(life.shizune.mistinn.registry.HuntItems.TWIN_THORN));
+					ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
+					if (hunter == null || !hunter.isAlive()) {
+						keep(level.getServer(), OWED, share.getKey(), gift);
+					} else {
+						hunter.sendSystemMessage(Component.translatable("message.mistinn.thorncrown.farewell").withStyle(ChatFormatting.GOLD));
+						give(hunter, gift);
+					}
+				}
+			}
 			return;
 		}
 		List<Reward> table = beast.rewards();
@@ -99,6 +124,15 @@ public final class HuntRewards {
 			}
 			drawn.addAll(Rageheart.left(beast));
 			Kill kill = Kill.of(beast, share.getKey(), hunters);
+			if (by instanceof Thorncrown thief) {
+				ThornSpoils.takes(level.getServer(), share.getKey(), drawn, kill);
+				thief.errand().robs();
+				thief.errand().shows(drawn);
+				if (hunter != null) {
+					hunter.sendSystemMessage(Component.translatable("message.mistinn.thorncrown.robbed", beast.getDisplayName()).withStyle(ChatFormatting.RED));
+				}
+				continue;
+			}
 			if (hunter == null) {
 				keep(level.getServer(), UNTOLD, share.getKey(), List.of(kill));
 			} else {
@@ -156,7 +190,7 @@ public final class HuntRewards {
 	}
 
 	/** Kept for a hunter who is dead or away when the beast falls. */
-	private static <T> void keep(final MinecraftServer server, final AttachmentType<Map<UUID, List<T>>> where, final UUID hunter, final List<T> more) {
+	static <T> void keep(final MinecraftServer server, final AttachmentType<Map<UUID, List<T>>> where, final UUID hunter, final List<T> more) {
 		Map<UUID, List<T>> kept = new HashMap<>(server.overworld().getAttachedOrElse(where, Map.of()));
 		List<T> all = new ArrayList<>(kept.getOrDefault(hunter, List.of()));
 		all.addAll(more);
@@ -165,13 +199,13 @@ public final class HuntRewards {
 	}
 
 	/** Takes what is kept there for this hunter, leaving nothing. */
-	private static <T> List<T> taken(final ServerPlayer hunter, final AttachmentType<Map<UUID, List<T>>> where) {
-		Map<UUID, List<T>> kept = new HashMap<>(hunter.level().getServer().overworld().getAttachedOrElse(where, Map.of()));
-		List<T> theirs = kept.remove(hunter.getUUID());
+	static <T> List<T> taken(final MinecraftServer server, final UUID hunter, final AttachmentType<Map<UUID, List<T>>> where) {
+		Map<UUID, List<T>> kept = new HashMap<>(server.overworld().getAttachedOrElse(where, Map.of()));
+		List<T> theirs = kept.remove(hunter);
 		if (theirs == null) {
 			return List.of();
 		}
-		hunter.level().getServer().overworld().setAttached(where, Map.copyOf(kept));
+		server.overworld().setAttached(where, Map.copyOf(kept));
 		return theirs;
 	}
 
@@ -180,8 +214,8 @@ public final class HuntRewards {
 		if (!hunter.isAlive()) {
 			return;
 		}
-		List<ItemStack> drawn = new ArrayList<>(taken(hunter, OWED).stream().map(ItemStack::copy).toList());
-		for (Kill kill : taken(hunter, UNTOLD)) {
+		List<ItemStack> drawn = new ArrayList<>(taken(hunter.level().getServer(), hunter.getUUID(), OWED).stream().map(ItemStack::copy).toList());
+		for (Kill kill : taken(hunter.level().getServer(), hunter.getUUID(), UNTOLD)) {
 			hunter.sendSystemMessage(done(kill.caught(), Frenzy.name(kill.frenzy(), kill.name())));
 			told(hunter, kill, drawn);
 		}

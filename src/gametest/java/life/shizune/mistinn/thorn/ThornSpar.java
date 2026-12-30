@@ -1,0 +1,389 @@
+package life.shizune.mistinn.thorn;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import life.shizune.mistinn.body.BodyService;
+import life.shizune.mistinn.body.WoundService;
+import life.shizune.mistinn.stamina.RollService;
+import life.shizune.mistinn.stamina.StaminaService;
+import life.shizune.mistinn.weapon.ParryService;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
+/** A thorncrown that thinks for itself against a hunter who always fights the same way, and all there is to tell of how that went. */
+public final class ThornSpar {
+	/** How a hunter fights. */
+	public enum Style {
+		/** Rolls to their left as every blow falls, and cuts at it in between. */
+		LEFT,
+		/** Rolls the moment they see it move. */
+		EARLY,
+		/** Stands behind a guard. */
+		GUARD,
+		/** Keeps twenty blocks off, and round it goes. */
+		FAR,
+		/** Cuts at whatever is near, and rolls only of every third blow. */
+		GREEDY,
+		/** Lives at its hind legs. */
+		BEHIND,
+		/** Stays where they are, off the ground or in the water. */
+		STAYS
+	}
+
+	/** All that it thinks with. */
+	public static final List<String> THINKS = List.of("thorn/ThornMind", "thorn/ThornThought", "thorn/ThornGuess", "thorn/ThornHeat", "thorn/ThornComing", "thorn/ThornSight", "thorn/ThornIntent",
+		"thorn/ThornPloys", "thorn/ThornLikes", "thorn/ThornSteps", "thorn/ThornRepertoire", "thorn/ThornQuarry", "thorn/ThornWill",
+		"thorn/ThornReach", "thorn/ThornStakes", "thorn/ThornStake", "thorn/ThornLie",
+		"thorn/ThornWounds", "thorn/ThornBlows", "thorn/Thorncrown");
+
+	/** Something it settled on: when, what, and what came of it. */
+	public static final class Choice {
+		public final int at;
+		public final ThornMove move;
+		public final String told;
+		public int hits;
+		/** The blow as it was thought of, and where in that the hunter really went, tick by tick, and whether they were rolling. */
+		private ThornComing blow;
+		private Vec3 from = Vec3.ZERO;
+		private float yaw;
+		private final List<double[]> went = new ArrayList<>();
+
+		Choice(final int at, final ThornMove move, final String told) {
+			this.at = at;
+			this.move = move;
+			this.told = told;
+		}
+	}
+
+	private static final int ROLLS = 12;
+	private static final double ROLLED = 4.6;
+	private static final float LEAD = 0.18F;
+	private static final float EARLY_AT = 0.35F;
+	private static final double CUTS = 3.5;
+	private static final int DAZED = 16;
+
+	public final Thorncrown crown;
+	public final ServerPlayer hunter;
+	public final Style style;
+	public final float harm;
+	public final List<Choice> choices = new ArrayList<>();
+	public final List<String> wrong = new ArrayList<>();
+	private final Vec3 middle;
+	private int tick;
+	private int rolling;
+	private Vec3 rolls = Vec3.ZERO;
+	private int doing = -1;
+	private int counted = -1;
+	private int answered;
+	private int blows;
+	private int idle;
+	private int longest;
+	private int busy;
+	private int struck;
+	private long struckAt = -1000;
+	private int cutsAgain;
+	private int within;
+	private int stakes;
+	private int black;
+	private int falls;
+	private int swims;
+	private double highest;
+	private double farthest;
+	/** How near each thing it did came to somebody who stayed where they were. */
+	private final Map<Integer, String> near = new TreeMap<>();
+	private final Map<ThornMove, Integer> began = new EnumMap<>(ThornMove.class);
+
+	public ThornSpar(final Thorncrown crown, final ServerPlayer hunter, final Style style, final float harm) {
+		this.crown = crown;
+		this.hunter = hunter;
+		this.style = style;
+		this.harm = harm;
+		this.middle = crown.position();
+		ThornHeat.learn().join();
+		crown.will().mind().tells((thought, chosen, intent) -> {
+			ThornSight sight = thought.sight();
+			ThornComing blow = chosen.flung || chosen.move == ThornMove.SOAR ? null : ThornComing.of(chosen.move, chosen.x, chosen.z, chosen.stride);
+			if (blow != null && !ThornGuess.leaves(blow, sight.stand(), sight::inside)) {
+				this.wrong.add(this.tick + ": there is no way out of " + chosen);
+			}
+			Choice choice = new Choice(this.tick, chosen.move, String.format(Locale.ROOT, "%s %s near %.1f round %.0f | %s", intent, chosen, sight.near(), sight.round(),
+				thought.options().stream().filter(each -> each != chosen).limit(4).map(ThornThought.Option::toString).toList()));
+			choice.blow = blow;
+			choice.from = crown.position();
+			choice.yaw = crown.getYRot();
+			this.choices.add(choice);
+		});
+	}
+
+	public void begins() {
+		this.hunter.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100000, 2, false, false));
+	}
+
+	/** What the last blow it thought of should have done to somebody who went as they really did. */
+	private static String should(final Choice each) {
+		if (each.blow == null || each.went.isEmpty()) {
+			return "";
+		}
+		float harm = each.blow.harm(new ThornReach.Path() {
+			@Override
+			public void at(final float time, final double[] into) {
+				double[] at = each.went.get(Math.clamp((int) (time * 20.0F), 0, each.went.size() - 1));
+				into[0] = at[0];
+				into[1] = 0.0;
+				into[2] = at[1];
+			}
+
+			@Override
+			public boolean spared(final float time) {
+				return each.went.get(Math.clamp((int) (time * 20.0F), 0, each.went.size() - 1))[2] > 0.0;
+			}
+		}, 0.0);
+		double[] at = each.went.get(Math.min(each.went.size() - 1, (int) (each.blow.first() * 20.0F)));
+		return String.format(Locale.ROOT, " should %.0f, at %.1f %.1f%s", harm, at[0], at[1], at[2] > 0.0 ? " rolling" : "");
+	}
+
+	/** One tick of the hunter. */
+	public void goes(final ServerLevel level) {
+		this.tick++;
+		ThornQuarry seen = this.crown.will().mind().of(this.hunter);
+		if (seen != null && seen.struckAt() != this.struckAt) {
+			this.struckAt = seen.struckAt();
+			this.struck++;
+			this.cutsAgain = this.tick + DAZED;
+			if (!this.choices.isEmpty()) {
+				this.choices.getLast().hits++;
+			}
+		}
+		if (!this.choices.isEmpty()) {
+			Choice last = this.choices.getLast();
+			double[] at = ThornSight.local(last.from, last.yaw, this.hunter.position());
+			last.went.add(new double[] {at[0], at[1], RollService.rolling(this.hunter) ? 1.0 : 0.0});
+		}
+		BodyService.restoreAll(this.hunter);
+		WoundService.clearAll(this.hunter);
+		this.hunter.getRandom().setSeed(this.tick);
+		this.hunter.setHealth(this.hunter.getMaxHealth());
+		StaminaService.restore(this.hunter, 100.0F);
+		this.counts();
+		Vec3 at = this.hunter.position();
+		Vec3 near = ThornQuarry.nearest(this.crown, at);
+		Vec3 to = near.subtract(at).multiply(1.0, 0.0, 1.0);
+		double far = to.length();
+		this.cuts(level, far);
+		if (this.style == Style.STAYS) {
+			Vec3 faces = this.crown.position().subtract(at);
+			this.hunter.snapTo(at.x, at.y, at.z, (float) (Mth.atan2(-faces.x, faces.z) * Mth.RAD_TO_DEG), 0.0F);
+			this.hunter.setDeltaMovement(Vec3.ZERO);
+			return;
+		}
+		this.answers(near, at);
+		Vec3 step = Vec3.ZERO;
+		if (this.rolling > 0) {
+			this.rolling--;
+			step = this.rolls.scale(ROLLED / ROLLS);
+		} else if (this.style == Style.BEHIND) {
+			Vec3 rump = ThornSight.world(this.crown.position(), this.crown.getYRot(), 3.4, -5.5).subtract(at).multiply(1.0, 0.0, 1.0);
+			step = rump.length() < 0.6 ? Vec3.ZERO : rump.normalize().scale(0.26);
+		} else {
+			double wants = this.style == Style.FAR ? 20.0 : 2.0;
+			Vec3 way = far < 0.01 ? new Vec3(0.0, 0.0, 1.0) : to.scale(1.0 / far);
+			if (Math.abs(far - wants) > 1.0) {
+				step = way.scale(Math.signum(far - wants) * 0.2);
+			}
+			if (this.style == Style.FAR) {
+				step = step.add(new Vec3(way.z, 0.0, -way.x).scale(0.14));
+			}
+		}
+		Vec3 next = at.add(step);
+		if (next.subtract(this.middle).horizontalDistance() > 37.0) {
+			next = this.middle.add(next.subtract(this.middle).multiply(1.0, 0.0, 1.0).normalize().scale(37.0));
+		}
+		Vec3 faces = near.subtract(next);
+		this.hunter.snapTo(next.x, this.middle.y, next.z, (float) (Mth.atan2(-faces.x, faces.z) * Mth.RAD_TO_DEG), 0.0F);
+		this.hunter.setOnGround(true);
+	}
+
+	private void cuts(final ServerLevel level, final double far) {
+		if (this.rolling > 0 || this.tick < this.cutsAgain || far > CUTS || this.crown.high() > 3.0F) {
+			return;
+		}
+		this.within++;
+		if (this.harm > 0.0F && this.style != Style.GUARD) {
+			this.cutsAgain = this.tick + 14;
+			this.hunter.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			this.crown.damageCooldownTime = 0;
+			this.crown.hurtServer(level, this.crown.damageSources().playerAttack(this.hunter), this.harm);
+		}
+	}
+
+	/** The hunter does about its blows whatever it is that they always do. */
+	private void answers(final Vec3 near, final Vec3 at) {
+		if (this.crown.times() != this.doing) {
+			this.doing = this.crown.times();
+			this.answered = 0;
+		}
+		List<ThornStrikes.Swing> all = ThornStrikes.swings(this.crown.doing());
+		boolean early = this.style == Style.EARLY;
+		if (this.answered >= (early ? Math.min(1, all.size()) : all.size()) || this.crown.moment() < (early ? EARLY_AT : all.get(this.answered).from() - LEAD)) {
+			return;
+		}
+		this.answered++;
+		this.blows++;
+		if (this.rolling > 0) {
+			return;
+		}
+		if (this.style == Style.GUARD) {
+			ParryService.forget(this.hunter);
+			ParryService.raise(this.hunter);
+		} else if (this.style != Style.GREEDY || this.blows % 3 == 0) {
+			Vec3 to = near.subtract(at).multiply(1.0, 0.0, 1.0).normalize();
+			this.rolls = new Vec3(to.z, 0.0, -to.x);
+			this.rolling = ROLLS;
+			RollService.request(this.hunter, (float) (Mth.atan2(-this.rolls.x, this.rolls.z) * Mth.RAD_TO_DEG));
+		}
+	}
+
+	private void counts() {
+		ThornMove now = this.crown.doing();
+		if (this.style == Style.STAYS && ThornStrikes.when(now) != null) {
+			double least = 99.0;
+			String what = "";
+			for (ThornStrikes.Swing swing : ThornStrikes.swings(now)) {
+				for (ThornStrikes.Hard hard : swing.with()) {
+					Vec3 at = this.crown.where(this.crown.body().pose.bones.find(hard.bone()), new Vector3f(hard.x(), hard.y(), hard.z()));
+					double far = Math.sqrt(this.hunter.getBoundingBox().distanceToSqr(at)) - hard.thick();
+					if (far < least && this.crown.moment() >= swing.from() && this.crown.moment() <= swing.to()) {
+						least = far;
+						double[] off = ThornSight.local(at, this.crown.getYRot(), this.hunter.position());
+						what = String.format(Locale.ROOT, "%s %s %.1f off at %.2f, %.1f high: they are %.1f %.1f %.1f from it", now, hard.bone(), far, this.crown.moment(), this.crown.high(), off[0],
+							this.hunter.getY() - at.y, off[1]);
+					}
+				}
+			}
+			if (least < 99.0) {
+				this.near.merge(this.crown.times(), what, (one, two) -> off(one) < off(two) ? one : two);
+			}
+		}
+		boolean waits = now.idle();
+		this.busy += waits ? 0 : 1;
+		this.idle = waits ? this.idle + 1 : 0;
+		this.longest = Math.max(this.longest, this.idle);
+		this.stakes = Math.max(this.stakes, this.crown.will().stakes.count());
+		this.black = Math.max(this.black, this.crown.hardened());
+		this.highest = Math.max(this.highest, this.crown.getY() - this.middle.y);
+		this.farthest = Math.max(this.farthest, this.crown.position().subtract(this.middle).horizontalDistance());
+		this.swims += this.crown.swims() ? 1 : 0;
+		if (this.crown.times() != this.counted) {
+			this.counted = this.crown.times();
+			this.began.merge(now, 1, Integer::sum);
+			this.falls += now == ThornMove.FALL_LEFT || now == ThornMove.FALL_RIGHT ? 1 : 0;
+		}
+		if (Double.isNaN(this.crown.where("head").x)) {
+			this.wrong.add(this.tick + ": it is nowhere");
+		}
+	}
+
+	private static double off(final String told) {
+		return Double.parseDouble(told.split(" ")[2]);
+	}
+
+	/** What there is to say of it all. */
+	public String told() {
+		StringBuilder all = new StringBuilder();
+		Map<String, int[]> times = new TreeMap<>();
+		this.choices.forEach(each -> {
+			int[] sum = times.computeIfAbsent(ThornRepertoire.family(each.move).substring(11), key -> new int[2]);
+			sum[0]++;
+			sum[1] += each.hits > 0 ? 1 : 0;
+		});
+		all.append(String.format(Locale.ROOT, "%s: %d ticks, %d chosen, struck %d, idle longest %d, busy %.2f, within reach %.2f, health left %.2f, "
+				+ "stakes %d, black %d, falls %d, high %.1f, strayed %.1f, swam %.2f%n",
+			this.style, this.tick, this.choices.size(), this.struck, this.longest, this.busy(), this.within / (double) this.tick,
+			this.crown.getHealth() / this.crown.getMaxHealth(), this.stakes, this.black,
+			this.falls, this.highest, this.farthest, this.swims / (double) this.tick));
+		times.forEach((name, sum) -> all.append(String.format(Locale.ROOT, " %s %d/%d", name, sum[1], sum[0])));
+		all.append(System.lineSeparator()).append("  began ").append(this.began).append(System.lineSeparator());
+		this.near.values().forEach(each -> all.append("  ").append(each).append(System.lineSeparator()));
+		for (Choice each : this.choices) {
+			all.append(String.format(Locale.ROOT, "  %5d%s%s %s%n", each.at, each.hits > 0 ? " HIT " + each.hits : "", should(each), each.told));
+		}
+		return all.toString();
+	}
+
+	public double busy() {
+		return this.busy / (double) this.tick;
+	}
+
+	/** How much of the time they could have been cutting at it. */
+	public double within() {
+		return this.within / (double) this.tick;
+	}
+
+	public int longest() {
+		return this.longest;
+	}
+
+	public int struck() {
+		return this.struck;
+	}
+
+	public double highest() {
+		return this.highest;
+	}
+
+	public double swam() {
+		return this.swims / (double) this.tick;
+	}
+
+	public int stakes() {
+		return this.stakes;
+	}
+
+	/** How often it did this, to whichever side. */
+	public long times(final ThornMove move) {
+		return this.choices.stream().filter(each -> each.move == move || each.move == move.other()).count();
+	}
+
+	/** How many different things it did. */
+	public int kinds() {
+		return (int) this.choices.stream().map(each -> ThornRepertoire.family(each.move)).distinct().count();
+	}
+
+	/** What share of all it did the commonest of them was. */
+	public double oftenest() {
+		Map<String, Integer> sums = new HashMap<>();
+		this.choices.forEach(each -> sums.merge(ThornRepertoire.family(each.move), 1, Integer::sum));
+		return sums.values().stream().mapToInt(Integer::intValue).max().orElse(0) / (double) Math.max(1, this.choices.size());
+	}
+
+	public void ends(final ServerLevel level) {
+		this.crown.discard();
+		level.getServer().getPlayerList().remove(this.hunter);
+	}
+
+	/** Whether there is anything in a class that chance could come of. */
+	public static boolean throwsDice(final String name) {
+		try (InputStream in = ThornSpar.class.getResourceAsStream("/life/shizune/mistinn/" + name + ".class")) {
+			String all = new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
+			return all.contains("Random") || all.contains("random") || all.contains("shuffle");
+		} catch (IOException gone) {
+			throw new UncheckedIOException(gone);
+		}
+	}
+}

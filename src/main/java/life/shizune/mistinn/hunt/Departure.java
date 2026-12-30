@@ -52,6 +52,7 @@ public final class Departure {
 				? ask(hunter, payload.ledger(), payload.kind(), payload.level(), payload.chain()) : Result.AWAY;
 			refuse(hunter, result);
 		});
+		ThornLetter.register();
 		HuntTrip.register();
 		Writ.register();
 		HuntPlaque.register();
@@ -87,6 +88,9 @@ public final class Departure {
 		if (world.dimension() != Level.OVERWORLD || world.getDifficulty() == Difficulty.PEACEFUL) {
 			return Result.ELSEWHERE;
 		}
+		if (ThornLetter.KIND.equals(kind)) {
+			return ThornLetter.accept(hunter, ledger, level, chain);
+		}
 		HuntSpawns.Rule rule = rule(kind);
 		if (rule == null) {
 			return Result.UNKNOWN;
@@ -111,10 +115,11 @@ public final class Departure {
 	}
 
 	/** The ledger at this place is open before the hunter, in this week, with a lodge this far built beside it. */
-	public record OpenPayload(BlockPos ledger, int week, int lodge) implements CustomPacketPayload {
+	public record OpenPayload(BlockPos ledger, int week, int lodge, boolean letter) implements CustomPacketPayload {
 		public static final Type<OpenPayload> TYPE = new Type<>(Mistinn.id("hunters_ledger"));
 		public static final StreamCodec<ByteBuf, OpenPayload> CODEC = StreamCodec.composite(
-			BlockPos.STREAM_CODEC, OpenPayload::ledger, ByteBufCodecs.VAR_INT, OpenPayload::week, ByteBufCodecs.VAR_INT, OpenPayload::lodge, OpenPayload::new);
+			BlockPos.STREAM_CODEC, OpenPayload::ledger, ByteBufCodecs.VAR_INT, OpenPayload::week, ByteBufCodecs.VAR_INT, OpenPayload::lodge,
+			ByteBufCodecs.BOOL, OpenPayload::letter, OpenPayload::new);
 
 		@Override
 		public Type<? extends CustomPacketPayload> type() {

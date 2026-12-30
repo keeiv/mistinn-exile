@@ -894,6 +894,38 @@
       }
     ]
   },
+  "music.thorncrown": {
+    "sounds": [
+      {
+        "name": "mistinn:music/thorncrown",
+        "stream": true
+      }
+    ]
+  },
+  "music.thorncrown.near": {
+    "sounds": [
+      {
+        "name": "mistinn:music/thorncrown_near",
+        "stream": true
+      }
+    ]
+  },
+  "music.thorncrown.fury": {
+    "sounds": [
+      {
+        "name": "mistinn:music/thorncrown_fury",
+        "stream": true
+      }
+    ]
+  },
+  "music.thorncrown.requiem": {
+    "sounds": [
+      {
+        "name": "mistinn:music/thorncrown_requiem",
+        "stream": true
+      }
+    ]
+  },
   "music.elder": {
     "sounds": [
       {
@@ -2332,6 +2364,20 @@
   "still.snap": {"sounds": ["mistinn:still/snap"], "subtitle": "subtitles.mistinn.still.snap"},
   "still.heart": {"sounds": [{"name": "mistinn:still/heart", "stream": true}], "subtitle": "subtitles.mistinn.still.heart"},
   "still.breath": {"sounds": ["mistinn:still/breath"], "subtitle": "subtitles.mistinn.still.breath"},
+  "entity.thorncrown.roar": {"sounds": [{"name": "mistinn:mob/thorncrown/roar", "volume": 0.95, "attenuation_distance": 128}], "subtitle": "subtitles.mistinn.thorncrown.roar"},
+  "entity.thorncrown.snarl": {"sounds": [{"name": "mistinn:mob/thorncrown/snarl", "volume": 0.8, "attenuation_distance": 64}], "subtitle": "subtitles.mistinn.thorncrown.snarl"},
+  "entity.thorncrown.growl": {"sounds": [{"name": "mistinn:mob/thorncrown/growl", "volume": 0.55, "attenuation_distance": 56}], "subtitle": "subtitles.mistinn.thorncrown.growl"},
+  "entity.thorncrown.bite": {"sounds": [{"name": "mistinn:mob/thorncrown/bite", "volume": 0.75, "attenuation_distance": 48}], "subtitle": "subtitles.mistinn.thorncrown.bite"},
+  "entity.thorncrown.strain": {"sounds": [{"name": "mistinn:mob/thorncrown/strain", "volume": 0.6, "attenuation_distance": 56}], "subtitle": "subtitles.mistinn.thorncrown.strain"},
+  "entity.thorncrown.hurt": {"sounds": [{"name": "mistinn:mob/thorncrown/hurt", "volume": 0.7, "attenuation_distance": 64}], "subtitle": "subtitles.mistinn.thorncrown.hurt"},
+  "entity.thorncrown.breath_in": {"sounds": [{"name": "mistinn:mob/thorncrown/breath_in_1", "volume": 0.45, "attenuation_distance": 40}, {"name": "mistinn:mob/thorncrown/breath_in_2", "volume": 0.45, "attenuation_distance": 40}], "subtitle": "subtitles.mistinn.thorncrown.breathes"},
+  "entity.thorncrown.breath_out": {"sounds": [{"name": "mistinn:mob/thorncrown/breath_out_1", "volume": 0.5, "attenuation_distance": 40}, {"name": "mistinn:mob/thorncrown/breath_out_2", "volume": 0.5, "attenuation_distance": 40}], "subtitle": "subtitles.mistinn.thorncrown.breathes"},
+  "entity.thorncrown.fall": {"sounds": [{"name": "mistinn:mob/thorncrown/fall", "volume": 1.0, "attenuation_distance": 112}], "subtitle": "subtitles.mistinn.thorncrown.falls"},
+  "entity.thorncrown.bristles": {"sounds": [{"name": "mistinn:mob/thorncrown/bristles", "volume": 0.6, "attenuation_distance": 56}], "subtitle": "subtitles.mistinn.thorncrown.bristles"},
+  "entity.thorncrown.hardens": {"sounds": [{"name": "mistinn:mob/thorncrown/hardens", "volume": 0.75, "attenuation_distance": 64}], "subtitle": "subtitles.mistinn.thorncrown.hardens"},
+  "entity.thorncrown.planted": {"sounds": [{"name": "mistinn:mob/thorncrown/planted", "volume": 0.8, "attenuation_distance": 56}], "subtitle": "subtitles.mistinn.thorncrown.planted"},
+  "entity.thorncrown.shatters": {"sounds": [{"name": "mistinn:mob/thorncrown/shatters", "volume": 0.95, "attenuation_distance": 72}], "subtitle": "subtitles.mistinn.thorncrown.shatters"},
+  "entity.thorncrown.splinters": {"sounds": [{"name": "mistinn:mob/thorncrown/splinters", "volume": 0.6, "attenuation_distance": 48}], "subtitle": "subtitles.mistinn.thorncrown.splinters"},
   "entity.white_dragon.roar": {"sounds": [{"name": "mistinn:mob/white_dragon/voice/roar_1", "volume": 0.88, "attenuation_distance": 128}], "subtitle": "subtitles.mistinn.white_dragon.roar"},
   "entity.white_dragon.roar_far": {"sounds": [{"name": "mistinn:mob/white_dragon/voice/roar_far", "volume": 0.25, "attenuation_distance": 160}], "subtitle": "subtitles.mistinn.white_dragon.roar"},
   "entity.white_dragon.roar_short": {"sounds": [{"name": "mistinn:mob/white_dragon/voice/roar_2", "volume": 0.82, "attenuation_distance": 112}], "subtitle": "subtitles.mistinn.white_dragon.roar"},
