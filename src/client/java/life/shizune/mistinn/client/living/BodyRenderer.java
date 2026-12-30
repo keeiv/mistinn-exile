@@ -4,6 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import java.util.WeakHashMap;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.dragon.DragonPlace;
+import life.shizune.mistinn.dragon.WhiteDragon;
+import life.shizune.mistinn.duel.Duel;
+import life.shizune.mistinn.duel.DuelGround;
 import life.shizune.mistinn.living.Embodied;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -16,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Draws a creature as one hide over living bones. The hide is laid while the frame is being gathered, once for each time it
@@ -40,6 +45,7 @@ public final class BodyRenderer<T extends LivingEntity & Embodied> extends Entit
 		/** How brightly it burns, lamp by lamp. */
 		final float[] burns = new float[LAMPS];
 		private boolean lit;
+		private @Nullable DragonHide dragon;
 
 		Laid(final int bones, final int points) {
 			this.bones = new float[bones * Skinner.BONE];
@@ -85,12 +91,39 @@ public final class BodyRenderer<T extends LivingEntity & Embodied> extends Entit
 			entity.bones(partialTicks, kept.bones);
 			this.light(entity, state, kept);
 			Skinner.lay(skin, kept.bones, kept.at);
+			if (entity instanceof WhiteDragon dragon && !entity.pictured() && state.scale > 0.0F) {
+				if (kept.dragon == null || kept.dragon.skin != skin) {
+					kept.dragon = new DragonHide(skin, dragon.body().pose.bones);
+				}
+				fit(dragon, state, kept, kept.dragon);
+			}
 			Skinner.light(skin, kept.lamps, kept.light);
 			entity.lamps(partialTicks, kept.burns);
 		} catch (RuntimeException e) {
 			// a creature left undrawn for a frame is better than the game brought down
 			Mistinn.LOGGER.error("{} could not be laid over its bones", entity.hide(), e);
 			state.skin = null;
+		}
+	}
+
+	private static void fit(final WhiteDragon dragon, final BodyRenderState state, final Laid kept, final DragonHide hide) {
+		if (!dragon.level().dimension().equals(DuelGround.KEY)) {
+			hide.fit(kept.at, kept.bones, state.groups, dragon.onGround() ? 0.0F : Float.NEGATIVE_INFINITY);
+			return;
+		}
+		BlockPos origin = Duel.WHITE_DRAGON.origin;
+		float floor = (float) (origin.getY() + 1 - state.y) / state.scale;
+		hide.fit(kept.at, kept.bones, state.groups, floor);
+		for (int i = 0; i < DragonPlace.pillars(); i++) {
+			BlockPos foot = origin.offset(DragonPlace.foot(i));
+			float x = (float) (foot.getX() + 0.5 - state.x) / state.scale;
+			float z = (float) (foot.getZ() + 0.5 - state.z) / state.scale;
+			if (x * x + z * z > 1024.0F) {
+				continue;
+			}
+			boolean broken = DragonPlace.felled(dragon.level(), origin, i);
+			float height = broken ? DragonPlace.STUMP + 1 : DragonPlace.TALL;
+			hide.pillar(kept.at, x, z, floor + height / state.scale, 1.5F / state.scale);
 		}
 	}
 

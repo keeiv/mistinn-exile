@@ -10,6 +10,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -62,7 +63,7 @@ public final class DragonPlace {
 	}
 
 	/** Where a pillar stands. */
-	static Vec3i foot(final int pillar) {
+	public static Vec3i foot(final int pillar) {
 		return new Vec3i(PILLARS[pillar][0], 1, PILLARS[pillar][1]);
 	}
 
@@ -185,7 +186,7 @@ public final class DragonPlace {
 	}
 
 	/** Whether a pillar has been broken. */
-	public static boolean felled(final ServerLevel level, final BlockPos origin, final int which) {
+	public static boolean felled(final BlockGetter level, final BlockPos origin, final int which) {
 		return level.getBlockState(origin.offset(PILLARS[which][0], TALL, PILLARS[which][1])).isAir();
 	}
 
