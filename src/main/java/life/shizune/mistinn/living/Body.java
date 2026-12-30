@@ -13,28 +13,9 @@ import org.jspecify.annotations.Nullable;
 public final class Body {
 	private static final float RAD = (float) Math.PI / 180.0F;
 	private static final String[] SPINE = {"loin1", "loin2", "back1", "back2", "chest"};
-	private static final String[] NECK = {"neck1", "neck2", "neck3", "neck4", "neck5", "neck6", "neck7", "neck8"};
-	private static final String[] TAIL = {"tail1", "tail2", "tail3", "tail4", "tail5", "tail6", "tail7", "tail8", "tail9", "tail10", "tail11", "tail12"};
-	/** Of how far the chest is reared up, the share the pelvis goes. */
-	private static final float HIPS_REAR = 0.72F;
-	/** The middle of its trunk, about which it lies over in the air. */
-	private static final Vector3f MIDDLE = new Vector3f(0.0F, 5.5F, -0.4F);
-	/** Where its head is held from the root of its neck: on its feet, running, reared up, and flying. */
-	private static final Vector3f STANDING = new Vector3f(0.0F, 3.7F, 5.6F);
-	private static final Vector3f RUNNING = new Vector3f(0.0F, 1.7F, 7.3F);
-	private static final Vector3f REARED = new Vector3f(0.0F, 4.2F, 5.4F);
-	private static final Vector3f FLYING = new Vector3f(0.0F, 0.9F, 7.9F);
 	/** How it is let come to rest where it has just been put: so many steps, each so long. */
 	private static final int SETTLES = 90;
 	private static final float SETTLE = 1.0F / 60.0F;
-	/** Where its mouth is from the joint of its head. */
-	private static final Vector3f MOUTH = new Vector3f(0.0F, -0.3F, 2.3F);
-	/** Where its feet hang from the joints of the legs: a forefoot reared, tucked up, and put out; a hind foot trailed, and put out. */
-	private static final Vector3f FORE_REARED = new Vector3f(0.15F, -3.2F, 1.1F);
-	private static final Vector3f FORE_TUCKED = new Vector3f(0.1F, -2.3F, -0.9F);
-	private static final Vector3f FORE_OUT = new Vector3f(0.2F, -3.9F, 1.2F);
-	private static final Vector3f HIND_TRAILED = new Vector3f(0.2F, -1.6F, -3.6F);
-	private static final Vector3f HIND_OUT = new Vector3f(0.2F, -4.2F, 0.7F);
 	/** How its wings lie on the ground when no move asks for them. */
 	private static final Wing.Laid FOLDED = new Wing.Laid(62.0F, 0.0F, -12.0F, 0.92F, 0.0F);
 
@@ -50,9 +31,12 @@ public final class Body {
 	private final Weight[] carried = new Weight[Channel.COUNT];
 	private final float[] asked = new float[Channel.COUNT];
 	private final Build build;
+	private final Carriage holds;
+	private final Carriage.Head heads;
+	private final Carriage.Feet hangs;
 	private final Ground ground;
 	private final Trunk trunk;
-	private final Flight flight = new Flight();
+	private final Flight flight;
 	private final Gaze gaze = new Gaze();
 	private final Neck neck;
 	private final Dangle tail;
@@ -91,6 +75,8 @@ public final class Body {
 	/** Breaths it takes in a minute. */
 	public float breaths = 11.0F;
 	private float breath;
+	/** What this kind has about it that no other has; none for one that has nothing. */
+	public @Nullable Dress dress;
 	/** What it looks at and what it aims a move at, in the world, and how much it cares for the first. */
 	private final double[] looks = new double[3];
 	private float eager;
@@ -115,8 +101,16 @@ public final class Body {
 	private final Vector3f found = new Vector3f();
 
 	public Body(final Skeleton bones, final Build build, final Ground ground) {
+		this(bones, build, Carriage.DRAGON, ground);
+	}
+
+	public Body(final Skeleton bones, final Build build, final Carriage holds, final Ground ground) {
 		this.pose = new Pose(bones);
 		this.build = build;
+		this.holds = holds;
+		this.heads = holds.head();
+		this.hangs = holds.feet();
+		this.flight = new Flight(holds.winged());
 		this.ground = ground;
 		this.gait = new Gait(build, ground);
 		this.pelvis = bones.find("pelvis");
@@ -133,10 +127,10 @@ public final class Body {
 		float[] reach = {this.limbs[0].whole(), this.limbs[1].whole()};
 		float[] hangs = {bones.rest(this.pelvis).y - bones.rest(this.limbs[0].hip()).y, bones.rest(this.chest).y - bones.rest(this.limbs[1].hip()).y};
 		this.trunk = new Trunk(build, reach, hangs);
-		this.neck = new Neck(bones, this.head, NECK);
-		this.tail = new Dangle(bones, 1.5F, 0.3F, 0.32F, new float[] {0.55F, 0.22F, 1.15F}, bones.rest(bones.find("ring")), TAIL);
-		this.wings = new Wing[] {new Wing(bones, "l"), new Wing(bones, "r")};
-		this.hung = Hung.all(bones);
+		this.neck = new Neck(bones, this.head, holds.neck().toArray(String[]::new));
+		this.tail = new Dangle(bones, holds.swings(), bones.rest(bones.find(holds.tip())), holds.tail().toArray(String[]::new));
+		this.wings = holds.winged() ? new Wing[] {new Wing(bones, "l"), new Wing(bones, "r")} : new Wing[0];
+		this.hung = holds.winged() ? Hung.all(bones) : new Hung[0];
 		this.flesh = new Flesh(bones);
 		this.keel = new Keel(build.breast(), build.belly());
 		for (int c = 0; c < this.carried.length; c++) {
@@ -242,7 +236,7 @@ public final class Body {
 
 	/** How hard the iron in its ring has just struck it, 0 for not at all. */
 	public float clink() {
-		return this.hung[this.hung.length - 1].knock;
+		return this.hung.length == 0 ? 0.0F : this.hung[this.hung.length - 1].knock;
 	}
 
 	/** How far it is borne by its wings: 0 on its feet, 1 in the air. */
@@ -363,10 +357,10 @@ public final class Body {
 			}
 			Vector3f hangs = this.low;
 			if (leg.fore) {
-				hangs.set(FORE_TUCKED).lerp(FORE_OUT, out);
-				hangs.lerp(FORE_REARED, 1.0F - flies);
+				hangs.set(this.hangs.tucked()).lerp(this.hangs.out(), out);
+				hangs.lerp(this.hangs.reared(), 1.0F - flies);
 			} else {
-				hangs.set(HIND_TRAILED).lerp(HIND_OUT, Math.max(out, 1.0F - flies));
+				hangs.set(this.hangs.trailed()).lerp(this.hangs.hindOut(), Math.max(out, 1.0F - flies));
 			}
 			hangs.x = hangs.x * leg.side + leg.heldX;
 			hangs.y += leg.heldY;
@@ -406,7 +400,7 @@ public final class Body {
 		this.lies.set(this.flat).rotateZ(over).mul(this.attitude);
 		this.hips.set(this.lies)
 			.rotateY(bend + (this.trunk.pelvisYaw.at + this.ask(Channel.PELVIS_YAW)) * RAD)
-			.rotateX(-slope + (this.trunk.pitch.at * 0.5F + this.ask(Channel.PELVIS_PITCH) - rear * HIPS_REAR + flex) * RAD)
+			.rotateX(-slope + (this.trunk.pitch.at * 0.5F + this.ask(Channel.PELVIS_PITCH) - rear * this.holds.hips() + flex) * RAD)
 			.rotateZ((this.trunk.pelvisRoll.at + this.ask(Channel.PELVIS_ROLL)) * RAD);
 		this.ribs.set(this.lies)
 			.rotateY(bend + (this.trunk.chestYaw.at + this.gaze.chestYaw() + this.ask(Channel.CHEST_YAW)) * RAD)
@@ -417,7 +411,7 @@ public final class Body {
 		Vector3f at = pose.at[this.pelvis].set(0.0F, 0.0F, bones.rest(this.pelvis).z)
 			.rotateY(bend + (this.trunk.pelvisYaw.at + this.trunk.chestYaw.at) * 0.25F * RAD)
 			.add((this.trunk.pelvisSide.at + this.trunk.chestSide.at) * 0.5F, this.trunk.pelvisHigh.at + this.flight.lift() + bound - 0.35F * leans, this.trunk.surge.at - 0.9F * leans);
-		at.sub(MIDDLE).rotate(this.attitude).add(MIDDLE).rotate(this.flat);
+		at.sub(this.holds.middle()).rotate(this.attitude).add(this.holds.middle()).rotate(this.flat);
 		this.topple(at, over);
 		this.back(at);
 		if (this.keel.hold(pose, this.pelvis, this.chest, at, this.hips, this.ribs, this.ground, this.origin)) {
@@ -429,12 +423,15 @@ public final class Body {
 		for (int i = 0; i < 4; i++) {
 			this.leg(i, over, time);
 		}
-		for (int side = 0; side < 2; side++) {
+		for (int side = 0; side < this.wings.length; side++) {
 			this.wing(side, up, time);
 		}
 		this.tail(up, rear, time);
 		for (Hung hangs : this.hung) {
 			hangs.step(this.pose, this.origin, this.ground, time);
+		}
+		if (this.dress != null) {
+			this.dress.lay(this, time);
 		}
 		pose.carry();
 	}
@@ -474,9 +471,9 @@ public final class Body {
 		float steady = this.nape.toward(from.y, time);
 		float free = 1.0F - Math.clamp(this.ask(Channel.INTENT), 0.0F, 1.0F);
 		Vector3f seen = this.found.set((float) (this.looks[0] - this.x), (float) (this.looks[1] - this.y), (float) (this.looks[2] - this.z));
-		this.gaze.step(this.flat, pose.at[this.head], seen, this.eager * free, time);
+		this.gaze.step(this.flat, pose.at[this.head], seen, this.eager * free, this.heads.stoops(), time);
 		float reared = Math.clamp(rear / 45.0F, 0.0F, 1.0F);
-		Vector3f to = new Vector3f(STANDING).lerp(RUNNING, this.gait.run).lerp(REARED, reared).lerp(FLYING, up);
+		Vector3f to = new Vector3f(this.heads.standing()).lerp(this.heads.running(), this.gait.run).lerp(this.heads.reared(), reared).lerp(this.heads.flying(), up);
 		to.rotateY(this.gaze.neckYaw() * RAD).add(this.ask(Channel.HEAD_X), this.ask(Channel.HEAD_Y), this.ask(Channel.HEAD_Z));
 		Quaternionf half = new Quaternionf().slerp(this.attitude, 0.5F);
 		to.rotate(half).rotate(this.flat).add(from.x, steady, from.z);
@@ -494,9 +491,9 @@ public final class Body {
 		Quaternionf headWay = new Quaternionf(this.flat).mul(half).rotateY((yaw + this.ask(Channel.HEAD_YAW)) * RAD)
 			.rotateX((pitch + this.ask(Channel.HEAD_PITCH)) * RAD).rotateZ(this.ask(Channel.HEAD_ROLL) * RAD);
 		if (aims > 0.0F) {
-			to.lerp(mark.sub(new Vector3f(MOUTH).rotate(headWay)), aims);
+			to.lerp(mark.sub(new Vector3f(this.heads.mouth()).rotate(headWay)), aims);
 		}
-		Vector3f out = new Vector3f(0.0F, 0.80F, 0.60F).rotate(this.ribs).mul(0.75F).add(new Vector3f(to).sub(from).normalize().mul(0.35F));
+		Vector3f out = new Vector3f(this.heads.leaves()).rotate(this.ribs).mul(0.75F).add(new Vector3f(to).sub(from).normalize().mul(0.35F));
 		Vector3f across = new Vector3f(1.0F, 0.0F, 0.0F).rotate(this.flat);
 		float bowX = this.ask(Channel.BOW_X);
 		float bowY = this.ask(Channel.BOW_Y);
@@ -551,7 +548,7 @@ public final class Body {
 		this.limbs[i].lifted = !foot.down;
 		this.limbs[i].lay(pose, sole, foot.facing, foot.heel, trunkWay, this.upright, fold, time);
 		foot.strain = this.limbs[i].strain;
-		foot.press(pose, this.limbs[i], this.toes[i], this.y, give, this.followThrough, time);
+		foot.press(pose, this.limbs[i], this.toes[i], this.y, give, foot.fore ? this.hangs.claws() : this.hangs.hindClaws(), this.followThrough, time);
 	}
 
 	private void wing(final int side, final float up, final float time) {
@@ -587,10 +584,10 @@ public final class Body {
 		float pitch = this.ask(Channel.TAIL_PITCH) + nose * (balance + (0.8F - balance) * up);
 		float curlYaw = this.ask(Channel.CURL_YAW);
 		float curlPitch = this.ask(Channel.CURL_PITCH);
-		for (int i = 0; i < TAIL.length; i++) {
+		for (int i = 0; i < this.holds.tail().size(); i++) {
 			// the root turns over its first three joints, and is brought back up from under a trunk that has reared
 			float share = i < 3 ? 1.0F / 3.0F : 0.0F;
-			float back = i < 4 ? rear * HIPS_REAR * 0.25F : 0.0F;
+			float back = i < 4 ? rear * this.holds.hips() * 0.25F : 0.0F;
 			this.pose.turn[this.tail.joint(i)].rotationY(-(yaw * share + curlYaw) * RAD).rotateX((pitch * share + back + curlPitch) * RAD);
 		}
 		float held = Math.clamp(0.46F + this.ask(Channel.TAIL_HELD), 0.0F, 1.0F);

@@ -12,7 +12,7 @@ public final class Leg {
 	public double y;
 	public double z;
 	/** How high the ground is there. */
-	double floor;
+	public double floor;
 	/** Where it left the ground, and where it is to come down. */
 	double fromX;
 	double fromY;
@@ -121,7 +121,7 @@ public final class Leg {
 	}
 
 	/** Spreads the planted paw under load and lets the toes hang when it leaves the ground. */
-	void press(final Pose pose, final Limb limb, final int toes, final double height, final float give, final boolean followThrough, final float time) {
+	void press(final Pose pose, final Limb limb, final int toes, final double height, final float give, final float claws, final boolean followThrough, final float time) {
 		float press = Math.clamp(this.load * 2.0F, 0.0F, 1.4F);
 		if (followThrough) {
 			// the upper leg bunches across the bone without moving the planted foot
@@ -134,7 +134,7 @@ public final class Leg {
 		float hangs = this.toe.toward(this.down ? 0.0F : 0.12F + this.heel * 0.75F, time);
 		pose.carry(toes);
 		// and the ground bends them back as the heel comes up off it
-		hangs = Math.min(hangs, (float) Math.asin(Math.clamp((height + pose.at[toes].y - this.floor - 0.34F) / 1.75F, -0.7F, 1.0F)));
+		hangs = Math.min(hangs, (float) Math.asin(Math.clamp((height + pose.at[toes].y - this.floor - 0.34F) / claws, -0.7F, 1.0F)));
 		pose.face(toes, new Quaternionf().rotationY(-this.facing).rotateX(hangs));
 	}
 
