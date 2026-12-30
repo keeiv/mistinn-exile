@@ -76,7 +76,10 @@ public final class MistinnDragonLookTest implements FabricClientGameTest {
 
 	private static void fires(final ClientGameTestContext context, final TestSingleplayerContext world) {
 		world.getServer().runCommand("time set 18000");
-		world.getServer().runCommand("tp @a 0.5 200.0 28.5 180 -4");
+		// the dragon has flown and landed since it was put down here, so stand within the lamp's flight from its horn
+		double z = world.getServer().computeOnServer(server -> server.overworld().getEntitiesOfClass(GhostFire.class,
+			dragon.getBoundingBox().inflate(50.0), fire -> fire.lamp() == DragonLamp.HORN_LEFT).getFirst().getZ());
+		world.getServer().runCommand("tp @a 0.5 200.0 " + (z + 15.0) + " 180 -4");
 		world.getServer().runCommand("gamemode survival @a");
 		world.getServer().runCommand("effect give @a resistance infinite 1 true");
 		context.waitTicks(20);
