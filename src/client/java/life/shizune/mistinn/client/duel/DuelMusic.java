@@ -91,6 +91,10 @@ public final class DuelMusic {
 		}
 		Duel duel = Duel.byIndex(state.duel());
 		if (state.phase() == DuelService.INTRO && duel != null) {
+			// the first downbeat on frame zero, after the dragon is in place
+			if (duel == Duel.WHITE_DRAGON && mc.level != null && mc.level.getGameTime() < state.start()) {
+				return;
+			}
 			mc.getMusicManager().stopPlaying();
 			leadIn = new SimpleSoundInstance(Mistinn.id(duel == Duel.WHITE_DRAGON ? DragonMusic.leadIn(state) : "music.duel." + duel.music() + ".intro"), SoundSource.MUSIC, 1.0F, 1.0F,
 				SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);

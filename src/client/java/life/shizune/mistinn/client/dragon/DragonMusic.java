@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class DragonMusic {
 	private static final String NAME = "music.duel.white_dragon.";
-	/** How long the bars into each stretch are, in ticks: none into the first, which its opening leads into. */
-	private static final Map<DragonPhase, Integer> TURNS = new EnumMap<>(Map.of(DragonPhase.LIT, 62, DragonPhase.DARK, 82, DragonPhase.LAST, 62));
+	/** Two, three and two bars at 158 beats a minute, rounded to the nearest tick. The opening leads straight into the first loop. */
+	private static final Map<DragonPhase, Integer> TURNS = new EnumMap<>(Map.of(DragonPhase.LIT, 61, DragonPhase.DARK, 91, DragonPhase.LAST, 61));
 	/** The loop is asked for this much before the bars are done: it takes a moment to be read. */
 	private static final int EARLY = 2;
 	private static final Map<DragonPhase, Music> LOOPS = new EnumMap<>(DragonPhase.class);

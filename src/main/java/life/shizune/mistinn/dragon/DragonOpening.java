@@ -22,30 +22,30 @@ final class DragonOpening implements DragonScene {
 	private static final Vec3 ACROSS = new Vec3(18.2, 1.0, 25.0);
 	private static final float TURNED = -88.0F;
 	/** The ticks on which it is put elsewhere, each while nobody is shown it: to its own place, back across the way, and to its own again. */
-	private static final int HILL = 235;
-	private static final int BACK = 700;
-	private static final int AGAIN = 862;
+	private static final int HILL = 242;
+	private static final int BACK = 668;
+	private static final int AGAIN = 832;
 	/** What it does, and from when. */
-	private static final int SLIDES = 742;
-	private static final int WAKES = 1260;
-	private static final int LOOMS = 1640;
-	private static final int BLACK = 1920;
-	private static final int KINDLES = 1958;
-	private static final int ROARS = 2060;
-	private static final int GROWLS = 2222;
+	private static final int SLIDES = 705;
+	private static final int WAKES = 1154;
+	private static final int LOOMS = 1543;
+	private static final int BLACK = 1823;
+	private static final int KINDLES = 1853;
+	private static final int ROARS = 1944;
+	private static final int GROWLS = 2106;
 	/** The lamps that come on one by one, and when: the first behind whoever has come, the last behind the hill. */
-	private static final int[][] LIGHTS = {{360, 29}, {412, 0}, {456, 28}, {492, 1}, {520, 8}, {540, 21}, {556, 9}, {568, 20}, {576, 10}, {580, 19}, {670, 13}, {688, 16}};
+	private static final int[][] LIGHTS = {{365, 29}, {410, 0}, {456, 28}, {486, 1}, {516, 8}, {532, 21}, {547, 9}, {562, 20}, {570, 10}, {577, 19}, {638, 13}, {653, 16}};
 	/** The seven whose flames leave them, and when. */
-	private static final int[][] LEAVES = {{886, 9}, {950, 20}, {975, 8}, {1000, 21}, {1020, 0}, {1040, 28}, {1060, 13}};
+	private static final int[][] LEAVES = {{851, 9}, {911, 20}, {934, 8}, {957, 21}, {972, 0}, {987, 28}, {1003, 13}};
 	/** How long a flame takes to rise off its wick and how far, and how long it is on its way from there. */
 	private static final int RISES = 30;
 	private static final double OVER = 2.3;
 	private static final int GOES = 84;
 	/** The rest of the ring comes on from the one end of it and the other, a pair at a time, from here on. */
-	private static final int CLOSES = 1140;
-	private static final double EACH = 6.5;
+	private static final int CLOSES = 1063;
+	private static final double EACH = 3.8;
 	/** The ring is lit again by the voice itself, going out from it: from when, and how many ticks a metre. */
-	private static final int CARRIES = 2090;
+	private static final int CARRIES = 1975;
 	private static final double SLOW = 1.5;
 
 	private final BlockPos origin = Duel.WHITE_DRAGON.origin;
