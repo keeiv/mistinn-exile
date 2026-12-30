@@ -62,8 +62,12 @@ public final class DragonFeels {
 		.key(HEAD_PITCH, 0, 0, 0.13, -14, 0.4, 5, 0.9, 0)
 		.key(LIDS, 0, 0, 0.07, 1, 0.3, 0.6, 0.6, 0)
 		.key(JAW, 0, 0, 0.14, 16, 0.5, 3, 0.9, 0)
-		.key(CHEST_PITCH, 0, 0, 0.18, -4, 0.8, 0)
-		.key(SURGE, 0, 0, 0.18, -0.4, 0.9, 0);
+		.key(CHEST_PITCH, 0, 0, 0.19, -5, 0.55, 2.2, 0.92, 0)
+		.key(SURGE, 0, 0, 0.2, -0.66, 0.4, -0.4, 0.69, 0.14, 0.92, 0)
+		.key(HEAVE, 0, 0, 0.13, 0, 0.32, -0.43, 0.54, -0.18, 0.78, 0.04, 0.93, 0)
+		.key(RISE, 0, 0, 0.19, 0.3, 0.35, 0.16, 0.58, -0.22, 0.91, 0)
+		.key(LEFT_WING_RAISE, 0, 0, 0.12, -2, 0.34, 10, 0.64, -3, 0.93, 0)
+		.key(RIGHT_WING_RAISE, 0, 0, 0.14, -2, 0.38, 8, 0.68, -2, 0.94, 0);
 	/** Struck in its left flank: bent round it. */
 	public static final Clip FLINCH_LEFT = new Clip("flinch_left", 1.05F, false)
 		.key(SWAY, 0, 0, 0.16, -0.7, 0.5, -0.3, 1.0, 0)

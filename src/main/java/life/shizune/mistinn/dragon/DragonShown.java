@@ -36,6 +36,7 @@ import static life.shizune.mistinn.living.Channel.SAILS;
 import static life.shizune.mistinn.living.Channel.SIT;
 import static life.shizune.mistinn.living.Channel.SURGE;
 import static life.shizune.mistinn.living.Channel.SWAY;
+import static life.shizune.mistinn.living.Channel.TAIL_BALANCE;
 import static life.shizune.mistinn.living.Channel.TAIL_PITCH;
 import static life.shizune.mistinn.living.Channel.TAIL_YAW;
 import static life.shizune.mistinn.living.Channel.THROAT;
@@ -60,6 +61,13 @@ final class DragonShown {
 		.key(CURL_YAW, 0, 0, 1.0, -0.6, 3.6, 7, 5.0, 11, 6, 11.5, 32, 11.5)
 		.key(BREATH, 0, 1.0, 3, 1.8, 6, 1.0, 10, 1.8, 14, 1.0, 18, 1.8, 22, 1.0, 26, 2.0, 32, 1.0);
 
+	/** Back at its mark, coiled on the side clear of the pillar behind it. */
+	public static final Clip COILED = lying("coiled", 18.0F, false)
+		.key(HEAVE, 0, -4.3, 4, -4.1, 8, -4.3, 12, -4.1, 16, -4.3, 18, -4.3)
+		.key(LEFT_WING_RAISE, 0, 10, 18, 10).key(RIGHT_WING_RAISE, 0, 10, 18, 10)
+		.key(TAIL_YAW, 0, -25, 18, -25).key(CURL_YAW, 0, -11.5, 18, -11.5)
+		.key(BREATH, 0, 1.0, 4, 1.8, 8, 1.0, 12, 1.8, 16, 1.0, 18, 1.0);
+
 	/** Its sails fill, and are let fall, and fill again and stand; then it gets up under them, and its head goes up out of sight. */
 	public static final Clip WAKES = new Clip("wakes", 15.0F, false)
 		.key(KNEEL, 0, 1, 6.4, 1, 9.0, 0.12, 9.8, 0).key(SIT, 0, 1, 7.4, 1, 10.0, 0.1, 10.8, 0)
@@ -82,8 +90,8 @@ final class DragonShown {
 		.key(RIGHT_WING_FOLD, 0, -0.1, 1.6, -0.14, 3.0, -0.48, 4.1, -0.34, 6.7, -0.8, 9.8, -0.84, 12.0, -0.5, 14.2, -0.06, 14.9, 0)
 		.key(LEFT_WING_TWIST, 0, 10, 2.4, -6, 3.6, 8, 5.4, -10, 7.4, 0).key(RIGHT_WING_TWIST, 0, 10, 2.6, -6, 3.8, 8, 5.7, -10, 7.6, 0)
 		.key(SAILS, 0, 0, 5.0, 0, 6.6, 0.35, 11.0, 0.15, 15, 0)
-		.key(TAIL_PITCH, 0, -12, 7.0, -12, 10.0, 3, 12.0, 0)
-		.key(TAIL_YAW, 0, -25, 6.4, -25, 9.0, 14, 11.0, -8, 13.0, 0).key(CURL_YAW, 0, -11.5, 6.4, -11.5, 9.0, 2, 11.0, 0)
+		.key(TAIL_PITCH, 0, -12, 7.0, -12, 9.4, -6, 11.7, -1, 13.6, 0)
+		.key(TAIL_YAW, 0, -25, 6.4, -25, 8.8, -10, 10.9, 6, 12.8, -1.5, 14.6, 0).key(CURL_YAW, 0, -11.5, 6.6, -11.5, 8.9, -5.5, 11.2, -0.4, 12.8, 0.3, 14.8, 0)
 		.key(BREATH, 0, 1.0, 1.2, 2.6, 3.4, 0.4, 5.6, 3.2, 8.0, 0.6, 15, 1.2)
 		.key(INTENT, 0, 1, 15, 1);
 
@@ -118,7 +126,8 @@ final class DragonShown {
 		.key(FIRE, 0, 0, 0.5, 0.1, 2.2, 0.7, 5, 1.1)
 		.key(THROAT, 0, 0, 2.6, 0, 4.4, 0.5, 5, 0.6)
 		.key(BREATH, 0, 0.4, 1.2, 3.0, 2.4, 0.6, 4.0, 3.6, 5, 3.4)
-		.key(TAIL_PITCH, 0, 0, 2.0, 0, 5, 8)
+		.key(TAIL_PITCH, 0, 0, 2.0, 0, 5, 2.1)
+		.key(TAIL_BALANCE, 0, 0, 3.8, 0.96, 5, 0.96)
 		.key(INTENT, 0, 1, 5, 1);
 
 	/** Its head comes down to somebody who lies there, stays, and is taken away again. */

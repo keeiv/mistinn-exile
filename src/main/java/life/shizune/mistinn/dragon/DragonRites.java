@@ -59,6 +59,7 @@ import static life.shizune.mistinn.living.Channel.RISE;
 import static life.shizune.mistinn.living.Channel.SAILS;
 import static life.shizune.mistinn.living.Channel.SURGE;
 import static life.shizune.mistinn.living.Channel.SWAY;
+import static life.shizune.mistinn.living.Channel.TAIL_BALANCE;
 import static life.shizune.mistinn.living.Channel.TAIL_HELD;
 import static life.shizune.mistinn.living.Channel.TAIL_PITCH;
 import static life.shizune.mistinn.living.Channel.TAIL_YAW;
@@ -223,12 +224,12 @@ public final class DragonRites {
 
 	/** 吼: the forelegs braced, drawn back like a bow, and the neck let go forward along the salt. The bell in it breaks off once. */
 	public static final Clip ROAR = new Clip("roar", 7.2F, false)
-		.key(SURGE, 0, 0, 0.8, -1.2, 1.15, 0.5, 5.4, 0.7, 6.4, 0)
-		.key(HEAVE, 0, 0, 0.8, 0.0, 1.2, -0.9, 5.4, -0.9, 6.6, 0)
-		.key(RISE, 0, 0, 0.8, 0.3, 1.2, -1.3, 5.4, -1.2, 6.6, 0)
-		.key(CHEST_PITCH, 0, 0, 0.8, -7, 1.2, 8, 3.7, 6, 3.9, 2, 4.15, 9, 5.4, 6, 6.6, 0)
+		.key(SURGE, 0, 0, 0.56, -0.72, 0.84, -1.22, 1.23, 1.02, 1.75, -0.15, 2.38, 0.43, 3.48, 0.28, 3.85, -0.22, 4.16, 0.83, 4.65, 0.25, 5.42, 0.4, 6.6, 0)
+		.key(HEAVE, 0, 0, 0.45, -0.35, 0.84, -0.12, 1.2, -0.96, 1.8, -0.60, 2.45, -0.84, 3.65, -0.72, 4.15, -0.96, 4.75, -0.72, 5.4, -0.81, 6.6, 0)
+		.key(RISE, 0, 0, 0.8, 0.38, 1.18, -1.34, 1.72, -0.65, 2.55, -1.03, 3.65, -0.94, 3.95, -0.68, 4.22, -1.3, 4.8, -0.9, 5.4, -1.05, 6.6, 0)
+		.key(CHEST_PITCH, 0, 0, 0.8, -7, 1.22, 9, 1.65, 2.4, 2.3, 6, 3.7, 5.2, 3.94, 1, 4.17, 9, 4.63, 4, 5.4, 6, 6.6, 0)
 		.key(HEAD_Y, 0, 0, 0.8, 0.8, 1.25, -4.4, 3.7, -4.0, 3.9, -3.4, 4.2, -5.2, 5.4, -4.8, 6.8, 0)
-		.key(HEAD_Z, 0, 0, 0.8, -3.0, 1.25, 1.2, 3.7, 0.9, 3.9, 0.3, 4.2, 1.5, 5.4, 1.0, 6.8, 0)
+		.key(HEAD_Z, 0, 0, 0.8, -3.0, 1.26, 1.5, 1.77, -0.1, 2.3, 0.85, 3.7, 0.9, 3.93, -0.3, 4.24, 1.5, 4.78, 0.45, 5.4, 0.94, 6.8, 0)
 		.key(HEAD_PITCH, 0, 0, 0.8, 34, 1.2, -5, 3.7, -9, 4.2, 0, 5.4, 4, 6.6, 0)
 		.key(HEAD_YAW, 0, 0, 1.3, -6, 2.4, 8, 3.7, -4, 4.4, 5, 5.4, 0)
 		.key(BOW_Y, 0, 0, 0.8, 1.3, 1.25, -0.3, 5.4, 0, 6.6, 0)
@@ -239,16 +240,19 @@ public final class DragonRites {
 		.key(THROAT, 0, 0, 0.8, 0.2, 1.2, 1, 5.3, 1, 5.7, 0)
 		.key(SAILS, 0, 0, 0.8, 0.2, 1.3, 1, 5.3, 0.8, 6.4, 0)
 		.key(BREATH, 0, 0, 0.8, 3.4, 5.4, -1.6, 6.4, 1.6, 7.2, 0.4)
-		.key(LEFT_WING_RAISE, 0, 0, 0.8, -4, 1.3, 26, 5.2, 20, 6.4, 0)
-		.key(RIGHT_WING_RAISE, 0, 0, 0.8, -4, 1.3, 26, 5.2, 20, 6.4, 0)
-		.key(LEFT_WING_FOLD, 0, 0, 0.9, 0, 1.4, -0.34, 5.2, -0.26, 6.4, 0)
-		.key(RIGHT_WING_FOLD, 0, 0, 0.9, 0, 1.4, -0.34, 5.2, -0.26, 6.4, 0)
-		.key(TAIL_PITCH, 0, 0, 0.8, 8, 1.4, 18, 5.2, 12, 6.6, 0)
-		.key(CURL_PITCH, 0, 0, 1.4, 1.6, 5.2, 1.2, 6.6, 0)
+		.key(LEFT_WING_RAISE, 0, 0, 0.8, -6, 1.38, 30, 1.97, 17, 2.52, 24, 3.84, 17, 4.33, 27, 4.87, 16, 5.42, 18, 6.62, 0)
+		.key(RIGHT_WING_RAISE, 0, 0, 0.82, -5, 1.47, 28, 2.08, 16, 2.65, 23, 3.9, 16, 4.24, 26, 4.8, 17, 5.5, 19, 6.74, 0)
+		.key(LEFT_WING_FOLD, 0, 0, 0.88, 0.03, 1.48, -0.39, 2.05, -0.26, 2.68, -0.3, 3.8, -0.24, 4.39, -0.37, 5.25, -0.25, 6.68, 0)
+		.key(RIGHT_WING_FOLD, 0, 0, 0.88, 0.03, 1.58, -0.38, 2.17, -0.25, 2.8, -0.29, 3.91, -0.24, 4.32, -0.36, 5.3, -0.26, 6.76, 0)
+		.key(TAIL_PITCH, 0, 2.1, 0.88, 1.4, 1.64, 3.1, 2.3, 7.2, 3.6, 0.8, 4.2, 0)
+		.key(CURL_PITCH, 0, 0, 0.95, -0.1, 2.0, 0.06, 3.2, 0)
 		.key(LEFT_FORE_X, 0, 0, 0.4, 0, 0.9, 0.5, 7.2, 0.5)
 		.key(LEFT_FORE_Y, 0, 0, 0.4, 0, 0.66, 0.6, 0.92, 0).hit(LEFT_FORE_Y, 0.92)
 		.key(LEFT_FORE_Z, 0, 0, 0.4, 0, 0.9, 0.8, 7.2, 0.8)
 		.key(LEFT_FORE_HELD, 0, 0, 0.36, 0, 0.5, 1, 5.8, 1, 5.95, 0)
+		.key(CHEST_ROLL, 0, 0, 0.7, -3, 1.06, 3.8, 1.4, -1.5, 2, 0.8, 3.7, 0, 4.15, -2.5, 4.85, 0.8, 5.6, 0)
+		.key(TAIL_BALANCE, 0, 0.96, 5.8, 0.96, 7.2, 0)
+		.key(TAIL_YAW, 0, 0, 0.92, -4.0, 1.85, 6.2, 3.25, 2, 4.8, -2.0, 6.6, 0)
 		.key(INTENT, 0, 0, 0.7, 0.8, 5.4, 0.9, 6.6, 0);
 
 	/** 吼 in the thick of it: shorter, thrown out over one shoulder. */

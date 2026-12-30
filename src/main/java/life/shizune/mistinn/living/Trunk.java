@@ -62,10 +62,11 @@ final class Trunk {
 	}
 
 	/** Moves the trunk on. The gathering of way is in metres a second, each second. */
-	void step(final Gait gait, final Gait.Way way, final double origin, final float gathering, final float worked, final float aloft, final float[] asked,
+	void step(final Gait gait, final Gait.Way way, final double origin, final float worked, final float aloft, final float[] asked,
 		final float time) {
 		float cos = (float) Math.cos(way.yaw());
 		float sin = (float) Math.sin(way.yaw());
+		float gathering = way.gathering();
 		float quick = Math.clamp(worked / this.build.most(), 0.0F, 1.0F);
 		float leans = 0.62F - 0.42F * quick;
 		float stands = 1.0F - aloft;
@@ -101,19 +102,28 @@ final class Trunk {
 			want -= this.over(gait.near(), left, leftX, leftZ - middle, want, end, origin) + this.over(gait.near(), right, rightX, rightZ - middle, want, end, origin);
 			// nor so low that a foot set on something high has nowhere to fold to
 			float least = (float) (Math.max(over(left), over(right)) - origin) + this.reach[end] * 0.66F + this.hangs[end];
+			if (way.detail()) {
+				float share = end == 0 ? 1.0F - this.build.foreShare() : this.build.foreShare();
+				want -= Math.clamp(weight - share, 0.0F, 0.3F) * 0.45F * size * stands;
+			}
 			want = Math.max(want, least);
 			// what a move asks for is not fought by any of that
 			boolean held = left.held > 0.5F || right.held > 0.5F || left.loose > 0.05F || right.loose > 0.05F;
 			want = held ? under.at + high : want;
-			float falls = (left.struck + right.struck) * 0.16F * size;
+			// the end that takes the step sinks first, rolling toward the foot that took it
+			float impact = left.struck + right.struck;
+			float falls = way.detail() ? Math.min(2.2F, impact) * 0.72F * size * stands : impact * 0.16F * size;
+			float rock = way.detail() ? (right.struck - left.struck) * 12.0F * stands : 0.0F;
 			if (end == 0) {
 				this.pelvisHigh.knock(-falls);
+				this.pelvisRoll.knock(rock);
 				this.pelvisHigh.toward(want + asked[Channel.HEAVE.ordinal()], time);
 				this.pelvisSide.toward(side + asked[Channel.SWAY.ordinal()], time);
 				this.pelvisRoll.toward(roll, time);
 				this.pelvisYaw.toward(turn - way.turning() * 10.0F, time);
 			} else {
 				this.chestHigh.knock(-falls);
+				this.chestRoll.knock(rock);
 				this.chestHigh.toward(want + asked[Channel.HEAVE.ordinal()] + asked[Channel.RISE.ordinal()], time);
 				this.chestSide.toward(side + asked[Channel.SWAY.ordinal()], time);
 				this.chestRoll.toward(roll, time);

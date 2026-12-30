@@ -41,6 +41,8 @@ public final class Body {
 	public final Pose pose;
 	public final Gait gait;
 	public final Playing playing = new Playing();
+	/** Extra give at each footfall for the drawn body, kept out of the reach of a blow. */
+	public boolean followThrough;
 	/** How it carries itself when it is making no move: wary, weary, at its ease. Taken up slowly. */
 	public final float[] bearing = new float[Channel.COUNT];
 	private final Weight[] carried = new Weight[Channel.COUNT];
@@ -309,10 +311,11 @@ public final class Body {
 		this.flight.aloft = up;
 		this.flight.step(this.ahead.at, this.climb.at, this.turning.at, this.above, this.flaps, time);
 		this.feet(up);
-		Gait.Way way = new Gait.Way(this.x, this.z, this.yaw, this.ahead.at * (1.0F - up), this.left.at * (1.0F - up), this.turning.at * (1.0F - up), 0.0F);
+		Gait.Way way = new Gait.Way(this.x, this.z, this.yaw, this.ahead.at * (1.0F - up), this.left.at * (1.0F - up), this.turning.at * (1.0F - up),
+			this.gathering.at * (1.0F - up), this.followThrough);
 		this.gait.step(way, this.y, time);
 		float worked = (float) Math.hypot(way.ahead(), way.left()) + Math.abs(way.turning()) * this.build.about();
-		this.trunk.step(this.gait, way, this.y, this.gathering.at * (1.0F - up), worked, up, this.asked, time);
+		this.trunk.step(this.gait, way, this.y, worked, up, this.asked, time);
 		this.compose(up, time);
 	}
 
@@ -529,13 +532,14 @@ public final class Body {
 		Vector3f sole = new Vector3f((float) (foot.x - this.x), (float) (foot.y - this.y), (float) (foot.z - this.z));
 		// a foot that hangs is already where the trunk has it
 		this.topple(sole, over * (1.0F - foot.loose));
+		float give = Math.clamp(foot.compression.at, -0.04F, 0.19F) * (1.0F - foot.loose);
 		if (foot.fore) {
 			// the shoulder blade slides on the ribs: back and down as the foot goes ahead, and up as the weight comes on it
 			int blade = this.blades[foot.side > 0 ? 0 : 1];
 			Vector3f from = new Vector3f(sole).sub(pose.at[this.chest]).rotate(new Quaternionf(trunkWay).conjugate());
 			float reach = Math.clamp((from.z - this.foreRest) / this.build.leg(), -0.5F, 0.5F);
 			pose.turn[blade].rotationX(-reach * 0.42F);
-			pose.shift[blade].set(0.0F, (foot.load / this.build.foreShare() - 0.5F) * 0.18F, reach * 0.22F);
+			pose.shift[blade].set(0.0F, (foot.load / this.build.foreShare() - 0.5F) * (this.followThrough ? 0.24F : 0.18F) + give, reach * 0.22F - give * 0.35F);
 			pose.carry(blade);
 		}
 		float fold = this.ask(foot.fore ? Channel.KNEEL : Channel.SIT);
@@ -547,6 +551,11 @@ public final class Body {
 		this.limbs[i].lay(pose, sole, foot.facing, foot.heel, trunkWay, this.upright, fold, time);
 		foot.strain = this.limbs[i].strain;
 		float press = Math.clamp(foot.load * 2.0F, 0.0F, 1.4F);
+		if (this.followThrough) {
+			// the upper leg bunches across the bone without moving the planted foot
+			float bunch = 0.58F * give + 0.06F * (press - 0.5F);
+			pose.swell[this.limbs[i].hip()].set(1.0F + bunch, 1.0F - bunch * 0.55F, 1.0F + bunch * 0.2F);
+		}
 		int paw = this.limbs[i].hoof();
 		pose.swell[paw].set(1.0F + 0.07F * press, 1.0F - 0.08F * press, 1.0F + 0.07F * press);
 		// the toes lie on the ground until the foot is off it, and then hang
@@ -562,12 +571,14 @@ public final class Body {
 		int c = Channel.wing(side);
 		float s = side == 0 ? 1.0F : -1.0F;
 		Wing.Laid air = this.flight.laid((int) s);
-		Wing.Laid laid = new Wing.Laid(FOLDED.raise() + (air.raise() - FOLDED.raise()) * up + this.asked[c],
+		float held = Math.clamp(this.asked[c + 8], 0.0F, 1.0F);
+		// as a shoulder drops, the wing on it lags above it until the weight settles
+		float lag = this.gait.legs[1 + 2 * side].compression.at * (1.0F - up) * (1.0F - held);
+		Wing.Laid laid = new Wing.Laid(FOLDED.raise() + (air.raise() - FOLDED.raise()) * up + this.asked[c] + lag * 13.0F,
 			FOLDED.sweep() + (air.sweep() - FOLDED.sweep()) * up + this.asked[c + 1],
 			FOLDED.twist() + (air.twist() - FOLDED.twist()) * up + this.asked[c + 2],
 			Math.clamp(FOLDED.fold() + (air.fold() - FOLDED.fold()) * up + this.asked[c + 3], 0.0F, 1.0F),
 			air.fan() * up + this.asked[c + 4]);
-		float held = Math.clamp(this.asked[c + 8], 0.0F, 1.0F);
 		this.pose.carry(wing.shoulder());
 		Vector3f to = this.found.zero();
 		if (held > 0.002F) {
@@ -582,9 +593,10 @@ public final class Body {
 	private void tail(final float up, final float rear, final float time) {
 		// it is not swung about by every step of the hips: its root gives the other way, as a tail does that is there to balance
 		float yaw = this.ask(Channel.TAIL_YAW) + this.swings * 0.8F;
-		// on the wing with its head up, the tail is held nearer level than the back it goes on from
+		// held out for balance, it follows the hips up and down without tipping as far as the back
 		float nose = (float) Math.toDegrees(Math.asin(Math.clamp(this.found.set(0.0F, 0.0F, 1.0F).rotate(this.hips).y, -1.0F, 1.0F)));
-		float pitch = this.ask(Channel.TAIL_PITCH) + nose * 0.8F * up;
+		float balance = Math.clamp(this.ask(Channel.TAIL_BALANCE), 0.0F, 1.0F);
+		float pitch = this.ask(Channel.TAIL_PITCH) + nose * (balance + (0.8F - balance) * up);
 		float curlYaw = this.ask(Channel.CURL_YAW);
 		float curlPitch = this.ask(Channel.CURL_PITCH);
 		for (int i = 0; i < TAIL.length; i++) {

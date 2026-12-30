@@ -31,7 +31,7 @@ public enum DragonMove {
 	WAVER_RIGHT(DragonEase.WAVER_RIGHT), SNORT(DragonEase.SNORT), GROWL(DragonEase.GROWL), SETTLE(DragonEase.SETTLE), PAW_LEFT(DragonEase.PAW_LEFT),
 	PAW_RIGHT(DragonEase.PAW_RIGHT), SWALLOW(DragonEase.SWALLOW),
 	LAIN(DragonShown.LAIN), TAIL_AWAY(DragonShown.TAIL_AWAY), WAKES(DragonShown.WAKES), LOOMS(DragonShown.LOOMS), KINDLES(DragonShown.KINDLES), PEERS(DragonShown.PEERS),
-	DIES(DragonShown.DIES), STILL_LEFT(DragonShown.STILL_LEFT), STILL_RIGHT(DragonShown.STILL_RIGHT);
+	DIES(DragonShown.DIES), STILL_LEFT(DragonShown.STILL_LEFT), STILL_RIGHT(DragonShown.STILL_RIGHT), COILED(DragonShown.COILED);
 
 	private static final DragonMove[] ALL = values();
 	public final @Nullable Clip clip;
@@ -75,8 +75,13 @@ public enum DragonMove {
 		return this.ordinal() >= LAIN.ordinal();
 	}
 
+	/** Whether any part of this move has to meet a hunter where it is seen to land. */
+	public boolean strikes() {
+		return !DragonStrikes.swings(this).isEmpty() || !DragonStrikes.falls(this).isEmpty();
+	}
+
 	/** Whether it lies on its side. */
 	public boolean down() {
-		return this == FALL_LEFT || this == FALL_RIGHT || this == DOWN_LEFT || this == DOWN_RIGHT || this == EMPTY || this.ordinal() >= DIES.ordinal();
+		return this == FALL_LEFT || this == FALL_RIGHT || this == DOWN_LEFT || this == DOWN_RIGHT || this == EMPTY || this == DIES || this == STILL_LEFT || this == STILL_RIGHT;
 	}
 }

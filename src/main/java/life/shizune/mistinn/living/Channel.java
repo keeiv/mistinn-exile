@@ -24,6 +24,8 @@ public enum Channel {
 	TAIL_YAW, TAIL_PITCH, CURL_YAW, CURL_PITCH,
 	/** How hard the tail is held to that: 0 for hanging as it will. */
 	TAIL_HELD,
+	/** How much of the pitch of the hips the tail counters to stay level. */
+	TAIL_BALANCE,
 	/** How far it is from looking about for itself: 0 for free, 1 for held by the move. */
 	INTENT,
 	/** How much deeper than at rest it breathes. */

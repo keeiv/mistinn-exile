@@ -321,7 +321,9 @@ public final class WhiteDragon extends LivingBeast {
 
 	@Override
 	protected void carry(final Body now) {
-		float low = this.isAlive() || this.doing() == DragonMove.DIES || this.doing() == DragonMove.STAGGER ? 1.0F : 0.0F;
+		DragonMove move = this.doing();
+		now.followThrough = this.level().isClientSide() && !move.strikes();
+		float low = this.isAlive() || move == DragonMove.DIES || move == DragonMove.STAGGER ? 1.0F : 0.0F;
 		now.bearing[Channel.HEAD_Y.ordinal()] = DragonReach.LOW * low;
 		now.bearing[Channel.HEAD_Z.ordinal()] = DragonReach.FORWARD * low;
 		now.breaths = !this.isAlive() ? 3.0F : this.phase() == DragonPhase.LAST ? 22.0F : 12.0F + this.phase().ordinal() * 2.5F;

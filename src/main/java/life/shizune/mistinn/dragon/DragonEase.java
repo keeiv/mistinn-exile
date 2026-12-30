@@ -25,6 +25,8 @@ import static life.shizune.mistinn.living.Channel.RIGHT_WING_FOLD;
 import static life.shizune.mistinn.living.Channel.RIGHT_WING_RAISE;
 import static life.shizune.mistinn.living.Channel.RISE;
 import static life.shizune.mistinn.living.Channel.SWAY;
+import static life.shizune.mistinn.living.Channel.TAIL_BALANCE;
+import static life.shizune.mistinn.living.Channel.TAIL_PITCH;
 import static life.shizune.mistinn.living.Channel.TAIL_YAW;
 import static life.shizune.mistinn.living.Channel.THROAT;
 
@@ -133,7 +135,9 @@ public final class DragonEase {
 		.key(LEFT_WING_RAISE, 0, 0, 0.8, 7, 2.2, 7, 2.9, 0)
 		.key(RIGHT_WING_RAISE, 0, 0, 0.8, 7, 2.2, 7, 2.9, 0)
 		.key(BREATH, 0, 0, 0.5, 1.6, 2.2, -0.6, 3.0, 0.4)
-		.key(TAIL_YAW, 0, 0, 0.8, 9, 1.6, -9, 2.4, 4, 3.0, 0)
+		.key(TAIL_YAW, 0, 0, 0.5, 0.3, 1.55, 3.4, 2.5, 1.4, 3, 0)
+		.key(TAIL_BALANCE, 0, 0.94, 2.32, 0.94, 3, 0)
+		.key(TAIL_PITCH, 0, 0, 0.65, -1.1, 2.15, -1.3, 2.95, 0)
 		.key(INTENT, 0, 0, 0.5, 0.2, 2.2, 0.2, 2.9, 0);
 
 	/** The wings shaken out a little way and laid to again, first one and then the other. */

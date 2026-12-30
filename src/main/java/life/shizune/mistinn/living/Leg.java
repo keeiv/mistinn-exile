@@ -50,6 +50,8 @@ public final class Leg {
 	public float sound = 1.0F;
 	/** Set on the one step in which it came down, to how hard it came. */
 	public float struck;
+	/** The brief compression after contact, separate from the weight a planted foot continues to bear. */
+	final Weight compression = new Weight(2.45F, 0.55F);
 	/** Held up by the body for a move, and where, from its place under the body. */
 	public float held;
 	float heldX;
