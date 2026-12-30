@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
-/** The mod's sound events; the ids match assets/mistinn/sounds.json, the sources are listed in CREDITS.md. */
+/** The mod's sound events; the ids match assets/mistinn/sounds.json. */
 public final class MistinnSounds {
 	public static final SoundEvent ANCHOR_BLADE_SWING = register("weapon.anchor_blade.swing");
 	public static final SoundEvent ANCHOR_BLADE_HIT = register("weapon.anchor_blade.hit");
@@ -41,7 +41,7 @@ public final class MistinnSounds {
 	public static final SoundEvent RESIDUE_FORM = register("residue.form");
 	public static final SoundEvent RESIDUE_RECOVER = register("residue.recover");
 	public static final SoundEvent SALT_GAIN = register("salt.gain");
-	// timed uses of the medical and repair items: CC0 foley (see CREDITS.md) and noise-modelled friction
+	// timed uses of the medical and repair items: CC0 foley and noise-modelled friction
 	public static final SoundEvent INJECT_CAP = register("treatment.inject.cap");
 	public static final SoundEvent INJECT_STAB = register("treatment.inject.stab");
 	public static final SoundEvent INJECT_PUSH = register("treatment.inject.push");
@@ -356,7 +356,7 @@ public final class MistinnSounds {
 	private MistinnSounds() {
 	}
 
-	// a hunter's own voice, a man's and a girl's: synthesized (see CREDITS.md)
+	// a hunter's own voice, a man's and a girl's: synthesized
 	public static final SoundEvent VOICE_MALE_HURT = register("voice.male.hurt");
 	public static final SoundEvent VOICE_MALE_HURT_BAD = register("voice.male.hurt_bad");
 	public static final SoundEvent VOICE_MALE_EFFORT = register("voice.male.effort");
