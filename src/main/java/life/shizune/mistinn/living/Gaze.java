@@ -24,8 +24,11 @@ final class Gaze {
 	/** Once it has begun to look round one way for what is behind it, it keeps to that way. */
 	private float round;
 
-	/** Moves the look on. {@code at} is what it looks at and {@code head} where its head is, from its own feet with the axes of the world. */
-	void step(final Quaternionf trunk, final Vector3f head, final Vector3f at, final float eager, final float time) {
+	/**
+	 * Moves the look on. {@code at} is what it looks at and {@code head} where its head is, from its own feet with the axes
+	 * of the world; {@code stoops} is how far it puts its nose down for anything.
+	 */
+	void step(final Quaternionf trunk, final Vector3f head, final Vector3f at, final float eager, final float stoops, final float time) {
 		float yaw = 0.0F;
 		float pitch = 0.0F;
 		if (eager > 0.0F) {
@@ -43,7 +46,7 @@ final class Gaze {
 			this.wasPitch = pitch;
 			this.round = Math.abs(yaw) > 60.0F ? Math.signum(yaw) : 0.0F;
 			yaw = Math.clamp(yaw, -SIDEWAYS, SIDEWAYS) * eager;
-			pitch = Math.clamp(pitch, -50.0F, 62.0F) * eager;
+			pitch = Math.clamp(pitch, -50.0F, stoops) * eager;
 		}
 		this.neckYaw.toward(yaw * 0.62F, time);
 		this.headYaw.toward(yaw, time);

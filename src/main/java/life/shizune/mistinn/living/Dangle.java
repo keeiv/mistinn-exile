@@ -34,14 +34,11 @@ final class Dangle {
 	private final double last;
 	private final double end;
 
-	/**
-	 * The joints in turn, how thick it is at its root, its last joint and its end, and where the last one's far end lies at rest. {@code hertz} is how often it would swing by its own
-	 * stiffness, {@code drag} how much of its way it loses in a second, {@code most} how far one joint of it bends, in radians.
-	 */
-	Dangle(final Skeleton bones, final float hertz, final float drag, final float most, final float[] thick, final Vector3f end, final String... names) {
-		this.root = thick[0];
-		this.last = thick[1];
-		this.end = thick[2];
+	/** The joints in turn, what it swings by, and where the last one's far end lies at rest. */
+	Dangle(final Skeleton bones, final Carriage.Swings swings, final Vector3f end, final String... names) {
+		this.root = swings.root();
+		this.last = swings.last();
+		this.end = swings.end();
 		this.joints = new int[names.length];
 		this.tips = new Vector3f[names.length];
 		for (int i = 0; i < names.length; i++) {
@@ -54,9 +51,9 @@ final class Dangle {
 		this.at = new double[names.length][3];
 		this.was = new double[names.length][3];
 		this.hangs = new double[names.length][3];
-		this.hertz = hertz;
-		this.drag = drag;
-		this.most = most;
+		this.hertz = swings.hertz();
+		this.drag = swings.drag();
+		this.most = swings.most();
 		this.left = names.length;
 	}
 

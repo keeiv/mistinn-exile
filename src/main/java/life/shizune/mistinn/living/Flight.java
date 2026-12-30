@@ -13,6 +13,8 @@ final class Flight {
 	/** How fast it has to go for its wings to bear it held still, in metres a second. */
 	private static final float GLIDES = 13.0F;
 
+	/** Whether it has wings to beat; one without lies along the way it is going and no more. */
+	private final boolean winged;
 	/** How far off the ground it is, as its body has it: 0 standing, 1 borne by its wings alone. */
 	float aloft;
 	/** Where in a beat its wings are, and how hard they are beating: 0 for held out still. */
@@ -28,10 +30,14 @@ final class Flight {
 	float reaching;
 	private boolean beats;
 
+	Flight(final boolean winged) {
+		this.winged = winged;
+	}
+
 	/** Moves it on. {@code speed} and {@code climb} are in metres a second, {@code turning} in radians a second, {@code above} how high over the ground its feet are. */
 	void step(final float speed, final float climb, final float turning, final float above, final float asked, final float time) {
-		float hangs = 1.0F - Math.clamp(speed / GLIDES, 0.0F, 1.0F);
-		float wants = Math.clamp(hangs * 0.9F + climb * 0.14F + 0.12F, 0.0F, 1.25F);
+		float hangs = this.winged ? 1.0F - Math.clamp(speed / GLIDES, 0.0F, 1.0F) : 0.0F;
+		float wants = this.winged ? Math.clamp(hangs * 0.9F + climb * 0.14F + 0.12F, 0.0F, 1.25F) : 0.0F;
 		// falling with way on it does not beat at all, and brakes with everything it has
 		wants = climb < -5.0F ? Math.max(0.0F, wants - 0.7F) : wants;
 		this.effort = this.works.toward(Math.max(wants, asked) * this.aloft, time);

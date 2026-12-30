@@ -89,6 +89,16 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 
 	protected abstract Build build();
 
+	/** How it holds itself, for one that is not made as the white dragon is. */
+	protected Carriage carriage() {
+		return Carriage.DRAGON;
+	}
+
+	/** What it has about it that no other kind has. */
+	protected @Nullable Dress dress(final Skeleton bones) {
+		return null;
+	}
+
 	/** The name its bones are kept under. */
 	protected abstract String frame();
 
@@ -127,7 +137,8 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		if (this.body == null) {
 			// one made for a page stands on nothing but its own height
 			this.ground = this.pictured() ? (x, z, from) -> this.getY() : new BlockGround(this.level(), this::getScale);
-			this.body = new Body(Skeleton.of(this.frame()), this.build(), this.ground);
+			this.body = new Body(Skeleton.of(this.frame()), this.build(), this.carriage(), this.ground);
+			this.body.dress = this.dress(this.body.pose.bones);
 			this.shots = new float[STEPS + 1][this.body.pose.bones.size() * 12];
 			this.faced = this.getYRot();
 			this.put();
