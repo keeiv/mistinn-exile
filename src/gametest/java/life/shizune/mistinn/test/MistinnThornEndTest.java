@@ -77,4 +77,41 @@ public final class MistinnThornEndTest {
 	public void itGoesDownInTheMiddleOfALeap(final GameTestHelper helper) {
 		ends(helper, 2, ThornMove.POUNCE, Set.of(ThornMove.DIES));
 	}
+
+	/** One that leaps from somewhere high comes down on the ground there is, when its paws do, and does not hang in the air until the move is over. */
+	@GameTest(maxTicks = 200)
+	public void itComesDownWhereTheGroundIs(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos middle = new BlockPos(-800, 200, -23400);
+		MockHunter.force(level, middle, 48, true);
+		int ledge = 7;
+		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-14, -1, -24), middle.offset(14, -1, 40))) {
+			level.setBlock(each.getZ() < middle.getZ() + 6 ? each.above(ledge) : each, Blocks.BEDROCK.defaultBlockState(), 2);
+		}
+		Thorncrown crown = HuntEntities.THORNCROWN.create(level, EntitySpawnReason.COMMAND);
+		crown.snapTo(middle.getX() + 0.5, middle.getY() + ledge, middle.getZ() + 0.5, 0.0F, 0.0F);
+		level.addFreshEntity(crown);
+		int[] at = {0};
+		double[] most = {0.0};
+		helper.onEachTick(() -> {
+			if (++at[0] == 20) {
+				ThornChecks.show(crown, ThornMove.POUNCE);
+			}
+			if (at[0] <= 20 || crown.doing() != ThornMove.POUNCE) {
+				return;
+			}
+			most[0] = Math.max(most[0], crown.getY() - middle.getY() - ledge);
+			if (crown.moment() > 1.9F) {
+				boolean off = crown.getZ() > middle.getZ() + 8.0;
+				float high = crown.high();
+				double up = crown.getY() - middle.getY();
+				crown.discard();
+				MockHunter.force(level, middle, 48, false);
+				helper.assertTrue(off, "it has leapt off the ledge");
+				helper.assertTrue(most[0] > 3.0, "it has leapt no higher than " + most[0]);
+				helper.assertTrue(high < 0.4F && up < 0.5, "it hangs " + high + " over the ground, " + up + " over where that is");
+				helper.succeed();
+			}
+		});
+	}
 }

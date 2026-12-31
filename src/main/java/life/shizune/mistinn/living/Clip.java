@@ -1,6 +1,7 @@
 package life.shizune.mistinn.living;
 
 import java.util.Arrays;
+import org.jspecify.annotations.Nullable;
 
 /** A move of the body, drawn as what each channel should be at certain moments and passing smoothly between them. */
 public final class Clip {
@@ -13,6 +14,9 @@ public final class Clip {
 	/** How steeply each channel comes to each moment, and how it leaves it: the same, but where something is struck. */
 	private final float[][] slopes = new float[Channel.COUNT][];
 	private final float[][] leaves = new float[Channel.COUNT][];
+	/** How it leaves the ground, once that has been asked. */
+	private @Nullable Leap leap;
+	private boolean leapt;
 
 	public Clip(final String name, final float length, final boolean round) {
 		this.name = name;
@@ -105,6 +109,15 @@ public final class Clip {
 	/** What one channel alone should be at this moment. */
 	public float at(final Channel channel, final float moment) {
 		return this.moves(channel) ? this.sample(channel.ordinal(), this.round ? moment % this.length : Math.min(moment, this.length)) : 0.0F;
+	}
+
+	/** How it leaves the ground and comes down again, or null for one that keeps to the ground or ends up in the air. */
+	public @Nullable Leap leap() {
+		if (!this.leapt) {
+			this.leap = this.round || !this.moves(Channel.GO_UP) ? null : Leap.of(this);
+			this.leapt = true;
+		}
+		return this.leap;
 	}
 
 	/** Whether it asks anything of this channel. */
