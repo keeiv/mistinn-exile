@@ -874,6 +874,8 @@ Complete every one of the **hardest challenges** in story mode. An unsigned lett
 
 Before then, the Thorncrown may intrude on a ledger hunt. It is in no hurry: it lies far off and watches you fight, and only comes down once the quarry is on its last legs, to take the kill and hang your pay on the thorns of its back. While it waits it is much like any big dog: it goes once round before it will lie down, takes a cut from you for a flea, and puts its chin on its paws when you are slow. When you hear its tail beat the ground, it is about to help itself. It treads on traps, plants thorns in your way, and lets on that it is leaving when it is not. Drive it off and it drops what it took; let it go and it keeps that until it is driven off or slain. An intruder can only be driven off. Only the commissioned hunt can award Twinned Thorns.
 
+The Stalking Thorncrown is one of **the Firstborn**, a line older than any other beast in the mist. They were already here while the old world still stood.
+
 </details>
 
 Once you have killed a great beast, harder versions of it are waiting. All of this is extra: the main story never asks for it, and it changes nothing in a head-on duel.

@@ -81,6 +81,8 @@ public final class ThornLetterScreen extends Screen {
 		}
 		g.fill(x, y + 145, x + 190, y + 146, 0xFFAE825F);
 		g.text(this.font, Component.translatable("gui.mistinn.thorncrown.slay"), x, y + 150, INK, false);
+		Component kin = Component.translatable("gui.mistinn.thorncrown.kin");
+		g.text(this.font, kin, x + 190 - this.font.width(kin), y + 150, INK, false);
 		this.lines(g, "target", y + 161, RED);
 		super.extractRenderState(g, mouseX, mouseY, partial);
 	}
