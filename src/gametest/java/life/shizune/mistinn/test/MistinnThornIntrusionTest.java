@@ -21,6 +21,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.GameType;
@@ -79,6 +81,12 @@ public final class MistinnThornIntrusionTest {
 			this.hunter.teleportTo(this.level, this.middle.getX() + 0.5 + x, this.middle.getY(), this.middle.getZ() + 0.5 + z, Set.of(), 180.0F, 0.0F, true);
 		}
 
+		/** Nothing brings the hunter down: health given back each tick is no help against one blow that takes all of it, and beside somebody who is down it has other things to do. */
+		Hunt lasts() {
+			this.hunter.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100000, 4, false, false));
+			return this;
+		}
+
 		/** The hunter takes this much off the beast. */
 		void cuts(final float much) {
 			float had = this.prey.getHealth();
@@ -110,7 +118,7 @@ public final class MistinnThornIntrusionTest {
 	/** It lies and looks on while there is a good deal left of the beast, hurts nobody, and has it as soon as one series of its will do. What there was to be had for it goes with it. */
 	@GameTest(maxTicks = 2400)
 	public void itHasTheBeastAndThePay(final GameTestHelper helper) {
-		Hunt hunt = new Hunt(helper.getLevel(), 0);
+		Hunt hunt = new Hunt(helper.getLevel(), 0).lasts();
 		helper.onEachTick(() -> {
 			hunt.step();
 			hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
@@ -140,7 +148,7 @@ public final class MistinnThornIntrusionTest {
 	/** Struck once it only moves over; struck again and again it turns round and answers, and then goes back to looking on. The beast is left alone all the while. */
 	@GameTest(maxTicks = 1100)
 	public void itAnswersTheThirdBlowAndNotTheFirst(final GameTestHelper helper) {
-		Hunt hunt = new Hunt(helper.getLevel(), 1);
+		Hunt hunt = new Hunt(helper.getLevel(), 1).lasts();
 		boolean[] answered = new boolean[2];
 		helper.onEachTick(() -> {
 			hunt.step();
@@ -165,7 +173,7 @@ public final class MistinnThornIntrusionTest {
 	/** A trap laid for the beast is trodden on before the beast comes near it. */
 	@GameTest(maxTicks = 900)
 	public void itTreadsOnWhatIsSetForTheBeast(final GameTestHelper helper) {
-		Hunt hunt = new Hunt(helper.getLevel(), 2);
+		Hunt hunt = new Hunt(helper.getLevel(), 2).lasts();
 		BlockPos trap = hunt.middle.offset(12, 0, 3);
 		helper.onEachTick(() -> {
 			hunt.step();

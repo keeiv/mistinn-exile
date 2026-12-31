@@ -11,8 +11,10 @@ import life.shizune.mistinn.living.Clip;
 import life.shizune.mistinn.living.Dress;
 import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.living.Skeleton;
+import life.shizune.mistinn.registry.RougeSounds;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +23,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -42,16 +45,23 @@ public final class Rougeveil extends LivingBeast {
 	private static final int CLAWS = 8;
 	/** Its one move, and how long it is between two of them, in ticks. */
 	private static final int OPENING = 1;
-	private static final int BETWEEN = 700;
-	private static final Clip OPENS = new Clip("opens", 9.0F, false)
-		.key(RougeDress.OPENS, 0, 0, 0.6, -0.08, 2.2, 1.0, 6.4, 1.0, 9.0, 0).key(Channel.BREATH, 0, 0, 0.8, 1.6, 2.2, 0.4, 6.4, 0.6, 9.0, 0)
-		.key(Channel.HEAD_Y, 0, 0, 0.7, 0.5, 2.4, -1.3, 6.4, -1.2, 9.0, 0).key(Channel.HEAD_PITCH, 0, 0, 0.7, -4, 2.4, 12, 6.4, 11, 9.0, 0);
+	private static final int BETWEEN = 1200;
+	/** It draws its head in over a low note, sings its way up, and comes open as it gets there; and it is shut again a while after the song is over. */
+	private static final Clip OPENS = new Clip("opens", 14.5F, false)
+		.key(RougeDress.OPENS, 0, 0, 1.2, -0.08, 4.8, -0.06, 6.4, 1.0, 10.6, 1.0, 13.8, 0).key(Channel.BREATH, 0, 0, 0.6, 2.0, 2.0, 0.8, 9.8, -0.6, 11.4, 1.0, 14.5, 0)
+		.key(Channel.HEAD_Y, 0, 0, 2.6, -1.9, 4.6, -1.2, 6.4, 1.1, 10.0, 1.2, 13.8, 0).key(Channel.HEAD_Z, 0, 0, 2.6, -1.4, 4.8, -0.8, 6.4, 0.5, 10.0, 0.4, 13.8, 0)
+		.key(Channel.HEAD_PITCH, 0, 0, 2.6, 26, 4.6, 12, 6.4, -14, 10.0, -13, 11.6, 6, 13.8, 0).key(Channel.JAW, 0, 0, 0.7, 2, 3.4, 5, 5.6, 15, 9.8, 17, 10.6, 4, 11.4, 0);
+	/** When its song begins in that, when all of it comes open and when it goes shut, in seconds. */
+	private static final float SINGS = 0.55F;
+	private static final float COMES_OPEN = 5.0F;
+	private static final float GOES_SHUT = 10.7F;
 
 	private @Nullable RougeDress wears;
+	private boolean filling;
+	private float heard;
 
 	public Rougeveil(final EntityType<? extends Rougeveil> type, final Level level) {
 		super(type, level);
-		this.setSilent(true);
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -113,6 +123,38 @@ public final class Rougeveil extends LivingBeast {
 	protected void carry(final Body now) {
 		now.breaths = 8.0F;
 		now.bearing[Channel.TAIL_BALANCE.ordinal()] = 0.8F;
+	}
+
+	/** What is heard of it, made where it is heard, off the very body that is seen. */
+	@Override
+	protected void stepped(final Body now) {
+		if (!this.level().isClientSide()) {
+			return;
+		}
+		float moment = this.move() == OPENING ? now.playing.moment() : 0.0F;
+		this.passes(moment, SINGS, "head", RougeSounds.SONG);
+		this.passes(moment, COMES_OPEN, "chest", RougeSounds.OPENS);
+		this.passes(moment, GOES_SHUT, "chest", RougeSounds.FOLDS);
+		this.heard = moment;
+		boolean fills = now.full() > 0.5F;
+		if (fills != this.filling) {
+			this.filling = fills;
+			if (this.move() != OPENING) {
+				this.sounds("head", fills ? RougeSounds.BREATH_IN : RougeSounds.BREATH_OUT);
+			}
+		}
+	}
+
+	/** Whether this moment of its move has only now gone by; one come upon in the middle of it has not been heard from the beginning. */
+	private void passes(final float moment, final float when, final String from, final SoundEvent sound) {
+		if (this.heard < when && moment >= when && moment < when + 0.3F) {
+			this.sounds(from, sound);
+		}
+	}
+
+	private void sounds(final String from, final SoundEvent sound) {
+		Vec3 at = this.where(from);
+		this.level().playLocalSound(at.x, at.y, at.z, sound, SoundSource.HOSTILE, 1.0F, 1.0F, false);
 	}
 
 	@Override

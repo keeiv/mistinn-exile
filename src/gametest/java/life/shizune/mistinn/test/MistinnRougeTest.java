@@ -16,9 +16,9 @@ import org.joml.Vector3f;
 public final class MistinnRougeTest {
 	private static final BlockPos MIDDLE = new BlockPos(-800, 200, -27000);
 	/** How long it is looked at: longer than it takes to open everything it has and shut it again. */
-	private static final int LASTS = 280;
+	private static final int LASTS = 400;
 
-	@GameTest(maxTicks = 700)
+	@GameTest(maxTicks = 900)
 	public void onlyABody(final GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
 		MockHunter.force(level, MIDDLE, 48, true);
@@ -41,12 +41,12 @@ public final class MistinnRougeTest {
 			if (rouge.isRemoved()) {
 				return;
 			}
-			if (rouge.tickCount == 40) {
+			if (rouge.tickCount == 60) {
 				rouge.opens();
 			}
 			this.stands(helper, rouge);
 			most[0] = Math.max(most[0], this.apart(rouge));
-			if (rouge.tickCount == 60) {
+			if (rouge.tickCount == 80) {
 				helper.assertFalse(rouge.hurtServer(level, rouge.damageSources().generic(), 500.0F), "something hurt what is only a body");
 			}
 			if (rouge.tickCount >= LASTS) {

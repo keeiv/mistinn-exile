@@ -273,6 +273,11 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_DAWNMANE = register("music.dawnmane");
 	public static final SoundEvent MUSIC_DAWNMANE_ABLAZE = register("music.dawnmane.ablaze");
 	public static final SoundEvent MUSIC_DAWNMANE_REQUIEM = register("music.dawnmane.requiem");
+	/** The rougeveil: while it only looks on, as it fights, with everything it has open, and over it. */
+	public static final SoundEvent MUSIC_ROUGEVEIL_NEAR = register("music.rougeveil.near");
+	public static final SoundEvent MUSIC_ROUGEVEIL = register("music.rougeveil");
+	public static final SoundEvent MUSIC_ROUGEVEIL_BLOOM = register("music.rougeveil.bloom");
+	public static final SoundEvent MUSIC_ROUGEVEIL_REQUIEM = register("music.rougeveil.requiem");
 	/** The expeditions: setting out, out on one, and the way out closing. */
 	public static final SoundEvent MUSIC_MUSTER = register("music.muster");
 	public static final SoundEvent MUSIC_EXPEDITION = register("music.expedition");
