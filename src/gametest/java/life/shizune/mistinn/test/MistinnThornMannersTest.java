@@ -25,7 +25,7 @@ public final class MistinnThornMannersTest {
 		private float yaw;
 
 		Seen(final GameTestHelper helper, final int nth) {
-			this.hunt = new Hunt(helper.getLevel(), nth);
+			this.hunt = new Hunt(helper.getLevel(), nth).lasts();
 		}
 
 		void step() {

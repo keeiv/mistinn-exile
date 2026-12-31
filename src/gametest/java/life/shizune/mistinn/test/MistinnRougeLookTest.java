@@ -44,13 +44,13 @@ public final class MistinnRougeLookTest implements FabricClientGameTest {
 			this.view(context, world, "-20 214 -30 facing 0 204 -8", "rouge-back");
 			this.view(context, world, "9 202 9 facing 2 204 1", "rouge-near");
 			world.getServer().runOnServer(server -> this.rouge.opens());
-			context.waitTicks(70);
+			context.waitTicks(150);
 			this.view(context, world, "13 203 30 facing 0 206.5 2", "rouge-open");
-			context.waitTicks(130);
+			context.waitTicks(160);
 			world.getServer().runCommand("time set 18000");
 			this.view(context, world, "10 200.6 30 facing 0 206.5 4", "rouge-night");
 			world.getServer().runOnServer(server -> this.rouge.opens());
-			context.waitTicks(70);
+			context.waitTicks(150);
 			this.view(context, world, "13 203 30 facing 0 206.5 2", "rouge-open-by-night");
 		} finally {
 			context.runOnClient(mc -> {
