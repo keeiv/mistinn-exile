@@ -195,6 +195,8 @@ public final class MistinnThornIntrusionTest {
 				hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
 			} else if (hunt.tick == 120) {
 				hunt.hunter.kill(hunt.level);
+				// half gone already, so that a few strokes gone wide still leave it time enough
+				hunt.prey.setHealth(hunt.prey.getMaxHealth() * 0.5F);
 			}
 			ThornHand.stakes(hunt.crown).forEach(each -> nearest[0] = Math.min(nearest[0], each.distanceTo(hunt.hunter)));
 			if (hunt.crown.isRemoved() || hunt.tick == 1900) {
