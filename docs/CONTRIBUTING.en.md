@@ -151,21 +151,25 @@ Code is written to the **[Mistinn Code Style](CODE_STYLE.en.md)** shared by ever
 ### Sources
 
 - **Original work only.** No textures, models, sounds or music taken from other games, resource packs or the web.
-- **AI-generated images, model textures, sound effects and voices are banned outright**, whatever the generator. Music may be generated, but it has to be listened to first: see [Generated music](#generated-music) below.
+- **Art that is seen and art that is heard have different rules.**
+  - **Art that is seen is held to the stricter one: nothing AI-generated.** That covers images, textures and models, whatever the generator.
+  - **Art that is heard may be generated, but it has to be listened to first.** Music, sound effects and voices all follow the same rules: see [Generated sound](#generated-sound) below.
 - **Art made by a program is judged case by case.** Art drawn or synthesised step by step by a script (`.py` and the like) is accepted or not by the developers and the core team on how it turns out and how it looks. There is no formal standard for looks; the team's judgement decides.
 - Sound effects may be made from verified CC0 recordings. When you use third-party material that [NOTICE](../NOTICE) does not list yet, add its name, author, licence and address there; your own work needs no entry.
 - Commit finished files only (PNG, OGG, JSON); keep working files (project files, generator scripts, layered images) outside the repository.
 
-### Generated music
+### Generated sound
 
-- Music made with a generative model may be submitted. **The art team listens to every piece and decides whether it goes in.** There is no formal standard for how it sounds; their judgement on hearing it decides. It goes the way of all other art and is merged once approved: see [Review](#review).
-- Whoever submits it describes every piece exactly in the pull request:
-  - **Mood**: what the player is meant to feel, how that changes from beginning to end, at which second it turns, and why. "Epic" or "sounds great" is not a description.
+Music, sound effects and voices all follow the same rules.
+
+- Sound made with a generative model may be submitted. **The art team listens to every piece and decides whether it goes in.** There is no formal standard for how it sounds; their judgement on hearing it decides. It goes the way of all other art and is merged once approved: see [Review](#review).
+- Whoever submits it describes every piece of music and every sound exactly in the pull request:
+  - **Mood**: what the player is meant to feel; for music also how that changes from beginning to end, at which second it turns, and why. "Epic" or "sounds great" is not a description.
   - **Use**: where in the game it plays, and whether it loops.
-  - **The music itself**: tempo, metre, key, main instruments and sections.
+  - **The sound itself**: for music, its tempo, metre, key, main instruments and sections; for an effect or a voice, who or what makes it and what it is put together from.
   - **How it was made**: the model or service and its version, the full prompt, which recording it was if a reference was given, and every cut and treatment made afterwards.
-- A piece is turned away if it cannot be explained, if it sounds like an existing one, or if the service's terms do not allow it to be published under this project's licence.
-- Music made by the developers and the development team themselves needs neither the description nor the listening.
+- A piece is turned away if it cannot be explained, if it sounds like an existing work or a real person, or if the service's terms do not allow it to be published under this project's licence.
+- Sound made by the developers and the development team themselves needs neither the description nor the listening.
 
 ### Item and block textures
 

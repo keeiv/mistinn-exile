@@ -22,8 +22,8 @@
 <!-- With textures, models or sound, attach in-game screenshots (lit and dark for facilities that light up) and keep "Allow edits by maintainers" ticked. -->
 
 - [ ] 沒有美術素材 / No art
-- [ ] 有美術素材，全部原創，圖像、貼圖、音效與語音沒有 AI 生成；用程式產生的已在上面說明 / Art included, all original, with no AI-generated images, textures, sound effects or voices; anything made by a script is described above
-- [ ] 有生成的音樂，已照[美術規範](https://github.com/keeiv/mistinn-exile/blob/main/CONTRIBUTING.md#生成的音樂)寫明每一首的情緒、用途、音樂本身與做法 / Generated music included, with the mood, use, music and making of every piece described as the [art standards](https://github.com/keeiv/mistinn-exile/blob/main/docs/CONTRIBUTING.en.md#generated-music) ask
+- [ ] 有美術素材，全部原創，圖像、貼圖與模型沒有 AI 生成；用程式產生的已在上面說明 / Art included, all original, with no AI-generated images, textures or models; anything made by a script is described above
+- [ ] 有生成的音樂、音效或語音，已照[美術規範](https://github.com/keeiv/mistinn-exile/blob/main/CONTRIBUTING.md#生成的聲音)寫明每一個的情緒、用途、聲音本身與做法 / Generated music, sound effects or voices included, with the mood, use, sound and making of each described as the [art standards](https://github.com/keeiv/mistinn-exile/blob/main/docs/CONTRIBUTING.en.md#generated-sound) ask
 
 ## 測試 / Tests
 
