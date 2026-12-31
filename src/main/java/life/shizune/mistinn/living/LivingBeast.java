@@ -345,6 +345,12 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		return this.onGround() ? -0.1 : Math.max(-2.0, (this.getDeltaMovement().y * by - 0.08) * 0.98);
 	}
 
+	/** The flame the game draws is one sheet as big as its box: it burns in small ones instead, wherever there is any of it. */
+	@Override
+	public boolean displayFireAnimation() {
+		return false;
+	}
+
 	/** Nothing its own feet have not done moves it. */
 	@Override
 	public boolean isPushable() {
@@ -431,6 +437,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		this.faced = was + (client && Math.abs(turns) < 60.0F ? turns * 0.5F : turns);
 		if (client) {
 			this.members.ease();
+			Smoulder.on(this);
 		}
 		for (int i = 1; i <= STEPS; i++) {
 			float share = (float) i / STEPS;
