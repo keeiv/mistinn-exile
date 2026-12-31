@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -12,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import life.shizune.mistinn.Mistinn;
 import net.minecraft.util.Mth;
@@ -67,17 +69,45 @@ public final class Clip {
 	/** The clip used when a file is missing or broken: everything at rest. */
 	private static final Clip EMPTY = new Clip(new float[] {0.0F, 1.0F}, new Ease[] {Ease.LINEAR}, Map.of(), new JsonObject());
 	private static final Map<String, Clip> CACHE = new ConcurrentHashMap<>();
+	/** Whether the mod ships a clip of each name {@link #find} was asked for: looking through every mod's files again costs far more than the pose. */
+	private static final Map<String, Boolean> SHIPPED = new ConcurrentHashMap<>();
 
 	private final float[] keys;
 	private final Ease[] eases;
 	private final Map<String, float[]> tracks;
-	private final JsonObject meta;
+	/** The numbers and flags of the top level, read out of the file once (a flag is 1 or 0). */
+	private final Map<String, Float> numbers;
+	/** The turns of each group, made out the first time they are asked for. */
+	private final Map<String, Turn[]> turns = new ConcurrentHashMap<>();
+
+	/** One angle of one part: {@code <part>_x}, {@code _y} or {@code _z} in its group. */
+	public record Turn(String part, char axis, float[] values) {
+	}
+
+	/** Where in a clip a moment falls: between which two keys, and how far from the first to the second. */
+	public record Moment(int from, int to, float share) {
+		/** What a turn is at this moment, in radians. */
+		public float rad(final Turn turn) {
+			float[] values = turn.values();
+			return Mth.lerp(this.share, values[this.from], values[this.to]) * Mth.DEG_TO_RAD;
+		}
+	}
 
 	private Clip(final float[] keys, final Ease[] eases, final Map<String, float[]> tracks, final JsonObject meta) {
 		this.keys = keys;
 		this.eases = eases;
 		this.tracks = tracks;
-		this.meta = meta;
+		Map<String, Float> numbers = new HashMap<>();
+		for (Map.Entry<String, JsonElement> entry : meta.entrySet()) {
+			if (entry.getValue() instanceof JsonPrimitive value) {
+				if (value.isBoolean()) {
+					numbers.put(entry.getKey(), value.getAsBoolean() ? 1.0F : 0.0F);
+				} else if (value.isNumber()) {
+					numbers.put(entry.getKey(), value.getAsFloat());
+				}
+			}
+		}
+		this.numbers = numbers;
 	}
 
 	/** The clip at {@code assets/mistinn/anim/<name>.json}, read once. */
@@ -87,10 +117,7 @@ public final class Clip {
 
 	/** The clip of that name, or null when the mod ships none (for optional per-creature variants). */
 	public static @org.jspecify.annotations.Nullable Clip find(final String name) {
-		if (Clip.class.getResource("/assets/mistinn/anim/" + name + ".json") == null) {
-			return null;
-		}
-		return get(name);
+		return SHIPPED.computeIfAbsent(name, each -> Clip.class.getResource("/assets/mistinn/anim/" + each + ".json") != null) ? get(name) : null;
 	}
 
 	/**
@@ -169,7 +196,22 @@ public final class Clip {
 		if (!(c <= this.keys[this.eases.length])) {
 			return values[values.length - 1];
 		}
-		// the first segment that ends at it or after: a scene two minutes long has thousands of them
+		int low = this.segment(c);
+		return Mth.lerp(this.share(low, c), values[low], values[low + 1]);
+	}
+
+	/** Progress {@code p} (clamped to 0..1) worked out once, for reading many turns at it. */
+	public Moment moment(final float p) {
+		float c = Mth.clamp(p, 0.0F, 1.0F);
+		if (!(c <= this.keys[this.eases.length])) {
+			return new Moment(this.keys.length - 1, this.keys.length - 1, 0.0F);
+		}
+		int low = this.segment(c);
+		return new Moment(low, low + 1, this.share(low, c));
+	}
+
+	/** The first segment that ends at {@code c} or after: a scene two minutes long has thousands of them. */
+	private int segment(final float c) {
 		int low = 0;
 		int high = this.eases.length - 1;
 		while (low < high) {
@@ -180,15 +222,35 @@ public final class Clip {
 				low = middle + 1;
 			}
 		}
+		return low;
+	}
+
+	private float share(final int low, final float c) {
 		float span = this.keys[low + 1] - this.keys[low];
-		float t = span <= 0.0F ? 1.0F : (c - this.keys[low]) / span;
-		return Mth.lerp(this.eases[low].apply(t), values[low], values[low + 1]);
+		return this.eases[low].apply(span <= 0.0F ? 1.0F : (c - this.keys[low]) / span);
+	}
+
+	/** The turns of one group, by the names of their tracks. */
+	public Turn[] turns(final String group) {
+		return this.turns.computeIfAbsent(group, this::sorted);
+	}
+
+	private Turn[] sorted(final String group) {
+		String prefix = group + ".";
+		return this.tracks.entrySet().stream().filter(track -> track.getKey().startsWith(prefix)).sorted(Map.Entry.comparingByKey()).mapMulti(
+			(Map.Entry<String, float[]> track, java.util.function.Consumer<Turn> into) -> {
+				String name = track.getKey().substring(prefix.length());
+				int split = name.lastIndexOf('_');
+				if (split > 0 && split + 1 < name.length()) {
+					into.accept(new Turn(name.substring(0, split), name.charAt(split + 1), track.getValue()));
+				}
+			}).toArray(Turn[]::new);
 	}
 
 	/** The tracks of one group, by their names inside the group (without the {@code group.} prefix). */
-	public java.util.Set<String> tracks(final String group) {
+	public Set<String> tracks(final String group) {
 		String prefix = group + ".";
-		java.util.Set<String> names = new java.util.TreeSet<>();
+		Set<String> names = new java.util.TreeSet<>();
 		for (String track : this.tracks.keySet()) {
 			if (track.startsWith(prefix)) {
 				names.add(track.substring(prefix.length()));
@@ -236,13 +298,13 @@ public final class Clip {
 	}
 
 	public float number(final String name, final float fallback) {
-		JsonElement value = this.meta.get(name);
-		return value == null ? fallback : value.getAsFloat();
+		Float value = this.numbers.get(name);
+		return value == null ? fallback : value;
 	}
 
 	public boolean flag(final String name) {
-		JsonElement value = this.meta.get(name);
-		return value != null && value.getAsBoolean();
+		Float value = this.numbers.get(name);
+		return value != null && value != 0.0F;
 	}
 
 	private static float smooth(final float t) {

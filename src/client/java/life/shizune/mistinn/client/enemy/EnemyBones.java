@@ -64,17 +64,17 @@ final class EnemyBones {
 		if (weight <= 0.0F) {
 			return;
 		}
+		Clip.Moment at = clip.moment(p);
 		// "pose" tracks replace a part's rotation outright (as far as the clip owns the pose): a finisher cannot
 		// build on vanilla's stance, which differs by creature and by mood
 		if (own > 0.0F) {
-			for (String track : clip.tracks("pose")) {
-				int split = track.lastIndexOf('_');
-				ModelPart part = split <= 0 ? null : this.part(track.substring(0, split));
+			for (Clip.Turn turn : clip.turns("pose")) {
+				ModelPart part = this.part(turn.part());
 				if (part == null) {
 					continue;
 				}
-				float value = clip.rad("pose." + track, p);
-				switch (track.charAt(split + 1)) {
+				float value = at.rad(turn);
+				switch (turn.axis()) {
 					case 'x' -> part.xRot = Mth.lerp(own, part.xRot, value);
 					case 'y' -> part.yRot = Mth.lerp(own, part.yRot, value);
 					case 'z' -> part.zRot = Mth.lerp(own, part.zRot, value);
@@ -82,17 +82,12 @@ final class EnemyBones {
 				}
 			}
 		}
-		for (String track : clip.tracks("bones")) {
-			int split = track.lastIndexOf('_');
-			if (split <= 0) {
-				continue;
-			}
-			float value = clip.rad("bones." + track, p) * weight;
-			String part = track.substring(0, split);
-			switch (track.charAt(split + 1)) {
-				case 'x' -> this.turn(part, value, 0, 0);
-				case 'y' -> this.turn(part, 0, value, 0);
-				case 'z' -> this.turn(part, 0, 0, value);
+		for (Clip.Turn turn : clip.turns("bones")) {
+			float value = at.rad(turn) * weight;
+			switch (turn.axis()) {
+				case 'x' -> this.turn(turn.part(), value, 0, 0);
+				case 'y' -> this.turn(turn.part(), 0, value, 0);
+				case 'z' -> this.turn(turn.part(), 0, 0, value);
 				default -> { }
 			}
 		}
