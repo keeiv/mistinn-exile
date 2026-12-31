@@ -5,7 +5,6 @@ import java.util.function.Predicate;
 import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.GreatBeast;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,7 +20,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -37,8 +35,6 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	private static final float STEP = 0.05F / STEPS;
 	/** How high its feet have to be over the ground before its wings bear it. */
 	private static final float BORNE = 0.35F;
-	/** Beyond this many blocks up it is simply high. */
-	private static final int HIGHEST = 28;
 	/** What it is doing: the move's number, and over that a count, so that the same move can follow itself. */
 	private static final EntityDataAccessor<Integer> DATA_DOES = SynchedEntityData.defineId(LivingBeast.class, EntityDataSerializers.INT);
 	private static final int MOVES = 0xFF;
@@ -273,15 +269,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		if (this.pictured()) {
 			return 0.0F;
 		}
-		BlockPos.MutableBlockPos at = BlockPos.containing(this.getX(), this.getY() + 0.05, this.getZ()).mutable();
-		for (int down = 0; down < HIGHEST; down++) {
-			VoxelShape shape = this.level().getBlockState(at).getCollisionShape(this.level(), at);
-			if (!shape.isEmpty()) {
-				return (float) Math.max(0.0, this.getY() - at.getY() - shape.max(Direction.Axis.Y));
-			}
-			at.move(Direction.DOWN);
-		}
-		return HIGHEST;
+		return Leap.high(this.level(), this.position());
 	}
 
 	// ── Going ──────────────────────────────────────────────────────
@@ -342,11 +330,18 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	private double rise(final @Nullable Clip clip, final float to) {
 		float by = 1.0F / this.getScale();
 		if (clip != null && clip.moves(Channel.GO_UP)) {
-			return (this.rose - this.getY()) * by + clip.at(Channel.GO_UP, to) * this.rises;
+			double up = (this.rose - this.getY()) * by + clip.at(Channel.GO_UP, to) * this.rises;
+			Leap leap = this.isInWater() || this.flying && clip.at(Channel.GO_UP, clip.length) >= 0.0F ? null : clip.leap();
+			// the ground it comes down on may be further down than what it left
+			return leap == null ? up : to > leap.down() ? this.sinks(by) : up - leap.further(this, clip, to, this.rose, this.rises, this.stride);
 		}
 		if (this.flying) {
 			return Math.clamp((this.keeps - this.high() * by) * 0.06, -0.3, 0.3);
 		}
+		return this.sinks(by);
+	}
+
+	private double sinks(final float by) {
 		return this.onGround() ? -0.1 : Math.max(-2.0, (this.getDeltaMovement().y * by - 0.08) * 0.98);
 	}
 
