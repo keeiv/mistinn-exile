@@ -2,6 +2,7 @@ package life.shizune.mistinn.living;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -50,16 +51,19 @@ record Leap(float top, float down) {
 		float end = clip.at(Channel.GO_UP, this.down);
 		double left = (clip.at(Channel.GO_AHEAD, this.down) - clip.at(Channel.GO_AHEAD, at)) * goes * scale;
 		Vec3 lands = body.position().add(Vec3.directionFromRotation(0.0F, body.getYRot()).scale(left)).with(Direction.Axis.Y, from + end * falls * scale);
-		return Math.min(FURTHEST, high(body.level(), lands) / scale) * (highest - clip.at(Channel.GO_UP, at)) / (highest - end);
+		return Math.min(FURTHEST, high(body.level(), lands, body.treadsWater()) / scale) * (highest - clip.at(Channel.GO_UP, at)) / (highest - end);
 	}
 
-	/** How high a place is over whatever would bear somebody there, in blocks. */
-	static float high(final Level level, final Vec3 from) {
+	/** How high a place is over whatever would bear somebody there, in blocks; water as well, if they are {@code borne} by it. */
+	static float high(final Level level, final Vec3 from, final boolean borne) {
 		BlockPos.MutableBlockPos at = BlockPos.containing(from.x, from.y + 0.05, from.z).mutable();
 		for (int down = 0; down < HIGHEST; down++) {
 			VoxelShape shape = level.getBlockState(at).getCollisionShape(level, at);
 			if (!shape.isEmpty()) {
 				return (float) Math.max(0.0, from.y - at.getY() - shape.max(Direction.Axis.Y));
+			}
+			if (borne && level.getFluidState(at).is(FluidTags.WATER)) {
+				return (float) Math.max(0.0, from.y - at.getY() - BlockGround.SURFACE);
 			}
 			at.move(Direction.DOWN);
 		}

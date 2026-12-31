@@ -161,7 +161,7 @@ public final class Skinner {
 		float[] uv = skin.uv();
 		for (int f = 0; f < skin.faces(); f++) {
 			int lamp = skin.lamp()[f];
-			if (lamp == 0 || lamp >= lamps.length || lamps[lamp] < 0.02F || (groups >> skin.group()[f] & 1L) == 0L || lamp == SAILS && close(at, corners, f * 4, turn)) {
+			if (lamp >= lamps.length || lamps[lamp] < 0.02F || (groups >> skin.group()[f] & 1L) == 0L || lamp == SAILS && close(at, corners, f * 4, turn)) {
 				continue;
 			}
 			int colour = (int) (Math.min(1.0F, lamps[lamp]) * 255.0F) << 24 | 0xFFFFFF;

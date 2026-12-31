@@ -1,9 +1,13 @@
 package life.shizune.mistinn.registry;
 
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.dawn.DawnPrint;
+import life.shizune.mistinn.dawn.DawnShade;
+import life.shizune.mistinn.dawn.Dawnmane;
 import life.shizune.mistinn.hunt.Boulder;
 import life.shizune.mistinn.hunt.Cinderback;
 import life.shizune.mistinn.hunt.Grindmaw;
+import life.shizune.mistinn.rouge.Rougeveil;
 import life.shizune.mistinn.thorn.ThornStake;
 import life.shizune.mistinn.thorn.Thorncrown;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -34,6 +38,41 @@ public final class HuntEntities {
 		.updateInterval(1)
 		.noSave()
 		.noSummon()
+		.fireImmune());
+	/** 煌龍狼: older than the other beasts, and alone. There is nowhere yet that it is to be met. */
+	public static final EntityType<Dawnmane> DAWNMANE = register("dawnmane",
+		EntityType.Builder.<Dawnmane>of(Dawnmane::new, MobCategory.MONSTER)
+		.sized(3.8F, 4.6F)
+		.eyeHeight(4.4F)
+		.clientTrackingRange(16)
+		.updateInterval(1)
+		.noSave());
+	/** 掌印: one of its prints, with the light still in it. */
+	public static final EntityType<DawnPrint> DAWN_PRINT = register("dawn_print",
+		EntityType.Builder.<DawnPrint>of(DawnPrint::new, MobCategory.MISC)
+		.sized(2.2F, 0.7F)
+		.clientTrackingRange(12)
+		.updateInterval(1)
+		.noSave()
+		.noSummon()
+		.fireImmune());
+	/** 光狼: what gets up out of one when it calls. */
+	public static final EntityType<DawnShade> DAWN_SHADE = register("dawn_shade",
+		EntityType.Builder.<DawnShade>of(DawnShade::new, MobCategory.MISC)
+		.sized(3.8F, 4.6F)
+		.clientTrackingRange(12)
+		.updateInterval(1)
+		.noSave()
+		.noSummon()
+		.fireImmune());
+	/** 豔妖龍: the third of those that are older than the other beasts. Only its body is here so far. */
+	public static final EntityType<Rougeveil> ROUGEVEIL = register("rougeveil",
+		EntityType.Builder.<Rougeveil>of(Rougeveil::new, MobCategory.MISC)
+		.sized(3.2F, 4.4F)
+		.eyeHeight(4.2F)
+		.clientTrackingRange(16)
+		.updateInterval(1)
+		.noSave()
 		.fireImmune());
 	/** 燼脊獸: the badlands brute with coal under its plates. */
 	public static final EntityType<Cinderback> CINDERBACK = register("cinderback",
@@ -67,6 +106,10 @@ public final class HuntEntities {
 	public static void init() {
 		FabricDefaultAttributeRegistry.register(THORNCROWN, Thorncrown.createAttributes());
 		FabricDefaultAttributeRegistry.register(THORN_STAKE, LivingEntity.createLivingAttributes());
+		FabricDefaultAttributeRegistry.register(DAWNMANE, Dawnmane.createAttributes());
+		FabricDefaultAttributeRegistry.register(DAWN_PRINT, LivingEntity.createLivingAttributes());
+		FabricDefaultAttributeRegistry.register(DAWN_SHADE, Dawnmane.createAttributes());
+		FabricDefaultAttributeRegistry.register(ROUGEVEIL, Rougeveil.createAttributes());
 		FabricDefaultAttributeRegistry.register(CINDERBACK, Cinderback.createAttributes());
 		FabricDefaultAttributeRegistry.register(GRINDMAW, Grindmaw.createAttributes());
 		life.shizune.mistinn.hunt.HuntKinds.entities();

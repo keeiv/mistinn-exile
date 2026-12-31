@@ -1,0 +1,71 @@
+package life.shizune.mistinn.dawn;
+
+import static life.shizune.mistinn.dawn.DawnDress.BURNS;
+import static life.shizune.mistinn.dawn.DawnDress.EARS;
+import static life.shizune.mistinn.dawn.DawnDress.PLATES;
+import static life.shizune.mistinn.dawn.DawnDress.SNARL;
+import static life.shizune.mistinn.living.Channel.BREATH;
+import static life.shizune.mistinn.living.Channel.CHEST_PITCH;
+import static life.shizune.mistinn.living.Channel.GO_AHEAD;
+import static life.shizune.mistinn.living.Channel.GO_UP;
+import static life.shizune.mistinn.living.Channel.HEAD_PITCH;
+import static life.shizune.mistinn.living.Channel.HEAD_ROLL;
+import static life.shizune.mistinn.living.Channel.HEAD_X;
+import static life.shizune.mistinn.living.Channel.HEAD_Y;
+import static life.shizune.mistinn.living.Channel.HEAD_YAW;
+import static life.shizune.mistinn.living.Channel.HEAD_Z;
+import static life.shizune.mistinn.living.Channel.HEAVE;
+import static life.shizune.mistinn.living.Channel.INTENT;
+import static life.shizune.mistinn.living.Channel.JAW;
+import static life.shizune.mistinn.living.Channel.LEFT_FORE_HELD;
+import static life.shizune.mistinn.living.Channel.LEFT_FORE_X;
+import static life.shizune.mistinn.living.Channel.LEFT_FORE_Y;
+import static life.shizune.mistinn.living.Channel.LIDS;
+import static life.shizune.mistinn.living.Channel.PELVIS_PITCH;
+import static life.shizune.mistinn.living.Channel.REAR;
+import static life.shizune.mistinn.living.Channel.RISE;
+import static life.shizune.mistinn.living.Channel.SIT;
+import static life.shizune.mistinn.living.Channel.SURGE;
+import static life.shizune.mistinn.living.Channel.TAIL_PITCH;
+
+import life.shizune.mistinn.living.Clip;
+
+/** What the dawnmane does that strikes nobody: how it meets somebody, how it calls and what it does then, and how it goes. */
+public final class DawnRites {
+	/** 長嚎: one call, as long as its breath is. And then it stands quite still with its ears up, and listens; and after a while it puts its head down again. */
+	public static final Clip HOWL = new Clip("howl", 17.0F, false)
+		.key(HEAVE, 0, 0, 0.9, -0.5, 1.7, -0.2, 10.4, -0.2, 11.4, 0).key(REAR, 0, 0, 1, -2, 1.8, 7, 10.3, 7, 11.2, 0).key(CHEST_PITCH, 0, 0, 1, 4, 1.8, -7, 10.3, -7, 11.2, 0)
+		.key(HEAD_Y, 0, 0, 1, -0.8, 1.9, 1.9, 5.4, 2.2, 10.3, 1.9, 11.4, 1.3, 14.8, 1.3, 16.4, -0.3, 17, 0).key(HEAD_Z, 0, 0, 1, -0.8, 1.9, -0.5, 10.3, -0.4, 11.4, 0.1, 15, 0.1, 16.8, 0)
+		.key(HEAD_PITCH, 0, 0, 1, 14, 1.9, -42, 5.4, -50, 10.3, -44, 11.3, -6, 14.8, -4, 16.2, 12, 17, 0)
+		.key(HEAD_YAW, 0, 0, 10.6, 0, 11.8, 24, 12.9, 24, 13.6, -20, 14.7, -20, 15.6, 0, 17, 0)
+		.key(HEAD_ROLL, 0, 0, 11, 0, 11.9, -9, 12.9, -9, 13.7, 10, 14.7, 10, 15.6, 0, 17, 0).key(JAW, 0, 0, 1.5, 4, 1.9, 18, 3, 25, 9.4, 22, 10.4, 3, 11, 0, 17, 0)
+		.key(EARS, 0, 0, 1.4, 0.8, 10.2, 0.9, 10.8, -0.6, 14.8, -0.6, 16, 0.3, 17, 0).key(LIDS, 0, 0, 1.6, 0.7, 2.2, 0.95, 9.4, 0.95, 10.5, 0, 15, 0, 15.4, 0.6, 16.4, 0.4, 17, 0)
+		.key(PLATES, 0, 0, 2, 0.35, 9.4, 0.35, 11.2, 0, 17, 0).key(BURNS, 0, 0, 1.6, 0.2, 3.8, 0.6, 10.2, 0.5, 11.4, 0.1, 15, 0.1, 16.4, 0)
+		.key(TAIL_PITCH, 0, 0, 1.4, -6, 2.2, 8, 10.4, 6, 11.6, 0, 15.4, 0, 16.4, -14, 17, 0)
+		.key(BREATH, 0, 0, 1.4, 3.0, 10.2, -0.9, 11, 1.2, 11.8, -0.9, 14.8, -0.9, 15.8, 2.0, 17, 0).key(INTENT, 0, 0, 0.9, 0.9, 15.6, 1, 16.8, 0);
+	/** 吼: it lets somebody know that they have been seen. */
+	public static final Clip ROAR = new Clip("roar", 4.8F, false)
+		.key(HEAVE, 0, 0, 0.6, -0.9, 1, 0.1, 3.4, 0, 4.5, 0).key(SURGE, 0, 0, 0.6, -1.0, 1.04, 1.0, 3.4, 0.7, 4.5, 0).key(RISE, 0, 0, 0.6, -0.6, 1.04, 0.3, 3.4, 0.2, 4.5, 0)
+		.key(CHEST_PITCH, 0, 0, 0.6, 7, 1.04, -8, 3.4, -6, 4.5, 0).key(HEAD_Y, 0, 0, 0.6, -1.0, 1.06, 0.8, 2.21, 0.4, 3.4, 0.7, 4.5, 0)
+		.key(HEAD_Z, 0, 0, 0.6, -1.3, 1.06, 0.3, 3.4, 0.2, 4.5, 0)
+		.key(HEAD_PITCH, 0, 0, 0.6, 20, 1.06, -14, 2.21, -4, 3.4, -10, 4.3, 0).key(HEAD_YAW, 0, 0, 1.1, 0, 1.66, 12, 2.57, -12, 3.4, 5, 4, 0)
+		.key(HEAD_ROLL, 0, 0, 1.2, 0, 1.3, 3, 1.48, -3, 1.66, 3, 1.85, -3, 2.03, 3, 2.21, -3, 2.39, 3, 2.57, -3, 2.75, 2, 2.94, -2, 3.3, 0)
+		.key(JAW, 0, 0, 0.7, 4, 0.94, 20, 1.08, 46, 3.3, 43, 3.7, 9, 4.3, 0)
+		.key(SNARL, 0, 0, 0.5, 1, 3.8, 1, 4.6, 0).key(EARS, 0, 0, 0.4, 1, 3.7, 1, 4.6, 0).key(PLATES, 0, 0, 0.6, -0.1, 1.14, 1.0, 3.3, 0.8, 4.5, 0)
+		.key(BURNS, 0, 0, 0.8, 0.3, 1.2, 0.8, 3.5, 0.5, 4.5, 0)
+		.key(TAIL_PITCH, 0, 0, 0.6, -10, 1.2, 12, 3.4, 6, 4.4, 0).key(BREATH, 0, 0, 0.8, 3.0, 3.5, -0.6, 4.1, 1.5, 4.8, 0.4).key(LIDS, 0, 0, 1.1, 0.3, 3.4, 0.4, 3.8, 0)
+		.key(LEFT_FORE_Y, 0, 0, 0.26, 0, 0.44, 0.9, 0.64, 0).hit(LEFT_FORE_Y, 0.64).key(LEFT_FORE_X, 0, 0, 0.26, 0, 0.64, 0.5, 4.8, 0.5)
+		.key(LEFT_FORE_HELD, 0, 0, 0.23, 0, 0.32, 1, 3.7, 1, 3.9, 0)
+		.key(INTENT, 0, 0, 0.4, 0.7, 1.1, 0.8, 3.5, 0.6, 4.5, 0);
+	/** 走: it looks at them as if to have them by heart; and then there is a streak of light over the ridge. */
+	public static final Clip LEAVE = new Clip("leave", 4.4F, false)
+		.key(HEAD_YAW, 0, 0, 0.6, 52, 1.7, 54, 2.2, 0, 4.4, 0).key(HEAD_X, 0, 0, 0.6, 1.7, 1.7, 1.8, 2.2, 0, 4.4, 0).key(HEAD_Y, 0, 0, 0.7, 0.9, 1.7, 0.9, 2.2, -0.7, 2.6, 0.7, 4.4, 0.4)
+		.key(HEAVE, 0, 0, 1.7, 0, 2.2, -1.9, 2.42, 0.4, 4.4, 0).key(SIT, 0, 0, 1.7, 0, 2.2, 0.55, 2.42, 0, 4.4, 0).key(CHEST_PITCH, 0, 0, 2.2, 5, 2.46, -26, 3.3, -10, 4.4, 0)
+		.key(PELVIS_PITCH, 0, 0, 2.2, 0, 2.46, -20, 3.3, 0, 4.4, 6).key(EARS, 0, 0, 0.6, -0.5, 1.6, -0.4, 2.2, 1, 4.4, 1).key(LIDS, 0, 0, 1.0, 0, 1.2, 0.8, 1.4, 0, 4.4, 0)
+		.key(PLATES, 0, 0, 2.0, 0, 2.5, 1.0, 4.4, 1.0).key(BURNS, 0, 0, 1.6, 0.2, 2.3, 1, 4.4, 1).key(TAIL_PITCH, 0, 0, 2.2, 8, 2.46, -24, 3.3, 6, 4.4, 12)
+		.key(JAW, 0, 0, 0.9, 0, 1.2, 6, 1.7, 0, 4.4, 0)
+		.key(INTENT, 0, 0, 0.3, 1, 4.4, 1).key(GO_UP, 0, 0, 2.28, 0, 2.6, 9.0, 3.1, 17.0, 3.7, 24.0, 4.4, 30.0).key(GO_AHEAD, 0, 0, 2.28, 0, 2.6, 7.0, 3.4, 32.0, 4.4, 66.0);
+
+	private DawnRites() {
+	}
+}

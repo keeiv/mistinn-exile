@@ -44,6 +44,10 @@ public final class HuntClient {
 		ModelLayerRegistry.registerModelLayer(GrindmawModel.LAYER, GrindmawModel::createBodyLayer);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.THORNCROWN, life.shizune.mistinn.client.living.BodyRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.THORN_STAKE, life.shizune.mistinn.client.living.BodyRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.DAWNMANE, life.shizune.mistinn.client.living.BodyRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.DAWN_PRINT, life.shizune.mistinn.client.living.BodyRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.DAWN_SHADE, life.shizune.mistinn.client.living.BodyRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.ROUGEVEIL, life.shizune.mistinn.client.living.BodyRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.CINDERBACK, GreatBeastRenderer::cinderback);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.GRINDMAW, GreatBeastRenderer::grindmaw);
 		ModelLayerRegistry.registerModelLayer(HeavyfootModel.LAYER, HeavyfootModel::createBodyLayer);

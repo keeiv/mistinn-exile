@@ -4,9 +4,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import life.shizune.mistinn.hunt.BeastPart;
 import life.shizune.mistinn.hunt.GreatBeast;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -17,7 +14,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -101,6 +97,11 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	/** The body's move for one of the kind's own numbers; null for simply standing or going. */
 	protected abstract @Nullable Clip clip(int move);
 
+	/** Whether water bears it just now as the ground would. */
+	protected boolean treadsWater() {
+		return false;
+	}
+
 	/** Its parts as they lie at rest, in a fixed order, and the bone each follows. */
 	protected abstract List<BeastPart> resting();
 
@@ -132,7 +133,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	public Body body() {
 		if (this.body == null) {
 			// one made for a page stands on nothing but its own height
-			this.ground = this.pictured() ? (x, z, from) -> this.getY() : new BlockGround(this.level(), this::getScale);
+			this.ground = this.pictured() ? (x, z, from) -> this.getY() : new BlockGround(this.level(), this::getScale, this::treadsWater);
 			this.body = new Body(Skeleton.of(this.frame()), this.build(), this.carriage(), this.ground);
 			this.body.dress = this.dress(this.body.pose.bones);
 			this.shots = new float[STEPS + 1][this.body.pose.bones.size() * 12];
@@ -269,7 +270,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		if (this.pictured()) {
 			return 0.0F;
 		}
-		return Leap.high(this.level(), this.position());
+		return Leap.high(this.level(), this.position(), this.treadsWater());
 	}
 
 	// ── Going ──────────────────────────────────────────────────────
@@ -471,20 +472,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 
 	/** Throws up what the ground is made of here. */
 	public void scuff(final double x, final double y, final double z, final int much, final double wide, final double hard) {
-		BlockState under = this.level().getBlockState(BlockPos.containing(x, y - 0.3, z));
-		if (under.isAir()) {
-			return;
-		}
-		BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, under);
-		if (this.level() instanceof ServerLevel level) {
-			level.sendParticles(dust, x, y + 0.15, z, much, wide, 0.1, wide, hard);
-			return;
-		}
-		for (int i = 0; i < much; i++) {
-			double turn = this.random.nextDouble() * Math.PI * 2.0;
-			double out = Math.sqrt(this.random.nextDouble()) * wide;
-			this.level().addParticle(dust, x + Math.cos(turn) * out, y + 0.15, z + Math.sin(turn) * out, Math.cos(turn) * hard, hard * 1.4, Math.sin(turn) * hard);
-		}
+		Scuff.up(this.level(), this.random, x, y, z, much, wide, hard);
 	}
 
 	// ── Its parts, where they are now ──────────────────────────────
