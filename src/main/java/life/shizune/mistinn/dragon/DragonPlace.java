@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 public final class DragonPlace {
 	/** How far the ground a hunter can walk goes, and how far the salt goes on past the wall. */
 	public static final int REACH = 38;
-	private static final int SHORE = 60;
+	public static final int SHORE = 60;
 	private static final int DEPTH = 4;
 	private static final int ROOF = 44;
 	/** How high over the floor the last fight's leavings are cleared. */

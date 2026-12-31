@@ -1994,6 +1994,7 @@
   "ticket_type/dev_galleries",
   "ticket_type/expedition",
   "ticket_type/hunt_trip",
+  "ticket_type/land",
   "ticket_type/terra_lake_shore",
   "ticket_type/wendrake"
  ],
@@ -5404,6 +5405,7 @@
   "life.shizune.mistinn.world.AnchorWreck",
   "life.shizune.mistinn.world.BellTower",
   "life.shizune.mistinn.world.Builder",
+  "life.shizune.mistinn.world.Land",
   "life.shizune.mistinn.world.Lighthouse",
   "life.shizune.mistinn.world.MistInn",
   "life.shizune.mistinn.world.MistinnWorld",
