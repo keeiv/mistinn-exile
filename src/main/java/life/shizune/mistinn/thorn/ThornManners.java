@@ -65,16 +65,16 @@ public final class ThornManners {
 	static final double[] RAKES = {1.28, 1.58, 1.88, 2.18, 2.48, 2.78, 3.08, 3.38};
 
 	/** 轉圈: once round on the place with its nose to it, and only then down: the elbows first, and the rest of it all at once. */
-	public static final Clip SETTLES = new Clip("settles", 7.7F, false)
-		.key(GO_TURN, 0, 0, 0.5, 0, 1.55, 62, 4.16, 278, 5.6, 360, 7.7, 360)
-		.key(CHEST_YAW, 0, 0, 0.9, 13, 4.16, 14, 5.7, 0, 7.7, 0).key(PELVIS_YAW, 0, 0, 1.03, -8, 4.16, -9, 5.8, 0, 7.7, 0).key(TAIL_YAW, 0, 0, 1.29, 20, 4.16, 22, 5.9, -8, 7.5, 6)
-		.key(HEAD_X, 0, 0, 0.8, 1.7, 4.16, 1.8, 5.6, 0, 7.7, 0).key(HEAD_YAW, 0, 0, 0.8, 38, 4.16, 40, 5.6, 0, 7.7, 0)
-		.key(HEAD_Y, 0, 0, 0.7, -1.5, 1.29, -1.3, 1.94, -1.6, 2.73, -1.35, 3.51, -1.6, 4.29, -1.3, 5.6, -0.4, 6.5, 0.9, 7.4, 1.6).key(HEAD_PITCH, 0, 0, 0.7, 24, 4.29, 24, 5.7, 8, 7.3, 0)
-		.key(HEAVE, 0, 0, 0.7, -0.3, 5.34, -0.4, 6.1, -1.3, 6.72, -2.82, 7.05, -2.54, 7.5, LOW).hit(HEAVE, 6.72)
-		.key(KNEEL, 0, 0, 5.34, 0, 6.15, 0.66, 6.8, FOLD).key(SIT, 0, 0, 5.9, 0, 6.72, 0.78, 7.1, FOLD).key(CHEST_PITCH, 0, 0, 0.7, 3, 5.47, 3, 6.2, 9, 6.9, -4, 7.5, -3)
-		.key(OPEN_LEFT, 0, 0, 0.9, -0.1, 6.7, -0.1, 6.88, 0.14, 7.4, -0.08).key(OPEN_RIGHT, 0, 0, 0.9, -0.1, 6.72, -0.1, 6.92, 0.14, 7.45, -0.08)
-		.key(TAIL_PITCH, 0, 0, 5.7, 0, 6.8, -8, 7.4, -6).key(LIDS, 0, 0, 0.8, 0.3, 5.47, 0.2, 6.8, 0.9, 7.4, 0.35)
-		.key(BREATH, 0, 0, 0.8, 0.5, 6.3, 1.4, 7.1, -0.4, 7.7, 0.2).key(INTENT, 0, 0, 0.5, 1, 5.6, 1, 6.7, 0);
+	public static final Clip SETTLES = new Clip("settles", 9.11F, false)
+		.key(GO_TURN, 0, 0, 0.5, 0, 1.75, 62, 5.14, 278, 7.01, 360, 9.11, 360)
+		.key(CHEST_YAW, 0, 0, 0.9, 13, 5.14, 14, 7.11, 0, 9.11, 0).key(PELVIS_YAW, 0, 0, 1.07, -8, 5.14, -9, 7.21, 0, 9.11, 0).key(TAIL_YAW, 0, 0, 1.41, 20, 5.14, 22, 7.31, -8, 8.91, 6)
+		.key(HEAD_X, 0, 0, 0.8, 1.7, 5.14, 1.8, 7.01, 0, 9.11, 0).key(HEAD_YAW, 0, 0, 0.8, 38, 5.14, 40, 7.01, 0, 9.11, 0)
+		.key(HEAD_Y, 0, 0, 0.7, -1.5, 1.41, -1.3, 2.25, -1.6, 3.28, -1.35, 4.29, -1.6, 5.31, -1.3, 7.01, -0.4, 7.91, 0.9, 8.81, 1.6).key(HEAD_PITCH, 0, 0, 0.7, 24, 5.31, 24, 7.11, 8, 8.71, 0)
+		.key(HEAVE, 0, 0, 0.7, -0.3, 6.67, -0.4, 7.51, -1.3, 8.13, -2.82, 8.46, -2.54, 8.91, LOW).hit(HEAVE, 8.13)
+		.key(KNEEL, 0, 0, 6.67, 0, 7.56, 0.66, 8.21, FOLD).key(SIT, 0, 0, 7.31, 0, 8.13, 0.78, 8.51, FOLD).key(CHEST_PITCH, 0, 0, 0.7, 3, 6.84, 3, 7.61, 9, 8.31, -4, 8.91, -3)
+		.key(OPEN_LEFT, 0, 0, 0.9, -0.1, 8.11, -0.1, 8.29, 0.14, 8.81, -0.08).key(OPEN_RIGHT, 0, 0, 0.9, -0.1, 8.13, -0.1, 8.33, 0.14, 8.86, -0.08)
+		.key(TAIL_PITCH, 0, 0, 7.11, 0, 8.21, -8, 8.81, -6).key(LIDS, 0, 0, 0.8, 0.3, 6.84, 0.2, 8.21, 0.9, 8.81, 0.35)
+		.key(BREATH, 0, 0, 0.8, 0.5, 7.71, 1.4, 8.51, -0.4, 9.11, 0.2).key(INTENT, 0, 0, 0.5, 1, 7.01, 1, 8.11, 0);
 
 	/** 擱下巴: its chin put down between its paws, all the air let out of it, and only its eyes left at work. */
 	public static final Clip CHIN = lying("chin", 9.4F)
