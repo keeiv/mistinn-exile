@@ -42,6 +42,8 @@ public final class ThornErrand {
 	private static final int LENDS_AGAIN = 460;
 	/** How near the end a beast has to be for it to shut the hunters out from it, against what it could take at once itself. */
 	private static final float NEARLY = 2.1F;
+	/** And how near for it to be looking forward to that. */
+	private static final float SOON = 1.7F;
 	/** How many ticks of theirs it goes by when it reckons how fast they are. */
 	private static final float RECKONS = 160.0F;
 	private static final int SHUTS_AGAIN = 700;
@@ -89,6 +91,7 @@ public final class ThornErrand {
 	private @Nullable Vec3 place;
 	private @Nullable Vec3 grave;
 	private int robbedAt;
+	private boolean dug;
 	private boolean planted;
 	private boolean wanted;
 	private boolean sham;
@@ -223,13 +226,17 @@ public final class ThornErrand {
 			// it has made up its mind to go, and does nothing else on the way
 			return true;
 		}
+		if (doing == ThornMove.NONE && this.about != About.REAPS && this.about != About.STEPS_IN && this.about != About.MINDS_THEM && this.crown.waters().drips(false)) {
+			this.crown.perform(ThornMove.DRIES);
+			return true;
+		}
 		switch (this.about) {
 			case LOOKS_ON -> {
 				if (this.shies) {
 					this.shies = false;
 					this.lookout.shies();
 				} else {
-					this.lookout.tick(this.prey, this.hunters(), this.told, this.lent);
+					this.lookout.tick(this.prey, this.hunters(), this.told, this.lent, this.prey.getHealth() < this.butcher.reaps(this.prey, this.theirs) * SOON);
 				}
 			}
 			case TREADS -> this.treads();
@@ -501,6 +508,12 @@ public final class ThornErrand {
 		}
 		this.crown.aimAt(where);
 		this.crown.lookAt(null);
+		if (this.about == About.BURIES && !this.dug) {
+			// what is its own goes in the ground first
+			this.dug = true;
+			this.crown.perform(ThornMove.DIGS);
+			return;
+		}
 		this.crown.perform(ThornMove.PLANT);
 		if (this.about == About.BURIES) {
 			this.planted = true;

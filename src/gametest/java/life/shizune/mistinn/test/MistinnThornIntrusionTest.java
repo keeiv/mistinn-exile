@@ -34,7 +34,7 @@ public final class MistinnThornIntrusionTest {
 	private static final int SETTLES = 70;
 
 	/** One hunt with one of them in it, on ground of its own. */
-	private static final class Hunt {
+	static final class Hunt {
 		final ServerLevel level;
 		final BlockPos middle;
 		final GreatBeast prey;
