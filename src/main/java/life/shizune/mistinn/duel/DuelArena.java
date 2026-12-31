@@ -3,6 +3,7 @@ package life.shizune.mistinn.duel;
 import life.shizune.mistinn.registry.MistinnBlocks;
 import life.shizune.mistinn.world.BellTower;
 import life.shizune.mistinn.world.Builder;
+import life.shizune.mistinn.world.Land;
 import life.shizune.mistinn.world.SaltWorks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,12 +31,21 @@ public final class DuelArena {
 	/** The great lamp's bulb, above the floor's middle. */
 	private static final BlockPos BULB = new BlockPos(0, 3, 0);
 
+	/** How far past where a fight goes its place is built. */
+	private static final int ROUND = 4;
+
 	private DuelArena() {
 	}
 
 	/** Builds the fight's place as new. */
 	public static void build(final ServerLevel level, final Duel duel) {
 		RandomSource random = RandomSource.create(0x4455454CL + duel.ordinal());
+		if (duel == Duel.WHITE_DRAGON) {
+			Land.bring(level, duel.origin, life.shizune.mistinn.dragon.DragonPlace.SHORE);
+		} else if (duel.stage != null) {
+			// a keeper's room stands on a chunk or two, and is up sooner without
+			Land.bring(level, duel.origin, (int) duel.reach() + ROUND);
+		}
 		switch (duel) {
 			case SNUFFER -> lampRoom(new Builder(level, duel.origin, random));
 			case SUNKEN_BELL -> belfry(new Builder(level, duel.origin.below(BellTower.DECK), random));

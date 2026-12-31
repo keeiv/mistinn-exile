@@ -188,11 +188,7 @@ public final class EpicService {
 	private static BlockPos buildInn(final ServerLevel level) {
 		int x = UdasruPlaces.MIST_INN.getX();
 		int z = UdasruPlaces.MIST_INN.getZ();
-		for (int cx = (x >> 4) - 1; cx <= (x >> 4) + 1; cx++) {
-			for (int cz = (z >> 4) - 1; cz <= (z >> 4) + 1; cz++) {
-				level.getChunk(cx, cz);
-			}
-		}
+		life.shizune.mistinn.world.Land.bring(level, UdasruPlaces.MIST_INN, 16);
 		BlockPos site = new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1, z);
 		Builder b = new Builder(level, site, RandomSource.create(level.getSeed() ^ 0x496E6E4CL));
 		life.shizune.mistinn.udasru.UdasruInn.build(b);

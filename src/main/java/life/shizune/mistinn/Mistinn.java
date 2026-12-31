@@ -160,6 +160,7 @@ public class Mistinn implements ModInitializer {
 		life.shizune.mistinn.registry.RougeSounds.init();
 		life.shizune.mistinn.registry.SpawnEggs.init();
 		MistinnWorld.init();
+		life.shizune.mistinn.world.Land.init();
 		life.shizune.mistinn.udasru.Udasru.register();
 		life.shizune.mistinn.story.WorldMode.init();
 		life.shizune.mistinn.dev.DevWorld.register();
