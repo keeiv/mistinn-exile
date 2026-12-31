@@ -90,8 +90,8 @@ final class ThornNoise {
 
 	/** What is heard of it at its ease. */
 	private static void manners() {
-		cues(ThornMove.SETTLES, sniff(0.72), sniff(1.45), sniff(1.98), sniff(2.85), sniff(3.55), sniff(4.3),
-			hits(6.72, STEP_HEAVY, "pelvis", 0.35, 50, 2.8).told(0.8, 0.9), cue(7.1, ThornSounds.BREATH_OUT, "head"));
+		cues(ThornMove.SETTLES, sniff(0.72), sniff(1.62), sniff(2.3), sniff(3.43), sniff(4.35), sniff(5.3),
+			hits(8.13, STEP_HEAVY, "pelvis", 0.35, 50, 2.8).told(0.8, 0.9), cue(8.5, ThornSounds.BREATH_OUT, "head"));
 		cues(ThornMove.CHIN, cue(0.4, ThornSounds.BREATH_IN, "head").told(0.9, 0.85), cue(1.35, ThornSounds.BREATH_OUT, "head").told(1.0, 0.7), hits(2.12, null, "head", 0.06, 10, 0.9),
 			hits(6.92, TAIL_LAND, "club", 0.08, 12, 0.9).told(0.35, 1.1));
 		cues(ThornMove.SCRATCH_LEFT, cue(0.5, ThornSounds.STRAIN, "head").told(0.5, 1.1), cue(1.3, ThornSounds.BRISTLES, "hoof2_l").told(0.6, 1.3),
