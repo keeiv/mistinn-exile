@@ -268,6 +268,11 @@ public final class MistinnSounds {
 	public static final SoundEvent MUSIC_THORNCROWN_NEAR = register("music.thorncrown.near");
 	public static final SoundEvent MUSIC_THORNCROWN_FURY = register("music.thorncrown.fury");
 	public static final SoundEvent MUSIC_THORNCROWN_REQUIEM = register("music.thorncrown.requiem");
+	/** The dawnmane: as it goes round somebody, as it fights, as it burns, and over it. */
+	public static final SoundEvent MUSIC_DAWNMANE_NEAR = register("music.dawnmane.near");
+	public static final SoundEvent MUSIC_DAWNMANE = register("music.dawnmane");
+	public static final SoundEvent MUSIC_DAWNMANE_ABLAZE = register("music.dawnmane.ablaze");
+	public static final SoundEvent MUSIC_DAWNMANE_REQUIEM = register("music.dawnmane.requiem");
 	/** The expeditions: setting out, out on one, and the way out closing. */
 	public static final SoundEvent MUSIC_MUSTER = register("music.muster");
 	public static final SoundEvent MUSIC_EXPEDITION = register("music.expedition");

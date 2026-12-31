@@ -51,13 +51,14 @@ import org.jspecify.annotations.Nullable;
 
 /** The hardest challenges: what each asks, what does not count, and how they stand on their tab. What can only be met head on is {@link MistinnTrialsPlayTest}'s. */
 public final class MistinnTrialsTest {
-	/** The Japanese dedication is part of the letter, even in translation. */
+	/** The Japanese dedication is part of either letter, even in translation. */
 	@GameTest(maxTicks = 40)
 	public void unchangedDedication(final GameTestHelper helper) throws IOException {
 		for (String lang : List.of("zh_tw", "zh_hk", "zh_cn", "ja_jp", "en_us", "en_gb")) {
 			try (var input = MistinnTrialsTest.class.getResourceAsStream("/assets/mistinn/lang/" + lang + ".json")) {
 				JsonObject words = JsonParser.parseString(new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
 				helper.assertTrue(words.get("gui.mistinn.thorncrown.title").getAsString().equals("愛しの君とこの世のはたて"), lang);
+				helper.assertTrue(words.get("gui.mistinn.dawnmane.title").getAsString().equals("愛しの君に蒼き夜の花束を"), lang);
 			}
 		}
 		helper.succeed();
