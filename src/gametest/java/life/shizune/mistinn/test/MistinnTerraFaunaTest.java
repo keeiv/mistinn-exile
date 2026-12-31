@@ -38,6 +38,18 @@ import net.minecraft.world.phys.AABB;
 public final class MistinnTerraFaunaTest implements FabricClientGameTest {
 	private static final int Y = 200;
 
+	/** How high over the turf the furthest corner of the shark is drawn, one way or the other. */
+	private static double drawn(final ClientGameTestContext context, final java.util.function.DoubleBinaryOperator further) {
+		return context.computeOnClient(mc -> {
+			for (net.minecraft.world.entity.Entity each : mc.level.entitiesForRendering()) {
+				if (each instanceof LandShark) {
+					return DrawnBody.corners(mc, each).stream().mapToDouble(at -> at.y - Y).reduce(further).orElseThrow();
+				}
+			}
+			throw new AssertionError("there is no shark to be seen");
+		});
+	}
+
 	@Override
 	public void runTest(final ClientGameTestContext context) {
 		if (TestFilter.skip(getClass())) {
@@ -82,6 +94,10 @@ public final class MistinnTerraFaunaTest implements FabricClientGameTest {
 			for (int i = 0; i < 60 && world.getServer().computeOnServer(server -> shark[0].leaping()); i++) {
 				context.waitTick();
 			}
+			context.waitTicks(12);
+			double fin = drawn(context, Math::max);
+			check(fin > 0.1 && fin < 0.6, "swimming, only its fin stands out of the turf: drawn up to " + fin);
+			check(drawn(context, Math::min) < -0.4, "and its belly is well under it");
 			world.getServer().runOnServer(server -> {
 				ServerLevel level = server.overworld();
 				ServerPlayer player = player(server);
@@ -108,6 +124,8 @@ public final class MistinnTerraFaunaTest implements FabricClientGameTest {
 				leapt = world.getServer().computeOnServer(server -> shark[0].leaping());
 			}
 			check(leapt, "it leaps out of the ground at them");
+			context.waitTicks(4);
+			check(drawn(context, Math::min) > 0.0, "and is drawn whole, clear of the turf");
 			context.takeScreenshot(TestScreenshotOptions.of("shark-leap").disableCounterPrefix().withDestinationDir(java.nio.file.Path.of("fauna")));
 			// off the soil there is nothing to hide it, and a hunter on stone or in water is out of its reach
 			for (int i = 0; i < 60 && world.getServer().computeOnServer(server -> shark[0].leaping() || !shark[0].onGround()); i++) {

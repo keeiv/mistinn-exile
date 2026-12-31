@@ -33,8 +33,8 @@ public class LandSharkRenderer extends MobRenderer<LandShark, LandSharkRenderSta
 
 	@Override
 	protected void scale(final LandSharkRenderState state, final PoseStack poseStack) {
-		// under the ground but for its fin; out of it, whole
-		poseStack.translate(0.0F, -(1.0F - state.out) * SUNK, 0.0F);
+		// under the ground but for its fin; out of it, whole. everything is upside down by now, so more is lower
+		poseStack.translate(0.0F, (1.0F - state.out) * SUNK, 0.0F);
 	}
 
 	@Override
