@@ -18,7 +18,9 @@ public enum ThornMove {
 	FLINCH_LEFT(ThornFeels.FLINCH_LEFT), FLINCH_RIGHT(ThornFeels.FLINCH_RIGHT), STAGGER(ThornFeels.STAGGER), CROWN_LEFT(ThornFeels.CROWN_LEFT),
 	CROWN_RIGHT(ThornFeels.CROWN_RIGHT), TAIL_LOST(ThornFeels.TAIL_LOST), FALL_LEFT(ThornFeels.FALL_LEFT), FALL_RIGHT(ThornFeels.FALL_RIGHT),
 	DOWN_LEFT(ThornFeels.DOWN_LEFT), DOWN_RIGHT(ThornFeels.DOWN_RIGHT), UP_LEFT(ThornFeels.UP_LEFT), UP_RIGHT(ThornFeels.UP_RIGHT),
-	DIES(ThornFeels.DIES), WITHDRAW(ThornLeap.WITHDRAW);
+	DIES(ThornFeels.DIES), WITHDRAW(ThornLeap.WITHDRAW),
+	SETTLES(ThornManners.SETTLES), CHIN(ThornManners.CHIN), SCRATCH_LEFT(ThornManners.SCRATCH_LEFT), SCRATCH_RIGHT(ThornManners.SCRATCH_RIGHT), WAG(ThornManners.WAG),
+	TILT(ThornManners.TILT), STRETCH(ThornManners.STRETCH), DRIES(ThornManners.DRIES), DIGS(ThornManners.DIGS);
 
 	private static final ThornMove[] ALL = values();
 	public final @Nullable Clip clip;
@@ -57,7 +59,7 @@ public enum ThornMove {
 			case SOAR -> STOOP;
 			case MOURN -> RISE_UP;
 			case RISE_UP -> ROAR;
-			case LICK, YAWN -> WATCH;
+			case LICK, YAWN, SETTLES, CHIN, SCRATCH_LEFT, SCRATCH_RIGHT, WAG, TILT -> WATCH;
 			default -> NONE;
 		};
 	}
@@ -69,12 +71,15 @@ public enum ThornMove {
 
 	/** Whether it is only passing the time: nothing is lost if it leaves off. */
 	public boolean idle() {
-		return this == NONE || this == SWIM || this.lies() || this == MOURN;
+		return this == NONE || this == SWIM || this.lies() || this == MOURN || this == SETTLES;
 	}
 
 	/** Whether it has lain down to look on. */
 	public boolean lies() {
-		return this == WATCH || this == LICK || this == YAWN;
+		return switch (this) {
+			case WATCH, LICK, YAWN, CHIN, SCRATCH_LEFT, SCRATCH_RIGHT, WAG, TILT -> true;
+			default -> false;
+		};
 	}
 
 	/** Whether it goes round until something ends it. */

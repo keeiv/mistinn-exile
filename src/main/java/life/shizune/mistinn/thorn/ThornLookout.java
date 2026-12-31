@@ -18,15 +18,31 @@ final class ThornLookout {
 	private static final double TOO_FAR = 34.0;
 	/** How long it is before a beast that it has struck is let have its mind on the hunters again. */
 	private static final int LETS_BE = 130;
-	/** How long nothing has come of what they do before it yawns. */
+	/** How long nothing has come of what they do before it yawns, and how long after that before it puts its chin down. */
 	private static final int DULL = 170;
+	private static final int DULLER = 130;
+	/** How long it has to have lain there before getting up is worth a stretch. */
+	private static final int STIFF = 240;
+	/** For how long the place still itches where somebody has cut at it, and how long it is before it does the other things again. */
+	private static final int ITCHES = 600;
+	private static final int WAGS_AGAIN = 150;
+	private static final int TILTS_AGAIN = 260;
+	private static final int LICKS_AGAIN = 420;
 
 	private final Thorncrown crown;
 	private final ThornMind mind;
 	private final ThornLie lie;
 	private int yawned = -400;
-	private int licked = -400;
+	private int licked = -LICKS_AGAIN;
+	private int rested = -DULL * 4;
+	private int wagged = -WAGS_AGAIN;
+	private int tilted = -TILTS_AGAIN;
+	private int bitten = -ITCHES;
+	private boolean left;
+	private int lain;
 	private @Nullable Vec3 place;
+	/** The place it has been round once already. */
+	private @Nullable Vec3 trodden;
 
 	ThornLookout(final Thorncrown crown, final ThornMind mind, final ThornLie lie) {
 		this.crown = crown;
@@ -41,12 +57,19 @@ final class ThornLookout {
 		}
 	}
 
-	/** Lies where it can see, and moves over if it is not let. */
-	void tick(final GreatBeast prey, final List<ThornQuarry> hunters, final int told, final int lent) {
+	/** Lies where it can see, and moves over if it is not let; {@code soon} once there is not much left of the beast. */
+	void tick(final GreatBeast prey, final List<ThornQuarry> hunters, final int told, final int lent, final boolean soon) {
 		int now = this.crown.tickCount;
-		ThornMove doing = this.crown.doing();
 		Vec3 feet = this.crown.position();
 		boolean crowded = hunters.stream().anyMatch(each -> ThornQuarry.nearest(this.crown, each.who.position()).distanceTo(each.who.position()) < LETS_NEAR);
+		if (this.crown.doing() == ThornMove.SETTLES) {
+			if (!crowded) {
+				// it goes the whole way round, whatever there is to see meanwhile
+				return;
+			}
+			this.crown.perform(ThornMove.NONE);
+		}
+		ThornMove doing = this.crown.doing();
 		double away = this.place == null ? 0.0 : prey.position().distanceTo(this.place);
 		if (this.place == null || now % 20 == 0 && (away < TOO_NEAR || away > TOO_FAR || crowded)) {
 			this.place = this.looksFrom(prey, hunters);
@@ -58,6 +81,10 @@ final class ThornLookout {
 		double off = this.place.subtract(feet).horizontalDistance();
 		float toward = ThornWill.toward(this.crown, prey.position());
 		if (off > (doing.lies() ? 6.0 : 3.0)) {
+			if (doing.lies() && !crowded && now - this.lain > STIFF) {
+				this.crown.perform(ThornMove.STRETCH);
+				return;
+			}
 			up(this.crown);
 			this.crown.lookAt(prey);
 			this.mind.steps().makes(this.place, (float) Math.clamp(off * 0.7, 3.0, 8.0), false);
@@ -70,17 +97,41 @@ final class ThornLookout {
 		}
 		this.crown.walks(0.0F, this.crown.getYRot(), false);
 		this.stares(prey, hunters);
-		if (doing == ThornMove.NONE) {
-			this.crown.perform(ThornMove.WATCH);
+		if (doing == ThornMove.NONE && this.crown.waters().drips(true)) {
+			// nothing lies down wet
+			this.crown.perform(ThornMove.DRIES);
+		} else if (doing == ThornMove.NONE) {
+			this.crown.perform(this.place.equals(this.trodden) ? ThornMove.WATCH : ThornMove.SETTLES);
+			this.trodden = this.place;
+			this.lain = now;
+		} else if (soon && doing != ThornMove.WAG && now - this.wagged > WAGS_AGAIN) {
+			// whatever it was at, dinner is what it looks up for
+			this.wagged = now;
+			this.crown.perform(ThornMove.WAG);
 		} else if (doing == ThornMove.WATCH && this.crown.moment() > 2.0F) {
-			if (now - told > DULL && now - this.yawned > DULL * 2) {
-				this.yawned = now;
-				this.crown.perform(ThornMove.YAWN);
-			} else if (now - this.licked > 260 && hunters.stream().anyMatch(each -> each.health() < 0.5F)) {
-				// it has seen how that is going to end
-				this.licked = now;
-				this.crown.perform(ThornMove.LICK);
-			}
+			this.passes(hunters, now, now - told);
+		}
+	}
+
+	/** Something to do while it waits, if how things stand puts it in mind of anything. */
+	private void passes(final List<ThornQuarry> hunters, final int now, final int dull) {
+		if (now - this.bitten < ITCHES) {
+			this.bitten = now - ITCHES;
+			this.crown.perform(ThornMove.SCRATCH_LEFT.side(this.left));
+		} else if (now - this.tilted > TILTS_AGAIN && hunters.stream().anyMatch(each -> each.does(PlayerAction.TREAT))) {
+			// they are wrapping themselves up, and there is a beast right there
+			this.tilted = now;
+			this.crown.perform(ThornMove.TILT);
+		} else if (dull > DULL && now - this.yawned > DULL * 3) {
+			this.yawned = now;
+			this.crown.perform(ThornMove.YAWN);
+		} else if (now - this.licked > LICKS_AGAIN && hunters.stream().anyMatch(each -> each.health() < 0.5F)) {
+			// it has seen how that is going to end
+			this.licked = now;
+			this.crown.perform(ThornMove.LICK);
+		} else if (dull > DULL && now - this.yawned > DULLER && now - this.rested > DULL * 3) {
+			this.rested = now;
+			this.crown.perform(ThornMove.CHIN);
 		}
 	}
 
@@ -100,6 +151,8 @@ final class ThornLookout {
 		this.place = null;
 		ThornQuarry foe = this.mind.foe();
 		float from = foe == null ? 0.0F : ThornWill.toward(this.crown, foe.who.position());
+		this.bitten = this.crown.tickCount;
+		this.left = from < 0.0F;
 		ThornMove way = Math.abs(from) < 50.0F ? ThornMove.BACKSTEP : from < 0.0F ? ThornMove.SIDESTEP_RIGHT : ThornMove.SIDESTEP_LEFT;
 		double aside = way == ThornMove.SIDESTEP_LEFT ? 6.8 : way == ThornMove.SIDESTEP_RIGHT ? -6.8 : 0.0;
 		if (this.lie.lands(ThornSight.world(this.crown.position(), this.crown.getYRot(), aside, way == ThornMove.BACKSTEP ? -9.0 : 0.0))) {

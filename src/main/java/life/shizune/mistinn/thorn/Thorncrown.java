@@ -50,8 +50,6 @@ public final class Thorncrown extends LivingBeast {
 	private static final int WHOLE = 0b011011011011011011;
 	/** And over those, whether it has its mind on anybody. */
 	private static final int MINDING = 1 << 20;
-	/** How far under the water its feet are as it swims. */
-	private static final double DRAWS = 3.4;
 	/** How long it lies once it has been brought down. */
 	private static final int LIES = 84;
 
@@ -59,12 +57,12 @@ public final class Thorncrown extends LivingBeast {
 	private final ThornBlows blows = new ThornBlows(this);
 	private final ThornNoise noise = new ThornNoise(this);
 	private final ThornWill will = new ThornWill(this);
+	private final ThornWaters waters = new ThornWaters(this, this.will.lie());
 	private @Nullable ThornDress dress;
 	private boolean visiting = true;
 	private Set<UUID> signatories = Set.of();
 	private boolean driven;
 	private boolean shrugs;
-	private boolean swims;
 
 	public Thorncrown(final EntityType<? extends Thorncrown> type, final Level level) {
 		super(type, level);
@@ -246,7 +244,7 @@ public final class Thorncrown extends LivingBeast {
 
 	/** What follows a move that has run its length. */
 	private void after(final ThornMove was) {
-		this.flying = was == ThornMove.SOAR || this.swims;
+		this.flying = was == ThornMove.SOAR || this.swims();
 		this.perform(was.next());
 		if (was == ThornMove.SOAR) {
 			this.will.stoops();
@@ -255,30 +253,32 @@ public final class Thorncrown extends LivingBeast {
 
 	/** Whether it is off the ground of its own accord. */
 	public boolean aloft() {
-		return this.flying && !this.swims || (this.doing() == ThornMove.SOAR || this.doing() == ThornMove.STOOP) && this.high() > 1.5F;
+		return this.flying && !this.swims() || (this.doing() == ThornMove.SOAR || this.doing() == ThornMove.STOOP) && this.high() > 1.5F;
 	}
 
 	/** Whether it is in water too deep to stand in. */
 	public boolean swims() {
-		return this.swims;
+		return this.waters.swims();
 	}
 
 	/** Takes to the water, keeps its back out of it, and climbs out where there is something to climb. */
 	private void wades() {
-		boolean deep = this.will.lie().deep(this.position());
-		if (deep != this.swims && !this.aloft() && this.doing().idle()) {
-			this.swims = deep;
-			this.flying = deep;
+		if (this.waters.tick(!this.aloft() && this.doing().idle())) {
+			this.flying = this.swims();
 		}
-		if (this.swims) {
-			double top = this.will.lie().surface(this.position());
-			this.keeps = this.high() + (float) (top + (this.horizontalCollision ? 1.2 : -DRAWS) - this.getY());
+		if (this.swims()) {
+			this.keeps = this.high() + this.waters.rises();
 		}
-		if (this.swims && this.doing() == ThornMove.NONE) {
+		if (this.swims() && this.doing() == ThornMove.NONE) {
 			this.perform(ThornMove.SWIM);
-		} else if (!this.swims && this.doing() == ThornMove.SWIM) {
+		} else if (!this.swims() && this.doing() == ThornMove.SWIM) {
 			this.perform(ThornMove.NONE);
 		}
+	}
+
+	/** What it is in the water, and just out of it. */
+	ThornWaters waters() {
+		return this.waters;
 	}
 
 	/** What it means to do with its feet while no move has them. */
