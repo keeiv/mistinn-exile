@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.fix.SaveAside;
 import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
@@ -94,15 +95,34 @@ public final class Ledger {
 		}
 	}
 
+	/**
+	 * As {@link #flush()}, but only taken down now and written behind the game's back: it is asked every few seconds while
+	 * a hunter plays, and a disk busy with something else would hold up the frame.
+	 */
+	public void flushAside() {
+		if (!this.dirty || this.file == null) {
+			return;
+		}
+		this.dirty = false;
+		String text = GSON.toJson(this);
+		SaveAside.later(() -> write(this.file, text));
+	}
+
 	private void save() {
 		this.dirty = false;
 		if (this.file == null) {
 			return;
 		}
+		// an earlier one may still be on its way to the same file
+		SaveAside.settle();
+		write(this.file, GSON.toJson(this));
+	}
+
+	private static void write(final Path file, final String text) {
 		try {
-			WholeFile.write(this.file, out -> GSON.toJson(this, out));
+			WholeFile.write(file, out -> out.write(text));
 		} catch (IOException e) {
-			Mistinn.LOGGER.warn("Could not write {}", this.file, e);
+			Mistinn.LOGGER.warn("Could not write {}", file, e);
 		}
 	}
 
