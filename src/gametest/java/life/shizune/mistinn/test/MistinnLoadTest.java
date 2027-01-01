@@ -118,6 +118,14 @@ public final class MistinnLoadTest implements FabricClientGameTest {
 			});
 			measure(context, "the mod's own creatures, fifty closing in", 600);
 		}
+		// what the game keeps in memory once the rubbish is out: twice, as the first round frees what the second can reach
+		System.gc();
+		System.gc();
+		life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn load] kept in memory: {} MB",
+			java.lang.management.ManagementFactory.getMemoryMXBean().getHeapMemoryUsage().getUsed() / 1_000_000);
+		if (Boolean.getBoolean("mistinn.load.short")) {
+			return;
+		}
 		// the epic: the capital rising round the hunter
 		WorldMode.choose(WorldMode.EPIC);
 		Hardship.choose(Hardship.HUNTER);
