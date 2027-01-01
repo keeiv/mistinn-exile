@@ -13,6 +13,7 @@ import java.util.function.Predicate;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.station.StaffRole;
 import life.shizune.mistinn.world.Builder;
+import life.shizune.mistinn.world.Land;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -391,6 +392,29 @@ public final class UdasruSites {
 	 */
 	private static final long BUDGET = 1_250_000L;
 
+	/** The ground a site stands on, and a chunk more all round it. */
+	private static void ground(final ServerLevel level, final Site site) {
+		Land.between(level, new BlockPos(site.minX() - 16, 0, site.minZ() - 16), new BlockPos(site.maxX() + 16, 0, site.maxZ() + 16));
+	}
+
+	/**
+	 * Has the ground of a site brought in, and that of what must stand first, for when it will be {@link #force called for}:
+	 * asked for and not waited for, and let go of again soon after nobody asks any more.
+	 */
+	public static void expect(final MinecraftServer server, final String id) {
+		Site site = sites().get(id);
+		if (site == null || built(server).contains(id)) {
+			return;
+		}
+		for (String before : site.after()) {
+			expect(server, before);
+		}
+		Land.ahead(() -> {
+			ground(server.overworld(), site);
+			return site;
+		});
+	}
+
 	/**
 	 * Builds a site now, wherever the hunters are, its ground loaded for it and what must stand first built first: for the
 	 * places the road sends a hunter to from afar (the crown and its chain, bared as the tide goes out a long way off).
@@ -404,11 +428,7 @@ public final class UdasruSites {
 			force(server, before);
 		}
 		ServerLevel level = server.overworld();
-		for (int cx = (site.minX() >> 4) - 1; cx <= (site.maxX() >> 4) + 1; cx++) {
-			for (int cz = (site.minZ() >> 4) - 1; cz <= (site.maxZ() >> 4) + 1; cz++) {
-				level.getChunk(cx, cz);
-			}
-		}
+		ground(level, site);
 		Set<String> built = built(server);
 		RandomSource random = RandomSource.create(level.getSeed() ^ site.id().hashCode());
 		int y = site.y() == GROUND ? level.getHeight(Heightmap.Types.OCEAN_FLOOR, site.x(), site.z()) - 1 : site.y();

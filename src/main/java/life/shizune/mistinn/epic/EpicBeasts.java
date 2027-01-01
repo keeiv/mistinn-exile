@@ -5,6 +5,7 @@ import life.shizune.mistinn.domain.DomainService;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.udasru.UdasruPlaces;
 import life.shizune.mistinn.udasru.UdasruSites;
+import life.shizune.mistinn.world.Land;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -101,11 +102,17 @@ public final class EpicBeasts {
 		}
 	}
 
+	/** Where the rift beside the capital tears; its height is the ground's. */
+	public static final BlockPos RIFT = new BlockPos(UdasruPlaces.CAPITAL.getX() + 190, 0, UdasruPlaces.CAPITAL.getZ() + 40);
+
 	/** The rift tears beside the capital, and the epic turns back to hold it. */
 	static void openRift(final MinecraftServer server) {
 		ServerLevel level = server.overworld();
-		BlockPos at = new BlockPos(UdasruPlaces.CAPITAL.getX() + 190, 0, UdasruPlaces.CAPITAL.getZ() + 40);
-		life.shizune.mistinn.rift.RiftService.tearAt(level, at);
+		if (Land.ahead(() -> Land.chunk(level, RIFT.getX() >> 4, RIFT.getZ() >> 4)) == null) {
+			// asked for now, and there the next time round
+			return;
+		}
+		life.shizune.mistinn.rift.RiftService.tearAt(level, RIFT);
 		set(server, state(server).with(EpicState.RIFT_OPEN, true));
 		playAll(server, EpicScript.RIFT);
 		EpicState state = state(server);

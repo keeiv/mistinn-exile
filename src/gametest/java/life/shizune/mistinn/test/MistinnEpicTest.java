@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.domain.Domain;
 import life.shizune.mistinn.domain.DomainService;
+import life.shizune.mistinn.epic.EpicBeasts;
 import life.shizune.mistinn.epic.EpicService;
 import life.shizune.mistinn.epic.EpicState;
 import life.shizune.mistinn.epic.EpicStep;
@@ -250,6 +251,8 @@ public final class MistinnEpicTest implements FabricClientGameTest {
 			rung++;
 			check(EpicService.state(server).bellsRung() == rung, "the " + great.id + " great bell rings: " + EpicService.state(server));
 			if (rung == 2) {
+				// it waits for the ground under it, and no ground is made while this test holds the server
+				level.getChunk(EpicBeasts.RIFT.getX() >> 4, EpicBeasts.RIFT.getZ() >> 4);
 				tick(server, 20);
 				check(EpicService.state(server).at() == EpicStep.DEFEND, "a rift tears beside the capital: " + EpicService.state(server).at());
 				for (Domain rift : DomainService.of(server, Domain.Kind.RIFT)) {

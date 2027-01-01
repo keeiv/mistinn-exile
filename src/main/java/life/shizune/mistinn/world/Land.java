@@ -81,17 +81,24 @@ public final class Land {
 
 	/** All the land within this many blocks of a place, to build on: waited for, except by somebody looking {@link #ahead}. */
 	public static void round(final ServerLevel level, final BlockPos middle, final int reach) {
-		ChunkPos first = ChunkPos.containing(middle.offset(-reach, 0, -reach));
-		ChunkPos last = ChunkPos.containing(middle.offset(reach, 0, reach));
+		between(level, middle.offset(-reach, 0, -reach), middle.offset(reach, 0, reach));
+	}
+
+	/** All the land between two corners, the first the north-west one: waited for, except by somebody looking {@link #ahead}. */
+	public static void between(final ServerLevel level, final BlockPos from, final BlockPos to) {
+		ChunkPos first = ChunkPos.containing(from);
+		ChunkPos last = ChunkPos.containing(to);
+		if (ahead) {
+			// asked for again each time, land that is there already too, or it would be let go of before it is built on
+			ChunkPos.rangeClosed(first, last).forEach(at -> level.getChunkSource().addTicketWithRadius(AHEAD, at, 0));
+		}
 		if (ChunkPos.rangeClosed(first, last).allMatch(at -> level.getChunkSource().getChunkNow(at.x(), at.z()) != null)) {
 			return;
 		}
-		if (!ahead) {
-			bring(level, middle, reach);
-			return;
+		if (ahead) {
+			throw NotYet.IT;
 		}
-		ChunkPos.rangeClosed(first, last).forEach(at -> level.getChunkSource().addTicketWithRadius(AHEAD, at, 0));
-		throw NotYet.IT;
+		bring(level, from, to);
 	}
 
 	/** Brings in every chunk within this many blocks of a place, east and west, north and south. */
