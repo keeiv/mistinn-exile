@@ -184,7 +184,7 @@ public abstract class HuntBeast extends GreatBeast {
 		}
 		if (target == null) {
 			this.roared = false;
-			Stroll.now(this, 16);
+			Stroll.now(this, 24);
 			return;
 		}
 		if (!this.roared && !this.mind().introduced()) {

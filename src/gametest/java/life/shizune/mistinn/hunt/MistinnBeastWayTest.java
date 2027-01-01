@@ -34,18 +34,24 @@ public final class MistinnBeastWayTest {
 		for (BlockPos at : BlockPos.betweenClosed(middle.offset(-HALF, -1, -HALF), middle.offset(HALF, -1, HALF))) {
 			level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
 		}
+		// the goal is on ground of its own, a gap too wide for any of them away
+		BlockPos across = middle.offset(HALF + 24, 0, 0);
+		for (BlockPos at : BlockPos.betweenClosed(across.offset(-3, -1, -3), across.offset(3, -1, 3))) {
+			level.setBlockAndUpdate(at, Blocks.STONE.defaultBlockState());
+		}
 		GreatBeast beast = (GreatBeast) BuiltInRegistries.ENTITY_TYPE.getValue(Mistinn.id(kind)).create(level, EntitySpawnReason.EVENT);
 		stand(beast, Vec3.atBottomCenterOf(middle));
 		BeastWay way = new BeastWay();
-		Vec3 sky = Vec3.atBottomCenterOf(middle.offset(9, 30, 9));
+		Vec3 goal = Vec3.atBottomCenterOf(across);
 		int searches = 0;
 		for (int i = 0; i < 8; i++) {
 			beast.getNavigation().stop();
-			way.toward(beast, sky, 1.0);
+			way.toward(beast, goal, 1.0);
 			Path part = beast.getNavigation().getPath();
 			if (part == null) {
 				break;
 			}
+			helper.assertFalse(part.canReach(), kind + " found a way over the gap");
 			searches++;
 			// it has walked as far as that goes
 			stand(beast, Vec3.atBottomCenterOf(part.getEndNode().asBlockPos()));

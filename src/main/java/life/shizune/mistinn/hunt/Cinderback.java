@@ -173,7 +173,7 @@ public class Cinderback extends GreatBeast {
 		}
 		if (target == null) {
 			this.roared = false;
-			Stroll.now(this, 12);
+			Stroll.now(this, 20);
 			return;
 		}
 		if (!this.roared && !this.mind().introduced()) {

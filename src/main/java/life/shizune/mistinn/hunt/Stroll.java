@@ -2,6 +2,7 @@ package life.shizune.mistinn.hunt;
 
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -13,6 +14,9 @@ final class Stroll {
 	private static final double PACE = 0.6;
 	/** How much of a whole search a few steps are worth. */
 	private static final float SHORT = 0.1F;
+	/** How many places it thinks of before it stays, and how far off one has to be to be worth the walk. */
+	private static final int PLACES = 4;
+	private static final float SOMEWHERE = 3.0F;
 
 	private Stroll() {
 	}
@@ -22,18 +26,22 @@ final class Stroll {
 		if (beast.tickCount % 120 != 0 || beast.getRandom().nextInt(3) != 0) {
 			return;
 		}
-		Vec3 to = LandRandomPos.getPos(beast, far, 4);
-		if (to != null) {
-			go(beast, to);
+		for (int i = 0; i < PLACES; i++) {
+			// one place is as good as another: left to itself the game sends a monster to the darkest it has thought of
+			Vec3 to = LandRandomPos.getPos(beast, far, 4, at -> 0.0);
+			if (to != null && go(beast, to)) {
+				return;
+			}
 		}
 	}
 
-	/** Sets off for a place near by, if there is a short way. */
+	/** Sets off for a place near by; whether that takes it anywhere. */
 	static boolean go(final GreatBeast beast, final Vec3 to) {
 		PathNavigation legs = beast.getNavigation();
 		legs.setMaxVisitedNodesMultiplier(SHORT);
-		boolean off = legs.moveTo(to.x, to.y, to.z, PACE);
+		legs.moveTo(to.x, to.y, to.z, PACE);
 		legs.resetMaxVisitedNodesMultiplier();
-		return off;
+		Path way = legs.getPath();
+		return way != null && way.getEndNode() != null && way.getEndNode().distanceTo(beast.blockPosition()) >= SOMEWHERE;
 	}
 }
