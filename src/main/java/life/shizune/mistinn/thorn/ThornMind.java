@@ -222,7 +222,7 @@ final class ThornMind {
 			return;
 		}
 		this.fought++;
-		ThornSight sight = ThornSight.of(this.crown, this.foe, this.lie, level.getGameTime());
+		ThornSight sight = ThornSight.of(this.crown, this.foe, this.lie, level.getGameTime(), this.steps.barred());
 		this.minds(sight);
 		if (stands) {
 			if (this.lures <= 0) {
@@ -382,7 +382,7 @@ final class ThornMind {
 		if (blow == null || blow.harm(ThornGuess.Going.run(new ThornGuess.Stand(at[0], there.y - this.began.feet().y, at[1], 0.0, 0.0, 0.0, 1.0, false), 0.0F, 0.0, 0.0, 0.0, 0.0), 0.3) > 0.0F) {
 			return false;
 		}
-		ThornSight sight = ThornSight.of(this.crown, this.foe, this.lie, level.getGameTime());
+		ThornSight sight = ThornSight.of(this.crown, this.foe, this.lie, level.getGameTime(), this.steps.barred());
 		ThornThought quick = this.about(sight, move -> move == ThornMove.SNAP || move.side(true) == ThornMove.RAKE_LEFT || move == ThornMove.BRISTLES);
 		for (int i = 0; i < 4 && !quick.on(); i++) {
 			// there is no time to be long about it

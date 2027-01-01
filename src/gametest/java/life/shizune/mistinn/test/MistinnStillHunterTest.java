@@ -48,7 +48,7 @@ public final class MistinnStillHunterTest {
 	private static final int SPARED = 350;
 	private static final String ALWAYS = "stormhide_mist,greatpincer,dunecoil_tide,scorchwing_rime";
 	/** These have a ledge in their way, as high as most of them are, and have only to get to the hunter at all. */
-	private static final String HELD_UP = "rockjaw,frostmane,mistcrown,cinderback";
+	private static final String HELD_UP = "rockjaw,thorncrown,mistcrown,cinderback";
 	private static final int HALF = 32;
 	private static final Map<UUID, Integer> HITS = new HashMap<>();
 	private static final String GROUND = System.getProperty("mistinn.still.ground", "");

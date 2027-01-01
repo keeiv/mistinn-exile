@@ -1,5 +1,6 @@
 package life.shizune.mistinn.thorn;
 
+import life.shizune.mistinn.hunt.Headway;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -29,6 +30,11 @@ final class ThornSteps {
 	private static final int GOES_FOR = 110;
 	private static final float OFF = 7.0F;
 
+	/** How long something may lie between them before it goes up over it, in ticks, and how far over it somebody is who is not on its level at all. */
+	private static final int KEPT_OFF = 50;
+	private static final double LEVEL = 6.0;
+
+	private int kept;
 	private int prowled;
 	private boolean left;
 	/** Where it is making for to have room, and for how long still. */
@@ -43,6 +49,10 @@ final class ThornSteps {
 	/** One tick of going about on the ground. */
 	void goes(final ThornSight sight, final ThornIntent intent) {
 		double far = sight.far();
+		Vec3 them = sight.foe().at();
+		boolean between = !this.crown.swims() && them.y - sight.feet().y < LEVEL && !this.lie.bears(sight.feet(), them);
+		// a roof is still a roof: whoever is under one it waits for
+		this.kept = between && Headway.inTheOpen(sight.foe().who) ? this.kept + 1 : 0;
 		if (this.makesRoom(sight)) {
 			return;
 		}
@@ -105,6 +115,11 @@ final class ThornSteps {
 		}
 		this.treads(OFF, yaw(feet, this.room), true);
 		return true;
+	}
+
+	/** Whether there has been ground between them for some time that it cannot cross: a ledge, a ditch, a wall. */
+	boolean barred() {
+		return this.kept > KEPT_OFF;
 	}
 
 	/** Whether it is on its way off to have room. */
