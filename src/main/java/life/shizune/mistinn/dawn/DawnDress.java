@@ -165,7 +165,7 @@ public final class DawnDress implements Dress {
 	private void head(final Body body, final float time) {
 		Pose pose = body.pose;
 		float jaw = body.ask(Channel.JAW);
-		float back = this.laid.toward(Math.clamp(body.ask(EARS), -0.7F, 1.0F), time);
+		float back = this.laid.toward(Math.clamp(body.ask(EARS) + body.ask(Channel.RIGHT_WING_RAISE), -0.7F, 1.0F), time);
 		float bared = this.snarl.toward(Math.clamp(body.ask(SNARL) + body.ask(Channel.RIGHT_WING_FOLD) + jaw / 60.0F, 0.0F, 1.2F), time);
 		for (int side = 0; side < 2; side++) {
 			float s = side == 0 ? 1.0F : -1.0F;
