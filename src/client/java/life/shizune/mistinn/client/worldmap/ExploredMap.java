@@ -222,7 +222,7 @@ public final class ExploredMap {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 		int x0 = cx << 4;
 		int z0 = cz << 4;
-		Region region = region(Math.floorDiv(x0, REGION), Math.floorDiv(z0, REGION), true);
+		Region region = region(Math.floorDiv(x0, REGION), Math.floorDiv(z0, REGION));
 		UNSEEN.remove(ChunkPos.pack(region.rx, region.rz));
 		boolean changed = false;
 		for (int x = x0; x < x0 + 16; x++) {
@@ -246,15 +246,13 @@ public final class ExploredMap {
 		}
 	}
 
-	private static @Nullable Region region(final int rx, final int rz, final boolean make) {
+	/** A region in memory, read back in from its picture if there is one, or else empty. */
+	private static Region region(final int rx, final int rz) {
 		long key = ChunkPos.pack(rx, rz);
 		Region region = REGIONS.get(key);
 		if (region != null) {
 			region.used = ticks;
 			return region;
-		}
-		if (!make) {
-			return null;
 		}
 		NativeImage pixels = null;
 		Path file = file(rx, rz);
@@ -289,7 +287,7 @@ public final class ExploredMap {
 				}
 				return null;
 			}
-			region = region(rx, rz, true);
+			region = region(rx, rz);
 			read = System.nanoTime();
 		}
 		region.used = ticks;
@@ -311,31 +309,41 @@ public final class ExploredMap {
 
 	/** Whether this column has been seen. */
 	public static boolean seen(final int x, final int z) {
-		Region region = region(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION), folder != null && Files.exists(file(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION))));
-		return region != null && (region.pixels.getPixel(Math.floorMod(x, REGION), Math.floorMod(z, REGION)) >>> 24) != 0;
+		return colourAt(x, z) != 0;
 	}
 
 	/** The colour this column was last seen in (opaque), or 0 if it has not been seen. */
 	public static int colourAt(final int x, final int z) {
-		int rx = Math.floorDiv(x, REGION);
-		int rz = Math.floorDiv(z, REGION);
+		Region region = remembered(Math.floorDiv(x, REGION), Math.floorDiv(z, REGION));
+		if (region == null) {
+			return 0;
+		}
+		int pixel = region.pixels.getPixel(Math.floorMod(x, REGION), Math.floorMod(z, REGION));
+		return (pixel >>> 24) == 0 ? 0 : pixel;
+	}
+
+	/**
+	 * A region in memory, or read back in if it was ever written out; null when nothing of it has been seen. It is asked for
+	 * many columns at a time, every frame the map is open, so whether there is a picture of it on disk is looked up once.
+	 */
+	private static @Nullable Region remembered(final int rx, final int rz) {
 		long key = ChunkPos.pack(rx, rz);
 		Region region = REGIONS.get(key);
 		if (region == null) {
-			// asked for many columns at a time: whether a region has a picture on disk is looked up once
-			if (UNSEEN.contains(key)) {
-				return 0;
+			if (folder == null || UNSEEN.contains(key)) {
+				return null;
 			}
-			Path file = file(rx, rz);
-			region = region(rx, rz, file != null && Files.exists(file));
-			if (region == null) {
-				UNSEEN.add(key);
-				return 0;
+			if (!Files.exists(file(rx, rz))) {
+				// one still being written out for the first time is not there yet, and will be
+				if (writing.isDone()) {
+					UNSEEN.add(key);
+				}
+				return null;
 			}
+			region = region(rx, rz);
 		}
 		region.used = ticks;
-		int pixel = region.pixels.getPixel(Math.floorMod(x, REGION), Math.floorMod(z, REGION));
-		return (pixel >>> 24) == 0 ? 0 : pixel;
+		return region;
 	}
 
 	private static @Nullable Path file(final int rx, final int rz) {
