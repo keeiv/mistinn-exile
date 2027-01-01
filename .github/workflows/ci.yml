@@ -32,8 +32,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Style
         run: ./gradlew checkstyleMain checkstyleClient checkstyleGametest --no-daemon
+      # the first half of the server's tests; the second runs in Boot, at the same time
       - name: Build
-        run: ./gradlew build --no-daemon
+        run: ./gradlew build -PtestHalf=first --no-daemon
       - uses: actions/upload-artifact@v5
         with:
           name: mistinn-jar

@@ -1,8 +1,10 @@
 name: Boot
 
 # The game actually started, both ways: a dedicated server with the mod on it (no client anywhere), and the client on
-# a machine with no screen and no graphics card (SDL off screen, Mesa drawing in software). Each runs one short test
-# and stops. Called by CI on every pull request and by Release before anything is published.
+# a machine with no screen and no graphics card (SDL off screen, Mesa drawing in software). The client runs one short
+# test and stops; the server runs the second half of the server's tests, the first being Build's (TestHalves), so each
+# test runs once and neither machine waits for them all. Called by CI on every pull request and by Release before
+# anything is published.
 on:
   workflow_call:
 
@@ -21,8 +23,8 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
-      - name: Start a dedicated server and run the boot test
-        run: ./gradlew runGameTest --no-daemon
+      - name: Start a dedicated server and run its half of the tests
+        run: ./gradlew runGameTest -PtestHalf=second --no-daemon
       - if: failure()
         uses: actions/upload-artifact@v5
         with:
