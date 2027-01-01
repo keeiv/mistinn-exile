@@ -141,6 +141,7 @@ public final class MistinnWendrakeWayTest {
 		ServerPlayer[] back = new ServerPlayer[1];
 		helper.startSequence()
 			.thenIdle(400)
+			.thenWaitUntil(() -> helper.assertTrue(Keeping.find(hunter) != null, "it is up and about"))
 			.thenExecute(() -> {
 				Wendrake now = Keeping.find(hunter);
 				helper.assertTrue(now != null && now.isComing() && now.getX() < 405.0, "it has set out: " + (now == null ? "lost" : now.getX()));
@@ -178,6 +179,8 @@ public final class MistinnWendrakeWayTest {
 		Wendrake[] lost = new Wendrake[1];
 		helper.startSequence()
 			.thenIdle(200)
+			// the ground under it is made in its own time, however fast the ticks go by
+			.thenWaitUntil(() -> helper.assertTrue(Keeping.find(hunter) != null, "it is up and about"))
 			.thenExecute(() -> {
 				lost[0] = Keeping.find(hunter);
 				lost[0].discard();
