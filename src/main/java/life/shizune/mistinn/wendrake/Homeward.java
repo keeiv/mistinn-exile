@@ -28,6 +28,9 @@ public final class Homeward extends Goal {
 	static final int WATCHES = 1200;
 	/** So near home it no longer stops, for breath or for the dark. */
 	static final double IN_SIGHT = 160.0;
+	/** The hours the night is between. */
+	private static final long DUSK = 13000L;
+	private static final long DAWN = 23000L;
 	/** How near it counts as there, and how near is near enough when there is no way in to them. */
 	static final double THERE = 4.5;
 
@@ -47,6 +50,8 @@ public final class Homeward extends Goal {
 	/** What it has done of the way so far: ground covered, and nights slept. */
 	private double covered;
 	private int nights;
+	/** Whether any of the sleep it is in was at night: it lies down in a thunderstorm as well, and that is no night on the road. */
+	private boolean night;
 
 	private final Wayfinder finder;
 	private int clock;
@@ -198,8 +203,10 @@ public final class Homeward extends Goal {
 
 	private void sleep(final ServerLevel level, final BlockPos home) {
 		this.self.getNavigation().stop();
+		this.night |= hour(level) >= DUSK && hour(level) < DAWN;
 		if (!dark(level) || Trail.flat(this.self.blockPosition(), home) < IN_SIGHT / 2.0) {
-			this.nights++;
+			this.nights += this.night ? 1 : 0;
+			this.night = false;
 			this.turn(Stage.BREATHE, 60);
 		}
 	}
@@ -254,7 +261,12 @@ public final class Homeward extends Goal {
 
 	/** Whether it is too dark to go on: by the sky where there is one, and by the hour where there is none. */
 	static boolean dark(final ServerLevel level) {
-		return level.dimensionType().hasFixedTime() ? level.getGameTime() % 24000L >= 13000L : level.isDarkOutside();
+		return level.dimensionType().hasFixedTime() ? hour(level) >= DUSK : level.isDarkOutside();
+	}
+
+	/** The hour of the day there, from its dawn: by the clock of a world that has one, and by its age where the sky stands still. */
+	private static long hour(final ServerLevel level) {
+		return Math.floorMod(level.dimensionType().hasFixedTime() ? level.getGameTime() : level.getOverworldClockTime(), 24000L);
 	}
 
 	void save(final ValueOutput output) {
