@@ -101,7 +101,8 @@ public final class FenGas {
 				}
 				continue;
 			}
-			if (server.getTickCount() % 20 == 0 && !RESTING.containsKey(id) && inMire(player) && flame(player)
+			// the flame first: a look at the ground can bring a whole chunk in, and hardly anyone holds one
+			if (server.getTickCount() % 20 == 0 && !RESTING.containsKey(id) && flame(player) && inMire(player)
 				&& (certain || level.getRandom().nextInt(ODDS) == 0)) {
 				HISSING.put(id, HISS);
 				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.mistinn.fen_gas.hiss")

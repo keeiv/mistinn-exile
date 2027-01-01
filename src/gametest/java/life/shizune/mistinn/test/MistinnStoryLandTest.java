@@ -45,7 +45,10 @@ public final class MistinnStoryLandTest implements FabricClientGameTest {
 				context.waitTicks(40);
 				time(world, seed, "the shaft", server -> deep("ensureShaft", server));
 				context.waitTicks(40);
-				time(world, seed, "the vein in the Nether", server -> deep("ensureVein", server, server.getLevel(Level.NETHER), new BlockPos(0, 64, 0)));
+				// the ground is asked for the first time, and it goes up once that is there
+				for (boolean[] up = {false}; !up[0]; context.waitTicks(10)) {
+					time(world, seed, "the vein in the Nether", server -> up[0] = (boolean) deep("ensureVein", server, server.getLevel(Level.NETHER), new BlockPos(0, 64, 0)));
+				}
 				context.waitTicks(40);
 				time(world, seed, "the anchor in the End", server -> deep("ensureAnchor", server, server.getLevel(Level.END)));
 				context.waitTicks(20);
