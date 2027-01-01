@@ -38,6 +38,11 @@ public record Coming(Act act, Way way, double shiftX, double shiftZ, float strid
 		return this.way.harm(this.off(path), margin);
 	}
 
+	/** When it gets to somebody who goes this way: what goes round comes to one place later than to another. */
+	public float comes(final Path path) {
+		return this.way.comes(this.off(path));
+	}
+
 	/** Somebody's way, seen from a blow that goes to another place than the one it was gone through for. */
 	private Path off(final Path path) {
 		if (this.shiftX == 0.0 && this.shiftZ == 0.0 && this.stride == 1.0F && this.turn == 0.0) {
