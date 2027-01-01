@@ -1,8 +1,10 @@
 package life.shizune.mistinn.test;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.path.ApostleMove;
 import life.shizune.mistinn.path.RustApostle;
@@ -30,28 +32,33 @@ import net.minecraft.world.phys.Vec3;
 public final class MistinnApostleBoutTest {
 	private static final int HALF = 17;
 	private static final int LASTS = 1200;
+	/** How long the ground may take to be at work before the bout begins. */
+	private static final int READY = 800;
 
 	private enum Way {
 		KEEPS_OFF, TRADES, CIRCLES
 	}
 
-	@GameTest(maxTicks = LASTS + 40)
+	@GameTest(maxTicks = READY + LASTS + 40)
 	public void oneWhoKeepsOff(final GameTestHelper helper) {
-		Bout bout = new Bout(helper, 175, Way.KEEPS_OFF);
-		helper.onEachTick(bout::tick);
-		helper.runAfterDelay(LASTS, () -> {
+		// three at once: how often the silk comes out in a single minute is anything from three times to eleven
+		List<Bout> bouts = Stream.of(175, 250, 275).map(high -> new Bout(helper, high, Way.KEEPS_OFF)).toList();
+		int[] over = {0};
+		bouts.forEach(bout -> bout.over(() -> {
 			bout.told();
-			helper.assertTrue(bout.lines() >= 4, "whoever keeps out of reach is gone after on the silk: " + bout.made);
 			bout.fair();
-			helper.succeed();
-		});
+			if (++over[0] == bouts.size()) {
+				helper.assertTrue(bouts.stream().mapToInt(Bout::lines).sum() >= 4 * bouts.size(),
+					"whoever keeps out of reach is gone after on the silk: " + bouts.stream().map(each -> each.made).toList());
+				helper.succeed();
+			}
+		}));
 	}
 
-	@GameTest(maxTicks = LASTS + 40)
+	@GameTest(maxTicks = READY + LASTS + 40)
 	public void oneWhoTrades(final GameTestHelper helper) {
 		Bout bout = new Bout(helper, 200, Way.TRADES);
-		helper.onEachTick(bout::tick);
-		helper.runAfterDelay(LASTS, () -> {
+		bout.over(() -> {
 			bout.told();
 			helper.assertTrue(bout.lines() * 3 < bout.all(), "beside them already, a line is the exception: " + bout.made);
 			bout.fair();
@@ -59,11 +66,10 @@ public final class MistinnApostleBoutTest {
 		});
 	}
 
-	@GameTest(maxTicks = LASTS + 40)
+	@GameTest(maxTicks = READY + LASTS + 40)
 	public void oneWhoCircles(final GameTestHelper helper) {
 		Bout bout = new Bout(helper, 225, Way.CIRCLES);
-		helper.onEachTick(bout::tick);
-		helper.runAfterDelay(LASTS, () -> {
+		bout.over(() -> {
 			bout.told();
 			bout.fair();
 			helper.succeed();
@@ -84,6 +90,7 @@ public final class MistinnApostleBoutTest {
 		private final java.util.ArrayDeque<String> lately = new java.util.ArrayDeque<>();
 		private String fell;
 		private long began = -1L;
+		private Runnable over = () -> { };
 
 		Bout(final GameTestHelper helper, final int high, final Way way) {
 			this.helper = helper;
@@ -111,8 +118,32 @@ public final class MistinnApostleBoutTest {
 			this.apostle.spar(this.hunter, 1.0F, 1.0F, Ferocity.MADE, null, false);
 		}
 
-		void tick() {
-			this.ticks++;
+		/** Has it fought, and then looks at what came of it. */
+		void over(final Runnable then) {
+			this.over = then;
+			this.helper.onEachTick(this::tick);
+		}
+
+		/** Whether all the ground is at work: until it is neither of them moves, and the minute would be running out before the first blow. */
+		private boolean ready() {
+			for (int x = -HALF; x <= HALF; x += HALF) {
+				for (int z = -HALF; z <= HALF; z += HALF) {
+					if (!this.helper.getLevel().isPositionEntityTicking(BlockPos.containing(this.middle).offset(x, 0, z))) {
+						return false;
+					}
+				}
+			}
+			return true;
+		}
+
+		private void tick() {
+			if (this.ticks >= LASTS || this.ticks == 0 && !this.ready()) {
+				return;
+			}
+			if (++this.ticks == LASTS) {
+				this.over.run();
+				return;
+			}
 			if (this.hunter.getHealth() < this.hunter.getMaxHealth()) {
 				this.struck++;
 			}

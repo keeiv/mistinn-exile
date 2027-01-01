@@ -34,6 +34,12 @@ public final class MistinnWendrakeWayTest {
 		return helper.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("mistinn-test", "wild")));
 	}
 
+	/** Fair weather there, for as long as it is asked for every tick: in a thunderstorm of the world's own it lies down and waits, ten minutes at a time. */
+	static void fair(final ServerLevel wild) {
+		wild.setRainLevel(0.0F);
+		wild.setThunderLevel(0.0F);
+	}
+
 	static BlockPos ground(final ServerLevel level, final int x, final int z) {
 		level.getChunk(x >> 4, z >> 4);
 		return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
@@ -87,6 +93,7 @@ public final class MistinnWendrakeWayTest {
 		boolean[] home = new boolean[lanes];
 		java.util.Arrays.fill(last, FAR);
 		helper.onEachTick(() -> {
+			fair(wild);
 			if (++ticks[0] == 3) {
 				// it sets out at first light
 				wild.dimensionType().defaultClock().ifPresent(clock -> wild.clockManager().setTotalTicks(clock, 240000L));

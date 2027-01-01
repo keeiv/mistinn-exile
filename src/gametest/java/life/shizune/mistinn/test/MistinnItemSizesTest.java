@@ -28,6 +28,29 @@ public final class MistinnItemSizesTest implements FabricClientGameTest {
 		if (TestFilter.skip(getClass())) {
 			return;
 		}
+		try (TestSingleplayerContext world = context.worldBuilder().create()) {
+			world.getConnection().waitForChunksRender();
+			// what an item carries is only known once a world is open
+			world.getServer().runOnServer(server -> sizes());
+			world.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				// a save from when a boat took one cell: it lay in a pocket, and the safe kept a stone
+				GridInventory old = GridService.get(player).with(Area.POCKETS, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.OAK_BOAT))))
+					.with(Area.SAFE, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.STONE, 12))));
+				GridService.set(player, old);
+				int moved = GridService.refit(player);
+				GridInventory now = GridService.get(player);
+				check(moved == 1, "one thing no longer fits where it lay: " + moved);
+				check(now.items(Area.POCKETS).isEmpty(), "the boat is out of the pocket");
+				check(player.getInventory().contains(new ItemStack(Items.OAK_BOAT)) || now.items(Area.BACKPACK).stream().anyMatch(p -> p.stack().is(Items.OAK_BOAT))
+					|| now.items(Area.RIG).stream().anyMatch(p -> p.stack().is(Items.OAK_BOAT)), "and kept, not lost");
+				check(now.items(Area.SAFE).size() == 1 && now.items(Area.SAFE).getFirst().stack().is(Items.STONE), "what still fits stays where it was");
+				check(GridService.refit(player) == 0, "and a second look finds nothing to move");
+			});
+		}
+	}
+
+	private static void sizes() {
 		size(Items.STONE, 2, 2, "a whole block");
 		size(Items.STONE_SLAB, 2, 1, "a slab, half of it");
 		size(Items.OAK_STAIRS, 2, 2, "stairs, nearly a block");
@@ -56,25 +79,6 @@ public final class MistinnItemSizesTest implements FabricClientGameTest {
 		size(Items.IRON_PICKAXE, 1, 3, "a pickaxe, as before");
 		size(MistinnItems.MASKS.get(0), 2, 1, "a face wrap over half the face");
 		size(MistinnItems.MASKS.get(6), 2, 2, "a mask over all of it");
-
-		try (TestSingleplayerContext world = context.worldBuilder().create()) {
-			world.getConnection().waitForChunksRender();
-			world.getServer().runOnServer(server -> {
-				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-				// a save from when a boat took one cell: it lay in a pocket, and the safe kept a stone
-				GridInventory old = GridService.get(player).with(Area.POCKETS, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.OAK_BOAT))))
-					.with(Area.SAFE, List.of(new Placed(0, 0, 0, false, new ItemStack(Items.STONE, 12))));
-				GridService.set(player, old);
-				int moved = GridService.refit(player);
-				GridInventory now = GridService.get(player);
-				check(moved == 1, "one thing no longer fits where it lay: " + moved);
-				check(now.items(Area.POCKETS).isEmpty(), "the boat is out of the pocket");
-				check(player.getInventory().contains(new ItemStack(Items.OAK_BOAT)) || now.items(Area.BACKPACK).stream().anyMatch(p -> p.stack().is(Items.OAK_BOAT))
-					|| now.items(Area.RIG).stream().anyMatch(p -> p.stack().is(Items.OAK_BOAT)), "and kept, not lost");
-				check(now.items(Area.SAFE).size() == 1 && now.items(Area.SAFE).getFirst().stack().is(Items.STONE), "what still fits stays where it was");
-				check(GridService.refit(player) == 0, "and a second look finds nothing to move");
-			});
-		}
 	}
 
 	private static void size(final Item item, final int width, final int height, final String what) {
