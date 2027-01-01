@@ -34,6 +34,8 @@ import net.minecraft.world.phys.Vec3;
 /** A thorncrown nobody has sent for, in somebody else's hunt: when it stirs, when it does not, and who has the beast in the end. */
 public final class MistinnThornIntrusionTest {
 	private static final int SETTLES = 70;
+	/** How much of the beast a hunter leaves standing for it to take. */
+	private static final float LEFT_FOR_IT = 20.0F;
 
 	/** One hunt with one of them in it, on ground of its own. */
 	static final class Hunt {
@@ -122,8 +124,9 @@ public final class MistinnThornIntrusionTest {
 		helper.onEachTick(() -> {
 			hunt.step();
 			hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
-			// the last of it is left to whoever comes for that: a hunter may be the quicker of the two
-			if (hunt.tick > SETTLES && hunt.tick % 20 == 0 && hunt.prey.getHealth() > 16.0F) {
+			// the last of it is left to whoever comes for that: a hunter may be the quicker of the two. Never less than the
+			// twenty it is to have taken: now and then there were eighteen left, and it was blamed for taking no more
+			if (hunt.tick > SETTLES && hunt.tick % 20 == 0 && hunt.prey.getHealth() > LEFT_FOR_IT + 12.0F) {
 				hunt.cuts(12.0F);
 			}
 			hunt.load = Math.max(hunt.load, ThornHand.load(hunt.crown));
@@ -133,7 +136,7 @@ public final class MistinnThornIntrusionTest {
 				int hung = ThornHand.load(hunt.crown);
 				boolean back = ThornChecks.returns(hunt.hunter);
 				hunt.over("the whole of it");
-				helper.assertTrue(hunt.taken && hunt.tale.took() > 20.0F, "it does not have the beast");
+				helper.assertTrue(hunt.taken && hunt.tale.took() > LEFT_FOR_IT, "it does not have the beast: " + hunt.tale.took() + " taken, " + (hunt.taken ? "dead" : "alive"));
 				helper.assertTrue(held, "it does not have the pay");
 				helper.assertTrue(hunt.load > 0, "it does not show what it has");
 				helper.assertFalse(hunt.kept, "some of it would be saved");
