@@ -1,6 +1,7 @@
 package life.shizune.mistinn.dawn;
 
 import java.util.List;
+import life.shizune.mistinn.hunt.Headway;
 import life.shizune.mistinn.wits.Lie;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -32,11 +33,15 @@ final class DawnSteps {
 	private static final double DRAWS_OFF = 19.0;
 	private static final int GOES_FOR = 90;
 	private static final float OFF = 11.0F;
+	/** How long something may lie between them before it goes up over it, in ticks, and how far over it somebody is who is not on its level at all. */
+	private static final int KEPT_OFF = 40;
+	private static final double LEVEL = 6.0;
 
 	private final Dawnmane dawn;
 	private final Lie lie;
 	private boolean left;
 	private int kept;
+	private int keptOff;
 	private double ran;
 	private @Nullable Vec3 was;
 	/** Where it is making for to have room, and for how long still. */
@@ -50,6 +55,10 @@ final class DawnSteps {
 
 	/** One tick of going about them; {@code faces} once it has made up its mind to do something, and wants them before it. */
 	void goes(final DawnSight sight, final DawnIntent intent, final boolean faces) {
+		Vec3 them = sight.foe().at();
+		boolean between = them.y - sight.feet().y < LEVEL && !this.lie.bears(sight.feet(), them);
+		// a roof is still a roof: whoever is under one it waits for
+		this.keptOff = between && Headway.inTheOpen(sight.foe().who) ? this.keptOff + 1 : 0;
 		if (this.makesRoom(sight)) {
 			return;
 		}
@@ -136,6 +145,11 @@ final class DawnSteps {
 		}
 		this.treads(OFF, yaw(feet, this.room), true);
 		return true;
+	}
+
+	/** Whether there has been ground between them for some time that it cannot cross: a ledge, a ditch, a wall. */
+	boolean barred() {
+		return this.keptOff > KEPT_OFF;
 	}
 
 	/** Whether it is on its way off to have room. */

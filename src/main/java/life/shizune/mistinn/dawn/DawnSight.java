@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
  * that all it weighs is weighed against the same moment.
  */
 record DawnSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand, double near, double wall, Lie lie, List<Mark> marks, float light, boolean burning,
-	int paws) {
+	int paws, boolean barred) {
 	/** One of its prints, in its own frame, and how long that still has, in ticks. */
 	record Mark(DawnPrint print, double x, double z, int left) {
 		double far() {
@@ -57,7 +57,7 @@ record DawnSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand,
 			return new Mark(each, lies[0], lies[1], each.left());
 		}).toList();
 		return new DawnSight(foe, time, feet, yaw, new Guess.Stand(at[0], now.y - feet.y, at[1], way[0] * carries, way[1] * carries, off[0], off[1], foe.busy()), off[2],
-			lie.room(now, away.x, away.z, LOOKS), lie, marks, dawn.embers().held(), dawn.embers().burning(), dawn.paws());
+			lie.room(now, away.x, away.z, LOOKS), lie, marks, dawn.embers().held(), dawn.embers().burning(), dawn.paws(), dawn.will().mind().steps().barred());
 	}
 
 	/** The way straight off its body from somebody who stands here, and how far they are from it. */
@@ -107,7 +107,7 @@ record DawnSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand,
 
 	/** Whether they are where nothing that it does from the ground can come to them. */
 	boolean up() {
-		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH;
+		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH || this.barred;
 	}
 
 	double far() {
