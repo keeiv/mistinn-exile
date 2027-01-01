@@ -1,4 +1,7 @@
 {
+  "textures": {
+    "particle": "#head"
+  },
   "gui_light": "front",
   "elements": [
     {
