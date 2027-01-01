@@ -11,7 +11,7 @@ import net.minecraft.gametest.framework.GameTestBatch;
  */
 public final class TestHalves {
 	/** How many batches the first machine takes; it also compiles and checks the style, so its tests are the fewer. */
-	private static final int FIRST = 3;
+	private static final int FIRST = 2;
 
 	private TestHalves() {
 	}
@@ -19,6 +19,11 @@ public final class TestHalves {
 	/** The batches this run is to do, out of all there are. */
 	public static List<GameTestBatch> of(final List<GameTestBatch> all) {
 		String half = System.getProperty("mistinn.testhalf", "");
+		// batches of one world and one environment come in the same order everywhere; of several, each machine might put
+		// its own first, and the two halves would no longer make a whole
+		if (!half.isEmpty() && all.stream().map(batch -> batch.environment().getRegisteredName() + " in " + batch.dimension().identifier()).distinct().count() > 1) {
+			throw new IllegalStateException("the tests are of more than one environment: give their batches an order before halving them");
+		}
 		int cut = Math.min(FIRST, all.size());
 		List<GameTestBatch> mine = switch (half) {
 			case "" -> all;

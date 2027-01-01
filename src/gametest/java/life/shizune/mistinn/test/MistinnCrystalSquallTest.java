@@ -78,7 +78,9 @@ public final class MistinnCrystalSquallTest implements FabricClientGameTest {
 			check(context.computeOnClient(mc -> SquallClient.haze() > 0.0F), "and the haze begins to come in");
 
 			// it breaks: out under the open sky the hunter is cut, and the helmet worn
-			context.waitTicks(30);
+			for (int i = 0; i < 100 && !world.getServer().computeOnServer(server -> Squall.sky(player(server)) == Squall.Stage.RAGING); i++) {
+				context.waitTick();
+			}
 			check(world.getServer().computeOnServer(server -> Squall.sky(player(server)) == Squall.Stage.RAGING), "it breaks");
 			float[] health = new float[1];
 			world.getServer().runOnServer(server -> {
