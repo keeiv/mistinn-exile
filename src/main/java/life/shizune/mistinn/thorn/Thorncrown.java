@@ -1,14 +1,14 @@
 package life.shizune.mistinn.thorn;
 
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
 import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.Firstborn;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntRewards;
-import life.shizune.mistinn.hunt.ThornLetter;
+import life.shizune.mistinn.hunt.Letter;
+import life.shizune.mistinn.hunt.Summons;
+import life.shizune.mistinn.hunt.ThornSpoils;
 import life.shizune.mistinn.living.Body;
 import life.shizune.mistinn.living.Build;
 import life.shizune.mistinn.living.Carriage;
@@ -17,6 +17,7 @@ import life.shizune.mistinn.living.Dress;
 import life.shizune.mistinn.living.Hands;
 import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.living.Skeleton;
+import life.shizune.mistinn.registry.HuntItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -31,6 +32,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -40,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * opened it comes and goes as it likes, and cannot be brought down. What it does is in {@link ThornMove}, what its body
  * strikes in {@link ThornBlows}, what has been done to it in {@link ThornWounds}, and what it is after in {@link ThornWill}.
  */
-public final class Thorncrown extends LivingBeast {
+public final class Thorncrown extends LivingBeast implements Firstborn {
 	/** An uninvited one leaves by itself after this many ticks. */
 	public static final int STAY = 90 * 20;
 	/** The share of its health a visitor does not stay to lose. */
@@ -59,10 +61,7 @@ public final class Thorncrown extends LivingBeast {
 	private final ThornWill will = new ThornWill(this);
 	private final ThornWaters waters = new ThornWaters(this, this.will.lie());
 	private @Nullable ThornDress dress;
-	private boolean visiting = true;
-	private Set<UUID> signatories = Set.of();
-	private boolean driven;
-	private boolean shrugs;
+	private final Summons summons = new Summons(this, STAYS_FOR, true);
 
 	public Thorncrown(final EntityType<? extends Thorncrown> type, final Level level) {
 		super(type, level);
@@ -92,25 +91,50 @@ public final class Thorncrown extends LivingBeast {
 
 	// ── Who it is here for ─────────────────────────────────────────
 
-	/** Only a hunt opened by the letter can commission a kill. */
+	@Override
+	public GreatBeast beast() {
+		return this;
+	}
+
+	@Override
+	public Summons summons() {
+		return this.summons;
+	}
+
+	@Override
+	public Item keepsake() {
+		return HuntItems.TWIN_THORN;
+	}
+
+	@Override
 	public void commission(final List<ServerPlayer> party) {
-		this.signatories = party.stream().map(ServerPlayer::getUUID).collect(Collectors.toUnmodifiableSet());
-		this.visiting = false;
+		Firstborn.super.commission(party);
 		this.xpReward = 600;
 	}
 
-	public boolean signed(final UUID hunter) {
-		return this.signatories.contains(hunter);
+	@Override
+	public void awaits() {
+		this.errand().mourns();
 	}
 
-	/** Whether nobody has sent for it. */
-	public boolean visiting() {
-		return this.visiting;
+	@Override
+	public void visits(final GreatBeast quarry, final boolean again) {
+		this.errand().after(quarry, again);
 	}
 
-	/** Whether it has been made to leave, and has not merely had enough. */
-	public boolean repulsed() {
-		return this.driven;
+	@Override
+	public void met(final ServerPlayer hunter) {
+		this.errand().shows(ThornSpoils.held(hunter));
+	}
+
+	@Override
+	public boolean shams() {
+		return this.errand().shams();
+	}
+
+	@Override
+	public boolean robbed() {
+		return this.errand().robbed();
 	}
 
 	/** What it has come for, when nobody has sent for it. */
@@ -120,7 +144,7 @@ public final class Thorncrown extends LivingBeast {
 
 	/** Whether it takes any notice of a hunter: of whoever sent for it, or of everybody if nobody has. */
 	boolean minds(final ServerPlayer hunter) {
-		return this.visiting || this.signed(hunter.getUUID());
+		return this.summons.minds(hunter);
 	}
 
 	/** Whether it is on its way out. */
@@ -128,12 +152,12 @@ public final class Thorncrown extends LivingBeast {
 		return this.doing() == ThornMove.WITHDRAW;
 	}
 
-	/** Takes itself off, whatever it was about. */
+	@Override
 	public void leave() {
 		if (!this.leaving()) {
 			this.setTarget(null);
 			this.lookAt(null);
-			this.will.over(this.driven);
+			this.will.over(this.repulsed());
 			this.perform(ThornMove.WITHDRAW);
 		}
 	}
@@ -198,7 +222,7 @@ public final class Thorncrown extends LivingBeast {
 
 	@Override
 	public String hide() {
-		return ThornLetter.KIND;
+		return Letter.THORNCROWN.kind();
 	}
 
 	@Override
@@ -319,7 +343,7 @@ public final class Thorncrown extends LivingBeast {
 	@Override
 	public void tick() {
 		if (this.level() instanceof ServerLevel && this.isAlive()) {
-			if (this.visiting && (this.driven || this.tickCount >= STAY && !this.errand().stays())) {
+			if (this.visiting() && (this.repulsed() || this.tickCount >= STAY && !this.errand().stays())) {
 				this.leave();
 			}
 			if (this.leaving() && this.moment() > ThornMove.WITHDRAW.clip.length - 0.15F) {
@@ -479,23 +503,13 @@ public final class Thorncrown extends LivingBeast {
 
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
-		if (!this.visiting && source.getEntity() instanceof ServerPlayer player && !this.signed(player.getUUID())) {
-			return false;
-		}
-		// what a beast does to it is little, and never what makes it leave
-		this.shrugs = source.getEntity() instanceof GreatBeast;
-		return !this.leaving() && super.hurtServer(level, source, this.shrugs ? amount * 0.25F : amount);
+		return !this.summons.bars(source) && !this.leaving() && super.hurtServer(level, source, this.summons.weighs(source, amount));
 	}
 
 	@Override
 	public void setHealth(final float health) {
-		// intercept the final amount after armour and effects, before death, loot or kill triggers
-		if (this.visiting && !this.level().isClientSide() && health <= this.getMaxHealth() * STAYS_FOR) {
-			this.driven |= !this.shrugs;
-			super.setHealth(this.getMaxHealth() * STAYS_FOR + (this.shrugs ? 1.0F : 0.0F));
-			return;
-		}
-		super.setHealth(health);
+		// the game sets it once before any of this is made
+		super.setHealth(this.summons == null ? health : this.summons.leaves(health));
 	}
 
 	@Override

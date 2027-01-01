@@ -90,8 +90,7 @@ final class ThornWill {
 
 	/** How far the fight has gone: 0 at first, 3 at the last. A visitor goes through all of it in what it stays to lose. */
 	int stage() {
-		float share = this.crown.getHealth() / this.crown.getMaxHealth();
-		share = this.crown.visiting() ? (share - Thorncrown.STAYS_FOR) / (1.0F - Thorncrown.STAYS_FOR) : share;
+		float share = this.crown.summons().share();
 		int stage = 0;
 		while (stage < STAGES.length && share <= STAGES[stage]) {
 			stage++;

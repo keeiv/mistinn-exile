@@ -1,7 +1,7 @@
 package life.shizune.mistinn.client.hunt;
 
 import life.shizune.mistinn.hunt.Departure;
-import life.shizune.mistinn.hunt.ThornLetter;
+import life.shizune.mistinn.hunt.Letter;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -22,6 +22,6 @@ public final class ThornLetterScreen extends LetterScreen {
 
 	@Override
 	protected void accept() {
-		ClientPlayNetworking.send(new Departure.AskPayload(this.at, ThornLetter.KIND, 0, false));
+		ClientPlayNetworking.send(new Departure.AskPayload(this.at, Letter.THORNCROWN.kind(), 0, false));
 	}
 }

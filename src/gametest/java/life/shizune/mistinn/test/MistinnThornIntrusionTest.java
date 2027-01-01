@@ -6,7 +6,7 @@ import java.util.Set;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.ThornChecks;
-import life.shizune.mistinn.hunt.ThornLetter;
+import life.shizune.mistinn.hunt.ThornPursuit;
 import life.shizune.mistinn.hunt.ThornSpoils;
 import life.shizune.mistinn.hunt.Trap;
 import life.shizune.mistinn.registry.GearBlocks;
@@ -329,16 +329,16 @@ public final class MistinnThornIntrusionTest {
 		helper.onEachTick(() -> {
 			hunt.step();
 			if (hunt.tick == 40) {
-				heard[0] = hunt.hunter.hasAttached(ThornLetter.PURSUIT);
+				heard[0] = hunt.hunter.hasAttached(ThornPursuit.PURSUIT);
 				ServerLevel other = hunt.level.getServer().getLevel(Level.NETHER);
 				hunt.hunter.teleportTo(other, 0.5, 100.0, 0.5, Set.of(), 0.0F, 0.0F, true);
 			}
 			if (hunt.tick == 60) {
-				heard[1] = hunt.hunter.level() == hunt.level || hunt.hunter.hasAttached(ThornLetter.PURSUIT);
+				heard[1] = hunt.hunter.level() == hunt.level || hunt.hunter.hasAttached(ThornPursuit.PURSUIT);
 				hunt.puts(0.0, 7.0);
 			}
 			if (hunt.tick == 90) {
-				heard[2] = hunt.hunter.hasAttached(ThornLetter.PURSUIT);
+				heard[2] = hunt.hunter.hasAttached(ThornPursuit.PURSUIT);
 				hunt.over("another world");
 				helper.assertTrue(heard[0], "it is not heard at all");
 				helper.assertFalse(heard[1], "it goes with them");

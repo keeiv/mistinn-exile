@@ -52,7 +52,7 @@ public final class Departure {
 				? ask(hunter, payload.ledger(), payload.kind(), payload.level(), payload.chain()) : Result.AWAY;
 			refuse(hunter, result);
 		});
-		ThornLetter.register();
+		ThornPursuit.register();
 		HuntTrip.register();
 		Writ.register();
 		HuntPlaque.register();
@@ -88,8 +88,9 @@ public final class Departure {
 		if (world.dimension() != Level.OVERWORLD || world.getDifficulty() == Difficulty.PEACEFUL) {
 			return Result.ELSEWHERE;
 		}
-		if (ThornLetter.KIND.equals(kind)) {
-			return ThornLetter.accept(hunter, ledger, level, chain);
+		Letter letter = Letter.of(kind);
+		if (letter != null) {
+			return letter.accept(hunter, ledger, level, chain);
 		}
 		HuntSpawns.Rule rule = rule(kind);
 		if (rule == null) {

@@ -22,7 +22,7 @@ public class HuntersLedgerBlock extends FacingBlock {
 	@Override
 	protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
 		if (player instanceof ServerPlayer hunter) {
-			ServerPlayNetworking.send(hunter, new Departure.OpenPayload(pos, Writ.now(), WorksPostBlockEntity.near(level, pos, Work.LODGE, WorkService.REACH), ThornLetter.open(hunter)));
+			ServerPlayNetworking.send(hunter, new Departure.OpenPayload(pos, Writ.now(), WorksPostBlockEntity.near(level, pos, Work.LODGE, WorkService.REACH), Letter.open(hunter)));
 		}
 		return InteractionResult.SUCCESS;
 	}

@@ -9,7 +9,7 @@ import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.HuntTrip;
 import life.shizune.mistinn.hunt.ThornChecks;
-import life.shizune.mistinn.hunt.ThornLetter;
+import life.shizune.mistinn.hunt.Letter;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.story.WorldMode;
 import life.shizune.mistinn.thorn.ThornHand;
@@ -54,7 +54,7 @@ public final class MistinnThornTest implements FabricClientGameTest {
 				ServerLevel level = server.overworld();
 				ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
 				level.setAttached(WorldMode.ATTACHMENT, WorldMode.STORY);
-				check(Departure.ask(hunter, BlockPos.ZERO, ThornLetter.KIND, 0, false) == Departure.Result.CLOSED, "early letter");
+				check(Departure.ask(hunter, BlockPos.ZERO, Letter.THORNCROWN.kind(), 0, false) == Departure.Result.CLOSED, "early letter");
 				this.visitor = this.visit.arrive(level, hunter);
 				this.visitor.snapTo(0.0, 200.0, 0.0, 0.0F, 0.0F);
 				this.visitor.setNoAi(true);
@@ -116,11 +116,11 @@ public final class MistinnThornTest implements FabricClientGameTest {
 						Trials.give(hunter, trial, false);
 					}
 				}
-				check(ThornLetter.open(hunter), "all wishes left the seal closed");
-				check(Departure.ask(hunter, BlockPos.ZERO, ThornLetter.KIND, 1, false) == Departure.Result.CLOSED, "frenzy");
-				check(Departure.ask(hunter, BlockPos.ZERO, ThornLetter.KIND, 0, true) == Departure.Result.CLOSED, "chain");
+				check(Letter.open(hunter), "all wishes left the seal closed");
+				check(Departure.ask(hunter, BlockPos.ZERO, Letter.THORNCROWN.kind(), 1, false) == Departure.Result.CLOSED, "frenzy");
+				check(Departure.ask(hunter, BlockPos.ZERO, Letter.THORNCROWN.kind(), 0, true) == Departure.Result.CLOSED, "chain");
 				server.overworld().setAttached(WorldMode.ATTACHMENT, WorldMode.FREE);
-				check(!ThornLetter.open(hunter), "outside the story");
+				check(!Letter.open(hunter), "outside the story");
 			});
 			context.waitTicks(6);
 			context.runOnClient(mc -> {
@@ -185,8 +185,8 @@ public final class MistinnThornTest implements FabricClientGameTest {
 			server.overworld().setAttached(WorldMode.ATTACHMENT, WorldMode.STORY);
 			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 			player.setGameMode(GameType.CREATIVE);
-			check(Departure.ask(player, player.blockPosition(), ThornLetter.KIND, 0, false) == Departure.Result.GONE, "signed hunt");
-			check(Departure.ask(player, player.blockPosition(), ThornLetter.KIND, 0, false) == Departure.Result.BUSY, "second letter");
+			check(Departure.ask(player, player.blockPosition(), Letter.THORNCROWN.kind(), 0, false) == Departure.Result.GONE, "signed hunt");
+			check(Departure.ask(player, player.blockPosition(), Letter.THORNCROWN.kind(), 0, false) == Departure.Result.BUSY, "second letter");
 		});
 		for (int i = 0; i < 90 && world.getServer().computeOnServer(server -> HuntTrip.quarry(server.getPlayerList().getPlayers().getFirst()) == null); i++) {
 			context.waitTicks(10);

@@ -12,7 +12,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** A fixed first roll brings a visitor to the test hunt. Only the long wait before it arrives is skipped. */
 public final class ThornChecks {
-	private final ThornVisit visit = new ThornVisit();
+	private final Visit visit = new Visit();
 	private GreatBeast prey;
 
 	public Thorncrown arrive(final ServerLevel level, final ServerPlayer hunter) {
@@ -23,7 +23,7 @@ public final class ThornChecks {
 		for (int i = 0; i < 500; i++) {
 			this.visit.tick(level, List.of(hunter), prey);
 		}
-		if (hunter.hasAttached(ThornLetter.PURSUIT)) {
+		if (hunter.hasAttached(ThornPursuit.PURSUIT)) {
 			throw new AssertionError("a visit before the first blow");
 		}
 		prey.setHealth(prey.getMaxHealth() - 1.0F);
@@ -49,7 +49,7 @@ public final class ThornChecks {
 
 	public void settle(final ServerPlayer hunter) {
 		this.visit.tick(hunter.level(), List.of(hunter), null);
-		if (hunter.hasAttached(ThornLetter.PURSUIT)) {
+		if (hunter.hasAttached(ThornPursuit.PURSUIT)) {
 			throw new AssertionError("the music survived the visitor");
 		}
 	}

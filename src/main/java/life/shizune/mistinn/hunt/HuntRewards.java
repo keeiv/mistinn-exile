@@ -73,17 +73,19 @@ public final class HuntRewards {
 			// a beast brought down on the duel ground pays nothing: it was a practice fight
 			return;
 		}
-		if (beast instanceof Thorncrown crownBeast) {
+		if (beast instanceof Firstborn firstborn) {
 			// one keepsake each, without counting an extra species towards the ordinary crowns
 			for (Map.Entry<UUID, Float> share : dealt.entrySet()) {
-				if (share.getValue() >= least && crownBeast.signed(share.getKey())) {
-					ThornSpoils.gives(level, share.getKey());
-					List<ItemStack> gift = List.of(new ItemStack(life.shizune.mistinn.registry.HuntItems.TWIN_THORN));
+				if (share.getValue() >= least && firstborn.signed(share.getKey())) {
+					if (beast instanceof Thorncrown) {
+						ThornSpoils.gives(level, share.getKey());
+					}
+					List<ItemStack> gift = List.of(new ItemStack(firstborn.keepsake()));
 					ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(share.getKey());
 					if (hunter == null || !hunter.isAlive()) {
 						keep(level.getServer(), OWED, share.getKey(), gift);
 					} else {
-						hunter.sendSystemMessage(Component.translatable("message.mistinn.thorncrown.farewell").withStyle(ChatFormatting.GOLD));
+						hunter.sendSystemMessage(Component.translatable("message.mistinn." + beast.kind() + ".farewell").withStyle(ChatFormatting.GOLD));
 						give(hunter, gift);
 					}
 				}

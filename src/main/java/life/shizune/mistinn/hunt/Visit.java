@@ -8,18 +8,26 @@ import life.shizune.mistinn.thorn.Thorncrown;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** One roll per quarry. The uninvited beast can never stand in for the one named in the contract; it can only have it first. */
-final class ThornVisit {
+/**
+ * One roll per quarry for one of the 祖龍種 to walk in on the hunt ({@link Firstborn}), and no more than one of them does. It can
+ * never stand in for the beast named in the contract.
+ */
+final class Visit {
+	/** Those that come uninvited, and out of how many hunts each of them does in one. */
+	private static final List<EntityType<? extends GreatBeast>> COME = List.of(HuntEntities.THORNCROWN);
+	private static final int ONE_IN = 5;
 	/** How far from the quarry it is first seen, at the least and at the most, and how many places are looked at. */
 	private static final double NEAREST = 34.0;
 	private static final double FARTHEST = 50.0;
@@ -31,7 +39,9 @@ final class ThornVisit {
 	private static final float WORTH_IT = 0.24F;
 
 	private int delay;
-	private @Nullable Thorncrown guest;
+	/** Which of them is coming, and it itself once it is here. */
+	private EntityType<? extends GreatBeast> who = HuntEntities.THORNCROWN;
+	private @Nullable Firstborn guest;
 	/** How long it has been gone for show, or less than nothing, and what it had left as it went. */
 	private int away = -1;
 	private float left;
@@ -41,8 +51,12 @@ final class ThornVisit {
 		this.delay = 0;
 		this.away = -1;
 		this.robbed = false;
-		if (!(quarry instanceof Thorncrown) && WorldMode.of(world.getServer()) == WorldMode.STORY
-			&& random.nextInt(5) == 0 && hunters.stream().anyMatch(hunter -> !ThornLetter.open(hunter))) {
+		if (quarry instanceof Firstborn || WorldMode.of(world.getServer()) != WorldMode.STORY) {
+			return;
+		}
+		int drawn = random.nextInt(ONE_IN);
+		if (drawn < COME.size() && hunters.stream().anyMatch(hunter -> !Letter.open(hunter))) {
+			this.who = COME.get(drawn);
 			this.delay = Mth.nextInt(random, 200, 480);
 		}
 	}
@@ -71,22 +85,22 @@ final class ThornVisit {
 		if (this.delay == 0 || prey.getHealth() >= prey.getMaxHealth() || --this.delay > 0 || WorldMode.of(world.getServer()) != WorldMode.STORY) {
 			return;
 		}
-		if (here.stream().anyMatch(hunter -> hunter.distanceTo(prey) <= 48.0 && !ThornLetter.open(hunter)) && this.arrive(world, prey, here, false)) {
+		if (here.stream().anyMatch(hunter -> hunter.distanceTo(prey) <= 48.0 && !Letter.open(hunter)) && this.arrive(world, prey, here, false)) {
 			for (ServerPlayer each : here) {
-				each.sendSystemMessage(Component.translatable("message.mistinn.thorncrown.intrusion").withStyle(ChatFormatting.RED));
-				this.guest.errand().shows(ThornSpoils.held(each));
+				each.sendSystemMessage(this.says("intrusion").withStyle(ChatFormatting.RED));
+				this.guest.met(each);
 			}
 		}
 	}
 
 	/** Sees whether it is still about, and what became of it if it is not. */
 	private void minds(final ServerLevel world, final List<ServerPlayer> here) {
-		this.robbed |= this.guest.errand().robbed();
-		if (!this.guest.isRemoved()) {
-			this.left = this.guest.getHealth();
+		this.robbed |= this.guest.robbed();
+		if (!this.guest.beast().isRemoved()) {
+			this.left = this.guest.beast().getHealth();
 			return;
 		}
-		if (this.guest.errand().shams()) {
+		if (this.guest.shams()) {
 			this.guest = null;
 			this.away = 0;
 			return;
@@ -116,7 +130,7 @@ final class ThornVisit {
 			}
 			BlockPos at = world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
 			double up = at.getY() - quarry.getY();
-			if (up < -10.0 || up > 24.0 || !world.getFluidState(at.below()).isEmpty() || !world.noCollision(HuntEntities.THORNCROWN.getSpawnAABB(at.getX() + 0.5, at.getY(), at.getZ() + 0.5))) {
+			if (up < -10.0 || up > 24.0 || !world.getFluidState(at.below()).isEmpty() || !world.noCollision(this.who.getSpawnAABB(at.getX() + 0.5, at.getY(), at.getZ() + 0.5))) {
 				continue;
 			}
 			double seen = 0.0;
@@ -130,22 +144,26 @@ final class ThornVisit {
 				best = at;
 			}
 		}
-		Thorncrown beast = best == null ? null : HuntEntities.THORNCROWN.create(world, EntitySpawnReason.EVENT);
-		if (beast == null) {
+		GreatBeast beast = best == null ? null : this.who.create(world, EntitySpawnReason.EVENT);
+		if (!(beast instanceof Firstborn comes)) {
 			return false;
 		}
 		float faces = (float) (Mth.atan2(best.getX() - quarry.getX(), quarry.getZ() - best.getZ()) * Mth.RAD_TO_DEG);
 		beast.snapTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, faces, 0.0F);
-		beast.errand().after(quarry, again);
+		comes.visits(quarry, again);
 		if (again) {
 			beast.setHealth(this.left);
 		}
 		if (!world.addFreshEntity(beast)) {
 			return false;
 		}
-		this.guest = beast;
+		this.guest = comes;
 		this.away = -1;
 		return true;
+	}
+
+	private MutableComponent says(final String what) {
+		return Component.translatable("message.mistinn." + this.guest.beast().kind() + "." + what);
 	}
 
 	void end(final ServerLevel world, final List<ServerPlayer> here) {
@@ -153,12 +171,12 @@ final class ThornVisit {
 		this.away = -1;
 		if (this.guest != null) {
 			boolean driven = this.guest.repulsed();
-			if (!this.guest.isRemoved()) {
+			if (!this.guest.beast().isRemoved()) {
 				// it has its own way of leaving
 				this.guest.leave();
 			}
-			here.forEach(each -> each.sendSystemMessage(Component.translatable("message.mistinn.thorncrown." + (driven ? "repelled" : "left")).withStyle(ChatFormatting.GOLD)));
-			if (driven) {
+			here.forEach(each -> each.sendSystemMessage(this.says(driven ? "repelled" : "left").withStyle(ChatFormatting.GOLD)));
+			if (driven && this.guest instanceof Thorncrown) {
 				// it lets go of what it is carrying, whichever hunt that was from
 				this.robbed = false;
 				here.forEach(each -> ThornSpoils.gives(world, each.getUUID()));
