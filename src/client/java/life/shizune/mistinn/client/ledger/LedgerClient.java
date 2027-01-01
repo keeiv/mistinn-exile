@@ -36,7 +36,7 @@ public final class LedgerClient {
 		// written out now and then, and when the hunter leaves the world or the game, not on every word from the server
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (ledger != null && mc.level != null && mc.level.getGameTime() % 100L == 0L) {
-				ledger.flush();
+				ledger.flushAside();
 			}
 		});
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> {
