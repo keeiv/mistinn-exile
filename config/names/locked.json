@@ -4131,6 +4131,7 @@
   "life.shizune.mistinn.client.music.KeeperMusic",
   "life.shizune.mistinn.client.music.MenuMusic",
   "life.shizune.mistinn.client.music.MistinnMusic",
+  "life.shizune.mistinn.client.music.RougeMusic",
   "life.shizune.mistinn.client.music.ThornMusic",
   "life.shizune.mistinn.client.naval.NavalClient",
   "life.shizune.mistinn.client.naval.NavalFxClient",
