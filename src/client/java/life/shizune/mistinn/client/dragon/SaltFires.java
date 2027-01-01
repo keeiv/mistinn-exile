@@ -80,12 +80,12 @@ public final class SaltFires {
 		}
 
 		double tick(final long now, final float partial) {
-			return now + partial - this.fire.begun();
+			return now - this.fire.begun() + partial;
 		}
 
 		/** How much of it is left to be seen, if it is not going to burn after all. */
 		float left(final long now, final float partial) {
-			return this.quenched == Long.MAX_VALUE ? 1.0F : Math.max(0.0F, 1.0F - (now + partial - this.quenched) / QUENCHES);
+			return this.quenched == Long.MAX_VALUE ? 1.0F : Math.max(0.0F, 1.0F - (now - this.quenched + partial) / QUENCHES);
 		}
 	}
 

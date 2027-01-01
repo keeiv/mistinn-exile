@@ -37,7 +37,7 @@ public final class ApostleLine {
 	private static final Vec3 UP = new Vec3(0.0, 1.0, 0.0);
 
 	/** A line, and when it was let go of for another (game time; -1 while it is the one in hand). */
-	private record Held(ApostleLinePayload line, float loosed) {
+	private record Held(ApostleLinePayload line, long loosed) {
 	}
 
 	/**
@@ -76,9 +76,9 @@ public final class ApostleLine {
 		List<Held> held = LINES.computeIfAbsent(line.entity(), id -> new ArrayList<>());
 		// the bug that has bitten, the drop at the end of a line and its being cut are the same line still; a second bug is another
 		boolean same = line.cut() || line.drop() || line.target() >= 0;
-		held.removeIf(old -> same && old.loosed < 0.0F);
-		held.replaceAll(old -> old.loosed < 0.0F ? new Held(old.line, line.began()) : old);
-		held.add(new Held(line, -1.0F));
+		held.removeIf(old -> same && old.loosed < 0L);
+		held.replaceAll(old -> old.loosed < 0L ? new Held(old.line, line.began()) : old);
+		held.add(new Held(line, -1L));
 	}
 
 	private static void tick(final Minecraft mc) {
@@ -91,7 +91,7 @@ public final class ApostleLine {
 			return;
 		}
 		long now = level.getGameTime();
-		LINES.values().forEach(held -> held.removeIf(line -> now - line.line.began() > 80 || line.loosed >= 0.0F && now - line.loosed > SLACK));
+		LINES.values().forEach(held -> held.removeIf(line -> now - line.line.began() > 80 || line.loosed >= 0L && now - line.loosed > SLACK));
 		LINES.values().removeIf(List::isEmpty);
 		LINES.forEach((id, held) -> {
 			ApostleLinePayload line = held.getLast().line;
@@ -116,7 +116,7 @@ public final class ApostleLine {
 			return List.of();
 		}
 		List<Silk> drawn = new ArrayList<>(held.size());
-		float now = entity.level().getGameTime() + partial - 1.0F;
+		double now = entity.level().getGameTime() + (double) partial - 1.0;
 		for (Held line : held) {
 			Silk silk = silk(entity, line, now, partial);
 			if (silk != null) {
@@ -126,9 +126,9 @@ public final class ApostleLine {
 		return drawn;
 	}
 
-	private static @Nullable Silk silk(final RustApostle entity, final Held held, final float now, final float partial) {
+	private static @Nullable Silk silk(final RustApostle entity, final Held held, final double now, final float partial) {
 		ApostleLinePayload line = held.line;
-		float t = now - line.began();
+		float t = (float) (now - line.began());
 		int wings = (int) (Math.max(0.0F, t) * 2.0F) & 1;
 		if (line.cut()) {
 			return t < TORN ? new Silk(line.bug(), 1.0F, 0.0F, Mth.clamp(t / TORN, 0.0F, 1.0F), wings, false) : null;
@@ -136,7 +136,7 @@ public final class ApostleLine {
 		Entity bitten = line.target() < 0 ? null : entity.level().getEntity(line.target());
 		Vec3 end = bitten == null ? line.bug() : bitten.getPosition(partial).add(0.0, bitten.getBbHeight() * 0.6, 0.0);
 		// the drop is off the line; one that carries no one and bit no one is let go of as soon as it has missed
-		float ends = held.loosed >= 0.0F ? held.loosed - line.began() : line.drop() ? line.pull() : line.carries() || bitten != null ? line.lasts() : line.bite();
+		float ends = held.loosed >= 0L ? held.loosed - line.began() : line.drop() ? line.pull() : line.carries() || bitten != null ? line.lasts() : line.bite();
 		float slack = Mth.clamp((t - ends) / SLACK, 0.0F, 1.0F);
 		if (t < line.cast() || slack >= 1.0F) {
 			return null;

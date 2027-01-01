@@ -141,7 +141,7 @@ public final class HeavyClient {
 		long now = now();
 		FlowClient.Flowing flow = FlowClient.sample(entity, partial);
 		if (flow != null) {
-			return new Pose(Phase.FLOW, WeaponStyle.DRAW, flow.tick() / Math.max(1, flow.move().beat.length()), 1.0F, now + partial, flow);
+			return new Pose(Phase.FLOW, WeaponStyle.DRAW, flow.tick() / Math.max(1, flow.move().beat.length()), 1.0F, tremor(now, partial), flow);
 		}
 		Strike strike = STRIKES.get(entity.getId());
 		if (strike != null) {
@@ -150,7 +150,7 @@ public final class HeavyClient {
 				// the local hunter's blow catches a moment in what it meets
 				DRAWN.remove(entity.getId());
 				float drawn = entity == Minecraft.getInstance().player ? HitStop.progress(t) : t;
-				return new Pose(Phase.STRIKE, strike.style(), drawn, strike.charge(), now + partial);
+				return new Pose(Phase.STRIKE, strike.style(), drawn, strike.charge(), tremor(now, partial));
 			}
 			if (t >= 1.0F || t < 0.0F) {
 				STRIKES.remove(entity.getId());
@@ -162,7 +162,7 @@ public final class HeavyClient {
 				float held = living.getTicksUsingItem() + partial;
 				float charge = entity instanceof Player player ? HeavyNumbers.charge(player, style, held) : Mth.clamp(held / style.chargeTicks, 0.0F, 1.0F);
 				DRAWN.put(entity.getId(), new Drawn(style, charge, now + (double) partial));
-				return new Pose(Phase.CHARGE, style, charge, charge, now + partial);
+				return new Pose(Phase.CHARGE, style, charge, charge, tremor(now, partial));
 			}
 		}
 		return lowered(entity, now, partial);
@@ -181,7 +181,12 @@ public final class HeavyClient {
 		}
 		float c = Math.max(0.0F, t);
 		float left = drawn.progress() * (1.0F - c * c * (3.0F - 2.0F * c));
-		return new Pose(Phase.LOWER, drawn.style(), left, left, now + partial);
+		return new Pose(Phase.LOWER, drawn.style(), left, left, tremor(now, partial));
+	}
+
+	/** The clock an arm trembles by: within the day, as a world's whole age is too long a number to tell parts of a tick in. */
+	private static float tremor(final long now, final float partial) {
+		return now % 24000L + partial;
 	}
 
 	/** Seconds of tremble once the charge is full: a few hundredths of a radian. */

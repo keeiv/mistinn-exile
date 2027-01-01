@@ -28,8 +28,8 @@ public final class BoundPose {
 	}
 
 	/** How far through its time the present asking is, 0 to 1. */
-	public static float pressed(final BladeBind.State state, final float now) {
-		return Mth.clamp((now - state.asked()) / state.window(), 0.0F, 1.0F);
+	public static float pressed(final BladeBind.State state, final double now) {
+		return Mth.clamp((float) (now - state.asked()) / state.window(), 0.0F, 1.0F);
 	}
 
 	/** How far through its time the present asking was when it was settled, 0 to 1. */
@@ -48,13 +48,13 @@ public final class BoundPose {
 		if (state == null) {
 			return null;
 		}
-		float now = player.level().getGameTime() + partial;
+		double now = player.level().getGameTime() + (double) partial;
 		Clip hold = Clip.find("bound/" + ASKED[state.wanted() % ASKED.length]);
 		if (hold == null) {
 			return null;
 		}
 		if (state.outcome() == BladeBind.HELD) {
-			float at = Math.max(0.0F, now - state.asked());
+			float at = Math.max(0.0F, (float) (now - state.asked()));
 			Clip before = state.index() > 0 ? Clip.find("bound/" + ASKED[state.key(state.index() - 1) % ASKED.length]) : null;
 			float taken = state.index() == 0 ? Mth.clamp((at + 1.0F) / INTO, 0.0F, 1.0F) : 1.0F;
 			return new FlooredPose.Shown(before == null ? hold : before, before == null ? 0.0F : answeredAt(state), hold, pressed(state, now),
@@ -64,7 +64,7 @@ public final class BoundPose {
 		if (after == null) {
 			return null;
 		}
-		float at = Math.max(0.0F, now - state.since());
+		float at = Math.max(0.0F, (float) (now - state.since()));
 		return new FlooredPose.Shown(hold, settledAt(state), after, Mth.clamp(at / after.number("length", BladeBind.AFTER), 0.0F, 1.0F),
 			Mth.clamp(at / CROSS, 0.0F, 1.0F), Mth.clamp((BladeBind.AFTER - at) / OUT, 0.0F, 1.0F));
 	}

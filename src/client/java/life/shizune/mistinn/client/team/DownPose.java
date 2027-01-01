@@ -67,7 +67,7 @@ public final class DownPose {
 		}
 		long now = entity.level().getGameTime();
 		// a hunter seen going down falls; one who was already lying when they came into view just lies there, alive
-		float seconds = down.since() <= 0L ? FALL + (now + partialTicks) / 20.0F : Math.max(0.0F, (now - down.since() + partialTicks) / 20.0F);
+		float seconds = down.since() <= 0L ? FALL + (now % 24000L + partialTicks) / 20.0F : Math.max(0.0F, (now - down.since() + partialTicks) / 20.0F);
 		Entity rescuer = down.dragging() && down.rescuer() >= 0 ? entity.level().getEntity(down.rescuer()) : null;
 		boolean dragged = rescuer != null;
 		Track track = TRACKS.get(entity.getId());

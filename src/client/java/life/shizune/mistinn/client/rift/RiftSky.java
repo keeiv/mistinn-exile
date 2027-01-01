@@ -56,7 +56,7 @@ public final class RiftSky {
 			frame.setData(TEARS, List.of());
 			return;
 		}
-		double now = level.getGameTime() + context.deltaTracker().getGameTimeDeltaPartialTick(false);
+		double now = level.getGameTime() + (double) context.deltaTracker().getGameTimeDeltaPartialTick(false);
 		List<Tear> tears = new ArrayList<>();
 		for (Domain domain : view) {
 			if (domain.kind() != Domain.Kind.RIFT) {

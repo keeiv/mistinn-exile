@@ -146,7 +146,7 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 			}
 			String folder = ApostleRenderState.folder + "bind_";
 			life.shizune.mistinn.client.anim.Clip asked = life.shizune.mistinn.client.anim.Clip.find(folder + BoundPose.ASKED[held.wanted() % BoundPose.ASKED.length]);
-			float now = entity.level().getGameTime() + partialTicks;
+			double now = entity.level().getGameTime() + (double) partialTicks;
 			if (held.outcome() != life.shizune.mistinn.path.BladeBind.HELD) {
 				if (state.move != ApostleMove.BIND_HOLD) {
 					state.before = asked;
@@ -159,7 +159,7 @@ public class RustApostleRenderer extends HumanoidMobRenderer<RustApostle, Apostl
 				state.before = held.index() > 0 ? life.shizune.mistinn.client.anim.Clip.find(folder + BoundPose.ASKED[held.key(held.index() - 1) % BoundPose.ASKED.length])
 					: life.shizune.mistinn.client.anim.Clip.find(ApostleRenderState.folder + ApostleMove.BIND.id);
 				state.beforeAt = held.index() > 0 ? BoundPose.answeredAt(held) : (float) life.shizune.mistinn.path.ApostleBind.CATCH / ApostleMove.BIND.length;
-				state.carried = net.minecraft.util.Mth.clamp((now - held.asked()) / BoundPose.CROSS, 0.0F, 1.0F);
+				state.carried = net.minecraft.util.Mth.clamp((float) (now - held.asked()) / BoundPose.CROSS, 0.0F, 1.0F);
 			}
 			return;
 		}

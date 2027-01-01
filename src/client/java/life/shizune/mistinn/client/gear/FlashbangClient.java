@@ -51,7 +51,7 @@ public final class FlashbangClient implements HudElement {
 		if (start == Long.MIN_VALUE || mc.level == null) {
 			return 0.0F;
 		}
-		float since = mc.level.getGameTime() + partial - start;
+		float since = mc.level.getGameTime() - start + partial;
 		if (since < 0.0F || since >= length) {
 			return 0.0F;
 		}

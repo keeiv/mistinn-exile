@@ -96,7 +96,7 @@ public final class FlashBlindClient implements HudElement {
 		if (until == null) {
 			return 0.0F;
 		}
-		double now = mc.level.getGameTime() + partial;
+		double now = mc.level.getGameTime() + (double) partial;
 		double since = now - (until - FlashBlind.DURATION);
 		double left = until - now;
 		if (left <= 0.0 || since < SPARKS + FLASH_UP) {
@@ -112,7 +112,7 @@ public final class FlashBlindClient implements HudElement {
 		if (until == null) {
 			return 0.0F;
 		}
-		double since = mc.level.getGameTime() + partial - (until - FlashBlind.DURATION);
+		double since = mc.level.getGameTime() + (double) partial - (until - FlashBlind.DURATION);
 		if (since < SPARKS || since >= SPARKS + FLASH_UP + FLASH_DOWN) {
 			return 0.0F;
 		}
@@ -126,7 +126,7 @@ public final class FlashBlindClient implements HudElement {
 		if (until == null) {
 			return 0.0F;
 		}
-		double since = mc.level.getGameTime() + partial - (until - FlashBlind.DURATION);
+		double since = mc.level.getGameTime() + (double) partial - (until - FlashBlind.DURATION);
 		return dark(partial) * (float) Math.clamp((since - SPARKS - FLASH_UP) / FLASH_DOWN, 0.0, 1.0);
 	}
 
@@ -383,7 +383,7 @@ public final class FlashBlindClient implements HudElement {
 	private static void drawEdges(final Minecraft mc, final GuiGraphicsExtractor g, final float strength, final float partial) {
 		Vec3 eye = mc.gameRenderer.mainCamera().position();
 		Vec3 look = new Vec3(mc.gameRenderer.mainCamera().forwardVector());
-		double shimmer = 0.9 + 0.1 * Math.sin((mc.level.getGameTime() + partial) * 0.12);
+		double shimmer = 0.9 + 0.1 * Math.sin((mc.level.getGameTime() + (double) partial) * 0.12);
 		int w = g.guiWidth();
 		int h = g.guiHeight();
 		for (int i = 0; i < count; i++) {
