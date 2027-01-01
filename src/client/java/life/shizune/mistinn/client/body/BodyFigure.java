@@ -24,9 +24,9 @@ import org.jspecify.annotations.Nullable;
  */
 public enum BodyFigure {
 	/** Beside the hotbar. */
-	SMALL("figure_small", 24, 36),
+	SMALL("figure_small", "shell_small", 24, 36, 1),
 	/** In the pack. */
-	LARGE("figure", 72, 112);
+	LARGE("figure", "shell", 72, 112, 2);
 
 	/** What may be laid over a part, in the order of the sheet's rows. */
 	private enum Layer {
@@ -41,6 +41,8 @@ public enum BodyFigure {
 	private static final int HALF = 0xFFCF9850;
 	private static final int LOW = 0xFFB4452F;
 	private static final int DEAD = 0xFF9C5A50;
+	/** Life lent for a while. */
+	private static final int LENT = 0xFFFFC83C;
 	/** The tag on a tourniquet: just tied, ready to come off, and on too long. */
 	private static final int TAG = 0xFF8C8478;
 	private static final int TAG_READY = 0xFF7FB069;
@@ -60,11 +62,16 @@ public enum BodyFigure {
 	public final int width;
 	public final int height;
 	private final Identifier sheet;
+	/** The outline of each part, this many pixels out from it on every side. */
+	private final Identifier shell;
+	private final int thick;
 
-	BodyFigure(final String sheet, final int width, final int height) {
+	BodyFigure(final String sheet, final String shell, final int width, final int height, final int thick) {
 		this.sheet = Mistinn.id("textures/gui/body/" + sheet + ".png");
+		this.shell = Mistinn.id("textures/gui/body/" + shell + ".png");
 		this.width = width;
 		this.height = height;
+		this.thick = thick;
 	}
 
 	/** Draws the player's body at (x, y), with everything that is wrong with it. */
@@ -75,6 +82,7 @@ public enum BodyFigure {
 		int lost = LostLimbs.missing(player);
 		int iron = IronLimbs.mask(player);
 		float max = BodyService.max(player);
+		this.shell(g, player, lost, x, y);
 		for (BodyPart part : BodyPart.values()) {
 			if (LostLimbs.lost(lost, part)) {
 				this.lay(g, part, Layer.LOST, x, y, -1);
@@ -84,6 +92,28 @@ public enum BodyFigure {
 				this.lay(g, part, Layer.DEAD, x, y, -1);
 			} else {
 				this.living(g, part, body.get(part) / max, wounds.get(part), now, x, y);
+			}
+		}
+	}
+
+	/**
+	 * Life lent for a while (a golden apple's, a liberated armour's) takes the blows before the body does: a shell of gold
+	 * about the figure, as high up it as there is of it left.
+	 */
+	private void shell(final GuiGraphicsExtractor g, final Player player, final int lost, final int x, final int y) {
+		float held = player.getAbsorptionAmount();
+		if (held <= 0.0F) {
+			return;
+		}
+		int wide = this.width + 2 * this.thick;
+		int high = this.height + 2 * this.thick;
+		float share = held / Math.max(held, player.getMaxAbsorption());
+		// from the feet up, and never so little that it cannot be seen
+		int gone = high - Math.max(3, Math.round(share * high));
+		for (BodyPart part : BodyPart.values()) {
+			if (!LostLimbs.lost(lost, part)) {
+				g.blit(RenderPipelines.GUI_TEXTURED, this.shell, x - this.thick, y - this.thick + gone, part.ordinal() * wide, gone, wide, high - gone,
+					wide * BodyPart.values().length, high, LENT);
 			}
 		}
 	}

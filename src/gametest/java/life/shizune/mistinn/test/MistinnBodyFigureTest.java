@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.GameType;
 import static life.shizune.mistinn.test.MistinnClientGameTest.check;
 
@@ -52,7 +54,21 @@ public final class MistinnBodyFigureTest implements FabricClientGameTest {
 			this.shown(context, world, "spent", body(0.0F, 44.0F, 70.0F, 80.0F, 0.0F, 80.0F), Wounds.NONE, 0, 0);
 			this.shown(context, world, "maimed", body(80.0F, 44.0F, 0.0F, 80.0F, 80.0F, 80.0F), Wounds.NONE,
 				1 << BodyPart.LEFT_ARM.ordinal() | 1 << BodyPart.RIGHT_LEG.ordinal(), 1 << BodyPart.RIGHT_LEG.ordinal());
+			this.lent(context, world, 16.0F);
+			this.lent(context, world, 6.0F);
+			this.lent(context, world, 0.0F);
 		}
+	}
+
+	/** Life lent by a golden apple: a shell about the figure, as high as there is of it left, and none once it is gone. */
+	private void lent(final ClientGameTestContext context, final TestSingleplayerContext world, final float left) {
+		world.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 2400, 3));
+			player.setAbsorptionAmount(left);
+		});
+		this.shown(context, world, "lent-" + (int) left, body(80.0F, 44.0F, 70.0F, 80.0F, 80.0F, 60.0F), Wounds.NONE, 0, 0);
+		check(context.computeOnClient(mc -> mc.player.getAbsorptionAmount()) == left, "the hunter's own game knows how much is left: " + left);
 	}
 
 	/** Tourniquets new, ready to come off and on too long, and splints that hold. */

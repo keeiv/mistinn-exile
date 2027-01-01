@@ -318,9 +318,10 @@ public final class BodyService {
 		if (!execution && damage > 0.0F && life.shizune.mistinn.trial.BoonGuards.nothing(player, source)) {
 			return;
 		}
-		float original = damage;
-		damage = Math.max(damage - player.getAbsorptionAmount(), 0.0F);
-		player.setAbsorptionAmount(player.getAbsorptionAmount() - (original - damage));
+		float lent = Math.min(damage, player.getAbsorptionAmount());
+		player.setAbsorptionAmount(player.getAbsorptionAmount() - lent);
+		player.awardStat(Stats.DAMAGE_ABSORBED, Math.round(lent * 10.0F));
+		damage -= lent;
 		if (damage <= 0.0F) {
 			return;
 		}
