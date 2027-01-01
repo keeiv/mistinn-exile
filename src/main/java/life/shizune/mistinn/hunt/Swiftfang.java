@@ -39,6 +39,8 @@ public class Swiftfang extends HuntBeast {
 	public static final int POUNCE_AT = 6;
 	public static final int POUNCE_FLIGHT = 9;
 	public static final double POUNCE_FALL = 0.08;
+	/** How far ahead of its middle its claws come down, as a share of its length. */
+	private static final double CLAWS = 0.3;
 	public static final int BITE_TIME = 18;
 	public static final int BITE_AT = 9;
 	public static final int SWEEP_TIME = 24;
@@ -243,7 +245,7 @@ public class Swiftfang extends HuntBeast {
 				this.face(target, 30.0F);
 			}
 		} else if (c == POUNCE_AT) {
-			Vec3 to = target == null ? this.forward().scale(7.0) : target.position().subtract(this.position());
+			Vec3 to = target == null ? this.forward().scale(7.0) : this.clawsOn(target);
 			double t = POUNCE_FLIGHT;
 			this.rush = new Vec3(to.x / t, 0.0, to.z / t);
 			this.setDeltaMovement(this.rush.x, (to.y + 0.5 * POUNCE_FALL * t * t) / t, this.rush.z);
@@ -254,7 +256,7 @@ public class Swiftfang extends HuntBeast {
 			this.rush = Vec3.ZERO;
 			this.setDeltaMovement(Vec3.ZERO);
 			// claws first: a blow where it lands, and its element bursting round it while it is charged
-			Vec3 claws = this.ahead(this.length() * 0.3, 0.0);
+			Vec3 claws = this.ahead(this.length() * CLAWS, 0.0);
 			this.dust(level, claws, 20);
 			this.ring(level, claws, (this.charged() ? 4.0 : 2.4) * this.size(), this.damage(1.1F), 1.0, 0.5F);
 			if (this.charged()) {
@@ -265,6 +267,17 @@ public class Swiftfang extends HuntBeast {
 		if (this.moveTimer <= 0) {
 			this.end(this.angry() ? 8 : 16);
 		}
+	}
+
+	/**
+	 * How far to leap for the claws to come down on them, not the middle of its body: it would stand over whoever does not
+	 * move, with every blow of its out past them. One already under it, it springs back from.
+	 */
+	private Vec3 clawsOn(final LivingEntity target) {
+		Vec3 to = target.position().subtract(this.position());
+		Vec3 flat = to.multiply(1.0, 0.0, 1.0);
+		Vec3 way = flat.lengthSqr() < 1.0 ? this.forward() : flat.normalize();
+		return to.subtract(way.scale(this.length() * CLAWS * this.size()));
 	}
 
 	private void bite(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
