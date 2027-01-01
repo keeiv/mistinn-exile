@@ -8,6 +8,10 @@ import life.shizune.mistinn.fix.VanillaFixes;
 import life.shizune.mistinn.test.mixin.SavedDataStorageInvoker;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import net.minecraft.world.scores.ScoreboardSaveData;
 
@@ -46,6 +50,50 @@ public final class MistinnAtomicSaveTest {
 		helper.assertTrue(after.length == 0, "with the mend off, the cut save empties the file (" + after.length + " bytes)");
 		saveWhole(storage, file);
 		helper.succeed();
+	}
+
+	/** What a hunter has earned and counted up is kept the same way: a save cut off leaves the last good files. */
+	@GameTest(maxTicks = 20)
+	public void aCutSaveLeavesWhatWasEarned(final GameTestHelper helper) {
+		earned(helper, true);
+		helper.succeed();
+	}
+
+	/** With the switch off, vanilla's emptied files come back: this is what was lost. */
+	@GameTest(maxTicks = 20)
+	public void theSwitchKeepsVanillasWayWithWhatWasEarned(final GameTestHelper helper) {
+		VanillaFixes.set(VanillaFixes.ATOMIC_SAVE, false);
+		try {
+			earned(helper, false);
+		} finally {
+			VanillaFixes.set(VanillaFixes.ATOMIC_SAVE, true);
+		}
+		helper.succeed();
+	}
+
+	private static void earned(final GameTestHelper helper, final boolean kept) {
+		ServerPlayer hunter = MockHunter.in(helper);
+		MinecraftServer server = helper.getLevel().getServer();
+		String id = hunter.getStringUUID() + ".json";
+		Path advancements = server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(id);
+		Path stats = server.getWorldPath(LevelResource.PLAYER_STATS_DIR).resolve(id);
+		hunter.awardStat(Stats.JUMP, 7);
+		server.getPlayerList().saveAll();
+		byte[] hadEarned = read(advancements);
+		byte[] hadCounted = read(stats);
+		helper.assertTrue(hadEarned.length > 0 && hadCounted.length > 0, "a whole save writes both files");
+		CutWrite.arm(id);
+		try {
+			server.getPlayerList().saveAll();
+		} finally {
+			CutWrite.disarm();
+		}
+		helper.assertTrue(Arrays.equals(hadEarned, read(advancements)) == kept, "the advancements after a cut save: " + read(advancements).length + " bytes of " + hadEarned.length);
+		helper.assertTrue(Arrays.equals(hadCounted, read(stats)) == kept, "the statistics after a cut save: " + read(stats).length + " bytes of " + hadCounted.length);
+		helper.assertFalse(Files.exists(sibling(advancements)) || Files.exists(sibling(stats)), "no half-written file is left beside them");
+		server.getPlayerList().saveAll();
+		helper.assertTrue(read(advancements).length == hadEarned.length, "the next whole save writes the advancements again");
+		server.getPlayerList().remove(hunter);
 	}
 
 	private static Path file(final SavedDataStorage storage) {

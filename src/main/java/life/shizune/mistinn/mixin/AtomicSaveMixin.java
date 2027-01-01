@@ -3,11 +3,10 @@ package life.shizune.mistinn.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.io.IOException;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import life.shizune.mistinn.fix.VanillaFixes;
+import life.shizune.mistinn.fix.WholeFile;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.SavedDataStorage;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,14 +28,10 @@ public abstract class AtomicSaveMixin {
 			write.call(tag, file);
 			return;
 		}
-		Path beside = file.resolveSibling(file.getFileName() + ".tmp");
+		Path beside = WholeFile.beside(file);
 		try {
 			write.call(tag, beside);
-			try {
-				Files.move(beside, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-			} catch (AtomicMoveNotSupportedException e) {
-				Files.move(beside, file, StandardCopyOption.REPLACE_EXISTING);
-			}
+			WholeFile.replace(beside, file);
 		} finally {
 			// gone already when the move went through
 			Files.deleteIfExists(beside);

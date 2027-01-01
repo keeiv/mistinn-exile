@@ -40,7 +40,7 @@
 		"PlayerListCapMixin",
 		"PlayerResidueMixin",
 		"PlayerVoiceMixin", "PlayerSweepMixin", "PlayerTitleMixin",
-		"PunchSoundMixin", "PlayerHeldAccessor", "RangedAttributeAccessor", "AttributeSwapMixin", "HealthReloadMixin", "GhostItemMixin", "TotemBodyMixin", "LanternHoldMixin", "TotemTickMixin", "AtomicSaveMixin",
+		"PunchSoundMixin", "PlayerHeldAccessor", "RangedAttributeAccessor", "AttributeSwapMixin", "HealthReloadMixin", "GhostItemMixin", "TotemBodyMixin", "LanternHoldMixin", "TotemTickMixin", "AtomicSaveMixin", "AtomicProgressMixin",
 		"RiposteMixin",
 		"SaltCrustMixin",
 		"StrengthBlowMixin",
