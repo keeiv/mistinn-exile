@@ -1,17 +1,21 @@
 package life.shizune.mistinn.rouge;
 
 import java.util.List;
+import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntRewards;
 import life.shizune.mistinn.living.Body;
 import life.shizune.mistinn.living.Build;
 import life.shizune.mistinn.living.Carriage;
-import life.shizune.mistinn.living.Channel;
 import life.shizune.mistinn.living.Clip;
 import life.shizune.mistinn.living.Dress;
+import life.shizune.mistinn.living.Hands;
 import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.living.Skeleton;
-import life.shizune.mistinn.registry.RougeSounds;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -27,71 +31,59 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 豔妖龍: the third of the firstborn. So far there is no more of it than there is to be seen: a body that stands where it is
- * put, breathes, stirs in the air, and now and then opens everything it has and shuts it again. It wants nothing, goes
- * nowhere and does nothing to anybody, and nobody can do anything to it.
+ * 豔妖龍: the third of the firstborn. Of the other two one goes by what a thing costs and the other by where everybody stands;
+ * this one goes by what somebody thinks it is going to do. What it does is in {@link RougeMove}, what its body strikes in
+ * {@link RougeBlows}, what has been done to it in {@link RougeWounds}, how many of its tails are open in {@link RougeTails}, and
+ * what it is after in {@link RougeWill}. There is nowhere yet that it is to be met.
  */
 public final class Rougeveil extends LivingBeast {
-	/** The groups its hide's faces come in: all of them but the stubs, which are the third, the fifth and the eighth. */
-	private static final long WHOLE = 0b1101101011L;
-	/** The numbers its lamps have on the hide. */
-	private static final int EYES = 1;
-	private static final int MOUTH = 2;
-	private static final int CREST = 3;
-	private static final int THREAD = 4;
-	private static final int MANTLE = 5;
-	private static final int SLEEVE = 6;
-	private static final int TAIL = 7;
-	private static final int CLAWS = 8;
-	/** Its one move, and how long it is between two of them, in ticks. */
-	private static final int OPENING = 1;
-	private static final int BETWEEN = 1200;
-	/** It draws its head in over a low note, sings its way up, and comes open as it gets there; and it is shut again a while after the song is over. */
-	private static final Clip OPENS = new Clip("opens", 14.5F, false)
-		.key(RougeDress.OPENS, 0, 0, 1.2, -0.08, 4.8, -0.06, 6.4, 1.0, 10.6, 1.0, 13.8, 0).key(Channel.BREATH, 0, 0, 0.6, 2.0, 2.0, 0.8, 9.8, -0.6, 11.4, 1.0, 14.5, 0)
-		.key(Channel.HEAD_Y, 0, 0, 2.6, -1.9, 4.6, -1.2, 6.4, 1.1, 10.0, 1.2, 13.8, 0).key(Channel.HEAD_Z, 0, 0, 2.6, -1.4, 4.8, -0.8, 6.4, 0.5, 10.0, 0.4, 13.8, 0)
-		.key(Channel.HEAD_PITCH, 0, 0, 2.6, 26, 4.6, 12, 6.4, -14, 10.0, -13, 11.6, 6, 13.8, 0).key(Channel.JAW, 0, 0, 0.7, 2, 3.4, 5, 5.6, 15, 9.8, 17, 10.6, 4, 11.4, 0);
-	/** When its song begins in that, when all of it comes open and when it goes shut, in seconds. */
-	private static final float SINGS = 0.55F;
-	private static final float COMES_OPEN = 5.0F;
-	private static final float GOES_SHUT = 10.7F;
+	/** The name what is learned of a hunter is kept under, and its bones and its hide. */
+	static final String KIND = "rougeveil";
+	/** How many of its tails are open, and over that what else there is to be seen of what it means. */
+	private static final EntityDataAccessor<Integer> DATA_SHOWS = SynchedEntityData.defineId(Rougeveil.class, EntityDataSerializers.INT);
+	private static final int TAILS = 0xF;
+	private static final int OPEN = 1 << 4;
+	private static final int MEANS = 1 << 5;
+	private static final int DOUBTS = 1 << 6;
+	private static final int MINDING = 1 << 7;
+	/** How long it lies once it has been brought down, and where it has died, in ticks. */
+	private static final int LIES = 84;
+	private static final int LINGERS = 600;
 
+	private final RougeWounds wounds = new RougeWounds(this);
+	private final RougeBlows blows = new RougeBlows(this);
+	private final RougeNoise noise = new RougeNoise(this);
+	private final RougeWill will = new RougeWill(this);
 	private @Nullable RougeDress wears;
-	private boolean filling;
-	private float heard;
 
 	public Rougeveil(final EntityType<? extends Rougeveil> type, final Level level) {
 		super(type, level);
+		this.xpReward = 600;
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
-		return Monster.createMonsterAttributes().add(Attributes.KNOCKBACK_RESISTANCE, 1.0).add(Attributes.STEP_HEIGHT, 1.6);
+		return Monster.createMonsterAttributes()
+			.add(Attributes.MAX_HEALTH, 920.0)
+			.add(Attributes.ARMOR, 8.0)
+			.add(Attributes.ATTACK_DAMAGE, 16.0)
+			.add(Attributes.MOVEMENT_SPEED, 0.34)
+			.add(Attributes.FOLLOW_RANGE, 72.0)
+			.add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
+			.add(Attributes.STEP_HEIGHT, 1.6);
 	}
 
+	@Override
+	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
+		super.defineSynchedData(builder);
+		builder.define(DATA_SHOWS, 2);
+	}
+
+	/** It goes by its own mind and nothing the game has for one. */
 	@Override
 	protected void registerGoals() {
 	}
 
-	/** Opens everything it has, and shuts it again when it has been looked at. */
-	public void opens() {
-		this.setMove(OPENING);
-	}
-
-	@Override
-	public void tick() {
-		if (!this.level().isClientSide()) {
-			this.bar.setVisible(false);
-			if (this.tickCount <= 1) {
-				this.heading = this.getYRot();
-			}
-			if (this.move() == OPENING && this.moment() > OPENS.length) {
-				this.setMove(0);
-			} else if (this.tickCount % BETWEEN == 0) {
-				this.opens();
-			}
-		}
-		super.tick();
-	}
+	// ── What it is made of ─────────────────────────────────────────
 
 	@Override
 	protected Build build() {
@@ -111,50 +103,12 @@ public final class Rougeveil extends LivingBeast {
 
 	@Override
 	protected String frame() {
-		return "rougeveil";
+		return KIND;
 	}
 
 	@Override
 	protected @Nullable Clip clip(final int move) {
-		return move == OPENING ? OPENS : null;
-	}
-
-	@Override
-	protected void carry(final Body now) {
-		now.breaths = 8.0F;
-		now.bearing[Channel.TAIL_BALANCE.ordinal()] = 0.8F;
-	}
-
-	/** What is heard of it, made where it is heard, off the very body that is seen. */
-	@Override
-	protected void stepped(final Body now) {
-		if (!this.level().isClientSide()) {
-			return;
-		}
-		float moment = this.move() == OPENING ? now.playing.moment() : 0.0F;
-		this.passes(moment, SINGS, "head", RougeSounds.SONG);
-		this.passes(moment, COMES_OPEN, "chest", RougeSounds.OPENS);
-		this.passes(moment, GOES_SHUT, "chest", RougeSounds.FOLDS);
-		this.heard = moment;
-		boolean fills = now.full() > 0.5F;
-		if (fills != this.filling) {
-			this.filling = fills;
-			if (this.move() != OPENING) {
-				this.sounds("head", fills ? RougeSounds.BREATH_IN : RougeSounds.BREATH_OUT);
-			}
-		}
-	}
-
-	/** Whether this moment of its move has only now gone by; one come upon in the middle of it has not been heard from the beginning. */
-	private void passes(final float moment, final float when, final String from, final SoundEvent sound) {
-		if (this.heard < when && moment >= when && moment < when + 0.3F) {
-			this.sounds(from, sound);
-		}
-	}
-
-	private void sounds(final String from, final SoundEvent sound) {
-		Vec3 at = this.where(from);
-		this.level().playLocalSound(at.x, at.y, at.z, sound, SoundSource.HOSTILE, 1.0F, 1.0F, false);
+		return RougeMove.of(move).clip();
 	}
 
 	@Override
@@ -167,6 +121,12 @@ public final class Rougeveil extends LivingBeast {
 		return RougePart.bones(bones);
 	}
 
+	@Override
+	protected Hands made() {
+		return RougePart.hands(this);
+	}
+
+	/** There is one of it, and it is the size it is. */
 	@Override
 	public void setSize(final float size) {
 	}
@@ -182,79 +142,23 @@ public final class Rougeveil extends LivingBeast {
 	}
 
 	@Override
-	protected void fight(final ServerLevel level, final @Nullable LivingEntity target) {
-	}
-
-	@Override
-	protected boolean limps() {
-		return false;
-	}
-
-	@Override
-	protected float resist(final DamageSource source, final @Nullable BeastPart part) {
-		return 0.0F;
-	}
-
-	/** Nothing touches it but what takes a thing out of the world altogether. */
-	@Override
-	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
-		if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-			this.discard();
-			return true;
-		}
-		return false;
-	}
-
-	@Override
-	public boolean canBeHitByProjectile() {
-		return false;
-	}
-
-	@Override
-	public boolean shouldBeSaved() {
-		return false;
-	}
-
-	@Override
-	protected @Nullable SoundEvent getAmbientSound() {
-		return null;
-	}
-
-	// ── How it looks ───────────────────────────────────────────────
-
-	@Override
 	public String hide() {
-		return "rougeveil";
+		return KIND;
 	}
 
 	@Override
 	public String glow() {
-		return "rougeveil_glow";
+		return KIND + "_glow";
 	}
 
 	@Override
 	public void lamps(final float partial, final float[] into) {
-		float now = this.tickCount + partial;
-		float open = this.body() == null || this.wears == null ? 0.0F : this.wears.open();
-		into[EYES] = 0.9F;
-		into[MOUTH] = 0.2F + 0.5F * open;
-		into[CREST] = ember(now, 0.0F, 0.22F, open);
-		into[THREAD] = ember(now, 0.9F, 0.45F, open);
-		into[MANTLE] = ember(now, 1.8F, 0.18F, open);
-		into[SLEEVE] = ember(now, 2.4F, 0.25F, open);
-		into[TAIL] = ember(now, 3.6F, 0.22F, open);
-		into[CLAWS] = 0.35F;
-	}
-
-	/** What is in it glows low and slowly, each reach of it a little after the one before, and comes up as it opens. */
-	private static float ember(final float now, final float later, final float low, final float open) {
-		float beat = 0.5F + 0.5F * (float) Math.sin(now * 0.07F - later);
-		return Math.clamp(low * (0.6F + 0.4F * beat) + (0.95F - low) * open * (0.82F + 0.18F * beat), 0.0F, 1.0F);
+		RougeLooks.lamps(this, partial, into);
 	}
 
 	@Override
 	public long groups() {
-		return WHOLE;
+		return RougeLooks.groups(this);
 	}
 
 	@Override
@@ -264,6 +168,331 @@ public final class Rougeveil extends LivingBeast {
 
 	@Override
 	public float shade() {
-		return 3.4F;
+		return this.veiled() ? 0.0F : 3.4F;
+	}
+
+	// ── What there is to be seen of what it means ──────────────────
+
+	private boolean shows(final int what) {
+		return (this.entityData.get(DATA_SHOWS) & what) != 0;
+	}
+
+	/** How many of its tails are open. */
+	public int lit() {
+		return this.entityData.get(DATA_SHOWS) & TAILS;
+	}
+
+	/** Whether all of it stands open. */
+	public boolean open() {
+		return this.shows(OPEN);
+	}
+
+	/** Whether its flower is lit: what it is doing now is what it will do, and nothing about it changes any more. */
+	public boolean means() {
+		return this.shows(MEANS);
+	}
+
+	/** Whether what it is doing may still become something else. */
+	public boolean doubts() {
+		return this.shows(DOUBTS);
+	}
+
+	/** Whether it has begun on somebody. */
+	public boolean minding() {
+		return this.shows(MINDING);
+	}
+
+	/** How far what it wears stands open, 0 to 1. */
+	float opened() {
+		return this.body() == null || this.wears == null ? 0.0F : this.wears.open();
+	}
+
+	/** Whether there is no more of it than petals just now. */
+	public boolean veiled() {
+		RougeMove doing = this.doing();
+		return doing == RougeMove.VEIL && this.moment() >= RougeWill.GOES && this.moment() < RougeWill.COMES || doing == RougeMove.LEAVE && this.moment() > 2.55F;
+	}
+
+	private int shown() {
+		RougeMove doing = this.doing();
+		boolean means = this.will.mind().meant(doing, this.moment());
+		boolean doubts = !means && (doing.fork() > 0.0F || doing == RougeMove.BALK || doing == RougeMove.SCATTER);
+		return this.will.tails().lit() | (this.will.tails().open() ? OPEN : 0) | (means ? MEANS : 0) | (doubts ? DOUBTS : 0) | (this.getTarget() == null ? 0 : MINDING);
+	}
+
+	// ── What it is doing ───────────────────────────────────────────
+
+	public RougeMove doing() {
+		return RougeMove.of(this.move());
+	}
+
+	/** Sets it to a move from its beginning. */
+	public void perform(final RougeMove move) {
+		this.setMove(move.ordinal());
+		this.moveTimer = move == RougeMove.DOWN_LEFT || move == RougeMove.DOWN_RIGHT ? LIES : move.round() ? Integer.MAX_VALUE : move.ticks();
+	}
+
+	/** Whether it is on its way out. */
+	boolean leaving() {
+		return this.doing() == RougeMove.LEAVE;
+	}
+
+	/** Takes itself off, whatever it was about. */
+	public void leave() {
+		if (!this.leaving() && this.isAlive()) {
+			this.setTarget(null);
+			this.lookAt(null);
+			this.will.over(false);
+			this.perform(RougeMove.LEAVE);
+		}
+	}
+
+	/** What it means to do with its feet while no move has them. */
+	void walks(final float fast, final float toward, final boolean hurry) {
+		this.pace = fast;
+		this.heading = toward;
+		this.haste = hurry;
+	}
+
+	/** How far what it does now carries it beside what it usually would. */
+	void goes(final float ahead) {
+		this.stride = ahead;
+	}
+
+	/** It is somewhere else, and faces this way; nobody sees it go. */
+	void comesUp(final Vec3 at, final float yaw) {
+		this.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		this.setYHeadRot(yaw);
+		this.setYBodyRot(yaw);
+		this.heading = yaw;
+		this.setDeltaMovement(Vec3.ZERO);
+	}
+
+	@Override
+	protected float nimble() {
+		return this.doing() == RougeMove.BALK ? 4.0F : 1.9F;
+	}
+
+	RougeWounds wounds() {
+		return this.wounds;
+	}
+
+	RougeWill will() {
+		return this.will;
+	}
+
+	// ── Each tick ──────────────────────────────────────────────────
+
+	@Override
+	public void tick() {
+		if (this.level() instanceof ServerLevel && this.leaving() && this.moment() > this.doing().clip().length - 0.15F) {
+			this.discard();
+			return;
+		}
+		super.tick();
+	}
+
+	@Override
+	protected void customServerAiStep(final ServerLevel level) {
+		if (this.tickCount <= 1 || this.doing() != RougeMove.NONE && this.doing() != RougeMove.BALK) {
+			// what turns it now is the move and not its feet
+			this.heading = this.getYRot();
+			this.pace = 0.0F;
+		}
+		if (this.doing() != RougeMove.NONE && --this.moveTimer <= 0) {
+			this.perform(this.doing().next());
+		}
+		super.customServerAiStep(level);
+		this.entityData.set(DATA_SHOWS, this.shown());
+		this.bar.setVisible(this.minding());
+	}
+
+	/** It has nowhere to go to sleep it off, and has never been seen to try. */
+	@Override
+	protected boolean limps() {
+		return false;
+	}
+
+	@Override
+	protected void fight(final ServerLevel level, final @Nullable LivingEntity target) {
+		if (!this.leaving()) {
+			this.will.tick(level);
+		}
+	}
+
+	@Override
+	protected void carry(final Body now) {
+		RougeFrame.bears(now, this.open() ? 0.85F : 0.0F);
+		// drawn together while it may still be something else, and as wide as it goes once it is meant
+		now.bearing[RougeDress.CREST.ordinal()] = this.means() ? 1.3F : this.doubts() ? -1.1F : 0.0F;
+		if (this.wears != null) {
+			this.wears.lit(this.lit());
+		}
+	}
+
+	@Override
+	protected void stepped(final Body now) {
+		if (this.level().isClientSide()) {
+			this.noise.step(now);
+		}
+	}
+
+	@Override
+	protected void swept(final ServerLevel level, final Body now) {
+		this.blows.step(level, now);
+	}
+
+	void shaken(final float hard) {
+		this.shakes(hard);
+	}
+
+	@Override
+	public double felt() {
+		return 40.0;
+	}
+
+	void sounds(final SoundEvent what, final float pitch) {
+		if (!this.isSilent()) {
+			Vec3 at = this.where("head");
+			this.level().playSound(null, at.x, at.y, at.z, what, SoundSource.HOSTILE, 1.0F, pitch);
+		}
+	}
+
+	// ── What it does to others, and what is done to it ─────────────
+
+	/** Strikes somebody as hard as this, from here; whether they were hurt. */
+	boolean strikes(final ServerLevel level, final LivingEntity victim, final float harm, final Vec3 from, final boolean felt) {
+		this.blowFrom = from;
+		return felt ? Blows.hurt(level, victim, this.damageSources().mobAttack(this), harm, true) : this.hit(level, victim, harm);
+	}
+
+	/** Something of its has hurt somebody. */
+	void harmed(final LivingEntity victim) {
+		this.will.harmed(victim);
+	}
+
+	@Override
+	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
+		if (this.veiled() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			// a blade goes through petals
+			return false;
+		}
+		return !this.leaving() && super.hurtServer(level, source, source.getEntity() instanceof GreatBeast ? amount * 0.25F : amount);
+	}
+
+	@Override
+	protected float resist(final DamageSource source, final @Nullable BeastPart part) {
+		return part == null ? 1.0F : this.wounds.tells(RougePart.of(part));
+	}
+
+	/** Its parts go by its own count of what has been done to them. */
+	@Override
+	protected void partBlow(final ServerLevel level, final BeastPart part, final float amount) {
+	}
+
+	@Override
+	protected void wounded(final ServerLevel level, final DamageSource source, final @Nullable BeastPart part, final float harm) {
+		this.wounds.struck(source, part, harm);
+		this.will.wounded(source, harm);
+	}
+
+	/** Breaks one of its parts. */
+	public void breaks(final RougePart part) {
+		this.wounds.breaks(part, this.where(switch (part) {
+			case TAIL -> "tail8";
+			case LEFT_ARM -> "arm_l";
+			case RIGHT_ARM -> "arm_r";
+			case MANTLE, BODY -> "chest";
+			default -> "head";
+		}));
+	}
+
+	void loses(final RougePart part) {
+		this.lose(part.ordinal());
+	}
+
+	public boolean broken(final RougePart part) {
+		return super.broken(part.ordinal());
+	}
+
+	@Override
+	public boolean broken(final String id) {
+		return this.broken(RougePart.named(id));
+	}
+
+	@Override
+	public void reel() {
+		if (this.isAlive() && !this.leaving() && !this.veiled() && !this.doing().suffered()) {
+			this.perform(RougeMove.STAGGER);
+		}
+	}
+
+	@Override
+	public boolean reeling() {
+		return this.doing().suffered();
+	}
+
+	// ── The end of it ──────────────────────────────────────────────
+
+	@Override
+	public void die(final DamageSource source) {
+		super.die(source);
+		this.will.over(true);
+		this.will.tails().falls();
+		this.entityData.set(DATA_SHOWS, 0);
+		if (this.level() instanceof ServerLevel && !this.doing().down()) {
+			this.perform(RougeMove.DIES);
+		}
+	}
+
+	/** It lies where it lay down, for as long as anybody would want to stand there, and is petals after that. */
+	@Override
+	protected void tickDeath() {
+		this.deathTime++;
+		if (!(this.level() instanceof ServerLevel level)) {
+			return;
+		}
+		if (this.doing() != RougeMove.DIES && this.moment() * 20.0F >= this.doing().ticks()) {
+			this.perform(this.doing() == RougeMove.FALL_RIGHT ? RougeMove.DOWN_RIGHT : RougeMove.DOWN_LEFT);
+		}
+		if (this.deathTime >= RougeMove.DIES.ticks() + LINGERS) {
+			RougeWill.petals(level, this.position().add(0.0, 2.0, 0.0), 260, 12.0);
+			this.remove(RemovalReason.KILLED);
+		}
+	}
+
+	@Override
+	public void remove(final RemovalReason reason) {
+		super.remove(reason);
+		if (this.level() instanceof ServerLevel) {
+			this.will.hollows().scatter();
+		}
+	}
+
+	// ── What it is not ─────────────────────────────────────────────
+
+	@Override
+	public boolean shouldBeSaved() {
+		return false;
+	}
+
+	@Override
+	public boolean isInWall() {
+		return false;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getAmbientSound() {
+		return null;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getHurtSound(final DamageSource source) {
+		return null;
+	}
+
+	@Override
+	protected @Nullable SoundEvent getDeathSound() {
+		return null;
 	}
 }

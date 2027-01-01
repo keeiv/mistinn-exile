@@ -48,6 +48,7 @@ public final class HuntClient {
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.DAWN_PRINT, life.shizune.mistinn.client.living.BodyRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.DAWN_SHADE, life.shizune.mistinn.client.living.BodyRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.ROUGEVEIL, life.shizune.mistinn.client.living.BodyRenderer::new);
+		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.ROUGE_HOLLOW, life.shizune.mistinn.client.living.BodyRenderer::new);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.CINDERBACK, GreatBeastRenderer::cinderback);
 		net.minecraft.client.renderer.entity.EntityRenderers.register(HuntEntities.GRINDMAW, GreatBeastRenderer::grindmaw);
 		ModelLayerRegistry.registerModelLayer(HeavyfootModel.LAYER, HeavyfootModel::createBodyLayer);
