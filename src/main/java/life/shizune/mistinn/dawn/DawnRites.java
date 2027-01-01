@@ -17,6 +17,7 @@ import static life.shizune.mistinn.living.Channel.HEAD_Z;
 import static life.shizune.mistinn.living.Channel.HEAVE;
 import static life.shizune.mistinn.living.Channel.INTENT;
 import static life.shizune.mistinn.living.Channel.JAW;
+import static life.shizune.mistinn.living.Channel.KNEEL;
 import static life.shizune.mistinn.living.Channel.LEFT_FORE_HELD;
 import static life.shizune.mistinn.living.Channel.LEFT_FORE_X;
 import static life.shizune.mistinn.living.Channel.LEFT_FORE_Y;
@@ -57,6 +58,16 @@ public final class DawnRites {
 		.key(LEFT_FORE_Y, 0, 0, 0.26, 0, 0.44, 0.9, 0.64, 0).hit(LEFT_FORE_Y, 0.64).key(LEFT_FORE_X, 0, 0, 0.26, 0, 0.64, 0.5, 4.8, 0.5)
 		.key(LEFT_FORE_HELD, 0, 0, 0.23, 0, 0.32, 1, 3.7, 1, 3.9, 0)
 		.key(INTENT, 0, 0, 0.4, 0.7, 1.1, 0.8, 3.5, 0.6, 4.5, 0);
+	/** 認: brought up short, its head let down till its eyes are on a level with theirs, and one bark. They have been picked. */
+	public static final Clip MARKS = new Clip("marks", 2.2F, false)
+		.key(HEAVE, 0, 0, 0.45, -1.0, 0.95, -1.5, 1.14, -0.9, 1.8, -0.6, 2.2, 0).key(SURGE, 0, 0, 0.45, -0.9, 0.98, -1.2, 1.16, 0.7, 1.7, 0.3, 2.2, 0)
+		.key(KNEEL, 0, 0, 0.5, 0.15, 0.98, 0.25, 1.16, 0.05, 2.2, 0).key(RISE, 0, 0, 0.5, -0.7, 0.98, -0.9, 1.16, -0.2, 1.8, -0.1, 2.2, 0)
+		.key(CHEST_PITCH, 0, 0, 0.5, 6, 0.98, 8, 1.16, -5, 1.7, -2, 2.2, 0).key(HEAD_Y, 0, 0, 0.5, -1.4, 0.98, -1.8, 1.18, 0.1, 1.7, -0.3, 2.2, 0)
+		.key(HEAD_Z, 0, 0, 0.5, -0.9, 0.98, -1.3, 1.18, 0.5, 1.7, 0.1, 2.2, 0).key(HEAD_PITCH, 0, 0, 0.5, 2, 0.98, 4, 1.18, -10, 1.7, -3, 2.2, 0)
+		.key(JAW, 0, 0, 0.6, 7, 1.02, 10, 1.14, 40, 1.34, 12, 1.5, 4, 2.0, 0).key(SNARL, 0, 0, 0.3, 1, 1.7, 1, 2.2, 0.3).key(EARS, 0, 0, 0.24, 1, 1.8, 0.8, 2.2, 0.2)
+		.key(PLATES, 0, 0, 0.6, 0.2, 1.0, 0.4, 1.2, 0.9, 1.8, 0.2, 2.2, 0).key(BURNS, 0, 0, 0.4, 0.5, 1.1, 0.9, 1.8, 0.4, 2.2, 0)
+		.key(TAIL_PITCH, 0, 0, 0.5, 6, 1.0, 12, 1.2, -8, 1.8, 0).key(LIDS, 0, 0, 0.4, 0.3, 1.0, 0.4, 1.14, 0, 2.2, 0).key(BREATH, 0, 0, 0.8, 1.6, 1.16, -0.3, 2.0, 0.6)
+		.key(INTENT, 0, 0, 0.3, 0.6, 1.6, 0.8, 2.2, 0);
 	/** 走: it looks at them as if to have them by heart; and then there is a streak of light over the ridge. */
 	public static final Clip LEAVE = new Clip("leave", 4.4F, false)
 		.key(HEAD_YAW, 0, 0, 0.6, 52, 1.7, 54, 2.2, 0, 4.4, 0).key(HEAD_X, 0, 0, 0.6, 1.7, 1.7, 1.8, 2.2, 0, 4.4, 0).key(HEAD_Y, 0, 0, 0.7, 0.9, 1.7, 0.9, 2.2, -0.7, 2.6, 0.7, 4.4, 0.4)

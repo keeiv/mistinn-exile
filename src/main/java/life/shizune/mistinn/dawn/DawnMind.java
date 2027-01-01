@@ -72,6 +72,8 @@ final class DawnMind {
 	private final DawnSteps steps;
 	private final Map<UUID, Quarry> known = new LinkedHashMap<>();
 	private @Nullable Ear ear;
+	/** How many moves it may make on end at the most, whatever it has the breath for. */
+	private int lets = Integer.MAX_VALUE;
 
 	private @Nullable Quarry foe;
 	private DawnIntent intent = DawnIntent.STALK;
@@ -144,6 +146,16 @@ final class DawnMind {
 		this.wary = true;
 	}
 
+	/** It is to make no more than so many moves on end. */
+	void lets(final int many) {
+		this.lets = many;
+	}
+
+	/** All of those who are about. */
+	Iterable<Quarry> all() {
+		return this.known.values();
+	}
+
 	/** It is over between them, for this time, and the hunters had the better of it or not: what it came to believe of each is kept for the next. */
 	void keeps(final boolean won) {
 		for (Quarry each : this.known.values()) {
@@ -178,7 +190,7 @@ final class DawnMind {
 		double most = -Double.MAX_VALUE;
 		for (ServerPlayer player : level.players()) {
 			double far = player.position().distanceTo(this.dawn.position());
-			if (!DawnBlows.hurts(player) || far > MINDS) {
+			if (!DawnBlows.hurts(player) || far > MINDS || !this.dawn.summons().minds(player)) {
 				this.known.remove(player.getUUID());
 				continue;
 			}
@@ -187,7 +199,8 @@ final class DawnMind {
 			if (one.down()) {
 				continue;
 			}
-			double wants = -far + (one == this.foe ? 7.0 : 0.0) + (one.does(PlayerAction.TREAT) ? 11.0 : 0.0) + (one.health() < 0.4F ? 5.0 : 0.0) + Math.min(8.0, one.dealt() * 0.08);
+			double wants = -far + (one == this.foe ? 7.0 : 0.0) + (one.does(PlayerAction.TREAT) ? 11.0 : 0.0) + (one.health() < 0.4F ? 5.0 : 0.0) + Math.min(8.0, one.dealt() * 0.08)
+				+ (one == this.will.errand().marked() ? 200.0 : 0.0);
 			if (wants > most) {
 				most = wants;
 				best = one;
@@ -256,7 +269,8 @@ final class DawnMind {
 
 	/** Whether it may go straight on from what it is doing to something else: its blows have fallen, and it is not yet out of breath. */
 	private boolean goesStraightOn(final DawnMove doing) {
-		return !this.winded() && !this.will.pack().out() && !this.dawn.embers().full() && this.run < RUNS[this.will.stage()] && !doing.idle() && !doing.suffered() && this.act != null
+		return !this.winded() && !this.will.pack().out() && (!this.dawn.embers().full() || this.will.errand().holdsBack())
+			&& this.run < Math.min(this.lets, RUNS[this.will.stage()]) && !doing.idle() && !doing.suffered() && this.act != null
 			&& this.act.move == doing && this.dawn.moment() >= DawnRepertoire.out(doing) - BEFORE && DawnRepertoire.out(doing) < doing.ticks() * 0.05F - 0.2F;
 	}
 
@@ -311,7 +325,7 @@ final class DawnMind {
 
 	/** With all of its light in it, it wants no more than the room to let it out; whether it has begun on that. */
 	private boolean kindles(final DawnSight sight) {
-		if (!this.dawn.embers().full() || this.will.pack().out()) {
+		if (!this.dawn.embers().full() || this.will.pack().out() || this.will.errand().holdsBack()) {
 			this.brims = 0;
 			return false;
 		}

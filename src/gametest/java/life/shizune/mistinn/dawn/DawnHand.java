@@ -61,6 +61,16 @@ public final class DawnHand {
 		return dawn.will().mind().intent().name();
 	}
 
+	/** What it is about in a hunt that is not its own. */
+	public static String minds(final Dawnmane dawn) {
+		return dawn.will().errand().about().name();
+	}
+
+	/** When something of its last struck this one, or long ago. */
+	public static long struckAt(final Dawnmane dawn, final Entity who) {
+		return dawn.will().mind().of(who) == null ? 0L : dawn.will().mind().of(who).struckAt();
+	}
+
 	public static boolean knows(final Dawnmane dawn, final Entity who) {
 		return dawn.will().mind().of(who) != null;
 	}

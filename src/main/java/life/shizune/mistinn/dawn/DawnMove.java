@@ -20,7 +20,8 @@ public enum DawnMove implements Act {
 	FLINCH_LEFT(DawnFeels.FLINCH_LEFT), FLINCH_RIGHT(DawnFeels.FLINCH_RIGHT), STAGGER(DawnFeels.STAGGER), TRIP(DawnFeels.TRIP), HORN_LEFT(DawnFeels.HORN_LEFT), HORN_RIGHT(DawnFeels.HORN_RIGHT),
 	TAIL_LOST(DawnFeels.TAIL_LOST), FALL_LEFT(DawnFeels.FALL_LEFT), FALL_RIGHT(DawnFeels.FALL_RIGHT), DOWN_LEFT(DawnFeels.DOWN_LEFT), DOWN_RIGHT(DawnFeels.DOWN_RIGHT),
 	UP_LEFT(DawnFeels.UP_LEFT), UP_RIGHT(DawnFeels.UP_RIGHT), DIES(DawnFeels.DIES),
-	LIES_DOWN(DawnManners.LIES_DOWN), REST(DawnManners.REST), SLEEPS(DawnManners.SLEEPS), GETS_UP(DawnManners.GETS_UP), SHAKE(DawnManners.SHAKE), SNIFFS(DawnManners.SNIFFS), TILT(DawnManners.TILT);
+	LIES_DOWN(DawnManners.LIES_DOWN), REST(DawnManners.REST), SLEEPS(DawnManners.SLEEPS), GETS_UP(DawnManners.GETS_UP), SHAKE(DawnManners.SHAKE), SNIFFS(DawnManners.SNIFFS), TILT(DawnManners.TILT),
+	MARKS(DawnRites.MARKS);
 
 	private static final DawnMove[] ALL = values();
 	private final @Nullable Clip clip;

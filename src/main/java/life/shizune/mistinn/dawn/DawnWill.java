@@ -43,6 +43,7 @@ final class DawnWill {
 	private final DawnPack pack;
 	private final DawnMind mind;
 	private final DawnAlone alone;
+	private final DawnErrand errand;
 	private int seen = -1;
 	/** How far the present move has got with what it does besides striking, step by step. */
 	private int step;
@@ -55,6 +56,7 @@ final class DawnWill {
 		this.pack = new DawnPack(dawn, this.lie);
 		this.mind = new DawnMind(dawn, this, this.lie);
 		this.alone = new DawnAlone(dawn, this.mind, this.lie);
+		this.errand = new DawnErrand(dawn, this, this.lie);
 	}
 
 	DawnPrints prints() {
@@ -73,9 +75,14 @@ final class DawnWill {
 		return this.alone;
 	}
 
+	/** What it has come for, when it has come to a hunt that is not its own. */
+	DawnErrand errand() {
+		return this.errand;
+	}
+
 	/** How far the fight has gone: 0 at first, 3 at the last. */
 	int stage() {
-		float share = this.dawn.getHealth() / this.dawn.getMaxHealth();
+		float share = this.dawn.summons().share();
 		int stage = 0;
 		while (stage < STAGES.length && share <= STAGES[stage]) {
 			stage++;
@@ -87,7 +94,7 @@ final class DawnWill {
 		this.prints.tick();
 		boolean fell = this.mind.watch(level);
 		Quarry foe = this.mind.foe();
-		boolean fights = this.alone.tick(foe, fell);
+		boolean fights = this.dawn.visiting() ? this.errand.tick(foe) : this.alone.tick(foe, fell);
 		this.dawn.setTarget(fights && foe != null ? foe.who : null);
 		float hard = this.dawn.ranInto();
 		if (hard > STUNS && this.dawn.doing() == DawnMove.RUSH) {
@@ -302,6 +309,7 @@ final class DawnWill {
 		Quarry one = this.mind.of(source.getEntity());
 		if (harm > 0.0F && source.getEntity() instanceof Player) {
 			this.alone.struck();
+			this.errand.struck(harm);
 			if (one != null) {
 				one.dealt(harm, this.dawn.level().getGameTime());
 			}
