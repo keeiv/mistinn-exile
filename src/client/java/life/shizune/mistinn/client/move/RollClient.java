@@ -110,6 +110,9 @@ public final class RollClient {
 		}
 		if (player == null) {
 			WANTED.forget();
+			// with nobody there to draw it, they let go of whoever did
+			BowLeapClient.tick(mc);
+			BowStringClient.tick(mc);
 			return;
 		}
 		WANTED.tick(() -> tryRoll(player));

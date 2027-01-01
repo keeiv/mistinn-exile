@@ -76,6 +76,7 @@ public class Mistinn implements ModInitializer {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			life.shizune.mistinn.edition.Edition.forget();
 			BellService.clear();
+			life.shizune.mistinn.fix.DeathSnapshot.closed(server);
 		});
 		GridActionPayload.register();
 		life.shizune.mistinn.bell.RestService.register();

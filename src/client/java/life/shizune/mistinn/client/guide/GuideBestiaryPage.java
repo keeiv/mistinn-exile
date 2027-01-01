@@ -312,6 +312,12 @@ public final class GuideBestiaryPage {
 		return at;
 	}
 
+	/** Lets go of the creatures made to be drawn, and of the world they were made in. */
+	public static void forget() {
+		MODELS.clear();
+		modelsLevel = null;
+	}
+
 	/** A still creature of this kind to draw, or null when one cannot be made here. */
 	private static @Nullable LivingEntity model(final Bestiary.Entry entry) {
 		Minecraft mc = Minecraft.getInstance();
