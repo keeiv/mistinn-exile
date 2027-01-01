@@ -25,6 +25,8 @@ final class DepthsGround {
 	private static final int SHAFT_STEPS = 12;
 	/** How far the tunnel out of the vein runs toward where the hunter came in. */
 	private static final int TUNNEL = 48;
+	/** How far from its middle the vein reaches, with the tunnel out of it. */
+	static final int VEIN_GROUND = TUNNEL + 4;
 	/** The vein's cavern: its half width and half height. */
 	private static final int VEIN_R = 14;
 	private static final int VEIN_H = 9;

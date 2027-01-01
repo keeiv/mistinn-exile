@@ -8,6 +8,7 @@ import life.shizune.mistinn.deep.DeepPlaces;
 import life.shizune.mistinn.deep.DeepService;
 import life.shizune.mistinn.registry.MistinnEntities;
 import life.shizune.mistinn.registry.MistinnItems;
+import life.shizune.mistinn.world.Land;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -119,8 +120,7 @@ public final class StoryDeep {
 				}
 			}
 			case DESCEND -> {
-				if (in(player, Level.NETHER)) {
-					ensureVein(server, level, player.blockPosition());
+				if (in(player, Level.NETHER) && ensureVein(server, level, player.blockPosition())) {
 					advanceTeam(player, StoryStep.EMBERS);
 				}
 			}
@@ -181,17 +181,29 @@ public final class StoryDeep {
 		}
 	}
 
-	/** The vein, built the first time a hunter on chapter 6 comes into the Nether, under the Salt Embers nearest where they came in. */
-	private static void ensureVein(final MinecraftServer server, final ServerLevel nether, final BlockPos from) {
+	/**
+	 * The vein, built the first time a hunter on chapter 6 comes into the Nether, under the Salt Embers nearest where they
+	 * came in. False while the ground for it is still on its way: it is asked for, and looked at again a moment later,
+	 * so that nobody steps out of the gate into a world standing still.
+	 */
+	private static boolean ensureVein(final MinecraftServer server, final ServerLevel nether, final BlockPos from) {
 		StoryDepths depths = depths(server);
 		if (depths == null || depths.vein().isPresent()) {
-			return;
+			return true;
 		}
 		long seed = server.overworld().getSeed();
 		DeepPlaces.Place embers = DeepPlaces.nearest(seed, DeepPlaces.Kind.SALT_EMBERS, from.getX(), from.getZ());
-		BlockPos heart = DepthsGround.vein(nether, embers.centre(from.getY()), from, RandomSource.create(seed ^ 0x5665696EL));
+		BlockPos centre = embers.centre(from.getY());
+		if (Land.ahead(() -> {
+			Land.round(nether, centre, DepthsGround.VEIN_GROUND);
+			return centre;
+		}) == null) {
+			return false;
+		}
+		BlockPos heart = DepthsGround.vein(nether, centre, from, RandomSource.create(seed ^ 0x5665696EL));
 		server.overworld().setAttached(DEPTHS, depths.withVein(heart));
 		Mistinn.LOGGER.info("Story salt vein: {}", heart);
+		return true;
 	}
 
 	/** The anchor, built the first time a hunter on chapter 7 comes into the End: its chain holds or hangs broken by the ending. */
