@@ -28,7 +28,8 @@ final class BeastWay {
 		legs.moveTo(to.x, to.y, to.z, pace);
 		Path way = legs.getPath();
 		// the places on a path are counted by the block its body begins at, half its width from where it is said to stand
-		boolean nowhere = way == null || way.getEndNode() == null || way.getEndNode().distanceTo(beast.blockPosition()) < MOVED + beast.getBbWidth() * 0.5;
+		boolean nowhere = way == null || way.getEndNode() == null
+			|| !way.canReach() && way.getEndNode().distanceTo(beast.blockPosition()) < MOVED + beast.getBbWidth() * 0.5;
 		this.from = nowhere ? here : null;
 		this.goal = to;
 	}
