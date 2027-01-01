@@ -57,7 +57,8 @@ public class MissionEndScreen extends DeathScreen {
 	private static final int CHOICE_STEP = 22;
 
 	private final @Nullable Component cause;
-	private final boolean hardcore;
+	/** A hardcore world has one life in it: there is no going back, only staying to watch. The tillers' way is walked by one after another even there. */
+	private final boolean over;
 	private final LocalPlayer player;
 	private final Component quote;
 	/** On the tillers' way (not as the thirteenth): a tiller fell, not a hunter. */
@@ -77,7 +78,6 @@ public class MissionEndScreen extends DeathScreen {
 
 	public MissionEndScreen(final @Nullable Component cause, final boolean hardcore, final LocalPlayer player) {
 		super(cause, hardcore, player);
-		this.hardcore = hardcore;
 		this.player = player;
 		// a scene still on the screen gives the view and the HUD back first, or it would do so over this one
 		net.minecraft.client.gui.screens.Screen before = net.minecraft.client.Minecraft.getInstance().gui.screen();
@@ -95,8 +95,10 @@ public class MissionEndScreen extends DeathScreen {
 		this.quote = this.path ? Component.translatable("death.mistinn.quote.path." + player.getRandom().nextInt(PATH_LINES))
 			: this.home ? Component.translatable("death.mistinn.quote.home." + player.getRandom().nextInt(HOME_LINES))
 			: Component.translatable("death.mistinn.quote." + kind + "." + player.getRandom().nextInt(LINES));
-		this.onward = this.path ? onward(view) : this.home ? "death.mistinn.return.home" : this.hirari ? "death.mistinn.return.hirari" : "death.mistinn.return";
-		this.wakes = this.path ? java.util.List.of() : wakes(player);
+		this.over = hardcore && !this.path;
+		this.onward = this.over ? "death.mistinn.return.over"
+			: this.path ? onward(view) : this.home ? "death.mistinn.return.home" : this.hirari ? "death.mistinn.return.hirari" : "death.mistinn.return";
+		this.wakes = this.path || this.over ? java.util.List.of() : wakes(player);
 	}
 
 	/** A place to come back to: the bed or the bell, and where it stands. */
@@ -191,7 +193,7 @@ public class MissionEndScreen extends DeathScreen {
 
 	@Override
 	protected void init() {
-		int w = this.wakes.isEmpty() ? 150 : 260;
+		int w = this.wakes.isEmpty() && !this.over ? 150 : 260;
 		int x = this.width / 2 - w / 2;
 		int y = this.top() + CHOICES_AT;
 		this.choices.clear();
