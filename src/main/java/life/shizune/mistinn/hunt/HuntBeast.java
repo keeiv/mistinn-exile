@@ -57,6 +57,7 @@ public abstract class HuntBeast extends GreatBeast {
 
 	protected boolean roared;
 	protected Vec3 rush = Vec3.ZERO;
+	private final Headway headway = new Headway(this);
 
 	protected HuntBeast(final EntityType<? extends HuntBeast> type, final Level level) {
 		super(type, level);
@@ -172,6 +173,10 @@ public abstract class HuntBeast extends GreatBeast {
 			this.dazed(level);
 			return;
 		}
+		if (move == Headway.CLIMB) {
+			this.headway.climb(level);
+			return;
+		}
 		if (move != 0) {
 			if (this.feintable(move) && this.mind().feints()) {
 				// the blow is taken back: nothing of it is left, and the next comes as the hunter's roll ends
@@ -196,13 +201,18 @@ public abstract class HuntBeast extends GreatBeast {
 		}
 		double d = this.distanceTo(target) - this.getBbWidth() * 0.5;
 		this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+		boolean above = this.headway.above(target);
 		if (--this.gap > 0 && !this.mind().cuts(target, this.close())) {
-			if (d > this.close()) {
-				this.steer(level, target.position(), 1.0);
+			if (d > this.close() || above) {
+				this.headway.toward(level, target, () -> this.steer(level, target.position(), 1.0));
 			} else {
 				this.getNavigation().stop();
 				this.face(target, 6.0F);
 			}
+			return;
+		}
+		if (above || d > this.close() && this.headway.goingRound()) {
+			this.headway.toward(level, target, () -> this.steer(level, target.position(), 1.0));
 			return;
 		}
 		this.getNavigation().stop();
@@ -564,6 +574,11 @@ public abstract class HuntBeast extends GreatBeast {
 		BlockState state = level.getBlockState(pos);
 		float hardness = state.getDestroySpeed(level, pos);
 		return !state.isAir() && hardness >= 0.0F && hardness < 50.0F && !state.hasBlockEntity() && state.getFluidState().isEmpty();
+	}
+
+	@Override
+	protected void updateWalkAnimation(final float distance) {
+		super.updateWalkAnimation(Headway.stride(this, distance));
 	}
 
 	/** They leap, dive and drop from cliffs as part of the fight: none of them is hurt by it. */
