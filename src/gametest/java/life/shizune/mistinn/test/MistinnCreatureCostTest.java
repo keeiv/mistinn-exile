@@ -7,6 +7,7 @@ import life.shizune.mistinn.Mistinn;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,11 +15,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * A measure, not a check (run only when named): what each of the mod's creatures costs, a few kinds at a time standing
  * before a hunter they can go for. One line for each kind in the log, in microseconds. {@code -Dmistinn.cost=a,b} for
- * only those kinds.
+ * only those kinds, and {@code -Dmistinn.perch=14} for a hunter standing that high up on a pillar, where nothing that
+ * walks can get to them: the dearest thing a creature can do is to look for a way that is not there.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class MistinnCreatureCostTest implements FabricClientGameTest {
@@ -27,6 +30,7 @@ public final class MistinnCreatureCostTest implements FabricClientGameTest {
 	private static final int EACH = 2;
 	private static final int SETTLE = 20;
 	private static final int MEASURE = 60;
+	private static final int PERCH = Integer.getInteger("mistinn.perch", 0);
 
 	@Override
 	public void runTest(final ClientGameTestContext context) {
@@ -42,7 +46,13 @@ public final class MistinnCreatureCostTest implements FabricClientGameTest {
 			// they are to go for the hunter, and the hunter to live through it
 			world.getServer().runCommand("effect give @a minecraft:resistance infinite 4 true");
 			List<EntityType<?>> kinds = new ArrayList<>();
+			double[] ground = new double[1];
 			world.getServer().runOnServer(server -> {
+				ServerPlayer first = server.getPlayerList().getPlayers().getFirst();
+				ground[0] = first.getY();
+				for (int y = 0; y < PERCH; y++) {
+					first.level().setBlockAndUpdate(BlockPos.containing(0.5, ground[0] + y, 0.5), Blocks.OBSIDIAN.defaultBlockState());
+				}
 				for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
 					String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
 					if (BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(Mistinn.MOD_ID) && (wanted.isEmpty() || wanted.contains(name))
@@ -58,10 +68,10 @@ public final class MistinnCreatureCostTest implements FabricClientGameTest {
 					ServerPlayer hunter = server.getPlayerList().getPlayers().getFirst();
 					ServerLevel level = hunter.level();
 					hunter.setHealth(hunter.getMaxHealth());
-					hunter.teleportTo(level, 0.5, hunter.getY(), 0.5, java.util.Set.of(), 0.0F, 8.0F, true);
+					hunter.teleportTo(level, 0.5, ground[0] + PERCH, 0.5, java.util.Set.of(), 0.0F, 8.0F, true);
 					for (int i = 0; i < now.size() * EACH; i++) {
 						Entity each = now.get(i % now.size()).create(level, EntitySpawnReason.COMMAND);
-						each.snapTo(0.5 + (i % 4 - 1.5) * 9.0, hunter.getY(), 14.5 + i / 4 * 10.0, 180.0F, 0.0F);
+						each.snapTo(0.5 + (i % 4 - 1.5) * 9.0, ground[0], 14.5 + i / 4 * 10.0, 180.0F, 0.0F);
 						((Mob) each).setPersistenceRequired();
 						level.addFreshEntity(each);
 						there.add(each);

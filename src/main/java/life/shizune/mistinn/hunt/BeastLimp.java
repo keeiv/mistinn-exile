@@ -11,6 +11,7 @@ final class BeastLimp {
 	/** Ticks it limps before it is asked whether it is getting anywhere. */
 	private static final int ASKED = 160;
 
+	private final BeastWay way = new BeastWay();
 	/** Where it was when that was last asked. */
 	private @Nullable Vec3 from;
 
@@ -26,7 +27,7 @@ final class BeastLimp {
 			return true;
 		}
 		if (beast.tickCount % 20 == 0) {
-			beast.getNavigation().moveTo(lair.getX() + 0.5, lair.getY(), lair.getZ() + 0.5, 0.7);
+			this.way.toward(beast, Vec3.atBottomCenterOf(lair), 0.7);
 		}
 		if (beast.tickCount % 12 == 0) {
 			level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, beast.getX(), beast.getY() + beast.getBbHeight() * 0.6, beast.getZ(), 2, 0.6, 0.3, 0.6, 0.0);

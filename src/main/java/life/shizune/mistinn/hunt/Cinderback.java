@@ -91,6 +91,7 @@ public class Cinderback extends GreatBeast {
 		new HuntRewards.Reward(Items.NETHERITE_SCRAP, 1, 2));
 
 	private Vec3 rush = Vec3.ZERO;
+	private final BeastWay way = new BeastWay();
 	private boolean roared;
 
 	public Cinderback(final EntityType<? extends Cinderback> type, final Level level) {
@@ -172,10 +173,7 @@ public class Cinderback extends GreatBeast {
 		}
 		if (target == null) {
 			this.roared = false;
-			if (this.tickCount % 120 == 0 && this.random.nextInt(3) == 0) {
-				Vec3 wander = this.position().add(this.random.nextGaussian() * 8.0, 0.0, this.random.nextGaussian() * 8.0);
-				this.getNavigation().moveTo(wander.x, wander.y, wander.z, 0.6);
-			}
+			Stroll.now(this, 12);
 			return;
 		}
 		if (!this.roared && !this.mind().introduced()) {
@@ -188,7 +186,7 @@ public class Cinderback extends GreatBeast {
 		this.getLookControl().setLookAt(target, 20.0F, 20.0F);
 		if (--this.gap > 0 && !this.mind().cuts(target, 3.0)) {
 			if (d > 3.0) {
-				this.getNavigation().moveTo(target, 1.0);
+				this.way.toward(this, target.position(), 1.0);
 			} else {
 				this.getNavigation().stop();
 				this.face(target, 8.0F);

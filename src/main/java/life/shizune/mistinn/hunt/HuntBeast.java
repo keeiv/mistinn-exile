@@ -184,10 +184,7 @@ public abstract class HuntBeast extends GreatBeast {
 		}
 		if (target == null) {
 			this.roared = false;
-			if (this.tickCount % 120 == 0 && this.random.nextInt(3) == 0) {
-				Vec3 wander = this.position().add(this.random.nextGaussian() * 10.0, 0.0, this.random.nextGaussian() * 10.0);
-				this.getNavigation().moveTo(wander.x, wander.y, wander.z, 0.6);
-			}
+			Stroll.now(this, 16);
 			return;
 		}
 		if (!this.roared && !this.mind().introduced()) {
