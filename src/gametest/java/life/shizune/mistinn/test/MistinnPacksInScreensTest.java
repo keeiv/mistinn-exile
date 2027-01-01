@@ -30,6 +30,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.phys.Vec3;
 
 /** Where vanilla reaches into the storage a hunter no longer has, the packs answer. */
 public final class MistinnPacksInScreensTest {
@@ -144,6 +145,8 @@ public final class MistinnPacksInScreensTest {
 	/** A hunter with empty packs and a stick, of a kind of its own, in every place on the hotbar. */
 	private static ServerPlayer full(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		// on the test's own ground, which is awake: what they drop can be found
+		hunter.snapTo(helper.absoluteVec(new Vec3(1.5, 2.0, 1.5)));
 		GridService.set(hunter, GridInventory.EMPTY.withBackpack(new ItemStack(MistinnItems.BACKPACKS.get(3))));
 		for (int i = 0; i < Inventory.getSelectionSize(); i++) {
 			ItemStack stick = new ItemStack(Items.STICK);

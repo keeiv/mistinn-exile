@@ -11,12 +11,15 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /** The mod's own gear comes away worn through, one point of durability left; the base game's breaks as ever. */
 public final class MistinnBatteredTest {
 	@GameTest
 	public void wornThroughItComesAway(final GameTestHelper helper) {
 		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		// on the test's own ground: what falls where nobody keeps the land awake is not to be found
+		hunter.snapTo(helper.absoluteVec(new Vec3(1.5, 2.0, 1.5)));
 		ItemStack blade = new ItemStack(MistinnItems.ANCHOR_BLADE);
 		blade.setDamageValue(blade.getMaxDamage() - 1);
 		hunter.setItemSlot(EquipmentSlot.MAINHAND, blade);

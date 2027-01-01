@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -69,6 +70,12 @@ public final class MistinnWendrakeWayTest {
 				+ ", its way " + (now.getNavigation().getPath() == null ? "none" : now.getNavigation().getPath().toString()) + ", " + now.level().getBlockState(now.blockPosition());
 	}
 
+	/** The land about it is there before it goes on: a test's ticks go by far quicker than the land can be made, as no real second does. */
+	private static void awake(final ServerLevel wild, final Wendrake self) {
+		ChunkPos at = self.chunkPosition();
+		ChunkPos.rangeClosed(at, 3).forEach(chunk -> wild.getChunk(chunk.x(), chunk.z()));
+	}
+
 	private static void go(final ServerPlayer hunter) {
 		hunter.level().getServer().getPlayerList().remove(hunter);
 	}
@@ -104,6 +111,7 @@ public final class MistinnWendrakeWayTest {
 				if (now == null) {
 					continue;
 				}
+				awake(wild, now);
 				leap[0] = Math.max(leap[0], Math.abs(now.getX() - last[lane]));
 				last[lane] = now.getX();
 				if (ticks[0] % 100 == 0 || !now.isComing()) {
