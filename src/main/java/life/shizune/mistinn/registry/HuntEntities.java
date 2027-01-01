@@ -7,6 +7,7 @@ import life.shizune.mistinn.dawn.Dawnmane;
 import life.shizune.mistinn.hunt.Boulder;
 import life.shizune.mistinn.hunt.Cinderback;
 import life.shizune.mistinn.hunt.Grindmaw;
+import life.shizune.mistinn.rouge.RougeHollow;
 import life.shizune.mistinn.rouge.Rougeveil;
 import life.shizune.mistinn.thorn.ThornStake;
 import life.shizune.mistinn.thorn.Thorncrown;
@@ -65,14 +66,22 @@ public final class HuntEntities {
 		.noSave()
 		.noSummon()
 		.fireImmune());
-	/** 豔妖龍: the third of those that are older than the other beasts. Only its body is here so far. */
+	/** 豔妖龍: the third of those that are older than the other beasts. There is nowhere yet that it is to be met. */
 	public static final EntityType<Rougeveil> ROUGEVEIL = register("rougeveil",
-		EntityType.Builder.<Rougeveil>of(Rougeveil::new, MobCategory.MISC)
+		EntityType.Builder.<Rougeveil>of(Rougeveil::new, MobCategory.MONSTER)
 		.sized(3.2F, 4.4F)
 		.eyeHeight(4.2F)
 		.clientTrackingRange(16)
 		.updateInterval(1)
+		.noSave());
+	/** 空身: the look of it, and nothing in it. */
+	public static final EntityType<RougeHollow> ROUGE_HOLLOW = register("rouge_hollow",
+		EntityType.Builder.<RougeHollow>of(RougeHollow::new, MobCategory.MISC)
+		.sized(3.2F, 4.4F)
+		.clientTrackingRange(12)
+		.updateInterval(1)
 		.noSave()
+		.noSummon()
 		.fireImmune());
 	/** 燼脊獸: the badlands brute with coal under its plates. */
 	public static final EntityType<Cinderback> CINDERBACK = register("cinderback",
@@ -110,6 +119,7 @@ public final class HuntEntities {
 		FabricDefaultAttributeRegistry.register(DAWN_PRINT, LivingEntity.createLivingAttributes());
 		FabricDefaultAttributeRegistry.register(DAWN_SHADE, Dawnmane.createAttributes());
 		FabricDefaultAttributeRegistry.register(ROUGEVEIL, Rougeveil.createAttributes());
+		FabricDefaultAttributeRegistry.register(ROUGE_HOLLOW, Rougeveil.createAttributes());
 		FabricDefaultAttributeRegistry.register(CINDERBACK, Cinderback.createAttributes());
 		FabricDefaultAttributeRegistry.register(GRINDMAW, Grindmaw.createAttributes());
 		life.shizune.mistinn.hunt.HuntKinds.entities();
