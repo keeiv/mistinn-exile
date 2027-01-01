@@ -16,7 +16,11 @@ import life.shizune.mistinn.weapon.HeavyService;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -29,6 +33,27 @@ import net.minecraft.world.level.GameType;
 public final class MistinnPainTest {
 	private static final java.util.List<Holder<Attribute>> WEAKENED = java.util.List.of(Attributes.MOVEMENT_SPEED, Attributes.JUMP_STRENGTH,
 		Attributes.ATTACK_DAMAGE, Attributes.ATTACK_SPEED, Attributes.BLOCK_BREAK_SPEED);
+
+	/** Life lent by a golden apple goes before the body's own, and is counted as taken; what it cannot take goes on to the body. */
+	@GameTest
+	public void lentLifeGoesFirst(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		// heard from as a real one is, or nothing hurts them for the first three seconds
+		hunter.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
+		hunter.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 200, 1));
+		Body whole = BodyService.get(hunter);
+		float lent = hunter.getAbsorptionAmount();
+		helper.assertTrue(lent == 8.0F, "two steps of it lend eight: " + lent);
+		hunter.hurtServer(helper.getLevel(), hunter.damageSources().magic(), 3.0F);
+		helper.assertTrue(BodyService.get(hunter).equals(whole), "a light blow does not reach the body");
+		helper.assertTrue(hunter.getAbsorptionAmount() == lent - 3.0F, "it is taken off what was lent: " + hunter.getAbsorptionAmount());
+		helper.assertTrue(hunter.getStats().getValue(Stats.CUSTOM.get(Stats.DAMAGE_ABSORBED)) == 30, "and counted");
+		hunter.damageCooldownTime = 0;
+		hunter.hurtServer(helper.getLevel(), hunter.damageSources().magic(), 9.0F);
+		helper.assertTrue(hunter.getAbsorptionAmount() == 0.0F, "a heavy one takes the rest");
+		helper.assertTrue(BodyService.get(hunter).total() < whole.total(), "and goes on to the body");
+		helper.succeed();
+	}
 
 	/** Every limb broken: slow and weak without the pills, and exactly as strong as a whole hunter with them. */
 	@GameTest
