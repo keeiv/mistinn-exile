@@ -198,6 +198,7 @@ public class Heavyfoot extends HuntBeast {
 	private void bite(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
 		if (age < BITE_AT - 2 && target != null) {
 			this.face(target, 12.0F);
+			this.makeRoom(target, this.length() * 0.5);
 		}
 		if (age == BITE_AT) {
 			Vec3 jaws = this.ahead(this.length() * 0.5, 2.6);
