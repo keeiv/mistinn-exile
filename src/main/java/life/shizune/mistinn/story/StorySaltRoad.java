@@ -164,7 +164,21 @@ public final class StorySaltRoad {
 		if (built != null || places == null || !active(server)) {
 			return built;
 		}
+		StoryScout.Way way = StoryScout.road(level, places);
 		RandomSource random = RandomSource.create(level.getSeed() ^ 0x526F6164L);
+		BlockPos tower = way.end();
+		BlockPos belfry = BellTower.build(new Builder(level, tower, random));
+		for (BlockPos floor : way.stops()) {
+			SaltCairn.saltCairn(new Builder(level, floor, random));
+		}
+		StoryRoad road = new StoryRoad(way.stops(), tower, belfry);
+		level.setAttached(ROAD, road);
+		Mistinn.LOGGER.info("Story road: cairns {}, fog-bell station {}", way.stops(), tower);
+		return road;
+	}
+
+	/** Where the road is to go: looked for, and nothing built yet. */
+	static StoryScout.Way way(final ServerLevel level, final StoryPlaces places) {
 		BlockPos from = places.station();
 		double ax = from.getX() - places.lighthouse().getX();
 		double az = from.getZ() - places.lighthouse().getZ();
@@ -184,18 +198,12 @@ public final class StorySaltRoad {
 		if (tower == null) {
 			tower = findReef(level, from.offset((int) Math.round(Math.cos(angle) * ROAD_LENGTH), 0, (int) Math.round(Math.sin(angle) * ROAD_LENGTH)));
 		}
-		BlockPos belfry = BellTower.build(new Builder(level, tower, random));
 		java.util.List<BlockPos> cairns = new java.util.ArrayList<>();
 		for (double share : CAIRN_AT) {
 			int x = (int) Math.round(from.getX() + (tower.getX() - from.getX()) * share);
 			int z = (int) Math.round(from.getZ() + (tower.getZ() - from.getZ()) * share);
-			BlockPos floor = dryGround(level, x, z, from);
-			SaltCairn.saltCairn(new Builder(level, floor, random));
-			cairns.add(floor);
+			cairns.add(dryGround(level, x, z, from));
 		}
-		StoryRoad road = new StoryRoad(cairns, tower, belfry);
-		level.setAttached(ROAD, road);
-		Mistinn.LOGGER.info("Story road: cairns {}, fog-bell station {}", cairns, tower);
-		return road;
+		return new StoryScout.Way(cairns, tower);
 	}
 }

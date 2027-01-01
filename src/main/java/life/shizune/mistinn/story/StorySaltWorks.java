@@ -71,7 +71,19 @@ public final class StorySaltWorks {
 		if (built != null || places == null || road == null || !active(server)) {
 			return built;
 		}
+		StoryScout.Way way = StoryScout.works(level, places, road);
 		RandomSource random = RandomSource.create(level.getSeed() ^ 0x576F726BL);
+		BlockPos middle = SaltWorks.build(new Builder(level, way.end(), random));
+		BlockPos pod = way.stops().getFirst();
+		Structures.supplyPod(new Builder(level, pod, random));
+		StoryWorks works = new StoryWorks(pod, middle);
+		level.setAttached(WORKS, works);
+		Mistinn.LOGGER.info("Story salt works: pod {}, works {}", pod, middle);
+		return works;
+	}
+
+	/** Where the salt works are to stand, and the pod on the way to them: looked for, and nothing built yet. */
+	static StoryScout.Way way(final ServerLevel level, final StoryPlaces places, final StoryRoad road) {
 		BlockPos from = places.station();
 		// square to the line of the coast, from the lighthouse to the fog-bell station, on the drop station's side
 		double cx = road.bellStation().getX() - places.lighthouse().getX();
@@ -83,17 +95,11 @@ public final class StorySaltWorks {
 			nz = -nz;
 		}
 		double length = Math.sqrt(nx * nx + nz * nz);
-		double angle = length < 1.0 ? random.nextDouble() * Math.PI * 2.0 : Math.atan2(nz, nx);
+		double angle = length < 1.0 ? RandomSource.create(level.getSeed() ^ 0x576F726BL).nextDouble() * Math.PI * 2.0 : Math.atan2(nz, nx);
 		BlockPos aim = from.offset((int) Math.round(Math.cos(angle) * WORKS_INLAND), 0, (int) Math.round(Math.sin(angle) * WORKS_INLAND));
 		BlockPos site = findWorksGround(level, aim, angle, places, road);
-		BlockPos middle = SaltWorks.build(new Builder(level, site, random));
 		int px = (int) Math.round(road.bellStation().getX() + (site.getX() - road.bellStation().getX()) * POD_AT);
 		int pz = (int) Math.round(road.bellStation().getZ() + (site.getZ() - road.bellStation().getZ()) * POD_AT);
-		BlockPos pod = dryGround(level, px, pz, site);
-		Structures.supplyPod(new Builder(level, pod, random));
-		StoryWorks works = new StoryWorks(pod, middle);
-		level.setAttached(WORKS, works);
-		Mistinn.LOGGER.info("Story salt works: pod {}, works {}", pod, middle);
-		return works;
+		return new StoryScout.Way(java.util.List.of(dryGround(level, px, pz, site)), site);
 	}
 }

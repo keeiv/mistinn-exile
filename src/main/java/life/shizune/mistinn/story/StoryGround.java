@@ -1,5 +1,9 @@
 package life.shizune.mistinn.story;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import life.shizune.mistinn.world.Land;
 import life.shizune.mistinn.world.SaltWorks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -14,6 +18,8 @@ import static life.shizune.mistinn.story.StoryService.STATION_MIN;
 
 /** Where the story's places can stand: dry, level, open ground for each, a reef off the coast for the fog-bell station, found by looking round the world. */
 public final class StoryGround {
+	private static final Map<BlockPos, Optional<BlockPos>> BEACHES = new HashMap<>();
+
 	private StoryGround() {
 	}
 
@@ -22,8 +28,7 @@ public final class StoryGround {
 	 * to seven blocks down, the tower built from the sea's surface. Failing that, the shore itself.
 	 */
 	static BlockPos findReef(final ServerLevel level, final BlockPos aim) {
-		com.mojang.datafixers.util.Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), aim, 3200, 32, 64);
-		BlockPos centre = found == null ? aim : found.getFirst();
+		BlockPos centre = beach(level, aim).orElse(aim);
 		int sea = level.getSeaLevel();
 		// a reef someone has built on or lived beside is taken only when there is no other
 		BlockPos lived = null;
@@ -35,7 +40,7 @@ public final class StoryGround {
 					}
 					int x = centre.getX() + dx;
 					int z = centre.getZ() + dz;
-					level.getChunk(x >> 4, z >> 4);
+					Land.chunk(level, x >> 4, z >> 4);
 					int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1;
 					if (floor <= sea - 1 && floor >= sea - 7) {
 						if (untouched(level, new BlockPos(x, sea, z), 12)) {
@@ -62,7 +67,7 @@ public final class StoryGround {
 	static boolean untouched(final ServerLevel level, final BlockPos floor, final int reach) {
 		for (int cx = floor.getX() - reach >> 4; cx <= floor.getX() + reach >> 4; cx++) {
 			for (int cz = floor.getZ() - reach >> 4; cz <= floor.getZ() + reach >> 4; cz++) {
-				net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(cx, cz);
+				net.minecraft.world.level.chunk.LevelChunk chunk = Land.chunk(level, cx, cz);
 				if (chunk.getInhabitedTime() > life.shizune.mistinn.terra.TerraLake.LIVED_IN) {
 					return false;
 				}
@@ -132,6 +137,7 @@ public final class StoryGround {
 	/** Whether the ground round {@code floor} is within three blocks of it across the salt works' whole yard. */
 	private static boolean wideAndLevel(final ServerLevel level, final BlockPos floor) {
 		int reach = SaltWorks.YARD;
+		Land.wide(level, floor, reach + 8);
 		// the boiling house and the pans reach further out past the gate, to the south
 		int[] across = {-reach, 0, reach, reach + 8};
 		for (int dx = -reach; dx <= reach; dx += reach) {
@@ -148,6 +154,7 @@ public final class StoryGround {
 	/** Whether no trees stand over the middle and the corners of the yard. */
 	static boolean open(final ServerLevel level, final BlockPos floor) {
 		int reach = SaltWorks.YARD;
+		Land.wide(level, floor, reach);
 		for (int dx = -reach; dx <= reach; dx += reach) {
 			for (int dz = -reach; dz <= reach; dz += reach) {
 				int x = floor.getX() + dx;
@@ -178,6 +185,7 @@ public final class StoryGround {
 
 	/** Whether the ground out to {@code reach} round {@code floor} is within {@code slope} blocks of it. */
 	private static boolean even(final ServerLevel level, final BlockPos floor, final int reach, final int slope) {
+		Land.wide(level, floor, reach);
 		for (int dx = -reach; dx <= reach; dx += reach) {
 			for (int dz = -reach; dz <= reach; dz += reach) {
 				int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, floor.getX() + dx, floor.getZ() + dz) - 1;
@@ -213,8 +221,7 @@ public final class StoryGround {
 
 	/** The nearest beach from {@code from}, on dry ground; or open ground further out if none. */
 	static BlockPos findCoast(final ServerLevel level, final BlockPos from) {
-		com.mojang.datafixers.util.Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), from, 3200, 32, 64);
-		BlockPos centre = found == null ? from.offset(320, 0, 0) : found.getFirst();
+		BlockPos centre = beach(level, from).orElse(from.offset(320, 0, 0));
 		for (int r = 0; r <= 24; r += 4) {
 			for (int dx = -r; dx <= r; dx += 4) {
 				for (int dz = -r; dz <= r; dz += 4) {
@@ -231,21 +238,35 @@ public final class StoryGround {
 		return ground(level, centre.getX(), centre.getZ());
 	}
 
+	/** The beach nearest a place, looked for once for each: it is the same as long as the world is open, and a long look. */
+	private static Optional<BlockPos> beach(final ServerLevel level, final BlockPos from) {
+		return BEACHES.computeIfAbsent(from.immutable(), at -> Optional.ofNullable(level.findClosestBiome3d(biome -> biome.is(BiomeTags.IS_BEACH), at, 3200, 32, 64))
+			.map(com.mojang.datafixers.util.Pair::getFirst));
+	}
+
+	/** Another world has other beaches. */
+	static void forget() {
+		BEACHES.clear();
+	}
+
 	/** The top solid block at (x, z), generating the chunk if needed. */
 	static BlockPos ground(final ServerLevel level, final int x, final int z) {
-		level.getChunk(x >> 4, z >> 4);
+		Land.chunk(level, x >> 4, z >> 4);
 		int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
 		// the top block of the sea lies one under its level
 		return new BlockPos(x, Math.max(y, level.getSeaLevel() - 1), z);
 	}
 
 	private static boolean dryLand(final ServerLevel level, final BlockPos floor) {
+		// where one kind of country ends and the next begins is told from a few blocks round
+		Land.wide(level, floor, 4);
 		Holder<Biome> biome = level.getBiome(floor);
 		return level.getBlockState(floor).getFluidState().isEmpty()
 			&& !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_RIVER) && !biome.is(BiomeTags.IS_BEACH);
 	}
 
 	static boolean level(final ServerLevel level, final BlockPos floor, final int slope) {
+		Land.wide(level, floor, 4);
 		int[][] corners = {{-4, -4}, {4, -4}, {-4, 4}, {4, 4}};
 		for (int[] c : corners) {
 			int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, floor.getX() + c[0], floor.getZ() + c[1]) - 1;
