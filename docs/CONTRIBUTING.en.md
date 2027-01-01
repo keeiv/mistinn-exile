@@ -206,7 +206,7 @@ Music, sound effects and voices all follow the same rules.
 
 The client game test opens a real game window, plays weapon swings, resting and respawning at a bell, death and graves, the grid inventory and tiers, and saves screenshots to `build/run/clientGameTest/screenshots`. Every check must pass; when you change what is on screen, look at the screenshots. New features add observable checks (which cell an item landed in, what survived death), not only screenshots.
 
-On every pull request CI starts the game twice for real (`.github/workflows/boot.yml`), and both must pass. **Server boot** starts a dedicated server with the mod on it and no client anywhere, and runs `MistinnServerBootTest`; shared code that reaches for a client-only class fails here (locally: `.\build.ps1 runGameTest`). **Client boot** starts the game on a machine with no screen and no graphics card (SDL opens the window off screen, Mesa draws in software), and runs the short `MistinnSmokeTest`: the game opens, a world is made, a creature in it is seen (locally: `.\build.ps1 runClientGameTest -PonlyTest=MistinnSmokeTest`). On a failure, the logs, crash reports and screenshots are attached to that run's artifacts.
+On every pull request CI starts the game twice for real (`.github/workflows/boot.yml`), and both must pass. **Server boot** starts a dedicated server with the mod on it and no client anywhere, and runs the second half of the server tests, while `Build` runs the first, so each test runs exactly once (`TestHalves`); shared code that reaches for a client-only class fails here (locally: `.\build.ps1 runGameTest`). **Client boot** starts the game on a machine with no screen and no graphics card (SDL opens the window off screen, Mesa draws in software), and runs the short `MistinnSmokeTest`: the game opens, a world is made, a creature in it is seen (locally: `.\build.ps1 runClientGameTest -PonlyTest=MistinnSmokeTest`). On a failure, the logs, crash reports and screenshots are attached to that run's artifacts.
 
 Playing with friends is normally tested over a direct connection: the room test logs guests in from this computer and checks the invite and the room key. To test it through the real relay as well (needs the internet), add `-PliveRelay`; the test then installs e4mc and logs guests in from outside through the relay:
 
@@ -236,7 +236,7 @@ New creatures, blocks, items, skills, feats and lines of the story appear on the
 
 ## Checks
 
-Run `.\build.ps1 build` before committing. CI runs `./gradlew build` on Linux with JDK 25, and starts the server and the game once each (see Tests); the full client game test suite is long and runs locally.
+Run `.\build.ps1 build` before committing. CI runs `./gradlew build` on Linux with JDK 25 (only the first half of the server tests, `-PtestHalf=first`), and starts the server and the game once each (see Tests); the full client game test suite is long and runs locally.
 
 Every pull request also has three checks that must pass:
 

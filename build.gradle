@@ -74,6 +74,15 @@ if (project.hasProperty("onlyTest")) {
 	}
 }
 
+// Half of the server's tests (-PtestHalf=first or -PtestHalf=second): CI runs each half on a machine of its own.
+if (project.hasProperty("testHalf")) {
+	loom.runs.configureEach {
+		if (name == "gameTest") {
+			vmArg "-Dmistinn.testhalf=${project.testHalf}"
+		}
+	}
+}
+
 // Content warning clip (-PwarningClip): the warning test keeps a run of frames of the creatures along the bottom.
 if (project.hasProperty("warningClip")) {
 	loom.runs.configureEach {
