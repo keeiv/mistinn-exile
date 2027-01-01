@@ -270,8 +270,10 @@ public final class EpicService {
 			set(server, held.at(held.bellsRung() >= 4 ? EpicStep.GREAT_BELL : EpicStep.BELLS));
 			playAll(server, EpicScript.RIFT_HELD);
 		}
-		// the chain is called for as the great bell rings: its ground is made ready while the hunters are still on their way up
-		if (state(server).at() == EpicStep.GREAT_BELL) {
+		// the chain is called for as the great bell rings: its ground is made ready once a hunter is in the capital for it, and
+		// not through all the days they may leave the bell waiting
+		if (state(server).at() == EpicStep.GREAT_BELL && level.players().stream()
+			.anyMatch(hunter -> Math.hypot(hunter.getX() - UdasruPlaces.CAPITAL.getX(), hunter.getZ() - UdasruPlaces.CAPITAL.getZ()) < UdasruPlaces.CAPITAL_RADIUS)) {
 			UdasruSites.expect(server, "chain");
 		}
 		// a tide gone out before the chain was built (an older save): it is built now
