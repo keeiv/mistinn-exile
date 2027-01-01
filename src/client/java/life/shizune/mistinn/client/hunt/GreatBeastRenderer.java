@@ -115,6 +115,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		state.locked = held == BeastAilment.PARALYSIS || Trap.holding(entity) == Trap.STORMWIRE;
 		state.limping = entity.limping();
 		SunkenPose.extract(entity, state, entity.tickCount + partialTicks);
+		ClimbPose.extract(entity, state, entity.tickCount + partialTicks);
 		WearyPose.extract(entity, state, entity.tickCount + partialTicks);
 		state.mistbitten = entity.mark() == life.shizune.mistinn.hunt.BeastMark.MISTBITTEN;
 		life.shizune.mistinn.client.duel.DuelStage.Pose staged = life.shizune.mistinn.client.duel.DuelStage.sample(entity, partialTicks);
@@ -139,6 +140,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 			state.drowse = state.sleeping ? 1.0F : 0.0F;
 			state.locked = false;
 			state.sunk = 0.0F;
+			state.reared = 0.0F;
 			state.weary = 0.0F;
 			state.limping = false;
 			state.hasRedOverlay = false;
@@ -165,6 +167,7 @@ public final class GreatBeastRenderer<T extends GreatBeast> extends MobRenderer<
 		SunkenPose.lower(state, poseStack, entityScale);
 		super.setupRotations(state, poseStack, bodyRot, entityScale);
 		SunkenPose.heave(state, poseStack);
+		ClimbPose.rear(state, poseStack);
 		if (state.stagePitch != 0.0F || state.stageRoll != 0.0F) {
 			// here its front is towards -z and its right towards +x
 			poseStack.translate(0.0F, 0.0F, -state.stagePivot);

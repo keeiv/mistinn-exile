@@ -92,6 +92,7 @@ public class Cinderback extends GreatBeast {
 
 	private Vec3 rush = Vec3.ZERO;
 	private final BeastWay way = new BeastWay();
+	private final Headway headway = new Headway(this);
 	private boolean roared;
 
 	public Cinderback(final EntityType<? extends Cinderback> type, final Level level) {
@@ -165,8 +166,17 @@ public class Cinderback extends GreatBeast {
 	// ── The fight ──────────────────────────────────────────────────
 
 	@Override
+	protected void updateWalkAnimation(final float distance) {
+		super.updateWalkAnimation(Headway.stride(this, distance));
+	}
+
+	@Override
 	protected void fight(final ServerLevel level, final @Nullable LivingEntity target) {
 		int move = this.move();
+		if (move == Headway.CLIMB) {
+			this.headway.climb(level);
+			return;
+		}
 		if (move != NONE) {
 			this.runMove(level, move, target);
 			return;
@@ -184,9 +194,10 @@ public class Cinderback extends GreatBeast {
 		}
 		double d = this.distanceTo(target) - this.getBbWidth() * 0.5;
 		this.getLookControl().setLookAt(target, 20.0F, 20.0F);
-		if (--this.gap > 0 && !this.mind().cuts(target, 3.0)) {
-			if (d > 3.0) {
-				this.way.toward(this, target.position(), 1.0);
+		boolean getting = this.headway.above(target) || d > 3.0 && this.headway.goingRound();
+		if (getting || --this.gap > 0 && !this.mind().cuts(target, 3.0)) {
+			if (getting || d > 3.0) {
+				this.headway.toward(level, target, () -> this.way.toward(this, target.position(), 1.0));
 			} else {
 				this.getNavigation().stop();
 				this.face(target, 8.0F);
