@@ -6,6 +6,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
 import life.shizune.mistinn.Mistinn;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestException;
@@ -93,6 +94,14 @@ public final class Tidy {
 			}
 		}
 		return wrong;
+	}
+
+	/**
+	 * Gives a disk or another thread five milliseconds, while a test waits for what they do. The server goes through a test's
+	 * ticks as fast as it can, four thousand of them in three seconds, and a world is no sooner written for that.
+	 */
+	static void breathe() {
+		LockSupport.parkNanos(5_000_000L);
 	}
 
 	/** A hunter has joined for the test whose turn it is. */
