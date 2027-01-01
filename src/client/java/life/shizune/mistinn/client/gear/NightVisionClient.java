@@ -357,7 +357,7 @@ public final class NightVisionClient implements HudElement {
 		int h = g.guiHeight();
 		g.blit(RenderPipelines.GUI_TEXTURED, VIGNETTE, 0, 0, 0.0F, 0.0F, w, h, 256, 256, 256, 256, 0xC0FFFFFF);
 		g.fill(0, 0, w, h, 0x0C000000 | ICE);
-		int drift = (int) ((mc.level.getGameTime() + partial) / 2.0F) % 4;
+		int drift = (int) (mc.level.getGameTime() / 2L % 4L);
 		for (int y = drift; y < h; y += 4) {
 			g.fill(0, y, w, y + 1, 0x14000000);
 		}

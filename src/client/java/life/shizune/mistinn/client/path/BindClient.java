@@ -143,9 +143,9 @@ public final class BindClient implements HudElement {
 		HitResult wall = mc.level.clip(new ClipContext(between, stand, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		Vec3 eye = wall.getType() == HitResult.Type.MISS ? stand : wall.getLocation().lerp(between, 0.15);
 		// out from behind their own eyes as it begins, and back to them as it ends
-		float now = player.level().getGameTime() + partial;
-		float in = Mth.clamp((now - seenSince) / TRAVEL, 0.0F, 1.0F);
-		float out = state.outcome() == BladeBind.HELD ? 1.0F : Mth.clamp((BladeBind.AFTER - (now - state.since())) / TRAVEL, 0.0F, 1.0F);
+		long now = player.level().getGameTime();
+		float in = Mth.clamp((now - seenSince + partial) / TRAVEL, 0.0F, 1.0F);
+		float out = state.outcome() == BladeBind.HELD ? 1.0F : Mth.clamp((BladeBind.AFTER - (now - state.since() + partial)) / TRAVEL, 0.0F, 1.0F);
 		float there = Math.min(in, out);
 		there = there * there * (3.0F - 2.0F * there);
 		Vec3 from = player.getEyePosition(partial);
@@ -160,7 +160,7 @@ public final class BindClient implements HudElement {
 		if (state == null || state.outcome() != BladeBind.HELD || mc.player == null || mc.gui.hud.isHidden() || KEYS[0] == null) {
 			return;
 		}
-		float waited = mc.player.level().getGameTime() + deltaTracker.getGameTimeDeltaPartialTick(false) - state.asked();
+		float waited = mc.player.level().getGameTime() - state.asked() + deltaTracker.getGameTimeDeltaPartialTick(false);
 		boolean open = waited >= BladeBind.OPEN;
 		Font font = mc.font;
 		int middle = g.guiWidth() / 2;

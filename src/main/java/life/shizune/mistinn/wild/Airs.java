@@ -21,13 +21,13 @@ public final class Airs {
 
 	/** The way it blows, in radians: along (cos, sin) of this in x and z. */
 	public static float way(final long time, final float partial) {
-		double t = time % 1920000L + partial;
+		double t = time % 1920000L + (double) partial;
 		return (float) (t / 96000.0 * Mth.TWO_PI * 1.7 + 1.9 * Math.sin(t / 9100.0 + 1.3) + 0.7 * Math.sin(t / 2300.0) + 0.16 * Math.sin(t / 190.0) + 0.07 * Math.sin(t / 47.0));
 	}
 
 	/** How hard it blows, in blocks a tick, with so much rain and thunder in it (0 to 1). */
 	public static float force(final long time, final float partial, final float rain, final float thunder) {
-		double t = time % 1920000L + partial;
+		double t = time % 1920000L + (double) partial;
 		double swell = 0.5 + 0.5 * Math.sin(t / 97.0) * Math.sin(t / 31.0 + 0.7);
 		double hour = 0.75 + 0.25 * Math.sin(t / 5200.0 + 0.4);
 		return (float) (STEADY * hour + GUST * swell * (0.6 + rain * 0.6) + RAIN * rain + STORM * thunder);

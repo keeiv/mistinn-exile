@@ -15,6 +15,8 @@ Run by CI on every pull request. Each rule comes from a fault this project had, 
 - company: salt and achievements for a kill go to everyone who had a hand in it (Spoils), not to whoever struck last;
 - keys: no two of the mod's keys start out on the same one, for the game presses both;
 - hearing: every sound that is not music or a menu's has a subtitle, and its text, for a player who cannot hear it;
+- clock: a world's age is not added to a part of a tick as it is. It is a long, the sum is a float, and after sixty hours
+  of play a float that size only counts in half ticks: whatever moves by it goes jerky in old worlds and nowhere else;
 - guide: no file names a folder on somebody's own computer, and no Python line is over 140 columns.
 
 A static collection that has to outlive a world goes in config/depth/kept.json with the reason: "Class.FIELD": "why".
@@ -302,6 +304,17 @@ def titles():
             yield f"{path.relative_to(ROOT).as_posix()}: a tag without a name. Recipe viewers show it as {key}. Name it in every language."
 
 
+def clock(code):
+    """A long game time and a partial tick added up in a float, before anything is taken from the time."""
+    part = r"\s*\+\s*(?:\w+(?:\(\))?\.)*\w*[pP]artial\w*"
+    for path, text in code.items():
+        long = "|".join(re.escape(name) for name in sorted(set(re.findall(r"\blong (\w+)\b(?!\()", text))))
+        named = rf"|(?<![-%.\w] )(?<![.\w])(?:{long})" if long else ""
+        for found in re.finditer(rf"(?:\bgetGameTime\(\){named}){part}", text):
+            yield (f"{place(path, text, found.start())}: '{found.group(0)}' makes a float of the world's age. Smooth in a new "
+                   "world, in jerks in one played for sixty hours. Take the start off first, or put (double) before the part of a tick.")
+
+
 def guide():
     """What the contributing guide and the code style ask of every file, and no other check looks at."""
     listed = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout.splitlines()
@@ -322,7 +335,7 @@ def main():
     main_code, client, tests = sources("main"), sources("client"), sources("gametest")
     code = {**main_code, **client}
     problems = [*memory(code), *death(code), *wire(code), *words(code), *data(), *worth(code), *lists(code, tests), *quiet(code),
-                *company(code), *keys(code), *hearing(), *titles(), *guide()]
+                *clock(code), *company(code), *keys(code), *hearing(), *titles(), *guide()]
     for problem in problems:
         print(problem)
     if problems:

@@ -69,7 +69,7 @@ public final class TerraAurora {
 			frame.setData(CURTAINS, List.of());
 			return;
 		}
-		double now = level.getGameTime() + context.deltaTracker().getGameTimeDeltaPartialTick(false);
+		double now = level.getGameTime() + (double) context.deltaTracker().getGameTimeDeltaPartialTick(false);
 		List<Curtain> curtains = new ArrayList<>();
 		for (int k = 0; k < COUNT; k++) {
 			int seed = over.id() * 31 + k;
