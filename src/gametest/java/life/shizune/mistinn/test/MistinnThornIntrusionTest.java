@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
@@ -11,6 +12,7 @@ import life.shizune.mistinn.hunt.Trap;
 import life.shizune.mistinn.registry.GearBlocks;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.thorn.ThornHand;
+import life.shizune.mistinn.thorn.ThornMove;
 import life.shizune.mistinn.thorn.ThornStake;
 import life.shizune.mistinn.thorn.ThornTale;
 import life.shizune.mistinn.thorn.Thorncrown;
@@ -30,12 +32,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** A thorncrown nobody has sent for, in somebody else's hunt: when it stirs, when it does not, and who has the beast in the end. */
 public final class MistinnThornIntrusionTest {
 	private static final int SETTLES = 70;
 	/** How much of the beast a hunter leaves standing for it to take. */
 	private static final float LEFT_FOR_IT = 20.0F;
+	/** In how many places beside it a beast is set to see what it does about it. */
+	private static final int BESIDES = 8;
 
 	/** One hunt with one of them in it, on ground of its own. */
 	static final class Hunt {
@@ -217,6 +222,82 @@ public final class MistinnThornIntrusionTest {
 				helper.succeed();
 			}
 		});
+	}
+
+	/**
+	 * With a beast to finish and nobody in its way it gets on with it: a blow gone wide is not struck again and again from
+	 * where it stands. The beast stands still, out to the side of it, a little farther round in each of them.
+	 */
+	@GameTest(maxTicks = 1700)
+	public void itDoesNotGoOnMissing(final GameTestHelper helper) {
+		List<Hunt> hunts = new ArrayList<>();
+		List<Blows> blows = new ArrayList<>();
+		for (int i = 0; i < BESIDES; i++) {
+			hunts.add(new Hunt(helper.getLevel(), 8 + i, 48));
+			blows.add(new Blows());
+		}
+		boolean[] set = new boolean[BESIDES];
+		helper.onEachTick(() -> {
+			for (int i = 0; i < BESIDES; i++) {
+				Hunt hunt = hunts.get(i);
+				hunt.step();
+				if (hunt.tick < 120) {
+					hunt.hunter.setHealth(hunt.hunter.getMaxHealth());
+				} else if (hunt.tick == 120) {
+					hunt.hunter.kill(hunt.level);
+				}
+				if (!set[i] && ThornHand.about(hunt.crown).equals("REAPS")) {
+					set[i] = true;
+					double round = Math.toRadians(hunt.crown.getYRot() + 40.0 + i * 280.0 / (BESIDES - 1));
+					hunt.prey.setNoAi(true);
+					hunt.prey.snapTo(hunt.crown.getX() - Math.sin(round) * 14.0, hunt.middle.getY(), hunt.crown.getZ() + Math.cos(round) * 14.0, 0.0F, 0.0F);
+				}
+				blows.get(i).look(hunt);
+			}
+			if (hunts.getFirst().tick == 1600) {
+				String most = blows.stream().map(each -> String.valueOf(each.most)).toList().toString();
+				Mistinn.LOGGER.info("[thorn tale] the same blow gone wide, one after another: {}, left of each {}", most, hunts.stream().map(hunt -> Math.round(hunt.prey.getHealth())).toList());
+				hunts.forEach(hunt -> hunt.over("one of them"));
+				helper.assertTrue(blows.stream().allMatch(each -> each.most <= 3), "it goes on striking at nothing: " + most);
+				helper.succeed();
+			}
+		});
+	}
+
+	/** How often it has struck the same blow from the same place, from whichever side, with nothing off the beast in between. */
+	private static final class Blows {
+		private @Nullable ThornMove last;
+		private ThornMove was = ThornMove.NONE;
+		private float since;
+		private float had;
+		private Vec3 stood = Vec3.ZERO;
+		private int same;
+		private int most;
+		private @Nullable ThornMove what;
+
+		void look(final Hunt hunt) {
+			if (hunt.crown.isRemoved() || !hunt.prey.isAlive() || !ThornHand.about(hunt.crown).equals("REAPS")) {
+				this.last = null;
+				return;
+			}
+			ThornMove now = hunt.crown.doing();
+			boolean begun = now.strikes() && (now != this.was || hunt.crown.moment() < this.since);
+			this.was = now;
+			this.since = hunt.crown.moment();
+			if (!begun) {
+				return;
+			}
+			// both of a kind count as one: what goes wide from the one side goes wide from the other
+			boolean again = this.last != null && now.side(true) == this.last.side(true) && hunt.prey.getHealth() >= this.had && hunt.crown.position().closerThan(this.stood, 2.0);
+			this.same = again ? this.same + 1 : 0;
+			if (this.same > this.most) {
+				this.most = this.same;
+				this.what = now;
+			}
+			this.last = now;
+			this.stood = hunt.crown.position();
+			this.had = hunt.prey.getHealth();
+		}
 	}
 
 	/** Hurt in earnest it is seen to leave, with a good deal of itself left; that is not what it is. */

@@ -1,5 +1,6 @@
 package life.shizune.mistinn.thorn;
 
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -70,6 +71,10 @@ final class ThornButcher {
 	private Vec3 going = Vec3.ZERO;
 	private int flew;
 	private final Set<UUID> under = new HashSet<>();
+	/** The blow it struck last and whether that met anything, and those that have met nothing since one last did, whichever side they come from. */
+	private @Nullable ThornMove last;
+	private boolean landed;
+	private final Set<ThornMove> wide = EnumSet.noneOf(ThornMove.class);
 	private @Nullable LivingEntity whom;
 
 	ThornButcher(final Thorncrown crown, final ThornWill will, final ThornLie lie) {
@@ -115,6 +120,7 @@ final class ThornButcher {
 
 	/** One tick of going for this one, while it has nothing else in hand; {@code whom} is who it would throw it at. Whether it has begun on a blow. */
 	boolean goes(final ServerLevel level, final GreatBeast prey, final ThornSteps steps, final @Nullable LivingEntity whom) {
+		this.reckons();
 		SoftSpot soft = this.soft(prey);
 		Landing down = lands(prey, this.lie);
 		Vec3 still = soft.at().subtract(prey.position());
@@ -161,20 +167,36 @@ final class ThornButcher {
 		return move.strikes() || move == ThornMove.SOAR;
 	}
 
+	/** What came of the blow before, now that it is over. */
+	private void reckons() {
+		if (this.landed) {
+			this.wide.clear();
+		} else if (this.last != null && this.last.strikes()) {
+			this.wide.add(this.last.side(true));
+		}
+		this.last = null;
+		this.landed = false;
+	}
+
 	private void begins(final GreatBeast prey, final ThornMove move, final Vec3 at, final float stride) {
+		this.last = move;
 		this.crown.aimAt(at);
 		this.crown.perform(move);
 		this.crown.goes(stride, 1.0F);
 		this.will.sent(move, false, ahead -> this.soft(prey).at().add(prey.getDeltaMovement().scale(ahead * 0.6)));
 	}
 
-	/** What it does to one that has got where it cannot be faced: under it, beside it or behind it. The one that costs it the most for the time it takes, or a step back. */
+	/**
+	 * What it does to one that has got where it cannot be faced: under it, beside it or behind it. The one that costs it the
+	 * most for the time it takes, or a step back. One that has just gone wide from here would go wide again: with none left
+	 * that has not, it turns to face what it is after instead.
+	 */
 	private @Nullable ThornMove besides(final double left, final double ahead) {
 		ThornMove best = null;
 		double most = WORTH;
 		for (ThornMove move : ASIDE) {
 			float[] when = ThornStrikes.when(move);
-			if (when == null || move == ThornMove.TAIL_DOWN && this.crown.broken(ThornPart.TAIL)) {
+			if (when == null || this.wide.contains(move.side(true)) || move == ThornMove.TAIL_DOWN && this.crown.broken(ThornPart.TAIL)) {
 				continue;
 			}
 			double worth = ThornHeat.of(move, left, ahead) / (when[0] + 1.0);
@@ -215,6 +237,7 @@ final class ThornButcher {
 
 	/** Something of its has met a beast. */
 	void met(final GreatBeast prey) {
+		this.landed = true;
 		if (this.crown.doing().side(true) == ThornMove.SEIZE_LEFT && this.crown.moment() < 1.2F && this.held == null && prey.isAlive()) {
 			this.held = prey;
 			this.grip = this.crown.where("jaw").subtract(prey.position());
