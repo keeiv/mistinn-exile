@@ -5,8 +5,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 /**
- * With {@code -PslowTicks}, every server tick in the test run is watched by {@link SlowTicks#SERVER}, and the slow ones
- * are written to the log as they are found, to see which of the mod's systems ever make a tick run long.
+ * With {@code -PslowTicks}, every server tick in the test run is watched by {@link SlowTicks#SERVER} and every frame by
+ * {@link SlowTicks#FRAMES}, and the slow ones are written to the log as they are found, to see which of the mod's systems
+ * ever make one run long.
  */
 public final class SlowTickWatch implements ModInitializer {
 	@Override
@@ -26,6 +27,9 @@ public final class SlowTickWatch implements ModInitializer {
 
 	private static void write() {
 		for (String slow : SlowTicks.SERVER.found()) {
+			life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn slow] {}", slow);
+		}
+		for (String slow : SlowTicks.FRAMES.found()) {
 			life.shizune.mistinn.Mistinn.LOGGER.info("[mistinn slow] {}", slow);
 		}
 	}
