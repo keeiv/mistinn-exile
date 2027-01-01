@@ -48,6 +48,7 @@ final class RougeMind {
 	private static final float BEFORE = 0.45F;
 	/** How far off it still minds a hunter. */
 	static final double MINDS = 72.0;
+	private static final double ALSO = 34.0;
 
 	/** Somebody who is told what it has settled on as it does. */
 	interface Ear {
@@ -204,6 +205,14 @@ final class RougeMind {
 		return one;
 	}
 
+	/** Everybody else who is near enough for it to come to them as well. */
+	List<Quarry> others() {
+		if (this.known.size() < 2) {
+			return List.of();
+		}
+		return this.known.values().stream().filter(each -> each != this.foe && each.known() && !each.down() && each.at().distanceTo(this.rouge.position()) < ALSO).toList();
+	}
+
 	/** How high somebody is over the ground, or over whatever they are riding. */
 	private double off(final ServerPlayer player) {
 		if (player.onGround() || player.isInWater() || player.level().getFluidState(player.blockPosition()).is(FluidTags.WATER)) {
@@ -221,7 +230,7 @@ final class RougeMind {
 			this.thought = null;
 			return;
 		}
-		this.rouge.lookAt(this.foe.who);
+		this.rouge.lookAt(this.over == null ? this.foe.who : this.over.sight().foe().who);
 		RougeMove doing = this.rouge.doing();
 		if (this.turns(level, doing)) {
 			return;
@@ -370,7 +379,7 @@ final class RougeMind {
 			return false;
 		}
 		this.forked = true;
-		RougeFork.Turned other = this.fork.better(level, doing);
+		RougeFork.Turned other = this.fork.better(level, doing, this.others());
 		if (other == null && doing == RougeMove.SHAM) {
 			this.rouge.perform(RougeMove.NONE);
 			return true;
@@ -392,7 +401,7 @@ final class RougeMind {
 
 	/** And now it is something else. */
 	private void goesOver(final ServerLevel level) {
-		RougeFork.Turned now = this.fork.now(level, this.over.move());
+		RougeFork.Turned now = this.fork.now(level, this.over);
 		this.over = null;
 		if (now == null) {
 			// they are not where that would be any good after all: it lets it go
@@ -400,6 +409,7 @@ final class RougeMind {
 			return;
 		}
 		this.turned = true;
+		this.foe = now.sight().foe();
 		this.goes(now.sight(), new RougeThought.Option(now.move(), now.aim()[0], now.aim()[1], now.stride(), null));
 	}
 
