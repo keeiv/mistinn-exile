@@ -2,9 +2,11 @@ package life.shizune.mistinn.rouge;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.IntFunction;
 import life.shizune.mistinn.wits.Way;
 import life.shizune.mistinn.wits.WayTrial;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /** Puts the rougeveil into a state a test wants to look at, and tells what has become of it. */
@@ -39,6 +41,16 @@ public final class RougeHand {
 		for (Vec3 each : at) {
 			rouge.will().sets(each);
 		}
+	}
+
+	/** Has it do this. */
+	public static void shows(final Rougeveil rouge, final RougeMove move) {
+		rouge.perform(move);
+	}
+
+	/** Tells whom everything it settles on is meant for, and whether it went over to that from something else. */
+	public static void hears(final Rougeveil rouge, final BiConsumer<ServerPlayer, Boolean> who) {
+		rouge.will().mind().tells((sight, chosen, turned, intent) -> who.accept(sight.foe().who, turned));
 	}
 
 	/** Sends it off as petals to here. */

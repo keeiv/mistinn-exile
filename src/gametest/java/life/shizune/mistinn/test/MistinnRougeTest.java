@@ -43,12 +43,12 @@ public final class MistinnRougeTest {
 		return middle;
 	}
 
-	private static void stands(final ServerLevel level, final ServerPlayer hunter, final BlockPos middle, final Vec3 where) {
+	static void stands(final ServerLevel level, final ServerPlayer hunter, final BlockPos middle, final Vec3 where) {
 		hunter.teleportTo(level, middle.getX() + 0.5 + where.x, middle.getY() + where.y, middle.getZ() + 0.5 + where.z, Set.of(), 180.0F, 0.0F, true);
 		hunter.setDeltaMovement(Vec3.ZERO);
 	}
 
-	private static RougeSpar meet(final ServerLevel level, final BlockPos middle, final ServerPlayer hunter, final RougeSpar.Style style, final float health, final float harm, final int tails) {
+	static RougeSpar meet(final ServerLevel level, final BlockPos middle, final ServerPlayer hunter, final RougeSpar.Style style, final float health, final float harm, final int tails) {
 		Rougeveil rouge = HuntEntities.ROUGEVEIL.create(level, EntitySpawnReason.COMMAND);
 		rouge.snapTo(middle.getX() + 0.5, middle.getY(), middle.getZ() + 0.5, 0.0F, 0.0F);
 		rouge.setHealth(rouge.getMaxHealth() * health);
@@ -59,9 +59,12 @@ public final class MistinnRougeTest {
 
 	private static void spar(final GameTestHelper helper, final int nth, final RougeSpar.Style style, final float health, final float harm, final int tails, final int lasts,
 		final Consumer<RougeSpar> then) {
+		spar(helper, ground(helper.getLevel(), nth), new Vec3(0.0, 0.0, 24.0), style, health, harm, tails, lasts, then);
+	}
+
+	static void spar(final GameTestHelper helper, final BlockPos middle, final Vec3 where, final RougeSpar.Style style, final float health, final float harm, final int tails,
+		final int lasts, final Consumer<RougeSpar> then) {
 		ServerLevel level = helper.getLevel();
-		BlockPos middle = ground(level, nth);
-		Vec3 where = new Vec3(0.0, 0.0, 24.0);
 		RougeSpar[] met = {null};
 		ServerPlayer[] who = {null};
 		int[] at = {-COMES};
