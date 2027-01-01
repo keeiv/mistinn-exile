@@ -30,11 +30,9 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v5
-      - name: Style
-        run: ./gradlew checkstyleMain checkstyleClient checkstyleGametest --no-daemon
-      # the first half of the server's tests; the second runs in Boot, at the same time
-      - name: Build
-        run: ./gradlew build -PtestHalf=first --no-daemon
+      # the style first, as it is soonest known; the server's tests run in Boot, at the same time
+      - name: Style and build
+        run: ./gradlew checkstyleMain checkstyleClient checkstyleGametest build -x runGameTest --no-daemon
       - uses: actions/upload-artifact@v5
         with:
           name: mistinn-jar

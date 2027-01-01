@@ -40,9 +40,9 @@ jobs:
         run: pip install opencc-python-reimplemented==0.1.7
       - name: Names
         run: python3 config/names/check_names.py
-      # the first half of the server's tests; the second runs in Boot, at the same time
+      # the server's tests run in Boot, at the same time
       - name: Build
-        run: ./gradlew build -PtestHalf=first --no-daemon
+        run: ./gradlew build -x runGameTest --no-daemon
       # a few files are kept out of the repository and travel as secrets, each a base64 tar of its own path in the JAR;
       # a repository without them (a fork) ships the JAR as built
       - name: Paper
