@@ -23,7 +23,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,10 +31,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -56,7 +52,6 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 	private static final int LIES = 80;
 	/** How long it lies where it has died, and is then no more than light. */
 	private static final int LINGERS = 600;
-	private static final VoxelShape SURFACE = Block.column(16.0, 0.0, 8.0);
 
 	private final Summons summons = new Summons(this, STAYS_FOR, false);
 	private final DawnWounds wounds = new DawnWounds(this);
@@ -235,17 +230,6 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 	}
 
 	/** Water bears it as the ground does. */
-	@Override
-	public boolean canStandOnFluid(final FluidState fluid) {
-		return fluid.is(FluidTags.WATER);
-	}
-
-	/** As high as still water stands in its block. */
-	@Override
-	public VoxelShape getLiquidCollisionShape() {
-		return SURFACE;
-	}
-
 	@Override
 	protected boolean treadsWater() {
 		return true;

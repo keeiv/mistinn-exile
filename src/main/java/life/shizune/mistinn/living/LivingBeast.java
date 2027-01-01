@@ -8,14 +8,17 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -100,6 +103,17 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	/** Whether water bears it just now as the ground would. */
 	protected boolean treadsWater() {
 		return false;
+	}
+
+	@Override
+	public boolean canStandOnFluid(final FluidState fluid) {
+		return this.treadsWater() && fluid.is(FluidTags.WATER);
+	}
+
+	/** As high as still water stands in its block. */
+	@Override
+	public VoxelShape getLiquidCollisionShape() {
+		return this.treadsWater() ? BlockGround.STILL : super.getLiquidCollisionShape();
 	}
 
 	/** Its parts as they lie at rest, in a fixed order, and the bone each follows. */
