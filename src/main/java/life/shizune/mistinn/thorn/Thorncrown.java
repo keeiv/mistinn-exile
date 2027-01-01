@@ -65,6 +65,8 @@ public final class Thorncrown extends LivingBeast implements Firstborn {
 
 	public Thorncrown(final EntityType<? extends Thorncrown> type, final Level level) {
 		super(type, level);
+		// only one that somebody was sent after is ever brought down
+		this.xpReward = 600;
 	}
 
 	public static AttributeSupplier.Builder createAttributes() {
@@ -104,12 +106,6 @@ public final class Thorncrown extends LivingBeast implements Firstborn {
 	@Override
 	public Item keepsake() {
 		return HuntItems.TWIN_THORN;
-	}
-
-	@Override
-	public void commission(final List<ServerPlayer> party) {
-		Firstborn.super.commission(party);
-		this.xpReward = 600;
 	}
 
 	@Override
@@ -450,14 +446,6 @@ public final class Thorncrown extends LivingBeast implements Firstborn {
 			count += this.hard(quarter) ? 1 : 0;
 		}
 		return count;
-	}
-
-	/** Something of its has gone to pieces here. */
-	void splinters(final Vec3 at, final boolean black) {
-		if (this.level() instanceof ServerLevel level) {
-			ThornShards.fly(level, at, black);
-			level.playSound(null, at.x, at.y, at.z, (black ? ThornSay.SHATTERS : ThornSay.SPLINTERS).sound, SoundSource.HOSTILE, 1.0F, 1.0F);
-		}
 	}
 
 	void sounds(final ThornSay what, final float pitch) {
