@@ -24,6 +24,7 @@ import net.minecraft.world.level.chunk.storage.EntityStorage;
 import net.minecraft.world.level.entity.PersistentEntitySectionManager;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.TagValueOutput;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -48,7 +49,7 @@ public final class DeathSnapshot {
 	private static volatile boolean inFlight;
 	private static int lastTaken;
 	// the server these marks belong to: a singleplayer world left and another opened starts afresh
-	private static MinecraftServer owner;
+	private static @Nullable MinecraftServer owner;
 
 	private DeathSnapshot() {
 	}
@@ -84,6 +85,13 @@ public final class DeathSnapshot {
 		inFlight = true;
 		lastTaken = server.getTickCount();
 		take(server);
+	}
+
+	/** The world is closed: nothing more is asked of it, and it is not kept. */
+	public static void closed(final MinecraftServer server) {
+		if (owner == server) {
+			owner = null;
+		}
 	}
 
 	/** Whether a death's save is still waiting for its turn or for the world's writes; for tests. */

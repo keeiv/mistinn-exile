@@ -73,9 +73,7 @@ public class MistinnClient implements ClientModInitializer {
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.sound.Acoustics::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.light.HeldLight::tick);
 		ClientTickEvents.END_CLIENT_TICK.register(life.shizune.mistinn.client.anim.InHand::tick);
-		KeyMapping roll = KeyMappingHelper.registerKeyMapping(
-			new KeyMapping("key.mistinn.roll", InputConstants.KEY_LALT, CATEGORY)
-		);
+		KeyMapping roll = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.mistinn.roll", InputConstants.KEY_LALT, CATEGORY));
 		life.shizune.mistinn.letter.HunterLetterItem.opener = letter -> net.minecraft.client.Minecraft.getInstance().gui
 			.setScreen(new life.shizune.mistinn.client.letter.LetterScreen(letter));
 		// the guide opens its own screen, and hears back from the server about skills it bought
@@ -120,6 +118,7 @@ public class MistinnClient implements ClientModInitializer {
 			life.shizune.mistinn.client.gear.SmokeRingClient.forgetAll();
 			life.shizune.mistinn.client.gear.DetectorClient.forgetAll();
 			life.shizune.mistinn.client.gear.FlashBlindClient.forgetAll();
+			life.shizune.mistinn.client.guide.GuideBestiaryPage.forget();
 		});
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(life.shizune.mistinn.gear.SmokeRing.RingPayload.TYPE,
 			(payload, context) -> life.shizune.mistinn.client.gear.SmokeRingClient.received(payload, context.client().level));

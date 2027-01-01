@@ -66,5 +66,8 @@ public final class DuelStage {
 	public static void portrait(final @Nullable Entity entity, final @Nullable Pose pose) {
 		portrait = entity;
 		portraitPose = pose;
+		if (entity == null) {
+			life.shizune.mistinn.client.dragon.DragonPortrait.tick(null);
+		}
 	}
 }

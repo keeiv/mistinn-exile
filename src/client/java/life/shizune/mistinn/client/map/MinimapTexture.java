@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.map;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import java.lang.ref.WeakReference;
 import life.shizune.mistinn.Mistinn;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -36,7 +37,8 @@ public final class MinimapTexture {
 	private static int centreZ;
 	private static int drawnScale;
 	private static int unchanged;
-	private static ClientLevel drawnIn;
+	/** The world it was last drawn in, known again but not kept: nothing is drawn once the hunter has left it. */
+	private static WeakReference<ClientLevel> drawnIn = new WeakReference<>(null);
 
 	private MinimapTexture() {
 	}
@@ -73,12 +75,14 @@ public final class MinimapTexture {
 		}
 		// standing still, at the same scale in the same world: drawn again only now and then (for what changed round
 		// the hunter), not each time it is asked
-		boolean same = player.getBlockX() == centreX && player.getBlockZ() == centreZ && scale == drawnScale && level == drawnIn;
+		boolean same = player.getBlockX() == centreX && player.getBlockZ() == centreZ && scale == drawnScale && level == drawnIn.get();
 		if (same && ++unchanged < REDRAW_STILL) {
 			return;
 		}
 		unchanged = 0;
-		drawnIn = level;
+		if (level != drawnIn.get()) {
+			drawnIn = new WeakReference<>(level);
+		}
 		centreX = player.getBlockX();
 		centreZ = player.getBlockZ();
 		drawnScale = scale;
