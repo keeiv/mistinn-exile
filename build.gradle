@@ -110,6 +110,17 @@ if (project.hasProperty("jfr")) {
 	}
 }
 
+// Extra JVM options for the server game tests (-PserverArgs="-XX:StartFlightRecording=..."), to see where their time goes.
+if (project.hasProperty("serverArgs")) {
+	loom.runs.configureEach {
+		if (name == "gameTest") {
+			for (arg in project.serverArgs.toString().trim().split(/\s+/)) {
+				vmArg arg
+			}
+		}
+	}
+}
+
 // Extra JVM options for the client game test (-PjvmArgs="-XX:+UseZGC -Xmx4G"), to compare garbage collectors and heaps.
 if (project.hasProperty("jvmArgs")) {
 	loom.runs.configureEach {
