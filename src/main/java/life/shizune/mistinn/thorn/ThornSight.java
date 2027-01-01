@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
  * minding stands and goes, how near its body that is, and how much room there is behind them. Taken once, so that all it
  * weighs is weighed against the same moment.
  */
-record ThornSight(ThornQuarry foe, long time, Vec3 feet, float yaw, ThornGuess.Stand stand, double near, double wall, ThornLie lie) {
+record ThornSight(ThornQuarry foe, long time, Vec3 feet, float yaw, ThornGuess.Stand stand, double near, double wall, ThornLie lie, boolean barred) {
 	/** Its spine, from the root of its tail to its breast, and how thick it is about that. */
 	private static final double BACK = -7.0;
 	private static final double FRONT = 9.0;
@@ -21,7 +21,7 @@ record ThornSight(ThornQuarry foe, long time, Vec3 feet, float yaw, ThornGuess.S
 	private static final double PERCHED = 3.0;
 	private static final double OUT_OF_REACH = 6.0;
 
-	static ThornSight of(final Thorncrown crown, final ThornQuarry foe, final ThornLie lie, final long time) {
+	static ThornSight of(final Thorncrown crown, final ThornQuarry foe, final ThornLie lie, final long time, final boolean barred) {
 		Vec3 feet = crown.position();
 		float yaw = crown.getYRot();
 		Vec3 now = foe.at(time, 0);
@@ -33,7 +33,7 @@ record ThornSight(ThornQuarry foe, long time, Vec3 feet, float yaw, ThornGuess.S
 		double[] off = off(at[0], at[1]);
 		Vec3 away = world(Vec3.ZERO, yaw, off[0], off[1]);
 		return new ThornSight(foe, time, feet, yaw, new ThornGuess.Stand(at[0], now.y - feet.y, at[1], way[0] * carries, way[1] * carries, off[0], off[1], foe.busy()), off[2],
-			lie.room(now, away.x, away.z, LOOKS), lie);
+			lie.room(now, away.x, away.z, LOOKS), lie, barred);
 	}
 
 	/** The way straight off its body from somebody who stands here, and how far they are from it. */
@@ -76,9 +76,9 @@ record ThornSight(ThornQuarry foe, long time, Vec3 feet, float yaw, ThornGuess.S
 		return this.lie.walks(from.with(Direction.Axis.Y, Math.abs(top - y) < 3.0 ? top : y), this.world(x, z));
 	}
 
-	/** Whether they are where nothing that it does from the ground can come to them. */
+	/** Whether they are where nothing that it does from the ground can come to them: up over it, or across ground it cannot cross. */
 	boolean up() {
-		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH;
+		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH || this.barred;
 	}
 
 	double far() {

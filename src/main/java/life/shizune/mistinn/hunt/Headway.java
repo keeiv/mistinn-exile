@@ -72,6 +72,11 @@ public final class Headway {
 		this.beast = beast;
 	}
 
+	/** Whether somebody has no roof over them, of a house or of a cave, and can be come at over whatever is round them. */
+	public static boolean inTheOpen(final LivingEntity target) {
+		return target.level().getBrightness(LightLayer.SKY, BlockPos.containing(target.getEyePosition())) >= OPEN;
+	}
+
 	/** Whether it is hauling itself over something just now. */
 	public static boolean climbing(final GreatBeast beast) {
 		return beast.move() == CLIMB;
@@ -176,7 +181,7 @@ public final class Headway {
 
 	/** Starts up whatever is right in front of it, if there is room over it for a body this size. */
 	private boolean climbs(final ServerLevel level, final LivingEntity target, final AABB here, final Vec3 on) {
-		if (level.getBrightness(LightLayer.SKY, BlockPos.containing(target.getEyePosition())) < OPEN) {
+		if (!inTheOpen(target)) {
 			return false;
 		}
 		AABB ahead = here.move(on.scale(NEAR));
