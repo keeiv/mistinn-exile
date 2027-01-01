@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -19,6 +20,7 @@ final class BlockGround implements Ground {
 
 	/** How high in its block still water stands, for whatever is borne by it. */
 	static final double SURFACE = 0.5;
+	static final VoxelShape STILL = Block.column(16.0, 0.0, 8.0);
 
 	private final Level level;
 	private final DoubleSupplier scale;
