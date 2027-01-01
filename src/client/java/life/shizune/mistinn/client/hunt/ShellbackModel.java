@@ -335,7 +335,8 @@ public class ShellbackModel extends EntityModel<GreatBeastRenderState> {
 				float gather = rise(t, Shellback.SCUTTLE_WIND) * (1.0F - rise(t - Shellback.SCUTTLE_WIND, 2.0F));
 				float run = rise(t - Shellback.SCUTTLE_WIND, 2.0F) * fall(t, Shellback.SCUTTLE_TIME - 6.0F, 6.0F);
 				this.settle(gather * 0.5F);
-				this.step(t * 1.6F, run, 0.6F);
+				// its legs already going as it comes round side on
+				this.step(t * 1.6F, Math.max(run, gather * 0.5F), 0.6F);
 				this.body.zRot += Mth.sin(t * 1.6F) * 0.08F * run;
 				this.armRight.zRot += run * 0.4F;
 				this.armLeft.zRot -= run * 0.4F;
