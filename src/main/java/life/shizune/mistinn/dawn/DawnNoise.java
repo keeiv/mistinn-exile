@@ -71,6 +71,7 @@ final class DawnNoise {
 		cues(DawnMove.HOWL, cue(0.60, DawnSounds.BREATH_IN, "head"), cue(1.85, DawnSounds.HOWL, "head"), cue(15.8, DawnSounds.BREATH_OUT, "head"));
 		cues(DawnMove.ROAR, cue(0.30, DawnSounds.BREATH_IN, "head"), hits(0.64, DawnSounds.STEP, "hoof1_l", 0.3, 30, 1.4), cue(1.04, DawnSounds.ROAR, "head"), cue(1.10, DawnSounds.LIFTS, "chest"),
 			hits(1.3, null, "head", 0.7, 0, 0.0), hits(1.9, null, "head", 0.6, 0, 0.0));
+		cues(DawnMove.MARKS, cue(0.10, DawnSounds.GROWL, "head"), cue(0.30, DawnSounds.RATTLES, "chest").told(0.6, 0.95), cue(1.10, DawnSounds.BARK, "head"));
 		cues(DawnMove.LEAVE, cue(1.15, DawnSounds.SNORTS, "head"), hits(2.30, DawnSounds.STEP, "pelvis", 0.8, 90, 3.0), cue(2.32, DawnSounds.GOES, "chest"));
 		suffers();
 		manners();

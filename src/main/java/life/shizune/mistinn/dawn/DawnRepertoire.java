@@ -139,7 +139,7 @@ final class DawnRepertoire {
 			case SICKLE_DOWN -> !this.dawn.broken(DawnPart.TAIL);
 			case FLARE -> embers.has(FLARES);
 			case RETURN -> embers.has(RETURNS) && this.dawn.prints().count() > 0;
-			case PACK -> embers.has(CALLS) && this.dawn.prints().count() >= CALLED;
+			case PACK -> !this.dawn.will().errand().holdsBack() && embers.has(CALLS) && this.dawn.prints().count() >= CALLED;
 			case TREAD -> embers.has(TREADS);
 			case DAYBREAK_RISE -> embers.burning() && embers.has(BREAKS) && !embers.has(LATE);
 			default -> false;

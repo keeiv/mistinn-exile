@@ -3,8 +3,10 @@ package life.shizune.mistinn.dawn;
 import java.util.List;
 import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.Firstborn;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntRewards;
+import life.shizune.mistinn.hunt.Summons;
 import life.shizune.mistinn.living.Body;
 import life.shizune.mistinn.living.Build;
 import life.shizune.mistinn.living.Carriage;
@@ -13,6 +15,7 @@ import life.shizune.mistinn.living.Dress;
 import life.shizune.mistinn.living.Hands;
 import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.living.Skeleton;
+import life.shizune.mistinn.registry.HuntItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.FluidState;
@@ -40,18 +44,21 @@ import org.jspecify.annotations.Nullable;
  * strikes in {@link DawnBlows}, what has been done to it in {@link DawnWounds}, the light in it in {@link DawnEmbers}, and what
  * it is after in {@link DawnWill}.
  */
-public final class Dawnmane extends LivingBeast {
+public final class Dawnmane extends LivingBeast implements Firstborn {
 	/** The name what is learned of a hunter is kept under. */
 	static final String KIND = "dawnmane";
 	/** How much light there is in it, and over that whether it has its mind on anybody. */
 	private static final EntityDataAccessor<Integer> DATA_LIGHT = SynchedEntityData.defineId(Dawnmane.class, EntityDataSerializers.INT);
 	private static final int MINDING = 1 << 8;
+	/** The share of its health a visitor does not stay to lose. */
+	private static final float STAYS_FOR = 0.75F;
 	/** How long it lies once it has been brought down, in ticks. */
 	private static final int LIES = 80;
 	/** How long it lies where it has died, and is then no more than light. */
 	private static final int LINGERS = 600;
 	private static final VoxelShape SURFACE = Block.column(16.0, 0.0, 8.0);
 
+	private final Summons summons = new Summons(this, STAYS_FOR, false);
 	private final DawnWounds wounds = new DawnWounds(this);
 	private final DawnEmbers embers = new DawnEmbers(this);
 	private final DawnBlows blows = new DawnBlows(this);
@@ -84,6 +91,34 @@ public final class Dawnmane extends LivingBeast {
 	/** It goes by its own mind and nothing the game has for one. */
 	@Override
 	protected void registerGoals() {
+	}
+
+	// ── Who it is here for ─────────────────────────────────────────
+
+	@Override
+	public GreatBeast beast() {
+		return this;
+	}
+
+	@Override
+	public Summons summons() {
+		return this.summons;
+	}
+
+	@Override
+	public Item keepsake() {
+		return HuntItems.AZURE_BLOOM;
+	}
+
+	@Override
+	public void awaits() {
+		this.will.alone().calls();
+	}
+
+	@Override
+	public void visits(final GreatBeast quarry, final boolean again) {
+		this.summons.visits();
+		this.will.errand().after(quarry);
 	}
 
 	// ── What it is made of ─────────────────────────────────────────
@@ -255,7 +290,7 @@ public final class Dawnmane extends LivingBeast {
 		this.will.alone().turns();
 	}
 
-	/** Takes itself off, whatever it was about. */
+	@Override
 	public void leave() {
 		if (!this.leaving() && this.isAlive()) {
 			this.setTarget(null);
@@ -309,6 +344,9 @@ public final class Dawnmane extends LivingBeast {
 		if (this.level() instanceof ServerLevel && this.leaving() && this.moment() > this.doing().clip().length - 0.15F) {
 			this.discard();
 			return;
+		}
+		if (this.level() instanceof ServerLevel && this.visiting() && this.repulsed()) {
+			this.leave();
 		}
 		super.tick();
 	}
@@ -394,8 +432,13 @@ public final class Dawnmane extends LivingBeast {
 
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
-		// what another beast does to it is little
-		return !this.leaving() && super.hurtServer(level, source, source.getEntity() instanceof GreatBeast ? amount * 0.25F : amount);
+		return !this.summons.bars(source) && !this.leaving() && super.hurtServer(level, source, this.summons.weighs(source, amount));
+	}
+
+	@Override
+	public void setHealth(final float health) {
+		// the game sets it once before any of this is made
+		super.setHealth(this.summons == null ? health : this.summons.leaves(health));
 	}
 
 	@Override

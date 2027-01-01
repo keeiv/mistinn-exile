@@ -121,6 +121,11 @@ final class DawnPrints {
 		this.quiet();
 	}
 
+	/** All of them show themselves at once, and mean no more than that: it is at somebody now. */
+	void kindle() {
+		this.out.stream().filter(each -> each.state() == DawnPrint.State.LIES).forEach(each -> each.turns(DawnPrint.State.FLARES));
+	}
+
 	void quiet() {
 		this.meant = null;
 		this.lost = false;

@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class Visit {
 	/** Those that come uninvited, and out of how many hunts each of them does in one. */
-	private static final List<EntityType<? extends GreatBeast>> COME = List.of(HuntEntities.THORNCROWN);
+	private static final List<EntityType<? extends GreatBeast>> COME = List.of(HuntEntities.THORNCROWN, HuntEntities.DAWNMANE);
 	private static final int ONE_IN = 5;
 	/** How far from the quarry it is first seen, at the least and at the most, and how many places are looked at. */
 	private static final double NEAREST = 34.0;
@@ -59,6 +59,16 @@ final class Visit {
 			this.who = COME.get(drawn);
 			this.delay = Mth.nextInt(random, 200, 480);
 		}
+	}
+
+	/** Which of them is on its way, if any. */
+	@Nullable EntityType<? extends GreatBeast> coming() {
+		return this.delay == 0 ? null : this.who;
+	}
+
+	/** And it itself, while it is here. */
+	@Nullable Firstborn guest() {
+		return this.guest;
 	}
 
 	/** Whether this quarry was taken from under the hunters' hands. */

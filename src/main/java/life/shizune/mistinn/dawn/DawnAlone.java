@@ -68,6 +68,11 @@ final class DawnAlone {
 		this.struck = true;
 	}
 
+	/** Its round begins with a call, and whoever has come out after it hears where it is. */
+	void calls() {
+		this.turnsTo(Day.CALLS);
+	}
+
 	void bides(final boolean still) {
 		this.bides = still;
 	}
