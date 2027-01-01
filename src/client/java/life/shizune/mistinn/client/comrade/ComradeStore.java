@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +14,7 @@ import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.comrade.ComradeArm;
 import life.shizune.mistinn.comrade.ComradeWho;
+import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
@@ -146,12 +146,7 @@ public final class ComradeStore {
 	public void save() {
 		Path file = file();
 		try {
-			if (file.getParent() != null) {
-				Files.createDirectories(file.getParent());
-			}
-			try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-				GSON.toJson(this, writer);
-			}
+			WholeFile.write(file, out -> GSON.toJson(this, out));
 		} catch (IOException | RuntimeException e) {
 			Mistinn.LOGGER.warn("Could not write {}", file, e);
 		}

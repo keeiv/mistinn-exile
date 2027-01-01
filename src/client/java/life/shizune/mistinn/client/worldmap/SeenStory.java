@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Properties;
 import java.util.Set;
+import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -81,10 +82,7 @@ public final class SeenStory {
 		properties.setProperty("cards", String.join(",", CARDS));
 		properties.setProperty("reveal_all", Boolean.toString(revealAll));
 		try {
-			Files.createDirectories(FILE.getParent());
-			try (java.io.BufferedWriter out = Files.newBufferedWriter(FILE)) {
-				properties.store(out, "Mistinn: Exile story cards seen on this computer, for the world map");
-			}
+			WholeFile.write(FILE, out -> properties.store(out, "Mistinn: Exile story cards seen on this computer, for the world map"));
 		} catch (IOException ignored) {
 			// the record still holds for this session
 		}

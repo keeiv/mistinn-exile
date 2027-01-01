@@ -2,7 +2,6 @@ package life.shizune.mistinn.client.multiplayer;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.fix.WholeFile;
 import life.shizune.mistinn.room.Invite;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -105,10 +105,7 @@ public final class Invites {
 			out.setProperty("invite." + i++, invite.code());
 		}
 		try {
-			Files.createDirectories(file().getParent());
-			try (Writer writer = Files.newBufferedWriter(file(), StandardCharsets.UTF_8)) {
-				out.store(writer, "Invites this player joined with");
-			}
+			WholeFile.write(file(), writer -> out.store(writer, "Invites this player joined with"));
 		} catch (IOException unwritable) {
 			Mistinn.LOGGER.warn("Could not save invites", unwritable);
 		}
