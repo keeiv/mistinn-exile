@@ -44,11 +44,15 @@ public final class LoadingMap {
 		g.fill(left - 2, top - 2, left + span + 2, top + span + 2, PLATE);
 		brackets(g, left - 4, top - 4, span + 8, 0xFF000000 | accent);
 		for (int cx = 0; cx < cells; cx++) {
-			for (int cz = 0; cz < cells; cz++) {
+			int px = left + cx * step;
+			for (int cz = 0, end; cz < cells; cz = end) {
 				int colour = colour(view.get(cx, cz), accent);
-				int px = left + cx * step;
-				int pz = top + cz * step;
-				g.fill(px, pz, px + size, pz + size, colour);
+				// cells of one colour that touch are drawn as one: each thing drawn is held against all those before it, and
+				// there are a thousand cells on the plate of a wide view
+				for (end = cz + 1; margin == 0 && end < cells && colour(view.get(cx, end), accent) == colour;) {
+					end++;
+				}
+				g.fill(px, top + cz * step, px + size, top + end * step - margin, colour);
 			}
 		}
 		// the sweep: a faint band of light passing down the plate
