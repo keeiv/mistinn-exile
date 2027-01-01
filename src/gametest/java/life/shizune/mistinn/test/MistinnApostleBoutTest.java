@@ -1,10 +1,8 @@
 package life.shizune.mistinn.test;
 
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 import life.shizune.mistinn.hardship.Ferocity;
 import life.shizune.mistinn.path.ApostleMove;
 import life.shizune.mistinn.path.RustApostle;
@@ -25,7 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Whole bouts with 3412, a minute each, against hunters who fight in one way and no other: one who never lets them near,
+ * Whole bouts with 3412, a minute or three each, against hunters who fight in one way and no other: one who never lets them near,
  * one who stands and trades, one who goes round and round. The lines have to be a part of the fighting and not the whole
  * of it, spent no faster than they come home, and used on the one they are for: whoever keeps out of reach.
  */
@@ -39,25 +37,21 @@ public final class MistinnApostleBoutTest {
 		KEEPS_OFF, TRADES, CIRCLES
 	}
 
-	@GameTest(maxTicks = READY + LASTS + 40)
+	/** Three minutes of it, and not one: how often the silk comes out in a single minute is anything from three times to eleven. */
+	@GameTest(maxTicks = READY + 3 * LASTS + 40)
 	public void oneWhoKeepsOff(final GameTestHelper helper) {
-		// three at once: how often the silk comes out in a single minute is anything from three times to eleven
-		List<Bout> bouts = Stream.of(175, 250, 275).map(high -> new Bout(helper, high, Way.KEEPS_OFF)).toList();
-		int[] over = {0};
-		bouts.forEach(bout -> bout.over(() -> {
+		Bout bout = new Bout(helper, 175, Way.KEEPS_OFF, 3 * LASTS);
+		bout.over(() -> {
 			bout.told();
+			helper.assertTrue(bout.lines() >= 12, "whoever keeps out of reach is gone after on the silk: " + bout.made);
 			bout.fair();
-			if (++over[0] == bouts.size()) {
-				helper.assertTrue(bouts.stream().mapToInt(Bout::lines).sum() >= 4 * bouts.size(),
-					"whoever keeps out of reach is gone after on the silk: " + bouts.stream().map(each -> each.made).toList());
-				helper.succeed();
-			}
-		}));
+			helper.succeed();
+		});
 	}
 
 	@GameTest(maxTicks = READY + LASTS + 40)
 	public void oneWhoTrades(final GameTestHelper helper) {
-		Bout bout = new Bout(helper, 200, Way.TRADES);
+		Bout bout = new Bout(helper, 200, Way.TRADES, LASTS);
 		bout.over(() -> {
 			bout.told();
 			helper.assertTrue(bout.lines() * 3 < bout.all(), "beside them already, a line is the exception: " + bout.made);
@@ -68,7 +62,7 @@ public final class MistinnApostleBoutTest {
 
 	@GameTest(maxTicks = READY + LASTS + 40)
 	public void oneWhoCircles(final GameTestHelper helper) {
-		Bout bout = new Bout(helper, 225, Way.CIRCLES);
+		Bout bout = new Bout(helper, 225, Way.CIRCLES, LASTS);
 		bout.over(() -> {
 			bout.told();
 			bout.fair();
@@ -80,6 +74,7 @@ public final class MistinnApostleBoutTest {
 	private static final class Bout {
 		private final GameTestHelper helper;
 		private final Way way;
+		private final int lasts;
 		private final Vec3 middle;
 		private final RustApostle apostle;
 		private final ServerPlayer hunter;
@@ -92,9 +87,10 @@ public final class MistinnApostleBoutTest {
 		private long began = -1L;
 		private Runnable over = () -> { };
 
-		Bout(final GameTestHelper helper, final int high, final Way way) {
+		Bout(final GameTestHelper helper, final int high, final Way way, final int lasts) {
 			this.helper = helper;
 			this.way = way;
+			this.lasts = lasts;
 			ServerLevel level = helper.getLevel();
 			BlockPos floor = helper.absolutePos(new BlockPos(1, high, 1));
 			for (BlockPos stone : BlockPos.betweenClosed(floor.offset(-HALF, -1, -HALF), floor.offset(HALF, -1, HALF))) {
@@ -137,10 +133,10 @@ public final class MistinnApostleBoutTest {
 		}
 
 		private void tick() {
-			if (this.ticks >= LASTS || this.ticks == 0 && !this.ready()) {
+			if (this.ticks >= this.lasts || this.ticks == 0 && !this.ready()) {
 				return;
 			}
-			if (++this.ticks == LASTS) {
+			if (++this.ticks == this.lasts) {
 				this.over.run();
 				return;
 			}
@@ -208,7 +204,7 @@ public final class MistinnApostleBoutTest {
 
 		/** No more lines than the bugs allow, and never so many that they are all there is. */
 		void fair() {
-			int most = SkytowService.BUGS + LASTS * SkytowService.BUGS / SkytowService.BACK_TICKS + 1;
+			int most = SkytowService.BUGS + this.lasts * SkytowService.BUGS / SkytowService.BACK_TICKS + 1;
 			this.helper.assertTrue(this.apostle.tow.let <= most, "no more lines than bugs come home: " + this.apostle.tow.let + " of " + most);
 			this.helper.assertTrue(this.lines() * 2 < this.all(), "the blade and the feet are still what it is about: " + this.made);
 			this.helper.assertTrue(this.fell == null, "and nothing has taken them off the floor: " + this.fell);
