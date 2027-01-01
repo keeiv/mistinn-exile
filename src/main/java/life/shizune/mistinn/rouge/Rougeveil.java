@@ -159,12 +159,12 @@ public final class Rougeveil extends LivingBeast {
 
 	@Override
 	protected List<BeastPart> resting() {
-		return RougeFrame.PARTS;
+		return RougePart.PARTS;
 	}
 
 	@Override
 	protected int[] follows(final Skeleton bones) {
-		return RougeFrame.follows(bones);
+		return RougePart.bones(bones);
 	}
 
 	@Override
