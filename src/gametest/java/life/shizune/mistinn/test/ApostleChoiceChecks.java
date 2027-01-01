@@ -100,8 +100,13 @@ final class ApostleChoiceChecks {
 		double strings = blows(winded, STANDS, List.of(), move -> move.hits.size() >= 3);
 		check(strings > blows(ready(3.0, 0.6), STANDS, List.of(), move -> move.hits.size() >= 3), "a hunter out of breath gets the long strings");
 		Situation rolling = new Situation(3.0, 3.3, true, PlayerAction.ROLL, 60.0F, 40, 12, 0.0, 0, false, 0.6);
-		check(blows(rolling, STANDS, List.of(), move -> ApostleChoice.first(move) >= 13 || move == ApostleMove.DAGGER_DANCE) > 0.8,
-			"a hunter mid-roll is met as they come up, not cut at through the roll");
+		check(blows(rolling, STANDS, List.of(), move -> ApostleChoice.first(move) >= 13 || allRound(move)) > 0.8,
+			"a hunter mid-roll is met as they come up or by a cut that comes all round, not cut at through the roll");
+	}
+
+	/** Whether any cut of a blow comes all the way round: whatever arm it is made with, now or later. */
+	private static boolean allRound(final ApostleMove move) {
+		return move.hits.stream().anyMatch(hit -> hit.arc() >= 360.0F);
 	}
 
 	private static void aWoundBeingTendedIsCrossedTo() {
@@ -116,9 +121,8 @@ final class ApostleChoiceChecks {
 		Map<Response, Double> rollsAside = new EnumMap<>(Response.class);
 		rollsAside.put(Response.ROLL_LEFT, 0.9);
 		rollsAside.put(Response.STAY, 0.1);
-		Predicate<ApostleMove> allRound = move -> move == ApostleMove.SPIN_CLEAVE || move == ApostleMove.REAPER_SPIN || move == ApostleMove.DAGGER_DANCE;
-		double against = blows(ready(3.2, 0.6), rollsAside, List.of(), allRound);
-		double plain = blows(ready(3.2, 0.6), STANDS, List.of(), allRound);
+		double against = blows(ready(3.2, 0.6), rollsAside, List.of(), ApostleChoiceChecks::allRound);
+		double plain = blows(ready(3.2, 0.6), STANDS, List.of(), ApostleChoiceChecks::allRound);
 		check(against > plain + 0.2, "a hunter who keeps rolling aside gets the cuts that come all round: " + against + " against " + plain);
 		Map<Response, Double> rollsBack = Map.of(Response.ROLL_BACK, 0.9, Response.STAY, 0.1);
 		Predicate<ApostleMove> longOnes = move -> move == ApostleMove.SPEAR_TRIPLE || move == ApostleMove.REAPER_SPIN || move == ApostleMove.BLADE_STRING;

@@ -98,6 +98,7 @@ public final class MistinnWendrakeBackTest {
 		BlockPos fell = hunter.blockPosition();
 		MockHunter.force(wild, fell, 48, true);
 		ServerPlayer[] now = {hunter};
+		helper.onEachTick(() -> MistinnWendrakeWayTest.fair(wild));
 		helper.startSequence()
 			.thenWaitUntil(() -> helper.assertTrue(self.tickCount > 25 && hunter.tickCount > UNHURT, "the ground there is awake"))
 			.thenExecute(() -> {
