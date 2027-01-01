@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
@@ -184,10 +185,12 @@ public final class WorksPostBlockEntity extends BlockEntity {
 		List<WorksPostBlockEntity> found = new ArrayList<>();
 		for (int x = from.getX() - reach >> 4; x <= from.getX() + reach >> 4; x++) {
 			for (int z = from.getZ() - reach >> 4; z <= from.getZ() + reach >> 4; z++) {
-				if (!level.hasChunk(x, z)) {
+				// land on its way counts as there, and reading it waits for it: after a journey, a tick or two at a time
+				LevelChunk there = level.getChunkSource().getChunkNow(x, z);
+				if (there == null) {
 					continue;
 				}
-				for (BlockEntity each : level.getChunk(x, z).getBlockEntities().values()) {
+				for (BlockEntity each : there.getBlockEntities().values()) {
 					if (each instanceof WorksPostBlockEntity post && post.getBlockPos().closerThan(from, reach)) {
 						found.add(post);
 					}
