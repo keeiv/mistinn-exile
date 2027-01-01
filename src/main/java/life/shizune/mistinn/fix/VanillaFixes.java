@@ -13,10 +13,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 
 /**
- * The switches for vanilla's faults the mod mends, one per Mojira report, kept in {@code config/mistinn-fixes.properties}
- * on whichever side runs the mend. Every mend is on unless its report is set to {@code false}, but for the few that change
- * how the game plays, which stay off until set to {@code true}; the file is written with every switch the first time it
- * is missing, so a server owner sees what can be turned on and off.
+ * The switches for vanilla's faults the mod mends, one per Mojira report (or by a name of its own where there is none),
+ * kept in {@code config/mistinn-fixes.properties} on whichever side runs the mend. Every mend is on unless its report is
+ * set to {@code false}, but for the few that change how the game plays, which stay off until set to {@code true}; the file
+ * is written with every switch the first time it is missing, so a server owner sees what can be turned on and off.
  */
 public final class VanillaFixes {
 	/** A spear's charge only remembers a target it actually reached: knocked, dismounted or hurt. */
@@ -37,6 +37,9 @@ public final class VanillaFixes {
 	/** Saved data is written beside its file and moved into place, so a cut save leaves the last good file. */
 	public static final String ATOMIC_SAVE = "MC-312008";
 
+	/** The autosave writes its small files off the server's thread, so the world does not wait for the disk. */
+	public static final String SAVE_ASIDE = "autosave-aside";
+
 	/**
 	 * One totem a tick: a killing blow in the tick a totem was used leaves the holder on its last point of health instead
 	 * of spending another. Off unless switched on, as it changes how fights end.
@@ -44,7 +47,7 @@ public final class VanillaFixes {
 	public static final String TOTEM_TICK = "MC-309606";
 
 	/** Every switch, in the order the file lists them. */
-	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM, SOUND_LIMIT, ATOMIC_SAVE, TOTEM_TICK);
+	private static final List<String> ALL = List.of(SPEAR_CONTACT, ATTRIBUTE_SWAP, HEALTH_RELOAD, GHOST_ITEM, SOUND_LIMIT, ATOMIC_SAVE, SAVE_ASIDE, TOTEM_TICK);
 
 	/** The mends that change how the game plays more than they mend, off until a server owner turns them on. */
 	private static final Set<String> OFF_UNLESS_ASKED = Set.of(TOTEM_TICK);

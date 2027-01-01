@@ -147,6 +147,8 @@ public final class DeathSnapshot {
 	}
 
 	private static void write(final Path dir, final Copy copy) {
+		// an autosave from before the copy may still be on its way to the same file
+		SaveAside.settle();
 		try {
 			String id = copy.id().toString();
 			Path tmp = Files.createTempFile(dir, id + "-", ".dat");

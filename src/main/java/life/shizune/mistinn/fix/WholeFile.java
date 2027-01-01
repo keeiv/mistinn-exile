@@ -1,12 +1,16 @@
 package life.shizune.mistinn.fix;
 
+import com.mojang.logging.LogUtils;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.StringWriter;
 import java.io.Writer;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
 
 /**
  * A text file written beside the one it is to replace, and moved over it only once everything meant for it is in. Closed
@@ -14,8 +18,11 @@ import java.nio.file.StandardCopyOption;
  * earlier file stays as it was.
  */
 public final class WholeFile extends BufferedWriter {
+	private static final Logger LOGGER = LogUtils.getLogger();
 	private final Path file;
 	private final Path beside;
+	/** What was written, for a file put aside ({@link SaveAside}); null for one written as it comes. */
+	private final @Nullable StringWriter kept;
 	private boolean done;
 	private boolean closed;
 
@@ -24,6 +31,12 @@ public final class WholeFile extends BufferedWriter {
 		super(out);
 		this.file = file;
 		this.beside = beside(file);
+		this.kept = out instanceof StringWriter text ? text : null;
+	}
+
+	/** One that only takes down what is written, and has it put into the file later, in its turn ({@link SaveAside}). */
+	public static WholeFile aside(final Path file) {
+		return new WholeFile(file, new StringWriter());
 	}
 
 	/** Where a file is written until it is whole. */
@@ -59,6 +72,20 @@ public final class WholeFile extends BufferedWriter {
 			return;
 		}
 		this.closed = true;
+		if (this.kept != null) {
+			super.close();
+			if (this.done) {
+				String text = this.kept.toString();
+				SaveAside.later(() -> {
+					try {
+						write(this.file, out -> out.write(text));
+					} catch (IOException e) {
+						LOGGER.error("Could not write {}", this.file, e);
+					}
+				});
+			}
+			return;
+		}
 		try {
 			super.close();
 			if (this.done) {
