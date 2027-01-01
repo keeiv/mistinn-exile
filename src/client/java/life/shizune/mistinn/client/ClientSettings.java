@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -62,10 +63,7 @@ public final class ClientSettings {
 
 	private static void save() {
 		try {
-			Files.createDirectories(CONFIG.getParent());
-			try (java.io.BufferedWriter out = Files.newBufferedWriter(CONFIG)) {
-				properties.store(out, "Mistinn: Exile client settings");
-			}
+			WholeFile.write(CONFIG, out -> properties.store(out, "Mistinn: Exile client settings"));
 		} catch (IOException ignored) {
 			// it still holds for this session
 		}

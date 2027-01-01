@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,6 +12,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
@@ -100,10 +100,7 @@ public final class Ledger {
 			return;
 		}
 		try {
-			Files.createDirectories(this.file.getParent());
-			try (Writer writer = Files.newBufferedWriter(this.file, StandardCharsets.UTF_8)) {
-				GSON.toJson(this, writer);
-			}
+			WholeFile.write(this.file, out -> GSON.toJson(this, out));
 		} catch (IOException e) {
 			Mistinn.LOGGER.warn("Could not write {}", this.file, e);
 		}

@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.epic.LegacyService;
+import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -142,8 +143,15 @@ public final class Legacy {
 		}
 		root.put("deeds", carried);
 		try {
-			Files.createDirectories(file().getParent());
-			NbtIo.writeCompressed(root, file());
+			Path path = file();
+			Files.createDirectories(path.getParent());
+			Path beside = WholeFile.beside(path);
+			try {
+				NbtIo.writeCompressed(root, beside);
+				WholeFile.replace(beside, path);
+			} finally {
+				Files.deleteIfExists(beside);
+			}
 		} catch (IOException error) {
 			Mistinn.LOGGER.warn("Could not keep the epic's pack", error);
 		}

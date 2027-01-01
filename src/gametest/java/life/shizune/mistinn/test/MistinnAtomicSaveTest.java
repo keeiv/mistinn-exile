@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import life.shizune.mistinn.fix.VanillaFixes;
+import life.shizune.mistinn.fix.WholeFile;
 import life.shizune.mistinn.test.mixin.SavedDataStorageInvoker;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -68,6 +69,25 @@ public final class MistinnAtomicSaveTest {
 		} finally {
 			VanillaFixes.set(VanillaFixes.ATOMIC_SAVE, true);
 		}
+		helper.succeed();
+	}
+
+	/** The mod's own files: one whose filling fails partway is thrown away, and the earlier one stays. */
+	@GameTest(maxTicks = 20)
+	public void aFileThatFailsPartwayIsThrownAway(final GameTestHelper helper) {
+		Path file = helper.getLevel().getServer().getWorldPath(LevelResource.ROOT).resolve("mistinn-whole").resolve("kept.txt");
+		try {
+			WholeFile.write(file, out -> out.write("what was there"));
+			WholeFile.write(file, out -> {
+				out.write("half of ");
+				throw new IOException("cut off by the test");
+			});
+			throw new AssertionError("the cut write says so");
+		} catch (IOException cut) {
+			helper.assertTrue("cut off by the test".equals(cut.getMessage()), "only the cut fails: " + cut);
+		}
+		helper.assertTrue("what was there".equals(new String(read(file), java.nio.charset.StandardCharsets.UTF_8)), "the earlier file is as it was");
+		helper.assertFalse(Files.exists(sibling(file)), "no half-written file is left beside it");
 		helper.succeed();
 	}
 

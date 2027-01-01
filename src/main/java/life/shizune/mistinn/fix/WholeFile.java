@@ -31,6 +31,23 @@ public final class WholeFile extends BufferedWriter {
 		return file.resolveSibling(file.getFileName() + ".tmp");
 	}
 
+	/** What is to be written into a file. */
+	@FunctionalInterface
+	public interface Filling {
+		void into(Writer out) throws IOException;
+	}
+
+	/** Writes a file whole, its folder made first where there is none: if the filling fails, the earlier file is left as it was. */
+	public static void write(final Path file, final Filling filling) throws IOException {
+		if (file.getParent() != null) {
+			Files.createDirectories(file.getParent());
+		}
+		try (WholeFile out = new WholeFile(file, Files.newBufferedWriter(beside(file)))) {
+			filling.into(out);
+			out.done();
+		}
+	}
+
 	/** Everything meant for the file has been written. */
 	public void done() {
 		this.done = true;
