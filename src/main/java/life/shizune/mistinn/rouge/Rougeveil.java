@@ -166,6 +166,12 @@ public final class Rougeveil extends LivingBeast {
 		return 28.0F;
 	}
 
+	/** Water bears it as the ground does. */
+	@Override
+	protected boolean treadsWater() {
+		return true;
+	}
+
 	@Override
 	public float shade() {
 		return this.veiled() ? 0.0F : 3.4F;

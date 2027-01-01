@@ -9,9 +9,11 @@ import life.shizune.mistinn.living.Leg;
 import life.shizune.mistinn.registry.DawnSounds;
 import life.shizune.mistinn.registry.RougeSounds;
 import life.shizune.mistinn.wits.Strike;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -165,6 +167,18 @@ final class RougeNoise {
 			this.say(at, RougeSounds.STEP, 0.95F + 0.06F * leg.struck);
 			this.rouge.shaken(Math.min(0.2F, 0.03F + leg.struck * 0.07F));
 			this.rouge.scuff(at.x, at.y, at.z, 3 + (int) (leg.struck * 5.0F), 0.6 * scale, 0.06);
+			if (this.rouge.level().getFluidState(BlockPos.containing(at.x, at.y - 0.2, at.z)).is(FluidTags.WATER)) {
+				this.opens(at, 0.7 * scale);
+			}
+		}
+	}
+
+	/** Where it treads on water a ring of petals goes out from under its foot. */
+	private void opens(final Vec3 at, final double wide) {
+		for (int i = 0; i < 9; i++) {
+			double turn = i * Math.PI * 2.0 / 9.0;
+			this.rouge.level().addParticle(i % 3 == 0 ? RougeFlowers.PALE : RougeFlowers.RED, at.x + Math.cos(turn) * wide, at.y + 0.08, at.z + Math.sin(turn) * wide,
+				Math.cos(turn) * 0.05, 0.0, Math.sin(turn) * 0.05);
 		}
 	}
 
