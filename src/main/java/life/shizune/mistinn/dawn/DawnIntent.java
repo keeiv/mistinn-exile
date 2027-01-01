@@ -52,7 +52,7 @@ enum DawnIntent {
 			case HARRY -> foe.does(PlayerAction.TREAT) ? 0.97 : foe.health() < 0.5F && sight.near() > 7.0 ? 0.66 : 0.0;
 			case TIRE -> sight.pressed() ? 0.62 : 0.0;
 			case CLOSE -> closed * (sight.burning() ? 0.95 : 0.72) + (now.stage() >= 3 ? 0.14 : 0.0);
-			case RELIGHT -> sight.burning() ? 0.0 : sight.light() < LOW ? 0.58 : 0.0;
+			case RELIGHT -> sight.burning() || sight.light() >= LOW ? 0.0 : sight.up() ? 1.2 : 0.58;
 			case WARY -> now.sore() * 0.9;
 			case CLIMB -> sight.up() ? 0.99 : 0.0;
 			case BREATHE -> now.breathing() ? 0.9 : 0.0;
@@ -71,7 +71,7 @@ enum DawnIntent {
 			}
 		}
 		// what will not wait is not waited with
-		return held >= KEEPS || most == HARRY && best >= 0.9 || most == BREATHE || most == CLIMB ? most : has;
+		return held >= KEEPS || most == HARRY && best >= 0.9 || most == BREATHE || most == CLIMB || most == RELIGHT && now.sight().up() ? most : has;
 	}
 
 	/** How far from them it likes to be while it is about this, in blocks. */
