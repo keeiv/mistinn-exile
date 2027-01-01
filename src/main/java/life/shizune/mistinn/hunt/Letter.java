@@ -14,7 +14,9 @@ import org.jspecify.annotations.Nullable;
  * out of the ledger's own list, so that none of them is ever needed for what opens its letter.
  */
 public enum Letter {
-	THORNCROWN(HuntEntities.THORNCROWN);
+	THORNCROWN(HuntEntities.THORNCROWN),
+	/** The answer to the other. */
+	DAWNMANE(HuntEntities.DAWNMANE);
 
 	private static final Letter[] ALL = values();
 	private final EntityType<? extends GreatBeast> beast;

@@ -1,16 +1,20 @@
 package life.shizune.mistinn.client.hunt;
 
+import life.shizune.mistinn.hunt.Departure;
+import life.shizune.mistinn.hunt.Letter;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
-/**
- * The answer to the other letter, written on paper the colour of the night it speaks of. Nothing hands it to anybody yet, and
- * whoever comes to read it all the same has nobody to say yes to.
- */
+/** The answer to the other letter, folded into the ledger behind it, on paper the colour of the night it speaks of. */
 public final class DawnLetterScreen extends LetterScreen {
-	public DawnLetterScreen(final @Nullable Screen before) {
-		super("dawnmane", new Paper(0xFF101B33, 0xFFD6DFE8, 0xFF1D2A45, 0xFF1F4F93, 0xFFB3914C), before);
+	private final BlockPos at;
+
+	public DawnLetterScreen(final Screen ledger, final BlockPos at) {
+		super("dawnmane", new Paper(0xFF101B33, 0xFFD6DFE8, 0xFF1D2A45, 0xFF1F4F93, 0xFFB3914C), ledger);
+		this.at = at;
 	}
 
 	@Override
@@ -25,11 +29,7 @@ public final class DawnLetterScreen extends LetterScreen {
 	}
 
 	@Override
-	protected boolean open() {
-		return false;
-	}
-
-	@Override
 	protected void accept() {
+		ClientPlayNetworking.send(new Departure.AskPayload(this.at, Letter.DAWNMANE.kind(), 0, false));
 	}
 }

@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 import life.shizune.mistinn.client.hunt.DawnLetterScreen;
+import life.shizune.mistinn.client.hunt.HuntersLedgerScreen;
 import life.shizune.mistinn.client.hunt.LetterScreen;
 import life.shizune.mistinn.client.music.DawnMusic;
 import life.shizune.mistinn.dawn.DawnHand;
@@ -19,6 +20,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.Music;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -118,11 +120,19 @@ public final class MistinnDawnLookTest implements FabricClientGameTest {
 						throw new AssertionError("page " + (page + 1) + " of the letter runs over in " + lang);
 					}
 				}
+				if (mc.font.width(words.get("block.mistinn.hunters_ledger").getAsString()) > HuntersLedgerScreen.SEALED_ROOM) {
+					throw new AssertionError("the letters lie over the ledger's title in " + lang);
+				}
 			}
 		});
 		String language = context.computeOnClient(mc -> mc.getLanguageManager().getSelected());
-		speaks(context, "zh_tw");
-		context.runOnClient(mc -> mc.gui.setScreen(new DawnLetterScreen(null)));
+		for (String lang : new String[] {"en_gb", "ja_jp", "zh_tw"}) {
+			speaks(context, lang);
+			context.runOnClient(mc -> mc.gui.setScreen(new HuntersLedgerScreen(BlockPos.ZERO, 1, 0, true)));
+			context.waitTicks(6);
+			shot(context, "dawn-ledger-" + lang);
+		}
+		context.runOnClient(mc -> mc.gui.setScreen(new DawnLetterScreen(new HuntersLedgerScreen(BlockPos.ZERO, 1, 0, true), BlockPos.ZERO)));
 		context.waitTicks(6);
 		shot(context, "dawn-letter");
 		context.runOnClient(mc -> ((DawnLetterScreen) mc.gui.screen()).turn());

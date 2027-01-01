@@ -34,13 +34,13 @@ public abstract class LetterScreen extends Screen {
 
 	private final String key;
 	private final Paper paper;
-	private final @Nullable Screen before;
+	private final Screen before;
 	private boolean last;
 	private int left;
 	private int top;
 
 	/** {@code key} is what its words are kept under, as in {@code gui.mistinn.<key>.line1}, and {@code before} the page it was opened from. */
-	protected LetterScreen(final String key, final Paper paper, final @Nullable Screen before) {
+	protected LetterScreen(final String key, final Paper paper, final Screen before) {
 		super(Component.translatable("gui.mistinn." + key + ".title").withStyle(ChatFormatting.ITALIC));
 		this.key = key;
 		this.paper = paper;
@@ -53,11 +53,6 @@ public abstract class LetterScreen extends Screen {
 	/** Its title in the reader's own words, under the title as it was written; null where there is no need of that. */
 	protected @Nullable Component gloss() {
 		return null;
-	}
-
-	/** Whether there is anybody to say yes to. */
-	protected boolean open() {
-		return true;
 	}
 
 	/** Somebody has said yes. */
@@ -76,16 +71,14 @@ public abstract class LetterScreen extends Screen {
 			}
 		})
 			.bounds(this.left + COLUMN, this.top + 185, 72, 20).build());
-		Button on = Button.builder(Component.translatable(SHARED + (this.last ? "accept" : "next")), b -> {
+		this.addRenderableWidget(Button.builder(Component.translatable(SHARED + (this.last ? "accept" : "next")), b -> {
 			if (!this.last) {
 				this.turn();
 				return;
 			}
 			this.accept();
 			this.minecraft.gui.setScreen(null);
-		}).bounds(this.left + 184, this.top + 185, 114, 20).build();
-		on.active = !this.last || this.open();
-		this.addRenderableWidget(on);
+		}).bounds(this.left + 184, this.top + 185, 114, 20).build());
 	}
 
 	public void turn() {
