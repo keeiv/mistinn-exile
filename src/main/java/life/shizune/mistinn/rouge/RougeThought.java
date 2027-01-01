@@ -36,6 +36,8 @@ final class RougeThought {
 	/** What it is worth that somebody has to do something about a blow, whether or not it lands. */
 	private static final double PRESSES = 0.28;
 	private static final double TIRES = 0.3;
+	/** What harm there is in it to anybody else who is there is worth, beside what there is in it to whoever it is at. */
+	private static final double ALSO = 0.5;
 	/** An answer less likely than this is not aimed at for itself, and one less likely than this is not thought of at all. */
 	private static final double LIKELY = 0.13;
 	private static final double RARE = 0.035;
@@ -81,6 +83,8 @@ final class RougeThought {
 	}
 
 	private final RougeSight sight;
+	/** The same for everybody else who is about. */
+	private final List<RougeSight> others;
 	private final RougeMind mind;
 	private final RougeRepertoire can;
 	private final Predicate<RougeMove> let;
@@ -89,6 +93,7 @@ final class RougeThought {
 
 	RougeThought(final RougeSight sight, final RougeMind mind, final Predicate<RougeMove> let) {
 		this.sight = sight;
+		this.others = mind.others().stream().map(each -> RougeSight.of(each, sight.lie(), sight.time(), sight.feet(), sight.yaw(), 0, false)).toList();
 		this.mind = mind;
 		this.can = mind.can();
 		this.let = let;
@@ -241,6 +246,9 @@ final class RougeThought {
 		worth += sum[0] * HARM * (0.4 + 1.2 * this.can.lands(move)) + this.can.eager(move) * Math.min(1.0, sum[0] / MATTERS);
 		// what it gets out of whoever goes by what they are shown is worth more to it than the harm there is in it
 		worth += sum[1] * HARM * this.mind.deceives();
+		for (RougeSight each : this.others) {
+			worth += each.harm(blow) * HARM * ALSO;
+		}
 		worth += PRESSES * Math.min(1.0, blow.harm(Guess.way(Response.STAY, this.sight.stand(), blow.first(), true), 0.0) / MATTERS) * (this.sight.near() > 9.0 ? 1.7 : 1.0);
 		double open = Math.max(0.0, move.ticks() * 0.05 - blow.last());
 		worth -= 0.075 * open * model.punishes(move.family()) * Math.clamp(1.0 - sum[3] / 9.0, 0.0, 1.0);
@@ -371,7 +379,7 @@ final class RougeThought {
 				return option;
 			}
 			asked++;
-			if (Guess.leaves(blow, this.sight.stand(), this.sight::inside)) {
+			if (Guess.leaves(blow, this.sight.stand(), this.sight::inside) && this.others.stream().allMatch(each -> each.spares(blow))) {
 				return option;
 			}
 		}

@@ -1,6 +1,8 @@
 package life.shizune.mistinn.rouge;
 
 import life.shizune.mistinn.boss.PlayerAction;
+import life.shizune.mistinn.boss.Response;
+import life.shizune.mistinn.wits.Coming;
 import life.shizune.mistinn.wits.Guess;
 import life.shizune.mistinn.wits.Lie;
 import life.shizune.mistinn.wits.Quarry;
@@ -94,6 +96,16 @@ record RougeSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand
 		double y = this.foe.at().y;
 		float top = this.lie.top(from.x, from.z, y);
 		return this.lie.walks(from.with(Direction.Axis.Y, Math.abs(top - y) < 3.0 ? top : y), this.world(x, z));
+	}
+
+	/** What this does to them if they do nothing about it. */
+	float harm(final Coming blow) {
+		return this.up() ? 0.0F : blow.harm(Guess.way(Response.STAY, this.stand, blow.first(), true), 0.0);
+	}
+
+	/** Whether this does nothing to them, or there is a way out from under it. */
+	boolean spares(final Coming blow) {
+		return this.harm(blow) <= 0.0F || Guess.leaves(blow, this.stand, this::inside);
 	}
 
 	/** Whether they are where nothing of its body can come to them from here. */

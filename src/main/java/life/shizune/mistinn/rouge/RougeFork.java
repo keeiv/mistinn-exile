@@ -33,6 +33,8 @@ final class RougeFork {
 	private static final double LIKELY = 0.15;
 	/** How late it sees, in seconds. */
 	private static final float SIGHT = 0.15F;
+	/** How much more it is worth to have struck somebody it was not looking at. */
+	private static final double UNAWARE = 1.25;
 	/** From how fast on somebody is not going anywhere on their feet, in metres a second. */
 	private static final double FLINGS = 6.4;
 
@@ -46,6 +48,8 @@ final class RougeFork {
 	private @Nullable RougeSight began;
 	private Vec3 from = Vec3.ZERO;
 	private float faced;
+	/** Who else is about. */
+	private List<Quarry> others = List.of();
 	/** How often it has thought better of something. */
 	private int times;
 
@@ -65,8 +69,9 @@ final class RougeFork {
 	}
 
 	/** What would do better now, for somebody who has already done something about this; null if they have not, or nothing would. */
-	@Nullable Turned better(final ServerLevel level, final RougeMove doing) {
-		Gone gone = this.gone();
+	@Nullable Turned better(final ServerLevel level, final RougeMove doing, final List<Quarry> others) {
+		this.others = others;
+		Gone gone = this.gone(this.foe);
 		if (gone == null && doing != RougeMove.SHAM) {
 			return null;
 		}
@@ -81,9 +86,18 @@ final class RougeFork {
 		for (RougeMove other : this.turns(doing)) {
 			double[] at = new double[3];
 			gone.at(this.rouge.moment() + RougeThought.BALKS + other.when()[0] * 0.5F, at);
-			Turned one = this.would(level, other, RougeThought.BALKS, RougeSight.world(this.from, this.faced, at[0], at[2]));
+			Turned one = this.would(level, this.foe, other, RougeThought.BALKS, RougeSight.world(this.from, this.faced, at[0], at[2]));
 			if (one != null && (best == null || one.harm > best.harm + 1.0E-6)) {
 				best = one;
+			}
+		}
+		for (Quarry each : others) {
+			// somebody it is not looking at takes it that this is none of theirs
+			for (RougeMove other : this.turns(doing)) {
+				Turned one = this.would(level, each, other, RougeThought.BALKS, this.soon(each, RougeThought.BALKS + other.when()[0] * 0.5F));
+				if (one != null && (best == null || one.harm * (best.sight.foe() == this.foe ? UNAWARE : 1.0) > best.harm + 1.0E-6)) {
+					best = one;
+				}
 			}
 		}
 		// what it began on is good enough if it still has them
@@ -114,14 +128,14 @@ final class RougeFork {
 	}
 
 	/** Which way they have gone, by where they are and how they are going, seen a little late as all of it is; null if that is nowhere yet. */
-	private @Nullable Gone gone() {
+	private @Nullable Gone gone(final Quarry one) {
 		float since = this.rouge.moment() - SIGHT;
-		Vec3 seen = this.foe.at();
-		double moved = seen.subtract(this.began.them()).horizontalDistance();
-		Vec3 going = this.foe.going().multiply(1.0, 0.0, 1.0).scale(20.0);
+		Vec3 seen = one.at();
+		double moved = one == this.foe ? seen.subtract(this.began.them()).horizontalDistance() : 0.0;
+		Vec3 going = one.going().multiply(1.0, 0.0, 1.0).scale(20.0);
 		double fast = going.length();
-		boolean rolls = this.foe.does(PlayerAction.ROLL) || this.foe.does(PlayerAction.TOW) || fast > FLINGS;
-		if (!rolls && moved < ANSWERED) {
+		boolean rolls = one.does(PlayerAction.ROLL) || one.does(PlayerAction.TOW) || fast > FLINGS;
+		if (!rolls && moved < ANSWERED && one == this.foe) {
 			return null;
 		}
 		double[] at = RougeSight.local(this.from, this.faced, seen);
@@ -135,11 +149,14 @@ final class RougeFork {
 	}
 
 	/** The same; null if it would do nothing to them, or if they would have no way out from under it. */
-	private @Nullable Turned would(final ServerLevel level, final RougeMove other, final float soon, final Vec3 there) {
-		RougeSight now = RougeSight.of(this.foe, this.lie, level.getGameTime(), this.rouge.position(), this.rouge.getYRot(), there);
+	private @Nullable Turned would(final ServerLevel level, final Quarry one, final RougeMove other, final float soon, final Vec3 there) {
+		if (one.aloft()) {
+			return null;
+		}
+		RougeSight now = RougeSight.of(one, this.lie, level.getGameTime(), this.rouge.position(), this.rouge.getYRot(), there);
 		List<Vec3> places = new ArrayList<>(List.of(there));
 		// and where they would go from there, if they do about this what they do about it at other times
-		Guess.places(now.stand(), this.foe.model(), other.family(), now.near(), other.when()[0]).entrySet().stream().filter(each -> each.getValue()[2] >= LIKELY && each.getKey() != Response.STAY)
+		Guess.places(now.stand(), one.model(), other.family(), now.near(), other.when()[0]).entrySet().stream().filter(each -> each.getValue()[2] >= LIKELY && each.getKey() != Response.STAY)
 			.sorted(Comparator.comparingDouble((Map.Entry<Response, double[]> each) -> -each.getValue()[2]).thenComparing(Map.Entry::getKey)).limit(2)
 			.forEach(each -> places.add(now.world(each.getValue()[0], each.getValue()[1])));
 		Turned best = null;
@@ -147,15 +164,15 @@ final class RougeFork {
 			// with its head over to one side it comes round a little, to where they will be
 			float off = Mth.wrapDegrees(RougeSteps.yaw(this.rouge.position(), place) - this.rouge.getYRot());
 			float yaw = this.rouge.getYRot() + (soon <= 0.0F ? 0.0F : Math.clamp(off, -COMES_ROUND, COMES_ROUND));
-			RougeSight sight = RougeSight.of(this.foe, this.lie, level.getGameTime(), this.rouge.position(), yaw, there);
+			RougeSight sight = RougeSight.of(one, this.lie, level.getGameTime(), this.rouge.position(), yaw, there);
 			double[] at = RougeSight.local(sight.feet(), yaw, place);
 			float stride = RougeThought.stride(other, at[1]);
 			double[] aim = RougeThought.aim(other, at[0], at[1], stride);
 			Coming blow = aim == null ? null : Coming.of(RougeKnows.BLOWS, other, aim[0], aim[1], stride, 0.0);
-			if (blow == null || !Guess.leaves(blow, sight.stand(), sight::inside)) {
+			if (blow == null || !Guess.leaves(blow, sight.stand(), sight::inside) || !this.sparesThem(level, blow, one, yaw)) {
 				continue;
 			}
-			double harm = Guess.expects(blow, sight.stand(), this.foe.model(), other.family(), sight.near(), RougeRepertoire.out(other), (x, z, chance) -> {
+			double harm = Guess.expects(blow, sight.stand(), one.model(), other.family(), sight.near(), RougeRepertoire.out(other), (x, z, chance) -> {
 			});
 			if (harm >= 2.0 && (best == null || harm > best.harm + 1.0E-6)) {
 				best = new Turned(other, aim, stride, sight, place, harm);
@@ -164,25 +181,36 @@ final class RougeFork {
 		return best;
 	}
 
-	/** Where somebody will be by the time this is half way to them. */
-	private Vec3 soon(final RougeMove move) {
-		Gone gone = this.gone();
+	/** Whether whoever else it would come to has a way out from under it as well. */
+	private boolean sparesThem(final ServerLevel level, final Coming blow, final Quarry one, final float yaw) {
+		for (Quarry each : this.others) {
+			if (each != one && !RougeSight.of(each, this.lie, level.getGameTime(), this.rouge.position(), yaw, 0, false).spares(blow)) {
+				return false;
+			}
+		}
+		return one == this.foe || RougeSight.of(this.foe, this.lie, level.getGameTime(), this.rouge.position(), yaw, 0, false).spares(blow);
+	}
+
+	/** Where somebody will be so many seconds from now. */
+	private Vec3 soon(final Quarry one, final float from) {
+		Gone gone = this.gone(one);
 		if (gone == null) {
-			return this.foe.at();
+			return one.at();
 		}
 		double[] at = new double[3];
-		gone.at(this.rouge.moment() + move.when()[0] * 0.5F, at);
+		gone.at(this.rouge.moment() + from, at);
 		return RougeSight.world(this.from, this.faced, at[0], at[2]);
 	}
 
 	/** The same, now that it comes to that: what it had in mind, or whatever else does if they are not where it had taken them to be; null if nothing does. */
-	@Nullable Turned now(final ServerLevel level, final RougeMove first) {
-		Turned now = this.would(level, first, 0.0F, this.soon(first));
+	@Nullable Turned now(final ServerLevel level, final Turned over) {
+		Quarry who = over.sight.foe();
+		Turned now = this.would(level, who, over.move, 0.0F, this.soon(who, over.move.when()[0] * 0.5F));
 		if (now != null) {
 			return now;
 		}
 		for (RougeMove each : this.turns(this.act.move)) {
-			Turned one = this.would(level, each, 0.0F, this.soon(each));
+			Turned one = this.would(level, who, each, 0.0F, this.soon(who, each.when()[0] * 0.5F));
 			if (one != null && (now == null || one.harm > now.harm + 1.0E-6)) {
 				now = one;
 			}
