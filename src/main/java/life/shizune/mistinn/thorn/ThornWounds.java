@@ -236,7 +236,7 @@ final class ThornWounds {
 		this.grown[number] = 0.0F;
 		this.hard[number] = false;
 		this.raw[number] = RAW_FOR;
-		this.crown.splinters(at, black);
+		ThornShards.goes(this.crown, at, black);
 		boolean both = false;
 		for (int i = 0; i < ThornQuarter.COUNT; i++) {
 			both |= i != number && now - this.cutAt[i] < TOGETHER;
@@ -293,7 +293,7 @@ final class ThornWounds {
 			this.hard[part.thorns.ordinal()] = false;
 			this.grown[part.thorns.ordinal()] = 0.0F;
 		}
-		this.crown.splinters(at, true);
+		ThornShards.goes(this.crown, at, true);
 		Component said = Component.translatable("message.mistinn.hunt.part_broken", this.crown.getDisplayName(),
 			Component.translatable("hunt.mistinn.thorncrown.part." + part.id)).withStyle(ChatFormatting.GOLD);
 		if (this.crown.level() instanceof ServerLevel level) {

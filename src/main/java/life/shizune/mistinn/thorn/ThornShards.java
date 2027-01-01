@@ -4,6 +4,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,6 +20,14 @@ final class ThornShards {
 	/** A little of it, where a blade has gone in. */
 	static void chips(final ServerLevel level, final Vec3 at, final boolean black) {
 		level.sendParticles(black ? BLACK : PALE, at.x, at.y, at.z, 10, 0.25, 0.5, 0.25, 0.1);
+	}
+
+	/** Something of its has gone to pieces here. */
+	static void goes(final Thorncrown crown, final Vec3 at, final boolean black) {
+		if (crown.level() instanceof ServerLevel level) {
+			fly(level, at, black);
+			level.playSound(null, at.x, at.y, at.z, (black ? ThornSay.SHATTERS : ThornSay.SPLINTERS).sound, SoundSource.HOSTILE, 1.0F, 1.0F);
+		}
 	}
 
 	static void fly(final ServerLevel level, final Vec3 at, final boolean black) {
