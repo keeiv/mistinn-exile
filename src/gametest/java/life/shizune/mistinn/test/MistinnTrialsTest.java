@@ -72,7 +72,8 @@ public final class MistinnTrialsTest {
 		boolean forged = Trials.complete(hunter);
 		leave(helper, hunter);
 		helper.assertFalse(forged, "the last wish alone cannot open the letter");
-		helper.assertTrue(life.shizune.mistinn.hunt.HuntSpawns.rules().stream().noneMatch(rule -> rule.type() == HuntEntities.THORNCROWN), "no ordinary departure or wild spawn");
+		helper.assertTrue(life.shizune.mistinn.hunt.HuntSpawns.rules().stream().noneMatch(rule -> rule.type() == HuntEntities.THORNCROWN || rule.type() == HuntEntities.DAWNMANE),
+			"no ordinary departure or wild spawn");
 		helper.succeed();
 	}
 

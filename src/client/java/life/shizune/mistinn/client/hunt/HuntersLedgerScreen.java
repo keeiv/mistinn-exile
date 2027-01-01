@@ -2,6 +2,7 @@ package life.shizune.mistinn.client.hunt;
 
 import java.util.ArrayList;
 import java.util.List;
+import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.hunt.Departure;
 import life.shizune.mistinn.hunt.Frenzy;
 import life.shizune.mistinn.hunt.FrenzyMoves;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -39,6 +41,11 @@ public final class HuntersLedgerScreen extends Screen {
 	public static final int TITLE_ROOM = WIDTH - 152 - 12;
 	/** How wide the page on the right is: each line of what a level brings fits on one line of it. */
 	public static final int PAGE = WIDTH - 8 - LIST - 14;
+	/** The letters that may be folded into it, as they look from outside, and how wide the button for each is. */
+	private static final String[] SEALS = {"letter_thorn", "letter_dawn"};
+	private static final int SEAL = 24;
+	/** The room its title has beside the letters. */
+	public static final int SEALED_ROOM = WIDTH - 156 - 2 * (SEAL + 2) - 12;
 	private static final int ROW = 13;
 	private static final int ROWS = 12;
 	private static final int PANEL = 0xF0140F0C;
@@ -97,9 +104,8 @@ public final class HuntersLedgerScreen extends Screen {
 		}
 		int x = this.left + LIST + 14;
 		if (this.letter) {
-			this.addRenderableWidget(Button.builder(Component.translatable("gui.mistinn.thorncrown.seal").withStyle(net.minecraft.ChatFormatting.GOLD),
-				b -> this.minecraft.gui.setScreen(new ThornLetterScreen(this, this.ledger)))
-				.bounds(this.left + 100, this.top + 3, 56, 15).tooltip(Tooltip.create(Component.translatable("gui.mistinn.thorncrown.title"))).build());
+			this.seal(0, "thorncrown", new ThornLetterScreen(this, this.ledger));
+			this.seal(1, "dawnmane", new DawnLetterScreen(this, this.ledger));
 		}
 		this.down = this.addRenderableWidget(Button.builder(Component.literal("−"), b -> this.step(-1)).bounds(x, this.top + 40, 20, 20).build());
 		this.up = this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.step(1)).bounds(this.left + WIDTH - 28, this.top + 40, 20, 20).build());
@@ -114,6 +120,17 @@ public final class HuntersLedgerScreen extends Screen {
 		this.up.visible = !this.kinds.isEmpty();
 		this.go.visible = !this.kinds.isEmpty();
 		this.pick(Mth.clamp(this.picked, 0, Math.max(0, this.kinds.size() - 1)));
+	}
+
+	/** One of the letters that are folded into it, by what its beast is called. */
+	private void seal(final int nth, final String kind, final LetterScreen letter) {
+		this.addRenderableWidget(Button.builder(Component.empty(), b -> this.minecraft.gui.setScreen(letter))
+			.bounds(this.sealed(nth), this.top + 3, SEAL, 15).tooltip(Tooltip.create(Component.translatable("gui.mistinn." + kind + ".title")))
+			.createNarration(said -> letter.getTitle().copy()).build());
+	}
+
+	private int sealed(final int nth) {
+		return this.left + WIDTH - 156 - (SEALS.length - nth) * (SEAL + 2);
 	}
 
 	/** Turns to the kind at this place in the list, at the highest level open. */
@@ -216,6 +233,9 @@ public final class HuntersLedgerScreen extends Screen {
 			}
 		}
 		super.extractRenderState(g, mouseX, mouseY, a);
+		for (int i = 0; this.letter && i < SEALS.length; i++) {
+			g.blit(RenderPipelines.GUI_TEXTURED, Mistinn.id("textures/gui/" + SEALS[i] + ".png"), this.sealed(i) + 4, this.top + 4, 0.0F, 0.0F, 16, 12, 16, 12);
+		}
 	}
 
 	private void list(final GuiGraphicsExtractor g) {
