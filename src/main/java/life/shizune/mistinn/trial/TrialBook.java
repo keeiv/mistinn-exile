@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -15,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
@@ -127,14 +127,7 @@ public final class TrialBook {
 	/** Written whole to a file beside it and moved over the old one, so that the book is never left half written. */
 	private static boolean write(final Book book) {
 		try {
-			Files.createDirectories(file.toAbsolutePath().getParent());
-			Path fresh = file.resolveSibling(file.getFileName() + ".tmp");
-			Files.writeString(fresh, GSON.toJson(book), StandardCharsets.UTF_8);
-			try {
-				Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-			} catch (AtomicMoveNotSupportedException e) {
-				Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
-			}
+			WholeFile.write(file, out -> out.write(GSON.toJson(book)));
 			return true;
 		} catch (IOException e) {
 			Mistinn.LOGGER.warn("Could not write the book of challenges", e);
