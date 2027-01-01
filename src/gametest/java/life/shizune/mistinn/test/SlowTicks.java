@@ -15,8 +15,10 @@ import java.util.stream.Collectors;
 public final class SlowTicks {
 	/** The server's ticks, written down past 40 ms. */
 	public static final SlowTicks SERVER = new SlowTicks(40_000_000L, "tick");
-	/** The client's frames, written down past 60 ms. */
-	public static final SlowTicks FRAMES = new SlowTicks(60_000_000L, "frame");
+	/** The client's frames, written down past 60 ms ({@code -Dmistinn.slowframe} for another limit). */
+	public static final SlowTicks FRAMES = new SlowTicks(Long.getLong("mistinn.slowframe", 60L) * 1_000_000L, "frame");
+	/** Where a frame only waits: for the next one's turn, or for the test. */
+	private static final String IDLE = "";
 
 	private static final String OURS = "life.shizune.";
 
@@ -66,6 +68,15 @@ public final class SlowTicks {
 				count.merge(frame, 1, Integer::sum);
 			}
 		}
+		// what it waited is not its own
+		Integer idle = count.remove(IDLE);
+		if (idle != null) {
+			nanos -= nanos * idle / Math.max(1, total);
+			total -= idle;
+			if (nanos < this.slow) {
+				return nanos;
+			}
+		}
 		String top = count.entrySet().stream().sorted(Map.Entry.<String, Integer>comparingByValue().reversed()).limit(6)
 			.map(e -> e.getValue() + "x " + e.getKey()).collect(Collectors.joining("; "));
 		synchronized (this.found) {
@@ -101,6 +112,11 @@ public final class SlowTicks {
 	}
 
 	private static String place(final StackTraceElement[] stack) {
+		for (StackTraceElement frame : stack) {
+			if (frame.getClassName().endsWith(".FramerateLimiter") || frame.getMethodName().endsWith("$postRunTasksHook") || frame.getMethodName().equals("swapBuffers")) {
+				return IDLE;
+			}
+		}
 		for (StackTraceElement frame : stack) {
 			if (frame.getClassName().startsWith(OURS) && !frame.getClassName().startsWith(OURS + "mistinn.test.")) {
 				return name(frame);
