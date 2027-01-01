@@ -34,6 +34,7 @@ public final class BeastMeal {
 	private static final int CHEWS = 14;
 
 	private final GreatBeast beast;
+	private final BeastWay path = new BeastWay();
 	private @Nullable BlockPos at;
 	private int way;
 	private int eaten;
@@ -80,7 +81,7 @@ public final class BeastMeal {
 		Vec3 to = food.subtract(this.beast.position()).multiply(1.0, 0.0, 1.0);
 		if (this.eaten == 0 && to.length() > this.beast.measured() * 0.45 + 0.6) {
 			if (this.way % 10 == 1) {
-				this.beast.getNavigation().moveTo(food.x, food.y, food.z, 1.0);
+				this.path.toward(this.beast, food, 1.0);
 			}
 			if (this.beast.getNavigation().isDone()) {
 				// as near as a path takes one so wide: the rest of the way it shoulders straight on
