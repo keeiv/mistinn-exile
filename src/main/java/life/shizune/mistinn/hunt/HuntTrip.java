@@ -9,7 +9,6 @@ import life.shizune.mistinn.fix.Fleeting;
 import life.shizune.mistinn.registry.HuntItems;
 import life.shizune.mistinn.salt.SaltService;
 import life.shizune.mistinn.terra.HomesteadTravel;
-import life.shizune.mistinn.thorn.Thorncrown;
 import life.shizune.mistinn.work.Work;
 import life.shizune.mistinn.work.WorkService;
 import life.shizune.mistinn.work.WorksPostBlockEntity;
@@ -93,7 +92,7 @@ public final class HuntTrip {
 	private @Nullable UUID beast;
 	private int missing;
 	private boolean fell;
-	private final ThornVisit visit = new ThornVisit();
+	private final Visit visit = new Visit();
 	private @Nullable UUID asked;
 
 	private HuntTrip(final ServerPlayer leader, final BlockPos at, final HuntSpawns.Rule rule, final int level, final int paid, final @Nullable HuntChain chain, final @Nullable Writ writ) {
@@ -173,7 +172,7 @@ public final class HuntTrip {
 
 	/** A hunter is out of it: with what is in the pot between two, and without it while a beast is about. */
 	private void leaves(final ServerPlayer hunter) {
-		hunter.removeAttached(ThornLetter.PURSUIT);
+		hunter.removeAttached(ThornPursuit.PURSUIT);
 		this.party.remove(hunter.getUUID());
 		WayHome.forget(hunter);
 		if (this.chain != null && (this.stage == Stage.RESTING || this.missing > GONE)) {
@@ -258,8 +257,8 @@ public final class HuntTrip {
 	private static void tick(final MinecraftServer server) {
 		for (HuntTrip trip : List.copyOf(TRIPS)) {
 			if (!trip.goesOn(server)) {
-				if (trip.beast != null && server.overworld().getEntity(trip.beast) instanceof Thorncrown beast && beast.isAlive()) {
-					beast.discard();
+				if (trip.beast != null && server.overworld().getEntity(trip.beast) instanceof Firstborn beast && beast.beast().isAlive()) {
+					beast.beast().discard();
 				}
 				trip.visit.end(server.overworld(), trip.here(server, server.overworld()));
 				trip.release(server.overworld());
@@ -280,7 +279,7 @@ public final class HuntTrip {
 				this.paid = this.leader.equals(id) ? 0 : this.paid;
 			} else if (!each.isAlive()) {
 				this.party.remove(id);
-				each.removeAttached(ThornLetter.PURSUIT);
+				each.removeAttached(ThornPursuit.PURSUIT);
 				this.lost(each);
 			} else if (each.level() != world) {
 				each.sendSystemMessage(Component.translatable("message.mistinn.departure.strayed").withStyle(ChatFormatting.GRAY));
@@ -329,12 +328,12 @@ public final class HuntTrip {
 		}
 		List<ServerPlayer> company = new ArrayList<>(HomesteadTravel.company(hunter));
 		company.removeIf(HuntTrip::on);
-		if (this.rule.type() == life.shizune.mistinn.registry.HuntEntities.THORNCROWN) {
-			if (!ThornLetter.open(hunter)) {
+		if (Letter.of(this.rule.type()) != null) {
+			if (!Letter.open(hunter)) {
 				this.nothing(List.of(hunter), "left");
 				return false;
 			}
-			company.removeIf(each -> !ThornLetter.open(each));
+			company.removeIf(each -> !Letter.open(each));
 		}
 		company.addFirst(hunter);
 		for (ServerPlayer each : company) {
@@ -405,15 +404,16 @@ public final class HuntTrip {
 		if (this.age % 10 == 0) {
 			GreatBeast found = HuntSpawns.called(world, here.getFirst(), this.rule.type(), this.level);
 			if (found != null) {
-				if (found instanceof Thorncrown crown) {
-					crown.commission(here);
-					crown.errand().mourns();
+				Firstborn firstborn = Firstborn.of(found);
+				if (firstborn != null) {
+					firstborn.commission(here);
+					firstborn.awaits();
 				} else if (this.scarred) {
 					found.setMark(BeastMark.SCARRED);
 				}
 				if (this.writ != null) {
 					this.writ.put(found);
-				} else if (!(found instanceof Thorncrown)) {
+				} else if (firstborn == null) {
 					BeastSize.settle(found, here.getFirst(), this.tower);
 				}
 				this.beast = found.getUUID();

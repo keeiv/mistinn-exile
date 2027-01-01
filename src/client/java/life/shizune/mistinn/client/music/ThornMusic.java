@@ -1,6 +1,6 @@
 package life.shizune.mistinn.client.music;
 
-import life.shizune.mistinn.hunt.ThornLetter;
+import life.shizune.mistinn.hunt.ThornPursuit;
 import life.shizune.mistinn.registry.MistinnSounds;
 import life.shizune.mistinn.thorn.ThornScore;
 import net.minecraft.client.Minecraft;
@@ -26,7 +26,7 @@ public final class ThornMusic {
 
 	public static @Nullable Music current() {
 		LocalPlayer hunter = Minecraft.getInstance().player;
-		ThornScore now = hunter == null || !hunter.isAlive() ? null : ThornScore.of(hunter.getAttachedOrElse(ThornLetter.PURSUIT, -1));
+		ThornScore now = hunter == null || !hunter.isAlive() ? null : ThornScore.of(hunter.getAttachedOrElse(ThornPursuit.PURSUIT, -1));
 		return switch (now) {
 			case null -> null;
 			case NEAR -> NEAR;

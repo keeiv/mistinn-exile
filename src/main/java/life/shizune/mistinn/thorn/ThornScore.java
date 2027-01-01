@@ -3,7 +3,7 @@ package life.shizune.mistinn.thorn;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
-import life.shizune.mistinn.hunt.ThornLetter;
+import life.shizune.mistinn.hunt.ThornPursuit;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
@@ -63,11 +63,11 @@ public enum ThornScore {
 				boolean hears = this.now != null && this.crown.minds(each) && each.distanceTo(this.crown) < HEARD;
 				if (hears) {
 					this.hear.add(each.getUUID());
-					if (each.getAttachedOrElse(ThornLetter.PURSUIT, -1) != this.now.ordinal()) {
-						each.setAttached(ThornLetter.PURSUIT, this.now.ordinal());
+					if (each.getAttachedOrElse(ThornPursuit.PURSUIT, -1) != this.now.ordinal()) {
+						each.setAttached(ThornPursuit.PURSUIT, this.now.ordinal());
 					}
 				} else if (this.hear.remove(each.getUUID())) {
-					each.removeAttached(ThornLetter.PURSUIT);
+					each.removeAttached(ThornPursuit.PURSUIT);
 				}
 			}
 		}
@@ -79,7 +79,7 @@ public enum ThornScore {
 				return false;
 			}
 			if (hunter != null) {
-				hunter.removeAttached(ThornLetter.PURSUIT);
+				hunter.removeAttached(ThornPursuit.PURSUIT);
 			}
 			return true;
 		}
@@ -90,7 +90,7 @@ public enum ThornScore {
 			for (UUID each : this.hear) {
 				ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(each);
 				if (hunter != null) {
-					hunter.removeAttached(ThornLetter.PURSUIT);
+					hunter.removeAttached(ThornPursuit.PURSUIT);
 				}
 			}
 			this.hear.clear();
