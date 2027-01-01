@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.fix.WholeFile;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -334,14 +335,7 @@ public final class VillageParcels {
 	/** Written whole to a file beside it and moved over the old one, so that a list is never left half written. */
 	private static boolean write(final Book book) {
 		try {
-			Files.createDirectories(file.toAbsolutePath().getParent());
-			Path fresh = file.resolveSibling(file.getFileName() + ".tmp");
-			Files.writeString(fresh, GSON.toJson(book), StandardCharsets.UTF_8);
-			try {
-				Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-			} catch (java.nio.file.AtomicMoveNotSupportedException e) {
-				Files.move(fresh, file, StandardCopyOption.REPLACE_EXISTING);
-			}
+			WholeFile.write(file, out -> out.write(GSON.toJson(book)));
 			return true;
 		} catch (IOException e) {
 			Mistinn.LOGGER.warn("Could not write the village's parcels", e);
