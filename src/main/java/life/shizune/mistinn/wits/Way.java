@@ -93,6 +93,20 @@ public final class Way {
 		return sum;
 	}
 
+	/** When it first comes to somebody who goes this way through it, in seconds; the first of it, if it never does. */
+	public float comes(final Path path) {
+		double[] at = new double[3];
+		for (int i = 0; i < this.time.length; i++) {
+			path.at(this.time[i], at);
+			for (int k = this.from[i]; k < this.from[i + 1]; k++) {
+				if (this.meets(k, at, 0.0) > 0.0F) {
+					return this.time[i];
+				}
+			}
+		}
+		return this.first();
+	}
+
 	private float meets(final int k, final double[] at, final double margin) {
 		double dx = Math.max(0.0, Math.abs(this.points[k * 4] - at[0]) - WIDE);
 		double dz = Math.max(0.0, Math.abs(this.points[k * 4 + 2] - at[2]) - WIDE);
