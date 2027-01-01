@@ -190,6 +190,7 @@ public final class StoryService {
 			LATER.clear();
 			WAITING.clear();
 			LAST_CARD.clear();
+			StoryScout.forget();
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (entity instanceof Snuffer keeper) {
@@ -383,6 +384,7 @@ public final class StoryService {
 		}
 		later();
 		waitingCards(server);
+		StoryScout.tick(server);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			StoryProgress progress = get(player);
 			if (progress == null) {

@@ -1995,6 +1995,7 @@
   "ticket_type/expedition",
   "ticket_type/hunt_trip",
   "ticket_type/land",
+  "ticket_type/land_ahead",
   "ticket_type/terra_lake_shore",
   "ticket_type/wendrake"
  ],
@@ -5147,6 +5148,7 @@
   "life.shizune.mistinn.story.StoryRoad",
   "life.shizune.mistinn.story.StorySaltRoad",
   "life.shizune.mistinn.story.StorySaltWorks",
+  "life.shizune.mistinn.story.StoryScout",
   "life.shizune.mistinn.story.StoryScript",
   "life.shizune.mistinn.story.StoryService",
   "life.shizune.mistinn.story.StoryStep",

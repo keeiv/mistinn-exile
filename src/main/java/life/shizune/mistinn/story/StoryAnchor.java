@@ -236,16 +236,20 @@ public final class StoryAnchor {
 		if (built != null || works == null || road == null || !active(server)) {
 			return built;
 		}
-		RandomSource random = RandomSource.create(level.getSeed() ^ 0x496E6E4CL);
-		BlockPos from = works.works();
-		BlockPos to = road.bellStation();
-		int x = (int) Math.round(from.getX() + (to.getX() - from.getX()) * INN_AT);
-		int z = (int) Math.round(from.getZ() + (to.getZ() - from.getZ()) * INN_AT);
-		BlockPos site = findInnGround(level, x, z, from);
-		BlockPos hearth = MistInn.build(new Builder(level, site, random));
+		BlockPos site = StoryScout.inn(level, works, road).end();
+		BlockPos hearth = MistInn.build(new Builder(level, site, RandomSource.create(level.getSeed() ^ 0x496E6E4CL)));
 		StoryInn inn = new StoryInn(site.offset(MistInn.DOOR), hearth);
 		level.setAttached(INN, inn);
 		Mistinn.LOGGER.info("Story Mist Inn: {}", site);
 		return inn;
+	}
+
+	/** Where the inn is to stand: looked for, and nothing built yet. */
+	static StoryScout.Way way(final ServerLevel level, final StoryWorks works, final StoryRoad road) {
+		BlockPos from = works.works();
+		BlockPos to = road.bellStation();
+		int x = (int) Math.round(from.getX() + (to.getX() - from.getX()) * INN_AT);
+		int z = (int) Math.round(from.getZ() + (to.getZ() - from.getZ()) * INN_AT);
+		return new StoryScout.Way(java.util.List.of(), findInnGround(level, x, z, from));
 	}
 }
