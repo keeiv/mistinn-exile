@@ -52,6 +52,8 @@ public abstract class HuntBeast extends GreatBeast {
 
 	private static final Map<BeastKind, List<BeastPart>> SHAPES = new java.util.concurrent.ConcurrentHashMap<>();
 	private static final Map<BeastKind, List<HuntRewards.Reward>> TABLES = new java.util.concurrent.ConcurrentHashMap<>();
+	/** How far a tick at most it backs away from someone too near for the blow it is drawing back. */
+	private static final double BACKING = 0.5;
 
 	protected boolean roared;
 	protected Vec3 rush = Vec3.ZERO;
@@ -500,6 +502,18 @@ public abstract class HuntBeast extends GreatBeast {
 			under = Blocks.STONE.defaultBlockState();
 		}
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, under), at.x, at.y + 0.1, at.z, count, 1.0, 0.2, 1.0, 0.2);
+	}
+
+	/**
+	 * With its quarry nearer in than a blow lands, it backs away from them as it draws that blow back. How far out the blow
+	 * lands is for a beast of ordinary size.
+	 */
+	protected void makeRoom(final LivingEntity target, final double out) {
+		double wanting = out * this.size() - target.position().subtract(this.position()).horizontalDistance();
+		if (wanting > 0.5 && this.onGround()) {
+			Vec3 back = this.forward().scale(-Math.min(BACKING, wanting * 0.5));
+			this.setDeltaMovement(back.x, this.getDeltaMovement().y, back.z);
+		}
 	}
 
 	/** Its forward line, flat. */

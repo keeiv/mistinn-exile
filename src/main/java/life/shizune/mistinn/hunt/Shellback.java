@@ -45,6 +45,8 @@ public class Shellback extends HuntBeast {
 	public static final int SPRAY_FROM = 14;
 	public static final int CLAP_TIME = 42;
 	public static final int CLAP_AT = 24;
+	/** How far out from its middle a pincer shuts. */
+	private static final double PINCER = 7.0;
 
 	private @Nullable LivingEntity held;
 
@@ -108,7 +110,8 @@ public class Shellback extends HuntBeast {
 		if (kind.rank() == BeastKind.Rank.RARE && this.angry() && distance < 10.0 && roll < 3) {
 			this.begin(CLAP, CLAP_TIME);
 		} else if (distance > 12.0) {
-			this.begin(roll < 6 ? SPRAY : RAM, roll < 6 ? SPRAY_TIME : RAM_TIME);
+			// its froth carries ten blocks: from out here it comes at them instead, side on or back first
+			this.farther(roll);
 		} else if (beside && distance > 3.0) {
 			this.begin(SCUTTLE, SCUTTLE_TIME);
 		} else if (!ahead) {
@@ -119,6 +122,16 @@ public class Shellback extends HuntBeast {
 			this.begin(roll < 5 ? SPRAY : SCUTTLE, roll < 5 ? SPRAY_TIME : SCUTTLE_TIME);
 		} else {
 			this.begin(PINCH, PINCH_TIME);
+		}
+	}
+
+	private void farther(final int roll) {
+		if (roll < 2) {
+			this.begin(SPRAY, SPRAY_TIME);
+		} else if (roll < 6) {
+			this.begin(SCUTTLE, SCUTTLE_TIME);
+		} else {
+			this.begin(RAM, RAM_TIME);
 		}
 	}
 
@@ -190,6 +203,7 @@ public class Shellback extends HuntBeast {
 	private void pinch(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
 		if (age < PINCH_AT - 3 && target != null) {
 			this.faceClaw(target, 14.0F);
+			this.makeRoom(target, PINCER);
 		}
 		if (age == PINCH_AT) {
 			Vec3 at = this.claw();
@@ -209,6 +223,7 @@ public class Shellback extends HuntBeast {
 	private void grabbing(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
 		if (age < GRAB_AT && target != null) {
 			this.faceClaw(target, 16.0F);
+			this.makeRoom(target, PINCER);
 		}
 		if (age == GRAB_AT) {
 			// the claw shuts on whoever is in it
@@ -245,7 +260,7 @@ public class Shellback extends HuntBeast {
 		if (age == GRAB_FLING && in != null) {
 			// and flung away
 			Vec3 away = this.forward();
-			Vec3 side = new Vec3(this.forward().z, 0.0, -this.forward().x);
+			Vec3 side = this.side();
 			in.push(away.x * 1.6 - side.x * 1.2, 1.1, away.z * 1.6 - side.z * 1.2);
 			in.syncVelocity = true;
 			this.playSound(this.voice("roar"), 3.0F, this.getVoicePitch() * 1.2F);
@@ -284,13 +299,30 @@ public class Shellback extends HuntBeast {
 		}
 	}
 
+	/** Which way is off its left side. */
+	private Vec3 side() {
+		return new Vec3(this.forward().z, 0.0, -this.forward().x);
+	}
+
+	/** Round on the spot until the side nearer the quarry is to it: it runs the way its legs go, not the way it looks. */
+	private void sideOn(final LivingEntity target, final boolean left) {
+		float want = (float) (Mth.atan2(target.getZ() - this.getZ(), target.getX() - this.getX()) * Mth.RAD_TO_DEG)
+			- 90.0F + (left ? 90.0F : -90.0F);
+		float yaw = Mth.approachDegrees(this.getYRot(), want, 12.0F);
+		this.setYRot(yaw);
+		this.yBodyRot = yaw;
+		this.yHeadRot = yaw;
+	}
+
 	private void scuttling(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
 		if (age < SCUTTLE_WIND) {
+			boolean left = target == null || target.position().subtract(this.position()).dot(this.side()) >= 0.0;
+			if (target != null) {
+				this.sideOn(target, left);
+			}
 			if (age == SCUTTLE_WIND - 1) {
 				// sideways, toward whichever side the quarry is on
-				Vec3 side = new Vec3(this.forward().z, 0.0, -this.forward().x);
-				double sign = target == null ? 1.0 : Math.signum(target.position().subtract(this.position()).dot(side));
-				this.rush = side.scale((sign == 0.0 ? 1.0 : sign) * 0.7 * Math.sqrt(this.size()));
+				this.rush = this.side().scale((left ? 0.7 : -0.7) * Math.sqrt(this.size()));
 				this.struck.clear();
 			}
 			return;
