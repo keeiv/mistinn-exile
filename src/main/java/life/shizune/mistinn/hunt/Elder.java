@@ -176,7 +176,8 @@ public class Elder extends HuntBeast {
 		int roll = this.random.nextInt(10);
 		if (this.risen && roll < 2 && distance < 30.0) {
 			this.begin(SKYFALL, SKYFALL_TIME);
-		} else if (behind && distance < 16.0) {
+		} else if (behind && distance < 16.0 || distance < 1.0) {
+			// behind it, or right in under its neck, where its jaws come down past them
 			this.begin(SPIN, SPIN_TIME);
 		} else if (distance > 12.0) {
 			this.begin(roll < 6 ? BREATH : GALE, roll < 6 ? BREATH_TIME : GALE_TIME);
@@ -236,6 +237,7 @@ public class Elder extends HuntBeast {
 	private void biting(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
 		if (age < BITE_AT - 3 && target != null) {
 			this.face(target, 12.0F);
+			this.makeRoom(target, this.length() * 0.42);
 		}
 		if (age == BITE_AT) {
 			Vec3 at = this.ahead(this.length() * 0.42, 2.0);
