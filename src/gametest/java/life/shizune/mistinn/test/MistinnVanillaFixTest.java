@@ -158,7 +158,12 @@ public final class MistinnVanillaFixTest {
 			helper.assertTrue(player.getInventory().isEmpty(), "the diamonds fell out of the bag");
 			if (kill == null) {
 				// the world's writes land when the disk gets to them, which on a busy machine can take seconds
-				helper.succeedWhen(() -> helper.assertFalse(DeathSnapshot.pending(), "the save after the death has landed"));
+				helper.succeedWhen(() -> {
+					if (DeathSnapshot.pending()) {
+						Tidy.breathe();
+					}
+					helper.assertFalse(DeathSnapshot.pending(), "the save after the death has landed");
+				});
 				return;
 			}
 			int ticks = Integer.parseInt(parts.getFirst());

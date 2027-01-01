@@ -35,7 +35,9 @@ public final class MistinnLandTest {
 				helper.assertTrue(there(level, far.offset(30, 0, 30)) && there(level, far.offset(-30, 0, -30)) && there(level, further), "all it asked to see is there");
 				helper.assertTrue(looks[0] > 2, "and it was not waited for: " + looks[0] + " looks");
 				helper.succeed();
+				return;
 			}
+			Tidy.breathe();
 		});
 	}
 
