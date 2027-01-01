@@ -39,7 +39,7 @@ public final class HuntEntities {
 		.noSave()
 		.noSummon()
 		.fireImmune());
-	/** 煌龍狼: older than the other beasts, and alone. There is nowhere yet that it is to be met. */
+	/** 煌龍狼: a visitor, or the subject of the other letter. */
 	public static final EntityType<Dawnmane> DAWNMANE = register("dawnmane",
 		EntityType.Builder.<Dawnmane>of(Dawnmane::new, MobCategory.MONSTER)
 		.sized(3.8F, 4.6F)
