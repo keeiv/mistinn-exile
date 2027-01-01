@@ -191,6 +191,7 @@ public class Wingclaw extends HuntBeast {
 	private void bite(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
 		if (age < BITE_AT - 2 && target != null) {
 			this.face(target, 14.0F);
+			this.makeRoom(target, this.length() * 0.48);
 		}
 		if (age == BITE_AT) {
 			Vec3 jaws = this.ahead(this.length() * 0.48, 3.0);
@@ -281,6 +282,8 @@ public class Wingclaw extends HuntBeast {
 		if (age < SWEEP_FROM) {
 			if (target != null) {
 				this.face(target, 10.0F);
+				// its breath goes out over whoever is right under its head
+				this.makeRoom(target, this.length() * 0.5 + 4.0);
 			}
 			return;
 		}

@@ -186,6 +186,7 @@ public class Longscale extends HuntBeast {
 	private void bite(final ServerLevel level, final @Nullable LivingEntity target, final int age) {
 		if (age < BITE_AT - 3 && target != null) {
 			this.face(target, 14.0F);
+			this.makeRoom(target, this.length() * 0.35);
 		}
 		if (age == BITE_AT) {
 			// the head thrown forward the length of its neck
