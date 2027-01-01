@@ -58,17 +58,27 @@ final class MockHunter {
 		// what it may do follows the mode too: a survival hunter is no longer untouchable, and is seen as an enemy
 		mode.updatePlayerAbilities(player.getAbilities());
 		player.onUpdateAbilities();
+		Tidy.joined(player);
 		return player;
 	}
 
-	/** Keeps all the ground this far round {@code middle} at work until the server stops: where nobody real stands, whoever walks past the test's own ground is left standing in mid-step. */
+	/**
+	 * Keeps all the ground this far round {@code middle} at work until the test is over (or the server stops, outside one):
+	 * where nobody real stands, whoever walks past the test's own ground is left standing in mid-step.
+	 */
 	static void hold(final ServerLevel level, final BlockPos middle, final int half) {
+		if (Tidy.hold(level, middle, half)) {
+			return;
+		}
 		force(level, middle, half, true);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> force(level, middle, half, false));
 	}
 
-	/** Keeps the ground this far round {@code middle} at work, or lets go of it. */
+	/** Keeps the ground this far round {@code middle} at work, or lets go of it; the test's end does as much for one that forgets. */
 	static void force(final ServerLevel level, final BlockPos middle, final int half, final boolean in) {
+		if (in ? Tidy.hold(level, middle, half) : Tidy.letGo(level)) {
+			return;
+		}
 		for (int x = (middle.getX() - half) >> 4; x <= (middle.getX() + half) >> 4; x++) {
 			for (int z = (middle.getZ() - half) >> 4; z <= (middle.getZ() + half) >> 4; z++) {
 				level.setChunkForced(x, z, in);
