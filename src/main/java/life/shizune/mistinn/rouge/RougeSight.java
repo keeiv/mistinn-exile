@@ -25,6 +25,8 @@ record RougeSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand
 	/** How far above its feet somebody is who has gone up something, and who is out of reach there. */
 	private static final double PERCHED = 3.0;
 	private static final double OUT_OF_REACH = 5.5;
+	/** How far under its feet somebody is who has gone down into the water, where it goes about on top of that. */
+	private static final double UNDER = -4.0;
 	/** How near somebody is who is within its reach though it cannot get to where they stand. */
 	private static final double AT_HAND = 5.0;
 
@@ -112,7 +114,7 @@ record RougeSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand
 
 	/** Whether they are where nothing of its body can come to them from here. Whoever is right before it is not, whatever ledge they stand on, as long as that is no higher than itself. */
 	boolean up() {
-		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH || this.barred && this.near > AT_HAND;
+		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH || this.stand.y() < UNDER || this.barred && this.near > AT_HAND;
 	}
 
 	/** Straight off its body from where they stand, in the world. */
