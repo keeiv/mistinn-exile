@@ -9,6 +9,7 @@ import life.shizune.mistinn.hunt.Cinderback;
 import life.shizune.mistinn.hunt.Grindmaw;
 import life.shizune.mistinn.rouge.RougeHollow;
 import life.shizune.mistinn.rouge.Rougeveil;
+import life.shizune.mistinn.star.Starwake;
 import life.shizune.mistinn.thorn.ThornStake;
 import life.shizune.mistinn.thorn.Thorncrown;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -83,6 +84,14 @@ public final class HuntEntities {
 		.noSave()
 		.noSummon()
 		.fireImmune());
+	/** 星氣龍: the fourth of those that are older than the other beasts. There is nowhere yet that it is to be met. */
+	public static final EntityType<Starwake> STARWAKE = register("starwake",
+		EntityType.Builder.<Starwake>of(Starwake::new, MobCategory.MONSTER)
+		.sized(3.4F, 4.8F)
+		.eyeHeight(4.6F)
+		.clientTrackingRange(16)
+		.updateInterval(1)
+		.noSave());
 	/** 燼脊獸: the badlands brute with coal under its plates. */
 	public static final EntityType<Cinderback> CINDERBACK = register("cinderback",
 		EntityType.Builder.<Cinderback>of(Cinderback::new, MobCategory.MONSTER)
@@ -120,6 +129,7 @@ public final class HuntEntities {
 		FabricDefaultAttributeRegistry.register(DAWN_SHADE, Dawnmane.createAttributes());
 		FabricDefaultAttributeRegistry.register(ROUGEVEIL, Rougeveil.createAttributes());
 		FabricDefaultAttributeRegistry.register(ROUGE_HOLLOW, Rougeveil.createAttributes());
+		FabricDefaultAttributeRegistry.register(STARWAKE, Starwake.createAttributes());
 		FabricDefaultAttributeRegistry.register(CINDERBACK, Cinderback.createAttributes());
 		FabricDefaultAttributeRegistry.register(GRINDMAW, Grindmaw.createAttributes());
 		life.shizune.mistinn.hunt.HuntKinds.entities();
