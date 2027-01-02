@@ -113,6 +113,11 @@ record RougeSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand
 		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH || this.barred;
 	}
 
+	/** Straight off its body from where they stand, in the world. */
+	Vec3 away() {
+		return world(Vec3.ZERO, this.yaw, this.stand.awayX(), this.stand.awayZ());
+	}
+
 	double far() {
 		return Math.hypot(this.stand.x(), this.stand.z());
 	}

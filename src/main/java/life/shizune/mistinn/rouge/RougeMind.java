@@ -498,7 +498,7 @@ final class RougeMind {
 		} else if (move == RougeMove.SHAM) {
 			long now = this.rouge.level().getGameTime();
 			int seems = Math.round(move.fork() * 20.0F) + 8;
-			one.study().lesson(move.family(), one.who.getUUID(), Quarry.nearest(this.rouge, one.at()), now, now + seems, now + seems + 4, now + seems + 10);
+			one.study().lesson(move.family(), one.who.getUUID(), one.at(), sight.away(), sight.near(), now, now + seems, now + seems + 4, now + seems + 10);
 		}
 		this.from = new Vec3(this.rouge.getX(), this.rouge.getY() - this.rouge.high(), this.rouge.getZ());
 		this.faced = this.rouge.getYRot();
@@ -515,6 +515,6 @@ final class RougeMind {
 		long now = this.rouge.level().getGameTime();
 		int strikes = Math.round(blow.comes(Guess.way(Response.STAY, this.began.stand(), blow.first(), true)) * 20.0F);
 		int open = Math.max(strikes, Math.round(blow.last() * 20.0F));
-		one.study().lesson(move.family(), one.who.getUUID(), Quarry.nearest(this.rouge, one.at()), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
+		one.study().lesson(move.family(), one.who.getUUID(), one.at(), this.began.away(), this.began.near(), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
 	}
 }
