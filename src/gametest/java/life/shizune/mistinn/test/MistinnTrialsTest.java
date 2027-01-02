@@ -51,7 +51,7 @@ import org.jspecify.annotations.Nullable;
 
 /** The hardest challenges: what each asks, what does not count, and how they stand on their tab. What can only be met head on is {@link MistinnTrialsPlayTest}'s. */
 public final class MistinnTrialsTest {
-	/** The Japanese dedication is part of either letter, even in translation. */
+	/** The Japanese dedication is part of every letter, even in translation. */
 	@GameTest(maxTicks = 40)
 	public void unchangedDedication(final GameTestHelper helper) throws IOException {
 		for (String lang : List.of("zh_tw", "zh_hk", "zh_cn", "ja_jp", "en_us", "en_gb")) {
@@ -59,6 +59,7 @@ public final class MistinnTrialsTest {
 				JsonObject words = JsonParser.parseString(new String(input.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
 				helper.assertTrue(words.get("gui.mistinn.thorncrown.title").getAsString().equals("愛しの君とこの世のはたて"), lang);
 				helper.assertTrue(words.get("gui.mistinn.dawnmane.title").getAsString().equals("愛しの君に蒼き夜の花束を"), lang);
+				helper.assertTrue(words.get("gui.mistinn.rougeveil.title").getAsString().equals("愛しの君へ花の届いた朝に"), lang);
 			}
 		}
 		helper.succeed();
@@ -72,7 +73,8 @@ public final class MistinnTrialsTest {
 		boolean forged = Trials.complete(hunter);
 		leave(helper, hunter);
 		helper.assertFalse(forged, "the last wish alone cannot open the letter");
-		helper.assertTrue(life.shizune.mistinn.hunt.HuntSpawns.rules().stream().noneMatch(rule -> rule.type() == HuntEntities.THORNCROWN || rule.type() == HuntEntities.DAWNMANE),
+		helper.assertTrue(life.shizune.mistinn.hunt.HuntSpawns.rules().stream()
+			.noneMatch(each -> List.of(HuntEntities.THORNCROWN, HuntEntities.DAWNMANE, HuntEntities.ROUGEVEIL).contains(each.type())),
 			"no ordinary departure or wild spawn");
 		helper.succeed();
 	}

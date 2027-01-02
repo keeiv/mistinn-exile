@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -46,6 +47,10 @@ public final class HuntSpawns {
 	public static final int NEAREST = 40;
 	public static final int FARTHEST = 60;
 	public static final int DIG_FROM = 14;
+	/** How far to every side there is to be water about one that is met out on it. */
+	private static final int LAKE = 6;
+	/** How far about whoever comes there it is to be dry. */
+	private static final int SHORE = 26;
 	/** Below this height a hunter is deep enough for the diggers. */
 	public static final int DEEP = 16;
 	/** Armour a hunter needs on before the beasts come for them. */
@@ -164,7 +169,9 @@ public final class HuntSpawns {
 	/** As {@link #roam}, but at this level of frenzy, or none for 0; under 0, whatever the wild would have made of it. */
 	public static @Nullable GreatBeast called(final ServerLevel level, final ServerPlayer player, final EntityType<? extends GreatBeast> type, final int frenzy) {
 		RandomSource random = level.getRandom();
-		for (int tries = 0; tries < 8; tries++) {
+		// one that water bears is out on the water, if there is any about
+		int wet = treadsWater(type) ? 96 : 0;
+		for (int tries = 0; tries < 8 + wet; tries++) {
 			float angle = random.nextFloat() * Mth.TWO_PI;
 			int far = Mth.nextInt(random, NEAREST, FARTHEST);
 			BlockPos column = BlockPos.containing(player.getX() + Mth.cos(angle) * far, 0, player.getZ() + Mth.sin(angle) * far);
@@ -172,7 +179,10 @@ public final class HuntSpawns {
 				continue;
 			}
 			BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-			if (!level.getFluidState(ground.below()).isEmpty() || !level.noCollision(type.getSpawnAABB(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5))) {
+			if (tries < wet ? !openWater(level, ground) : !level.getFluidState(ground.below()).isEmpty()) {
+				continue;
+			}
+			if (!level.noCollision(type.getSpawnAABB(ground.getX() + 0.5, ground.getY(), ground.getZ() + 0.5))) {
 				continue;
 			}
 			GreatBeast beast = type.create(level, EntitySpawnReason.EVENT);
@@ -196,6 +206,44 @@ public final class HuntSpawns {
 			return beast;
 		}
 		return null;
+	}
+
+	/** Whether water bears one of this kind, so that it is met out on that. */
+	static boolean treadsWater(final EntityType<?> type) {
+		return type == HuntEntities.ROUGEVEIL;
+	}
+
+	/** Whether there is land here and water about as far off as a beast is met, going by what country it is: nothing has to be there yet. */
+	static boolean byWater(final ServerLevel level, final BlockPos at) {
+		if (water(level, at.getX(), at.getZ())) {
+			return false;
+		}
+		boolean wet = false;
+		for (int i = 0; i < 8; i++) {
+			double round = i * Math.PI / 4.0;
+			if (water(level, at.getX() + (int) (Math.sin(round) * SHORE), at.getZ() + (int) (Math.cos(round) * SHORE))) {
+				// no room there to set anybody down
+				return false;
+			}
+			wet |= water(level, at.getX() + (int) (Math.sin(round) * (NEAREST + 6)), at.getZ() + (int) (Math.cos(round) * (NEAREST + 6)));
+		}
+		return wet;
+	}
+
+	private static boolean water(final ServerLevel level, final int x, final int z) {
+		Holder<Biome> country = level.getUncachedNoiseBiome(x >> 2, level.getSeaLevel() >> 2, z >> 2);
+		return country.is(BiomeTags.IS_OCEAN) || country.is(BiomeTags.IS_RIVER);
+	}
+
+	/** Whether this is over still water with more of it all round. */
+	private static boolean openWater(final ServerLevel level, final BlockPos at) {
+		for (int i = 0; i < 9; i++) {
+			BlockPos under = at.offset((i % 3 - 1) * LAKE, -1, (i / 3 - 1) * LAKE);
+			if (!level.isLoaded(under) || !level.getFluidState(under).is(FluidTags.WATER) || !level.getFluidState(under).isSource() || !level.getBlockState(under.above()).isAir()) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/** A beast of this kind has heard the hunter's digging, and comes up through the rock at them. */
