@@ -36,6 +36,7 @@ final class Lesson {
 	private final long recovery;
 	private final long end;
 	private final Vec3 boss;
+	private final @Nullable Vec3 off;
 	private @Nullable Vec3 from;
 	private double distance;
 	private boolean pressed;
@@ -51,10 +52,12 @@ final class Lesson {
 	private int swings;
 	private boolean finished;
 
-	Lesson(final String family, final UUID hunter, final Vec3 boss, final long began, final long strike, final long recovery, final long end) {
+	/** {@code off} is straight off from the boss for one too large to have a middle that says so, or null to go by where the boss is. */
+	Lesson(final String family, final UUID hunter, final Vec3 boss, final @Nullable Vec3 off, final long began, final long strike, final long recovery, final long end) {
 		this.family = family;
 		this.hunter = hunter;
 		this.boss = boss;
+		this.off = off;
 		this.began = began;
 		this.strike = strike;
 		this.recovery = recovery;
@@ -121,7 +124,7 @@ final class Lesson {
 	/** Names what the hunter did about the tell, where it found them. */
 	private void learn(final PlayerModel model, final Observation o) {
 		Vec3 start = this.from == null ? o.pos() : this.from;
-		Vec3 away = flat(start.subtract(this.boss));
+		Vec3 away = flat(this.off == null ? start.subtract(this.boss) : this.off);
 		away = away.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : away.normalize();
 		// facing the boss, the hunter's left is to the right of the line running away from it
 		Vec3 left = new Vec3(-away.z, 0.0, away.x);

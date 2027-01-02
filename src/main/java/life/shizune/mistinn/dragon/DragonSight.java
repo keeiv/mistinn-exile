@@ -56,6 +56,11 @@ record DragonSight(DragonQuarry foe, long time, Vec3 feet, float yaw, DragonGues
 		return this.world(x, z).subtract(this.middle).horizontalDistance() < this.reach - 0.8;
 	}
 
+	/** Straight off its body from where they stand, in the world. */
+	Vec3 away() {
+		return SaltFire.from(Vec3.ZERO, this.yaw, this.stand.awayX(), this.stand.awayZ());
+	}
+
 	double far() {
 		return Math.hypot(this.stand.x(), this.stand.z());
 	}
