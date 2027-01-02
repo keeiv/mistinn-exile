@@ -44,6 +44,7 @@ final class DawnWill {
 	private final DawnMind mind;
 	private final DawnAlone alone;
 	private final DawnErrand errand;
+	private final DawnDeep deep;
 	private int seen = -1;
 	/** How far the present move has got with what it does besides striking, step by step. */
 	private int step;
@@ -57,6 +58,7 @@ final class DawnWill {
 		this.mind = new DawnMind(dawn, this, this.lie);
 		this.alone = new DawnAlone(dawn, this.mind, this.lie);
 		this.errand = new DawnErrand(dawn, this, this.lie);
+		this.deep = new DawnDeep(dawn, this.lie);
 	}
 
 	DawnPrints prints() {
@@ -78,6 +80,11 @@ final class DawnWill {
 	/** What it has come for, when it has come to a hunt that is not its own. */
 	DawnErrand errand() {
 		return this.errand;
+	}
+
+	/** Whether it goes about on the water or on the bed of it. */
+	DawnDeep deep() {
+		return this.deep;
 	}
 
 	/** How far the fight has gone: 0 at first, 3 at the last. */
@@ -103,6 +110,7 @@ final class DawnWill {
 			this.dawn.shaken(0.8F);
 			this.dawn.perform(DawnMove.STAGGER);
 		}
+		this.deep.tick(level, fights ? foe : null);
 		this.goesOn(level, foe);
 		this.pack.tick(level, foe);
 		if (fights) {

@@ -46,6 +46,7 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 	/** How much light there is in it, and over that whether it has its mind on anybody. */
 	private static final EntityDataAccessor<Integer> DATA_LIGHT = SynchedEntityData.defineId(Dawnmane.class, EntityDataSerializers.INT);
 	private static final int MINDING = 1 << 8;
+	private static final int UNDER = 1 << 9;
 	/** The share of its health a visitor does not stay to lose. */
 	private static final float STAYS_FOR = 0.75F;
 	/** How long it lies once it has been brought down, in ticks. */
@@ -229,9 +230,19 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 		return DawnLooks.closed(this, this.doing(), this.moment());
 	}
 
-	/** Water bears it as the ground does. */
+	/** Water bears it as the ground does, unless it has gone down through that after somebody. */
 	@Override
 	protected boolean treadsWater() {
+		return this.level().isClientSide() ? (this.entityData.get(DATA_LIGHT) & UNDER) == 0 : !this.will.deep().under();
+	}
+
+	@Override
+	protected double sinks(final float by) {
+		return this.will.deep().rises() ? DawnDeep.RISES : super.sinks(by);
+	}
+
+	@Override
+	public boolean canBreatheUnderwater() {
 		return true;
 	}
 
@@ -249,6 +260,7 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 	/** Sets it to a move from its beginning. */
 	public void perform(final DawnMove move) {
 		this.flying = false;
+		this.plunges = !this.treadsWater();
 		if (move != DawnMove.RETURN) {
 			this.will.prints().quiet();
 		}
@@ -258,8 +270,13 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 
 	/** What follows a move that has run its length. */
 	private void after(final DawnMove was) {
+		boolean stoops = was == DawnMove.TREAD || was == DawnMove.DAYBREAK_RISE;
+		if (stoops) {
+			// how far down it comes goes by what there is to stop it
+			this.will.deep().stoops(this.will.mind().foe());
+		}
 		this.perform(was.next());
-		if (was == DawnMove.TREAD || was == DawnMove.DAYBREAK_RISE) {
+		if (stoops) {
 			this.will.stoops(this.doing());
 		}
 	}
@@ -349,7 +366,7 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 		Vec3 at = this.position();
 		this.embers.tick(this.wasAt == null || this.doing().suffered() ? 0.0 : at.subtract(this.wasAt).horizontalDistance() / this.getScale());
 		this.wasAt = at;
-		this.entityData.set(DATA_LIGHT, this.embers.told() | (this.getTarget() == null ? 0 : MINDING));
+		this.entityData.set(DATA_LIGHT, this.embers.told() | (this.getTarget() == null ? 0 : MINDING) | (this.will.deep().under() ? UNDER : 0));
 		this.bar.setVisible(this.minding());
 		super.customServerAiStep(level);
 	}

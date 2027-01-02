@@ -33,6 +33,8 @@ public final class Lie {
 	private final LivingBeast beast;
 	private final Map<Long, Float> tops = new HashMap<>();
 	private int since;
+	/** Whether it goes about on the bed of the water: that is then nothing to stand on. */
+	private boolean under;
 
 	public Lie(final LivingBeast beast) {
 		this.beast = beast;
@@ -47,10 +49,16 @@ public final class Lie {
 		int bx = (int) Math.floor(x);
 		int bz = (int) Math.floor(z);
 		int by = (int) Math.floor(about);
-		return this.tops.computeIfAbsent(BlockPos.asLong(bx, by >> 2, bz), key -> look(this.beast.level(), bx, bz, (by >> 2 << 2) + 2));
+		return this.tops.computeIfAbsent(BlockPos.asLong(bx, by >> 2, bz), key -> look(this.beast.level(), bx, bz, (by >> 2 << 2) + 2, this.under));
 	}
 
-	private static float look(final Level level, final int x, final int z, final int about) {
+	/** It goes about on the bed of the water from now on, or again on the top of it. */
+	public void dives(final boolean down) {
+		this.under = down;
+		this.tops.clear();
+	}
+
+	private static float look(final Level level, final int x, final int z, final int about, final boolean under) {
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, about + UP, z);
 		if (!level.isLoaded(at)) {
 			return Float.NaN;
@@ -65,7 +73,7 @@ public final class Lie {
 				if (state.getFluidState().is(FluidTags.LAVA)) {
 					return Float.NaN;
 				}
-				open = !state.getFluidState().is(FluidTags.WATER);
+				open = under || !state.getFluidState().is(FluidTags.WATER);
 				if (!open && Float.isNaN(best)) {
 					// it is as much at home in the water as on it, and a hunter can swim
 					best = y + 0.9F;

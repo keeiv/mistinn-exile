@@ -65,6 +65,8 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	/** Borne by its wings, and the height over the ground it keeps to while no move says otherwise. */
 	protected boolean flying;
 	protected float keeps = 8.0F;
+	/** Whether it comes down through water as it does through the air. */
+	protected boolean plunges;
 	/** The height a move began from, and what share of its rise and fall it is to make. */
 	private double rose;
 	private float rises = 1.0F;
@@ -346,17 +348,15 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		float by = 1.0F / this.getScale();
 		if (clip != null && clip.moves(Channel.GO_UP)) {
 			double up = (this.rose - this.getY()) * by + clip.at(Channel.GO_UP, to) * this.rises;
-			Leap leap = this.isInWater() || this.flying && clip.at(Channel.GO_UP, clip.length) >= 0.0F ? null : clip.leap();
+			Leap leap = this.isInWater() && !this.plunges || this.flying && clip.at(Channel.GO_UP, clip.length) >= 0.0F ? null : clip.leap();
 			// the ground it comes down on may be further down than what it left
 			return leap == null ? up : to > leap.down() ? this.sinks(by) : up - leap.further(this, clip, to, this.rose, this.rises, this.stride);
 		}
-		if (this.flying) {
-			return Math.clamp((this.keeps - this.high() * by) * 0.06, -0.3, 0.3);
-		}
-		return this.sinks(by);
+		return this.flying ? Math.clamp((this.keeps - this.high() * by) * 0.06, -0.3, 0.3) : this.sinks(by);
 	}
 
-	private double sinks(final float by) {
+	/** How far it goes up on this tick with nothing under it and nothing that bears it, in its own metres. */
+	protected double sinks(final float by) {
 		return this.onGround() ? -0.1 : Math.max(-2.0, (this.getDeltaMovement().y * by - 0.08) * 0.98);
 	}
 
