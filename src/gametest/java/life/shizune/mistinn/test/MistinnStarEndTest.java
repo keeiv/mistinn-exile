@@ -161,6 +161,22 @@ public final class MistinnStarEndTest {
 		});
 	}
 
+	/** Kept from it as it is about to go, it goes a little later. */
+	@GameTest(maxTicks = 1500)
+	public void itIsNotKeptFromTheSky(final GameTestHelper helper) {
+		boolean[] kept = {false};
+		MistinnStarTest.spar(helper, MistinnStarTest.ground(helper.getLevel(), 26), new Vec3(0.0, 0.0, 26.0), StarSpar.Style.STAYS, 0.60F, 0.0F, 900, spar -> {
+			helper.assertTrue(kept[0] && spar.did(StarMove.ASCEND) >= 2 && spar.did(StarMove.COMET) >= 1, "it has given it up: " + spar.told());
+			helper.succeed();
+		}, spar -> {
+			if (!kept[0] && spar.star.doing() == StarMove.ASCEND && spar.star.moment() > 0.6F) {
+				kept[0] = true;
+				spar.star.breaks(StarPart.TAIL);
+				helper.assertTrue(spar.star.doing() == StarMove.TAIL_LOST, "it is at " + spar.star.doing());
+			}
+		});
+	}
+
 	/** Somebody who has gone up a pillar is no safer there than on the ground: it goes up to them. */
 	@GameTest(maxTicks = 2200)
 	public void noPillarIsHighEnough(final GameTestHelper helper) {
