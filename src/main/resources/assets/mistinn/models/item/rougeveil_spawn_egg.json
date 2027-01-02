@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "mistinn:item/rougeveil_spawn_egg"
+  }
+}

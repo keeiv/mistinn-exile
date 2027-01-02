@@ -12,7 +12,6 @@ import life.shizune.mistinn.registry.DragonEntities;
 import life.shizune.mistinn.registry.MistinnTab;
 import life.shizune.mistinn.registry.SpawnEggs;
 import life.shizune.mistinn.rouge.RougeHollow;
-import life.shizune.mistinn.rouge.Rougeveil;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,7 +49,7 @@ public final class MistinnSpawnEggsTest {
 			}
 			Entity one = type.create(helper.getLevel(), EntitySpawnReason.LOAD);
 			if (one instanceof Mob && !(one instanceof BoardUnit) && !(one instanceof WhiteDragon) && !(one instanceof DawnShade)
-				&& !(one instanceof Rougeveil) && !(one instanceof RougeHollow) && SpawnEggItem.byId(type).isEmpty()) {
+				&& !(one instanceof RougeHollow) && SpawnEggItem.byId(type).isEmpty()) {
 				without.add(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
 			}
 		}
