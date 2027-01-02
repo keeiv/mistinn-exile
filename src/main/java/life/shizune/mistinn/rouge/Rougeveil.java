@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -49,6 +50,7 @@ public final class Rougeveil extends LivingBeast {
 	/** How long it lies once it has been brought down, and where it has died, in ticks. */
 	private static final int LIES = 84;
 	private static final int LINGERS = 600;
+	private static final float HURRIES = 3.2F;
 
 	private final RougeWounds wounds = new RougeWounds(this);
 	private final RougeBlows blows = new RougeBlows(this);
@@ -260,6 +262,12 @@ public final class Rougeveil extends LivingBeast {
 		this.haste = hurry;
 	}
 
+	/** Comes round to face this way before it goes on, and hurries over it. */
+	void comesRound(final float toward) {
+		// its feet slow down for the end of a turn in good time; there is none of that here
+		this.walks(0.0F, this.getYRot() + Mth.wrapDegrees(toward - this.getYRot()) * HURRIES, true);
+	}
+
 	/** How far what it does now carries it beside what it usually would. */
 	void goes(final float ahead) {
 		this.stride = ahead;
@@ -276,7 +284,7 @@ public final class Rougeveil extends LivingBeast {
 
 	@Override
 	protected float nimble() {
-		return this.doing() == RougeMove.BALK ? 4.0F : 1.9F;
+		return this.doing() == RougeMove.BALK ? 5.0F : 1.9F;
 	}
 
 	RougeWounds wounds() {
