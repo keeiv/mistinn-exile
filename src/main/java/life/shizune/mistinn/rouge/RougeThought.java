@@ -134,7 +134,7 @@ final class RougeThought {
 			return;
 		}
 		List<double[]> places = new ArrayList<>();
-		Map<Response, double[]> answers = Guess.places(this.sight.stand(), this.sight.foe().model(), move.family(), this.sight.near(), move.when()[0]);
+		Map<Response, double[]> answers = Guess.ends(this.sight.stand(), this.sight.foe().model(), move.family(), this.sight.near(), move.when()[0]);
 		double[] stays = answers.get(Response.STAY);
 		this.put(move, stays[0], stays[1], places);
 		if (move.aimed() || carried(move)) {
