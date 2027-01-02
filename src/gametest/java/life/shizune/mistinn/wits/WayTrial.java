@@ -88,6 +88,11 @@ public final class WayTrial {
 		}
 	}
 
+	/** What it was set to. */
+	public Act act() {
+		return this.way.act;
+	}
+
 	public float worst() {
 		return this.worst;
 	}
