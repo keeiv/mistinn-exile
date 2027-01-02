@@ -871,7 +871,7 @@ The fourth page, after your gear, is **Company**: 3412, Clare and Maren. Take al
 
 ### 愛しの君とこの世のはたて
 
-Complete every one of the **hardest challenges** in story mode. Two unsigned letters appear in the Hunter's Ledger. Open the one sealed in red and turn the page to take an unknown client's commission to slay the Stalking Thorncrown, Pallbearer of Beasts. Every hunter coming along needs the same record; in multiplayer the single-player duels are exempt as before.
+Complete every one of the **hardest challenges** in story mode. Three unsigned letters appear in the Hunter's Ledger. Open the one sealed in red and turn the page to take an unknown client's commission to slay the Stalking Thorncrown, Pallbearer of Beasts. Every hunter coming along needs the same record; in multiplayer the single-player duels are exempt as before.
 
 Before then, the Thorncrown may intrude on a ledger hunt. It is in no hurry: it lies far off and watches you fight, and only comes down once the quarry is on its last legs, to take the kill and hang your pay on the thorns of its back. While it waits it is much like any big dog: it goes once round before it will lie down, takes a cut from you for a flea, and puts its chin on its paws when you are slow. When you hear its tail beat the ground, it is about to help itself. It treads on traps, plants thorns in your way, and lets on that it is leaving when it is not. Drive it off and it drops what it took; let it go and it keeps that until it is driven off or slain. An intruder can only be driven off. Only the commissioned hunt can award Twinned Thorns.
 
@@ -879,11 +879,19 @@ The Thorncrown is one of **the Firstborn**, a line older than any other beast in
 
 ### 愛しの君に蒼き夜の花束を
 
-The one sealed in blue is the answer. It comes with the other and on the same terms, and asks for the Radiant Dawnmane, Fury of the Deepest Azure.
+The one sealed in blue is the answer. It comes with the others and on the same terms, and asks for the Radiant Dawnmane, Fury of the Deepest Azure.
 
-Before you have the letters, the Dawnmane breaks in on ledger hunts as well, as often as the Thorncrown does, though never both at once. It wants neither your quarry nor your pay. It runs a ring around everybody, and where it treads the ground stays lit. Whoever is hemmed in, strays from the others or has nowhere to go behind them is the one it picks. Before it goes in it stops, fixes its eyes on you and barks once, and all of its prints light up together. The first time it tries a single blow. After that it is out again with the first that misses and stays only as long as they land, and the ring is a little smaller each time. A print goes out with a blow or two, and with the ring broken it has to begin again. Cut it three times in a row and it is in earnest, and then it calls a whole pack out of the light. An intruder can only be driven off. Only the commissioned hunt can award the Azure Nightbloom.
+Before you have the letters, the Dawnmane breaks in on ledger hunts as well, as often as the Thorncrown does, though only ever one of them at a time. It wants neither your quarry nor your pay. It runs a ring around everybody, and where it treads the ground stays lit. Whoever is hemmed in, strays from the others or has nowhere to go behind them is the one it picks. Before it goes in it stops, fixes its eyes on you and barks once, and all of its prints light up together. The first time it tries a single blow. After that it is out again with the first that misses and stays only as long as they land, and the ring is a little smaller each time. A print goes out with a blow or two, and with the ring broken it has to begin again. Cut it three times in a row and it is in earnest, and then it calls a whole pack out of the light. An intruder can only be driven off. Only the commissioned hunt can award the Azure Nightbloom.
 
 The Dawnmane is another of the Firstborn.
+
+### 愛しの君へ花の届いた朝に
+
+The one sealed in vermilion was written last. It comes with the other two and on the same terms, and asks for the Dreambound Rougeveil, Raiment of Unfallen Flowers. If there is a lake about, that is where it will be, out on the water, with a ring of flowers opening at every step.
+
+Before you have the letters, the Rougeveil wanders into ledger hunts as well, as often as the other two. It leaves your quarry alone and is in no hurry to lay a claw on anybody. It walks up and down where you can see it, sings one song, and goes to petals. When they have settled there are three of it, and only one is there: petals keep falling from the other two, and they cast no shadow. Strike the real one and it is beside itself for a good while. Found three times, it has had its fun and leaves of its own accord. Strike a false one and the real one comes for you from wherever it was standing. If nobody plays along, it goes for whoever is watching the wrong one. Cut it three times in a row while it walks and it is in earnest. An intruder can only be driven off. Only the commissioned hunt can award the Unfallen Lily.
+
+The Rougeveil is another of the Firstborn.
 
 </details>
 
