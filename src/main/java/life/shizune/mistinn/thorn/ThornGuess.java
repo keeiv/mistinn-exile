@@ -94,12 +94,13 @@ final class ThornGuess {
 		};
 	}
 
-	/** Where each answer has taken them by this moment, and how likely it is. */
+	/** Where each answer has taken them by this moment, and how likely it is: whoever rolls at the first look of it is all the way there by then, and whoever waits for it has only just begun. */
 	static Map<Response, double[]> places(final Stand from, final PlayerModel model, final String family, final double far, final float when) {
+		boolean waits = model.dodge(family, Math.max(1, Math.round(when * 20.0F)), 0, RollService.ROLL_TICKS) >= 0.5;
 		Map<Response, double[]> places = new EnumMap<>(Response.class);
 		model.responses(family, far).forEach((answer, chance) -> {
 			double[] at = new double[3];
-			way(answer, from, when, true).at(when, at);
+			way(answer, from, when, waits || !answer.roll()).at(when, at);
 			places.put(answer, new double[] {at[0], at[2], chance});
 		});
 		return places;
