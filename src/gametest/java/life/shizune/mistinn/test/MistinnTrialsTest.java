@@ -11,6 +11,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.achievement.AchievementService;
+import life.shizune.mistinn.bestiary.Bestiary;
 import life.shizune.mistinn.body.BodyService;
 import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.hunt.BeastMark;
@@ -73,8 +74,7 @@ public final class MistinnTrialsTest {
 		boolean forged = Trials.complete(hunter);
 		leave(helper, hunter);
 		helper.assertFalse(forged, "the last wish alone cannot open the letter");
-		helper.assertTrue(life.shizune.mistinn.hunt.HuntSpawns.rules().stream()
-			.noneMatch(each -> List.of(HuntEntities.THORNCROWN, HuntEntities.DAWNMANE, HuntEntities.ROUGEVEIL).contains(each.type())),
+		helper.assertTrue(life.shizune.mistinn.hunt.HuntSpawns.rules().stream().noneMatch(rule -> Bestiary.FIRSTBORN.stream().anyMatch(each -> each.type() == rule.type())),
 			"no ordinary departure or wild spawn");
 		helper.succeed();
 	}
