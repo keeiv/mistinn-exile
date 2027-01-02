@@ -37,6 +37,8 @@ record DawnSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand,
 	/** How far above its feet somebody is who has gone up something, and who is out of reach there. */
 	private static final double PERCHED = 3.0;
 	private static final double OUT_OF_REACH = 6.0;
+	/** How far under its feet somebody is who has gone down into the water, where it goes about on top of that. */
+	private static final double UNDER = -4.0;
 
 	static DawnSight of(final Dawnmane dawn, final Quarry foe, final Lie lie, final long time) {
 		return of(dawn, foe, lie, time, dawn.position(), dawn.getYRot(), 0);
@@ -107,7 +109,7 @@ record DawnSight(Quarry foe, long time, Vec3 feet, float yaw, Guess.Stand stand,
 
 	/** Whether they are where nothing that it does from the ground can come to them. */
 	boolean up() {
-		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH || this.barred;
+		return this.foe.aloft() || this.stand.y() > OUT_OF_REACH || this.barred || this.stand.y() < UNDER && DawnDeep.sunk(this.lie, this.foe.at());
 	}
 
 	double far() {

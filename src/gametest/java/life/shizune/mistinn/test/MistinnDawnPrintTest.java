@@ -223,4 +223,40 @@ public final class MistinnDawnPrintTest {
 			}
 		});
 	}
+
+	/** It goes down through the water after somebody, and comes up out of it when they have. */
+	@GameTest(maxTicks = 4000)
+	public void itGoesDownAfterThemAndComesUpAgain(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer[] who = {null};
+		BlockPos[] middle = {null};
+		int[] down = {-1, 0};
+		with(helper, 14, (dawn, tick) -> {
+			if (tick == 0) {
+				middle[0] = dawn.blockPosition();
+				for (BlockPos each : BlockPos.betweenClosed(middle[0].offset(-40, -13, 14), middle[0].offset(40, -1, 54))) {
+					BlockPos off = each.subtract(middle[0]);
+					boolean edge = off.getY() == -13 || off.getZ() == 14 || off.getZ() == 54 || Math.abs(off.getX()) == 40;
+					level.setBlock(each, edge ? Blocks.BEDROCK.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
+				}
+				who[0] = hunter(dawn, new Vec3(0.0, -11.9, 34.0));
+				DawnHand.bides(dawn, false);
+			}
+			double over = dawn.getY() - middle[0].getY();
+			down[0] = down[0] < 0 && over < -11.0 ? tick : down[0];
+			Vec3 there = Vec3.atBottomCenterOf(middle[0]).add(0.0, down[0] < 0 || tick < down[0] + 200 ? -11.9 : 0.0, down[0] < 0 || tick < down[0] + 200 ? 34.0 : -12.0);
+			who[0].snapTo(there.x, there.y, there.z, 180.0F, 0.0F);
+			who[0].setDeltaMovement(Vec3.ZERO);
+			who[0].setHealth(who[0].getMaxHealth());
+			helper.assertTrue(tick < 1100 || down[0] >= 0, "it never goes down after them, and is at " + dawn.position());
+			if (down[0] >= 0 && tick > down[0] + 200) {
+				// it may still go through the top of it on its way from the air
+				down[1] = over > -0.7 ? down[1] + 1 : 0;
+				helper.assertTrue(tick < down[0] + 700 || down[1] > 0, "it has stayed down there: " + dawn.position());
+				if (down[1] > 60) {
+					ends(helper, dawn, who[0]);
+				}
+			}
+		});
+	}
 }
