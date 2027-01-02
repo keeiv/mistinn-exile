@@ -69,6 +69,7 @@ final class StarWill {
 	private int alone;
 	/** Whether it means to go up, since when, and when it last did; where it comes down, and from which way. */
 	private boolean wants;
+	private boolean rising;
 	private int wantedAt;
 	private int wentAt;
 	private Vec3 mark = Vec3.ZERO;
@@ -182,11 +183,17 @@ final class StarWill {
 	}
 
 	private void goesOn(final ServerLevel level, final @Nullable Quarry foe) {
+		StarMove move = this.star.doing();
 		if (this.star.times() != this.seen) {
 			this.seen = this.star.times();
 			this.step = 0;
+			if (this.rising && move != StarMove.ASCEND && move != StarMove.GONE) {
+				// it was kept from that, and has not given it up
+				this.wants = true;
+				this.wantedAt = this.star.tickCount;
+			}
+			this.rising = move == StarMove.ASCEND;
 		}
-		StarMove move = this.star.doing();
 		float moment = this.star.moment();
 		if ((move.winged() || move == StarMove.BURST) && !move.down() && this.star.ranInto() > StarPilot.HARD) {
 			this.star.wounds().runsInto();
