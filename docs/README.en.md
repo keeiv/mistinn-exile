@@ -875,7 +875,7 @@ Complete every one of the **hardest challenges** in story mode. Three unsigned l
 
 Before then, the Thorncrown may intrude on a ledger hunt. It is in no hurry: it lies far off and watches you fight, and only comes down once the quarry is on its last legs, to take the kill and hang your pay on the thorns of its back. While it waits it is much like any big dog: it goes once round before it will lie down, takes a cut from you for a flea, and puts its chin on its paws when you are slow. When you hear its tail beat the ground, it is about to help itself. It treads on traps, plants thorns in your way, and lets on that it is leaving when it is not. Drive it off and it drops what it took; let it go and it keeps that until it is driven off or slain. An intruder can only be driven off. Only the commissioned hunt can award Twinned Thorns.
 
-The Thorncrown is one of **the Firstborn**, a line older than any other beast in the mist. They were already here while the old world still stood.
+The Thorncrown is one of **the Firstborn**, a line older than any other beast in the mist. They were already here while the old world still stood. The guide's bestiary has no page for any of them until you have seen it with your own eyes, and next to nothing on the page once it has.
 
 ### 愛しの君に蒼き夜の花束を
 

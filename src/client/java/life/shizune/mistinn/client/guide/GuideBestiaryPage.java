@@ -1,6 +1,7 @@
 package life.shizune.mistinn.client.guide;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.bestiary.Bestiary;
@@ -9,6 +10,7 @@ import life.shizune.mistinn.bestiary.Haunts;
 import life.shizune.mistinn.edge.Edge;
 import life.shizune.mistinn.edition.Vanished;
 import life.shizune.mistinn.hunt.HuntLog;
+import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.registry.MistinnItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -38,6 +40,8 @@ public final class GuideBestiaryPage {
 	public static final int PER_PAGE = 10;
 	/** How wide a creature's name may run beside its count. */
 	public static final int NAME_WIDTH = 100;
+	/** The same for one of the firstborn, which have a name of their own before the name of their kind, and a count that stays short. */
+	public static final int LONG_NAME = 114;
 	/** Rows of words under the picture. */
 	public static final int TEXT_ROWS = 9;
 	/** Rows of words on a creature's second leaf, from under its name to above the arrows. */
@@ -54,6 +58,10 @@ public final class GuideBestiaryPage {
 	private static final float SMALLEST = 30.0F;
 	/** How far a ghast hangs below the box it is hit in, as a share of the box. */
 	private static final float TRAILS = 1.7F;
+	/** How much room one of the firstborn takes up in its picture, in blocks: they stand far higher than the box they are hit in. */
+	private static final float SPREAD = 16.5F;
+	/** Which way it faces there: 180 is straight out of the page. */
+	private static final float TURNED = 132.0F;
 	/** Ids the pictured creatures are given, counting down from here. */
 	private static final int MODEL_IDS = -4000;
 
@@ -73,6 +81,17 @@ public final class GuideBestiaryPage {
 		return "bestiary.mistinn." + entry.key() + "." + part;
 	}
 
+	/** What the guide lists for the hunter who holds it. */
+	private static List<Bestiary.Entry> listed() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player == null ? Bestiary.ENTRIES : Bestiary.shown(BestiaryService.get(mc.player));
+	}
+
+	/** Whether this is one of those nobody knows anything of. */
+	private static boolean untold(final Bestiary.Entry entry) {
+		return Bestiary.FIRSTBORN.contains(entry);
+	}
+
 	static int page() {
 		return page;
 	}
@@ -89,7 +108,7 @@ public final class GuideBestiaryPage {
 
 	/** The creature before or after the chosen one, down the list; the first when none is chosen yet. */
 	static boolean step(final int way) {
-		int to = selected < 0 ? 0 : Math.clamp(selected + way, 0, Bestiary.ENTRIES.size() - 1);
+		int to = selected < 0 ? 0 : Math.clamp(selected + way, 0, listed().size() - 1);
 		if (to != selected) {
 			select(to);
 			HunterGuideScreen.sound(SoundEvents.BOOK_PAGE_TURN);
@@ -113,6 +132,9 @@ public final class GuideBestiaryPage {
 	 * changes how it is read the moment a kill unlocks more of it.
 	 */
 	public static boolean twoLeaves(final Font font, final Bestiary.Entry entry) {
+		if (untold(entry)) {
+			return false;
+		}
 		return rows(font, Component.translatable(key(entry, "desc")))
 			+ rows(font, Component.translatable("gui.mistinn.bestiary.weak", Component.translatable(key(entry, "weak"))))
 			+ rows(font, Component.translatable("gui.mistinn.bestiary.tell", Component.translatable(key(entry, "tell")))) > TEXT_ROWS;
@@ -139,7 +161,7 @@ public final class GuideBestiaryPage {
 	}
 
 	private static int pages() {
-		return (Bestiary.ENTRIES.size() + PER_PAGE - 1) / PER_PAGE;
+		return (listed().size() + PER_PAGE - 1) / PER_PAGE;
 	}
 
 	/** Centre of a creature's line on the left page (its list page open), in GUI pixels. */
@@ -150,7 +172,7 @@ public final class GuideBestiaryPage {
 
 	static boolean clicked(final int left, final int top, final double mx, final double my) {
 		int first = page * PER_PAGE;
-		for (int i = first; i < Math.min(first + PER_PAGE, Bestiary.ENTRIES.size()); i++) {
+		for (int i = first; i < Math.min(first + PER_PAGE, listed().size()); i++) {
 			double[] c = rowCentre(left, top, i);
 			if (Math.abs(mx - c[0]) <= 66.0 && Math.abs(my - c[1]) <= ROW / 2.0) {
 				selected = i;
@@ -181,10 +203,11 @@ public final class GuideBestiaryPage {
 	/** How many leaves the chosen creature's page has to turn through, as far as it is known. */
 	private static int turns() {
 		Minecraft mc = Minecraft.getInstance();
-		if (selected < 0 || selected >= Bestiary.ENTRIES.size() || mc.player == null) {
+		List<Bestiary.Entry> listed = listed();
+		if (selected < 0 || selected >= listed.size() || mc.player == null) {
 			return 0;
 		}
-		Bestiary.Entry entry = Bestiary.ENTRIES.get(selected);
+		Bestiary.Entry entry = listed.get(selected);
 		return Bestiary.knows(BestiaryService.get(mc.player), entry, Bestiary.Detail.NAME) ? leaves(mc.font, entry) : 0;
 	}
 
@@ -198,21 +221,22 @@ public final class GuideBestiaryPage {
 	private static void list(final Font font, final GuiGraphicsExtractor g, final int x, final int y, final int mouseX, final int mouseY, final Bestiary.Record record) {
 		int px = x + 20;
 		g.text(font, Component.translatable("gui.mistinn.bestiary.title"), px, y + 18, HunterGuideScreen.INK, false);
-		int met = (int) Bestiary.ENTRIES.stream().filter(entry -> record.seen(entry.id())).count();
+		List<Bestiary.Entry> listed = Bestiary.shown(record);
+		int met = (int) listed.stream().filter(entry -> record.seen(entry.id())).count();
 		// the one nobody meets any more counts for a hunter who has met it
-		int of = (int) Bestiary.ENTRIES.stream().filter(entry -> !Vanished.is(entry.type()) || record.seen(entry.id())).count();
+		int of = (int) listed.stream().filter(entry -> !Vanished.is(entry.type()) || record.seen(entry.id())).count();
 		Component count = Component.translatable("gui.mistinn.bestiary.count", met, of);
 		g.text(font, count, px + 128 - font.width(count), y + 18, HunterGuideScreen.FADED, false);
 		int first = page * PER_PAGE;
-		for (int i = first; i < Math.min(first + PER_PAGE, Bestiary.ENTRIES.size()); i++) {
-			Bestiary.Entry entry = Bestiary.ENTRIES.get(i);
+		for (int i = first; i < Math.min(first + PER_PAGE, listed.size()); i++) {
+			Bestiary.Entry entry = listed.get(i);
 			double[] c = rowCentre(x, y, i);
 			int ry = (int) (c[1] - 4.0);
 			boolean hover = Math.abs(mouseX - c[0]) <= 66.0 && Math.abs(mouseY - c[1]) <= ROW / 2.0;
 			boolean seen = record.seen(entry.id());
 			Component label = seen ? entry.type().getDescription() : Component.translatable("gui.mistinn.bestiary.unknown");
 			int colour = i == selected || hover ? HunterGuideScreen.RED : seen ? HunterGuideScreen.INK : HunterGuideScreen.FADED;
-			g.text(font, font.plainSubstrByWidth(label.getString(), NAME_WIDTH), px, ry, colour, false);
+			g.text(font, font.plainSubstrByWidth(label.getString(), untold(entry) ? LONG_NAME : NAME_WIDTH), px, ry, colour, false);
 			int kills = record.kills(entry.id());
 			if (kills > 0) {
 				String brought = "×" + kills;
@@ -232,11 +256,12 @@ public final class GuideBestiaryPage {
 	/** The right page: the chosen creature, as much as is known of it. */
 	private static void chosen(final Font font, final GuiGraphicsExtractor g, final int px, final int y, final int mouseX, final int mouseY,
 		final Bestiary.Record record) {
-		if (selected < 0 || selected >= Bestiary.ENTRIES.size()) {
+		List<Bestiary.Entry> listed = Bestiary.shown(record);
+		if (selected < 0 || selected >= listed.size()) {
 			words(font, g, px, y + 18, Component.translatable("gui.mistinn.bestiary.choose"), HunterGuideScreen.FADED);
 			return;
 		}
-		Bestiary.Entry entry = Bestiary.ENTRIES.get(selected);
+		Bestiary.Entry entry = listed.get(selected);
 		if (!Bestiary.knows(record, entry, Bestiary.Detail.NAME)) {
 			g.text(font, Component.translatable("gui.mistinn.bestiary.unknown"), px, y + 18, HunterGuideScreen.FADED, false);
 			boolean gone = Vanished.is(entry.type());
@@ -273,8 +298,10 @@ public final class GuideBestiaryPage {
 			int tall = MODEL_BOTTOM - MODEL_TOP;
 			float extent = Math.max(model.getBbHeight(), model.getBbWidth()) * (entry.type() == EntityTypes.GHAST ? TRAILS : 1.0F);
 			// what is smaller than a hen is drawn larger than life, or there would be nothing to see
-			int size = (int) Math.max(5.0F, Math.min(Math.max(30.0F, SMALLEST / extent), tall * 0.8F / extent));
-			InventoryScreen.extractEntityInInventoryFollowsMouse(g, px + 14, y + MODEL_TOP, px + 114, y + MODEL_BOTTOM, size, 0.0625F, mouseX, mouseY, model);
+			int size = untold(entry) ? (int) (tall / SPREAD) : (int) Math.max(5.0F, Math.min(Math.max(30.0F, SMALLEST / extent), tall * 0.8F / extent));
+			float up = untold(entry) ? (SPREAD - model.getBbHeight()) / 2.0F : 0.0625F;
+			int side = untold(entry) ? 0 : 14;
+			InventoryScreen.extractEntityInInventoryFollowsMouse(g, px + side, y + MODEL_TOP, px + 128 - side, y + MODEL_BOTTOM, size, up, mouseX, mouseY, model);
 		}
 		if (dulls(entry)) {
 			// a whetstone in the corner of its picture: bring one
@@ -284,6 +311,13 @@ public final class GuideBestiaryPage {
 			}
 		}
 		int ty = words(font, g, px, y + TEXT_TOP, Component.translatable(key(entry, "desc")), HunterGuideScreen.INK);
+		if (untold(entry)) {
+			ty = words(font, g, px, ty, Component.translatable("bestiary.mistinn.firstborn.desc"), HunterGuideScreen.FADED);
+			for (String part : new String[] {"where", "weak", "tell"}) {
+				ty = words(font, g, px, ty, Component.translatable("gui.mistinn.bestiary." + part, Component.translatable("gui.mistinn.bestiary.nothing")), HunterGuideScreen.INK);
+			}
+			return;
+		}
 		if (!two) {
 			lore(font, g, px, ty, entry, record, kills);
 		}
@@ -334,10 +368,14 @@ public final class GuideBestiaryPage {
 				Entity entity = entry.type().create(mc.level, EntitySpawnReason.LOAD);
 				if (entity instanceof LivingEntity living) {
 					// never added to the level: an id of its own, below any the level hands out, for the renderer to read
-					living.setId(MODEL_IDS - Bestiary.ENTRIES.indexOf(entry));
+					living.setId(MODEL_IDS - (untold(entry) ? Bestiary.ENTRIES.size() + Bestiary.FIRSTBORN.indexOf(entry) : Bestiary.ENTRIES.indexOf(entry)));
 					if (living instanceof life.shizune.mistinn.shore.RimeHermit hermit) {
 						// drawn up out of the ground, not as it lies dug in
 						hermit.emerge();
+					}
+					if (living instanceof LivingBeast beast) {
+						// these go by how their own body lies and not by where they are told to look: half round, so that there is more to be seen of them than a face
+						beast.settle(beast.position(), TURNED);
 					}
 					made = living;
 				}

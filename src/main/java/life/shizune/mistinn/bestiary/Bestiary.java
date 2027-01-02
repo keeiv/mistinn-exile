@@ -2,9 +2,11 @@ package life.shizune.mistinn.bestiary;
 
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.registry.MistinnEntities;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -68,8 +70,8 @@ public final class Bestiary {
 		new Entry(MistinnEntities.CRYSTAL_DRAKE, false),
 		new Entry(MistinnEntities.GATE_SENTRY, true),
 		new Entry(MistinnEntities.CRYSTAL_ELDER, true),
-		new Entry(life.shizune.mistinn.registry.HuntEntities.CINDERBACK, true),
-		new Entry(life.shizune.mistinn.registry.HuntEntities.GRINDMAW, true),
+		new Entry(HuntEntities.CINDERBACK, true),
+		new Entry(HuntEntities.GRINDMAW, true),
 		new Entry(MistinnEntities.RIFT_CHILD, true),
 		new Entry(MistinnEntities.SALT_MIMIC, false),
 		new Entry(MistinnEntities.RUST_JELLY, false),
@@ -95,12 +97,27 @@ public final class Bestiary {
 		new Entry(EntityTypes.GUARDIAN, false)
 	));
 
+	/** 祖龍種: nobody knew that there were such beasts until they had seen one, so the guide says nothing of a page until then; and very little once it has one. */
+	public static final List<Entry> FIRSTBORN = List.of(new Entry(HuntEntities.THORNCROWN, true), new Entry(HuntEntities.DAWNMANE, true), new Entry(HuntEntities.ROUGEVEIL, true));
+
 	private Bestiary() {
+	}
+
+	/** Everything the guide lists for a hunter who has met these. */
+	public static List<Entry> shown(final Record record) {
+		List<Entry> all = new ArrayList<>(ENTRIES);
+		FIRSTBORN.stream().filter(each -> record.seen(each.id())).forEach(all::add);
+		return all;
 	}
 
 	/** The page for a creature of this type, or null when the guide keeps none. */
 	public static @Nullable Entry of(final EntityType<?> type) {
 		for (Entry entry : ENTRIES) {
+			if (entry.type() == type) {
+				return entry;
+			}
+		}
+		for (Entry entry : FIRSTBORN) {
 			if (entry.type() == type) {
 				return entry;
 			}
@@ -111,6 +128,10 @@ public final class Bestiary {
 	/** Whether this much of a creature's page is known. */
 	public static boolean knows(final Record record, final Entry entry, final Detail detail) {
 		int kills = record.kills(entry.id());
+		if (FIRSTBORN.contains(entry)) {
+			// nobody ever gets any further with these
+			return detail == Detail.NAME && kills >= 0;
+		}
 		return switch (detail) {
 			case NAME -> kills >= 0;
 			case WEAK -> kills >= 1;
@@ -167,10 +188,10 @@ public final class Bestiary {
 
 	/** The list with every kind of the great hunts' table set in after the grindmaw, in the table's order. */
 	private static List<Entry> withHunts(final List<Entry> entries) {
-		List<Entry> all = new java.util.ArrayList<>(entries);
+		List<Entry> all = new ArrayList<>(entries);
 		int after = 0;
 		for (int i = 0; i < all.size(); i++) {
-			if (all.get(i).type() == life.shizune.mistinn.registry.HuntEntities.GRINDMAW) {
+			if (all.get(i).type() == HuntEntities.GRINDMAW) {
 				after = i + 1;
 			}
 		}

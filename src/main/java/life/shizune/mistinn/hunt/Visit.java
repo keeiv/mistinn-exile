@@ -1,6 +1,7 @@
 package life.shizune.mistinn.hunt;
 
 import java.util.List;
+import life.shizune.mistinn.bestiary.BestiaryService;
 import life.shizune.mistinn.boss.Observation;
 import life.shizune.mistinn.registry.HuntEntities;
 import life.shizune.mistinn.story.WorldMode;
@@ -99,6 +100,7 @@ final class Visit {
 			for (ServerPlayer each : here) {
 				each.sendSystemMessage(this.says("intrusion").withStyle(ChatFormatting.RED));
 				this.guest.met(each);
+				BestiaryService.met(each, this.guest.beast());
 			}
 		}
 	}

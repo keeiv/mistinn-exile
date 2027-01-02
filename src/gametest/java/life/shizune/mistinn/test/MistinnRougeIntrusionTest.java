@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import life.shizune.mistinn.Mistinn;
+import life.shizune.mistinn.bestiary.Bestiary;
+import life.shizune.mistinn.bestiary.BestiaryService;
 import life.shizune.mistinn.grid.GridService;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.VisitChecks;
@@ -271,6 +273,23 @@ public final class MistinnRougeIntrusionTest {
 		level.getServer().getPlayerList().remove(hunter);
 		helper.assertTrue(come.size() == 3 && come.values().stream().allMatch(many -> many > 900 && many < 1100), "one in five each: " + come);
 		helper.assertTrue(own.isEmpty(), "on a hunt of their own " + own);
+		helper.succeed();
+	}
+
+	/** The guide lists none of them until one has been seen, and never says more of it than that. */
+	@GameTest(maxTicks = 40)
+	public void theGuideKnowsNothingOfThem(final GameTestHelper helper) {
+		ServerPlayer hunter = MockHunter.in(helper, GameType.SURVIVAL);
+		int before = Bestiary.shown(BestiaryService.get(hunter)).size();
+		Rougeveil rouge = HuntEntities.ROUGEVEIL.create(helper.getLevel(), EntitySpawnReason.LOAD);
+		BestiaryService.met(hunter, rouge);
+		Bestiary.Record seen = BestiaryService.get(hunter);
+		Bestiary.Record slain = seen.with(Bestiary.of(HuntEntities.ROUGEVEIL).id(), 3);
+		helper.getLevel().getServer().getPlayerList().remove(hunter);
+		helper.assertTrue(before == Bestiary.ENTRIES.size() && Bestiary.shown(seen).size() == before + 1, "the guide lists " + before + " and then " + Bestiary.shown(seen).size());
+		helper.assertTrue(Bestiary.FIRSTBORN.stream().noneMatch(Bestiary.ENTRIES::contains), "they are needed for the whole of the guide");
+		helper.assertTrue(Bestiary.knows(slain, Bestiary.of(HuntEntities.ROUGEVEIL), Bestiary.Detail.NAME)
+			&& !Bestiary.knows(slain, Bestiary.of(HuntEntities.ROUGEVEIL), Bestiary.Detail.WEAK), "somebody has found something out about it");
 		helper.succeed();
 	}
 
