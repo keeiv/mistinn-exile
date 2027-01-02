@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -33,8 +34,8 @@ public final class Lie {
 	private final LivingBeast beast;
 	private final Map<Long, Float> tops = new HashMap<>();
 	private int since;
-	/** Whether it goes about on the bed of the water: that is then nothing to stand on. */
-	private boolean under;
+	/** How high up in the water it stands: without end, on the top of it, and if less than anything, on the bed. */
+	private float floor = Float.POSITIVE_INFINITY;
 
 	public Lie(final LivingBeast beast) {
 		this.beast = beast;
@@ -49,22 +50,23 @@ public final class Lie {
 		int bx = (int) Math.floor(x);
 		int bz = (int) Math.floor(z);
 		int by = (int) Math.floor(about);
-		return this.tops.computeIfAbsent(BlockPos.asLong(bx, by >> 2, bz), key -> look(this.beast.level(), bx, bz, (by >> 2 << 2) + 2, this.under));
+		return this.tops.computeIfAbsent(BlockPos.asLong(bx, by >> 2, bz), key -> look(this.beast.level(), bx, bz, (by >> 2 << 2) + 2, this.floor));
 	}
 
-	/** It goes about on the bed of the water from now on, or again on the top of it. */
-	public void dives(final boolean down) {
-		this.under = down;
+	/** It goes about at this height in the water from now on: on the top of it if that is without end, and on the bed if it is less than anything. */
+	public void stands(final float height) {
+		this.floor = height;
 		this.tops.clear();
 	}
 
-	private static float look(final Level level, final int x, final int z, final int about, final boolean under) {
+	private static float look(final Level level, final int x, final int z, final int about, final float floor) {
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos(x, about + UP, z);
 		if (!level.isLoaded(at)) {
 			return Float.NaN;
 		}
 		float best = Float.NaN;
 		boolean open = false;
+		boolean within = floor != Float.POSITIVE_INFINITY;
 		for (int y = about + UP; y >= about - DOWN; y--) {
 			at.setY(y);
 			BlockState state = level.getBlockState(at);
@@ -73,10 +75,11 @@ public final class Lie {
 				if (state.getFluidState().is(FluidTags.LAVA)) {
 					return Float.NaN;
 				}
-				open = under || !state.getFluidState().is(FluidTags.WATER);
-				if (!open && Float.isNaN(best)) {
+				boolean water = state.getFluidState().is(FluidTags.WATER);
+				open = within || !water;
+				if (water && (within ? y == Mth.floor(floor) : Float.isNaN(best))) {
 					// it is as much at home in the water as on it, and a hunter can swim
-					best = y + 0.9F;
+					best = within ? floor : y + 0.9F;
 				}
 				continue;
 			}
@@ -177,6 +180,15 @@ public final class Lie {
 			here.move(Direction.UP);
 		}
 		return here.getY() - 0.12;
+	}
+
+	/** How far under somewhere in the water the bed of it is. */
+	public double depth(final Vec3 at) {
+		BlockPos.MutableBlockPos here = BlockPos.containing(at.x, at.y + 0.2, at.z).mutable();
+		for (int down = 0; down < 24 && this.beast.level().getFluidState(here).is(FluidTags.WATER); down++) {
+			here.move(Direction.DOWN);
+		}
+		return at.y - here.getY() - 1.0;
 	}
 
 	/** Whether there is water enough here for it to swim in. */

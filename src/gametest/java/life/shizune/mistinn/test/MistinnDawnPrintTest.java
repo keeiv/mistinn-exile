@@ -259,4 +259,35 @@ public final class MistinnDawnPrintTest {
 			}
 		});
 	}
+
+	/** From the top of its stairs it comes down through the water, and is on the bed of it with the blow. */
+	@GameTest(maxTicks = 4000)
+	public void itComesDownThroughTheWater(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ServerPlayer[] who = {null};
+		BlockPos[] middle = {null};
+		with(helper, 16, (dawn, tick) -> {
+			if (tick == 0) {
+				middle[0] = dawn.blockPosition();
+				for (BlockPos each : BlockPos.betweenClosed(middle[0].offset(-40, -13, 6), middle[0].offset(40, -1, 54))) {
+					BlockPos off = each.subtract(middle[0]);
+					boolean edge = off.getY() == -13 || off.getZ() == 6 || off.getZ() == 54 || Math.abs(off.getX()) == 40;
+					level.setBlock(each, edge ? Blocks.BEDROCK.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
+				}
+				who[0] = hunter(dawn, new Vec3(0.0, -11.9, 30.0));
+			}
+			who[0].snapTo(middle[0].getX() + 0.5, middle[0].getY() - 11.9, middle[0].getZ() + 30.5, 180.0F, 0.0F);
+			who[0].setDeltaMovement(Vec3.ZERO);
+			if (tick == 70) {
+				DawnHand.light(dawn, 4.0F);
+				dawn.perform(DawnMove.TREAD);
+			}
+			if (tick > 70 && dawn.doing() == DawnMove.PLUNGE && dawn.moment() > 1.1F) {
+				helper.assertTrue(dawn.getY() - middle[0].getY() < -11.5, "it has not come down to them: " + dawn.position() + " over " + middle[0]);
+				helper.assertTrue(who[0].getHealth() < who[0].getMaxHealth(), "and has not struck them");
+				ends(helper, dawn, who[0]);
+			}
+			helper.assertTrue(tick < 220, "it has not come down at all: " + dawn.doing() + " at " + dawn.position());
+		});
+	}
 }
