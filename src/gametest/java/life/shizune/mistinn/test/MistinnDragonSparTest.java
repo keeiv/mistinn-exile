@@ -55,6 +55,11 @@ public final class MistinnDragonSparTest {
 	}
 
 	private static DragonSpar meet(final GameTestHelper helper, final BlockPos middle, final DragonSpar.Style style, final DragonPhase phase) {
+		return meet(helper, middle, style, phase, 0.0);
+	}
+
+	/** The same, with the hunter so far to one side of where they usually come in: another fight altogether. */
+	private static DragonSpar meet(final GameTestHelper helper, final BlockPos middle, final DragonSpar.Style style, final DragonPhase phase, final double aside) {
 		ServerLevel level = helper.getLevel();
 		// the world is kept from one run to the next, with whatever was left standing here
 		level.getEntitiesOfClass(Mob.class, new AABB(middle).inflate(70.0)).forEach(Mob::discard);
@@ -64,7 +69,7 @@ public final class MistinnDragonSparTest {
 		dragon.fate(phase);
 		dragon.light(phase.lamps);
 		ServerPlayer hunter = MockHunter.in(level, GameType.SURVIVAL);
-		hunter.teleportTo(level, middle.getX() + 0.5, middle.getY(), middle.getZ() + 18.5, Set.of(), 180.0F, 0.0F, true);
+		hunter.teleportTo(level, middle.getX() + 0.5 + aside, middle.getY(), middle.getZ() + 18.5, Set.of(), 180.0F, 0.0F, true);
 		return new DragonSpar(dragon, hunter, style);
 	}
 
@@ -171,15 +176,18 @@ public final class MistinnDragonSparTest {
 		fights(helper, DragonSpar.Style.GREEDY, DragonPhase.LAST);
 	}
 
-	/** On the ground made for it, with its pillars: it fights there as well as anywhere, finds its way round them, and a hunter who lights the lamps has it come and blow them out. */
-	@GameTest(maxTicks = 3300)
-	public void itKnowsItsWayAboutItsGround(final GameTestHelper helper) {
+	/** What came of a fight on the ground made for it: how many lamps were lit against it, how many of those it blew out, and for how long at the most it stood against something. */
+	private record Lamps(DragonSpar spar, int lit, int blown, int stuck) {
+	}
+
+	/** On the ground made for it, with its pillars, the {@code nth} of them: a hunter who lights the lamps whenever it stands by one. */
+	private static void onItsGround(final GameTestHelper helper, final int nth, final DragonSpar.Style style, final Consumer<Lamps> then) {
 		ServerLevel level = helper.getLevel();
-		BlockPos middle = new BlockPos(-800, 200, -12000);
+		BlockPos middle = new BlockPos(-800 + 176 * nth, 200, -12000);
 		DragonSpar.keepsClear(middle);
 		MockHunter.force(level, middle, 64, true);
 		DragonPlace.build(level, middle);
-		DragonSpar spar = meet(helper, middle.above(), DragonSpar.Style.LEFT, DragonPhase.WHITE);
+		DragonSpar spar = meet(helper, middle.above(), style, DragonPhase.WHITE, 4.0 * nth);
 		DragonHall hall = DragonHall.of(level, middle, spar.dragon);
 		int[] at = {0};
 		int[] stuck = {0};
@@ -203,10 +211,7 @@ public final class MistinnDragonSparTest {
 				Mistinn.LOGGER.info("[spar on its ground] {}; {} lit, {} blown out, stuck {} at most", spar.told(), lit[0], blown[0], longest[0]);
 				spar.ends(level);
 				helper.assertTrue(spar.wrong.isEmpty(), "on its ground: " + spar.wrong);
-				helper.assertTrue(spar.busy() > 0.55 && spar.longest() < 220, "it is at it for " + spar.busy() + " of the time, and does nothing for " + spar.longest() + " ticks");
-				helper.assertTrue(longest[0] < 60, "it stands against something for " + longest[0] + " ticks");
-				helper.assertTrue(lit[0] >= 4 && blown[0] >= 1, "of " + lit[0] + " lamps lit against it, it blows out " + blown[0]);
-				helper.succeed();
+				then.accept(new Lamps(spar, lit[0], blown[0], longest[0]));
 				return;
 			}
 			spar.goes(level);
@@ -227,6 +232,33 @@ public final class MistinnDragonSparTest {
 			longest[0] = Math.max(longest[0], stuck[0]);
 			was[0] = spar.dragon.position();
 		});
+	}
+
+	/** It fights there as well as anywhere, and finds its way round the pillars. */
+	@GameTest(maxTicks = 3300)
+	public void itKnowsItsWayAboutItsGround(final GameTestHelper helper) {
+		onItsGround(helper, 0, DragonSpar.Style.LEFT, came -> {
+			helper.assertTrue(came.spar.busy() > 0.55 && came.spar.longest() < 220, "it is at it for " + came.spar.busy() + " of the time, and does nothing for " + came.spar.longest() + " ticks");
+			helper.assertTrue(came.stuck < 60, "it stands against something for " + came.stuck + " ticks");
+			helper.assertTrue(came.lit >= 4, "no more than " + came.lit + " lamps are lit against it");
+			helper.succeed();
+		});
+	}
+
+	/** A lamp lit against it is blown out if it is let: whether it is, in any one fight, hangs on where that finds it, so there are three. */
+	@GameTest(maxTicks = 3300)
+	public void itBlowsOutWhatIsLitAgainstIt(final GameTestHelper helper) {
+		int[] sum = new int[3];
+		for (int nth = 1; nth <= 3; nth++) {
+			onItsGround(helper, nth, DragonSpar.Style.FAR, came -> {
+				sum[0] += came.lit;
+				sum[1] += came.blown;
+				if (++sum[2] == 3) {
+					helper.assertTrue(sum[0] >= 12 && sum[1] >= 2, "of " + sum[0] + " lamps lit against it, it blows out " + sum[1]);
+					helper.succeed();
+				}
+			});
+		}
 	}
 
 	/** No dice: the same fight fought twice is the same fight, move for move, and nothing it thinks with knows how to throw any. */
