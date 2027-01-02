@@ -231,7 +231,7 @@ public final class BossBrain {
 			long strike = now + tell + delay;
 			int swing = this.real(move, move.windup() + move.active()) - tell;
 			this.endLesson();
-			this.watch = new Lesson(this.planner.family(move), aimedAt, boss, now, strike, strike + swing, now + length + delay);
+			this.watch = new Lesson(this.planner.family(move), aimedAt, boss, null, now, strike, strike + swing, now + length + delay);
 		}
 	}
 

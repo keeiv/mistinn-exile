@@ -415,7 +415,7 @@ final class ThornMind {
 		if (strikes > 0) {
 			int open = Math.max(strikes, blow == null ? strikes + 4 : Math.round(blow.last() * 20.0F));
 			String family = option.flung ? "thorncrown.flung" : ThornRepertoire.family(move);
-			one.study().lesson(family, one.who.getUUID(), ThornQuarry.nearest(this.crown, one.at()), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
+			one.study().lesson(family, one.who.getUUID(), one.at(), sight.away(), sight.near(), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
 		}
 		this.crown.aimAt(at.add(0.0, 1.0, 0.0));
 		this.crown.perform(move);

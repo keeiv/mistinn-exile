@@ -14,8 +14,6 @@ import org.jspecify.annotations.Nullable;
 public final class Study {
 	/** A fighter that sees this late or later makes use of the least of what it learns. */
 	private static final double BLIND = 14.0;
-	/** Nobody is taken to be any nearer to a body than this, in blocks. */
-	private static final double CLOSE = 0.1;
 
 	private final PlayerTrace trace = new PlayerTrace();
 	private final PlayerModel model = new PlayerModel();
@@ -81,10 +79,7 @@ public final class Study {
 	 * if it is still being watched, is counted as far as it was seen.
 	 */
 	public void lesson(final String family, final UUID hunter, final Vec3 at, final long began, final long strike, final long recovery, final long end) {
-		if (this.lesson != null) {
-			this.lesson.finish(this.model);
-		}
-		this.lesson = new Lesson(family, hunter, at, began, strike, recovery, end);
+		this.begins(new Lesson(family, hunter, at, null, began, strike, recovery, end));
 	}
 
 	/**
@@ -93,7 +88,14 @@ public final class Study {
 	 */
 	public void lesson(final String family, final UUID hunter, final Vec3 them, final Vec3 away, final double near, final long began, final long strike, final long recovery,
 		final long end) {
-		this.lesson(family, hunter, them.subtract(away.scale(Math.max(near, CLOSE))), began, strike, recovery, end);
+		this.begins(new Lesson(family, hunter, them.subtract(away.scale(near)), away, began, strike, recovery, end));
+	}
+
+	private void begins(final Lesson next) {
+		if (this.lesson != null) {
+			this.lesson.finish(this.model);
+		}
+		this.lesson = next;
 	}
 
 	/** Where the hunter will be {@code ahead} ticks from {@code now}, as far as the fighter can see; the origin before it has seen them. */

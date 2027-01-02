@@ -521,6 +521,10 @@ final class DawnMind {
 		long now = this.dawn.level().getGameTime();
 		int strikes = Math.round(blow.first() * 20.0F);
 		int open = Math.max(strikes, Math.round(blow.last() * 20.0F));
-		one.study().lesson(move.family(), one.who.getUUID(), Quarry.nearest(this.dawn, one.at()), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
+		float yaw = this.dawn.getYRot();
+		double[] at = DawnSight.local(this.dawn.position(), yaw, one.at());
+		double[] off = DawnSight.off(at[0], at[1]);
+		Vec3 away = DawnSight.world(Vec3.ZERO, yaw, off[0], off[1]);
+		one.study().lesson(move.family(), one.who.getUUID(), one.at(), away, off[2], now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
 	}
 }

@@ -505,7 +505,7 @@ final class DragonMind {
 			int open = Math.max(strikes, Math.round(last * 20.0F));
 			this.looked = foe.model().responses(family, sight.near());
 			this.answered = foe.model().answered();
-			foe.study().lesson(family, foe.who.getUUID(), DragonQuarry.nearest(this.dragon, foe.at()), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
+			foe.study().lesson(family, foe.who.getUUID(), foe.at(), sight.away(), sight.near(), now, now + strikes, now + open + 1, now + Math.min(move.ticks() + 12, open + 40));
 		}
 		Vec3 flame = move == DragonMove.BLOW_OUT && this.will.glims != null ? this.will.glims.burning() : null;
 		this.dragon.aimAt(flame != null ? flame : at.add(0.0, 1.0, 0.0));
