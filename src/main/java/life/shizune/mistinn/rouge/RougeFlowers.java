@@ -5,10 +5,12 @@ import java.util.Iterator;
 import java.util.List;
 import life.shizune.mistinn.registry.RougeSounds;
 import life.shizune.mistinn.wits.Lie;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -21,6 +23,8 @@ final class RougeFlowers {
 	/** How far about it a flower is felt, and how high. */
 	static final double WIDE = 2.7;
 	private static final double HIGH = 4.5;
+	/** How far under the feet of somebody in the water. */
+	private static final double SINKS = 0.5;
 	static final DustParticleOptions RED = new DustParticleOptions(0xD8342C, 1.5F);
 	static final DustParticleOptions PALE = new DustParticleOptions(0xF6E3D6, 1.1F);
 
@@ -37,13 +41,14 @@ final class RougeFlowers {
 		this.lie = lie;
 	}
 
-	/** Sets one on the ground here, to come up so many ticks from now; whether there is ground for it. */
+	/** Sets one on the ground here, to come up so many ticks from now, or in the water for somebody who is down in that; whether there is anything for it to come up out of. */
 	boolean sets(final Vec3 at, final int soon, final float harm) {
 		float top = this.lie.top(at.x, at.z, at.y);
-		if (Float.isNaN(top) || Math.abs(top - at.y) > 5.0F) {
+		boolean under = this.rouge.level().getFluidState(BlockPos.containing(at.x, at.y + 1.0, at.z)).is(FluidTags.WATER);
+		if (!under && (Float.isNaN(top) || Math.abs(top - at.y) > 5.0F)) {
 			return false;
 		}
-		this.out.add(new Flower(new Vec3(at.x, top, at.z), this.rouge.tickCount, this.rouge.tickCount + soon, harm));
+		this.out.add(new Flower(new Vec3(at.x, under ? at.y - SINKS : top, at.z), this.rouge.tickCount, this.rouge.tickCount + soon, harm));
 		return true;
 	}
 

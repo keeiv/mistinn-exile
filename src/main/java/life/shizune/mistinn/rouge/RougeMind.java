@@ -48,6 +48,8 @@ final class RougeMind {
 	/** How far about somebody it comes up again out of its petals, where there is room for that, and how far over or under them at the most. */
 	private static final double[] ABOUT = {12.5, 16.5, 9.5};
 	private static final double LEVEL = 6.0;
+	/** How soon it sets its flowers again for somebody it cannot come to, in ticks. */
+	private static final int AGAIN_UP = 120;
 	/** How far off it still minds a hunter. */
 	static final double MINDS = 72.0;
 	private static final double ALSO = 34.0;
@@ -513,6 +515,10 @@ final class RougeMind {
 		this.run += blow == null && move != RougeMove.SCATTER ? 0 : 1;
 		this.acts += (blow != null || move == RougeMove.SCATTER || move == RougeMove.SHAM) && !this.turned ? 1 : 0;
 		this.can.did(move);
+		if (move == RougeMove.SCATTER && sight.up()) {
+			// there is little else it can do about them, and they are to have no peace for that
+			this.can.holds(move, AGAIN_UP);
+		}
 		this.act = option;
 		this.began = sight;
 		if (blow != null) {

@@ -67,6 +67,22 @@ public final class MistinnRougeGroundTest {
 		});
 	}
 
+	/** Nor for having gone down to the bottom of it. */
+	@GameTest(maxTicks = 2500)
+	public void theOneAtTheBottomOfTheLake(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos middle = MistinnRougeTest.ground(level, 35);
+		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-40, -13, 14), middle.offset(40, -1, 54))) {
+			boolean edge = each.getY() == middle.getY() - 13 || each.getZ() == middle.getZ() + 14 || each.getZ() == middle.getZ() + 54 || Math.abs(each.getX() - middle.getX()) == 40;
+			level.setBlock(each, edge ? Blocks.BEDROCK.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
+		}
+		MistinnRougeTest.spar(helper, middle, new Vec3(0.0, -11.9, 34.0), RougeSpar.Style.STAYS, 0.7F, 0.0F, 0, LASTS, spar -> {
+			helper.assertTrue(spar.wrong.isEmpty(), "" + spar.wrong);
+			helper.assertTrue(spar.struck() >= 6, "down there it lands " + spar.struck() + " blows");
+			helper.succeed();
+		});
+	}
+
 	/** One who rolls at the first look of everything, and another who stands by and looks on, this far beside them; and whom it went for, and how often it began that on the other. */
 	private static final class Two {
 		private final BlockPos middle;

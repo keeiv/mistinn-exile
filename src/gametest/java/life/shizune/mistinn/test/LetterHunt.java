@@ -85,9 +85,10 @@ final class LetterHunt {
 				check(Departure.ask(hunter, hunter.blockPosition(), this.other.kind(), 0, false) == Departure.Result.BUSY, "both letters at once");
 				return at;
 			});
-			for (int i = 0; i < 90 && world.getServer().computeOnServer(server -> HuntTrip.quarry(hunter(server)) == null); i++) {
+			for (int i = 0; i < 260 && world.getServer().computeOnServer(server -> HuntTrip.quarry(hunter(server)) == null); i++) {
 				context.waitTicks(10);
 			}
+			check(world.getServer().computeOnServer(server -> HuntTrip.quarry(hunter(server)) != null), "nowhere was found for it, in all that time");
 			this.goesAbout(context, world);
 			this.falls(context, world, from);
 		} finally {
