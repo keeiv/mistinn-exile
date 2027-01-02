@@ -94,17 +94,9 @@ public final class Guess {
 		};
 	}
 
-	/** Where each answer has taken them by this moment, and how likely it is, if they time it for the blow. */
+	/** Where each answer has taken them by this moment, and how likely it is: whoever rolls at the first look of it is all the way there by then, and whoever waits for it has only just begun. */
 	public static Map<Response, double[]> places(final Stand from, final PlayerModel model, final String family, final double far, final float when) {
-		return places(from, model, family, far, when, true);
-	}
-
-	/** The same, for when they have been seen to roll: whoever does at the first look of it is all the way there by then, and whoever waits for it has only just begun. */
-	public static Map<Response, double[]> ends(final Stand from, final PlayerModel model, final String family, final double far, final float when) {
-		return places(from, model, family, far, when, model.dodge(family, Math.max(1, Math.round(when * 20.0F)), 0, RollService.ROLL_TICKS) >= 0.5);
-	}
-
-	private static Map<Response, double[]> places(final Stand from, final PlayerModel model, final String family, final double far, final float when, final boolean waits) {
+		boolean waits = model.dodge(family, Math.max(1, Math.round(when * 20.0F)), 0, RollService.ROLL_TICKS) >= 0.5;
 		Map<Response, double[]> places = new EnumMap<>(Response.class);
 		model.responses(family, far).forEach((answer, chance) -> {
 			double[] at = new double[3];

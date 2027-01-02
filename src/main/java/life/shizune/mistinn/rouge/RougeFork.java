@@ -159,7 +159,7 @@ final class RougeFork {
 		RougeSight now = RougeSight.of(one, this.lie, level.getGameTime(), this.rouge.position(), this.rouge.getYRot(), there);
 		List<Vec3> places = new ArrayList<>(List.of(there));
 		// and where they would go from there, if they do about this what they do about it at other times
-		Guess.ends(now.stand(), one.model(), other.family(), now.near(), other.when()[0]).entrySet().stream().filter(each -> each.getValue()[2] >= LIKELY && each.getKey() != Response.STAY)
+		Guess.places(now.stand(), one.model(), other.family(), now.near(), other.when()[0]).entrySet().stream().filter(each -> each.getValue()[2] >= LIKELY && each.getKey() != Response.STAY)
 			.sorted(Comparator.comparingDouble((Map.Entry<Response, double[]> each) -> -each.getValue()[2]).thenComparing(Map.Entry::getKey)).limit(2)
 			.forEach(each -> places.add(now.world(each.getValue()[0], each.getValue()[1])));
 		Turned best = null;
