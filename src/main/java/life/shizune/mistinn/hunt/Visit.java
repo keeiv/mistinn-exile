@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class Visit {
 	/** Those that come uninvited, and out of how many hunts each of them does in one. */
-	private static final List<EntityType<? extends GreatBeast>> COME = List.of(HuntEntities.THORNCROWN, HuntEntities.DAWNMANE);
+	private static final List<EntityType<? extends GreatBeast>> COME = List.of(HuntEntities.THORNCROWN, HuntEntities.DAWNMANE, HuntEntities.ROUGEVEIL);
 	private static final int ONE_IN = 5;
 	/** How far from the quarry it is first seen, at the least and at the most, and how many places are looked at. */
 	private static final double NEAREST = 34.0;
@@ -185,7 +185,7 @@ final class Visit {
 				// it has its own way of leaving
 				this.guest.leave();
 			}
-			here.forEach(each -> each.sendSystemMessage(this.says(driven ? "repelled" : "left").withStyle(ChatFormatting.GOLD)));
+			here.forEach(each -> each.sendSystemMessage(this.says(this.guest.parting()).withStyle(ChatFormatting.GOLD)));
 			if (driven && this.guest instanceof Thorncrown) {
 				// it lets go of what it is carrying, whichever hunt that was from
 				this.robbed = false;

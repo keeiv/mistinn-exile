@@ -1,6 +1,5 @@
 package life.shizune.mistinn.rouge;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -46,6 +45,9 @@ final class RougeMind {
 	private static final double MOVED = 2.8;
 	private static final double ASTRAY = 2.0;
 	private static final float BEFORE = 0.45F;
+	/** How far about somebody it comes up again out of its petals, where there is room for that, and how far over or under them at the most. */
+	private static final double[] ABOUT = {12.5, 16.5, 9.5};
+	private static final double LEVEL = 6.0;
 	/** How far off it still minds a hunter. */
 	static final double MINDS = 72.0;
 	private static final double ALSO = 34.0;
@@ -63,6 +65,9 @@ final class RougeMind {
 	private final RougeFork fork;
 	private final Map<UUID, Quarry> known = new LinkedHashMap<>();
 	private @Nullable Ear ear;
+	/** How many moves it may make on end at the most, and how many it has begun on. */
+	private int lets = Integer.MAX_VALUE;
+	private int acts;
 	private @Nullable Quarry foe;
 	private RougeIntent intent = RougeIntent.COURTS;
 	private int kept;
@@ -98,6 +103,21 @@ final class RougeMind {
 
 	void tells(final @Nullable Ear who) {
 		this.ear = who;
+	}
+
+	/** It is to make no more than so many moves on end. */
+	void lets(final int many) {
+		this.lets = many;
+	}
+
+	/** How many moves it has begun on that were meant for somebody. */
+	int acts() {
+		return this.acts;
+	}
+
+	/** All of those who are about. */
+	Iterable<Quarry> all() {
+		return this.known.values();
 	}
 
 	RougeRepertoire can() {
@@ -178,7 +198,7 @@ final class RougeMind {
 		double most = -Double.MAX_VALUE;
 		for (ServerPlayer player : level.players()) {
 			double far = player.position().distanceTo(this.rouge.position());
-			if (!RougeBlows.hurts(player) || far > MINDS) {
+			if (!RougeBlows.hurts(player) || far > MINDS || !this.rouge.summons().minds(player)) {
 				this.known.remove(player.getUUID());
 				continue;
 			}
@@ -187,7 +207,8 @@ final class RougeMind {
 			if (one.down()) {
 				continue;
 			}
-			double wants = -far + (one == this.foe ? 7.0 : 0.0) + (one.does(PlayerAction.TREAT) ? 11.0 : 0.0) + (one.health() < 0.4F ? 4.0 : 0.0) + Math.min(8.0, one.dealt() * 0.08);
+			double wants = -far + (one == this.foe ? 7.0 : 0.0) + (one.does(PlayerAction.TREAT) ? 11.0 : 0.0) + (one.health() < 0.4F ? 4.0 : 0.0) + Math.min(8.0, one.dealt() * 0.08)
+				+ (one == this.will.errand().marked() ? 200.0 : 0.0);
 			if (wants > most) {
 				most = wants;
 				best = one;
@@ -261,7 +282,8 @@ final class RougeMind {
 	}
 
 	private boolean goesStraightOn(final RougeMove doing) {
-		return !this.winded() && this.run < RUNS[this.will.stage()] + (this.rouge.open() ? 1 : 0) && !doing.idle() && !doing.suffered() && this.act != null && this.act.move == doing
+		int most = Math.min(this.lets, RUNS[this.will.stage()] + (this.rouge.open() ? 1 : 0));
+		return !this.winded() && this.run < most && !doing.idle() && !doing.suffered() && this.act != null && this.act.move == doing
 			&& !this.will.tails().closes() && this.rouge.moment() >= RougeRepertoire.out(doing) - BEFORE && RougeRepertoire.out(doing) < doing.ticks() * 0.05F - 0.2F;
 	}
 
@@ -339,7 +361,7 @@ final class RougeMind {
 			this.thought = null;
 		}
 		if (this.thought == null) {
-			this.thought = new RougeThought(sight, this, move -> !on || move != doing && move != RougeMove.SONG);
+			this.thought = new RougeThought(sight, this, move -> !(on || this.will.errand().holdsBack()) || move != doing && move != RougeMove.SONG);
 		}
 		if (!this.thought.on() || on && this.rouge.moment() < RougeRepertoire.out(doing)) {
 			return;
@@ -451,21 +473,20 @@ final class RougeMind {
 		return 0.5 - 0.5 * looks.dot(place.subtract(sight.them()).multiply(1.0, 0.0, 1.0).normalize());
 	}
 
-	/** Where it could come up out of its petals about somebody, those they see least of first. */
+	/** Where it could come up out of its petals about somebody: those they see least of first, and before any those it could go on to them from. */
 	List<Vec3> behind(final RougeSight sight) {
 		Vec3 them = sight.foe().at();
-		List<Vec3> all = new ArrayList<>();
-		for (int i = 0; i < 8; i++) {
+		Map<Vec3, Double> all = new LinkedHashMap<>();
+		for (int i = 0; i < ABOUT.length * 8 && (i % 8 > 0 || all.size() < 2); i++) {
 			double turn = i * Math.PI / 4.0;
-			Vec3 at = them.add(Math.sin(turn) * 12.5, 0.0, Math.cos(turn) * 12.5);
-			float top = this.lie.top(at.x, at.z, at.y);
-			Vec3 there = new Vec3(at.x, top, at.z);
-			if (!Float.isNaN(top) && Math.abs(top - them.y) < 3.0 && this.lie.lands(there) && this.lie.open(there, 1.0) && there.distanceTo(sight.feet()) > 6.0) {
-				all.add(there);
+			double off = ABOUT[i / 8];
+			float top = this.lie.top(them.x + Math.sin(turn) * off, them.z + Math.cos(turn) * off, them.y);
+			Vec3 there = new Vec3(them.x + Math.sin(turn) * off, top, them.z + Math.cos(turn) * off);
+			if (!Float.isNaN(top) && Math.abs(top - them.y) < LEVEL && this.lie.lands(there) && this.lie.open(there, 1.0) && there.distanceTo(sight.feet()) > 6.0) {
+				all.put(there, this.unseen(sight, there) - (this.lie.bears(there, them) ? 0.0 : 1.0));
 			}
 		}
-		all.sort(Comparator.comparingDouble(each -> -this.unseen(sight, each)));
-		return all.size() > 2 ? all.subList(0, 2) : all;
+		return all.entrySet().stream().sorted(Comparator.comparingDouble(each -> -each.getValue())).limit(2).map(Map.Entry::getKey).toList();
 	}
 
 	/** Goes through with it. */
@@ -490,6 +511,7 @@ final class RougeMind {
 		this.will.begun(option, sight);
 		// to have gone somewhere else is only the beginning of something
 		this.run += blow == null && move != RougeMove.SCATTER ? 0 : 1;
+		this.acts += (blow != null || move == RougeMove.SCATTER || move == RougeMove.SHAM) && !this.turned ? 1 : 0;
 		this.can.did(move);
 		this.act = option;
 		this.began = sight;

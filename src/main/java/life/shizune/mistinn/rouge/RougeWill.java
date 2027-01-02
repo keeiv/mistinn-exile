@@ -53,6 +53,7 @@ final class RougeWill {
 	private final RougeHollows hollows;
 	private final RougeMind mind;
 	private final RougeAlone alone;
+	private final RougeErrand errand;
 	private int seen = -1;
 	private int step;
 	private int stage;
@@ -70,6 +71,7 @@ final class RougeWill {
 		this.hollows = new RougeHollows(rouge, this.lie);
 		this.mind = new RougeMind(rouge, this, this.lie);
 		this.alone = new RougeAlone(rouge, this.mind, this.lie);
+		this.errand = new RougeErrand(rouge, this, this.lie);
 	}
 
 	RougeTails tails() {
@@ -84,6 +86,11 @@ final class RougeWill {
 		return this.alone;
 	}
 
+	/** What it has come for, when it has come to a hunt that is not its own. */
+	RougeErrand errand() {
+		return this.errand;
+	}
+
 	RougeHollows hollows() {
 		return this.hollows;
 	}
@@ -95,7 +102,7 @@ final class RougeWill {
 
 	/** How far the fight has gone: 0 at first, 3 at the last. */
 	int stage() {
-		float share = this.rouge.getHealth() / this.rouge.getMaxHealth();
+		float share = this.rouge.summons().share();
 		int stage = 0;
 		while (stage < STAGES.length && share <= STAGES[stage]) {
 			stage++;
@@ -106,7 +113,7 @@ final class RougeWill {
 	void tick(final ServerLevel level) {
 		boolean fell = this.mind.watch(level);
 		Quarry foe = this.mind.foe();
-		boolean fights = this.alone.tick(foe, fell);
+		boolean fights = this.rouge.visiting() ? this.errand.tick(foe) : this.alone.tick(foe, fell);
 		this.rouge.setTarget(fights && foe != null ? foe.who : null);
 		int now = this.stage();
 		if (now > this.stage) {
@@ -127,7 +134,7 @@ final class RougeWill {
 	void begun(final RougeThought.Option option, final RougeSight sight) {
 		this.credited = false;
 		this.place = option.place;
-		if (this.dreams() || this.rouge.open()) {
+		if (!this.errand.holdsBack() && (this.dreams() || this.rouge.open())) {
 			this.hollows.beside(option, sight, this.rouge.open() ? 2 : 1);
 		}
 	}
@@ -270,6 +277,9 @@ final class RougeWill {
 
 	/** With all of its tails open it wants no more than the room to open the rest; and while that lasts it ends it in its own time. Whether it has begun on either. */
 	boolean opens(final RougeSight sight) {
+		if (this.errand.holdsBack()) {
+			return false;
+		}
 		if (this.tails.closes() && !sight.up()) {
 			this.rouge.aimAt(sight.them().add(0.0, 1.0, 0.0));
 			this.rouge.perform(RougeMove.NINE);
@@ -311,8 +321,9 @@ final class RougeWill {
 	/** A blow has done it this much harm. */
 	void wounded(final DamageSource source, final float harm) {
 		Quarry one = this.mind.of(source.getEntity());
-		if (harm > 0.0F && source.getEntity() instanceof Player) {
+		if (harm > 0.0F && source.getEntity() instanceof Player hunter) {
 			this.alone.struck();
+			this.errand.struck(hunter, harm);
 			if (one != null) {
 				one.dealt(harm, this.rouge.level().getGameTime());
 			}

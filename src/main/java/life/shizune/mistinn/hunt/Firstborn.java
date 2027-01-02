@@ -62,6 +62,11 @@ public interface Firstborn {
 		return this.summons().driven();
 	}
 
+	/** What is said of it as it goes: the end of a key of its own. */
+	default String parting() {
+		return this.repulsed() ? "repelled" : "left";
+	}
+
 	static @Nullable Firstborn of(final @Nullable Entity one) {
 		return one instanceof Firstborn firstborn ? firstborn : null;
 	}

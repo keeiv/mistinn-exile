@@ -8,6 +8,7 @@ import life.shizune.mistinn.boss.Response;
 import life.shizune.mistinn.wits.Coming;
 import life.shizune.mistinn.wits.Guess;
 import life.shizune.mistinn.wits.Lie;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -35,6 +36,18 @@ final class RougeHollows {
 
 	void tick() {
 		this.out.removeIf(RougeHollow::isRemoved);
+		this.out.forEach(RougeHollow::follows);
+	}
+
+	/** One of it at each of these places, looking at somebody and doing as it does itself, for so long. */
+	void stand(final List<Vec3> places, final LivingEntity at, final int ticks) {
+		for (Vec3 place : places) {
+			RougeHollow hollow = RougeHollow.of(this.rouge, place, at.position(), RougeMove.NONE);
+			if (hollow != null) {
+				hollow.stands(at, ticks);
+				this.out.add(hollow);
+			}
+		}
 	}
 
 	/** How many of them there are. */
