@@ -210,7 +210,7 @@ public final class DawnSpar {
 			step = rump.length() < 0.6 ? Vec3.ZERO : rump.normalize().scale(0.26);
 		} else {
 			double wants = this.style == Style.FAR ? 20.0 : 2.0;
-			Vec3 way = far < 0.01 ? new Vec3(0.0, 0.0, 1.0) : to.scale(1.0 / far);
+			Vec3 way = far < 0.01 ? this.in() : to.scale(1.0 / far);
 			if (Math.abs(far - wants) > 1.0) {
 				step = way.scale(Math.signum(far - wants) * 0.2);
 			}
@@ -225,6 +225,13 @@ public final class DawnSpar {
 		Vec3 faces = near.subtract(next);
 		this.hunter.snapTo(next.x, this.middle.y, next.z, (float) (Mth.atan2(-faces.x, faces.z) * Mth.RAD_TO_DEG), 0.0F);
 		this.hunter.setOnGround(true);
+	}
+
+	/** The way in to the middle of it for somebody who is under it already. */
+	private Vec3 in() {
+		double[] at = DawnSight.local(this.dawn.position(), this.dawn.getYRot(), this.hunter.position());
+		double[] off = DawnSight.off(at[0], at[1]);
+		return DawnSight.world(Vec3.ZERO, this.dawn.getYRot(), -off[0], -off[1]);
 	}
 
 	private void cuts(final ServerLevel level, final double far) {
@@ -260,7 +267,8 @@ public final class DawnSpar {
 			ParryService.forget(this.hunter);
 			ParryService.raise(this.hunter);
 		} else if (this.style != Style.GREEDY || this.blows % 3 == 0) {
-			Vec3 to = near.subtract(at).multiply(1.0, 0.0, 1.0).normalize();
+			Vec3 off = near.subtract(at).multiply(1.0, 0.0, 1.0);
+			Vec3 to = off.length() < 0.01 ? this.in() : off.normalize();
 			this.rolls = new Vec3(to.z, 0.0, -to.x);
 			this.rolling = ROLLS;
 			RollService.request(this.hunter, (float) (Mth.atan2(-this.rolls.x, this.rolls.z) * Mth.RAD_TO_DEG));

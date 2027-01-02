@@ -228,9 +228,17 @@ public final class DragonSpar {
 
 	/** The way to the hunter's left as they face it. */
 	private Vec3 side(final Vec3 faces, final Vec3 at) {
-		Vec3 to = faces.subtract(at).multiply(1.0, 0.0, 1.0).normalize();
+		Vec3 off = faces.subtract(at).multiply(1.0, 0.0, 1.0);
+		Vec3 to = off.length() < 0.01 ? this.in() : off.normalize();
 		Vec3 left = new Vec3(to.z, 0.0, -to.x);
 		return this.style == Style.EARLY_RIGHT ? left.scale(-1.0) : left;
+	}
+
+	/** The way in to the middle of it for somebody who is under it already. */
+	private Vec3 in() {
+		double[] at = DragonSight.local(this.dragon.position(), this.dragon.getYRot(), this.hunter.position());
+		double[] off = DragonSight.off(at[0], at[1]);
+		return SaltFire.from(Vec3.ZERO, this.dragon.getYRot(), -off[0], -off[1]);
 	}
 
 	/** Has it fight. */
@@ -296,7 +304,7 @@ public final class DragonSpar {
 			step = this.rolls.scale(ROLLED / ROLLS);
 		} else {
 			double wants = this.style == Style.FAR ? 20.0 : 2.0;
-			Vec3 way = far < 0.01 ? new Vec3(0.0, 0.0, 1.0) : to.scale(1.0 / far);
+			Vec3 way = far < 0.01 ? this.in() : to.scale(1.0 / far);
 			if (Math.abs(far - wants) > 1.0) {
 				step = way.scale(Math.signum(far - wants) * 0.2);
 			}
@@ -500,6 +508,11 @@ public final class DragonSpar {
 	/** How much of the time it was at something. */
 	public double busy() {
 		return this.busy / (double) this.tick;
+	}
+
+	/** How much of the time they could have been cutting at it. */
+	public double reached() {
+		return this.within / (double) Math.max(1, this.tick);
 	}
 
 	/** How many different things it did, whichever side it did them to. */
