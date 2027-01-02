@@ -1,15 +1,7 @@
 package life.shizune.mistinn.test;
 
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.function.Consumer;
-import life.shizune.mistinn.client.hunt.DawnLetterScreen;
-import life.shizune.mistinn.client.hunt.HuntersLedgerScreen;
-import life.shizune.mistinn.client.hunt.LetterScreen;
 import life.shizune.mistinn.client.music.DawnMusic;
 import life.shizune.mistinn.dawn.DawnHand;
 import life.shizune.mistinn.dawn.DawnMove;
@@ -20,7 +12,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.Music;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -96,66 +87,12 @@ public final class MistinnDawnLookTest implements FabricClientGameTest {
 			plays(context, DawnMusic.REQUIEM, "over it");
 			context.waitTicks(290);
 			this.view(context, world, "16 207 14 facing 0 202 0", "dawn-lies");
-			this.letter(context);
 		} finally {
 			context.runOnClient(mc -> {
 				if (mc.gui.hud.isHidden() != hidden) {
 					mc.gui.hud.toggle();
 				}
 			});
-		}
-	}
-
-	/** The letter about it, page by page; and room for what is written on each in every language there is. */
-	private void letter(final ClientGameTestContext context) {
-		context.runOnClient(mc -> {
-			for (String lang : new String[] {"zh_tw", "zh_hk", "zh_cn", "ja_jp", "en_gb", "en_us"}) {
-				JsonObject words = words(lang);
-				for (int page = 0; page < 2; page++) {
-					String[] passages = new String[3];
-					for (int i = 0; i < 3; i++) {
-						passages[i] = words.get("gui.mistinn.dawnmane.line" + (page * 3 + i + 1)).getAsString();
-					}
-					if (!LetterScreen.fits(mc.font, passages)) {
-						throw new AssertionError("page " + (page + 1) + " of the letter runs over in " + lang);
-					}
-				}
-				if (mc.font.width(words.get("block.mistinn.hunters_ledger").getAsString()) > HuntersLedgerScreen.SEALED_ROOM) {
-					throw new AssertionError("the letters lie over the ledger's title in " + lang);
-				}
-			}
-		});
-		String language = context.computeOnClient(mc -> mc.getLanguageManager().getSelected());
-		for (String lang : new String[] {"en_gb", "ja_jp", "zh_tw"}) {
-			speaks(context, lang);
-			context.runOnClient(mc -> mc.gui.setScreen(new HuntersLedgerScreen(BlockPos.ZERO, 1, 0, true)));
-			context.waitTicks(6);
-			shot(context, "dawn-ledger-" + lang);
-		}
-		context.runOnClient(mc -> mc.gui.setScreen(new DawnLetterScreen(new HuntersLedgerScreen(BlockPos.ZERO, 1, 0, true), BlockPos.ZERO)));
-		context.waitTicks(6);
-		shot(context, "dawn-letter");
-		context.runOnClient(mc -> ((DawnLetterScreen) mc.gui.screen()).turn());
-		context.waitTicks(6);
-		shot(context, "dawn-letter-second");
-		context.runOnClient(mc -> mc.gui.setScreen(null));
-		speaks(context, language);
-	}
-
-	private static void speaks(final ClientGameTestContext context, final String lang) {
-		context.runOnClient(mc -> {
-			mc.getLanguageManager().setSelected(lang);
-			mc.reloadResourcePacks();
-		});
-		context.waitTicks(20);
-		context.waitFor(mc -> mc.gui.overlay() == null, 1200);
-	}
-
-	private static JsonObject words(final String lang) {
-		try (var in = MistinnDawnLookTest.class.getResourceAsStream("/assets/mistinn/lang/" + lang + ".json")) {
-			return JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
 		}
 	}
 

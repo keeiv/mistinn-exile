@@ -3925,6 +3925,7 @@
   "life.shizune.mistinn.client.hunt.LeaperModel",
   "life.shizune.mistinn.client.hunt.LetterScreen",
   "life.shizune.mistinn.client.hunt.LongscaleModel",
+  "life.shizune.mistinn.client.hunt.RougeLetterScreen",
   "life.shizune.mistinn.client.hunt.ShellbackModel",
   "life.shizune.mistinn.client.hunt.SunkenPose",
   "life.shizune.mistinn.client.hunt.SwiftfangModel",

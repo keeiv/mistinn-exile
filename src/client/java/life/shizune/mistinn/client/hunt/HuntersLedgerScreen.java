@@ -42,10 +42,10 @@ public final class HuntersLedgerScreen extends Screen {
 	/** How wide the page on the right is: each line of what a level brings fits on one line of it. */
 	public static final int PAGE = WIDTH - 8 - LIST - 14;
 	/** The letters that may be folded into it, as they look from outside, and how wide the button for each is. */
-	private static final String[] SEALS = {"letter_thorn", "letter_dawn"};
-	private static final int SEAL = 24;
+	private static final String[] SEALS = {"letter_thorn", "letter_dawn", "letter_rouge"};
+	private static final int SEAL = 18;
 	/** The room its title has beside the letters. */
-	public static final int SEALED_ROOM = WIDTH - 156 - 2 * (SEAL + 2) - 12;
+	public static final int SEALED_ROOM = WIDTH - 156 - SEALS.length * (SEAL + 2) - 12;
 	private static final int ROW = 13;
 	private static final int ROWS = 12;
 	private static final int PANEL = 0xF0140F0C;
@@ -106,6 +106,7 @@ public final class HuntersLedgerScreen extends Screen {
 		if (this.letter) {
 			this.seal(0, "thorncrown", new ThornLetterScreen(this, this.ledger));
 			this.seal(1, "dawnmane", new DawnLetterScreen(this, this.ledger));
+			this.seal(2, "rougeveil", new RougeLetterScreen(this, this.ledger));
 		}
 		this.down = this.addRenderableWidget(Button.builder(Component.literal("−"), b -> this.step(-1)).bounds(x, this.top + 40, 20, 20).build());
 		this.up = this.addRenderableWidget(Button.builder(Component.literal("+"), b -> this.step(1)).bounds(this.left + WIDTH - 28, this.top + 40, 20, 20).build());

@@ -16,7 +16,9 @@ import org.jspecify.annotations.Nullable;
 public enum Letter {
 	THORNCROWN(HuntEntities.THORNCROWN),
 	/** The answer to the other. */
-	DAWNMANE(HuntEntities.DAWNMANE);
+	DAWNMANE(HuntEntities.DAWNMANE),
+	/** The one that came the morning after. */
+	ROUGEVEIL(HuntEntities.ROUGEVEIL);
 
 	private static final Letter[] ALL = values();
 	private final EntityType<? extends GreatBeast> beast;

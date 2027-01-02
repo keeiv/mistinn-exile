@@ -59,6 +59,8 @@ public final class HuntTrip {
 	/** How long a beast may be nowhere to be found before the hunt is given up, in ticks. */
 	public static final int GONE = 6000;
 	private static final int AROUND = 2;
+	/** How many places are looked at for one that lies by the water. */
+	private static final int SHORES = 120;
 	private static final String HOME = "/hunt home";
 	private static final String NEXT = "/hunt next";
 
@@ -308,9 +310,7 @@ public final class HuntTrip {
 				this.nothing(List.of(hunter), "no_room");
 				return false;
 			}
-			double round = world.getRandom().nextDouble() * Mth.TWO_PI;
-			int far = Mth.nextInt(world.getRandom(), NEAREST, FARTHEST);
-			this.ground = ChunkPos.containing(BlockPos.containing(this.from.x + Math.cos(round) * far, 0.0, this.from.z + Math.sin(round) * far));
+			this.ground = this.somewhere(world);
 			this.since = this.age;
 			world.getChunkSource().addTicketWithRadius(TICKET, this.ground, AROUND);
 		}
@@ -353,6 +353,21 @@ public final class HuntTrip {
 		this.age = 0;
 		company.forEach(each -> this.keep(each, 0));
 		return true;
+	}
+
+	/** Somewhere that far off. For one that is met out on the water it is a shore, as long as that is not asking too much. */
+	private ChunkPos somewhere(final ServerLevel world) {
+		BlockPos at = BlockPos.ZERO;
+		int looks = HuntSpawns.treadsWater(this.rule.type()) && this.tries <= TRIES / 2 - 1 ? SHORES : 1;
+		for (int i = 0; i < looks; i++) {
+			double round = world.getRandom().nextDouble() * Mth.TWO_PI;
+			int far = Mth.nextInt(world.getRandom(), NEAREST, FARTHEST);
+			at = BlockPos.containing(this.from.x + Math.cos(round) * far, 0.0, this.from.z + Math.sin(round) * far);
+			if (HuntSpawns.byWater(world, at)) {
+				break;
+			}
+		}
+		return ChunkPos.containing(at);
 	}
 
 	private boolean loaded(final ServerLevel world) {
