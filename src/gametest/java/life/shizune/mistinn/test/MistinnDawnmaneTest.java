@@ -188,20 +188,33 @@ public final class MistinnDawnmaneTest {
 		});
 	}
 
-	/** Nor for having gone down to the bottom of it; and once they are out of there, so is it. */
-	@GameTest(maxTicks = 3200)
-	public void theOneAtTheBottomOfTheLake(final GameTestHelper helper) {
-		ServerLevel level = helper.getLevel();
-		BlockPos middle = ground(level, 11);
-		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-40, -13, 14), middle.offset(40, -1, 54))) {
-			boolean edge = each.getY() == middle.getY() - 13 || each.getZ() == middle.getZ() + 14 || each.getZ() == middle.getZ() + 54 || Math.abs(each.getX() - middle.getX()) == 40;
+	/** Water this deep to one side of the ground, which has a bed and edges to it. */
+	private static void floods(final ServerLevel level, final BlockPos middle, final int deep) {
+		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-40, -deep - 1, 14), middle.offset(40, -1, 54))) {
+			BlockPos off = each.subtract(middle);
+			boolean edge = off.getY() == -deep - 1 || off.getZ() == 14 || off.getZ() == 54 || Math.abs(off.getX()) == 40;
 			level.setBlock(each, edge ? Blocks.BEDROCK.defaultBlockState() : Blocks.WATER.defaultBlockState(), 2);
 		}
-		spar(helper, middle, new Vec3(0.0, -11.9, 34.0), DawnSpar.Style.STAYS, 0.7F, 0.0F, LASTS, spar -> {
-			helper.assertTrue(spar.wrong.isEmpty(), "" + spar.wrong);
-			helper.assertTrue(spar.struck() >= 6 && spar.kinds() >= 6, "down there it lands " + spar.struck() + " blows, and knows " + spar.kinds() + " things to do");
-			helper.succeed();
+	}
+
+	private static void downThere(final GameTestHelper helper, final int nth, final int deep, final double at) {
+		BlockPos middle = ground(helper.getLevel(), nth);
+		floods(helper.getLevel(), middle, deep);
+		spar(helper, middle, new Vec3(0.0, at, 34.0), DawnSpar.Style.STAYS, 0.7F, 0.0F, spar -> {
+			helper.assertTrue(spar.struck() >= 8 && spar.kinds() >= 6, "down there it lands " + spar.struck() + " blows, and knows " + spar.kinds() + " things to do");
 		});
+	}
+
+	/** Nor for having gone down to the bottom of it. */
+	@GameTest(maxTicks = 2500)
+	public void theOneAtTheBottomOfTheLake(final GameTestHelper helper) {
+		downThere(helper, 11, 12, -11.9);
+	}
+
+	/** Nor for keeping half way down, with nothing near it for anybody to stand on. */
+	@GameTest(maxTicks = 2500)
+	public void theOneHalfWayDown(final GameTestHelper helper) {
+		downThere(helper, 13, 20, -8.0);
 	}
 
 	/** No dice: nothing it thinks with knows how to throw any. */

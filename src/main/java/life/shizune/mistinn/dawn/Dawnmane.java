@@ -46,7 +46,8 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 	/** How much light there is in it, and over that whether it has its mind on anybody. */
 	private static final EntityDataAccessor<Integer> DATA_LIGHT = SynchedEntityData.defineId(Dawnmane.class, EntityDataSerializers.INT);
 	private static final int MINDING = 1 << 8;
-	private static final int UNDER = 1 << 9;
+	/** How high up in the water it stands. */
+	private static final EntityDataAccessor<Float> DATA_BORNE = SynchedEntityData.defineId(Dawnmane.class, EntityDataSerializers.FLOAT);
 	/** The share of its health a visitor does not stay to lose. */
 	private static final float STAYS_FOR = 0.75F;
 	/** How long it lies once it has been brought down, in ticks. */
@@ -82,6 +83,7 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 	protected void defineSynchedData(final SynchedEntityData.Builder builder) {
 		super.defineSynchedData(builder);
 		builder.define(DATA_LIGHT, 8);
+		builder.define(DATA_BORNE, Float.POSITIVE_INFINITY);
 	}
 
 	/** It goes by its own mind and nothing the game has for one. */
@@ -232,13 +234,19 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 
 	/** Water bears it as the ground does, unless it has gone down through that after somebody. */
 	@Override
-	protected boolean treadsWater() {
-		return this.level().isClientSide() ? (this.entityData.get(DATA_LIGHT) & UNDER) == 0 : !this.will.deep().under();
+	protected float borne() {
+		return this.entityData.get(DATA_BORNE);
+	}
+
+	/** It is at this height that water bears it from now on. */
+	void bears(final float height) {
+		this.entityData.set(DATA_BORNE, height);
 	}
 
 	@Override
 	protected double sinks(final float by) {
-		return this.will.deep().rises() ? DawnDeep.RISES : super.sinks(by);
+		double up = this.will.deep().rises();
+		return Double.isNaN(up) ? super.sinks(by) : up;
 	}
 
 	@Override
@@ -260,7 +268,7 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 	/** Sets it to a move from its beginning. */
 	public void perform(final DawnMove move) {
 		this.flying = false;
-		this.plunges = !this.treadsWater();
+		this.plunges = this.borne() < 0.0F && Float.isInfinite(this.borne());
 		if (move != DawnMove.RETURN) {
 			this.will.prints().quiet();
 		}
@@ -366,7 +374,7 @@ public final class Dawnmane extends LivingBeast implements Firstborn {
 		Vec3 at = this.position();
 		this.embers.tick(this.wasAt == null || this.doing().suffered() ? 0.0 : at.subtract(this.wasAt).horizontalDistance() / this.getScale());
 		this.wasAt = at;
-		this.entityData.set(DATA_LIGHT, this.embers.told() | (this.getTarget() == null ? 0 : MINDING) | (this.will.deep().under() ? UNDER : 0));
+		this.entityData.set(DATA_LIGHT, this.embers.told() | (this.getTarget() == null ? 0 : MINDING));
 		this.bar.setVisible(this.minding());
 		super.customServerAiStep(level);
 	}

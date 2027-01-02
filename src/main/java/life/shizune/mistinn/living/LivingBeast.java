@@ -102,20 +102,20 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	/** The body's move for one of the kind's own numbers; null for simply standing or going. */
 	protected abstract @Nullable Clip clip(int move);
 
-	/** Whether water bears it just now as the ground would. */
-	protected boolean treadsWater() {
-		return false;
+	/** How high up water bears it just now as the ground would: without end, on the top of it, and if less than anything, nowhere. */
+	protected float borne() {
+		return Float.NEGATIVE_INFINITY;
 	}
 
 	@Override
 	public boolean canStandOnFluid(final FluidState fluid) {
-		return this.treadsWater() && fluid.is(FluidTags.WATER);
+		return this.borne() == Float.POSITIVE_INFINITY && fluid.is(FluidTags.WATER);
 	}
 
 	/** As high as still water stands in its block. */
 	@Override
 	public VoxelShape getLiquidCollisionShape() {
-		return this.treadsWater() ? BlockGround.STILL : super.getLiquidCollisionShape();
+		return this.borne() == Float.POSITIVE_INFINITY ? BlockGround.STILL : super.getLiquidCollisionShape();
 	}
 
 	/** Its parts as they lie at rest, in a fixed order, and the bone each follows. */
@@ -149,7 +149,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	public Body body() {
 		if (this.body == null) {
 			// one made for a page stands on nothing but its own height
-			this.ground = this.pictured() ? (x, z, from) -> this.getY() : new BlockGround(this.level(), this::getScale, this::treadsWater);
+			this.ground = this.pictured() ? (x, z, from) -> this.getY() : new BlockGround(this.level(), this::getScale, this::borne);
 			this.body = new Body(Skeleton.of(this.frame()), this.build(), this.carriage(), this.ground);
 			this.body.dress = this.dress(this.body.pose.bones);
 			this.shots = new float[STEPS + 1][this.body.pose.bones.size() * 12];
@@ -286,7 +286,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 		if (this.pictured()) {
 			return 0.0F;
 		}
-		return Leap.high(this.level(), this.position(), this.treadsWater());
+		return Leap.high(this.level(), this.position(), this.borne());
 	}
 
 	// ── Going ──────────────────────────────────────────────────────

@@ -212,8 +212,8 @@ public final class Rougeveil extends LivingBeast implements Firstborn {
 
 	/** Water bears it as the ground does. */
 	@Override
-	protected boolean treadsWater() {
-		return true;
+	protected float borne() {
+		return Float.POSITIVE_INFINITY;
 	}
 
 	@Override

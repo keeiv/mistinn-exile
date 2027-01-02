@@ -1,6 +1,5 @@
 package life.shizune.mistinn.living;
 
-import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,10 +23,10 @@ final class BlockGround implements Ground {
 
 	private final Level level;
 	private final DoubleSupplier scale;
-	private final BooleanSupplier borne;
+	private final DoubleSupplier borne;
 	private final BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 
-	BlockGround(final Level level, final DoubleSupplier scale, final BooleanSupplier borne) {
+	BlockGround(final Level level, final DoubleSupplier scale, final DoubleSupplier borne) {
 		this.level = level;
 		this.scale = scale;
 		this.borne = borne;
@@ -49,8 +48,9 @@ final class BlockGround implements Ground {
 			}
 			VoxelShape shape = state.getCollisionShape(this.level, this.at);
 			if (shape.isEmpty()) {
-				if (this.borne.getAsBoolean() && state.getFluidState().is(FluidTags.WATER) && y + SURFACE <= height + 1.0E-4) {
-					return (y + SURFACE) / by;
+				double to = Math.min(this.borne.getAsDouble(), y + SURFACE);
+				if (to >= y && to <= height + 1.0E-4 && state.getFluidState().is(FluidTags.WATER)) {
+					return to / by;
 				}
 				continue;
 			}
