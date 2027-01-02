@@ -33,10 +33,12 @@ final class RougeFork {
 	private static final double LIKELY = 0.15;
 	/** How much further somebody walks on who has begun to, before they see what is coming, in metres. */
 	private static final double WALKS_ON = 1.5;
+	/** How far out it allows for being about where somebody will be, in metres. */
+	private static final double UNSURE = 1.1;
 	/** How late it sees, in seconds. */
 	private static final float SIGHT = 0.15F;
-	/** How much more it is worth to have struck somebody it was not looking at. */
-	private static final double UNAWARE = 1.25;
+	/** How likely somebody it is not looking at is to take it that this is none of theirs, and to stay as they are. */
+	private static final double UNAWARE = 0.6;
 	/** From how fast on somebody is not going anywhere on their feet, in metres a second. */
 	private static final double FLINGS = 6.4;
 
@@ -94,10 +96,9 @@ final class RougeFork {
 			}
 		}
 		for (Quarry each : others) {
-			// somebody it is not looking at takes it that this is none of theirs
 			for (RougeMove other : this.turns(doing)) {
 				Turned one = this.would(level, each, other, RougeThought.BALKS, this.soon(each, RougeThought.BALKS + Guess.REACTS));
-				if (one != null && (best == null || one.harm * (best.sight.foe() == this.foe ? UNAWARE : 1.0) > best.harm + 1.0E-6)) {
+				if (one != null && (best == null || one.harm > best.harm + 1.0E-6)) {
 					best = one;
 				}
 			}
@@ -174,13 +175,25 @@ final class RougeFork {
 			if (blow == null || !Guess.leaves(blow, sight.stand(), sight::inside) || !this.sparesThem(level, blow, one, yaw)) {
 				continue;
 			}
-			double harm = Guess.expects(blow, sight.stand(), one.model(), other.family(), sight.near(), RougeRepertoire.out(other), (x, z, chance) -> {
-			});
+			double harm = this.expects(blow, sight, other);
 			if (harm >= 2.0 && (best == null || harm > best.harm + 1.0E-6)) {
 				best = new Turned(other, aim, stride, sight, place, harm);
 			}
 		}
 		return best;
+	}
+
+	/** What a blow is likely to do to them, seeing that nobody is ever quite where they are taken to be: one that is good to either side of that as well is the better for it. */
+	private double expects(final Coming blow, final RougeSight sight, final RougeMove move) {
+		double sum = 0.0;
+		for (int i = -1; i <= 1; i++) {
+			Guess.Stand at = sight.stand();
+			Guess.Stand by = new Guess.Stand(at.x() - at.awayZ() * i * UNSURE, at.y(), at.z() + at.awayX() * i * UNSURE, at.vx(), at.vz(), at.awayX(), at.awayZ(), at.busy());
+			sum += Guess.expects(blow, by, sight.foe().model(), move.family(), sight.near(), RougeRepertoire.out(move), (x, z, chance) -> {
+			});
+		}
+		double harm = sum / 3.0;
+		return sight.foe() == this.foe ? harm : harm + (sight.harm(blow) - harm) * UNAWARE;
 	}
 
 	/** Whether whoever else it would come to has a way out from under it as well. */
@@ -223,10 +236,9 @@ final class RougeFork {
 	/** What it may go over to from this, as far as it lets them see that yet: two things at first, and more once they have met those. */
 	List<RougeMove> turns(final RougeMove from) {
 		// one that is over at once, and one that is a while in coming: whoever is quick is caught by the second and not by the first
-		List<RougeMove> all = new ArrayList<>(List.of(RougeMove.BITE, from == RougeMove.LUNGE ? RougeMove.POUNCE : RougeMove.LUNGE));
+		List<RougeMove> all = new ArrayList<>(List.of(RougeMove.TWICE_LEFT, RougeMove.TWICE_RIGHT, from == RougeMove.LUNGE ? RougeMove.POUNCE : RougeMove.LUNGE));
 		if (this.times >= TAUGHT || this.will.stage() > 0) {
-			all.add(RougeMove.TWICE_LEFT);
-			all.add(RougeMove.TWICE_RIGHT);
+			all.add(RougeMove.BITE);
 		}
 		if (this.times >= TAUGHT_MORE || this.will.stage() > 1) {
 			all.add(RougeMove.CLAW_LEFT);
