@@ -126,6 +126,8 @@ public final class MistinnThornMannersTest {
 	@GameTest(maxTicks = 2400)
 	public void itDigsBeforeItPlants(final GameTestHelper helper) {
 		Seen seen = new Seen(helper, 23);
+		// nor may it be brought down by chance before there is anything to take
+		seen.hunt.prey.setNoAi(true);
 		helper.onEachTick(() -> {
 			seen.step();
 			if (seen.has(ThornMove.WATCH) && seen.tick % 10 == 0 && seen.hunt.prey.getHealth() > 16.0F) {
