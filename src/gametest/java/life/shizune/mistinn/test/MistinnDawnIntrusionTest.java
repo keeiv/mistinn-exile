@@ -58,6 +58,7 @@ public final class MistinnDawnIntrusionTest {
 		private final ServerPlayer hunter;
 		private final Dawnmane dawn;
 		private final List<Entry> entries = new ArrayList<>();
+		/** How far off it was at the most while it went round them, before it first came in and after every time it had. */
 		private final List<Double> off = new ArrayList<>();
 		private int tick;
 		private int times;
@@ -122,8 +123,11 @@ public final class MistinnDawnIntrusionTest {
 				}
 			}
 			this.hunter.setHealth(this.hunter.getMaxHealth());
-			if (this.tick % 40 == 0 && doing == DawnMove.NONE && this.tick > 120) {
-				this.off.add(this.dawn.position().subtract(this.hunter.position()).horizontalDistance());
+			if (this.tick > 120 && doing == DawnMove.NONE && DawnHand.minds(this.dawn).equals("ROUND")) {
+				while (this.off.size() <= this.entries.size()) {
+					this.off.add(0.0);
+				}
+				this.off.set(this.entries.size(), Math.max(this.off.getLast(), this.dawn.position().subtract(this.hunter.position()).horizontalDistance()));
 			}
 		}
 
@@ -172,8 +176,8 @@ public final class MistinnDawnIntrusionTest {
 			helper.assertTrue(!hunt.great, "it does not hold back: it has called, or burned, with nobody having laid a hand on it");
 			helper.assertTrue(hunt.unwarned == 0, "it strikes them unwarned " + hunt.unwarned + " times");
 			helper.assertTrue(hunt.entries.stream().filter(each -> each.struck >= 0).allMatch(each -> each.struck - each.warned >= 40), "the warning is too short: " + hunt.entries);
-			helper.assertTrue(hunt.off.size() > 8 && hunt.off.subList(0, 4).stream().mapToDouble(d -> d).average().orElse(0.0)
-				> hunt.off.subList(hunt.off.size() - 4, hunt.off.size()).stream().mapToDouble(d -> d).average().orElse(0.0) + 3.0, "the ring does not close: " + hunt.off);
+			helper.assertTrue(hunt.off.size() >= 4 && hunt.off.get(0) > hunt.off.get(1) && hunt.off.get(1) > hunt.off.get(2) && hunt.off.get(0) > hunt.off.get(3) + 3.0,
+				"the ring does not close: " + hunt.off);
 			helper.assertTrue(hunt.left > 0.5F, "the beast was none of its business, and has " + hunt.left + " left");
 		});
 	}
