@@ -7,6 +7,8 @@ import java.util.function.IntFunction;
 import life.shizune.mistinn.wits.Way;
 import life.shizune.mistinn.wits.WayTrial;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /** Puts the rougeveil into a state a test wants to look at, and tells what has become of it. */
@@ -34,6 +36,43 @@ public final class RougeHand {
 	/** Another of it here, that is at somebody there. */
 	public static void others(final Rougeveil rouge, final Vec3 from, final Vec3 at) {
 		RougeHollow.of(rouge, from, at, RougeMove.LUNGE);
+	}
+
+	/** What it is about in a hunt that is not its own, how often it has been found there, and the others of it that stand about. */
+	public static String minds(final Rougeveil rouge) {
+		return rouge.will().errand().about().name();
+	}
+
+	public static int found(final Rougeveil rouge) {
+		return rouge.will().errand().found();
+	}
+
+	public static List<RougeHollow> others(final Rougeveil rouge) {
+		return rouge.level().getEntitiesOfClass(RougeHollow.class, rouge.getBoundingBox().inflate(80.0), each -> !each.isRemoved());
+	}
+
+	/** Has others of it stand at these places and look at somebody, for so many ticks. */
+	public static void stand(final Rougeveil rouge, final LivingEntity at, final int ticks, final Vec3... places) {
+		rouge.will().hollows().stand(List.of(places), at, ticks);
+	}
+
+	/** How many moves it has begun on that were meant for somebody. */
+	public static int acts(final Rougeveil rouge) {
+		return rouge.will().mind().acts();
+	}
+
+	public static boolean knows(final Rougeveil rouge, final Entity who) {
+		return rouge.will().mind().of(who) != null;
+	}
+
+	/** Whether it has begun on whoever is there. */
+	public static boolean fights(final Rougeveil rouge) {
+		return rouge.will().alone().fights();
+	}
+
+	/** When something of its last struck this one, or long ago. */
+	public static long struckAt(final Rougeveil rouge, final Entity who) {
+		return knows(rouge, who) ? rouge.will().mind().of(who).struckAt() : 0L;
 	}
 
 	/** Sets flowers here, to come up as its nine do. */

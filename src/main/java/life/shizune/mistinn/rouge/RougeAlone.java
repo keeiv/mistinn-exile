@@ -57,6 +57,11 @@ final class RougeAlone {
 		this.struck = true;
 	}
 
+	/** Its round begins with what it sings, and whoever has come out after it hears where it is. */
+	void sings() {
+		this.turnsTo(Day.SINGS);
+	}
+
 	/** Whether it is to keep to where it is, and do no more than it is told. */
 	void bides(final boolean still) {
 		this.bides = still;

@@ -58,6 +58,7 @@ public final class MistinnRougeLookTest implements FabricClientGameTest {
 			context.waitTicks(30);
 			this.view(context, world, "26 207 -26 facing 0 205 -12", "rouge-nine-tails");
 			this.told(context, world);
+			this.hides(context, world);
 			this.opens(context, world);
 			this.goes(context, world);
 			this.suffers(context, world);
@@ -86,6 +87,16 @@ public final class MistinnRougeLookTest implements FabricClientGameTest {
 		this.moment(context, world, RougeMove.LASH, 25, "26 207 -8 facing 0 208 -6", "rouge-lash");
 		this.moment(context, world, RougeMove.COIL_LEFT, 40, "24 214 30 facing 0 202 12", "rouge-coils");
 		this.moment(context, world, RougeMove.SEEN, 30, "14 202 22 facing 0 203 2", "rouge-seen");
+	}
+
+	/** Three of it, and only one of them there: the others have no shadow, and petals come off them. */
+	private void hides(final ClientGameTestContext context, final TestSingleplayerContext world) {
+		this.does(world, one -> RougeHand.stand(one, one.level().players().getFirst(), 120, new Vec3(-16.0, 200.0, 4.0), new Vec3(16.0, 200.0, 4.0)));
+		context.waitTicks(40);
+		this.view(context, world, "0 207 42 facing 0 204 0", "rouge-three-of-it", 20);
+		this.view(context, world, "9 203 22 facing 15 203 4", "rouge-which-is-it", 2);
+		context.waitTicks(90);
+		check(context, one -> RougeHand.others(one).isEmpty(), "the others of it stand there for ever");
 	}
 
 	/** All of it at once, by day and by night, and what there is left of it then. */

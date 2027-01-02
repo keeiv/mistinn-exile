@@ -240,7 +240,7 @@ public final class MistinnDawnIntrusionTest {
 		Map<String, Integer> free = VisitChecks.rolls(level, hunter, HuntEntities.CINDERBACK.create(level, EntitySpawnReason.LOAD), 500);
 		level.getServer().overworld().setAttached(WorldMode.ATTACHMENT, was);
 		level.getServer().getPlayerList().remove(hunter);
-		helper.assertTrue(come.size() == 2 && come.values().stream().allMatch(many -> many > 900 && many < 1100), "one in five each: " + come);
+		helper.assertTrue(come.size() == 3 && come.values().stream().allMatch(many -> many > 900 && many < 1100), "one in five each: " + come);
 		helper.assertTrue(own.isEmpty() && free.isEmpty(), "on a hunt of their own " + own + ", and outside the story " + free);
 		helper.succeed();
 	}

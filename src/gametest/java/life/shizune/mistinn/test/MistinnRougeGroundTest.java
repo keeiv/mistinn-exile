@@ -32,6 +32,25 @@ public final class MistinnRougeGroundTest {
 		});
 	}
 
+	/** Nor for standing on a hillside that it cannot climb, with nowhere up there for it to come to: whoever is no higher than its breast it strikes from where it is. */
+	@GameTest(maxTicks = 2500)
+	public void theOneOnAHillside(final GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos middle = MistinnRougeTest.ground(level, 34);
+		for (BlockPos each : BlockPos.betweenClosed(middle.offset(-40, 0, 18), middle.offset(40, 24, 40))) {
+			int over = each.getY() - middle.getY();
+			int in = each.getZ() - middle.getZ() - 18;
+			if (over < (in < 4 ? 4 : 4 + (in - 3) * 2)) {
+				level.setBlock(each, Blocks.BEDROCK.defaultBlockState(), 2);
+			}
+		}
+		MistinnRougeTest.spar(helper, middle, new Vec3(0.0, 4.0, 19.5), RougeSpar.Style.STAYS, 0.7F, 0.0F, 0, LASTS, spar -> {
+			helper.assertTrue(spar.wrong.isEmpty(), "" + spar.wrong);
+			helper.assertTrue(spar.struck() >= 8 && spar.kinds() >= 5, "it lands " + spar.struck() + " blows on somebody up there, and knows " + spar.kinds() + " things to do");
+			helper.succeed();
+		});
+	}
+
 	/** Nor for being out in the water. */
 	@GameTest(maxTicks = 2500)
 	public void theOneInTheLake(final GameTestHelper helper) {

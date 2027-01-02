@@ -3,8 +3,10 @@ package life.shizune.mistinn.rouge;
 import java.util.List;
 import life.shizune.mistinn.body.Blows;
 import life.shizune.mistinn.hunt.BeastPart;
+import life.shizune.mistinn.hunt.Firstborn;
 import life.shizune.mistinn.hunt.GreatBeast;
 import life.shizune.mistinn.hunt.HuntRewards;
+import life.shizune.mistinn.hunt.Summons;
 import life.shizune.mistinn.living.Body;
 import life.shizune.mistinn.living.Build;
 import life.shizune.mistinn.living.Carriage;
@@ -13,6 +15,7 @@ import life.shizune.mistinn.living.Dress;
 import life.shizune.mistinn.living.Hands;
 import life.shizune.mistinn.living.LivingBeast;
 import life.shizune.mistinn.living.Skeleton;
+import life.shizune.mistinn.registry.HuntItems;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -35,9 +39,9 @@ import org.jspecify.annotations.Nullable;
  * 豔妖龍: the third of the firstborn. Of the other two one goes by what a thing costs and the other by where everybody stands;
  * this one goes by what somebody thinks it is going to do. What it does is in {@link RougeMove}, what its body strikes in
  * {@link RougeBlows}, what has been done to it in {@link RougeWounds}, how many of its tails are open in {@link RougeTails}, and
- * what it is after in {@link RougeWill}. There is nowhere yet that it is to be met.
+ * what it is after in {@link RougeWill}. Like the others it is met by its letter, or as it walks in on a hunt ({@link RougeErrand}).
  */
-public final class Rougeveil extends LivingBeast {
+public final class Rougeveil extends LivingBeast implements Firstborn {
 	/** The name what is learned of a hunter is kept under, and its bones and its hide. */
 	static final String KIND = "rougeveil";
 	/** How many of its tails are open, and over that what else there is to be seen of what it means. */
@@ -52,6 +56,10 @@ public final class Rougeveil extends LivingBeast {
 	private static final int LINGERS = 600;
 	private static final float HURRIES = 3.2F;
 
+	/** The share of its health a visitor does not stay to lose. */
+	private static final float STAYS_FOR = 0.75F;
+
+	private final Summons summons = new Summons(this, STAYS_FOR, false);
 	private final RougeWounds wounds = new RougeWounds(this);
 	private final RougeBlows blows = new RougeBlows(this);
 	private final RougeNoise noise = new RougeNoise(this);
@@ -83,6 +91,40 @@ public final class Rougeveil extends LivingBeast {
 	/** It goes by its own mind and nothing the game has for one. */
 	@Override
 	protected void registerGoals() {
+	}
+
+	// ── Who it is here for ─────────────────────────────────────────
+
+	@Override
+	public GreatBeast beast() {
+		return this;
+	}
+
+	@Override
+	public Summons summons() {
+		return this.summons;
+	}
+
+	@Override
+	public Item keepsake() {
+		return HuntItems.UNFADING_BLOOM;
+	}
+
+	@Override
+	public void awaits() {
+		this.will.alone().sings();
+	}
+
+	@Override
+	public void visits(final GreatBeast quarry, final boolean again) {
+		this.summons.visits();
+		this.will.errand().after(quarry);
+	}
+
+	/** Found as often as it likes it has not been driven anywhere. */
+	@Override
+	public String parting() {
+		return this.will.errand().pleased() ? "pleased" : Firstborn.super.parting();
 	}
 
 	// ── What it is made of ─────────────────────────────────────────
@@ -303,6 +345,9 @@ public final class Rougeveil extends LivingBeast {
 			this.discard();
 			return;
 		}
+		if (this.level() instanceof ServerLevel && this.visiting() && this.repulsed()) {
+			this.leave();
+		}
 		super.tick();
 	}
 
@@ -391,7 +436,13 @@ public final class Rougeveil extends LivingBeast {
 			// a blade goes through petals
 			return false;
 		}
-		return !this.leaving() && super.hurtServer(level, source, source.getEntity() instanceof GreatBeast ? amount * 0.25F : amount);
+		return !this.summons.bars(source) && !this.leaving() && super.hurtServer(level, source, this.summons.weighs(source, amount));
+	}
+
+	@Override
+	public void setHealth(final float health) {
+		// the game sets it once before any of this is made
+		super.setHealth(this.summons == null ? health : this.summons.leaves(health));
 	}
 
 	@Override

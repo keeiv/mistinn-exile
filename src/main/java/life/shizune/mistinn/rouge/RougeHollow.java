@@ -35,6 +35,8 @@ public final class RougeHollow extends LivingBeast {
 	private static final float STAYS = 0.1F;
 
 	private @Nullable Rougeveil rouge;
+	/** For how long it stands about and does as the other does, in ticks: nothing for one that begins on something of its own. */
+	private int stands;
 
 	public RougeHollow(final EntityType<? extends RougeHollow> type, final Level level) {
 		super(type, level);
@@ -57,7 +59,7 @@ public final class RougeHollow extends LivingBeast {
 		}
 		hollow.aimAt(at.add(0.0, 1.0, 0.0));
 		hollow.setMove(move.ordinal());
-		hollow.stride = RougeThought.stride(move, at.subtract(from).horizontalDistance());
+		hollow.stride = move == RougeMove.NONE ? 1.0F : RougeThought.stride(move, at.subtract(from).horizontalDistance());
 		RougeWill.petals(level, from.add(0.0, 4.0, 0.0), 80, 5.0);
 		level.playSound(null, from.x, from.y, from.z, RougeSounds.PETALS, SoundSource.HOSTILE, 1.0F, 1.1F);
 		return hollow;
@@ -69,6 +71,25 @@ public final class RougeHollow extends LivingBeast {
 
 	public RougeMove doing() {
 		return RougeMove.of(this.move());
+	}
+
+	/** It is one of several that stand about somebody, for so long. */
+	void stands(final LivingEntity at, final int ticks) {
+		this.stands = ticks;
+		this.lookAt(at);
+	}
+
+	/** Whatever the other does it does as well. */
+	void follows() {
+		if (this.stands > 0 && this.rouge != null && this.doing() != this.rouge.doing() && this.rouge.doing().idle()) {
+			this.setMove(this.rouge.doing().ordinal());
+		}
+	}
+
+	/** Whether it has been there for as long as it is to be. */
+	private boolean spent() {
+		float[] when = this.doing().when();
+		return this.stands > 0 ? this.tickCount > this.stands : when == null || this.moment() > when[0] + STAYS;
 	}
 
 	/** It is petals again. */
@@ -85,8 +106,7 @@ public final class RougeHollow extends LivingBeast {
 	public void tick() {
 		if (this.level() instanceof ServerLevel level) {
 			this.bar.setVisible(false);
-			float[] when = this.doing().when();
-			if (this.rouge == null || this.rouge.isRemoved() || !this.rouge.isAlive() || when == null || this.moment() > when[0] + STAYS) {
+			if (this.rouge == null || this.rouge.isRemoved() || !this.rouge.isAlive() || this.spent()) {
 				this.scatters();
 				return;
 			}
@@ -102,8 +122,11 @@ public final class RougeHollow extends LivingBeast {
 	/** Only a hunter's own hand finds out that there is nothing there. */
 	@Override
 	public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
-		if (source.getEntity() instanceof Player && !this.isRemoved()) {
+		if (source.getEntity() instanceof Player hunter && !this.isRemoved()) {
 			this.scatters();
+			if (this.stands > 0 && this.rouge != null) {
+				this.rouge.will().errand().fooled(hunter, this.position());
+			}
 			return true;
 		}
 		return false;
