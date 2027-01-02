@@ -13,6 +13,8 @@ public final class Drive {
 	public float grip = 1.0F;
 	/** How much quicker it comes round than on its feet: more than 1 on the wing, where there is nothing under it to turn upon. */
 	public float nimble = 1.0F;
+	/** Whether it is driven through the air by what it blows behind it: it loses no way by coming round, and comes round as hard as it can until it is all but there. */
+	public boolean blown;
 
 	public Drive(final Build build) {
 		this.build = build;
@@ -25,7 +27,7 @@ public final class Drive {
 	public void step(final float want, final float off, final boolean haste, final float time) {
 		float most = Math.min(want, this.build.most());
 		// it does not walk hard away from where it is not yet facing
-		most *= Math.clamp(1.25F - Math.abs(off) / 80.0F, 0.0F, 1.0F);
+		most *= this.blown ? 1.0F : Math.clamp(1.25F - Math.abs(off) / 80.0F, 0.0F, 1.0F);
 		float change = most - this.speed;
 		float limit = (change > 0.0F ? this.build.gather() : haste ? this.build.haste() : this.build.shed()) * this.grip * time;
 		this.speed += Math.clamp(change, -limit, limit);
@@ -34,7 +36,7 @@ public final class Drive {
 		round *= this.nimble;
 		// it begins to straighten in time to stop on the mark, not past it
 		float stops = (float) Math.sqrt(2.0F * this.build.turnGather() * this.nimble * Math.abs(off)) * 0.85F;
-		float wants = Math.copySign(Math.min(Math.min(round, stops), Math.abs(off) * 2.0F), off);
+		float wants = Math.copySign(Math.min(Math.min(round, stops), Math.abs(off) * (this.blown ? 5.0F : 2.0F)), off);
 		float pull = this.build.turnGather() * this.nimble * this.grip * time;
 		this.turning += Math.clamp(wants - this.turning, -pull, pull);
 	}

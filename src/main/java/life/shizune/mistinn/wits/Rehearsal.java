@@ -132,12 +132,15 @@ public final class Rehearsal {
 		}
 		Body body = this.made.get();
 		this.bears.accept(body);
+		if (act.aloft() > 0.0F) {
+			act.bears(body);
+		}
 		boolean high = clip.moves(Channel.GO_UP) && clip.at(Channel.GO_UP, clip.length) < 0.0F;
-		double up = high ? HIGH : 0.0;
+		double up = act.aloft() > 0.0F ? act.aloft() : high ? HIGH : 0.0;
 		body.stand(0.0, up, 0.0, 0.0F);
 		body.aim(aimX, 1.0, aimZ);
 		body.look(aimX, 1.62, aimZ, 1.0F);
-		body.airborne = high;
+		body.airborne = up > 0.0;
 		body.play(null, 0.0F);
 		for (int i = 0; i < LOOKS; i++) {
 			body.step(0.0, up, 0.0, 0.0F, STEP);
