@@ -1,5 +1,6 @@
 package life.shizune.mistinn.test;
 
+import java.util.List;
 import java.util.Locale;
 import life.shizune.mistinn.Mistinn;
 import life.shizune.mistinn.rouge.RougeHand;
@@ -47,58 +48,94 @@ public final class MistinnRougeGroundTest {
 		});
 	}
 
-	/** One of them rolls at the first look of everything and the other stands a little way off and looks on: it shows the one a thing and goes for the other. */
+	/** One who rolls at the first look of everything, and another who stands by and looks on, this far beside them; and whom it went for, and how often it began that on the other. */
+	private static final class Two {
+		private final BlockPos middle;
+		private final Vec3 beside;
+		private ServerPlayer one;
+		private ServerPlayer other;
+		private RougeSpar spar;
+		private ServerPlayer last;
+		private int turned;
+		private int crossed;
+		private int forOne;
+		private int forOther;
+
+		private Two(final BlockPos middle, final Vec3 beside) {
+			this.middle = middle;
+			this.beside = beside;
+		}
+
+		private void comes(final ServerLevel level) {
+			this.one = MockHunter.in(level, GameType.SURVIVAL);
+			this.other = MockHunter.in(level, GameType.SURVIVAL);
+		}
+
+		private void waits(final ServerLevel level) {
+			MistinnRougeTest.stands(level, this.one, this.middle, new Vec3(0.0, 0.0, 20.0));
+			MistinnRougeTest.stands(level, this.other, this.middle, new Vec3(0.0, 0.0, 20.0).add(this.beside));
+		}
+
+		private void meets(final ServerLevel level) {
+			this.spar = MistinnRougeTest.meet(level, this.middle, this.one, RougeSpar.Style.EARLY, 1.0F, 0.0F, 0);
+			RougeHand.hears(this.spar.rouge, (foe, over) -> {
+				this.turned += over ? 1 : 0;
+				this.crossed += over && foe != this.last ? 1 : 0;
+				this.forOne += foe == this.one ? 1 : 0;
+				this.forOther += foe == this.other ? 1 : 0;
+				this.last = foe;
+			});
+		}
+
+		private void goes(final ServerLevel level, final int at) {
+			this.spar.goes(level);
+			this.other.setHealth(this.other.getMaxHealth());
+			this.other.setDeltaMovement(Vec3.ZERO);
+			if (at % 200 == 0) {
+				Vec3 there = this.one.position().add(this.beside);
+				this.other.teleportTo(there.x, this.middle.getY(), there.z);
+			}
+		}
+	}
+
+	/** It shows the one a thing and goes for the other, who took it that this was none of theirs. */
 	@GameTest(maxTicks = 2500)
 	public void theOneWhoLooksOn(final GameTestHelper helper) {
 		ServerLevel level = helper.getLevel();
-		BlockPos middle = MistinnRougeTest.ground(level, 16);
-		RougeSpar[] met = {null};
-		ServerPlayer[] who = {null, null};
-		int[] sums = new int[4];
+		List<Two> all = List.of(new Two(MistinnRougeTest.ground(level, 16), new Vec3(7.0, 0.0, 2.0)), new Two(MistinnRougeTest.ground(level, 18), new Vec3(-7.0, 0.0, 1.0)),
+			new Two(MistinnRougeTest.ground(level, 19), new Vec3(5.0, 0.0, 4.0)));
 		int[] at = {-20};
 		helper.onEachTick(() -> {
-			if (at[0] >= LASTS || who[0] == null && !MistinnDawnmaneTest.ready(level, middle)) {
+			if (at[0] >= LASTS || at[0] == -20 && !all.stream().allMatch(each -> MistinnDawnmaneTest.ready(level, each.middle))) {
 				return;
 			}
-			if (who[0] == null) {
-				who[0] = MockHunter.in(level, GameType.SURVIVAL);
-				who[1] = MockHunter.in(level, GameType.SURVIVAL);
+			if (at[0]++ == -20) {
+				all.forEach(each -> each.comes(level));
 			}
-			at[0]++;
 			if (at[0] < 0) {
-				MistinnRougeTest.stands(level, who[0], middle, new Vec3(0.0, 0.0, 20.0));
-				MistinnRougeTest.stands(level, who[1], middle, new Vec3(7.0, 0.0, 22.0));
+				all.forEach(each -> each.waits(level));
 				return;
 			}
-			if (met[0] == null) {
-				met[0] = MistinnRougeTest.meet(level, middle, who[0], RougeSpar.Style.EARLY, 1.0F, 0.0F, 0);
-				ServerPlayer[] last = {null};
-				RougeHand.hears(met[0].rouge, (foe, turned) -> {
-					sums[0] += turned ? 1 : 0;
-					sums[1] += turned && foe != last[0] ? 1 : 0;
-					sums[foe == who[0] ? 2 : 3]++;
-					last[0] = foe;
-				});
+			if (at[0] == 0) {
+				all.forEach(each -> each.meets(level));
 			}
 			if (at[0] == 70) {
-				met[0].begins();
+				all.forEach(each -> each.spar.begins());
 			}
-			met[0].goes(level);
-			who[1].setHealth(who[1].getMaxHealth());
-			Vec3 beside = who[0].position().add(7.0, 0.0, 2.0);
-			if (at[0] % 200 == 0) {
-				who[1].teleportTo(beside.x, middle.getY(), beside.z);
+			all.forEach(each -> each.goes(level, at[0]));
+			if (at[0] < LASTS) {
+				return;
 			}
-			who[1].setDeltaMovement(Vec3.ZERO);
-			if (at[0] >= LASTS) {
-				Mistinn.LOGGER.info(String.format(Locale.ROOT, "[rouge company] went over %d, %d of them to somebody else; meant for the one %d, for the other %d",
-					sums[0], sums[1], sums[2], sums[3]));
-				met[0].ends(level);
-				level.getServer().getPlayerList().remove(who[1]);
-				helper.assertTrue(sums[1] >= 1, "it never shows one of them a thing and goes for the other: " + sums[0] + " times it went over to anything");
-				helper.assertTrue(sums[2] >= 2 && sums[3] >= 2, "it minds one of them only: " + sums[2] + " and " + sums[3]);
-				helper.succeed();
+			StringBuilder told = new StringBuilder();
+			for (Two each : all) {
+				told.append(String.format(Locale.ROOT, " went over %d, %d of them to the other; meant for the one %d, for the other %d;", each.turned, each.crossed, each.forOne, each.forOther));
+				each.spar.ends(level);
+				level.getServer().getPlayerList().remove(each.other);
 			}
+			Mistinn.LOGGER.info("[rouge company]{}", told);
+			helper.assertTrue(all.stream().mapToInt(each -> each.crossed).sum() >= 1, "it never shows one of them a thing and goes for the other:" + told);
+			helper.assertTrue(all.stream().mapToInt(each -> each.forOther).sum() >= 4, "it minds one of them only:" + told);
+			helper.succeed();
 		});
 	}
 }

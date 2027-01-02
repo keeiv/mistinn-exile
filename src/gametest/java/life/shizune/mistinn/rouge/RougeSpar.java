@@ -165,7 +165,7 @@ public final class RougeSpar {
 		}
 		this.answers(near, at);
 		Vec3 step = Vec3.ZERO;
-		Vec3 way = far < 0.01 ? new Vec3(0.0, 0.0, 1.0) : to.scale(1.0 / far);
+		Vec3 way = far < 0.01 ? this.in() : to.scale(1.0 / far);
 		if (this.rolling > 0) {
 			this.rolling--;
 			step = this.rolls.scale(ROLLED / ROLLS);
@@ -188,6 +188,13 @@ public final class RougeSpar {
 			next = this.middle.add(next.subtract(this.middle).multiply(1.0, 0.0, 1.0).normalize().scale(37.0));
 		}
 		this.faces(new Vec3(next.x, this.middle.y, next.z), near);
+	}
+
+	/** The way in to the middle of it for somebody who is under it already. */
+	private Vec3 in() {
+		double[] at = RougeSight.local(this.rouge.position(), this.rouge.getYRot(), this.hunter.position());
+		double[] off = RougeSight.off(at[0], at[1]);
+		return RougeSight.world(Vec3.ZERO, this.rouge.getYRot(), -off[0], -off[1]);
 	}
 
 	private void faces(final Vec3 at, final Vec3 what) {
@@ -215,11 +222,11 @@ public final class RougeSpar {
 		}
 		RougeMove move = this.rouge.doing();
 		List<Strike.Swing> all = move.swings();
-		if (this.style == Style.RUNS) {
+		boolean over = this.rouge.will().mind().turned();
+		if (this.style == Style.RUNS || this.style == Style.EARLY && over) {
+			// whoever goes by the first look of a thing has gone by that, and takes it that this was all
 			return;
 		}
-		// whoever goes by the first look of a thing goes by that; the quick one has learned that what it goes over to is meant
-		boolean over = this.rouge.will().mind().turned();
 		boolean early = this.style == Style.EARLY || (this.style == Style.QUICK || this.style == Style.SEER) && !over;
 		if (move == RougeMove.SHAM && this.answered == 0 && this.rouge.moment() >= EARLY_AT && (this.style == Style.EARLY || this.style == Style.QUICK)) {
 			this.rolls(near, at);
@@ -244,7 +251,8 @@ public final class RougeSpar {
 			ParryService.forget(this.hunter);
 			ParryService.raise(this.hunter);
 		} else if (this.style != Style.GREEDY || this.blows % 3 == 0) {
-			Vec3 to = near.subtract(at).multiply(1.0, 0.0, 1.0).normalize();
+			Vec3 off = near.subtract(at).multiply(1.0, 0.0, 1.0);
+			Vec3 to = off.length() < 0.01 ? this.in() : off.normalize();
 			this.rolls = new Vec3(to.z, 0.0, -to.x);
 			this.rolling = ROLLS;
 			this.rolledAt = this.tick;
