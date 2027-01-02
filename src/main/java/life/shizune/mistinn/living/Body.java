@@ -110,7 +110,7 @@ public final class Body {
 		this.holds = holds;
 		this.heads = holds.head();
 		this.hangs = holds.feet();
-		this.flight = new Flight(holds.winged());
+		this.flight = new Flight(holds.winged(), holds.blown());
 		this.ground = ground;
 		this.gait = new Gait(build, ground);
 		this.pelvis = bones.find("pelvis");
@@ -184,11 +184,11 @@ public final class Body {
 		this.aims[2] = z;
 	}
 
-	double aimedX() {
+	public double aimedX() {
 		return this.x + this.aimed[0].at;
 	}
 
-	double aimedZ() {
+	public double aimedZ() {
 		return this.z + this.aimed[2].at;
 	}
 

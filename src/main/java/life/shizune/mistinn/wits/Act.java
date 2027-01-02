@@ -1,6 +1,7 @@
 package life.shizune.mistinn.wits;
 
 import java.util.List;
+import life.shizune.mistinn.living.Body;
 import life.shizune.mistinn.living.Clip;
 import org.jspecify.annotations.Nullable;
 
@@ -23,6 +24,15 @@ public interface Act {
 	/** Whether it is turned to whatever way it is wanted before it goes, so that how far round it is drawn says nothing. */
 	default boolean turned() {
 		return false;
+	}
+
+	/** How high over the ground it begins, for one that is made on the wing; 0 for one made from its feet, or that falls from wherever it is. */
+	default float aloft() {
+		return 0.0F;
+	}
+
+	/** How the body bears itself over and above what it does, for as long as it is off the ground at it. */
+	default void bears(final Body body) {
 	}
 
 	/** When the first of its blows and the last of them are, in seconds; null for one that strikes nobody. */

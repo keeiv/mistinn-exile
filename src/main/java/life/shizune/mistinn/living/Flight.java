@@ -21,8 +21,10 @@ final class Flight {
 	float beat;
 	float effort;
 	/** How far its nose is down, and its left side up, in degrees. */
-	final Weight tilt = new Weight(0.5F, 0.9F);
-	final Weight bank = new Weight(0.45F, 0.9F);
+	final Weight tilt;
+	final Weight bank;
+	/** The furthest it lies over, in degrees. */
+	private final float over;
 	private final Weight works = new Weight(0.7F, 1.0F);
 	/** How far the beat of its wings has lifted its trunk. */
 	private final Weight lift = new Weight(1.6F, 0.7F);
@@ -30,8 +32,11 @@ final class Flight {
 	float reaching;
 	private boolean beats;
 
-	Flight(final boolean winged) {
+	Flight(final boolean winged, final boolean blown) {
 		this.winged = winged;
+		this.tilt = new Weight(blown ? 1.0F : 0.5F, 0.9F);
+		this.bank = new Weight(blown ? 1.5F : 0.45F, 0.9F);
+		this.over = blown ? 72.0F : 52.0F;
 	}
 
 	/** Moves it on. {@code speed} and {@code climb} are in metres a second, {@code turning} in radians a second, {@code above} how high over the ground its feet are. */
@@ -53,7 +58,7 @@ final class Flight {
 		float nose = -34.0F * hangs * (climb > -4.0F ? 1.0F : 0.4F) + falls * 0.82F * (1.0F - hangs * 0.6F);
 		this.tilt.toward(Math.clamp(nose, -48.0F, 66.0F) * this.aloft, time);
 		float over = (float) Math.toDegrees(Math.atan2(speed * turning, 9.81F));
-		this.bank.toward(Math.clamp(over, -52.0F, 52.0F) * this.aloft, time);
+		this.bank.toward(Math.clamp(over, -this.over, this.over) * this.aloft, time);
 		float borne = this.beat < DOWNWARD ? (float) Math.sin(Math.PI * this.beat / DOWNWARD) : -0.6F * (float) Math.sin(Math.PI * (this.beat - DOWNWARD) / (1.0F - DOWNWARD));
 		this.lift.toward(borne * 0.62F * this.effort * this.aloft, time);
 		float near = 1.0F - Math.clamp((above - 1.5F) / 8.0F, 0.0F, 1.0F);

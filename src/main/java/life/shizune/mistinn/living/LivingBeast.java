@@ -69,7 +69,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 	protected boolean plunges;
 	/** The height a move began from, and what share of its rise and fall it is to make. */
 	private double rose;
-	private float rises = 1.0F;
+	protected float rises = 1.0F;
 	/** How fast it was going when it last ran into something, until that is answered. */
 	protected float crashed;
 	/** Where the last blow it gave was given from. */
@@ -283,10 +283,7 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 
 	/** How high its feet are over whatever would bear them, in blocks. */
 	public float high() {
-		if (this.pictured()) {
-			return 0.0F;
-		}
-		return Leap.high(this.level(), this.position(), this.borne());
+		return this.pictured() ? 0.0F : Leap.high(this.level(), this.position(), this.borne());
 	}
 
 	// ── Going ──────────────────────────────────────────────────────
@@ -352,7 +349,12 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 			// the ground it comes down on may be further down than what it left
 			return leap == null ? up : to > leap.down() ? this.sinks(by) : up - leap.further(this, clip, to, this.rose, this.rises, this.stride);
 		}
-		return this.flying ? Math.clamp((this.keeps - this.high() * by) * 0.06, -0.3, 0.3) : this.sinks(by);
+		return this.flying ? this.climbs(this.keeps - this.high() * by) : this.sinks(by);
+	}
+
+	/** How far it goes up on this tick, in its own metres, to come to where it keeps, which is this much higher up. */
+	protected double climbs(final float off) {
+		return Math.clamp(off * 0.06, -0.3, 0.3);
 	}
 
 	/** How far it goes up on this tick with nothing under it and nothing that bears it, in its own metres. */
@@ -471,17 +473,15 @@ public abstract class LivingBeast extends GreatBeast implements Embodied {
 
 	/** Where a point of it that lies here at rest is in the world now. */
 	public Vec3 where(final int joint, final Vector3f rest) {
-		Body now = this.body();
-		Vector3f at = now.pose.point(joint, rest, new Vector3f());
+		Vector3f at = this.body().pose.point(joint, rest, new Vector3f());
 		float scale = this.getScale();
-		return new Vec3((now.x + at.x) * scale, (now.y + at.y) * scale, (now.z + at.z) * scale);
+		return new Vec3((this.body.x + at.x) * scale, (this.body.y + at.y) * scale, (this.body.z + at.z) * scale);
 	}
 
 	/** The same, for a joint by its name and the place it lies at itself. */
 	public Vec3 where(final String joint) {
-		Skeleton bones = this.body().pose.bones;
-		int at = bones.find(joint);
-		return this.where(at, bones.rest(at));
+		int at = this.body().pose.bones.find(joint);
+		return this.where(at, this.body.pose.bones.rest(at));
 	}
 
 	/** Throws up what the ground is made of here. */

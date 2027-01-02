@@ -9,10 +9,15 @@ import org.joml.Vector3f;
  * joints of those in turn, from the trunk out, and {@code tip} the one that lies at the end of the tail; {@code hips} is
  * the share the pelvis goes of how far the chest is reared up, and {@code middle} what it lies over about in the air. Its
  * head is held from the root of its neck by {@link Head}, its feet hang by {@link Feet} when they are not on the ground. One that is not
- * {@code winged} goes through the air as it was thrown, and through water by its back and its tail. In metres, to its left,
- * up and ahead.
+ * {@code winged} goes through the air as it was thrown, and through water by its back and its tail, unless it is {@code blown}:
+ * driven by something behind it, which lies over as far and as quickly as it comes round. In metres, to its left, up and ahead.
  */
-public record Carriage(List<String> neck, List<String> tail, String tip, Swings swings, float hips, Vector3f middle, Head head, Feet feet, boolean winged) {
+public record Carriage(List<String> neck, List<String> tail, String tip, Swings swings, float hips, Vector3f middle, Head head, Feet feet, boolean winged, boolean blown) {
+	public Carriage(final List<String> neck, final List<String> tail, final String tip, final Swings swings, final float hips, final Vector3f middle, final Head head, final Feet feet,
+		final boolean winged) {
+		this(neck, tail, tip, swings, hips, middle, head, feet, winged, false);
+	}
+
 	/** What a tail swings by: how often of itself, how much of its way it loses, how far one joint bends, and how thick it is at its root, its last joint and its end. */
 	public record Swings(float hertz, float drag, float most, float root, float last, float end) {
 	}
