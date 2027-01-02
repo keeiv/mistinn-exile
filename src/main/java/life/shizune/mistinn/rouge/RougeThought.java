@@ -44,7 +44,7 @@ final class RougeThought {
 	/** What it has to do to somebody for it to be worth turning to it. */
 	private static final double TURNS_FOR = 4.0;
 	/** How long after the fork what it turns to begins, in seconds. */
-	static final float BALKS = 0.25F;
+	static final float BALKS = 0.35F;
 	/** How soon after an answer begins it can be seen for what it is, in seconds. */
 	private static final float SEES = 0.15F;
 

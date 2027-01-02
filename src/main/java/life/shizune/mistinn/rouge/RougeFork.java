@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
  * nothing else, and it never does anything that they have no way out from under.
  */
 final class RougeFork {
-	/** How far round it comes in the moment it is between two things, in degrees. */
-	private static final float COMES_ROUND = 26.0F;
+	/** How far round it comes in the moment it is between two things, in degrees: as far as something of its length can. */
+	static final float COMES_ROUND = 22.0F;
 	/** How often it has to have turned to something else before it does so to more than two things, and then to anything. */
 	private static final int TAUGHT = 2;
 	private static final int TAUGHT_MORE = 6;

@@ -371,7 +371,7 @@ final class RougeMind {
 			if (this.rouge.moment() >= RougeThought.BALKS) {
 				this.goesOver(level);
 			} else {
-				this.rouge.walks(0.0F, RougeSteps.yaw(this.rouge.position(), this.over.place()), true);
+				this.rouge.comesRound(this.over.sight().yaw());
 			}
 			return true;
 		}
